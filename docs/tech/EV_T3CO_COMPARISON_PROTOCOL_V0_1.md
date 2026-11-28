@@ -33,6 +33,10 @@ T3CO's documented capabilities include:
 
 The v2.1 residual-value change is material. T3CO 2.1 uses a compounded annual residual-value calculation; NLR's release notes report discounted TCO 2.7%–18.2% lower across its demo analyses versus v2.0. Those are NLR demo-case results, not a universal factor to apply to Luminous vehicles. Pin 2.1.2 and do not compare against v2.0 as the current baseline.
 
+### Machine-readable upstream source identity
+
+The upstream source identity is pinned in `fixtures/t3co-2.1.2-reference-manifest.json`, with shape contract `schemas/t3co-reference-manifest-v0.1.schema.json`. In addition to the release commit, the manifest records the exact upstream `pyproject.toml`, `poetry.lock` and `src/t3co/__init__.py` Git blob SHAs. The checked-in Poetry lock identifies FASTSim 2.1.2 as optional and constrained to Python `>=3.8,<3.11`; the upstream project metadata declares the FASTSim extra only below Python 3.11. Therefore a T3CO-only install and a FASTSim-enabled comparison are distinct execution lanes. A future run must record which lane was installed, the platform-specific resolved environment and actual import/runtime evidence. This source manifest does not mean either lane has been executed.
+
 ## 3. Comparison philosophy: complement, do not clone
 
 The Luminous EV cargo evaluator and LC-02 package frontier currently provide:
