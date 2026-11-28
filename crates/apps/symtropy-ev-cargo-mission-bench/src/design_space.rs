@@ -1181,8 +1181,9 @@ mod tests {
             .unwrap_err().contains("outside cargo-bay interval"));
 
         let mut value: Value = serde_json::from_str(PLACEMENT_RELATIVE_FIXTURE).unwrap();
+        let duplicate_id = value["candidates"][0]["mass"]["route_load_distributions"][0]["placements"][1]["placement_id"].clone();
         value["candidates"][0]["mass"]["route_load_distributions"][0]["placements"][0]["placement_id"] =
-            value["candidates"][0]["mass"]["route_load_distributions"][0]["placements"][1]["placement_id"].clone();
+            duplicate_id;
         assert!(evaluate_design_space_json(&serde_json::to_string(&value).unwrap())
             .unwrap_err().contains("duplicate placement_id"));
     }
