@@ -67,7 +67,7 @@
     },
     {
       "name": "OVO-S-Bench: A Hierarchical Benchmark for Streaming Spatial Intelligence in Multimodal LLMs",
-      "url": "https://aclanthology.org/2026.emnlp-main.2374/",
+      "url": "https://internlm.github.io/OVO-S-Bench/",
       "evaluation_scope": "1,680 timestamped questions over 348 videos; the candidate receives only the prefix before each query.",
       "reported_comparisons": [
         {
@@ -118,7 +118,8 @@
           "scope": "published project leaderboard analysis"
         }
       ],
-      "comparability_warning": "Use human streaming (86.6 overall / 79.2 L4) against model streaming results. Human offline (92.2 / 89.2) is a separate comparator. The ACL abstract's 92.2 headline and the project leaderboard's streaming/offline split must not be collapsed; cite the current README table and preserve cohort/protocol/version provenance."
+      "comparability_warning": "Use human streaming (86.6 overall / 79.2 L4) against model streaming results. Human offline (92.2 / 89.2) is a separate comparator. The ACL abstract's 92.2 headline and the project leaderboard's streaming/offline split must not be collapsed; cite the current README table and preserve cohort/protocol/version provenance.",
+      "paper_url": "https://aclanthology.org/2026.emnlp-main.2374/"
     },
     {
       "name": "Seeking in Space: Benchmarking Purposeful Active Exploration of Vision-Language Models for Spatial Reasoning (ActSpace-Bench)",
@@ -166,12 +167,31 @@
           "metric": "RW-8 memory-matched task accuracy",
           "value_pct": 61.7,
           "scope": "same matched memory comparison"
+        },
+        {
+          "model": "Claude Opus 5.5",
+          "metric": "oracle-route accuracy",
+          "value_pct": 85.6,
+          "scope": "same main evaluation episode set"
+        },
+        {
+          "model": "Claude Opus 5.5",
+          "metric": "active-minus-oracle accuracy gap",
+          "value_percentage_points": 11.6,
+          "scope": "main evaluation"
+        },
+        {
+          "model": "Claude Opus 5.5",
+          "metric": "active rejection rate",
+          "value_pct": 0,
+          "scope": "main evaluation"
         }
       ],
       "diagnostic_findings": [
         "Active minus RW-40 is +6.9 percentage points; active minus memory-matched RW-8 is +25.6 percentage points. These comparisons isolate different memory conditions and must remain separate.",
         "For GPT-6.1 Terra, a cognitive-map probe localizes 91.4% of seen objects remaining in context but only 14.6% of objects evicted from context.",
-        "The oracle route improves metric precision but does not eliminate systematic distance underestimation; frame-axis errors persist for some strong models even when objects are located."
+        "The oracle route improves metric precision but does not eliminate systematic distance underestimation; frame-axis errors persist for some strong models even when objects are located.",
+        "Claude Opus 5.5 has the highest reported active score at 74.0, but its rejection rate is zero in the main active setting; in 37.4% of episodes it explicitly notes an object was never seen and still guesses. Accuracy must therefore be accompanied by evidence-conditioned abstention and selective-risk reporting."
       ],
       "comparability_warning": "ActSpace is a real-scanned frame-navigation benchmark with its own active, random and oracle routes. Do not pool its values with ROAM, OVO-S or the SPLIT diagnostic subsets. Dataset assets and derived annotations require separate licence/access review before reproduction. The highest reported active-policy result in Table 4 is Claude Opus 5.5 at 74.0; GPT-6.1 Sol is 68.7. A target should beat the 74.0 matched-protocol result, not merely the GPT-6.1 Sol row."
     }
@@ -629,5 +649,165 @@
     "A": "Replace only identity/correspondence links among already visible detection hypotheses; preserve observation IDs, measured geometry, frame values and time support. Opaque candidate-local IDs are used downstream.",
     "M": "For every fixed P/F/A combination, bind both M=0 and M=1 to the same canonical digest of the typed upstream intermediate bundle. M=1 may change only the downstream state reducer/persistence/revision logic; it may not enrich the bundle or read hidden-world truth.",
     "non_identifiable": "If an existing typed boundary cannot expose and digest-bind the exact upstream bundle, mark the corresponding M contrast NOT_IDENTIFIABLE and do not attribute its score difference to mapping or memory."
-  }
+  },
+  "competitive_targets": [
+    {
+      "id": "ROAM-STRICT-001",
+      "benchmark": "ROAM-Bench",
+      "metric": "strict evidence-qualified task success",
+      "current_anchor_pct": 69.2,
+      "target_pct": 74.2,
+      "target_delta_percentage_points": 5,
+      "conditions": [
+        "same observation/action budget",
+        "same official split and scoring",
+        "full attempt denominator"
+      ],
+      "safeguards": [
+        "answer-minus-strict-success gap <= 2 percentage points",
+        "error among corroboration-pass episodes <= 8%",
+        "corroboration coverage must not fall to game the conditional error"
+      ],
+      "status": "prospective_only"
+    },
+    {
+      "id": "ACTSPACE-ACTIVE-001",
+      "benchmark": "ActSpace-Bench",
+      "metric": "active task accuracy",
+      "current_anchor_pct": 74,
+      "current_anchor_model": "Claude Opus 5.5",
+      "target_pct": 80,
+      "target_delta_percentage_points": 6,
+      "conditions": [
+        "same 227-episode main evaluation",
+        "same view/action budget",
+        "same memory window and route protocol",
+        "scene-clustered paired confidence intervals"
+      ],
+      "safeguards": [
+        "active minus memory-matched RW-8 >= 20 percentage points",
+        "report oracle-route gap separately",
+        "report abstention on answerable and unanswerable questions",
+        "selective risk at equal coverage must improve over strongest baseline",
+        "explicitly count guesses after admitting decisive evidence was never seen"
+      ],
+      "status": "prospective_only"
+    },
+    {
+      "id": "OVOS-L4-001",
+      "benchmark": "OVO-S-Bench",
+      "metric": "allocentric mapping L4 accuracy",
+      "current_anchor_pct": 54.9,
+      "current_anchor_model": "Gemini-3.1-Pro streaming",
+      "target_pct": 65,
+      "target_delta_percentage_points": 10.1,
+      "secondary_target": {
+        "metric": "overall streaming accuracy",
+        "current_anchor_pct": 59.2,
+        "target_pct": 62
+      },
+      "conditions": [
+        "official query-prefix protocol",
+        "same media modality and frame budget",
+        "held-out source videos and scene clusters"
+      ],
+      "safeguards": [
+        "no L1-L3 regression greater than 1 percentage point",
+        "report human streaming and offline controls separately",
+        "no future-frame access"
+      ],
+      "status": "prospective_only"
+    },
+    {
+      "id": "SPLIT-METRIC-001",
+      "benchmark": "VSIBench / VSTIBench / ReVSI",
+      "metric": "matched full-benchmark accuracy",
+      "current_anchor_pct_by_task": {
+        "VSIBench": 67.9,
+        "VSTIBench": 79,
+        "ReVSI": 72.1
+      },
+      "target_gain_percentage_points": 3,
+      "conditions": [
+        "same base model/backbone and version",
+        "same sensor modalities, image resolution and evidence availability",
+        "same task and evaluation subsets",
+        "measured end-to-end latency, token and tool-compute budgets"
+      ],
+      "safeguards": [
+        "do not compare Table 1 full-benchmark rows with Table 2 analysis-subset rows",
+        "SPLIT+GT remains diagnostic only, never a candidate score",
+        "prefer Pareto improvements; accuracy gain must not be purchased with unreported cost"
+      ],
+      "status": "prospective_only"
+    },
+    {
+      "id": "AXIS-GEO-001",
+      "benchmark": "Axis Spatial Intelligence Index v2 (Text only)",
+      "metric": "matched public index score",
+      "current_anchor_pct": 89,
+      "current_anchor_model": "Claude Opus 5.5 (xhigh)",
+      "target_pct": 92,
+      "target_delta_percentage_points": 3,
+      "conditions": [
+        "reproduce exact index version, task set, harness and reasoning settings",
+        "report pass@1 and all failed attempts in cost/time",
+        "compare repeated-run variance where possible"
+      ],
+      "safeguards": [
+        "task-choice noise is approximately 2.2 points for the top score and approximately 3.3 for pairwise differences before run variance",
+        "report unserved geospatial tasks separately: SAR, point clouds, STAC, and malformed CRS recovery",
+        "do not claim the composite beats industry until the exact v2 protocol is reproduced"
+      ],
+      "status": "prospective_only"
+    },
+    {
+      "id": "MEMORY-SUFFICIENCY-001",
+      "benchmark": "VIS-012 decision-sufficient memory",
+      "metric": "decision agreement in certified query families",
+      "target_pct": 99,
+      "conditions": [
+        "same query, policy, evidence, frame and source ancestry",
+        "report exact query family and compression ratio"
+      ],
+      "safeguards": [
+        "zero false-safe certificates in deterministic clearance/hazard negative controls",
+        "4x resident-byte reduction only on certified coarse queries at <= 1 percentage point decision-accuracy loss",
+        "no pooled agreement across incompatible query families"
+      ],
+      "status": "prospective_only"
+    },
+    {
+      "id": "FRAME-METAMORPHIC-001",
+      "benchmark": "SE(3) frame metamorphic controls",
+      "metric": "exact analytic invariants",
+      "target_pct": 100,
+      "conditions": [
+        "fixed analytic fixtures and explicit tolerances"
+      ],
+      "safeguards": [
+        "zero silent mixed-frame acceptance",
+        "observer-relative relations must be recomputed, not treated as world invariants",
+        "stale or unsupported calibration must fail closed"
+      ],
+      "status": "prospective_only"
+    },
+    {
+      "id": "REP-UTILITY-001",
+      "benchmark": "VIS-REP-001 matched representation tournament",
+      "metric": "held-out downstream task gain or efficiency",
+      "target_gain_percentage_points": 5,
+      "alternative_resource_reduction_pct": 30,
+      "conditions": [
+        "same observation, consumer, model, hardware, seed policy and dimension/compute accounting",
+        "native discrete HDC, dense/RBF, Spatial Fourier and hybrid baselines all pass their scoped primitive controls"
+      ],
+      "safeguards": [
+        "no representation replacement based on similarity/locality alone",
+        "resource gains must count provenance sidecars and decode/query costs",
+        "no numerical target is treated as attained until native baselines qualify"
+      ],
+      "status": "prospective_only"
+    }
+  ]
 }
