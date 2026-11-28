@@ -179,16 +179,6 @@ struct ActionRisk {
 }
 
 #[derive(Debug)]
-struct LeafRisk {
-    leaf_id: String,
-    probability_numerator_ppm_cubed: u128,
-    candidate_action_id: String,
-    oracle_action_id: String,
-    candidate_loss_numerator: u128,
-    oracle_loss_numerator: u128,
-}
-
-#[derive(Debug)]
 struct CheckedProposal<'a> {
     request: &'a ProposalRequest,
     model: &'a ObservationModel,
