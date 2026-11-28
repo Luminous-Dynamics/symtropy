@@ -425,7 +425,7 @@
         "https://www.axisspatial.com/arena/methodology/agent-index",
         "https://www.axisspatial.com/arena/agent-index"
       ],
-      "evaluation_scope": "Current 25 November 2026 snapshot. Spatial Agent Index v2 ranks a model-plus-harness sandbox on Earth-Bench V2, GeoBenchX and GS-QA2 (with 81 Vision-agent tasks in Text+vision); Spatial Intelligence Index v2 also weights guided workflows, no-tool vision and geospatial knowledge.",
+      "evaluation_scope": "Current live v2 benchmark snapshot (methodology results dated 25 November 2026; current public Agent Index page): Spatial Agent Index has 48 models from 14 labs and 92 model/harness/reasoning configurations; Text only covers 488 tasks across Earth-Bench V2 (117), GeoBenchX (150) and GS-QA2 (221), while Text+vision adds 81 Vision-agent tasks (569 total). Spatial Intelligence Index is a separate no-tool model index with its own weights and views.",
       "reported_comparisons": [
         {
           "index": "Spatial Agent Index v2",
@@ -471,12 +471,11 @@
         }
       ],
       "methodology_limitations": [
-        "The Agent Index uses one attempt per task; pass@1 and code checking for numeric/data/geometry outputs, with an AI judge for maps and trace review.",
-        "The methodology reports about 2.2 points of task-selection uncertainty for the top index and about 3.3 points pairwise; repeated-run variance is not included.",
-        "167 tasks were excluded before execution and 124 tasks were removed after audit confirmed the tasks were broken rather than merely difficult.",
-        "The scored task matrix has no SAR index task; the Sol-Atlas scorecard separately tracks point-cloud, STAC, desktop-GIS and malformed-CRS workflow gaps.",
-        "The Agent Index text-only view covers 488 scored tasks from Earth-Bench V2 (117), GeoBenchX (150) and GS-QA2 (221); Text+vision adds 81 Vision-agent tasks (569 total).",
-        "The methodology states all failures count in cost/time and code checks are used for numeric/data/geometry outputs; map/trace outputs receive AI judging."
+        "The Agent Index uses one scored pass@1 attempt per task; numeric/data/geometry outputs are code-checked, maps/traces AI-judged, and failed attempts count in time/cost.",
+        "Task-selection uncertainty is about 2.2 points for the top score and about 3.3 pairwise; repeated-run variance is not included.",
+        "167 tasks were excluded before execution and 124 additional tasks were removed after post-run audit confirmed they were broken rather than merely difficult.",
+        "The live task matrix has no SAR index task; it does not cover point clouds, STAC catalogue search, desktop GIS or long workflows starting from malformed/missing CRS or scanned maps requiring georeferencing.",
+        "Agent Index and Intelligence Index rank different systems (model+harness agent vs no-tool weighted model index) and must not be blended."
       ],
       "comparability_warning": "Keep Agent Index and Intelligence Index separate. The former ranks model+harness tool use; the latter is a no-tool weighted model index. Do not compare either composite with ROAM, ActSpace, OVO-S, SPLIT, SLAM or physical robotics scores."
     },
