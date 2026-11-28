@@ -40,6 +40,23 @@ Use the OEM local page provisionally. Do not use the higher values in a leaderbo
 
 Farizon official page also lists 100 kW DC, 20–80% in up to 18 minutes (50 kWh) or 30 minutes (67 kWh), and 11 kW AC. These are manufacturer figures; pack temperature and actual charge curves still require testing.
 
+### 2.1.1 V7E variant-level mass and package trade
+
+The current Farizon South Africa V7E OEM page provides a useful same-body, same-GVM variant comparison:
+
+| Local V7E variant | Nominal battery | Kerb mass | GVM | Published max payload | Cargo volume |
+|---|---:|---:|---:|---:|---:|
+| 50 kWh | 50 kWh | 1,812 kg | 3,150 kg | 1,338 kg | 6.95 m³ |
+| 67 kWh | 67 kWh | 1,942 kg | 3,150 kg | 1,208 kg | 6.95 m³ |
+
+The OEM page also lists 500 mm loading height, 1,250 mm between wheel arches and 12 m turning circle for the model. The 17 kWh nominal increase is paired with a 130 kg kerb-mass increase and 130 kg payload reduction at fixed GVM, equivalent to 7.65 kg of net variant-mass increase per added nominal kWh.
+
+This is a **variant-level net mass/payload observation**, not a direct measurement of the battery pack mass. It can include trim or other component changes and must not be used as a universal battery-specific-mass factor. Obtain VIN/variant-specific weighing and equipment reconciliation before calibration or teardown-level conclusions.
+
+Engineering implication: every LC-02 candidate must carry explicit battery mass, location, body/option mass and axle centroid. Compare useful route reserve and time-to-ready against the payload capacity given up by each larger pack. The V7E's 50/67 kWh trade is an unusually relevant local comparator because the OEM reports both options with the same cargo volume and 3,150 kg GVM.
+
+Source: Farizon South Africa V7E official product page, accessed 28 November 2026: https://www.farizon.co.za/v7e
+
 ### 2.2 MAXUS eDeliver 3
 
 Current MAXUS South Africa product page lists 50.23 kWh, 250 km WLTP combined, 4.8 m³, 945 kg payload and 22.4 kWh/100 km WLTP combined, with 5–80% DC charging in 45 minutes. MAXUS also reports five vehicles in commercial operation, totalling 327,000+ km, on its product page. Treat that as an OEM-reported fleet demonstration, not independent fleet measurement or a matched test.
