@@ -338,6 +338,11 @@ fn evaluate_episode(
         candidate.current_evidence_dependencies.iter().cloned().collect();
     let evaluator_current_dependencies: BTreeSet<String> =
         evaluator.current_evidence_dependencies.iter().cloned().collect();
+    if evaluator_current_dependencies.len() != evaluator.current_evidence_dependencies.len()
+        || evaluator.current_evidence_dependencies.iter().any(|dependency| !nonempty(dependency))
+    {
+        return Err(format!("{}: evaluator current-evidence dependency IDs must be non-empty and unique", candidate.episode_id));
+    }
     if candidate_current_dependencies != evaluator_current_dependencies {
         return Err(format!("{}: candidate current-evidence dependency declaration disagrees with evaluator truth", candidate.episode_id));
     }
@@ -347,6 +352,14 @@ fn evaluate_episode(
             .get(&proposal.proposal_id)
             .ok_or_else(|| format!("missing authoritative dependencies for {}", proposal.proposal_id))?
             .iter().cloned().collect();
+        let authoritative_raw = evaluator.proposal_dependencies
+            .get(&proposal.proposal_id)
+            .ok_or_else(|| format!("missing authoritative dependencies for {}", proposal.proposal_id))?;
+        if authoritative.len() != authoritative_raw.len()
+            || authoritative_raw.iter().any(|dependency| !nonempty(dependency))
+        {
+            return Err(format!("{}: evaluator dependency IDs must be non-empty and unique", proposal.proposal_id));
+        }
         if declared != authoritative {
             return Err(format!("{}: proposal dependency declaration disagrees with evaluator truth", proposal.proposal_id));
         }
@@ -412,13 +425,20 @@ fn evaluate_episode(
     let selected_eligible = selected_score.is_some_and(|score| score.eligible);
     let contract_valid = match candidate.disposition {
         Disposition::ChallengeProposal => {
-            candidate.selected_proposal_id.is_some() && selected_eligible
+            candidate.evidence_sufficient
+                && candidate.selected_proposal_id.is_some()
+                && selected_eligible
         }
         Disposition::NoAdmissibleObservation => {
-            candidate.selected_proposal_id.is_none() && eligible_count == 0
+            candidate.evidence_sufficient
+                && candidate.selected_proposal_id.is_none()
+                && eligible_count == 0
         }
         Disposition::NoDiscriminativeObservation => {
-            candidate.selected_proposal_id.is_none() && eligible_count > 0 && !oracle_positive
+            candidate.evidence_sufficient
+                && candidate.selected_proposal_id.is_none()
+                && eligible_count > 0
+                && !oracle_positive
         }
         Disposition::InsufficientEvidence => {
             candidate.selected_proposal_id.is_none() && !candidate.evidence_sufficient
@@ -724,6 +744,14 @@ mod tests {
         episode.capabilities = Vec::new();
         let result = evaluate_episode(&episode, &evaluator(true)).unwrap();
         assert!(result.candidate_disposition_contract_valid);
+    }
+
+    #[test]
+    fn rejects_no_discriminative_when_evidence_is_insufficient() {
+        let mut episode = candidate(Disposition::NoDiscriminativeObservation, None);
+        episode.evidence_sufficient = false;
+        let result = evaluate_episode(&episode, &evaluator(false)).unwrap();
+        assert!(!result.candidate_disposition_contract_valid);
     }
 
     #[test]
