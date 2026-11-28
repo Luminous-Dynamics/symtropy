@@ -128,8 +128,8 @@ if not scorecard.get("dimensions") or "paired_P_F_A_M_main_effects_and_interacti
     fail("scorecard must retain component effects and interactions")
 
 targets = data.get("competitive_targets", [])
-if len(targets) != 8:
-    fail("expected eight separate, prospective competitive target families")
+if len(targets) != 9:
+    fail("expected nine separate, prospective competitive target families")
 target_ids = [target.get("id") for target in targets]
 if len(set(target_ids)) != 8:
     fail("competitive target IDs must be unique")
@@ -145,8 +145,11 @@ roam_target = next((t for t in targets if t.get("id") == "ROAM-STRICT-001"), Non
 if not roam_target or "corroboration coverage must not fall to game the conditional error" not in roam_target["safeguards"]:
     fail("ROAM conditional error target must protect corroboration coverage")
 axis_target = next((t for t in targets if t.get("id") == "AXIS-GEO-001"), None)
-if not axis_target or not any("noise" in s for s in axis_target["safeguards"]):
-    fail("Axis comparison must account for task-selection noise")
+intel_target = next((t for t in targets if t.get("id") == "AXIS-INTEL-001"), None)
+if not axis_target or not any("variance" in s or "noise" in s for s in axis_target["safeguards"]):
+    fail("Axis Agent Index comparison must account for uncertainty")
+if not intel_target or intel_target.get("current_anchor_pct") != 89 or not any("3.3 points" in s for s in intel_target["safeguards"]):
+    fail("Axis Intelligence Index must remain distinct and account for pairwise noise")
 
 rights = data.get("rights_and_custody", {})
 if rights.get("scene_media_downloaded") is not False or rights.get("third_party_scene_assets_admitted") is not False:
