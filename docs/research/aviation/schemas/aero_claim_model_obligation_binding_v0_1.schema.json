@@ -124,17 +124,17 @@
         "evidence_ref": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+          "pattern": "^\\S.*\\S$|^\\S$"
         },
         "claim_id": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+          "pattern": "^\\S.*\\S$|^\\S$"
         },
         "model_ref": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+          "pattern": "^\\S.*\\S$|^\\S$"
         },
         "model_artifact_sha256": {
           "type": "string",
@@ -147,12 +147,12 @@
         "configuration_ref": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+          "pattern": "^\\S.*\\S$|^\\S$"
         },
         "operating_envelope_ref": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+          "pattern": "^\\S.*\\S$|^\\S$"
         },
         "applicability_profile_sha256": {
           "type": "string",
@@ -258,7 +258,7 @@
               "evidence_ref": {
                 "type": "string",
                 "minLength": 1,
-                "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+                "pattern": "^\\S.*\\S$|^\\S$"
               },
               "report_sha256": {
                 "type": "string",
@@ -345,12 +345,12 @@
               "metric_id": {
                 "type": "string",
                 "minLength": 1,
-                "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+                "pattern": "^\\S.*\\S$|^\\S$"
               },
               "stratum_ref": {
                 "type": "string",
                 "minLength": 1,
-                "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+                "pattern": "^\\S.*\\S$|^\\S$"
               }
             }
           }
@@ -374,12 +374,12 @@
               "metric_id": {
                 "type": "string",
                 "minLength": 1,
-                "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+                "pattern": "^\\S.*\\S$|^\\S$"
               },
               "stratum_ref": {
                 "type": "string",
                 "minLength": 1,
-                "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+                "pattern": "^\\S.*\\S$|^\\S$"
               },
               "population_manifest_sha256": {
                 "type": "string",
@@ -434,12 +434,12 @@
         "requirement_source_ref": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+          "pattern": "^\\S.*\\S$|^\\S$"
         },
         "model_ref": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+          "pattern": "^\\S.*\\S$|^\\S$"
         },
         "model_artifact_sha256": {
           "type": "string",
@@ -452,7 +452,7 @@
         "operating_envelope_ref": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+          "pattern": "^\\S.*\\S$|^\\S$"
         },
         "applicability_profile_sha256": {
           "type": "string",
@@ -486,22 +486,22 @@
           "requirement_source_ref": {
             "type": "string",
             "minLength": 1,
-            "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+            "pattern": "^\\S.*\\S$|^\\S$"
           },
           "claim_stratum_id": {
             "type": "string",
             "minLength": 1,
-            "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+            "pattern": "^\\S.*\\S$|^\\S$"
           },
           "metric_id": {
             "type": "string",
             "minLength": 1,
-            "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+            "pattern": "^\\S.*\\S$|^\\S$"
           },
           "model_stratum_ref": {
             "type": "string",
             "minLength": 1,
-            "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+            "pattern": "^\\S.*\\S$|^\\S$"
           },
           "population_manifest_sha256": {
             "type": "string",
@@ -531,12 +531,12 @@
           "requirement_source_ref": {
             "type": "string",
             "minLength": 1,
-            "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+            "pattern": "^\\S.*\\S$|^\\S$"
           },
           "uncertainty_method_ref": {
             "type": "string",
             "minLength": 1,
-            "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+            "pattern": "^\\S.*\\S$|^\\S$"
           },
           "component": {
             "enum": [
@@ -595,12 +595,12 @@
         "owner_namespace": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+          "pattern": "^\\S.*\\S$|^\\S$"
         },
         "claim_id": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+          "pattern": "^\\S.*\\S$|^\\S$"
         },
         "decision_context_sha256": {
           "type": "string",
@@ -609,7 +609,7 @@
         "configuration_ref": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+          "pattern": "^\\S.*\\S$|^\\S$"
         },
         "claim_specification_semantic_sha256": {
           "type": "string",
@@ -626,7 +626,7 @@
         "model_evidence_ref": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+          "pattern": "^\\S.*\\S$|^\\S$"
         },
         "model_evidence_record_sha256": {
           "type": "string",
@@ -651,12 +651,12 @@
         "uncertainty_treatment": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+          "pattern": "^\\S.*\\S$|^\\S$"
         },
         "uncertainty_method_ref": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+          "pattern": "^\\S.*\\S$|^\\S$"
         },
         "uncertainty_confidence_level_ppm": {
           "anyOf": [
