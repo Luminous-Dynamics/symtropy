@@ -87,6 +87,8 @@ pub struct MassModel {
     pub front_axle_limit_g: u64,
     pub rear_axle_limit_g: u64,
     pub wheelbase_mm: u64,
+    pub front_overhang_limit_mm: u64,
+    pub rear_overhang_limit_mm: u64,
     pub base_mass_g: u64,
     pub base_front_axle_load_g: u64,
     pub base_rear_axle_load_g: u64,
@@ -112,8 +114,9 @@ pub struct PointLoad {
     pub kind: LoadKind,
     pub mass_g: u64,
     /// Longitudinal load centroid measured from the front axle.
-    /// v0.1 deliberately rejects positions outside the wheelbase.
-    pub x_from_front_axle_mm: u64,
+    /// Signed centroid position from the front axle; positive toward the rear.
+    /// Static reactions support only the declared front/rear overhang envelope.
+    pub x_from_front_axle_mm: i64,
     pub evidence_tier: EvidenceTier,
     pub evidence_ref: String,
 }
@@ -150,9 +153,9 @@ pub enum Feasibility {
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct RationalMass {
-    pub numerator_g_mm: u64,
+    pub numerator_g_mm: i64,
     pub denominator_mm: u64,
-    pub rounded_up_g: u64,
+    pub rounded_up_g: i64,
     pub limit_g: u64,
     pub within_limit: bool,
 }
@@ -357,6 +360,18 @@ fn validate_input(input: &MissionInput) -> Result<(), String> {
     validate_text("base mass evidence_ref", &mass.base_evidence_ref)?;
 
     let mut load_ids = BTreeSet::new();
+    let wheelbase_i64 = i64::try_from(mass.wheelbase_mm)
+        .map_err(|_| "wheelbase does not fit signed geometry coordinates".to_string())?;
+    let front_overhang_i64 = i64::try_from(mass.front_overhang_limit_mm)
+        .map_err(|_| "front overhang limit does not fit signed coordinates".to_string())?;
+    let rear_overhang_i64 = i64::try_from(mass.rear_overhang_limit_mm)
+        .map_err(|_| "rear overhang limit does not fit signed coordinates".to_string())?;
+    let minimum_x = front_overhang_i64
+        .checked_neg()
+        .ok_or_else(|| "front overhang coordinate overflow".to_string())?;
+    let maximum_x = wheelbase_i64
+        .checked_add(rear_overhang_i64)
+        .ok_or_else(|| "rear overhang coordinate overflow".to_string())?;
     for load in &mass.loads {
         validate_text("load id", &load.id)?;
         validate_text("load evidence_ref", &load.evidence_ref)?;
@@ -366,9 +381,9 @@ fn validate_input(input: &MissionInput) -> Result<(), String> {
         if load.mass_g == 0 {
             return Err(format!("load {} mass_g must be positive", load.id));
         }
-        if load.x_from_front_axle_mm > mass.wheelbase_mm {
+        if load.x_from_front_axle_mm < minimum_x || load.x_from_front_axle_mm > maximum_x {
             return Err(format!(
-                "load {} lies outside the v0.1 wheelbase-only geometry envelope",
+                "load {} lies outside the declared front/rear overhang envelope",
                 load.id
             ));
         }
@@ -418,15 +433,15 @@ fn validate_input(input: &MissionInput) -> Result<(), String> {
 }
 
 fn evaluate_mass(model: &MassModel) -> Result<MassReport, String> {
-    let wheelbase = model.wheelbase_mm as u128;
+    let wheelbase = model.wheelbase_mm as i128;
     let mut total_mass = model.base_mass_g;
     let mut non_cargo_mass = model.base_mass_g;
     let mut cargo_mass = 0_u64;
 
-    let mut front_numerator = (model.base_front_axle_load_g as u128)
+    let mut front_numerator = (model.base_front_axle_load_g as i128)
         .checked_mul(wheelbase)
         .ok_or_else(|| "front axle numerator overflow".to_string())?;
-    let mut rear_numerator = (model.base_rear_axle_load_g as u128)
+    let mut rear_numerator = (model.base_rear_axle_load_g as i128)
         .checked_mul(wheelbase)
         .ok_or_else(|| "rear axle numerator overflow".to_string())?;
 
@@ -445,18 +460,18 @@ fn evaluate_mass(model: &MassModel) -> Result<MassReport, String> {
                 .ok_or_else(|| "non-cargo mass overflow".to_string())?;
         }
 
-        let x = load.x_from_front_axle_mm as u128;
+        let x = load.x_from_front_axle_mm as i128;
         let front_arm = wheelbase - x;
         front_numerator = front_numerator
             .checked_add(
-                (load.mass_g as u128)
+                (load.mass_g as i128)
                     .checked_mul(front_arm)
                     .ok_or_else(|| "front point-load moment overflow".to_string())?,
             )
             .ok_or_else(|| "front axle moment sum overflow".to_string())?;
         rear_numerator = rear_numerator
             .checked_add(
-                (load.mass_g as u128)
+                (load.mass_g as i128)
                     .checked_mul(x)
                     .ok_or_else(|| "rear point-load moment overflow".to_string())?,
             )
@@ -464,16 +479,17 @@ fn evaluate_mass(model: &MassModel) -> Result<MassReport, String> {
         evidence_tiers.push(load.evidence_tier);
     }
 
-    let front_limit_numerator = (model.front_axle_limit_g as u128)
+    let front_limit_numerator = (model.front_axle_limit_g as i128)
         .checked_mul(wheelbase)
         .ok_or_else(|| "front axle limit overflow".to_string())?;
-    let rear_limit_numerator = (model.rear_axle_limit_g as u128)
+    let rear_limit_numerator = (model.rear_axle_limit_g as i128)
         .checked_mul(wheelbase)
         .ok_or_else(|| "rear axle limit overflow".to_string())?;
 
     let within_gvm = total_mass <= model.gvm_limit_g;
-    let front_within = front_numerator <= front_limit_numerator;
-    let rear_within = rear_numerator <= rear_limit_numerator;
+    // A negative static axle reaction means the simplified two-axle model predicts wheel lift.
+    let front_within = front_numerator >= 0 && front_numerator <= front_limit_numerator;
+    let rear_within = rear_numerator >= 0 && rear_numerator <= rear_limit_numerator;
     let cargo_capacity_remaining = model.gvm_limit_g.checked_sub(non_cargo_mass);
     let cargo_payload_excess = cargo_capacity_remaining
         .map(|capacity| cargo_mass.saturating_sub(capacity))
@@ -503,19 +519,27 @@ fn evaluate_mass(model: &MassModel) -> Result<MassReport, String> {
 }
 
 fn rational_mass(
-    numerator: u128,
+    numerator: i128,
     denominator: u64,
     limit_g: u64,
     within_limit: bool,
 ) -> Result<RationalMass, String> {
-    let rounded = numerator / denominator as u128
-        + if numerator % denominator as u128 != 0 { 1 } else { 0 };
+    let divisor = denominator as i128;
+    // Rust signed division truncates toward zero: that is ceiling for negative reactions.
+    let rounded = if numerator >= 0 {
+        numerator
+            .checked_add(divisor - 1)
+            .ok_or_else(|| "axle rounding numerator overflow".to_string())?
+            / divisor
+    } else {
+        numerator / divisor
+    };
     Ok(RationalMass {
-        numerator_g_mm: u64::try_from(numerator)
-            .map_err(|_| "axle rational numerator does not fit u64".to_string())?,
+        numerator_g_mm: i64::try_from(numerator)
+            .map_err(|_| "axle rational numerator does not fit i64".to_string())?,
         denominator_mm: denominator,
-        rounded_up_g: u64::try_from(rounded)
-            .map_err(|_| "rounded axle mass does not fit u64".to_string())?,
+        rounded_up_g: i64::try_from(rounded)
+            .map_err(|_| "rounded axle mass does not fit i64".to_string())?,
         limit_g,
         within_limit,
     })
@@ -725,11 +749,24 @@ mod tests {
     }
 
     #[test]
-    fn out_of_wheelbase_load_is_rejected_not_assumed_feasible() {
+    fn static_rear_overhang_load_uses_signed_axle_reactions() {
         let mut value = fixture_value();
-        value["mass"]["loads"][2]["x_from_front_axle_mm"] = serde_json::json!(3_001);
+        value["mass"]["loads"][2]["mass_g"] = serde_json::json!(300_000);
+        value["mass"]["loads"][2]["x_from_front_axle_mm"] = serde_json::json!(3_500);
         let input = serde_json::to_string(&value).unwrap();
-        assert!(evaluate_json(&input).unwrap_err().contains("outside the v0.1 wheelbase-only"));
+        let report = evaluate_json(&input).unwrap();
+        assert_eq!(report.mass.status, Feasibility::Feasible);
+        assert_eq!(report.mass.total_mass_g, 3_050_000);
+        assert_eq!(report.mass.front_axle.rounded_up_g, 1_318_334);
+        assert_eq!(report.mass.rear_axle.rounded_up_g, 1_731_667);
+    }
+
+    #[test]
+    fn load_beyond_declared_overhang_is_rejected() {
+        let mut value = fixture_value();
+        value["mass"]["loads"][2]["x_from_front_axle_mm"] = serde_json::json!(3_701);
+        let input = serde_json::to_string(&value).unwrap();
+        assert!(evaluate_json(&input).unwrap_err().contains("outside the declared front/rear overhang envelope"));
     }
 
     #[test]
