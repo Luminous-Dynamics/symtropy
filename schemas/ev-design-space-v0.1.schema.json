@@ -35,7 +35,8 @@
           },
           "segment_id": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 512
           },
           "distance_m": {
             "type": "integer",
@@ -56,11 +57,13 @@
               "instrumented_prototype",
               "fleet_operational",
               "certified_test"
-            ]
+            ],
+            "maxLength": 512
           },
           "evidence_ref": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 512
           }
         }
       }
@@ -83,11 +86,13 @@
         "properties": {
           "candidate_id": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 512
           },
           "configuration_sha256": {
             "type": "string",
-            "pattern": "^[a-fA-F0-9]{64}$"
+            "pattern": "^[a-fA-F0-9]{64}$",
+            "maxLength": 512
           },
           "mass": {
             "type": "object",
@@ -156,11 +161,13 @@
                   "instrumented_prototype",
                   "fleet_operational",
                   "certified_test"
-                ]
+                ],
+                "maxLength": 512
               },
               "base_evidence_ref": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "maxLength": 512
               },
               "fixed_loads": {
                 "type": "array",
@@ -178,7 +185,8 @@
                   "properties": {
                     "id": {
                       "type": "string",
-                      "minLength": 1
+                      "minLength": 1,
+                      "maxLength": 512
                     },
                     "kind": {
                       "type": "string",
@@ -188,7 +196,8 @@
                         "option",
                         "cargo_payload",
                         "other"
-                      ]
+                      ],
+                      "maxLength": 512
                     },
                     "mass_g": {
                       "type": "integer",
@@ -207,11 +216,13 @@
                         "instrumented_prototype",
                         "fleet_operational",
                         "certified_test"
-                      ]
+                      ],
+                      "maxLength": 512
                     },
                     "evidence_ref": {
                       "type": "string",
-                      "minLength": 1
+                      "minLength": 1,
+                      "maxLength": 512
                     }
                   }
                 },
@@ -230,11 +241,13 @@
                   "instrumented_prototype",
                   "fleet_operational",
                   "certified_test"
-                ]
+                ],
+                "maxLength": 512
               },
               "cargo_evidence_ref": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "maxLength": 512
               }
             }
           },
@@ -279,11 +292,13 @@
                   "instrumented_prototype",
                   "fleet_operational",
                   "certified_test"
-                ]
+                ],
+                "maxLength": 512
               },
               "evidence_ref": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "maxLength": 512
               }
             }
           },
@@ -310,7 +325,8 @@
                     "liftgate_pto",
                     "body_auxiliary",
                     "standby"
-                  ]
+                  ],
+                  "maxLength": 512
                 },
                 "upper_bound_wh": {
                   "type": "integer",
@@ -326,11 +342,13 @@
                     "instrumented_prototype",
                     "fleet_operational",
                     "certified_test"
-                  ]
+                  ],
+                  "maxLength": 512
                 },
                 "evidence_ref": {
                   "type": "string",
-                  "minLength": 1
+                  "minLength": 1,
+                  "maxLength": 512
                 }
               }
             }
