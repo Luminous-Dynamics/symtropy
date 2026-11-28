@@ -110,12 +110,15 @@ for case in cases:
     if not isinstance(bundle, dict) or set(bundle) != {"raw_observations", "metric_measurements", "frame_transform", "associations"}:
         fail(f"{code}: unexpected upstream bundle shape")
     digest = canonical_sha256(bundle)
-    if case.get("upstream_bundle_sha256") != digest or case.get("map_reducer", {}).get("input_bundle_sha256") != digest:
-        fail(f"{code}: canonical upstream bundle digest does not match the reducer input")
-    if case["map_reducer"].get("execution_status") != "NOT_EXECUTED" or case["map_reducer"].get("claims_emitted") != []:
+    if case.get("upstream_bundle_sha256") != digest or case.get("evaluator_intervention", {}).get("input_bundle_sha256") != digest:
+        fail(f"{code}: canonical upstream bundle digest does not match evaluator control input")
+    control = case.get("evaluator_intervention", {})
+    if control.get("visibility") != "EVALUATOR_CONTROL_NOT_CANDIDATE_INPUT":
+        fail(f"{code}: M control metadata must remain outside candidate-visible input")
+    if control.get("execution_status") != "NOT_EXECUTED" or control.get("claims_emitted") != []:
         fail(f"{code}: development template cannot claim a model/reducer result")
-    if case["map_reducer"].get("implementation_id") != ("reference-map-reducer-v0" if code[3] == "1" else "candidate-map-reducer-v0"):
-        fail(f"{code}: M intervention must change only the map reducer identity")
+    if control.get("implementation_id") != ("reference-map-reducer-v0" if code[3] == "1" else "candidate-map-reducer-v0"):
+        fail(f"{code}: M intervention must change only the evaluator-selected reducer identity")
     obs_ids = {row["observation_id"] for row in bundle["raw_observations"]}
     if obs_ids != set(fixed_identity["observation_ids"]):
         fail(f"{code}: source observation identities changed")
@@ -129,8 +132,8 @@ for case in cases:
     if transform.get("direction") != "T_parent_from_child" or transform.get("parent_frame_id") != "world-local" or transform.get("child_frame_id") != "camera-local":
         fail(f"{code}: transform direction/endpoints are not explicit")
     candidate_dump = json.dumps(bundle, sort_keys=True)
-    if "world-object-" in candidate_dump or "answer_label" in candidate_dump or "evaluator_partition" in candidate_dump:
-        fail(f"{code}: hidden evaluator identity or answer metadata leaked into candidate bundle")
+    if any(token in candidate_dump.lower() for token in ("world-object-", "answer_label", "evaluator_partition", "oracle", "reference-map")):
+        fail(f"{code}: evaluator identity, arm label or answer metadata leaked into candidate bundle")
     case_by_code[code] = case
 
 def without_axis(bundle: dict, axis: str) -> dict:
@@ -163,8 +166,10 @@ for p, f, a in itertools.product("01", repeat=3):
         fail(f"M: reducer contrast changes its upstream evidence bundle for P/F/A={p}{f}{a}")
     if native["upstream_bundle_sha256"] != reference["upstream_bundle_sha256"]:
         fail(f"M: reducer contrast has different upstream digests for P/F/A={p}{f}{a}")
-    if native["map_reducer"]["implementation_id"] == reference["map_reducer"]["implementation_id"]:
-        fail(f"M: reducer implementation did not change for P/F/A={p}{f}{a}")
+    if native["evaluator_intervention"]["implementation_id"] == reference["evaluator_intervention"]["implementation_id"]:
+        fail(f"M: evaluator-selected reducer implementation did not change for P/F/A={p}{f}{a}")
+    if native["evaluator_intervention"]["visibility"] != "EVALUATOR_CONTROL_NOT_CANDIDATE_INPUT" or reference["evaluator_intervention"]["visibility"] != "EVALUATOR_CONTROL_NOT_CANDIDATE_INPUT":
+        fail(f"M: intervention labels must not enter candidate-visible input for P/F/A={p}{f}{a}")
 
 axes = data.get("axes")
 axis_order = ["P", "F", "A", "M"]
