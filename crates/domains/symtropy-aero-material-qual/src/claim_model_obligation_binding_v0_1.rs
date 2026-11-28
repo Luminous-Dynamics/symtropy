@@ -862,7 +862,7 @@ pub fn bind_claim_model_obligations_v0_1(
 
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::claim_obligation_evidence_binding_v0_1::{
         compute_evidence_mapping_manifest_sha256_v0_1,
@@ -1156,6 +1156,17 @@ mod tests {
                 mapping_receipt: Some(&self.model_mapping_receipt),
             })
         }
+    }
+
+    pub(crate) fn bound_assessment_for_census() -> ClaimModelObligationBindingAssessmentV0_1 {
+        build_case(
+            MetricStratumStatus::WithinDeclaredProfile,
+            UncertaintyEvidenceStatus::Characterized,
+            ModelDomainCoverageStatus::Covered,
+            ModelPackageStatus::StructurallyComplete,
+            SplitIntegrityStatus::DisjointByIndependentUnit,
+        )
+        .evaluate()
     }
 
     #[test]
