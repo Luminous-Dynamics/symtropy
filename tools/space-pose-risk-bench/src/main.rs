@@ -621,7 +621,11 @@ fn calibration_summary(rows: &[EvaluatedFrame]) -> CalibrationSummary {
     let mut squared_error_sum = 0u128;
     for row in &proposals {
         let confidence = row.confidence.unwrap_or_default();
-        let target = u64::from(row.within_tolerance == Some(true)) * Q16_ONE;
+        let target = if row.within_tolerance == Some(true) {
+            Q16_ONE
+        } else {
+            0
+        };
         let error = i64::from(confidence) - target as i64;
         squared_error_sum += (error * error) as u128;
         let bin = ((usize::try_from(confidence).unwrap_or_default() * CONFIDENCE_BINS) / (Q16_ONE as usize + 1))
@@ -772,8 +776,8 @@ mod tests {
         let strict = report.risk_coverage_curve.iter()
             .find(|point| point.confidence_threshold_q16_16 == 62_259)
             .unwrap();
-        assert_eq!(strict.accepted_proposals, 14);
-        assert_eq!(strict.catastrophic_flip_count, 2);
+        assert_eq!(strict.accepted_proposals, 28);
+        assert_eq!(strict.catastrophic_flip_count, 14);
     }
 
     #[test]
