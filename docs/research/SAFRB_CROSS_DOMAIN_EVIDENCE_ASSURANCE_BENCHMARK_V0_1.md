@@ -206,7 +206,18 @@ Create independent base cases and held-out fault families across:
 
 Report base-case count, independent fault-family count, mutation count and clustering assumptions separately. Repeatedly mutating a small number of fixtures does not create independent statistical trials.
 
-For zero observed failures in n genuinely independent Bernoulli trials, report an exact one-sided confidence bound; for clustered or shared-root cases, use cluster-aware estimates and do not apply the independent-trial bound.
+For zero observed adverse outcomes in n genuinely independent Bernoulli trials, report the exact one-sided 95% Clopper-Pearson upper bound:
+
+\[
+p_{upper}=1-0.05^{1/n}.
+\]
+
+Reuse the preregistered sample-size arithmetic in Symtropy #7830 rather than creating a competing confidence-bound protocol:
+- n = 299 independent positive controls with zero false rejections gives an upper bound below 1%;
+- n = 2,995 independent negative controls with zero false-qualified events gives an upper bound below 0.1%;
+- n = 29,956 independent trials with zero adverse outcomes gives an upper bound below 0.01%.
+
+These are per-claim/per-critical-stratum interpretations, not a license to aggregate correlated root-cause siblings. Root-cause siblings, generated mutations and multiple copies of one fixture do not increase independent n. For clustered or shared-root cases, use cluster-aware estimates and do not apply the independent-trial bound. A zero denominator is NOT_ESTIMABLE, never PASS.
 
 ### 8.1 Calibration and selective prediction
 
@@ -257,6 +268,7 @@ A successful synthetic benchmark qualifies only the declared synthetic profile. 
 
 ## 12. Research references
 
+- Symtropy #7830, [independently preregistered assurance benchmark v0.3](https://github.com/Luminous-Dynamics/symtropy/issues/7830), for exact Clopper-Pearson sample-size arithmetic and blinded root-cause-family holdouts.
 - NIST, [Super Intelligence (SI) for Manufacturing](https://www.nist.gov/programs-projects/super-intelligence-si-manufacturing), 2026.
 - NIST, [Digital Twins Workshops Summary Report / NISTIR 8620](https://www.nist.gov/publications/digital-twins-workshops-summary-report), 21 July 2026.
 - Blauth et al., [Vehicle routing with time-dependent travel times: Theory, practice, and benchmarks](https://www.sciencedirect.com/science/article/pii/S1572528624000276), Discrete Optimization 53 (2024), 100848.
