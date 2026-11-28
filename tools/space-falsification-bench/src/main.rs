@@ -572,7 +572,7 @@ mod tests {
             observation_model_id: format!("model-{id}"),
             observation_model_sha256: "a".repeat(64),
             dependencies: deps.iter().map(|value| (*value).into()).collect(),
-            outcome_vocabulary: vec!["same".into(), "different".into()],
+            outcome_vocabulary: vec!["same".into(), "different".into(), "aligned".into(), "degraded".into(), "offset".into()],
             advisory_only: true,
             actuation_authority: false,
         }
