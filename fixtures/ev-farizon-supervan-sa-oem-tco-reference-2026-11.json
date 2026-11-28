@@ -74,5 +74,17 @@
     "verify utilization, downtime, financing, residual values and all cost boundaries",
     "compare against instrumented fleet records before making performance claims"
   ],
-  "claim_ceiling": "OEM/distributor modelled marketing scenario; not an independent matched test, binding quotation or instrumented fleet result."
+  "claim_ceiling": "OEM/distributor modelled marketing scenario; not an independent matched test, binding quotation or instrumented fleet result.",
+  "disclosed_arithmetic_audit": {
+    "total_distance_over_horizon_km": 300000,
+    "energy_fuel_cost_difference_zar_per_km": 1.74,
+    "implied_energy_fuel_cost_savings_zar": 522000,
+    "electric_purchase_price_premium_zar": 94600,
+    "electric_scheduled_maintenance_savings_zar_over_horizon": 1770,
+    "simplified_net_savings_from_disclosed_components_zar": 429170,
+    "advertised_five_year_tco_savings_zar": 447148,
+    "unreconciled_difference_zar": 17978,
+    "reconciliation_status": "not_reconciled_from_publicly_disclosed_components",
+    "method_note": "Arithmetic uses 60,000 km/year × 5 years; (R2.44-R0.70)/km × 300,000 km; electric minus diesel purchase price; and three 100,000 km maintenance intervals. This is a partial public-summary checksum, not an independent TCO calculation. Financing, residual, insurance, tax, other maintenance, energy-cost inclusions and full cost boundaries are not disclosed sufficiently to reconcile the difference."
+  }
 }
