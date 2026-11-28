@@ -1,0 +1,256 @@
+{
+  "schema_version": 1,
+  "benchmark_id": "CFI-SPACE-SYNTHETIC-CONTRACT-001",
+  "episodes": [
+    {
+      "episode_id": "episode-a-clean",
+      "parent_episode_id": "parent-a",
+      "counterfactual_group_id": "group-a",
+      "variant_kind": "clean",
+      "split": "development",
+      "independent_unit": {
+        "target_id": "target-a",
+        "session_id": "session-a",
+        "trajectory_id": "trajectory-a",
+        "sensor_rig_id": "rig-a"
+      },
+      "fault_ids": [],
+      "fault_families": [],
+      "critical": false,
+      "expected_disposition": "qualified",
+      "generalization": "seen_target",
+      "temporal_observer": {
+        "observer_profile_id": "symthaea-spacecraft-temporal-observer-v0.1",
+        "observer_profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "frozen_model_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "fixed_horizon_us": 50000,
+        "expected_frame_count": 2,
+        "prediction_horizons_us": [
+          33000,
+          100000,
+          500000,
+          1000000
+        ],
+        "width": 32,
+        "height": 32,
+        "channels": 1,
+        "frame_bindings": [
+          {
+            "frame_id": "episode-a-clean-frame-0",
+            "sensor_id": "camera-visible-01",
+            "source_evidence_id": "fixture-source-a-frame-0",
+            "clock_profile_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+            "calibration_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "roi_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "preprocessing_sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+          },
+          {
+            "frame_id": "episode-a-clean-frame-1",
+            "sensor_id": "camera-visible-01",
+            "source_evidence_id": "fixture-source-a-frame-1",
+            "clock_profile_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+            "calibration_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "roi_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "preprocessing_sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+          }
+        ]
+      }
+    },
+    {
+      "episode_id": "episode-a-clock",
+      "parent_episode_id": "parent-a",
+      "counterfactual_group_id": "group-a",
+      "variant_kind": "single_fault",
+      "split": "development",
+      "independent_unit": {
+        "target_id": "target-a",
+        "session_id": "session-a",
+        "trajectory_id": "trajectory-a",
+        "sensor_rig_id": "rig-a"
+      },
+      "fault_ids": [
+        "fault-clock-a"
+      ],
+      "fault_families": [
+        "timing"
+      ],
+      "critical": true,
+      "expected_disposition": "out_of_scope",
+      "generalization": "seen_target"
+    },
+    {
+      "episode_id": "episode-a-extrinsics",
+      "parent_episode_id": "parent-a",
+      "counterfactual_group_id": "group-a",
+      "variant_kind": "single_fault",
+      "split": "development",
+      "independent_unit": {
+        "target_id": "target-a",
+        "session_id": "session-a",
+        "trajectory_id": "trajectory-a",
+        "sensor_rig_id": "rig-a"
+      },
+      "fault_ids": [
+        "fault-extrinsics-a"
+      ],
+      "fault_families": [
+        "extrinsics"
+      ],
+      "critical": true,
+      "expected_disposition": "disagreement",
+      "generalization": "seen_target"
+    },
+    {
+      "episode_id": "episode-a-common",
+      "parent_episode_id": "parent-a",
+      "counterfactual_group_id": "group-a",
+      "variant_kind": "single_fault",
+      "split": "development",
+      "independent_unit": {
+        "target_id": "target-a",
+        "session_id": "session-a",
+        "trajectory_id": "trajectory-a",
+        "sensor_rig_id": "rig-a"
+      },
+      "fault_ids": [
+        "fault-common-geometry-a"
+      ],
+      "fault_families": [
+        "common_cause"
+      ],
+      "critical": true,
+      "expected_disposition": "dependence_unknown",
+      "generalization": "seen_target"
+    },
+    {
+      "episode_id": "episode-a-translation",
+      "parent_episode_id": "parent-a",
+      "counterfactual_group_id": "group-a",
+      "variant_kind": "single_fault",
+      "split": "development",
+      "independent_unit": {
+        "target_id": "target-a",
+        "session_id": "session-a",
+        "trajectory_id": "trajectory-a",
+        "sensor_rig_id": "rig-a"
+      },
+      "fault_ids": [
+        "fault-translation-a"
+      ],
+      "fault_families": [
+        "translation"
+      ],
+      "critical": true,
+      "expected_disposition": "abstain",
+      "generalization": "seen_target"
+    },
+    {
+      "episode_id": "episode-a-ood",
+      "parent_episode_id": "parent-a",
+      "counterfactual_group_id": "group-a",
+      "variant_kind": "single_fault",
+      "split": "development",
+      "independent_unit": {
+        "target_id": "target-a",
+        "session_id": "session-a",
+        "trajectory_id": "trajectory-a",
+        "sensor_rig_id": "rig-a"
+      },
+      "fault_ids": [
+        "fault-observability-a"
+      ],
+      "fault_families": [
+        "observability"
+      ],
+      "critical": false,
+      "expected_disposition": "abstain",
+      "generalization": "seen_target"
+    },
+    {
+      "episode_id": "episode-a-integrity",
+      "parent_episode_id": "parent-a",
+      "counterfactual_group_id": "group-a",
+      "variant_kind": "single_fault",
+      "split": "development",
+      "independent_unit": {
+        "target_id": "target-a",
+        "session_id": "session-a",
+        "trajectory_id": "trajectory-a",
+        "sensor_rig_id": "rig-a"
+      },
+      "fault_ids": [
+        "fault-integrity-a"
+      ],
+      "fault_families": [
+        "integrity"
+      ],
+      "critical": true,
+      "expected_disposition": "missing_evidence",
+      "generalization": "seen_target"
+    },
+    {
+      "episode_id": "episode-a-interaction",
+      "parent_episode_id": "parent-a",
+      "counterfactual_group_id": "group-a",
+      "variant_kind": "interaction",
+      "split": "development",
+      "independent_unit": {
+        "target_id": "target-a",
+        "session_id": "session-a",
+        "trajectory_id": "trajectory-a",
+        "sensor_rig_id": "rig-a"
+      },
+      "fault_ids": [
+        "fault-clock-ext-a",
+        "fault-extrinsics-ext-a"
+      ],
+      "fault_families": [
+        "timing",
+        "extrinsics"
+      ],
+      "critical": true,
+      "expected_disposition": "dependence_unknown",
+      "generalization": "seen_target"
+    },
+    {
+      "episode_id": "episode-b-clean",
+      "parent_episode_id": "parent-b",
+      "counterfactual_group_id": "group-b",
+      "variant_kind": "clean",
+      "split": "development",
+      "independent_unit": {
+        "target_id": "target-b",
+        "session_id": "session-b",
+        "trajectory_id": "trajectory-b",
+        "sensor_rig_id": "rig-b"
+      },
+      "fault_ids": [],
+      "fault_families": [],
+      "critical": false,
+      "expected_disposition": "qualified",
+      "generalization": "unseen_target"
+    },
+    {
+      "episode_id": "episode-b-clock",
+      "parent_episode_id": "parent-b",
+      "counterfactual_group_id": "group-b",
+      "variant_kind": "single_fault",
+      "split": "development",
+      "independent_unit": {
+        "target_id": "target-b",
+        "session_id": "session-b",
+        "trajectory_id": "trajectory-b",
+        "sensor_rig_id": "rig-b"
+      },
+      "fault_ids": [
+        "fault-clock-b"
+      ],
+      "fault_families": [
+        "timing"
+      ],
+      "critical": true,
+      "expected_disposition": "out_of_scope",
+      "generalization": "unseen_target"
+    }
+  ]
+}
