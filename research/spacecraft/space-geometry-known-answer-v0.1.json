@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "episode_id": "synthetic-approach-trajectory-0001",
+  "source_evidence_id": "synthetic-fixture:space-geometry-witness-v0.1",
+  "target_geometry_revision": "asymmetric-target-mesh-r1",
+  "calibration_revision": "pinhole-camera-r1",
+  "pose_hypothesis_revision": "world-to-camera-pose-r1",
+  "correspondence_set_id": "landmark-correspondences-r1",
+  "camera": {
+    "image_width_px": 1024,
+    "image_height_px": 1024,
+    "fx": 800.0,
+    "fy": 800.0,
+    "cx": 512.0,
+    "cy": 512.0,
+    "distortion_model": "none"
+  },
+  "world_to_camera": {
+    "rotation_row_major": [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0],
+    "translation_metres": [0.0, 0.0, 10.0]
+  },
+  "points": [
+    {"landmark_id":"panel-left-lower","target_xyz_metres":[-1.0,-1.0,0.0],"observed_uv_pixels":[432.1,431.9],"information_weight":1.0},
+    {"landmark_id":"panel-right-lower","target_xyz_metres":[1.0,-1.0,0.0],"observed_uv_pixels":[591.9,432.1],"information_weight":1.0},
+    {"landmark_id":"panel-left-upper","target_xyz_metres":[-1.0,1.0,0.0],"observed_uv_pixels":[432.0,592.0],"information_weight":1.0},
+    {"landmark_id":"panel-right-upper","target_xyz_metres":[1.0,1.0,0.0],"observed_uv_pixels":[592.0,592.1],"information_weight":1.0},
+    {"landmark_id":"antenna-root","target_xyz_metres":[-0.7,-0.2,0.6],"observed_uv_pixels":[459.1,496.8],"information_weight":0.8},
+    {"landmark_id":"thruster-port","target_xyz_metres":[0.5,0.8,-0.4],"observed_uv_pixels":[553.7,578.6],"information_weight":0.9},
+    {"landmark_id":"radiator-tip","target_xyz_metres":[0.2,-0.6,1.2],"observed_uv_pixels":[526.2,469.2],"information_weight":0.7},
+    {"landmark_id":"sensor-boom-tip","target_xyz_metres":[-0.3,0.4,-1.0],"observed_uv_pixels":[485.4,547.5],"information_weight":0.8}
+  ]
+}
