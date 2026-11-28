@@ -1346,6 +1346,39 @@ pub(crate) mod tests {
         })
     }
 
+    pub(crate) fn bound_assessment_for_census() -> (
+        ClaimSpecificationV0_1,
+        DecisionContextV0_1,
+        ClaimObligationEvidenceBindingAssessmentV0_1,
+    ) {
+        let (
+            raw,
+            spec,
+            context,
+            owner_cut,
+            admissions,
+            mapping_entries,
+            mapping_receipt,
+            source_receipts,
+        ) = build_case();
+        let raw_sha = sha256(&raw);
+        let input = ClaimObligationEvidenceBindingInputV0_1 {
+            schema: CLAIM_OBLIGATION_EVIDENCE_BINDING_SCHEMA_V0_1.to_owned(),
+            raw_claim_specification_payload: &raw,
+            expected_raw_claim_specification_sha256: &raw_sha,
+            claim_specification: &spec,
+            decision_context: &context,
+            requirement_profile: RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
+            owner_evidence_cut: &owner_cut,
+            required_evidence_admissions: &admissions,
+            mapping_entries: &mapping_entries,
+            mapping_receipt: Some(&mapping_receipt),
+            source_receipts: &source_receipts,
+        };
+        let assessment = bind_claim_obligation_evidence_v0_1(input);
+        (spec, context, assessment)
+    }
+
     #[test]
     fn binds_every_required_evidence_class_to_known_authorized_source_records() {
         let (raw, spec, context, owner_cut, admissions, entries, receipt, source_receipts) =

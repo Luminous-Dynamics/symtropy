@@ -10,6 +10,7 @@ on:
       - research/aero-obligation-evidence-binding-v0.1
       - research/aero-observer-temporal-obligations-v0.1
       - research/aero-defeater-resolution-v0.1
+      - research/aero-claim-obligation-census-v0.1
     paths:
       - .github/workflows/aero-independent-assurance-benchmark.yml
       - crates/domains/symtropy-aero-material-qual/**
@@ -52,6 +53,8 @@ jobs:
         run: python tools/aero/validate_claim_authority_observer_temporal_binding.py
       - name: Validate advisory assumption and exclusion defeaters
         run: python tools/aero/validate_claim_defeater_resolution.py
+      - name: Validate read-only claim obligation census
+        run: python tools/aero/validate_claim_obligation_census.py
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
         with:

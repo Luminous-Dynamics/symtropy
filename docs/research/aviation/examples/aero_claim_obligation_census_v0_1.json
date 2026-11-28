@@ -1,0 +1,240 @@
+{
+  "schema": "AeroClaimObligationCensusV0_1",
+  "status": "SYNTHETIC_CENSUS_CONTRACT_FIXTURE_NOT_RUST_OUTPUT_OR_ENGINEERING_EVIDENCE",
+  "claim_ceiling": "OBLIGATION_COVERAGE_INVENTORY_ONLY_NO_CLAIM_DECISION_OR_PHYSICAL_AUTHORITY",
+  "claim_id": "aero:claim:wing-panel-strength-001",
+  "subject_ref": "part:wing-panel-synthetic-001",
+  "configuration_ref": "configuration:wing-r17-synthetic",
+  "decision_context_sha256": "3d1e026c1c12750787bf22230f986db34a8f98034b1b02f61e11fba3ac47d5b9",
+  "claim_specification_semantic_sha256": "f285772a5a87cb958799a78ee0150a51afd41079153c23ec4ebdf56c0b1d8095",
+  "obligation_profile_sha256": "cdbaf5a44783de557a59e7b9b64ae77fe5b020c418459e10f0eefb662371fb60",
+  "obligation_manifest_sha256": "7c9567afddc06889183ad31428c61ab4114917e571568c2fb2c63a34fe016ea0",
+  "disposition": "MANDATORY_OBLIGATIONS_BOUND",
+  "rows": [
+    {
+      "obligation_id": "assumption-defeater:assumption:synthetic-boundary-conditions",
+      "kind": "DEFEATER_RESOLUTION",
+      "mandatory": false,
+      "hard_gate": false,
+      "requirement_source_ref": "claim-spec:/assumptions/assumption:synthetic-boundary-conditions",
+      "scoped_subject_ref": "part:wing-panel-synthetic-001",
+      "disposition": "ADVISORY_ONLY",
+      "contributing_adapters": [
+        "claim_defeater_resolution"
+      ],
+      "contribution_count": 1,
+      "advisory_defeater_disposition": "ALL_REVIEWED",
+      "reason_codes": []
+    },
+    {
+      "obligation_id": "claim-identity",
+      "kind": "CLAIM_IDENTITY",
+      "mandatory": true,
+      "hard_gate": true,
+      "requirement_source_ref": "claim-spec:/claim_id+subject_ref+configuration_ref",
+      "scoped_subject_ref": "part:wing-panel-synthetic-001",
+      "disposition": "BOUND",
+      "contributing_adapters": [
+        "claim_authority_observer_temporal"
+      ],
+      "contribution_count": 1,
+      "advisory_defeater_disposition": null,
+      "reason_codes": []
+    },
+    {
+      "obligation_id": "dependency-observation",
+      "kind": "DEPENDENCY_OBSERVATION",
+      "mandatory": true,
+      "hard_gate": true,
+      "requirement_source_ref": "claim-spec:/subject_ref+configuration_ref+validity",
+      "scoped_subject_ref": "part:wing-panel-synthetic-001",
+      "disposition": "BOUND",
+      "contributing_adapters": [
+        "claim_authority_observer_temporal"
+      ],
+      "contribution_count": 1,
+      "advisory_defeater_disposition": null,
+      "reason_codes": []
+    },
+    {
+      "obligation_id": "evidence-integrity:evidence-class:material-characterization",
+      "kind": "EVIDENCE_INTEGRITY",
+      "mandatory": true,
+      "hard_gate": true,
+      "requirement_source_ref": "claim-spec:/required_evidence_classes/evidence-class:material-characterization",
+      "scoped_subject_ref": "part:wing-panel-synthetic-001",
+      "disposition": "BOUND",
+      "contributing_adapters": [
+        "claim_obligation_evidence_binding"
+      ],
+      "contribution_count": 1,
+      "advisory_defeater_disposition": null,
+      "reason_codes": []
+    },
+    {
+      "obligation_id": "evidence-integrity:evidence-class:model-validation",
+      "kind": "EVIDENCE_INTEGRITY",
+      "mandatory": true,
+      "hard_gate": true,
+      "requirement_source_ref": "claim-spec:/required_evidence_classes/evidence-class:model-validation",
+      "scoped_subject_ref": "part:wing-panel-synthetic-001",
+      "disposition": "BOUND",
+      "contributing_adapters": [
+        "claim_obligation_evidence_binding"
+      ],
+      "contribution_count": 1,
+      "advisory_defeater_disposition": null,
+      "reason_codes": []
+    },
+    {
+      "obligation_id": "evidence-integrity:evidence-class:structural-test",
+      "kind": "EVIDENCE_INTEGRITY",
+      "mandatory": true,
+      "hard_gate": true,
+      "requirement_source_ref": "claim-spec:/required_evidence_classes/evidence-class:structural-test",
+      "scoped_subject_ref": "part:wing-panel-synthetic-001",
+      "disposition": "BOUND",
+      "contributing_adapters": [
+        "claim_obligation_evidence_binding"
+      ],
+      "contribution_count": 1,
+      "advisory_defeater_disposition": null,
+      "reason_codes": []
+    },
+    {
+      "obligation_id": "exclusion-defeater:exclusion:damage-growth",
+      "kind": "DEFEATER_RESOLUTION",
+      "mandatory": false,
+      "hard_gate": false,
+      "requirement_source_ref": "claim-spec:/exclusions/exclusion:damage-growth",
+      "scoped_subject_ref": "part:wing-panel-synthetic-001",
+      "disposition": "ADVISORY_ONLY",
+      "contributing_adapters": [
+        "claim_defeater_resolution"
+      ],
+      "contribution_count": 1,
+      "advisory_defeater_disposition": "ALL_REVIEWED",
+      "reason_codes": []
+    },
+    {
+      "obligation_id": "model-applicability",
+      "kind": "MODEL_APPLICABILITY",
+      "mandatory": true,
+      "hard_gate": true,
+      "requirement_source_ref": "claim-spec:/operating_envelope_ref+intended_use_ref",
+      "scoped_subject_ref": "part:wing-panel-synthetic-001",
+      "disposition": "BOUND",
+      "contributing_adapters": [
+        "claim_model_applicability"
+      ],
+      "contribution_count": 1,
+      "advisory_defeater_disposition": null,
+      "reason_codes": []
+    },
+    {
+      "obligation_id": "model-credibility:stratum:limit-load",
+      "kind": "MODEL_CREDIBILITY",
+      "mandatory": true,
+      "hard_gate": true,
+      "requirement_source_ref": "claim-spec:/population/required_strata/stratum:limit-load",
+      "scoped_subject_ref": "population:wing-panel-candidates-synthetic|dimension:load-case|level:limit-load",
+      "disposition": "BOUND",
+      "contributing_adapters": [
+        "claim_model_metric_strata"
+      ],
+      "contribution_count": 1,
+      "advisory_defeater_disposition": null,
+      "reason_codes": []
+    },
+    {
+      "obligation_id": "model-credibility:stratum:temperature-ambient",
+      "kind": "MODEL_CREDIBILITY",
+      "mandatory": true,
+      "hard_gate": true,
+      "requirement_source_ref": "claim-spec:/population/required_strata/stratum:temperature-ambient",
+      "scoped_subject_ref": "population:wing-panel-candidates-synthetic|dimension:temperature|level:ambient",
+      "disposition": "BOUND",
+      "contributing_adapters": [
+        "claim_model_metric_strata"
+      ],
+      "contribution_count": 1,
+      "advisory_defeater_disposition": null,
+      "reason_codes": []
+    },
+    {
+      "obligation_id": "model-uncertainty",
+      "kind": "MODEL_CREDIBILITY",
+      "mandatory": true,
+      "hard_gate": true,
+      "requirement_source_ref": "claim-spec:/uncertainty/treatment+method_ref:method:synthetic-upper-bound-v1",
+      "scoped_subject_ref": "part:wing-panel-synthetic-001",
+      "disposition": "BOUND",
+      "contributing_adapters": [
+        "claim_model_uncertainty"
+      ],
+      "contribution_count": 1,
+      "advisory_defeater_disposition": null,
+      "reason_codes": []
+    },
+    {
+      "obligation_id": "producer-authority",
+      "kind": "PRODUCER_AUTHORITY",
+      "mandatory": true,
+      "hard_gate": true,
+      "requirement_source_ref": "claim-spec:/acceptance_authority_role_ref",
+      "scoped_subject_ref": "part:wing-panel-synthetic-001",
+      "disposition": "BOUND",
+      "contributing_adapters": [
+        "claim_authority_observer_temporal"
+      ],
+      "contribution_count": 1,
+      "advisory_defeater_disposition": null,
+      "reason_codes": []
+    },
+    {
+      "obligation_id": "semantic-validity",
+      "kind": "SEMANTIC_VALIDITY",
+      "mandatory": true,
+      "hard_gate": true,
+      "requirement_source_ref": "claim-spec:/measurand+predicate+population+intended_use_ref",
+      "scoped_subject_ref": "part:wing-panel-synthetic-001",
+      "disposition": "BOUND",
+      "contributing_adapters": [
+        "claim_authority_observer_temporal"
+      ],
+      "contribution_count": 1,
+      "advisory_defeater_disposition": null,
+      "reason_codes": []
+    },
+    {
+      "obligation_id": "temporal-knowledge",
+      "kind": "TEMPORAL_KNOWLEDGE",
+      "mandatory": true,
+      "hard_gate": true,
+      "requirement_source_ref": "claim-spec:/validity",
+      "scoped_subject_ref": "part:wing-panel-synthetic-001",
+      "disposition": "BOUND",
+      "contributing_adapters": [
+        "claim_authority_observer_temporal"
+      ],
+      "contribution_count": 1,
+      "advisory_defeater_disposition": null,
+      "reason_codes": []
+    }
+  ],
+  "unassessed_mandatory_obligation_ids": [],
+  "open_advisory_defeater_ids": [],
+  "all_derived_obligations_accounted_for": true,
+  "mandatory_obligation_coverage_complete": true,
+  "evidence_adapter_disposition": "BOUND",
+  "model_adapter_disposition": "BOUND",
+  "advisory_adapter_disposition": "ALL_REVIEWED",
+  "advisory_adapter_reason_codes": [],
+  "claim_gate_parity_verified": false,
+  "complete_claim_assurance_state": false,
+  "assurance_state_mutated": false,
+  "physical_truth_established": false,
+  "engineering_acceptance_granted": false,
+  "physical_work_authorized": false,
+  "reason_codes": []
+}

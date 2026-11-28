@@ -616,7 +616,7 @@ pub fn bind_claim_authority_observer_temporal_v0_1(
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::claim_obligation_evidence_binding_v0_1::tests::build_case as build_evidence_case;
 
@@ -765,6 +765,10 @@ mod tests {
                 },
             )
         }
+    }
+
+    pub(crate) fn bound_assessment_for_census() -> ClaimAuthorityObserverTemporalBindingAssessmentV0_1 {
+        build_case().evaluate()
     }
 
     #[test]
