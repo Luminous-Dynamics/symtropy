@@ -13,7 +13,7 @@ For a matched traction-motor application, which candidate delivers required usef
 
 Use accepted useful shaft energy delivered at the motor shaft (MWh) under a preregistered mission and application contract. A candidate must meet the declared minimum service quantity. The comparison freezes application contract, system boundary, allocation method, geography, electricity scenario, and optimization budget.
 
-The v0.1 record model normalizes impacts and virgin-element flows by measured service. Physical measurement is required for service; production/physical evidence is required for material streams. Environmental impact factors may be published or modelled, with method and dataset identity retained.
+The v0.1 record model normalizes impacts and virgin-element flows by measured service. Physical measurement is required for service; production/physical evidence is required for material streams. Environmental impact factors may be published or modelled, with method and dataset identity retained. Its impact screen is limited to greenhouse-gas emissions (kg CO2e) and primary energy (MJ) across six stages. It is not a complete life-cycle impact assessment: water use, mineral/resource depletion, toxicity, land use, human health, ecosystem damage and social/economic indicators are out of scope.
 
 ## Inventory rules
 
