@@ -253,10 +253,10 @@ if not scorecard.get("dimensions") or "paired_P_F_A_M_main_effects_and_interacti
     fail("scorecard must retain component effects and interactions")
 
 targets = data.get("competitive_targets", [])
-if len(targets) != 11:
-    fail("expected eleven separate, prospective competitive target families")
+if len(targets) != 12:
+    fail("expected twelve separate, prospective competitive target families")
 target_ids = [target.get("id") for target in targets]
-if len(set(target_ids)) != 11:
+if len(set(target_ids)) != 12:
     fail("competitive target IDs must be unique")
 for target in targets:
     if target.get("status") != "prospective_only":
@@ -281,6 +281,11 @@ if actspace_target.get("current_anchor_pct") != 74 or actspace_target.get("targe
 roam_target = next((t for t in targets if t.get("id") == "ROAM-STRICT-001"), None)
 if not roam_target or "corroboration coverage must not fall to game the conditional error" not in roam_target["safeguards"]:
     fail("ROAM conditional error target must protect corroboration coverage")
+split_geometry = next((t for t in targets if t.get("id") == "SPLIT-GEOMETRY-001"), None)
+if not split_geometry or split_geometry.get("current_anchor_value") != 0.46 or split_geometry.get("target_value_max") != 0.35:
+    fail("SPLIT geometry target must bind the 0.46 m metric baseline and a stricter prospective bound")
+if not any("tail error" in s and "unobservable cases" in s for s in split_geometry["safeguards"]):
+    fail("SPLIT geometry target must prevent median-only / observability gaming")
 split_efficiency = next((t for t in targets if t.get("id") == "SPLIT-EFFICIENCY-001"), None)
 if not split_efficiency or split_efficiency.get("current_anchor_pct") != 75.9:
     fail("SPLIT efficiency comparator must bind the reported matched-analysis accuracy")
