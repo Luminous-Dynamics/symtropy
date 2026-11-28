@@ -1,0 +1,428 @@
+{
+  "schema_version": 1,
+  "benchmark_id": "spacecraft-sequential-evsi-v0.1",
+  "rights_record_id": "synthetic-fixture-no-external-data",
+  "episodes": [
+    {
+      "episode_id": "adaptive-follow-up-after-uncertain",
+      "current_evidence_dependencies": [
+        "camera",
+        "clock-main"
+      ],
+      "hypotheses": [
+        {
+          "hypothesis_id": "nominal",
+          "prior_probability_ppm": 900000
+        },
+        {
+          "hypothesis_id": "fault",
+          "prior_probability_ppm": 100000
+        }
+      ],
+      "actions": [
+        {
+          "action_id": "CONTINUE",
+          "loss_by_hypothesis_milliunits": {
+            "nominal": 0,
+            "fault": 1000
+          }
+        },
+        {
+          "action_id": "HOLD",
+          "loss_by_hypothesis_milliunits": {
+            "nominal": 100,
+            "fault": 0
+          }
+        }
+      ],
+      "root_models": [
+        {
+          "proposal_id": "root-camera",
+          "observation_model_id": "model-root-camera-r1",
+          "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "dependencies": [
+            "camera",
+            "clock-main"
+          ],
+          "expected_latency_ms": 10,
+          "expected_energy_mj": 2,
+          "decision_cost_milliunits": 1,
+          "outcome_likelihoods": {
+            "clear": {
+              "nominal": 900000,
+              "fault": 200000
+            },
+            "uncertain": {
+              "nominal": 100000,
+              "fault": 800000
+            }
+          }
+        }
+      ],
+      "follow_up_models_by_root_outcome": {
+        "clear": [],
+        "uncertain": [
+          {
+            "proposal_id": "independent-range",
+            "observation_model_id": "model-independent-range-r1",
+            "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "dependencies": [
+              "range-head",
+              "independent-clock"
+            ],
+            "expected_latency_ms": 20,
+            "expected_energy_mj": 5,
+            "decision_cost_milliunits": 2,
+            "outcome_likelihoods": {
+              "range-fault": {
+                "nominal": 10000,
+                "fault": 950000
+              },
+              "range-clear": {
+                "nominal": 990000,
+                "fault": 50000
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "episode_id": "root-only-stop-when-sufficient",
+      "current_evidence_dependencies": [
+        "camera",
+        "clock-main"
+      ],
+      "hypotheses": [
+        {
+          "hypothesis_id": "nominal",
+          "prior_probability_ppm": 900000
+        },
+        {
+          "hypothesis_id": "fault",
+          "prior_probability_ppm": 100000
+        }
+      ],
+      "actions": [
+        {
+          "action_id": "CONTINUE",
+          "loss_by_hypothesis_milliunits": {
+            "nominal": 0,
+            "fault": 1000
+          }
+        },
+        {
+          "action_id": "HOLD",
+          "loss_by_hypothesis_milliunits": {
+            "nominal": 100,
+            "fault": 0
+          }
+        }
+      ],
+      "root_models": [
+        {
+          "proposal_id": "root-camera",
+          "observation_model_id": "model-root-camera-r1",
+          "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "dependencies": [
+            "camera",
+            "clock-main"
+          ],
+          "expected_latency_ms": 10,
+          "expected_energy_mj": 2,
+          "decision_cost_milliunits": 1,
+          "outcome_likelihoods": {
+            "clear": {
+              "nominal": 900000,
+              "fault": 200000
+            },
+            "uncertain": {
+              "nominal": 100000,
+              "fault": 800000
+            }
+          }
+        }
+      ],
+      "follow_up_models_by_root_outcome": {
+        "clear": [],
+        "uncertain": [
+          {
+            "proposal_id": "independent-range",
+            "observation_model_id": "model-independent-range-r1",
+            "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "dependencies": [
+              "range-head",
+              "independent-clock"
+            ],
+            "expected_latency_ms": 20,
+            "expected_energy_mj": 5,
+            "decision_cost_milliunits": 2,
+            "outcome_likelihoods": {
+              "range-fault": {
+                "nominal": 10000,
+                "fault": 950000
+              },
+              "range-clear": {
+                "nominal": 990000,
+                "fault": 50000
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "episode_id": "deadline-miss-on-follow-up-path",
+      "current_evidence_dependencies": [
+        "camera",
+        "clock-main"
+      ],
+      "hypotheses": [
+        {
+          "hypothesis_id": "nominal",
+          "prior_probability_ppm": 900000
+        },
+        {
+          "hypothesis_id": "fault",
+          "prior_probability_ppm": 100000
+        }
+      ],
+      "actions": [
+        {
+          "action_id": "CONTINUE",
+          "loss_by_hypothesis_milliunits": {
+            "nominal": 0,
+            "fault": 1000
+          }
+        },
+        {
+          "action_id": "HOLD",
+          "loss_by_hypothesis_milliunits": {
+            "nominal": 100,
+            "fault": 0
+          }
+        }
+      ],
+      "root_models": [
+        {
+          "proposal_id": "root-camera",
+          "observation_model_id": "model-root-camera-r1",
+          "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "dependencies": [
+            "camera",
+            "clock-main"
+          ],
+          "expected_latency_ms": 10,
+          "expected_energy_mj": 2,
+          "decision_cost_milliunits": 1,
+          "outcome_likelihoods": {
+            "clear": {
+              "nominal": 900000,
+              "fault": 200000
+            },
+            "uncertain": {
+              "nominal": 100000,
+              "fault": 800000
+            }
+          }
+        }
+      ],
+      "follow_up_models_by_root_outcome": {
+        "clear": [],
+        "uncertain": [
+          {
+            "proposal_id": "independent-range",
+            "observation_model_id": "model-independent-range-r1",
+            "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "dependencies": [
+              "range-head",
+              "independent-clock"
+            ],
+            "expected_latency_ms": 20,
+            "expected_energy_mj": 5,
+            "decision_cost_milliunits": 2,
+            "outcome_likelihoods": {
+              "range-fault": {
+                "nominal": 10000,
+                "fault": 950000
+              },
+              "range-clear": {
+                "nominal": 990000,
+                "fault": 50000
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "episode_id": "shared-dependency-follow-up",
+      "current_evidence_dependencies": [
+        "camera",
+        "clock-main"
+      ],
+      "hypotheses": [
+        {
+          "hypothesis_id": "nominal",
+          "prior_probability_ppm": 900000
+        },
+        {
+          "hypothesis_id": "fault",
+          "prior_probability_ppm": 100000
+        }
+      ],
+      "actions": [
+        {
+          "action_id": "CONTINUE",
+          "loss_by_hypothesis_milliunits": {
+            "nominal": 0,
+            "fault": 1000
+          }
+        },
+        {
+          "action_id": "HOLD",
+          "loss_by_hypothesis_milliunits": {
+            "nominal": 100,
+            "fault": 0
+          }
+        }
+      ],
+      "root_models": [
+        {
+          "proposal_id": "root-camera",
+          "observation_model_id": "model-root-camera-r1",
+          "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "dependencies": [
+            "camera",
+            "clock-main"
+          ],
+          "expected_latency_ms": 10,
+          "expected_energy_mj": 2,
+          "decision_cost_milliunits": 1,
+          "outcome_likelihoods": {
+            "clear": {
+              "nominal": 900000,
+              "fault": 200000
+            },
+            "uncertain": {
+              "nominal": 100000,
+              "fault": 800000
+            }
+          }
+        }
+      ],
+      "follow_up_models_by_root_outcome": {
+        "clear": [],
+        "uncertain": [
+          {
+            "proposal_id": "independent-range",
+            "observation_model_id": "model-independent-range-r1",
+            "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "dependencies": [
+              "camera",
+              "clock-main",
+              "range-head"
+            ],
+            "expected_latency_ms": 20,
+            "expected_energy_mj": 5,
+            "decision_cost_milliunits": 2,
+            "outcome_likelihoods": {
+              "range-fault": {
+                "nominal": 10000,
+                "fault": 950000
+              },
+              "range-clear": {
+                "nominal": 990000,
+                "fault": 50000
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "episode_id": "suboptimal-terminal-action",
+      "current_evidence_dependencies": [
+        "camera",
+        "clock-main"
+      ],
+      "hypotheses": [
+        {
+          "hypothesis_id": "nominal",
+          "prior_probability_ppm": 900000
+        },
+        {
+          "hypothesis_id": "fault",
+          "prior_probability_ppm": 100000
+        }
+      ],
+      "actions": [
+        {
+          "action_id": "CONTINUE",
+          "loss_by_hypothesis_milliunits": {
+            "nominal": 0,
+            "fault": 1000
+          }
+        },
+        {
+          "action_id": "HOLD",
+          "loss_by_hypothesis_milliunits": {
+            "nominal": 100,
+            "fault": 0
+          }
+        }
+      ],
+      "root_models": [
+        {
+          "proposal_id": "root-camera",
+          "observation_model_id": "model-root-camera-r1",
+          "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "dependencies": [
+            "camera",
+            "clock-main"
+          ],
+          "expected_latency_ms": 10,
+          "expected_energy_mj": 2,
+          "decision_cost_milliunits": 1,
+          "outcome_likelihoods": {
+            "clear": {
+              "nominal": 900000,
+              "fault": 200000
+            },
+            "uncertain": {
+              "nominal": 100000,
+              "fault": 800000
+            }
+          }
+        }
+      ],
+      "follow_up_models_by_root_outcome": {
+        "clear": [],
+        "uncertain": [
+          {
+            "proposal_id": "independent-range",
+            "observation_model_id": "model-independent-range-r1",
+            "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "dependencies": [
+              "range-head",
+              "independent-clock"
+            ],
+            "expected_latency_ms": 20,
+            "expected_energy_mj": 5,
+            "decision_cost_milliunits": 2,
+            "outcome_likelihoods": {
+              "range-fault": {
+                "nominal": 10000,
+                "fault": 950000
+              },
+              "range-clear": {
+                "nominal": 990000,
+                "fault": 50000
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
