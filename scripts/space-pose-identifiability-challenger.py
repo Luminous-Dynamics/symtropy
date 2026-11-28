@@ -70,6 +70,23 @@ def compatible(branch: dict, thresholds: dict) -> bool:
 
 
 def validate_episode(candidate: dict, evaluator: dict, thresholds: dict) -> None:
+    mode_ids = [row["mode_id"] for row in candidate["modes"]]
+    require(len(mode_ids) == len(set(mode_ids)), "candidate mode IDs duplicated")
+    decision = candidate["decision"]
+    if decision == "SINGLE_POSE":
+        require(len(candidate["modes"]) == 1
+                and candidate["selected_mode_id"] == candidate["modes"][0]["mode_id"],
+                "SINGLE_POSE requires exactly one selected mode")
+    elif decision == "AMBIGUITY_SET":
+        require(len(candidate["modes"]) >= 2 and candidate["selected_mode_id"] is None,
+                "AMBIGUITY_SET requires at least two modes and no selected mode")
+    elif decision == "ABSTAIN":
+        require(not candidate["modes"] and candidate["selected_mode_id"] is None,
+                "ABSTAIN requires no modes and no selected mode")
+    else:
+        raise ValueError("unknown candidate decision")
+    for mode in candidate["modes"]:
+        validate_pose(mode["pose"], mode["mode_id"])
     for key in ("episode_id", "frame_id", "source_bundle_sha256", "target_geometry_revision",
                 "calibration_revision", "clock_profile_sha256", "measurement_model_revision"):
         require(candidate[key] == evaluator[key], f"{candidate['episode_id']}: {key} mismatch")
