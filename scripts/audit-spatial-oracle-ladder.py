@@ -264,8 +264,14 @@ for target in targets:
     if not target.get("conditions") or not target.get("safeguards"):
         fail(f"{target.get('id')}: targets need matched-protocol conditions and anti-gaming safeguards")
 actspace_target = next((t for t in targets if t.get("id") == "ACTSPACE-ACTIVE-001"), None)
-if not actspace_target or "selective risk at equal coverage must improve over strongest baseline" not in actspace_target["safeguards"]:
-    fail("ActSpace target must qualify evidence-conditioned selective risk, not accuracy alone")
+if not actspace_target or not any("correct rejection on masked-unanswerable questions >= 80%" in item for item in actspace_target["safeguards"]):
+    fail("ActSpace target must require evidence-conditioned rejection on unanswerable questions")
+if not any("answer coverage on answerable questions >= 80%" in item for item in actspace_target["safeguards"]):
+    fail("ActSpace target must preserve answer coverage while improving abstention")
+if not any("knowingly unsupported guesses <= 2%" in item for item in actspace_target["safeguards"]):
+    fail("ActSpace target must directly bound guesses after admitting decisive evidence was not seen")
+if not any("AR" in item and "Sel" in item and "Rej" in item for item in actspace_target["safeguards"]):
+    fail("ActSpace target must report answer rate, selective accuracy and rejection separately")
 roam_target = next((t for t in targets if t.get("id") == "ROAM-STRICT-001"), None)
 if not roam_target or "corroboration coverage must not fall to game the conditional error" not in roam_target["safeguards"]:
     fail("ROAM conditional error target must protect corroboration coverage")
