@@ -309,7 +309,8 @@
         "required": [
           "name",
           "tasks",
-          "reported_metrics"
+          "reported_metrics",
+          "answer_task_completion_gap_pp"
         ],
         "properties": {
           "name": {
@@ -353,6 +354,11 @@
                 "maximum": 100
               }
             }
+          },
+          "answer_task_completion_gap_pp": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
           }
         }
       }
