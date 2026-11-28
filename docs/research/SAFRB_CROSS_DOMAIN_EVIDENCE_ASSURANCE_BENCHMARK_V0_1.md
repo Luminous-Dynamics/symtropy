@@ -109,6 +109,23 @@ The verifier must reject:
 
 Historical as-of verification may accept a superseded checkpoint only when it is proven to be the correct checkpoint for that historical cutoff. It must not accept it as current.
 
+### 4.2 Transparency-log pattern and anti-equivocation
+
+RFC 9162 Certificate Transparency provides a mature pattern worth adapting: signed tree heads bind a timestamp, tree size and Merkle root; inclusion proofs bind an event to a published tree; consistency proofs establish that a later tree extends an earlier one without rewriting its prefix. SAFRB/Mycelix should reuse these proof shapes and audit properties rather than inventing a bespoke Merkle protocol.
+
+For an issuer revocation log, a signed checkpoint should bind at least issuer DID, namespace/list ID, monotonic tree size or sequence, root digest, timestamp, protocol version and signing-key identity. Each revocation/suspension/reinstatement transition should have an inclusion proof. A consumer retaining checkpoint n should verify a consistency proof to checkpoint n+1 (or a later checkpoint) before treating the newer state as an append-only continuation.
+
+A Merkle consistency proof does not by itself prevent a malicious issuer from showing different signed roots to different consumers. Add independent monitors/witnesses that exchange signed checkpoint observations (gossip), compare same-issuer/same-sequence roots and publish equivocation evidence. The decision verifier should distinguish:
+- **inclusion:** this transition is committed under this checkpoint root;
+- **consistency:** this checkpoint extends a previously trusted checkpoint;
+- **freshness:** this checkpoint is recent enough for the decision cutoff;
+- **coverage:** this checkpoint's declared namespace includes the queried credential;
+- **non-equivocation:** no conflicting checkpoint view is known within the declared witness model.
+
+Do not claim global non-equivocation from a single witness or a single DHT query. If witness coverage, freshness or consistency cannot be established, return `INDETERMINATE`/`UNSUPPORTED`, not `Active` or `QUALIFIED`.
+
+The checkpoint publication service should declare a maximum merge/propagation delay analogous to CT's MMD. Benchmark publication-to-observation latency, consistency-proof verification cost, witness convergence, split-view detection latency and stale-checkpoint rejection. This adapts RFC 9162's append-only transparency properties to issuer-scoped revocation; it does not make a revocation log globally complete or prove legal issuer authority.
+
 ## 5. Typed decision dispositions
 
 Keep decision assurance separate from physical optimization status.
@@ -236,6 +253,7 @@ A successful synthetic benchmark qualifies only the declared synthetic profile. 
 - OpenTelemetry, [Semantic conventions for events](https://opentelemetry.io/docs/specs/semconv/general/events/).
 - Cedar, [Authorization semantics](https://docs.cedarpolicy.com/auth/authorization.html) and [policy validation](https://docs.cedarpolicy.com/validation.html).
 - SLSA, [Build provenance specification](https://slsa.dev/spec/v1.2/provenance).
+- IETF, [RFC 9162: Certificate Transparency Version 2.0](https://www.rfc-editor.org/rfc/rfc9162.html).
 
 ---
 
