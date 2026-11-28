@@ -1,0 +1,2066 @@
+{
+  "schema_version": "0.1.0",
+  "fixture_id": "ROOM-ORACLE-MINI-001",
+  "classification": "public_development_only_not_blind",
+  "purpose": "Test intervention-axis isolation and same-prefix/budget identity; no model is executed and no benchmark score is produced.",
+  "fixed_episode_identity": {
+    "episode_id": "ROOM-ORACLE-MINI-001",
+    "scenario_family": "synthetic_two-object_metric-frame-association",
+    "query": "Which candidate-local object is farther east in the declared world frame?",
+    "query_digest_sha256": "662e3bfb967454f2fa52d3f8a0870d254f9bd5f3abef2da6804a8943d3c51205",
+    "decision_policy_digest_sha256": "cc1c6b0a523fb750e22884519406c4b6a18b5be532a6308d888037f6e85a8fd9",
+    "reasoner_model_digest": "NOT_EXECUTED",
+    "reasoner_config_digest": "3eb1be1ea7e3c75201b325be090bc46386f5b0b78c479f054e65b393693209dd",
+    "observation_prefix_digest_sha256": "04d718fbe5f6781d61b2fe360f1cae85ae480a6c5feebd416ad47108d5679512",
+    "observation_ids": [
+      "obs-0001",
+      "obs-0002"
+    ],
+    "decision_cutoff_ms": 2000,
+    "action_budget": {
+      "observations": 2,
+      "view_actions": 0
+    },
+    "compute_budget": {
+      "model_calls": 0,
+      "tool_calls": 0,
+      "reasoning_tokens": 0
+    },
+    "fixture_execution_status": "NOT_EXECUTED"
+  },
+  "evaluator_truth_file": "room-oracle-mini-001.evaluator-truth.json",
+  "evaluator_truth_sha256": "08640e7f5e7939da3ed09ffc9575bc3913fa000dfd6b46fa5d7b91b2bf8b487c",
+  "axis_semantics": {
+    "P": "1 substitutes only metric measurement values for existing detection IDs.",
+    "F": "1 substitutes only the directed frame/calibration artifact.",
+    "A": "1 substitutes only detection-to-candidate-local-entity correspondence links.",
+    "M": "1 changes only the map reducer; both M states receive the same digest-bound upstream bundle for each fixed P/F/A combination."
+  },
+  "condition_count": 16,
+  "conditions": [
+    {
+      "condition_id": "ROOM-ORACLE-MINI-001-P0F0A0M0",
+      "factorial_code": "0000",
+      "levels": {
+        "P": 0,
+        "F": 0,
+        "A": 0,
+        "M": 0
+      },
+      "episode_identity": {
+        "episode_id": "ROOM-ORACLE-MINI-001",
+        "scenario_family": "synthetic_two-object_metric-frame-association",
+        "query": "Which candidate-local object is farther east in the declared world frame?",
+        "query_digest_sha256": "662e3bfb967454f2fa52d3f8a0870d254f9bd5f3abef2da6804a8943d3c51205",
+        "decision_policy_digest_sha256": "cc1c6b0a523fb750e22884519406c4b6a18b5be532a6308d888037f6e85a8fd9",
+        "reasoner_model_digest": "NOT_EXECUTED",
+        "reasoner_config_digest": "3eb1be1ea7e3c75201b325be090bc46386f5b0b78c479f054e65b393693209dd",
+        "observation_prefix_digest_sha256": "04d718fbe5f6781d61b2fe360f1cae85ae480a6c5feebd416ad47108d5679512",
+        "observation_ids": [
+          "obs-0001",
+          "obs-0002"
+        ],
+        "decision_cutoff_ms": 2000,
+        "action_budget": {
+          "observations": 2,
+          "view_actions": 0
+        },
+        "compute_budget": {
+          "model_calls": 0,
+          "tool_calls": 0,
+          "reasoning_tokens": 0
+        },
+        "fixture_execution_status": "NOT_EXECUTED"
+      },
+      "candidate_visible_upstream_bundle": {
+        "raw_observations": [
+          {
+            "observation_id": "obs-0001",
+            "capture_time_ms": 1000,
+            "frame_id": "camera-local",
+            "detections": [
+              {
+                "detection_id": "det-0001"
+              },
+              {
+                "detection_id": "det-0002"
+              }
+            ]
+          },
+          {
+            "observation_id": "obs-0002",
+            "capture_time_ms": 1500,
+            "frame_id": "camera-local",
+            "detections": [
+              {
+                "detection_id": "det-0001"
+              },
+              {
+                "detection_id": "det-0002"
+              }
+            ]
+          }
+        ],
+        "metric_measurements": [
+          {
+            "detection_id": "det-0001",
+            "source_observation_id": "obs-0001",
+            "frame_id": "camera-local",
+            "xyz_m": [
+              1,
+              0,
+              2
+            ],
+            "status": "NATIVE_SYNTHETIC_ESTIMATE"
+          },
+          {
+            "detection_id": "det-0002",
+            "source_observation_id": "obs-0001",
+            "frame_id": "camera-local",
+            "xyz_m": [
+              1.4,
+              0,
+              2
+            ],
+            "status": "NATIVE_SYNTHETIC_ESTIMATE"
+          }
+        ],
+        "frame_transform": {
+          "transform_id": "transform-native-estimate-001",
+          "parent_frame_id": "world-local",
+          "child_frame_id": "camera-local",
+          "direction": "T_parent_from_child",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0.7071067811865476,
+            0.7071067811865476
+          ],
+          "calibration_status": "NATIVE_ESTIMATE",
+          "valid_from_ms": 0,
+          "valid_until_ms": 2000
+        },
+        "associations": [
+          {
+            "detection_id": "det-0001",
+            "candidate_entity_id": "hyp-002"
+          },
+          {
+            "detection_id": "det-0002",
+            "candidate_entity_id": "hyp-001"
+          }
+        ]
+      },
+      "upstream_bundle_sha256": "6c4795db19971833e2d16ab7d15e2d0634fb1f3a1df1b17892de15b44ca33c86",
+      "map_reducer": {
+        "implementation_id": "candidate-map-reducer-v0",
+        "input_bundle_sha256": "6c4795db19971833e2d16ab7d15e2d0634fb1f3a1df1b17892de15b44ca33c86",
+        "execution_status": "NOT_EXECUTED",
+        "claims_emitted": []
+      }
+    },
+    {
+      "condition_id": "ROOM-ORACLE-MINI-001-P0F0A0M1",
+      "factorial_code": "0001",
+      "levels": {
+        "P": 0,
+        "F": 0,
+        "A": 0,
+        "M": 1
+      },
+      "episode_identity": {
+        "episode_id": "ROOM-ORACLE-MINI-001",
+        "scenario_family": "synthetic_two-object_metric-frame-association",
+        "query": "Which candidate-local object is farther east in the declared world frame?",
+        "query_digest_sha256": "662e3bfb967454f2fa52d3f8a0870d254f9bd5f3abef2da6804a8943d3c51205",
+        "decision_policy_digest_sha256": "cc1c6b0a523fb750e22884519406c4b6a18b5be532a6308d888037f6e85a8fd9",
+        "reasoner_model_digest": "NOT_EXECUTED",
+        "reasoner_config_digest": "3eb1be1ea7e3c75201b325be090bc46386f5b0b78c479f054e65b393693209dd",
+        "observation_prefix_digest_sha256": "04d718fbe5f6781d61b2fe360f1cae85ae480a6c5feebd416ad47108d5679512",
+        "observation_ids": [
+          "obs-0001",
+          "obs-0002"
+        ],
+        "decision_cutoff_ms": 2000,
+        "action_budget": {
+          "observations": 2,
+          "view_actions": 0
+        },
+        "compute_budget": {
+          "model_calls": 0,
+          "tool_calls": 0,
+          "reasoning_tokens": 0
+        },
+        "fixture_execution_status": "NOT_EXECUTED"
+      },
+      "candidate_visible_upstream_bundle": {
+        "raw_observations": [
+          {
+            "observation_id": "obs-0001",
+            "capture_time_ms": 1000,
+            "frame_id": "camera-local",
+            "detections": [
+              {
+                "detection_id": "det-0001"
+              },
+              {
+                "detection_id": "det-0002"
+              }
+            ]
+          },
+          {
+            "observation_id": "obs-0002",
+            "capture_time_ms": 1500,
+            "frame_id": "camera-local",
+            "detections": [
+              {
+                "detection_id": "det-0001"
+              },
+              {
+                "detection_id": "det-0002"
+              }
+            ]
+          }
+        ],
+        "metric_measurements": [
+          {
+            "detection_id": "det-0001",
+            "source_observation_id": "obs-0001",
+            "frame_id": "camera-local",
+            "xyz_m": [
+              1,
+              0,
+              2
+            ],
+            "status": "NATIVE_SYNTHETIC_ESTIMATE"
+          },
+          {
+            "detection_id": "det-0002",
+            "source_observation_id": "obs-0001",
+            "frame_id": "camera-local",
+            "xyz_m": [
+              1.4,
+              0,
+              2
+            ],
+            "status": "NATIVE_SYNTHETIC_ESTIMATE"
+          }
+        ],
+        "frame_transform": {
+          "transform_id": "transform-native-estimate-001",
+          "parent_frame_id": "world-local",
+          "child_frame_id": "camera-local",
+          "direction": "T_parent_from_child",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0.7071067811865476,
+            0.7071067811865476
+          ],
+          "calibration_status": "NATIVE_ESTIMATE",
+          "valid_from_ms": 0,
+          "valid_until_ms": 2000
+        },
+        "associations": [
+          {
+            "detection_id": "det-0001",
+            "candidate_entity_id": "hyp-002"
+          },
+          {
+            "detection_id": "det-0002",
+            "candidate_entity_id": "hyp-001"
+          }
+        ]
+      },
+      "upstream_bundle_sha256": "6c4795db19971833e2d16ab7d15e2d0634fb1f3a1df1b17892de15b44ca33c86",
+      "map_reducer": {
+        "implementation_id": "reference-map-reducer-v0",
+        "input_bundle_sha256": "6c4795db19971833e2d16ab7d15e2d0634fb1f3a1df1b17892de15b44ca33c86",
+        "execution_status": "NOT_EXECUTED",
+        "claims_emitted": []
+      }
+    },
+    {
+      "condition_id": "ROOM-ORACLE-MINI-001-P0F0A1M0",
+      "factorial_code": "0010",
+      "levels": {
+        "P": 0,
+        "F": 0,
+        "A": 1,
+        "M": 0
+      },
+      "episode_identity": {
+        "episode_id": "ROOM-ORACLE-MINI-001",
+        "scenario_family": "synthetic_two-object_metric-frame-association",
+        "query": "Which candidate-local object is farther east in the declared world frame?",
+        "query_digest_sha256": "662e3bfb967454f2fa52d3f8a0870d254f9bd5f3abef2da6804a8943d3c51205",
+        "decision_policy_digest_sha256": "cc1c6b0a523fb750e22884519406c4b6a18b5be532a6308d888037f6e85a8fd9",
+        "reasoner_model_digest": "NOT_EXECUTED",
+        "reasoner_config_digest": "3eb1be1ea7e3c75201b325be090bc46386f5b0b78c479f054e65b393693209dd",
+        "observation_prefix_digest_sha256": "04d718fbe5f6781d61b2fe360f1cae85ae480a6c5feebd416ad47108d5679512",
+        "observation_ids": [
+          "obs-0001",
+          "obs-0002"
+        ],
+        "decision_cutoff_ms": 2000,
+        "action_budget": {
+          "observations": 2,
+          "view_actions": 0
+        },
+        "compute_budget": {
+          "model_calls": 0,
+          "tool_calls": 0,
+          "reasoning_tokens": 0
+        },
+        "fixture_execution_status": "NOT_EXECUTED"
+      },
+      "candidate_visible_upstream_bundle": {
+        "raw_observations": [
+          {
+            "observation_id": "obs-0001",
+            "capture_time_ms": 1000,
+            "frame_id": "camera-local",
+            "detections": [
+              {
+                "detection_id": "det-0001"
+              },
+              {
+                "detection_id": "det-0002"
+              }
+            ]
+          },
+          {
+            "observation_id": "obs-0002",
+            "capture_time_ms": 1500,
+            "frame_id": "camera-local",
+            "detections": [
+              {
+                "detection_id": "det-0001"
+              },
+              {
+                "detection_id": "det-0002"
+              }
+            ]
+          }
+        ],
+        "metric_measurements": [
+          {
+            "detection_id": "det-0001",
+            "source_observation_id": "obs-0001",
+            "frame_id": "camera-local",
+            "xyz_m": [
+              1,
+              0,
+              2
+            ],
+            "status": "NATIVE_SYNTHETIC_ESTIMATE"
+          },
+          {
+            "detection_id": "det-0002",
+            "source_observation_id": "obs-0001",
+            "frame_id": "camera-local",
+            "xyz_m": [
+              1.4,
+              0,
+              2
+            ],
+            "status": "NATIVE_SYNTHETIC_ESTIMATE"
+          }
+        ],
+        "frame_transform": {
+          "transform_id": "transform-native-estimate-001",
+          "parent_frame_id": "world-local",
+          "child_frame_id": "camera-local",
+          "direction": "T_parent_from_child",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0.7071067811865476,
+            0.7071067811865476
+          ],
+          "calibration_status": "NATIVE_ESTIMATE",
+          "valid_from_ms": 0,
+          "valid_until_ms": 2000
+        },
+        "associations": [
+          {
+            "detection_id": "det-0001",
+            "candidate_entity_id": "hyp-001"
+          },
+          {
+            "detection_id": "det-0002",
+            "candidate_entity_id": "hyp-002"
+          }
+        ]
+      },
+      "upstream_bundle_sha256": "e377ec4de7c96b4e516d6ee38d4b58c599da662a7660e7c18acc23e1a8c22acd",
+      "map_reducer": {
+        "implementation_id": "candidate-map-reducer-v0",
+        "input_bundle_sha256": "e377ec4de7c96b4e516d6ee38d4b58c599da662a7660e7c18acc23e1a8c22acd",
+        "execution_status": "NOT_EXECUTED",
+        "claims_emitted": []
+      }
+    },
+    {
+      "condition_id": "ROOM-ORACLE-MINI-001-P0F0A1M1",
+      "factorial_code": "0011",
+      "levels": {
+        "P": 0,
+        "F": 0,
+        "A": 1,
+        "M": 1
+      },
+      "episode_identity": {
+        "episode_id": "ROOM-ORACLE-MINI-001",
+        "scenario_family": "synthetic_two-object_metric-frame-association",
+        "query": "Which candidate-local object is farther east in the declared world frame?",
+        "query_digest_sha256": "662e3bfb967454f2fa52d3f8a0870d254f9bd5f3abef2da6804a8943d3c51205",
+        "decision_policy_digest_sha256": "cc1c6b0a523fb750e22884519406c4b6a18b5be532a6308d888037f6e85a8fd9",
+        "reasoner_model_digest": "NOT_EXECUTED",
+        "reasoner_config_digest": "3eb1be1ea7e3c75201b325be090bc46386f5b0b78c479f054e65b393693209dd",
+        "observation_prefix_digest_sha256": "04d718fbe5f6781d61b2fe360f1cae85ae480a6c5feebd416ad47108d5679512",
+        "observation_ids": [
+          "obs-0001",
+          "obs-0002"
+        ],
+        "decision_cutoff_ms": 2000,
+        "action_budget": {
+          "observations": 2,
+          "view_actions": 0
+        },
+        "compute_budget": {
+          "model_calls": 0,
+          "tool_calls": 0,
+          "reasoning_tokens": 0
+        },
+        "fixture_execution_status": "NOT_EXECUTED"
+      },
+      "candidate_visible_upstream_bundle": {
+        "raw_observations": [
+          {
+            "observation_id": "obs-0001",
+            "capture_time_ms": 1000,
+            "frame_id": "camera-local",
+            "detections": [
+              {
+                "detection_id": "det-0001"
+              },
+              {
+                "detection_id": "det-0002"
+              }
+            ]
+          },
+          {
+            "observation_id": "obs-0002",
+            "capture_time_ms": 1500,
+            "frame_id": "camera-local",
+            "detections": [
+              {
+                "detection_id": "det-0001"
+              },
+              {
+                "detection_id": "det-0002"
+              }
+            ]
+          }
+        ],
+        "metric_measurements": [
+          {
+            "detection_id": "det-0001",
+            "source_observation_id": "obs-0001",
+            "frame_id": "camera-local",
+            "xyz_m": [
+              1,
+              0,
+              2
+            ],
+            "status": "NATIVE_SYNTHETIC_ESTIMATE"
+          },
+          {
+            "detection_id": "det-0002",
+            "source_observation_id": "obs-0001",
+            "frame_id": "camera-local",
+            "xyz_m": [
+              1.4,
+              0,
+              2
+            ],
+            "status": "NATIVE_SYNTHETIC_ESTIMATE"
+          }
+        ],
+        "frame_transform": {
+          "transform_id": "transform-native-estimate-001",
+          "parent_frame_id": "world-local",
+          "child_frame_id": "camera-local",
+          "direction": "T_parent_from_child",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0.7071067811865476,
+            0.7071067811865476
+          ],
+          "calibration_status": "NATIVE_ESTIMATE",
+          "valid_from_ms": 0,
+          "valid_until_ms": 2000
+        },
+        "associations": [
+          {
+            "detection_id": "det-0001",
+            "candidate_entity_id": "hyp-001"
+          },
+          {
+            "detection_id": "det-0002",
+            "candidate_entity_id": "hyp-002"
+          }
+        ]
+      },
+      "upstream_bundle_sha256": "e377ec4de7c96b4e516d6ee38d4b58c599da662a7660e7c18acc23e1a8c22acd",
+      "map_reducer": {
+        "implementation_id": "reference-map-reducer-v0",
+        "input_bundle_sha256": "e377ec4de7c96b4e516d6ee38d4b58c599da662a7660e7c18acc23e1a8c22acd",
+        "execution_status": "NOT_EXECUTED",
+        "claims_emitted": []
+      }
+    },
+    {
+      "condition_id": "ROOM-ORACLE-MINI-001-P0F1A0M0",
+      "factorial_code": "0100",
+      "levels": {
+        "P": 0,
+        "F": 1,
+        "A": 0,
+        "M": 0
+      },
+      "episode_identity": {
+        "episode_id": "ROOM-ORACLE-MINI-001",
+        "scenario_family": "synthetic_two-object_metric-frame-association",
+        "query": "Which candidate-local object is farther east in the declared world frame?",
+        "query_digest_sha256": "662e3bfb967454f2fa52d3f8a0870d254f9bd5f3abef2da6804a8943d3c51205",
+        "decision_policy_digest_sha256": "cc1c6b0a523fb750e22884519406c4b6a18b5be532a6308d888037f6e85a8fd9",
+        "reasoner_model_digest": "NOT_EXECUTED",
+        "reasoner_config_digest": "3eb1be1ea7e3c75201b325be090bc46386f5b0b78c479f054e65b393693209dd",
+        "observation_prefix_digest_sha256": "04d718fbe5f6781d61b2fe360f1cae85ae480a6c5feebd416ad47108d5679512",
+        "observation_ids": [
+          "obs-0001",
+          "obs-0002"
+        ],
+        "decision_cutoff_ms": 2000,
+        "action_budget": {
+          "observations": 2,
+          "view_actions": 0
+        },
+        "compute_budget": {
+          "model_calls": 0,
+          "tool_calls": 0,
+          "reasoning_tokens": 0
+        },
+        "fixture_execution_status": "NOT_EXECUTED"
+      },
+      "candidate_visible_upstream_bundle": {
+        "raw_observations": [
+          {
+            "observation_id": "obs-0001",
+            "capture_time_ms": 1000,
+            "frame_id": "camera-local",
+            "detections": [
+              {
+                "detection_id": "det-0001"
+              },
+              {
+                "detection_id": "det-0002"
+              }
+            ]
+          },
+          {
+            "observation_id": "obs-0002",
+            "capture_time_ms": 1500,
+            "frame_id": "camera-local",
+            "detections": [
+              {
+                "detection_id": "det-0001"
+              },
+              {
+                "detection_id": "det-0002"
+              }
+            ]
+          }
+        ],
+        "metric_measurements": [
+          {
+            "detection_id": "det-0001",
+            "source_observation_id": "obs-0001",
+            "frame_id": "camera-local",
+            "xyz_m": [
+              1,
+              0,
+              2
+            ],
+            "status": "NATIVE_SYNTHETIC_ESTIMATE"
+          },
+          {
+            "detection_id": "det-0002",
+            "source_observation_id": "obs-0001",
+            "frame_id": "camera-local",
+            "xyz_m": [
+              1.4,
+              0,
+              2
+            ],
+            "status": "NATIVE_SYNTHETIC_ESTIMATE"
+          }
+        ],
+        "frame_transform": {
+          "transform_id": "transform-reference-001",
+          "parent_frame_id": "world-local",
+          "child_frame_id": "camera-local",
+          "direction": "T_parent_from_child",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "calibration_status": "SYNTHETIC_REFERENCE",
+          "valid_from_ms": 0,
+          "valid_until_ms": 2000
+        },
+        "associations": [
+          {
+            "detection_id": "det-0001",
+            "candidate_entity_id": "hyp-002"
+          },
+          {
+            "detection_id": "det-0002",
+            "candidate_entity_id": "hyp-001"
+          }
+        ]
+      },
+      "upstream_bundle_sha256": "3175ace12a7c7fab4d7bb5ca2c169f73702fc5fb743cf3b19e7554fdb68c4a5a",
+      "map_reducer": {
+        "implementation_id": "candidate-map-reducer-v0",
+        "input_bundle_sha256": "3175ace12a7c7fab4d7bb5ca2c169f73702fc5fb743cf3b19e7554fdb68c4a5a",
+        "execution_status": "NOT_EXECUTED",
+        "claims_emitted": []
+      }
+    },
+    {
+      "condition_id": "ROOM-ORACLE-MINI-001-P0F1A0M1",
+      "factorial_code": "0101",
+      "levels": {
+        "P": 0,
+        "F": 1,
+        "A": 0,
+        "M": 1
+      },
+      "episode_identity": {
+        "episode_id": "ROOM-ORACLE-MINI-001",
+        "scenario_family": "synthetic_two-object_metric-frame-association",
+        "query": "Which candidate-local object is farther east in the declared world frame?",
+        "query_digest_sha256": "662e3bfb967454f2fa52d3f8a0870d254f9bd5f3abef2da6804a8943d3c51205",
+        "decision_policy_digest_sha256": "cc1c6b0a523fb750e22884519406c4b6a18b5be532a6308d888037f6e85a8fd9",
+        "reasoner_model_digest": "NOT_EXECUTED",
+        "reasoner_config_digest": "3eb1be1ea7e3c75201b325be090bc46386f5b0b78c479f054e65b393693209dd",
+        "observation_prefix_digest_sha256": "04d718fbe5f6781d61b2fe360f1cae85ae480a6c5feebd416ad47108d5679512",
+        "observation_ids": [
+          "obs-0001",
+          "obs-0002"
+        ],
+        "decision_cutoff_ms": 2000,
+        "action_budget": {
+          "observations": 2,
+          "view_actions": 0
+        },
+        "compute_budget": {
+          "model_calls": 0,
+          "tool_calls": 0,
+          "reasoning_tokens": 0
+        },
+        "fixture_execution_status": "NOT_EXECUTED"
+      },
+      "candidate_visible_upstream_bundle": {
+        "raw_observations": [
+          {
+            "observation_id": "obs-0001",
+            "capture_time_ms": 1000,
+            "frame_id": "camera-local",
+            "detections": [
+              {
+                "detection_id": "det-0001"
+              },
+              {
+                "detection_id": "det-0002"
+              }
+            ]
+          },
+          {
+            "observation_id": "obs-0002",
+            "capture_time_ms": 1500,
+            "frame_id": "camera-local",
+            "detections": [
+              {
+                "detection_id": "det-0001"
+              },
+              {
+                "detection_id": "det-0002"
+              }
+            ]
+          }
+        ],
+        "metric_measurements": [
+          {
+            "detection_id": "det-0001",
+            "source_observation_id": "obs-0001",
+            "frame_id": "camera-local",
+            "xyz_m": [
+              1,
+              0,
+              2
+            ],
+            "status": "NATIVE_SYNTHETIC_ESTIMATE"
+          },
+          {
+            "detection_id": "det-0002",
+            "source_observation_id": "obs-0001",
+            "frame_id": "camera-local",
+            "xyz_m": [
+              1.4,
+              0,
+              2
+            ],
+            "status": "NATIVE_SYNTHETIC_ESTIMATE"
+          }
+        ],
+        "frame_transform": {
+          "transform_id": "transform-reference-001",
+          "parent_frame_id": "world-local",
+          "child_frame_id": "camera-local",
+          "direction": "T_parent_from_child",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "calibration_status": "SYNTHETIC_REFERENCE",
+          "valid_from_ms": 0,
+          "valid_until_ms": 2000
+        },
+        "associations": [
+          {
+            "detection_id": "det-0001",
+            "candidate_entity_id": "hyp-002"
+          },
+          {
+            "detection_id": "det-0002",
+            "candidate_entity_id": "hyp-001"
+          }
+        ]
+      },
+      "upstream_bundle_sha256": "3175ace12a7c7fab4d7bb5ca2c169f73702fc5fb743cf3b19e7554fdb68c4a5a",
+      "map_reducer": {
+        "implementation_id": "reference-map-reducer-v0",
+        "input_bundle_sha256": "3175ace12a7c7fab4d7bb5ca2c169f73702fc5fb743cf3b19e7554fdb68c4a5a",
+        "execution_status": "NOT_EXECUTED",
+        "claims_emitted": []
+      }
+    },
+    {
+      "condition_id": "ROOM-ORACLE-MINI-001-P0F1A1M0",
+      "factorial_code": "0110",
+      "levels": {
+        "P": 0,
+        "F": 1,
+        "A": 1,
+        "M": 0
+      },
+      "episode_identity": {
+        "episode_id": "ROOM-ORACLE-MINI-001",
+        "scenario_family": "synthetic_two-object_metric-frame-association",
+        "query": "Which candidate-local object is farther east in the declared world frame?",
+        "query_digest_sha256": "662e3bfb967454f2fa52d3f8a0870d254f9bd5f3abef2da6804a8943d3c51205",
+        "decision_policy_digest_sha256": "cc1c6b0a523fb750e22884519406c4b6a18b5be532a6308d888037f6e85a8fd9",
+        "reasoner_model_digest": "NOT_EXECUTED",
+        "reasoner_config_digest": "3eb1be1ea7e3c75201b325be090bc46386f5b0b78c479f054e65b393693209dd",
+        "observation_prefix_digest_sha256": "04d718fbe5f6781d61b2fe360f1cae85ae480a6c5feebd416ad47108d5679512",
+        "observation_ids": [
+          "obs-0001",
+          "obs-0002"
+        ],
+        "decision_cutoff_ms": 2000,
+        "action_budget": {
+          "observations": 2,
+          "view_actions": 0
+        },
+        "compute_budget": {
+          "model_calls": 0,
+          "tool_calls": 0,
+          "reasoning_tokens": 0
+        },
+        "fixture_execution_status": "NOT_EXECUTED"
+      },
+      "candidate_visible_upstream_bundle": {
+        "raw_observations": [
+          {
+            "observation_id": "obs-0001",
+            "capture_time_ms": 1000,
+            "frame_id": "camera-local",
+            "detections": [
+              {
+                "detection_id": "det-0001"
+              },
+              {
+                "detection_id": "det-0002"
+              }
+            ]
+          },
+          {
+            "observation_id": "obs-0002",
+            "capture_time_ms": 1500,
+            "frame_id": "camera-local",
+            "detections": [
+              {
+                "detection_id": "det-0001"
+              },
+              {
+                "detection_id": "det-0002"
+              }
+            ]
+          }
+        ],
+        "metric_measurements": [
+          {
+            "detection_id": "det-0001",
+            "source_observation_id": "obs-0001",
+            "frame_id": "camera-local",
+            "xyz_m": [
+              1,
+              0,
+              2
+            ],
+            "status": "NATIVE_SYNTHETIC_ESTIMATE"
+          },
+          {
+            "detection_id": "det-0002",
+            "source_observation_id": "obs-0001",
+            "frame_id": "camera-local",
+            "xyz_m": [
+              1.4,
+              0,
+              2
+            ],
+            "status": "NATIVE_SYNTHETIC_ESTIMATE"
+          }
+        ],
+        "frame_transform": {
+          "transform_id": "transform-reference-001",
+          "parent_frame_id": "world-local",
+          "child_frame_id": "camera-local",
+          "direction": "T_parent_from_child",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "calibration_status": "SYNTHETIC_REFERENCE",
+          "valid_from_ms": 0,
+          "valid_until_ms": 2000
+        },
+        "associations": [
+          {
+            "detection_id": "det-0001",
+            "candidate_entity_id": "hyp-001"
+          },
+          {
+            "detection_id": "det-0002",
+            "candidate_entity_id": "hyp-002"
+          }
+        ]
+      },
+      "upstream_bundle_sha256": "1aa38d59b3bc17ae566528ee42685039bb869c329e7e8c872ae3fa802a4299c6",
+      "map_reducer": {
+        "implementation_id": "candidate-map-reducer-v0",
+        "input_bundle_sha256": "1aa38d59b3bc17ae566528ee42685039bb869c329e7e8c872ae3fa802a4299c6",
+        "execution_status": "NOT_EXECUTED",
+        "claims_emitted": []
+      }
+    },
+    {
+      "condition_id": "ROOM-ORACLE-MINI-001-P0F1A1M1",
+      "factorial_code": "0111",
+      "levels": {
+        "P": 0,
+        "F": 1,
+        "A": 1,
+        "M": 1
+      },
+      "episode_identity": {
+        "episode_id": "ROOM-ORACLE-MINI-001",
+        "scenario_family": "synthetic_two-object_metric-frame-association",
+        "query": "Which candidate-local object is farther east in the declared world frame?",
+        "query_digest_sha256": "662e3bfb967454f2fa52d3f8a0870d254f9bd5f3abef2da6804a8943d3c51205",
+        "decision_policy_digest_sha256": "cc1c6b0a523fb750e22884519406c4b6a18b5be532a6308d888037f6e85a8fd9",
+        "reasoner_model_digest": "NOT_EXECUTED",
+        "reasoner_config_digest": "3eb1be1ea7e3c75201b325be090bc46386f5b0b78c479f054e65b393693209dd",
+        "observation_prefix_digest_sha256": "04d718fbe5f6781d61b2fe360f1cae85ae480a6c5feebd416ad47108d5679512",
+        "observation_ids": [
+          "obs-0001",
+          "obs-0002"
+        ],
+        "decision_cutoff_ms": 2000,
+        "action_budget": {
+          "observations": 2,
+          "view_actions": 0
+        },
+        "compute_budget": {
+          "model_calls": 0,
+          "tool_calls": 0,
+          "reasoning_tokens": 0
+        },
+        "fixture_execution_status": "NOT_EXECUTED"
+      },
+      "candidate_visible_upstream_bundle": {
+        "raw_observations": [
+          {
+            "observation_id": "obs-0001",
+            "capture_time_ms": 1000,
+            "frame_id": "camera-local",
+            "detections": [
+              {
+                "detection_id": "det-0001"
+              },
+              {
+                "detection_id": "det-0002"
+              }
+            ]
+          },
+          {
+            "observation_id": "obs-0002",
+            "capture_time_ms": 1500,
+            "frame_id": "camera-local",
+            "detections": [
+              {
+                "detection_id": "det-0001"
+              },
+              {
+                "detection_id": "det-0002"
+              }
+            ]
+          }
+        ],
+        "metric_measurements": [
+          {
+            "detection_id": "det-0001",
+            "source_observation_id": "obs-0001",
+            "frame_id": "camera-local",
+            "xyz_m": [
+              1,
+              0,
+              2
+            ],
+            "status": "NATIVE_SYNTHETIC_ESTIMATE"
+          },
+          {
+            "detection_id": "det-0002",
+            "source_observation_id": "obs-0001",
+            "frame_id": "camera-local",
+            "xyz_m": [
+              1.4,
+              0,
+              2
+            ],
+            "status": "NATIVE_SYNTHETIC_ESTIMATE"
+          }
+        ],
+        "frame_transform": {
+          "transform_id": "transform-reference-001",
+          "parent_frame_id": "world-local",
+          "child_frame_id": "camera-local",
+          "direction": "T_parent_from_child",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "calibration_status": "SYNTHETIC_REFERENCE",
+          "valid_from_ms": 0,
+          "valid_until_ms": 2000
+        },
+        "associations": [
+          {
+            "detection_id": "det-0001",
+            "candidate_entity_id": "hyp-001"
+          },
+          {
+            "detection_id": "det-0002",
+            "candidate_entity_id": "hyp-002"
+          }
+        ]
+      },
+      "upstream_bundle_sha256": "1aa38d59b3bc17ae566528ee42685039bb869c329e7e8c872ae3fa802a4299c6",
+      "map_reducer": {
+        "implementation_id": "reference-map-reducer-v0",
+        "input_bundle_sha256": "1aa38d59b3bc17ae566528ee42685039bb869c329e7e8c872ae3fa802a4299c6",
+        "execution_status": "NOT_EXECUTED",
+        "claims_emitted": []
+      }
+    },
+    {
+      "condition_id": "ROOM-ORACLE-MINI-001-P1F0A0M0",
+      "factorial_code": "1000",
+      "levels": {
+        "P": 1,
+        "F": 0,
+        "A": 0,
+        "M": 0
+      },
+      "episode_identity": {
+        "episode_id": "ROOM-ORACLE-MINI-001",
+        "scenario_family": "synthetic_two-object_metric-frame-association",
+        "query": "Which candidate-local object is farther east in the declared world frame?",
+        "query_digest_sha256": "662e3bfb967454f2fa52d3f8a0870d254f9bd5f3abef2da6804a8943d3c51205",
+        "decision_policy_digest_sha256": "cc1c6b0a523fb750e22884519406c4b6a18b5be532a6308d888037f6e85a8fd9",
+        "reasoner_model_digest": "NOT_EXECUTED",
+        "reasoner_config_digest": "3eb1be1ea7e3c75201b325be090bc46386f5b0b78c479f054e65b393693209dd",
+        "observation_prefix_digest_sha256": "04d718fbe5f6781d61b2fe360f1cae85ae480a6c5feebd416ad47108d5679512",
+        "observation_ids": [
+          "obs-0001",
+          "obs-0002"
+        ],
+        "decision_cutoff_ms": 2000,
+        "action_budget": {
+          "observations": 2,
+          "view_actions": 0
+        },
+        "compute_budget": {
+          "model_calls": 0,
+          "tool_calls": 0,
+          "reasoning_tokens": 0
+        },
+        "fixture_execution_status": "NOT_EXECUTED"
+      },
+      "candidate_visible_upstream_bundle": {
+        "raw_observations": [
+          {
+            "observation_id": "obs-0001",
+            "capture_time_ms": 1000,
+            "frame_id": "camera-local",
+            "detections": [
+              {
+                "detection_id": "det-0001"
+              },
+              {
+                "detection_id": "det-0002"
+              }
+            ]
+          },
+          {
+            "observation_id": "obs-0002",
+            "capture_time_ms": 1500,
+            "frame_id": "camera-local",
+            "detections": [
+              {
+                "detection_id": "det-0001"
+              },
+              {
+                "detection_id": "det-0002"
+              }
+            ]
+          }
+        ],
+        "metric_measurements": [
+          {
+            "detection_id": "det-0001",
+            "source_observation_id": "obs-0001",
+            "frame_id": "camera-local",
+            "xyz_m": [
+              1,
+              0,
+              2
+            ],
+            "status": "ORACLE_REFERENCE_VALUE"
+          },
+          {
+            "detection_id": "det-0002",
+            "source_observation_id": "obs-0001",
+            "frame_id": "camera-local",
+            "xyz_m": [
+              4,
+              0,
+              2
+            ],
+            "status": "ORACLE_REFERENCE_VALUE"
+          }
+        ],
+        "frame_transform": {
+          "transform_id": "transform-native-estimate-001",
+          "parent_frame_id": "world-local",
+          "child_frame_id": "camera-local",
+          "direction": "T_parent_from_child",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0.7071067811865476,
+            0.7071067811865476
+          ],
+          "calibration_status": "NATIVE_ESTIMATE",
+          "valid_from_ms": 0,
+          "valid_until_ms": 2000
+        },
+        "associations": [
+          {
+            "detection_id": "det-0001",
+            "candidate_entity_id": "hyp-002"
+          },
+          {
+            "detection_id": "det-0002",
+            "candidate_entity_id": "hyp-001"
+          }
+        ]
+      },
+      "upstream_bundle_sha256": "f12f625b487d19ef3818312f08c59d43186af28d811d31a680cba78f66c949fe",
+      "map_reducer": {
+        "implementation_id": "candidate-map-reducer-v0",
+        "input_bundle_sha256": "f12f625b487d19ef3818312f08c59d43186af28d811d31a680cba78f66c949fe",
+        "execution_status": "NOT_EXECUTED",
+        "claims_emitted": []
+      }
+    },
+    {
+      "condition_id": "ROOM-ORACLE-MINI-001-P1F0A0M1",
+      "factorial_code": "1001",
+      "levels": {
+        "P": 1,
+        "F": 0,
+        "A": 0,
+        "M": 1
+      },
+      "episode_identity": {
+        "episode_id": "ROOM-ORACLE-MINI-001",
+        "scenario_family": "synthetic_two-object_metric-frame-association",
+        "query": "Which candidate-local object is farther east in the declared world frame?",
+        "query_digest_sha256": "662e3bfb967454f2fa52d3f8a0870d254f9bd5f3abef2da6804a8943d3c51205",
+        "decision_policy_digest_sha256": "cc1c6b0a523fb750e22884519406c4b6a18b5be532a6308d888037f6e85a8fd9",
+        "reasoner_model_digest": "NOT_EXECUTED",
+        "reasoner_config_digest": "3eb1be1ea7e3c75201b325be090bc46386f5b0b78c479f054e65b393693209dd",
+        "observation_prefix_digest_sha256": "04d718fbe5f6781d61b2fe360f1cae85ae480a6c5feebd416ad47108d5679512",
+        "observation_ids": [
+          "obs-0001",
+          "obs-0002"
+        ],
+        "decision_cutoff_ms": 2000,
+        "action_budget": {
+          "observations": 2,
+          "view_actions": 0
+        },
+        "compute_budget": {
+          "model_calls": 0,
+          "tool_calls": 0,
+          "reasoning_tokens": 0
+        },
+        "fixture_execution_status": "NOT_EXECUTED"
+      },
+      "candidate_visible_upstream_bundle": {
+        "raw_observations": [
+          {
+            "observation_id": "obs-0001",
+            "capture_time_ms": 1000,
+            "frame_id": "camera-local",
+            "detections": [
+              {
+                "detection_id": "det-0001"
+              },
+              {
+                "detection_id": "det-0002"
+              }
+            ]
+          },
+          {
+            "observation_id": "obs-0002",
+            "capture_time_ms": 1500,
+            "frame_id": "camera-local",
+            "detections": [
+              {
+                "detection_id": "det-0001"
+              },
+              {
+                "detection_id": "det-0002"
+              }
+            ]
+          }
+        ],
+        "metric_measurements": [
+          {
+            "detection_id": "det-0001",
+            "source_observation_id": "obs-0001",
+            "frame_id": "camera-local",
+            "xyz_m": [
+              1,
+              0,
+              2
+            ],
+            "status": "ORACLE_REFERENCE_VALUE"
+          },
+          {
+            "detection_id": "det-0002",
+            "source_observation_id": "obs-0001",
+            "frame_id": "camera-local",
+            "xyz_m": [
+              4,
+              0,
+              2
+            ],
+            "status": "ORACLE_REFERENCE_VALUE"
+          }
+        ],
+        "frame_transform": {
+          "transform_id": "transform-native-estimate-001",
+          "parent_frame_id": "world-local",
+          "child_frame_id": "camera-local",
+          "direction": "T_parent_from_child",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0.7071067811865476,
+            0.7071067811865476
+          ],
+          "calibration_status": "NATIVE_ESTIMATE",
+          "valid_from_ms": 0,
+          "valid_until_ms": 2000
+        },
+        "associations": [
+          {
+            "detection_id": "det-0001",
+            "candidate_entity_id": "hyp-002"
+          },
+          {
+            "detection_id": "det-0002",
+            "candidate_entity_id": "hyp-001"
+          }
+        ]
+      },
+      "upstream_bundle_sha256": "f12f625b487d19ef3818312f08c59d43186af28d811d31a680cba78f66c949fe",
+      "map_reducer": {
+        "implementation_id": "reference-map-reducer-v0",
+        "input_bundle_sha256": "f12f625b487d19ef3818312f08c59d43186af28d811d31a680cba78f66c949fe",
+        "execution_status": "NOT_EXECUTED",
+        "claims_emitted": []
+      }
+    },
+    {
+      "condition_id": "ROOM-ORACLE-MINI-001-P1F0A1M0",
+      "factorial_code": "1010",
+      "levels": {
+        "P": 1,
+        "F": 0,
+        "A": 1,
+        "M": 0
+      },
+      "episode_identity": {
+        "episode_id": "ROOM-ORACLE-MINI-001",
+        "scenario_family": "synthetic_two-object_metric-frame-association",
+        "query": "Which candidate-local object is farther east in the declared world frame?",
+        "query_digest_sha256": "662e3bfb967454f2fa52d3f8a0870d254f9bd5f3abef2da6804a8943d3c51205",
+        "decision_policy_digest_sha256": "cc1c6b0a523fb750e22884519406c4b6a18b5be532a6308d888037f6e85a8fd9",
+        "reasoner_model_digest": "NOT_EXECUTED",
+        "reasoner_config_digest": "3eb1be1ea7e3c75201b325be090bc46386f5b0b78c479f054e65b393693209dd",
+        "observation_prefix_digest_sha256": "04d718fbe5f6781d61b2fe360f1cae85ae480a6c5feebd416ad47108d5679512",
+        "observation_ids": [
+          "obs-0001",
+          "obs-0002"
+        ],
+        "decision_cutoff_ms": 2000,
+        "action_budget": {
+          "observations": 2,
+          "view_actions": 0
+        },
+        "compute_budget": {
+          "model_calls": 0,
+          "tool_calls": 0,
+          "reasoning_tokens": 0
+        },
+        "fixture_execution_status": "NOT_EXECUTED"
+      },
+      "candidate_visible_upstream_bundle": {
+        "raw_observations": [
+          {
+            "observation_id": "obs-0001",
+            "capture_time_ms": 1000,
+            "frame_id": "camera-local",
+            "detections": [
+              {
+                "detection_id": "det-0001"
+              },
+              {
+                "detection_id": "det-0002"
+              }
+            ]
+          },
+          {
+            "observation_id": "obs-0002",
+            "capture_time_ms": 1500,
+            "frame_id": "camera-local",
+            "detections": [
+              {
+                "detection_id": "det-0001"
+              },
+              {
+                "detection_id": "det-0002"
+              }
+            ]
+          }
+        ],
+        "metric_measurements": [
+          {
+            "detection_id": "det-0001",
+            "source_observation_id": "obs-0001",
+            "frame_id": "camera-local",
+            "xyz_m": [
+              1,
+              0,
+              2
+            ],
+            "status": "ORACLE_REFERENCE_VALUE"
+          },
+          {
+            "detection_id": "det-0002",
+            "source_observation_id": "obs-0001",
+            "frame_id": "camera-local",
+            "xyz_m": [
+              4,
+              0,
+              2
+            ],
+            "status": "ORACLE_REFERENCE_VALUE"
+          }
+        ],
+        "frame_transform": {
+          "transform_id": "transform-native-estimate-001",
+          "parent_frame_id": "world-local",
+          "child_frame_id": "camera-local",
+          "direction": "T_parent_from_child",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0.7071067811865476,
+            0.7071067811865476
+          ],
+          "calibration_status": "NATIVE_ESTIMATE",
+          "valid_from_ms": 0,
+          "valid_until_ms": 2000
+        },
+        "associations": [
+          {
+            "detection_id": "det-0001",
+            "candidate_entity_id": "hyp-001"
+          },
+          {
+            "detection_id": "det-0002",
+            "candidate_entity_id": "hyp-002"
+          }
+        ]
+      },
+      "upstream_bundle_sha256": "b0eb25c669b351d38ca53f4f801ea2ce2a3bb0c06494af75220af2c2f212b0fc",
+      "map_reducer": {
+        "implementation_id": "candidate-map-reducer-v0",
+        "input_bundle_sha256": "b0eb25c669b351d38ca53f4f801ea2ce2a3bb0c06494af75220af2c2f212b0fc",
+        "execution_status": "NOT_EXECUTED",
+        "claims_emitted": []
+      }
+    },
+    {
+      "condition_id": "ROOM-ORACLE-MINI-001-P1F0A1M1",
+      "factorial_code": "1011",
+      "levels": {
+        "P": 1,
+        "F": 0,
+        "A": 1,
+        "M": 1
+      },
+      "episode_identity": {
+        "episode_id": "ROOM-ORACLE-MINI-001",
+        "scenario_family": "synthetic_two-object_metric-frame-association",
+        "query": "Which candidate-local object is farther east in the declared world frame?",
+        "query_digest_sha256": "662e3bfb967454f2fa52d3f8a0870d254f9bd5f3abef2da6804a8943d3c51205",
+        "decision_policy_digest_sha256": "cc1c6b0a523fb750e22884519406c4b6a18b5be532a6308d888037f6e85a8fd9",
+        "reasoner_model_digest": "NOT_EXECUTED",
+        "reasoner_config_digest": "3eb1be1ea7e3c75201b325be090bc46386f5b0b78c479f054e65b393693209dd",
+        "observation_prefix_digest_sha256": "04d718fbe5f6781d61b2fe360f1cae85ae480a6c5feebd416ad47108d5679512",
+        "observation_ids": [
+          "obs-0001",
+          "obs-0002"
+        ],
+        "decision_cutoff_ms": 2000,
+        "action_budget": {
+          "observations": 2,
+          "view_actions": 0
+        },
+        "compute_budget": {
+          "model_calls": 0,
+          "tool_calls": 0,
+          "reasoning_tokens": 0
+        },
+        "fixture_execution_status": "NOT_EXECUTED"
+      },
+      "candidate_visible_upstream_bundle": {
+        "raw_observations": [
+          {
+            "observation_id": "obs-0001",
+            "capture_time_ms": 1000,
+            "frame_id": "camera-local",
+            "detections": [
+              {
+                "detection_id": "det-0001"
+              },
+              {
+                "detection_id": "det-0002"
+              }
+            ]
+          },
+          {
+            "observation_id": "obs-0002",
+            "capture_time_ms": 1500,
+            "frame_id": "camera-local",
+            "detections": [
+              {
+                "detection_id": "det-0001"
+              },
+              {
+                "detection_id": "det-0002"
+              }
+            ]
+          }
+        ],
+        "metric_measurements": [
+          {
+            "detection_id": "det-0001",
+            "source_observation_id": "obs-0001",
+            "frame_id": "camera-local",
+            "xyz_m": [
+              1,
+              0,
+              2
+            ],
+            "status": "ORACLE_REFERENCE_VALUE"
+          },
+          {
+            "detection_id": "det-0002",
+            "source_observation_id": "obs-0001",
+            "frame_id": "camera-local",
+            "xyz_m": [
+              4,
+              0,
+              2
+            ],
+            "status": "ORACLE_REFERENCE_VALUE"
+          }
+        ],
+        "frame_transform": {
+          "transform_id": "transform-native-estimate-001",
+          "parent_frame_id": "world-local",
+          "child_frame_id": "camera-local",
+          "direction": "T_parent_from_child",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0.7071067811865476,
+            0.7071067811865476
+          ],
+          "calibration_status": "NATIVE_ESTIMATE",
+          "valid_from_ms": 0,
+          "valid_until_ms": 2000
+        },
+        "associations": [
+          {
+            "detection_id": "det-0001",
+            "candidate_entity_id": "hyp-001"
+          },
+          {
+            "detection_id": "det-0002",
+            "candidate_entity_id": "hyp-002"
+          }
+        ]
+      },
+      "upstream_bundle_sha256": "b0eb25c669b351d38ca53f4f801ea2ce2a3bb0c06494af75220af2c2f212b0fc",
+      "map_reducer": {
+        "implementation_id": "reference-map-reducer-v0",
+        "input_bundle_sha256": "b0eb25c669b351d38ca53f4f801ea2ce2a3bb0c06494af75220af2c2f212b0fc",
+        "execution_status": "NOT_EXECUTED",
+        "claims_emitted": []
+      }
+    },
+    {
+      "condition_id": "ROOM-ORACLE-MINI-001-P1F1A0M0",
+      "factorial_code": "1100",
+      "levels": {
+        "P": 1,
+        "F": 1,
+        "A": 0,
+        "M": 0
+      },
+      "episode_identity": {
+        "episode_id": "ROOM-ORACLE-MINI-001",
+        "scenario_family": "synthetic_two-object_metric-frame-association",
+        "query": "Which candidate-local object is farther east in the declared world frame?",
+        "query_digest_sha256": "662e3bfb967454f2fa52d3f8a0870d254f9bd5f3abef2da6804a8943d3c51205",
+        "decision_policy_digest_sha256": "cc1c6b0a523fb750e22884519406c4b6a18b5be532a6308d888037f6e85a8fd9",
+        "reasoner_model_digest": "NOT_EXECUTED",
+        "reasoner_config_digest": "3eb1be1ea7e3c75201b325be090bc46386f5b0b78c479f054e65b393693209dd",
+        "observation_prefix_digest_sha256": "04d718fbe5f6781d61b2fe360f1cae85ae480a6c5feebd416ad47108d5679512",
+        "observation_ids": [
+          "obs-0001",
+          "obs-0002"
+        ],
+        "decision_cutoff_ms": 2000,
+        "action_budget": {
+          "observations": 2,
+          "view_actions": 0
+        },
+        "compute_budget": {
+          "model_calls": 0,
+          "tool_calls": 0,
+          "reasoning_tokens": 0
+        },
+        "fixture_execution_status": "NOT_EXECUTED"
+      },
+      "candidate_visible_upstream_bundle": {
+        "raw_observations": [
+          {
+            "observation_id": "obs-0001",
+            "capture_time_ms": 1000,
+            "frame_id": "camera-local",
+            "detections": [
+              {
+                "detection_id": "det-0001"
+              },
+              {
+                "detection_id": "det-0002"
+              }
+            ]
+          },
+          {
+            "observation_id": "obs-0002",
+            "capture_time_ms": 1500,
+            "frame_id": "camera-local",
+            "detections": [
+              {
+                "detection_id": "det-0001"
+              },
+              {
+                "detection_id": "det-0002"
+              }
+            ]
+          }
+        ],
+        "metric_measurements": [
+          {
+            "detection_id": "det-0001",
+            "source_observation_id": "obs-0001",
+            "frame_id": "camera-local",
+            "xyz_m": [
+              1,
+              0,
+              2
+            ],
+            "status": "ORACLE_REFERENCE_VALUE"
+          },
+          {
+            "detection_id": "det-0002",
+            "source_observation_id": "obs-0001",
+            "frame_id": "camera-local",
+            "xyz_m": [
+              4,
+              0,
+              2
+            ],
+            "status": "ORACLE_REFERENCE_VALUE"
+          }
+        ],
+        "frame_transform": {
+          "transform_id": "transform-reference-001",
+          "parent_frame_id": "world-local",
+          "child_frame_id": "camera-local",
+          "direction": "T_parent_from_child",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "calibration_status": "SYNTHETIC_REFERENCE",
+          "valid_from_ms": 0,
+          "valid_until_ms": 2000
+        },
+        "associations": [
+          {
+            "detection_id": "det-0001",
+            "candidate_entity_id": "hyp-002"
+          },
+          {
+            "detection_id": "det-0002",
+            "candidate_entity_id": "hyp-001"
+          }
+        ]
+      },
+      "upstream_bundle_sha256": "47bbb7fcfad44205682cff616d3f0f14b9a8491e4aba9ff3f6d742790c85b2b4",
+      "map_reducer": {
+        "implementation_id": "candidate-map-reducer-v0",
+        "input_bundle_sha256": "47bbb7fcfad44205682cff616d3f0f14b9a8491e4aba9ff3f6d742790c85b2b4",
+        "execution_status": "NOT_EXECUTED",
+        "claims_emitted": []
+      }
+    },
+    {
+      "condition_id": "ROOM-ORACLE-MINI-001-P1F1A0M1",
+      "factorial_code": "1101",
+      "levels": {
+        "P": 1,
+        "F": 1,
+        "A": 0,
+        "M": 1
+      },
+      "episode_identity": {
+        "episode_id": "ROOM-ORACLE-MINI-001",
+        "scenario_family": "synthetic_two-object_metric-frame-association",
+        "query": "Which candidate-local object is farther east in the declared world frame?",
+        "query_digest_sha256": "662e3bfb967454f2fa52d3f8a0870d254f9bd5f3abef2da6804a8943d3c51205",
+        "decision_policy_digest_sha256": "cc1c6b0a523fb750e22884519406c4b6a18b5be532a6308d888037f6e85a8fd9",
+        "reasoner_model_digest": "NOT_EXECUTED",
+        "reasoner_config_digest": "3eb1be1ea7e3c75201b325be090bc46386f5b0b78c479f054e65b393693209dd",
+        "observation_prefix_digest_sha256": "04d718fbe5f6781d61b2fe360f1cae85ae480a6c5feebd416ad47108d5679512",
+        "observation_ids": [
+          "obs-0001",
+          "obs-0002"
+        ],
+        "decision_cutoff_ms": 2000,
+        "action_budget": {
+          "observations": 2,
+          "view_actions": 0
+        },
+        "compute_budget": {
+          "model_calls": 0,
+          "tool_calls": 0,
+          "reasoning_tokens": 0
+        },
+        "fixture_execution_status": "NOT_EXECUTED"
+      },
+      "candidate_visible_upstream_bundle": {
+        "raw_observations": [
+          {
+            "observation_id": "obs-0001",
+            "capture_time_ms": 1000,
+            "frame_id": "camera-local",
+            "detections": [
+              {
+                "detection_id": "det-0001"
+              },
+              {
+                "detection_id": "det-0002"
+              }
+            ]
+          },
+          {
+            "observation_id": "obs-0002",
+            "capture_time_ms": 1500,
+            "frame_id": "camera-local",
+            "detections": [
+              {
+                "detection_id": "det-0001"
+              },
+              {
+                "detection_id": "det-0002"
+              }
+            ]
+          }
+        ],
+        "metric_measurements": [
+          {
+            "detection_id": "det-0001",
+            "source_observation_id": "obs-0001",
+            "frame_id": "camera-local",
+            "xyz_m": [
+              1,
+              0,
+              2
+            ],
+            "status": "ORACLE_REFERENCE_VALUE"
+          },
+          {
+            "detection_id": "det-0002",
+            "source_observation_id": "obs-0001",
+            "frame_id": "camera-local",
+            "xyz_m": [
+              4,
+              0,
+              2
+            ],
+            "status": "ORACLE_REFERENCE_VALUE"
+          }
+        ],
+        "frame_transform": {
+          "transform_id": "transform-reference-001",
+          "parent_frame_id": "world-local",
+          "child_frame_id": "camera-local",
+          "direction": "T_parent_from_child",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "calibration_status": "SYNTHETIC_REFERENCE",
+          "valid_from_ms": 0,
+          "valid_until_ms": 2000
+        },
+        "associations": [
+          {
+            "detection_id": "det-0001",
+            "candidate_entity_id": "hyp-002"
+          },
+          {
+            "detection_id": "det-0002",
+            "candidate_entity_id": "hyp-001"
+          }
+        ]
+      },
+      "upstream_bundle_sha256": "47bbb7fcfad44205682cff616d3f0f14b9a8491e4aba9ff3f6d742790c85b2b4",
+      "map_reducer": {
+        "implementation_id": "reference-map-reducer-v0",
+        "input_bundle_sha256": "47bbb7fcfad44205682cff616d3f0f14b9a8491e4aba9ff3f6d742790c85b2b4",
+        "execution_status": "NOT_EXECUTED",
+        "claims_emitted": []
+      }
+    },
+    {
+      "condition_id": "ROOM-ORACLE-MINI-001-P1F1A1M0",
+      "factorial_code": "1110",
+      "levels": {
+        "P": 1,
+        "F": 1,
+        "A": 1,
+        "M": 0
+      },
+      "episode_identity": {
+        "episode_id": "ROOM-ORACLE-MINI-001",
+        "scenario_family": "synthetic_two-object_metric-frame-association",
+        "query": "Which candidate-local object is farther east in the declared world frame?",
+        "query_digest_sha256": "662e3bfb967454f2fa52d3f8a0870d254f9bd5f3abef2da6804a8943d3c51205",
+        "decision_policy_digest_sha256": "cc1c6b0a523fb750e22884519406c4b6a18b5be532a6308d888037f6e85a8fd9",
+        "reasoner_model_digest": "NOT_EXECUTED",
+        "reasoner_config_digest": "3eb1be1ea7e3c75201b325be090bc46386f5b0b78c479f054e65b393693209dd",
+        "observation_prefix_digest_sha256": "04d718fbe5f6781d61b2fe360f1cae85ae480a6c5feebd416ad47108d5679512",
+        "observation_ids": [
+          "obs-0001",
+          "obs-0002"
+        ],
+        "decision_cutoff_ms": 2000,
+        "action_budget": {
+          "observations": 2,
+          "view_actions": 0
+        },
+        "compute_budget": {
+          "model_calls": 0,
+          "tool_calls": 0,
+          "reasoning_tokens": 0
+        },
+        "fixture_execution_status": "NOT_EXECUTED"
+      },
+      "candidate_visible_upstream_bundle": {
+        "raw_observations": [
+          {
+            "observation_id": "obs-0001",
+            "capture_time_ms": 1000,
+            "frame_id": "camera-local",
+            "detections": [
+              {
+                "detection_id": "det-0001"
+              },
+              {
+                "detection_id": "det-0002"
+              }
+            ]
+          },
+          {
+            "observation_id": "obs-0002",
+            "capture_time_ms": 1500,
+            "frame_id": "camera-local",
+            "detections": [
+              {
+                "detection_id": "det-0001"
+              },
+              {
+                "detection_id": "det-0002"
+              }
+            ]
+          }
+        ],
+        "metric_measurements": [
+          {
+            "detection_id": "det-0001",
+            "source_observation_id": "obs-0001",
+            "frame_id": "camera-local",
+            "xyz_m": [
+              1,
+              0,
+              2
+            ],
+            "status": "ORACLE_REFERENCE_VALUE"
+          },
+          {
+            "detection_id": "det-0002",
+            "source_observation_id": "obs-0001",
+            "frame_id": "camera-local",
+            "xyz_m": [
+              4,
+              0,
+              2
+            ],
+            "status": "ORACLE_REFERENCE_VALUE"
+          }
+        ],
+        "frame_transform": {
+          "transform_id": "transform-reference-001",
+          "parent_frame_id": "world-local",
+          "child_frame_id": "camera-local",
+          "direction": "T_parent_from_child",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "calibration_status": "SYNTHETIC_REFERENCE",
+          "valid_from_ms": 0,
+          "valid_until_ms": 2000
+        },
+        "associations": [
+          {
+            "detection_id": "det-0001",
+            "candidate_entity_id": "hyp-001"
+          },
+          {
+            "detection_id": "det-0002",
+            "candidate_entity_id": "hyp-002"
+          }
+        ]
+      },
+      "upstream_bundle_sha256": "459aebe2bf81f9137a898698128834aed2f0e091fafb0f8ed6cca466532bec05",
+      "map_reducer": {
+        "implementation_id": "candidate-map-reducer-v0",
+        "input_bundle_sha256": "459aebe2bf81f9137a898698128834aed2f0e091fafb0f8ed6cca466532bec05",
+        "execution_status": "NOT_EXECUTED",
+        "claims_emitted": []
+      }
+    },
+    {
+      "condition_id": "ROOM-ORACLE-MINI-001-P1F1A1M1",
+      "factorial_code": "1111",
+      "levels": {
+        "P": 1,
+        "F": 1,
+        "A": 1,
+        "M": 1
+      },
+      "episode_identity": {
+        "episode_id": "ROOM-ORACLE-MINI-001",
+        "scenario_family": "synthetic_two-object_metric-frame-association",
+        "query": "Which candidate-local object is farther east in the declared world frame?",
+        "query_digest_sha256": "662e3bfb967454f2fa52d3f8a0870d254f9bd5f3abef2da6804a8943d3c51205",
+        "decision_policy_digest_sha256": "cc1c6b0a523fb750e22884519406c4b6a18b5be532a6308d888037f6e85a8fd9",
+        "reasoner_model_digest": "NOT_EXECUTED",
+        "reasoner_config_digest": "3eb1be1ea7e3c75201b325be090bc46386f5b0b78c479f054e65b393693209dd",
+        "observation_prefix_digest_sha256": "04d718fbe5f6781d61b2fe360f1cae85ae480a6c5feebd416ad47108d5679512",
+        "observation_ids": [
+          "obs-0001",
+          "obs-0002"
+        ],
+        "decision_cutoff_ms": 2000,
+        "action_budget": {
+          "observations": 2,
+          "view_actions": 0
+        },
+        "compute_budget": {
+          "model_calls": 0,
+          "tool_calls": 0,
+          "reasoning_tokens": 0
+        },
+        "fixture_execution_status": "NOT_EXECUTED"
+      },
+      "candidate_visible_upstream_bundle": {
+        "raw_observations": [
+          {
+            "observation_id": "obs-0001",
+            "capture_time_ms": 1000,
+            "frame_id": "camera-local",
+            "detections": [
+              {
+                "detection_id": "det-0001"
+              },
+              {
+                "detection_id": "det-0002"
+              }
+            ]
+          },
+          {
+            "observation_id": "obs-0002",
+            "capture_time_ms": 1500,
+            "frame_id": "camera-local",
+            "detections": [
+              {
+                "detection_id": "det-0001"
+              },
+              {
+                "detection_id": "det-0002"
+              }
+            ]
+          }
+        ],
+        "metric_measurements": [
+          {
+            "detection_id": "det-0001",
+            "source_observation_id": "obs-0001",
+            "frame_id": "camera-local",
+            "xyz_m": [
+              1,
+              0,
+              2
+            ],
+            "status": "ORACLE_REFERENCE_VALUE"
+          },
+          {
+            "detection_id": "det-0002",
+            "source_observation_id": "obs-0001",
+            "frame_id": "camera-local",
+            "xyz_m": [
+              4,
+              0,
+              2
+            ],
+            "status": "ORACLE_REFERENCE_VALUE"
+          }
+        ],
+        "frame_transform": {
+          "transform_id": "transform-reference-001",
+          "parent_frame_id": "world-local",
+          "child_frame_id": "camera-local",
+          "direction": "T_parent_from_child",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "calibration_status": "SYNTHETIC_REFERENCE",
+          "valid_from_ms": 0,
+          "valid_until_ms": 2000
+        },
+        "associations": [
+          {
+            "detection_id": "det-0001",
+            "candidate_entity_id": "hyp-001"
+          },
+          {
+            "detection_id": "det-0002",
+            "candidate_entity_id": "hyp-002"
+          }
+        ]
+      },
+      "upstream_bundle_sha256": "459aebe2bf81f9137a898698128834aed2f0e091fafb0f8ed6cca466532bec05",
+      "map_reducer": {
+        "implementation_id": "reference-map-reducer-v0",
+        "input_bundle_sha256": "459aebe2bf81f9137a898698128834aed2f0e091fafb0f8ed6cca466532bec05",
+        "execution_status": "NOT_EXECUTED",
+        "claims_emitted": []
+      }
+    }
+  ],
+  "claim_ceiling": [
+    "fixture_integrity_only",
+    "not_blind",
+    "not_a_model_evaluation",
+    "not_a_ROAM_ActSpace_OVO-S_or_SPLIT_score",
+    "not_physical_validation",
+    "oracle_fields_are_development_metadata_not_candidate_capabilities"
+  ]
+}
