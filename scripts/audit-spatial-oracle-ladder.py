@@ -95,7 +95,7 @@ if "same canonical digest" not in independence["M"]:
     fail("M intervention must bind native/oracle reducers to the same upstream bundle")
 if "NOT_IDENTIFIABLE" not in independence["non_identifiable"]:
     fail("unavailable upstream bundle identity must remain NOT_IDENTIFIABLE")
-if "hidden-world canonical map" not in manifest["axes"][3]["oracle_forbidden"][1]:
+if "hidden-world canonical map" not in data["axes"][3]["oracle_forbidden"][1]:
     fail("map oracle must explicitly forbid using hidden-world canonical map to fill upstream gaps")
 
 fixed = data.get("fixed_within_episode_identity_fields", [])
