@@ -106,7 +106,8 @@
         "page_count",
         "expected_page_count",
         "records",
-        "exclusions"
+        "exclusions",
+        "pages"
       ],
       "properties": {
         "snapshot_ref": {
@@ -161,6 +162,12 @@
           "items": {
             "$ref": "#/$defs/exclusion"
           }
+        },
+        "pages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/page"
+          }
         }
       }
     },
@@ -189,7 +196,8 @@
         "receiver_first_seen_at_unix_ms",
         "authority_effective_from_unix_ms",
         "authority_effective_until_unix_ms",
-        "receipt_sha256"
+        "receipt_sha256",
+        "page_manifest_sha256"
       ],
       "properties": {
         "status": {
@@ -267,6 +275,9 @@
           "minimum": 0
         },
         "receipt_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "page_manifest_sha256": {
           "$ref": "#/$defs/sha"
         }
       }
@@ -418,6 +429,64 @@
         },
         "reason_code": {
           "type": "string"
+        }
+      }
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "page_index",
+        "cursor_in_sha256",
+        "cursor_out_sha256",
+        "sequence_start_exclusive",
+        "sequence_end_inclusive",
+        "record_refs",
+        "page_sha256"
+      ],
+      "properties": {
+        "page_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cursor_in_sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/sha"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cursor_out_sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/sha"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sequence_start_exclusive": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sequence_end_inclusive": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "record_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "page_sha256": {
+          "$ref": "#/$defs/sha"
         }
       }
     }
