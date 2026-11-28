@@ -1011,7 +1011,7 @@ pub fn rank_evidence_actions_v0_1(
         if evsi_scaled < 0 {
             return invalid_assessment(
                 input,
-                BTreeSet::from(["EVSI_NEGATIVE_INFORMATION_VALUE"].to_owned()),
+                BTreeSet::from(["EVSI_NEGATIVE_INFORMATION_VALUE".to_owned()]),
             );
         }
 
