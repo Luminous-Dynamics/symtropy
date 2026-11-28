@@ -8,6 +8,8 @@ use std::cmp::Ordering;
 use std::collections::BTreeSet;
 
 pub const DESIGN_SPACE_SCHEMA_VERSION: &str = "ev-design-space-v0.1";
+pub const MAX_DESIGN_SPACE_INPUT_BYTES: usize = 16 * 1024 * 1024;
+const MAX_TEXT_BYTES: usize = 512;
 const PAYLOAD_TONNE_KM_DENOMINATOR: u128 = 10_000_000_000_000;
 const REQUIRED_CHANNELS: [EnergyChannelKind; 6] = [
     EnergyChannelKind::Traction,
@@ -166,6 +168,9 @@ pub struct DesignSpaceReport {
 /// individual wheel loads, dynamics, tyres, braking, CG, fatigue, structure,
 /// range, handling, homologation or physical test outcomes.
 pub fn evaluate_design_space_json(raw: &str) -> Result<DesignSpaceReport, String> {
+    if raw.len() > MAX_DESIGN_SPACE_INPUT_BYTES {
+        return Err(format!("design-space input exceeds {} bytes", MAX_DESIGN_SPACE_INPUT_BYTES));
+    }
     let mut input: DesignSpaceInput =
         serde_json::from_str(raw).map_err(|error| format!("invalid design-space JSON: {error}"))?;
     normalize_design_space(&mut input);
@@ -216,9 +221,9 @@ pub fn evaluate_design_space_json(raw: &str) -> Result<DesignSpaceReport, String
 
 fn normalize_design_space(input: &mut DesignSpaceInput) {
     input.route_profile.sort_by_key(|segment| segment.sequence_index);
-    input.candidates.sort_by(|left, right| left.candidate_id.cmp(&right.candidate_id));
+    input.candidates.sort_by_key(|candidate| candidate.candidate_id.as_str());
     for candidate in &mut input.candidates {
-        candidate.mass.fixed_loads.sort_by(|left, right| left.id.cmp(&right.id));
+        candidate.mass.fixed_loads.sort_by_key(|load| load.id.as_str());
         candidate.energy_channels.sort_by_key(|channel| channel.channel);
     }
 }
@@ -611,6 +616,9 @@ fn compare_positive_fractions(
 fn validate_text(name: &str, value: &str) -> Result<(), String> {
     if value.trim().is_empty() {
         return Err(format!("{name} must not be empty"));
+    }
+    if value.len() > MAX_TEXT_BYTES {
+        return Err(format!("{name} exceeds {MAX_TEXT_BYTES} UTF-8 bytes"));
     }
     Ok(())
 }
