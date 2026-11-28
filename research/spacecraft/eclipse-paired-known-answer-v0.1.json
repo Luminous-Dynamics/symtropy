@@ -1,0 +1,5737 @@
+{
+  "schema_version": 1,
+  "benchmark_id": "eclipse-paired-illumination-v0.1",
+  "dataset_id": "synthetic-eclipse-protocol-fixture-only",
+  "rights_record_id": "synthetic-fixture-no-external-data-or-labels",
+  "candidate_id": "known-answer-candidate",
+  "candidate_run_id": "synthetic-run-0001",
+  "execution_profile": {
+    "hardware_profile_id": "synthetic-fixture-no-hardware-measurement",
+    "precision_profile": "f64",
+    "batch_size": 1,
+    "latency_measurement_method": "not-measured-synthetic-fixture",
+    "energy_measurement_method": "not-measured-synthetic-fixture"
+  },
+  "lighting_condition_ids": [
+    "condition-a",
+    "condition-b",
+    "condition-c",
+    "condition-d"
+  ],
+  "trajectories": [
+    {
+      "trajectory_id": "trajectory-01",
+      "conditions": [
+        {
+          "lighting_condition_id": "condition-a",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0,
+                  0,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.01,
+                  0.001,
+                  0.9995
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999904807207345,
+                  0,
+                  0,
+                  0.004363309284746571
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.01,
+                  0,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.02,
+                  0.001,
+                  1.0045
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999904807207345,
+                  0,
+                  0,
+                  0.004363309284746571
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.02,
+                  0,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.03,
+                  0.001,
+                  1.0095
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999904807207345,
+                  0,
+                  0,
+                  0.004363309284746571
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-b",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0,
+                  0,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.02,
+                  0.002,
+                  0.999
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999619230641713,
+                  0,
+                  0,
+                  0.008726535498373935
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.01,
+                  0,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.03,
+                  0.002,
+                  1.004
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999619230641713,
+                  0,
+                  0,
+                  0.008726535498373935
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.02,
+                  0,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.04,
+                  0.002,
+                  1.0090000000000001
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999619230641713,
+                  0,
+                  0,
+                  0.008726535498373935
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-c",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0,
+                  0,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.03,
+                  0.003,
+                  0.9985
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.999914327574007,
+                  0,
+                  0,
+                  0.01308959557134444
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.01,
+                  0,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.04,
+                  0.003,
+                  1.0034999999999998
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.999914327574007,
+                  0,
+                  0,
+                  0.01308959557134444
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.02,
+                  0,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.05,
+                  0.003,
+                  1.0085
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.999914327574007,
+                  0,
+                  0,
+                  0.01308959557134444
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-d",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0,
+                  0,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.04,
+                  0.004,
+                  0.998
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998476951563913,
+                  0,
+                  0,
+                  0.01745240643728351
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.01,
+                  0,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.05,
+                  0.004,
+                  1.003
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998476951563913,
+                  0,
+                  0,
+                  0.01745240643728351
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.02,
+                  0,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.06,
+                  0.004,
+                  1.008
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998476951563913,
+                  0,
+                  0,
+                  0.01745240643728351
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trajectory_id": "trajectory-02",
+      "conditions": [
+        {
+          "lighting_condition_id": "condition-a",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.1,
+                  0.02,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.11005000000000001,
+                  0.021005,
+                  0.9994975
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999904235194766,
+                  0,
+                  0,
+                  0.004376399129155259
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.11,
+                  0.02,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.12005,
+                  0.021005,
+                  1.0044974999999998
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999904235194766,
+                  0,
+                  0,
+                  0.004376399129155259
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.12000000000000001,
+                  0.02,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.13005,
+                  0.021005,
+                  1.0094975
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999904235194766,
+                  0,
+                  0,
+                  0.004376399129155259
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-b",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.1,
+                  0.02,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.12010000000000001,
+                  0.022010000000000002,
+                  0.998995
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999616942613246,
+                  0,
+                  0,
+                  0.008752714437308472
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.11,
+                  0.02,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.1301,
+                  0.022010000000000002,
+                  1.003995
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999616942613246,
+                  0,
+                  0,
+                  0.008752714437308472
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.12000000000000001,
+                  0.02,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.1401,
+                  0.022010000000000002,
+                  1.008995
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999616942613246,
+                  0,
+                  0,
+                  0.008752714437308472
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-c",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.1,
+                  0.02,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.13015,
+                  0.023015,
+                  0.9984925
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999138127757943,
+                  0,
+                  0,
+                  0.013128862105063015
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.11,
+                  0.02,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.14015,
+                  0.023015,
+                  1.0034925
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999138127757943,
+                  0,
+                  0,
+                  0.013128862105063015
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.12000000000000001,
+                  0.02,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.15015,
+                  0.023015,
+                  1.0084925
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999138127757943,
+                  0,
+                  0,
+                  0.013128862105063015
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-d",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.1,
+                  0.02,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.1402,
+                  0.02402,
+                  0.99799
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998467799799579,
+                  0,
+                  0,
+                  0.017504758316233077
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.11,
+                  0.02,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.1502,
+                  0.02402,
+                  1.0029899999999998
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998467799799579,
+                  0,
+                  0,
+                  0.017504758316233077
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.12000000000000001,
+                  0.02,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.1602,
+                  0.02402,
+                  1.00799
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998467799799579,
+                  0,
+                  0,
+                  0.017504758316233077
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trajectory_id": "trajectory-03",
+      "conditions": [
+        {
+          "lighting_condition_id": "condition-a",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.2,
+                  0.04,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.2101,
+                  0.04101,
+                  0.999495
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999903661468732,
+                  0,
+                  0,
+                  0.004389488972814064
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.21000000000000002,
+                  0.04,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.22010000000000002,
+                  0.04101,
+                  1.004495
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999903661468732,
+                  0,
+                  0,
+                  0.004389488972814064
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.22,
+                  0.04,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.2301,
+                  0.04101,
+                  1.009495
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999903661468732,
+                  0,
+                  0,
+                  0.004389488972814064
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-b",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.2,
+                  0.04,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.2202,
+                  0.04202,
+                  0.99899
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999614647731151,
+                  0,
+                  0,
+                  0.008778893370243998
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.21000000000000002,
+                  0.04,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.23020000000000002,
+                  0.04202,
+                  1.00399
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999614647731151,
+                  0,
+                  0,
+                  0.008778893370243998
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.22,
+                  0.04,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.2402,
+                  0.04202,
+                  1.00899
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999614647731151,
+                  0,
+                  0,
+                  0.008778893370243998
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-c",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.2,
+                  0.04,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.2303,
+                  0.04303,
+                  0.998485
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999132964355888,
+                  0,
+                  0,
+                  0.01316812861853524
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.21000000000000002,
+                  0.04,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.2403,
+                  0.04303,
+                  1.003485
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999132964355888,
+                  0,
+                  0,
+                  0.01316812861853524
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.22,
+                  0.04,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.2503,
+                  0.04303,
+                  1.008485
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999132964355888,
+                  0,
+                  0,
+                  0.01316812861853524
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-d",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.2,
+                  0.04,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.2404,
+                  0.04404,
+                  0.99798
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998458620623878,
+                  0,
+                  0,
+                  0.017557110147192353
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.21000000000000002,
+                  0.04,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.2504,
+                  0.04404,
+                  1.00298
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998458620623878,
+                  0,
+                  0,
+                  0.017557110147192353
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.22,
+                  0.04,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.2604,
+                  0.04404,
+                  1.00798
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998458620623878,
+                  0,
+                  0,
+                  0.017557110147192353
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trajectory_id": "trajectory-04",
+      "conditions": [
+        {
+          "lighting_condition_id": "condition-a",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.30000000000000004,
+                  0,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.31015000000000004,
+                  0.001015,
+                  0.9994925
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999903086029241,
+                  0,
+                  0,
+                  0.004402578815720741
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.31000000000000005,
+                  0,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.32015000000000005,
+                  0.001015,
+                  1.0044924999999998
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999903086029241,
+                  0,
+                  0,
+                  0.004402578815720741
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.32000000000000006,
+                  0,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.33015000000000005,
+                  0.001015,
+                  1.0094925
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999903086029241,
+                  0,
+                  0,
+                  0.004402578815720741
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-b",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.30000000000000004,
+                  0,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.32030000000000003,
+                  0.00203,
+                  0.998985
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999612345995428,
+                  0,
+                  0,
+                  0.008805072297162559
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.31000000000000005,
+                  0,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.33030000000000004,
+                  0.00203,
+                  1.003985
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999612345995428,
+                  0,
+                  0,
+                  0.008805072297162559
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.32000000000000006,
+                  0,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.34030000000000005,
+                  0.00203,
+                  1.008985
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999612345995428,
+                  0,
+                  0,
+                  0.008805072297162559
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-c",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.30000000000000004,
+                  0,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.33045,
+                  0.0030449999999999995,
+                  0.9984775
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999127785533913,
+                  0,
+                  0,
+                  0.01320739511170055
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.31000000000000005,
+                  0,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.34045000000000003,
+                  0.0030449999999999995,
+                  1.0034774999999998
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999127785533913,
+                  0,
+                  0,
+                  0.01320739511170055
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.32000000000000006,
+                  0,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.35045000000000004,
+                  0.0030449999999999995,
+                  1.0084775
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999127785533913,
+                  0,
+                  0,
+                  0.01320739511170055
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-d",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.30000000000000004,
+                  0,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.3406,
+                  0.00406,
+                  0.99797
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998449414036835,
+                  0,
+                  0,
+                  0.01760946193001781
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.31000000000000005,
+                  0,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.3506,
+                  0.00406,
+                  1.00297
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998449414036835,
+                  0,
+                  0,
+                  0.01760946193001781
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.32000000000000006,
+                  0,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.36060000000000003,
+                  0.00406,
+                  1.00797
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998449414036835,
+                  0,
+                  0,
+                  0.01760946193001781
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trajectory_id": "trajectory-05",
+      "conditions": [
+        {
+          "lighting_condition_id": "condition-a",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.4,
+                  0.02,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.4102,
+                  0.02102,
+                  0.99949
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999902508876294,
+                  0,
+                  0,
+                  0.004415668657873049
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.41000000000000003,
+                  0.02,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.4202,
+                  0.02102,
+                  1.0044899999999999
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999902508876294,
+                  0,
+                  0,
+                  0.004415668657873049
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.42000000000000004,
+                  0.02,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.4302,
+                  0.02102,
+                  1.00949
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999902508876294,
+                  0,
+                  0,
+                  0.004415668657873049
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-b",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.4,
+                  0.02,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.4204,
+                  0.02204,
+                  0.99898
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999610037406077,
+                  0,
+                  0,
+                  0.008831251218046223
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.41000000000000003,
+                  0.02,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.4304,
+                  0.02204,
+                  1.0039799999999999
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999610037406077,
+                  0,
+                  0,
+                  0.008831251218046223
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.42000000000000004,
+                  0.02,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.4404,
+                  0.02204,
+                  1.00898
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999610037406077,
+                  0,
+                  0,
+                  0.008831251218046223
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-c",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.4,
+                  0.02,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.43060000000000004,
+                  0.02306,
+                  0.99847
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999122591292027,
+                  0,
+                  0,
+                  0.013246661584498403
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.41000000000000003,
+                  0.02,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.44060000000000005,
+                  0.02306,
+                  1.0034699999999999
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999122591292027,
+                  0,
+                  0,
+                  0.013246661584498403
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.42000000000000004,
+                  0.02,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.45060000000000006,
+                  0.02306,
+                  1.00847
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999122591292027,
+                  0,
+                  0,
+                  0.013246661584498403
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-d",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.4,
+                  0.02,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.4408,
+                  0.02408,
+                  0.99796
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998440180038475,
+                  0,
+                  0,
+                  0.017661813664565932
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.41000000000000003,
+                  0.02,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.45080000000000003,
+                  0.02408,
+                  1.0029599999999999
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998440180038475,
+                  0,
+                  0,
+                  0.017661813664565932
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.42000000000000004,
+                  0.02,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.46080000000000004,
+                  0.02408,
+                  1.00796
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998440180038475,
+                  0,
+                  0,
+                  0.017661813664565932
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trajectory_id": "trajectory-06",
+      "conditions": [
+        {
+          "lighting_condition_id": "condition-a",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.5,
+                  0.04,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.51025,
+                  0.041025,
+                  0.9994875
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.999990193000989,
+                  0,
+                  0,
+                  0.004428758499268743
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.51,
+                  0.04,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.52025,
+                  0.041025,
+                  1.0044875
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.999990193000989,
+                  0,
+                  0,
+                  0.004428758499268743
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.52,
+                  0.04,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.53025,
+                  0.041025,
+                  1.0094875
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.999990193000989,
+                  0,
+                  0,
+                  0.004428758499268743
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-b",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.5,
+                  0.04,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.5205,
+                  0.042050000000000004,
+                  0.998975
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999607721963103,
+                  0,
+                  0,
+                  0.008857430132877042
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.51,
+                  0.04,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.5305,
+                  0.042050000000000004,
+                  1.0039749999999998
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999607721963103,
+                  0,
+                  0,
+                  0.008857430132877042
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.52,
+                  0.04,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.5405,
+                  0.042050000000000004,
+                  1.008975
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999607721963103,
+                  0,
+                  0,
+                  0.008857430132877042
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-c",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.5,
+                  0.04,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.5307499999999999,
+                  0.043075,
+                  0.9984625
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999117381630237,
+                  0,
+                  0,
+                  0.013285928036868235
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.51,
+                  0.04,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.54075,
+                  0.043075,
+                  1.0034625
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999117381630237,
+                  0,
+                  0,
+                  0.013285928036868235
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.52,
+                  0.04,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.55075,
+                  0.043075,
+                  1.0084625
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999117381630237,
+                  0,
+                  0,
+                  0.013285928036868235
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-d",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.5,
+                  0.04,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.541,
+                  0.0441,
+                  0.99795
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998430918628824,
+                  0,
+                  0,
+                  0.01771416535069319
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.51,
+                  0.04,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.551,
+                  0.0441,
+                  1.0029499999999998
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998430918628824,
+                  0,
+                  0,
+                  0.01771416535069319
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.52,
+                  0.04,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.561,
+                  0.0441,
+                  1.00795
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998430918628824,
+                  0,
+                  0,
+                  0.01771416535069319
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trajectory_id": "trajectory-07",
+      "conditions": [
+        {
+          "lighting_condition_id": "condition-a",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.6000000000000001,
+                  0,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.6103000000000001,
+                  0.00103,
+                  0.999485
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999901349430029,
+                  0,
+                  0,
+                  0.004441848339905583
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.6100000000000001,
+                  0,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.6203000000000001,
+                  0.00103,
+                  1.0044849999999999
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999901349430029,
+                  0,
+                  0,
+                  0.004441848339905583
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.6200000000000001,
+                  0,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.6303000000000001,
+                  0.00103,
+                  1.009485
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999901349430029,
+                  0,
+                  0,
+                  0.004441848339905583
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-b",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.6000000000000001,
+                  0,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.6206,
+                  0.00206,
+                  0.99897
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999605399666506,
+                  0,
+                  0,
+                  0.008883609041637075
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.6100000000000001,
+                  0,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.6306,
+                  0.00206,
+                  1.0039699999999998
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999605399666506,
+                  0,
+                  0,
+                  0.008883609041637075
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.6200000000000001,
+                  0,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.6406000000000001,
+                  0.00206,
+                  1.00897
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999605399666506,
+                  0,
+                  0,
+                  0.008883609041637075
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-c",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.6000000000000001,
+                  0,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.6309000000000001,
+                  0.0030900000000000003,
+                  0.998455
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999112156548551,
+                  0,
+                  0,
+                  0.013325194468749496
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.6100000000000001,
+                  0,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.6409000000000001,
+                  0.0030900000000000003,
+                  1.003455
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999112156548551,
+                  0,
+                  0,
+                  0.013325194468749496
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.6200000000000001,
+                  0,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.6509000000000001,
+                  0.0030900000000000003,
+                  1.008455
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999112156548551,
+                  0,
+                  0,
+                  0.013325194468749496
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-d",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.6000000000000001,
+                  0,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.6412000000000001,
+                  0.00412,
+                  0.99794
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998421629807906,
+                  0,
+                  0,
+                  0.017766516988256056
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.6100000000000001,
+                  0,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.6512000000000001,
+                  0.00412,
+                  1.00294
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998421629807906,
+                  0,
+                  0,
+                  0.017766516988256056
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.6200000000000001,
+                  0,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.6612000000000001,
+                  0.00412,
+                  1.00794
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998421629807906,
+                  0,
+                  0,
+                  0.017766516988256056
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trajectory_id": "trajectory-08",
+      "conditions": [
+        {
+          "lighting_condition_id": "condition-a",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.7000000000000001,
+                  0.02,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.71035,
+                  0.021035,
+                  0.9994825
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999900767136713,
+                  0,
+                  0,
+                  0.004454938179781323
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.7100000000000001,
+                  0.02,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.72035,
+                  0.021035,
+                  1.0044825
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999900767136713,
+                  0,
+                  0,
+                  0.004454938179781323
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.7200000000000001,
+                  0.02,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.73035,
+                  0.021035,
+                  1.0094825
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999900767136713,
+                  0,
+                  0,
+                  0.004454938179781323
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-b",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.7000000000000001,
+                  0.02,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.7207000000000001,
+                  0.02207,
+                  0.998965
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999603070516286,
+                  0,
+                  0,
+                  0.008909787944308377
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.7100000000000001,
+                  0.02,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.7307000000000001,
+                  0.02207,
+                  1.003965
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999603070516286,
+                  0,
+                  0,
+                  0.008909787944308377
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.7200000000000001,
+                  0.02,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.7407000000000001,
+                  0.02207,
+                  1.0089650000000001
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999603070516286,
+                  0,
+                  0,
+                  0.008909787944308377
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-c",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.7000000000000001,
+                  0.02,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.7310500000000001,
+                  0.023105,
+                  0.9984475
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999106916046977,
+                  0,
+                  0,
+                  0.01336446088008163
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.7100000000000001,
+                  0.02,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.7410500000000001,
+                  0.023105,
+                  1.0034474999999998
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999106916046977,
+                  0,
+                  0,
+                  0.01336446088008163
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.7200000000000001,
+                  0.02,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.7510500000000001,
+                  0.023105,
+                  1.0084475
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999106916046977,
+                  0,
+                  0,
+                  0.01336446088008163
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-d",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.7000000000000001,
+                  0.02,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.7414000000000001,
+                  0.02414,
+                  0.99793
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.999841231357575,
+                  0,
+                  0,
+                  0.017818868577111006
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.7100000000000001,
+                  0.02,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.7514000000000001,
+                  0.02414,
+                  1.0029299999999999
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.999841231357575,
+                  0,
+                  0,
+                  0.017818868577111006
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.7200000000000001,
+                  0.02,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.7614000000000001,
+                  0.02414,
+                  1.00793
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.999841231357575,
+                  0,
+                  0,
+                  0.017818868577111006
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trajectory_id": "trajectory-09",
+      "conditions": [
+        {
+          "lighting_condition_id": "condition-a",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.8,
+                  0.04,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.8104,
+                  0.04104,
+                  0.99948
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999900183129942,
+                  0,
+                  0,
+                  0.004468028018893722
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.81,
+                  0.04,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.8204,
+                  0.04104,
+                  1.0044799999999998
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999900183129942,
+                  0,
+                  0,
+                  0.004468028018893722
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.8200000000000001,
+                  0.04,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.8304,
+                  0.04104,
+                  1.00948
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999900183129942,
+                  0,
+                  0,
+                  0.004468028018893722
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-b",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.8,
+                  0.04,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.8208000000000001,
+                  0.04208,
+                  0.99896
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999600734512447,
+                  0,
+                  0,
+                  0.008935966840873008
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.81,
+                  0.04,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.8308000000000001,
+                  0.04208,
+                  1.00396
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999600734512447,
+                  0,
+                  0,
+                  0.008935966840873008
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.8200000000000001,
+                  0.04,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.8408000000000001,
+                  0.04208,
+                  1.00896
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999600734512447,
+                  0,
+                  0,
+                  0.008935966840873008
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-c",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.8,
+                  0.04,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.8312,
+                  0.04312,
+                  0.99844
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999101660125523,
+                  0,
+                  0,
+                  0.013403727270804093
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.81,
+                  0.04,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.8412000000000001,
+                  0.04312,
+                  1.0034399999999999
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999101660125523,
+                  0,
+                  0,
+                  0.013403727270804093
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.8200000000000001,
+                  0.04,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.8512000000000001,
+                  0.04312,
+                  1.00844
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999101660125523,
+                  0,
+                  0,
+                  0.013403727270804093
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-d",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.8,
+                  0.04,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.8416,
+                  0.044160000000000005,
+                  0.99792
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998402969932376,
+                  0,
+                  0,
+                  0.01787122011711452
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.81,
+                  0.04,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.8516,
+                  0.044160000000000005,
+                  1.0029199999999998
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998402969932376,
+                  0,
+                  0,
+                  0.01787122011711452
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.8200000000000001,
+                  0.04,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.8616,
+                  0.044160000000000005,
+                  1.00792
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998402969932376,
+                  0,
+                  0,
+                  0.01787122011711452
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trajectory_id": "trajectory-10",
+      "conditions": [
+        {
+          "lighting_condition_id": "condition-a",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.9,
+                  0,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.91045,
+                  0.001045,
+                  0.9994775
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999899597409714,
+                  0,
+                  0,
+                  0.004481117857240534
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.91,
+                  0,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.92045,
+                  0.001045,
+                  1.0044775
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999899597409714,
+                  0,
+                  0,
+                  0.004481117857240534
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.92,
+                  0,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.93045,
+                  0.001045,
+                  1.0094775
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999899597409714,
+                  0,
+                  0,
+                  0.004481117857240534
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-b",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.9,
+                  0,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.9209,
+                  0.00209,
+                  0.998955
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.999959839165499,
+                  0,
+                  0,
+                  0.00896214573131302
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.91,
+                  0,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.9309000000000001,
+                  0.00209,
+                  1.003955
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.999959839165499,
+                  0,
+                  0,
+                  0.00896214573131302
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.92,
+                  0,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.9409000000000001,
+                  0.00209,
+                  1.008955
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.999959839165499,
+                  0,
+                  0,
+                  0.00896214573131302
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-c",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.9,
+                  0,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.93135,
+                  0.0031349999999999998,
+                  0.9984325
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999096388784198,
+                  0,
+                  0,
+                  0.013442993640856316
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.91,
+                  0,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.94135,
+                  0.0031349999999999998,
+                  1.0034325
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999096388784198,
+                  0,
+                  0,
+                  0.013442993640856316
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.92,
+                  0,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.95135,
+                  0.0031349999999999998,
+                  1.0084325
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999096388784198,
+                  0,
+                  0,
+                  0.013442993640856316
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-d",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  0.9,
+                  0,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.9418,
+                  0.00418,
+                  0.99791
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998393598877814,
+                  0,
+                  0,
+                  0.017923571608123065
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  0.91,
+                  0,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.9518,
+                  0.00418,
+                  1.00291
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998393598877814,
+                  0,
+                  0,
+                  0.017923571608123065
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  0.92,
+                  0,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  0.9618,
+                  0.00418,
+                  1.00791
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998393598877814,
+                  0,
+                  0,
+                  0.017923571608123065
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trajectory_id": "trajectory-11",
+      "conditions": [
+        {
+          "lighting_condition_id": "condition-a",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  1,
+                  0.02,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.0105,
+                  0.02105,
+                  0.999475
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.999989900997603,
+                  0,
+                  0,
+                  0.004494207694819522
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  1.01,
+                  0.02,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.0205,
+                  0.02105,
+                  1.0044749999999998
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.999989900997603,
+                  0,
+                  0,
+                  0.004494207694819522
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  1.02,
+                  0.02,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.0305,
+                  0.02105,
+                  1.009475
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.999989900997603,
+                  0,
+                  0,
+                  0.004494207694819522
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-b",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  1,
+                  0.02,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.021,
+                  0.0221,
+                  0.99895
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999596041943917,
+                  0,
+                  0,
+                  0.008988324615610478
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  1.01,
+                  0.02,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.031,
+                  0.0221,
+                  1.00395
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999596041943917,
+                  0,
+                  0,
+                  0.008988324615610478
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  1.02,
+                  0.02,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.041,
+                  0.0221,
+                  1.00895
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999596041943917,
+                  0,
+                  0,
+                  0.008988324615610478
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-c",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  1,
+                  0.02,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.0315,
+                  0.02315,
+                  0.998425
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.999909110202301,
+                  0,
+                  0,
+                  0.013482259990177761
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  1.01,
+                  0.02,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.0415,
+                  0.02315,
+                  1.0034249999999998
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.999909110202301,
+                  0,
+                  0,
+                  0.013482259990177761
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  1.02,
+                  0.02,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.0515,
+                  0.02315,
+                  1.008425
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.999909110202301,
+                  0,
+                  0,
+                  0.013482259990177761
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-d",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  1,
+                  0.02,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.042,
+                  0.0242,
+                  0.9979
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998384200412088,
+                  0,
+                  0,
+                  0.017975923049993122
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  1.01,
+                  0.02,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.052,
+                  0.0242,
+                  1.0029
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998384200412088,
+                  0,
+                  0,
+                  0.017975923049993122
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  1.02,
+                  0.02,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.062,
+                  0.0242,
+                  1.0079
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998384200412088,
+                  0,
+                  0,
+                  0.017975923049993122
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trajectory_id": "trajectory-12",
+      "conditions": [
+        {
+          "lighting_condition_id": "condition-a",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  1.1,
+                  0.04,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.1105500000000001,
+                  0.041055,
+                  0.9994725
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999898420828891,
+                  0,
+                  0,
+                  0.004507297531628438
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  1.11,
+                  0.04,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.1205500000000002,
+                  0.041055,
+                  1.0044724999999999
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999898420828891,
+                  0,
+                  0,
+                  0.004507297531628438
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  1.12,
+                  0.04,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.1305500000000002,
+                  0.041055,
+                  1.0094725
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999898420828891,
+                  0,
+                  0,
+                  0.004507297531628438
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-b",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  1.1,
+                  0.04,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.1211,
+                  0.04211,
+                  0.998945
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999593685379228,
+                  0,
+                  0,
+                  0.009014503493747434
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  1.11,
+                  0.04,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.1311,
+                  0.04211,
+                  1.0039449999999999
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999593685379228,
+                  0,
+                  0,
+                  0.009014503493747434
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  1.12,
+                  0.04,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.1411,
+                  0.04211,
+                  1.008945
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999593685379228,
+                  0,
+                  0,
+                  0.009014503493747434
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-c",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  1.1,
+                  0.04,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.13165,
+                  0.043165,
+                  0.9984175
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999085799841966,
+                  0,
+                  0,
+                  0.013521526318707858
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  1.11,
+                  0.04,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.14165,
+                  0.043165,
+                  1.0034174999999999
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999085799841966,
+                  0,
+                  0,
+                  0.013521526318707858
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  1.12,
+                  0.04,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.15165,
+                  0.043165,
+                  1.0084175
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999085799841966,
+                  0,
+                  0,
+                  0.013521526318707858
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-d",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  1.1,
+                  0.04,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.1422,
+                  0.04422,
+                  0.99789
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998374774535225,
+                  0,
+                  0,
+                  0.018028274442581167
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  1.11,
+                  0.04,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.1522000000000001,
+                  0.04422,
+                  1.0028899999999998
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998374774535225,
+                  0,
+                  0,
+                  0.018028274442581167
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  1.12,
+                  0.04,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.1622000000000001,
+                  0.04422,
+                  1.00789
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998374774535225,
+                  0,
+                  0,
+                  0.018028274442581167
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trajectory_id": "trajectory-13",
+      "conditions": [
+        {
+          "lighting_condition_id": "condition-a",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  1.2000000000000002,
+                  0,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.2106000000000001,
+                  0.00106,
+                  0.99947
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999897829968295,
+                  0,
+                  0,
+                  0.0045203873676650415
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  1.2100000000000002,
+                  0,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.2206000000000001,
+                  0.00106,
+                  1.00447
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999897829968295,
+                  0,
+                  0,
+                  0.0045203873676650415
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  1.2200000000000002,
+                  0,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.2306000000000001,
+                  0.00106,
+                  1.00947
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999897829968295,
+                  0,
+                  0,
+                  0.0045203873676650415
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-b",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  1.2000000000000002,
+                  0,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.2212000000000003,
+                  0.00212,
+                  0.99894
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999591321960926,
+                  0,
+                  0,
+                  0.00904068236570595
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  1.2100000000000002,
+                  0,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.2312000000000003,
+                  0.00212,
+                  1.0039399999999998
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999591321960926,
+                  0,
+                  0,
+                  0.00904068236570595
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  1.2200000000000002,
+                  0,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.2412000000000003,
+                  0.00212,
+                  1.00894
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999591321960926,
+                  0,
+                  0,
+                  0.00904068236570595
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-c",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  1.2000000000000002,
+                  0,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.2318000000000002,
+                  0.0031800000000000005,
+                  0.99841
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999080482241075,
+                  0,
+                  0,
+                  0.01356079262638607
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  1.2100000000000002,
+                  0,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.2418000000000002,
+                  0.0031800000000000005,
+                  1.00341
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999080482241075,
+                  0,
+                  0,
+                  0.01356079262638607
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  1.2200000000000002,
+                  0,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.2518000000000002,
+                  0.0031800000000000005,
+                  1.00841
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999080482241075,
+                  0,
+                  0,
+                  0.01356079262638607
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-d",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  1.2000000000000002,
+                  0,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.2424000000000002,
+                  0.00424,
+                  0.99788
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998365321247248,
+                  0,
+                  0,
+                  0.018080625785743674
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  1.2100000000000002,
+                  0,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.2524000000000002,
+                  0.00424,
+                  1.00288
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998365321247248,
+                  0,
+                  0,
+                  0.018080625785743674
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  1.2200000000000002,
+                  0,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.2624000000000002,
+                  0.00424,
+                  1.00788
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998365321247248,
+                  0,
+                  0,
+                  0.018080625785743674
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trajectory_id": "trajectory-14",
+      "conditions": [
+        {
+          "lighting_condition_id": "condition-a",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  1.3,
+                  0.02,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.31065,
+                  0.021065,
+                  0.9994675
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999897237394245,
+                  0,
+                  0,
+                  0.004533477202927088
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  1.31,
+                  0.02,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.32065,
+                  0.021065,
+                  1.0044674999999998
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999897237394245,
+                  0,
+                  0,
+                  0.004533477202927088
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  1.32,
+                  0.02,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.33065,
+                  0.021065,
+                  1.0094675
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999897237394245,
+                  0,
+                  0,
+                  0.004533477202927088
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-b",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  1.3,
+                  0.02,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.3213000000000001,
+                  0.02213,
+                  0.998935
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999588951689011,
+                  0,
+                  0,
+                  0.009066861231468075
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  1.31,
+                  0.02,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.3313000000000001,
+                  0.02213,
+                  1.0039349999999998
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999588951689011,
+                  0,
+                  0,
+                  0.009066861231468075
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  1.32,
+                  0.02,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.3413000000000002,
+                  0.02213,
+                  1.008935
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999588951689011,
+                  0,
+                  0,
+                  0.009066861231468075
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-c",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  1.3,
+                  0.02,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.33195,
+                  0.023195,
+                  0.9984025
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999075149220346,
+                  0,
+                  0,
+                  0.013600058913151832
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  1.31,
+                  0.02,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.34195,
+                  0.023195,
+                  1.0034025
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999075149220346,
+                  0,
+                  0,
+                  0.013600058913151832
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  1.32,
+                  0.02,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.35195,
+                  0.023195,
+                  1.0084025
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9999075149220346,
+                  0,
+                  0,
+                  0.013600058913151832
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        },
+        {
+          "lighting_condition_id": "condition-d",
+          "frames": [
+            {
+              "frame_id": "frame-1",
+              "truth": {
+                "position_metres": [
+                  1.3,
+                  0.02,
+                  1
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.3426,
+                  0.02426,
+                  0.99787
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998355840548186,
+                  0,
+                  0,
+                  0.018132977079337118
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-2",
+              "truth": {
+                "position_metres": [
+                  1.31,
+                  0.02,
+                  1.005
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": {
+                "position_metres": [
+                  1.3526,
+                  0.02426,
+                  1.00287
+                ],
+                "orientation_quaternion_wxyz": [
+                  0.9998355840548186,
+                  0,
+                  0,
+                  0.018132977079337118
+                ]
+              },
+              "abstention_reason": null,
+              "latency_ms": null,
+              "energy_mj": null
+            },
+            {
+              "frame_id": "frame-3",
+              "truth": {
+                "position_metres": [
+                  1.32,
+                  0.02,
+                  1.01
+                ],
+                "orientation_quaternion_wxyz": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "estimate": null,
+              "abstention_reason": "synthetic controlled abstention",
+              "latency_ms": null,
+              "energy_mj": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
