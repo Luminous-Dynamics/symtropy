@@ -3,7 +3,7 @@
   "$id": "urn:luminous-dynamics:symtropy:magnetic-disassembly:0.1",
   "title": "Magnetic disassembly plan and execution trace v0.1",
   "type": "object",
-  "required": ["schema_version", "plan", "trace"],
+  "required": ["schema_version", "plan", "trace", "expected"],
   "properties": {
     "schema_version": { "const": "0.1" },
     "plan": { "$ref": "#/$defs/plan" },
