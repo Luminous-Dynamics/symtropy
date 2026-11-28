@@ -141,6 +141,14 @@ Source: https://www.farizon.co.za/for-fleets
 
 This is an OEM/distributor economic model, not an independent matched test, binding quotation or instrumented fleet result. Keep the 83 kWh SuperVan separate from the V7E 50/67 kWh variants. The R2.80/kWh assumption must be reconstructed from its tariff/time-band and site-cost boundary; do not assume it includes City of Johannesburg demand/fixed charges, network/business surcharges, VAT or depot capex. Reproduce the vendor scenario as a frozen input case, then run a separate independently localized case using actual bills, tariff class, charging losses, payload, utilization, maintenance, downtime and route evidence. Do not present the OEM-reported cost gap as a Luminous saving claim.
 
+### Machine-readable local scenario records
+
+The following source-qualified examples are included for reproducible downstream use:
+- `fixtures/ev-sa-city-of-johannesburg-2026-27-large-customer-tou-lv.json`, validated against `schemas/ev-sa-tariff-scenario-v0.1.schema.json`;
+- `fixtures/ev-farizon-supervan-sa-oem-tco-reference-2026-11.json`, validated against `schemas/ev-oem-tco-reference-v0.1.schema.json`.
+
+The tariff record preserves seasonal TOU rates, demand/service/capacity charges and explicit exclusions; it intentionally does not invent tariff clock-hour bands, demand billing windows or account-specific terms. The OEM record preserves the vendor's scenario assumptions and its unresolved VAT/cost boundaries. Neither fixture is a live account bill, measured fleet result or Luminous operating-cost claim. A strict schema-shape audit is not proof that the economic model has been reproduced.
+
 South African Section 12V/AIS incentives remain outside the base-case cash flow until eligibility, asset use, taxpayer structure and interaction are independently confirmed.
 
 ## 7. Matched benchmark cases
