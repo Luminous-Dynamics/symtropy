@@ -53,6 +53,15 @@ pub enum EvidenceClass {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Disposition { Qualified, Fail, Indeterminate, NotComparable }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RecoveryPassportDisposition {
+    Qualified,
+    Fail,
+    Indeterminate,
+    NotEvaluable,
+    NotComparable,
+    SyntheticControl,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ComparisonDecision { CandidateDominates, BaselineDominates, Tradeoff, Indeterminate, NotComparable }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -93,6 +102,10 @@ pub struct ImpactRecord {
 #[derive(Clone, Debug, PartialEq)]
 pub struct RecoveryEvent {
     pub event_id: String,
+    pub recovery_passport_id: String,
+    pub recovery_passport_digest: String,
+    pub recovery_passport_disposition: RecoveryPassportDisposition,
+    pub elemental_composition_digest: String,
     pub element: MaterialElement,
     pub route_id: String,
     pub input_mass_g: Interval,
@@ -147,7 +160,8 @@ pub enum Blocker {
     NonProductionMaterialEvidence, MissingSourceProvenance, DuplicateProvenanceCredit,
     MissingImpactStage, DuplicateImpactStage, InvalidImpactInterval, MissingImpactMethod,
     NonAdmissibleImpactEvidence, MissingRecoveryEvent, DuplicateRecoveryEvent, InvalidRecoveryMass,
-    RecoveredMassExceedsInput, NonPhysicalRecoveryEvidence, ZeroRecoveryInput, MissingEndOfLifeImpact,
+    RecoveredMassExceedsInput, NonPhysicalRecoveryEvidence, ZeroRecoveryInput,
+    RecoveryPassportNotQualified, RecoveryPassportNotComparable, MissingEndOfLifeImpact,
 }
 #[derive(Clone, Debug, PartialEq)]
 pub struct Evaluation {
@@ -313,6 +327,33 @@ pub fn evaluate_candidate(spec: &LifecycleSpec, candidate: &CandidateRecord) -> 
     let mut recovery_rows = BTreeMap::new();
     let mut recovery_ids = BTreeSet::new();
     for event in &candidate.recovery_events {
+        if !nonblank(&event.recovery_passport_id) {
+            blockers.push(Blocker::MissingIdentity);
+            unresolved = true;
+        }
+        if !valid_digest(&event.recovery_passport_digest)
+            || !valid_digest(&event.elemental_composition_digest)
+        {
+            blockers.push(Blocker::InvalidDigest);
+            unresolved = true;
+        }
+        match event.recovery_passport_disposition {
+            RecoveryPassportDisposition::Qualified => {}
+            RecoveryPassportDisposition::Fail => {
+                blockers.push(Blocker::RecoveryPassportNotQualified);
+                hard_failure = true;
+            }
+            RecoveryPassportDisposition::NotComparable => {
+                blockers.push(Blocker::RecoveryPassportNotComparable);
+                not_comparable = true;
+            }
+            RecoveryPassportDisposition::Indeterminate
+            | RecoveryPassportDisposition::NotEvaluable
+            | RecoveryPassportDisposition::SyntheticControl => {
+                blockers.push(Blocker::RecoveryPassportNotQualified);
+                unresolved = true;
+            }
+        }
         if !recovery_ids.insert(event.event_id.as_str()) {
             blockers.push(Blocker::DuplicateRecoveryEvent); unresolved = true;
         }
@@ -570,7 +611,13 @@ mod tests {
             evidence_class: EvidenceClass::ModelledImpact,
         }).collect();
         let recovery_events = MaterialElement::ALL.iter().enumerate().map(|(index, element)| RecoveryEvent {
-            event_id: format!("RECOVERY-{index}"), element: *element, route_id: "MECHANICAL-LIBERATION-001".to_string(),
+            event_id: format!("RECOVERY-{index}"),
+            recovery_passport_id: format!("RECOVERY-PASSPORT-{id}-{index}"),
+            recovery_passport_digest: digest('7'),
+            recovery_passport_disposition: RecoveryPassportDisposition::Qualified,
+            elemental_composition_digest: digest('8'),
+            element: *element,
+            route_id: "MECHANICAL-LIBERATION-001".to_string(),
             input_mass_g: Interval::new(100.0, 100.0), recovered_mass_g: Interval::new(80.0, 80.0),
             evidence_receipt_id: format!("REC-RECEIPT-{index}"), evidence_digest: digest('1'),
             evidence_class: EvidenceClass::ProductionRecord,
@@ -683,6 +730,27 @@ mod tests {
         let result = evaluate_candidate(&spec(), &item);
         assert_eq!(result.disposition, Disposition::Indeterminate);
         assert!(result.blockers.contains(&Blocker::InvalidRecoveryMass));
+    }
+    #[test] fn upstream_recovery_passport_must_be_qualified() {
+        let mut item = candidate("BASE", 100.0, 500.0, 100.0);
+        item.recovery_events[0].recovery_passport_disposition = RecoveryPassportDisposition::Indeterminate;
+        let result = evaluate_candidate(&spec(), &item);
+        assert_eq!(result.disposition, Disposition::Indeterminate);
+        assert!(result.blockers.contains(&Blocker::RecoveryPassportNotQualified));
+    }
+    #[test] fn failed_upstream_recovery_passport_fails_closed() {
+        let mut item = candidate("BASE", 100.0, 500.0, 100.0);
+        item.recovery_events[0].recovery_passport_disposition = RecoveryPassportDisposition::Fail;
+        let result = evaluate_candidate(&spec(), &item);
+        assert_eq!(result.disposition, Disposition::Fail);
+        assert!(result.blockers.contains(&Blocker::RecoveryPassportNotQualified));
+    }
+    #[test] fn not_comparable_upstream_passport_blocks_lifecycle_comparison() {
+        let mut item = candidate("BASE", 100.0, 500.0, 100.0);
+        item.recovery_events[0].recovery_passport_disposition = RecoveryPassportDisposition::NotComparable;
+        let result = evaluate_candidate(&spec(), &item);
+        assert_eq!(result.disposition, Disposition::NotComparable);
+        assert!(result.blockers.contains(&Blocker::RecoveryPassportNotComparable));
     }
     #[test] fn negative_avoided_burden_credit_is_rejected_in_v01() {
         let mut item = candidate("BASE", 100.0, 500.0, 100.0);
