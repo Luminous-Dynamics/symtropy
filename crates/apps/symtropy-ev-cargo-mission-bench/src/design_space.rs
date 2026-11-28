@@ -728,6 +728,21 @@ mod tests {
     }
 
     #[test]
+    fn input_and_text_resource_bounds_fail_closed() {
+        let oversized = " ".repeat(MAX_DESIGN_SPACE_INPUT_BYTES + 1);
+        assert!(evaluate_design_space_json(&oversized)
+            .unwrap_err()
+            .contains("input exceeds"));
+
+        let mut value = fixture_value();
+        value["candidates"][0]["candidate_id"] =
+            serde_json::json!("x".repeat(MAX_TEXT_BYTES + 1));
+        assert!(evaluate_design_space_json(&serde_json::to_string(&value).unwrap())
+            .unwrap_err()
+            .contains("exceeds 512 UTF-8 bytes"));
+    }
+
+    #[test]
     fn exact_fraction_comparison_handles_large_values_without_cross_products() {
         assert_eq!(compare_positive_fractions(u128::MAX, 1, u128::MAX, 2).unwrap(), Ordering::Greater);
         assert_eq!(compare_positive_fractions(1, 3, 2, 6).unwrap(), Ordering::Equal);
