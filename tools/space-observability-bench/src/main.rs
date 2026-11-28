@@ -72,6 +72,7 @@ fn evaluate(input: Input) -> Result<Report, String> {
     if input.episodes.is_empty() || input.episodes.len() > MAX_EPISODES {
         return Err(format!("episodes must contain 1..={MAX_EPISODES} entries"));
     }
+
     for (name, value) in [
         ("rank_abs_tol", input.rank_abs_tol),
         ("rank_rel_tol", input.rank_rel_tol),
@@ -82,7 +83,11 @@ fn evaluate(input: Input) -> Result<Report, String> {
         }
     }
 
-    if input.state_scale.iter().any(|scale| !scale.is_finite() || *scale <= 0.0) {
+    if input
+        .state_scale
+        .iter()
+        .any(|scale| !scale.is_finite() || *scale <= 0.0)
+    {
         return Err("state_scale entries must be finite and positive".into());
     }
 
@@ -94,29 +99,51 @@ fn evaluate(input: Input) -> Result<Report, String> {
         if episode.episode_id.trim().is_empty() || !seen.insert(episode.episode_id.clone()) {
             return Err("episode IDs must be non-empty and unique".into());
         }
+
         let rows = episode.jacobian.len();
         if rows == 0 || rows > MAX_ROWS || episode.weights.len() != rows {
-            return Err(format!("{}: invalid Jacobian/weight row count", episode.episode_id));
+            return Err(format!(
+                "{}: invalid Jacobian/weight row count",
+                episode.episode_id
+            ));
         }
         if episode.jacobian.iter().any(|row| {
-            row.len() != STATE_DIM || row.iter().any(|v| !v.is_finite())
+            row.len() != STATE_DIM || row.iter().any(|value| !value.is_finite())
         }) {
-            return Err(format!("{}: Jacobian must be finite with six columns", episode.episode_id));
+            return Err(format!(
+                "{}: Jacobian must be finite with six columns",
+                episode.episode_id
+            ));
         }
-        if episode.weights.iter().any(|w| !w.is_finite() || *w <= 0.0) {
-            return Err(format!("{}: weights must be finite and positive", episode.episode_id));
+        if episode
+            .weights
+            .iter()
+            .any(|weight| !weight.is_finite() || *weight <= 0.0)
+        {
+            return Err(format!(
+                "{}: weights must be finite and positive",
+                episode.episode_id
+            ));
         }
         if episode.expected_rank > STATE_DIM {
-            return Err(format!("{}: expected_rank exceeds six", episode.episode_id));
+            return Err(format!(
+                "{}: expected_rank exceeds six",
+                episode.episode_id
+            ));
         }
 
         let flat: Vec<f64> = episode
             .jacobian
             .iter()
-            .flat_map(|row| row.iter().zip(input.state_scale).map(|(value, scale)| value * scale))
+            .flat_map(|row| {
+                row.iter()
+                    .zip(input.state_scale)
+                    .map(|(value, scale)| value * scale)
+            })
             .collect();
         let jacobian = DMatrix::from_row_slice(rows, STATE_DIM, &flat);
         let mut information = DMatrix::<f64>::zeros(STATE_DIM, STATE_DIM);
+
         for (row_index, weight) in episode.weights.iter().enumerate() {
             let row = jacobian.row(row_index).transpose();
             information += (row.clone() * row.transpose()) * *weight;
@@ -124,34 +151,54 @@ fn evaluate(input: Input) -> Result<Report, String> {
 
         let eigen = information.symmetric_eigen();
         let mut eigenvalues: Vec<f64> = eigen.eigenvalues.iter().copied().collect();
-        if eigenvalues.iter().any(|v| !v.is_finite() || *v < -input.rank_abs_tol) {
-            return Err(format!("{}: invalid information spectrum", episode.episode_id));
+        if eigenvalues
+            .iter()
+            .any(|value| !value.is_finite() || *value < -input.rank_abs_tol)
+        {
+            return Err(format!(
+                "{}: invalid information spectrum",
+                episode.episode_id
+            ));
         }
+
         for value in &mut eigenvalues {
             *value = value.max(0.0);
         }
         eigenvalues.sort_by(|a, b| b.total_cmp(a));
+
         let maximum = eigenvalues[0];
         let threshold = input.rank_abs_tol.max(maximum * input.rank_rel_tol);
-        let rank = eigenvalues.iter().filter(|value| **value > threshold).count();
-        let minimum_retained = eigenvalues.iter().rev().find(|value| **value > threshold).copied();
+        let rank = eigenvalues
+            .iter()
+            .filter(|value| **value > threshold)
+            .count();
+        let minimum_retained = eigenvalues
+            .iter()
+            .rev()
+            .find(|value| **value > threshold)
+            .copied();
         let condition_number = if rank == STATE_DIM {
             minimum_retained.map(|minimum| (maximum / minimum).sqrt())
         } else {
             None
         };
+
         let disposition = if rank < STATE_DIM {
             Disposition::RankDeficient
-        } else if condition_number.is_some_and(|condition| condition > input.max_condition_number) {
+        } else if condition_number
+            .is_some_and(|condition| condition > input.max_condition_number)
+        {
             Disposition::IllConditioned
         } else {
             Disposition::LocallyObservable
         };
+
         let matched_known_answer =
             rank == episode.expected_rank && disposition == episode.expected_disposition;
         if matched_known_answer {
             matched += 1;
         }
+
         results.push(EpisodeResult {
             episode_id: episode.episode_id,
             rank,
@@ -175,11 +222,19 @@ fn evaluate(input: Input) -> Result<Report, String> {
 }
 
 fn main() {
-    let path = env::args().nth(1).unwrap_or_else(|| fail("usage: space-observability-bench <known-answer.json>"));
-    let bytes = fs::read(&path).unwrap_or_else(|error| fail(&format!("cannot read {path}: {error}")));
-    let input: Input = serde_json::from_slice(&bytes).unwrap_or_else(|error| fail(&format!("invalid input: {error}")));
+    let path = env::args()
+        .nth(1)
+        .unwrap_or_else(|| fail("usage: space-observability-bench <known-answer.json>"));
+    let bytes = fs::read(&path)
+        .unwrap_or_else(|error| fail(&format!("cannot read {path}: {error}")));
+    let input: Input = serde_json::from_slice(&bytes)
+        .unwrap_or_else(|error| fail(&format!("invalid input: {error}")));
     let report = evaluate(input).unwrap_or_else(|error| fail(&error));
-    println!("{}", serde_json::to_string_pretty(&report).unwrap_or_else(|error| fail(&error)));
+
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&report).unwrap_or_else(|error| fail(&error))
+    );
     if !report.all_known_answers_match {
         process::exit(1);
     }
@@ -189,68 +244,102 @@ fn main() {
 mod tests {
     use super::*;
 
-    fn episode(id: &str, diagonal: [f64; 6], rank: usize, disposition: Disposition) -> Episode {
+    fn episode(
+        id: &str,
+        diagonal: [f64; 6],
+        rank: usize,
+        disposition: Disposition,
+    ) -> Episode {
         Episode {
             episode_id: id.into(),
-            jacobian: (0..6).map(|row| (0..6).map(|col| if row == col { diagonal[row] } else { 0.0 }).collect()).collect(),
+            jacobian: (0..6)
+                .map(|row| {
+                    (0..6)
+                        .map(|col| if row == col { diagonal[row] } else { 0.0 })
+                        .collect()
+                })
+                .collect(),
             weights: vec![1.0; 6],
             expected_rank: rank,
             expected_disposition: disposition,
         }
     }
 
-    #[test]
-    fn known_answer_full_rank() {
-        let report = evaluate(Input {
+    fn input(episodes: Vec<Episode>) -> Input {
+        Input {
             schema_version: 1,
             rank_abs_tol: 1e-12,
             rank_rel_tol: 1e-9,
             max_condition_number: 100.0,
             state_scale: [1.0; STATE_DIM],
-            episodes: vec![episode("full", [1.0; 6], 6, Disposition::LocallyObservable)],
-        }).unwrap();
+            episodes,
+        }
+    }
+
+    #[test]
+    fn known_answer_full_rank() {
+        let report = evaluate(input(vec![episode(
+            "full",
+            [1.0; 6],
+            6,
+            Disposition::LocallyObservable,
+        )]))
+        .unwrap();
         assert!(report.all_known_answers_match);
     }
 
     #[test]
     fn detects_rank_deficiency() {
-        let report = evaluate(Input {
-            schema_version: 1,
-            rank_abs_tol: 1e-12,
-            rank_rel_tol: 1e-9,
-            max_condition_number: 100.0,
-            state_scale: [1.0; STATE_DIM],
-            episodes: vec![episode("rank-five", [1.0, 1.0, 1.0, 1.0, 1.0, 0.0], 5, Disposition::RankDeficient)],
-        }).unwrap();
+        let report = evaluate(input(vec![episode(
+            "rank-five",
+            [1.0, 1.0, 1.0, 1.0, 1.0, 0.0],
+            5,
+            Disposition::RankDeficient,
+        )]))
+        .unwrap();
         assert_eq!(report.results[0].rank, 5);
     }
 
     #[test]
     fn detects_ill_conditioning_without_calling_it_rank_loss() {
-        let report = evaluate(Input {
-            schema_version: 1,
-            rank_abs_tol: 1e-16,
-            rank_rel_tol: 1e-14,
-            max_condition_number: 100.0,
-            state_scale: [1.0; STATE_DIM],
-            episodes: vec![episode("ill", [1.0, 1.0, 1.0, 1.0, 1.0, 1e-3], 6, Disposition::IllConditioned)],
-        }).unwrap();
+        let mut config = input(vec![episode(
+            "ill",
+            [1.0, 1.0, 1.0, 1.0, 1.0, 1e-3],
+            6,
+            Disposition::IllConditioned,
+        )]);
+        config.rank_abs_tol = 1e-16;
+        config.rank_rel_tol = 1e-14;
+
+        let report = evaluate(config).unwrap();
         assert_eq!(report.results[0].rank, 6);
-        assert_eq!(report.results[0].disposition, Disposition::IllConditioned);
+        assert_eq!(
+            report.results[0].disposition,
+            Disposition::IllConditioned
+        );
     }
 
     #[test]
     fn rejects_nonpositive_weights() {
-        let mut bad = episode("bad-weight", [1.0; 6], 6, Disposition::LocallyObservable);
+        let mut bad = episode(
+            "bad-weight",
+            [1.0; 6],
+            6,
+            Disposition::LocallyObservable,
+        );
         bad.weights[0] = 0.0;
-        let result = evaluate(Input {
-            schema_version: 1,
-            rank_abs_tol: 1e-12,
-            rank_rel_tol: 1e-9,
-            max_condition_number: 100.0,
-            state_scale: [1.0; STATE_DIM],
-            episodes: vec![bad],
-        });
-        assert!(result.is_err());
+        assert!(evaluate(input(vec![bad])).is_err());
+    }
+
+    #[test]
+    fn rejects_nonpositive_state_scales() {
+        let mut config = input(vec![episode(
+            "bad-scale",
+            [1.0; 6],
+            6,
+            Disposition::LocallyObservable,
+        )]);
+        config.state_scale[2] = 0.0;
+        assert!(evaluate(config).is_err());
     }
 }
