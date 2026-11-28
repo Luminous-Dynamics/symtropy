@@ -1147,7 +1147,7 @@ mod tests {
             ],
         );
         let result = calculate_evsi(&hypotheses, &actions, &model).unwrap();
-        assert!(result.gross_evsi_q32 > 0);
+        assert_eq!(result.gross_evsi_q32, 39 * Q32_ONE as u64);
         assert_eq!(result.action_change_outcome_count, 1);
     }
 }
