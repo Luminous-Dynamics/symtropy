@@ -73,6 +73,12 @@ Reference: Hamidi et al. (2026), *Maximising material recovery from end-of-life 
 
 Pérez-Cardona et al. (NIST, 2025) present a parametric motor circular-economy model that links disassembly planning to reuse, remanufacture, recycling, and disposal scenarios in lifecycle inventories. The paper is a methodological precedent for treating disassembly and end-of-life routing as design variables, not an independent performance validation of the Symtropy stack.
 
+### Circularity decision tools must price sequence dependencies
+
+Klein et al. (2026) present a decision tool for circularity of electric traction motors. The study emphasizes the coupled technical, economic, and environmental trade-off: components may retain residual value after cleaning and inspection, but disassembly, preparation, and diagnostics can cost more than reuse value. It also identifies mechanical dependencies that constrain feasible disassembly order. This motivates a precedence-constrained disassembly graph with operation costs, damage risk, diagnostic requirements, and residual value—not simply a stopwatch or theoretical maximum recovery percentage.
+
+Reference: Klein et al. (2026), *Development of a Decision Tool for Assessing the Circularity of Electric Traction Motors*, Procedia CIRP 140, 641–646. DOI: https://doi.org/10.1016/j.procir.2026.05.108
+
 Reference: Pérez-Cardona et al. (2025), *Optimizing Electric Traction Motor Design: Analyzing the Benefits of a Circular Economy*, Journal of Cleaner Production 486. DOI: https://doi.org/10.1016/j.jclepro.2024.144522
 
 ## 3. What should count as a fair SOTA comparison
