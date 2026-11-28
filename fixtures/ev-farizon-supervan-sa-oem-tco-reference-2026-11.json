@@ -12,10 +12,10 @@
     "nominal_battery_kwh": 83
   },
   "comparison": {
-    "electric_cost_zar_per_km": 0.7,
-    "diesel_cost_zar_per_km": 2.44,
     "electric_cost_basis": "depot charging; detailed boundary not fully disclosed on public page",
-    "diesel_cost_basis": "equivalent diesel van; detailed boundary not fully disclosed on public page"
+    "diesel_cost_basis": "equivalent diesel van; detailed boundary not fully disclosed on public page",
+    "electric_energy_fuel_cost_zar_per_km": 0.7,
+    "diesel_energy_fuel_cost_zar_per_km": 2.44
   },
   "assumptions": {
     "electricity_zar_per_kwh": 2.8,
