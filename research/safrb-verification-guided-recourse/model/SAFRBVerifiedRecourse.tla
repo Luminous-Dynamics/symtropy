@@ -30,6 +30,10 @@ CandidateDigest(c) == "symbolic-candidate-digest:" \o c
 ScopeDigest(epoch) ==
     IF epoch = 0 THEN "scope-snapshot-A" ELSE "scope-snapshot-B"
 
+VerifierProfile == "safrb-formal-verifier-profile-v0.1"
+VerificationReceiptDigest(c, epoch) ==
+    "symbolic-verifier-receipt:" \o CandidateDigest(c) \o ":" \o ScopeDigest(epoch)
+
 CandidateQuality(c) ==
     CASE c = "good-low"       -> 4
       [] c = "good-high"      -> 9
@@ -68,11 +72,18 @@ RejectionReason(c, epoch) ==
       [] CandidateVerdict(c, epoch) = "rejected_authority" ->
              "authority_denial"
 
+RejectionPredicate(c, epoch) ==
+    CASE CandidateVerdict(c, epoch) = "rejected_physical" ->
+             "physical.capacity"
+      [] CandidateVerdict(c, epoch) = "rejected_authority" ->
+             "authority.permission"
+
 Evaluation(c, epoch) ==
     [ candidate              |-> c,
       candidate_digest       |-> CandidateDigest(c),
       input_scope_digest     |-> ScopeDigest(epoch),
-      verifier_profile       |-> "safrb-formal-verifier-profile-v0.1",
+      verifier_profile       |-> VerifierProfile,
+      verification_receipt_digest |-> VerificationReceiptDigest(c, epoch),
       verdict                |-> CandidateVerdict(c, epoch),
       gate_results           |-> [gate \in Gates |-> GateStatus(c, epoch, gate)],
       quality                |-> CandidateQuality(c),
@@ -84,6 +95,9 @@ NoGoodRecord(c, epoch) ==
     [ candidate_digest   |-> CandidateDigest(c),
       input_scope_digest |-> ScopeDigest(epoch),
       scope_epoch        |-> epoch,
+      verifier_profile   |-> VerifierProfile,
+      source_receipt_digest |-> VerificationReceiptDigest(c, epoch),
+      violated_predicate |-> RejectionPredicate(c, epoch),
       reason             |-> RejectionReason(c, epoch) ]
 
 IncumbentRecord(c, epoch) ==
@@ -279,6 +293,8 @@ EveryNoGoodHasExactRejectedEvaluation ==
         \E e \in s.evaluations:
             /\ e.candidate_digest = ng.candidate_digest
             /\ e.input_scope_digest = ng.input_scope_digest
+            /\ e.verifier_profile = ng.verifier_profile
+            /\ e.verification_receipt_digest = ng.source_receipt_digest
             /\ e.verdict \in RejectedVerdicts
             /\ e.rejection_reason = ng.reason
 
@@ -295,6 +311,7 @@ NoGoodReasonMatchesItsGate ==
                     e.gate_results["physical"] = "fail")
             /\ ((ng.reason = "authority_denial") =>
                     e.gate_results["authority"] = "fail")
+            /\ ng.violated_predicate = RejectionPredicate(e.candidate, e.scope_epoch)
 
 NoGoodSkipsHaveExactScopeProof ==
     \A skipped \in s.skippedNoGoods:
