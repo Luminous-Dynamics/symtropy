@@ -331,27 +331,30 @@ AuthorityDenialDoesNotCreatePhysicalClosure ==
     s.physicalModelClosures = {}
 
 IncumbentIsCurrentQualifiedAndBest ==
-    s.incumbent = "none"
-    \/
-    /\ s.incumbent.input_scope_digest = ScopeDigest(s.scopeEpoch)
-    /\ s.incumbent.scope_epoch = s.scopeEpoch
-    /\ \E e \in CurrentQualifiedEvaluations:
-          e.candidate = s.incumbent.candidate
-          /\ e.candidate_digest = s.incumbent.candidate_digest
-    /\ \A e \in CurrentQualifiedEvaluations:
-          s.incumbent.quality >= e.quality
+    IF s.incumbent = "none"
+    THEN TRUE
+    ELSE
+        /\ s.incumbent.input_scope_digest = ScopeDigest(s.scopeEpoch)
+        /\ s.incumbent.scope_epoch = s.scopeEpoch
+        /\ \E e \in CurrentQualifiedEvaluations:
+              e.candidate = s.incumbent.candidate
+              /\ e.candidate_digest = s.incumbent.candidate_digest
+        /\ \A e \in CurrentQualifiedEvaluations:
+              s.incumbent.quality >= e.quality
 
 IncumbentNeverComesFromANonPass ==
-    s.incumbent = "none"
-    \/
-    \E e \in s.evaluations:
-        /\ e.candidate = s.incumbent.candidate
-        /\ e.candidate_digest = s.incumbent.candidate_digest
-        /\ e.input_scope_digest = s.incumbent.input_scope_digest
-        /\ e.verdict = "qualified"
+    IF s.incumbent = "none"
+    THEN TRUE
+    ELSE
+        \E e \in s.evaluations:
+            /\ e.candidate = s.incumbent.candidate
+            /\ e.candidate_digest = s.incumbent.candidate_digest
+            /\ e.input_scope_digest = s.incumbent.input_scope_digest
+            /\ e.verdict = "qualified"
 
 ScopeChangeInvalidatesCurrentIncumbent ==
-    s.incumbent = "none"
-    \/ s.incumbent.input_scope_digest = ScopeDigest(s.scopeEpoch)
+    IF s.incumbent = "none"
+    THEN TRUE
+    ELSE s.incumbent.input_scope_digest = ScopeDigest(s.scopeEpoch)
 
 =============================================================================
