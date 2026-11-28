@@ -147,6 +147,14 @@ jobs:
               "ROAM-ECU001-05": "exclude_post_cutoff_evidence",
               "ROAM-ECU001-06": "revise_dependent_claims_only",
           }
+          world_ids, query_ids, policy_ids = set(), set(), set()
+          for pair in pairs:
+              control = cases[pair["control_case_id"]]
+              world_ids.add(control["world_truth_digest"])
+              query_ids.add(control["query_digest"])
+              policy_ids.add(control["policy_digest"])
+          if (len(world_ids), len(query_ids), len(policy_ids)) != (6, 6, 6):
+              raise SystemExit("each evidence-use pair must have a distinct world, query and policy digest")
           for pair in pairs:
               control = cases.get(pair["control_case_id"])
               mutation = cases.get(pair["mutation_case_id"])
