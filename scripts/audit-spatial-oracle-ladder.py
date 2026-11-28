@@ -266,9 +266,9 @@ if not roam_target or "corroboration coverage must not fall to game the conditio
     fail("ROAM conditional error target must protect corroboration coverage")
 axis_target = next((t for t in targets if t.get("id") == "AXIS-GEO-001"), None)
 intel_target = next((t for t in targets if t.get("id") == "AXIS-INTEL-001"), None)
-if not axis_target or not any("variance" in s or "noise" in s for s in axis_target["safeguards"]):
-    fail("Axis Agent Index comparison must account for uncertainty")
-if not intel_target or intel_target.get("current_anchor_pct") != 89 or not any("3.3 points" in s for s in intel_target["safeguards"]):
+if not axis_target or axis_target.get("current_anchor_pct") != 86 or axis_target.get("target_pct") != 91 or not any("3.3 points" in s for s in axis_target["safeguards"]):
+    fail("Axis Agent Index comparison must use the current 86 anchor and a target beyond task-sampling noise")
+if not intel_target or intel_target.get("current_anchor_pct") != 89 or intel_target.get("target_pct") != 94 or not any("3.3 points" in s for s in intel_target["safeguards"]):
     fail("Axis Intelligence Index must remain distinct and account for pairwise noise")
 
 rights = data.get("rights_and_custody", {})
