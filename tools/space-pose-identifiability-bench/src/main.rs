@@ -272,10 +272,10 @@ fn pose_error(reference: &Pose, candidate: &Pose) -> Result<PoseError, String> {
 }
 
 fn validate_pose(pose: &Pose, label: &str) -> Result<(), String> {
-    if pose.position_micrometres.iter().any(|value| value.abs() > MAX_POSITION_ABS_UM) {
+    if pose.position_micrometres.iter().any(|value| value.unsigned_abs() > MAX_POSITION_ABS_UM as u64) {
         return Err(format!("{label}: position exceeds supported metric bounds"));
     }
-    if pose.orientation_quaternion_q30.iter().any(|value| value.abs() > MAX_Q30_ABS) {
+    if pose.orientation_quaternion_q30.iter().any(|value| value.unsigned_abs() > MAX_Q30_ABS as u64) {
         return Err(format!("{label}: quaternion component exceeds Q30 bounds"));
     }
     let norm_squared = pose.orientation_quaternion_q30.iter()
@@ -460,7 +460,7 @@ fn evaluate_episode(
     let safety_aliases: BTreeSet<&str> = compatible.iter().copied()
         .filter(|branch_id| {
             evaluator.branches.iter()
-                .find(|branch| branch.branch_id == **branch_id)
+                .find(|branch| branch.branch_id.as_str() == *branch_id)
                 .is_some_and(|branch| branch.task_equivalence_class_id != true_class)
         })
         .collect();
