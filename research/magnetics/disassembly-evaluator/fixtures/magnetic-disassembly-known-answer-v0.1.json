@@ -19,7 +19,12 @@
         "operation_id": "op-isolate",
         "kind": "safe_isolation",
         "predecessor_ids": [],
-        "irreversible": false
+        "irreversible": false,
+        "component_ids": [
+          "rotor",
+          "magnet",
+          "stator"
+        ]
       },
       {
         "operation_id": "op-inspect",
@@ -27,7 +32,12 @@
         "predecessor_ids": [
           "op-isolate"
         ],
-        "irreversible": false
+        "irreversible": false,
+        "component_ids": [
+          "rotor",
+          "magnet",
+          "stator"
+        ]
       },
       {
         "operation_id": "op-remove",
@@ -35,7 +45,11 @@
         "predecessor_ids": [
           "op-inspect"
         ],
-        "irreversible": true
+        "irreversible": true,
+        "component_ids": [
+          "rotor",
+          "magnet"
+        ]
       },
       {
         "operation_id": "op-liberate",
@@ -43,7 +57,10 @@
         "predecessor_ids": [
           "op-remove"
         ],
-        "irreversible": true
+        "irreversible": true,
+        "component_ids": [
+          "magnet"
+        ]
       },
       {
         "operation_id": "op-transfer",
@@ -51,7 +68,10 @@
         "predecessor_ids": [
           "op-liberate"
         ],
-        "irreversible": false
+        "irreversible": false,
+        "component_ids": [
+          "magnet"
+        ]
       }
     ],
     "required_operation_ids": [
