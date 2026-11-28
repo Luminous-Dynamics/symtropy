@@ -1,0 +1,36 @@
+# EV Cargo Mission Benchmark kernel v0.1
+
+This standalone workspace member provides a deterministic Rust kernel for the EV-CARGO-MISSION-001 benchmark (#7941).
+
+## What it evaluates
+
+- A declared battery energy window using integer basis points.
+- Six independently accounted battery-side energy channels: traction, cabin HVAC, cargo thermal, liftgate/PTO, body auxiliary and standby.
+- Finished-configuration mass, remaining cargo capacity, GVM and static front/rear axle reactions.
+- Committed mission outcomes with an explicit denominator.
+- Cost per completed-on-time mission as an exact cents/count ratio with a declared currency and cost-scope label.
+- Canonical input and report SHA-256 digests.
+
+## Run
+
+From the repository root:
+
+```sh
+cargo test -p symtropy-ev-cargo-mission-bench
+cargo run -p symtropy-ev-cargo-mission-bench -- < crates/apps/symtropy-ev-cargo-mission-bench/fixtures/lc02_panel_van_synthetic.json
+```
+
+## Important v0.1 boundaries
+
+- The included LC-02 fixture is fully synthetic and proves arithmetic only.
+- It is not a CAD solver, structural analysis, braking analysis, homologation tool, range predictor, battery safety evaluator or dispatch controller.
+- Static axle calculations assume all discrete load centroids lie between the front and rear axles. Out-of-wheelbase loads are rejected rather than silently approximated. A later version must add signed overhang reactions and dynamic load cases with an independent oracle before it can cover dropside, tipper, towing or overhang-heavy bodies.
+- Energy feasibility uses caller-supplied conservative upper-bound Wh for every channel. It does not infer missing channels, calibrate a predictor or claim a statistical confidence level.
+- Energy is evaluated at the vehicle battery boundary. Charger-input energy and site-meter energy are separate accounting boundaries and must not be mixed into these channels.
+- The outcome rate is descriptive for the supplied cohort, not a population reliability probability.
+- Cost ratios retain exact numerator and denominator. The scope label is caller-declared and is not automatically certified as lifecycle TCO.
+- The tool grants no actuation, road-use, homologation or field-validation authority.
+
+## Evidence promotion
+
+Synthetic -> modelled -> laboratory -> instrumented prototype -> fleet operational / certified-test evidence must be recorded per component. Evidence classes are not interchangeable and must not be silently upgraded. Production claims require fresh, independent evidence for the exact vehicle/body/configuration and operating envelope.
