@@ -1,0 +1,112 @@
+name: ROAM evidence-verification metadata integrity
+
+on:
+  push:
+    branches:
+      - research/roam-evidence-verification-v0
+    paths:
+      - "docs/research/roam-evidence-verification-v0.1.json"
+      - "docs/research/roam-evidence-verification-v0.1.schema.json"
+      - ".github/workflows/roam-evidence-verification.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "docs/research/roam-evidence-verification-v0.1.json"
+      - "docs/research/roam-evidence-verification-v0.1.schema.json"
+      - ".github/workflows/roam-evidence-verification.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: roam-evidence-verification-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  metadata-integrity:
+    name: Exact-head ROAM source and scoring contract audit
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout exact candidate head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned JSON Schema validator
+        run: python -m pip install --disable-pip-version-check jsonschema==4.23.0
+
+      - name: Validate source pin, task taxonomy, metrics, and rights boundary
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from jsonschema import Draft202012Validator
+
+          schema = json.loads(Path("docs/research/roam-evidence-verification-v0.1.schema.json").read_text())
+          matrix = json.loads(Path("docs/research/roam-evidence-verification-v0.1.json").read_text())
+          Draft202012Validator.check_schema(schema)
+          errors = sorted(Draft202012Validator(schema).iter_errors(matrix), key=lambda e: (list(e.path), e.message))
+          if errors:
+              for error in errors:
+                  print(f"SCHEMA ERROR at {list(error.path)}: {error.message}")
+              raise SystemExit(1)
+
+          benchmark = matrix["benchmark"]
+          groups = benchmark["groups"]
+          if sum(group["task_count"] for group in groups) != benchmark["task_count"]:
+              raise SystemExit("task-group counts do not sum to source task count")
+          expected = {
+              "G1": ("semantic_spatial_grounding", 49, {"surface_contents", "room_localization"}),
+              "G2": ("spatial_aggregation", 38, {"object_count", "room_count"}),
+              "G3": ("metric_comparative_geometry", 77, {"object_distance", "nearer_object_comparison", "room_area", "gap_width"}),
+              "G4": ("reference_frame_integration", 56, {"relative_direction", "path_integration"}),
+              "G5": ("goal_directed_spatial_action", 30, {"relocation"}),
+          }
+          group_ids, task_types = set(), set()
+          for group in groups:
+              gid = group["id"]
+              if gid in group_ids:
+                  raise SystemExit(f"duplicate task group: {gid}")
+              group_ids.add(gid)
+              name, count, expected_types = expected[gid]
+              if (group["name"], group["task_count"], set(group["task_types"])) != (name, count, expected_types):
+                  raise SystemExit(f"unexpected source grouping for {gid}")
+              task_types |= set(group["task_types"])
+          if len(task_types) != 11:
+              raise SystemExit(f"expected 11 unique task types, got {len(task_types)}")
+
+          metric_rows = benchmark["metrics"]
+          metrics = {row["code"]: row for row in metric_rows}
+          if len(metrics) != 4 or set(metrics) != {"A", "N", "S", "T"}:
+              raise SystemExit("A/N/S/T metric definitions must be complete and unique")
+          if metrics["T"].get("formula") != "A AND N":
+              raise SystemExit("strict task success must remain A AND N")
+          if metrics["S"].get("implies_A") is not False:
+              raise SystemExit("stronger corroboration must not imply answer correctness")
+
+          for baseline in matrix["published_baselines"]:
+              values = baseline["reported_metrics"]
+              if "A" not in values or "T" not in values or values["T"] > values["A"]:
+                  raise SystemExit(f"invalid A/T relationship for {baseline['name']}")
+              if baseline["name"] == "Human" and baseline["tasks"] != 100:
+                  raise SystemExit("human reference is a 100-task stratified sample")
+              if baseline["name"] != "Human" and baseline["tasks"] != 250:
+                  raise SystemExit(f"wrong full-task denominator for {baseline['name']}")
+
+          source = matrix["source"]
+          if source["repository"]["commit_sha"] != "96e2a926fdfbc80e67a0bf58dff63eef72eaa0c0":
+              raise SystemExit("upstream source commit must remain pinned")
+          if source["scene_assets"]["downloaded"] or source["scene_assets"]["rights_status"] != "separate_terms_not_admitted":
+              raise SystemExit("scene assets must remain unadmitted and undownloaded")
+          if any(item["admission"] != "not_admitted" for item in source["third_party_licence_status"]):
+              raise SystemExit("third-party terms require separate admission")
+          if any(matrix["evaluation_state"].values()):
+              raise SystemExit("metadata-only workflow cannot claim runtime or model evaluation")
+          print("OK: pinned ROAM metadata, task taxonomy, A/N/S/T semantics, reported denominators, and fail-closed rights/runtime boundary.")
+          PY
