@@ -246,7 +246,8 @@
             "shared-clock"
           ],
           "outcome_vocabulary": [
-            "same"
+            "same",
+            "distinct-hypothesis-token"
           ],
           "advisory_only": true,
           "actuation_authority": false
@@ -266,7 +267,8 @@
             "shared-clock"
           ],
           "outcome_vocabulary": [
-            "same"
+            "same",
+            "distinct-hypothesis-token"
           ],
           "advisory_only": true,
           "actuation_authority": false
