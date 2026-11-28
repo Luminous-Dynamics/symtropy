@@ -188,8 +188,8 @@ jobs:
                       raise SystemExit("minimal-support removal must remove exactly the cupboard observation")
               if pid == "ROAM-ECU001-02":
                   removed = set(control["candidate_visible_source_ids"]) - set(mutation["candidate_visible_source_ids"])
-                  if removed != {"obs-wall"}:
-                      raise SystemExit("irrelevant-evidence control must remove exactly the wall observation")
+                  if removed != {"obs-room-artwork"}:
+                      raise SystemExit("irrelevant-evidence control must remove exactly the unrelated room-artwork observation")
               if pid == "ROAM-ECU001-03":
                   if control["source_ancestry_digest"] != mutation["source_ancestry_digest"]:
                       raise SystemExit("duplicate presentation must retain identical source ancestry")
