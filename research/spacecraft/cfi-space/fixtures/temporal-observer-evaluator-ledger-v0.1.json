@@ -23,7 +23,7 @@
         "observer_profile_id": "symthaea-spacecraft-temporal-observer-v0.1",
         "observer_profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
         "frozen_model_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
-        "fixed_horizon_us": 50000,
+        "fixed_horizon_us": 30000000,
         "expected_frame_count": 2,
         "prediction_horizons_us": [
           33000,
