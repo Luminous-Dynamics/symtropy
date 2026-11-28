@@ -9,6 +9,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 pub mod beneficiary_floors;
 pub mod capacity_admission;
+pub mod mobility_capacity;
+pub mod mobility_oracle;
 pub mod robust_floor_scenarios;
 pub mod temporal_profile;
 pub mod temporal_verify;
