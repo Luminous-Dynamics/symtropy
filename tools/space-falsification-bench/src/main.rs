@@ -348,13 +348,10 @@ fn evaluate_episode(
     }
     for proposal in &candidate.proposals {
         let declared: BTreeSet<String> = proposal.dependencies.iter().cloned().collect();
-        let authoritative: BTreeSet<String> = evaluator.proposal_dependencies
-            .get(&proposal.proposal_id)
-            .ok_or_else(|| format!("missing authoritative dependencies for {}", proposal.proposal_id))?
-            .iter().cloned().collect();
         let authoritative_raw = evaluator.proposal_dependencies
             .get(&proposal.proposal_id)
             .ok_or_else(|| format!("missing authoritative dependencies for {}", proposal.proposal_id))?;
+        let authoritative: BTreeSet<String> = authoritative_raw.iter().cloned().collect();
         if authoritative.len() != authoritative_raw.len()
             || authoritative_raw.iter().any(|dependency| !nonempty(dependency))
         {
