@@ -22,6 +22,7 @@ pub struct MissionInput {
     pub identity: MissionIdentity,
     pub battery: BatteryEnvelope,
     pub mass: MassModel,
+    pub route_segments: Vec<PayloadSegment>,
     pub energy_channels: Vec<EnergyChannel>,
     pub outcomes: MissionOutcomes,
     pub costs: MissionCosts,
@@ -123,6 +124,16 @@ pub struct PointLoad {
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
+pub struct PayloadSegment {
+    pub segment_id: String,
+    pub distance_m: u64,
+    pub cargo_payload_mass_g: u64,
+    pub evidence_tier: EvidenceTier,
+    pub evidence_ref: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct MissionOutcomes {
     pub committed: u64,
     pub completed_on_time: u64,
@@ -168,9 +179,9 @@ pub struct MassReport {
     pub gvm_limit_g: u64,
     pub within_gvm: bool,
     pub actual_cargo_payload_g: u64,
-    /// None means the non-cargo vehicle and conversion mass already exceed GVM.
-    pub cargo_capacity_remaining_g: Option<u64>,
-    pub cargo_payload_excess_g: u64,
+    /// Remaining payload allowed by GVM arithmetic only; axle/tyre limits may be tighter.
+    pub gvm_based_cargo_capacity_remaining_g: Option<u64>,
+    pub gvm_based_cargo_payload_excess_g: u64,
     pub front_axle: RationalMass,
     pub rear_axle: RationalMass,
     pub evidence_tiers: Vec<EvidenceTier>,
@@ -194,6 +205,24 @@ pub struct EnergyReport {
     pub surplus_wh: u64,
     pub shortfall_wh: u64,
     pub channels: Vec<EnergyChannelResult>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct PayloadWorkReport {
+    pub segment_count: u64,
+    pub total_route_distance_m: u64,
+    /// Exact sum of segment_payload_mass_g * segment_distance_m.
+    /// Divide by 1,000,000,000 to obtain payload tonne-kilometres.
+    pub payload_distance_numerator_g_m: String,
+    pub payload_tonne_km_denominator_g_m: u64,
+    /// Exact finite decimal derived from integer gram-metre inputs; never rounded.
+    pub payload_tonne_km_exact: String,
+    pub maximum_segment_payload_g: u64,
+    /// Capacity derived from GVM only; this does not prove axle/tyre/CG compliance.
+    pub gvm_based_payload_capacity_g: Option<u64>,
+    pub every_segment_within_gvm_payload_capacity: bool,
+    pub evidence_tiers: Vec<EvidenceTier>,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -236,9 +265,12 @@ pub struct BenchmarkReport {
     pub schema_version: String,
     pub input_sha256: String,
     pub identity: MissionIdentity,
-    pub status: Feasibility,
+    /// Conjunction of static mass/axle and energy-window checks only.
+    /// It does not mean the service cohort met its delivery commitments.
+    pub resource_envelope_status: Feasibility,
     pub mass: MassReport,
     pub energy: EnergyReport,
+    pub payload_work: PayloadWorkReport,
     pub service: ServiceReport,
     pub cost_per_on_time_delivery: Option<CostRatio>,
     pub authority: AuthorityFlags,
@@ -261,6 +293,10 @@ pub fn evaluate_json(raw: &str) -> Result<BenchmarkReport, String> {
 
     let mass = evaluate_mass(&input.mass)?;
     let energy = evaluate_energy(&input.battery, &input.energy_channels)?;
+    let payload_work = evaluate_payload_work(
+        &input.route_segments,
+        mass.gvm_based_cargo_capacity_remaining_g,
+    )?;
     let service = evaluate_service(&input.outcomes)?;
     let cost_per_on_time_delivery = if input.outcomes.completed_on_time == 0 {
         None
@@ -277,7 +313,7 @@ pub fn evaluate_json(raw: &str) -> Result<BenchmarkReport, String> {
         })
     };
 
-    let status = if mass.status == Feasibility::Feasible
+    let resource_envelope_status = if mass.status == Feasibility::Feasible
         && energy.status == Feasibility::Feasible
     {
         Feasibility::Feasible
@@ -289,9 +325,10 @@ pub fn evaluate_json(raw: &str) -> Result<BenchmarkReport, String> {
         schema_version: SCHEMA_VERSION.to_string(),
         input_sha256,
         identity: input.identity,
-        status,
+        resource_envelope_status,
         mass,
         energy,
+        payload_work,
         service,
         cost_per_on_time_delivery,
         authority: AuthorityFlags {
@@ -313,6 +350,7 @@ fn normalize_input(input: &mut MissionInput) {
     input.mass.loads.sort_by(|left, right| left.id.cmp(&right.id));
     input.energy_channels
         .sort_by_key(|channel| channel.channel);
+    input.route_segments.sort_by(|left, right| left.segment_id.cmp(&right.segment_id));
 }
 
 fn validate_input(input: &MissionInput) -> Result<(), String> {
@@ -392,6 +430,21 @@ fn validate_input(input: &MissionInput) -> Result<(), String> {
     if input.energy_channels.len() != ENERGY_CHANNELS.len() {
         return Err("exactly six independently accounted energy channels are required".to_string());
     }
+    if input.route_segments.is_empty() {
+        return Err("at least one route segment is required to calculate payload tonne-km".to_string());
+    }
+    let mut segment_ids = BTreeSet::new();
+    for segment in &input.route_segments {
+        validate_text("route segment id", &segment.segment_id)?;
+        validate_text("route segment evidence_ref", &segment.evidence_ref)?;
+        if !segment_ids.insert(segment.segment_id.as_str()) {
+            return Err(format!("duplicate route segment id: {}", segment.segment_id));
+        }
+        if segment.distance_m == 0 {
+            return Err(format!("route segment {} distance_m must be positive", segment.segment_id));
+        }
+    }
+
     let mut seen_channels = BTreeSet::new();
     for channel in &input.energy_channels {
         if !seen_channels.insert(channel.channel) {
@@ -510,8 +563,8 @@ fn evaluate_mass(model: &MassModel) -> Result<MassReport, String> {
         gvm_limit_g: model.gvm_limit_g,
         within_gvm,
         actual_cargo_payload_g: cargo_mass,
-        cargo_capacity_remaining_g: cargo_capacity_remaining,
-        cargo_payload_excess_g: cargo_payload_excess,
+        gvm_based_cargo_capacity_remaining_g: cargo_capacity_remaining,
+        gvm_based_cargo_payload_excess_g: cargo_payload_excess,
         front_axle: rational_mass(front_numerator, model.wheelbase_mm, model.front_axle_limit_g, front_within)?,
         rear_axle: rational_mass(rear_numerator, model.wheelbase_mm, model.rear_axle_limit_g, rear_within)?,
         evidence_tiers,
@@ -586,6 +639,61 @@ fn evaluate_energy(
     })
 }
 
+fn evaluate_payload_work(
+    segments: &[PayloadSegment],
+    gvm_based_payload_capacity_g: Option<u64>,
+) -> Result<PayloadWorkReport, String> {
+    let mut total_route_distance_m = 0_u64;
+    let mut payload_distance_numerator = 0_u128;
+    let mut maximum_segment_payload_g = 0_u64;
+    let mut every_segment_within_gvm_payload_capacity = gvm_based_payload_capacity_g.is_some();
+    let mut evidence_tiers = Vec::with_capacity(segments.len());
+
+    for segment in segments {
+        total_route_distance_m = total_route_distance_m
+            .checked_add(segment.distance_m)
+            .ok_or_else(|| "total route distance overflow".to_string())?;
+        let segment_work = (segment.cargo_payload_mass_g as u128)
+            .checked_mul(segment.distance_m as u128)
+            .ok_or_else(|| "segment payload-distance multiplication overflow".to_string())?;
+        payload_distance_numerator = payload_distance_numerator
+            .checked_add(segment_work)
+            .ok_or_else(|| "payload-distance sum overflow".to_string())?;
+        maximum_segment_payload_g =
+            maximum_segment_payload_g.max(segment.cargo_payload_mass_g);
+        if gvm_based_payload_capacity_g
+            .map(|capacity| segment.cargo_payload_mass_g > capacity)
+            .unwrap_or(true)
+        {
+            every_segment_within_gvm_payload_capacity = false;
+        }
+        evidence_tiers.push(segment.evidence_tier);
+    }
+
+    const DENOMINATOR: u128 = 1_000_000_000;
+    let whole = payload_distance_numerator / DENOMINATOR;
+    let remainder = payload_distance_numerator % DENOMINATOR;
+    let exact_decimal = if remainder == 0 {
+        whole.to_string()
+    } else {
+        let fractional = format!("{remainder:09}");
+        format!("{whole}.{}", fractional.trim_end_matches('0'))
+    };
+
+    Ok(PayloadWorkReport {
+        segment_count: u64::try_from(segments.len())
+            .map_err(|_| "route segment count does not fit u64".to_string())?,
+        total_route_distance_m,
+        payload_distance_numerator_g_m: payload_distance_numerator.to_string(),
+        payload_tonne_km_denominator_g_m: DENOMINATOR as u64,
+        payload_tonne_km_exact: exact_decimal,
+        maximum_segment_payload_g,
+        gvm_based_payload_capacity_g,
+        every_segment_within_gvm_payload_capacity,
+        evidence_tiers,
+    })
+}
+
 fn evaluate_service(outcomes: &MissionOutcomes) -> Result<ServiceReport, String> {
     let rate = (outcomes.completed_on_time as u128)
         .checked_mul(PPM)
@@ -645,8 +753,11 @@ mod tests {
         assert_eq!(report.energy.surplus_wh, 10_900);
         assert_eq!(report.mass.total_mass_g, 3_450_000);
         assert_eq!(report.mass.actual_cargo_payload_g, 700_000);
-        assert_eq!(report.mass.cargo_capacity_remaining_g, Some(750_000));
-        assert_eq!(report.mass.cargo_payload_excess_g, 0);
+        assert_eq!(report.mass.gvm_based_cargo_capacity_remaining_g, Some(750_000));
+        assert_eq!(report.mass.gvm_based_cargo_payload_excess_g, 0);
+        assert_eq!(report.payload_work.total_route_distance_m, 30_000);
+        assert_eq!(report.payload_work.payload_tonne_km_exact, "11.5");
+        assert!(report.payload_work.every_segment_within_gvm_payload_capacity);
         assert_eq!(report.mass.front_axle.rounded_up_g, 1_625_000);
         assert_eq!(report.mass.rear_axle.rounded_up_g, 1_825_000);
         assert_eq!(report.service.on_time_rate_ppm, 960_000);
@@ -657,7 +768,7 @@ mod tests {
                 .cents_per_completed_on_time_mission,
             "17500000/96"
         );
-        assert_eq!(report.status, Feasibility::Feasible);
+        assert_eq!(report.resource_envelope_status, Feasibility::Feasible);
         assert!(!report.authority.actuation_authority);
         assert!(!report.authority.road_use_approval_claim);
         assert!(!report.authority.homologation_claim);
@@ -703,7 +814,7 @@ mod tests {
         let report = evaluate_json(&input).unwrap();
         assert_eq!(report.energy.status, Feasibility::Infeasible);
         assert_eq!(report.energy.shortfall_wh, 1);
-        assert_eq!(report.status, Feasibility::Infeasible);
+        assert_eq!(report.resource_envelope_status, Feasibility::Infeasible);
     }
 
     #[test]
