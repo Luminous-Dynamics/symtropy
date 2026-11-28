@@ -525,7 +525,7 @@ fn validate_contract(contract: &TemporalObserverContract, episode: &CandidateEpi
     if contract.width == 0 || contract.height == 0 || !(1..=4).contains(&contract.channels) {
         return Err(format!("{} observer frame geometry is invalid", episode.episode_id));
     }
-    if contract.prediction_horizons_us != STANDARD_HORIZONS_US {
+    if contract.prediction_horizons_us.as_slice() != STANDARD_HORIZONS_US.as_slice() {
         return Err(format!("{} observer horizon schedule differs from frozen v0.1 schedule", episode.episode_id));
     }
     let mut frame_ids = BTreeSet::new();
@@ -731,7 +731,7 @@ fn validate_metrics(
                 return Err(format!("{episode_id}/{frame_id}: horizon {index} relative skill outside [-1,1] Q16.16"));
             }
             let difference = i64::from(error) - i64::from(persistence);
-            if difference < -4 && skill < 0 || difference > 4 && skill > 0 {
+            if (difference < -4 && skill < 0) || (difference > 4 && skill > 0) {
                 return Err(format!("{episode_id}/{frame_id}: horizon {index} relative-skill sign contradicts persistence errors"));
             }
         }
@@ -1003,6 +1003,8 @@ mod tests {
         assert_eq!(report.horizons[0].matured_forecast_samples, 1);
         assert!(report.horizons[0].mean_relative_skill_q16_16_per_independent_unit.unwrap() > 0);
         assert_eq!(report.horizons[1].matured_forecast_samples, 0);
+        assert_eq!(report.horizons[1].dropped_forecasts_latest_per_episode, 1);
+        assert_eq!(report.horizons[2].expired_forecasts_latest_per_episode, 1);
         assert_eq!(report.total_dropped_forecasts_latest_per_episode, 1);
         assert_eq!(report.total_expired_forecasts_latest_per_episode, 1);
     }
