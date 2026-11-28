@@ -536,6 +536,9 @@ mod tests {
             required_impact_stages: ImpactStage::ALL.to_vec(),
         }
     }
+    // Synthetic positive-path controls only: these in-memory values exercise the
+    // evaluator's admissible evidence-class branches. They are not physical
+    // measurements, production records, or a claim that any motor was tested.
     fn candidate(id: &str, ghg: f64, energy: f64, virgin_nd: f64) -> CandidateRecord {
         let s = spec();
         let mut material_flows = Vec::new();
@@ -583,7 +586,7 @@ mod tests {
         }
     }
 
-    #[test] fn complete_physical_and_modelled_record_is_qualified() {
+    #[test] fn complete_record_with_admissible_evidence_classes_is_qualified() {
         let result = evaluate_candidate(&spec(), &candidate("BASE", 100.0, 500.0, 100.0));
         assert_eq!(result.disposition, Disposition::Qualified);
         assert_eq!(result.summary.virgin_element_intensities.len(), 4);
