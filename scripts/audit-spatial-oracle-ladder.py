@@ -87,6 +87,17 @@ for case in conditions:
     if case.get("fixture_binding_status") != "unbound_until_M1":
         fail(f"{cid}: metadata-only templates must not masquerade as bound episodes")
 
+independence = data.get("axis_independence_contract", {})
+for field in ("principle", "P", "F", "A", "M", "non_identifiable"):
+    if not isinstance(independence.get(field), str) or len(independence[field]) < 20:
+        fail(f"axis-isolation contract missing or underspecified: {field}")
+if "same canonical digest" not in independence["M"]:
+    fail("M intervention must bind native/oracle reducers to the same upstream bundle")
+if "NOT_IDENTIFIABLE" not in independence["non_identifiable"]:
+    fail("unavailable upstream bundle identity must remain NOT_IDENTIFIABLE")
+if "hidden-world canonical map" not in manifest["axes"][3]["oracle_forbidden"][1]:
+    fail("map oracle must explicitly forbid using hidden-world canonical map to fill upstream gaps")
+
 fixed = data.get("fixed_within_episode_identity_fields", [])
 required_fixed = {
     "task_identity", "query_digest", "decision_policy_digest",
