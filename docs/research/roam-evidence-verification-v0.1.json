@@ -155,7 +155,8 @@
         "N": 83.6,
         "S": 68,
         "T": 69.2
-      }
+      },
+      "answer_task_completion_gap_pp": 4
     },
     {
       "name": "GPT-6.1-sol",
@@ -163,7 +164,8 @@
       "reported_metrics": {
         "A": 58.8,
         "T": 46.8
-      }
+      },
+      "answer_task_completion_gap_pp": 12
     },
     {
       "name": "Claude Opus 5.5",
@@ -171,7 +173,8 @@
       "reported_metrics": {
         "A": 54.4,
         "T": 40
-      }
+      },
+      "answer_task_completion_gap_pp": 14.4
     },
     {
       "name": "Human",
@@ -180,7 +183,8 @@
       "reported_metrics": {
         "A": 84,
         "T": 84
-      }
+      },
+      "answer_task_completion_gap_pp": 0
     }
   ],
   "protocol_facts": {
