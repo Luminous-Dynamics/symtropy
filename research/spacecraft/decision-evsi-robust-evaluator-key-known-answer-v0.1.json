@@ -167,7 +167,7 @@
               "action_id": "CONTINUE",
               "loss_by_hypothesis_milliunits": {
                 "nominal": 0,
-                "catastrophic-fault": 1000000
+                "catastrophic-fault": 300000
               }
             },
             {
