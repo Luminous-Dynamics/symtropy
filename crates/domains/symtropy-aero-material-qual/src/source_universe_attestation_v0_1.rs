@@ -180,7 +180,8 @@ pub fn evaluate(i:&Input)->Assessment{
   if page.cursor_in_sha256.as_ref().is_some_and(|v|!sha(v))||page.cursor_out_sha256.as_ref().is_some_and(|v|!sha(v)){
    bad=true;reasons.insert("PAGE_CURSOR_DIGEST_INVALID".into());}
   for ref_id in &page.record_refs{if !paged_refs.insert(ref_id.clone()){bad=true;reasons.insert("PAGE_RECORD_REFERENCE_DUPLICATED".into());}}
-  if page_sha256(page).map_or(true,|expected|expected!=page.page_sha256){bad=true;reasons.insert("PAGE_COMMITMENT_MISMATCH".into());}
+  let page_commitment_mismatch=match page_sha256(page){Ok(expected)=>expected!=page.page_sha256,Err(_)=>true};
+  if page_commitment_mismatch{bad=true;reasons.insert("PAGE_COMMITMENT_MISMATCH".into());}
   for record in p.records.iter().filter(|record|page.record_refs.contains(&record.record_ref)){
    if record.source_sequence<=page.sequence_start_exclusive||record.source_sequence>page.sequence_end_inclusive{
     scope_bad=true;reasons.insert("PAGE_RECORD_OUTSIDE_PAGE_SEQUENCE".into());}
@@ -269,6 +270,12 @@ mod tests{
   assert!(!x.engineering_acceptance_granted&&!x.physical_work_authorized&&!x.assurance_state_mutated);}
  #[test]fn open_cursor_and_missing_pages_are_incomplete(){let mut x=sample();x.snapshot.cursor=Cursor::Open;assert_eq!(evaluate(&x).disposition,Disposition::Incomplete);
   let mut x=sample();x.snapshot.page_count=1;assert_eq!(evaluate(&x).disposition,Disposition::Incomplete);}
+ #[test]fn disconnected_page_cursor_is_incomplete_even_when_owner_commits_it(){
+  let mut x=sample();x.snapshot.pages[1].cursor_in_sha256=Some("2".repeat(64));
+  x.snapshot.pages[1].page_sha256=page_sha256(&x.snapshot.pages[1]).unwrap();
+  x.owner_receipt.page_manifest_sha256=page_manifest(&x).unwrap();
+  assert_eq!(evaluate(&x).disposition,Disposition::Incomplete);
+ }
  #[test]fn sequence_gap_is_incomplete(){let mut x=sample();x.snapshot.sequence_range_contiguous=false;assert_eq!(evaluate(&x).disposition,Disposition::Incomplete);}
  #[test]fn late_receipt_cannot_backfill_history(){let mut x=sample();x.owner_receipt.receiver_first_seen_at_unix_ms=501;assert_eq!(evaluate(&x).disposition,Disposition::Unverified);}
  #[test]fn mutation_without_new_owner_commitment_is_rejected(){let mut x=sample();x.snapshot.records[0].record_sha256="8".repeat(64);assert_eq!(evaluate(&x).disposition,Disposition::Rejected);}
