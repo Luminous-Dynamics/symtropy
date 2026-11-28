@@ -759,6 +759,8 @@ mod tests {
     use serde_json::Value;
 
     const FIXTURE: &str = include_str!("../fixtures/lc02_design_space_synthetic_v0_2.json");
+    const FIXED_MISSION_FIXTURE: &str =
+        include_str!("../fixtures/lc02_design_space_fixed_mission_synthetic_v0_2.json");
 
     fn fixture_value() -> Value {
         serde_json::from_str(FIXTURE).expect("design-space fixture must parse")
@@ -788,20 +790,7 @@ mod tests {
 
     #[test]
     fn fixed_mission_holds_absolute_payload_states_identical_across_candidates() {
-        let mut value = fixture_value();
-        value["payload_basis"] = serde_json::json!("fixed_mission");
-        let declared_loads = [1_100_000_u64, 550_000_u64, 0_u64];
-        for (segment, mass_g) in value["route_profile"]
-            .as_array_mut()
-            .unwrap()
-            .iter_mut()
-            .zip(declared_loads)
-        {
-            segment.as_object_mut().unwrap().remove("payload_fraction_bps");
-            segment["payload_mass_g"] = serde_json::json!(mass_g);
-        }
-
-        let report = evaluate_design_space_json(&serde_json::to_string(&value).unwrap()).unwrap();
+        let report = evaluate_design_space_json(FIXED_MISSION_FIXTURE).unwrap();
         assert_eq!(report.payload_profile_basis, PayloadProfileBasis::FixedMission);
         let by_id = |id: &str| report.candidate_reports.iter()
             .find(|candidate| candidate.candidate_id == id)
