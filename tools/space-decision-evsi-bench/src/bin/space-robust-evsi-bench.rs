@@ -889,6 +889,33 @@ mod tests {
     }
 
     #[test]
+    fn reports_negative_net_scenario_probability_mass() {
+        let scenarios = vec![
+            scenario("good", 900_000, 1000, 10, 1),
+            scenario("negative-net", 100_000, 1000, 10, 10_000),
+        ];
+        let row = evaluate_episode(
+            &candidate(Disposition::NoPositiveNetValueObservation, None),
+            &evaluator(scenarios),
+        ).unwrap();
+        assert_eq!(row.proposal_scores[0].negative_net_scenario_count, 1);
+        assert_eq!(row.proposal_scores[0].negative_net_scenario_weight_ppm, 100_000);
+    }
+
+    #[test]
+    fn action_loss_ambiguity_changes_gross_decision_value() {
+        let nominal = scenario("nominal", 500_000, 5000, 10, 1);
+        let mut alternative = scenario("alternative-loss-model", 500_000, 5000, 10, 1);
+        alternative.actions.iter_mut()
+            .find(|action| action.action_id == "CONTINUE").unwrap()
+            .loss_by_hypothesis_milliunits.insert("fault".into(), 300_000);
+        let nominal_value = calculate_evsi(&nominal, &nominal.proposals[0]).unwrap().gross_evsi_q32;
+        let alternative_value = calculate_evsi(&alternative, &alternative.proposals[0]).unwrap().gross_evsi_q32;
+        assert_ne!(nominal_value, alternative_value);
+        assert!(alternative_value > 0);
+    }
+
+    #[test]
     fn late_observation_in_one_scenario_is_not_robustly_feasible() {
         let scenarios = vec![
             scenario("fast", 500_000, 1000, 10, 1),
