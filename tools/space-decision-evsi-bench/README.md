@@ -69,3 +69,19 @@ The Python challenger is test-only and independently recomputes the evaluator re
 ## Claim boundary
 
 EVSI is conditional on the evaluator's priors, action set, loss table and likelihood model. It is not an intrinsic sensor value, a calibrated real-world probability, or proof that the observation model is correct. The evaluator does not acquire or command sensors and grants no pose, guidance, control or maneuver authority.
+
+
+---
+
+# Sequential/adaptive EVSI companion
+
+The `space-sequential-evsi-bench` binary evaluates a two-stage decision tree: a root observation, a follow-up (or stop) choice for each root outcome, then terminal actions for every leaf. Follow-up likelihoods are conditional on both the hidden hypothesis and the root outcome: (P(o_2\mid H_i,o_1)). This avoids treating correlated or conditionally useful sensing as two independent unconditional EVSI scores.
+
+It computes baseline Bayes risk, candidate terminal risk, leaf-wise optimal terminal risk, root-only risk, sequential gross/net EVSI, incremental second-stage value, terminal-action regret, expected follow-up count/cost, and expected/worst-path latency/energy. Every positive-probability path must satisfy capability, scope, deadline and energy constraints. The evaluator validates exact leaf coverage and exact model/dependency joins.
+
+Run:
+
+    cargo run --quiet --manifest-path tools/space-decision-evsi-bench/Cargo.toml --bin space-sequential-evsi-bench -- --candidate research/spacecraft/sequential-evsi-candidate-known-answer-v0.1.json --evaluator research/spacecraft/sequential-evsi-evaluator-key-known-answer-v0.1.json
+    python3 scripts/space-sequential-evsi-challenger.py --candidate research/spacecraft/sequential-evsi-candidate-known-answer-v0.1.json --evaluator research/spacecraft/sequential-evsi-evaluator-key-known-answer-v0.1.json
+
+The five frozen cases cover conditional follow-up, stopping after a decisive root outcome, one-path deadline violation, shared dependency and terminal-action regret. Inputs are synthetic only. The Python challenger is test-only. No live sensor selection or command is added.
