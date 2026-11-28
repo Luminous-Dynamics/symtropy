@@ -373,6 +373,7 @@ pub fn census_claim_obligation_coverage_v0_1(
         || input.evidence_binding.configuration_ref != spec.configuration_ref
         || input.evidence_binding.as_known_at_unix_ms != context.as_known_at_unix_ms
         || input.authority_observer_temporal_binding.as_known_at_unix_ms != context.as_known_at_unix_ms
+        || input.defeater_resolution.disposition == DefeaterBindingDispositionV0_1::InvalidInput
         || context.claim_id != spec.claim_id
         || context.subject_ref != spec.subject_ref
         || context.configuration_ref != spec.configuration_ref
@@ -395,6 +396,9 @@ pub fn census_claim_obligation_coverage_v0_1(
         return invalid_assessment(&input, "CLAIM_OBLIGATION_CENSUS_PROFILE_NOT_DERIVED");
     };
     if profile.claim_specification_semantic_sha256 != semantic_sha
+        || profile.physical_truth_established
+        || profile.engineering_acceptance_granted
+        || profile.execution_authority_granted
         || !assessments_share_scope(&input, &semantic_sha, &context_sha, &profile)
     {
         return invalid_assessment(&input, "CLAIM_OBLIGATION_CENSUS_ASSESSMENT_SCOPE_MISMATCH");
@@ -656,8 +660,9 @@ mod tests {
         // owner-cut digests. The census tests its aggregation contract using
         // one common claim/context cut; each adapter's own test suite covers
         // its source-level digest and receipt validation.
-        let canonical_context_sha = model.decision_context_sha256.clone();
+        let canonical_context_sha = context.compute_sha256().expect("canonical fixture context");
         evidence.decision_context_sha256 = canonical_context_sha.clone();
+        model.decision_context_sha256 = canonical_context_sha.clone();
         authority.decision_context_sha256 = canonical_context_sha.clone();
         defeater.decision_context_sha256 = canonical_context_sha;
 
