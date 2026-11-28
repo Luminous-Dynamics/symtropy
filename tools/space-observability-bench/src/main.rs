@@ -145,8 +145,8 @@ fn evaluate(input: Input) -> Result<Report, String> {
         let mut information = DMatrix::<f64>::zeros(STATE_DIM, STATE_DIM);
 
         for (row_index, weight) in episode.weights.iter().enumerate() {
-            let row = jacobian.row(row_index).transpose();
-            information += (row.clone() * row.transpose()) * *weight;
+            let contribution = jacobian.row(row_index).transpose() * jacobian.row(row_index);
+            information += contribution * *weight;
         }
 
         let eigen = information.symmetric_eigen();
