@@ -58,6 +58,34 @@
         "receipt_digest": { "$ref": "#/$defs/digest" },
         "evidence_class": { "enum": ["PhysicalMeasurement", "ProductionRecord", "PublishedDataset", "ModelledImpact", "SupplierDeclaration", "Simulation", "SyntheticControl"] }
       },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "source_class": {
+                "enum": [
+                  "ExternalSecondaryPostIndustrial",
+                  "ExternalSecondaryPostConsumer",
+                  "InternalRecycled",
+                  "DirectReuse"
+                ]
+              },
+              "mass_g": {
+                "properties": {
+                  "upper": { "exclusiveMinimum": 0 }
+                }
+              }
+            },
+            "required": ["source_class", "mass_g"]
+          },
+          "then": {
+            "required": ["provenance_record_id"],
+            "properties": {
+              "provenance_record_id": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      ],
       "additionalProperties": false
     },
     "impact_record": {
