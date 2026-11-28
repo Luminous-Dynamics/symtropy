@@ -20,6 +20,8 @@
     "front_axle_limit_g": 1800000,
     "rear_axle_limit_g": 1900000,
     "wheelbase_mm": 3000,
+    "front_overhang_limit_mm": 500,
+    "rear_overhang_limit_mm": 700,
     "base_mass_g": 2400000,
     "base_front_axle_load_g": 1200000,
     "base_rear_axle_load_g": 1200000,
