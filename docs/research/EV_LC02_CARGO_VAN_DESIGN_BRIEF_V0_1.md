@@ -50,6 +50,64 @@ All dimensions below are initial packaging targets for a parametric model. They 
 - Kia's PV5 Chassis Cab release lists 51.5/71.2 kWh battery options, 89.4/120 kW, DC 10–80% in 30 minutes, and up to 1,005 kg unfinished payload. Its unfinished chassis-cab payload must not be compared directly to a finished van payload.
 - The Luminous target is not to copy either vehicle. It is to make the completed body, payload definition, energy boundary, repair access and operating-cost evidence more transparent.
 
+
+
+## 2.2 Competitive reset — South African market, 28 November 2026
+
+The original 4.8–7.0 m³ / ~900–1,100 kg concept envelope is not yet competitive enough to be treated as a product target. A Cars.co.za market review dated 23 November 2026 lists five locally available BEV panel vans. Current local OEM pages show that several already meet or exceed the upper half of the original LC-02 payload and cargo targets.
+
+| Local vehicle / version | Battery | Cargo volume | Published payload | Published range | Indicative November 2026 price |
+|---|---:|---:|---:|---:|---:|
+| Farizon V7E L1H1 50 kWh | 50 kWh | 6.95 m³ | 1,338 kg | Farizon official: 240 km WLTP | R599,000 |
+| MAXUS eDeliver 3 | 50.23 kWh | 4.8 m³ | 945 kg | 250 km WLTP combined | R764,750 |
+| Foton eView | 50 kWh LFP | 7.0 m³ | 1,150 kg | 195 km listed | R850,000 |
+| Farizon SV L1H1 | 83 kWh | 6.95 m³ | 1,265 kg | 376 km listed | R899,000 |
+| MAXUS eDeliver 5 | 64 kWh | 8.7 m³ | 1,220–1,265 kg | 301 km WLTP combined | R913,100 |
+
+Prices are secondary-source reported starting prices, not confirmed written dealer quotations. The Farizon V7E range is inconsistent between sources: the local Farizon page lists 240 km for 50 kWh and 328 km for 67 kWh, while the Cars.co.za article reports 328 km and 475 km respectively. Use the OEM local figures provisionally and obtain the exact local homologated variant / CoC before comparison.
+
+Sources:
+- Cars.co.za local five-van snapshot, 23 November 2026: https://www.cars.co.za/motoring-news/5-fully-electric-panel-vans-available-in-sa/365457/
+- Farizon V7E official local specification: https://www.farizon.co.za/v7e
+- MAXUS eDeliver 3: https://maxus.co.za/edeliver3/
+- Foton eView: https://fotonsa.co.za/new-models/eview-panel-van/
+- Farizon SV local distributor: https://www.farizontrucks.co.za/farizon-sv-panel-van
+- MAXUS eDeliver 5: https://maxus.co.za/edeliver5-panel-van/
+
+### Revised LC-02 design-space targets
+
+These are new engineering hypotheses for parametric exploration, not approved specifications or claims that the current package can achieve them.
+
+| Metric | Previous concept envelope | Revised competitive study |
+|---|---:|---:|
+| GVM class | Up to 3,500 kg | Compare 3,150 kg and 3,500 kg exact homologation cases |
+| Battery | 55 / 70 kWh | 50–55 kWh urban; 64–75 kWh extended-shift |
+| Cargo volume | 4.8–7.0 m³ | 7.0 m³ competitive floor; 8.0–8.7 m³ long/high-roof stretch |
+| Finished payload | ~900–1,100 kg | 1,150 kg competitive floor; 1,200–1,250 kg stretch, after all standard equipment and body mass |
+| Cargo floor | 600–700 mm | Investigate ≤550 mm without compromising pack protection, crash, ground clearance or service |
+| Turning circle | ≤11.5 m target | Retain ≤11.5 m as a stretch target; compare against ~12–12.8 m local examples |
+| DC charging | 150 kW peak-system study | Compare 100–125 kW architectures and actual 20–80% curve; do not chase peak power without charge-curve and pack-temperature evidence |
+
+Do not increase battery size to hit a range number before measuring the mass penalty. The V7E demonstrates that a 50 kWh pack is offered with a higher payload than its 67 kWh option; this is exactly the battery-mass/payload Pareto that LC-02 must model.
+
+A successful package should beat competitors on a measured combination of:
+- battery-terminal Wh per payload tonne-kilometre;
+- payload and cargo volume after finished equipment;
+- compliant cargo-floor, door and pallet geometry;
+- usable mission range with reserve and auxiliary energy;
+- cost per completed on-time delivery;
+- body-conversion breadth and serviceability.
+
+A 10% reduction in measured battery-terminal energy per payload tonne-kilometre versus a matched leading BEV is a stretch research hypothesis. It must be preregistered and tested under identical load segments, route, ambient, speed, tyres, HVAC and body duty. WLTP figures are not the comparator for this claim.
+
+### Packaging details now in the competitor gate
+
+V7E publishes a 500 mm cargo platform height, 1,250 mm width between wheel arches and a 12 m turning circle; eDeliver 5 publishes an 8.7 m³ cargo space and 1,220–1,265 kg payload. The LC-02 study must therefore optimize cargo aperture, floor height, pallet geometry, wheelhouse intrusion, usable volume and turning circle rather than relying on nominal cubic metres alone.
+
+Payload figures are variant-specific maximum load ratings. For fleet missions, deduct occupants, optional equipment, converter hardware and any other required mass as the manufacturer's exact payload definition and local CoC require. Never assume the published maximum payload is available exclusively for cargo.
+
+The detailed competitor ledger and source-quality controls are tracked in #7953.
+
 ## 3. Layout and packaging logic
 
 ### 3.1 Longitudinal zones
