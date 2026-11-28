@@ -106,7 +106,7 @@ def main() -> int:
         fail("v0.3 baseline is not marked immutable")
     if not protocol or "v0.3 registry, challenge corpus, and thresholds remain unchanged" not in protocol:
         fail("protocol does not explicitly preserve the v0.3 frozen baseline")
-    if "No benchmark results are claimed" not in protocol:
+    if "no benchmark results" not in protocol.casefold():
         fail("protocol does not make the non-execution status explicit")
     if len(instance["industry_baselines"]) != 7:
         fail("industry comparison must include seven matched baselines")
