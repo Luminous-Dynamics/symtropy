@@ -172,6 +172,24 @@ def score(candidate, evaluator):
         trans = [r["translation"] for r in gate]
         err = sum(r["within"] is False for r in gate)
         flip = sum(r["catastrophic"] is True for r in gate)
+        gated_by_unit = {key: [] for key in {r["unit"] for r in evaluated}}
+        frame_counts = defaultdict(int)
+        for row in evaluated:
+            frame_counts[row["unit"]] += 1
+        for row in gate:
+            gated_by_unit[row["unit"]].append(row)
+        unit_coverage = []
+        unit_risk = []
+        unit_catastrophic = []
+        for unit in sorted(gated_by_unit):
+            rows = gated_by_unit[unit]
+            unit_coverage.append(rate(len(rows), frame_counts[unit]) or 0)
+            if rows:
+                unit_failures = sum(r["within"] is False for r in rows)
+                unit_flips = sum(r["catastrophic"] is True for r in rows)
+                unit_risk.append(rate(unit_failures, len(rows)) or 0)
+                unit_catastrophic.append(rate(unit_flips, len(rows)) or 0)
+        curve_seed = 0x4355525645000000 ^ threshold
         curve.append({
             "confidence_threshold_q16_16": threshold,
             "accepted_proposals": len(gate),
@@ -182,6 +200,11 @@ def score(candidate, evaluator):
             "mean_rotation_error_millidegrees": mean_u(rot),
             "p95_rotation_error_millidegrees": p95(rot),
             "mean_translation_error_micrometres": mean_u(trans),
+            "independent_units": len(gated_by_unit),
+            "units_with_gated_proposals": len(unit_risk),
+            "coverage_95_percentile_ci_q16_16": bootstrap(unit_coverage, curve_seed ^ 0x434F564552414745),
+            "selective_risk_95_percentile_ci_q16_16": bootstrap(unit_risk, curve_seed ^ 0x53454C4543544956),
+            "catastrophic_flip_rate_95_percentile_ci_q16_16": bootstrap(unit_catastrophic, curve_seed ^ 0x434154415354524F),
         })
 
     semantics = candidate["confidence_semantics"]
