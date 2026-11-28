@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/main/schemas/ev-sa-tariff-scenario-v0.1.schema.json",
+  "title": "South African Tariff Scenario v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "scenario_id",
+    "evidence_class",
+    "geography",
+    "financial_year",
+    "tariff_class",
+    "currency",
+    "energy_rates_cents_per_kwh",
+    "monthly_charges",
+    "excluded_charges",
+    "unprovided_or_unresolved",
+    "source",
+    "claim_ceiling"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "ev-sa-tariff-scenario-v0.1"
+    },
+    "scenario_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "evidence_class": {
+      "const": "published_budget_tariff_schedule"
+    },
+    "geography": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "country",
+        "municipality"
+      ],
+      "properties": {
+        "country": {
+          "const": "South Africa"
+        },
+        "municipality": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      }
+    },
+    "financial_year": {
+      "type": "string",
+      "pattern": "^[0-9]{4}/[0-9]{2}$"
+    },
+    "tariff_class": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "currency": {
+      "const": "ZAR"
+    },
+    "energy_rates_cents_per_kwh": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "summer",
+        "winter"
+      ],
+      "properties": {
+        "summer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "peak",
+            "standard",
+            "off_peak"
+          ],
+          "properties": {
+            "peak": {
+              "type": "number",
+              "minimum": 0
+            },
+            "standard": {
+              "type": "number",
+              "minimum": 0
+            },
+            "off_peak": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "winter": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "peak",
+            "standard",
+            "off_peak"
+          ],
+          "properties": {
+            "peak": {
+              "type": "number",
+              "minimum": 0
+            },
+            "standard": {
+              "type": "number",
+              "minimum": 0
+            },
+            "off_peak": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "monthly_charges": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maximum_demand_zar_per_kva",
+        "service_charge_zar_per_month",
+        "capacity_charge_zar_per_month"
+      ],
+      "properties": {
+        "maximum_demand_zar_per_kva": {
+          "type": "number",
+          "minimum": 0
+        },
+        "service_charge_zar_per_month": {
+          "type": "number",
+          "minimum": 0
+        },
+        "capacity_charge_zar_per_month": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "excluded_charges": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "network_surcharge_cents_per_kwh",
+        "business_and_large_power_user_surcharge_percent",
+        "vat"
+      ],
+      "properties": {
+        "network_surcharge_cents_per_kwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "business_and_large_power_user_surcharge_percent": {
+          "type": "number",
+          "minimum": 0
+        },
+        "vat": {
+          "type": "boolean"
+        }
+      }
+    },
+    "unprovided_or_unresolved": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "publisher",
+        "document_title",
+        "section",
+        "printed_pages",
+        "source_url",
+        "accessed_date",
+        "sha256"
+      ],
+      "properties": {
+        "publisher": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "document_title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "section": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "printed_pages": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "source_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "accessed_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-fA-F0-9]{64}$"
+        }
+      }
+    },
+    "claim_ceiling": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    }
+  }
+}
