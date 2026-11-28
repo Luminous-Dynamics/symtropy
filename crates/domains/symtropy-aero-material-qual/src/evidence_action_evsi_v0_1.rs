@@ -307,9 +307,7 @@ fn invalid_assessment(
     }
 }
 
-fn utility_map(
-    input: &EvidenceActionPlannerInputV0_1,
-) -> BTreeMap<(&str, &str), i64> {
+fn utility_map(input: &EvidenceActionPlannerInputV0_1) -> BTreeMap<(&str, &str), i64> {
     input
         .utilities
         .iter()
@@ -479,7 +477,10 @@ struct UnresolvedObligationManifestV0_1<'a> {
 fn compute_unresolved_obligation_manifest_sha256(
     obligation_ids: &[String],
 ) -> Result<String, String> {
-    let mut ids = obligation_ids.iter().map(String::as_str).collect::<Vec<_>>();
+    let mut ids = obligation_ids
+        .iter()
+        .map(String::as_str)
+        .collect::<Vec<_>>();
     ids.sort_unstable();
     let envelope = UnresolvedObligationManifestV0_1 {
         schema: "AeroUnresolvedObligationManifestV0_1",
@@ -505,7 +506,10 @@ fn validate_input(input: &EvidenceActionPlannerInputV0_1) -> BTreeSet<String> {
     for (code, value) in [
         ("DECISION_CONTEXT", input.decision_context_sha256.as_str()),
         ("ASSURANCE_STATE", input.assurance_state_sha256.as_str()),
-        ("UNRESOLVED_OBLIGATION_MANIFEST", input.unresolved_obligation_manifest_sha256.as_str()),
+        (
+            "UNRESOLVED_OBLIGATION_MANIFEST",
+            input.unresolved_obligation_manifest_sha256.as_str(),
+        ),
         ("ACTION_CATALOGUE", input.action_catalogue_sha256.as_str()),
         ("DECISION_MODEL", input.decision_model_sha256.as_str()),
         ("OUTCOME_MODEL", input.outcome_model_sha256.as_str()),
@@ -530,15 +534,12 @@ fn validate_input(input: &EvidenceActionPlannerInputV0_1) -> BTreeSet<String> {
     if unresolved_ids.is_empty() {
         errors.insert("EVSI_UNRESOLVED_OBLIGATION_SET_EMPTY".to_owned());
     }
-    if compute_unresolved_obligation_manifest_sha256(&input.unresolved_obligation_ids)
-        .as_deref()
+    if compute_unresolved_obligation_manifest_sha256(&input.unresolved_obligation_ids).as_deref()
         != Ok(input.unresolved_obligation_manifest_sha256.as_str())
     {
         errors.insert("EVSI_UNRESOLVED_OBLIGATION_MANIFEST_MISMATCH".to_owned());
     }
-    if compute_decision_model_sha256(input).as_deref()
-        != Ok(input.decision_model_sha256.as_str())
-    {
+    if compute_decision_model_sha256(input).as_deref() != Ok(input.decision_model_sha256.as_str()) {
         errors.insert("EVSI_DECISION_MODEL_COMMITMENT_MISMATCH".to_owned());
     }
     if compute_action_catalogue_cut_sha256(input).as_deref()
@@ -555,8 +556,7 @@ fn validate_input(input: &EvidenceActionPlannerInputV0_1) -> BTreeSet<String> {
             if receipt.verification_status != UpstreamReceiptVerificationStatusV0_1::Verified {
                 errors.insert("EVSI_SOURCE_ASSURANCE_STATE_RECEIPT_NOT_VERIFIED".to_owned());
             }
-            if !valid_identifier(&receipt.owner_namespace)
-                || !valid_sha256(&receipt.receipt_sha256)
+            if !valid_identifier(&receipt.owner_namespace) || !valid_sha256(&receipt.receipt_sha256)
             {
                 errors.insert("EVSI_SOURCE_ASSURANCE_STATE_RECEIPT_INVALID".to_owned());
             }
@@ -576,7 +576,9 @@ fn validate_input(input: &EvidenceActionPlannerInputV0_1) -> BTreeSet<String> {
                 || receipt.effective_from_unix_ms > input.as_known_at_unix_ms
                 || receipt.effective_until_unix_ms <= input.as_known_at_unix_ms
             {
-                errors.insert("EVSI_SOURCE_ASSURANCE_STATE_RECEIPT_NOT_EFFECTIVE_AT_CUTOFF".to_owned());
+                errors.insert(
+                    "EVSI_SOURCE_ASSURANCE_STATE_RECEIPT_NOT_EFFECTIVE_AT_CUTOFF".to_owned(),
+                );
             }
         }
     }
@@ -589,8 +591,7 @@ fn validate_input(input: &EvidenceActionPlannerInputV0_1) -> BTreeSet<String> {
             if receipt.verification_status != UpstreamReceiptVerificationStatusV0_1::Verified {
                 errors.insert("EVSI_ACTION_CATALOGUE_SNAPSHOT_RECEIPT_NOT_VERIFIED".to_owned());
             }
-            if !valid_identifier(&receipt.owner_namespace)
-                || !valid_sha256(&receipt.receipt_sha256)
+            if !valid_identifier(&receipt.owner_namespace) || !valid_sha256(&receipt.receipt_sha256)
             {
                 errors.insert("EVSI_ACTION_CATALOGUE_SNAPSHOT_RECEIPT_INVALID".to_owned());
             }
@@ -603,13 +604,17 @@ fn validate_input(input: &EvidenceActionPlannerInputV0_1) -> BTreeSet<String> {
                 errors.insert("EVSI_ACTION_CATALOGUE_SNAPSHOT_RECEIPT_SCOPE_MISMATCH".to_owned());
             }
             if receipt.receiver_first_seen_at_unix_ms > input.as_known_at_unix_ms {
-                errors.insert("EVSI_ACTION_CATALOGUE_SNAPSHOT_RECEIPT_NOT_KNOWN_AT_CUTOFF".to_owned());
+                errors.insert(
+                    "EVSI_ACTION_CATALOGUE_SNAPSHOT_RECEIPT_NOT_KNOWN_AT_CUTOFF".to_owned(),
+                );
             }
             if receipt.effective_from_unix_ms >= receipt.effective_until_unix_ms
                 || receipt.effective_from_unix_ms > input.as_known_at_unix_ms
                 || receipt.effective_until_unix_ms <= input.as_known_at_unix_ms
             {
-                errors.insert("EVSI_ACTION_CATALOGUE_SNAPSHOT_RECEIPT_NOT_EFFECTIVE_AT_CUTOFF".to_owned());
+                errors.insert(
+                    "EVSI_ACTION_CATALOGUE_SNAPSHOT_RECEIPT_NOT_EFFECTIVE_AT_CUTOFF".to_owned(),
+                );
             }
         }
     }
@@ -636,8 +641,10 @@ fn validate_input(input: &EvidenceActionPlannerInputV0_1) -> BTreeSet<String> {
         errors.insert("EVSI_PRIOR_PROBABILITIES_DO_NOT_SUM_TO_ONE".to_owned());
     }
 
-    let expected_utility_rows =
-        input.decision_alternatives.len().saturating_mul(input.world_states.len());
+    let expected_utility_rows = input
+        .decision_alternatives
+        .len()
+        .saturating_mul(input.world_states.len());
     if input.utilities.len() != expected_utility_rows {
         errors.insert("EVSI_UTILITY_MATRIX_INCOMPLETE_OR_OVERSPECIFIED".to_owned());
     }
@@ -655,9 +662,7 @@ fn validate_input(input: &EvidenceActionPlannerInputV0_1) -> BTreeSet<String> {
 
     let mut action_ids = BTreeSet::new();
     for action in &input.actions {
-        if !valid_identifier(&action.action_id)
-            || !action_ids.insert(action.action_id.as_str())
-        {
+        if !valid_identifier(&action.action_id) || !action_ids.insert(action.action_id.as_str()) {
             errors.insert("EVSI_ACTION_ID_INVALID_OR_DUPLICATE".to_owned());
         }
         if !valid_identifier(&action.owner_namespace)
@@ -686,7 +691,9 @@ fn validate_input(input: &EvidenceActionPlannerInputV0_1) -> BTreeSet<String> {
             if !valid_identifier(id) || !target_ids.insert(id.as_str()) {
                 errors.insert("EVSI_ACTION_TARGET_OBLIGATION_INVALID_OR_DUPLICATE".to_owned());
             } else if !unresolved_ids.contains(id.as_str()) {
-                errors.insert("EVSI_ACTION_TARGET_IS_NOT_A_DECLARED_UNRESOLVED_OBLIGATION".to_owned());
+                errors.insert(
+                    "EVSI_ACTION_TARGET_IS_NOT_A_DECLARED_UNRESOLVED_OBLIGATION".to_owned(),
+                );
             }
         }
         if action.authorization_status == ActionAuthorizationStatusV0_1::VerifiedPermitted
@@ -746,11 +753,14 @@ fn validate_input(input: &EvidenceActionPlannerInputV0_1) -> BTreeSet<String> {
                 errors.insert("EVSI_ACTION_OUTCOME_PROBABILITY_OUT_OF_RANGE".to_owned());
             }
             outcomes.insert(likelihood.outcome_id.as_str());
-            if !likelihood_keys.insert((likelihood.state_id.as_str(), likelihood.outcome_id.as_str())) {
+            if !likelihood_keys
+                .insert((likelihood.state_id.as_str(), likelihood.outcome_id.as_str()))
+            {
                 errors.insert("EVSI_ACTION_OUTCOME_CELL_DUPLICATED".to_owned());
             }
-            *sums_by_state.entry(likelihood.state_id.as_str()).or_default() +=
-                u64::from(likelihood.likelihood_ppm);
+            *sums_by_state
+                .entry(likelihood.state_id.as_str())
+                .or_default() += u64::from(likelihood.likelihood_ppm);
         }
         if action.outcome_likelihoods.is_empty() {
             errors.insert("EVSI_ACTION_OUTCOME_TABLE_EMPTY".to_owned());
@@ -759,8 +769,12 @@ fn validate_input(input: &EvidenceActionPlannerInputV0_1) -> BTreeSet<String> {
             errors.insert("EVSI_ACTION_OUTCOME_MATRIX_INCOMPLETE".to_owned());
         }
         for state_id in &state_ids {
-            if sums_by_state.get(state_id).copied() != Some(u64::from(EVSI_PROBABILITY_SCALE_PPM_V0_1)) {
-                errors.insert("EVSI_ACTION_OUTCOME_LIKELIHOODS_DO_NOT_SUM_TO_ONE_PER_STATE".to_owned());
+            if sums_by_state.get(state_id).copied()
+                != Some(u64::from(EVSI_PROBABILITY_SCALE_PPM_V0_1))
+            {
+                errors.insert(
+                    "EVSI_ACTION_OUTCOME_LIKELIHOODS_DO_NOT_SUM_TO_ONE_PER_STATE".to_owned(),
+                );
             }
         }
     }
@@ -865,8 +879,7 @@ pub fn rank_evidence_actions_v0_1(
                     || receipt.decision_context_sha256 != input.decision_context_sha256
                     || receipt.configuration_ref != input.configuration_ref
                     || receipt.action_id != action.action_id
-                    || receipt.action_catalogue_entry_sha256
-                        != action.action_catalogue_entry_sha256
+                    || receipt.action_catalogue_entry_sha256 != action.action_catalogue_entry_sha256
                 {
                     Some("ACTION_AUTHORIZATION_SCOPE_MISMATCH")
                 } else if receipt.receiver_first_seen_at_unix_ms > input.as_known_at_unix_ms {
@@ -882,9 +895,10 @@ pub fn rank_evidence_actions_v0_1(
         };
         let calibration_reason = match action.calibration_status {
             OutcomeModelCalibrationStatusV0_1::QualifiedForDeclaredPurpose => {
-                let receipt = action.calibration_receipt.as_ref().expect(
-                    "qualified outcome-model receipt was checked during input validation",
-                );
+                let receipt = action
+                    .calibration_receipt
+                    .as_ref()
+                    .expect("qualified outcome-model receipt was checked during input validation");
                 if receipt.owner_namespace != action.outcome_model_owner_namespace
                     || receipt.claim_id != input.claim_id
                     || receipt.decision_context_sha256 != input.decision_context_sha256
@@ -939,9 +953,7 @@ pub fn rank_evidence_actions_v0_1(
                     let likelihood = action
                         .outcome_likelihoods
                         .iter()
-                        .find(|item| {
-                            item.state_id == *state && item.outcome_id == outcome_id
-                        })
+                        .find(|item| item.state_id == *state && item.outcome_id == outcome_id)
                         .map(|item| item.likelihood_ppm)
                         .unwrap_or(0);
                     let prior = i128::from(priors[state]);
@@ -964,7 +976,8 @@ pub fn rank_evidence_actions_v0_1(
                     };
                     score = next;
                 }
-                best_outcome_score = Some(best_outcome_score.map_or(score, |best: i128| best.max(score)));
+                best_outcome_score =
+                    Some(best_outcome_score.map_or(score, |best: i128| best.max(score)));
             }
             let Some(best) = best_outcome_score else {
                 return invalid_assessment(
@@ -981,7 +994,9 @@ pub fn rank_evidence_actions_v0_1(
             posterior_value_scaled = next;
         }
 
-        let Some(current_scaled) = current_best_score.checked_mul(EVSI_NUMERATOR_SCALE_V0_1 / 1_000_000) else {
+        let Some(current_scaled) =
+            current_best_score.checked_mul(EVSI_NUMERATOR_SCALE_V0_1 / 1_000_000)
+        else {
             return invalid_assessment(
                 input,
                 BTreeSet::from(["EVSI_ARITHMETIC_OVERFLOW".to_owned()]),
@@ -1000,8 +1015,8 @@ pub fn rank_evidence_actions_v0_1(
             );
         }
 
-        let total_cost = i128::from(action.expected_cost_units)
-            + i128::from(action.expected_delay_cost_units);
+        let total_cost =
+            i128::from(action.expected_cost_units) + i128::from(action.expected_delay_cost_units);
         let Some(cost_scaled) = total_cost.checked_mul(EVSI_NUMERATOR_SCALE_V0_1) else {
             return invalid_assessment(
                 input,
@@ -1035,8 +1050,7 @@ pub fn rank_evidence_actions_v0_1(
     });
 
     let mut ranked_actions = Vec::new();
-    for (index, (net_benefit, evsi, cost, delay_cost, action)) in
-        ranked_internal.iter().enumerate()
+    for (index, (net_benefit, evsi, cost, delay_cost, action)) in ranked_internal.iter().enumerate()
     {
         ranked_actions.push(RankedEvidenceActionV0_1 {
             rank: index + 1,
@@ -1088,16 +1102,18 @@ pub fn rank_evidence_actions_v0_1(
 
     let mut reason_codes = BTreeSet::new();
     if selected_action_id.is_none() {
-        reason_codes.insert(match disposition {
-            EvidenceActionPlannerDispositionV0_1::AbstainNoQualifiedPermittedActions => {
-                "NO_QUALIFIED_PERMITTED_EVIDENCE_ACTION"
+        reason_codes.insert(
+            match disposition {
+                EvidenceActionPlannerDispositionV0_1::AbstainNoQualifiedPermittedActions => {
+                    "NO_QUALIFIED_PERMITTED_EVIDENCE_ACTION"
+                }
+                EvidenceActionPlannerDispositionV0_1::NoPositiveNetBenefit => {
+                    "NO_ACTION_HAS_POSITIVE_EXPECTED_NET_BENEFIT"
+                }
+                _ => "NO_ACTION_SELECTED",
             }
-            EvidenceActionPlannerDispositionV0_1::NoPositiveNetBenefit => {
-                "NO_ACTION_HAS_POSITIVE_EXPECTED_NET_BENEFIT"
-            }
-            _ => "NO_ACTION_SELECTED",
-        }
-        .to_owned());
+            .to_owned(),
+        );
     }
 
     EvidenceActionPlannerAssessmentV0_1 {
@@ -1262,9 +1278,8 @@ mod tests {
         input.decision_model_sha256 =
             compute_decision_model_sha256(&input).expect("decision model commitment");
         for action in &mut input.actions {
-            action.action_catalogue_entry_sha256 =
-                compute_action_catalogue_entry_sha256(action)
-                    .expect("action catalogue entry commitment");
+            action.action_catalogue_entry_sha256 = compute_action_catalogue_entry_sha256(action)
+                .expect("action catalogue entry commitment");
         }
         let first_entry_digest = input.actions[0].action_catalogue_entry_sha256.clone();
         if let Some(receipt) = input.actions[0].authorization_receipt.as_mut() {
@@ -1303,11 +1318,9 @@ mod tests {
             effective_from_unix_ms: 1_795_500_000_000,
             effective_until_unix_ms: 1_798_000_000_000,
         });
-        let likelihood_digest = compute_outcome_likelihoods_sha256(
-            &input.actions[0],
-            &input.outcome_model_sha256,
-        )
-        .expect("outcome likelihood commitment");
+        let likelihood_digest =
+            compute_outcome_likelihoods_sha256(&input.actions[0], &input.outcome_model_sha256)
+                .expect("outcome likelihood commitment");
         input.actions[0]
             .calibration_receipt
             .as_mut()
@@ -1347,12 +1360,18 @@ mod tests {
             result.selected_action_id.as_deref(),
             Some("action:request-calibration-report")
         );
-        assert_eq!(result.ranked_actions[0].evsi_scaled_numerator, "40000000000000");
+        assert_eq!(
+            result.ranked_actions[0].evsi_scaled_numerator,
+            "40000000000000"
+        );
         assert_eq!(
             result.ranked_actions[0].net_benefit_scaled_numerator,
             "37000000000000"
         );
-        assert_eq!(result.frozen_claim_disposition, input.frozen_claim_disposition);
+        assert_eq!(
+            result.frozen_claim_disposition,
+            input.frozen_claim_disposition
+        );
         assert_eq!(result.assurance_state_sha256, input.assurance_state_sha256);
         assert!(!result.assurance_state_mutated);
         assert!(!result.physical_work_authorized);
@@ -1474,9 +1493,11 @@ mod tests {
             result.disposition,
             EvidenceActionPlannerDispositionV0_1::InvalidInput
         );
-        assert!(result
-            .reason_codes
-            .contains(&"EVSI_VERIFIED_ACTION_MISSING_AUTHORIZATION_RECEIPT".to_owned()));
+        assert!(
+            result
+                .reason_codes
+                .contains(&"EVSI_VERIFIED_ACTION_MISSING_AUTHORIZATION_RECEIPT".to_owned())
+        );
     }
 
     #[test]
@@ -1488,9 +1509,11 @@ mod tests {
             result.disposition,
             EvidenceActionPlannerDispositionV0_1::InvalidInput
         );
-        assert!(result
-            .reason_codes
-            .contains(&"EVSI_SOURCE_ASSURANCE_STATE_RECEIPT_MISSING".to_owned()));
+        assert!(
+            result
+                .reason_codes
+                .contains(&"EVSI_SOURCE_ASSURANCE_STATE_RECEIPT_MISSING".to_owned())
+        );
     }
 
     #[test]
@@ -1505,9 +1528,12 @@ mod tests {
             result.disposition,
             EvidenceActionPlannerDispositionV0_1::InvalidInput
         );
-        assert!(result.reason_codes.iter().any(|code| {
-            code == "EVSI_SOURCE_ASSURANCE_STATE_RECEIPT_SCOPE_MISMATCH"
-        }));
+        assert!(
+            result
+                .reason_codes
+                .iter()
+                .any(|code| { code == "EVSI_SOURCE_ASSURANCE_STATE_RECEIPT_SCOPE_MISMATCH" })
+        );
     }
 
     #[test]
@@ -1521,9 +1547,12 @@ mod tests {
             result.disposition,
             EvidenceActionPlannerDispositionV0_1::InvalidInput
         );
-        assert!(result.reason_codes.iter().any(|code| {
-            code == "EVSI_ACTION_CATALOGUE_SNAPSHOT_RECEIPT_SCOPE_MISMATCH"
-        }));
+        assert!(
+            result
+                .reason_codes
+                .iter()
+                .any(|code| { code == "EVSI_ACTION_CATALOGUE_SNAPSHOT_RECEIPT_SCOPE_MISMATCH" })
+        );
     }
 
     #[test]
@@ -1539,9 +1568,12 @@ mod tests {
             result.disposition,
             EvidenceActionPlannerDispositionV0_1::InvalidInput
         );
-        assert!(result.reason_codes.iter().any(|code| {
-            code == "EVSI_SOURCE_ASSURANCE_STATE_RECEIPT_NOT_KNOWN_AT_CUTOFF"
-        }));
+        assert!(
+            result
+                .reason_codes
+                .iter()
+                .any(|code| { code == "EVSI_SOURCE_ASSURANCE_STATE_RECEIPT_NOT_KNOWN_AT_CUTOFF" })
+        );
     }
 
     #[test]
@@ -1569,9 +1601,11 @@ mod tests {
             result.disposition,
             EvidenceActionPlannerDispositionV0_1::InvalidInput
         );
-        assert!(result
-            .reason_codes
-            .contains(&"EVSI_DECISION_MODEL_COMMITMENT_MISMATCH".to_owned()));
+        assert!(
+            result
+                .reason_codes
+                .contains(&"EVSI_DECISION_MODEL_COMMITMENT_MISMATCH".to_owned())
+        );
     }
 
     #[test]
@@ -1583,9 +1617,12 @@ mod tests {
             result.disposition,
             EvidenceActionPlannerDispositionV0_1::InvalidInput
         );
-        assert!(result.reason_codes.iter().any(|code| {
-            code == "EVSI_ACTION_CATALOGUE_ENTRY_COMMITMENT_MISMATCH"
-        }));
+        assert!(
+            result
+                .reason_codes
+                .iter()
+                .any(|code| { code == "EVSI_ACTION_CATALOGUE_ENTRY_COMMITMENT_MISMATCH" })
+        );
     }
 
     #[test]
@@ -1597,9 +1634,12 @@ mod tests {
             result.disposition,
             EvidenceActionPlannerDispositionV0_1::InvalidInput
         );
-        assert!(result.reason_codes.iter().any(|code| {
-            code == "EVSI_ACTION_CATALOGUE_ENTRY_COMMITMENT_MISMATCH"
-        }));
+        assert!(
+            result
+                .reason_codes
+                .iter()
+                .any(|code| { code == "EVSI_ACTION_CATALOGUE_ENTRY_COMMITMENT_MISMATCH" })
+        );
     }
 
     #[test]
@@ -1611,9 +1651,11 @@ mod tests {
             result.disposition,
             EvidenceActionPlannerDispositionV0_1::InvalidInput
         );
-        assert!(result
-            .reason_codes
-            .contains(&"EVSI_ACTION_CATALOGUE_COMMITMENT_MISMATCH".to_owned()));
+        assert!(
+            result
+                .reason_codes
+                .contains(&"EVSI_ACTION_CATALOGUE_COMMITMENT_MISMATCH".to_owned())
+        );
     }
 
     #[test]
@@ -1625,9 +1667,11 @@ mod tests {
             result.disposition,
             EvidenceActionPlannerDispositionV0_1::InvalidInput
         );
-        assert!(result.reason_codes.iter().any(|code| {
-            code == "EVSI_ACTION_TARGET_IS_NOT_A_DECLARED_UNRESOLVED_OBLIGATION"
-        }));
+        assert!(
+            result.reason_codes.iter().any(|code| {
+                code == "EVSI_ACTION_TARGET_IS_NOT_A_DECLARED_UNRESOLVED_OBLIGATION"
+            })
+        );
     }
 
     #[test]
@@ -1639,9 +1683,11 @@ mod tests {
             result.disposition,
             EvidenceActionPlannerDispositionV0_1::InvalidInput
         );
-        assert!(result
-            .reason_codes
-            .contains(&"EVSI_PRIOR_PROBABILITIES_DO_NOT_SUM_TO_ONE".to_owned()));
+        assert!(
+            result
+                .reason_codes
+                .contains(&"EVSI_PRIOR_PROBABILITIES_DO_NOT_SUM_TO_ONE".to_owned())
+        );
     }
 
     #[test]
@@ -1694,32 +1740,46 @@ mod tests {
         assert_eq!(result.claim_id, "claim:wing-panel-proof-load");
         assert_eq!(
             result.decision_context_sha256,
-            expected["decision_context_sha256"].as_str().expect("decision context")
+            expected["decision_context_sha256"]
+                .as_str()
+                .expect("decision context")
         );
         assert_eq!(
             result.assurance_state_sha256,
-            expected["assurance_state_sha256"].as_str().expect("assurance state")
+            expected["assurance_state_sha256"]
+                .as_str()
+                .expect("assurance state")
         );
         assert_eq!(
             result.action_catalogue_sha256,
-            expected["action_catalogue_sha256"].as_str().expect("action catalogue cut")
+            expected["action_catalogue_sha256"]
+                .as_str()
+                .expect("action catalogue cut")
         );
         assert_eq!(
             result.decision_model_sha256,
-            expected["decision_model_sha256"].as_str().expect("decision model")
+            expected["decision_model_sha256"]
+                .as_str()
+                .expect("decision model")
         );
         assert_eq!(
             result.outcome_model_sha256,
-            expected["outcome_model_sha256"].as_str().expect("outcome model")
+            expected["outcome_model_sha256"]
+                .as_str()
+                .expect("outcome model")
         );
         assert_eq!(result.frozen_claim_disposition, "INCOMPLETE");
         assert_eq!(
             result.configuration_ref,
-            expected["configuration_ref"].as_str().expect("configuration")
+            expected["configuration_ref"]
+                .as_str()
+                .expect("configuration")
         );
         assert_eq!(
             result.as_known_at_unix_ms,
-            expected["as_known_at_unix_ms"].as_u64().expect("as-known cutoff")
+            expected["as_known_at_unix_ms"]
+                .as_u64()
+                .expect("as-known cutoff")
         );
         assert_eq!(
             result.unresolved_obligation_manifest_sha256,
