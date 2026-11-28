@@ -116,6 +116,8 @@ pub struct ClaimObligationCensusAssessmentV0_1 {
     pub open_advisory_defeater_ids: Vec<String>,
     pub all_derived_obligations_accounted_for: bool,
     pub mandatory_obligation_coverage_complete: bool,
+    pub evidence_adapter_disposition: ObligationCoverageDispositionV0_1,
+    pub model_adapter_disposition: ObligationCoverageDispositionV0_1,
     pub advisory_adapter_disposition: AdvisoryDefeaterDispositionV0_1,
     pub advisory_adapter_reason_codes: Vec<String>,
     /// ClaimGate differential parity is deliberately not asserted here.
@@ -280,6 +282,8 @@ fn invalid_assessment(
         open_advisory_defeater_ids: Vec::new(),
         all_derived_obligations_accounted_for: false,
         mandatory_obligation_coverage_complete: false,
+        evidence_adapter_disposition: ObligationCoverageDispositionV0_1::Unassessed,
+        model_adapter_disposition: ObligationCoverageDispositionV0_1::Unassessed,
         advisory_adapter_disposition: AdvisoryDefeaterDispositionV0_1::NotPresent,
         advisory_adapter_reason_codes: Vec::new(),
         claim_gate_parity_verified: false,
@@ -462,15 +466,20 @@ pub fn census_claim_obligation_coverage_v0_1(
         );
     }
 
-    let defeaters = input
-        .defeater_resolution
-        .defeaters
+    let defeater_entries = &input.defeater_resolution.defeaters;
+    let defeaters = defeater_entries
         .iter()
         .map(|item| (item.obligation_id.as_str(), item))
         .collect::<BTreeMap<_, _>>();
+    if defeaters.len() != defeater_entries.len()
+        || defeaters.keys().any(|obligation_id| !profile_ids.contains(obligation_id))
+    {
+        reasons.insert("CENSUS_DEFEATER_ENTRY_SET_INVALID".to_owned());
+    }
     let mut rows = Vec::with_capacity(profile.obligations.len());
     let mut unassessed_mandatory = Vec::new();
     let mut open_advisory = Vec::new();
+    let mut all_accounted = true;
     for obligation in &profile.obligations {
         if obligation.kind == ObligationKindV0_1::DefeaterResolution {
             let advisory = defeaters
@@ -479,6 +488,9 @@ pub fn census_claim_obligation_coverage_v0_1(
                 .unwrap_or(AdvisoryDefeaterDispositionV0_1::NotPresent);
             if advisory != AdvisoryDefeaterDispositionV0_1::AllReviewed {
                 open_advisory.push(obligation.obligation_id.clone());
+            }
+            if advisory == AdvisoryDefeaterDispositionV0_1::NotPresent {
+                all_accounted = false;
             }
             let item = defeaters.get(obligation.obligation_id.as_str());
             let (adapters, item_reasons) = item
@@ -547,14 +559,22 @@ pub fn census_claim_obligation_coverage_v0_1(
     let mandatory_complete = mandatory_rows.iter().all(|row| {
         row.disposition == ObligationCoverageDispositionV0_1::Bound
     });
-    let all_accounted = rows.iter().all(|row| {
+    all_accounted &= rows.iter().all(|row| {
         row.disposition != ObligationCoverageDispositionV0_1::Unassessed
     });
-    let mandatory_disposition = mandatory_rows
+    let row_disposition = mandatory_rows
         .iter()
         .map(|row| row.disposition)
         .max_by_key(|value| disposition_rank(*value))
         .unwrap_or(ObligationCoverageDispositionV0_1::Bound);
+    let evidence_adapter_disposition =
+        map_evidence_disposition(input.evidence_binding.disposition);
+    let model_adapter_disposition =
+        map_model_disposition(input.model_binding.disposition);
+    let mandatory_disposition = [row_disposition, evidence_adapter_disposition, model_adapter_disposition]
+        .into_iter()
+        .max_by_key(|value| disposition_rank(*value))
+        .unwrap_or(ObligationCoverageDispositionV0_1::Unassessed);
     let disposition = match mandatory_disposition {
         ObligationCoverageDispositionV0_1::Rejected => ClaimObligationCensusDispositionV0_1::Rejected,
         ObligationCoverageDispositionV0_1::OutOfScope => ClaimObligationCensusDispositionV0_1::OutOfScope,
@@ -578,7 +598,11 @@ pub fn census_claim_obligation_coverage_v0_1(
         unassessed_mandatory_obligation_ids: unassessed_mandatory,
         open_advisory_defeater_ids: open_advisory,
         all_derived_obligations_accounted_for: all_accounted,
-        mandatory_obligation_coverage_complete: mandatory_complete,
+        mandatory_obligation_coverage_complete: mandatory_complete
+            && evidence_adapter_disposition == ObligationCoverageDispositionV0_1::Bound
+            && model_adapter_disposition == ObligationCoverageDispositionV0_1::Bound,
+        evidence_adapter_disposition,
+        model_adapter_disposition,
         advisory_adapter_disposition: map_defeater_global_disposition(
             input.defeater_resolution.disposition,
         ),
@@ -589,6 +613,14 @@ pub fn census_claim_obligation_coverage_v0_1(
         physical_truth_established: false,
         engineering_acceptance_granted: false,
         physical_work_authorized: false,
-        reason_codes: Vec::new(),
+        reason_codes: input
+            .evidence_binding
+            .reason_codes
+            .iter()
+            .chain(input.model_binding.reason_codes.iter())
+            .cloned()
+            .collect::<BTreeSet<_>>()
+            .into_iter()
+            .collect(),
     }
 }
