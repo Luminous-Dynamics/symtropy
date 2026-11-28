@@ -993,6 +993,40 @@ mod tests {
     }
 
     #[test]
+    fn root_only_policy_stops_after_both_root_outcomes() {
+        let mut policy = candidate(100, &["range-head", "independent-clock"]);
+        policy.follow_up_by_root_outcome = BTreeMap::from([
+            ("clear".into(), None),
+            ("uncertain".into(), None),
+        ]);
+        policy.terminal_action_by_leaf = BTreeMap::from([
+            ("clear::STOP".into(), "CONTINUE".into()),
+            ("uncertain::STOP".into(), "HOLD".into()),
+        ]);
+        policy.proposals.pop();
+        let receipt = evaluate_episode(&policy, &evaluator()).unwrap();
+        assert_eq!(receipt.expected_follow_up_count_q32, 0);
+        assert_eq!(receipt.second_stage_incremental_oracle_value_q32_milliunits, 0);
+        assert!(receipt.resource_feasible_on_all_positive_probability_paths);
+    }
+
+    #[test]
+    fn energy_budget_is_checked_on_the_followup_path() {
+        let mut policy = candidate(100, &["range-head", "independent-clock"]);
+        policy.energy_budget_mj = 6;
+        let receipt = evaluate_episode(&policy, &evaluator()).unwrap();
+        assert!(!receipt.resource_feasible_on_all_positive_probability_paths);
+        assert_eq!(receipt.worst_path_energy_mj, 7);
+    }
+
+    #[test]
+    fn rejects_followup_model_digest_mismatch() {
+        let mut policy = candidate(100, &["range-head", "independent-clock"]);
+        policy.proposals[1].observation_model_sha256 = "c".repeat(64);
+        assert!(evaluate_episode(&policy, &evaluator()).is_err());
+    }
+
+    #[test]
     fn second_stage_deadline_violation_on_one_path_is_reported_infeasible() {
         let receipt = evaluate_episode(&candidate(25, &["range-head", "independent-clock"]), &evaluator()).unwrap();
         assert!(!receipt.resource_feasible_on_all_positive_probability_paths);
