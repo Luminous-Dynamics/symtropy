@@ -956,6 +956,12 @@ mod tests {
     fn evaluator() -> EvaluatorEpisode {
         EvaluatorEpisode {
             episode_id: "episode-1".into(),
+            independent_unit: IndependentUnit {
+                target_id: "target-01".into(),
+                session_id: "session-01".into(),
+                trajectory_id: "trajectory-01".into(),
+                sensor_rig_id: "camera-rig-01".into(),
+            },
             current_evidence_dependencies: vec!["camera".into(), "clock-main".into()],
             hypotheses: vec![
                 Hypothesis { hypothesis_id: "nominal".into(), prior_probability_ppm: 900_000 },
