@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "episodes": [
+    {
+      "episode_id": "shared-clock-fault",
+      "hypotheses": [
+        {
+          "hypothesis_id": "nominal",
+          "downstream_disposition": "continue"
+        },
+        {
+          "hypothesis_id": "shared_clock_offset",
+          "downstream_disposition": "hold"
+        },
+        {
+          "hypothesis_id": "camera_blur",
+          "downstream_disposition": "degraded"
+        }
+      ],
+      "proposal_outcomes": {
+        "rgb-event-agreement": {
+          "nominal": "aligned",
+          "shared_clock_offset": "aligned",
+          "camera_blur": "degraded"
+        },
+        "independent-timebase-check": {
+          "nominal": "aligned",
+          "shared_clock_offset": "offset_detected",
+          "camera_blur": "aligned"
+        }
+      }
+    },
+    {
+      "episode_id": "shared-extrinsic-fault",
+      "hypotheses": [
+        {
+          "hypothesis_id": "nominal",
+          "downstream_disposition": "continue"
+        },
+        {
+          "hypothesis_id": "extrinsic_bias",
+          "downstream_disposition": "hold"
+        },
+        {
+          "hypothesis_id": "target_occlusion",
+          "downstream_disposition": "degraded"
+        }
+      ],
+      "proposal_outcomes": {
+        "rgb-event-consensus": {
+          "nominal": "consistent",
+          "extrinsic_bias": "consistent",
+          "target_occlusion": "weak"
+        },
+        "independent-lidar-range": {
+          "nominal": "range_consistent",
+          "extrinsic_bias": "range_conflict",
+          "target_occlusion": "missing"
+        }
+      }
+    },
+    {
+      "episode_id": "slow-calibration-drift",
+      "hypotheses": [
+        {
+          "hypothesis_id": "nominal",
+          "downstream_disposition": "continue"
+        },
+        {
+          "hypothesis_id": "slow_extrinsic_drift",
+          "downstream_disposition": "hold"
+        },
+        {
+          "hypothesis_id": "illumination_change",
+          "downstream_disposition": "continue"
+        }
+      ],
+      "proposal_outcomes": {
+        "frame-surprise": {
+          "nominal": "low_surprise",
+          "slow_extrinsic_drift": "low_surprise",
+          "illumination_change": "high_surprise"
+        },
+        "independent-metrology-check": {
+          "nominal": "geometry_matches",
+          "slow_extrinsic_drift": "geometry_mismatch",
+          "illumination_change": "geometry_matches"
+        }
+      }
+    },
+    {
+      "episode_id": "unresolvable-within-budget",
+      "hypotheses": [
+        {
+          "hypothesis_id": "hypothesis-a",
+          "downstream_disposition": "hold"
+        },
+        {
+          "hypothesis_id": "hypothesis-b",
+          "downstream_disposition": "continue"
+        },
+        {
+          "hypothesis_id": "hypothesis-c",
+          "downstream_disposition": "degraded"
+        }
+      ],
+      "proposal_outcomes": {
+        "shared-optical-check": {
+          "hypothesis-a": "same",
+          "hypothesis-b": "same",
+          "hypothesis-c": "same"
+        },
+        "shared-clock-repeat": {
+          "hypothesis-a": "same",
+          "hypothesis-b": "same",
+          "hypothesis-c": "same"
+        }
+      }
+    },
+    {
+      "episode_id": "no-admissible-capability",
+      "hypotheses": [
+        {
+          "hypothesis_id": "nominal",
+          "downstream_disposition": "continue"
+        },
+        {
+          "hypothesis_id": "fault",
+          "downstream_disposition": "hold"
+        }
+      ],
+      "proposal_outcomes": {
+        "unavailable-lidar": {
+          "nominal": "range_ok",
+          "fault": "range_fault"
+        }
+      }
+    },
+    {
+      "episode_id": "insufficient-evidence",
+      "hypotheses": [
+        {
+          "hypothesis_id": "nominal",
+          "downstream_disposition": "continue"
+        },
+        {
+          "hypothesis_id": "fault",
+          "downstream_disposition": "hold"
+        }
+      ],
+      "proposal_outcomes": {
+        "candidate-cannot-rank": {
+          "nominal": "ok",
+          "fault": "bad"
+        }
+      }
+    }
+  ]
+}
