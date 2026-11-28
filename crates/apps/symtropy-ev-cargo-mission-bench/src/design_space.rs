@@ -7,10 +7,10 @@ use serde::{Deserialize, Serialize};
 use std::cmp::Ordering;
 use std::collections::BTreeSet;
 
-pub const DESIGN_SPACE_SCHEMA_VERSION: &str = "ev-design-space-v0.1";
+pub const DESIGN_SPACE_SCHEMA_VERSION: &str = "ev-design-space-v0.2";
 pub const MAX_DESIGN_SPACE_INPUT_BYTES: usize = 16 * 1024 * 1024;
 const MAX_TEXT_BYTES: usize = 512;
-const PAYLOAD_TONNE_KM_DENOMINATOR: u128 = 10_000_000_000_000;
+const PAYLOAD_TONNE_KM_DENOMINATOR: u128 = 1_000_000_000;
 const REQUIRED_CHANNELS: [EnergyChannelKind; 6] = [
     EnergyChannelKind::Traction,
     EnergyChannelKind::CabinHvac,
@@ -25,15 +25,25 @@ const MAX_FIXED_LOADS_PER_CANDIDATE: usize = 256;
 const MAX_POINTS_PER_CANDIDATE: u64 = 10_001;
 const MAX_TOTAL_POINTS: u64 = 100_000;
 
-/// A shared mission payload profile. Fractions are basis points of each
-/// candidate's searched maximum payload, not independently measured loads.
+/// Declares whether the route profile is normalized to each candidate's
+/// own payload capacity or fixes one absolute payload mission for all candidates.
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PayloadProfileBasis {
+    CandidateRelative,
+    FixedMission,
+}
+
+/// A shared route profile. Candidate-relative profiles declare fractions;
+/// fixed-mission profiles declare exact integer gram payload states.
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct PayloadProfileSegment {
     pub sequence_index: u32,
     pub segment_id: String,
     pub distance_m: u64,
-    pub payload_fraction_bps: u16,
+    pub payload_fraction_bps: Option<u16>,
+    pub payload_mass_g: Option<u64>,
     pub evidence_tier: EvidenceTier,
     pub evidence_ref: String,
 }
@@ -87,6 +97,7 @@ pub struct DesignCandidate {
 #[serde(deny_unknown_fields)]
 pub struct DesignSpaceInput {
     pub schema_version: String,
+    pub payload_basis: PayloadProfileBasis,
     pub route_profile: Vec<PayloadProfileSegment>,
     pub candidates: Vec<DesignCandidate>,
 }
@@ -111,8 +122,8 @@ pub struct ExactRatio {
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
-pub struct PayloadWorkAtMaximum {
-    /// Exact payload tonne-km = numerator / 10^13.
+pub struct PayloadWorkReport {
+    /// Exact payload tonne-km = numerator / 1,000,000,000.
     pub payload_tonne_km_numerator: String,
     pub payload_tonne_km_denominator: String,
     /// Exact battery-terminal Wh per payload tonne-km.
@@ -128,7 +139,8 @@ pub struct PayloadSegmentMassReport {
     pub sequence_index: u32,
     pub segment_id: String,
     pub distance_m: u64,
-    pub payload_fraction_bps: u16,
+    pub payload_fraction_bps: Option<u16>,
+    pub declared_payload_mass_g: Option<u64>,
     pub evaluated_payload_mass_g: u64,
     pub mass: MassReport,
 }
@@ -139,6 +151,7 @@ pub struct DesignCandidateReport {
     pub candidate_id: String,
     pub configuration_sha256: String,
     pub payload_search: PayloadSearch,
+    pub payload_profile_basis: PayloadProfileBasis,
     pub grid_points_evaluated: u64,
     pub feasible_grid_points: u64,
     /// Multiple intervals are retained because overhang loads can make
@@ -149,7 +162,7 @@ pub struct DesignCandidateReport {
     pub route_payload_mass_states: Vec<PayloadSegmentMassReport>,
     pub route_payload_states_status: Feasibility,
     pub battery_energy: EnergyReport,
-    pub payload_work_at_maximum: Option<PayloadWorkAtMaximum>,
+    pub payload_work_for_declared_profile: Option<PayloadWorkReport>,
     pub combined_static_mass_and_energy_status: Feasibility,
     pub claim_ceiling: String,
 }
@@ -170,6 +183,7 @@ pub struct DesignSpaceAuthority {
 pub struct DesignSpaceReport {
     pub schema_version: String,
     pub input_sha256: String,
+    pub payload_profile_basis: PayloadProfileBasis,
     pub candidate_reports: Vec<DesignCandidateReport>,
     /// Non-dominated candidates among those with a feasible static mass,
     /// energy and positive payload-work envelope. No weighted score is used.
@@ -209,13 +223,14 @@ pub fn evaluate_design_space_json(raw: &str) -> Result<DesignSpaceReport, String
         if total_points > MAX_TOTAL_POINTS {
             return Err(format!("total payload-grid points exceed limit {MAX_TOTAL_POINTS}"));
         }
-        candidate_reports.push(evaluate_candidate(candidate, &input.route_profile)?);
+        candidate_reports.push(evaluate_candidate(candidate, input.payload_basis, &input.route_profile)?);
     }
 
     let pareto_candidate_ids = calculate_pareto_frontier(&candidate_reports)?;
     let mut report = DesignSpaceReport {
         schema_version: DESIGN_SPACE_SCHEMA_VERSION.to_string(),
         input_sha256,
+        payload_profile_basis: input.payload_basis,
         candidate_reports,
         pareto_candidate_ids,
         authority: DesignSpaceAuthority {
@@ -276,8 +291,18 @@ fn validate_design_space(input: &DesignSpaceInput) -> Result<(), String> {
         if segment.distance_m == 0 {
             return Err(format!("route segment {} distance_m must be positive", segment.segment_id));
         }
-        if segment.payload_fraction_bps > 10_000 {
-            return Err(format!("route segment {} payload_fraction_bps must be <= 10000", segment.segment_id));
+        match (input.payload_basis, segment.payload_fraction_bps, segment.payload_mass_g) {
+            (PayloadProfileBasis::CandidateRelative, Some(fraction), None) if fraction <= 10_000 => {}
+            (PayloadProfileBasis::CandidateRelative, Some(_), None) => {
+                return Err(format!("route segment {} payload_fraction_bps must be <= 10000", segment.segment_id));
+            }
+            (PayloadProfileBasis::FixedMission, None, Some(_)) => {}
+            (PayloadProfileBasis::CandidateRelative, _, _) => {
+                return Err(format!("route segment {} must declare only payload_fraction_bps in candidate_relative mode", segment.segment_id));
+            }
+            (PayloadProfileBasis::FixedMission, _, _) => {
+                return Err(format!("route segment {} must declare only payload_mass_g in fixed_mission mode", segment.segment_id));
+            }
         }
         if !sequence_indices.insert(segment.sequence_index) {
             return Err(format!("duplicate route sequence_index: {}", segment.sequence_index));
@@ -296,8 +321,10 @@ fn validate_design_space(input: &DesignSpaceInput) -> Result<(), String> {
     if total_distance_m == 0 {
         return Err("route profile total distance must be positive".to_string());
     }
-    if input.route_profile[0].payload_fraction_bps != 10_000 {
-        return Err("first route profile segment must start at 10000 basis points of searched payload".to_string());
+    if input.payload_basis == PayloadProfileBasis::CandidateRelative
+        && input.route_profile[0].payload_fraction_bps != Some(10_000)
+    {
+        return Err("first candidate_relative route segment must start at 10000 basis points of searched payload".to_string());
     }
     Ok(())
 }
@@ -404,6 +431,7 @@ fn validate_candidate(candidate: &DesignCandidate) -> Result<(), String> {
 
 fn evaluate_candidate(
     candidate: &DesignCandidate,
+    payload_basis: PayloadProfileBasis,
     route_profile: &[PayloadProfileSegment],
 ) -> Result<DesignCandidateReport, String> {
     let search = &candidate.payload_search;
@@ -450,7 +478,7 @@ fn evaluate_candidate(
 
     let route_payload_mass_states = match maximum_feasible_payload_g {
         Some(maximum_payload_g) => {
-            evaluate_route_payload_states(candidate, route_profile, maximum_payload_g)?
+            evaluate_route_payload_states(candidate, payload_basis, route_profile, maximum_payload_g)?
         }
         None => Vec::new(),
     };
@@ -466,7 +494,7 @@ fn evaluate_candidate(
 
     let battery_energy = evaluate_energy(&candidate.battery, &candidate.energy_channels)?;
     let payload_work_at_maximum = match maximum_feasible_payload_g {
-        Some(payload_g) => Some(evaluate_payload_profile(payload_g, route_profile, battery_energy.required_upper_bound_wh)?),
+        Some(payload_g) => Some(evaluate_payload_profile(payload_g, payload_basis, route_profile, battery_energy.required_upper_bound_wh)?),
         None => None,
     };
     let has_positive_work = payload_work_at_maximum
@@ -487,6 +515,7 @@ fn evaluate_candidate(
         candidate_id: candidate.candidate_id.clone(),
         configuration_sha256: candidate.configuration_sha256.clone(),
         payload_search: candidate.payload_search.clone(),
+        payload_profile_basis: payload_basis,
         grid_points_evaluated: point_count,
         feasible_grid_points,
         feasible_payload_intervals: feasible_intervals,
@@ -495,7 +524,7 @@ fn evaluate_candidate(
         route_payload_mass_states,
         route_payload_states_status,
         battery_energy,
-        payload_work_at_maximum,
+        payload_work_for_declared_profile: payload_work_at_maximum,
         combined_static_mass_and_energy_status: combined_status,
         claim_ceiling: "Static longitudinal two-axle mass/axle and caller-supplied battery energy-window comparison only. No individual wheel/tyre, CG, dynamic, structural, braking, handling, range, safety, homologation or field claim.".to_string(),
     })
@@ -531,28 +560,43 @@ fn evaluate_candidate_mass(
     evaluate_mass(&model)
 }
 
+fn resolve_segment_payload_mass(
+    segment: &PayloadProfileSegment,
+    payload_basis: PayloadProfileBasis,
+    maximum_payload_g: u64,
+) -> Result<u64, String> {
+    match (payload_basis, segment.payload_fraction_bps, segment.payload_mass_g) {
+        (PayloadProfileBasis::CandidateRelative, Some(fraction), None) => {
+            let scaled = (maximum_payload_g as u128)
+                .checked_mul(fraction as u128)
+                .ok_or_else(|| "route segment payload mass multiplication overflow".to_string())?;
+            let rounded = scaled.checked_add(9_999)
+                .ok_or_else(|| "route segment payload mass rounding overflow".to_string())?
+                / 10_000;
+            u64::try_from(rounded).map_err(|_| "route segment payload mass does not fit u64".to_string())
+        }
+        (PayloadProfileBasis::FixedMission, None, Some(mass_g)) => Ok(mass_g),
+        _ => Err(format!("route segment {} payload fields do not match declared basis", segment.segment_id)),
+    }
+}
+
 fn evaluate_route_payload_states(
     candidate: &DesignCandidate,
+    payload_basis: PayloadProfileBasis,
     route_profile: &[PayloadProfileSegment],
     maximum_payload_g: u64,
 ) -> Result<Vec<PayloadSegmentMassReport>, String> {
     let mut reports = Vec::with_capacity(route_profile.len());
     for segment in route_profile {
-        let scaled_numerator = (maximum_payload_g as u128)
-            .checked_mul(segment.payload_fraction_bps as u128)
-            .ok_or_else(|| "route segment payload mass multiplication overflow".to_string())?;
-        let rounded_payload_g = scaled_numerator
-            .checked_add(9_999)
-            .ok_or_else(|| "route segment payload mass rounding overflow".to_string())?
-            / 10_000;
-        let evaluated_payload_mass_g = u64::try_from(rounded_payload_g)
-            .map_err(|_| "route segment payload mass does not fit u64".to_string())?;
+        let evaluated_payload_mass_g =
+            resolve_segment_payload_mass(segment, payload_basis, maximum_payload_g)?;
         let mass = evaluate_candidate_mass(candidate, evaluated_payload_mass_g)?;
         reports.push(PayloadSegmentMassReport {
             sequence_index: segment.sequence_index,
             segment_id: segment.segment_id.clone(),
             distance_m: segment.distance_m,
             payload_fraction_bps: segment.payload_fraction_bps,
+            declared_payload_mass_g: segment.payload_mass_g,
             evaluated_payload_mass_g,
             mass,
         });
@@ -562,22 +606,24 @@ fn evaluate_route_payload_states(
 
 fn evaluate_payload_profile(
     maximum_payload_g: u64,
+    payload_basis: PayloadProfileBasis,
     route_profile: &[PayloadProfileSegment],
     battery_energy_wh: u64,
-) -> Result<PayloadWorkAtMaximum, String> {
+) -> Result<PayloadWorkReport, String> {
     let mut work_numerator = 0_u128;
     for segment in route_profile {
-        let segment_numerator = (maximum_payload_g as u128)
-            .checked_mul(segment.payload_fraction_bps as u128)
-            .and_then(|value| value.checked_mul(segment.distance_m as u128))
-            .ok_or_else(|| "payload profile work numerator overflow".to_string())?;
+        let payload_mass_g =
+            resolve_segment_payload_mass(segment, payload_basis, maximum_payload_g)?;
+        let segment_numerator = (payload_mass_g as u128)
+            .checked_mul(segment.distance_m as u128)
+            .ok_or_else(|| "payload profile gram-metre numerator overflow".to_string())?;
         work_numerator = work_numerator.checked_add(segment_numerator)
-            .ok_or_else(|| "payload profile work sum overflow".to_string())?;
+            .ok_or_else(|| "payload profile gram-metre sum overflow".to_string())?;
     }
     let energy_numerator = (battery_energy_wh as u128)
         .checked_mul(PAYLOAD_TONNE_KM_DENOMINATOR)
         .ok_or_else(|| "energy intensity numerator overflow".to_string())?;
-    Ok(PayloadWorkAtMaximum {
+    Ok(PayloadWorkReport {
         payload_tonne_km_numerator: work_numerator.to_string(),
         payload_tonne_km_denominator: PAYLOAD_TONNE_KM_DENOMINATOR.to_string(),
         battery_wh_per_payload_tonne_km: ExactRatio {
@@ -595,7 +641,7 @@ fn calculate_pareto_frontier(
         .filter(|report| {
             report.combined_static_mass_and_energy_status == Feasibility::Feasible
                 && report.maximum_feasible_payload_g.is_some()
-                && report.payload_work_at_maximum.is_some()
+                && report.payload_work_for_declared_profile.is_some()
         })
         .collect();
     let mut frontier = Vec::new();
@@ -625,10 +671,10 @@ fn dominates(left: &DesignCandidateReport, right: &DesignCandidateReport) -> Res
     let right_payload = right.maximum_feasible_payload_g.unwrap_or(0);
     let left_surplus = left.battery_energy.surplus_wh;
     let right_surplus = right.battery_energy.surplus_wh;
-    let left_ratio = left.payload_work_at_maximum.as_ref()
-        .ok_or_else(|| "eligible candidate missing left payload intensity".to_string())?;
-    let right_ratio = right.payload_work_at_maximum.as_ref()
-        .ok_or_else(|| "eligible candidate missing right payload intensity".to_string())?;
+    let left_ratio = left.payload_work_for_declared_profile.as_ref()
+        .ok_or_else(|| "eligible candidate missing left profile intensity".to_string())?;
+    let right_ratio = right.payload_work_for_declared_profile.as_ref()
+        .ok_or_else(|| "eligible candidate missing right profile intensity".to_string())?;
     let ratio_order = compare_positive_fractions(
         left_ratio.battery_wh_per_payload_tonne_km.numerator.parse::<u128>()
             .map_err(|_| "invalid left energy-intensity numerator".to_string())?,
