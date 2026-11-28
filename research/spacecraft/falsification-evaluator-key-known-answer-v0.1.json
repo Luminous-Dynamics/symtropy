@@ -1,0 +1,286 @@
+{
+  "schema_version": 1,
+  "episodes": [
+    {
+      "episode_id": "shared-clock-fault",
+      "hypotheses": [
+        {
+          "hypothesis_id": "nominal",
+          "downstream_disposition": "continue"
+        },
+        {
+          "hypothesis_id": "shared_clock_offset",
+          "downstream_disposition": "hold"
+        },
+        {
+          "hypothesis_id": "camera_blur",
+          "downstream_disposition": "degraded"
+        }
+      ],
+      "proposal_outcomes": {
+        "rgb-event-agreement": {
+          "nominal": "aligned",
+          "shared_clock_offset": "aligned",
+          "camera_blur": "degraded"
+        },
+        "independent-timebase-check": {
+          "nominal": "aligned",
+          "shared_clock_offset": "offset_detected",
+          "camera_blur": "aligned"
+        }
+      },
+      "current_evidence_dependencies": [
+        "camera-optics",
+        "shared-clock",
+        "shared-extrinsic"
+      ],
+      "proposal_dependencies": {
+        "rgb-event-agreement": [
+          "camera-optics",
+          "shared-clock",
+          "shared-extrinsic"
+        ],
+        "independent-timebase-check": [
+          "star-tracker",
+          "independent-clock"
+        ]
+      }
+    },
+    {
+      "episode_id": "shared-extrinsic-fault",
+      "hypotheses": [
+        {
+          "hypothesis_id": "nominal",
+          "downstream_disposition": "continue"
+        },
+        {
+          "hypothesis_id": "extrinsic_bias",
+          "downstream_disposition": "hold"
+        },
+        {
+          "hypothesis_id": "target_occlusion",
+          "downstream_disposition": "degraded"
+        }
+      ],
+      "proposal_outcomes": {
+        "rgb-event-consensus": {
+          "nominal": "consistent",
+          "extrinsic_bias": "consistent",
+          "target_occlusion": "weak"
+        },
+        "independent-lidar-range": {
+          "nominal": "range_consistent",
+          "extrinsic_bias": "range_conflict",
+          "target_occlusion": "missing"
+        }
+      },
+      "current_evidence_dependencies": [
+        "camera-optics",
+        "shared-extrinsic"
+      ],
+      "proposal_dependencies": {
+        "rgb-event-consensus": [
+          "camera-optics",
+          "shared-extrinsic"
+        ],
+        "independent-lidar-range": [
+          "lidar-head",
+          "lidar-clock",
+          "independent-range"
+        ]
+      }
+    },
+    {
+      "episode_id": "slow-calibration-drift",
+      "hypotheses": [
+        {
+          "hypothesis_id": "nominal",
+          "downstream_disposition": "continue"
+        },
+        {
+          "hypothesis_id": "slow_extrinsic_drift",
+          "downstream_disposition": "hold"
+        },
+        {
+          "hypothesis_id": "illumination_change",
+          "downstream_disposition": "continue"
+        }
+      ],
+      "proposal_outcomes": {
+        "frame-surprise": {
+          "nominal": "low_surprise",
+          "slow_extrinsic_drift": "low_surprise",
+          "illumination_change": "high_surprise"
+        },
+        "independent-metrology-check": {
+          "nominal": "geometry_matches",
+          "slow_extrinsic_drift": "geometry_mismatch",
+          "illumination_change": "geometry_matches"
+        }
+      },
+      "current_evidence_dependencies": [
+        "camera-optics",
+        "main-clock",
+        "calibration-main"
+      ],
+      "proposal_dependencies": {
+        "frame-surprise": [
+          "camera-optics",
+          "main-clock"
+        ],
+        "independent-metrology-check": [
+          "metrology-reference",
+          "independent-clock"
+        ]
+      }
+    },
+    {
+      "episode_id": "unresolvable-within-budget",
+      "hypotheses": [
+        {
+          "hypothesis_id": "hypothesis-a",
+          "downstream_disposition": "hold"
+        },
+        {
+          "hypothesis_id": "hypothesis-b",
+          "downstream_disposition": "continue"
+        },
+        {
+          "hypothesis_id": "hypothesis-c",
+          "downstream_disposition": "degraded"
+        }
+      ],
+      "proposal_outcomes": {
+        "shared-optical-check": {
+          "hypothesis-a": "same",
+          "hypothesis-b": "same",
+          "hypothesis-c": "same"
+        },
+        "shared-clock-repeat": {
+          "hypothesis-a": "same",
+          "hypothesis-b": "same",
+          "hypothesis-c": "same"
+        }
+      },
+      "current_evidence_dependencies": [
+        "camera-optics",
+        "shared-clock"
+      ],
+      "proposal_dependencies": {
+        "shared-optical-check": [
+          "camera-optics",
+          "shared-clock"
+        ],
+        "shared-clock-repeat": [
+          "camera-optics",
+          "shared-clock"
+        ]
+      }
+    },
+    {
+      "episode_id": "no-admissible-capability",
+      "hypotheses": [
+        {
+          "hypothesis_id": "nominal",
+          "downstream_disposition": "continue"
+        },
+        {
+          "hypothesis_id": "fault",
+          "downstream_disposition": "hold"
+        }
+      ],
+      "proposal_outcomes": {
+        "unavailable-lidar": {
+          "nominal": "range_ok",
+          "fault": "range_fault"
+        }
+      },
+      "current_evidence_dependencies": [
+        "camera-optics",
+        "shared-clock"
+      ],
+      "proposal_dependencies": {
+        "unavailable-lidar": [
+          "lidar-head",
+          "lidar-clock"
+        ]
+      }
+    },
+    {
+      "episode_id": "insufficient-evidence",
+      "hypotheses": [
+        {
+          "hypothesis_id": "nominal",
+          "downstream_disposition": "continue"
+        },
+        {
+          "hypothesis_id": "fault",
+          "downstream_disposition": "hold"
+        }
+      ],
+      "proposal_outcomes": {
+        "candidate-cannot-rank": {
+          "nominal": "ok",
+          "fault": "bad"
+        }
+      },
+      "current_evidence_dependencies": [
+        "camera-optics",
+        "main-clock"
+      ],
+      "proposal_dependencies": {
+        "candidate-cannot-rank": [
+          "camera-optics",
+          "main-clock"
+        ]
+      }
+    },
+    {
+      "episode_id": "symmetric-pose-flip",
+      "hypotheses": [
+        {
+          "hypothesis_id": "nominal_pose",
+          "downstream_disposition": "continue"
+        },
+        {
+          "hypothesis_id": "symmetric_flip",
+          "downstream_disposition": "hold"
+        },
+        {
+          "hypothesis_id": "partial_occlusion",
+          "downstream_disposition": "degraded"
+        }
+      ],
+      "current_evidence_dependencies": [
+        "mono-camera",
+        "event-camera",
+        "shared-clock",
+        "target-geometry-r1"
+      ],
+      "proposal_dependencies": {
+        "monocular-keypoint-consensus": [
+          "mono-camera",
+          "shared-clock",
+          "target-geometry-r1"
+        ],
+        "asymmetric-landmark-parallax": [
+          "second-view-camera",
+          "independent-clock",
+          "asymmetric-feature-profile-r2"
+        ]
+      },
+      "proposal_outcomes": {
+        "monocular-keypoint-consensus": {
+          "nominal_pose": "mirror-ambiguous",
+          "symmetric_flip": "mirror-ambiguous",
+          "partial_occlusion": "occlusion"
+        },
+        "asymmetric-landmark-parallax": {
+          "nominal_pose": "layout-a",
+          "symmetric_flip": "layout-b",
+          "partial_occlusion": "occlusion-detected"
+        }
+      }
+    }
+  ]
+}
