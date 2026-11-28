@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 
-//! Append-only archive for independently replayed physical-mobility candidates.
+//! Monotone archive API for independently replayed physical-mobility candidates.
 //!
 //! This module qualifies only the supplied synthetic physical mobility model.
 //! It does not qualify source evidence, actor knowledge, authority, legal access,
