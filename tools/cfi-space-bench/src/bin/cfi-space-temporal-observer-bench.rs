@@ -480,6 +480,32 @@ fn frame_payload_digests(root: &Path, episode: &CandidateEpisode) -> Result<BTre
 }
 
 fn validate_contract(contract: &TemporalObserverContract, episode: &CandidateEpisode) -> Result<(), String> {
+    if episode.frame_budget != episode.expected_frame_count
+        || episode.frames.len() != episode.expected_frame_count
+        || episode.frames.is_empty()
+        || episode.horizon_us == 0
+    {
+        return Err(format!("{} candidate frame budget/count/horizon is invalid", episode.episode_id));
+    }
+    let mut candidate_frame_ids = BTreeSet::new();
+    let mut previous_timestamp = None;
+    for (index, frame) in episode.frames.iter().enumerate() {
+        let expected_sequence = episode.first_sequence + index as u64;
+        if !nonempty(&frame.frame_id)
+            || !candidate_frame_ids.insert(frame.frame_id.as_str())
+            || frame.sequence != expected_sequence
+            || previous_timestamp.is_some_and(|timestamp| frame.timestamp_us <= timestamp)
+        {
+            return Err(format!("{} candidate frames are duplicated, stale or out of order", episode.episode_id));
+        }
+        previous_timestamp = Some(frame.timestamp_us);
+        let mut modalities = BTreeSet::new();
+        if frame.modalities.is_empty()
+            || frame.modalities.iter().any(|modality| !modalities.insert(*modality))
+        {
+            return Err(format!("{} candidate frame has empty or duplicate modalities", episode.episode_id));
+        }
+    }
     if contract.observer_profile_id != OBSERVER_PROFILE_ID {
         return Err(format!("{} observer profile ID mismatch", episode.episode_id));
     }
@@ -701,11 +727,9 @@ fn validate_metrics(
             }
         }
         if count
-            .saturating_add(metrics.horizon_dropped_forecasts[index])
-            .saturating_add(metrics.horizon_expired_forecasts[index])
-            > metrics.horizon_sample_counts[index]
-                .saturating_add(metrics.horizon_dropped_forecasts[index])
-                .saturating_add(metrics.horizon_expired_forecasts[index])
+            .checked_add(metrics.horizon_dropped_forecasts[index])
+            .and_then(|value| value.checked_add(metrics.horizon_expired_forecasts[index]))
+            .is_none()
         {
             return Err(format!("{episode_id}/{frame_id}: horizon {index} forecast accounting overflow"));
         }
@@ -759,6 +783,9 @@ fn build_report(
         if prediction.input_bundle_sha256 != candidate.input_bundle_sha256 || !is_sha256(&prediction.input_bundle_sha256) {
             return Err(format!("{episode_id}: prediction is not bound to candidate bundle digest"));
         }
+        // Pose disposition and fault-family labels are deliberately not inputs
+        // to this diagnostic lane; they are read only to make that boundary explicit.
+        let _pose_lane = (prediction.disposition, prediction.detected_fault_families.len());
         if prediction.temporal_observer_witnesses.is_empty() {
             continue;
         }
@@ -773,7 +800,8 @@ fn build_report(
         let visible_frames: Vec<&CandidateFrame> = candidate.frames.iter()
             .filter(|frame| frame.modalities.contains(&Modality::Rgb))
             .collect();
-        if visible_frames.len() != candidate.expected_frame_count
+        if visible_frames.len() != candidate.frames.len()
+            || visible_frames.len() != candidate.expected_frame_count
             || prediction.temporal_observer_witnesses.len() != visible_frames.len()
         {
             return Err(format!("{episode_id}: temporal witness coverage is incomplete or has extra rows"));
@@ -781,9 +809,6 @@ fn build_report(
 
         for (index, witness) in prediction.temporal_observer_witnesses.iter().enumerate() {
             let frame = visible_frames[index];
-            if frame.frame_id != candidate.frames[index].frame_id {
-                return Err(format!("{episode_id}: observer-visible frame ordering diverges from candidate frame ordering"));
-            }
             let digest = payload_digests.get(&frame.frame_id)
                 .ok_or_else(|| format!("{episode_id}: missing source payload digest for {}", frame.frame_id))?;
             validate_witness(witness, candidate, truth, contract, index, digest)?;
