@@ -77,19 +77,26 @@
         "additionalProperties": false,
         "required": [
           "path",
-          "blob_sha",
+          "git_blob_oid",
           "role"
         ],
         "properties": {
           "path": {
             "type": "string"
           },
-          "blob_sha": {
+          "role": {
+            "type": "string"
+          },
+          "git_blob_oid": {
             "type": "string",
             "pattern": "^[a-f0-9]{40}$"
           },
-          "role": {
-            "type": "string"
+          "sha256_of_file_bytes": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
           }
         }
       }
@@ -99,16 +106,14 @@
       "additionalProperties": false,
       "required": [
         "generator",
-        "blob_sha",
-        "fastsim"
+        "fastsim",
+        "git_blob_oid",
+        "git_blob_hash_algorithm",
+        "sha256_of_file_bytes"
       ],
       "properties": {
         "generator": {
           "type": "string"
-        },
-        "blob_sha": {
-          "type": "string",
-          "pattern": "^[a-f0-9]{40}$"
         },
         "fastsim": {
           "type": "object",
@@ -137,6 +142,20 @@
               "type": "string"
             }
           }
+        },
+        "git_blob_oid": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "git_blob_hash_algorithm": {
+          "const": "sha1"
+        },
+        "sha256_of_file_bytes": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
         }
       }
     },
