@@ -254,6 +254,10 @@ def evaluate(source: dict[str, Any]) -> tuple[list[str], str]:
         if (reconciliation["observer_namespace"] == scope["owner_namespace"]
                 or reconciliation["source_system_ref"] != scope["source_system_ref"]
                 or reconciliation["snapshot_ref"] != snapshot["snapshot_ref"]
+                or reconciliation["query_commitment_sha256"] != scope["query_commitment_sha256"]
+                or reconciliation["projection_profile_sha256"] != scope["projection_profile_sha256"]
+                or reconciliation["exclusion_policy_sha256"] != scope["exclusion_policy_sha256"]
+                or reconciliation["page_manifest_sha256"] != expected_pages
                 or reconciliation["inventory_manifest_sha256"] != expected_inventory
                 or reconciliation["matched_count"] != len(snapshot["records"])
                 or reconciliation["owner_only_count"] != 0
@@ -323,6 +327,9 @@ def main() -> int:
     case = copy.deepcopy(source)
     case["owner_receipt"]["query_commitment_sha256"] = "7" * 64
     mutations.append(("wrong query commitment", case, "REJECTED"))
+    case = copy.deepcopy(source)
+    case["reconciliation"]["query_commitment_sha256"] = "7" * 64
+    mutations.append(("observer checked a different query", case, "REJECTED"))
     case = copy.deepcopy(source)
     case["snapshot"]["records"][0]["record_sha256"] = "8" * 64
     mutations.append(("mutated record", case, "REJECTED"))
