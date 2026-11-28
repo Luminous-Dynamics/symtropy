@@ -15,6 +15,9 @@ struct Input {
     rank_abs_tol: f64,
     rank_rel_tol: f64,
     max_condition_number: f64,
+    /// Characteristic perturbation scales for [tx, ty, tz, rx, ry, rz].
+    /// These nondimensionalize mixed metre/radian coordinates before conditioning.
+    state_scale: [f64; STATE_DIM],
     episodes: Vec<Episode>,
 }
 
@@ -79,6 +82,10 @@ fn evaluate(input: Input) -> Result<Report, String> {
         }
     }
 
+    if input.state_scale.iter().any(|scale| !scale.is_finite() || *scale <= 0.0) {
+        return Err("state_scale entries must be finite and positive".into());
+    }
+
     let mut seen = std::collections::BTreeSet::new();
     let mut results = Vec::with_capacity(input.episodes.len());
     let mut matched = 0usize;
@@ -103,7 +110,11 @@ fn evaluate(input: Input) -> Result<Report, String> {
             return Err(format!("{}: expected_rank exceeds six", episode.episode_id));
         }
 
-        let flat: Vec<f64> = episode.jacobian.iter().flatten().copied().collect();
+        let flat: Vec<f64> = episode
+            .jacobian
+            .iter()
+            .flat_map(|row| row.iter().zip(input.state_scale).map(|(value, scale)| value * scale))
+            .collect();
         let jacobian = DMatrix::from_row_slice(rows, STATE_DIM, &flat);
         let mut information = DMatrix::<f64>::zeros(STATE_DIM, STATE_DIM);
         for (row_index, weight) in episode.weights.iter().enumerate() {
@@ -195,6 +206,7 @@ mod tests {
             rank_abs_tol: 1e-12,
             rank_rel_tol: 1e-9,
             max_condition_number: 100.0,
+            state_scale: [1.0; STATE_DIM],
             episodes: vec![episode("full", [1.0; 6], 6, Disposition::LocallyObservable)],
         }).unwrap();
         assert!(report.all_known_answers_match);
@@ -234,6 +246,7 @@ mod tests {
             rank_abs_tol: 1e-12,
             rank_rel_tol: 1e-9,
             max_condition_number: 100.0,
+            state_scale: [1.0; STATE_DIM],
             episodes: vec![bad],
         });
         assert!(result.is_err());
