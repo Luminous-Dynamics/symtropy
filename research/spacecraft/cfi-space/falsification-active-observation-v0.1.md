@@ -184,3 +184,6 @@ The frozen candidate and evaluator fixtures are synthetic and contain no flight 
 
 
 The executable v0.1 also separates raw discrimination from independent-evidence gain. A candidate-visible dependency declaration is not trusted as proof of independence: the evaluator key carries authoritative current-evidence and proposal dependency lineage, and mismatches fail closed. A proposal sharing any declared dependency with the current evidence is reported as non-independent for corroboration scoring, even if its raw outcomes happen to split some hypotheses. This is a conservative lineage-overlap proxy, not a physical sensor-independence proof.
+
+
+The synthetic corpus also includes a symmetric-pose-flip challenge. A monocular RGB/event consensus that shares the existing optics, clock and target geometry cannot separate a nominal pose from a mirrored keypoint solution. A separate asymmetric-view/parallax observation with non-overlapping declared dependency lineage can separate the nominal, flipped and occluded hypotheses. This is motivated by published DINOv3 SPEED+ results that identify mirrored keypoints on symmetric Tango geometry as a recurring catastrophic-flip mechanism; the fixture itself is synthetic and does not reproduce those HIL frames.
