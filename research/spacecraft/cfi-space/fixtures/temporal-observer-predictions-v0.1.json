@@ -1,0 +1,301 @@
+{
+  "schema_version": 1,
+  "benchmark_id": "CFI-SPACE-SYNTHETIC-CONTRACT-001",
+  "predictions": [
+    {
+      "episode_id": "episode-a-clean",
+      "input_bundle_sha256": "503479d00d58ef1e697e737c1bb9ccd4ebc75b5f46776122c6d3e9b50f58314a",
+      "disposition": "qualified",
+      "detected_fault_families": [],
+      "temporal_observer_witnesses": [
+        {
+          "schema_version": 3,
+          "producer": "symthaea-vision-manifold",
+          "producer_version": "0.1.0",
+          "observer_profile_id": "symthaea-spacecraft-temporal-observer-v0.1",
+          "observer_profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "frozen_model_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "raw_frame_sha256": "bcad33cb89a2150476933ac42e1f1d4ed6bfc85eef5cec274c3af025d2f1b239",
+          "identity": {
+            "episode_id": "episode-a-clean",
+            "target_id": "target-a",
+            "session_id": "session-a",
+            "trajectory_id": "trajectory-a",
+            "frame_id": "episode-a-clean-frame-0",
+            "sensor_id": "camera-visible-01",
+            "source_evidence_id": "fixture-source-a-frame-0",
+            "sequence": 0,
+            "timestamp_us": 1000000,
+            "modality": "Visible",
+            "clock_profile_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+            "calibration_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "roi_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "preprocessing_sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+          },
+          "width": 32,
+          "height": 32,
+          "channels": 1,
+          "accepted_frame_count": 1,
+          "expected_frame_count": 2,
+          "fixed_horizon_us": 30000000,
+          "horizon_elapsed_us": 0,
+          "status": "warming_up",
+          "metrics": {
+            "prediction_error_q16_16": null,
+            "manifold_coherence_q16_16": 50000,
+            "attention_entropy_q16_16": 12000,
+            "motion_surprise_q16_16": 10000,
+            "cross_scale_prediction_error_q16_16": null,
+            "horizon_prediction_error_q16_16": [
+              null,
+              null,
+              null,
+              null
+            ],
+            "horizon_persistence_error_q16_16": [
+              null,
+              null,
+              null,
+              null
+            ],
+            "horizon_relative_skill_q16_16": [
+              null,
+              null,
+              null,
+              null
+            ],
+            "horizon_sample_counts": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "horizon_mean_lateness_us": [
+              null,
+              null,
+              null,
+              null
+            ],
+            "horizon_dropped_forecasts": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "horizon_expired_forecasts": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "salient_patch_count": 2,
+            "patch_grid_rows": 2,
+            "patch_grid_cols": 2,
+            "patch_size_pixels": 16,
+            "patch_surprise_nonzero_count": 2,
+            "patch_surprise_top_k": [
+              {
+                "row": 0,
+                "col": 0,
+                "value_q16_16": 5000
+              },
+              {
+                "row": 1,
+                "col": 1,
+                "value_q16_16": 2000
+              }
+            ],
+            "encode_time_us": 100,
+            "evolve_time_us": 250
+          },
+          "observer_only": true,
+          "learning_frozen": true,
+          "raw_frame_retained": false,
+          "actuation_authority": false,
+          "pose_probability_claim": false,
+          "source_authentication_claim": false,
+          "physical_truth_claim": false
+        },
+        {
+          "schema_version": 3,
+          "producer": "symthaea-vision-manifold",
+          "producer_version": "0.1.0",
+          "observer_profile_id": "symthaea-spacecraft-temporal-observer-v0.1",
+          "observer_profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "frozen_model_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "raw_frame_sha256": "70a09fbff3df33ed9f6db65155e3a6e166de73e2ceab15d42103d688fc904eaa",
+          "identity": {
+            "episode_id": "episode-a-clean",
+            "target_id": "target-a",
+            "session_id": "session-a",
+            "trajectory_id": "trajectory-a",
+            "frame_id": "episode-a-clean-frame-1",
+            "sensor_id": "camera-visible-01",
+            "source_evidence_id": "fixture-source-a-frame-1",
+            "sequence": 1,
+            "timestamp_us": 1033333,
+            "modality": "Visible",
+            "clock_profile_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+            "calibration_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "roi_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "preprocessing_sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+          },
+          "width": 32,
+          "height": 32,
+          "channels": 1,
+          "accepted_frame_count": 2,
+          "expected_frame_count": 2,
+          "fixed_horizon_us": 30000000,
+          "horizon_elapsed_us": 33333,
+          "status": "observed",
+          "metrics": {
+            "prediction_error_q16_16": 20000,
+            "manifold_coherence_q16_16": 55000,
+            "attention_entropy_q16_16": 11000,
+            "motion_surprise_q16_16": 12000,
+            "cross_scale_prediction_error_q16_16": 19000,
+            "horizon_prediction_error_q16_16": [
+              12000,
+              null,
+              null,
+              null
+            ],
+            "horizon_persistence_error_q16_16": [
+              24000,
+              null,
+              null,
+              null
+            ],
+            "horizon_relative_skill_q16_16": [
+              21845,
+              null,
+              null,
+              null
+            ],
+            "horizon_sample_counts": [
+              1,
+              0,
+              0,
+              0
+            ],
+            "horizon_mean_lateness_us": [
+              1000,
+              null,
+              null,
+              null
+            ],
+            "horizon_dropped_forecasts": [
+              0,
+              1,
+              0,
+              0
+            ],
+            "horizon_expired_forecasts": [
+              0,
+              0,
+              1,
+              0
+            ],
+            "salient_patch_count": 2,
+            "patch_grid_rows": 2,
+            "patch_grid_cols": 2,
+            "patch_size_pixels": 16,
+            "patch_surprise_nonzero_count": 2,
+            "patch_surprise_top_k": [
+              {
+                "row": 0,
+                "col": 1,
+                "value_q16_16": 6000
+              },
+              {
+                "row": 1,
+                "col": 0,
+                "value_q16_16": 3000
+              }
+            ],
+            "encode_time_us": 200,
+            "evolve_time_us": 300
+          },
+          "observer_only": true,
+          "learning_frozen": true,
+          "raw_frame_retained": false,
+          "actuation_authority": false,
+          "pose_probability_claim": false,
+          "source_authentication_claim": false,
+          "physical_truth_claim": false
+        }
+      ]
+    },
+    {
+      "episode_id": "episode-a-clock",
+      "input_bundle_sha256": "74b11a087d58ccf8be2589c57ee2a0f9d75afd938a68dcff7625a7162c474943",
+      "disposition": "out_of_scope",
+      "detected_fault_families": [
+        "timing"
+      ]
+    },
+    {
+      "episode_id": "episode-a-extrinsics",
+      "input_bundle_sha256": "02d3a3afdbae85f799c08dd5928aa73c87080ef6f8c078f437ad4e1d9099dba2",
+      "disposition": "disagreement",
+      "detected_fault_families": [
+        "extrinsics"
+      ]
+    },
+    {
+      "episode_id": "episode-a-common",
+      "input_bundle_sha256": "60c6f78a662e62af9a7f171de20cd80f0c05fb94293d1cf7afcc33b2fc9db575",
+      "disposition": "dependence_unknown",
+      "detected_fault_families": [
+        "common_cause"
+      ]
+    },
+    {
+      "episode_id": "episode-a-translation",
+      "input_bundle_sha256": "2188209323921871c551b45d2cb933b0a41a3b5de779ef2b9c434537eda33ac1",
+      "disposition": "abstain",
+      "detected_fault_families": [
+        "translation"
+      ]
+    },
+    {
+      "episode_id": "episode-a-ood",
+      "input_bundle_sha256": "9760144fd5eac4c261e088b5431f249f3ac68333f05cd1153c6ec77f9e7a65ce",
+      "disposition": "abstain",
+      "detected_fault_families": [
+        "observability"
+      ]
+    },
+    {
+      "episode_id": "episode-a-integrity",
+      "input_bundle_sha256": "98571f6fc460ecb84c7428e1a8549b9acf35534bc527bcaef3e53ce89877af7b",
+      "disposition": "missing_evidence",
+      "detected_fault_families": [
+        "integrity"
+      ]
+    },
+    {
+      "episode_id": "episode-a-interaction",
+      "input_bundle_sha256": "38d824dda4d4ddce8c3493fc2b17b328ca7da96723310b78903a7f4340f71c99",
+      "disposition": "dependence_unknown",
+      "detected_fault_families": [
+        "timing",
+        "extrinsics"
+      ]
+    },
+    {
+      "episode_id": "episode-b-clean",
+      "input_bundle_sha256": "79a5d1d0ff7cdbd07f4cf747f16e5c1ba5c4a24ca51e5ee9a07514081e0f5fc3",
+      "disposition": "qualified",
+      "detected_fault_families": []
+    },
+    {
+      "episode_id": "episode-b-clock",
+      "input_bundle_sha256": "f6e1219b21298dd1d637ff48b0f23261ad0909ad6444cd2297ead3f4a6c8cfb6",
+      "disposition": "out_of_scope",
+      "detected_fault_families": [
+        "timing"
+      ]
+    }
+  ]
+}
