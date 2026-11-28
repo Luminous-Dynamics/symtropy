@@ -193,8 +193,14 @@
           "scope": "published project leaderboard analysis"
         }
       ],
-      "comparability_warning": "Use human streaming (86.6 overall / 79.2 L4) against model streaming results. Human offline (92.2 / 89.2) is a separate comparator. The ACL abstract's 92.2 headline and the project leaderboard's streaming/offline split must not be collapsed; cite the current README table and preserve cohort/protocol/version provenance.",
-      "paper_url": "https://aclanthology.org/2026.emnlp-main.2374/"
+      "comparability_warning": "Use human streaming (86.6 overall / 79.2 L4) against model streaming results. Human offline (92.2 / 89.2) is separate. Evidence recall, frame budget and L4 map correctness are distinct metrics. Do not infer that memory or retrieval is solved because recall is high; preserve exact model/prefix/cohort provenance.",
+      "paper_url": "https://aclanthology.org/2026.emnlp-main.2374/",
+      "diagnostic_findings": [
+        "Evidence Recall and per-query correctness have near-zero Pearson correlation (r approximately -0.07 to 0.00) for HERMES, StreamingTOM and FluxMem; recall alone is not a proxy for correct allocentric state.",
+        "An oracle evidence sampler and doubling the frame budget each improve no more than +0.3 over uniform 128-frame sampling in the reported streaming-memory comparisons.",
+        "13 of 15 streaming/spatially fine-tuned variants underperform their corresponding general backbone overall; 13 of 15 regress on L4, with mean L4 change -6.1 points.",
+        "Chain-of-thought can amplify errors when unsupported by visual stream evidence; the paper attributes 60-80% of selected wrong traces across three evaluated model families to mis-grounded visual evidence."
+      ]
     },
     {
       "name": "Seeking in Space: Benchmarking Purposeful Active Exploration of Vision-Language Models for Spatial Reasoning (ActSpace-Bench)",
@@ -356,7 +362,12 @@
           "score": 63.81
         }
       ],
-      "comparability_warning": "These hierarchical 3D VQA results are a metric-geometry representation comparator, not an active streaming or embodied task-completion score. RGB and RGB-XYZ inputs are separate conditions; record training data and modality. Do not pool with ROAM, ActSpace, OVO-S, SPLIT or Axis."
+      "comparability_warning": "Report RGB-only and RGB-XYZ point-map variants separately; these are modality-mismatched comparators to RGB video-only ROAM/OVO-S tracks. Do not pool hierarchical 3D VQA scores with map-state or closed-loop outcomes.",
+      "methodology_limitations": [
+        "RGB-XYZ point-map variants provide metric geometry that RGB-only variants do not; keep input modalities separate.",
+        "Benchmark results cover EmbSpatial, RoboSpatial, CV-Bench-3D, CV-Bench-Relation and 3DSRBench; do not transfer those scores to streaming video or persistent-map evaluation.",
+        "The reported best 3D point-map scores are not a substitute for causal observation, temporal validity, map revision, provenance or downstream task execution."
+      ]
     },
     {
       "name": "Axis Spatial Index v2: Spatial Agent Index and Spatial Intelligence Index",
