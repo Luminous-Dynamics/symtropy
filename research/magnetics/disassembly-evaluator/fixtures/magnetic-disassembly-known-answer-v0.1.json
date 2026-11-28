@@ -1,0 +1,229 @@
+{
+  "schema_version": "0.1",
+  "plan": {
+    "schema_version": "magnetic-disassembly-plan/0.1",
+    "plan_id": "mag-disassembly-synthetic-001",
+    "plan_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "benchmark_scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "application_contract_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "operator_protocol_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "tool_budget_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "clock_domain_id": "synthetic-monotonic-clock-01",
+    "component_ids": [
+      "rotor",
+      "magnet",
+      "stator"
+    ],
+    "operations": [
+      {
+        "operation_id": "op-isolate",
+        "kind": "safe_isolation",
+        "predecessor_ids": [],
+        "irreversible": false
+      },
+      {
+        "operation_id": "op-inspect",
+        "kind": "inspection",
+        "predecessor_ids": [
+          "op-isolate"
+        ],
+        "irreversible": false
+      },
+      {
+        "operation_id": "op-remove",
+        "kind": "removal",
+        "predecessor_ids": [
+          "op-inspect"
+        ],
+        "irreversible": true
+      },
+      {
+        "operation_id": "op-liberate",
+        "kind": "magnet_liberation",
+        "predecessor_ids": [
+          "op-remove"
+        ],
+        "irreversible": true
+      },
+      {
+        "operation_id": "op-transfer",
+        "kind": "transfer",
+        "predecessor_ids": [
+          "op-liberate"
+        ],
+        "irreversible": false
+      }
+    ],
+    "required_operation_ids": [
+      "op-isolate",
+      "op-inspect",
+      "op-remove",
+      "op-liberate",
+      "op-transfer"
+    ]
+  },
+  "trace": {
+    "schema_version": "magnetic-disassembly-trace/0.1",
+    "plan_id": "mag-disassembly-synthetic-001",
+    "plan_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "clock_domain_id": "synthetic-monotonic-clock-01",
+    "selected_operation_ids": [
+      "op-isolate",
+      "op-inspect",
+      "op-remove",
+      "op-liberate",
+      "op-transfer"
+    ],
+    "operation_receipts": [
+      {
+        "operation_id": "op-isolate",
+        "attempt_id": "attempt-isolate-1",
+        "attempt_index": 1,
+        "disposition": "completed",
+        "started_monotonic_ns": 10000000000,
+        "ended_monotonic_ns": 20000000000,
+        "active_labor_s": {
+          "lower": 8,
+          "upper": 9
+        },
+        "machine_s": {
+          "lower": 0,
+          "upper": 0
+        },
+        "energy_wh": {
+          "lower": 0,
+          "upper": 0
+        },
+        "evidence_receipt_id": "receipt-isolate-001",
+        "evidence_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      {
+        "operation_id": "op-inspect",
+        "attempt_id": "attempt-inspect-1",
+        "attempt_index": 1,
+        "disposition": "completed",
+        "started_monotonic_ns": 20000000000,
+        "ended_monotonic_ns": 30000000000,
+        "active_labor_s": {
+          "lower": 10,
+          "upper": 11
+        },
+        "machine_s": {
+          "lower": 0,
+          "upper": 0
+        },
+        "energy_wh": {
+          "lower": 0.1,
+          "upper": 0.2
+        },
+        "evidence_receipt_id": "receipt-inspect-001",
+        "evidence_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      {
+        "operation_id": "op-remove",
+        "attempt_id": "attempt-remove-1",
+        "attempt_index": 1,
+        "disposition": "completed",
+        "started_monotonic_ns": 35000000000,
+        "ended_monotonic_ns": 55000000000,
+        "active_labor_s": {
+          "lower": 20,
+          "upper": 22
+        },
+        "machine_s": {
+          "lower": 16,
+          "upper": 18
+        },
+        "energy_wh": {
+          "lower": 0.5,
+          "upper": 0.8
+        },
+        "evidence_receipt_id": "receipt-remove-001",
+        "evidence_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+        "decision_gate_receipt_id": "receipt-inspect-001",
+        "decision_gate_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      {
+        "operation_id": "op-liberate",
+        "attempt_id": "attempt-liberate-1",
+        "attempt_index": 1,
+        "disposition": "completed",
+        "started_monotonic_ns": 60000000000,
+        "ended_monotonic_ns": 80000000000,
+        "active_labor_s": {
+          "lower": 18,
+          "upper": 20
+        },
+        "machine_s": {
+          "lower": 18,
+          "upper": 20
+        },
+        "energy_wh": {
+          "lower": 0.8,
+          "upper": 1.2
+        },
+        "evidence_receipt_id": "receipt-liberate-001",
+        "evidence_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+        "decision_gate_receipt_id": "receipt-inspect-001",
+        "decision_gate_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      {
+        "operation_id": "op-transfer",
+        "attempt_id": "attempt-transfer-1",
+        "attempt_index": 1,
+        "disposition": "completed",
+        "started_monotonic_ns": 90000000000,
+        "ended_monotonic_ns": 100000000000,
+        "active_labor_s": {
+          "lower": 5,
+          "upper": 6
+        },
+        "machine_s": {
+          "lower": 0,
+          "upper": 0
+        },
+        "energy_wh": {
+          "lower": 0.1,
+          "upper": 0.2
+        },
+        "evidence_receipt_id": "receipt-transfer-001",
+        "evidence_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+      }
+    ],
+    "component_outcomes": [
+      {
+        "component_id": "rotor",
+        "disposition": "direct_reuse_accepted",
+        "damage": "recoverable",
+        "inspection_receipt_id": "receipt-inspect-001",
+        "inspection_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+        "destination_receipt_id": "accepted-rotor-001",
+        "destination_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+      },
+      {
+        "component_id": "magnet",
+        "disposition": "recycling_feedstock_transferred",
+        "damage": "none",
+        "inspection_receipt_id": "receipt-inspect-001",
+        "inspection_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+        "destination_receipt_id": "recycler-intake-magnet-001",
+        "destination_digest": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+      },
+      {
+        "component_id": "stator",
+        "disposition": "rejected",
+        "damage": "function_affecting",
+        "inspection_receipt_id": "receipt-inspect-001",
+        "inspection_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+      }
+    ]
+  },
+  "expected": {
+    "disposition": "qualified",
+    "completed_operations": 5,
+    "elapsed_s": 90,
+    "critical_path_s": 70,
+    "direct_reuse_accepted": 1,
+    "recycling_feedstock_transferred": 1
+  }
+}
