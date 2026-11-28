@@ -651,7 +651,7 @@ mod tests {
             .expect("source receipt manifest");
         let coverage = CoverageAssessment {
             status: CoverageStatus::QualifiedCompleteForScope,
-            replay_consequence: coverage.replay_consequence.clone(),
+            replay_consequence: ReplayConsequence::AllowScopedAbsenceInference,
             reason_codes: vec![],
         };
         let observer_binding = AssessmentBinding {
