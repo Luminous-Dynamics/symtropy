@@ -3,7 +3,7 @@
 // Commercial licensing: see COMMERCIAL_LICENSE.md at repository root
 use criterion::{Criterion, black_box, criterion_group, criterion_main};
 use nalgebra::SVector;
-use symtropy_math::{Capsule, ConvexHull, HyperBox, Point, Sphere};
+use symtropy_math::{Bivector, Capsule, ConvexHull, HyperBox, Point, Rotor, Sphere, Transform};
 use symtropy_physics::PhysicsWorld;
 use symtropy_physics::gjk;
 use symtropy_physics::raycast;
@@ -150,6 +150,47 @@ fn bench_gjk_hyperbox_4d(c: &mut Criterion) {
     });
 }
 
+/// Profile the 4D closest-point simplex path across separated, overlapping,
+/// near-tangent and transformed OBB configurations. These are microbenchmarks,
+/// not scene-level physics comparisons.
+fn bench_gjk_4d_simplex_profiles(c: &mut Criterion) {
+    let a = HyperBox::<4>::cube(1.0);
+    let b = HyperBox::<4>::cube(1.0);
+    let origin = SVector::from([0.0, 0.0, 0.0, 0.0]);
+    let separated = SVector::from([2.5, 0.0, 0.0, 0.0]);
+    let overlapping = SVector::from([1.5, 0.2, 0.0, 0.0]);
+    let near_tangent = SVector::from([1.999, 0.0, 0.0, 0.0]);
+
+    c.bench_function("gjk_hyperbox_4d_separated", |bench| {
+        bench.iter(|| black_box(gjk::intersects(&a, &origin, &b, &separated)));
+    });
+    c.bench_function("gjk_hyperbox_4d_overlapping", |bench| {
+        bench.iter(|| black_box(gjk::intersects(&a, &origin, &b, &overlapping)));
+    });
+    c.bench_function("gjk_hyperbox_4d_near_tangent", |bench| {
+        bench.iter(|| black_box(gjk::intersects(&a, &origin, &b, &near_tangent)));
+    });
+
+    let transform_a = Transform {
+        translation: Point::origin(),
+        rotation: Rotor::from_plane_angle(&Bivector::unit_plane(0, 1), 0.37),
+    };
+    let transform_b = Transform {
+        translation: Point::new([1.4, 0.1, 0.2, 0.0]),
+        rotation: Rotor::from_plane_angle(&Bivector::unit_plane(2, 3), -0.29),
+    };
+    c.bench_function("gjk_hyperbox_4d_transformed_obb", |bench| {
+        bench.iter(|| {
+            black_box(gjk::intersects_transformed(
+                &a,
+                &transform_a,
+                &b,
+                &transform_b,
+            ));
+        });
+    });
+}
+
 // ═══ EPA benchmarks ═══
 
 fn bench_epa_sphere_sphere(c: &mut Criterion) {
@@ -227,6 +268,7 @@ criterion_group!(
     bench_gjk_capsule_capsule,
     bench_gjk_hyperbox_hyperbox,
     bench_gjk_hyperbox_4d,
+    bench_gjk_4d_simplex_profiles,
     bench_gjk_4d_tesseract,
     // EPA
     bench_epa_sphere_sphere,

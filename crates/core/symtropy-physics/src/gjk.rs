@@ -133,6 +133,13 @@ fn minkowski_support<const D: usize>(
 /// This is the dimension-agnostic simplex handler. For D dimensions,
 /// we need at most D+1 points to enclose the origin.
 fn do_simplex<const D: usize>(simplex: &mut Simplex<D>, direction: &mut SVector<f64, D>) -> bool {
+    // The 3D tetrahedron and full-simplex shortcuts are invalid in 4D:
+    // a four-point simplex cannot enclose a 4D volume, and five points do
+    // not imply that the origin lies in their convex hull.
+    if D == 4 {
+        return do_simplex_4d_closest_point(simplex, direction);
+    }
+
     match simplex.len() {
         2 => do_simplex_line(simplex, direction),
         3 => do_simplex_triangle(simplex, direction),
@@ -148,6 +155,196 @@ fn do_simplex<const D: usize>(simplex: &mut Simplex<D>, direction: &mut SVector<
             do_simplex_general(simplex, direction)
         }
     }
+}
+
+/// Return the solution of a small dense system by scaled partial-pivoting
+/// Gauss-Jordan elimination. Singular face subsets are skipped; their closest
+/// points are represented by one of their lower-dimensional subsets.
+fn solve_simplex_system(
+    matrix: &mut [[f64; MAX_SIMPLEX]; MAX_SIMPLEX],
+    rhs: &mut [f64; MAX_SIMPLEX],
+    size: usize,
+) -> Option<[f64; MAX_SIMPLEX]> {
+    let mut scale = 0.0_f64;
+    for row in 0..size {
+        for column in 0..size {
+            scale = scale.max(matrix[row][column].abs());
+        }
+    }
+    if !scale.is_finite() || scale == 0.0 {
+        return None;
+    }
+
+    for column in 0..size {
+        let mut pivot_row = column;
+        for row in (column + 1)..size {
+            if matrix[row][column].abs() > matrix[pivot_row][column].abs() {
+                pivot_row = row;
+            }
+        }
+        if matrix[pivot_row][column].abs() <= 1.0e-13 * scale {
+            return None;
+        }
+
+        if pivot_row != column {
+            matrix.swap(pivot_row, column);
+            rhs.swap(pivot_row, column);
+        }
+
+        let pivot = matrix[column][column];
+        for entry in column..size {
+            matrix[column][entry] /= pivot;
+        }
+        rhs[column] /= pivot;
+
+        for row in 0..size {
+            if row == column {
+                continue;
+            }
+            let factor = matrix[row][column];
+            for entry in column..size {
+                matrix[row][entry] -= factor * matrix[column][entry];
+            }
+            rhs[row] -= factor * rhs[column];
+        }
+    }
+
+    Some(*rhs)
+}
+
+/// Dimension-correct GJK simplex update for 4D.
+///
+/// For each non-empty face of the current simplex, project the origin onto
+/// that face's affine hull, solve its barycentric coordinates, and retain
+/// only candidates inside the face. The minimum-norm feasible point is the
+/// closest point on the convex hull. If it is the origin, the shapes
+/// intersect; otherwise its active face becomes the reduced simplex and the
+/// next search direction points from that point toward the origin.
+///
+/// A 4D simplex has at most five vertices, so exhaustive face enumeration
+/// requires at most 31 small linear solves and avoids invalid 3D shortcuts.
+fn do_simplex_4d_closest_point<const D: usize>(
+    simplex: &mut Simplex<D>,
+    direction: &mut SVector<f64, D>,
+) -> bool {
+    let vertex_count = simplex.len();
+    debug_assert_eq!(D, 4);
+    debug_assert!(vertex_count > 0 && vertex_count <= MAX_SIMPLEX);
+
+    let original = simplex.clone();
+    let mut best_distance_squared = f64::INFINITY;
+    let mut best_point = SVector::<f64, D>::zeros();
+    let mut best_indices = [0usize; MAX_SIMPLEX];
+    let mut best_weights = [0.0_f64; MAX_SIMPLEX];
+    let mut best_count = 0usize;
+
+    for mask in 1usize..(1usize << vertex_count) {
+        let mut indices = [0usize; MAX_SIMPLEX];
+        let mut face_count = 0usize;
+        for index in 0..vertex_count {
+            if mask & (1usize << index) != 0 {
+                indices[face_count] = index;
+                face_count += 1;
+            }
+        }
+
+        let base = original[indices[0]];
+        let edge_count = face_count - 1;
+        let mut edges = [SVector::<f64, D>::zeros(); MAX_SIMPLEX];
+        for edge_index in 0..edge_count {
+            edges[edge_index] = original[indices[edge_index + 1]] - base;
+        }
+
+        let mut weights = [0.0_f64; MAX_SIMPLEX];
+        weights[0] = 1.0;
+        if edge_count > 0 {
+            let mut gram = [[0.0_f64; MAX_SIMPLEX]; MAX_SIMPLEX];
+            let mut rhs = [0.0_f64; MAX_SIMPLEX];
+            for row in 0..edge_count {
+                rhs[row] = -edges[row].dot(&base);
+                for column in 0..edge_count {
+                    gram[row][column] = edges[row].dot(&edges[column]);
+                }
+            }
+
+            let Some(solution) = solve_simplex_system(&mut gram, &mut rhs, edge_count) else {
+                continue;
+            };
+            let mut sum = 0.0;
+            for edge_index in 0..edge_count {
+                weights[edge_index + 1] = solution[edge_index];
+                sum += solution[edge_index];
+            }
+            weights[0] = 1.0 - sum;
+        }
+
+        const BARYCENTRIC_TOLERANCE: f64 = 1.0e-10;
+        if (0..face_count).any(|index| {
+            !weights[index].is_finite() || weights[index] < -BARYCENTRIC_TOLERANCE
+        }) {
+            continue;
+        }
+
+        // Clamp tiny negative round-off at a face boundary, then renormalize
+        // so the retained candidate lies inside the convex hull.
+        let weight_sum = (0..face_count)
+            .map(|index| weights[index].max(0.0))
+            .sum::<f64>();
+        if !weight_sum.is_finite() || weight_sum <= 0.0 {
+            continue;
+        }
+
+        let mut candidate = SVector::<f64, D>::zeros();
+        let mut normalized_weights = [0.0_f64; MAX_SIMPLEX];
+        for index in 0..face_count {
+            normalized_weights[index] = weights[index].max(0.0) / weight_sum;
+            candidate += original[indices[index]] * normalized_weights[index];
+        }
+        let distance_squared = candidate.norm_squared();
+
+        if distance_squared.is_finite() && distance_squared < best_distance_squared {
+            best_distance_squared = distance_squared;
+            best_point = candidate;
+            best_indices = indices;
+            best_weights = normalized_weights;
+            best_count = face_count;
+        }
+    }
+
+    // Every singleton is feasible, so this indicates malformed non-finite
+    // input. Fail closed rather than reporting an intersection.
+    if best_count == 0 || !best_distance_squared.is_finite() {
+        simplex.clear();
+        // The outer GJK loop treats a near-zero search direction as contact.
+        // Use a non-zero deterministic sentinel so malformed non-finite input
+        // cannot accidentally become a false-positive intersection.
+        *direction = SVector::zeros();
+        direction[0] = 1.0;
+        return false;
+    }
+
+    if best_distance_squared <= 1.0e-20 {
+        return true;
+    }
+
+    simplex.clear();
+    for index in 0..best_count {
+        if best_weights[index] > 1.0e-12 {
+            simplex.push(original[best_indices[index]]);
+        }
+    }
+    if simplex.is_empty() {
+        let mut max_weight_index = 0usize;
+        for index in 1..best_count {
+            if best_weights[index] > best_weights[max_weight_index] {
+                max_weight_index = index;
+            }
+        }
+        simplex.push(original[best_indices[max_weight_index]]);
+    }
+
+    *direction = -best_point;
+    false
 }
 
 /// Line simplex: 2 points [B, A] where A is the newest.
@@ -417,6 +614,58 @@ fn triple_cross_product<const D: usize>(
 mod tests {
     use super::*;
     use symtropy_math::{ConvexHull, Point, Sphere};
+
+    #[test]
+    fn four_dimensional_tetrahedron_does_not_claim_full_dimensional_contact() {
+        let mut simplex = Simplex::<4>::new();
+        simplex.push(SVector::from([1.0, 0.0, 0.0, 0.0]));
+        simplex.push(SVector::from([1.0, 1.0, 0.0, 0.0]));
+        simplex.push(SVector::from([1.0, 0.0, 1.0, 0.0]));
+        simplex.push(SVector::from([1.0, 0.0, 0.0, 1.0]));
+        let mut direction = SVector::zeros();
+
+        assert!(!do_simplex(&mut simplex, &mut direction));
+        assert!(direction.norm_squared() > 0.0);
+        assert!(direction[0] < 0.0);
+    }
+
+    #[test]
+    fn four_dimensional_five_point_simplex_must_contain_the_origin() {
+        let mut outside = Simplex::<4>::new();
+        outside.push(SVector::from([1.0, 0.0, 0.0, 0.0]));
+        outside.push(SVector::from([0.0, 1.0, 0.0, 0.0]));
+        outside.push(SVector::from([0.0, 0.0, 1.0, 0.0]));
+        outside.push(SVector::from([0.0, 0.0, 0.0, 1.0]));
+        outside.push(SVector::from([1.0, 1.0, 1.0, 1.0]));
+        let mut direction = SVector::zeros();
+
+        assert!(!do_simplex(&mut outside, &mut direction));
+        assert!(direction.norm_squared() > 0.0);
+    }
+
+    #[test]
+    fn four_dimensional_non_finite_simplex_fails_closed_without_zero_direction() {
+        let mut simplex = Simplex::<4>::new();
+        simplex.push(SVector::from([f64::NAN, 0.0, 0.0, 0.0]));
+        simplex.push(SVector::from([1.0, 0.0, 0.0, 0.0]));
+        let mut direction = SVector::zeros();
+
+        assert!(!do_simplex(&mut simplex, &mut direction));
+        assert!(direction.norm_squared() > 0.0);
+    }
+
+    #[test]
+    fn four_dimensional_five_point_simplex_containing_origin_is_contact() {
+        let mut inside = Simplex::<4>::new();
+        inside.push(SVector::from([-1.0, -1.0, -1.0, -1.0]));
+        inside.push(SVector::from([1.0, 0.0, 0.0, 0.0]));
+        inside.push(SVector::from([0.0, 1.0, 0.0, 0.0]));
+        inside.push(SVector::from([0.0, 0.0, 1.0, 0.0]));
+        inside.push(SVector::from([0.0, 0.0, 0.0, 1.0]));
+        let mut direction = SVector::zeros();
+
+        assert!(do_simplex(&mut inside, &mut direction));
+    }
 
     #[test]
     fn spheres_overlapping_3d() {
