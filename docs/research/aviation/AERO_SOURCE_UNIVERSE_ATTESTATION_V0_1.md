@@ -24,7 +24,7 @@ The snapshot supplies:
 - contiguous page sequence subranges covering the declared source interval;
 - a complete record list and an explicit exclusion list.
 
-The owner receipt binds the exact scope, snapshot, ordered page-manifest digest, record and exclusion counts, sequence range, inventory manifest, Merkle root, first-seen chronology and authority effectivity. Every page must connect to its predecessor's output cursor, the first page must start without an input cursor, the last page must terminate without an output cursor, and every inventory reference must occur in exactly one page. The optional reconciliation receipt must come from a distinct observer and match the committed inventory exactly. A scope policy may require that independent reconciliation.
+The owner receipt binds the exact scope, snapshot, ordered page-manifest digest, record and exclusion counts, sequence range, inventory manifest, Merkle root, first-seen chronology and authority effectivity. Every page must connect to its predecessor's output cursor, the first page must start without an input cursor, the last page must terminate without an output cursor, and every inventory reference must occur in exactly one page. The optional reconciliation receipt must come from a distinct observer and match the same query, projection, exclusion policy, page manifest and inventory exactly. A different namespace alone does not establish independence: the observer must be independently authorized and must use a separately controlled query/replay path. A scope policy may require that independent reconciliation.
 
 ## Dispositions
 
@@ -42,7 +42,7 @@ Rejected integrity failures take precedence over other dispositions. Late knowle
 
 Inventory and exclusion manifests use deterministic JSON serialization with the registered `rust-serde-json-struct-order-v1` profile, sorting rows by stable source reference. The inventory Merkle tree sorts records by `record_ref`, uses domain-separated leaves and branches, duplicates the final node at odd-width levels, and has a domain-separated empty root.
 
-The CI-only Python oracle independently reconstructs these commitments. Rust unit tests and the Python oracle exercise the synthetic case and mutation controls. A matching digest establishes byte/semantic commitment under this profile; it does not authenticate a signature or prove a measurement.
+The CI-only Python oracle independently reconstructs the page, inventory, exclusion and Merkle commitments. Rust unit tests and the Python oracle exercise the synthetic case and mutation controls. A matching digest establishes byte/semantic commitment under this profile; it does not authenticate a signature or prove a measurement.
 
 ## Adversarial controls
 
