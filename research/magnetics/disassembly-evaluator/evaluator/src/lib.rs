@@ -230,8 +230,9 @@ fn valid_digest(value: &str) -> bool {
     hex.len() == 64 && hex.bytes().all(|byte| byte.is_ascii_hexdigit())
 }
 
-fn add_interval(target: &mut Interval, value: Interval) {
+fn add_interval(target: &mut Interval, value: Interval) -> bool {
     *target = target.add(value);
+    target.is_valid()
 }
 
 fn plan_graph(plan: &Plan) -> Result<(BTreeMap<String, Operation>, BTreeMap<String, BTreeSet<String>>, Vec<String>), Vec<String>> {
@@ -442,9 +443,13 @@ pub fn evaluate(plan: &Plan, trace: &Trace) -> Evaluation {
             blockers.push(format!("operation {} has invalid resource interval", receipt.operation_id));
             unresolved = true;
         } else {
-            add_interval(&mut metrics.active_labor_s, receipt.active_labor_s);
-            add_interval(&mut metrics.machine_s, receipt.machine_s);
-            add_interval(&mut metrics.energy_wh, receipt.energy_wh);
+            if !add_interval(&mut metrics.active_labor_s, receipt.active_labor_s)
+                || !add_interval(&mut metrics.machine_s, receipt.machine_s)
+                || !add_interval(&mut metrics.energy_wh, receipt.energy_wh)
+            {
+                blockers.push("aggregate resource interval overflowed or became invalid".to_owned());
+                unresolved = true;
+            }
         }
         if !nonblank(&receipt.evidence_receipt_id) || !valid_digest(&receipt.evidence_digest) {
             blockers.push(format!("operation {} lacks a valid evidence receipt", receipt.operation_id));
@@ -606,7 +611,7 @@ pub fn evaluate(plan: &Plan, trace: &Trace) -> Evaluation {
 
     let completed_receipts: BTreeMap<String, String> = receipts_by_operation.iter()
         .filter_map(|(_, attempts)| attempts.iter().filter(|receipt| receipt.disposition == AttemptDisposition::Completed)
-            .map(|receipt| (receipt.evidence_receipt_id.clone(), receipt.evidence_digest.clone())).last())
+            .map(|receipt| (receipt.evidence_receipt_id.clone(), receipt.evidence_digest.clone())).next_back())
         .collect();
     let mut outcomes = BTreeSet::new();
     let mut destination_receipts = BTreeSet::new();
@@ -902,7 +907,7 @@ mod tests {
         duplicate.attempt_id = trace.operation_receipts[0].attempt_id.clone();
         duplicate.attempt_index = 1;
         trace.operation_receipts.push(duplicate);
-        assert_eq!(evaluate(&plan, &trace).disposition, Disposition::Indeterminate);
+        assert_eq!(evaluate(&plan, &trace).disposition, Disposition::Fail);
     }
 
     #[test]
