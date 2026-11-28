@@ -60,6 +60,10 @@ The cargo van/chassis cab should be the first serious engineering demonstrator b
 
 A chassis-cab payload is not the same as finished-body payload. The builder must subtract the actual body, refrigeration unit, liftgate, tool fit-out, passengers, accessories and all conversion mass from the verified allowable mass, and separately check each axle.
 
+**Competitive reset (28 November 2026):** the original LC-02 concept envelope of 4.8–7.0 m³ and ~900–1,100 kg is not yet differentiated. A Cars.co.za market snapshot dated 23 November 2026 reports five local BEV panel vans: Farizon V7E (6.95 m³; 1,338 kg with 50 kWh), MAXUS eDeliver 3 (4.8 m³; 945 kg), Foton eView (7.0 m³; 1,150 kg), Farizon SV L1H1 (6.95 m³; 1,265 kg) and MAXUS eDeliver 5 (8.7 m³; 1,220–1,265 kg). These are published variant claims, not matched tests. Source ledger and discrepancies are tracked in #7953.
+
+Revised package search: investigate a 7.0 m³ / 1,150 kg finished-payload competitive floor, with 8.0–8.7 m³ and 1,200–1,250 kg as high-roof/long-wheelbase stretch hypotheses only where GVM, front/rear axle, tyre, brake, CG and crash constraints permit. Compare 50–55 kWh urban and 64–75 kWh extended-shift variants. Do not increase battery size automatically: Farizon V7E's locally published configuration illustrates a 130 kg payload difference between its 50 and 67 kWh options. Cargo-floor height, wheel-arch width, side/rear apertures, turning circle and pallet usability must be benchmarked along with nominal cargo volume.
+
 ### 3.3 LC-03 bakkie is a strategically important South African derivative
 
 The bakkie should not be treated as a van with a cut-off roof. It needs:
@@ -72,6 +76,10 @@ The bakkie should not be treated as a van with a cut-off roof. It needs:
 - optional front drive only if the real 4×4 use case justifies added mass, cost and control complexity.
 
 Start with 4×2 rear drive; design hard points so a dual-motor derivative is possible, but do not burden the launch product with an unvalidated 4×4 system.
+
+**Competitive reset (28 November 2026):** the Geely Riddara RD6 is now a locally launched RHD battery-electric double-cab. Published South African figures list 63 kWh RWD / 73 kWh AWD variants, payloads of approximately 1,115 kg (RWD), 1,235 kg (Econ AWD) and 1,030 kg (Apex AWD), with braked towing ratings of 2.5–3.0 t depending on derivative. The MAXUS eTerron 9 local page lists 102.2 kWh, 430 km WLTP, 620 kg payload and 3.5 t braked towing. These vehicles solve different load/tow priorities; no single bakkie headline number captures utility. The local competitor ledger is #7953.
+
+LC-03 must therefore be split into two explicit mission configurations rather than one compromise: (1) a payload-first 4×2 work bakkie targeting at least 1,100 kg finished rated payload if the axle/tyre/GVM model permits; and (2) a tow/rough-road derivative whose simultaneous trailer, bed payload, grade, thermal and stability envelopes are separately stated. A 4×4 design must be judged on measured capability and added mass, not merely motor count.
 
 ### 3.4 MCP truck is not an enlarged LCP
 
@@ -206,6 +214,22 @@ For every duty, retain trip/vehicle/pack/tyre/firmware identity, payload, elevat
 South Africa's October 2026 naamsa report lists 13,689 new light commercial vehicles and 770 medium commercial vehicles sold during the month. This provides category-market context only; it is not an EV demand estimate. Local competitor MAXUS eDeliver 3 provides a real product baseline. The business case still needs customer-specific daily distance, payload, financing, energy tariffs, maintenance and depot-capacity data.
 
 ## 9. Competitive benchmark scorecard
+
+### South African commercial EV competitor snapshot (28 November 2026)
+
+The local market has moved beyond the first eDeliver 3/Foton comparisons. A dated 23 November 2026 Cars.co.za review lists five locally available BEV panel vans. The comparison set for LC-02 now includes:
+- Farizon V7E L1H1: official local page lists 50/67 kWh, 6.95 m³, 1,338/1,208 kg payload and 240/328 km WLTP respectively.
+- MAXUS eDeliver 3: 50.23 kWh, 4.8 m³, 945 kg, 250 km WLTP combined.
+- Foton eView: 50 kWh LFP, 7 m³, 1,150 kg, 195 km published range.
+- Farizon SV L1H1: 83 kWh, 6.95 m³, 1,265 kg, 376 km as reported for the local version.
+- MAXUS eDeliver 5: 64 kWh, 8.7 m³, 1,220–1,265 kg, 301 km WLTP combined.
+
+The V7E range is discrepant across local sources: Farizon's own page lists 240 km (50 kWh) and 328 km (67 kWh), while Cars.co.za reports 328/475 km. Do not use the higher pair until the local homologated variant and certification cycle are confirmed.
+
+For LC-03, the Riddara RD6 is a local BEV double-cab reference and the MAXUS eTerron 9 is a second 4WD/towing reference. The Riddara is a unibody-oriented EV platform and must not automatically stand in for a ladder-frame rough-road duty comparator. The eTerron 9 trades a large 102.2 kWh pack and 3.5 t braked towing for a published 620 kg payload. Keep payload-first and towing-first missions separate.
+
+The price/variant/source ledger, exact references and quarterly refresh requirements are maintained in #7953. Source facts in this section are manufacturer/media claims, not independent matched test results.
+
 
 No single score should allow range, cost or performance to compensate for a safety, payload or reliability failure.
 
