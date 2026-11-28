@@ -85,9 +85,22 @@ jobs:
                   raise SystemExit(f"mutation must invalidate, rehydrate or abstain: {pair['pair_id']}")
               if mutation["negative_control"] is not True:
                   raise SystemExit(f"mutation must be a negative control: {pair['pair_id']}")
+              pair_id = pair["pair_id"]
+              if pair_id != "SMDS001-10" and control["canonical_state_digest"] != mutation["canonical_state_digest"]:
+                  raise SystemExit(f"canonical state must remain fixed in {pair_id}")
+              if pair_id == "SMDS001-08" and control["query_digest"] == mutation["query_digest"]:
+                  raise SystemExit("query-change mutation did not change query digest")
+              if pair_id == "SMDS001-04" and control["decision_policy_digest"] == mutation["decision_policy_digest"]:
+                  raise SystemExit("policy-change mutation did not change policy digest")
+              if pair_id == "SMDS001-09" and mutation["validity_state"] != "expired":
+                  raise SystemExit("currentness-expiry mutation must expire validity")
+              if pair_id == "SMDS001-12" and mutation["resource_budget_bytes"] >= control["resource_budget_bytes"]:
+                  raise SystemExit("budget mutation did not reduce available bytes")
+              if pair_id == "SMDS001-11" and control["source_ancestry_digest"] == mutation["source_ancestry_digest"]:
+                  raise SystemExit("dependency-overlap mutation must change ancestry identity")
           if not all(case["evaluator_truth_sealed"] for case in matrix["cases"]):
               raise SystemExit("every case must keep evaluator truth sealed")
           if not any(case["negative_control"] for case in matrix["cases"]):
               raise SystemExit("negative controls are required")
-          print("OK: 24 exact-head cases, 12 complete pairs, certifiable controls and adverse mutations.")
+          print("OK: 24 exact-head cases, digests, paired changes, certifiable controls and adverse mutations.")
           PY
