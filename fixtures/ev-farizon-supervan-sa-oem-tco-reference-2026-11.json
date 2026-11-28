@@ -1,0 +1,78 @@
+{
+  "schema_version": "ev-oem-tco-reference-v0.1",
+  "scenario_id": "farizon-supervan-83kwh-sa-for-fleets-vendor-model-2026-11",
+  "evidence_class": "oem_distributor_modelled",
+  "geography": {
+    "country": "South Africa"
+  },
+  "vehicle": {
+    "brand": "Farizon",
+    "model": "SuperVan",
+    "variant": "L1H1",
+    "nominal_battery_kwh": 83
+  },
+  "comparison": {
+    "electric_cost_zar_per_km": 0.7,
+    "diesel_cost_zar_per_km": 2.44,
+    "electric_cost_basis": "depot charging; detailed boundary not fully disclosed on public page",
+    "diesel_cost_basis": "equivalent diesel van; detailed boundary not fully disclosed on public page"
+  },
+  "assumptions": {
+    "electricity_zar_per_kwh": 2.8,
+    "diesel_zar_per_litre": 28,
+    "diesel_vat_treatment": "VAT exclusive as stated on source page",
+    "annual_distance_km": 60000,
+    "analysis_horizon_years": 5
+  },
+  "five_year_economics": {
+    "electric_purchase_price_zar": 849000,
+    "diesel_purchase_price_zar": 754400,
+    "purchase_price_vat_treatment": "inclusive of VAT as stated in comparison table",
+    "electric_scheduled_maintenance_zar_per_100000km": 37200,
+    "diesel_scheduled_maintenance_zar_per_100000km": 37790,
+    "electric_estimated_five_year_tco_zar": 1059021,
+    "diesel_estimated_five_year_tco_zar": 1506169,
+    "tco_vat_treatment": "not fully specified by public page; verify before reproduction"
+  },
+  "worked_routes": [
+    {
+      "region": "Johannesburg",
+      "mission": "last-mile",
+      "distance_km_min": 150,
+      "distance_km_max": 220,
+      "description": "Typical daily stop-start urban rotation, as described by OEM"
+    },
+    {
+      "region": "Cape Town",
+      "mission": "regional-loop",
+      "distance_km_min": 200,
+      "distance_km_max": 200,
+      "description": "Two CBD-Stellenbosch loops, as described by OEM"
+    },
+    {
+      "region": "Durban-Johannesburg",
+      "mission": "intercity-highway",
+      "distance_km_min": 570,
+      "distance_km_max": 570,
+      "description": "One-stop trip with fast charging near Harrismith, as described by OEM"
+    }
+  ],
+  "source": {
+    "publisher": "Farizon South Africa",
+    "page_title": "For Fleets",
+    "source_url": "https://www.farizon.co.za/for-fleets",
+    "accessed_date": "2026-11-28",
+    "sha256": null
+  },
+  "required_reproduction_checks": [
+    "reconstruct every published purchase, energy, fuel and maintenance assumption",
+    "identify the tariff class and time-of-use blend underlying R2.80/kWh",
+    "separate battery-terminal, charger-input and site-import energy",
+    "add demand and fixed depot charges, network and large-user surcharges and VAT",
+    "confirm diesel grade, district price, taxes and VAT basis",
+    "match vehicle variant, body, finished mass, payload and driver/route profile",
+    "verify utilization, downtime, financing, residual values and all cost boundaries",
+    "compare against instrumented fleet records before making performance claims"
+  ],
+  "claim_ceiling": "OEM/distributor modelled marketing scenario; not an independent matched test, binding quotation or instrumented fleet result."
+}
