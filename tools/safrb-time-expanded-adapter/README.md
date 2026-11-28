@@ -241,3 +241,18 @@ Portable schemas:
 - `schemas/mobility-report-v0.1.schema.json`
 
 Frozen tests exercise temporal capacity changes, shared corridor aliases, one low-capacity scenario among higher-capacity scenarios, coverage gaps, stale records, dimensional mismatch, subject/resource mismatch, alias splitting, forged compiled overrides and altered schedule receipts. They are model-contract tests; exact-head qualification remains the separate CI gate.
+
+
+## Physical mobility candidate verification archive v0.1
+
+The `mobility_candidate_archive` module admits only plans that pass the existing independent `verify_mobility_report` replay against the exact supplied mobility instance. It emits a content-addressed `physical_model_verified` receipt binding the instance, plan, exact report bytes and verifier profile.
+
+The append-only archive is idempotent for an exact receipt and refuses a different report for an already archived plan. A failed candidate cannot overwrite or extend the archive. Changing the physical input makes the archive stale for the new input; historical receipts remain available and can still be replayed against the original input.
+
+This is deliberately a **physical-model-only** qualification layer. It does not qualify evidence authenticity, actor-specific knowledge, current authority, legal access, source independence, field conditions, dispatch authorization or delivered beneficiary service. Those obligations remain separate and must compose later through #7919/#7921 and the portable capsule contract in #7812.
+
+Portable schemas:
+- `schemas/mobility-candidate-receipt-v0.1.schema.json`
+- `schemas/mobility-candidate-archive-v0.1.schema.json`
+
+The receipt digest is an integrity binding, not a signature or an external trust anchor. The archive does not establish global completeness; a verifier must replay each receipt against the exact input and report bytes.
