@@ -175,17 +175,18 @@
       "id": "M",
       "title": "Persistent map-state projection",
       "native_side": "candidate-created spatial-state projection and memory",
-      "oracle_side": "canonical state derived only from the same admitted observation prefix and projected into the same candidate-visible schema",
+      "oracle_side": "independent map-state reducer fed the exact same typed upstream intermediate bundle produced under the selected P/F/A condition; only the downstream map reducer may differ",
       "oracle_scope": [
-        "relations and geometry derivable from admitted observations",
-        "source/time/frame lineage",
-        "state revision at the exact decision cutoff"
+        "persist, revise and query relations/geometry derivable from the exact upstream bundle",
+        "source/time/frame lineage and map revision at the exact decision cutoff",
+        "state update and dependency propagation over existing candidate-local IDs only"
       ],
       "oracle_forbidden": [
-        "future map state",
-        "query-specific answer labels",
-        "unobserved geometry",
-        "evaluator-only world identities"
+        "adding detections, measurements, pose/frame transforms or entity correspondences not present in the P/F/A-selected upstream bundle",
+        "using a hidden-world canonical map to fill upstream gaps",
+        "future map state or future observations",
+        "query-specific answer labels or evaluator partitions",
+        "unobserved geometry or evaluator-only world identities"
       ]
     }
   ],
@@ -565,5 +566,13 @@
     "No claim that oracle-derived measurements are deployable candidate capabilities.",
     "No claim of physical-world validity, robot safety or SOTA superiority.",
     "No causal attribution when an intervention changes more than its declared component or the relevant interface is non-identifiable."
-  ]
+  ],
+  "axis_independence_contract": {
+    "principle": "Every substitution changes exactly one declared component boundary. The input and output of all non-intervened components remain identity-bound and fixed.",
+    "P": "Replace only metric measurement values for already candidate-visible detection/hypothesis IDs and the same admitted source observations; preserve candidate-local IDs, local coordinate frame, timestamp support and observation lineage.",
+    "F": "Replace only the transform/localization/calibration artifact for the same observation support; preserve source measurements, candidate-local entity IDs, decision cutoff and transform semantics.",
+    "A": "Replace only identity/correspondence links among already visible detection hypotheses; preserve observation IDs, measured geometry, frame values and time support. Opaque candidate-local IDs are used downstream.",
+    "M": "For every fixed P/F/A combination, bind both M=0 and M=1 to the same canonical digest of the typed upstream intermediate bundle. M=1 may change only the downstream state reducer/persistence/revision logic; it may not enrich the bundle or read hidden-world truth.",
+    "non_identifiable": "If an existing typed boundary cannot expose and digest-bind the exact upstream bundle, mark the corresponding M contrast NOT_IDENTIFIABLE and do not attribute its score difference to mapping or memory."
+  }
 }
