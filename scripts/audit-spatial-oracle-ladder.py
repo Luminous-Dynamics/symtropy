@@ -253,8 +253,8 @@ if not scorecard.get("dimensions") or "paired_P_F_A_M_main_effects_and_interacti
     fail("scorecard must retain component effects and interactions")
 
 targets = data.get("competitive_targets", [])
-if len(targets) != 9:
-    fail("expected nine separate, prospective competitive target families")
+if len(targets) != 10:
+    fail("expected ten separate, prospective competitive target families")
 target_ids = [target.get("id") for target in targets]
 if len(set(target_ids)) != 8:
     fail("competitive target IDs must be unique")
@@ -269,6 +269,14 @@ if not actspace_target or "selective risk at equal coverage must improve over st
 roam_target = next((t for t in targets if t.get("id") == "ROAM-STRICT-001"), None)
 if not roam_target or "corroboration coverage must not fall to game the conditional error" not in roam_target["safeguards"]:
     fail("ROAM conditional error target must protect corroboration coverage")
+spacecast_target = next((t for t in targets if t.get("id") == "SPACECAST-PRED-001"), None)
+if not spacecast_target or spacecast_target.get("current_anchor_pct") != 65.7 or spacecast_target.get("target_pct") != 70.0:
+    fail("SpaceCast target must bind the fine-tuned in-domain baseline and a distinct prospective target")
+if not any("OOD macro average >=45.0" in s for s in spacecast_target["safeguards"]):
+    fail("SpaceCast target must protect out-of-domain transfer")
+if not any("preserved-relation" in s for s in spacecast_target["safeguards"]):
+    fail("SpaceCast target must protect relation-preservation controls")
+
 axis_target = next((t for t in targets if t.get("id") == "AXIS-GEO-001"), None)
 intel_target = next((t for t in targets if t.get("id") == "AXIS-INTEL-001"), None)
 if not axis_target or axis_target.get("current_anchor_pct") != 86 or axis_target.get("target_pct") != 91 or not any("3.3 points" in s for s in axis_target["safeguards"]):
