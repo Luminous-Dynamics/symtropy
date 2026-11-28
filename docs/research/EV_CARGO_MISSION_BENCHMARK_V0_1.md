@@ -239,6 +239,9 @@ These are hypotheses and stretch targets; actual achievable performance is unkno
 
 ## 10. v0.1 executable scope and limitations
 
+The v0.1 JSON input is one exact vehicle/body/battery/software/tyre configuration and one route/load archetype, with aggregate service outcomes and aggregate cost for a homogeneous cohort following that same mission contract. The mass/energy envelope is for the declared reference route; service counts and costs are cohort summaries. It is not an individual event store and does not link each of the N cohort missions to a unique telemetry trace, payload manifest and energy ledger. Do not pool heterogeneous vehicles, bodies, routes, load patterns or tariff/cost scopes. For real fleet comparisons, create per-configuration/per-mission-cohort records and compose the evidence-bound forecasts and paired policy outcomes with #7240 and #7410. A future schema version should carry per-mission records or a verifiable event-ledger reference before supporting heterogeneous rollups.
+
+
 The Rust crate `symtropy-ev-cargo-mission-bench` currently provides:
 - strict JSON input with unknown-field rejection;
 - canonical input ordering and SHA-256 digest;
