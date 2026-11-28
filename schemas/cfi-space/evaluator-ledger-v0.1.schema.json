@@ -154,6 +154,9 @@
         },
         "generalization": {
           "$ref": "#/$defs/generalization"
+        },
+        "temporal_observer": {
+          "$ref": "#/$defs/temporal_observer_contract"
         }
       },
       "allOf": [
@@ -248,6 +251,108 @@
         "unseen_renderer",
         "unseen_sensor_rig"
       ]
+    },
+    "observer_frame_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "frame_id",
+        "sensor_id",
+        "source_evidence_id",
+        "clock_profile_sha256",
+        "calibration_sha256",
+        "roi_sha256",
+        "preprocessing_sha256"
+      ],
+      "properties": {
+        "frame_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sensor_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_evidence_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "clock_profile_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "calibration_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "roi_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "preprocessing_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "temporal_observer_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "observer_profile_id",
+        "observer_profile_sha256",
+        "frozen_model_sha256",
+        "fixed_horizon_us",
+        "expected_frame_count",
+        "prediction_horizons_us",
+        "width",
+        "height",
+        "channels",
+        "frame_bindings"
+      ],
+      "properties": {
+        "observer_profile_id": {
+          "const": "symthaea-spacecraft-temporal-observer-v0.1"
+        },
+        "observer_profile_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "frozen_model_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "fixed_horizon_us": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "expected_frame_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "prediction_horizons_us": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "channels": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "frame_bindings": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/observer_frame_binding"
+          }
+        }
+      }
     }
   }
 }
