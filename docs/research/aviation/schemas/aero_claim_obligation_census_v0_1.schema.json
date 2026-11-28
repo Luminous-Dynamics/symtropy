@@ -1,0 +1,274 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/schemas/aero-claim-obligation-census-v0.1.schema.json",
+  "title": "AERO Claim Obligation Census v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "status",
+    "claim_ceiling",
+    "claim_id",
+    "subject_ref",
+    "configuration_ref",
+    "decision_context_sha256",
+    "claim_specification_semantic_sha256",
+    "obligation_profile_sha256",
+    "obligation_manifest_sha256",
+    "disposition",
+    "rows",
+    "unassessed_mandatory_obligation_ids",
+    "open_advisory_defeater_ids",
+    "all_derived_obligations_accounted_for",
+    "mandatory_obligation_coverage_complete",
+    "evidence_adapter_disposition",
+    "model_adapter_disposition",
+    "advisory_adapter_disposition",
+    "advisory_adapter_reason_codes",
+    "claim_gate_parity_verified",
+    "complete_claim_assurance_state",
+    "assurance_state_mutated",
+    "physical_truth_established",
+    "engineering_acceptance_granted",
+    "physical_work_authorized",
+    "reason_codes"
+  ],
+  "properties": {
+    "schema": {
+      "const": "AeroClaimObligationCensusV0_1"
+    },
+    "status": {
+      "const": "SYNTHETIC_CENSUS_CONTRACT_FIXTURE_NOT_RUST_OUTPUT_OR_ENGINEERING_EVIDENCE"
+    },
+    "claim_ceiling": {
+      "const": "OBLIGATION_COVERAGE_INVENTORY_ONLY_NO_CLAIM_DECISION_OR_PHYSICAL_AUTHORITY"
+    },
+    "claim_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "subject_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "configuration_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "decision_context_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "claim_specification_semantic_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "obligation_profile_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "obligation_manifest_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "disposition": {
+      "enum": [
+        "MANDATORY_OBLIGATIONS_BOUND",
+        "INCOMPLETE",
+        "UNVERIFIED",
+        "OUT_OF_SCOPE",
+        "REJECTED",
+        "INVALID_INPUT"
+      ]
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "obligation_id",
+          "kind",
+          "mandatory",
+          "hard_gate",
+          "requirement_source_ref",
+          "scoped_subject_ref",
+          "disposition",
+          "contributing_adapters",
+          "contribution_count",
+          "advisory_defeater_disposition",
+          "reason_codes"
+        ],
+        "properties": {
+          "obligation_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "CLAIM_IDENTITY",
+              "EVIDENCE_INTEGRITY",
+              "PRODUCER_AUTHORITY",
+              "SEMANTIC_VALIDITY",
+              "MODEL_APPLICABILITY",
+              "MODEL_CREDIBILITY",
+              "TEMPORAL_KNOWLEDGE",
+              "DEPENDENCY_OBSERVATION",
+              "DEFEATER_RESOLUTION",
+              "INDEPENDENT_REPLAY"
+            ]
+          },
+          "mandatory": {
+            "type": "boolean"
+          },
+          "hard_gate": {
+            "type": "boolean"
+          },
+          "requirement_source_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scoped_subject_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "disposition": {
+            "enum": [
+              "BOUND",
+              "INCOMPLETE",
+              "UNVERIFIED",
+              "OUT_OF_SCOPE",
+              "REJECTED",
+              "UNASSESSED",
+              "ADVISORY_ONLY"
+            ]
+          },
+          "contributing_adapters": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "contribution_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "advisory_defeater_disposition": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ALL_REVIEWED",
+                  "OPEN_ITEMS_REMAIN",
+                  "UNVERIFIED",
+                  "REJECTED",
+                  "NOT_PRESENT"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason_codes": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "unassessed_mandatory_obligation_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "open_advisory_defeater_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "all_derived_obligations_accounted_for": {
+      "type": "boolean"
+    },
+    "mandatory_obligation_coverage_complete": {
+      "type": "boolean"
+    },
+    "evidence_adapter_disposition": {
+      "enum": [
+        "BOUND",
+        "INCOMPLETE",
+        "UNVERIFIED",
+        "OUT_OF_SCOPE",
+        "REJECTED",
+        "UNASSESSED",
+        "ADVISORY_ONLY"
+      ]
+    },
+    "model_adapter_disposition": {
+      "enum": [
+        "BOUND",
+        "INCOMPLETE",
+        "UNVERIFIED",
+        "OUT_OF_SCOPE",
+        "REJECTED",
+        "UNASSESSED",
+        "ADVISORY_ONLY"
+      ]
+    },
+    "advisory_adapter_disposition": {
+      "enum": [
+        "ALL_REVIEWED",
+        "OPEN_ITEMS_REMAIN",
+        "UNVERIFIED",
+        "REJECTED",
+        "NOT_PRESENT"
+      ]
+    },
+    "advisory_adapter_reason_codes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "claim_gate_parity_verified": {
+      "const": false
+    },
+    "complete_claim_assurance_state": {
+      "const": false
+    },
+    "assurance_state_mutated": {
+      "const": false
+    },
+    "physical_truth_established": {
+      "const": false
+    },
+    "engineering_acceptance_granted": {
+      "const": false
+    },
+    "physical_work_authorized": {
+      "const": false
+    },
+    "reason_codes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}
