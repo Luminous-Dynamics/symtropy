@@ -322,13 +322,13 @@ struct EpisodeTelemetry {
 
 #[derive(Debug, Clone)]
 struct EpisodeHorizon {
-    forecast_error: u64,
-    persistence_error: u64,
-    relative_skill: i64,
+    forecast_error: Option<u64>,
+    persistence_error: Option<u64>,
+    relative_skill: Option<i64>,
     sample_count: u64,
     dropped: u64,
     expired: u64,
-    lateness_us: u64,
+    lateness_us: Option<u64>,
 }
 
 fn fail(message: &str) -> ! {
@@ -838,15 +838,15 @@ fn build_report(
             if count == 0 {
                 None
             } else {
-                Some(EpisodeHorizon {
-                    forecast_error: u64::from(latest.metrics.horizon_prediction_error_q16_16[index].unwrap_or_default()),
-                    persistence_error: u64::from(latest.metrics.horizon_persistence_error_q16_16[index].unwrap_or_default()),
-                    relative_skill: i64::from(latest.metrics.horizon_relative_skill_q16_16[index].unwrap_or_default()),
+                EpisodeHorizon {
+                    forecast_error: latest.metrics.horizon_prediction_error_q16_16[index].map(u64::from),
+                    persistence_error: latest.metrics.horizon_persistence_error_q16_16[index].map(u64::from),
+                    relative_skill: latest.metrics.horizon_relative_skill_q16_16[index].map(i64::from),
                     sample_count: count,
                     dropped: latest.metrics.horizon_dropped_forecasts[index],
                     expired: latest.metrics.horizon_expired_forecasts[index],
-                    lateness_us: latest.metrics.horizon_mean_lateness_us[index].unwrap_or_default(),
-                })
+                    lateness_us: latest.metrics.horizon_mean_lateness_us[index],
+                }
             }
         }).collect();
 
@@ -878,19 +878,29 @@ fn build_report(
         let mut dropped = 0u64;
         let mut expired = 0u64;
         for episode in &episodes {
-            if let Some(Some(row)) = episode.horizons.get(horizon_index) {
-                matured_samples = matured_samples.saturating_add(row.sample_count);
-                episodes_with_samples += 1;
+            if let Some(row) = episode.horizons.get(horizon_index) {
                 dropped = dropped.saturating_add(row.dropped);
                 expired = expired.saturating_add(row.expired);
-                by_unit.entry(episode.unit.clone()).or_default().push(row.clone());
+                if row.sample_count > 0 {
+                    matured_samples = matured_samples.saturating_add(row.sample_count);
+                    episodes_with_samples += 1;
+                    by_unit.entry(episode.unit.clone()).or_default().push(row.clone());
+                }
             }
         }
 
-        let per_unit_forecast: Vec<u64> = by_unit.values().filter_map(|rows| mean_u64(&rows.iter().map(|row| row.forecast_error).collect::<Vec<_>>())).collect();
-        let per_unit_persistence: Vec<u64> = by_unit.values().filter_map(|rows| mean_u64(&rows.iter().map(|row| row.persistence_error).collect::<Vec<_>>())).collect();
-        let per_unit_skill: Vec<i64> = by_unit.values().filter_map(|rows| mean_i64(&rows.iter().map(|row| row.relative_skill).collect::<Vec<_>>())).collect();
-        let per_unit_lateness: Vec<u64> = by_unit.values().filter_map(|rows| mean_u64(&rows.iter().map(|row| row.lateness_us).collect::<Vec<_>>())).collect();
+        let per_unit_forecast: Vec<u64> = by_unit.values().filter_map(|rows| {
+            mean_u64(&rows.iter().filter_map(|row| row.forecast_error).collect::<Vec<_>>())
+        }).collect();
+        let per_unit_persistence: Vec<u64> = by_unit.values().filter_map(|rows| {
+            mean_u64(&rows.iter().filter_map(|row| row.persistence_error).collect::<Vec<_>>())
+        }).collect();
+        let per_unit_skill: Vec<i64> = by_unit.values().filter_map(|rows| {
+            mean_i64(&rows.iter().filter_map(|row| row.relative_skill).collect::<Vec<_>>())
+        }).collect();
+        let per_unit_lateness: Vec<u64> = by_unit.values().filter_map(|rows| {
+            mean_u64(&rows.iter().filter_map(|row| row.lateness_us).collect::<Vec<_>>())
+        }).collect();
 
         horizon_metrics.push(TemporalHorizonMetric {
             horizon_us: STANDARD_HORIZONS_US[horizon_index],
