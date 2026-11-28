@@ -181,6 +181,7 @@ pub struct PayloadSegmentMassReport {
     pub payload_fraction_bps: Option<u16>,
     pub declared_payload_mass_g: Option<u64>,
     pub evaluated_payload_mass_g: u64,
+    pub cargo_distribution_sha256: String,
     pub cargo_placements: Vec<CargoPlacementResult>,
     pub mass: MassReport,
 }
@@ -880,6 +881,9 @@ fn evaluate_route_payload_states(
             resolve_segment_payload_mass(segment, payload_basis, maximum_payload_g)?;
         let (mass, cargo_placements) =
             evaluate_candidate_mass(candidate, evaluated_payload_mass_g, segment)?;
+        let cargo_distribution_bytes = serde_json::to_vec(&cargo_placements)
+            .map_err(|error| format!("cannot canonicalize cargo placement report: {error}"))?;
+        let cargo_distribution_sha256 = sha256_hex(&cargo_distribution_bytes);
         reports.push(PayloadSegmentMassReport {
             sequence_index: segment.sequence_index,
             segment_id: segment.segment_id.clone(),
@@ -887,6 +891,7 @@ fn evaluate_route_payload_states(
             payload_fraction_bps: segment.payload_fraction_bps,
             declared_payload_mass_g: segment.payload_mass_g,
             evaluated_payload_mass_g,
+            cargo_distribution_sha256,
             cargo_placements,
             mass,
         });
@@ -1097,6 +1102,109 @@ mod tests {
         assert_eq!(by_id("lc02-3150-55").combined_static_mass_and_energy_status, Feasibility::Infeasible);
         assert_eq!(by_id("lc02-3500-55").route_payload_states_status, Feasibility::Feasible);
         assert_eq!(by_id("lc02-3500-55").combined_static_mass_and_energy_status, Feasibility::Feasible);
+    }
+
+    #[test]
+    fn v0_3_uses_candidate_specific_segment_load_maps_and_exact_mass_reconciliation() {
+        let report = evaluate_design_space_json(PLACEMENT_FIXED_FIXTURE).unwrap();
+        assert_eq!(report.schema_version, DESIGN_SPACE_SCHEMA_VERSION);
+        assert_eq!(report.payload_profile_basis, PayloadProfileBasis::FixedMission);
+        let expected = [1_100_000_u64, 550_000_u64, 0_u64];
+        for candidate in &report.candidate_reports {
+            for (segment, expected_mass) in candidate.route_payload_mass_states.iter().zip(expected) {
+                assert_eq!(segment.evaluated_payload_mass_g, expected_mass);
+                let allocated = segment.cargo_placements.iter().map(|placement| placement.allocated_mass_g).sum::<u64>();
+                assert_eq!(allocated, expected_mass);
+                assert_eq!(segment.cargo_distribution_sha256.len(), 64);
+                assert!(segment.cargo_distribution_sha256.bytes().all(|byte| byte.is_ascii_hexdigit()));
+                if expected_mass == 0 {
+                    assert!(segment.cargo_placements.is_empty());
+                } else {
+                    assert_eq!(segment.cargo_placements.len(), 3);
+                }
+            }
+        }
+        let by_id = |id: &str| report.candidate_reports.iter()
+            .find(|candidate| candidate.candidate_id == id)
+            .unwrap();
+        let left = &by_id("lc02-3500-55").route_payload_mass_states[0].mass.front_axle;
+        let right = &by_id("lc02-3500-70").route_payload_mass_states[0].mass.front_axle;
+        assert_ne!(left.rounded_up_g, right.rounded_up_g);
+    }
+
+    #[test]
+    fn v0_3_largest_remainder_allocation_is_exact_and_deterministic() {
+        let mut value: Value = serde_json::from_str(PLACEMENT_FIXED_FIXTURE).unwrap();
+        value["route_profile"][0]["payload_mass_g"] = serde_json::json!(1001);
+        value["route_profile"][1]["payload_mass_g"] = serde_json::json!(0);
+        for candidate in value["candidates"].as_array_mut().unwrap() {
+            let dist = candidate["mass"]["route_load_distributions"].as_array_mut().unwrap();
+            dist[0]["placements"] = serde_json::json!([
+                {"placement_id":"a","mass_fraction_bps":3333,"x_from_front_axle_mm":1500,"evidence_tier":"synthetic","evidence_ref":"synthetic:a"},
+                {"placement_id":"b","mass_fraction_bps":3333,"x_from_front_axle_mm":1800,"evidence_tier":"synthetic","evidence_ref":"synthetic:b"},
+                {"placement_id":"c","mass_fraction_bps":3334,"x_from_front_axle_mm":2100,"evidence_tier":"synthetic","evidence_ref":"synthetic:c"}
+            ]);
+            dist[1]["placements"] = serde_json::json!([]);
+            dist[1]["empty_state_evidence_ref"] = serde_json::json!("synthetic:empty-segment");
+        }
+        let report = evaluate_design_space_json(&serde_json::to_string(&value).unwrap()).unwrap();
+        for candidate in &report.candidate_reports {
+            let placements = &candidate.route_payload_mass_states[0].cargo_placements;
+            let allocations: Vec<(String, u64)> = placements.iter()
+                .map(|placement| (placement.placement_id.clone(), placement.allocated_mass_g))
+                .collect();
+            assert_eq!(allocations, vec![
+                ("a".to_string(), 334),
+                ("b".to_string(), 333),
+                ("c".to_string(), 334),
+            ]);
+            assert_eq!(placements.iter().map(|placement| placement.allocated_mass_g).sum::<u64>(), 1001);
+        }
+    }
+
+    #[test]
+    fn v0_3_missing_distribution_bad_fractions_and_out_of_bay_positions_fail_closed() {
+        let mut value: Value = serde_json::from_str(PLACEMENT_RELATIVE_FIXTURE).unwrap();
+        value["candidates"][0]["mass"]["route_load_distributions"].as_array_mut().unwrap().pop();
+        assert!(evaluate_design_space_json(&serde_json::to_string(&value).unwrap())
+            .unwrap_err().contains("exactly one route load distribution"));
+
+        let mut value: Value = serde_json::from_str(PLACEMENT_RELATIVE_FIXTURE).unwrap();
+        value["candidates"][0]["mass"]["route_load_distributions"][0]["placements"][0]["mass_fraction_bps"] = serde_json::json!(3000);
+        assert!(evaluate_design_space_json(&serde_json::to_string(&value).unwrap())
+            .unwrap_err().contains("fractions sum to"));
+
+        let mut value: Value = serde_json::from_str(PLACEMENT_RELATIVE_FIXTURE).unwrap();
+        value["candidates"][0]["mass"]["route_load_distributions"][0]["placements"][0]["x_from_front_axle_mm"] = serde_json::json!(300);
+        assert!(evaluate_design_space_json(&serde_json::to_string(&value).unwrap())
+            .unwrap_err().contains("outside cargo-bay interval"));
+
+        let mut value: Value = serde_json::from_str(PLACEMENT_RELATIVE_FIXTURE).unwrap();
+        value["candidates"][0]["mass"]["route_load_distributions"][0]["placements"][0]["placement_id"] =
+            value["candidates"][0]["mass"]["route_load_distributions"][0]["placements"][1]["placement_id"].clone();
+        assert!(evaluate_design_space_json(&serde_json::to_string(&value).unwrap())
+            .unwrap_err().contains("duplicate placement_id"));
+    }
+
+    #[test]
+    fn v0_3_payload_mass_and_centroid_changes_change_axle_reactions() {
+        let mut value: Value = serde_json::from_str(PLACEMENT_FIXED_FIXTURE).unwrap();
+        let candidate = value["candidates"].as_array_mut().unwrap()
+            .iter_mut()
+            .find(|candidate| candidate["candidate_id"].as_str() == Some("lc02-3500-55"))
+            .unwrap();
+        let placements = candidate["mass"]["route_load_distributions"][0]["placements"].as_array_mut().unwrap();
+        for placement in placements {
+            placement["x_from_front_axle_mm"] = serde_json::json!(2650);
+        }
+        let report = evaluate_design_space_json(&serde_json::to_string(&value).unwrap()).unwrap();
+        let candidate = report.candidate_reports.iter()
+            .find(|candidate| candidate.candidate_id == "lc02-3500-55")
+            .unwrap();
+        assert_eq!(candidate.route_payload_mass_states[0].evaluated_payload_mass_g, 1_100_000);
+        assert!(candidate.route_payload_mass_states[0].mass.rear_axle.rounded_up_g
+            > 2_050_000);
+        assert_eq!(candidate.route_payload_states_status, Feasibility::Infeasible);
     }
 
     #[test]
