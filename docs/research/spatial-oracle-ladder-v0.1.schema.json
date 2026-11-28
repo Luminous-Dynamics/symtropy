@@ -21,7 +21,8 @@
     "rights_and_custody",
     "evaluation_state",
     "claim_ceiling",
-    "axis_independence_contract"
+    "axis_independence_contract",
+    "competitive_targets"
   ],
   "properties": {
     "schema_version": {
@@ -277,6 +278,85 @@
         "non_identifiable": {
           "type": "string",
           "minLength": 20
+        }
+      }
+    },
+    "competitive_targets": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "benchmark",
+          "metric",
+          "conditions",
+          "safeguards",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 3
+          },
+          "benchmark": {
+            "type": "string",
+            "minLength": 3
+          },
+          "metric": {
+            "type": "string",
+            "minLength": 3
+          },
+          "current_anchor_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "current_anchor_model": {
+            "type": "string"
+          },
+          "target_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "target_delta_percentage_points": {
+            "type": "number"
+          },
+          "target_gain_percentage_points": {
+            "type": "number"
+          },
+          "alternative_resource_reduction_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "current_anchor_pct_by_task": {
+            "type": "object",
+            "minProperties": 1
+          },
+          "secondary_target": {
+            "type": "object"
+          },
+          "conditions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "safeguards": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "const": "prospective_only"
+          }
         }
       }
     }
