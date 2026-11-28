@@ -535,13 +535,15 @@ fn evaluate_fault_case(
                 blockers.push(Blocker::FaultKindMismatch);
                 not_comparable = true;
             }
-            let definitely_outside = step.phase_current_peak_a.upper < case_spec.minimum_peak_current_a
+            let definitely_outside = step.phase_current_peak_a.upper
+                < case_spec.minimum_peak_current_a
                 || step.phase_current_peak_a.lower > case_spec.maximum_peak_current_a
                 || step.rotor_speed_rpm.upper < case_spec.minimum_rotor_speed_rpm
                 || step.rotor_speed_rpm.lower > case_spec.maximum_rotor_speed_rpm
                 || step.magnet_temperature_c.upper < case_spec.minimum_magnet_temperature_c
                 || step.magnet_temperature_c.lower > case_spec.maximum_magnet_temperature_c;
-            let crosses_envelope = step.phase_current_peak_a.lower < case_spec.minimum_peak_current_a
+            let crosses_envelope = step.phase_current_peak_a.lower
+                < case_spec.minimum_peak_current_a
                 || step.phase_current_peak_a.upper > case_spec.maximum_peak_current_a
                 || step.rotor_speed_rpm.lower < case_spec.minimum_rotor_speed_rpm
                 || step.rotor_speed_rpm.upper > case_spec.maximum_rotor_speed_rpm
@@ -691,10 +693,12 @@ fn evaluate_fault_case(
     let zone_flux_loss = test
         .flux_measurements
         .iter()
-        .filter_map(|measurement| calculate_flux_loss(measurement).map(|loss| ZoneFluxLoss {
-            zone_id: measurement.zone_id.clone(),
-            loss_percent: loss,
-        }))
+        .filter_map(|measurement| {
+            calculate_flux_loss(measurement).map(|loss| ZoneFluxLoss {
+                zone_id: measurement.zone_id.clone(),
+                loss_percent: loss,
+            })
+        })
         .collect::<Vec<_>>();
 
     let structural = &test.structural;
@@ -759,17 +763,14 @@ fn evaluate_fault_case(
         blockers.push(Blocker::InvalidDegradedMission);
         unresolved = true;
     }
-    if mission.completed_mission_energy_kwh.upper
-        < case_spec.minimum_degraded_mission_energy_kwh
-        || mission.mission_completion_fraction.upper
-            < spec.minimum_post_fault_mission_completion
+    if mission.completed_mission_energy_kwh.upper < case_spec.minimum_degraded_mission_energy_kwh
+        || mission.mission_completion_fraction.upper < spec.minimum_post_fault_mission_completion
     {
         blockers.push(Blocker::DegradedMissionHardFailure);
         hard_failure = true;
     } else if mission.completed_mission_energy_kwh.lower
         < case_spec.minimum_degraded_mission_energy_kwh
-        || mission.mission_completion_fraction.lower
-            < spec.minimum_post_fault_mission_completion
+        || mission.mission_completion_fraction.lower < spec.minimum_post_fault_mission_completion
     {
         blockers.push(Blocker::DegradedMissionUnresolved);
         unresolved = true;
@@ -785,13 +786,10 @@ fn evaluate_fault_case(
         blockers.push(Blocker::DegradedTorqueMarginUnresolved);
         unresolved = true;
     }
-    if mission.maximum_temperature_c.lower
-        > case_spec.maximum_degraded_mission_temperature_c
-    {
+    if mission.maximum_temperature_c.lower > case_spec.maximum_degraded_mission_temperature_c {
         blockers.push(Blocker::DegradedTemperatureHardFailure);
         hard_failure = true;
-    } else if mission.maximum_temperature_c.upper
-        > case_spec.maximum_degraded_mission_temperature_c
+    } else if mission.maximum_temperature_c.upper > case_spec.maximum_degraded_mission_temperature_c
     {
         blockers.push(Blocker::DegradedTemperatureUnresolved);
         unresolved = true;
@@ -831,18 +829,14 @@ fn calculate_bulk_flux_loss(measurement: &BulkFluxMeasurement) -> Option<Interva
     let retained = measurement
         .post_fault_flux_density_t
         .ratio_positive(measurement.pre_fault_flux_density_t)?;
-    Interval::new(1.0, 1.0)
-        .subtract(retained)?
-        .scale(100.0)
+    Interval::new(1.0, 1.0).subtract(retained)?.scale(100.0)
 }
 
 fn calculate_flux_loss(measurement: &FluxMeasurement) -> Option<Interval> {
     let retained = measurement
         .post_fault_flux_density_t
         .ratio_positive(measurement.pre_fault_flux_density_t)?;
-    Interval::new(1.0, 1.0)
-        .subtract(retained)?
-        .scale(100.0)
+    Interval::new(1.0, 1.0).subtract(retained)?.scale(100.0)
 }
 
 fn valid_digest(value: &str) -> bool {
@@ -886,26 +880,24 @@ mod tests {
         QualificationSpec {
             campaign_id: "FAULT-SURVIVABILITY-001".to_string(),
             scope: scope(),
-            required_fault_cases: vec![
-                FaultCaseSpec {
-                    case_id: "HOT-THREE-PHASE-SHORT".to_string(),
-                    fault_kind: FaultKind::ThreePhaseShortCircuit,
-                    minimum_peak_current_a: 900.0,
-                    maximum_peak_current_a: 1400.0,
-                    minimum_rotor_speed_rpm: 1000.0,
-                    maximum_rotor_speed_rpm: 6000.0,
-                    minimum_magnet_temperature_c: 100.0,
-                    maximum_magnet_temperature_c: 180.0,
-                    minimum_exposure_duration_ms: 100.0,
-                    maximum_exposure_duration_ms: 500.0,
-                    minimum_degraded_mission_energy_kwh: 10.0,
-                    minimum_degraded_torque_margin_percent: 5.0,
-                    maximum_degraded_mission_temperature_c: 180.0,
-                    maximum_allowed_mechanical_stress_mpa: 500.0,
-                    minimum_mechanical_safety_factor: 1.5,
-                    required_magnet_zones: vec!["north-pole".to_string(), "south-pole".to_string()],
-                },
-            ],
+            required_fault_cases: vec![FaultCaseSpec {
+                case_id: "HOT-THREE-PHASE-SHORT".to_string(),
+                fault_kind: FaultKind::ThreePhaseShortCircuit,
+                minimum_peak_current_a: 900.0,
+                maximum_peak_current_a: 1400.0,
+                minimum_rotor_speed_rpm: 1000.0,
+                maximum_rotor_speed_rpm: 6000.0,
+                minimum_magnet_temperature_c: 100.0,
+                maximum_magnet_temperature_c: 180.0,
+                minimum_exposure_duration_ms: 100.0,
+                maximum_exposure_duration_ms: 500.0,
+                minimum_degraded_mission_energy_kwh: 10.0,
+                minimum_degraded_torque_margin_percent: 5.0,
+                maximum_degraded_mission_temperature_c: 180.0,
+                maximum_allowed_mechanical_stress_mpa: 500.0,
+                minimum_mechanical_safety_factor: 1.5,
+                required_magnet_zones: vec!["north-pole".to_string(), "south-pole".to_string()],
+            }],
             minimum_post_fault_mission_completion: 0.80,
         }
     }
@@ -921,7 +913,11 @@ mod tests {
             dc_bus_voltage_v: Interval::new(600.0, 620.0),
             cooling_flow_l_per_min: Interval::new(5.0, 6.0),
             fault_active: fault,
-            fault_kind: if fault { Some(FaultKind::ThreePhaseShortCircuit) } else { None },
+            fault_kind: if fault {
+                Some(FaultKind::ThreePhaseShortCircuit)
+            } else {
+                None
+            },
             event_receipt_id: format!("EVENT-{sequence}"),
             event_digest: digest('4'),
             sensor_method_id: "CURRENT-TEMP-SPEED-METHOD".to_string(),
@@ -990,7 +986,11 @@ mod tests {
             specimen_id: "SPECIMEN-001".to_string(),
             source_material_lot_id: "MAGNET-LOT-001".to_string(),
             source_material_lot_digest: digest('b'),
-            exposure_steps: vec![exposure(0, 0.0, false), exposure(1, 50.0, true), exposure(2, 250.0, false)],
+            exposure_steps: vec![
+                exposure(0, 0.0, false),
+                exposure(1, 50.0, true),
+                exposure(2, 250.0, false),
+            ],
             bulk_flux_measurement: Some(BulkFluxMeasurement {
                 measurement_id: "BULK-FLUX-MEASUREMENT-001".to_string(),
                 pre_fault_flux_density_t: Interval::new(1.2, 1.22),
@@ -1030,8 +1030,10 @@ mod tests {
     #[test]
     fn flux_loss_is_reported_without_a_universal_percentage_fail_limit() {
         let mut test = test_case();
-        test.bulk_flux_measurement.as_mut().unwrap().post_fault_flux_density_t =
-            Interval::new(0.85, 0.87);
+        test.bulk_flux_measurement
+            .as_mut()
+            .unwrap()
+            .post_fault_flux_density_t = Interval::new(0.85, 0.87);
         test.flux_measurements = vec![
             flux("north-pole", 1.2, 0.85, 'e'),
             flux("south-pole", 1.2, 0.85, 'f'),
@@ -1053,7 +1055,8 @@ mod tests {
     #[test]
     fn local_flux_map_cannot_add_an_unregistered_zone() {
         let mut test = test_case();
-        test.flux_measurements.push(flux("unregistered-region", 1.2, 1.1, 'e'));
+        test.flux_measurements
+            .push(flux("unregistered-region", 1.2, 1.1, 'e'));
         let result = run(test);
         assert_eq!(result.decision, Decision::NotComparable);
         assert!(result.blockers.contains(&Blocker::UnexpectedMagnetZone));
@@ -1074,7 +1077,11 @@ mod tests {
         test.structural.maximum_measured_stress_mpa = Interval::new(490.0, 510.0);
         let result = run(test);
         assert_eq!(result.decision, Decision::Indeterminate);
-        assert!(result.blockers.contains(&Blocker::StructuralLimitUnresolved));
+        assert!(
+            result
+                .blockers
+                .contains(&Blocker::StructuralLimitUnresolved)
+        );
     }
 
     #[test]
@@ -1083,7 +1090,11 @@ mod tests {
         test.degraded_mission.mission_completion_fraction = Interval::new(0.60, 0.70);
         let result = run(test);
         assert_eq!(result.decision, Decision::Fail);
-        assert!(result.blockers.contains(&Blocker::DegradedMissionHardFailure));
+        assert!(
+            result
+                .blockers
+                .contains(&Blocker::DegradedMissionHardFailure)
+        );
     }
 
     #[test]
@@ -1092,7 +1103,11 @@ mod tests {
         test.degraded_mission.mission_completion_fraction = Interval::new(0.75, 0.85);
         let result = run(test);
         assert_eq!(result.decision, Decision::Indeterminate);
-        assert!(result.blockers.contains(&Blocker::DegradedMissionUnresolved));
+        assert!(
+            result
+                .blockers
+                .contains(&Blocker::DegradedMissionUnresolved)
+        );
     }
 
     #[test]
@@ -1162,7 +1177,11 @@ mod tests {
         test.exposure_steps[2].sequence = 1;
         let result = run(test);
         assert_eq!(result.decision, Decision::Indeterminate);
-        assert!(result.blockers.contains(&Blocker::DuplicateExposureSequence));
+        assert!(
+            result
+                .blockers
+                .contains(&Blocker::DuplicateExposureSequence)
+        );
     }
 
     #[test]
@@ -1171,7 +1190,11 @@ mod tests {
         test.exposure_steps[1].phase_current_peak_a = Interval::new(2000.0, 2100.0);
         let result = run(test);
         assert_eq!(result.decision, Decision::NotComparable);
-        assert!(result.blockers.contains(&Blocker::ExposureOutsideDeclaredEnvelope));
+        assert!(
+            result
+                .blockers
+                .contains(&Blocker::ExposureOutsideDeclaredEnvelope)
+        );
     }
 
     #[test]
@@ -1198,7 +1221,11 @@ mod tests {
         test.degraded_mission.minimum_torque_margin_percent = Interval::new(-2.0, 0.0);
         let result = run(test);
         assert_eq!(result.decision, Decision::Fail);
-        assert!(result.blockers.contains(&Blocker::DegradedTorqueMarginHardFailure));
+        assert!(
+            result
+                .blockers
+                .contains(&Blocker::DegradedTorqueMarginHardFailure)
+        );
     }
 
     #[test]
@@ -1207,7 +1234,11 @@ mod tests {
         test.degraded_mission.maximum_temperature_c = Interval::new(175.0, 185.0);
         let result = run(test);
         assert_eq!(result.decision, Decision::Indeterminate);
-        assert!(result.blockers.contains(&Blocker::DegradedTemperatureUnresolved));
+        assert!(
+            result
+                .blockers
+                .contains(&Blocker::DegradedTemperatureUnresolved)
+        );
     }
 
     #[test]
@@ -1225,7 +1256,11 @@ mod tests {
         test.exposure_steps[1].phase_current_peak_a = Interval::new(850.0, 950.0);
         let result = run(test);
         assert_eq!(result.decision, Decision::Indeterminate);
-        assert!(result.blockers.contains(&Blocker::ExposureEnvelopeUnresolved));
+        assert!(
+            result
+                .blockers
+                .contains(&Blocker::ExposureEnvelopeUnresolved)
+        );
     }
 
     #[test]
@@ -1240,11 +1275,19 @@ mod tests {
     #[test]
     fn bulk_and_local_flux_measurement_ids_must_be_globally_unique() {
         let mut test = test_case();
-        test.flux_measurements[0].measurement_id =
-            test.bulk_flux_measurement.as_ref().unwrap().measurement_id.clone();
+        test.flux_measurements[0].measurement_id = test
+            .bulk_flux_measurement
+            .as_ref()
+            .unwrap()
+            .measurement_id
+            .clone();
         let result = run(test);
         assert_eq!(result.decision, Decision::Indeterminate);
-        assert!(result.blockers.contains(&Blocker::DuplicateFluxMeasurementId));
+        assert!(
+            result
+                .blockers
+                .contains(&Blocker::DuplicateFluxMeasurementId)
+        );
     }
 
     #[test]
@@ -1301,7 +1344,11 @@ mod tests {
     #[test]
     fn bulk_flux_measurement_requires_a_unique_identity() {
         let mut test = test_case();
-        test.bulk_flux_measurement.as_mut().unwrap().measurement_id.clear();
+        test.bulk_flux_measurement
+            .as_mut()
+            .unwrap()
+            .measurement_id
+            .clear();
         let result = run(test);
         assert_eq!(result.decision, Decision::Indeterminate);
         assert!(result.blockers.contains(&Blocker::InvalidFluxLineage));
@@ -1313,7 +1360,11 @@ mod tests {
         test.exposure_steps[2].event_receipt_id = test.exposure_steps[1].event_receipt_id.clone();
         let result = run(test);
         assert_eq!(result.decision, Decision::Indeterminate);
-        assert!(result.blockers.contains(&Blocker::DuplicateFaultEventReceipt));
+        assert!(
+            result
+                .blockers
+                .contains(&Blocker::DuplicateFaultEventReceipt)
+        );
     }
 
     #[test]
