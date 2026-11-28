@@ -1,0 +1,51 @@
+name: Spacecraft pose selective risk and coverage
+
+on:
+  pull_request:
+    paths:
+      - "tools/space-pose-risk-bench/**"
+      - "research/spacecraft/pose-risk-*-known-answer-v0.1.json"
+      - "scripts/space-pose-risk-challenger.py"
+      - "research/spacecraft/pose-selective-risk-coverage-v0.1.md"
+      - ".github/workflows/space-pose-risk-coverage.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "tools/space-pose-risk-bench/**"
+      - "research/spacecraft/pose-risk-*-known-answer-v0.1.json"
+      - "scripts/space-pose-risk-challenger.py"
+      - "research/spacecraft/pose-selective-risk-coverage-v0.1.md"
+      - ".github/workflows/space-pose-risk-coverage.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  selective-risk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@1.96.0
+        with:
+          components: rustfmt, clippy
+      - name: Format
+        run: cargo fmt --manifest-path tools/space-pose-risk-bench/Cargo.toml -- --check
+      - name: Unit tests
+        run: cargo test --manifest-path tools/space-pose-risk-bench/Cargo.toml
+      - name: Strict Clippy
+        run: cargo clippy --manifest-path tools/space-pose-risk-bench/Cargo.toml --all-targets -- -D warnings
+      - name: Rust known-answer receipt
+        run: |
+          cargo run --quiet --manifest-path tools/space-pose-risk-bench/Cargo.toml -- \
+            --candidate research/spacecraft/pose-risk-candidate-known-answer-v0.1.json \
+            --evaluator research/spacecraft/pose-risk-evaluator-key-known-answer-v0.1.json > /tmp/pose-risk-rust.json
+      - name: Independent Python challenger
+        run: |
+          python3 scripts/space-pose-risk-challenger.py \
+            --candidate research/spacecraft/pose-risk-candidate-known-answer-v0.1.json \
+            --evaluator research/spacecraft/pose-risk-evaluator-key-known-answer-v0.1.json > /tmp/pose-risk-python.json
+      - name: Challenger parity
+        run: diff -u /tmp/pose-risk-rust.json /tmp/pose-risk-python.json
