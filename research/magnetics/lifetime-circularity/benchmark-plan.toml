@@ -26,6 +26,7 @@ source_classes = ["Virgin", "ExternalSecondaryPostIndustrial", "ExternalSecondar
 complete_element_source_matrix_required = true
 zero_requires_explicit_record = true
 external_secondary_requires_provenance = true
+internal_recycled_requires_scrap_origin_provenance = true
 direct_reuse_requires_provenance = true
 duplicate_provenance_credit_rejected = true
 
@@ -58,7 +59,7 @@ source = "evaluator/src/lib.rs"
 schema = "evaluator/magnetic-lifetime-circularity-v0.1.schema.json"
 fixture = "evaluator/fixtures/magnetic-lifetime-circularity-synthetic-v0.1.json"
 workflow = ".github/workflows/magnetic-lifetime-circularity.yml"
-authored_unit_tests = 22
+authored_unit_tests = 23
 tests_executed = false
 exact_head_ci_pass = false
 
