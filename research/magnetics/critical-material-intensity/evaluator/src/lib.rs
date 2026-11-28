@@ -532,7 +532,9 @@ fn evaluate_candidate(
 
     let candidate_summary = summarize_trial(spec, candidate);
     if candidate_summary.blockers.contains(&Blocker::ScopeMismatch)
-        || candidate_summary.blockers.contains(&Blocker::ServiceScopeMismatch)
+        || candidate_summary
+            .blockers
+            .contains(&Blocker::ServiceScopeMismatch)
     {
         not_comparable = true;
     }
@@ -557,7 +559,9 @@ fn evaluate_candidate(
         let baseline_summary = summarize_trial(spec, baseline);
         if baseline.scope != spec.scope
             || baseline_summary.blockers.contains(&Blocker::ScopeMismatch)
-            || baseline_summary.blockers.contains(&Blocker::ServiceScopeMismatch)
+            || baseline_summary
+                .blockers
+                .contains(&Blocker::ServiceScopeMismatch)
         {
             blockers.push(Blocker::ScopeMismatch);
             not_comparable = true;
@@ -567,10 +571,9 @@ fn evaluate_candidate(
             blockers.extend(baseline_summary.blockers.iter().cloned());
         }
 
-        let (Some(candidate_service), Some(baseline_service)) = (
-            candidate_summary.service_kwh,
-            baseline_summary.service_kwh,
-        ) else {
+        let (Some(candidate_service), Some(baseline_service)) =
+            (candidate_summary.service_kwh, baseline_summary.service_kwh)
+        else {
             all_baselines_noninferior = false;
             all_evidence_admissible = false;
             continue;
@@ -609,16 +612,13 @@ fn evaluate_candidate(
             };
 
             let robustly_no_worse = candidate_intensity.virgin_g_per_mwh.upper
-                <= baseline_intensity.virgin_g_per_mwh.lower
-                    + element.no_worse_margin_g_per_mwh;
+                <= baseline_intensity.virgin_g_per_mwh.lower + element.no_worse_margin_g_per_mwh;
             let robustly_improved = candidate_intensity.virgin_g_per_mwh.upper
-                < baseline_intensity.virgin_g_per_mwh.lower
-                    - element.improvement_margin_g_per_mwh;
+                < baseline_intensity.virgin_g_per_mwh.lower - element.improvement_margin_g_per_mwh;
             if !robustly_no_worse {
                 all_elements_non_worse = false;
                 if candidate_intensity.virgin_g_per_mwh.lower
-                    > baseline_intensity.virgin_g_per_mwh.upper
-                        + element.no_worse_margin_g_per_mwh
+                    > baseline_intensity.virgin_g_per_mwh.upper + element.no_worse_margin_g_per_mwh
                 {
                     definitely_inferior = true;
                     blockers.push(Blocker::ElementIntensityWorse);
@@ -664,7 +664,9 @@ fn evaluate_candidate(
 
     let decision = if not_comparable {
         Decision::NotComparable
-    } else if candidate_summary.blockers.contains(&Blocker::ComponentAcceptanceFailed)
+    } else if candidate_summary
+        .blockers
+        .contains(&Blocker::ComponentAcceptanceFailed)
         || candidate_summary
             .blockers
             .contains(&Blocker::ElementFractionMassClosureFailure)
@@ -672,10 +674,7 @@ fn evaluate_candidate(
         Decision::Fail
     } else if definitely_inferior {
         Decision::InferiorToBaseline
-    } else if !all_evidence_admissible
-        || !all_baselines_noninferior
-        || !all_elements_non_worse
-    {
+    } else if !all_evidence_admissible || !all_baselines_noninferior || !all_elements_non_worse {
         Decision::Indeterminate
     } else if !improved_elements.is_empty() {
         Decision::CriticalMaterialAdvantage
@@ -953,21 +952,17 @@ fn summarize_trial(spec: &BenchmarkSpec, trial: &ArchitectureTrial) -> TrialSumm
                 continue;
             };
 
-            let entry = totals
-                .entry(assay.element_id.clone())
-                .or_default();
+            let entry = totals.entry(assay.element_id.clone()).or_default();
             entry.total_embodied_g = entry.total_embodied_g.add(element_mass);
             match lot.origin {
                 ElementOrigin::Virgin => {
                     entry.virgin_g = entry.virgin_g.add(element_mass);
                 }
                 ElementOrigin::ExternalSecondary => {
-                    entry.external_secondary_g =
-                        entry.external_secondary_g.add(element_mass);
+                    entry.external_secondary_g = entry.external_secondary_g.add(element_mass);
                 }
                 ElementOrigin::InternalRecycled => {
-                    entry.internal_recycled_g =
-                        entry.internal_recycled_g.add(element_mass);
+                    entry.internal_recycled_g = entry.internal_recycled_g.add(element_mass);
                 }
                 ElementOrigin::DirectReuse => {
                     entry.direct_reuse_g = entry.direct_reuse_g.add(element_mass);
@@ -1232,10 +1227,7 @@ mod tests {
             mass_fraction: if fraction == 0.0 {
                 Interval::new(0.0, 0.0)
             } else {
-                Interval::new(
-                    (fraction - 0.0001).max(0.0),
-                    (fraction + 0.0001).min(1.0),
-                )
+                Interval::new((fraction - 0.0001).max(0.0), (fraction + 0.0001).min(1.0))
             },
             evidence_id: format!("ASSAY-{element}-{suffix}"),
             evidence_digest: digest(suffix),
@@ -1338,8 +1330,16 @@ mod tests {
             100.0,
         ));
         assert_eq!(result.decision, Decision::CriticalMaterialAdvantage);
-        assert!(result.robustly_improved_elements.contains(&"Nd".to_string()));
-        assert!(!result.robustly_improved_elements.contains(&"Dy".to_string()));
+        assert!(
+            result
+                .robustly_improved_elements
+                .contains(&"Nd".to_string())
+        );
+        assert!(
+            !result
+                .robustly_improved_elements
+                .contains(&"Dy".to_string())
+        );
     }
 
     #[test]
@@ -1409,7 +1409,11 @@ mod tests {
             100.0,
         ));
         assert_eq!(result.decision, Decision::InferiorToBaseline);
-        assert!(result.blockers.contains(&Blocker::ServiceNoninferiorityViolation));
+        assert!(
+            result
+                .blockers
+                .contains(&Blocker::ServiceNoninferiorityViolation)
+        );
     }
 
     #[test]
@@ -1444,7 +1448,9 @@ mod tests {
             50.0,
             100.0,
         );
-        candidate.material_lots.push(candidate.material_lots[0].clone());
+        candidate
+            .material_lots
+            .push(candidate.material_lots[0].clone());
         let result = run(candidate);
         assert_eq!(result.decision, Decision::Indeterminate);
         assert!(result.blockers.contains(&Blocker::DuplicateMaterialLot));
@@ -1465,7 +1471,11 @@ mod tests {
         candidate.service.useful_shaft_energy_per_mission_kwh = Interval::new(0.0, 0.0);
         let result = run(candidate);
         assert_eq!(result.decision, Decision::Indeterminate);
-        assert!(result.blockers.contains(&Blocker::NonPositiveServiceDenominator));
+        assert!(
+            result
+                .blockers
+                .contains(&Blocker::NonPositiveServiceDenominator)
+        );
     }
 
     #[test]
@@ -1483,7 +1493,11 @@ mod tests {
         candidate.service.service_basis = ServiceBasis::ValidatedProjection;
         let result = run(candidate);
         assert_eq!(result.decision, Decision::Indeterminate);
-        assert!(result.blockers.contains(&Blocker::ProjectionCannotSupportLifetimeClaim));
+        assert!(
+            result
+                .blockers
+                .contains(&Blocker::ProjectionCannotSupportLifetimeClaim)
+        );
     }
 
     #[test]
@@ -1537,7 +1551,11 @@ mod tests {
         candidate.optimization.evaluations = 10;
         let result = run(candidate);
         assert_eq!(result.decision, Decision::Indeterminate);
-        assert!(result.blockers.contains(&Blocker::InsufficientOptimizationBudget));
+        assert!(
+            result
+                .blockers
+                .contains(&Blocker::InsufficientOptimizationBudget)
+        );
     }
 
     #[test]
@@ -1570,8 +1588,7 @@ mod tests {
             50.0,
             100.0,
         );
-        candidate.material_lots[0].element_assays[0].mass_fraction =
-            Interval::new(1.01, 1.02);
+        candidate.material_lots[0].element_assays[0].mass_fraction = Interval::new(1.01, 1.02);
         let result = run(candidate);
         assert_eq!(result.decision, Decision::Indeterminate);
         assert!(result.blockers.contains(&Blocker::InvalidElementFraction));
@@ -1613,15 +1630,15 @@ mod tests {
             50.0,
             100.0,
         );
-        candidate.material_lots[0].element_assays[0].mass_fraction =
-            Interval::new(0.80, 0.81);
-        candidate.material_lots[0].element_assays[1].mass_fraction =
-            Interval::new(0.30, 0.31);
+        candidate.material_lots[0].element_assays[0].mass_fraction = Interval::new(0.80, 0.81);
+        candidate.material_lots[0].element_assays[1].mass_fraction = Interval::new(0.30, 0.31);
         let result = run(candidate);
         assert_eq!(result.decision, Decision::Fail);
-        assert!(result
-            .blockers
-            .contains(&Blocker::ElementFractionMassClosureFailure));
+        assert!(
+            result
+                .blockers
+                .contains(&Blocker::ElementFractionMassClosureFailure)
+        );
     }
 
     #[test]
@@ -1636,15 +1653,15 @@ mod tests {
             50.0,
             100.0,
         );
-        candidate.material_lots[0].element_assays[0].mass_fraction =
-            Interval::new(0.80, 0.81);
-        candidate.material_lots[0].element_assays[1].mass_fraction =
-            Interval::new(0.19, 0.21);
+        candidate.material_lots[0].element_assays[0].mass_fraction = Interval::new(0.80, 0.81);
+        candidate.material_lots[0].element_assays[1].mass_fraction = Interval::new(0.19, 0.21);
         let result = run(candidate);
         assert_eq!(result.decision, Decision::Indeterminate);
-        assert!(result
-            .blockers
-            .contains(&Blocker::ElementFractionMassClosureUnresolved));
+        assert!(
+            result
+                .blockers
+                .contains(&Blocker::ElementFractionMassClosureUnresolved)
+        );
     }
 
     #[test]
@@ -1681,7 +1698,11 @@ mod tests {
             EvidenceClass::SyntheticControl;
         let result = run(candidate);
         assert_eq!(result.decision, Decision::Indeterminate);
-        assert!(result.blockers.contains(&Blocker::NonPhysicalElementEvidence));
+        assert!(
+            result
+                .blockers
+                .contains(&Blocker::NonPhysicalElementEvidence)
+        );
     }
 
     #[test]
@@ -1714,8 +1735,10 @@ mod tests {
             50.0,
             100.0,
         );
-        candidate.material_lots[1].element_assays[0].evidence_id =
-            candidate.material_lots[0].element_assays[0].evidence_id.clone();
+        candidate.material_lots[1].element_assays[0].evidence_id = candidate.material_lots[0]
+            .element_assays[0]
+            .evidence_id
+            .clone();
         let result = run(candidate);
         assert_eq!(result.decision, Decision::Indeterminate);
         assert!(result.blockers.contains(&Blocker::DuplicateElementAssay));
@@ -1761,6 +1784,10 @@ mod tests {
         candidate.optimization.budget_tier = "B0".to_string();
         let result = run(candidate);
         assert_eq!(result.decision, Decision::Indeterminate);
-        assert!(result.blockers.contains(&Blocker::OptimizationBudgetTierMismatch));
+        assert!(
+            result
+                .blockers
+                .contains(&Blocker::OptimizationBudgetTierMismatch)
+        );
     }
 }
