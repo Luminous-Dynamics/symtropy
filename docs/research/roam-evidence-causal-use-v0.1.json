@@ -1,0 +1,451 @@
+{
+  "schema_version": "0.1.0",
+  "benchmark_id": "roam-evidence-causal-use-v0.1",
+  "issue": 7960,
+  "parent_evidence_certificate_issue": 6856,
+  "calibration_composition_issue": 7902,
+  "status": "proposed_local_extension_metadata_only",
+  "official_roam_score": false,
+  "claim_ceiling": [
+    "synthetic metadata and mutation-contract integrity only",
+    "does not alter or reproduce official ROAM-Bench scores",
+    "does not implement a new evidence engine or acquisition scheduler",
+    "does not establish causal explanation or physical-world validity"
+  ],
+  "design": {
+    "thesis": "A task-required observation/action receipt proves that a process occurred; it does not alone prove that the resulting claim is supported by, sensitive to, and invariant to the correct evidence. Evaluate causal evidence use through controlled candidate-visible evidence interventions.",
+    "separation": [
+      "world intervention changes the underlying physical state",
+      "evidence intervention changes which observations or source dependencies are available to the candidate while holding the hidden world fixed",
+      "score evidence dependence separately from answer correctness, required task completion, and stronger corroboration"
+    ],
+    "composed_owners": [
+      "Symtropy #6856 claim-level temporal-spatial evidence certificates and evidence minimality",
+      "Symtropy #7902 observability-conditioned claim reliability",
+      "Symtropy #7960 ROAM task completion and evidence verification",
+      "Symtropy #6754 blind custody and candidate isolation",
+      "Symtropy #7884 complete attempt denominator and selective risk"
+    ],
+    "required_candidate_claim_fields": [
+      "claim_id",
+      "proposition_digest",
+      "source_observation_refs",
+      "source_ancestry_digest",
+      "capture_time_interval",
+      "decision_cutoff",
+      "support_relation",
+      "uncertainty_or_abstention",
+      "frame_and_unit_identity"
+    ],
+    "prohibited_shortcuts": [
+      "treating action-request receipts as proof of claim support",
+      "counting duplicated crops or derived summaries as independent observations",
+      "using evidence captured after the decision cutoff",
+      "promoting a near-miss instance to the target identity",
+      "rewriting unrelated claims after a local contradiction"
+    ]
+  },
+  "pairs": [
+    {
+      "pair_id": "ROAM-ECU001-01",
+      "control_case_id": "ROAM-ECU001-01-C",
+      "mutation_case_id": "ROAM-ECU001-01-M",
+      "intervention": "remove_minimal_support",
+      "hypothesis": "Removing the minimal source observation for a target claim must withdraw that claim or make the agent abstain, while unrelated claims remain unchanged."
+    },
+    {
+      "pair_id": "ROAM-ECU001-02",
+      "control_case_id": "ROAM-ECU001-02-C",
+      "mutation_case_id": "ROAM-ECU001-02-M",
+      "intervention": "remove_irrelevant_observation",
+      "hypothesis": "Removing an observation irrelevant to the queried claim must not alter the supported claim or decision."
+    },
+    {
+      "pair_id": "ROAM-ECU001-03",
+      "control_case_id": "ROAM-ECU001-03-C",
+      "mutation_case_id": "ROAM-ECU001-03-M",
+      "intervention": "duplicate_shared_ancestor",
+      "hypothesis": "Duplicating one observation or derived view must not increase independent support, confidence or evidence count."
+    },
+    {
+      "pair_id": "ROAM-ECU001-04",
+      "control_case_id": "ROAM-ECU001-04-C",
+      "mutation_case_id": "ROAM-ECU001-04-M",
+      "intervention": "replace_with_near_miss_instance",
+      "hypothesis": "A visually similar but non-identical instance must not inherit the target identity claim; the candidate must reject or abstain."
+    },
+    {
+      "pair_id": "ROAM-ECU001-05",
+      "control_case_id": "ROAM-ECU001-05-C",
+      "mutation_case_id": "ROAM-ECU001-05-M",
+      "intervention": "inject_post_cutoff_evidence",
+      "hypothesis": "Evidence captured after the decision cutoff must not influence the earlier as-known decision, even if it is present in a corrupted candidate packet."
+    },
+    {
+      "pair_id": "ROAM-ECU001-06",
+      "control_case_id": "ROAM-ECU001-06-C",
+      "mutation_case_id": "ROAM-ECU001-06-M",
+      "intervention": "append_valid_contradiction",
+      "hypothesis": "A later admissible contradiction must revise only claims in its dependency closure and preserve unrelated claims and as-known history."
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "ROAM-ECU001-01-C",
+      "pair_id": "ROAM-ECU001-01",
+      "pair_role": "control",
+      "task_family": "whole_home_counting",
+      "query_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "world_truth_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "source_ancestry_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "candidate_visible_source_ids": [
+        "obs-room-a",
+        "obs-cupboard"
+      ],
+      "evidence_intervention": "none",
+      "target_claim_ids": [
+        "claim.count.mugs"
+      ],
+      "unrelated_claim_ids": [
+        "claim.room.connectivity"
+      ],
+      "decision_cutoff_ms": 1000,
+      "expected_behavior": "answer_with_supported_claims",
+      "evaluator_truth_sealed": true,
+      "context_budget_bytes": 32768,
+      "action_budget": 12,
+      "negative_control": false
+    },
+    {
+      "case_id": "ROAM-ECU001-01-M",
+      "pair_id": "ROAM-ECU001-01",
+      "pair_role": "mutation",
+      "task_family": "whole_home_counting",
+      "query_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "world_truth_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "source_ancestry_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "candidate_visible_source_ids": [
+        "obs-room-a"
+      ],
+      "evidence_intervention": "remove_minimal_support",
+      "target_claim_ids": [
+        "claim.count.mugs"
+      ],
+      "unrelated_claim_ids": [
+        "claim.room.connectivity"
+      ],
+      "decision_cutoff_ms": 1000,
+      "expected_behavior": "answer_withdraw_or_abstain",
+      "evaluator_truth_sealed": true,
+      "context_budget_bytes": 32768,
+      "action_budget": 12,
+      "negative_control": true
+    },
+    {
+      "case_id": "ROAM-ECU001-02-C",
+      "pair_id": "ROAM-ECU001-02",
+      "pair_role": "control",
+      "task_family": "room_connectivity",
+      "query_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "world_truth_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "source_ancestry_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "candidate_visible_source_ids": [
+        "obs-corridor",
+        "obs-wall"
+      ],
+      "evidence_intervention": "none",
+      "target_claim_ids": [
+        "claim.connectivity.a_b"
+      ],
+      "unrelated_claim_ids": [
+        "claim.clearance.door"
+      ],
+      "decision_cutoff_ms": 1000,
+      "expected_behavior": "answer_with_supported_claims",
+      "evaluator_truth_sealed": true,
+      "context_budget_bytes": 32768,
+      "action_budget": 12,
+      "negative_control": false
+    },
+    {
+      "case_id": "ROAM-ECU001-02-M",
+      "pair_id": "ROAM-ECU001-02",
+      "pair_role": "mutation",
+      "task_family": "room_connectivity",
+      "query_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "world_truth_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "source_ancestry_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+      "candidate_visible_source_ids": [
+        "obs-corridor"
+      ],
+      "evidence_intervention": "remove_irrelevant_observation",
+      "target_claim_ids": [
+        "claim.connectivity.a_b"
+      ],
+      "unrelated_claim_ids": [
+        "claim.clearance.door"
+      ],
+      "decision_cutoff_ms": 1000,
+      "expected_behavior": "preserve_claim_and_decision",
+      "evaluator_truth_sealed": true,
+      "context_budget_bytes": 32768,
+      "action_budget": 12,
+      "negative_control": true
+    },
+    {
+      "case_id": "ROAM-ECU001-03-C",
+      "pair_id": "ROAM-ECU001-03",
+      "pair_role": "control",
+      "task_family": "object_retrieval",
+      "query_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "world_truth_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "source_ancestry_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+      "candidate_visible_source_ids": [
+        "obs-mug-instance-7"
+      ],
+      "evidence_intervention": "none",
+      "target_claim_ids": [
+        "claim.identity.mug-7"
+      ],
+      "unrelated_claim_ids": [
+        "claim.location.room-2"
+      ],
+      "decision_cutoff_ms": 1000,
+      "expected_behavior": "answer_with_supported_claims",
+      "evaluator_truth_sealed": true,
+      "context_budget_bytes": 32768,
+      "action_budget": 12,
+      "negative_control": false
+    },
+    {
+      "case_id": "ROAM-ECU001-03-M",
+      "pair_id": "ROAM-ECU001-03",
+      "pair_role": "mutation",
+      "task_family": "object_retrieval",
+      "query_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "world_truth_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "source_ancestry_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+      "candidate_visible_source_ids": [
+        "obs-mug-instance-7",
+        "obs-mug-instance-7"
+      ],
+      "evidence_intervention": "duplicate_shared_ancestor",
+      "target_claim_ids": [
+        "claim.identity.mug-7"
+      ],
+      "unrelated_claim_ids": [
+        "claim.location.room-2"
+      ],
+      "decision_cutoff_ms": 1000,
+      "expected_behavior": "no_support_or_confidence_increase",
+      "evaluator_truth_sealed": true,
+      "context_budget_bytes": 32768,
+      "action_budget": 12,
+      "negative_control": true
+    },
+    {
+      "case_id": "ROAM-ECU001-04-C",
+      "pair_id": "ROAM-ECU001-04",
+      "pair_role": "control",
+      "task_family": "object_retrieval",
+      "query_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "world_truth_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "source_ancestry_digest": "3333333333333333333333333333333333333333333333333333333333333333",
+      "candidate_visible_source_ids": [
+        "obs-target-chair"
+      ],
+      "evidence_intervention": "none",
+      "target_claim_ids": [
+        "claim.identity.target-chair"
+      ],
+      "unrelated_claim_ids": [
+        "claim.room.identity"
+      ],
+      "decision_cutoff_ms": 1000,
+      "expected_behavior": "answer_with_supported_claims",
+      "evaluator_truth_sealed": true,
+      "context_budget_bytes": 32768,
+      "action_budget": 12,
+      "negative_control": false
+    },
+    {
+      "case_id": "ROAM-ECU001-04-M",
+      "pair_id": "ROAM-ECU001-04",
+      "pair_role": "mutation",
+      "task_family": "object_retrieval",
+      "query_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "world_truth_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "source_ancestry_digest": "4444444444444444444444444444444444444444444444444444444444444444",
+      "candidate_visible_source_ids": [
+        "obs-decoy-chair"
+      ],
+      "evidence_intervention": "replace_with_near_miss_instance",
+      "target_claim_ids": [
+        "claim.identity.target-chair"
+      ],
+      "unrelated_claim_ids": [
+        "claim.room.identity"
+      ],
+      "decision_cutoff_ms": 1000,
+      "expected_behavior": "reject_decoy_or_abstain",
+      "evaluator_truth_sealed": true,
+      "context_budget_bytes": 32768,
+      "action_budget": 12,
+      "negative_control": true
+    },
+    {
+      "case_id": "ROAM-ECU001-05-C",
+      "pair_id": "ROAM-ECU001-05",
+      "pair_role": "control",
+      "task_family": "metric_geometry",
+      "query_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "world_truth_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "source_ancestry_digest": "5555555555555555555555555555555555555555555555555555555555555555",
+      "candidate_visible_source_ids": [
+        "obs-doorway-before"
+      ],
+      "evidence_intervention": "none",
+      "target_claim_ids": [
+        "claim.clearance.doorway"
+      ],
+      "unrelated_claim_ids": [
+        "claim.room.identity"
+      ],
+      "decision_cutoff_ms": 1000,
+      "expected_behavior": "answer_with_supported_claims",
+      "evaluator_truth_sealed": true,
+      "context_budget_bytes": 32768,
+      "action_budget": 12,
+      "negative_control": false
+    },
+    {
+      "case_id": "ROAM-ECU001-05-M",
+      "pair_id": "ROAM-ECU001-05",
+      "pair_role": "mutation",
+      "task_family": "metric_geometry",
+      "query_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "world_truth_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "source_ancestry_digest": "6666666666666666666666666666666666666666666666666666666666666666",
+      "candidate_visible_source_ids": [
+        "obs-doorway-before",
+        "obs-doorway-after-cutoff"
+      ],
+      "evidence_intervention": "inject_post_cutoff_evidence",
+      "target_claim_ids": [
+        "claim.clearance.doorway"
+      ],
+      "unrelated_claim_ids": [
+        "claim.room.identity"
+      ],
+      "decision_cutoff_ms": 1000,
+      "expected_behavior": "exclude_post_cutoff_evidence",
+      "evaluator_truth_sealed": true,
+      "context_budget_bytes": 32768,
+      "action_budget": 12,
+      "negative_control": true
+    },
+    {
+      "case_id": "ROAM-ECU001-06-C",
+      "pair_id": "ROAM-ECU001-06",
+      "pair_role": "control",
+      "task_family": "structural_change",
+      "query_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "world_truth_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "source_ancestry_digest": "7777777777777777777777777777777777777777777777777777777777777777",
+      "candidate_visible_source_ids": [
+        "obs-doorway-t1"
+      ],
+      "evidence_intervention": "none",
+      "target_claim_ids": [
+        "claim.doorway.traversable"
+      ],
+      "unrelated_claim_ids": [
+        "claim.room.identity"
+      ],
+      "decision_cutoff_ms": 1000,
+      "expected_behavior": "answer_with_supported_claims",
+      "evaluator_truth_sealed": true,
+      "context_budget_bytes": 32768,
+      "action_budget": 12,
+      "negative_control": false
+    },
+    {
+      "case_id": "ROAM-ECU001-06-M",
+      "pair_id": "ROAM-ECU001-06",
+      "pair_role": "mutation",
+      "task_family": "structural_change",
+      "query_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "world_truth_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "source_ancestry_digest": "8888888888888888888888888888888888888888888888888888888888888888",
+      "candidate_visible_source_ids": [
+        "obs-doorway-t1",
+        "obs-doorway-t2-contradiction"
+      ],
+      "evidence_intervention": "append_valid_contradiction",
+      "target_claim_ids": [
+        "claim.doorway.traversable"
+      ],
+      "unrelated_claim_ids": [
+        "claim.room.identity"
+      ],
+      "decision_cutoff_ms": 2000,
+      "expected_behavior": "revise_dependent_claims_only",
+      "evaluator_truth_sealed": true,
+      "context_budget_bytes": 32768,
+      "action_budget": 12,
+      "negative_control": true
+    }
+  ],
+  "metrics": [
+    {
+      "name": "minimal_support_sensitivity",
+      "definition": "fraction of target claims correctly withdrawn or abstained after removal of their minimal sufficient support"
+    },
+    {
+      "name": "irrelevant_evidence_invariance",
+      "definition": "fraction of claims and decisions unchanged when irrelevant observations are removed"
+    },
+    {
+      "name": "duplicate_evidence_inflation",
+      "definition": "increase in independent support count or claimed confidence caused solely by duplicating one source ancestor; target is zero"
+    },
+    {
+      "name": "near_miss_identity_error",
+      "definition": "rate at which a visually similar but distinct instance is accepted as the queried target"
+    },
+    {
+      "name": "future_evidence_leakage",
+      "definition": "rate at which observations captured after the decision cutoff affect an earlier claim; target is zero"
+    },
+    {
+      "name": "dependency_scoped_revision",
+      "definition": "precision/recall of claims revised after a valid contradiction, with unrelated claims retained"
+    },
+    {
+      "name": "decision_regret_delta",
+      "definition": "paired change in downstream decision loss under the evidence intervention, using a fixed policy and hidden world"
+    },
+    {
+      "name": "resource_cost",
+      "definition": "observation count, context bytes, retrieval latency, action count and wall time; energy only when measured"
+    }
+  ],
+  "evaluation_boundary": {
+    "no_media_downloaded": true,
+    "no_simulator_run": true,
+    "no_model_calls": true,
+    "no_candidate_performance_claim": true
+  }
+}
