@@ -122,6 +122,11 @@ pub struct CandidateRecord {
 #[derive(Clone, Debug, PartialEq)]
 pub struct ElementIntensity { pub element: MaterialElement, pub virgin_g_per_mwh: Option<Interval> }
 #[derive(Clone, Debug, PartialEq)]
+pub struct ElementRecoveryYield {
+    pub element: MaterialElement,
+    pub recovery_yield: Option<Interval>,
+}
+#[derive(Clone, Debug, PartialEq)]
 pub struct CandidateSummary {
     pub candidate_id: String,
     pub service_delivered_mwh: Option<Interval>,
@@ -130,6 +135,7 @@ pub struct CandidateSummary {
     pub virgin_element_intensities: Vec<ElementIntensity>,
     pub total_virgin_critical_material_g_per_mwh: Option<Interval>,
     pub end_of_life_recovery_yield: Option<Interval>,
+    pub element_recovery_yields: Vec<ElementRecoveryYield>,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Blocker {
@@ -188,11 +194,14 @@ fn validate_spec(spec: &LifecycleSpec) -> Vec<Blocker> {
     { blockers.push(Blocker::InvalidSpec); }
     let unique_elements: BTreeSet<_> = spec.required_elements.iter().copied().collect();
     let unique_stages: BTreeSet<_> = spec.required_impact_stages.iter().copied().collect();
-    if unique_elements.len() != spec.required_elements.len() || unique_stages.len() != spec.required_impact_stages.len() {
+    let expected_elements: BTreeSet<_> = MaterialElement::ALL.into_iter().collect();
+    let expected_stages: BTreeSet<_> = ImpactStage::ALL.into_iter().collect();
+    if unique_elements != expected_elements
+        || unique_stages != expected_stages
+        || unique_elements.len() != spec.required_elements.len()
+        || unique_stages.len() != spec.required_impact_stages.len()
+    {
         blockers.push(Blocker::InvalidSpec);
-    }
-    if !spec.required_impact_stages.contains(&ImpactStage::EndOfLife) {
-        blockers.push(Blocker::MissingEndOfLifeImpact);
     }
     blockers
 }
@@ -349,6 +358,15 @@ pub fn evaluate_candidate(spec: &LifecycleSpec, candidate: &CandidateRecord) -> 
     let recovery_inputs = sum_intervals(recovery_rows.values().map(|event| event.input_mass_g));
     let recovery_outputs = sum_intervals(recovery_rows.values().map(|event| event.recovered_mass_g));
     let end_of_life_recovery_yield = recovery_outputs.divide_by_positive(recovery_inputs);
+    let element_recovery_yields = spec.required_elements.iter().map(|element| {
+        let recovery_yield = recovery_rows.get(element).and_then(|event| {
+            event.recovered_mass_g.divide_by_positive(event.input_mass_g)
+        });
+        ElementRecoveryYield {
+            element: *element,
+            recovery_yield,
+        }
+    }).collect::<Vec<_>>();
 
     let summary = CandidateSummary {
         candidate_id: candidate.candidate_id.clone(),
@@ -358,6 +376,7 @@ pub fn evaluate_candidate(spec: &LifecycleSpec, candidate: &CandidateRecord) -> 
         virgin_element_intensities,
         total_virgin_critical_material_g_per_mwh,
         end_of_life_recovery_yield,
+        element_recovery_yields,
     };
     let disposition = if not_comparable {
         Disposition::NotComparable
@@ -368,6 +387,7 @@ pub fn evaluate_candidate(spec: &LifecycleSpec, candidate: &CandidateRecord) -> 
         || total_virgin_critical_material_g_per_mwh.is_none()
         || end_of_life_recovery_yield.is_none()
         || virgin_element_intensities.iter().any(|item| item.virgin_g_per_mwh.is_none())
+        || element_recovery_yields.iter().any(|item| item.recovery_yield.is_none())
     { Disposition::Indeterminate } else { Disposition::Qualified };
 
     Evaluation {
@@ -430,6 +450,17 @@ pub fn compare_candidates(spec: &LifecycleSpec, baseline: &CandidateRecord, cand
         let base = baseline_eval.summary.virgin_element_intensities.iter()
             .find(|other| other.element == item.element).and_then(|other| other.virgin_g_per_mwh).unwrap();
         dimensions.push((format!("virgin_{:?}_g_per_mwh", item.element), item.virgin_g_per_mwh.unwrap(), base, false));
+    }
+    for item in &candidate_eval.summary.element_recovery_yields {
+        let baseline_yield = baseline_eval.summary.element_recovery_yields.iter()
+            .find(|other| other.element == item.element)
+            .and_then(|other| other.recovery_yield).unwrap();
+        dimensions.push((
+            format!("recovery_{:?}_yield", item.element),
+            item.recovery_yield.unwrap(),
+            baseline_yield,
+            true,
+        ));
     }
     dimensions.push(("end_of_life_recovery_yield".to_string(),
         candidate_eval.summary.end_of_life_recovery_yield.unwrap(),
@@ -538,6 +569,7 @@ mod tests {
         let result = evaluate_candidate(&spec(), &candidate("BASE", 100.0, 500.0, 100.0));
         assert_eq!(result.disposition, Disposition::Qualified);
         assert_eq!(result.summary.virgin_element_intensities.len(), 4);
+        assert_eq!(result.summary.element_recovery_yields.len(), 4);
         assert!(result.summary.greenhouse_gas_kg_co2e_per_mwh.is_some());
     }
     #[test] fn service_is_the_normalization_denominator() {
@@ -660,5 +692,37 @@ mod tests {
         let candidate = candidate("CANDIDATE", 99.9, 499.9, 99.9);
         let result = compare_candidates(&spec(), &baseline, &candidate);
         assert_eq!(result.decision, ComparisonDecision::Indeterminate);
+    }
+
+    #[test] fn every_registered_element_has_a_separate_recovery_yield() {
+        let result = evaluate_candidate(&spec(), &candidate("BASE", 100.0, 500.0, 100.0));
+        assert_eq!(result.disposition, Disposition::Qualified);
+        assert_eq!(result.summary.element_recovery_yields.len(), 4);
+        assert!(result.summary.element_recovery_yields.iter().all(|item| {
+            item.recovery_yield.is_some_and(|yield_interval| {
+                yield_interval.lower == 0.8 && yield_interval.upper == 0.8
+            })
+        }));
+    }
+
+    #[test] fn element_recovery_tradeoff_is_not_hidden_by_aggregate_yield() {
+        let baseline = candidate("BASE", 100.0, 500.0, 100.0);
+        let mut alternative = candidate("ALTERNATIVE", 80.0, 400.0, 70.0);
+        alternative.recovery_events[0].recovered_mass_g = Interval::new(50.0, 50.0);
+        for event in alternative.recovery_events.iter_mut().skip(1) {
+            event.recovered_mass_g = Interval::new(95.0, 95.0);
+        }
+        let result = compare_candidates(&spec(), &baseline, &alternative);
+        assert_eq!(result.decision, ComparisonDecision::Tradeoff);
+        assert!(result.candidate_worse_dimensions.contains(&"recovery_Nd_yield".to_string()));
+        assert!(result.candidate_better_dimensions.contains(&"end_of_life_recovery_yield".to_string()));
+    }
+
+    #[test] fn lifecycle_scope_cannot_omit_required_stages() {
+        let mut incomplete_spec = spec();
+        incomplete_spec.required_impact_stages.remove(1);
+        let result = evaluate_candidate(&incomplete_spec, &candidate("BASE", 100.0, 500.0, 100.0));
+        assert_eq!(result.disposition, Disposition::NotComparable);
+        assert!(result.blockers.contains(&Blocker::InvalidSpec));
     }
 }
