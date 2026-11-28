@@ -838,7 +838,7 @@ mod tests {
         let mut value: Value = serde_json::from_str(FIXED_MISSION_FIXTURE).unwrap();
         let candidate = value["candidates"].as_array_mut().unwrap()
             .iter_mut()
-            .find(|candidate| candidate["candidate_id"] == "lc02-3150-55")
+            .find(|candidate| candidate["candidate_id"].as_str() == Some("lc02-3150-55"))
             .unwrap();
         candidate["payload_search"] = serde_json::json!({
             "minimum_payload_g": 1_300_000,
