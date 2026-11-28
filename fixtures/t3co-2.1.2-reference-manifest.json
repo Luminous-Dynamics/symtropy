@@ -15,30 +15,35 @@
   "source_files": [
     {
       "path": "pyproject.toml",
-      "blob_sha": "f901fd3a136bb8217793c85ff997e2bf2f610bfe",
-      "role": "package version, runtime and optional dependency declarations"
+      "role": "package version, runtime and optional dependency declarations",
+      "git_blob_oid": "f901fd3a136bb8217793c85ff997e2bf2f610bfe",
+      "sha256_of_file_bytes": null
     },
     {
       "path": "poetry.lock",
-      "blob_sha": "8b3abc401b7d102bf23e31a991d9585c37f4c65f",
-      "role": "locked dependency graph and artifact hashes"
+      "role": "locked dependency graph and artifact hashes",
+      "git_blob_oid": "8b3abc401b7d102bf23e31a991d9585c37f4c65f",
+      "sha256_of_file_bytes": null
     },
     {
       "path": "src/t3co/__init__.py",
-      "blob_sha": "04c0d0d7e942ae62d6c9f1678d1c3af61664fa62",
-      "role": "installed distribution version reporting"
+      "role": "installed distribution version reporting",
+      "git_blob_oid": "04c0d0d7e942ae62d6c9f1678d1c3af61664fa62",
+      "sha256_of_file_bytes": null
     }
   ],
   "lockfile": {
     "generator": "Poetry 2.1.3",
-    "blob_sha": "8b3abc401b7d102bf23e31a991d9585c37f4c65f",
     "fastsim": {
       "version": "2.1.2",
       "optional": true,
       "python_versions": ">=3.8,<3.11",
       "activation_marker": "(extra == \"fastsim\" or extra == \"dev\") and python_version < \"3.11\"",
       "implication": "FASTSim-enabled comparison requires a Python <3.11 environment under this pinned lock; do not infer FASTSim availability from T3CO installation alone."
-    }
+    },
+    "git_blob_oid": "8b3abc401b7d102bf23e31a991d9585c37f4c65f",
+    "git_blob_hash_algorithm": "sha1",
+    "sha256_of_file_bytes": null
   },
   "execution": {
     "status": "not_run",
@@ -49,7 +54,8 @@
     "notes": [
       "Upstream source identity and checked-in Poetry lockfile blob identities were verified through GitHub at the pinned commit.",
       "No local Python environment was created and no T3CO or FASTSim benchmark was executed in this task.",
-      "The upstream Poetry lock is pinned by Git blob SHA here; a future run must preserve the exact lock bytes and record the resolved platform-specific install report."
+      "The upstream Poetry lock is pinned by Git blob SHA here; a future run must preserve the exact lock bytes and record the resolved platform-specific install report.",
+      "GitHub blob object IDs in this manifest are Git SHA-1 object identifiers, not SHA-256 file-content digests. The raw upstream file bytes still require SHA-256 computation during a future reproducible checkout/run."
     ]
   },
   "known_scope": {
