@@ -59,10 +59,20 @@ struct EvaluatorFile {
     episodes: Vec<EvaluatorEpisode>,
 }
 
+#[derive(Debug, Clone, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+struct IndependentUnit {
+    target_id: String,
+    session_id: String,
+    trajectory_id: String,
+    sensor_rig_id: String,
+}
+
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct EvaluatorEpisode {
     episode_id: String,
+    independent_unit: IndependentUnit,
     current_evidence_dependencies: Vec<String>,
     hypotheses: Vec<Hypothesis>,
     actions: Vec<DecisionAction>,
@@ -114,6 +124,7 @@ struct Report {
 #[derive(Debug, Serialize, PartialEq)]
 struct PolicyReceipt {
     episode_id: String,
+    independent_unit: IndependentUnit,
     root_proposal_id: String,
     baseline_optimal_action_id: String,
     baseline_bayes_risk_numerator_ppm_cubed: u128,
@@ -344,6 +355,16 @@ fn validate_model(model: &ObservationModel, hypothesis_ids: &BTreeSet<String>) -
 fn validate_episode(candidate: &CandidateEpisode, evaluator: &EvaluatorEpisode) -> Result<(), String> {
     if candidate.episode_id != evaluator.episode_id {
         return Err("candidate/evaluator episode mismatch".into());
+    }
+    for (name, value) in [
+        ("target_id", evaluator.independent_unit.target_id.as_str()),
+        ("session_id", evaluator.independent_unit.session_id.as_str()),
+        ("trajectory_id", evaluator.independent_unit.trajectory_id.as_str()),
+        ("sensor_rig_id", evaluator.independent_unit.sensor_rig_id.as_str()),
+    ] {
+        if !nonempty(value) {
+            return Err(format!("{} evaluator independent-unit {name} is empty", candidate.episode_id));
+        }
     }
     for (name, value) in [
         ("episode_id", candidate.episode_id.as_str()),
@@ -737,6 +758,7 @@ fn evaluate_episode(candidate: &CandidateEpisode, evaluator: &EvaluatorEpisode) 
 
     Ok(PolicyReceipt {
         episode_id: candidate.episode_id.clone(),
+        independent_unit: evaluator.independent_unit.clone(),
         root_proposal_id: candidate.root_proposal_id.clone(),
         baseline_optimal_action_id: baseline.action_id,
         baseline_bayes_risk_numerator_ppm_cubed: baseline_numerator,
@@ -798,7 +820,7 @@ fn evaluate(candidate: CandidateFile, evaluator: EvaluatorFile) -> Result<Report
         candidate_run_id: candidate.candidate_run_id,
         probability_scale: "PPM; priors and each conditional outcome likelihood vector sum to 1,000,000".into(),
         loss_scale: "milli-loss units for action losses and observation costs".into(),
-        independent_unit: "target/session/trajectory/sensor_rig; image frames are not independent".into(),
+        independent_unit: "evaluator-owned target/session/trajectory/sensor_rig; frames are not independent".into(),
         episodes: receipts.len(),
         policy_receipts: receipts,
         claim_boundary: "offline two-stage policy evaluator; values are conditional on hidden priors, losses and conditional likelihoods; no runtime sensor command or maneuver authority".into(),
