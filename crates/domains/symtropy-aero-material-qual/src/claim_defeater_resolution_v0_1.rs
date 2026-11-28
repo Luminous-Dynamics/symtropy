@@ -286,6 +286,7 @@ fn supporting_evidence_reasons(
                 || source_reason.contains("NOT_KNOWN")
                 || source_reason.contains("UNKNOWN")
                 || source_reason.contains("CONFLICT")
+                || source_reason.contains("DISPUTED")
             {
                 reasons.insert("CLAIM_DEFEATER_SUPPORT_EVIDENCE_SOURCE_UNVERIFIED".to_owned());
             } else {
