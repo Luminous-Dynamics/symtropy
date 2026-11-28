@@ -605,7 +605,7 @@ mod tests {
         outcomes.insert("shared-clock".into(), BTreeMap::from([
             ("nominal".into(), "aligned".into()),
             ("clock-fault".into(), "aligned".into()),
-            ("camera-fault".into(), "degraded".into()),
+            ("camera-fault".into(), if distinguishes_independent { "degraded" } else { "aligned" }.into()),
         ]));
         outcomes.insert("independent-time".into(), BTreeMap::from([
             ("nominal".into(), "aligned".into()),
@@ -721,7 +721,7 @@ mod tests {
     #[test]
     fn no_admissible_observation_requires_no_eligible_proposals() {
         let mut episode = candidate(Disposition::NoAdmissibleObservation, None);
-        episode.capabilities = vec!["camera".into()];
+        episode.capabilities = Vec::new();
         let result = evaluate_episode(&episode, &evaluator(true)).unwrap();
         assert!(result.candidate_disposition_contract_valid);
     }
