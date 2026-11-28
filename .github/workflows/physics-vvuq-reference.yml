@@ -67,6 +67,9 @@ jobs:
           cargo test --locked -p symtropy-physics --test vvuq_reference -- --nocapture \
             2>&1 | tee "$RUNNER_TEMP/physics-vvuq/test.log"
 
+      - name: Compile Criterion physics microbenchmarks
+        run: cargo bench --locked -p symtropy-physics --bench physics_bench --no-run
+
       - name: Preserve exact-head evidence
         uses: actions/upload-artifact@v4
         with:
