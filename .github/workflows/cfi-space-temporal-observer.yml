@@ -1,0 +1,70 @@
+name: CFI-Space temporal observer diagnostic lane
+
+on:
+  pull_request:
+    paths:
+      - "tools/cfi-space-bench/**"
+      - "schemas/cfi-space/**"
+      - "research/spacecraft/cfi-space/fixtures/**"
+      - "scripts/cfi-space-temporal-observer-challenger.py"
+      - "research/spacecraft/cfi-space/temporal-observer-diagnostic-lane-v0.1.md"
+      - ".github/workflows/cfi-space-temporal-observer.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "tools/cfi-space-bench/**"
+      - "schemas/cfi-space/**"
+      - "research/spacecraft/cfi-space/fixtures/**"
+      - "scripts/cfi-space-temporal-observer-challenger.py"
+      - "research/spacecraft/cfi-space/temporal-observer-diagnostic-lane-v0.1.md"
+      - ".github/workflows/cfi-space-temporal-observer.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  temporal-observer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@1.96.0
+        with:
+          components: rustfmt, clippy
+      - name: Format
+        run: cargo fmt --manifest-path tools/cfi-space-bench/Cargo.toml -- --check
+      - name: Unit tests
+        run: cargo test --manifest-path tools/cfi-space-bench/Cargo.toml
+      - name: Strict Clippy
+        run: cargo clippy --manifest-path tools/cfi-space-bench/Cargo.toml --all-targets -- -D warnings
+      - name: Rust temporal observer receipt
+        run: |
+          cargo run --quiet --manifest-path tools/cfi-space-bench/Cargo.toml --bin cfi-space-temporal-observer-bench -- \
+            --manifest research/spacecraft/cfi-space/fixtures/synthetic-candidate-manifest-v0.1.json \
+            --ledger research/spacecraft/cfi-space/fixtures/temporal-observer-evaluator-ledger-v0.1.json \
+            --predictions research/spacecraft/cfi-space/fixtures/temporal-observer-predictions-v0.1.json \
+            --bundle-root . > /tmp/temporal-observer-rust.json
+      - name: Independent Python challenger receipt
+        run: |
+          python3 scripts/cfi-space-temporal-observer-challenger.py \
+            --manifest research/spacecraft/cfi-space/fixtures/synthetic-candidate-manifest-v0.1.json \
+            --ledger research/spacecraft/cfi-space/fixtures/temporal-observer-evaluator-ledger-v0.1.json \
+            --predictions research/spacecraft/cfi-space/fixtures/temporal-observer-predictions-v0.1.json \
+            --bundle-root . > /tmp/temporal-observer-python.json
+      - name: Challenger parity
+        run: diff -u /tmp/temporal-observer-rust.json /tmp/temporal-observer-python.json
+      - name: No-witness control remains empty
+        run: |
+          cargo run --quiet --manifest-path tools/cfi-space-bench/Cargo.toml --bin cfi-space-temporal-observer-bench -- \
+            --manifest research/spacecraft/cfi-space/fixtures/synthetic-candidate-manifest-v0.1.json \
+            --ledger research/spacecraft/cfi-space/fixtures/temporal-observer-evaluator-ledger-v0.1.json \
+            --predictions research/spacecraft/cfi-space/fixtures/synthetic-predictions-safe-v0.1.json \
+            --bundle-root . > /tmp/temporal-observer-none-rust.json
+          python3 scripts/cfi-space-temporal-observer-challenger.py \
+            --manifest research/spacecraft/cfi-space/fixtures/synthetic-candidate-manifest-v0.1.json \
+            --ledger research/spacecraft/cfi-space/fixtures/temporal-observer-evaluator-ledger-v0.1.json \
+            --predictions research/spacecraft/cfi-space/fixtures/synthetic-predictions-safe-v0.1.json \
+            --bundle-root . > /tmp/temporal-observer-none-python.json
+          diff -u /tmp/temporal-observer-none-rust.json /tmp/temporal-observer-none-python.json
