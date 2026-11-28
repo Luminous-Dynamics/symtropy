@@ -13,34 +13,57 @@
       "reported_comparisons": [
         {
           "benchmark": "VSIBench",
-          "baseline_pct": 60.4,
-          "tool_pipeline_pct": 66.9,
-          "delta_percentage_points": 6.5,
-          "scope": "reported benchmark result"
+          "arm": "Table 1 full-benchmark result",
+          "model": "Gemini 3.1 Pro",
+          "base_vlm_pct": 60.4,
+          "split_tool_pipeline_pct": 67.9,
+          "scope": "full-benchmark Table 1"
         },
         {
           "benchmark": "VSTIBench",
-          "baseline_pct": 57.7,
-          "tool_pipeline_pct": 78.3,
-          "delta_percentage_points": 20.6,
-          "scope": "reported benchmark result"
+          "arm": "Table 1 full-benchmark result",
+          "model": "Gemini 3.1 Pro",
+          "base_vlm_pct": 57.7,
+          "split_tool_pipeline_pct": 79,
+          "scope": "full-benchmark Table 1"
         },
         {
           "benchmark": "ReVSI",
-          "baseline_pct": 63.8,
-          "tool_pipeline_pct": 71.5,
-          "delta_percentage_points": 7.7,
-          "scope": "reported benchmark result"
+          "arm": "Table 1 full-benchmark result",
+          "model": "Gemini 3.1 Pro",
+          "base_vlm_pct": 63.8,
+          "split_tool_pipeline_pct": 72.1,
+          "scope": "full-benchmark Table 1"
+        },
+        {
+          "benchmark": "VSIBench",
+          "arm": "Table 2 matched analysis-subset comparison",
+          "model": "Gemini 3.1 Pro",
+          "base_vlm_pct": 60.9,
+          "split_tool_pipeline_pct": 68.5,
+          "split_plus_ground_truth_pct": 87.3,
+          "scope": "matched analysis subset; GT replaces estimated tool outputs"
         },
         {
           "benchmark": "VSTIBench",
-          "baseline_pct": 79.7,
-          "tool_pipeline_pct": 95.7,
-          "delta_percentage_points": 16,
-          "scope": "analysis subset; tool pipeline plus ground-truth measurements, diagnostic oracle"
+          "arm": "Table 2 matched analysis-subset comparison",
+          "model": "Gemini 3.1 Pro",
+          "base_vlm_pct": 59,
+          "split_tool_pipeline_pct": 81.5,
+          "split_plus_ground_truth_pct": 95.7,
+          "scope": "matched analysis subset; GT replaces estimated tool outputs"
+        },
+        {
+          "benchmark": "ReVSI",
+          "arm": "Table 2 matched analysis-subset comparison",
+          "model": "Gemini 3.1 Pro",
+          "base_vlm_pct": 65.9,
+          "split_tool_pipeline_pct": 77.7,
+          "split_plus_ground_truth_pct": 94.8,
+          "scope": "matched analysis subset; GT replaces estimated tool outputs"
         }
       ],
-      "comparability_warning": "Do not pool the VSTIBench analysis-subset oracle diagnostic with full-benchmark results or compare across benchmark protocols."
+      "comparability_warning": "Table 1 full-benchmark results and Table 2 matched analysis-subset results are distinct. Table 1 SPLIT + GT is not a matched full-benchmark score; use Table 2 for within-subset GT diagnostics. Do not combine or pool rows across these scopes."
     },
     {
       "name": "OVO-S-Bench: A Hierarchical Benchmark for Streaming Spatial Intelligence in Multimodal LLMs",
