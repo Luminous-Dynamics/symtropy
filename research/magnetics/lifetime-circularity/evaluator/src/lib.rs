@@ -35,7 +35,7 @@ impl SourceClass {
         Self::InternalRecycled, Self::DirectReuse,
     ];
     fn requires_provenance(self) -> bool {
-        matches!(self, Self::ExternalSecondaryPostIndustrial | Self::ExternalSecondaryPostConsumer | Self::DirectReuse)
+        matches!(self, Self::ExternalSecondaryPostIndustrial | Self::ExternalSecondaryPostConsumer | Self::InternalRecycled | Self::DirectReuse)
     }
 }
 
@@ -144,7 +144,7 @@ pub enum Blocker {
     InvalidSpec, MissingIdentity, InvalidDigest, ScopeMismatch, OptimizationBudgetMismatch,
     InvalidServiceInterval, ServiceBelowMinimum, ServiceThresholdUnresolved, NonPhysicalServiceEvidence,
     MissingMaterialFlow, DuplicateMaterialFlow, MissingMaterialLot, InvalidMaterialMass,
-    NonProductionMaterialEvidence, MissingSecondaryProvenance, DuplicateProvenanceCredit,
+    NonProductionMaterialEvidence, MissingSourceProvenance, DuplicateProvenanceCredit,
     MissingImpactStage, DuplicateImpactStage, InvalidImpactInterval, MissingImpactMethod,
     NonAdmissibleImpactEvidence, MissingRecoveryEvent, DuplicateRecoveryEvent, InvalidRecoveryMass,
     RecoveredMassExceedsInput, NonPhysicalRecoveryEvidence, ZeroRecoveryInput, MissingEndOfLifeImpact,
@@ -264,7 +264,7 @@ pub fn evaluate_candidate(spec: &LifecycleSpec, candidate: &CandidateRecord) -> 
                         blockers.push(Blocker::DuplicateProvenanceCredit); unresolved = true;
                     }
                 }
-                _ => { blockers.push(Blocker::MissingSecondaryProvenance); unresolved = true; }
+                _ => { blockers.push(Blocker::MissingSourceProvenance); unresolved = true; }
             }
         }
         if material_rows.insert((flow.element, flow.source_class), flow.mass_g).is_some() {
@@ -632,7 +632,17 @@ mod tests {
             .expect("secondary row");
         flow.provenance_record_id = None;
         let result = evaluate_candidate(&spec(), &item);
-        assert!(result.blockers.contains(&Blocker::MissingSecondaryProvenance));
+        assert!(result.blockers.contains(&Blocker::MissingSourceProvenance));
+        assert_eq!(result.disposition, Disposition::Indeterminate);
+    }
+
+    #[test] fn internal_recycled_stream_requires_scrap_origin_provenance() {
+        let mut item = candidate("BASE", 100.0, 500.0, 100.0);
+        let flow = item.material_flows.iter_mut().find(|f| f.source_class == SourceClass::InternalRecycled)
+            .expect("internal scrap row");
+        flow.provenance_record_id = None;
+        let result = evaluate_candidate(&spec(), &item);
+        assert!(result.blockers.contains(&Blocker::MissingSourceProvenance));
         assert_eq!(result.disposition, Disposition::Indeterminate);
     }
     #[test] fn synthetic_service_cannot_qualify_physical_lifetime() {
