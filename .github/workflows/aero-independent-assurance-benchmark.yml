@@ -73,17 +73,6 @@ jobs:
         with:
           toolchain: 1.96.0
           components: clippy, rustfmt
-      - name: TEMPORARY diagnostic rustfmt pass for exact source capture
-        run: cargo fmt --manifest-path Cargo.toml --package symtropy-aero-material-qual
-      - name: TEMPORARY upload rustfmt-formatted source files for review
-        uses: actions/upload-artifact@v4
-        with:
-          name: aero-rustfmt-source-capture
-          if-no-files-found: error
-          path: |
-            crates/domains/symtropy-aero-material-qual/src/claim_specification_binding_v0_1.rs
-            crates/domains/symtropy-aero-material-qual/src/evidence_action_evsi_v0_1.rs
-            crates/domains/symtropy-aero-material-qual/src/lib.rs
       - name: Check AERO evaluator formatting
         run: cargo fmt --manifest-path Cargo.toml --package symtropy-aero-material-qual -- --check
       - name: Test AERO disposition evaluator (locked dependency graph)
