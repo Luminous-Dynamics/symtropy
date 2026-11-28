@@ -1,0 +1,568 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/main/schemas/ev-design-space-v0.3.schema.json",
+  "title": "EV Design Space Input v0.3",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "payload_basis",
+    "route_profile",
+    "candidates"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "ev-design-space-v0.3"
+    },
+    "route_profile": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sequence_index",
+          "segment_id",
+          "distance_m",
+          "evidence_tier",
+          "evidence_ref"
+        ],
+        "properties": {
+          "sequence_index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "segment_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "distance_m": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "payload_fraction_bps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "evidence_tier": {
+            "type": "string",
+            "enum": [
+              "synthetic",
+              "modelled",
+              "supplier_declared",
+              "laboratory",
+              "instrumented_prototype",
+              "fleet_operational",
+              "certified_test"
+            ],
+            "maxLength": 512
+          },
+          "evidence_ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "payload_mass_g": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "payload_fraction_bps"
+            ],
+            "not": {
+              "required": [
+                "payload_mass_g"
+              ]
+            }
+          },
+          {
+            "required": [
+              "payload_mass_g"
+            ],
+            "not": {
+              "required": [
+                "payload_fraction_bps"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "candidates": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "candidate_id",
+          "configuration_sha256",
+          "mass",
+          "battery",
+          "energy_channels",
+          "payload_search"
+        ],
+        "properties": {
+          "candidate_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "configuration_sha256": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{64}$",
+            "maxLength": 512
+          },
+          "mass": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "gvm_limit_g",
+              "front_axle_limit_g",
+              "rear_axle_limit_g",
+              "wheelbase_mm",
+              "front_overhang_limit_mm",
+              "rear_overhang_limit_mm",
+              "base_mass_g",
+              "base_front_axle_load_g",
+              "base_rear_axle_load_g",
+              "base_evidence_tier",
+              "base_evidence_ref",
+              "fixed_loads",
+              "cargo_position_from_front_axle_mm",
+              "cargo_evidence_tier",
+              "cargo_evidence_ref",
+              "cargo_bay_start_x_mm",
+              "cargo_bay_end_x_mm",
+              "route_load_distributions"
+            ],
+            "properties": {
+              "gvm_limit_g": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "front_axle_limit_g": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "rear_axle_limit_g": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "wheelbase_mm": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "front_overhang_limit_mm": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "rear_overhang_limit_mm": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "base_mass_g": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "base_front_axle_load_g": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "base_rear_axle_load_g": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "base_evidence_tier": {
+                "type": "string",
+                "enum": [
+                  "synthetic",
+                  "modelled",
+                  "supplier_declared",
+                  "laboratory",
+                  "instrumented_prototype",
+                  "fleet_operational",
+                  "certified_test"
+                ],
+                "maxLength": 512
+              },
+              "base_evidence_ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "fixed_loads": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "kind",
+                    "mass_g",
+                    "x_from_front_axle_mm",
+                    "evidence_tier",
+                    "evidence_ref"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 512
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "occupant",
+                        "conversion_equipment",
+                        "option",
+                        "cargo_payload",
+                        "other"
+                      ],
+                      "maxLength": 512
+                    },
+                    "mass_g": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "x_from_front_axle_mm": {
+                      "type": "integer"
+                    },
+                    "evidence_tier": {
+                      "type": "string",
+                      "enum": [
+                        "synthetic",
+                        "modelled",
+                        "supplier_declared",
+                        "laboratory",
+                        "instrumented_prototype",
+                        "fleet_operational",
+                        "certified_test"
+                      ],
+                      "maxLength": 512
+                    },
+                    "evidence_ref": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 512
+                    }
+                  }
+                },
+                "maxItems": 256
+              },
+              "cargo_position_from_front_axle_mm": {
+                "type": "integer"
+              },
+              "cargo_evidence_tier": {
+                "type": "string",
+                "enum": [
+                  "synthetic",
+                  "modelled",
+                  "supplier_declared",
+                  "laboratory",
+                  "instrumented_prototype",
+                  "fleet_operational",
+                  "certified_test"
+                ],
+                "maxLength": 512
+              },
+              "cargo_evidence_ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "cargo_bay_start_x_mm": {
+                "type": "integer"
+              },
+              "cargo_bay_end_x_mm": {
+                "type": "integer"
+              },
+              "route_load_distributions": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 10000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "segment_id",
+                    "placements",
+                    "empty_state_evidence_ref"
+                  ],
+                  "properties": {
+                    "segment_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 512
+                    },
+                    "empty_state_evidence_ref": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "maxLength": 512
+                    },
+                    "placements": {
+                      "type": "array",
+                      "maxItems": 256,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "placement_id",
+                          "mass_fraction_bps",
+                          "x_from_front_axle_mm",
+                          "evidence_tier",
+                          "evidence_ref"
+                        ],
+                        "properties": {
+                          "placement_id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512
+                          },
+                          "mass_fraction_bps": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 10000
+                          },
+                          "x_from_front_axle_mm": {
+                            "type": "integer"
+                          },
+                          "evidence_tier": {
+                            "enum": [
+                              "synthetic",
+                              "modelled",
+                              "supplier_declared",
+                              "laboratory",
+                              "instrumented_prototype",
+                              "fleet_operational",
+                              "certified_test"
+                            ]
+                          },
+                          "evidence_ref": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "oneOf": [
+                    {
+                      "properties": {
+                        "placements": {
+                          "minItems": 1
+                        },
+                        "empty_state_evidence_ref": {
+                          "type": "null"
+                        }
+                      }
+                    },
+                    {
+                      "properties": {
+                        "placements": {
+                          "maxItems": 0
+                        },
+                        "empty_state_evidence_ref": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "battery": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "nominal_capacity_wh",
+              "usable_factor_bps",
+              "departure_soc_bps",
+              "reserve_soc_bps",
+              "evidence_tier",
+              "evidence_ref"
+            ],
+            "properties": {
+              "nominal_capacity_wh": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "usable_factor_bps": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000
+              },
+              "departure_soc_bps": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000
+              },
+              "reserve_soc_bps": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9999
+              },
+              "evidence_tier": {
+                "type": "string",
+                "enum": [
+                  "synthetic",
+                  "modelled",
+                  "supplier_declared",
+                  "laboratory",
+                  "instrumented_prototype",
+                  "fleet_operational",
+                  "certified_test"
+                ],
+                "maxLength": 512
+              },
+              "evidence_ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              }
+            }
+          },
+          "energy_channels": {
+            "type": "array",
+            "minItems": 6,
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "channel",
+                "upper_bound_wh",
+                "evidence_tier",
+                "evidence_ref"
+              ],
+              "properties": {
+                "channel": {
+                  "type": "string",
+                  "enum": [
+                    "traction",
+                    "cabin_hvac",
+                    "cargo_thermal",
+                    "liftgate_pto",
+                    "body_auxiliary",
+                    "standby"
+                  ],
+                  "maxLength": 512
+                },
+                "upper_bound_wh": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "evidence_tier": {
+                  "type": "string",
+                  "enum": [
+                    "synthetic",
+                    "modelled",
+                    "supplier_declared",
+                    "laboratory",
+                    "instrumented_prototype",
+                    "fleet_operational",
+                    "certified_test"
+                  ],
+                  "maxLength": 512
+                },
+                "evidence_ref": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                }
+              }
+            }
+          },
+          "payload_search": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "minimum_payload_g",
+              "maximum_payload_g",
+              "step_payload_g"
+            ],
+            "properties": {
+              "minimum_payload_g": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "maximum_payload_g": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "step_payload_g": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "payload_basis": {
+      "enum": [
+        "candidate_relative",
+        "fixed_mission"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "payload_basis": {
+            "const": "candidate_relative"
+          }
+        },
+        "required": [
+          "payload_basis"
+        ]
+      },
+      "then": {
+        "properties": {
+          "route_profile": {
+            "items": {
+              "required": [
+                "payload_fraction_bps"
+              ],
+              "not": {
+                "required": [
+                  "payload_mass_g"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "route_profile": {
+            "items": {
+              "required": [
+                "payload_mass_g"
+              ],
+              "not": {
+                "required": [
+                  "payload_fraction_bps"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

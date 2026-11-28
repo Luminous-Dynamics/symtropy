@@ -1,0 +1,143 @@
+{
+  "schema_version": "ev-cargo-mission-v0.1",
+  "identity": {
+    "mission_cohort_id": "lc02-synthetic-cohort-2026-11-28-a",
+    "vehicle_id": "lc02-synthetic-vehicle-001",
+    "variant_id": "lc02-panel-van-concept-a",
+    "body_id": "panel-body-synthetic-a",
+    "configuration_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "route_manifest_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "battery_pack_id": "lc02-synthetic-pack-001",
+    "software_revision": "synthetic-control-stack-v0.1",
+    "tyre_configuration_id": "synthetic-tyre-set-a"
+  },
+  "battery": {
+    "nominal_capacity_wh": 70000,
+    "usable_factor_bps": 9200,
+    "departure_soc_bps": 9000,
+    "reserve_soc_bps": 1500,
+    "evidence_ref": "synthetic:lc02-battery-window-v0.1",
+    "evidence_tier": "synthetic"
+  },
+  "mass": {
+    "gvm_limit_g": 3500000,
+    "front_axle_limit_g": 1800000,
+    "rear_axle_limit_g": 1900000,
+    "wheelbase_mm": 3000,
+    "front_overhang_limit_mm": 500,
+    "rear_overhang_limit_mm": 700,
+    "base_mass_g": 2400000,
+    "base_front_axle_load_g": 1200000,
+    "base_rear_axle_load_g": 1200000,
+    "base_evidence_tier": "synthetic",
+    "base_evidence_ref": "synthetic:lc02-base-mass-v0.1",
+    "loads": [
+      {
+        "id": "driver-occupant",
+        "kind": "occupant",
+        "mass_g": 100000,
+        "x_from_front_axle_mm": 1200,
+        "evidence_tier": "synthetic",
+        "evidence_ref": "synthetic:occupant-mass-v0.1"
+      },
+      {
+        "id": "finished-body-conversion",
+        "kind": "conversion_equipment",
+        "mass_g": 250000,
+        "x_from_front_axle_mm": 1700,
+        "evidence_tier": "synthetic",
+        "evidence_ref": "synthetic:body-mass-v0.1"
+      },
+      {
+        "id": "cargo-payload",
+        "kind": "cargo_payload",
+        "mass_g": 700000,
+        "x_from_front_axle_mm": 1900,
+        "evidence_tier": "synthetic",
+        "evidence_ref": "synthetic:cargo-payload-v0.1"
+      }
+    ]
+  },
+  "energy_channels": [
+    {
+      "channel": "traction",
+      "upper_bound_wh": 25000,
+      "evidence_tier": "synthetic",
+      "evidence_ref": "synthetic:traction-energy-v0.1"
+    },
+    {
+      "channel": "cabin_hvac",
+      "upper_bound_wh": 1800,
+      "evidence_tier": "synthetic",
+      "evidence_ref": "synthetic:cabin-energy-v0.1"
+    },
+    {
+      "channel": "cargo_thermal",
+      "upper_bound_wh": 9500,
+      "evidence_tier": "synthetic",
+      "evidence_ref": "synthetic:cargo-thermal-energy-v0.1"
+    },
+    {
+      "channel": "liftgate_pto",
+      "upper_bound_wh": 300,
+      "evidence_tier": "synthetic",
+      "evidence_ref": "synthetic:liftgate-energy-v0.1"
+    },
+    {
+      "channel": "body_auxiliary",
+      "upper_bound_wh": 600,
+      "evidence_tier": "synthetic",
+      "evidence_ref": "synthetic:body-aux-energy-v0.1"
+    },
+    {
+      "channel": "standby",
+      "upper_bound_wh": 200,
+      "evidence_tier": "synthetic",
+      "evidence_ref": "synthetic:standby-energy-v0.1"
+    }
+  ],
+  "outcomes": {
+    "committed": 100,
+    "completed_on_time": 96,
+    "completed_late": 2,
+    "cancelled": 1,
+    "unserved": 1,
+    "unresolved": 0,
+    "evidence_tier": "synthetic",
+    "evidence_ref": "synthetic:mission-outcomes-cohort-v0.1"
+  },
+  "costs": {
+    "currency": "ZAR",
+    "scope": "synthetic-partial-scope-example-not-total-cost-of-ownership",
+    "mission_cohort_id": "lc02-synthetic-cohort-2026-11-28-a",
+    "total_cost_cents": 17500000,
+    "evidence_tier": "synthetic",
+    "evidence_ref": "synthetic:mission-cost-cohort-v0.1"
+  },
+  "route_segments": [
+    {
+      "segment_id": "segment-001",
+      "distance_m": 10000,
+      "cargo_payload_mass_g": 700000,
+      "evidence_tier": "synthetic",
+      "evidence_ref": "synthetic:route-load-state-001",
+      "sequence_index": 0
+    },
+    {
+      "segment_id": "segment-002",
+      "distance_m": 15000,
+      "cargo_payload_mass_g": 300000,
+      "evidence_tier": "synthetic",
+      "evidence_ref": "synthetic:route-load-state-002",
+      "sequence_index": 1
+    },
+    {
+      "segment_id": "segment-003",
+      "distance_m": 5000,
+      "cargo_payload_mass_g": 0,
+      "evidence_tier": "synthetic",
+      "evidence_ref": "synthetic:route-load-state-003",
+      "sequence_index": 2
+    }
+  ]
+}
