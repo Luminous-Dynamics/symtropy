@@ -1,0 +1,138 @@
+name: SAFRB Verification-Guided Recourse Formal Model
+
+on:
+  pull_request:
+    paths:
+      - "research/safrb-verification-guided-recourse/model/**"
+      - ".github/workflows/safrb-verification-guided-recourse-formal.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  recourse-tlc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Download and verify pinned TLA+ tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/tla" "$RUNNER_TEMP/safrb-formal"
+          curl --fail --location --retry 3 \
+            "https://github.com/microsoft/tlalink/releases/download/tla2tools-2ef2af8/tla2tools.jar" \
+            --output "$RUNNER_TEMP/tla/tla2tools.jar"
+          printf '%s  %s\n' \
+            "D15655EEAFF4B3F7B3D65C46B838BC0F35D131B2EF4B1E473689B62C98D4726F" \
+            "$RUNNER_TEMP/tla/tla2tools.jar" | sha256sum --check
+
+      - name: Exhaust safe exact-no-good recourse model
+        shell: bash
+        run: |
+          set -euo pipefail
+          MODEL_DIR="$GITHUB_WORKSPACE/research/safrb-verification-guided-recourse/model"
+          java -XX:+UseParallelGC -cp "$RUNNER_TEMP/tla/tla2tools.jar" tlc2.TLC \
+            -workers auto \
+            -metadir "$RUNNER_TEMP/tlc-safe" \
+            -config "$MODEL_DIR/SAFRBVerifiedRecourse.cfg" \
+            "$MODEL_DIR/SAFRBVerifiedRecourse.tla" \
+            2>&1 | tee "$RUNNER_TEMP/safrb-formal/safe-tlc.log"
+
+      - name: Require expected generalized-cut negative control
+        shell: bash
+        run: |
+          set -euo pipefail
+          MODEL_DIR="$GITHUB_WORKSPACE/research/safrb-verification-guided-recourse/model"
+          TRACE_NAME="unsafe-generalized-cut-counterexample.json"
+          TRACE_SOURCE="$MODEL_DIR/$TRACE_NAME"
+          TRACE_TARGET="$RUNNER_TEMP/safrb-formal/$TRACE_NAME"
+          rm -f "$TRACE_SOURCE"
+          set +e
+          (
+            cd "$MODEL_DIR"
+            java -XX:+UseParallelGC -cp "$RUNNER_TEMP/tla/tla2tools.jar" tlc2.TLC \
+              -workers 1 -seed 42 \
+              -dumpTrace json "$TRACE_NAME" \
+              -metadir "$RUNNER_TEMP/tlc-unsafe-cut" \
+              -config "SAFRBVerifiedRecourseUnsafeGeneralizedCut.cfg" \
+              "SAFRBVerifiedRecourse.tla"
+          ) > "$RUNNER_TEMP/safrb-formal/unsafe-generalized-cut.log" 2>&1
+          status=$?
+          set -e
+          if [ "$status" -eq 0 ]; then
+            cat "$RUNNER_TEMP/safrb-formal/unsafe-generalized-cut.log"
+            echo "Expected the unproved generalized cut to violate its invariant."
+            exit 1
+          fi
+          if ! grep -Fq "Invariant NoGeneralizedCutsInExactNoGoodMilestone is violated" \
+              "$RUNNER_TEMP/safrb-formal/unsafe-generalized-cut.log"; then
+            cat "$RUNNER_TEMP/safrb-formal/unsafe-generalized-cut.log"
+            echo "TLC failed for a reason other than the expected generalized-cut counterexample."
+            exit 1
+          fi
+          test -s "$TRACE_SOURCE"
+          cp "$TRACE_SOURCE" "$TRACE_TARGET"
+
+      - name: Require expected authority-to-physical negative control
+        shell: bash
+        run: |
+          set -euo pipefail
+          MODEL_DIR="$GITHUB_WORKSPACE/research/safrb-verification-guided-recourse/model"
+          TRACE_NAME="unsafe-authority-closure-counterexample.json"
+          TRACE_SOURCE="$MODEL_DIR/$TRACE_NAME"
+          TRACE_TARGET="$RUNNER_TEMP/safrb-formal/$TRACE_NAME"
+          rm -f "$TRACE_SOURCE"
+          set +e
+          (
+            cd "$MODEL_DIR"
+            java -XX:+UseParallelGC -cp "$RUNNER_TEMP/tla/tla2tools.jar" tlc2.TLC \
+              -workers 1 -seed 42 \
+              -dumpTrace json "$TRACE_NAME" \
+              -metadir "$RUNNER_TEMP/tlc-unsafe-authority" \
+              -config "SAFRBVerifiedRecourseUnsafeAuthorityClosure.cfg" \
+              "SAFRBVerifiedRecourse.tla"
+          ) > "$RUNNER_TEMP/safrb-formal/unsafe-authority-closure.log" 2>&1
+          status=$?
+          set -e
+          if [ "$status" -eq 0 ]; then
+            cat "$RUNNER_TEMP/safrb-formal/unsafe-authority-closure.log"
+            echo "Expected authority-to-physical-state conflation to violate its invariant."
+            exit 1
+          fi
+          if ! grep -Fq "Invariant AuthorityDenialDoesNotCreatePhysicalClosure is violated" \
+              "$RUNNER_TEMP/safrb-formal/unsafe-authority-closure.log"; then
+            cat "$RUNNER_TEMP/safrb-formal/unsafe-authority-closure.log"
+            echo "TLC failed for a reason other than the expected authority/physical counterexample."
+            exit 1
+          fi
+          test -s "$TRACE_SOURCE"
+          cp "$TRACE_SOURCE" "$TRACE_TARGET"
+
+      - name: Package exact formal inputs, logs, traces and digests
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          MODEL_DIR="$GITHUB_WORKSPACE/research/safrb-verification-guided-recourse/model"
+          cp "$MODEL_DIR/SAFRBVerifiedRecourse.tla" "$RUNNER_TEMP/safrb-formal/"
+          cp "$MODEL_DIR/"*.cfg "$RUNNER_TEMP/safrb-formal/"
+          (
+            cd "$RUNNER_TEMP/safrb-formal"
+            sha256sum SAFRBVerifiedRecourse.tla *.cfg *.log *.json > SHA256SUMS
+          )
+          cat "$RUNNER_TEMP/safrb-formal/SHA256SUMS"
+
+      - name: Upload safe TLC result and expected counterexamples
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: safrb-verified-recourse-formal-${{ github.sha }}
+          path: ${{ runner.temp }}/safrb-formal/
+          if-no-files-found: error
+          retention-days: 90
