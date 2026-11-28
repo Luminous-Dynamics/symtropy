@@ -841,6 +841,31 @@ mod tests {
     }
 
     #[test]
+    fn resolved_defeater_cannot_cite_a_record_outside_the_owner_evidence_cut() {
+        let (_, spec, context, ..) = build_case();
+        let states = vec![
+            DefeaterResolutionStateV0_1::ResolvedWithEvidence;
+            spec.assumptions.len() + spec.exclusions.len()
+        ];
+        let mut receipts = receipts_for_case(&spec, &context, &states);
+        receipts[0].supporting_evidence_refs = vec![
+            "evidence:not-in-owner-cut".to_owned()
+        ];
+        receipts[0].supporting_evidence_manifest_sha256 =
+            compute_defeater_supporting_evidence_manifest_sha256_v0_1(
+                &receipts[0].supporting_evidence_refs,
+            )
+            .expect("canonical unknown-reference manifest");
+        let result = evaluate_case(&receipts);
+        assert_eq!(result.disposition, DefeaterBindingDispositionV0_1::Rejected);
+        assert!(result.defeaters.iter().any(|item| {
+            item.reason_codes.contains(
+                &"CLAIM_DEFEATER_SUPPORT_EVIDENCE_NOT_IN_CLAIM_CUT".to_owned()
+            )
+        }));
+    }
+
+    #[test]
     fn resolution_manifest_is_order_invariant_and_mutation_sensitive() {
         let (_, spec, context, ..) = build_case();
         let states = vec![DefeaterResolutionStateV0_1::AcceptedAsLimitation;
