@@ -17,7 +17,7 @@ The v0.1 record model normalizes impacts and virgin-element flows by measured se
 
 ## Inventory rules
 
-Every required element must have one explicit inventory row for each source class: virgin, external post-industrial secondary, external post-consumer secondary, internal recycled, and direct reuse. A zero is an explicit recorded zero, not an omitted row.
+Every required element must have one explicit inventory row for each source class: virgin, external post-industrial secondary, external post-consumer secondary, internal recycled, and direct reuse. v0.1 freezes all four elements (Nd, Pr, Dy, Tb) and all six lifecycle impact stages; a candidate cannot selectively omit an element or stage. A zero is an explicit recorded zero, not an omitted row. A zero-mass secondary or direct-reuse row does not require provenance; any nonzero mass does.
 
 External secondary and direct-reuse inputs require a source provenance record. One provenance record cannot be credited twice for the same element. Feedstock provenance and current-product end-of-life recovery are different lifecycles and must not be netted together.
 
@@ -42,7 +42,7 @@ Compare matched candidates:
 - ferrite-assisted PMaSynRM;
 - SynRM, induction, wound-field synchronous, and other magnet-free architectures where comparable application envelopes are available.
 
-Use the same application contract, performance constraints, optimization budget, test boundaries, grid/duty scenario, and service requirement. Retain physical and evidence maturity for each candidate.
+Use the same application contract, performance constraints, optimization budget, test boundaries, grid/duty scenario, and service requirement. Retain physical and evidence maturity for each candidate. Include genuinely rare-earth-free families such as ferrite-assisted PMaSynRM, SynRM, induction and wound-field architectures; do not require nonzero rare-earth recovery on a design that explicitly contains none.
 
 Report kg CO2e / shaft MWh; MJ primary energy / shaft MWh; virgin Nd, Pr, Dy, Tb g / shaft MWh; total virgin registered critical material g / shaft MWh; recovery yield by element and route; repair/remanufacture yield, disassembly time, and downtime when measured; and break-even surfaces over grid carbon intensity, duty cycle, lifetime, and feedstock provenance.
 
