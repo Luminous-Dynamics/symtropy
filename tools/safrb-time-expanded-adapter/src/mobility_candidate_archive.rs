@@ -186,7 +186,9 @@ impl VerifiedMobilityCandidateArchive {
                     .insert(receipt.plan_sha256.clone(), receipt)
                     .is_some()
                 {
-                    return Err("multiple supplied reports verify to the same candidate plan".to_string());
+                    return Err(
+                        "multiple supplied reports verify to the same candidate plan".to_string(),
+                    );
                 }
             }
         }
@@ -198,12 +200,23 @@ impl VerifiedMobilityCandidateArchive {
             }
             let verified = verified_by_plan
                 .get(&archived.plan_sha256)
-                .ok_or_else(|| "archive entry has no independently verified source report".to_string())?;
-            verify_mobility_candidate_receipt(instance, reports.iter().find(|report| {
-                report_digest(report).ok().as_deref() == Some(archived.report_sha256.as_str())
-            }).ok_or_else(|| "archive report digest is absent from supplied reports".to_string())?, archived)?;
+                .ok_or_else(|| {
+                    "archive entry has no independently verified source report".to_string()
+                })?;
+            let source_report = reports
+                .iter()
+                .find(|report| {
+                    report_digest(report).ok().as_deref()
+                        == Some(archived.report_sha256.as_str())
+                })
+                .ok_or_else(|| {
+                    "archive report digest is absent from supplied reports".to_string()
+                })?;
+            verify_mobility_candidate_receipt(instance, source_report, archived)?;
             if verified != archived {
-                return Err("archive entry differs from its independently verified receipt".to_string());
+                return Err(
+                    "archive entry differs from its independently verified receipt".to_string(),
+                );
             }
         }
         Ok(())
@@ -266,10 +279,7 @@ mod tests {
         );
         assert_eq!(receipt.case_id, instance.case_id);
         assert_eq!(receipt.instance_sha256, mobility_instance_digest(&instance).unwrap());
-        assert_eq!(
-            receipt.plan_sha256,
-            report.plan_sha256.clone().unwrap()
-        );
+        assert_eq!(receipt.plan_sha256, report.plan_sha256.clone().unwrap());
         assert_eq!(receipt.verifier_profile, MOBILITY_CANDIDATE_VERIFIER_PROFILE);
         assert!(receipt.claim_ceiling.contains("synthetic physical-mobility model only"));
     }
@@ -373,6 +383,7 @@ mod tests {
             serde_json::from_slice(&bytes).unwrap();
         restored.verify(&instance, std::slice::from_ref(&report)).unwrap();
     }
+
     #[test]
     fn portable_candidate_schemas_are_version_bound_and_strict() {
         let receipt_schema: serde_json::Value = serde_json::from_str(include_str!(
@@ -401,5 +412,4 @@ mod tests {
             serde_json::Value::Bool(false)
         );
     }
-
 }
