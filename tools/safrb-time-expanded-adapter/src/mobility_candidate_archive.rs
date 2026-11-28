@@ -52,6 +52,8 @@ pub struct VerifiedMobilityCandidateArchive {
     pub claim_ceiling: String,
 }
 
+/// Hashes the deterministic Serde JSON serialization used by this verifier profile.
+/// This is not a digest of arbitrary original input bytes or a detached signature.
 fn report_digest(report: &MobilityReport) -> Result<String, String> {
     let bytes = serde_json::to_vec(report)
         .map_err(|error| format!("could not encode mobility report: {error}"))?;
