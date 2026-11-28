@@ -35,6 +35,9 @@ pub struct MissionIdentity {
     pub vehicle_id: String,
     pub variant_id: String,
     pub body_id: String,
+    pub battery_pack_id: String,
+    pub software_revision: String,
+    pub tyre_configuration_id: String,
     pub configuration_sha256: String,
     pub route_manifest_sha256: String,
 }
@@ -46,6 +49,7 @@ pub struct BatteryEnvelope {
     pub usable_factor_bps: u16,
     pub departure_soc_bps: u16,
     pub reserve_soc_bps: u16,
+    pub evidence_tier: EvidenceTier,
     pub evidence_ref: String,
 }
 
@@ -125,6 +129,7 @@ pub struct PointLoad {
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct PayloadSegment {
+    pub sequence_index: u32,
     pub segment_id: String,
     pub distance_m: u64,
     pub cargo_payload_mass_g: u64,
@@ -141,6 +146,8 @@ pub struct MissionOutcomes {
     pub cancelled: u64,
     pub unserved: u64,
     pub unresolved: u64,
+    pub evidence_tier: EvidenceTier,
+    pub evidence_ref: String,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -152,6 +159,8 @@ pub struct MissionCosts {
     pub scope: String,
     pub mission_cohort_id: String,
     pub total_cost_cents: u64,
+    pub evidence_tier: EvidenceTier,
+    pub evidence_ref: String,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
@@ -199,6 +208,8 @@ pub struct EnergyChannelResult {
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct EnergyReport {
+    pub battery_evidence_tier: EvidenceTier,
+    pub battery_evidence_ref: String,
     pub status: Feasibility,
     pub available_trip_energy_wh: u64,
     pub required_upper_bound_wh: u64,
@@ -210,6 +221,7 @@ pub struct EnergyReport {
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct PayloadSegmentResult {
+    pub sequence_index: u32,
     pub segment_id: String,
     pub distance_m: u64,
     pub cargo_payload_mass_g: u64,
@@ -246,6 +258,8 @@ pub struct ServiceReport {
     pub cancelled: u64,
     pub unserved: u64,
     pub unresolved: u64,
+    pub evidence_tier: EvidenceTier,
+    pub evidence_ref: String,
     /// Descriptive cohort rate in parts per million, not a population reliability claim.
     pub on_time_rate_ppm: u32,
 }
@@ -256,6 +270,8 @@ pub struct CostRatio {
     pub currency: String,
     pub scope: String,
     pub total_cost_cents: u64,
+    pub evidence_tier: EvidenceTier,
+    pub evidence_ref: String,
     pub completed_on_time_missions: u64,
     /// Exact ratio: total_cost_cents / completed_on_time_missions.
     /// No floating-point rounding is applied.
@@ -317,6 +333,8 @@ pub fn evaluate_json(raw: &str) -> Result<BenchmarkReport, String> {
             currency: input.costs.currency.clone(),
             scope: input.costs.scope.clone(),
             total_cost_cents: input.costs.total_cost_cents,
+            evidence_tier: input.costs.evidence_tier,
+            evidence_ref: input.costs.evidence_ref.clone(),
             completed_on_time_missions: input.outcomes.completed_on_time,
             cents_per_completed_on_time_mission: format!(
                 "{}/{}",
@@ -363,7 +381,7 @@ fn normalize_input(input: &mut MissionInput) {
     input.mass.loads.sort_by(|left, right| left.id.cmp(&right.id));
     input.energy_channels
         .sort_by_key(|channel| channel.channel);
-    input.route_segments.sort_by(|left, right| left.segment_id.cmp(&right.segment_id));
+    input.route_segments.sort_by_key(|segment| segment.sequence_index);
 }
 
 fn validate_input(input: &MissionInput) -> Result<(), String> {
@@ -376,6 +394,9 @@ fn validate_input(input: &MissionInput) -> Result<(), String> {
     validate_text("vehicle_id", &input.identity.vehicle_id)?;
     validate_text("variant_id", &input.identity.variant_id)?;
     validate_text("body_id", &input.identity.body_id)?;
+    validate_text("battery_pack_id", &input.identity.battery_pack_id)?;
+    validate_text("software_revision", &input.identity.software_revision)?;
+    validate_text("tyre_configuration_id", &input.identity.tyre_configuration_id)?;
     validate_sha256("configuration_sha256", &input.identity.configuration_sha256)?;
     validate_sha256("route_manifest_sha256", &input.identity.route_manifest_sha256)?;
 
@@ -447,15 +468,33 @@ fn validate_input(input: &MissionInput) -> Result<(), String> {
         return Err("at least one route segment is required to calculate payload tonne-km".to_string());
     }
     let mut segment_ids = BTreeSet::new();
+    let mut sequence_indices = BTreeSet::new();
     for segment in &input.route_segments {
         validate_text("route segment id", &segment.segment_id)?;
         validate_text("route segment evidence_ref", &segment.evidence_ref)?;
         if !segment_ids.insert(segment.segment_id.as_str()) {
             return Err(format!("duplicate route segment id: {}", segment.segment_id));
         }
+        if !sequence_indices.insert(segment.sequence_index) {
+            return Err(format!("duplicate route sequence_index: {}", segment.sequence_index));
+        }
         if segment.distance_m == 0 {
             return Err(format!("route segment {} distance_m must be positive", segment.segment_id));
         }
+    }
+    for (expected, actual) in sequence_indices.iter().enumerate() {
+        if *actual as usize != expected {
+            return Err("route sequence_index values must be contiguous from zero".to_string());
+        }
+    }
+    let initial_cargo_mass_g = mass.loads.iter()
+        .filter(|load| load.kind == LoadKind::CargoPayload)
+        .try_fold(0_u64, |sum, load| sum.checked_add(load.mass_g))
+        .ok_or_else(|| "initial cargo payload mass overflow".to_string())?;
+    let first_segment = input.route_segments.first()
+        .ok_or_else(|| "at least one route segment is required".to_string())?;
+    if first_segment.cargo_payload_mass_g != initial_cargo_mass_g {
+        return Err("first route segment cargo mass must equal the mass-model initial cargo payload".to_string());
     }
 
     let mut seen_channels = BTreeSet::new();
@@ -472,6 +511,7 @@ fn validate_input(input: &MissionInput) -> Result<(), String> {
     }
 
     let outcomes = &input.outcomes;
+    validate_text("outcome evidence_ref", &outcomes.evidence_ref)?;
     if outcomes.committed == 0 {
         return Err("outcomes.committed must be positive".to_string());
     }
@@ -492,6 +532,7 @@ fn validate_input(input: &MissionInput) -> Result<(), String> {
         return Err("currency must be a three-letter uppercase code (e.g. ZAR)".to_string());
     }
     validate_text("cost scope", &input.costs.scope)?;
+    validate_text("cost evidence_ref", &input.costs.evidence_ref)?;
     if input.costs.mission_cohort_id != input.identity.mission_cohort_id {
         return Err("cost mission_cohort_id must match the evaluated cohort".to_string());
     }
@@ -639,6 +680,8 @@ fn evaluate_energy(
     }
     let feasible = required <= available_trip_energy_wh;
     Ok(EnergyReport {
+        battery_evidence_tier: battery.evidence_tier,
+        battery_evidence_ref: battery.evidence_ref.clone(),
         status: if feasible {
             Feasibility::Feasible
         } else {
@@ -681,6 +724,7 @@ fn evaluate_payload_work(
             every_segment_within_gvm_payload_capacity = false;
         }
         segment_results.push(PayloadSegmentResult {
+            sequence_index: segment.sequence_index,
             segment_id: segment.segment_id.clone(),
             distance_m: segment.distance_m,
             cargo_payload_mass_g: segment.cargo_payload_mass_g,
@@ -731,6 +775,8 @@ fn evaluate_service(outcomes: &MissionOutcomes) -> Result<ServiceReport, String>
         cancelled: outcomes.cancelled,
         unserved: outcomes.unserved,
         unresolved: outcomes.unresolved,
+        evidence_tier: outcomes.evidence_tier,
+        evidence_ref: outcomes.evidence_ref.clone(),
         on_time_rate_ppm: u32::try_from(rate)
             .map_err(|_| "service rate does not fit u32".to_string())?,
     })
@@ -845,6 +891,27 @@ mod tests {
         value["route_segments"][1]["segment_id"] = serde_json::json!("segment-001");
         let input = serde_json::to_string(&value).unwrap();
         assert!(evaluate_json(&input).unwrap_err().contains("duplicate route segment id"));
+    }
+
+    #[test]
+    fn initial_segment_payload_must_match_mass_model() {
+        let mut value = fixture_value();
+        value["route_segments"][0]["cargo_payload_mass_g"] = serde_json::json!(699_999);
+        let input = serde_json::to_string(&value).unwrap();
+        assert!(evaluate_json(&input).unwrap_err().contains("first route segment cargo mass must equal"));
+    }
+
+    #[test]
+    fn route_sequence_indices_must_be_unique_and_contiguous() {
+        let mut value = fixture_value();
+        value["route_segments"][2]["sequence_index"] = serde_json::json!(1);
+        let input = serde_json::to_string(&value).unwrap();
+        assert!(evaluate_json(&input).unwrap_err().contains("duplicate route sequence_index"));
+
+        let mut value = fixture_value();
+        value["route_segments"][2]["sequence_index"] = serde_json::json!(4);
+        let input = serde_json::to_string(&value).unwrap();
+        assert!(evaluate_json(&input).unwrap_err().contains("contiguous from zero"));
     }
 
     #[test]
