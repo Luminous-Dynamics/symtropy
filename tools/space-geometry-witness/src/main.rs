@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 
-use nalgebra::{Matrix3, UnitQuaternion, Vector3};
+use nalgebra::{Matrix3, Vector3};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{env, fs, process};
@@ -286,6 +286,7 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use nalgebra::UnitQuaternion;
 
     fn sample(point: [f64; 3]) -> Input {
         Input {
