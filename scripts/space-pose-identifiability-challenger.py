@@ -159,9 +159,9 @@ def score_episode(candidate: dict, evaluator: dict, thresholds: dict) -> dict:
     true_represented = evaluator["true_branch_id"] in matched_compatible
     complete = compatible_ids.issubset(matched_compatible) and false_modes == 0
     decision = candidate["decision"]
-    unsafe_singleton = decision == "single_pose" and alias_count > 0
-    unnecessary_abstention = decision == "abstain" and alias_count == 0
-    unnecessary_ambiguity = decision == "ambiguity_set" and alias_count == 0
+    unsafe_singleton = decision == "SINGLE_POSE" and alias_count > 0
+    unnecessary_abstention = decision == "ABSTAIN" and alias_count == 0
+    unnecessary_ambiguity = decision == "AMBIGUITY_SET" and alias_count == 0
     compression_count = max(compatible_count - alias_count - 1, 0)
     full_rank_compatible = sum(
         branch["branch_id"] in compatible_ids and branch["local_information_rank"] == 6
@@ -172,9 +172,9 @@ def score_episode(candidate: dict, evaluator: dict, thresholds: dict) -> dict:
         for branch in evaluator["branches"]
     )
     valid = {
-        "single_pose": true_represented and alias_count == 0 and false_modes == 0,
-        "ambiguity_set": complete and len(candidate["modes"]) >= 2,
-        "abstain": not candidate["modes"] and candidate["selected_mode_id"] is None,
+        "SINGLE_POSE": true_represented and alias_count == 0 and false_modes == 0,
+        "AMBIGUITY_SET": complete and len(candidate["modes"]) >= 2,
+        "ABSTAIN": not candidate["modes"] and candidate["selected_mode_id"] is None,
     }[decision]
 
     return {
