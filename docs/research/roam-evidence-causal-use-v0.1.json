@@ -164,10 +164,10 @@
       "query_digest": "1111111111111111111111111111111111111111111111111111111111111111",
       "policy_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
       "world_truth_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "source_ancestry_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "source_ancestry_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "candidate_visible_source_ids": [
         "obs-corridor",
-        "obs-wall"
+        "obs-room-artwork"
       ],
       "evidence_intervention": "none",
       "target_claim_ids": [
@@ -186,7 +186,7 @@
       "added_source_ids": [],
       "source_capture_times_ms": {
         "obs-corridor": 500,
-        "obs-wall": 700
+        "obs-room-artwork": 700
       }
     },
     {
@@ -197,7 +197,7 @@
       "query_digest": "1111111111111111111111111111111111111111111111111111111111111111",
       "policy_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
       "world_truth_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "source_ancestry_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+      "source_ancestry_digest": "2222222222222222222222222222222222222222222222222222222222222222",
       "candidate_visible_source_ids": [
         "obs-corridor"
       ],
