@@ -67,9 +67,10 @@ This is an initial 4D hyperbox/parallelotope qualification slice. It does not es
 
 ```bash
 cargo test --locked -p symtropy-physics --test vvuq_reference -- --nocapture
+cargo bench --locked -p symtropy-physics --bench physics_bench --no-run
 ```
 
-The focused workflow pins the repository Rust toolchain, runs formatting and this integration test on the exact triggering revision, and preserves the test log plus source revision as a CI artifact.
+The Criterion suite now includes a dedicated 4D GJK profile for separated, overlapping, near-tangent and independently rotated OBB pairs. These measurements characterize the cost of the 4D closest-point simplex path; they are **microbenchmarks**, not scene-level throughput claims. Preserve compiler, CPU, build profile, sample count, warm-up, and p50/p95/p99 when publishing results. The focused workflow pins the repository Rust toolchain, formats/tests the exact triggering revision, compiles the benchmark target without executing a potentially long Criterion campaign, and preserves test logs plus source revision as CI artifacts.
 
 ## Industry comparison and next gates
 
