@@ -2,6 +2,8 @@
 """Metadata-only semantic audit for spatial-oracle-ladder-v0.1."""
 from __future__ import annotations
 
+import copy
+import hashlib
 import itertools
 import json
 from pathlib import Path
@@ -45,6 +47,123 @@ if data.get("benchmark_id") != "spatial-oracle-ladder-v0.1" or data.get("issue")
     fail("benchmark identity does not match issue #7977")
 if data.get("status") != "proposed_metadata_only" or data.get("official_spatial_benchmark_score") is not False:
     fail("metadata-only / non-official score boundary changed")
+
+FIXTURE = ROOT / "docs/research/spatial-oracle-ladder/room-oracle-mini-001.fixture.json"
+TRUTH = ROOT / "docs/research/spatial-oracle-ladder/room-oracle-mini-001.evaluator-truth.json"
+FIXTURE_SCHEMA = ROOT / "docs/research/spatial-oracle-ladder/room-oracle-mini-001.schema.json"
+
+
+def canonical_sha256(value: object) -> str:
+    encoded = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+try:
+    fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    truth = json.loads(TRUTH.read_text(encoding="utf-8"))
+    fixture_schema = json.loads(FIXTURE_SCHEMA.read_text(encoding="utf-8"))
+except (OSError, json.JSONDecodeError) as exc:
+    fail(f"cannot read public development fixture/truth/schema: {exc}")
+
+try:
+    Draft202012Validator.check_schema(fixture_schema)
+    fixture_errors = sorted(
+        Draft202012Validator(fixture_schema).iter_errors(fixture),
+        key=lambda error: (list(error.path), error.message),
+    )
+except Exception as exc:
+    fail(f"development fixture JSON Schema validation could not complete: {exc}")
+if fixture_errors:
+    for error in fixture_errors:
+        fail(f"development fixture schema error at {list(error.path)}: {error.message}")
+
+if fixture.get("fixture_id") != "ROOM-ORACLE-MINI-001" or fixture.get("classification") != "public_development_only_not_blind":
+    fail("development fixture identity/classification changed")
+if fixture.get("condition_count") != 16 or len(fixture.get("conditions", [])) != 16:
+    fail("ROOM-ORACLE-MINI-001 must contain exactly 16 conditions")
+if fixture.get("purpose", "").find("no model is executed") < 0:
+    fail("development fixture must state that no model is executed")
+if truth.get("fixture_id") != fixture.get("fixture_id") or truth.get("classification") != "public_development_truth_not_blind":
+    fail("development truth identity/classification does not match")
+if canonical_sha256(truth) != fixture.get("evaluator_truth_sha256"):
+    fail("separate evaluator truth digest mismatch")
+
+cases = fixture["conditions"]
+codes = [case.get("factorial_code") for case in cases]
+if len(set(codes)) != 16 or set(codes) != expected_codes:
+    fail("development fixture is not a complete, unique 2^4 factorial")
+fixed_identity = fixture.get("fixed_episode_identity")
+if not isinstance(fixed_identity, dict):
+    fail("fixed episode identity is missing")
+if canonical_sha256(fixture.get("conditions", [{}])[0].get("candidate_visible_upstream_bundle", {}).get("raw_observations")) != fixed_identity.get("observation_prefix_digest_sha256"):
+    fail("observation prefix digest does not bind the fixed raw observation stream")
+
+case_by_code = {}
+for case in cases:
+    code = case["factorial_code"]
+    if case.get("episode_identity") != fixed_identity:
+        fail(f"{case.get('condition_id')}: fixed task/query/model/prefix/cutoff/budget identity drifted")
+    if case.get("condition_id") != f"ROOM-ORACLE-MINI-001-P{code[0]}F{code[1]}A{code[2]}M{code[3]}":
+        fail(f"{code}: condition ID does not match factorial code")
+    bundle = case.get("candidate_visible_upstream_bundle")
+    if not isinstance(bundle, dict) or set(bundle) != {"raw_observations", "metric_measurements", "frame_transform", "associations"}:
+        fail(f"{code}: unexpected upstream bundle shape")
+    digest = canonical_sha256(bundle)
+    if case.get("upstream_bundle_sha256") != digest or case.get("map_reducer", {}).get("input_bundle_sha256") != digest:
+        fail(f"{code}: canonical upstream bundle digest does not match the reducer input")
+    if case["map_reducer"].get("execution_status") != "NOT_EXECUTED" or case["map_reducer"].get("claims_emitted") != []:
+        fail(f"{code}: development template cannot claim a model/reducer result")
+    if case["map_reducer"].get("implementation_id") != ("reference-map-reducer-v0" if code[3] == "1" else "candidate-map-reducer-v0"):
+        fail(f"{code}: M intervention must change only the map reducer identity")
+    obs_ids = {row["observation_id"] for row in bundle["raw_observations"]}
+    if obs_ids != set(fixed_identity["observation_ids"]):
+        fail(f"{code}: source observation identities changed")
+    if any(row["capture_time_ms"] > fixed_identity["decision_cutoff_ms"] for row in bundle["raw_observations"]):
+        fail(f"{code}: future observation crossed the decision cutoff")
+    if any(row["source_observation_id"] not in obs_ids for row in bundle["metric_measurements"]):
+        fail(f"{code}: measurement references an unknown source observation")
+    if any(not row["candidate_entity_id"].startswith("hyp-") for row in bundle["associations"]):
+        fail(f"{code}: association leaks a non-candidate-local identity")
+    transform = bundle["frame_transform"]
+    if transform.get("direction") != "T_parent_from_child" or transform.get("parent_frame_id") != "world-local" or transform.get("child_frame_id") != "camera-local":
+        fail(f"{code}: transform direction/endpoints are not explicit")
+    candidate_dump = json.dumps(bundle, sort_keys=True)
+    if "world-object-" in candidate_dump or "answer_label" in candidate_dump or "evaluator_partition" in candidate_dump:
+        fail(f"{code}: hidden evaluator identity or answer metadata leaked into candidate bundle")
+    case_by_code[code] = case
+
+def without_axis(bundle: dict, axis: str) -> dict:
+    clone = copy.deepcopy(bundle)
+    field = {"P": "metric_measurements", "F": "frame_transform", "A": "associations"}[axis]
+    clone.pop(field)
+    return clone
+
+for axis in ("P", "F", "A"):
+    other_axes = [item for item in "PFA" if item != axis] + ["M"]
+    for values in itertools.product("01", repeat=3):
+        held = dict(zip(other_axes, values))
+        zero = {**held, axis: "0"}
+        one = {**held, axis: "1"}
+        code0 = "".join(zero.get(key, "0") for key in "PFAM")
+        code1 = "".join(one.get(key, "0") for key in "PFAM")
+        left = case_by_code[code0]["candidate_visible_upstream_bundle"]
+        right = case_by_code[code1]["candidate_visible_upstream_bundle"]
+        if canonical_sha256(without_axis(left, axis)) != canonical_sha256(without_axis(right, axis)):
+            fail(f"{axis}: intervention changed non-target upstream fields for {code0}/{code1}")
+        field = {"P": "metric_measurements", "F": "frame_transform", "A": "associations"}[axis]
+        if canonical_sha256(left[field]) == canonical_sha256(right[field]):
+            fail(f"{axis}: intended intervention did not change its declared field for {code0}/{code1}")
+
+# Map reducer contrast: each native/reference pair must consume the exact same P/F/A bundle.
+for p, f, a in itertools.product("01", repeat=3):
+    native = case_by_code[f"{p}{f}{a}0"]
+    reference = case_by_code[f"{p}{f}{a}1"]
+    if native["candidate_visible_upstream_bundle"] != reference["candidate_visible_upstream_bundle"]:
+        fail(f"M: reducer contrast changes its upstream evidence bundle for P/F/A={p}{f}{a}")
+    if native["upstream_bundle_sha256"] != reference["upstream_bundle_sha256"]:
+        fail(f"M: reducer contrast has different upstream digests for P/F/A={p}{f}{a}")
+    if native["map_reducer"]["implementation_id"] == reference["map_reducer"]["implementation_id"]:
+        fail(f"M: reducer implementation did not change for P/F/A={p}{f}{a}")
 
 axes = data.get("axes")
 axis_order = ["P", "F", "A", "M"]
@@ -161,4 +280,4 @@ for field in ("metadata_integrity_qualified", "synthetic_fixture_rendered", "can
 if state.get("manifest_created") is not True:
     fail("manifest_created must be true")
 
-print("OK: 2^4 P/F/A/M condition templates, native/oracle lane separation, fixed paired identities, candidate leakage boundary, scorecard and rights/runtime claim ceiling.")
+print("OK: 2^4 P/F/A/M metadata; 16-case public fixture; truth digest; P/F/A single-axis contrasts; M same-bundle reducer contrasts; candidate leakage/cutoff; target safeguards; rights/runtime claim ceiling.")
