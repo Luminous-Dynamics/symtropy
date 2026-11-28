@@ -125,3 +125,11 @@ The next implementation slices should be separate:
 - Use separate public development and held-out qualification sets.
 - Never convert missing evidence into a pass.
 - Do not claim SOTA until a same-task, same-hardware, same-configuration comparison is independently reproducible.
+
+
+## 8. External references
+
+- [ManiSkill3, Robotics: Science and Systems 2025](https://www.roboticsproceedings.org/rss21/p021.pdf) — GPU-parallelized contact-rich robotics simulation; relevant to task throughput and manipulation workloads.
+- [ManiSkill performance benchmarking methodology](https://maniskill.readthedocs.io/en/latest/user_guide/additional_resources/performance_benchmarking.html) — emphasizes workload and hardware dependence in simulator comparisons.
+- [NIST 2026 UQ / metrology harmonization report](https://www.nist.gov/publications/methods-uncertainty-quantification-computational-modeling-and-simulation-harmonizing) — risk-scaled model credibility and uncertainty assessment.
+- [ASME V&V standards overview](https://www.asme.org/codes-standards/find-codes-standards) — standards catalogue; select the applicable V&V standard for the specific model class and engineering decision rather than claiming generic compliance.
