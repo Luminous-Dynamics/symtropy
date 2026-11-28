@@ -66,6 +66,7 @@ Each candidate report includes:
 - every contiguous feasible payload interval;
 - maximum feasible payload on the requested grid;
 - the exact static axle/GVM report at that maximum;
+- static mass/axle report for every route segment's derived payload state, with fractional grams rounded upward for the hard-constraint check;
 - candidate-supplied battery energy result and surplus/shortfall;
 - exact payload tonne-km rational;
 - exact battery-terminal Wh per payload tonne-km rational;
@@ -110,6 +111,7 @@ The original single-configuration mission CLI remains available separately.
 - known-answer synthetic candidate frontier;
 - exact 100 candidate/load/channel/route order permutations;
 - bounded feasible interval with a rear-overhang payload centroid (guards against monotonic-search assumptions);
+- segment-state negative control where maximum payload passes but a lower/empty route leg fails an axle limit;
 - missing/duplicate energy channels;
 - unknown-field rejection;
 - payload grid divisibility and resource caps;
@@ -131,7 +133,7 @@ This version does not compute:
 - supplier cost, TCO or manufacturing feasibility;
 - homologation, LOA or field-test outcomes.
 
-Static mass checks use the existing longitudinal point-load model only. Candidate fixed loads and their longitudinal positions are caller-supplied. The model does not prove the candidate's mass ledger is complete. The route profile uses maximum payload fractions and does not independently recheck each segment's changing axle distribution or wheel loads.
+Static mass checks use the existing longitudinal point-load model only. Candidate fixed loads and their longitudinal positions are caller-supplied. The model does not prove the candidate's mass ledger is complete. The route profile uses maximum-payload fractions and rechecks static longitudinal two-axle mass/axle feasibility at each segment's derived payload mass using one caller-supplied cargo centroid. It does not model segment-specific cargo centroid changes, cargo lateral/vertical distribution, individual wheel/tyre loads or dynamic transitions. A maximum payload point may be feasible while a lighter segment state is not; the mission-level combined disposition therefore fails when any route payload state fails.
 
 A later engineering gate must combine instrumented mass/CG data, individual wheel scales, structural and suspension analysis, braking/handling qualification, body-interface validation and the applicable South African approval pathway. Do not interpret a feasible result as a safe, road-legal, physically feasible or production-ready design.
 
