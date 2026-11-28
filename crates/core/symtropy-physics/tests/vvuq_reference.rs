@@ -593,8 +593,6 @@ fn transformed_obb_classification_is_invariant_under_common_rigid_motion() {
     println!("OBB metamorphic seed: common rigid-motion cases={CASES}, mismatches=0");
 }
 
-
-
 fn dot4(a: [f64; 4], b: [f64; 4]) -> f64 {
     a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]
 }
@@ -609,26 +607,10 @@ fn det3(matrix: [[f64; 3]; 3]) -> f64 {
 /// all three input vectors; it is the 4D analogue of the 3D vector cross product.
 fn cross4(a: [f64; 4], b: [f64; 4], c: [f64; 4]) -> [f64; 4] {
     [
-        det3([
-            [a[1], b[1], c[1]],
-            [a[2], b[2], c[2]],
-            [a[3], b[3], c[3]],
-        ]),
-        -det3([
-            [a[0], b[0], c[0]],
-            [a[2], b[2], c[2]],
-            [a[3], b[3], c[3]],
-        ]),
-        det3([
-            [a[0], b[0], c[0]],
-            [a[1], b[1], c[1]],
-            [a[3], b[3], c[3]],
-        ]),
-        -det3([
-            [a[0], b[0], c[0]],
-            [a[1], b[1], c[1]],
-            [a[2], b[2], c[2]],
-        ]),
+        det3([[a[1], b[1], c[1]], [a[2], b[2], c[2]], [a[3], b[3], c[3]]]),
+        -det3([[a[0], b[0], c[0]], [a[2], b[2], c[2]], [a[3], b[3], c[3]]]),
+        det3([[a[0], b[0], c[0]], [a[1], b[1], c[1]], [a[3], b[3], c[3]]]),
+        -det3([[a[0], b[0], c[0]], [a[1], b[1], c[1]], [a[2], b[2], c[2]]]),
     ]
 }
 
@@ -668,8 +650,7 @@ fn obb_sat_4d_reference(
     let axes_a = axes_4d(rotation_a);
     let axes_b = axes_4d(rotation_b);
     let generators = [
-        axes_a[0], axes_a[1], axes_a[2], axes_a[3],
-        axes_b[0], axes_b[1], axes_b[2], axes_b[3],
+        axes_a[0], axes_a[1], axes_a[2], axes_a[3], axes_b[0], axes_b[1], axes_b[2], axes_b[3],
     ];
     let delta = [
         center_b[0] - center_a[0],
@@ -706,11 +687,7 @@ fn obb_sat_4d_reference(
     (true, axes_tested)
 }
 
-fn transform_point_4d(
-    rotation: &Rotor<4>,
-    point: [f64; 4],
-    translation: [f64; 4],
-) -> [f64; 4] {
+fn transform_point_4d(rotation: &Rotor<4>, point: [f64; 4], translation: [f64; 4]) -> [f64; 4] {
     let rotated = rotation.rotate_vector(&SVector::from(point));
     [
         rotated[0] + translation[0],
@@ -810,10 +787,12 @@ fn transformed_obb_4d_gjk_matches_independent_56_candidate_sat() {
             sample_range(&mut state, -0.45, 0.45),
         ];
 
-        let (expected, axes_tested) = obb_sat_4d_reference(
-            center_a, half_a, &rotation_a, center_b, half_b, &rotation_b,
+        let (expected, axes_tested) =
+            obb_sat_4d_reference(center_a, half_a, &rotation_a, center_b, half_b, &rotation_b);
+        assert_eq!(
+            axes_tested, 56,
+            "generic 4D case must exercise all 56 SAT axes"
         );
-        assert_eq!(axes_tested, 56, "generic 4D case must exercise all 56 SAT axes");
         total_axes_tested += axes_tested;
 
         let observed = gjk::intersects_transformed(
@@ -888,8 +867,7 @@ fn transformed_obb_4d_classification_is_invariant_under_common_rigid_motion() {
             sample_range(&mut state, -0.7, 0.7),
             sample_range(&mut state, -0.45, 0.45),
         ];
-        let global_rotation =
-            rotor_4d(std::array::from_fn(|_| sample_range(&mut state, -PI, PI)));
+        let global_rotation = rotor_4d(std::array::from_fn(|_| sample_range(&mut state, -PI, PI)));
         let translation = [
             sample_range(&mut state, -10.0, 10.0),
             sample_range(&mut state, -10.0, 10.0),
@@ -897,9 +875,8 @@ fn transformed_obb_4d_classification_is_invariant_under_common_rigid_motion() {
             sample_range(&mut state, -10.0, 10.0),
         ];
 
-        let (base_expected, base_axes) = obb_sat_4d_reference(
-            center_a, half_a, &rotation_a, center_b, half_b, &rotation_b,
-        );
+        let (base_expected, base_axes) =
+            obb_sat_4d_reference(center_a, half_a, &rotation_a, center_b, half_b, &rotation_b);
         assert_eq!(base_axes, 56);
         let base_observed = gjk::intersects_transformed(
             &shape_a,
@@ -920,12 +897,7 @@ fn transformed_obb_4d_classification_is_invariant_under_common_rigid_motion() {
         let moved_rotation_a = global_rotation.compose(&rotation_a);
         let moved_rotation_b = global_rotation.compose(&rotation_b);
         let (moved_expected, moved_axes) = obb_sat_4d_reference(
-            moved_center_a,
-            half_a,
-            &moved_rotation_a,
-            moved_center_b,
-            half_b,
-            &moved_rotation_b,
+            moved_center_a, half_a, &moved_rotation_a, moved_center_b, half_b, &moved_rotation_b,
         );
         assert_eq!(moved_axes, 56);
 
