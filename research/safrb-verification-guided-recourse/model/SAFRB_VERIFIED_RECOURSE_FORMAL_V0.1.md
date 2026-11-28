@@ -43,7 +43,7 @@ Likewise, the symbolic candidate digest and verifier-receipt digest stand for th
 6. No-good entries from an old scope remain historical evidence but do not apply to a new scope. Scope B therefore re-evaluates the authority-bad candidate rather than inheriting Scope A's old decision.
 7. The current incumbent is the highest-quality candidate that has independently passed every gate in the current scope. A later rejected, indeterminate, unsupported or timed-out candidate cannot replace it.
 8. A scope change invalidates the current incumbent pointer while retaining historical evaluations. Revalidation is required before old evidence can support a new current decision.
-9. Authority denial and physical route availability are disjoint state variables. An authority failure cannot create a physical closure.
+9. Authority denial and physical route availability are disjoint state variables. An authority failure cannot create a physical closure. In the real decision adapter, an authority-scoped no-good must bind the exact principal, action, resource, purpose, jurisdiction and time interval; it is an eligibility restriction on that exact decision, never a physical capacity or route constraint.
 
 The formal model uses an ordered candidate stream and scalar quality solely to keep this safety model finite. Real SAFRB results must retain the separate, non-compensatory service vector, tail-risk and complete-episode accounting, and the matched benchmark protocol. No scalar objective can compensate for a hard-gate failure.
 
