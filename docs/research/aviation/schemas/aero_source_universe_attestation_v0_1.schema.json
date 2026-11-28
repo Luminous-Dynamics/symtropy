@@ -300,7 +300,11 @@
             "owner_only_count",
             "observer_only_count",
             "receiver_first_seen_at_unix_ms",
-            "receipt_sha256"
+            "receipt_sha256",
+            "query_commitment_sha256",
+            "projection_profile_sha256",
+            "exclusion_policy_sha256",
+            "page_manifest_sha256"
           ],
           "properties": {
             "status": {
@@ -339,6 +343,18 @@
               "minimum": 0
             },
             "receipt_sha256": {
+              "$ref": "#/$defs/sha"
+            },
+            "query_commitment_sha256": {
+              "$ref": "#/$defs/sha"
+            },
+            "projection_profile_sha256": {
+              "$ref": "#/$defs/sha"
+            },
+            "exclusion_policy_sha256": {
+              "$ref": "#/$defs/sha"
+            },
+            "page_manifest_sha256": {
               "$ref": "#/$defs/sha"
             }
           }
