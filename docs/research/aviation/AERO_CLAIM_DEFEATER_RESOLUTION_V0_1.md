@@ -38,6 +38,8 @@ Each receipt binds:
 
 The derived obligation set is recomputed from the typed claim specification. A caller cannot omit an assumption/exclusion or introduce a new defeater that is not in the registered profile.
 
+For `RESOLVED_WITH_EVIDENCE`, every supporting reference is also resolved through the same source-bound evidence adapter and the exact owner evidence cut. The reference must exist in the cut and its per-record receipt must bind the owner, producer, claim, subject, configuration, record digest, integrity, producer authority, first-seen time, evidence effectivity and authority effectivity. The record must be admitted, active, fresh, dependency-complete and eligible under its declared coverage. Unknown references are rejected; unverified/late sources remain unverified; stale or incomplete sources cannot be presented as a resolved defeater. This establishes the source-binding chain, not the physical truth or sufficiency of the referenced artifact.
+
 ## 4. Non-compensatory and authority boundary
 
 The current registered v0.1 requirement profile explicitly classifies assumption/exclusion defeaters as advisory/nonblocking. This adapter preserves that policy; it does not upgrade their severity, downgrade a different hard gate, mutate the assurance state, or replace ClaimGate.
@@ -63,7 +65,7 @@ Rust tests cover:
 - authority-role substitution rejection;
 - receipt-order permutation invariance.
 
-The source code also exposes canonical support-evidence and defeater-manifest digest functions. Future CI oracle work should independently reconstruct these commitments and add a fixture for each review state.
+The source code also exposes canonical support-evidence and defeater-manifest digest functions. The CI-only oracle independently checks that every resolved support reference exists in the owner cut and has a scoped, effective source receipt. Mutation controls cover unknown source references and unqualified source-owner receipts.
 
 ## 6. Non-claims
 
