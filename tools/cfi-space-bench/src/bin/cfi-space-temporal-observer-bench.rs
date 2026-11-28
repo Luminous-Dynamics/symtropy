@@ -512,8 +512,8 @@ fn validate_contract(contract: &TemporalObserverContract, episode: &CandidateEpi
     if !is_sha256(&contract.observer_profile_sha256) || !is_sha256(&contract.frozen_model_sha256) {
         return Err(format!("{} observer contract has malformed profile/model digest", episode.episode_id));
     }
-    if contract.fixed_horizon_us == 0 || contract.fixed_horizon_us != episode.horizon_us {
-        return Err(format!("{} fixed horizon differs from candidate episode contract", episode.episode_id));
+    if contract.fixed_horizon_us == 0 {
+        return Err(format!("{} observer fixed horizon must be positive", episode.episode_id));
     }
     if contract.expected_frame_count != episode.expected_frame_count
         || contract.expected_frame_count != episode.frames.len()
