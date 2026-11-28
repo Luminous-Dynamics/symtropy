@@ -170,6 +170,7 @@ struct ProposalScore {
     weighted_mean_net_evsi_q32_milliunits: i64,
     lower_tail_cvar_5pct_net_evsi_q32_milliunits: i64,
     negative_net_scenario_count: usize,
+    negative_net_scenario_weight_ppm: u32,
     worst_case_independent_net_evsi_q32_milliunits: i64,
     scenario_receipts: Vec<ScenarioReceipt>,
 }
@@ -194,19 +195,6 @@ struct Calculation {
     baseline_action_id: String,
     gross_evsi_q32: u64,
     action_change_outcome_count: usize,
-}
-
-#[derive(Debug)]
-struct ScenarioProposal<'a> {
-    scenario: &'a Scenario,
-    model: &'a ProposalModel,
-    feasible: bool,
-    reasons: Vec<String>,
-    independent: bool,
-    calculation: Calculation,
-    decision_cost_q32: u64,
-    net_q32: i64,
-    independent_net_q32: i64,
 }
 
 #[derive(Debug)]
@@ -259,13 +247,6 @@ fn mean_i64(values: &[i64]) -> Option<i64> {
     i64::try_from(result).ok()
 }
 
-fn mean_u64(values: &[u64]) -> Option<u64> {
-    if values.is_empty() {
-        return None;
-    }
-    let sum: u128 = values.iter().map(|value| u128::from(*value)).sum();
-    u64::try_from((sum + values.len() as u128 / 2) / values.len() as u128).ok()
-}
 
 fn weighted_mean_i64(rows: &[(i64, u32)]) -> Result<i64, String> {
     let numerator = rows.iter().try_fold(0i128, |sum, (value, weight)| {
@@ -596,6 +577,7 @@ fn evaluate_episode(candidate: &CandidateEpisode, evaluator: &EvaluatorEpisode) 
         let mut worst_latency = 0u64;
         let mut worst_energy = 0u64;
         let mut negative_net_count = 0usize;
+        let mut negative_net_weight_ppm = 0u32;
 
         for scenario in &evaluator.scenarios {
             let model = scenario.proposals.iter()
@@ -635,6 +617,9 @@ fn evaluate_episode(candidate: &CandidateEpisode, evaluator: &EvaluatorEpisode) 
             weight_net.push((net, scenario.scenario_weight_ppm));
             if net < 0 {
                 negative_net_count += 1;
+                negative_net_weight_ppm = negative_net_weight_ppm
+                    .checked_add(scenario.scenario_weight_ppm)
+                    .ok_or_else(|| "negative-net scenario weight overflow".to_string())?;
             }
             receipts.push(ScenarioReceipt {
                 scenario_id: scenario.scenario_id.clone(),
@@ -670,6 +655,7 @@ fn evaluate_episode(candidate: &CandidateEpisode, evaluator: &EvaluatorEpisode) 
             weighted_mean_net_evsi_q32_milliunits: weighted_net,
             lower_tail_cvar_5pct_net_evsi_q32_milliunits: cvar,
             negative_net_scenario_count: negative_net_count,
+            negative_net_scenario_weight_ppm: negative_net_weight_ppm,
             worst_case_independent_net_evsi_q32_milliunits: worst_independent_net,
             scenario_receipts: receipts,
         });
