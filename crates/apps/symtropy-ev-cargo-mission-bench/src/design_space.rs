@@ -769,6 +769,7 @@ mod tests {
     #[test]
     fn synthetic_package_tournament_has_known_frontier_and_claim_ceiling() {
         let report = evaluate_design_space_json(FIXTURE).expect("valid synthetic design space");
+        assert_eq!(report.payload_profile_basis, PayloadProfileBasis::CandidateRelative);
         let by_id = |id: &str| report.candidate_reports.iter()
             .find(|candidate| candidate.candidate_id == id)
             .expect("candidate exists");
@@ -853,6 +854,20 @@ mod tests {
             let second = evaluate_design_space_json(&serde_json::to_string(&value).unwrap()).unwrap();
             assert_eq!(first.input_sha256, second.input_sha256, "permutation {shift}");
             assert_eq!(first.report_sha256, second.report_sha256, "permutation {shift}");
+        }
+
+        let fixed_first = evaluate_design_space_json(FIXED_MISSION_FIXTURE).unwrap();
+        for shift in 0..100 {
+            let mut value: Value = serde_json::from_str(FIXED_MISSION_FIXTURE).unwrap();
+            value["candidates"].as_array_mut().unwrap().rotate_left(shift % 4);
+            for candidate in value["candidates"].as_array_mut().unwrap() {
+                candidate["mass"]["fixed_loads"].as_array_mut().unwrap().reverse();
+                candidate["energy_channels"].as_array_mut().unwrap().reverse();
+            }
+            value["route_profile"].as_array_mut().unwrap().reverse();
+            let second = evaluate_design_space_json(&serde_json::to_string(&value).unwrap()).unwrap();
+            assert_eq!(fixed_first.input_sha256, second.input_sha256, "fixed-mission permutation {shift}");
+            assert_eq!(fixed_first.report_sha256, second.report_sha256, "fixed-mission permutation {shift}");
         }
     }
 
