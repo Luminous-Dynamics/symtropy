@@ -83,5 +83,16 @@ jobs:
                   raise SystemExit(f"truth custody flag missing: {pair['pair_id']}")
           if not any(case["negative_control"] for case in matrix["cases"]):
               raise SystemExit("at least one negative control is required")
-          print("OK: 24 exact-head cases, 12 complete pairs, task/lane custody and negative-control coverage.")
+          required_strata = {
+              "shadow_direction", "shadow_length", "shadow_contour",
+              "light_azimuth", "light_height", "light_change_propagation",
+              "object_rotation_attribution", "camera_viewpoint_attribution",
+          }
+          covered_strata = {
+              name for case in matrix["cases"] for name in case["scoring_strata"]
+          }
+          missing_strata = required_strata - covered_strata
+          if missing_strata:
+              raise SystemExit(f"missing SpatialCast scoring strata: {sorted(missing_strata)}")
+          print("OK: 24 exact-head cases, 12 complete pairs, truth custody, negative controls and eight score strata.")
           PY
