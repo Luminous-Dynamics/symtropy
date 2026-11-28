@@ -124,7 +124,7 @@ Known-answer expectations:
 
 These are synthetic arithmetic tests only. They are not derived from CAD, teardown, OEM vehicle or prototype measurements, and the candidate-relative fixture is not a matched competitor mission.
 
-A second test constructs a fixed-mission profile with 1,100 kg, 550 kg and 0 kg payload states. All candidates receive those exact masses, and the common payload work is 15.4 tonne-km. The 3,150 kg candidate fails the fixed 1,100 kg route leg even though its independently calculated maximum payload is 900 kg. This is a synthetic control demonstrating the difference between a capacity frontier and a matched mission.
+A fixed-mission test constructs a route with 1,100 kg, 550 kg and 0 kg payload states. All candidates receive those exact masses, and the common payload work is 15.4 tonne-km. The 3,150 kg candidate fails the fixed 1,100 kg route leg even though its independently calculated maximum payload is 900 kg. A second test makes the capacity-search interval infeasible while declaring a much smaller fixed mission; the route mission remains feasible and the separate capacity frontier remains unavailable. These synthetic controls demonstrate that capacity screening and customer-mission qualification are distinct outcomes.
 
 ## 8. Execution
 
@@ -141,6 +141,7 @@ The original single-configuration mission CLI remains available separately.
 
 - known-answer candidate-relative capacity frontier;
 - fixed-mission test with identical absolute payload sequence and work numerator across candidates;
+- fixed-mission feasibility independent of capacity-search bounds, with unavailable capacity frontier kept separate;
 - rejection of basis/field mismatches and all-zero fixed-mission work;
 - 100 candidate/load/channel/route order permutations;
 - non-monotonic rear-overhang payload interval;
