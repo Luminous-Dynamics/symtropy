@@ -763,3 +763,23 @@ mod tests {
         assert!(result.summary.element_recovery_yields.iter().all(|item| !item.applicable && item.recovery_yield.is_none()));
     }
 }
+
+    #[test] fn rare_earth_free_topology_is_compared_without_fake_recovery_penalty() {
+        let baseline = candidate("NDFEB", 100.0, 500.0, 100.0);
+        let mut alternative = candidate("FERRITE-SYNRM", 100.0, 500.0, 0.0);
+        for flow in &mut alternative.material_flows {
+            flow.mass_g = Interval::new(0.0, 0.0);
+            flow.provenance_record_id = None;
+        }
+        for event in &mut alternative.recovery_events {
+            event.input_mass_g = Interval::new(0.0, 0.0);
+            event.recovered_mass_g = Interval::new(0.0, 0.0);
+        }
+        let result = compare_candidates(&spec(), &baseline, &alternative);
+        assert_eq!(result.decision, ComparisonDecision::CandidateDominates);
+        assert!(result.candidate_better_dimensions.contains(
+            &"total_virgin_critical_material_g_per_mwh".to_string()
+        ));
+        assert!(!result.unresolved_dimensions.iter().any(|name| name.contains("recovery")));
+    }
+}
