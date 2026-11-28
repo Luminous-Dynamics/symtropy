@@ -1,4 +1,4 @@
-> **Superseded:** This v0.1 candidate-relative-only contract is retained for history. The current evaluator and input contract are v0.2, which explicitly separates candidate-relative capacity screening from fixed absolute payload missions. See [EV_LC02_DESIGN_SPACE_FRONTIER_V0_2.md](EV_LC02_DESIGN_SPACE_FRONTIER_V0_2.md) and [ev-design-space-v0.2.schema.json](../../schemas/ev-design-space-v0.2.schema.json).
+> **Superseded:** v0.3 adds candidate-specific cargo-bay intervals, per-segment cargo placements, exact integer largest-remainder allocation and distribution digests, while retaining v0.2 legacy single-centroid input compatibility. See [EV_LC02_DESIGN_SPACE_FRONTIER_V0_3.md](EV_LC02_DESIGN_SPACE_FRONTIER_V0_3.md) and [ev-design-space-v0.3.schema.json](../../schemas/ev-design-space-v0.3.schema.json).
 
 # LC-02 design-space frontier v0.1
 
