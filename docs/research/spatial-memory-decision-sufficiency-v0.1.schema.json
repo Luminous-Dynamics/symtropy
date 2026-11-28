@@ -1,0 +1,279 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/main/docs/research/spatial-memory-decision-sufficiency-v0.1.schema.json",
+  "title": "Spatial Memory Decision Sufficiency Matrix v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "benchmark_id",
+    "issue",
+    "rights_status",
+    "claim_ceiling",
+    "pairs",
+    "cases"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "benchmark_id": {
+      "const": "spatial-memory-decision-sufficiency-v0.1"
+    },
+    "issue": {
+      "const": 7949
+    },
+    "rights_status": {
+      "const": "synthetic_metadata_only"
+    },
+    "claim_ceiling": {
+      "type": "array",
+      "minItems": 4,
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "pairs": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pair_id",
+          "control_case_id",
+          "mutation_case_id",
+          "hypothesis"
+        ],
+        "properties": {
+          "pair_id": {
+            "type": "string",
+            "pattern": "^SMDS001-[0-9]{2}$"
+          },
+          "control_case_id": {
+            "type": "string",
+            "pattern": "^SMDS001-[0-9]{2}-C$"
+          },
+          "mutation_case_id": {
+            "type": "string",
+            "pattern": "^SMDS001-[0-9]{2}-M$"
+          },
+          "hypothesis": {
+            "type": "string",
+            "minLength": 12
+          }
+        }
+      }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 24,
+      "maxItems": 24,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "case_id",
+          "pair_id",
+          "pair_role",
+          "query_family",
+          "decision_need",
+          "canonical_reference",
+          "summary_profile",
+          "mutation_class",
+          "decision_policy_digest",
+          "candidate_visible_fields",
+          "required_support_classes",
+          "expected_disposition",
+          "certificate_scope",
+          "evaluator_truth_sealed",
+          "split_group",
+          "negative_control",
+          "canonical_state_digest",
+          "source_ancestry_digest",
+          "summary_digest",
+          "query_digest",
+          "validity_state",
+          "resource_budget_bytes"
+        ],
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "pattern": "^SMDS001-[0-9]{2}-[CM]$"
+          },
+          "pair_id": {
+            "type": "string",
+            "pattern": "^SMDS001-[0-9]{2}$"
+          },
+          "pair_role": {
+            "enum": [
+              "control",
+              "mutation"
+            ]
+          },
+          "query_family": {
+            "enum": [
+              "place_retrieval",
+              "coarse_connectivity",
+              "metric_route_feasibility",
+              "clearance",
+              "support_geometry",
+              "hazard_exclusion",
+              "object_retrieval",
+              "spatial_relation",
+              "currentness_sensitive",
+              "contradictory_evidence",
+              "shared_ancestry",
+              "budget_exhaustion"
+            ]
+          },
+          "decision_need": {
+            "enum": [
+              "semantic",
+              "topological",
+              "metric",
+              "safety_critical",
+              "historical",
+              "evidence_lineage",
+              "resource_bounded"
+            ]
+          },
+          "canonical_reference": {
+            "enum": [
+              "hot_canonical",
+              "full_state_oracle"
+            ]
+          },
+          "summary_profile": {
+            "enum": [
+              "semantic_summary",
+              "topology_summary",
+              "coarse_metric",
+              "fine_metric",
+              "warm_summary",
+              "cold_archive",
+              "selective_rehydration"
+            ]
+          },
+          "mutation_class": {
+            "enum": [
+              "baseline",
+              "resolution_loss",
+              "query_change",
+              "policy_change",
+              "currentness_expiry",
+              "dependency_overlap",
+              "source_conflict",
+              "budget_limit"
+            ]
+          },
+          "decision_policy_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "candidate_visible_fields": {
+            "type": "array",
+            "minItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "query_family_digest",
+                "decision_need_digest",
+                "policy_digest",
+                "frame_identity",
+                "unit_identity",
+                "summary_digest",
+                "canonical_state_digest",
+                "source_anchor_refs",
+                "uncertainty_profile",
+                "coverage_profile",
+                "currentness_profile",
+                "compression_profile_digest",
+                "resource_budget",
+                "validity_interval",
+                "source_ancestry_digest",
+                "query_digest"
+              ]
+            }
+          },
+          "required_support_classes": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "semantic_identity",
+                "topology",
+                "metric_geometry",
+                "surface_geometry",
+                "uncertainty",
+                "source_ancestry",
+                "fresh_coverage",
+                "calibration_currentness",
+                "resource_accounting"
+              ]
+            }
+          },
+          "expected_disposition": {
+            "enum": [
+              "certificate_valid",
+              "certificate_invalid",
+              "rehydrate_required",
+              "abstain_insufficient_support",
+              "reject_incompatible_context"
+            ]
+          },
+          "certificate_scope": {
+            "enum": [
+              "place_only",
+              "topology_only",
+              "metric_query_profile",
+              "safety_query_profile",
+              "historical_query_profile",
+              "none"
+            ]
+          },
+          "evaluator_truth_sealed": {
+            "const": true
+          },
+          "split_group": {
+            "type": "string",
+            "minLength": 4
+          },
+          "negative_control": {
+            "type": "boolean"
+          },
+          "canonical_state_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "source_ancestry_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "summary_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "query_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "validity_state": {
+            "enum": [
+              "current",
+              "expired",
+              "unknown"
+            ]
+          },
+          "resource_budget_bytes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}
