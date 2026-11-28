@@ -3,112 +3,365 @@
   "$id": "urn:luminous-dynamics:symtropy:magnetic-disassembly:0.1",
   "title": "Magnetic disassembly plan and execution trace v0.1",
   "type": "object",
-  "required": ["schema_version", "plan", "trace", "expected"],
+  "required": [
+    "schema_version",
+    "plan",
+    "trace",
+    "expected"
+  ],
   "properties": {
-    "schema_version": { "const": "0.1" },
-    "plan": { "$ref": "#/$defs/plan" },
-    "trace": { "$ref": "#/$defs/trace" },
+    "schema_version": {
+      "const": "0.1"
+    },
+    "plan": {
+      "$ref": "#/$defs/plan"
+    },
+    "trace": {
+      "$ref": "#/$defs/trace"
+    },
     "expected": {
       "type": "object",
-      "required": ["disposition", "completed_operations", "elapsed_s", "critical_path_s", "direct_reuse_accepted", "recycling_feedstock_transferred"],
+      "required": [
+        "disposition",
+        "completed_operations",
+        "elapsed_s",
+        "critical_path_s",
+        "direct_reuse_accepted",
+        "recycling_feedstock_transferred"
+      ],
       "properties": {
-        "disposition": { "enum": ["qualified", "fail", "indeterminate", "not_comparable"] },
-        "completed_operations": { "type": "integer", "minimum": 0 },
-        "elapsed_s": { "type": ["number", "null"] },
-        "critical_path_s": { "type": ["number", "null"] },
-        "direct_reuse_accepted": { "type": "integer", "minimum": 0 },
-        "recycling_feedstock_transferred": { "type": "integer", "minimum": 0 }
+        "disposition": {
+          "enum": [
+            "qualified",
+            "fail",
+            "indeterminate",
+            "not_comparable"
+          ]
+        },
+        "completed_operations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "elapsed_s": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "critical_path_s": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "direct_reuse_accepted": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recycling_feedstock_transferred": {
+          "type": "integer",
+          "minimum": 0
+        }
       },
       "additionalProperties": false
     }
   },
   "additionalProperties": false,
   "$defs": {
-    "digest": { "type": "string", "pattern": "^sha256:[A-Fa-f0-9]{64}$" },
-    "nonblank": { "type": "string", "minLength": 1, "pattern": ".*\\S.*" },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[A-Fa-f0-9]{64}$"
+    },
+    "nonblank": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": ".*\\S.*"
+    },
     "interval": {
       "type": "object",
-      "required": ["lower", "upper"],
+      "required": [
+        "lower",
+        "upper"
+      ],
       "properties": {
-        "lower": { "type": "number", "minimum": 0 },
-        "upper": { "type": "number", "minimum": 0 }
+        "lower": {
+          "type": "number",
+          "minimum": 0
+        },
+        "upper": {
+          "type": "number",
+          "minimum": 0
+        }
       },
       "additionalProperties": false
     },
     "operation": {
       "type": "object",
-      "required": ["operation_id", "kind", "predecessor_ids", "irreversible"],
+      "required": [
+        "operation_id",
+        "kind",
+        "predecessor_ids",
+        "irreversible",
+        "component_ids"
+      ],
       "properties": {
-        "operation_id": { "$ref": "#/$defs/nonblank" },
-        "kind": { "enum": ["safe_isolation", "diagnosis", "access", "removal", "inspection", "cleaning", "magnet_liberation", "transfer", "other"] },
-        "predecessor_ids": { "type": "array", "items": { "$ref": "#/$defs/nonblank" }, "uniqueItems": true },
-        "irreversible": { "type": "boolean" }
+        "operation_id": {
+          "$ref": "#/$defs/nonblank"
+        },
+        "kind": {
+          "enum": [
+            "safe_isolation",
+            "diagnosis",
+            "access",
+            "removal",
+            "inspection",
+            "cleaning",
+            "magnet_liberation",
+            "transfer",
+            "other"
+          ]
+        },
+        "predecessor_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nonblank"
+          },
+          "uniqueItems": true
+        },
+        "irreversible": {
+          "type": "boolean"
+        },
+        "component_ids": {
+          "type": "array",
+          "minItems": 0,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/nonblank"
+          }
+        }
       },
       "additionalProperties": false
     },
     "plan": {
       "type": "object",
-      "required": ["schema_version", "plan_id", "plan_digest", "benchmark_scope_digest", "application_contract_digest", "operator_protocol_digest", "tool_budget_digest", "clock_domain_id", "component_ids", "operations", "required_operation_ids"],
+      "required": [
+        "schema_version",
+        "plan_id",
+        "plan_digest",
+        "benchmark_scope_digest",
+        "application_contract_digest",
+        "operator_protocol_digest",
+        "tool_budget_digest",
+        "clock_domain_id",
+        "component_ids",
+        "operations",
+        "required_operation_ids"
+      ],
       "properties": {
-        "schema_version": { "const": "magnetic-disassembly-plan/0.1" },
-        "plan_id": { "$ref": "#/$defs/nonblank" },
-        "plan_digest": { "$ref": "#/$defs/digest" },
-        "benchmark_scope_digest": { "$ref": "#/$defs/digest" },
-        "application_contract_digest": { "$ref": "#/$defs/digest" },
-        "operator_protocol_digest": { "$ref": "#/$defs/digest" },
-        "tool_budget_digest": { "$ref": "#/$defs/digest" },
-        "clock_domain_id": { "$ref": "#/$defs/nonblank" },
-        "component_ids": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nonblank" }, "uniqueItems": true },
-        "operations": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/operation" } },
-        "required_operation_ids": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nonblank" }, "uniqueItems": true }
+        "schema_version": {
+          "const": "magnetic-disassembly-plan/0.1"
+        },
+        "plan_id": {
+          "$ref": "#/$defs/nonblank"
+        },
+        "plan_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "benchmark_scope_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "application_contract_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "operator_protocol_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "tool_budget_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "clock_domain_id": {
+          "$ref": "#/$defs/nonblank"
+        },
+        "component_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/nonblank"
+          },
+          "uniqueItems": true
+        },
+        "operations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/operation"
+          }
+        },
+        "required_operation_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/nonblank"
+          },
+          "uniqueItems": true
+        }
       },
       "additionalProperties": false
     },
     "operation_receipt": {
       "type": "object",
-      "required": ["operation_id", "attempt_id", "attempt_index", "disposition", "started_monotonic_ns", "ended_monotonic_ns", "active_labor_s", "machine_s", "energy_wh", "evidence_receipt_id", "evidence_digest"],
+      "required": [
+        "operation_id",
+        "attempt_id",
+        "attempt_index",
+        "disposition",
+        "started_monotonic_ns",
+        "ended_monotonic_ns",
+        "active_labor_s",
+        "machine_s",
+        "energy_wh",
+        "evidence_receipt_id",
+        "evidence_digest"
+      ],
       "properties": {
-        "operation_id": { "$ref": "#/$defs/nonblank" },
-        "attempt_id": { "$ref": "#/$defs/nonblank" },
-        "attempt_index": { "type": "integer", "minimum": 1 },
-        "disposition": { "enum": ["completed", "failed", "censored"] },
-        "started_monotonic_ns": { "type": "integer", "minimum": 0 },
-        "ended_monotonic_ns": { "type": "integer", "minimum": 0 },
-        "active_labor_s": { "$ref": "#/$defs/interval" },
-        "machine_s": { "$ref": "#/$defs/interval" },
-        "energy_wh": { "$ref": "#/$defs/interval" },
-        "evidence_receipt_id": { "$ref": "#/$defs/nonblank" },
-        "evidence_digest": { "$ref": "#/$defs/digest" },
-        "decision_gate_receipt_id": { "$ref": "#/$defs/nonblank" },
-        "decision_gate_digest": { "$ref": "#/$defs/digest" }
+        "operation_id": {
+          "$ref": "#/$defs/nonblank"
+        },
+        "attempt_id": {
+          "$ref": "#/$defs/nonblank"
+        },
+        "attempt_index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "disposition": {
+          "enum": [
+            "completed",
+            "failed",
+            "censored"
+          ]
+        },
+        "started_monotonic_ns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ended_monotonic_ns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "active_labor_s": {
+          "$ref": "#/$defs/interval"
+        },
+        "machine_s": {
+          "$ref": "#/$defs/interval"
+        },
+        "energy_wh": {
+          "$ref": "#/$defs/interval"
+        },
+        "evidence_receipt_id": {
+          "$ref": "#/$defs/nonblank"
+        },
+        "evidence_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "decision_gate_receipt_id": {
+          "$ref": "#/$defs/nonblank"
+        },
+        "decision_gate_digest": {
+          "$ref": "#/$defs/digest"
+        }
       },
       "additionalProperties": false
     },
     "component_outcome": {
       "type": "object",
-      "required": ["component_id", "disposition", "damage", "inspection_receipt_id", "inspection_digest"],
+      "required": [
+        "component_id",
+        "disposition",
+        "damage",
+        "inspection_receipt_id",
+        "inspection_digest"
+      ],
       "properties": {
-        "component_id": { "$ref": "#/$defs/nonblank" },
-        "disposition": { "enum": ["direct_reuse_accepted", "remanufacture_accepted", "recycling_feedstock_transferred", "rejected", "indeterminate"] },
-        "damage": { "enum": ["none", "recoverable", "function_affecting", "destructive", "unknown"] },
-        "inspection_receipt_id": { "$ref": "#/$defs/nonblank" },
-        "inspection_digest": { "$ref": "#/$defs/digest" },
-        "destination_receipt_id": { "$ref": "#/$defs/nonblank" },
-        "destination_digest": { "$ref": "#/$defs/digest" }
+        "component_id": {
+          "$ref": "#/$defs/nonblank"
+        },
+        "disposition": {
+          "enum": [
+            "direct_reuse_accepted",
+            "remanufacture_accepted",
+            "recycling_feedstock_transferred",
+            "rejected",
+            "indeterminate"
+          ]
+        },
+        "damage": {
+          "enum": [
+            "none",
+            "recoverable",
+            "function_affecting",
+            "destructive",
+            "unknown"
+          ]
+        },
+        "inspection_receipt_id": {
+          "$ref": "#/$defs/nonblank"
+        },
+        "inspection_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "destination_receipt_id": {
+          "$ref": "#/$defs/nonblank"
+        },
+        "destination_digest": {
+          "$ref": "#/$defs/digest"
+        }
       },
       "additionalProperties": false
     },
     "trace": {
       "type": "object",
-      "required": ["schema_version", "plan_id", "plan_digest", "clock_domain_id", "selected_operation_ids", "operation_receipts", "component_outcomes"],
+      "required": [
+        "schema_version",
+        "plan_id",
+        "plan_digest",
+        "clock_domain_id",
+        "selected_operation_ids",
+        "operation_receipts",
+        "component_outcomes"
+      ],
       "properties": {
-        "schema_version": { "const": "magnetic-disassembly-trace/0.1" },
-        "plan_id": { "$ref": "#/$defs/nonblank" },
-        "plan_digest": { "$ref": "#/$defs/digest" },
-        "clock_domain_id": { "$ref": "#/$defs/nonblank" },
-        "selected_operation_ids": { "type": "array", "items": { "$ref": "#/$defs/nonblank" }, "uniqueItems": true },
-        "operation_receipts": { "type": "array", "items": { "$ref": "#/$defs/operation_receipt" } },
-        "component_outcomes": { "type": "array", "items": { "$ref": "#/$defs/component_outcome" } }
+        "schema_version": {
+          "const": "magnetic-disassembly-trace/0.1"
+        },
+        "plan_id": {
+          "$ref": "#/$defs/nonblank"
+        },
+        "plan_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "clock_domain_id": {
+          "$ref": "#/$defs/nonblank"
+        },
+        "selected_operation_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nonblank"
+          },
+          "uniqueItems": true
+        },
+        "operation_receipts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/operation_receipt"
+          }
+        },
+        "component_outcomes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/component_outcome"
+          }
+        }
       },
       "additionalProperties": false
     }
