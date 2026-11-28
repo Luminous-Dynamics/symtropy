@@ -64,7 +64,7 @@
           "upper": 0.1
         },
         "lot_id": "LOT-Nd-ExternalSecondaryPostIndustrial",
-        "provenance_record_id": "PROV-Nd-ExternalSecondaryPostIndustrial",
+        "provenance_record_id": "SYNTH-PROV-Nd-ExternalSecondaryPostIndustrial",
         "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "evidence_class": "SyntheticControl"
       },
@@ -77,7 +77,7 @@
           "upper": 5.1
         },
         "lot_id": "LOT-Nd-ExternalSecondaryPostConsumer",
-        "provenance_record_id": "PROV-Nd-ExternalSecondaryPostConsumer",
+        "provenance_record_id": "SYNTH-PROV-Nd-ExternalSecondaryPostConsumer",
         "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "evidence_class": "SyntheticControl"
       },
@@ -90,7 +90,7 @@
           "upper": 0.1
         },
         "lot_id": "LOT-Nd-InternalRecycled",
-        "provenance_record_id": null,
+        "provenance_record_id": "SYNTH-PROV-Nd-InternalRecycled",
         "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "evidence_class": "SyntheticControl"
       },
@@ -103,7 +103,7 @@
           "upper": 0.1
         },
         "lot_id": "LOT-Nd-DirectReuse",
-        "provenance_record_id": "PROV-Nd-DirectReuse",
+        "provenance_record_id": "SYNTH-PROV-Nd-DirectReuse",
         "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "evidence_class": "SyntheticControl"
       },
@@ -129,7 +129,7 @@
           "upper": 0.1
         },
         "lot_id": "LOT-Pr-ExternalSecondaryPostIndustrial",
-        "provenance_record_id": "PROV-Pr-ExternalSecondaryPostIndustrial",
+        "provenance_record_id": "SYNTH-PROV-Pr-ExternalSecondaryPostIndustrial",
         "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "evidence_class": "SyntheticControl"
       },
@@ -142,7 +142,7 @@
           "upper": 0.1
         },
         "lot_id": "LOT-Pr-ExternalSecondaryPostConsumer",
-        "provenance_record_id": "PROV-Pr-ExternalSecondaryPostConsumer",
+        "provenance_record_id": "SYNTH-PROV-Pr-ExternalSecondaryPostConsumer",
         "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "evidence_class": "SyntheticControl"
       },
@@ -155,7 +155,7 @@
           "upper": 0.1
         },
         "lot_id": "LOT-Pr-InternalRecycled",
-        "provenance_record_id": null,
+        "provenance_record_id": "SYNTH-PROV-Pr-InternalRecycled",
         "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "evidence_class": "SyntheticControl"
       },
@@ -168,7 +168,7 @@
           "upper": 0.1
         },
         "lot_id": "LOT-Pr-DirectReuse",
-        "provenance_record_id": "PROV-Pr-DirectReuse",
+        "provenance_record_id": "SYNTH-PROV-Pr-DirectReuse",
         "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "evidence_class": "SyntheticControl"
       },
@@ -194,7 +194,7 @@
           "upper": 0.1
         },
         "lot_id": "LOT-Dy-ExternalSecondaryPostIndustrial",
-        "provenance_record_id": "PROV-Dy-ExternalSecondaryPostIndustrial",
+        "provenance_record_id": "SYNTH-PROV-Dy-ExternalSecondaryPostIndustrial",
         "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "evidence_class": "SyntheticControl"
       },
@@ -207,7 +207,7 @@
           "upper": 0.1
         },
         "lot_id": "LOT-Dy-ExternalSecondaryPostConsumer",
-        "provenance_record_id": "PROV-Dy-ExternalSecondaryPostConsumer",
+        "provenance_record_id": "SYNTH-PROV-Dy-ExternalSecondaryPostConsumer",
         "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "evidence_class": "SyntheticControl"
       },
@@ -220,7 +220,7 @@
           "upper": 0.1
         },
         "lot_id": "LOT-Dy-InternalRecycled",
-        "provenance_record_id": null,
+        "provenance_record_id": "SYNTH-PROV-Dy-InternalRecycled",
         "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "evidence_class": "SyntheticControl"
       },
@@ -233,7 +233,7 @@
           "upper": 0.1
         },
         "lot_id": "LOT-Dy-DirectReuse",
-        "provenance_record_id": "PROV-Dy-DirectReuse",
+        "provenance_record_id": "SYNTH-PROV-Dy-DirectReuse",
         "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "evidence_class": "SyntheticControl"
       },
@@ -259,7 +259,7 @@
           "upper": 0.1
         },
         "lot_id": "LOT-Tb-ExternalSecondaryPostIndustrial",
-        "provenance_record_id": "PROV-Tb-ExternalSecondaryPostIndustrial",
+        "provenance_record_id": "SYNTH-PROV-Tb-ExternalSecondaryPostIndustrial",
         "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "evidence_class": "SyntheticControl"
       },
@@ -272,7 +272,7 @@
           "upper": 0.1
         },
         "lot_id": "LOT-Tb-ExternalSecondaryPostConsumer",
-        "provenance_record_id": "PROV-Tb-ExternalSecondaryPostConsumer",
+        "provenance_record_id": "SYNTH-PROV-Tb-ExternalSecondaryPostConsumer",
         "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "evidence_class": "SyntheticControl"
       },
@@ -285,7 +285,7 @@
           "upper": 0.1
         },
         "lot_id": "LOT-Tb-InternalRecycled",
-        "provenance_record_id": null,
+        "provenance_record_id": "SYNTH-PROV-Tb-InternalRecycled",
         "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "evidence_class": "SyntheticControl"
       },
@@ -298,7 +298,7 @@
           "upper": 0.1
         },
         "lot_id": "LOT-Tb-DirectReuse",
-        "provenance_record_id": "PROV-Tb-DirectReuse",
+        "provenance_record_id": "SYNTH-PROV-Tb-DirectReuse",
         "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "evidence_class": "SyntheticControl"
       }
@@ -501,7 +501,7 @@
           "upper": 0.1
         },
         "lot_id": "LOT-Nd-ExternalSecondaryPostIndustrial",
-        "provenance_record_id": "PROV-Nd-ExternalSecondaryPostIndustrial",
+        "provenance_record_id": "SYNTH-PROV-Nd-ExternalSecondaryPostIndustrial",
         "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "evidence_class": "SyntheticControl"
       },
@@ -514,7 +514,7 @@
           "upper": 5.1
         },
         "lot_id": "LOT-Nd-ExternalSecondaryPostConsumer",
-        "provenance_record_id": "PROV-Nd-ExternalSecondaryPostConsumer",
+        "provenance_record_id": "SYNTH-PROV-Nd-ExternalSecondaryPostConsumer",
         "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "evidence_class": "SyntheticControl"
       },
@@ -527,7 +527,7 @@
           "upper": 0.1
         },
         "lot_id": "LOT-Nd-InternalRecycled",
-        "provenance_record_id": null,
+        "provenance_record_id": "SYNTH-PROV-Nd-InternalRecycled",
         "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "evidence_class": "SyntheticControl"
       },
@@ -540,7 +540,7 @@
           "upper": 0.1
         },
         "lot_id": "LOT-Nd-DirectReuse",
-        "provenance_record_id": "PROV-Nd-DirectReuse",
+        "provenance_record_id": "SYNTH-PROV-Nd-DirectReuse",
         "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "evidence_class": "SyntheticControl"
       },
@@ -566,7 +566,7 @@
           "upper": 0.1
         },
         "lot_id": "LOT-Pr-ExternalSecondaryPostIndustrial",
-        "provenance_record_id": "PROV-Pr-ExternalSecondaryPostIndustrial",
+        "provenance_record_id": "SYNTH-PROV-Pr-ExternalSecondaryPostIndustrial",
         "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "evidence_class": "SyntheticControl"
       },
@@ -579,7 +579,7 @@
           "upper": 0.1
         },
         "lot_id": "LOT-Pr-ExternalSecondaryPostConsumer",
-        "provenance_record_id": "PROV-Pr-ExternalSecondaryPostConsumer",
+        "provenance_record_id": "SYNTH-PROV-Pr-ExternalSecondaryPostConsumer",
         "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "evidence_class": "SyntheticControl"
       },
@@ -592,7 +592,7 @@
           "upper": 0.1
         },
         "lot_id": "LOT-Pr-InternalRecycled",
-        "provenance_record_id": null,
+        "provenance_record_id": "SYNTH-PROV-Pr-InternalRecycled",
         "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "evidence_class": "SyntheticControl"
       },
@@ -605,7 +605,7 @@
           "upper": 0.1
         },
         "lot_id": "LOT-Pr-DirectReuse",
-        "provenance_record_id": "PROV-Pr-DirectReuse",
+        "provenance_record_id": "SYNTH-PROV-Pr-DirectReuse",
         "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "evidence_class": "SyntheticControl"
       },
@@ -631,7 +631,7 @@
           "upper": 0.1
         },
         "lot_id": "LOT-Dy-ExternalSecondaryPostIndustrial",
-        "provenance_record_id": "PROV-Dy-ExternalSecondaryPostIndustrial",
+        "provenance_record_id": "SYNTH-PROV-Dy-ExternalSecondaryPostIndustrial",
         "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "evidence_class": "SyntheticControl"
       },
@@ -644,7 +644,7 @@
           "upper": 0.1
         },
         "lot_id": "LOT-Dy-ExternalSecondaryPostConsumer",
-        "provenance_record_id": "PROV-Dy-ExternalSecondaryPostConsumer",
+        "provenance_record_id": "SYNTH-PROV-Dy-ExternalSecondaryPostConsumer",
         "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "evidence_class": "SyntheticControl"
       },
@@ -657,7 +657,7 @@
           "upper": 0.1
         },
         "lot_id": "LOT-Dy-InternalRecycled",
-        "provenance_record_id": null,
+        "provenance_record_id": "SYNTH-PROV-Dy-InternalRecycled",
         "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "evidence_class": "SyntheticControl"
       },
@@ -670,7 +670,7 @@
           "upper": 0.1
         },
         "lot_id": "LOT-Dy-DirectReuse",
-        "provenance_record_id": "PROV-Dy-DirectReuse",
+        "provenance_record_id": "SYNTH-PROV-Dy-DirectReuse",
         "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "evidence_class": "SyntheticControl"
       },
@@ -696,7 +696,7 @@
           "upper": 0.1
         },
         "lot_id": "LOT-Tb-ExternalSecondaryPostIndustrial",
-        "provenance_record_id": "PROV-Tb-ExternalSecondaryPostIndustrial",
+        "provenance_record_id": "SYNTH-PROV-Tb-ExternalSecondaryPostIndustrial",
         "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "evidence_class": "SyntheticControl"
       },
@@ -709,7 +709,7 @@
           "upper": 0.1
         },
         "lot_id": "LOT-Tb-ExternalSecondaryPostConsumer",
-        "provenance_record_id": "PROV-Tb-ExternalSecondaryPostConsumer",
+        "provenance_record_id": "SYNTH-PROV-Tb-ExternalSecondaryPostConsumer",
         "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "evidence_class": "SyntheticControl"
       },
@@ -722,7 +722,7 @@
           "upper": 0.1
         },
         "lot_id": "LOT-Tb-InternalRecycled",
-        "provenance_record_id": null,
+        "provenance_record_id": "SYNTH-PROV-Tb-InternalRecycled",
         "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "evidence_class": "SyntheticControl"
       },
@@ -735,7 +735,7 @@
           "upper": 0.1
         },
         "lot_id": "LOT-Tb-DirectReuse",
-        "provenance_record_id": "PROV-Tb-DirectReuse",
+        "provenance_record_id": "SYNTH-PROV-Tb-DirectReuse",
         "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "evidence_class": "SyntheticControl"
       }
