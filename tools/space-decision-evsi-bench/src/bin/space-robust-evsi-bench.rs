@@ -517,8 +517,13 @@ fn evaluate_episode(candidate: &CandidateEpisode, evaluator: &EvaluatorEpisode) 
     }
     let candidate_current: BTreeSet<&str> = candidate.current_evidence_dependencies.iter().map(String::as_str).collect();
     let evaluator_current: BTreeSet<&str> = evaluator.current_evidence_dependencies.iter().map(String::as_str).collect();
-    if candidate_current != evaluator_current {
-        return Err(format!("{} current evidence dependency mismatch", candidate.episode_id));
+    if candidate_current.len() != candidate.current_evidence_dependencies.len()
+        || evaluator_current.len() != evaluator.current_evidence_dependencies.len()
+        || candidate_current.iter().any(|value| !nonempty(value))
+        || evaluator_current.iter().any(|value| !nonempty(value))
+        || candidate_current != evaluator_current
+    {
+        return Err(format!("{} current evidence dependency mismatch or duplicate", candidate.episode_id));
     }
     let scenario_weight_sum: u128 = evaluator.scenarios.iter()
         .map(|scenario| u128::from(scenario.scenario_weight_ppm)).sum();
@@ -527,12 +532,6 @@ fn evaluate_episode(candidate: &CandidateEpisode, evaluator: &EvaluatorEpisode) 
     }
     let mut scenario_ids = BTreeSet::new();
     let mut proposal_ids: Option<BTreeSet<&str>> = None;
-    let evaluator_current: BTreeSet<&str> = evaluator.current_evidence_dependencies.iter().map(String::as_str).collect();
-    if evaluator_current.len() != evaluator.current_evidence_dependencies.len()
-        || evaluator_current.iter().any(|value| !nonempty(value))
-    {
-        return Err(format!("{} evaluator current-evidence dependency set invalid", candidate.episode_id));
-    }
     let first_hypotheses: BTreeSet<String> = evaluator.scenarios[0].hypotheses.iter()
         .map(|row| row.hypothesis_id.clone()).collect();
     let first_actions: BTreeSet<String> = evaluator.scenarios[0].actions.iter()
