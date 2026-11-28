@@ -27,6 +27,11 @@ The six required v0.1 impact stages are materials, manufacturing, transport, use
 
 Negative stage totals are rejected in v0.1. Avoided-burden, substitution, and offset credits are deliberately out of scope until functional equivalence, allocation, additionality, and loop-counting rules are independently specified. Recovery yield is reported separately rather than deducted from current-product impact.
 
+## Recovery-passport boundary
+
+The existing #7791 recovery passport owns feedstock provenance, process/modification history, route eligibility, detailed stage-level mass closure, output product form and quality, and qualified downstream reuse/remanufacture genealogy. Each recovery event summarized here must bind to that passport by ID/digest and to a digest-bound elemental-composition record. A non-qualified or synthetic passport cannot qualify a physical lifecycle record. The lifecycle evaluator only checks the referenced disposition and uses the passport-derived element-specific mass summaries; it does not duplicate the upstream route or stage mass-balance evaluator.
+
+
 ## Decision logic
 
 Service entirely above the minimum is admissible; entirely below is failure; crossing the minimum is indeterminate. Every registered material/source combination and impact stage is mandatory. Missing rows remain unknown.
