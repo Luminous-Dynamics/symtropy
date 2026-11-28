@@ -28,6 +28,22 @@
           "shared_clock_offset": "offset_detected",
           "camera_blur": "aligned"
         }
+      },
+      "current_evidence_dependencies": [
+        "camera-optics",
+        "shared-clock",
+        "shared-extrinsic"
+      ],
+      "proposal_dependencies": {
+        "rgb-event-agreement": [
+          "camera-optics",
+          "shared-clock",
+          "shared-extrinsic"
+        ],
+        "independent-timebase-check": [
+          "star-tracker",
+          "independent-clock"
+        ]
       }
     },
     {
@@ -57,6 +73,21 @@
           "extrinsic_bias": "range_conflict",
           "target_occlusion": "missing"
         }
+      },
+      "current_evidence_dependencies": [
+        "camera-optics",
+        "shared-extrinsic"
+      ],
+      "proposal_dependencies": {
+        "rgb-event-consensus": [
+          "camera-optics",
+          "shared-extrinsic"
+        ],
+        "independent-lidar-range": [
+          "lidar-head",
+          "lidar-clock",
+          "independent-range"
+        ]
       }
     },
     {
@@ -86,6 +117,21 @@
           "slow_extrinsic_drift": "geometry_mismatch",
           "illumination_change": "geometry_matches"
         }
+      },
+      "current_evidence_dependencies": [
+        "camera-optics",
+        "main-clock",
+        "calibration-main"
+      ],
+      "proposal_dependencies": {
+        "frame-surprise": [
+          "camera-optics",
+          "main-clock"
+        ],
+        "independent-metrology-check": [
+          "metrology-reference",
+          "independent-clock"
+        ]
       }
     },
     {
@@ -115,6 +161,20 @@
           "hypothesis-b": "same",
           "hypothesis-c": "same"
         }
+      },
+      "current_evidence_dependencies": [
+        "camera-optics",
+        "shared-clock"
+      ],
+      "proposal_dependencies": {
+        "shared-optical-check": [
+          "camera-optics",
+          "shared-clock"
+        ],
+        "shared-clock-repeat": [
+          "camera-optics",
+          "shared-clock"
+        ]
       }
     },
     {
@@ -134,6 +194,16 @@
           "nominal": "range_ok",
           "fault": "range_fault"
         }
+      },
+      "current_evidence_dependencies": [
+        "camera-optics",
+        "shared-clock"
+      ],
+      "proposal_dependencies": {
+        "unavailable-lidar": [
+          "lidar-head",
+          "lidar-clock"
+        ]
       }
     },
     {
@@ -153,6 +223,16 @@
           "nominal": "ok",
           "fault": "bad"
         }
+      },
+      "current_evidence_dependencies": [
+        "camera-optics",
+        "main-clock"
+      ],
+      "proposal_dependencies": {
+        "candidate-cannot-rank": [
+          "camera-optics",
+          "main-clock"
+        ]
       }
     }
   ]
