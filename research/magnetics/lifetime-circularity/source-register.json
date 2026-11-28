@@ -93,6 +93,15 @@
       "relevance": "Proposes a route-aware, evidence-graded framework linking grain-boundary diffusion, microalloying, densification, coatings, service evolution, provenance and target-product form to recovery feasibility.",
       "boundary": "The authors characterize it as a literature-based screening framework, not a validated predictive recovery model.",
       "publication_context": "Literature-based route-aware screening framework for NdFeB, SmCo and SmFeN. Authors explicitly state it is not a validated predictive model."
+    },
+    {
+      "id": "TRACTION-MOTOR-CIRCULARITY-DECISION-2026",
+      "citation": "Klein, Heim, Zorn, Kößler and Fleischer (2026), Development of a Decision Tool for Assessing the Circularity of Electric Traction Motors, Procedia CIRP 140, 641–646",
+      "doi": "10.1016/j.procir.2026.05.108",
+      "url": "https://doi.org/10.1016/j.procir.2026.05.108",
+      "published": "2026",
+      "relevance": "Technical-economic-environmental decision support; component residual value, disassembly/preparation/diagnostic costs, and precedence dependencies in feasible disassembly order.",
+      "boundary": "Methodological precedent only. Its case-specific values are not universal thresholds and do not qualify Symtropy disassembly outcomes."
     }
   ],
   "claim_policy": {
