@@ -79,6 +79,7 @@
           "pair_id",
           "pair_role",
           "task_family",
+          "scoring_strata",
           "intervention_lane",
           "evaluator_only_mutation",
           "candidate_visible_inputs",
@@ -252,6 +253,23 @@
           },
           "negative_control": {
             "type": "boolean"
+          },
+          "scoring_strata": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "shadow_direction",
+                "shadow_length",
+                "shadow_contour",
+                "light_azimuth",
+                "light_height",
+                "light_change_propagation",
+                "object_rotation_attribution",
+                "camera_viewpoint_attribution"
+              ]
+            }
           }
         }
       }
