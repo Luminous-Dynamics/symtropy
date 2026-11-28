@@ -69,3 +69,41 @@ The Python challenger is test-only and independently recomputes the evaluator re
 ## Claim boundary
 
 EVSI is conditional on the evaluator's priors, action set, loss table and likelihood model. It is not an intrinsic sensor value, a calibrated real-world probability, or proof that the observation model is correct. The evaluator does not acquire or command sensors and grants no pose, guidance, control or maneuver authority.
+
+
+---
+
+# Robust ambiguity-set EVSI companion
+
+The binary `space-robust-evsi-bench` is a companion to the nominal evaluator. It evaluates a frozen evaluator-owned ambiguity set rather than one point prior/likelihood/loss model.
+
+## Robust selection rule
+
+A proposal is a robust candidate only when it is within capability, scope, deadline and energy limits in **every** evaluator scenario and its net EVSI is strictly positive in **every** scenario. The primary robust score is minimum scenario net EVSI. The evaluator also reports scenario-weighted mean net EVSI, lower-tail 5% CVaR, negative-net scenario count and probability mass, gross EVSI, worst-case latency/energy and worst-case independent-evidence net EVSI.
+
+This is intentionally stricter than maximizing expected net EVSI. A positive average cannot compensate for a pre-registered plausible scenario in which the observation has negative net value or arrives too late.
+
+## Scenario contract
+
+Each episode has one frozen scenario set. Every scenario contains the same hypothesis, action and proposal identity sets, while priors, action losses, likelihoods, latency, energy and decision costs may vary. Scenario weights, each prior vector, and each hypothesis's full observation-outcome likelihood vector must sum exactly to one million PPM. Candidate model IDs, digests and dependency declarations are joined against evaluator truth in every scenario.
+
+## Metrics
+
+The report includes per-scenario receipts, worst-case gross/net EVSI, weighted mean gross/net EVSI, lower-tail CVaR over the worst 5% of scenario probability mass (partial scenario weights are used at the tail boundary), negative-net scenario count and PPM mass, robust feasibility, worst-case latency/energy, independent-evidence net EVSI, robust oracle-best proposal and regret.
+
+Decision cost uses the same milli-loss utility units as action losses. Latency and energy remain separate feasibility/resource axes; they are not silently converted into utility.
+
+## Frozen ambiguity suite
+
+Eight synthetic episodes with three scenarios each cover rare high-consequence faults, zero-EVSI entropy-only observations, symmetric pose aliases, shared evidence dependencies, deadline violations, positive gross but negative net value, unavailable capability and insufficient current evidence. The rare-fault stress scenario also varies the downstream action-loss table, not just priors/likelihoods. These fixtures are synthetic, not flight data or calibrated real sensor behavior.
+
+Run:
+
+    cargo run --quiet --manifest-path tools/space-decision-evsi-bench/Cargo.toml --bin space-robust-evsi-bench -- --candidate research/spacecraft/decision-evsi-candidate-known-answer-v0.1.json --evaluator research/spacecraft/decision-evsi-robust-evaluator-key-known-answer-v0.1.json
+    python3 scripts/space-robust-evsi-challenger.py --candidate research/spacecraft/decision-evsi-candidate-known-answer-v0.1.json --evaluator research/spacecraft/decision-evsi-robust-evaluator-key-known-answer-v0.1.json
+
+The Python challenger is a test-only independent implementation, not a production dependency.
+
+## Claim boundary
+
+Worst-case and CVaR values are conditional on the pre-registered scenario set; they do not guarantee coverage of the real data-generating process. Scenario weights are not empirical frequencies unless independently calibrated. Dependency overlap is a lineage proxy, not physical independence. No runtime sensor controller, sensor command, pose qualification or maneuver authority is added.
