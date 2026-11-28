@@ -35,7 +35,7 @@ References:
 - ISO 14040:2006, https://www.iso.org/standard/37456.html
 - ISO 14044:2006, https://www.iso.org/standard/38498.html
 - ISO 14025:2026, https://www.iso.org/standard/87610.html
-- ISO 14072:2024, https://www.iso.org/standard/794ಿಯನ್ನು.html
+- ISO 14072:2024, https://www.iso.org/standard/86265.html
 
 ## 2. What recent research tells us
 
