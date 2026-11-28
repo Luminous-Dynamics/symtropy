@@ -244,7 +244,7 @@ The Rust crate `symtropy-ev-cargo-mission-bench` currently provides:
 - canonical input ordering and SHA-256 digest;
 - integer SOC energy-window calculation;
 - six required energy channels with upper-bound Wh and evidence references;
-- static in-wheelbase point-mass GVM and front/rear axle calculations;
+- static signed point-mass GVM and front/rear axle calculations within declared overhang limits;
 - exact cohort outcome accounting and descriptive on-time rate;
 - exact cost cents / completed-on-time mission ratio;
 - report digest and all actuation/road-use/homologation/field-validation authority flags false.
