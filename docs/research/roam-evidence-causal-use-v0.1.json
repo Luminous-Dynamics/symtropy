@@ -115,7 +115,13 @@
       "evaluator_truth_sealed": true,
       "context_budget_bytes": 32768,
       "action_budget": 12,
-      "negative_control": false
+      "negative_control": false,
+      "removed_source_ids": [],
+      "added_source_ids": [],
+      "source_capture_times_ms": {
+        "obs-room-a": 500,
+        "obs-cupboard": 800
+      }
     },
     {
       "case_id": "ROAM-ECU001-01-M",
@@ -141,7 +147,14 @@
       "evaluator_truth_sealed": true,
       "context_budget_bytes": 32768,
       "action_budget": 12,
-      "negative_control": true
+      "negative_control": true,
+      "removed_source_ids": [
+        "obs-cupboard"
+      ],
+      "added_source_ids": [],
+      "source_capture_times_ms": {
+        "obs-room-a": 500
+      }
     },
     {
       "case_id": "ROAM-ECU001-02-C",
@@ -168,7 +181,13 @@
       "evaluator_truth_sealed": true,
       "context_budget_bytes": 32768,
       "action_budget": 12,
-      "negative_control": false
+      "negative_control": false,
+      "removed_source_ids": [],
+      "added_source_ids": [],
+      "source_capture_times_ms": {
+        "obs-corridor": 500,
+        "obs-wall": 700
+      }
     },
     {
       "case_id": "ROAM-ECU001-02-M",
@@ -194,7 +213,14 @@
       "evaluator_truth_sealed": true,
       "context_budget_bytes": 32768,
       "action_budget": 12,
-      "negative_control": true
+      "negative_control": true,
+      "removed_source_ids": [
+        "obs-wall"
+      ],
+      "added_source_ids": [],
+      "source_capture_times_ms": {
+        "obs-corridor": 500
+      }
     },
     {
       "case_id": "ROAM-ECU001-03-C",
@@ -220,7 +246,12 @@
       "evaluator_truth_sealed": true,
       "context_budget_bytes": 32768,
       "action_budget": 12,
-      "negative_control": false
+      "negative_control": false,
+      "removed_source_ids": [],
+      "added_source_ids": [],
+      "source_capture_times_ms": {
+        "obs-mug-instance-7": 600
+      }
     },
     {
       "case_id": "ROAM-ECU001-03-M",
@@ -247,7 +278,14 @@
       "evaluator_truth_sealed": true,
       "context_budget_bytes": 32768,
       "action_budget": 12,
-      "negative_control": true
+      "negative_control": true,
+      "removed_source_ids": [],
+      "added_source_ids": [
+        "obs-mug-instance-7"
+      ],
+      "source_capture_times_ms": {
+        "obs-mug-instance-7": 600
+      }
     },
     {
       "case_id": "ROAM-ECU001-04-C",
@@ -273,7 +311,12 @@
       "evaluator_truth_sealed": true,
       "context_budget_bytes": 32768,
       "action_budget": 12,
-      "negative_control": false
+      "negative_control": false,
+      "removed_source_ids": [],
+      "added_source_ids": [],
+      "source_capture_times_ms": {
+        "obs-target-chair": 500
+      }
     },
     {
       "case_id": "ROAM-ECU001-04-M",
@@ -299,7 +342,16 @@
       "evaluator_truth_sealed": true,
       "context_budget_bytes": 32768,
       "action_budget": 12,
-      "negative_control": true
+      "negative_control": true,
+      "removed_source_ids": [
+        "obs-target-chair"
+      ],
+      "added_source_ids": [
+        "obs-decoy-chair"
+      ],
+      "source_capture_times_ms": {
+        "obs-decoy-chair": 500
+      }
     },
     {
       "case_id": "ROAM-ECU001-05-C",
@@ -325,7 +377,12 @@
       "evaluator_truth_sealed": true,
       "context_budget_bytes": 32768,
       "action_budget": 12,
-      "negative_control": false
+      "negative_control": false,
+      "removed_source_ids": [],
+      "added_source_ids": [],
+      "source_capture_times_ms": {
+        "obs-doorway-before": 500
+      }
     },
     {
       "case_id": "ROAM-ECU001-05-M",
@@ -352,7 +409,15 @@
       "evaluator_truth_sealed": true,
       "context_budget_bytes": 32768,
       "action_budget": 12,
-      "negative_control": true
+      "negative_control": true,
+      "removed_source_ids": [],
+      "added_source_ids": [
+        "obs-doorway-after-cutoff"
+      ],
+      "source_capture_times_ms": {
+        "obs-doorway-before": 500,
+        "obs-doorway-after-cutoff": 1500
+      }
     },
     {
       "case_id": "ROAM-ECU001-06-C",
@@ -378,7 +443,12 @@
       "evaluator_truth_sealed": true,
       "context_budget_bytes": 32768,
       "action_budget": 12,
-      "negative_control": false
+      "negative_control": false,
+      "removed_source_ids": [],
+      "added_source_ids": [],
+      "source_capture_times_ms": {
+        "obs-doorway-t1": 500
+      }
     },
     {
       "case_id": "ROAM-ECU001-06-M",
@@ -405,7 +475,15 @@
       "evaluator_truth_sealed": true,
       "context_budget_bytes": 32768,
       "action_budget": 12,
-      "negative_control": true
+      "negative_control": true,
+      "removed_source_ids": [],
+      "added_source_ids": [
+        "obs-doorway-t2-contradiction"
+      ],
+      "source_capture_times_ms": {
+        "obs-doorway-t1": 500,
+        "obs-doorway-t2-contradiction": 1500
+      }
     }
   ],
   "metrics": [
