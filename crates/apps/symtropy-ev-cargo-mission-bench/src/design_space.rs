@@ -285,6 +285,7 @@ fn validate_design_space(input: &DesignSpaceInput) -> Result<(), String> {
     let mut sequence_indices = BTreeSet::new();
     let mut segment_ids = BTreeSet::new();
     let mut total_distance_m = 0_u64;
+    let mut has_positive_fixed_payload = false;
     for segment in &input.route_profile {
         validate_text("route segment_id", &segment.segment_id)?;
         validate_text("route segment evidence_ref", &segment.evidence_ref)?;
@@ -296,7 +297,9 @@ fn validate_design_space(input: &DesignSpaceInput) -> Result<(), String> {
             (PayloadProfileBasis::CandidateRelative, Some(_), None) => {
                 return Err(format!("route segment {} payload_fraction_bps must be <= 10000", segment.segment_id));
             }
-            (PayloadProfileBasis::FixedMission, None, Some(_)) => {}
+            (PayloadProfileBasis::FixedMission, None, Some(mass_g)) => {
+                has_positive_fixed_payload |= mass_g > 0;
+            }
             (PayloadProfileBasis::CandidateRelative, _, _) => {
                 return Err(format!("route segment {} must declare only payload_fraction_bps in candidate_relative mode", segment.segment_id));
             }
@@ -320,6 +323,9 @@ fn validate_design_space(input: &DesignSpaceInput) -> Result<(), String> {
     }
     if total_distance_m == 0 {
         return Err("route profile total distance must be positive".to_string());
+    }
+    if input.payload_basis == PayloadProfileBasis::FixedMission && !has_positive_fixed_payload {
+        return Err("fixed_mission route profile must contain positive payload work".to_string());
     }
     if input.payload_basis == PayloadProfileBasis::CandidateRelative
         && input.route_profile[0].payload_fraction_bps != Some(10_000)
@@ -493,11 +499,11 @@ fn evaluate_candidate(
     };
 
     let battery_energy = evaluate_energy(&candidate.battery, &candidate.energy_channels)?;
-    let payload_work_at_maximum = match maximum_feasible_payload_g {
+    let payload_work_for_declared_profile = match maximum_feasible_payload_g {
         Some(payload_g) => Some(evaluate_payload_profile(payload_g, payload_basis, route_profile, battery_energy.required_upper_bound_wh)?),
         None => None,
     };
-    let has_positive_work = payload_work_at_maximum
+    let has_positive_work = payload_work_for_declared_profile
         .as_ref()
         .map(|work| work.payload_tonne_km_numerator != "0")
         .unwrap_or(false);
@@ -524,7 +530,7 @@ fn evaluate_candidate(
         route_payload_mass_states,
         route_payload_states_status,
         battery_energy,
-        payload_work_for_declared_profile: payload_work_at_maximum,
+        payload_work_for_declared_profile,
         combined_static_mass_and_energy_status: combined_status,
         claim_ceiling: "Static longitudinal two-axle mass/axle and caller-supplied battery energy-window comparison only. No individual wheel/tyre, CG, dynamic, structural, braking, handling, range, safety, homologation or field claim.".to_string(),
     })
@@ -752,7 +758,7 @@ mod tests {
     use super::*;
     use serde_json::Value;
 
-    const FIXTURE: &str = include_str!("../fixtures/lc02_design_space_synthetic.json");
+    const FIXTURE: &str = include_str!("../fixtures/lc02_design_space_synthetic_v0_2.json");
 
     fn fixture_value() -> Value {
         serde_json::from_str(FIXTURE).expect("design-space fixture must parse")
@@ -778,6 +784,70 @@ mod tests {
         assert!(!report.authority.actuation_authority);
         assert!(!report.authority.structural_qualification_claim);
         assert!(!report.authority.wheel_load_qualification_claim);
+    }
+
+    #[test]
+    fn fixed_mission_holds_absolute_payload_states_identical_across_candidates() {
+        let mut value = fixture_value();
+        value["payload_basis"] = serde_json::json!("fixed_mission");
+        let declared_loads = [1_100_000_u64, 550_000_u64, 0_u64];
+        for (segment, mass_g) in value["route_profile"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .zip(declared_loads)
+        {
+            segment.as_object_mut().unwrap().remove("payload_fraction_bps");
+            segment["payload_mass_g"] = serde_json::json!(mass_g);
+        }
+
+        let report = evaluate_design_space_json(&serde_json::to_string(&value).unwrap()).unwrap();
+        assert_eq!(report.payload_profile_basis, PayloadProfileBasis::FixedMission);
+        let by_id = |id: &str| report.candidate_reports.iter()
+            .find(|candidate| candidate.candidate_id == id)
+            .unwrap();
+
+        let expected = vec![1_100_000_u64, 550_000_u64, 0_u64];
+        for candidate in &report.candidate_reports {
+            let actual: Vec<u64> = candidate.route_payload_mass_states
+                .iter()
+                .map(|segment| segment.evaluated_payload_mass_g)
+                .collect();
+            assert_eq!(actual, expected, "candidate {}", candidate.candidate_id);
+            let work = candidate.payload_work_for_declared_profile.as_ref().unwrap();
+            assert_eq!(work.payload_tonne_km_numerator, "15400000000");
+            assert_eq!(work.payload_tonne_km_denominator, "1000000000");
+        }
+        assert_eq!(by_id("lc02-3150-55").maximum_feasible_payload_g, Some(900_000));
+        assert_eq!(by_id("lc02-3150-55").route_payload_states_status, Feasibility::Infeasible);
+        assert_eq!(by_id("lc02-3150-55").combined_static_mass_and_energy_status, Feasibility::Infeasible);
+        assert_eq!(by_id("lc02-3500-55").route_payload_states_status, Feasibility::Feasible);
+        assert_eq!(by_id("lc02-3500-55").combined_static_mass_and_energy_status, Feasibility::Feasible);
+    }
+
+    #[test]
+    fn payload_basis_mismatch_and_empty_fixed_mission_fail_closed() {
+        let mut value = fixture_value();
+        value["payload_basis"] = serde_json::json!("fixed_mission");
+        assert!(evaluate_design_space_json(&serde_json::to_string(&value).unwrap())
+            .unwrap_err()
+            .contains("only payload_mass_g in fixed_mission mode"));
+
+        let mut value = fixture_value();
+        value["route_profile"][0]["payload_mass_g"] = serde_json::json!(10);
+        assert!(evaluate_design_space_json(&serde_json::to_string(&value).unwrap())
+            .unwrap_err()
+            .contains("only payload_fraction_bps in candidate_relative mode"));
+
+        let mut value = fixture_value();
+        value["payload_basis"] = serde_json::json!("fixed_mission");
+        for segment in value["route_profile"].as_array_mut().unwrap() {
+            segment.as_object_mut().unwrap().remove("payload_fraction_bps");
+            segment["payload_mass_g"] = serde_json::json!(0);
+        }
+        assert!(evaluate_design_space_json(&serde_json::to_string(&value).unwrap())
+            .unwrap_err()
+            .contains("positive payload work"));
     }
 
     #[test]
