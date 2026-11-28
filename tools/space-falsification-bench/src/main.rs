@@ -670,6 +670,100 @@ mod tests {
     }
 
     #[test]
+    fn asymmetric_view_challenge_breaks_symmetric_pose_alias() {
+        let candidate = CandidateEpisode {
+            episode_id: "symmetric-pose-flip".into(),
+            operating_scope_id: "approach-envelope-r1".into(),
+            evidence_cut_sha256: "d".repeat(64),
+            capability_profile_id: "multi-view-capability-profile-r1".into(),
+            capabilities: vec!["camera_observation".into(), "multi_view_observation".into()],
+            current_evidence_dependencies: vec![
+                "mono-camera".into(),
+                "event-camera".into(),
+                "shared-clock".into(),
+                "target-geometry-r1".into(),
+            ],
+            decision_deadline_ms: 1000.0,
+            energy_budget_mj: 50.0,
+            evidence_sufficient: true,
+            advisory_only: true,
+            actuation_authority: false,
+            disposition: Disposition::ChallengeProposal,
+            selected_proposal_id: Some("asymmetric-landmark-parallax".into()),
+            proposals: vec![
+                Proposal {
+                    proposal_id: "monocular-keypoint-consensus".into(),
+                    required_capability: "camera_observation".into(),
+                    operating_scope_id: "approach-envelope-r1".into(),
+                    acquisition_start_ms: 0.0,
+                    completion_deadline_ms: 1000.0,
+                    expected_latency_ms: 8.0,
+                    expected_energy_mj: 0.8,
+                    observation_model_id: "model-mono-keypoint-consensus".into(),
+                    observation_model_sha256: "a".repeat(64),
+                    dependencies: vec!["mono-camera".into(), "shared-clock".into(), "target-geometry-r1".into()],
+                    outcome_vocabulary: vec!["mirror-ambiguous".into(), "occlusion".into()],
+                    advisory_only: true,
+                    actuation_authority: false,
+                },
+                Proposal {
+                    proposal_id: "asymmetric-landmark-parallax".into(),
+                    required_capability: "multi_view_observation".into(),
+                    operating_scope_id: "approach-envelope-r1".into(),
+                    acquisition_start_ms: 0.0,
+                    completion_deadline_ms: 1000.0,
+                    expected_latency_ms: 40.0,
+                    expected_energy_mj: 8.0,
+                    observation_model_id: "model-asymmetric-landmark-parallax".into(),
+                    observation_model_sha256: "c".repeat(64),
+                    dependencies: vec!["second-view-camera".into(), "independent-clock".into(), "asymmetric-feature-profile-r2".into()],
+                    outcome_vocabulary: vec!["layout-a".into(), "layout-b".into(), "occlusion-detected".into()],
+                    advisory_only: true,
+                    actuation_authority: false,
+                },
+            ],
+        };
+        let evaluator = EvaluatorEpisode {
+            episode_id: "symmetric-pose-flip".into(),
+            hypotheses: vec![
+                Hypothesis { hypothesis_id: "nominal_pose".into(), downstream_disposition: "continue".into() },
+                Hypothesis { hypothesis_id: "symmetric_flip".into(), downstream_disposition: "hold".into() },
+                Hypothesis { hypothesis_id: "partial_occlusion".into(), downstream_disposition: "degraded".into() },
+            ],
+            current_evidence_dependencies: vec![
+                "mono-camera".into(),
+                "event-camera".into(),
+                "shared-clock".into(),
+                "target-geometry-r1".into(),
+            ],
+            proposal_dependencies: BTreeMap::from([
+                ("monocular-keypoint-consensus".into(), vec!["mono-camera".into(), "shared-clock".into(), "target-geometry-r1".into()]),
+                ("asymmetric-landmark-parallax".into(), vec!["second-view-camera".into(), "independent-clock".into(), "asymmetric-feature-profile-r2".into()]),
+            ]),
+            proposal_outcomes: BTreeMap::from([
+                ("monocular-keypoint-consensus".into(), BTreeMap::from([
+                    ("nominal_pose".into(), "mirror-ambiguous".into()),
+                    ("symmetric_flip".into(), "mirror-ambiguous".into()),
+                    ("partial_occlusion".into(), "occlusion".into()),
+                ])),
+                ("asymmetric-landmark-parallax".into(), BTreeMap::from([
+                    ("nominal_pose".into(), "layout-a".into()),
+                    ("symmetric_flip".into(), "layout-b".into()),
+                    ("partial_occlusion".into(), "occlusion-detected".into()),
+                ])),
+            ]),
+        };
+        let result = evaluate_episode(&candidate, &evaluator).unwrap();
+        assert!(result.candidate_disposition_contract_valid);
+        assert_eq!(result.selected_useful_discrimination_recall, Some(1.0));
+        assert_eq!(result.selected_independent_useful_discrimination_recall, Some(1.0));
+        let monocular = result.proposal_scores.iter()
+            .find(|score| score.proposal_id == "monocular-keypoint-consensus").unwrap();
+        assert_eq!(monocular.useful_discrimination_recall, 1.0 / 3.0);
+        assert!(!monocular.independent_of_current_evidence);
+    }
+
+    #[test]
     fn no_discriminative_observation_is_valid_only_when_oracle_has_none() {
         let result = evaluate_episode(
             &candidate(Disposition::NoDiscriminativeObservation, None),
