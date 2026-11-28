@@ -2,7 +2,7 @@
 
 Status: research specification; not an implementation or qualification result.
 
-Research issue: #7958
+Research issue: [#7966](https://github.com/Luminous-Dynamics/symtropy/issues/7966)
 
 Composes with:
 - CFI-Space #7828/#7829 — counterfactual sensor/model fault corpus and scorer.
