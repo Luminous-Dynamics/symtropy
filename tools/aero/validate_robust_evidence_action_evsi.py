@@ -206,7 +206,10 @@ def main() -> int:
         raise SystemExit("FAIL: calibration receipt from another owner was accepted")
 
     changed_model = copy.deepcopy(instance)
-    changed_model["scenarios"][1]["input"]["outcome_model_sha256"] = "f" * 64
+    original_outcome_model_sha256 = changed_model["scenarios"][1]["input"]["outcome_model_sha256"]
+    changed_model["scenarios"][1]["input"]["outcome_model_sha256"] = "0" * 64
+    if changed_model["scenarios"][1]["input"]["outcome_model_sha256"] == original_outcome_model_sha256:
+        raise SystemExit("FAIL: outcome-model mutation did not change the fixture value")
     if not any("scenario-set digest mismatch" in issue for issue in validate(changed_model)):
         raise SystemExit("FAIL: changed outcome-model scenario retained old scenario-set commitment")
 
