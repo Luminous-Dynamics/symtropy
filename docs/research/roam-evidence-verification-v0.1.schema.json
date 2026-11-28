@@ -1,0 +1,421 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/main/docs/research/roam-evidence-verification-v0.1.schema.json",
+  "title": "ROAM Evidence Verification Metadata Matrix v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "benchmark_id",
+    "issue",
+    "status",
+    "claim_ceiling",
+    "source",
+    "benchmark",
+    "published_baselines",
+    "protocol_facts",
+    "evaluation_state"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "benchmark_id": {
+      "const": "roam-evidence-verification-v0.1"
+    },
+    "issue": {
+      "const": 7960
+    },
+    "status": {
+      "const": "metadata_only"
+    },
+    "claim_ceiling": {
+      "type": "array",
+      "minItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "paper",
+        "repository",
+        "source_blob_shas",
+        "scene_assets",
+        "third_party_licence_status"
+      ],
+      "properties": {
+        "paper": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "arxiv_id",
+            "submitted_date",
+            "url"
+          ],
+          "properties": {
+            "arxiv_id": {
+              "const": "2611.33143"
+            },
+            "submitted_date": {
+              "const": "2026-11-24"
+            },
+            "url": {
+              "const": "https://arxiv.org/abs/2611.33143"
+            }
+          }
+        },
+        "repository": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "url",
+            "branch",
+            "commit_sha",
+            "code_and_task_license",
+            "license_scope"
+          ],
+          "properties": {
+            "url": {
+              "const": "https://github.com/rxjfighting/ROAM-Bench"
+            },
+            "branch": {
+              "const": "main"
+            },
+            "commit_sha": {
+              "const": "96e2a926fdfbc80e67a0bf58dff63eef72eaa0c0"
+            },
+            "code_and_task_license": {
+              "const": "MIT"
+            },
+            "license_scope": {
+              "type": "string",
+              "minLength": 30
+            }
+          }
+        },
+        "source_blob_shas": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "manifest",
+            "readme",
+            "license",
+            "third_party_notices"
+          ],
+          "properties": {
+            "manifest": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{40}$"
+            },
+            "readme": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{40}$"
+            },
+            "license": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{40}$"
+            },
+            "third_party_notices": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{40}$"
+            }
+          }
+        },
+        "scene_assets": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "url",
+            "rights_status",
+            "downloaded",
+            "compressed_size_gb_approx",
+            "extracted_size_gb_approx"
+          ],
+          "properties": {
+            "url": {
+              "const": "https://huggingface.co/datasets/xjran/ROAM-Bench-scenes"
+            },
+            "rights_status": {
+              "const": "separate_terms_not_admitted"
+            },
+            "downloaded": {
+              "const": false
+            },
+            "compressed_size_gb_approx": {
+              "const": 17.13
+            },
+            "extracted_size_gb_approx": {
+              "const": 19.68
+            }
+          }
+        },
+        "third_party_licence_status": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "component",
+              "source_license",
+              "admission"
+            ],
+            "properties": {
+              "component": {
+                "type": "string"
+              },
+              "source_license": {
+                "type": "string"
+              },
+              "admission": {
+                "const": "not_admitted"
+              }
+            }
+          }
+        }
+      }
+    },
+    "benchmark": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_count",
+        "scene_count",
+        "reference_image_count",
+        "task_type_count",
+        "groups",
+        "metrics"
+      ],
+      "properties": {
+        "task_count": {
+          "const": 250
+        },
+        "scene_count": {
+          "const": 27
+        },
+        "reference_image_count": {
+          "const": 388
+        },
+        "task_type_count": {
+          "const": 11
+        },
+        "groups": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "task_count",
+              "task_types"
+            ],
+            "properties": {
+              "id": {
+                "enum": [
+                  "G1",
+                  "G2",
+                  "G3",
+                  "G4",
+                  "G5"
+                ]
+              },
+              "name": {
+                "type": "string"
+              },
+              "task_count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "task_types": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "surface_contents",
+                    "room_localization",
+                    "object_count",
+                    "room_count",
+                    "object_distance",
+                    "nearer_object_comparison",
+                    "room_area",
+                    "gap_width",
+                    "relative_direction",
+                    "path_integration",
+                    "relocation"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "metrics": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "name",
+              "definition",
+              "task_success_component"
+            ],
+            "properties": {
+              "code": {
+                "enum": [
+                  "A",
+                  "N",
+                  "S",
+                  "T"
+                ]
+              },
+              "name": {
+                "type": "string"
+              },
+              "definition": {
+                "type": "string"
+              },
+              "formula": {
+                "const": "A AND N"
+              },
+              "task_success_component": {
+                "type": "boolean"
+              },
+              "implies_A": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "published_baselines": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "tasks",
+          "reported_metrics"
+        ],
+        "properties": {
+          "name": {
+            "enum": [
+              "GPT-6-astra",
+              "GPT-6.1-sol",
+              "Claude Opus 5.5",
+              "Human"
+            ]
+          },
+          "tasks": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sample": {
+            "const": "stratified_sample"
+          },
+          "reported_metrics": {
+            "type": "object",
+            "minProperties": 2,
+            "additionalProperties": false,
+            "properties": {
+              "A": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "N": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "S": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "T": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            }
+          }
+        }
+      }
+    },
+    "protocol_facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "image_width_px",
+        "image_height_px",
+        "recent_visual_history_rounds",
+        "max_image_parts_per_decision",
+        "max_retrieved_images_per_decision",
+        "action_budget_rule",
+        "python_version",
+        "isaac_sim_version"
+      ],
+      "properties": {
+        "image_width_px": {
+          "const": 768
+        },
+        "image_height_px": {
+          "const": 432
+        },
+        "recent_visual_history_rounds": {
+          "const": 20
+        },
+        "max_image_parts_per_decision": {
+          "const": 50
+        },
+        "max_retrieved_images_per_decision": {
+          "const": 12
+        },
+        "action_budget_rule": {
+          "const": "normally 25 times room count"
+        },
+        "python_version": {
+          "const": "3.11"
+        },
+        "isaac_sim_version": {
+          "const": "5.1.0"
+        }
+      }
+    },
+    "evaluation_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scene_assets_downloaded",
+        "simulator_executed",
+        "model_calls_executed"
+      ],
+      "properties": {
+        "scene_assets_downloaded": {
+          "const": false
+        },
+        "simulator_executed": {
+          "const": false
+        },
+        "model_calls_executed": {
+          "const": false
+        }
+      }
+    }
+  }
+}
