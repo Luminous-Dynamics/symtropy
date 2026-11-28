@@ -1,0 +1,75 @@
+{
+  "schema_version": "t3co-reference-manifest-v0.1",
+  "reference_id": "nlr-t3co-2.1.2-commit-725330f",
+  "evidence_class": "external_source_identity_verified_execution_not_run",
+  "upstream": {
+    "repository": "https://github.com/NatLabRockies/T3CO",
+    "version": "2.1.2",
+    "commit": "725330f426d8bc6473811b9613d45cd0f270662d",
+    "license": "BSD-3-Clause",
+    "package_name": "t3co",
+    "python_requirement": ">=3.9,<4",
+    "release_notes": "https://github.com/NatLabRockies/T3CO/blob/725330f426d8bc6473811b9613d45cd0f270662d/docs/whats_new.md",
+    "overview": "https://github.com/NatLabRockies/T3CO/blob/725330f426d8bc6473811b9613d45cd0f270662d/docs/T3CO_Overview.md"
+  },
+  "source_files": [
+    {
+      "path": "pyproject.toml",
+      "blob_sha": "f901fd3a136bb8217793c85ff997e2bf2f610bfe",
+      "role": "package version, runtime and optional dependency declarations"
+    },
+    {
+      "path": "poetry.lock",
+      "blob_sha": "8b3abc401b7d102bf23e31a991d9585c37f4c65f",
+      "role": "locked dependency graph and artifact hashes"
+    },
+    {
+      "path": "src/t3co/__init__.py",
+      "blob_sha": "04c0d0d7e942ae62d6c9f1678d1c3af61664fa62",
+      "role": "installed distribution version reporting"
+    }
+  ],
+  "lockfile": {
+    "generator": "Poetry 2.1.3",
+    "blob_sha": "8b3abc401b7d102bf23e31a991d9585c37f4c65f",
+    "fastsim": {
+      "version": "2.1.2",
+      "optional": true,
+      "python_versions": ">=3.8,<3.11",
+      "activation_marker": "(extra == \"fastsim\" or extra == \"dev\") and python_version < \"3.11\"",
+      "implication": "FASTSim-enabled comparison requires a Python <3.11 environment under this pinned lock; do not infer FASTSim availability from T3CO installation alone."
+    }
+  },
+  "execution": {
+    "status": "not_run",
+    "environment_lock_created": false,
+    "t3co_baseline_executed": false,
+    "fastsim_enabled_baseline_executed": false,
+    "outputs_sha256": null,
+    "notes": [
+      "Upstream source identity and checked-in Poetry lockfile blob identities were verified through GitHub at the pinned commit.",
+      "No local Python environment was created and no T3CO or FASTSim benchmark was executed in this task.",
+      "The upstream Poetry lock is pinned by Git blob SHA here; a future run must preserve the exact lock bytes and record the resolved platform-specific install report."
+    ]
+  },
+  "known_scope": {
+    "documented_objectives": [
+      "predefined-vehicle performance and TCO assessment",
+      "vehicle component optimization subject to performance constraints"
+    ],
+    "documented_performance_metrics": [
+      "range",
+      "acceleration",
+      "gradeability"
+    ],
+    "documented_optimizer_families": [
+      "NSGA2",
+      "PatternSearch",
+      "NelderMead",
+      "PSO"
+    ],
+    "south_african_eia_region_mapping_supported": false,
+    "variable_payload_multistop_mission_native_support_verified": false
+  },
+  "claim_ceiling": "Source and lockfile identity verified only. This manifest is not an executed baseline, independent reproduction, vehicle validation, or evidence of comparative superiority."
+}
