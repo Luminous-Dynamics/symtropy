@@ -185,13 +185,33 @@
           "metric": "active rejection rate",
           "value_pct": 0,
           "scope": "main evaluation"
+        },
+        {
+          "model": "Claude Opus 5.5",
+          "metric": "oracle evidence route accuracy",
+          "value_pct": 85.6,
+          "scope": "227-episode main evaluation"
+        },
+        {
+          "model": "Claude Opus 5.5",
+          "metric": "active rejection rate",
+          "value_pct": 0,
+          "scope": "main evaluation; same table as 74.0 active accuracy"
+        },
+        {
+          "model": "Claude Opus 5.5",
+          "metric": "episodes admitting unseen target then guessing",
+          "value_pct": 37.4,
+          "scope": "trace analysis"
         }
       ],
       "diagnostic_findings": [
         "Active minus RW-40 is +6.9 percentage points; active minus memory-matched RW-8 is +25.6 percentage points. These comparisons isolate different memory conditions and must remain separate.",
         "For GPT-6.1 Terra, a cognitive-map probe localizes 91.4% of seen objects remaining in context but only 14.6% of objects evicted from context.",
         "The oracle route improves metric precision but does not eliminate systematic distance underestimation; frame-axis errors persist for some strong models even when objects are located.",
-        "Claude Opus 5.5 has the highest reported active score at 74.0, but its rejection rate is zero in the main active setting; in 37.4% of episodes it explicitly notes an object was never seen and still guesses. Accuracy must therefore be accompanied by evidence-conditioned abstention and selective-risk reporting."
+        "Claude Opus 5.5 has the highest reported active score at 74.0, but its rejection rate is zero in the main active setting; in 37.4% of episodes it explicitly notes an object was never seen and still guesses. Accuracy must therefore be accompanied by evidence-conditioned abstention and selective-risk reporting.",
+        "For strong models the oracle route improves distance precision but does not remove systematic metric-scale bias; median predicted/true distance remains around 0.95 for Opus and GPT-6.1 Sol. Metric measurement itself is a bottleneck independent of exploration.",
+        "Some directional errors persist after evidence is supplied: GPT-6 Luna and Claude Sonnet show one-axis-only errors in 91% and 83% of oracle-route errors respectively, consistent with reference-frame misalignment."
       ],
       "comparability_warning": "ActSpace is a real-scanned frame-navigation benchmark with its own active, random and oracle routes. Do not pool its values with ROAM, OVO-S or the SPLIT diagnostic subsets. Dataset assets and derived annotations require separate licence/access review before reproduction. The highest reported active-policy result in Table 4 is Claude Opus 5.5 at 74.0; GPT-6.1 Sol is 68.7. A target should beat the 74.0 matched-protocol result, not merely the GPT-6.1 Sol row."
     },
@@ -753,11 +773,13 @@
         "scene-clustered paired confidence intervals"
       ],
       "safeguards": [
-        "active minus memory-matched RW-8 >= 20 percentage points",
+        "active minus same-model, same-budget RW-8 >= 15 percentage points",
         "report oracle-route gap separately",
         "report abstention on answerable and unanswerable questions",
         "selective risk at equal coverage must improve over strongest baseline",
-        "explicitly count guesses after admitting decisive evidence was never seen"
+        "explicitly count guesses after admitting decisive evidence was never seen",
+        "false guesses after the model explicitly states decisive evidence was never seen <= 2% of episodes",
+        "evaluate answerable and masked-unanswerable questions separately; target at least 90% correct abstention on unanswerable cases at >=80% answer coverage on answerable cases"
       ],
       "status": "prospective_only"
     },
@@ -811,21 +833,22 @@
     },
     {
       "id": "AXIS-GEO-001",
-      "benchmark": "Axis Spatial Intelligence Index v2 (Text only)",
-      "metric": "matched public index score",
-      "current_anchor_pct": 89,
-      "current_anchor_model": "Claude Opus 5.5 (xhigh)",
-      "target_pct": 92,
+      "benchmark": "Axis Spatial Agent Index v2 (Text only)",
+      "metric": "matched public agent-index score",
+      "current_anchor_pct": 86,
+      "current_anchor_model": "Claude Opus 5.5 (max), Claude Code",
+      "target_pct": 89,
       "target_delta_percentage_points": 3,
       "conditions": [
-        "reproduce exact index version, task set, harness and reasoning settings",
-        "report pass@1 and all failed attempts in cost/time",
-        "compare repeated-run variance where possible"
+        "reproduce exact v2 Spatial Agent Index Text only protocol",
+        "same sandbox tools, task inputs, limits, model/harness version and output checks",
+        "compare repeated runs and task-cluster uncertainty"
       ],
       "safeguards": [
-        "task-choice noise is approximately 2.2 points for the top score and approximately 3.3 for pairwise differences before run variance",
-        "report unserved geospatial tasks separately: SAR, point clouds, STAC, and malformed CRS recovery",
-        "do not claim the composite beats industry until the exact v2 protocol is reproduced"
+        "reproduce exact v2 task set, harness, reasoning settings and pass@1 evaluator",
+        "account for task-selection noise and repeated-run variance before claiming superiority",
+        "include all failed attempts in time/cost and report output tokens and harness configuration",
+        "report uncovered SAR, point-cloud, STAC catalogue and malformed-CRS tasks separately"
       ],
       "status": "prospective_only"
     },
@@ -874,6 +897,26 @@
         "no representation replacement based on similarity/locality alone",
         "resource gains must count provenance sidecars and decode/query costs",
         "no numerical target is treated as attained until native baselines qualify"
+      ],
+      "status": "prospective_only"
+    },
+    {
+      "id": "AXIS-INTEL-001",
+      "benchmark": "Axis Spatial Intelligence Index v2 (Text only)",
+      "metric": "matched public intelligence-index score",
+      "current_anchor_pct": 89,
+      "current_anchor_model": "Claude Opus 5.5 (xhigh)",
+      "target_pct": 92,
+      "target_delta_percentage_points": 3,
+      "conditions": [
+        "reproduce exact v2 version, task set, group weights and no-tool one-call protocol",
+        "same model/harness configuration and reasoning level",
+        "report all four component groups, not only the composite"
+      ],
+      "safeguards": [
+        "task-selection uncertainty for the top score is approximately 2.2 points and pairwise difference uncertainty approximately 3.3 points before run variance",
+        "do not claim index superiority on a 3-point gain alone; require repeated runs and confidence intervals",
+        "do not mix this no-tool index with the Spatial Agent Index"
       ],
       "status": "prospective_only"
     }
