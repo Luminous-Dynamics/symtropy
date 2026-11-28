@@ -638,7 +638,7 @@ pub fn bind_claim_defeater_resolutions_v0_1(
 
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::claim_obligation_evidence_binding_v0_1::{
         tests::build_case,
@@ -741,6 +741,16 @@ mod tests {
             evidence_binding_input: &evidence_input,
             receipts,
         })
+    }
+
+    pub(crate) fn all_reviewed_assessment_for_census() -> ClaimDefeaterResolutionAssessmentV0_1 {
+        let (_, spec, context, ..) = build_case();
+        let states = vec![
+            DefeaterResolutionStateV0_1::AcceptedAsLimitation;
+            spec.assumptions.len() + spec.exclusions.len()
+        ];
+        let receipts = receipts_for_case(&spec, &context, &states);
+        evaluate_case(&receipts)
     }
 
     #[test]
