@@ -25,7 +25,7 @@ External secondary, internal-recycled, and direct-reuse inputs require source pr
 
 The six required v0.1 impact stages are materials, manufacturing, transport, use, repair, and end of life. Each stage has one aggregate record with greenhouse-gas impact (kg CO2e) and primary energy (MJ).
 
-Negative stage totals are rejected in v0.1. Avoided-burden, substitution, and offset credits are deliberately out of scope until functional equivalence, allocation, additionality, and loop-counting rules are independently specified. Recovery yield is reported separately rather than deducted from current-product impact.
+Negative stage totals are rejected in v0.1. Avoided-burden, substitution, and offset credits are deliberately out of scope until functional equivalence, allocation, additionality, and loop-counting rules are independently specified. Recovery yield is reported separately rather than deducted from current-product impact. Cost/techno-economic assessment and supply-risk scoring are not implemented in v0.1; they require distinct currency/base-year/region assumptions and a declared supply-risk methodology, and must not be inferred from the physical inventory.
 
 ## Recovery-passport boundary
 
