@@ -470,6 +470,38 @@
         "Task-specific fine-tuning substantially improves the in-domain score but transfers weakly to the six-benchmark OOD macro average (38.1%)."
       ],
       "comparability_warning": "SpaceCast measures geometric transformations of static indoor reconstructions. It does not establish physical dynamics, friction, collisions, deformation, or manipulation safety. Keep zero-shot, task-specific fine-tuned and OOD transfer results separate; require scene-disjoint evaluation and macro-averaging across task types."
+    },
+    {
+      "name": "A Survey of World Model Benchmarks (2018–2026)",
+      "url": "https://world-model-benchmarks.github.io/World-Model-Benchmarks/",
+      "evaluation_scope": "Evaluation-centric survey snapshot of 130 benchmarks across capability targets, evaluation protocols, metric families and data sources; corpus checked 18 October 2026 and coding finalized 8 November 2026.",
+      "reported_comparisons": [
+        {
+          "metric": "open_loop_evaluation_benchmark_count",
+          "value": 98,
+          "scope": "survey snapshot"
+        },
+        {
+          "metric": "closed_loop_interaction_benchmark_count",
+          "value": 13,
+          "scope": "survey snapshot"
+        },
+        {
+          "metric": "prediction_level_metric_entry_count",
+          "value": 99,
+          "scope": "survey snapshot"
+        },
+        {
+          "metric": "downstream_outcome_metric_entry_count",
+          "value": 14,
+          "scope": "survey snapshot"
+        }
+      ],
+      "diagnostic_findings": [
+        "The field's benchmark portfolio is weighted toward open-loop predictions rather than closed-loop interaction and downstream outcome evaluation.",
+        "Results should be compared only when capability target, protocol, metric family and data source are compatible; a pooled world-model score can hide unsupported claims."
+      ],
+      "comparability_warning": "Counts refer to the survey's coded benchmark corpus, not a census of every available benchmark. Use as a research-portfolio gap signal, not a performance leaderboard."
     }
   ],
   "axes": [
