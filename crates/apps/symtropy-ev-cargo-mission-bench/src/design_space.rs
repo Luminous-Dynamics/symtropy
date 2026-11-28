@@ -878,7 +878,8 @@ fn evaluate_route_payload_states(
     for segment in route_profile {
         let evaluated_payload_mass_g =
             resolve_segment_payload_mass(segment, payload_basis, maximum_payload_g)?;
-        let mass = evaluate_candidate_mass(candidate, evaluated_payload_mass_g)?;
+        let (mass, cargo_placements) =
+            evaluate_candidate_mass(candidate, evaluated_payload_mass_g, segment)?;
         reports.push(PayloadSegmentMassReport {
             sequence_index: segment.sequence_index,
             segment_id: segment.segment_id.clone(),
@@ -886,6 +887,7 @@ fn evaluate_route_payload_states(
             payload_fraction_bps: segment.payload_fraction_bps,
             declared_payload_mass_g: segment.payload_mass_g,
             evaluated_payload_mass_g,
+            cargo_placements,
             mass,
         });
     }
