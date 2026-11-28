@@ -75,6 +75,8 @@ struct EvaluatorFile {
 struct EvaluatorEpisode {
     episode_id: String,
     hypotheses: Vec<Hypothesis>,
+    current_evidence_dependencies: Vec<String>,
+    proposal_dependencies: BTreeMap<String, Vec<String>>,
     proposal_outcomes: BTreeMap<String, BTreeMap<String, String>>,
 }
 
@@ -327,6 +329,28 @@ fn evaluate_episode(
     if proposal_ids != outcome_proposal_ids {
         return Err(format!("{}: evaluator proposal outcome keys must exactly match candidate proposal IDs", candidate.episode_id));
     }
+    let expected_dependency_proposal_ids: BTreeSet<String> =
+        evaluator.proposal_dependencies.keys().cloned().collect();
+    if proposal_ids != expected_dependency_proposal_ids {
+        return Err(format!("{}: evaluator dependency keys must exactly match candidate proposal IDs", candidate.episode_id));
+    }
+    let candidate_current_dependencies: BTreeSet<String> =
+        candidate.current_evidence_dependencies.iter().cloned().collect();
+    let evaluator_current_dependencies: BTreeSet<String> =
+        evaluator.current_evidence_dependencies.iter().cloned().collect();
+    if candidate_current_dependencies != evaluator_current_dependencies {
+        return Err(format!("{}: candidate current-evidence dependency declaration disagrees with evaluator truth", candidate.episode_id));
+    }
+    for proposal in &candidate.proposals {
+        let declared: BTreeSet<String> = proposal.dependencies.iter().cloned().collect();
+        let authoritative: BTreeSet<String> = evaluator.proposal_dependencies
+            .get(&proposal.proposal_id)
+            .ok_or_else(|| format!("missing authoritative dependencies for {}", proposal.proposal_id))?
+            .iter().cloned().collect();
+        if declared != authoritative {
+            return Err(format!("{}: proposal dependency declaration disagrees with evaluator truth", proposal.proposal_id));
+        }
+    }
 
     let material_pairs = evaluator.hypotheses.iter().enumerate()
         .map(|(index, left)| evaluator.hypotheses.iter().skip(index + 1)
@@ -350,8 +374,10 @@ fn evaluate_episode(
         let (material, separated, same, same_separated) =
             pair_counts(&evaluator.hypotheses, outcomes)?;
         let reasons = proposal_eligibility(candidate, proposal);
-        let shared_current_dependency_count = proposal.dependencies.iter()
-            .filter(|dependency| candidate.current_evidence_dependencies.contains(dependency))
+        let authoritative_dependencies = evaluator.proposal_dependencies.get(&proposal.proposal_id)
+            .ok_or_else(|| format!("missing dependencies for {}", proposal.proposal_id))?;
+        let shared_current_dependency_count = authoritative_dependencies.iter()
+            .filter(|dependency| evaluator.current_evidence_dependencies.contains(dependency))
             .count();
         let independent_of_current_evidence = shared_current_dependency_count == 0;
         scores.push(ProposalScore {
@@ -593,6 +619,11 @@ mod tests {
                 Hypothesis { hypothesis_id: "clock-fault".into(), downstream_disposition: "hold".into() },
                 Hypothesis { hypothesis_id: "camera-fault".into(), downstream_disposition: "degraded".into() },
             ],
+            current_evidence_dependencies: vec!["camera".into(), "clock-main".into()],
+            proposal_dependencies: BTreeMap::from([
+                ("shared-clock".into(), vec!["camera".into(), "clock-main".into()]),
+                ("independent-time".into(), vec!["star-tracker".into(), "clock-independent".into()]),
+            ]),
             proposal_outcomes: outcomes,
         }
     }
@@ -678,6 +709,29 @@ mod tests {
         episode.energy_budget_mj = 0.1;
         let result = evaluate_episode(&episode, &evaluator(true)).unwrap();
         assert!(!result.selected_proposal_eligible);
+    }
+
+    #[test]
+    fn rejects_candidate_dependency_graph_that_disagrees_with_evaluator_truth() {
+        let mut episode = candidate(Disposition::ChallengeProposal, Some("independent-time"));
+        episode.proposals[1].dependencies.push("clock-main".into());
+        assert!(evaluate_episode(&episode, &evaluator(true)).is_err());
+    }
+
+    #[test]
+    fn no_admissible_observation_requires_no_eligible_proposals() {
+        let mut episode = candidate(Disposition::NoAdmissibleObservation, None);
+        episode.capabilities = vec!["camera".into()];
+        let result = evaluate_episode(&episode, &evaluator(true)).unwrap();
+        assert!(result.candidate_disposition_contract_valid);
+    }
+
+    #[test]
+    fn insufficient_evidence_requires_explicit_insufficient_state() {
+        let mut episode = candidate(Disposition::InsufficientEvidence, None);
+        episode.evidence_sufficient = false;
+        let result = evaluate_episode(&episode, &evaluator(true)).unwrap();
+        assert!(result.candidate_disposition_contract_valid);
     }
 
     #[test]
