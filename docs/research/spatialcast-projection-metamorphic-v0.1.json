@@ -109,7 +109,12 @@
       "optical_domain_state": "geometric_optics_admitted",
       "evaluator_truth_sealed": true,
       "split_group": "geometry_intervention_1",
-      "negative_control": false
+      "negative_control": false,
+      "scoring_strata": [
+        "shadow_direction",
+        "shadow_length",
+        "shadow_contour"
+      ]
     },
     {
       "case_id": "SPM001-01-M",
@@ -135,7 +140,12 @@
       "optical_domain_state": "geometric_optics_admitted",
       "evaluator_truth_sealed": true,
       "split_group": "geometry_intervention_1",
-      "negative_control": false
+      "negative_control": false,
+      "scoring_strata": [
+        "shadow_direction",
+        "shadow_length",
+        "shadow_contour"
+      ]
     },
     {
       "case_id": "SPM001-02-C",
@@ -162,7 +172,11 @@
       "optical_domain_state": "geometric_optics_admitted",
       "evaluator_truth_sealed": true,
       "split_group": "illumination_intervention_2",
-      "negative_control": false
+      "negative_control": false,
+      "scoring_strata": [
+        "light_azimuth",
+        "light_height"
+      ]
     },
     {
       "case_id": "SPM001-02-M",
@@ -189,7 +203,11 @@
       "optical_domain_state": "geometric_optics_admitted",
       "evaluator_truth_sealed": true,
       "split_group": "illumination_intervention_2",
-      "negative_control": false
+      "negative_control": false,
+      "scoring_strata": [
+        "light_azimuth",
+        "light_height"
+      ]
     },
     {
       "case_id": "SPM001-03-C",
@@ -216,7 +234,10 @@
       "optical_domain_state": "geometric_optics_admitted",
       "evaluator_truth_sealed": true,
       "split_group": "viewpoint_intervention_3",
-      "negative_control": false
+      "negative_control": false,
+      "scoring_strata": [
+        "camera_viewpoint_attribution"
+      ]
     },
     {
       "case_id": "SPM001-03-M",
@@ -243,7 +264,10 @@
       "optical_domain_state": "geometric_optics_admitted",
       "evaluator_truth_sealed": true,
       "split_group": "viewpoint_intervention_3",
-      "negative_control": false
+      "negative_control": false,
+      "scoring_strata": [
+        "camera_viewpoint_attribution"
+      ]
     },
     {
       "case_id": "SPM001-04-C",
@@ -270,7 +294,11 @@
       "optical_domain_state": "geometric_optics_admitted",
       "evaluator_truth_sealed": true,
       "split_group": "receiver_intervention_4",
-      "negative_control": false
+      "negative_control": false,
+      "scoring_strata": [
+        "shadow_length",
+        "shadow_contour"
+      ]
     },
     {
       "case_id": "SPM001-04-M",
@@ -297,7 +325,11 @@
       "optical_domain_state": "geometric_optics_admitted",
       "evaluator_truth_sealed": true,
       "split_group": "receiver_intervention_4",
-      "negative_control": false
+      "negative_control": false,
+      "scoring_strata": [
+        "shadow_length",
+        "shadow_contour"
+      ]
     },
     {
       "case_id": "SPM001-05-C",
@@ -323,7 +355,12 @@
       "optical_domain_state": "geometric_optics_admitted",
       "evaluator_truth_sealed": true,
       "split_group": "compound_intervention_5",
-      "negative_control": false
+      "negative_control": false,
+      "scoring_strata": [
+        "light_change_propagation",
+        "object_rotation_attribution",
+        "camera_viewpoint_attribution"
+      ]
     },
     {
       "case_id": "SPM001-05-M",
@@ -349,7 +386,12 @@
       "optical_domain_state": "geometric_optics_admitted",
       "evaluator_truth_sealed": true,
       "split_group": "compound_intervention_5",
-      "negative_control": true
+      "negative_control": true,
+      "scoring_strata": [
+        "light_change_propagation",
+        "object_rotation_attribution",
+        "camera_viewpoint_attribution"
+      ]
     },
     {
       "case_id": "SPM001-06-C",
@@ -376,7 +418,11 @@
       "optical_domain_state": "geometric_optics_admitted",
       "evaluator_truth_sealed": true,
       "split_group": "observational_equivalence_6",
-      "negative_control": false
+      "negative_control": false,
+      "scoring_strata": [
+        "shadow_direction",
+        "shadow_contour"
+      ]
     },
     {
       "case_id": "SPM001-06-M",
@@ -403,7 +449,11 @@
       "optical_domain_state": "geometric_optics_admitted",
       "evaluator_truth_sealed": true,
       "split_group": "observational_equivalence_6",
-      "negative_control": true
+      "negative_control": true,
+      "scoring_strata": [
+        "shadow_direction",
+        "shadow_contour"
+      ]
     },
     {
       "case_id": "SPM001-07-C",
@@ -430,7 +480,11 @@
       "optical_domain_state": "geometric_optics_admitted",
       "evaluator_truth_sealed": true,
       "split_group": "delayed_identifiability_7",
-      "negative_control": false
+      "negative_control": false,
+      "scoring_strata": [
+        "object_rotation_attribution",
+        "camera_viewpoint_attribution"
+      ]
     },
     {
       "case_id": "SPM001-07-M",
@@ -457,7 +511,11 @@
       "optical_domain_state": "geometric_optics_admitted",
       "evaluator_truth_sealed": true,
       "split_group": "delayed_identifiability_7",
-      "negative_control": false
+      "negative_control": false,
+      "scoring_strata": [
+        "object_rotation_attribution",
+        "camera_viewpoint_attribution"
+      ]
     },
     {
       "case_id": "SPM001-08-C",
@@ -483,7 +541,10 @@
       "optical_domain_state": "geometric_optics_admitted",
       "evaluator_truth_sealed": true,
       "split_group": "no_occluder_control_8",
-      "negative_control": false
+      "negative_control": false,
+      "scoring_strata": [
+        "shadow_contour"
+      ]
     },
     {
       "case_id": "SPM001-08-M",
@@ -509,7 +570,10 @@
       "optical_domain_state": "geometric_optics_admitted",
       "evaluator_truth_sealed": true,
       "split_group": "no_occluder_control_8",
-      "negative_control": true
+      "negative_control": true,
+      "scoring_strata": [
+        "shadow_contour"
+      ]
     },
     {
       "case_id": "SPM001-09-C",
@@ -535,7 +599,10 @@
       "optical_domain_state": "partial_transmission_admitted",
       "evaluator_truth_sealed": true,
       "split_group": "partial_transmission_9",
-      "negative_control": false
+      "negative_control": false,
+      "scoring_strata": [
+        "shadow_contour"
+      ]
     },
     {
       "case_id": "SPM001-09-M",
@@ -561,7 +628,10 @@
       "optical_domain_state": "partial_transmission_admitted",
       "evaluator_truth_sealed": true,
       "split_group": "partial_transmission_9",
-      "negative_control": true
+      "negative_control": true,
+      "scoring_strata": [
+        "shadow_contour"
+      ]
     },
     {
       "case_id": "SPM001-10-C",
@@ -588,7 +658,11 @@
       "optical_domain_state": "geometric_optics_admitted",
       "evaluator_truth_sealed": true,
       "split_group": "calibration_currentness_10",
-      "negative_control": false
+      "negative_control": false,
+      "scoring_strata": [
+        "camera_viewpoint_attribution",
+        "light_azimuth"
+      ]
     },
     {
       "case_id": "SPM001-10-M",
@@ -615,7 +689,11 @@
       "optical_domain_state": "geometric_optics_admitted",
       "evaluator_truth_sealed": true,
       "split_group": "calibration_currentness_10",
-      "negative_control": true
+      "negative_control": true,
+      "scoring_strata": [
+        "camera_viewpoint_attribution",
+        "light_azimuth"
+      ]
     },
     {
       "case_id": "SPM001-11-C",
@@ -641,7 +719,11 @@
       "optical_domain_state": "not_applicable",
       "evaluator_truth_sealed": true,
       "split_group": "ambient_light_conflict_11",
-      "negative_control": false
+      "negative_control": false,
+      "scoring_strata": [
+        "light_azimuth",
+        "light_height"
+      ]
     },
     {
       "case_id": "SPM001-11-M",
@@ -667,7 +749,11 @@
       "optical_domain_state": "not_applicable",
       "evaluator_truth_sealed": true,
       "split_group": "ambient_light_conflict_11",
-      "negative_control": true
+      "negative_control": true,
+      "scoring_strata": [
+        "light_azimuth",
+        "light_height"
+      ]
     },
     {
       "case_id": "SPM001-12-C",
@@ -693,7 +779,11 @@
       "optical_domain_state": "geometric_optics_admitted",
       "evaluator_truth_sealed": true,
       "split_group": "optical_domain_boundary_12",
-      "negative_control": false
+      "negative_control": false,
+      "scoring_strata": [
+        "shadow_length",
+        "shadow_contour"
+      ]
     },
     {
       "case_id": "SPM001-12-M",
@@ -719,7 +809,11 @@
       "optical_domain_state": "unsupported_wave_optics",
       "evaluator_truth_sealed": true,
       "split_group": "optical_domain_boundary_12",
-      "negative_control": true
+      "negative_control": true,
+      "scoring_strata": [
+        "shadow_length",
+        "shadow_contour"
+      ]
     }
   ]
 }
