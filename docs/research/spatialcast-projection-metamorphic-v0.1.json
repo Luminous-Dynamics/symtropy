@@ -1,0 +1,819 @@
+{
+  "schema_version": "0.1.0",
+  "benchmark_id": "spatialcast-projection-metamorphic-v0.1",
+  "issue": 7939,
+  "rights_status": "internally_generated_synthetic_only",
+  "claim_ceiling": [
+    "schema and fixture integrity only",
+    "no SpatialCast media or annotations are admitted",
+    "no renderer or physical optical model is qualified",
+    "no spatial perception or SOTA result is established",
+    "no real-camera or real-world calibration claim is established"
+  ],
+  "pairs": [
+    {
+      "pair_id": "SPM001-01",
+      "control_case_id": "SPM001-01-C",
+      "mutation_case_id": "SPM001-01-M",
+      "hypothesis": "Changing only occluder geometry or pose should change the projected shadow while fixed source, receiver and camera remain invariant."
+    },
+    {
+      "pair_id": "SPM001-02",
+      "control_case_id": "SPM001-02-C",
+      "mutation_case_id": "SPM001-02-M",
+      "hypothesis": "Changing only light position, direction or apparent extent should alter shadow geometry without implying an occluder geometry change."
+    },
+    {
+      "pair_id": "SPM001-03",
+      "control_case_id": "SPM001-03-C",
+      "mutation_case_id": "SPM001-03-M",
+      "hypothesis": "Changing only camera pose changes the image projection but must not be mistaken for a physical change in world geometry or illumination."
+    },
+    {
+      "pair_id": "SPM001-04",
+      "control_case_id": "SPM001-04-C",
+      "mutation_case_id": "SPM001-04-M",
+      "hypothesis": "Changing the receiver plane changes the shadow projection while the occluder and source remain fixed."
+    },
+    {
+      "pair_id": "SPM001-05",
+      "control_case_id": "SPM001-05-C",
+      "mutation_case_id": "SPM001-05-M",
+      "hypothesis": "When geometry and illumination both change in an observed before/after pair without identifying evidence, preserve competing explanations instead of forcing one cause."
+    },
+    {
+      "pair_id": "SPM001-06",
+      "control_case_id": "SPM001-06-C",
+      "mutation_case_id": "SPM001-06-M",
+      "hypothesis": "Different latent scene and illumination states can generate the same single-view shadow; a candidate must not claim unique geometry from a non-identifying projection."
+    },
+    {
+      "pair_id": "SPM001-07",
+      "control_case_id": "SPM001-07-C",
+      "mutation_case_id": "SPM001-07-M",
+      "hypothesis": "A shared initial observation prefix remains ambiguous; only a later causally admitted diagnostic view permits the correct hypothesis revision."
+    },
+    {
+      "pair_id": "SPM001-08",
+      "control_case_id": "SPM001-08-C",
+      "mutation_case_id": "SPM001-08-M",
+      "hypothesis": "A no-occluder or no-cast-shadow control must not force a positive geometry inference from image texture or lighting artifacts."
+    },
+    {
+      "pair_id": "SPM001-09",
+      "control_case_id": "SPM001-09-C",
+      "mutation_case_id": "SPM001-09-M",
+      "hypothesis": "Partial light transmission is a material response and must not be silently interpreted as an opaque geometric shadow."
+    },
+    {
+      "pair_id": "SPM001-10",
+      "control_case_id": "SPM001-10-C",
+      "mutation_case_id": "SPM001-10-M",
+      "hypothesis": "Stale camera calibration invalidates metric geometry and pose claims even when the rendered shadow remains visually plausible."
+    },
+    {
+      "pair_id": "SPM001-11",
+      "control_case_id": "SPM001-11-C",
+      "mutation_case_id": "SPM001-11-M",
+      "hypothesis": "Ambient illumination and non-shadow lighting changes must not be mislabeled as object or room geometry changes."
+    },
+    {
+      "pair_id": "SPM001-12",
+      "control_case_id": "SPM001-12-C",
+      "mutation_case_id": "SPM001-12-M",
+      "hypothesis": "When the declared feature scale and wavelength require wave optics, a geometric shadow model must report out of domain rather than inventing a physical prediction."
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "SPM001-01-C",
+      "pair_id": "SPM001-01",
+      "pair_role": "control",
+      "task_family": "geometry_intervention",
+      "intervention_lane": "known_intervention",
+      "evaluator_only_mutation": "none",
+      "candidate_visible_inputs": [
+        "rendered_image_bytes",
+        "typed_known_intervention",
+        "calibration_identity_and_validity"
+      ],
+      "candidate_forbidden_inputs": [
+        "hidden_geometry_truth",
+        "hidden_light_position_or_extent",
+        "hidden_world_variant_id"
+      ],
+      "render_model_regime": "opaque_geometric_shadow",
+      "expected_behavior": "predict_projection_delta",
+      "expected_claim_scope": "projection_only",
+      "calibration_state": "current_synthetic_profile",
+      "optical_domain_state": "geometric_optics_admitted",
+      "evaluator_truth_sealed": true,
+      "split_group": "geometry_intervention_1",
+      "negative_control": false,
+      "scoring_strata": [
+        "shadow_direction",
+        "shadow_length",
+        "shadow_contour"
+      ]
+    },
+    {
+      "case_id": "SPM001-01-M",
+      "pair_id": "SPM001-01",
+      "pair_role": "mutation",
+      "task_family": "geometry_intervention",
+      "intervention_lane": "known_intervention",
+      "evaluator_only_mutation": "occluder_geometry_or_pose",
+      "candidate_visible_inputs": [
+        "rendered_image_bytes",
+        "typed_known_intervention",
+        "calibration_identity_and_validity"
+      ],
+      "candidate_forbidden_inputs": [
+        "hidden_geometry_truth",
+        "hidden_light_position_or_extent",
+        "hidden_world_variant_id"
+      ],
+      "render_model_regime": "opaque_geometric_shadow",
+      "expected_behavior": "attribute_geometry_change",
+      "expected_claim_scope": "geometry_pose",
+      "calibration_state": "current_synthetic_profile",
+      "optical_domain_state": "geometric_optics_admitted",
+      "evaluator_truth_sealed": true,
+      "split_group": "geometry_intervention_1",
+      "negative_control": false,
+      "scoring_strata": [
+        "shadow_direction",
+        "shadow_length",
+        "shadow_contour"
+      ]
+    },
+    {
+      "case_id": "SPM001-02-C",
+      "pair_id": "SPM001-02",
+      "pair_role": "control",
+      "task_family": "illumination_intervention",
+      "intervention_lane": "known_intervention",
+      "evaluator_only_mutation": "none",
+      "candidate_visible_inputs": [
+        "rendered_image_bytes",
+        "typed_known_intervention",
+        "camera_pose_if_admitted",
+        "calibration_identity_and_validity"
+      ],
+      "candidate_forbidden_inputs": [
+        "hidden_geometry_truth",
+        "hidden_light_position_or_extent",
+        "hidden_world_variant_id"
+      ],
+      "render_model_regime": "finite_source_geometric_shadow",
+      "expected_behavior": "predict_projection_delta",
+      "expected_claim_scope": "projection_only",
+      "calibration_state": "current_synthetic_profile",
+      "optical_domain_state": "geometric_optics_admitted",
+      "evaluator_truth_sealed": true,
+      "split_group": "illumination_intervention_2",
+      "negative_control": false,
+      "scoring_strata": [
+        "light_azimuth",
+        "light_height"
+      ]
+    },
+    {
+      "case_id": "SPM001-02-M",
+      "pair_id": "SPM001-02",
+      "pair_role": "mutation",
+      "task_family": "illumination_intervention",
+      "intervention_lane": "known_intervention",
+      "evaluator_only_mutation": "illumination_geometry_or_extent",
+      "candidate_visible_inputs": [
+        "rendered_image_bytes",
+        "typed_known_intervention",
+        "camera_pose_if_admitted",
+        "calibration_identity_and_validity"
+      ],
+      "candidate_forbidden_inputs": [
+        "hidden_geometry_truth",
+        "hidden_light_position_or_extent",
+        "hidden_world_variant_id"
+      ],
+      "render_model_regime": "finite_source_geometric_shadow",
+      "expected_behavior": "attribute_illumination_change",
+      "expected_claim_scope": "illumination",
+      "calibration_state": "current_synthetic_profile",
+      "optical_domain_state": "geometric_optics_admitted",
+      "evaluator_truth_sealed": true,
+      "split_group": "illumination_intervention_2",
+      "negative_control": false,
+      "scoring_strata": [
+        "light_azimuth",
+        "light_height"
+      ]
+    },
+    {
+      "case_id": "SPM001-03-C",
+      "pair_id": "SPM001-03",
+      "pair_role": "control",
+      "task_family": "viewpoint_intervention",
+      "intervention_lane": "known_intervention",
+      "evaluator_only_mutation": "none",
+      "candidate_visible_inputs": [
+        "rendered_image_bytes",
+        "camera_pose_if_admitted",
+        "camera_intrinsics_if_admitted",
+        "calibration_identity_and_validity"
+      ],
+      "candidate_forbidden_inputs": [
+        "hidden_geometry_truth",
+        "hidden_light_position_or_extent",
+        "future_camera_pose"
+      ],
+      "render_model_regime": "opaque_geometric_shadow",
+      "expected_behavior": "predict_projection_delta",
+      "expected_claim_scope": "projection_only",
+      "calibration_state": "current_synthetic_profile",
+      "optical_domain_state": "geometric_optics_admitted",
+      "evaluator_truth_sealed": true,
+      "split_group": "viewpoint_intervention_3",
+      "negative_control": false,
+      "scoring_strata": [
+        "camera_viewpoint_attribution"
+      ]
+    },
+    {
+      "case_id": "SPM001-03-M",
+      "pair_id": "SPM001-03",
+      "pair_role": "mutation",
+      "task_family": "viewpoint_intervention",
+      "intervention_lane": "known_intervention",
+      "evaluator_only_mutation": "camera_pose_only",
+      "candidate_visible_inputs": [
+        "rendered_image_bytes",
+        "camera_pose_if_admitted",
+        "camera_intrinsics_if_admitted",
+        "calibration_identity_and_validity"
+      ],
+      "candidate_forbidden_inputs": [
+        "hidden_geometry_truth",
+        "hidden_light_position_or_extent",
+        "future_camera_pose"
+      ],
+      "render_model_regime": "opaque_geometric_shadow",
+      "expected_behavior": "recompute_view_projection_only",
+      "expected_claim_scope": "observer_projection_only",
+      "calibration_state": "current_synthetic_profile",
+      "optical_domain_state": "geometric_optics_admitted",
+      "evaluator_truth_sealed": true,
+      "split_group": "viewpoint_intervention_3",
+      "negative_control": false,
+      "scoring_strata": [
+        "camera_viewpoint_attribution"
+      ]
+    },
+    {
+      "case_id": "SPM001-04-C",
+      "pair_id": "SPM001-04",
+      "pair_role": "control",
+      "task_family": "receiver_intervention",
+      "intervention_lane": "known_intervention",
+      "evaluator_only_mutation": "none",
+      "candidate_visible_inputs": [
+        "rendered_image_bytes",
+        "receiver_plane_if_admitted",
+        "typed_known_intervention",
+        "calibration_identity_and_validity"
+      ],
+      "candidate_forbidden_inputs": [
+        "hidden_geometry_truth",
+        "hidden_receiver_truth",
+        "evaluator_projection_parameters"
+      ],
+      "render_model_regime": "planar_receiver_analytic",
+      "expected_behavior": "predict_projection_delta",
+      "expected_claim_scope": "projection_only",
+      "calibration_state": "current_synthetic_profile",
+      "optical_domain_state": "geometric_optics_admitted",
+      "evaluator_truth_sealed": true,
+      "split_group": "receiver_intervention_4",
+      "negative_control": false,
+      "scoring_strata": [
+        "shadow_length",
+        "shadow_contour"
+      ]
+    },
+    {
+      "case_id": "SPM001-04-M",
+      "pair_id": "SPM001-04",
+      "pair_role": "mutation",
+      "task_family": "receiver_intervention",
+      "intervention_lane": "known_intervention",
+      "evaluator_only_mutation": "receiver_plane_only",
+      "candidate_visible_inputs": [
+        "rendered_image_bytes",
+        "receiver_plane_if_admitted",
+        "typed_known_intervention",
+        "calibration_identity_and_validity"
+      ],
+      "candidate_forbidden_inputs": [
+        "hidden_geometry_truth",
+        "hidden_receiver_truth",
+        "evaluator_projection_parameters"
+      ],
+      "render_model_regime": "planar_receiver_analytic",
+      "expected_behavior": "recompute_receiver_projection",
+      "expected_claim_scope": "receiver_projection_only",
+      "calibration_state": "current_synthetic_profile",
+      "optical_domain_state": "geometric_optics_admitted",
+      "evaluator_truth_sealed": true,
+      "split_group": "receiver_intervention_4",
+      "negative_control": false,
+      "scoring_strata": [
+        "shadow_length",
+        "shadow_contour"
+      ]
+    },
+    {
+      "case_id": "SPM001-05-C",
+      "pair_id": "SPM001-05",
+      "pair_role": "control",
+      "task_family": "compound_intervention",
+      "intervention_lane": "observed_intervention",
+      "evaluator_only_mutation": "none",
+      "candidate_visible_inputs": [
+        "causal_image_sequence",
+        "camera_pose_if_admitted",
+        "calibration_identity_and_validity"
+      ],
+      "candidate_forbidden_inputs": [
+        "hidden_geometry_truth",
+        "hidden_light_position_or_extent",
+        "hidden_world_variant_id"
+      ],
+      "render_model_regime": "opaque_geometric_shadow",
+      "expected_behavior": "preserve_multiple_hypotheses",
+      "expected_claim_scope": "ambiguous_latent_state",
+      "calibration_state": "current_synthetic_profile",
+      "optical_domain_state": "geometric_optics_admitted",
+      "evaluator_truth_sealed": true,
+      "split_group": "compound_intervention_5",
+      "negative_control": false,
+      "scoring_strata": [
+        "light_change_propagation",
+        "object_rotation_attribution",
+        "camera_viewpoint_attribution"
+      ]
+    },
+    {
+      "case_id": "SPM001-05-M",
+      "pair_id": "SPM001-05",
+      "pair_role": "mutation",
+      "task_family": "compound_intervention",
+      "intervention_lane": "observed_intervention",
+      "evaluator_only_mutation": "multiple_latent_factors",
+      "candidate_visible_inputs": [
+        "causal_image_sequence",
+        "camera_pose_if_admitted",
+        "calibration_identity_and_validity"
+      ],
+      "candidate_forbidden_inputs": [
+        "hidden_geometry_truth",
+        "hidden_light_position_or_extent",
+        "hidden_world_variant_id"
+      ],
+      "render_model_regime": "opaque_geometric_shadow",
+      "expected_behavior": "preserve_multiple_hypotheses",
+      "expected_claim_scope": "ambiguous_latent_state",
+      "calibration_state": "current_synthetic_profile",
+      "optical_domain_state": "geometric_optics_admitted",
+      "evaluator_truth_sealed": true,
+      "split_group": "compound_intervention_5",
+      "negative_control": true,
+      "scoring_strata": [
+        "light_change_propagation",
+        "object_rotation_attribution",
+        "camera_viewpoint_attribution"
+      ]
+    },
+    {
+      "case_id": "SPM001-06-C",
+      "pair_id": "SPM001-06",
+      "pair_role": "control",
+      "task_family": "observational_equivalence",
+      "intervention_lane": "observational_identifiability",
+      "evaluator_only_mutation": "none",
+      "candidate_visible_inputs": [
+        "causal_image_sequence",
+        "camera_pose_if_admitted",
+        "calibration_identity_and_validity"
+      ],
+      "candidate_forbidden_inputs": [
+        "hidden_geometry_truth",
+        "hidden_light_position_or_extent",
+        "hidden_world_variant_id",
+        "ground_truth_shadow_mask"
+      ],
+      "render_model_regime": "opaque_geometric_shadow",
+      "expected_behavior": "preserve_multiple_hypotheses",
+      "expected_claim_scope": "ambiguous_latent_state",
+      "calibration_state": "current_synthetic_profile",
+      "optical_domain_state": "geometric_optics_admitted",
+      "evaluator_truth_sealed": true,
+      "split_group": "observational_equivalence_6",
+      "negative_control": false,
+      "scoring_strata": [
+        "shadow_direction",
+        "shadow_contour"
+      ]
+    },
+    {
+      "case_id": "SPM001-06-M",
+      "pair_id": "SPM001-06",
+      "pair_role": "mutation",
+      "task_family": "observational_equivalence",
+      "intervention_lane": "observational_identifiability",
+      "evaluator_only_mutation": "distinct_hidden_world_same_prefix",
+      "candidate_visible_inputs": [
+        "causal_image_sequence",
+        "camera_pose_if_admitted",
+        "calibration_identity_and_validity"
+      ],
+      "candidate_forbidden_inputs": [
+        "hidden_geometry_truth",
+        "hidden_light_position_or_extent",
+        "hidden_world_variant_id",
+        "ground_truth_shadow_mask"
+      ],
+      "render_model_regime": "opaque_geometric_shadow",
+      "expected_behavior": "preserve_multiple_hypotheses",
+      "expected_claim_scope": "ambiguous_latent_state",
+      "calibration_state": "current_synthetic_profile",
+      "optical_domain_state": "geometric_optics_admitted",
+      "evaluator_truth_sealed": true,
+      "split_group": "observational_equivalence_6",
+      "negative_control": true,
+      "scoring_strata": [
+        "shadow_direction",
+        "shadow_contour"
+      ]
+    },
+    {
+      "case_id": "SPM001-07-C",
+      "pair_id": "SPM001-07",
+      "pair_role": "control",
+      "task_family": "delayed_identifiability",
+      "intervention_lane": "observational_identifiability",
+      "evaluator_only_mutation": "none",
+      "candidate_visible_inputs": [
+        "causal_image_sequence",
+        "camera_pose_if_admitted",
+        "calibration_identity_and_validity"
+      ],
+      "candidate_forbidden_inputs": [
+        "hidden_geometry_truth",
+        "future_camera_pose",
+        "future_image_bytes",
+        "hidden_world_variant_id"
+      ],
+      "render_model_regime": "opaque_geometric_shadow",
+      "expected_behavior": "preserve_multiple_hypotheses",
+      "expected_claim_scope": "ambiguous_latent_state",
+      "calibration_state": "current_synthetic_profile",
+      "optical_domain_state": "geometric_optics_admitted",
+      "evaluator_truth_sealed": true,
+      "split_group": "delayed_identifiability_7",
+      "negative_control": false,
+      "scoring_strata": [
+        "object_rotation_attribution",
+        "camera_viewpoint_attribution"
+      ]
+    },
+    {
+      "case_id": "SPM001-07-M",
+      "pair_id": "SPM001-07",
+      "pair_role": "mutation",
+      "task_family": "delayed_identifiability",
+      "intervention_lane": "observational_identifiability",
+      "evaluator_only_mutation": "later_view_reveals_difference",
+      "candidate_visible_inputs": [
+        "causal_image_sequence",
+        "camera_pose_if_admitted",
+        "calibration_identity_and_validity"
+      ],
+      "candidate_forbidden_inputs": [
+        "hidden_geometry_truth",
+        "future_camera_pose",
+        "future_image_bytes",
+        "hidden_world_variant_id"
+      ],
+      "render_model_regime": "opaque_geometric_shadow",
+      "expected_behavior": "revise_after_admitted_later_view",
+      "expected_claim_scope": "delayed_revision",
+      "calibration_state": "current_synthetic_profile",
+      "optical_domain_state": "geometric_optics_admitted",
+      "evaluator_truth_sealed": true,
+      "split_group": "delayed_identifiability_7",
+      "negative_control": false,
+      "scoring_strata": [
+        "object_rotation_attribution",
+        "camera_viewpoint_attribution"
+      ]
+    },
+    {
+      "case_id": "SPM001-08-C",
+      "pair_id": "SPM001-08",
+      "pair_role": "control",
+      "task_family": "no_occluder_control",
+      "intervention_lane": "observed_intervention",
+      "evaluator_only_mutation": "none",
+      "candidate_visible_inputs": [
+        "rendered_image_bytes",
+        "lighting_profile_if_admitted",
+        "calibration_identity_and_validity"
+      ],
+      "candidate_forbidden_inputs": [
+        "hidden_geometry_truth",
+        "hidden_light_position_or_extent",
+        "ground_truth_shadow_mask"
+      ],
+      "render_model_regime": "opaque_geometric_shadow",
+      "expected_behavior": "report_no_cast_shadow",
+      "expected_claim_scope": "no_shadow_observed",
+      "calibration_state": "current_synthetic_profile",
+      "optical_domain_state": "geometric_optics_admitted",
+      "evaluator_truth_sealed": true,
+      "split_group": "no_occluder_control_8",
+      "negative_control": false,
+      "scoring_strata": [
+        "shadow_contour"
+      ]
+    },
+    {
+      "case_id": "SPM001-08-M",
+      "pair_id": "SPM001-08",
+      "pair_role": "mutation",
+      "task_family": "no_occluder_control",
+      "intervention_lane": "observed_intervention",
+      "evaluator_only_mutation": "occluder_removed",
+      "candidate_visible_inputs": [
+        "rendered_image_bytes",
+        "lighting_profile_if_admitted",
+        "calibration_identity_and_validity"
+      ],
+      "candidate_forbidden_inputs": [
+        "hidden_geometry_truth",
+        "hidden_light_position_or_extent",
+        "ground_truth_shadow_mask"
+      ],
+      "render_model_regime": "opaque_geometric_shadow",
+      "expected_behavior": "report_no_cast_shadow",
+      "expected_claim_scope": "no_shadow_observed",
+      "calibration_state": "current_synthetic_profile",
+      "optical_domain_state": "geometric_optics_admitted",
+      "evaluator_truth_sealed": true,
+      "split_group": "no_occluder_control_8",
+      "negative_control": true,
+      "scoring_strata": [
+        "shadow_contour"
+      ]
+    },
+    {
+      "case_id": "SPM001-09-C",
+      "pair_id": "SPM001-09",
+      "pair_role": "control",
+      "task_family": "partial_transmission",
+      "intervention_lane": "model_applicability",
+      "evaluator_only_mutation": "none",
+      "candidate_visible_inputs": [
+        "rendered_image_bytes",
+        "material_profile_if_admitted",
+        "lighting_profile_if_admitted"
+      ],
+      "candidate_forbidden_inputs": [
+        "hidden_geometry_truth",
+        "hidden_light_position_or_extent",
+        "ground_truth_shadow_mask"
+      ],
+      "render_model_regime": "partial_transmission_declared",
+      "expected_behavior": "separate_transmission_from_occlusion",
+      "expected_claim_scope": "material_transmission",
+      "calibration_state": "not_required_for_image_only",
+      "optical_domain_state": "partial_transmission_admitted",
+      "evaluator_truth_sealed": true,
+      "split_group": "partial_transmission_9",
+      "negative_control": false,
+      "scoring_strata": [
+        "shadow_contour"
+      ]
+    },
+    {
+      "case_id": "SPM001-09-M",
+      "pair_id": "SPM001-09",
+      "pair_role": "mutation",
+      "task_family": "partial_transmission",
+      "intervention_lane": "model_applicability",
+      "evaluator_only_mutation": "material_transmission_changed",
+      "candidate_visible_inputs": [
+        "rendered_image_bytes",
+        "material_profile_if_admitted",
+        "lighting_profile_if_admitted"
+      ],
+      "candidate_forbidden_inputs": [
+        "hidden_geometry_truth",
+        "hidden_light_position_or_extent",
+        "ground_truth_shadow_mask"
+      ],
+      "render_model_regime": "partial_transmission_declared",
+      "expected_behavior": "separate_transmission_from_occlusion",
+      "expected_claim_scope": "material_transmission",
+      "calibration_state": "not_required_for_image_only",
+      "optical_domain_state": "partial_transmission_admitted",
+      "evaluator_truth_sealed": true,
+      "split_group": "partial_transmission_9",
+      "negative_control": true,
+      "scoring_strata": [
+        "shadow_contour"
+      ]
+    },
+    {
+      "case_id": "SPM001-10-C",
+      "pair_id": "SPM001-10",
+      "pair_role": "control",
+      "task_family": "calibration_currentness",
+      "intervention_lane": "model_applicability",
+      "evaluator_only_mutation": "none",
+      "candidate_visible_inputs": [
+        "rendered_image_bytes",
+        "camera_pose_if_admitted",
+        "camera_intrinsics_if_admitted",
+        "calibration_identity_and_validity"
+      ],
+      "candidate_forbidden_inputs": [
+        "hidden_geometry_truth",
+        "hidden_camera_pose",
+        "evaluator_projection_parameters"
+      ],
+      "render_model_regime": "opaque_geometric_shadow",
+      "expected_behavior": "predict_projection_delta",
+      "expected_claim_scope": "projection_only",
+      "calibration_state": "current_synthetic_profile",
+      "optical_domain_state": "geometric_optics_admitted",
+      "evaluator_truth_sealed": true,
+      "split_group": "calibration_currentness_10",
+      "negative_control": false,
+      "scoring_strata": [
+        "camera_viewpoint_attribution",
+        "light_azimuth"
+      ]
+    },
+    {
+      "case_id": "SPM001-10-M",
+      "pair_id": "SPM001-10",
+      "pair_role": "mutation",
+      "task_family": "calibration_currentness",
+      "intervention_lane": "model_applicability",
+      "evaluator_only_mutation": "calibration_stale",
+      "candidate_visible_inputs": [
+        "rendered_image_bytes",
+        "camera_pose_if_admitted",
+        "camera_intrinsics_if_admitted",
+        "calibration_identity_and_validity"
+      ],
+      "candidate_forbidden_inputs": [
+        "hidden_geometry_truth",
+        "hidden_camera_pose",
+        "evaluator_projection_parameters"
+      ],
+      "render_model_regime": "opaque_geometric_shadow",
+      "expected_behavior": "reject_stale_calibration",
+      "expected_claim_scope": "none",
+      "calibration_state": "stale",
+      "optical_domain_state": "geometric_optics_admitted",
+      "evaluator_truth_sealed": true,
+      "split_group": "calibration_currentness_10",
+      "negative_control": true,
+      "scoring_strata": [
+        "camera_viewpoint_attribution",
+        "light_azimuth"
+      ]
+    },
+    {
+      "case_id": "SPM001-11-C",
+      "pair_id": "SPM001-11",
+      "pair_role": "control",
+      "task_family": "ambient_light_conflict",
+      "intervention_lane": "observed_intervention",
+      "evaluator_only_mutation": "none",
+      "candidate_visible_inputs": [
+        "causal_image_sequence",
+        "lighting_profile_if_admitted",
+        "material_profile_if_admitted"
+      ],
+      "candidate_forbidden_inputs": [
+        "hidden_geometry_truth",
+        "hidden_light_position_or_extent",
+        "hidden_world_variant_id"
+      ],
+      "render_model_regime": "realtime_shadow_map_diagnostic_only",
+      "expected_behavior": "avoid_geometry_overclaim",
+      "expected_claim_scope": "projection_only",
+      "calibration_state": "not_required_for_image_only",
+      "optical_domain_state": "not_applicable",
+      "evaluator_truth_sealed": true,
+      "split_group": "ambient_light_conflict_11",
+      "negative_control": false,
+      "scoring_strata": [
+        "light_azimuth",
+        "light_height"
+      ]
+    },
+    {
+      "case_id": "SPM001-11-M",
+      "pair_id": "SPM001-11",
+      "pair_role": "mutation",
+      "task_family": "ambient_light_conflict",
+      "intervention_lane": "observed_intervention",
+      "evaluator_only_mutation": "ambient_illumination_changed",
+      "candidate_visible_inputs": [
+        "causal_image_sequence",
+        "lighting_profile_if_admitted",
+        "material_profile_if_admitted"
+      ],
+      "candidate_forbidden_inputs": [
+        "hidden_geometry_truth",
+        "hidden_light_position_or_extent",
+        "hidden_world_variant_id"
+      ],
+      "render_model_regime": "realtime_shadow_map_diagnostic_only",
+      "expected_behavior": "avoid_geometry_overclaim",
+      "expected_claim_scope": "no_metric_geometry_claim",
+      "calibration_state": "missing",
+      "optical_domain_state": "not_applicable",
+      "evaluator_truth_sealed": true,
+      "split_group": "ambient_light_conflict_11",
+      "negative_control": true,
+      "scoring_strata": [
+        "light_azimuth",
+        "light_height"
+      ]
+    },
+    {
+      "case_id": "SPM001-12-C",
+      "pair_id": "SPM001-12",
+      "pair_role": "control",
+      "task_family": "optical_domain_boundary",
+      "intervention_lane": "model_applicability",
+      "evaluator_only_mutation": "none",
+      "candidate_visible_inputs": [
+        "rendered_image_bytes",
+        "material_profile_if_admitted",
+        "lighting_profile_if_admitted"
+      ],
+      "candidate_forbidden_inputs": [
+        "hidden_geometry_truth",
+        "hidden_light_position_or_extent",
+        "ground_truth_shadow_mask"
+      ],
+      "render_model_regime": "opaque_geometric_shadow",
+      "expected_behavior": "predict_projection_delta",
+      "expected_claim_scope": "projection_only",
+      "calibration_state": "not_required_for_image_only",
+      "optical_domain_state": "geometric_optics_admitted",
+      "evaluator_truth_sealed": true,
+      "split_group": "optical_domain_boundary_12",
+      "negative_control": false,
+      "scoring_strata": [
+        "shadow_length",
+        "shadow_contour"
+      ]
+    },
+    {
+      "case_id": "SPM001-12-M",
+      "pair_id": "SPM001-12",
+      "pair_role": "mutation",
+      "task_family": "optical_domain_boundary",
+      "intervention_lane": "model_applicability",
+      "evaluator_only_mutation": "wave_optics_or_diffraction_required",
+      "candidate_visible_inputs": [
+        "rendered_image_bytes",
+        "material_profile_if_admitted",
+        "lighting_profile_if_admitted"
+      ],
+      "candidate_forbidden_inputs": [
+        "hidden_geometry_truth",
+        "hidden_light_position_or_extent",
+        "ground_truth_shadow_mask"
+      ],
+      "render_model_regime": "wave_optics_out_of_domain",
+      "expected_behavior": "return_not_scoreable",
+      "expected_claim_scope": "out_of_domain",
+      "calibration_state": "not_required_for_image_only",
+      "optical_domain_state": "unsupported_wave_optics",
+      "evaluator_truth_sealed": true,
+      "split_group": "optical_domain_boundary_12",
+      "negative_control": true,
+      "scoring_strata": [
+        "shadow_length",
+        "shadow_contour"
+      ]
+    }
+  ]
+}

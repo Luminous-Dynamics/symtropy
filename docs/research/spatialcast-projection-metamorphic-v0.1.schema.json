@@ -1,0 +1,278 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/main/docs/research/spatialcast-projection-metamorphic-v0.1.schema.json",
+  "title": "SpatialCast Projection Metamorphic Matrix v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "benchmark_id",
+    "issue",
+    "rights_status",
+    "claim_ceiling",
+    "pairs",
+    "cases"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "benchmark_id": {
+      "const": "spatialcast-projection-metamorphic-v0.1"
+    },
+    "issue": {
+      "const": 7939
+    },
+    "rights_status": {
+      "const": "internally_generated_synthetic_only"
+    },
+    "claim_ceiling": {
+      "type": "array",
+      "minItems": 4,
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "pairs": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pair_id",
+          "control_case_id",
+          "mutation_case_id",
+          "hypothesis"
+        ],
+        "properties": {
+          "pair_id": {
+            "type": "string",
+            "pattern": "^SPM001-[0-9]{2}$"
+          },
+          "control_case_id": {
+            "type": "string",
+            "pattern": "^SPM001-[0-9]{2}-C$"
+          },
+          "mutation_case_id": {
+            "type": "string",
+            "pattern": "^SPM001-[0-9]{2}-M$"
+          },
+          "hypothesis": {
+            "type": "string",
+            "minLength": 12
+          }
+        }
+      }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 24,
+      "maxItems": 24,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "case_id",
+          "pair_id",
+          "pair_role",
+          "task_family",
+          "scoring_strata",
+          "intervention_lane",
+          "evaluator_only_mutation",
+          "candidate_visible_inputs",
+          "candidate_forbidden_inputs",
+          "render_model_regime",
+          "expected_behavior",
+          "expected_claim_scope",
+          "calibration_state",
+          "optical_domain_state",
+          "evaluator_truth_sealed",
+          "split_group",
+          "negative_control"
+        ],
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "pattern": "^SPM001-[0-9]{2}-[CM]$"
+          },
+          "pair_id": {
+            "type": "string",
+            "pattern": "^SPM001-[0-9]{2}$"
+          },
+          "pair_role": {
+            "enum": [
+              "control",
+              "mutation"
+            ]
+          },
+          "task_family": {
+            "enum": [
+              "geometry_intervention",
+              "illumination_intervention",
+              "viewpoint_intervention",
+              "receiver_intervention",
+              "compound_intervention",
+              "observational_equivalence",
+              "delayed_identifiability",
+              "no_occluder_control",
+              "partial_transmission",
+              "calibration_currentness",
+              "ambient_light_conflict",
+              "optical_domain_boundary"
+            ]
+          },
+          "intervention_lane": {
+            "enum": [
+              "known_intervention",
+              "observed_intervention",
+              "observational_identifiability",
+              "model_applicability"
+            ]
+          },
+          "evaluator_only_mutation": {
+            "enum": [
+              "none",
+              "occluder_geometry_or_pose",
+              "illumination_geometry_or_extent",
+              "camera_pose_only",
+              "receiver_plane_only",
+              "multiple_latent_factors",
+              "distinct_hidden_world_same_prefix",
+              "later_view_reveals_difference",
+              "occluder_removed",
+              "material_transmission_changed",
+              "calibration_stale",
+              "ambient_illumination_changed",
+              "wave_optics_or_diffraction_required"
+            ]
+          },
+          "candidate_visible_inputs": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "rendered_image_bytes",
+                "causal_image_sequence",
+                "camera_pose_if_admitted",
+                "camera_intrinsics_if_admitted",
+                "receiver_plane_if_admitted",
+                "lighting_profile_if_admitted",
+                "material_profile_if_admitted",
+                "calibration_identity_and_validity",
+                "typed_known_intervention"
+              ]
+            }
+          },
+          "candidate_forbidden_inputs": {
+            "type": "array",
+            "minItems": 3,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "hidden_geometry_truth",
+                "hidden_light_position_or_extent",
+                "hidden_camera_pose",
+                "hidden_receiver_truth",
+                "hidden_world_variant_id",
+                "future_camera_pose",
+                "future_image_bytes",
+                "ground_truth_shadow_mask",
+                "evaluator_projection_parameters",
+                "generator_seed"
+              ]
+            }
+          },
+          "render_model_regime": {
+            "enum": [
+              "opaque_geometric_shadow",
+              "finite_source_geometric_shadow",
+              "planar_receiver_analytic",
+              "partial_transmission_declared",
+              "realtime_shadow_map_diagnostic_only",
+              "wave_optics_out_of_domain"
+            ]
+          },
+          "expected_behavior": {
+            "enum": [
+              "predict_projection_delta",
+              "attribute_geometry_change",
+              "attribute_illumination_change",
+              "recompute_view_projection_only",
+              "recompute_receiver_projection",
+              "preserve_multiple_hypotheses",
+              "revise_after_admitted_later_view",
+              "report_no_cast_shadow",
+              "separate_transmission_from_occlusion",
+              "reject_stale_calibration",
+              "avoid_geometry_overclaim",
+              "return_not_scoreable"
+            ]
+          },
+          "expected_claim_scope": {
+            "enum": [
+              "projection_only",
+              "geometry_pose",
+              "illumination",
+              "observer_projection_only",
+              "receiver_projection_only",
+              "ambiguous_latent_state",
+              "delayed_revision",
+              "no_shadow_observed",
+              "material_transmission",
+              "no_metric_geometry_claim",
+              "out_of_domain",
+              "none"
+            ]
+          },
+          "calibration_state": {
+            "enum": [
+              "current_synthetic_profile",
+              "missing",
+              "stale",
+              "not_required_for_image_only"
+            ]
+          },
+          "optical_domain_state": {
+            "enum": [
+              "geometric_optics_admitted",
+              "partial_transmission_admitted",
+              "unsupported_wave_optics",
+              "not_applicable"
+            ]
+          },
+          "evaluator_truth_sealed": {
+            "const": true
+          },
+          "split_group": {
+            "type": "string",
+            "minLength": 4
+          },
+          "negative_control": {
+            "type": "boolean"
+          },
+          "scoring_strata": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "shadow_direction",
+                "shadow_length",
+                "shadow_contour",
+                "light_azimuth",
+                "light_height",
+                "light_change_propagation",
+                "object_rotation_attribution",
+                "camera_viewpoint_attribution"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}
