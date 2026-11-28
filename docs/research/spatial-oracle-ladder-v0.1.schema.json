@@ -20,7 +20,8 @@
     "negative_controls",
     "rights_and_custody",
     "evaluation_state",
-    "claim_ceiling"
+    "claim_ceiling",
+    "axis_independence_contract"
   ],
   "properties": {
     "schema_version": {
@@ -239,6 +240,44 @@
       "minItems": 4,
       "items": {
         "type": "string"
+      }
+    },
+    "axis_independence_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "principle",
+        "P",
+        "F",
+        "A",
+        "M",
+        "non_identifiable"
+      ],
+      "properties": {
+        "principle": {
+          "type": "string",
+          "minLength": 20
+        },
+        "P": {
+          "type": "string",
+          "minLength": 20
+        },
+        "F": {
+          "type": "string",
+          "minLength": 20
+        },
+        "A": {
+          "type": "string",
+          "minLength": 20
+        },
+        "M": {
+          "type": "string",
+          "minLength": 20
+        },
+        "non_identifiable": {
+          "type": "string",
+          "minLength": 20
+        }
       }
     }
   }
