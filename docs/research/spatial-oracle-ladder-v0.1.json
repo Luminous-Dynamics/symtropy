@@ -209,49 +209,49 @@
       "reported_comparisons": [
         {
           "model": "GPT-6.1 Sol",
-          "metric": "active task accuracy",
+          "metric": "active composite score",
           "value_pct": 68.7,
           "scope": "227-episode main evaluation"
         },
         {
           "model": "GPT-6.1 Sol",
-          "metric": "full-history random walk RW-40",
+          "metric": "RW-40 composite score",
           "value_pct": 61.8,
           "scope": "matched task/episode reference"
         },
         {
           "model": "GPT-6.1 Sol",
-          "metric": "memory-matched random walk RW-8",
+          "metric": "RW-8 composite score",
           "value_pct": 43.2,
           "scope": "start image plus last eight views"
         },
         {
           "model": "GPT-6.1 Sol",
-          "metric": "oracle evidence route",
+          "metric": "oracle-route composite score",
           "value_pct": 89.7,
           "scope": "evaluator-selected route through required evidence"
         },
         {
           "model": "Claude Opus 5.5",
-          "metric": "active task accuracy",
+          "metric": "active composite score",
           "value_pct": 74,
           "scope": "227-episode main evaluation; highest reported active score"
         },
         {
           "model": "Claude Opus 5.5",
-          "metric": "RW-40 task accuracy",
+          "metric": "RW-40 composite score",
           "value_pct": 70.1,
           "scope": "same matched exploration comparison"
         },
         {
           "model": "Claude Opus 5.5",
-          "metric": "RW-8 memory-matched task accuracy",
+          "metric": "RW-8 composite score",
           "value_pct": 61.7,
           "scope": "same matched memory comparison"
         },
         {
           "model": "Claude Opus 5.5",
-          "metric": "oracle-route accuracy",
+          "metric": "oracle-route composite score",
           "value_pct": 85.6,
           "scope": "same main evaluation episode set"
         },
@@ -269,7 +269,7 @@
         },
         {
           "model": "Claude Opus 5.5",
-          "metric": "oracle evidence route accuracy",
+          "metric": "oracle-route composite score",
           "value_pct": 85.6,
           "scope": "227-episode main evaluation"
         },
@@ -284,6 +284,54 @@
           "metric": "episodes admitting unseen target then guessing",
           "value_pct": 37.4,
           "scope": "trace analysis"
+        },
+        {
+          "model": "Claude Opus 5.5",
+          "metric": "active answer rate AR_pct",
+          "value_pct": 100,
+          "scope": "main Table 2 active setting"
+        },
+        {
+          "model": "Claude Opus 5.5",
+          "metric": "active selective accuracy Sel_pct",
+          "value_pct": 79.2,
+          "scope": "main Table 2 active setting"
+        },
+        {
+          "model": "Claude Opus 5.5",
+          "metric": "active correct rejection Rej_pct",
+          "value_pct": 0,
+          "scope": "main Table 2 active setting"
+        },
+        {
+          "model": "GPT-6.1 Sol",
+          "metric": "active answer rate AR_pct",
+          "value_pct": 87.4,
+          "scope": "main Table 2 active setting"
+        },
+        {
+          "model": "GPT-6.1 Sol",
+          "metric": "active selective accuracy Sel_pct",
+          "value_pct": 81.5,
+          "scope": "main Table 2 active setting"
+        },
+        {
+          "model": "GPT-6.1 Sol",
+          "metric": "active correct rejection Rej_pct",
+          "value_pct": 33.3,
+          "scope": "main Table 2 active setting"
+        },
+        {
+          "model": "Claude Opus 5.5",
+          "metric": "RW-40 vs active composite score delta_pp",
+          "value_percentage_points": 3.9,
+          "scope": "same-budget exploration comparison"
+        },
+        {
+          "model": "Claude Opus 5.5",
+          "metric": "RW-8 vs active composite score delta_pp",
+          "value_percentage_points": 12.3,
+          "scope": "memory-matched comparison"
         }
       ],
       "diagnostic_findings": [
@@ -292,7 +340,8 @@
         "The oracle route improves metric precision but does not eliminate systematic distance underestimation; frame-axis errors persist for some strong models even when objects are located.",
         "Claude Opus 5.5 has the highest reported active score at 74.0, but its rejection rate is zero in the main active setting; in 37.4% of episodes it explicitly notes an object was never seen and still guesses. Accuracy must therefore be accompanied by evidence-conditioned abstention and selective-risk reporting.",
         "For strong models the oracle route improves distance precision but does not remove systematic metric-scale bias; median predicted/true distance remains around 0.95 for Opus and GPT-6.1 Sol. Metric measurement itself is a bottleneck independent of exploration.",
-        "Some directional errors persist after evidence is supplied: GPT-6 Luna and Claude Sonnet show one-axis-only errors in 91% and 83% of oracle-route errors respectively, consistent with reference-frame misalignment."
+        "Some directional errors persist after evidence is supplied: GPT-6 Luna and Claude Sonnet show one-axis-only errors in 91% and 83% of oracle-route errors respectively, consistent with reference-frame misalignment.",
+        "ActSpace's active composite is S=(1-u)*AR*Sel+u*Rej. For Claude Opus 5.5, AR=100%, Sel=79.2%, Rej=0%; for GPT-6.1 Sol, AR=87.4%, Sel=81.5%, Rej=33.3%. Declining an answerable question earns no credit, so the aggregate can reward guesses; publish all three components and the rate of unsupported guesses."
       ],
       "comparability_warning": "ActSpace is a real-scanned frame-navigation benchmark with its own active, random and oracle routes. Do not pool its values with ROAM, OVO-S or the SPLIT diagnostic subsets. Dataset assets and derived annotations require separate licence/access review before reproduction. The highest reported active-policy result in Table 4 is Claude Opus 5.5 at 74.0; GPT-6.1 Sol is 68.7. A target should beat the 74.0 matched-protocol result, not merely the GPT-6.1 Sol row."
     },
