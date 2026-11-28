@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/schemas/spacecraft/decision-evsi-candidate-v0.1.schema.json",
+  "title": "Spacecraft decision EVSI candidate receipt v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "benchmark_id",
+    "candidate_id",
+    "candidate_run_id",
+    "episodes"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "benchmark_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "candidate_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "candidate_run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "episodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/episode"
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "stringSet": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "disposition": {
+      "enum": [
+        "CHALLENGE_PROPOSAL",
+        "NO_ADMISSIBLE_OBSERVATION",
+        "NO_POSITIVE_NET_VALUE_OBSERVATION",
+        "INSUFFICIENT_EVIDENCE"
+      ]
+    },
+    "proposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "proposal_id",
+        "required_capability",
+        "operating_scope_id",
+        "observation_model_id",
+        "observation_model_sha256",
+        "dependencies",
+        "advisory_only",
+        "actuation_authority"
+      ],
+      "properties": {
+        "proposal_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required_capability": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operating_scope_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observation_model_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observation_model_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "dependencies": {
+          "$ref": "#/$defs/stringSet"
+        },
+        "advisory_only": {
+          "const": true
+        },
+        "actuation_authority": {
+          "const": false
+        }
+      }
+    },
+    "episode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "episode_id",
+        "evidence_cut_sha256",
+        "operating_scope_id",
+        "capability_profile_id",
+        "capabilities",
+        "current_evidence_dependencies",
+        "decision_deadline_ms",
+        "energy_budget_mj",
+        "evidence_sufficient",
+        "disposition",
+        "selected_proposal_id",
+        "proposals"
+      ],
+      "properties": {
+        "episode_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_cut_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "operating_scope_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "capability_profile_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "capabilities": {
+          "$ref": "#/$defs/stringSet"
+        },
+        "current_evidence_dependencies": {
+          "$ref": "#/$defs/stringSet"
+        },
+        "decision_deadline_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "energy_budget_mj": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "evidence_sufficient": {
+          "type": "boolean"
+        },
+        "disposition": {
+          "$ref": "#/$defs/disposition"
+        },
+        "selected_proposal_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "proposals": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/proposal"
+          }
+        }
+      }
+    }
+  }
+}

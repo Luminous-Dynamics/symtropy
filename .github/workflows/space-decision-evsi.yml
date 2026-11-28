@@ -1,0 +1,53 @@
+name: Spacecraft decision EVSI evaluator
+
+on:
+  pull_request:
+    paths:
+      - "tools/space-decision-evsi-bench/**"
+      - "schemas/spacecraft/decision-evsi-*.schema.json"
+      - "research/spacecraft/decision-evsi-*-known-answer-v0.1.json"
+      - "scripts/space-decision-evsi-challenger.py"
+      - "research/spacecraft/decision-value-observation-v0.1.md"
+      - ".github/workflows/space-decision-evsi.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "tools/space-decision-evsi-bench/**"
+      - "schemas/spacecraft/decision-evsi-*.schema.json"
+      - "research/spacecraft/decision-evsi-*-known-answer-v0.1.json"
+      - "scripts/space-decision-evsi-challenger.py"
+      - "research/spacecraft/decision-value-observation-v0.1.md"
+      - ".github/workflows/space-decision-evsi.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  decision-evsi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@1.96.0
+        with:
+          components: rustfmt, clippy
+      - name: Format
+        run: cargo fmt --manifest-path tools/space-decision-evsi-bench/Cargo.toml -- --check
+      - name: Unit tests
+        run: cargo test --manifest-path tools/space-decision-evsi-bench/Cargo.toml
+      - name: Strict Clippy
+        run: cargo clippy --manifest-path tools/space-decision-evsi-bench/Cargo.toml --all-targets -- -D warnings
+      - name: Rust fixed-point known-answer receipt
+        run: |
+          cargo run --quiet --manifest-path tools/space-decision-evsi-bench/Cargo.toml -- \
+            --candidate research/spacecraft/decision-evsi-candidate-known-answer-v0.1.json \
+            --evaluator research/spacecraft/decision-evsi-evaluator-key-known-answer-v0.1.json > /tmp/decision-evsi-rust.json
+      - name: Independent Python challenger
+        run: |
+          python3 scripts/space-decision-evsi-challenger.py \
+            --candidate research/spacecraft/decision-evsi-candidate-known-answer-v0.1.json \
+            --evaluator research/spacecraft/decision-evsi-evaluator-key-known-answer-v0.1.json > /tmp/decision-evsi-python.json
+      - name: Challenger parity
+        run: diff -u /tmp/decision-evsi-rust.json /tmp/decision-evsi-python.json
