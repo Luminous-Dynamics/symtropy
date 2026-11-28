@@ -64,7 +64,7 @@ manifest = "evaluator/Cargo.toml"
 source = "evaluator/src/lib.rs"
 schema = "magnetic-disassembly-v0.1.schema.json"
 fixture = "fixtures/magnetic-disassembly-known-answer-v0.1.json"
-authored_tests = 14
+authored_tests = 16
 tests_executed = false
 exact_head_ci_pass = false
 
