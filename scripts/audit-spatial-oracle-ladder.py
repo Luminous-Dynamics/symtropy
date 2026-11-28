@@ -90,7 +90,8 @@ if canonical_sha256(truth) != fixture.get("evaluator_truth_sha256"):
 
 cases = fixture["conditions"]
 codes = [case.get("factorial_code") for case in cases]
-if len(set(codes)) != 16 or set(codes) != expected_codes:
+expected_fixture_codes = {"".join(bits) for bits in itertools.product("01", repeat=4)}
+if len(set(codes)) != 16 or set(codes) != expected_fixture_codes:
     fail("development fixture is not a complete, unique 2^4 factorial")
 fixed_identity = fixture.get("fixed_episode_identity")
 if not isinstance(fixed_identity, dict):
