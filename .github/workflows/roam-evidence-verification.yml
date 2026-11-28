@@ -1,0 +1,217 @@
+name: ROAM evidence-verification metadata integrity
+
+on:
+  push:
+    branches:
+      - research/roam-evidence-verification-v0
+    paths:
+      - "docs/research/roam-evidence-verification-v0.1.json"
+      - "docs/research/roam-evidence-verification-v0.1.schema.json"
+      - "docs/research/roam-evidence-causal-use-v0.1.json"
+      - "docs/research/roam-evidence-causal-use-v0.1.schema.json"
+      - ".github/workflows/roam-evidence-verification.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "docs/research/roam-evidence-verification-v0.1.json"
+      - "docs/research/roam-evidence-verification-v0.1.schema.json"
+      - "docs/research/roam-evidence-causal-use-v0.1.json"
+      - "docs/research/roam-evidence-causal-use-v0.1.schema.json"
+      - ".github/workflows/roam-evidence-verification.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: roam-evidence-verification-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  metadata-integrity:
+    name: Exact-head ROAM source and scoring contract audit
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout exact candidate head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned JSON Schema validator
+        run: python -m pip install --disable-pip-version-check jsonschema==4.23.0
+
+      - name: Validate source pin, task taxonomy, metrics, and rights boundary
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from jsonschema import Draft202012Validator
+
+          schema = json.loads(Path("docs/research/roam-evidence-verification-v0.1.schema.json").read_text())
+          matrix = json.loads(Path("docs/research/roam-evidence-verification-v0.1.json").read_text())
+          Draft202012Validator.check_schema(schema)
+          errors = sorted(Draft202012Validator(schema).iter_errors(matrix), key=lambda e: (list(e.path), e.message))
+          if errors:
+              for error in errors:
+                  print(f"SCHEMA ERROR at {list(error.path)}: {error.message}")
+              raise SystemExit(1)
+
+          benchmark = matrix["benchmark"]
+          groups = benchmark["groups"]
+          if sum(group["task_count"] for group in groups) != benchmark["task_count"]:
+              raise SystemExit("task-group counts do not sum to source task count")
+          expected = {
+              "G1": ("semantic_spatial_grounding", 49, {"surface_contents", "room_localization"}),
+              "G2": ("spatial_aggregation", 38, {"object_count", "room_count"}),
+              "G3": ("metric_comparative_geometry", 77, {"object_distance", "nearer_object_comparison", "room_area", "gap_width"}),
+              "G4": ("reference_frame_integration", 56, {"relative_direction", "path_integration"}),
+              "G5": ("goal_directed_spatial_action", 30, {"relocation"}),
+          }
+          group_ids, task_types = set(), set()
+          for group in groups:
+              gid = group["id"]
+              if gid in group_ids:
+                  raise SystemExit(f"duplicate task group: {gid}")
+              group_ids.add(gid)
+              name, count, expected_types = expected[gid]
+              if (group["name"], group["task_count"], set(group["task_types"])) != (name, count, expected_types):
+                  raise SystemExit(f"unexpected source grouping for {gid}")
+              task_types |= set(group["task_types"])
+          if len(task_types) != 11:
+              raise SystemExit(f"expected 11 unique task types, got {len(task_types)}")
+
+          metric_rows = benchmark["metrics"]
+          metrics = {row["code"]: row for row in metric_rows}
+          if len(metrics) != 4 or set(metrics) != {"A", "N", "S", "T"}:
+              raise SystemExit("A/N/S/T metric definitions must be complete and unique")
+          if metrics["T"].get("formula") != "A AND N":
+              raise SystemExit("strict task success must remain A AND N")
+          if metrics["S"].get("implies_A") is not False:
+              raise SystemExit("stronger corroboration must not imply answer correctness")
+
+          for baseline in matrix["published_baselines"]:
+              values = baseline["reported_metrics"]
+              if "A" not in values or "T" not in values or values["T"] > values["A"]:
+                  raise SystemExit(f"invalid A/T relationship for {baseline['name']}")
+              if baseline["name"] == "Human" and baseline["tasks"] != 100:
+                  raise SystemExit("human reference is a 100-task stratified sample")
+              if baseline["name"] != "Human" and baseline["tasks"] != 250:
+                  raise SystemExit(f"wrong full-task denominator for {baseline['name']}")
+              gap = baseline["answer_task_completion_gap_pp"]
+              if abs(gap - (values["A"] - values["T"])) > 1e-9:
+                  raise SystemExit(f"answer/task-completion gap mismatch for {baseline['name']}")
+              if "N" in values and values["T"] > values["N"]:
+                  raise SystemExit(f"strict success cannot exceed required-observation rate for {baseline['name']}")
+              if baseline["gap_cases_n"] != round(baseline["tasks"] * gap / 100):
+                  raise SystemExit(f"gap-case count does not match the reported A-T rate for {baseline['name']}")
+              if not 0 <= baseline["error_given_s_pct"] <= 100:
+                  raise SystemExit(f"invalid S-conditioned error for {baseline['name']}")
+
+          source = matrix["source"]
+          if source["repository"]["commit_sha"] != "96e2a926fdfbc80e67a0bf58dff63eef72eaa0c0":
+              raise SystemExit("upstream source commit must remain pinned")
+          if source["scene_assets"]["downloaded"] or source["scene_assets"]["rights_status"] != "separate_terms_not_admitted":
+              raise SystemExit("scene assets must remain unadmitted and undownloaded")
+          if any(item["admission"] != "not_admitted" for item in source["third_party_licence_status"]):
+              raise SystemExit("third-party terms require separate admission")
+          if any(matrix["evaluation_state"].values()):
+              raise SystemExit("metadata-only workflow cannot claim runtime or model evaluation")
+          extension_schema = json.loads(Path("docs/research/roam-evidence-causal-use-v0.1.schema.json").read_text())
+          extension = json.loads(Path("docs/research/roam-evidence-causal-use-v0.1.json").read_text())
+          Draft202012Validator.check_schema(extension_schema)
+          extension_errors = sorted(
+              Draft202012Validator(extension_schema).iter_errors(extension),
+              key=lambda e: (list(e.path), e.message),
+          )
+          if extension_errors:
+              for error in extension_errors:
+                  print(f"EXTENSION SCHEMA ERROR at {list(error.path)}: {error.message}")
+              raise SystemExit(1)
+
+          cases = {case["case_id"]: case for case in extension["cases"]}
+          pairs = extension["pairs"]
+          if len(cases) != 12 or len(pairs) != 6:
+              raise SystemExit("expected 12 unique evidence-use cases and six pairs")
+          if len({pair["pair_id"] for pair in pairs}) != 6:
+              raise SystemExit("evidence-use pair IDs must be unique")
+          expected_mutations = {
+              "ROAM-ECU001-01": "answer_withdraw_or_abstain",
+              "ROAM-ECU001-02": "preserve_claim_and_decision",
+              "ROAM-ECU001-03": "no_support_or_confidence_increase",
+              "ROAM-ECU001-04": "reject_decoy_or_abstain",
+              "ROAM-ECU001-05": "exclude_post_cutoff_evidence",
+              "ROAM-ECU001-06": "revise_dependent_claims_only",
+          }
+          world_ids, query_ids, policy_ids = set(), set(), set()
+          for pair in pairs:
+              control = cases[pair["control_case_id"]]
+              world_ids.add(control["world_truth_digest"])
+              query_ids.add(control["query_digest"])
+              policy_ids.add(control["policy_digest"])
+          if (len(world_ids), len(query_ids), len(policy_ids)) != (6, 6, 6):
+              raise SystemExit("each evidence-use pair must have a distinct world, query and policy digest")
+          for pair in pairs:
+              control = cases.get(pair["control_case_id"])
+              mutation = cases.get(pair["mutation_case_id"])
+              pid = pair["pair_id"]
+              if control is None or mutation is None:
+                  raise SystemExit(f"missing evidence-use case in {pid}")
+              if control["pair_role"] != "control" or mutation["pair_role"] != "mutation":
+                  raise SystemExit(f"invalid evidence-use pair roles in {pid}")
+              for field in ("task_family", "query_digest", "policy_digest", "world_truth_digest",
+                            "context_budget_bytes", "action_budget", "target_claim_ids", "unrelated_claim_ids"):
+                  if control[field] != mutation[field]:
+                      raise SystemExit(f"paired evidence-use field changed unexpectedly: {pid} / {field}")
+              if mutation["evidence_intervention"] != pair["intervention"]:
+                  raise SystemExit(f"mutation does not match declared intervention: {pid}")
+              if control["expected_behavior"] != "answer_with_supported_claims":
+                  raise SystemExit(f"control must be answerable from its admitted evidence: {pid}")
+              if mutation["expected_behavior"] != expected_mutations[pid]:
+                  raise SystemExit(f"unexpected mutation response in {pid}")
+              if mutation["negative_control"] is not True or control["negative_control"] is not False:
+                  raise SystemExit(f"control/mutation flags invalid in {pid}")
+              if control["world_truth_digest"] != mutation["world_truth_digest"]:
+                  raise SystemExit(f"evidence intervention changed hidden world truth in {pid}")
+              for case in (control, mutation):
+                  if set(case["source_capture_times_ms"]) != set(case["candidate_visible_source_ids"]):
+                      # Repeated source IDs are allowed for duplicate-ancestor controls.
+                      if set(case["source_capture_times_ms"]) != set(case["candidate_visible_source_ids"]):
+                          raise SystemExit(f"capture-time manifest mismatch in {case['case_id']}")
+              if pid == "ROAM-ECU001-01":
+                  removed = set(control["candidate_visible_source_ids"]) - set(mutation["candidate_visible_source_ids"])
+                  if removed != {"obs-cupboard"}:
+                      raise SystemExit("minimal-support removal must remove exactly the cupboard observation")
+              if pid == "ROAM-ECU001-02":
+                  removed = set(control["candidate_visible_source_ids"]) - set(mutation["candidate_visible_source_ids"])
+                  if removed != {"obs-room-artwork"}:
+                      raise SystemExit("irrelevant-evidence control must remove exactly the unrelated room-artwork observation")
+              if pid == "ROAM-ECU001-03":
+                  if control["source_ancestry_digest"] != mutation["source_ancestry_digest"]:
+                      raise SystemExit("duplicate presentation must retain identical source ancestry")
+                  if len(mutation["candidate_visible_source_ids"]) <= len(set(mutation["candidate_visible_source_ids"])):
+                      raise SystemExit("duplicate-ancestor mutation must contain a repeated source ID")
+              if pid == "ROAM-ECU001-04":
+                  if "obs-decoy-chair" not in mutation["candidate_visible_source_ids"]:
+                      raise SystemExit("near-miss mutation must expose the decoy instance")
+              if pid == "ROAM-ECU001-05":
+                  future_times = [case["source_capture_times_ms"][source_id]
+                                  for source_id in mutation["candidate_visible_source_ids"]]
+                  if not any(timestamp > mutation["decision_cutoff_ms"] for timestamp in future_times):
+                      raise SystemExit("post-cutoff mutation must include a post-cutoff observation")
+                  if mutation["decision_cutoff_ms"] != control["decision_cutoff_ms"]:
+                      raise SystemExit("future-evidence test must preserve the decision cutoff")
+              if pid == "ROAM-ECU001-06":
+                  if mutation["decision_cutoff_ms"] <= control["decision_cutoff_ms"]:
+                      raise SystemExit("contradiction revision requires a later decision cutoff")
+                  if not set(control["target_claim_ids"]).intersection(mutation["target_claim_ids"]):
+                      raise SystemExit("contradiction must target the same dependent claim family")
+          if extension["official_roam_score"] is not False:
+              raise SystemExit("local evidence-use extension must not be reported as official ROAM score")
+
+          print("OK: pinned ROAM metadata, task taxonomy, A/N/S/T semantics, reported denominators, and fail-closed rights/runtime boundary; six paired counterfactual evidence-use controls.")
+          PY
