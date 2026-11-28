@@ -166,7 +166,10 @@
           "evaluator_truth_sealed",
           "context_budget_bytes",
           "action_budget",
-          "negative_control"
+          "negative_control",
+          "removed_source_ids",
+          "added_source_ids",
+          "source_capture_times_ms"
         ],
         "properties": {
           "case_id": {
@@ -271,6 +274,26 @@
           },
           "negative_control": {
             "type": "boolean"
+          },
+          "removed_source_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "added_source_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source_capture_times_ms": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
           }
         }
       }
