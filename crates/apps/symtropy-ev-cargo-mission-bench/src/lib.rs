@@ -872,7 +872,7 @@ mod tests {
     #[test]
     fn route_payload_above_gvm_based_capacity_makes_envelope_infeasible() {
         let mut value = fixture_value();
-        value["route_segments"][0]["cargo_payload_mass_g"] = serde_json::json!(750_001);
+        value["route_segments"][1]["cargo_payload_mass_g"] = serde_json::json!(750_001);
         let input = serde_json::to_string(&value).unwrap();
         let report = evaluate_json(&input).unwrap();
         assert!(!report.payload_work.every_segment_within_gvm_payload_capacity);
@@ -958,6 +958,7 @@ mod tests {
     fn gvm_overload_fails_even_when_energy_is_feasible() {
         let mut value = fixture_value();
         value["mass"]["loads"][2]["mass_g"] = serde_json::json!(800_000);
+        value["route_segments"][0]["cargo_payload_mass_g"] = serde_json::json!(800_000);
         let input = serde_json::to_string(&value).unwrap();
         let report = evaluate_json(&input).unwrap();
         assert!(!report.mass.within_gvm);
@@ -990,6 +991,7 @@ mod tests {
         let mut value = fixture_value();
         value["mass"]["loads"][2]["mass_g"] = serde_json::json!(300_000);
         value["mass"]["loads"][2]["x_from_front_axle_mm"] = serde_json::json!(3_500);
+        value["route_segments"][0]["cargo_payload_mass_g"] = serde_json::json!(300_000);
         let input = serde_json::to_string(&value).unwrap();
         let report = evaluate_json(&input).unwrap();
         assert_eq!(report.mass.status, Feasibility::Feasible);
