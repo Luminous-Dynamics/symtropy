@@ -33,7 +33,7 @@ All registered components remain in the denominator. Failed, censored, missing, 
 3. One declared monotonic clock domain; timestamps per operation attempt; exact execution order checked against predecessors.
 4. Multiple attempts are allowed and costed. Attempt indices must be contiguous, same-operation retries may not overlap, and an operation cannot be retried after completion.
 5. A final failed operation is FAIL; a censored operation is INDETERMINATE. Neither is a pass.
-6. Every irreversible operation must have an inspection ancestor and bind each attempt to a completed upstream inspection receipt and digest.
+6. Every irreversible operation must declare its component scope, have an upstream inspection ancestor that covers every operated component, and bind each attempt to that completed inspection receipt and digest.
 7. Every component in the frozen component universe has exactly one outcome and a completed inspection receipt.
 8. Direct reuse and remanufacture require downstream acceptance. Recycling requires downstream recycler intake/transfer. These are distinct destinations.
 9. Reuse/remanufacture cannot be credited against function-affecting, destructive or unknown damage.
