@@ -833,20 +833,15 @@ fn build_report(
         total_dropped = total_dropped.saturating_add(latest.metrics.horizon_dropped_forecasts.iter().sum::<u64>());
         total_expired = total_expired.saturating_add(latest.metrics.horizon_expired_forecasts.iter().sum::<u64>());
         let frame_count = latest.accepted_frame_count.max(1);
-        let horizon_rows = contract.prediction_horizons_us.iter().enumerate().map(|(index, horizon)| {
-            let count = latest.metrics.horizon_sample_counts[index];
-            if count == 0 {
-                None
-            } else {
-                EpisodeHorizon {
-                    forecast_error: latest.metrics.horizon_prediction_error_q16_16[index].map(u64::from),
-                    persistence_error: latest.metrics.horizon_persistence_error_q16_16[index].map(u64::from),
-                    relative_skill: latest.metrics.horizon_relative_skill_q16_16[index].map(i64::from),
-                    sample_count: count,
-                    dropped: latest.metrics.horizon_dropped_forecasts[index],
-                    expired: latest.metrics.horizon_expired_forecasts[index],
-                    lateness_us: latest.metrics.horizon_mean_lateness_us[index],
-                }
+        let horizon_rows = contract.prediction_horizons_us.iter().enumerate().map(|(index, _horizon)| {
+            EpisodeHorizon {
+                forecast_error: latest.metrics.horizon_prediction_error_q16_16[index].map(u64::from),
+                persistence_error: latest.metrics.horizon_persistence_error_q16_16[index].map(u64::from),
+                relative_skill: latest.metrics.horizon_relative_skill_q16_16[index].map(i64::from),
+                sample_count: latest.metrics.horizon_sample_counts[index],
+                dropped: latest.metrics.horizon_dropped_forecasts[index],
+                expired: latest.metrics.horizon_expired_forecasts[index],
+                lateness_us: latest.metrics.horizon_mean_lateness_us[index],
             }
         }).collect();
 
