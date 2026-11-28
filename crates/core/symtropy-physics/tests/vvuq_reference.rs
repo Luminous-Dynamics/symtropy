@@ -678,27 +678,29 @@ fn obb_sat_4d_reference(
         center_b[3] - center_a[3],
     ];
 
-    let mut axes_tested = 0usize;
+    let mut candidates = Vec::with_capacity(56);
     for i in 0..8 {
         for j in (i + 1)..8 {
             for k in (j + 1)..8 {
                 let axis = cross4(generators[i], generators[j], generators[k]);
-                let norm = dot4(axis, axis).sqrt();
-                if norm < 1.0e-12 {
-                    continue;
-                }
-                axes_tested += 1;
-
-                let radius_a = (0..4)
-                    .map(|index| half_a[index] * dot4(axes_a[index], axis).abs())
-                    .sum::<f64>();
-                let radius_b = (0..4)
-                    .map(|index| half_b[index] * dot4(axes_b[index], axis).abs())
-                    .sum::<f64>();
-                if dot4(delta, axis).abs() > radius_a + radius_b + 1.0e-11 * norm {
-                    return (false, axes_tested);
+                if dot4(axis, axis).sqrt() >= 1.0e-12 {
+                    candidates.push(axis);
                 }
             }
+        }
+    }
+    let axes_tested = candidates.len();
+
+    for axis in candidates {
+        let norm = dot4(axis, axis).sqrt();
+        let radius_a = (0..4)
+            .map(|index| half_a[index] * dot4(axes_a[index], axis).abs())
+            .sum::<f64>();
+        let radius_b = (0..4)
+            .map(|index| half_b[index] * dot4(axes_b[index], axis).abs())
+            .sum::<f64>();
+        if dot4(delta, axis).abs() > radius_a + radius_b + 1.0e-11 * norm {
+            return (false, axes_tested);
         }
     }
     (true, axes_tested)
