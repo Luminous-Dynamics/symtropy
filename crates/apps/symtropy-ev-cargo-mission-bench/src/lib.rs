@@ -209,6 +209,17 @@ pub struct EnergyReport {
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
+pub struct PayloadSegmentResult {
+    pub segment_id: String,
+    pub distance_m: u64,
+    pub cargo_payload_mass_g: u64,
+    pub payload_distance_numerator_g_m: String,
+    pub evidence_tier: EvidenceTier,
+    pub evidence_ref: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct PayloadWorkReport {
     pub segment_count: u64,
     pub total_route_distance_m: u64,
@@ -223,7 +234,7 @@ pub struct PayloadWorkReport {
     pub gvm_based_payload_capacity_g: Option<u64>,
     pub every_segment_within_gvm_payload_capacity: bool,
     pub gvm_payload_status: Feasibility,
-    pub evidence_tiers: Vec<EvidenceTier>,
+    pub segments: Vec<PayloadSegmentResult>,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -649,7 +660,7 @@ fn evaluate_payload_work(
     let mut payload_distance_numerator = 0_u128;
     let mut maximum_segment_payload_g = 0_u64;
     let mut every_segment_within_gvm_payload_capacity = gvm_based_payload_capacity_g.is_some();
-    let mut evidence_tiers = Vec::with_capacity(segments.len());
+    let mut segment_results = Vec::with_capacity(segments.len());
 
     for segment in segments {
         total_route_distance_m = total_route_distance_m
@@ -669,7 +680,14 @@ fn evaluate_payload_work(
         {
             every_segment_within_gvm_payload_capacity = false;
         }
-        evidence_tiers.push(segment.evidence_tier);
+        segment_results.push(PayloadSegmentResult {
+            segment_id: segment.segment_id.clone(),
+            distance_m: segment.distance_m,
+            cargo_payload_mass_g: segment.cargo_payload_mass_g,
+            payload_distance_numerator_g_m: segment_work.to_string(),
+            evidence_tier: segment.evidence_tier,
+            evidence_ref: segment.evidence_ref.clone(),
+        });
     }
 
     const DENOMINATOR: u128 = 1_000_000_000;
@@ -697,7 +715,7 @@ fn evaluate_payload_work(
         } else {
             Feasibility::Infeasible
         },
-        evidence_tiers,
+        segments: segment_results,
     })
 }
 
@@ -764,6 +782,9 @@ mod tests {
         assert_eq!(report.mass.gvm_based_cargo_payload_excess_g, 0);
         assert_eq!(report.payload_work.total_route_distance_m, 30_000);
         assert_eq!(report.payload_work.payload_tonne_km_exact, "11.5");
+        assert_eq!(report.payload_work.segments.len(), 3);
+        assert_eq!(report.payload_work.segments[0].payload_distance_numerator_g_m, "7000000000");
+        assert_eq!(report.payload_work.segments[0].evidence_ref, "synthetic:route-load-state-001");
         assert!(report.payload_work.every_segment_within_gvm_payload_capacity);
         assert_eq!(report.mass.front_axle.rounded_up_g, 1_625_000);
         assert_eq!(report.mass.rear_axle.rounded_up_g, 1_825_000);
