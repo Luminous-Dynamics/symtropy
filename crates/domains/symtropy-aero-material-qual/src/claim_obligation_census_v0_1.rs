@@ -116,6 +116,8 @@ pub struct ClaimObligationCensusAssessmentV0_1 {
     pub open_advisory_defeater_ids: Vec<String>,
     pub all_derived_obligations_accounted_for: bool,
     pub mandatory_obligation_coverage_complete: bool,
+    pub advisory_adapter_disposition: AdvisoryDefeaterDispositionV0_1,
+    pub advisory_adapter_reason_codes: Vec<String>,
     /// ClaimGate differential parity is deliberately not asserted here.
     pub claim_gate_parity_verified: bool,
     pub complete_claim_assurance_state: bool,
@@ -247,6 +249,19 @@ fn advisory_disposition(
     AdvisoryDefeaterDispositionV0_1::AllReviewed
 }
 
+fn map_defeater_global_disposition(
+    value: DefeaterBindingDispositionV0_1,
+) -> AdvisoryDefeaterDispositionV0_1 {
+    match value {
+        DefeaterBindingDispositionV0_1::AllReviewed => AdvisoryDefeaterDispositionV0_1::AllReviewed,
+        DefeaterBindingDispositionV0_1::OpenItemsRemain => AdvisoryDefeaterDispositionV0_1::OpenItemsRemain,
+        DefeaterBindingDispositionV0_1::Unverified => AdvisoryDefeaterDispositionV0_1::Unverified,
+        DefeaterBindingDispositionV0_1::Rejected | DefeaterBindingDispositionV0_1::InvalidInput => {
+            AdvisoryDefeaterDispositionV0_1::Rejected
+        }
+    }
+}
+
 fn invalid_assessment(
     input: &ClaimObligationCensusInputV0_1<'_>,
     reason: &str,
@@ -265,6 +280,8 @@ fn invalid_assessment(
         open_advisory_defeater_ids: Vec::new(),
         all_derived_obligations_accounted_for: false,
         mandatory_obligation_coverage_complete: false,
+        advisory_adapter_disposition: AdvisoryDefeaterDispositionV0_1::NotPresent,
+        advisory_adapter_reason_codes: Vec::new(),
         claim_gate_parity_verified: false,
         complete_claim_assurance_state: false,
         assurance_state_mutated: false,
@@ -479,7 +496,7 @@ pub fn census_claim_obligation_coverage_v0_1(
                 scoped_subject_ref: obligation.scoped_subject_ref.clone(),
                 disposition: ObligationCoverageDispositionV0_1::AdvisoryOnly,
                 contributing_adapters: adapters,
-                contribution_count: usize::from(item.is_some()),
+                contribution_count: if item.is_some() { 1 } else { 0 },
                 advisory_defeater_disposition: Some(advisory),
                 reason_codes: item_reasons,
             });
@@ -562,6 +579,10 @@ pub fn census_claim_obligation_coverage_v0_1(
         open_advisory_defeater_ids: open_advisory,
         all_derived_obligations_accounted_for: all_accounted,
         mandatory_obligation_coverage_complete: mandatory_complete,
+        advisory_adapter_disposition: map_defeater_global_disposition(
+            input.defeater_resolution.disposition,
+        ),
+        advisory_adapter_reason_codes: input.defeater_resolution.reason_codes.clone(),
         claim_gate_parity_verified: false,
         complete_claim_assurance_state: false,
         assurance_state_mutated: false,
