@@ -490,7 +490,8 @@ fn validate_contract(contract: &TemporalObserverContract, episode: &CandidateEpi
     let mut candidate_frame_ids = BTreeSet::new();
     let mut previous_timestamp = None;
     for (index, frame) in episode.frames.iter().enumerate() {
-        let expected_sequence = episode.first_sequence + index as u64;
+        let expected_sequence = episode.first_sequence.checked_add(index as u64)
+            .ok_or_else(|| format!("{} candidate sequence overflows", episode.episode_id))?;
         if !nonempty(&frame.frame_id)
             || !candidate_frame_ids.insert(frame.frame_id.as_str())
             || frame.sequence != expected_sequence
@@ -640,7 +641,14 @@ fn validate_witness(
         return Err(format!("{} frame {} observer identity/provenance join mismatch", episode.episode_id, frame.frame_id));
     }
 
-    validate_metrics(&witness.metrics, &contract.prediction_horizons_us, witness.status, &episode.episode_id, &frame.frame_id)?;
+    validate_metrics(
+        &witness.metrics,
+        &contract.prediction_horizons_us,
+        witness.status,
+        witness.accepted_frame_count,
+        &episode.episode_id,
+        &frame.frame_id,
+    )?;
     Ok(())
 }
 
@@ -648,6 +656,7 @@ fn validate_metrics(
     metrics: &TemporalObserverMetrics,
     horizons: &[u64],
     status: ObserverStatus,
+    accepted_frame_count: u64,
     episode_id: &str,
     frame_id: &str,
 ) -> Result<(), String> {
@@ -726,12 +735,12 @@ fn validate_metrics(
                 return Err(format!("{episode_id}/{frame_id}: horizon {index} relative-skill sign contradicts persistence errors"));
             }
         }
-        if count
+        let accounted = count
             .checked_add(metrics.horizon_dropped_forecasts[index])
             .and_then(|value| value.checked_add(metrics.horizon_expired_forecasts[index]))
-            .is_none()
-        {
-            return Err(format!("{episode_id}/{frame_id}: horizon {index} forecast accounting overflow"));
+            .ok_or_else(|| format!("{episode_id}/{frame_id}: horizon {index} forecast accounting overflow"))?;
+        if accounted > accepted_frame_count {
+            return Err(format!("{episode_id}/{frame_id}: horizon {index} has more outcomes than accepted frames"));
         }
     }
     Ok(())
