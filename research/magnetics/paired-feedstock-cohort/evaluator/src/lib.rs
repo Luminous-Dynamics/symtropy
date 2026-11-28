@@ -269,10 +269,7 @@ pub struct CohortEvaluation {
     pub claim_ceiling: String,
 }
 
-pub fn evaluate_paired_cohort(
-    spec: &CohortSpec,
-    cohort: &PairedCohort,
-) -> CohortEvaluation {
+pub fn evaluate_paired_cohort(spec: &CohortSpec, cohort: &PairedCohort) -> CohortEvaluation {
     let mut global_blockers = validate_spec(spec);
     validate_manifest_and_pairs(spec, cohort, &mut global_blockers);
 
@@ -353,12 +350,10 @@ pub fn evaluate_paired_cohort(
 
             let noninferior = match metric.direction {
                 Direction::Maximize => {
-                    recovered_interval.lower
-                        >= virgin_interval.upper - metric.noninferiority_margin
+                    recovered_interval.lower >= virgin_interval.upper - metric.noninferiority_margin
                 }
                 Direction::Minimize => {
-                    recovered_interval.upper
-                        <= virgin_interval.lower + metric.noninferiority_margin
+                    recovered_interval.upper <= virgin_interval.lower + metric.noninferiority_margin
                 }
             };
             if !noninferior {
@@ -383,12 +378,10 @@ pub fn evaluate_paired_cohort(
 
             let improved = match metric.direction {
                 Direction::Maximize => {
-                    recovered_interval.lower
-                        > virgin_interval.upper + metric.improvement_margin
+                    recovered_interval.lower > virgin_interval.upper + metric.improvement_margin
                 }
                 Direction::Minimize => {
-                    recovered_interval.upper
-                        < virgin_interval.lower - metric.improvement_margin
+                    recovered_interval.upper < virgin_interval.lower - metric.improvement_margin
                 }
             };
             if improved {
@@ -405,10 +398,7 @@ pub fn evaluate_paired_cohort(
 
         all_pairs_noninferior &= pair_noninferior;
         improvement_intersection = Some(match improvement_intersection.take() {
-            Some(previous) => previous
-                .intersection(&pair_improvements)
-                .cloned()
-                .collect(),
+            Some(previous) => previous.intersection(&pair_improvements).cloned().collect(),
             None => pair_improvements,
         });
 
@@ -426,8 +416,7 @@ pub fn evaluate_paired_cohort(
 
     let yield_summary = calculate_yield_summary(cohort);
     if let Some(summary) = &yield_summary {
-        if summary.recovered_first_pass_yield
-            + spec.first_pass_yield_noninferiority_margin
+        if summary.recovered_first_pass_yield + spec.first_pass_yield_noninferiority_margin
             < summary.virgin_first_pass_yield
         {
             observed_yield_inferior = true;
@@ -514,7 +503,10 @@ fn validate_spec(spec: &CohortSpec) -> Vec<Blocker> {
             || metric.improvement_margin < 0.0
             || metric.hard_min.is_some_and(|x| !x.is_finite())
             || metric.hard_max.is_some_and(|x| !x.is_finite())
-            || metric.hard_min.zip(metric.hard_max).is_some_and(|(a, b)| a > b)
+            || metric
+                .hard_min
+                .zip(metric.hard_max)
+                .is_some_and(|(a, b)| a > b)
         {
             blockers.push(Blocker::DuplicateMetricSpec);
         }
@@ -536,9 +528,7 @@ fn validate_manifest_and_pairs(
     let mut lot_pair_ids = BTreeSet::new();
     let mut source_lots = BTreeSet::new();
     for pair in &cohort.source_lot_pairs {
-        if pair.lot_pair_id.trim().is_empty()
-            || !lot_pair_ids.insert(pair.lot_pair_id.as_str())
-        {
+        if pair.lot_pair_id.trim().is_empty() || !lot_pair_ids.insert(pair.lot_pair_id.as_str()) {
             blockers.push(Blocker::DuplicateLotPair);
         }
         if pair.virgin_source_lot_id.trim().is_empty()
@@ -570,8 +560,7 @@ fn validate_manifest_and_pairs(
     let mut paired_build_ids = BTreeSet::new();
     let mut block_counts: BTreeMap<&str, u32> = BTreeMap::new();
     for block in &cohort.pair_blocks {
-        if block.pair_block_id.trim().is_empty()
-            || !block_ids.insert(block.pair_block_id.as_str())
+        if block.pair_block_id.trim().is_empty() || !block_ids.insert(block.pair_block_id.as_str())
         {
             blockers.push(Blocker::DuplicatePairBlock);
         }
@@ -602,7 +591,10 @@ fn validate_manifest_and_pairs(
     }
 
     for pair in &cohort.source_lot_pairs {
-        if block_counts.get(pair.lot_pair_id.as_str()).copied().unwrap_or(0)
+        if block_counts
+            .get(pair.lot_pair_id.as_str())
+            .copied()
+            .unwrap_or(0)
             < spec.minimum_build_pairs_per_lot
         {
             blockers.push(Blocker::InsufficientBuildPairsPerLot);
@@ -686,7 +678,10 @@ fn validate_build(
             blockers.push(Blocker::MissingReworkReceipt);
         }
     } else if build.rework_receipt_id.as_deref().is_none_or(str::is_empty)
-        || build.rework_receipt_digest.as_deref().is_none_or(|x| !valid_digest(x))
+        || build
+            .rework_receipt_digest
+            .as_deref()
+            .is_none_or(|x| !valid_digest(x))
     {
         blockers.push(Blocker::MissingReworkReceipt);
     }
@@ -733,8 +728,12 @@ fn validate_observations(
             continue;
         }
         let interval = observation.value;
-        if metric.hard_min.is_some_and(|minimum| interval.upper < minimum)
-            || metric.hard_max.is_some_and(|maximum| interval.lower > maximum)
+        if metric
+            .hard_min
+            .is_some_and(|minimum| interval.upper < minimum)
+            || metric
+                .hard_max
+                .is_some_and(|maximum| interval.lower > maximum)
         {
             let blocker = if build.condition == MaterialCondition::Recovered {
                 Blocker::RecoveredHardFailure
@@ -742,8 +741,12 @@ fn validate_observations(
                 Blocker::VirginBaselineHardFailure
             };
             blockers.push(blocker);
-        } else if metric.hard_min.is_some_and(|minimum| interval.lower < minimum)
-            || metric.hard_max.is_some_and(|maximum| interval.upper > maximum)
+        } else if metric
+            .hard_min
+            .is_some_and(|minimum| interval.lower < minimum)
+            || metric
+                .hard_max
+                .is_some_and(|maximum| interval.upper > maximum)
         {
             let blocker = if build.condition == MaterialCondition::Recovered {
                 Blocker::RecoveredHardLimitUnresolved
@@ -830,7 +833,8 @@ fn calculate_yield_summary(cohort: &PairedCohort) -> Option<YieldSummary> {
         virgin_first_pass_qualified: virgin_first_pass,
         recovered_first_pass_qualified: recovered_first_pass,
         virgin_first_pass_yield: f64::from(virgin_first_pass) / f64::from(virgin_initiated),
-        recovered_first_pass_yield: f64::from(recovered_first_pass) / f64::from(recovered_initiated),
+        recovered_first_pass_yield: f64::from(recovered_first_pass)
+            / f64::from(recovered_initiated),
         virgin_final_qualified: virgin_final,
         recovered_final_qualified: recovered_final,
     })
@@ -1017,8 +1021,18 @@ mod tests {
             evidence_class: EvidenceClass::PhysicalMeasurement,
             observations: vec![
                 observation("absolute_br", "T", br, suffix),
-                observation("intrinsic_hcj", "kA_per_m", hcj, char::from(suffix as u8 + 1)),
-                observation("porosity", "vol_percent", porosity, char::from(suffix as u8 + 2)),
+                observation(
+                    "intrinsic_hcj",
+                    "kA_per_m",
+                    hcj,
+                    char::from(suffix as u8 + 1),
+                ),
+                observation(
+                    "porosity",
+                    "vol_percent",
+                    porosity,
+                    char::from(suffix as u8 + 2),
+                ),
             ],
         }
     }
@@ -1097,9 +1111,21 @@ mod tests {
     fn robust_improvement_across_every_pair_is_recovered_route_advantage() {
         let result = evaluate_paired_cohort(&spec(), &cohort(0.93, 155.0, 1.5));
         assert_eq!(result.decision, Decision::RecoveredRouteAdvantage);
-        assert!(result.robustly_improved_metrics.contains(&"absolute_br".to_string()));
-        assert!(result.robustly_improved_metrics.contains(&"intrinsic_hcj".to_string()));
-        assert!(result.robustly_improved_metrics.contains(&"porosity".to_string()));
+        assert!(
+            result
+                .robustly_improved_metrics
+                .contains(&"absolute_br".to_string())
+        );
+        assert!(
+            result
+                .robustly_improved_metrics
+                .contains(&"intrinsic_hcj".to_string())
+        );
+        assert!(
+            result
+                .robustly_improved_metrics
+                .contains(&"porosity".to_string())
+        );
     }
 
     #[test]
@@ -1120,7 +1146,11 @@ mod tests {
     fn recovered_interval_crossing_hard_limit_is_indeterminate() {
         let result = evaluate_paired_cohort(&spec(), &cohort(0.504, 150.0, 2.0));
         assert_eq!(result.decision, Decision::Indeterminate);
-        assert!(result.blockers.contains(&Blocker::RecoveredHardLimitUnresolved));
+        assert!(
+            result
+                .blockers
+                .contains(&Blocker::RecoveredHardLimitUnresolved)
+        );
     }
 
     #[test]
@@ -1197,19 +1227,25 @@ mod tests {
         let mut data = cohort(0.89, 148.0, 2.1);
         data.source_lot_pairs.pop();
         let removed_id = "LOT-PAIR-2";
-        data.pair_blocks.retain(|block| !block.lot_pair_id.contains(removed_id));
+        data.pair_blocks
+            .retain(|block| !block.lot_pair_id.contains(removed_id));
         let removed_builds: BTreeSet<String> = data
             .builds
             .iter()
             .filter(|build| build.pair_block_id.contains(removed_id))
             .map(|build| build.build_id.clone())
             .collect();
-        data.builds.retain(|build| !removed_builds.contains(&build.build_id));
+        data.builds
+            .retain(|build| !removed_builds.contains(&build.build_id));
         data.initiated_build_ids
             .retain(|build_id| !removed_builds.contains(build_id));
         let result = evaluate_paired_cohort(&spec(), &data);
         assert_eq!(result.decision, Decision::Indeterminate);
-        assert!(result.blockers.contains(&Blocker::InsufficientIndependentLotPairs));
+        assert!(
+            result
+                .blockers
+                .contains(&Blocker::InsufficientIndependentLotPairs)
+        );
     }
 
     #[test]
@@ -1218,7 +1254,11 @@ mod tests {
         specification.minimum_build_pairs_per_lot = 4;
         let result = evaluate_paired_cohort(&specification, &cohort(0.89, 148.0, 2.1));
         assert_eq!(result.decision, Decision::Indeterminate);
-        assert!(result.blockers.contains(&Blocker::InsufficientBuildPairsPerLot));
+        assert!(
+            result
+                .blockers
+                .contains(&Blocker::InsufficientBuildPairsPerLot)
+        );
     }
 
     #[test]
@@ -1227,7 +1267,11 @@ mod tests {
         data.pair_blocks[0].randomization_receipt_id.clear();
         let result = evaluate_paired_cohort(&spec(), &data);
         assert_eq!(result.decision, Decision::Indeterminate);
-        assert!(result.blockers.contains(&Blocker::RandomizationReceiptMissing));
+        assert!(
+            result
+                .blockers
+                .contains(&Blocker::RandomizationReceiptMissing)
+        );
     }
 
     #[test]
@@ -1237,7 +1281,11 @@ mod tests {
             data.pair_blocks[0].randomization_receipt_id.clone();
         let result = evaluate_paired_cohort(&spec(), &data);
         assert_eq!(result.decision, Decision::Indeterminate);
-        assert!(result.blockers.contains(&Blocker::DuplicateRandomizationReceipt));
+        assert!(
+            result
+                .blockers
+                .contains(&Blocker::DuplicateRandomizationReceipt)
+        );
     }
 
     #[test]
@@ -1325,7 +1373,11 @@ mod tests {
         data.builds[0].observations[0].value = Interval::new(0.3, 0.4);
         let result = evaluate_paired_cohort(&spec(), &data);
         assert_eq!(result.decision, Decision::Indeterminate);
-        assert!(result.blockers.contains(&Blocker::VirginBaselineHardFailure));
+        assert!(
+            result
+                .blockers
+                .contains(&Blocker::VirginBaselineHardFailure)
+        );
     }
 
     #[test]
