@@ -342,6 +342,57 @@
         "The scored task matrix has no SAR index task; the Sol-Atlas scorecard separately tracks point-cloud, STAC, desktop-GIS and malformed-CRS workflow gaps."
       ],
       "comparability_warning": "Keep Agent Index and Intelligence Index separate. The former ranks model+harness tool use; the latter is a no-tool weighted model index. Do not compare either composite with ROAM, ActSpace, OVO-S, SPLIT, SLAM or physical robotics scores."
+    },
+    {
+      "name": "SpaceCast-Bench: Evaluating Predictive Spatial Reasoning in Vision-Language Models",
+      "url": "https://arxiv.org/abs/2610.12402",
+      "code_url": "https://github.com/ZJU-REAL/SpaceCast-Bench",
+      "evaluation_scope": "3,862 questions across 182 indoor scenes and 16 task types using an observe–transform–infer protocol. 1,368 L1 static, 1,709 L2 local-prediction and 785 L3 global-prediction questions. Evaluation scenes come from ScanNet and ScanNet++ validation splits; task-generated training questions use 54 disjoint scenes.",
+      "reported_comparisons": [
+        {
+          "model": "Gemini 3.5 Flash",
+          "metric": "overall task-macro accuracy",
+          "value_pct": 58,
+          "scope": "21-model benchmark evaluation"
+        },
+        {
+          "model": "human",
+          "metric": "overall task-macro accuracy",
+          "value_pct": 87.2,
+          "scope": "human evaluation"
+        },
+        {
+          "model": "random baseline",
+          "metric": "overall task-macro accuracy",
+          "value_pct": 25.9,
+          "scope": "25.9% random baseline"
+        },
+        {
+          "model": "Qwen3-VL-4B",
+          "metric": "before task-specific staged SFT",
+          "value_pct": 34,
+          "scope": "base model on SpaceCast"
+        },
+        {
+          "model": "Qwen3-VL-4B",
+          "metric": "after task-specific staged SFT",
+          "value_pct": 65.7,
+          "scope": "trained using 12,249 programmatically generated questions from 54 disjoint training scenes"
+        },
+        {
+          "model": "Qwen3-VL-4B",
+          "metric": "six-benchmark out-of-domain macro average after SFT",
+          "value_pct": 38.1,
+          "scope": "six OOD benchmarks; keep separate from SpaceCast in-domain accuracy"
+        }
+      ],
+      "diagnostic_findings": [
+        "The evaluation includes 2,217 relation-changing cases and 277 relation-preserving cases across local/global interventions; preserving unchanged relations is a distinct requirement from predicting changed relations.",
+        "Bridge views are important for integrating distributed observations; removing bridge views decreases some world-centric direction accuracy by up to 5.3 percentage points.",
+        "Explicit 3D evidence improves model performance more reliably than generated outcome images or videos; generated outcome assets are not ground truth.",
+        "Task-specific fine-tuning substantially improves the in-domain score but transfers weakly to the six-benchmark OOD macro average (38.1%)."
+      ],
+      "comparability_warning": "SpaceCast measures geometric transformations of static indoor reconstructions. It does not establish physical dynamics, friction, collisions, deformation, or manipulation safety. Keep zero-shot, task-specific fine-tuned and OOD transfer results separate; require scene-disjoint evaluation and macro-averaging across task types."
     }
   ],
   "axes": [
@@ -983,6 +1034,34 @@
         "require repeated runs and confidence intervals; do not claim superiority from a sub-noise point improvement",
         "do not mix this no-tool index with the Spatial Agent Index",
         "report group-level and modality-specific results alongside the composite"
+      ],
+      "status": "prospective_only"
+    },
+    {
+      "id": "SPACECAST-PRED-001",
+      "benchmark": "SpaceCast-Bench observe–transform–infer",
+      "metric": "task-type macro accuracy after declared training regime",
+      "current_anchor_pct": 65.7,
+      "current_anchor_model": "Qwen3-VL-4B after task-specific staged SFT",
+      "target_pct": 70,
+      "target_delta_percentage_points": 4.3,
+      "secondary_target": {
+        "metric": "six-benchmark OOD macro average",
+        "current_anchor_pct": 38.1,
+        "target_pct": 45
+      },
+      "conditions": [
+        "same 16 task types and scene-disjoint validation protocol",
+        "compare zero-shot with zero-shot and task-specific SFT with the same declared training-pool regime",
+        "report L1 static, L2 local intervention and L3 global intervention separately",
+        "cluster uncertainty by independent scene"
+      ],
+      "safeguards": [
+        "do not compare the 58.0 general-model result directly with the 65.7 task-specific SFT result",
+        "retain changed-relation and preserved-relation cohorts separately, including the 277 preservation cases",
+        "target OOD macro average >=45.0 across the same six OOD benchmarks, not merely in-domain accuracy",
+        "no L1 static or L2 regression greater than 1 percentage point when targeting L3 gains",
+        "no physics, dynamics, friction, collision, deformation or robot manipulation claim from geometric transforms"
       ],
       "status": "prospective_only"
     }
