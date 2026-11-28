@@ -37,7 +37,7 @@
           "channels": 1,
           "accepted_frame_count": 1,
           "expected_frame_count": 2,
-          "fixed_horizon_us": 50000,
+          "fixed_horizon_us": 30000000,
           "horizon_elapsed_us": 0,
           "status": "warming_up",
           "metrics": {
@@ -145,7 +145,7 @@
           "channels": 1,
           "accepted_frame_count": 2,
           "expected_frame_count": 2,
-          "fixed_horizon_us": 50000,
+          "fixed_horizon_us": 30000000,
           "horizon_elapsed_us": 33333,
           "status": "observed",
           "metrics": {
