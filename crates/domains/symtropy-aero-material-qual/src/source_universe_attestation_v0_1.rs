@@ -1,0 +1,230 @@
+// Copyright (C) 2026 Tristan Stoltz / Luminous Dynamics
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//! Source-scoped inventory closure. A positive result is limited to the exact
+//! owner/query/projection/exclusion/snapshot/cutoff tuple; it is not global truth.
+
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use std::collections::BTreeSet;
+
+pub const SCHEMA: &str = "AeroSourceUniverseAttestationV0_1";
+const CANON: &str = "rust-serde-json-struct-order-v1";
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum ReceiptStatus { Verified, Unverified, Failed }
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum Consistency { AtomicSnapshot, ContiguousEventLog, Unverified }
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum Cursor { Exhausted, Open, Unknown }
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub enum Disposition {
+    #[serde(rename="BOUND_FOR_DECLARED_QUERY")] BoundForDeclaredQuery,
+    #[serde(rename="INCOMPLETE")] Incomplete,
+    #[serde(rename="UNVERIFIED")] Unverified,
+    #[serde(rename="OUT_OF_SCOPE")] OutOfScope,
+    #[serde(rename="REJECTED")] Rejected,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub struct Scope {
+    pub scope_id:String, pub claim_id:String, pub owner_namespace:String, pub source_system_ref:String,
+    pub subject_ref:String, pub configuration_ref:String, pub query_commitment_sha256:String,
+    pub projection_profile_sha256:String, pub exclusion_policy_sha256:String, pub as_known_at_unix_ms:u64,
+    pub sequence_start_exclusive:u64, pub sequence_end_inclusive:u64, pub required_consistency:Consistency,
+    pub require_independent_reconciliation:bool,
+}
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub struct Record {
+    pub record_ref:String, pub record_sha256:String, pub owner_namespace:String, pub source_system_ref:String,
+    pub claim_id:String, pub subject_ref:String, pub configuration_ref:String, pub relation_ref:String,
+    pub source_sequence:u64, pub effective_from_unix_ms:u64, pub effective_until_unix_ms:u64,
+}
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub struct Exclusion { pub record_ref:String, pub source_sequence:u64, pub policy_rule_ref:String, pub reason_code:String }
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub struct Snapshot {
+    pub snapshot_ref:String, pub created_at_unix_ms:u64, pub sequence_start_exclusive:u64, pub sequence_end_inclusive:u64,
+    pub sequence_range_contiguous:bool, pub consistency:Consistency, pub cursor:Cursor,
+    pub page_count:u64, pub expected_page_count:u64, pub records:Vec<Record>, pub exclusions:Vec<Exclusion>,
+}
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub struct OwnerReceipt {
+    pub status:ReceiptStatus, pub owner_namespace:String, pub source_system_ref:String, pub scope_id:String,
+    pub claim_id:String, pub subject_ref:String, pub configuration_ref:String, pub query_commitment_sha256:String,
+    pub projection_profile_sha256:String, pub exclusion_policy_sha256:String, pub snapshot_ref:String,
+    pub inventory_manifest_sha256:String, pub inventory_root_sha256:String, pub exclusion_manifest_sha256:String,
+    pub inventory_count:u64, pub exclusion_count:u64, pub sequence_start_exclusive:u64, pub sequence_end_inclusive:u64,
+    pub receiver_first_seen_at_unix_ms:u64, pub authority_effective_from_unix_ms:u64,
+    pub authority_effective_until_unix_ms:u64, pub receipt_sha256:String,
+}
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub struct Reconciliation {
+    pub status:ReceiptStatus, pub observer_namespace:String, pub source_system_ref:String, pub snapshot_ref:String,
+    pub inventory_manifest_sha256:String, pub matched_count:u64, pub owner_only_count:u64,
+    pub observer_only_count:u64, pub receiver_first_seen_at_unix_ms:u64, pub receipt_sha256:String,
+}
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub struct Input { pub schema:String, pub scope:Scope, pub snapshot:Snapshot, pub owner_receipt:OwnerReceipt,
+    pub reconciliation:Option<Reconciliation> }
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub struct Assessment {
+    pub disposition:Disposition, pub scope_id:String, pub claim_id:String, pub owner_namespace:String,
+    pub source_system_ref:String, pub configuration_ref:String, pub snapshot_ref:String, pub as_known_at_unix_ms:u64,
+    pub inventory_count:u64, pub exclusion_count:u64, pub inventory_manifest_sha256:String,
+    pub inventory_root_sha256:String, pub exclusion_manifest_sha256:String, pub owner_receipt_sha256:String,
+    pub independent_reconciliation_used:bool, pub complete_for_declared_query:bool,
+    pub global_dependency_universe_proven:bool, pub physical_truth_established:bool,
+    pub engineering_acceptance_granted:bool, pub physical_work_authorized:bool,
+    pub assurance_state_mutated:bool, pub reason_codes:Vec<String>,
+}
+#[derive(Serialize)]
+struct InventoryManifest<'a>{schema:&'static str,canonicalization_profile:&'static str,scope:&'a Scope,
+    snapshot_ref:&'a str,records:Vec<&'a Record>}
+#[derive(Serialize)]
+struct ExclusionManifest<'a>{schema:&'static str,canonicalization_profile:&'static str,scope:&'a Scope,
+    snapshot_ref:&'a str,exclusions:Vec<&'a Exclusion>}
+#[derive(Serialize)]
+struct Leaf<'a>{domain:&'static str,entry:&'a Record}
+
+fn digest(bytes:&[u8])->[u8;32]{let d=Sha256::digest(bytes);let mut out=[0;32];out.copy_from_slice(&d);out}
+fn hex(bytes:&[u8])->String{bytes.iter().map(|b|format!("{b:02x}")).collect()}
+fn hash<T:Serialize>(v:&T)->Result<String,String>{serde_json::to_vec(v).map(|b|hex(&digest(&b))).map_err(|_|"AERO_SOURCE_UNIVERSE_SERIALIZATION_FAILED".into())}
+fn id(s:&str)->bool{!s.trim().is_empty()&&s==s.trim()&&s.bytes().all(|b|b.is_ascii_graphic())}
+fn sha(s:&str)->bool{s.len()==64&&s.bytes().all(|b|b.is_ascii_digit()||(b'a'..=b'f').contains(&b))}
+
+pub fn inventory_manifest(input:&Input)->Result<String,String>{
+ let mut records=input.snapshot.records.iter().collect::<Vec<_>>();records.sort_by(|a,b|a.record_ref.cmp(&b.record_ref));
+ hash(&InventoryManifest{schema:"AeroSourceUniverseInventoryManifestV0_1",canonicalization_profile:CANON,
+ scope:&input.scope,snapshot_ref:&input.snapshot.snapshot_ref,records})
+}
+pub fn exclusion_manifest(input:&Input)->Result<String,String>{
+ let mut exclusions=input.snapshot.exclusions.iter().collect::<Vec<_>>();exclusions.sort_by(|a,b|a.record_ref.cmp(&b.record_ref));
+ hash(&ExclusionManifest{schema:"AeroSourceUniverseExclusionManifestV0_1",canonicalization_profile:CANON,
+ scope:&input.scope,snapshot_ref:&input.snapshot.snapshot_ref,exclusions})
+}
+pub fn merkle_root(records:&[Record])->Result<String,String>{
+ if records.is_empty(){return Ok(hex(&digest(b"AERO_SOURCE_UNIVERSE_EMPTY_V0_1")))}
+ let mut rows=records.iter().collect::<Vec<_>>();rows.sort_by(|a,b|a.record_ref.cmp(&b.record_ref));
+ let mut level=Vec::new();for row in rows{level.push(digest(&serde_json::to_vec(&Leaf{domain:"AERO_SOURCE_UNIVERSE_LEAF_V0_1",entry:row})
+ .map_err(|_|"AERO_SOURCE_UNIVERSE_LEAF_SERIALIZATION_FAILED")?));}
+ while level.len()>1{let mut next=Vec::new();for pair in level.chunks(2){let right=pair.get(1).unwrap_or(&pair[0]);
+ let mut node=b"AERO_SOURCE_UNIVERSE_NODE_V0_1".to_vec();node.extend_from_slice(&pair[0]);node.extend_from_slice(right);next.push(digest(&node));}level=next;}
+ Ok(hex(&level[0]))
+}
+fn initial(i:&Input)->Assessment{Assessment{disposition:Disposition::Rejected,scope_id:i.scope.scope_id.clone(),
+ claim_id:i.scope.claim_id.clone(),owner_namespace:i.scope.owner_namespace.clone(),source_system_ref:i.scope.source_system_ref.clone(),
+ configuration_ref:i.scope.configuration_ref.clone(),snapshot_ref:i.snapshot.snapshot_ref.clone(),
+ as_known_at_unix_ms:i.scope.as_known_at_unix_ms,inventory_count:i.snapshot.records.len() as u64,
+ exclusion_count:i.snapshot.exclusions.len() as u64,inventory_manifest_sha256:String::new(),inventory_root_sha256:String::new(),
+ exclusion_manifest_sha256:String::new(),owner_receipt_sha256:i.owner_receipt.receipt_sha256.clone(),
+ independent_reconciliation_used:i.reconciliation.is_some(),complete_for_declared_query:false,
+ global_dependency_universe_proven:false,physical_truth_established:false,engineering_acceptance_granted:false,
+ physical_work_authorized:false,assurance_state_mutated:false,reason_codes:Vec::new()}}
+pub fn evaluate(i:&Input)->Assessment{
+ let mut out=initial(i);let s=&i.scope;let p=&i.snapshot;let r=&i.owner_receipt;
+ let(mut bad,mut scope_bad,mut unknown,mut open)=(false,false,false,false);let mut reasons=BTreeSet::new();
+ if i.schema!=SCHEMA{bad=true;reasons.insert("SCHEMA_MISMATCH".into());}
+ for value in [&s.scope_id,&s.claim_id,&s.owner_namespace,&s.source_system_ref,&s.subject_ref,&s.configuration_ref,&p.snapshot_ref]{
+  if !id(value){bad=true;reasons.insert("INVALID_IDENTIFIER".into());}}
+ for value in [&s.query_commitment_sha256,&s.projection_profile_sha256,&s.exclusion_policy_sha256,
+  &r.inventory_manifest_sha256,&r.inventory_root_sha256,&r.exclusion_manifest_sha256,&r.receipt_sha256]{
+  if !sha(value){bad=true;reasons.insert("INVALID_DIGEST".into());}}
+ if r.status==ReceiptStatus::Failed{bad=true;reasons.insert("OWNER_RECEIPT_FAILED".into());}
+ if r.status==ReceiptStatus::Unverified{unknown=true;reasons.insert("OWNER_RECEIPT_UNVERIFIED".into());}
+ if r.owner_namespace!=s.owner_namespace||r.source_system_ref!=s.source_system_ref||r.scope_id!=s.scope_id||
+  r.claim_id!=s.claim_id||r.subject_ref!=s.subject_ref||r.configuration_ref!=s.configuration_ref||
+  r.query_commitment_sha256!=s.query_commitment_sha256||r.projection_profile_sha256!=s.projection_profile_sha256||
+  r.exclusion_policy_sha256!=s.exclusion_policy_sha256||r.snapshot_ref!=p.snapshot_ref{
+  bad=true;reasons.insert("OWNER_RECEIPT_SCOPE_MISMATCH".into());}
+ if p.consistency!=s.required_consistency{scope_bad=true;reasons.insert("CONSISTENCY_MODE_MISMATCH".into());}
+ if p.consistency==Consistency::Unverified{unknown=true;reasons.insert("SNAPSHOT_CONSISTENCY_UNVERIFIED".into());}
+ if p.created_at_unix_ms>s.as_known_at_unix_ms||r.receiver_first_seen_at_unix_ms>s.as_known_at_unix_ms{
+  unknown=true;reasons.insert("NOT_KNOWN_AT_CUTOFF".into());}
+ if !(r.authority_effective_from_unix_ms<=s.as_known_at_unix_ms&&s.as_known_at_unix_ms<r.authority_effective_until_unix_ms){
+  unknown=true;reasons.insert("OWNER_AUTHORITY_NOT_EFFECTIVE".into());}
+ if p.cursor!=Cursor::Exhausted||p.page_count==0||p.page_count!=p.expected_page_count{
+  open=true;reasons.insert("ENUMERATION_NOT_CLOSED".into());}
+ if !p.sequence_range_contiguous||p.sequence_start_exclusive!=s.sequence_start_exclusive||p.sequence_end_inclusive!=s.sequence_end_inclusive{
+  open=true;reasons.insert("SEQUENCE_RANGE_NOT_CLOSED".into());}
+ if r.sequence_start_exclusive!=p.sequence_start_exclusive||r.sequence_end_inclusive!=p.sequence_end_inclusive{
+  bad=true;reasons.insert("RECEIPT_SEQUENCE_MISMATCH".into());}
+ let mut refs=BTreeSet::new();for x in &p.records{
+  if !id(&x.record_ref)||!id(&x.relation_ref)||!sha(&x.record_sha256){bad=true;reasons.insert("INVALID_RECORD".into());}
+  if !refs.insert(x.record_ref.clone()){bad=true;reasons.insert("DUPLICATE_RECORD".into());}
+  if x.owner_namespace!=s.owner_namespace||x.source_system_ref!=s.source_system_ref||x.claim_id!=s.claim_id||
+   x.subject_ref!=s.subject_ref||x.configuration_ref!=s.configuration_ref{scope_bad=true;reasons.insert("RECORD_SCOPE_MISMATCH".into());}
+  if x.source_sequence<=s.sequence_start_exclusive||x.source_sequence>s.sequence_end_inclusive||x.effective_from_unix_ms>=x.effective_until_unix_ms{
+   scope_bad=true;reasons.insert("RECORD_OUTSIDE_RANGE".into());}}
+ let mut excluded=BTreeSet::new();for x in &p.exclusions{
+  if !id(&x.record_ref)||!id(&x.policy_rule_ref)||!id(&x.reason_code){bad=true;reasons.insert("INVALID_EXCLUSION".into());}
+  if !excluded.insert(x.record_ref.clone())||refs.contains(&x.record_ref){bad=true;reasons.insert("DUPLICATE_OR_OVERLAPPING_EXCLUSION".into());}
+  if x.source_sequence<=s.sequence_start_exclusive||x.source_sequence>s.sequence_end_inclusive{scope_bad=true;reasons.insert("EXCLUSION_OUTSIDE_RANGE".into());}}
+ if r.inventory_count!=p.records.len() as u64||r.exclusion_count!=p.exclusions.len() as u64{bad=true;reasons.insert("RECEIPT_COUNT_MISMATCH".into());}
+ match (inventory_manifest(i),merkle_root(&p.records),exclusion_manifest(i)){
+  (Ok(a),Ok(b),Ok(c))=>{out.inventory_manifest_sha256=a.clone();out.inventory_root_sha256=b.clone();out.exclusion_manifest_sha256=c.clone();
+   if r.inventory_manifest_sha256!=a||r.inventory_root_sha256!=b||r.exclusion_manifest_sha256!=c{bad=true;reasons.insert("COMMITMENT_MISMATCH".into());}}
+  _=>{bad=true;reasons.insert("COMMITMENT_SERIALIZATION_FAILED".into());}}
+ if let Some(x)=&i.reconciliation{
+  if x.status==ReceiptStatus::Failed{bad=true;reasons.insert("RECONCILIATION_FAILED".into());}
+  if x.status==ReceiptStatus::Unverified{unknown=true;reasons.insert("RECONCILIATION_UNVERIFIED".into());}
+  if x.observer_namespace==s.owner_namespace||x.source_system_ref!=s.source_system_ref||x.snapshot_ref!=p.snapshot_ref||
+   x.inventory_manifest_sha256!=out.inventory_manifest_sha256||x.matched_count!=p.records.len() as u64||
+   x.owner_only_count!=0||x.observer_only_count!=0||!sha(&x.receipt_sha256){
+   bad=true;reasons.insert("RECONCILIATION_MISMATCH".into());}
+  if x.receiver_first_seen_at_unix_ms>s.as_known_at_unix_ms{unknown=true;reasons.insert("RECONCILIATION_NOT_KNOWN_AT_CUTOFF".into());}
+ }else if s.require_independent_reconciliation{open=true;reasons.insert("RECONCILIATION_REQUIRED".into());}
+ out.disposition=if bad{Disposition::Rejected}else if scope_bad{Disposition::OutOfScope}else if unknown{Disposition::Unverified}
+  else if open{Disposition::Incomplete}else{Disposition::BoundForDeclaredQuery};
+ out.complete_for_declared_query=out.disposition==Disposition::BoundForDeclaredQuery;
+ out.reason_codes=reasons.into_iter().collect();out
+}
+
+#[cfg(test)]
+mod tests{
+ use super::*;
+ fn sample()->Input{
+  let s=Scope{scope_id:"scope:materials".into(),claim_id:"claim:wing".into(),owner_namespace:"owner:materials".into(),
+   source_system_ref:"system:ledger".into(),subject_ref:"part:wing".into(),configuration_ref:"config:r17".into(),
+   query_commitment_sha256:"a".repeat(64),projection_profile_sha256:"b".repeat(64),exclusion_policy_sha256:"c".repeat(64),
+   as_known_at_unix_ms:500,sequence_start_exclusive:10,sequence_end_inclusive:12,
+   required_consistency:Consistency::ContiguousEventLog,require_independent_reconciliation:true};
+  let rec=|id:&str,hash:&str,seq|Record{record_ref:id.into(),record_sha256:hash.repeat(64),owner_namespace:s.owner_namespace.clone(),
+   source_system_ref:s.source_system_ref.clone(),claim_id:s.claim_id.clone(),subject_ref:s.subject_ref.clone(),
+   configuration_ref:s.configuration_ref.clone(),relation_ref:"relation:material-for".into(),source_sequence:seq,
+   effective_from_unix_ms:100,effective_until_unix_ms:900};
+  let p=Snapshot{snapshot_ref:"snapshot:ledger".into(),created_at_unix_ms:490,sequence_start_exclusive:10,sequence_end_inclusive:12,
+   sequence_range_contiguous:true,consistency:Consistency::ContiguousEventLog,cursor:Cursor::Exhausted,page_count:2,expected_page_count:2,
+   records:vec![rec("record:lot-1","d",11),rec("record:lot-2","e",12)],
+   exclusions:vec![Exclusion{record_ref:"record:unrelated".into(),source_sequence:11,policy_rule_ref:"rule:exclude".into(),reason_code:"UNRELATED".into()}]};
+  let mut i=Input{schema:SCHEMA.into(),scope:s.clone(),snapshot:p,owner_receipt:OwnerReceipt{status:ReceiptStatus::Verified,
+   owner_namespace:s.owner_namespace.clone(),source_system_ref:s.source_system_ref.clone(),scope_id:s.scope_id.clone(),
+   claim_id:s.claim_id.clone(),subject_ref:s.subject_ref.clone(),configuration_ref:s.configuration_ref.clone(),
+   query_commitment_sha256:s.query_commitment_sha256.clone(),projection_profile_sha256:s.projection_profile_sha256.clone(),
+   exclusion_policy_sha256:s.exclusion_policy_sha256.clone(),snapshot_ref:"snapshot:ledger".into(),
+   inventory_manifest_sha256:"0".repeat(64),inventory_root_sha256:"0".repeat(64),exclusion_manifest_sha256:"0".repeat(64),
+   inventory_count:0,exclusion_count:0,sequence_start_exclusive:10,sequence_end_inclusive:12,receiver_first_seen_at_unix_ms:495,
+   authority_effective_from_unix_ms:400,authority_effective_until_unix_ms:600,receipt_sha256:"f".repeat(64)},reconciliation:None};
+  i.owner_receipt.inventory_manifest_sha256=inventory_manifest(&i).unwrap();
+  i.owner_receipt.inventory_root_sha256=merkle_root(&i.snapshot.records).unwrap();
+  i.owner_receipt.exclusion_manifest_sha256=exclusion_manifest(&i).unwrap();
+  i.owner_receipt.inventory_count=2;i.owner_receipt.exclusion_count=1;
+  i.reconciliation=Some(Reconciliation{status:ReceiptStatus::Verified,observer_namespace:"observer:audit".into(),
+   source_system_ref:s.source_system_ref,snapshot_ref:"snapshot:ledger".into(),inventory_manifest_sha256:i.owner_receipt.inventory_manifest_sha256.clone(),
+   matched_count:2,owner_only_count:0,observer_only_count:0,receiver_first_seen_at_unix_ms:496,receipt_sha256:"9".repeat(64)});i
+ }
+ #[test]fn binds_declared_query_only_and_never_escalates_authority(){let x=evaluate(&sample());assert_eq!(x.disposition,Disposition::BoundForDeclaredQuery);
+  assert!(x.complete_for_declared_query);assert!(!x.global_dependency_universe_proven&&!x.physical_truth_established);
+  assert!(!x.engineering_acceptance_granted&&!x.physical_work_authorized&&!x.assurance_state_mutated);}
+ #[test]fn open_cursor_and_missing_pages_are_incomplete(){let mut x=sample();x.snapshot.cursor=Cursor::Open;assert_eq!(evaluate(&x).disposition,Disposition::Incomplete);
+  let mut x=sample();x.snapshot.page_count=1;assert_eq!(evaluate(&x).disposition,Disposition::Incomplete);}
+ #[test]fn sequence_gap_is_incomplete(){let mut x=sample();x.snapshot.sequence_range_contiguous=false;assert_eq!(evaluate(&x).disposition,Disposition::Incomplete);}
+ #[test]fn late_receipt_cannot_backfill_history(){let mut x=sample();x.owner_receipt.receiver_first_seen_at_unix_ms=501;assert_eq!(evaluate(&x).disposition,Disposition::Unverified);}
+ #[test]fn mutation_without_new_owner_commitment_is_rejected(){let mut x=sample();x.snapshot.records[0].record_sha256="8".repeat(64);assert_eq!(evaluate(&x).disposition,Disposition::Rejected);}
+ #[test]fn independent_reconciliation_detects_omission(){let mut x=sample();x.snapshot.records.pop();x.reconciliation.as_mut().unwrap().matched_count=1;assert_eq!(evaluate(&x).disposition,Disposition::Rejected);}
+ #[test]fn required_reconciliation_cannot_be_skipped(){let mut x=sample();x.reconciliation=None;assert_eq!(evaluate(&x).disposition,Disposition::Incomplete);}
+ #[test]fn order_does_not_change_inventory_commitments(){let mut x=sample();let a=evaluate(&x);x.snapshot.records.reverse();x.snapshot.exclusions.reverse();let b=evaluate(&x);
+  assert_eq!(a.inventory_manifest_sha256,b.inventory_manifest_sha256);assert_eq!(a.inventory_root_sha256,b.inventory_root_sha256);assert_eq!(a.exclusion_manifest_sha256,b.exclusion_manifest_sha256);}
+}
