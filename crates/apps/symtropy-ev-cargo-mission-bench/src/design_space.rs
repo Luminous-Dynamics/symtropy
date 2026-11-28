@@ -421,8 +421,8 @@ fn validate_candidate(candidate: &DesignCandidate) -> Result<(), String> {
     for load in &mass.fixed_loads {
         validate_text("fixed load id", &load.id)?;
         validate_text("fixed load evidence_ref", &load.evidence_ref)?;
-        if load.id == "__design_space_payload__" {
-            return Err(format!("candidate {} fixed load id is reserved for the payload sweep", candidate.candidate_id));
+        if load.id.starts_with("__design_space_payload__") {
+            return Err(format!("candidate {} fixed load id uses a reserved payload prefix", candidate.candidate_id));
         }
         if !load_ids.insert(load.id.as_str()) {
             return Err(format!("candidate {} duplicate fixed load id {}", candidate.candidate_id, load.id));
@@ -619,7 +619,7 @@ fn evaluate_candidate(
             .checked_add(point_index.checked_mul(search.step_payload_g)
                 .ok_or_else(|| "payload grid multiplication overflow".to_string())?)
             .ok_or_else(|| "payload grid value overflow".to_string())?;
-        let mass_report = evaluate_candidate_mass(candidate, payload_g)?;
+        let (mass_report, _) = evaluate_candidate_mass(candidate, payload_g, &route_profile[0])?;
         if mass_report.status == Feasibility::Feasible {
             feasible_grid_points += 1;
             maximum_feasible_payload_g = Some(payload_g);
@@ -718,19 +718,119 @@ fn evaluate_candidate(
     })
 }
 
+fn resolve_cargo_placements(
+    candidate: &DesignCandidate,
+    segment: &PayloadProfileSegment,
+    payload_g: u64,
+) -> Result<Vec<CargoPlacementResult>, String> {
+    // Backward-compatible v0.2 path: one fixed centroid for all route states.
+    if candidate.mass.route_load_distributions.is_empty() {
+        return Ok(vec![CargoPlacementResult {
+            placement_id: "legacy-single-centroid".to_string(),
+            mass_fraction_bps: 10_000,
+            allocated_mass_g: payload_g,
+            x_from_front_axle_mm: candidate.mass.cargo_position_from_front_axle_mm,
+            evidence_tier: candidate.mass.cargo_evidence_tier,
+            evidence_ref: candidate.mass.cargo_evidence_ref.clone(),
+        }]);
+    }
+
+    let distribution = candidate.mass.route_load_distributions.iter()
+        .find(|distribution| distribution.segment_id == segment.segment_id)
+        .ok_or_else(|| format!("candidate {} missing cargo placement distribution for segment {}", candidate.candidate_id, segment.segment_id))?;
+    if distribution.placements.is_empty() {
+        if payload_g != 0 {
+            return Err(format!("candidate {} segment {} has payload but an empty cargo distribution", candidate.candidate_id, segment.segment_id));
+        }
+        return Ok(Vec::new());
+    }
+
+    struct Allocation {
+        index: usize,
+        base_g: u64,
+        remainder: u128,
+        placement_id: String,
+    }
+
+    let mut allocations = Vec::with_capacity(distribution.placements.len());
+    let mut allocated_base_g = 0_u64;
+    for (index, placement) in distribution.placements.iter().enumerate() {
+        let product = (payload_g as u128)
+            .checked_mul(placement.mass_fraction_bps as u128)
+            .ok_or_else(|| "cargo placement mass multiplication overflow".to_string())?;
+        let base_g = u64::try_from(product / 10_000)
+            .map_err(|_| "cargo placement base mass does not fit u64".to_string())?;
+        allocated_base_g = allocated_base_g.checked_add(base_g)
+            .ok_or_else(|| "cargo placement base mass sum overflow".to_string())?;
+        allocations.push(Allocation {
+            index,
+            base_g,
+            remainder: product % 10_000,
+            placement_id: placement.placement_id.clone(),
+        });
+    }
+    let unallocated_g = payload_g.checked_sub(allocated_base_g)
+        .ok_or_else(|| "cargo placement base mass exceeds segment payload".to_string())?;
+    if unallocated_g as usize > allocations.len() {
+        return Err("largest-remainder cargo allocation has an impossible remainder count".to_string());
+    }
+
+    let mut remainder_order: Vec<usize> = (0..allocations.len()).collect();
+    remainder_order.sort_by(|left, right| {
+        allocations[*right].remainder
+            .cmp(&allocations[*left].remainder)
+            .then_with(|| allocations[*left].placement_id.cmp(&allocations[*right].placement_id))
+    });
+    for index in remainder_order.into_iter().take(unallocated_g as usize) {
+        allocations[index].base_g = allocations[index].base_g.checked_add(1)
+            .ok_or_else(|| "cargo placement largest-remainder increment overflow".to_string())?;
+    }
+
+    let mut results = Vec::with_capacity(distribution.placements.len());
+    for allocation in allocations {
+        let placement = &distribution.placements[allocation.index];
+        results.push(CargoPlacementResult {
+            placement_id: placement.placement_id.clone(),
+            mass_fraction_bps: placement.mass_fraction_bps,
+            allocated_mass_g: allocation.base_g,
+            x_from_front_axle_mm: placement.x_from_front_axle_mm,
+            evidence_tier: placement.evidence_tier,
+            evidence_ref: placement.evidence_ref.clone(),
+        });
+    }
+    results.sort_by_cached_key(|placement| placement.placement_id.clone());
+    let reconciled_g = results.iter().try_fold(0_u64, |sum, placement| {
+        sum.checked_add(placement.allocated_mass_g)
+            .ok_or_else(|| "resolved cargo placement mass sum overflow".to_string())
+    })?;
+    if reconciled_g != payload_g {
+        return Err(format!(
+            "resolved cargo placements sum to {reconciled_g} g, expected {payload_g} g"
+        ));
+    }
+    Ok(results)
+}
+
 fn evaluate_candidate_mass(
     candidate: &DesignCandidate,
     payload_g: u64,
-) -> Result<MassReport, String> {
+    segment: &PayloadProfileSegment,
+) -> Result<(MassReport, Vec<CargoPlacementResult>), String> {
+    let cargo_placements = resolve_cargo_placements(candidate, segment, payload_g)?;
     let mut loads = candidate.mass.fixed_loads.clone();
-    loads.push(PointLoad {
-        id: "__design_space_payload__".to_string(),
-        kind: LoadKind::CargoPayload,
-        mass_g: payload_g,
-        x_from_front_axle_mm: candidate.mass.cargo_position_from_front_axle_mm,
-        evidence_tier: candidate.mass.cargo_evidence_tier,
-        evidence_ref: candidate.mass.cargo_evidence_ref.clone(),
-    });
+    for placement in &cargo_placements {
+        if placement.allocated_mass_g == 0 {
+            continue;
+        }
+        loads.push(PointLoad {
+            id: format!("__design_space_payload__{}", placement.placement_id),
+            kind: LoadKind::CargoPayload,
+            mass_g: placement.allocated_mass_g,
+            x_from_front_axle_mm: placement.x_from_front_axle_mm,
+            evidence_tier: placement.evidence_tier,
+            evidence_ref: placement.evidence_ref.clone(),
+        });
+    }
     let model = MassModel {
         gvm_limit_g: candidate.mass.gvm_limit_g,
         front_axle_limit_g: candidate.mass.front_axle_limit_g,
@@ -745,7 +845,7 @@ fn evaluate_candidate_mass(
         base_evidence_ref: candidate.mass.base_evidence_ref.clone(),
         loads,
     };
-    evaluate_mass(&model)
+    Ok((evaluate_mass(&model)?, cargo_placements))
 }
 
 fn resolve_segment_payload_mass(
