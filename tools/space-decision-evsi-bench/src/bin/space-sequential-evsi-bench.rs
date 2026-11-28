@@ -463,20 +463,39 @@ fn validate_episode(candidate: &CandidateEpisode, evaluator: &EvaluatorEpisode) 
     }
     for request in &candidate.proposals {
         validate_proposal_request(request)?;
-        let model = if request.proposal_id == candidate.root_proposal_id {
-            selected_root
+        if request.proposal_id == candidate.root_proposal_id {
+            if request.observation_model_id != selected_root.observation_model_id
+                || request.observation_model_sha256 != selected_root.observation_model_sha256
+                || request.dependencies.iter().cloned().collect::<BTreeSet<_>>()
+                    != selected_root.dependencies.iter().cloned().collect::<BTreeSet<_>>()
+            {
+                return Err(format!("{} root proposal identity or dependencies mismatch", request.proposal_id));
+            }
         } else {
-            evaluator.follow_up_models_by_root_outcome.values()
-                .flat_map(|models| models.iter())
-                .find(|model| model.proposal_id == request.proposal_id)
-                .ok_or_else(|| format!("{} candidate proposal absent from evaluator catalogue", request.proposal_id))?
-        };
-        if request.observation_model_id != model.observation_model_id
-            || request.observation_model_sha256 != model.observation_model_sha256
-            || request.dependencies.iter().cloned().collect::<BTreeSet<_>>()
-                != model.dependencies.iter().cloned().collect::<BTreeSet<_>>()
-        {
-            return Err(format!("{} candidate/evaluator proposal identity or dependencies mismatch", request.proposal_id));
+            let selected_models: Vec<&ObservationModel> = candidate.follow_up_by_root_outcome
+                .iter()
+                .filter_map(|(root_outcome, selection)| {
+                    if selection.as_deref() == Some(request.proposal_id.as_str()) {
+                        evaluator.follow_up_models_by_root_outcome
+                            .get(root_outcome)
+                            .and_then(|models| models.iter().find(|model| model.proposal_id == request.proposal_id))
+                    } else {
+                        None
+                    }
+                })
+                .collect();
+            if selected_models.is_empty() {
+                return Err(format!("{} candidate follow-up proposal is not selected on any branch", request.proposal_id));
+            }
+            for model in selected_models {
+                if request.observation_model_id != model.observation_model_id
+                    || request.observation_model_sha256 != model.observation_model_sha256
+                    || request.dependencies.iter().cloned().collect::<BTreeSet<_>>()
+                        != model.dependencies.iter().cloned().collect::<BTreeSet<_>>()
+                {
+                    return Err(format!("{} candidate/evaluator conditional follow-up identity or dependencies mismatch", request.proposal_id));
+                }
+            }
         }
     }
     Ok(())
@@ -552,12 +571,14 @@ fn evaluate_episode(candidate: &CandidateEpisode, evaluator: &EvaluatorEpisode) 
         let mut follow_up_independent_current = None;
         let mut follow_up_independent_root = None;
         let mut follow_up_cost = 0u64;
+        let mut follow_up_eligible = true;
         let mut leaf_receipts = Vec::new();
 
         if let Some(model) = follow_up_model {
             let request = request_by_id[model.proposal_id.as_str()];
             let capable = candidate.capabilities.contains(&request.required_capability);
             let scope_ok = request.operating_scope_id == candidate.operating_scope_id;
+            follow_up_eligible = capable && scope_ok;
             path_latency = path_latency.checked_add(model.expected_latency_ms)
                 .ok_or_else(|| "path latency overflow".to_string())?;
             path_energy = path_energy.checked_add(model.expected_energy_mj)
@@ -587,7 +608,7 @@ fn evaluate_episode(candidate: &CandidateEpisode, evaluator: &EvaluatorEpisode) 
                     "expected follow-up energy",
                 )?;
                 if path_latency > candidate.decision_deadline_ms || path_energy > candidate.energy_budget_mj
-                    || !capable || !scope_ok
+                    || !follow_up_eligible
                 {
                     all_paths_feasible = false;
                 }
@@ -663,7 +684,8 @@ fn evaluate_episode(candidate: &CandidateEpisode, evaluator: &EvaluatorEpisode) 
             path_energy_mj: path_energy,
             path_resource_feasible: path_latency <= candidate.decision_deadline_ms
                 && path_energy <= candidate.energy_budget_mj
-                && root_eligible,
+                && root_eligible
+                && follow_up_eligible,
             leaves: leaf_receipts,
         });
     }
