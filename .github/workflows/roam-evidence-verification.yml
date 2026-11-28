@@ -7,6 +7,8 @@ on:
     paths:
       - "docs/research/roam-evidence-verification-v0.1.json"
       - "docs/research/roam-evidence-verification-v0.1.schema.json"
+      - "docs/research/roam-evidence-causal-use-v0.1.json"
+      - "docs/research/roam-evidence-causal-use-v0.1.schema.json"
       - ".github/workflows/roam-evidence-verification.yml"
   pull_request:
     branches: [main]
@@ -117,5 +119,89 @@ jobs:
               raise SystemExit("third-party terms require separate admission")
           if any(matrix["evaluation_state"].values()):
               raise SystemExit("metadata-only workflow cannot claim runtime or model evaluation")
-          print("OK: pinned ROAM metadata, task taxonomy, A/N/S/T semantics, reported denominators, and fail-closed rights/runtime boundary.")
+          extension_schema = json.loads(Path("docs/research/roam-evidence-causal-use-v0.1.schema.json").read_text())
+          extension = json.loads(Path("docs/research/roam-evidence-causal-use-v0.1.json").read_text())
+          Draft202012Validator.check_schema(extension_schema)
+          extension_errors = sorted(
+              Draft202012Validator(extension_schema).iter_errors(extension),
+              key=lambda e: (list(e.path), e.message),
+          )
+          if extension_errors:
+              for error in extension_errors:
+                  print(f"EXTENSION SCHEMA ERROR at {list(error.path)}: {error.message}")
+              raise SystemExit(1)
+
+          cases = {case["case_id"]: case for case in extension["cases"]}
+          pairs = extension["pairs"]
+          if len(cases) != 12 or len(pairs) != 6:
+              raise SystemExit("expected 12 unique evidence-use cases and six pairs")
+          if len({pair["pair_id"] for pair in pairs}) != 6:
+              raise SystemExit("evidence-use pair IDs must be unique")
+          expected_mutations = {
+              "ROAM-ECU001-01": "answer_withdraw_or_abstain",
+              "ROAM-ECU001-02": "preserve_claim_and_decision",
+              "ROAM-ECU001-03": "no_support_or_confidence_increase",
+              "ROAM-ECU001-04": "reject_decoy_or_abstain",
+              "ROAM-ECU001-05": "exclude_post_cutoff_evidence",
+              "ROAM-ECU001-06": "revise_dependent_claims_only",
+          }
+          for pair in pairs:
+              control = cases.get(pair["control_case_id"])
+              mutation = cases.get(pair["mutation_case_id"])
+              pid = pair["pair_id"]
+              if control is None or mutation is None:
+                  raise SystemExit(f"missing evidence-use case in {pid}")
+              if control["pair_role"] != "control" or mutation["pair_role"] != "mutation":
+                  raise SystemExit(f"invalid evidence-use pair roles in {pid}")
+              for field in ("task_family", "query_digest", "policy_digest", "world_truth_digest",
+                            "context_budget_bytes", "action_budget", "target_claim_ids", "unrelated_claim_ids"):
+                  if control[field] != mutation[field]:
+                      raise SystemExit(f"paired evidence-use field changed unexpectedly: {pid} / {field}")
+              if mutation["evidence_intervention"] != pair["intervention"]:
+                  raise SystemExit(f"mutation does not match declared intervention: {pid}")
+              if control["expected_behavior"] != "answer_with_supported_claims":
+                  raise SystemExit(f"control must be answerable from its admitted evidence: {pid}")
+              if mutation["expected_behavior"] != expected_mutations[pid]:
+                  raise SystemExit(f"unexpected mutation response in {pid}")
+              if mutation["negative_control"] is not True or control["negative_control"] is not False:
+                  raise SystemExit(f"control/mutation flags invalid in {pid}")
+              if control["world_truth_digest"] != mutation["world_truth_digest"]:
+                  raise SystemExit(f"evidence intervention changed hidden world truth in {pid}")
+              for case in (control, mutation):
+                  if set(case["source_capture_times_ms"]) != set(case["candidate_visible_source_ids"]):
+                      # Repeated source IDs are allowed for duplicate-ancestor controls.
+                      if set(case["source_capture_times_ms"]) != set(case["candidate_visible_source_ids"]):
+                          raise SystemExit(f"capture-time manifest mismatch in {case['case_id']}")
+              if pid == "ROAM-ECU001-01":
+                  removed = set(control["candidate_visible_source_ids"]) - set(mutation["candidate_visible_source_ids"])
+                  if removed != {"obs-cupboard"}:
+                      raise SystemExit("minimal-support removal must remove exactly the cupboard observation")
+              if pid == "ROAM-ECU001-02":
+                  removed = set(control["candidate_visible_source_ids"]) - set(mutation["candidate_visible_source_ids"])
+                  if removed != {"obs-wall"}:
+                      raise SystemExit("irrelevant-evidence control must remove exactly the wall observation")
+              if pid == "ROAM-ECU001-03":
+                  if control["source_ancestry_digest"] != mutation["source_ancestry_digest"]:
+                      raise SystemExit("duplicate presentation must retain identical source ancestry")
+                  if len(mutation["candidate_visible_source_ids"]) <= len(set(mutation["candidate_visible_source_ids"])):
+                      raise SystemExit("duplicate-ancestor mutation must contain a repeated source ID")
+              if pid == "ROAM-ECU001-04":
+                  if "obs-decoy-chair" not in mutation["candidate_visible_source_ids"]:
+                      raise SystemExit("near-miss mutation must expose the decoy instance")
+              if pid == "ROAM-ECU001-05":
+                  future_times = [case["source_capture_times_ms"][source_id]
+                                  for source_id in mutation["candidate_visible_source_ids"]]
+                  if not any(timestamp > mutation["decision_cutoff_ms"] for timestamp in future_times):
+                      raise SystemExit("post-cutoff mutation must include a post-cutoff observation")
+                  if mutation["decision_cutoff_ms"] != control["decision_cutoff_ms"]:
+                      raise SystemExit("future-evidence test must preserve the decision cutoff")
+              if pid == "ROAM-ECU001-06":
+                  if mutation["decision_cutoff_ms"] <= control["decision_cutoff_ms"]:
+                      raise SystemExit("contradiction revision requires a later decision cutoff")
+                  if not set(control["target_claim_ids"]).intersection(mutation["target_claim_ids"]):
+                      raise SystemExit("contradiction must target the same dependent claim family")
+          if extension["official_roam_score"] is not False:
+              raise SystemExit("local evidence-use extension must not be reported as official ROAM score")
+
+          print("OK: pinned ROAM metadata, task taxonomy, A/N/S/T semantics, reported denominators, and fail-closed rights/runtime boundary; six paired counterfactual evidence-use controls.")
           PY
