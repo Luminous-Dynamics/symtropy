@@ -109,9 +109,9 @@
       "statement_sha256": "998dd10c724f5f68a714babf3adb026e40c71175801fc3f5c7058926934f48ff",
       "state": "RESOLVED_WITH_EVIDENCE",
       "supporting_evidence_refs": [
-        "evidence:boundary-condition-scope-review"
+        "evidence:evidence-class-material-characterization"
       ],
-      "supporting_evidence_manifest_sha256": "f502e738d64e0e670ad9b673b01b062a92208d86eb24dc4df0584a0766136399",
+      "supporting_evidence_manifest_sha256": "560a28f64afe637dd1f4dd65433e5873f51ece0c5083e072090cd92feade6bb5",
       "rationale_sha256": null,
       "receipt_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     },
