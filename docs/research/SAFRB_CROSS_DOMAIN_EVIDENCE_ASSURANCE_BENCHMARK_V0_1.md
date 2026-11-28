@@ -109,22 +109,34 @@ The verifier must reject:
 
 Historical as-of verification may accept a superseded checkpoint only when it is proven to be the correct checkpoint for that historical cutoff. It must not accept it as current.
 
-### 4.2 Transparency-log pattern and anti-equivocation
+### 4.2 Transparency-log integration and anti-equivocation
 
-RFC 9162 Certificate Transparency provides a mature pattern worth adapting: signed tree heads bind a timestamp, tree size and Merkle root; inclusion proofs bind an event to a published tree; consistency proofs establish that a later tree extends an earlier one without rewriting its prefix. SAFRB/Mycelix should reuse these proof shapes and audit properties rather than inventing a bespoke Merkle protocol.
+**Do not implement a new transparency service, VDS, Merkle format, witness committee or universal source-independence registry in SAFRB.** Mycelix already owns the relevant primitives and contracts. SAFRB's responsibility is to bind their exact, independently verified outputs to the evidence items and decisions whose claims rely on them.
 
-For an issuer revocation log, a signed checkpoint should bind at least issuer DID, namespace/list ID, monotonic tree size or sequence, root digest, timestamp, protocol version and signing-key identity. Each revocation/suspension/reinstatement transition should have an inclusion proof. A consumer retaining checkpoint n should verify a consistency proof to checkpoint n+1 (or a later checkpoint) before treating the newer state as an append-only continuation.
+Reuse these owners:
 
-A Merkle consistency proof does not by itself prevent a malicious issuer from showing different signed roots to different consumers. Add independent monitors/witnesses that exchange signed checkpoint observations (gossip), compare same-issuer/same-sequence roots and publish equivocation evidence. The decision verifier should distinguish:
-- **inclusion:** this transition is committed under this checkpoint root;
-- **consistency:** this checkpoint extends a previously trusted checkpoint;
-- **freshness:** this checkpoint is recent enough for the decision cutoff;
-- **coverage:** this checkpoint's declared namespace includes the queried credential;
-- **non-equivocation:** no conflicting checkpoint view is known within the declared witness model.
+- Mycelix #6530: SCITT-compatible signed-statement/receipt integration into PCOE evidence graphs. Consume the signed statement, verifiable receipt, VDS inclusion/consistency state and exact statement identity. A registration receipt proves inclusion under a TS profile; it does not prove physical truth, legal authority or service.
+- Mycelix #5942: Pulse witnessed-SCITT split-view/anti-equivocation model, including the explicit distinction between append-only/inclusion proofs and consistent views across clients.
+- Mycelix #6402: witness governance, exact-context gate quorum, and administrative/build/runner/source failure-domain independence. Distinct keys are not necessarily independent witnesses.
+- Mycelix #4839: independent witness agreement on exact anchor manifest version/digest/predecessor.
+- Mycelix #1252: separate issuer contradiction, transparency-service fork and federation-view divergence; preserve conflicting valid histories instead of last-write-wins.
+- Mycelix #5904: pairwise common-mode source-dependency evidence and explicit UNKNOWN dependency relationships. SAFRB should consume this graph rather than clone sensor calibration, identity, time-source or common-mode registries.
+- Mycelix #6840: issuer-scoped, versioned revocation checkpoints and as-of status completeness. The checkpoint adapter must bind this to #6834's event-effective and lookup-state semantics.
 
-Do not claim global non-equivocation from a single witness or a single DHT query. If witness coverage, freshness or consistency cannot be established, return `INDETERMINATE`/`UNSUPPORTED`, not `Active` or `QUALIFIED`.
+RFC 9943 (SCITT) is the primary interoperability boundary. Its VDS requirements already include append-only, non-equivocation and replayability. RFC 9162 is a useful CT-style implementation/proof reference for suitable VDS profiles, not a reason to invent another log or override SCITT's chosen VDS.
 
-The checkpoint publication service should declare a maximum merge/propagation delay analogous to CT's MMD. Benchmark publication-to-observation latency, consistency-proof verification cost, witness convergence, split-view detection latency and stale-checkpoint rejection. This adapts RFC 9162's append-only transparency properties to issuer-scoped revocation; it does not make a revocation log globally complete or prove legal issuer authority.
+### 4.3 SAFRB checkpoint-consumption contract
+
+For each decision evidence item, the SAFRB receipt references the exact Mycelix-native statement, registration receipt, checkpoint, witness-policy digest, verified witness set, independence/failure-domain result, coverage namespace, freshness/currentness result and revocation as-of result. SAFRB independently checks the mapping from these source-owner receipts to the claim, physical resource, actor, purpose and decision interval; it does not reimplement their signature, DHT, SCITT, witness or source-independence engines.
+
+Preserve three separate equivocation classes from #1252:
+1. issuer contradiction: two valid but conflicting issuer statements;
+2. transparency-service fork: different accepted histories/checkpoints for the same service/log scope;
+3. federation-view divergence: different current views due to lag, partition or intermediary behavior.
+
+Each is a first-class conflict/unknown state. None is resolved by highest timestamp, last-write-wins, record count, model preference or a simple majority unless a separately qualified domain authority rule explicitly says so.
+
+Do not claim universal non-equivocation from one witness, a single DHT query or an inclusion proof. If the required Mycelix receipt/profile, witness policy, checkpoint freshness or namespace coverage is unavailable, SAFRB returns `INDETERMINATE`/`UNSUPPORTED`; it must not infer current authority or qualify the dependent decision.
 
 ## 5. Typed decision dispositions
 
@@ -253,6 +265,7 @@ A successful synthetic benchmark qualifies only the declared synthetic profile. 
 - OpenTelemetry, [Semantic conventions for events](https://opentelemetry.io/docs/specs/semconv/general/events/).
 - Cedar, [Authorization semantics](https://docs.cedarpolicy.com/auth/authorization.html) and [policy validation](https://docs.cedarpolicy.com/validation.html).
 - SLSA, [Build provenance specification](https://slsa.dev/spec/v1.2/provenance).
+- IETF, [RFC 9943: An Architecture for Trustworthy and Transparent Digital Supply Chains](https://www.rfc-editor.org/rfc/rfc9943.html).
 - IETF, [RFC 9162: Certificate Transparency Version 2.0](https://www.rfc-editor.org/rfc/rfc9162.html).
 
 ---
