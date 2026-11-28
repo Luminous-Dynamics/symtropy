@@ -36,6 +36,8 @@ ghg_unit = "kg_CO2e"
 primary_energy_unit = "MJ"
 negative_avoided_burden_credit_allowed = false
 offsets_allowed = false
+impact_categories_in_scope = ["climate_change", "primary_energy"]
+impact_categories_out_of_scope = ["water_use", "mineral_resource_depletion", "toxicity", "land_use", "human_health", "ecosystem_damage", "social", "economic"]
 end_of_life_impact_missing = "indeterminate"
 
 [recovery]
