@@ -27,6 +27,7 @@ Grid bounds:
 - at most 10,001 payload points per candidate;
 - at most 100,000 total evaluated points;
 - at most 10,000 route-profile segments;
+- at most 256 fixed point loads per candidate;
 - search range must divide exactly by its positive step.
 
 These are resource bounds, not engineering limits.
