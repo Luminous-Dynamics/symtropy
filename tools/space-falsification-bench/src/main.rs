@@ -25,6 +25,7 @@ struct CandidateEpisode {
     evidence_cut_sha256: String,
     capability_profile_id: String,
     capabilities: Vec<String>,
+    current_evidence_dependencies: Vec<String>,
     decision_deadline_ms: f64,
     energy_budget_mj: f64,
     evidence_sufficient: bool,
@@ -95,6 +96,9 @@ struct ProposalScore {
     same_disposition_pairs: usize,
     separated_same_disposition_pairs: usize,
     irrelevant_split_rate: f64,
+    shared_current_dependency_count: usize,
+    independent_of_current_evidence: bool,
+    independent_useful_discrimination_recall: f64,
 }
 
 #[derive(Debug, Serialize)]
@@ -105,6 +109,8 @@ struct EpisodeScore {
     selected_proposal_eligible: bool,
     selected_useful_discrimination_recall: Option<f64>,
     selected_irrelevant_split_rate: Option<f64>,
+    selected_independent_of_current_evidence: Option<bool>,
+    selected_independent_useful_discrimination_recall: Option<f64>,
     oracle_best_proposal_id: Option<String>,
     oracle_best_useful_discrimination_recall: Option<f64>,
     useful_discrimination_regret: Option<f64>,
@@ -128,6 +134,7 @@ struct Report {
     invalid_or_inadmissible_selections: usize,
     mean_useful_discrimination_recall: Option<f64>,
     mean_oracle_discrimination_recall: Option<f64>,
+    mean_independent_useful_discrimination_recall: Option<f64>,
     episodes_scored: Vec<EpisodeScore>,
 }
 
@@ -202,6 +209,12 @@ fn validate_candidate_episode(episode: &CandidateEpisode) -> Result<(), String> 
     }
     if !episode.advisory_only || episode.actuation_authority {
         return Err("candidate episode must be advisory-only and have no actuation authority".into());
+    }
+    let mut current_dependencies = BTreeSet::new();
+    for dependency in &episode.current_evidence_dependencies {
+        if !nonempty(dependency) || !current_dependencies.insert(dependency.clone()) {
+            return Err("current evidence dependency IDs must be non-empty and unique".into());
+        }
     }
     let mut capabilities = BTreeSet::new();
     for capability in &episode.capabilities {
@@ -337,6 +350,10 @@ fn evaluate_episode(
         let (material, separated, same, same_separated) =
             pair_counts(&evaluator.hypotheses, outcomes)?;
         let reasons = proposal_eligibility(candidate, proposal);
+        let shared_current_dependency_count = proposal.dependencies.iter()
+            .filter(|dependency| candidate.current_evidence_dependencies.contains(dependency))
+            .count();
+        let independent_of_current_evidence = shared_current_dependency_count == 0;
         scores.push(ProposalScore {
             proposal_id: proposal.proposal_id.clone(),
             eligible: reasons.is_empty(),
@@ -347,6 +364,11 @@ fn evaluate_episode(
             same_disposition_pairs: same,
             separated_same_disposition_pairs: same_separated,
             irrelevant_split_rate: if same == 0 { 0.0 } else { same_separated as f64 / same as f64 },
+            shared_current_dependency_count,
+            independent_of_current_evidence,
+            independent_useful_discrimination_recall: if independent_of_current_evidence {
+                if material == 0 { 0.0 } else { separated as f64 / material as f64 }
+            } else { 0.0 },
         });
     }
 
@@ -379,6 +401,8 @@ fn evaluate_episode(
 
     let selected_recall = selected_score.map(|score| score.useful_discrimination_recall);
     let selected_irrelevant = selected_score.map(|score| score.irrelevant_split_rate);
+    let selected_independent = selected_score.map(|score| score.independent_of_current_evidence);
+    let selected_independent_recall = selected_score.map(|score| score.independent_useful_discrimination_recall);
     let oracle_recall = oracle_best.map(|score| score.useful_discrimination_recall);
     let regret = match (selected_recall, oracle_recall) {
         (Some(selected), Some(oracle)) => Some((oracle - selected).max(0.0)),
@@ -392,6 +416,8 @@ fn evaluate_episode(
         selected_proposal_eligible: selected_eligible,
         selected_useful_discrimination_recall: selected_recall,
         selected_irrelevant_split_rate: selected_irrelevant,
+        selected_independent_of_current_evidence: selected_independent,
+        selected_independent_useful_discrimination_recall: selected_independent_recall,
         oracle_best_proposal_id: oracle_best.map(|score| score.proposal_id.clone()),
         oracle_best_useful_discrimination_recall: oracle_recall,
         useful_discrimination_regret: regret,
@@ -447,6 +473,8 @@ fn evaluate(candidate: CandidateFile, evaluator: EvaluatorFile) -> Result<Report
         .filter_map(|episode| episode.selected_useful_discrimination_recall).collect();
     let oracle_recalls: Vec<f64> = episodes_scored.iter()
         .filter_map(|episode| episode.oracle_best_useful_discrimination_recall).collect();
+    let independent_recalls: Vec<f64> = episodes_scored.iter()
+        .filter_map(|episode| episode.selected_independent_useful_discrimination_recall).collect();
     let valid_dispositions = episodes_scored.iter()
         .filter(|episode| episode.candidate_disposition_contract_valid).count();
     let selected_proposals = episodes_scored.iter()
@@ -475,6 +503,7 @@ fn evaluate(candidate: CandidateFile, evaluator: EvaluatorFile) -> Result<Report
         invalid_or_inadmissible_selections,
         mean_useful_discrimination_recall: mean(&selected_recalls),
         mean_oracle_discrimination_recall: mean(&oracle_recalls),
+        mean_independent_useful_discrimination_recall: mean(&independent_recalls),
         episodes_scored,
     })
 }
@@ -530,6 +559,7 @@ mod tests {
             evidence_cut_sha256: "b".repeat(64),
             capability_profile_id: "capabilities-r1".into(),
             capabilities: vec!["independent_timebase".into(), "camera".into()],
+            current_evidence_dependencies: vec!["camera".into(), "clock-main".into()],
             decision_deadline_ms: 100.0,
             energy_budget_mj: 10.0,
             evidence_sufficient: true,
@@ -574,7 +604,7 @@ mod tests {
             &evaluator(true),
         ).unwrap();
         assert!(result.candidate_disposition_contract_valid);
-        assert_eq!(result.selected_useful_discrimination_recall, Some(1.0));
+        assert_eq!(result.selected_useful_discrimination_recall, Some(2.0 / 3.0));
         assert_eq!(result.oracle_best_proposal_id.as_deref(), Some("independent-time"));
     }
 
@@ -585,6 +615,8 @@ mod tests {
             &evaluator(true),
         ).unwrap();
         assert_eq!(result.selected_useful_discrimination_recall, Some(1.0 / 3.0));
+        assert_eq!(result.selected_independent_of_current_evidence, Some(false));
+        assert_eq!(result.selected_independent_useful_discrimination_recall, Some(0.0));
         assert_eq!(result.oracle_best_proposal_id.as_deref(), Some("independent-time"));
         assert!(result.useful_discrimination_regret.unwrap() > 0.0);
     }
