@@ -19,7 +19,7 @@ The v0.1 record model normalizes impacts and virgin-element flows by measured se
 
 Every required element must have one explicit inventory row for each source class: virgin, external post-industrial secondary, external post-consumer secondary, internal recycled, and direct reuse. v0.1 freezes all four elements (Nd, Pr, Dy, Tb) and all six lifecycle impact stages; a candidate cannot selectively omit an element or stage. A zero is an explicit recorded zero, not an omitted row. A zero-mass secondary or direct-reuse row does not require provenance; any nonzero mass does.
 
-External secondary and direct-reuse inputs require a source provenance record. One provenance record cannot be credited twice for the same element. Feedstock provenance and current-product end-of-life recovery are different lifecycles and must not be netted together.
+External secondary, internal-recycled, and direct-reuse inputs require source provenance. Internal recycle must point to its originating scrap event/lot. One provenance record cannot be credited twice for the same element. Feedstock provenance and current-product end-of-life recovery are different lifecycles and must not be netted together.
 
 ## Impact stages and allocation
 
