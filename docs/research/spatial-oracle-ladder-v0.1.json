@@ -73,15 +73,52 @@
         {
           "metric": "overall_accuracy_pct",
           "model": "Gemini-3.1-Pro",
-          "value": 59.2
+          "value": 59.2,
+          "scope": "current project leaderboard streaming protocol"
+        },
+        {
+          "metric": "allocentric_L4_accuracy_pct",
+          "model": "Gemini-3.1-Pro",
+          "value": 54.9,
+          "scope": "current project leaderboard streaming protocol"
         },
         {
           "metric": "overall_accuracy_pct",
-          "model": "human_experts",
-          "value": 92.2
+          "model": "human_streaming",
+          "value": 86.6,
+          "scope": "current project leaderboard streaming protocol"
+        },
+        {
+          "metric": "allocentric_L4_accuracy_pct",
+          "model": "human_streaming",
+          "value": 79.2,
+          "scope": "current project leaderboard streaming protocol"
+        },
+        {
+          "metric": "overall_accuracy_pct",
+          "model": "human_offline",
+          "value": 92.2,
+          "scope": "offline comparator; not interchangeable with streaming"
+        },
+        {
+          "metric": "allocentric_L4_accuracy_pct",
+          "model": "human_offline",
+          "value": 89.2,
+          "scope": "offline comparator; not interchangeable with streaming"
+        },
+        {
+          "metric": "L4_is_lowest_level_system_count",
+          "value": 28,
+          "denominator": 34,
+          "scope": "systems with comparable L4 results"
+        },
+        {
+          "metric": "mean_L1_L3_minus_L4_gap_percentage_points",
+          "value": 9.3,
+          "scope": "published project leaderboard analysis"
         }
       ],
-      "comparability_warning": "Published abstract values; keep the allocentric L4 result and any alternate human cohort/protocol as separate records."
+      "comparability_warning": "Use human streaming (86.6 overall / 79.2 L4) against model streaming results. Human offline (92.2 / 89.2) is a separate comparator. The ACL abstract's 92.2 headline and the project leaderboard's streaming/offline split must not be collapsed; cite the current README table and preserve cohort/protocol/version provenance."
     },
     {
       "name": "Seeking in Space: Benchmarking Purposeful Active Exploration of Vision-Language Models for Spatial Reasoning (ActSpace-Bench)",
@@ -111,6 +148,24 @@
           "metric": "oracle evidence route",
           "value_pct": 89.7,
           "scope": "evaluator-selected route through required evidence"
+        },
+        {
+          "model": "Claude Opus 5.5",
+          "metric": "active task accuracy",
+          "value_pct": 74,
+          "scope": "227-episode main evaluation; highest reported active score"
+        },
+        {
+          "model": "Claude Opus 5.5",
+          "metric": "RW-40 task accuracy",
+          "value_pct": 70.1,
+          "scope": "same matched exploration comparison"
+        },
+        {
+          "model": "Claude Opus 5.5",
+          "metric": "RW-8 memory-matched task accuracy",
+          "value_pct": 61.7,
+          "scope": "same matched memory comparison"
         }
       ],
       "diagnostic_findings": [
@@ -118,7 +173,7 @@
         "For GPT-6.1 Terra, a cognitive-map probe localizes 91.4% of seen objects remaining in context but only 14.6% of objects evicted from context.",
         "The oracle route improves metric precision but does not eliminate systematic distance underestimation; frame-axis errors persist for some strong models even when objects are located."
       ],
-      "comparability_warning": "ActSpace is a real-scanned frame-navigation benchmark with its own active, random and oracle routes. Do not pool its values with ROAM, OVO-S or the SPLIT diagnostic subsets. Dataset assets and derived annotations require separate licence/access review before reproduction."
+      "comparability_warning": "ActSpace is a real-scanned frame-navigation benchmark with its own active, random and oracle routes. Do not pool its values with ROAM, OVO-S or the SPLIT diagnostic subsets. Dataset assets and derived annotations require separate licence/access review before reproduction. The highest reported active-policy result in Table 4 is Claude Opus 5.5 at 74.0; GPT-6.1 Sol is 68.7. A target should beat the 74.0 matched-protocol result, not merely the GPT-6.1 Sol row."
     }
   ],
   "axes": [
