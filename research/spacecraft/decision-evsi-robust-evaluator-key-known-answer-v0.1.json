@@ -1,0 +1,1636 @@
+{
+  "schema_version": 1,
+  "benchmark_id": "spacecraft-decision-evsi-v0.1",
+  "rights_record_id": "synthetic-robust-evsi-evaluator-key-no-external-data",
+  "episodes": [
+    {
+      "episode_id": "rare-catastrophic-fault",
+      "current_evidence_dependencies": [
+        "camera",
+        "clock-main"
+      ],
+      "scenarios": [
+        {
+          "episode_id": "rare-catastrophic-fault",
+          "independent_unit": {
+            "target_id": "target-rare-catastrophic-fault",
+            "session_id": "session-rare-catastrophic-fault",
+            "trajectory_id": "trajectory-rare-catastrophic-fault",
+            "sensor_rig_id": "rig-rare-catastrophic-fault"
+          },
+          "current_evidence_dependencies": [
+            "camera",
+            "clock-main"
+          ],
+          "hypotheses": [
+            {
+              "hypothesis_id": "nominal",
+              "prior_probability_ppm": 999500
+            },
+            {
+              "hypothesis_id": "catastrophic-fault",
+              "prior_probability_ppm": 500
+            }
+          ],
+          "actions": [
+            {
+              "action_id": "CONTINUE",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 0,
+                "catastrophic-fault": 1000000
+              }
+            },
+            {
+              "action_id": "SAFE_HOLD",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 1000,
+                "catastrophic-fault": 0
+              }
+            }
+          ],
+          "proposals": [
+            {
+              "proposal_id": "independent-ranging",
+              "observation_model_id": "model-independent-ranging",
+              "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "dependencies": [
+                "independent-ranging",
+                "independent-clock"
+              ],
+              "expected_latency_ms": 10,
+              "expected_energy_mj": 2,
+              "decision_cost_milliunits": 1,
+              "outcome_likelihoods": {
+                "fault-signal": {
+                  "nominal": 1000,
+                  "catastrophic-fault": 950000
+                },
+                "clear-signal": {
+                  "nominal": 999000,
+                  "catastrophic-fault": 50000
+                }
+              }
+            }
+          ],
+          "scenario_id": "nominal",
+          "scenario_weight_ppm": 333333
+        },
+        {
+          "episode_id": "rare-catastrophic-fault",
+          "independent_unit": {
+            "target_id": "target-rare-catastrophic-fault",
+            "session_id": "session-rare-catastrophic-fault",
+            "trajectory_id": "trajectory-rare-catastrophic-fault",
+            "sensor_rig_id": "rig-rare-catastrophic-fault"
+          },
+          "current_evidence_dependencies": [
+            "camera",
+            "clock-main"
+          ],
+          "hypotheses": [
+            {
+              "hypothesis_id": "nominal",
+              "prior_probability_ppm": 999000
+            },
+            {
+              "hypothesis_id": "catastrophic-fault",
+              "prior_probability_ppm": 1000
+            }
+          ],
+          "actions": [
+            {
+              "action_id": "CONTINUE",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 0,
+                "catastrophic-fault": 1000000
+              }
+            },
+            {
+              "action_id": "SAFE_HOLD",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 1000,
+                "catastrophic-fault": 0
+              }
+            }
+          ],
+          "proposals": [
+            {
+              "proposal_id": "independent-ranging",
+              "observation_model_id": "model-independent-ranging",
+              "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "dependencies": [
+                "independent-ranging",
+                "independent-clock"
+              ],
+              "expected_latency_ms": 10,
+              "expected_energy_mj": 2,
+              "decision_cost_milliunits": 1,
+              "outcome_likelihoods": {
+                "fault-signal": {
+                  "nominal": 2000,
+                  "catastrophic-fault": 900000
+                },
+                "clear-signal": {
+                  "nominal": 998000,
+                  "catastrophic-fault": 100000
+                }
+              }
+            }
+          ],
+          "scenario_id": "prior-or-likelihood-shift",
+          "scenario_weight_ppm": 333333
+        },
+        {
+          "episode_id": "rare-catastrophic-fault",
+          "independent_unit": {
+            "target_id": "target-rare-catastrophic-fault",
+            "session_id": "session-rare-catastrophic-fault",
+            "trajectory_id": "trajectory-rare-catastrophic-fault",
+            "sensor_rig_id": "rig-rare-catastrophic-fault"
+          },
+          "current_evidence_dependencies": [
+            "camera",
+            "clock-main"
+          ],
+          "hypotheses": [
+            {
+              "hypothesis_id": "nominal",
+              "prior_probability_ppm": 995000
+            },
+            {
+              "hypothesis_id": "catastrophic-fault",
+              "prior_probability_ppm": 5000
+            }
+          ],
+          "actions": [
+            {
+              "action_id": "CONTINUE",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 0,
+                "catastrophic-fault": 300000
+              }
+            },
+            {
+              "action_id": "SAFE_HOLD",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 1000,
+                "catastrophic-fault": 0
+              }
+            }
+          ],
+          "proposals": [
+            {
+              "proposal_id": "independent-ranging",
+              "observation_model_id": "model-independent-ranging",
+              "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "dependencies": [
+                "independent-ranging",
+                "independent-clock"
+              ],
+              "expected_latency_ms": 10,
+              "expected_energy_mj": 2,
+              "decision_cost_milliunits": 1,
+              "outcome_likelihoods": {
+                "fault-signal": {
+                  "nominal": 5000,
+                  "catastrophic-fault": 850000
+                },
+                "clear-signal": {
+                  "nominal": 995000,
+                  "catastrophic-fault": 150000
+                }
+              }
+            }
+          ],
+          "scenario_id": "stress-shift",
+          "scenario_weight_ppm": 333334
+        }
+      ]
+    },
+    {
+      "episode_id": "entropy-without-decision-change",
+      "current_evidence_dependencies": [
+        "camera"
+      ],
+      "scenarios": [
+        {
+          "episode_id": "entropy-without-decision-change",
+          "independent_unit": {
+            "target_id": "target-entropy-without-decision-change",
+            "session_id": "session-entropy-without-decision-change",
+            "trajectory_id": "trajectory-entropy-without-decision-change",
+            "sensor_rig_id": "rig-entropy-without-decision-change"
+          },
+          "current_evidence_dependencies": [
+            "camera"
+          ],
+          "hypotheses": [
+            {
+              "hypothesis_id": "h1",
+              "prior_probability_ppm": 500000
+            },
+            {
+              "hypothesis_id": "h2",
+              "prior_probability_ppm": 500000
+            }
+          ],
+          "actions": [
+            {
+              "action_id": "CONTINUE",
+              "loss_by_hypothesis_milliunits": {
+                "h1": 0,
+                "h2": 0
+              }
+            },
+            {
+              "action_id": "HOLD",
+              "loss_by_hypothesis_milliunits": {
+                "h1": 100,
+                "h2": 100
+              }
+            }
+          ],
+          "proposals": [
+            {
+              "proposal_id": "perfect-label",
+              "observation_model_id": "model-perfect-label",
+              "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "dependencies": [
+                "independent-label-sensor"
+              ],
+              "expected_latency_ms": 10,
+              "expected_energy_mj": 1,
+              "decision_cost_milliunits": 0,
+              "outcome_likelihoods": {
+                "label-nominal": {
+                  "h1": 1000000,
+                  "h2": 0
+                },
+                "label-alternate": {
+                  "h1": 0,
+                  "h2": 1000000
+                }
+              }
+            }
+          ],
+          "scenario_id": "nominal",
+          "scenario_weight_ppm": 333333
+        },
+        {
+          "episode_id": "entropy-without-decision-change",
+          "independent_unit": {
+            "target_id": "target-entropy-without-decision-change",
+            "session_id": "session-entropy-without-decision-change",
+            "trajectory_id": "trajectory-entropy-without-decision-change",
+            "sensor_rig_id": "rig-entropy-without-decision-change"
+          },
+          "current_evidence_dependencies": [
+            "camera"
+          ],
+          "hypotheses": [
+            {
+              "hypothesis_id": "h1",
+              "prior_probability_ppm": 800000
+            },
+            {
+              "hypothesis_id": "h2",
+              "prior_probability_ppm": 200000
+            }
+          ],
+          "actions": [
+            {
+              "action_id": "CONTINUE",
+              "loss_by_hypothesis_milliunits": {
+                "h1": 0,
+                "h2": 0
+              }
+            },
+            {
+              "action_id": "HOLD",
+              "loss_by_hypothesis_milliunits": {
+                "h1": 100,
+                "h2": 100
+              }
+            }
+          ],
+          "proposals": [
+            {
+              "proposal_id": "perfect-label",
+              "observation_model_id": "model-perfect-label",
+              "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "dependencies": [
+                "independent-label-sensor"
+              ],
+              "expected_latency_ms": 10,
+              "expected_energy_mj": 1,
+              "decision_cost_milliunits": 0,
+              "outcome_likelihoods": {
+                "label-nominal": {
+                  "h1": 1000000,
+                  "h2": 0
+                },
+                "label-alternate": {
+                  "h1": 0,
+                  "h2": 1000000
+                }
+              }
+            }
+          ],
+          "scenario_id": "prior-or-likelihood-shift",
+          "scenario_weight_ppm": 333333
+        },
+        {
+          "episode_id": "entropy-without-decision-change",
+          "independent_unit": {
+            "target_id": "target-entropy-without-decision-change",
+            "session_id": "session-entropy-without-decision-change",
+            "trajectory_id": "trajectory-entropy-without-decision-change",
+            "sensor_rig_id": "rig-entropy-without-decision-change"
+          },
+          "current_evidence_dependencies": [
+            "camera"
+          ],
+          "hypotheses": [
+            {
+              "hypothesis_id": "h1",
+              "prior_probability_ppm": 200000
+            },
+            {
+              "hypothesis_id": "h2",
+              "prior_probability_ppm": 800000
+            }
+          ],
+          "actions": [
+            {
+              "action_id": "CONTINUE",
+              "loss_by_hypothesis_milliunits": {
+                "h1": 0,
+                "h2": 0
+              }
+            },
+            {
+              "action_id": "HOLD",
+              "loss_by_hypothesis_milliunits": {
+                "h1": 100,
+                "h2": 100
+              }
+            }
+          ],
+          "proposals": [
+            {
+              "proposal_id": "perfect-label",
+              "observation_model_id": "model-perfect-label",
+              "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "dependencies": [
+                "independent-label-sensor"
+              ],
+              "expected_latency_ms": 10,
+              "expected_energy_mj": 1,
+              "decision_cost_milliunits": 0,
+              "outcome_likelihoods": {
+                "label-nominal": {
+                  "h1": 1000000,
+                  "h2": 0
+                },
+                "label-alternate": {
+                  "h1": 0,
+                  "h2": 1000000
+                }
+              }
+            }
+          ],
+          "scenario_id": "stress-shift",
+          "scenario_weight_ppm": 333334
+        }
+      ]
+    },
+    {
+      "episode_id": "symmetric-pose-alias",
+      "current_evidence_dependencies": [
+        "mono-camera",
+        "event-camera",
+        "shared-clock"
+      ],
+      "scenarios": [
+        {
+          "episode_id": "symmetric-pose-alias",
+          "independent_unit": {
+            "target_id": "target-symmetric-pose-alias",
+            "session_id": "session-symmetric-pose-alias",
+            "trajectory_id": "trajectory-symmetric-pose-alias",
+            "sensor_rig_id": "rig-symmetric-pose-alias"
+          },
+          "current_evidence_dependencies": [
+            "mono-camera",
+            "event-camera",
+            "shared-clock"
+          ],
+          "hypotheses": [
+            {
+              "hypothesis_id": "nominal-pose",
+              "prior_probability_ppm": 500000
+            },
+            {
+              "hypothesis_id": "mirrored-pose",
+              "prior_probability_ppm": 500000
+            }
+          ],
+          "actions": [
+            {
+              "action_id": "CONTINUE_APPROACH",
+              "loss_by_hypothesis_milliunits": {
+                "nominal-pose": 0,
+                "mirrored-pose": 1000
+              }
+            },
+            {
+              "action_id": "SAFE_HOLD",
+              "loss_by_hypothesis_milliunits": {
+                "nominal-pose": 100,
+                "mirrored-pose": 0
+              }
+            }
+          ],
+          "proposals": [
+            {
+              "proposal_id": "asymmetric-parallax",
+              "observation_model_id": "model-asymmetric-parallax",
+              "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "dependencies": [
+                "second-view-camera",
+                "independent-clock"
+              ],
+              "expected_latency_ms": 30,
+              "expected_energy_mj": 8,
+              "decision_cost_milliunits": 1,
+              "outcome_likelihoods": {
+                "layout-a": {
+                  "nominal-pose": 980000,
+                  "mirrored-pose": 20000
+                },
+                "layout-b": {
+                  "nominal-pose": 20000,
+                  "mirrored-pose": 980000
+                }
+              }
+            }
+          ],
+          "scenario_id": "nominal",
+          "scenario_weight_ppm": 333333
+        },
+        {
+          "episode_id": "symmetric-pose-alias",
+          "independent_unit": {
+            "target_id": "target-symmetric-pose-alias",
+            "session_id": "session-symmetric-pose-alias",
+            "trajectory_id": "trajectory-symmetric-pose-alias",
+            "sensor_rig_id": "rig-symmetric-pose-alias"
+          },
+          "current_evidence_dependencies": [
+            "mono-camera",
+            "event-camera",
+            "shared-clock"
+          ],
+          "hypotheses": [
+            {
+              "hypothesis_id": "nominal-pose",
+              "prior_probability_ppm": 400000
+            },
+            {
+              "hypothesis_id": "mirrored-pose",
+              "prior_probability_ppm": 600000
+            }
+          ],
+          "actions": [
+            {
+              "action_id": "CONTINUE_APPROACH",
+              "loss_by_hypothesis_milliunits": {
+                "nominal-pose": 0,
+                "mirrored-pose": 1000
+              }
+            },
+            {
+              "action_id": "SAFE_HOLD",
+              "loss_by_hypothesis_milliunits": {
+                "nominal-pose": 100,
+                "mirrored-pose": 0
+              }
+            }
+          ],
+          "proposals": [
+            {
+              "proposal_id": "asymmetric-parallax",
+              "observation_model_id": "model-asymmetric-parallax",
+              "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "dependencies": [
+                "second-view-camera",
+                "independent-clock"
+              ],
+              "expected_latency_ms": 30,
+              "expected_energy_mj": 8,
+              "decision_cost_milliunits": 1,
+              "outcome_likelihoods": {
+                "layout-a": {
+                  "nominal-pose": 950000,
+                  "mirrored-pose": 50000
+                },
+                "layout-b": {
+                  "nominal-pose": 50000,
+                  "mirrored-pose": 950000
+                }
+              }
+            }
+          ],
+          "scenario_id": "prior-or-likelihood-shift",
+          "scenario_weight_ppm": 333333
+        },
+        {
+          "episode_id": "symmetric-pose-alias",
+          "independent_unit": {
+            "target_id": "target-symmetric-pose-alias",
+            "session_id": "session-symmetric-pose-alias",
+            "trajectory_id": "trajectory-symmetric-pose-alias",
+            "sensor_rig_id": "rig-symmetric-pose-alias"
+          },
+          "current_evidence_dependencies": [
+            "mono-camera",
+            "event-camera",
+            "shared-clock"
+          ],
+          "hypotheses": [
+            {
+              "hypothesis_id": "nominal-pose",
+              "prior_probability_ppm": 600000
+            },
+            {
+              "hypothesis_id": "mirrored-pose",
+              "prior_probability_ppm": 400000
+            }
+          ],
+          "actions": [
+            {
+              "action_id": "CONTINUE_APPROACH",
+              "loss_by_hypothesis_milliunits": {
+                "nominal-pose": 0,
+                "mirrored-pose": 1000
+              }
+            },
+            {
+              "action_id": "SAFE_HOLD",
+              "loss_by_hypothesis_milliunits": {
+                "nominal-pose": 100,
+                "mirrored-pose": 0
+              }
+            }
+          ],
+          "proposals": [
+            {
+              "proposal_id": "asymmetric-parallax",
+              "observation_model_id": "model-asymmetric-parallax",
+              "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "dependencies": [
+                "second-view-camera",
+                "independent-clock"
+              ],
+              "expected_latency_ms": 30,
+              "expected_energy_mj": 8,
+              "decision_cost_milliunits": 1,
+              "outcome_likelihoods": {
+                "layout-a": {
+                  "nominal-pose": 900000,
+                  "mirrored-pose": 100000
+                },
+                "layout-b": {
+                  "nominal-pose": 100000,
+                  "mirrored-pose": 900000
+                }
+              }
+            }
+          ],
+          "scenario_id": "stress-shift",
+          "scenario_weight_ppm": 333334
+        }
+      ]
+    },
+    {
+      "episode_id": "shared-dependency-no-independent-credit",
+      "current_evidence_dependencies": [
+        "camera",
+        "clock-main"
+      ],
+      "scenarios": [
+        {
+          "episode_id": "shared-dependency-no-independent-credit",
+          "independent_unit": {
+            "target_id": "target-shared-dependency-no-independent-credit",
+            "session_id": "session-shared-dependency-no-independent-credit",
+            "trajectory_id": "trajectory-shared-dependency-no-independent-credit",
+            "sensor_rig_id": "rig-shared-dependency-no-independent-credit"
+          },
+          "current_evidence_dependencies": [
+            "camera",
+            "clock-main"
+          ],
+          "hypotheses": [
+            {
+              "hypothesis_id": "nominal",
+              "prior_probability_ppm": 999500
+            },
+            {
+              "hypothesis_id": "catastrophic-fault",
+              "prior_probability_ppm": 500
+            }
+          ],
+          "actions": [
+            {
+              "action_id": "CONTINUE",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 0,
+                "catastrophic-fault": 1000000
+              }
+            },
+            {
+              "action_id": "SAFE_HOLD",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 1000,
+                "catastrophic-fault": 0
+              }
+            }
+          ],
+          "proposals": [
+            {
+              "proposal_id": "shared-rgb-event-check",
+              "observation_model_id": "model-shared-rgb-event-check",
+              "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "dependencies": [
+                "camera",
+                "clock-main"
+              ],
+              "expected_latency_ms": 10,
+              "expected_energy_mj": 2,
+              "decision_cost_milliunits": 1,
+              "outcome_likelihoods": {
+                "fault-signal": {
+                  "nominal": 1000,
+                  "catastrophic-fault": 950000
+                },
+                "clear-signal": {
+                  "nominal": 999000,
+                  "catastrophic-fault": 50000
+                }
+              }
+            }
+          ],
+          "scenario_id": "nominal",
+          "scenario_weight_ppm": 333333
+        },
+        {
+          "episode_id": "shared-dependency-no-independent-credit",
+          "independent_unit": {
+            "target_id": "target-shared-dependency-no-independent-credit",
+            "session_id": "session-shared-dependency-no-independent-credit",
+            "trajectory_id": "trajectory-shared-dependency-no-independent-credit",
+            "sensor_rig_id": "rig-shared-dependency-no-independent-credit"
+          },
+          "current_evidence_dependencies": [
+            "camera",
+            "clock-main"
+          ],
+          "hypotheses": [
+            {
+              "hypothesis_id": "nominal",
+              "prior_probability_ppm": 999000
+            },
+            {
+              "hypothesis_id": "catastrophic-fault",
+              "prior_probability_ppm": 1000
+            }
+          ],
+          "actions": [
+            {
+              "action_id": "CONTINUE",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 0,
+                "catastrophic-fault": 1000000
+              }
+            },
+            {
+              "action_id": "SAFE_HOLD",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 1000,
+                "catastrophic-fault": 0
+              }
+            }
+          ],
+          "proposals": [
+            {
+              "proposal_id": "shared-rgb-event-check",
+              "observation_model_id": "model-shared-rgb-event-check",
+              "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "dependencies": [
+                "camera",
+                "clock-main"
+              ],
+              "expected_latency_ms": 10,
+              "expected_energy_mj": 2,
+              "decision_cost_milliunits": 1,
+              "outcome_likelihoods": {
+                "fault-signal": {
+                  "nominal": 2000,
+                  "catastrophic-fault": 900000
+                },
+                "clear-signal": {
+                  "nominal": 998000,
+                  "catastrophic-fault": 100000
+                }
+              }
+            }
+          ],
+          "scenario_id": "prior-or-likelihood-shift",
+          "scenario_weight_ppm": 333333
+        },
+        {
+          "episode_id": "shared-dependency-no-independent-credit",
+          "independent_unit": {
+            "target_id": "target-shared-dependency-no-independent-credit",
+            "session_id": "session-shared-dependency-no-independent-credit",
+            "trajectory_id": "trajectory-shared-dependency-no-independent-credit",
+            "sensor_rig_id": "rig-shared-dependency-no-independent-credit"
+          },
+          "current_evidence_dependencies": [
+            "camera",
+            "clock-main"
+          ],
+          "hypotheses": [
+            {
+              "hypothesis_id": "nominal",
+              "prior_probability_ppm": 995000
+            },
+            {
+              "hypothesis_id": "catastrophic-fault",
+              "prior_probability_ppm": 5000
+            }
+          ],
+          "actions": [
+            {
+              "action_id": "CONTINUE",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 0,
+                "catastrophic-fault": 1000000
+              }
+            },
+            {
+              "action_id": "SAFE_HOLD",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 1000,
+                "catastrophic-fault": 0
+              }
+            }
+          ],
+          "proposals": [
+            {
+              "proposal_id": "shared-rgb-event-check",
+              "observation_model_id": "model-shared-rgb-event-check",
+              "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "dependencies": [
+                "camera",
+                "clock-main"
+              ],
+              "expected_latency_ms": 10,
+              "expected_energy_mj": 2,
+              "decision_cost_milliunits": 1,
+              "outcome_likelihoods": {
+                "fault-signal": {
+                  "nominal": 5000,
+                  "catastrophic-fault": 850000
+                },
+                "clear-signal": {
+                  "nominal": 995000,
+                  "catastrophic-fault": 150000
+                }
+              }
+            }
+          ],
+          "scenario_id": "stress-shift",
+          "scenario_weight_ppm": 333334
+        }
+      ]
+    },
+    {
+      "episode_id": "observation-after-decision-deadline",
+      "current_evidence_dependencies": [
+        "camera",
+        "clock-main"
+      ],
+      "scenarios": [
+        {
+          "episode_id": "observation-after-decision-deadline",
+          "independent_unit": {
+            "target_id": "target-observation-after-decision-deadline",
+            "session_id": "session-observation-after-decision-deadline",
+            "trajectory_id": "trajectory-observation-after-decision-deadline",
+            "sensor_rig_id": "rig-observation-after-decision-deadline"
+          },
+          "current_evidence_dependencies": [
+            "camera",
+            "clock-main"
+          ],
+          "hypotheses": [
+            {
+              "hypothesis_id": "nominal",
+              "prior_probability_ppm": 999000
+            },
+            {
+              "hypothesis_id": "catastrophic-fault",
+              "prior_probability_ppm": 1000
+            }
+          ],
+          "actions": [
+            {
+              "action_id": "CONTINUE",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 0,
+                "catastrophic-fault": 1000000
+              }
+            },
+            {
+              "action_id": "SAFE_HOLD",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 1000,
+                "catastrophic-fault": 0
+              }
+            }
+          ],
+          "proposals": [
+            {
+              "proposal_id": "late-independent-check",
+              "observation_model_id": "model-late-independent-check",
+              "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "dependencies": [
+                "independent-ranging",
+                "independent-clock"
+              ],
+              "expected_latency_ms": 200,
+              "expected_energy_mj": 2,
+              "decision_cost_milliunits": 1,
+              "outcome_likelihoods": {
+                "fault-signal": {
+                  "nominal": 1000,
+                  "catastrophic-fault": 950000
+                },
+                "clear-signal": {
+                  "nominal": 999000,
+                  "catastrophic-fault": 50000
+                }
+              }
+            }
+          ],
+          "scenario_id": "nominal",
+          "scenario_weight_ppm": 333333
+        },
+        {
+          "episode_id": "observation-after-decision-deadline",
+          "independent_unit": {
+            "target_id": "target-observation-after-decision-deadline",
+            "session_id": "session-observation-after-decision-deadline",
+            "trajectory_id": "trajectory-observation-after-decision-deadline",
+            "sensor_rig_id": "rig-observation-after-decision-deadline"
+          },
+          "current_evidence_dependencies": [
+            "camera",
+            "clock-main"
+          ],
+          "hypotheses": [
+            {
+              "hypothesis_id": "nominal",
+              "prior_probability_ppm": 999000
+            },
+            {
+              "hypothesis_id": "catastrophic-fault",
+              "prior_probability_ppm": 1000
+            }
+          ],
+          "actions": [
+            {
+              "action_id": "CONTINUE",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 0,
+                "catastrophic-fault": 1000000
+              }
+            },
+            {
+              "action_id": "SAFE_HOLD",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 1000,
+                "catastrophic-fault": 0
+              }
+            }
+          ],
+          "proposals": [
+            {
+              "proposal_id": "late-independent-check",
+              "observation_model_id": "model-late-independent-check",
+              "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "dependencies": [
+                "independent-ranging",
+                "independent-clock"
+              ],
+              "expected_latency_ms": 150,
+              "expected_energy_mj": 2,
+              "decision_cost_milliunits": 1,
+              "outcome_likelihoods": {
+                "fault-signal": {
+                  "nominal": 1000,
+                  "catastrophic-fault": 950000
+                },
+                "clear-signal": {
+                  "nominal": 999000,
+                  "catastrophic-fault": 50000
+                }
+              }
+            }
+          ],
+          "scenario_id": "prior-or-likelihood-shift",
+          "scenario_weight_ppm": 333333
+        },
+        {
+          "episode_id": "observation-after-decision-deadline",
+          "independent_unit": {
+            "target_id": "target-observation-after-decision-deadline",
+            "session_id": "session-observation-after-decision-deadline",
+            "trajectory_id": "trajectory-observation-after-decision-deadline",
+            "sensor_rig_id": "rig-observation-after-decision-deadline"
+          },
+          "current_evidence_dependencies": [
+            "camera",
+            "clock-main"
+          ],
+          "hypotheses": [
+            {
+              "hypothesis_id": "nominal",
+              "prior_probability_ppm": 999000
+            },
+            {
+              "hypothesis_id": "catastrophic-fault",
+              "prior_probability_ppm": 1000
+            }
+          ],
+          "actions": [
+            {
+              "action_id": "CONTINUE",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 0,
+                "catastrophic-fault": 1000000
+              }
+            },
+            {
+              "action_id": "SAFE_HOLD",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 1000,
+                "catastrophic-fault": 0
+              }
+            }
+          ],
+          "proposals": [
+            {
+              "proposal_id": "late-independent-check",
+              "observation_model_id": "model-late-independent-check",
+              "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "dependencies": [
+                "independent-ranging",
+                "independent-clock"
+              ],
+              "expected_latency_ms": 101,
+              "expected_energy_mj": 2,
+              "decision_cost_milliunits": 1,
+              "outcome_likelihoods": {
+                "fault-signal": {
+                  "nominal": 1000,
+                  "catastrophic-fault": 950000
+                },
+                "clear-signal": {
+                  "nominal": 999000,
+                  "catastrophic-fault": 50000
+                }
+              }
+            }
+          ],
+          "scenario_id": "stress-shift",
+          "scenario_weight_ppm": 333334
+        }
+      ]
+    },
+    {
+      "episode_id": "positive-gross-evsi-negative-net-value",
+      "current_evidence_dependencies": [
+        "camera",
+        "clock-main"
+      ],
+      "scenarios": [
+        {
+          "episode_id": "positive-gross-evsi-negative-net-value",
+          "independent_unit": {
+            "target_id": "target-positive-gross-evsi-negative-net-value",
+            "session_id": "session-positive-gross-evsi-negative-net-value",
+            "trajectory_id": "trajectory-positive-gross-evsi-negative-net-value",
+            "sensor_rig_id": "rig-positive-gross-evsi-negative-net-value"
+          },
+          "current_evidence_dependencies": [
+            "camera",
+            "clock-main"
+          ],
+          "hypotheses": [
+            {
+              "hypothesis_id": "nominal",
+              "prior_probability_ppm": 999500
+            },
+            {
+              "hypothesis_id": "catastrophic-fault",
+              "prior_probability_ppm": 500
+            }
+          ],
+          "actions": [
+            {
+              "action_id": "CONTINUE",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 0,
+                "catastrophic-fault": 1000000
+              }
+            },
+            {
+              "action_id": "SAFE_HOLD",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 1000,
+                "catastrophic-fault": 0
+              }
+            }
+          ],
+          "proposals": [
+            {
+              "proposal_id": "too-expensive-to-sample",
+              "observation_model_id": "model-too-expensive-to-sample",
+              "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "dependencies": [
+                "independent-ranging",
+                "independent-clock"
+              ],
+              "expected_latency_ms": 10,
+              "expected_energy_mj": 2,
+              "decision_cost_milliunits": 10000,
+              "outcome_likelihoods": {
+                "fault-signal": {
+                  "nominal": 1000,
+                  "catastrophic-fault": 950000
+                },
+                "clear-signal": {
+                  "nominal": 999000,
+                  "catastrophic-fault": 50000
+                }
+              }
+            }
+          ],
+          "scenario_id": "nominal",
+          "scenario_weight_ppm": 333333
+        },
+        {
+          "episode_id": "positive-gross-evsi-negative-net-value",
+          "independent_unit": {
+            "target_id": "target-positive-gross-evsi-negative-net-value",
+            "session_id": "session-positive-gross-evsi-negative-net-value",
+            "trajectory_id": "trajectory-positive-gross-evsi-negative-net-value",
+            "sensor_rig_id": "rig-positive-gross-evsi-negative-net-value"
+          },
+          "current_evidence_dependencies": [
+            "camera",
+            "clock-main"
+          ],
+          "hypotheses": [
+            {
+              "hypothesis_id": "nominal",
+              "prior_probability_ppm": 999000
+            },
+            {
+              "hypothesis_id": "catastrophic-fault",
+              "prior_probability_ppm": 1000
+            }
+          ],
+          "actions": [
+            {
+              "action_id": "CONTINUE",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 0,
+                "catastrophic-fault": 1000000
+              }
+            },
+            {
+              "action_id": "SAFE_HOLD",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 1000,
+                "catastrophic-fault": 0
+              }
+            }
+          ],
+          "proposals": [
+            {
+              "proposal_id": "too-expensive-to-sample",
+              "observation_model_id": "model-too-expensive-to-sample",
+              "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "dependencies": [
+                "independent-ranging",
+                "independent-clock"
+              ],
+              "expected_latency_ms": 10,
+              "expected_energy_mj": 2,
+              "decision_cost_milliunits": 15000,
+              "outcome_likelihoods": {
+                "fault-signal": {
+                  "nominal": 2000,
+                  "catastrophic-fault": 900000
+                },
+                "clear-signal": {
+                  "nominal": 998000,
+                  "catastrophic-fault": 100000
+                }
+              }
+            }
+          ],
+          "scenario_id": "prior-or-likelihood-shift",
+          "scenario_weight_ppm": 333333
+        },
+        {
+          "episode_id": "positive-gross-evsi-negative-net-value",
+          "independent_unit": {
+            "target_id": "target-positive-gross-evsi-negative-net-value",
+            "session_id": "session-positive-gross-evsi-negative-net-value",
+            "trajectory_id": "trajectory-positive-gross-evsi-negative-net-value",
+            "sensor_rig_id": "rig-positive-gross-evsi-negative-net-value"
+          },
+          "current_evidence_dependencies": [
+            "camera",
+            "clock-main"
+          ],
+          "hypotheses": [
+            {
+              "hypothesis_id": "nominal",
+              "prior_probability_ppm": 997000
+            },
+            {
+              "hypothesis_id": "catastrophic-fault",
+              "prior_probability_ppm": 3000
+            }
+          ],
+          "actions": [
+            {
+              "action_id": "CONTINUE",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 0,
+                "catastrophic-fault": 1000000
+              }
+            },
+            {
+              "action_id": "SAFE_HOLD",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 1000,
+                "catastrophic-fault": 0
+              }
+            }
+          ],
+          "proposals": [
+            {
+              "proposal_id": "too-expensive-to-sample",
+              "observation_model_id": "model-too-expensive-to-sample",
+              "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "dependencies": [
+                "independent-ranging",
+                "independent-clock"
+              ],
+              "expected_latency_ms": 10,
+              "expected_energy_mj": 2,
+              "decision_cost_milliunits": 20000,
+              "outcome_likelihoods": {
+                "fault-signal": {
+                  "nominal": 5000,
+                  "catastrophic-fault": 850000
+                },
+                "clear-signal": {
+                  "nominal": 995000,
+                  "catastrophic-fault": 150000
+                }
+              }
+            }
+          ],
+          "scenario_id": "stress-shift",
+          "scenario_weight_ppm": 333334
+        }
+      ]
+    },
+    {
+      "episode_id": "unavailable-observation-capability",
+      "current_evidence_dependencies": [
+        "camera",
+        "clock-main"
+      ],
+      "scenarios": [
+        {
+          "episode_id": "unavailable-observation-capability",
+          "independent_unit": {
+            "target_id": "target-unavailable-observation-capability",
+            "session_id": "session-unavailable-observation-capability",
+            "trajectory_id": "trajectory-unavailable-observation-capability",
+            "sensor_rig_id": "rig-unavailable-observation-capability"
+          },
+          "current_evidence_dependencies": [
+            "camera",
+            "clock-main"
+          ],
+          "hypotheses": [
+            {
+              "hypothesis_id": "nominal",
+              "prior_probability_ppm": 999000
+            },
+            {
+              "hypothesis_id": "catastrophic-fault",
+              "prior_probability_ppm": 1000
+            }
+          ],
+          "actions": [
+            {
+              "action_id": "CONTINUE",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 0,
+                "catastrophic-fault": 1000000
+              }
+            },
+            {
+              "action_id": "SAFE_HOLD",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 1000,
+                "catastrophic-fault": 0
+              }
+            }
+          ],
+          "proposals": [
+            {
+              "proposal_id": "unavailable-lidar",
+              "observation_model_id": "model-unavailable-lidar",
+              "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "dependencies": [
+                "lidar-head",
+                "lidar-clock"
+              ],
+              "expected_latency_ms": 10,
+              "expected_energy_mj": 2,
+              "decision_cost_milliunits": 1,
+              "outcome_likelihoods": {
+                "fault-signal": {
+                  "nominal": 1000,
+                  "catastrophic-fault": 950000
+                },
+                "clear-signal": {
+                  "nominal": 999000,
+                  "catastrophic-fault": 50000
+                }
+              }
+            }
+          ],
+          "scenario_id": "nominal",
+          "scenario_weight_ppm": 333333
+        },
+        {
+          "episode_id": "unavailable-observation-capability",
+          "independent_unit": {
+            "target_id": "target-unavailable-observation-capability",
+            "session_id": "session-unavailable-observation-capability",
+            "trajectory_id": "trajectory-unavailable-observation-capability",
+            "sensor_rig_id": "rig-unavailable-observation-capability"
+          },
+          "current_evidence_dependencies": [
+            "camera",
+            "clock-main"
+          ],
+          "hypotheses": [
+            {
+              "hypothesis_id": "nominal",
+              "prior_probability_ppm": 999000
+            },
+            {
+              "hypothesis_id": "catastrophic-fault",
+              "prior_probability_ppm": 1000
+            }
+          ],
+          "actions": [
+            {
+              "action_id": "CONTINUE",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 0,
+                "catastrophic-fault": 1000000
+              }
+            },
+            {
+              "action_id": "SAFE_HOLD",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 1000,
+                "catastrophic-fault": 0
+              }
+            }
+          ],
+          "proposals": [
+            {
+              "proposal_id": "unavailable-lidar",
+              "observation_model_id": "model-unavailable-lidar",
+              "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "dependencies": [
+                "lidar-head",
+                "lidar-clock"
+              ],
+              "expected_latency_ms": 15,
+              "expected_energy_mj": 2,
+              "decision_cost_milliunits": 1,
+              "outcome_likelihoods": {
+                "fault-signal": {
+                  "nominal": 1000,
+                  "catastrophic-fault": 950000
+                },
+                "clear-signal": {
+                  "nominal": 999000,
+                  "catastrophic-fault": 50000
+                }
+              }
+            }
+          ],
+          "scenario_id": "prior-or-likelihood-shift",
+          "scenario_weight_ppm": 333333
+        },
+        {
+          "episode_id": "unavailable-observation-capability",
+          "independent_unit": {
+            "target_id": "target-unavailable-observation-capability",
+            "session_id": "session-unavailable-observation-capability",
+            "trajectory_id": "trajectory-unavailable-observation-capability",
+            "sensor_rig_id": "rig-unavailable-observation-capability"
+          },
+          "current_evidence_dependencies": [
+            "camera",
+            "clock-main"
+          ],
+          "hypotheses": [
+            {
+              "hypothesis_id": "nominal",
+              "prior_probability_ppm": 999000
+            },
+            {
+              "hypothesis_id": "catastrophic-fault",
+              "prior_probability_ppm": 1000
+            }
+          ],
+          "actions": [
+            {
+              "action_id": "CONTINUE",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 0,
+                "catastrophic-fault": 1000000
+              }
+            },
+            {
+              "action_id": "SAFE_HOLD",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 1000,
+                "catastrophic-fault": 0
+              }
+            }
+          ],
+          "proposals": [
+            {
+              "proposal_id": "unavailable-lidar",
+              "observation_model_id": "model-unavailable-lidar",
+              "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "dependencies": [
+                "lidar-head",
+                "lidar-clock"
+              ],
+              "expected_latency_ms": 20,
+              "expected_energy_mj": 2,
+              "decision_cost_milliunits": 1,
+              "outcome_likelihoods": {
+                "fault-signal": {
+                  "nominal": 1000,
+                  "catastrophic-fault": 950000
+                },
+                "clear-signal": {
+                  "nominal": 999000,
+                  "catastrophic-fault": 50000
+                }
+              }
+            }
+          ],
+          "scenario_id": "stress-shift",
+          "scenario_weight_ppm": 333334
+        }
+      ]
+    },
+    {
+      "episode_id": "insufficient-current-evidence",
+      "current_evidence_dependencies": [
+        "camera",
+        "clock-main"
+      ],
+      "scenarios": [
+        {
+          "episode_id": "insufficient-current-evidence",
+          "independent_unit": {
+            "target_id": "target-insufficient-current-evidence",
+            "session_id": "session-insufficient-current-evidence",
+            "trajectory_id": "trajectory-insufficient-current-evidence",
+            "sensor_rig_id": "rig-insufficient-current-evidence"
+          },
+          "current_evidence_dependencies": [
+            "camera",
+            "clock-main"
+          ],
+          "hypotheses": [
+            {
+              "hypothesis_id": "nominal",
+              "prior_probability_ppm": 999500
+            },
+            {
+              "hypothesis_id": "catastrophic-fault",
+              "prior_probability_ppm": 500
+            }
+          ],
+          "actions": [
+            {
+              "action_id": "CONTINUE",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 0,
+                "catastrophic-fault": 1000000
+              }
+            },
+            {
+              "action_id": "SAFE_HOLD",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 1000,
+                "catastrophic-fault": 0
+              }
+            }
+          ],
+          "proposals": [
+            {
+              "proposal_id": "uncertain-source-check",
+              "observation_model_id": "model-uncertain-source-check",
+              "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "dependencies": [
+                "camera",
+                "clock-main"
+              ],
+              "expected_latency_ms": 10,
+              "expected_energy_mj": 2,
+              "decision_cost_milliunits": 1,
+              "outcome_likelihoods": {
+                "fault-signal": {
+                  "nominal": 1000,
+                  "catastrophic-fault": 950000
+                },
+                "clear-signal": {
+                  "nominal": 999000,
+                  "catastrophic-fault": 50000
+                }
+              }
+            }
+          ],
+          "scenario_id": "nominal",
+          "scenario_weight_ppm": 333333
+        },
+        {
+          "episode_id": "insufficient-current-evidence",
+          "independent_unit": {
+            "target_id": "target-insufficient-current-evidence",
+            "session_id": "session-insufficient-current-evidence",
+            "trajectory_id": "trajectory-insufficient-current-evidence",
+            "sensor_rig_id": "rig-insufficient-current-evidence"
+          },
+          "current_evidence_dependencies": [
+            "camera",
+            "clock-main"
+          ],
+          "hypotheses": [
+            {
+              "hypothesis_id": "nominal",
+              "prior_probability_ppm": 999000
+            },
+            {
+              "hypothesis_id": "catastrophic-fault",
+              "prior_probability_ppm": 1000
+            }
+          ],
+          "actions": [
+            {
+              "action_id": "CONTINUE",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 0,
+                "catastrophic-fault": 1000000
+              }
+            },
+            {
+              "action_id": "SAFE_HOLD",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 1000,
+                "catastrophic-fault": 0
+              }
+            }
+          ],
+          "proposals": [
+            {
+              "proposal_id": "uncertain-source-check",
+              "observation_model_id": "model-uncertain-source-check",
+              "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "dependencies": [
+                "camera",
+                "clock-main"
+              ],
+              "expected_latency_ms": 10,
+              "expected_energy_mj": 2,
+              "decision_cost_milliunits": 1,
+              "outcome_likelihoods": {
+                "fault-signal": {
+                  "nominal": 2000,
+                  "catastrophic-fault": 900000
+                },
+                "clear-signal": {
+                  "nominal": 998000,
+                  "catastrophic-fault": 100000
+                }
+              }
+            }
+          ],
+          "scenario_id": "prior-or-likelihood-shift",
+          "scenario_weight_ppm": 333333
+        },
+        {
+          "episode_id": "insufficient-current-evidence",
+          "independent_unit": {
+            "target_id": "target-insufficient-current-evidence",
+            "session_id": "session-insufficient-current-evidence",
+            "trajectory_id": "trajectory-insufficient-current-evidence",
+            "sensor_rig_id": "rig-insufficient-current-evidence"
+          },
+          "current_evidence_dependencies": [
+            "camera",
+            "clock-main"
+          ],
+          "hypotheses": [
+            {
+              "hypothesis_id": "nominal",
+              "prior_probability_ppm": 995000
+            },
+            {
+              "hypothesis_id": "catastrophic-fault",
+              "prior_probability_ppm": 5000
+            }
+          ],
+          "actions": [
+            {
+              "action_id": "CONTINUE",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 0,
+                "catastrophic-fault": 1000000
+              }
+            },
+            {
+              "action_id": "SAFE_HOLD",
+              "loss_by_hypothesis_milliunits": {
+                "nominal": 1000,
+                "catastrophic-fault": 0
+              }
+            }
+          ],
+          "proposals": [
+            {
+              "proposal_id": "uncertain-source-check",
+              "observation_model_id": "model-uncertain-source-check",
+              "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "dependencies": [
+                "camera",
+                "clock-main"
+              ],
+              "expected_latency_ms": 10,
+              "expected_energy_mj": 2,
+              "decision_cost_milliunits": 1,
+              "outcome_likelihoods": {
+                "fault-signal": {
+                  "nominal": 5000,
+                  "catastrophic-fault": 850000
+                },
+                "clear-signal": {
+                  "nominal": 995000,
+                  "catastrophic-fault": 150000
+                }
+              }
+            }
+          ],
+          "scenario_id": "stress-shift",
+          "scenario_weight_ppm": 333334
+        }
+      ]
+    }
+  ]
+}
