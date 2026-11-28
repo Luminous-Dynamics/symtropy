@@ -138,7 +138,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: saf rb-verified-recourse-formal-\${{ github.sha }}
-          path: \${{ runner.temp }}/safrb-formal/
+          name: safrb-verified-recourse-formal-${{ github.sha }}
+          path: ${{ runner.temp }}/safrb-formal/
           if-no-files-found: error
           retention-days: 90
