@@ -28,6 +28,7 @@ Grid bounds:
 - at most 100,000 total evaluated points;
 - at most 10,000 route-profile segments;
 - at most 256 fixed point loads per candidate;
+- maximum raw input 16 MiB and each validated identifier/evidence text field at most 512 UTF-8 bytes;
 - search range must divide exactly by its positive step.
 
 These are resource bounds, not engineering limits.
