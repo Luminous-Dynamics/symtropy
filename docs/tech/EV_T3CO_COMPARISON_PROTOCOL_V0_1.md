@@ -101,6 +101,19 @@ Do not infer that a generic auxiliary load models product-core temperature, mult
 
 ## 6. South African economic localization
 
+### Dated Johannesburg electricity tariff reference
+
+The City of Johannesburg 2026/27 Final Budget Book, Annexure B (printed pages 78–79), includes a Large Customer–TOU low-voltage tariff schedule. It lists the following energy charges (c/kWh):
+- Peak: 322.00 summer / 766.24 winter.
+- Standard: 242.42 summer / 292.56 winter.
+- Off-peak: 186.35 summer / 200.44 winter.
+
+The same table lists an LV maximum-demand charge of R461.28/kVA, monthly service charge R2,444.32 and monthly capacity charge R2,185.32. The schedule explicitly excludes the 6 c/kWh network surcharge, 2% business/large-power-user surcharge and VAT. The winter peak/off-peak energy spread is R5.658/kWh, equivalent to R5,658 per MWh shifted before those omitted charges and before any demand-charge effect.
+
+Source: City of Johannesburg, Medium-Term Budget 2026/27–2028/29, Annexure B, https://joburg.org.za/documents_/Documents/2026-27-Final-Medium-Budget-Reports/2026-27-FINAL-BUDGET-BOOK.pdf
+
+Treat this as one dated scenario reference, not an assumed tariff for every depot. Confirm the exact City Power/Eskom tariff category, supply voltage, contracted notified maximum demand, billable demand rule, time bands, levies, surcharges, VAT and actual invoice for the target depot. The optimizer must compare both energy arbitrage and monthly demand/fixed charges while enforcing vehicle departure service levels.
+
 T3CO documents an EIA Annual Energy Outlook pathway that resolves US ZIP codes to US Census divisions. That path is not applicable to Johannesburg or South African tariffs. Do not put a South African location into a US ZIP field, and do not silently retain US fuel/electricity prices or US cost assumptions.
 
 Create a dated, source-qualified South African scenario pack for:
