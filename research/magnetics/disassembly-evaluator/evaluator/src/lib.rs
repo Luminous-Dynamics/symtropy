@@ -704,7 +704,7 @@ pub fn evaluate(plan: &Plan, trace: &Trace) -> Evaluation {
 fn compare_lower(candidate: Interval, baseline: Interval) -> DimensionResult {
     if candidate.upper < baseline.lower { DimensionResult::CandidateBetter }
     else if baseline.upper < candidate.lower { DimensionResult::BaselineBetter }
-    else if candidate.lower == baseline.lower && candidate.upper == baseline.upper { DimensionResult::Equal }
+    else if candidate.lower.to_bits() == baseline.lower.to_bits() && candidate.upper.to_bits() == baseline.upper.to_bits() { DimensionResult::Equal }
     else { DimensionResult::Overlap }
 }
 
@@ -808,6 +808,9 @@ mod tests {
     fn synthetic_known_answer_qualifies_only_accepted_destinations() {
         let (plan, trace) = fixture();
         let result = evaluate(&plan, &trace);
+        let fixture_value: serde_json::Value = serde_json::from_str(FIXTURE).expect("fixture JSON parses");
+        let expected = &fixture_value["expected"];
+        assert_eq!(serde_json::to_value(result.disposition).expect("disposition serializes"), expected["disposition"]);
         assert_eq!(result.disposition, Disposition::Qualified);
         assert_eq!(result.metrics.selected_operations, 5);
         assert_eq!(result.metrics.completed_operations, 5);
@@ -815,8 +818,10 @@ mod tests {
         assert_eq!(result.metrics.recycling_feedstock_transferred, 1);
         assert_eq!(result.metrics.rejected_components, 1);
         assert_eq!(result.metrics.indeterminate_components, 0);
-        assert_eq!(result.metrics.elapsed_s, Some(90.0));
-        assert_eq!(result.metrics.critical_path_s, Some(70.0));
+        assert_eq!(result.metrics.elapsed_s, expected["elapsed_s"].as_f64());
+        assert_eq!(result.metrics.critical_path_s, expected["critical_path_s"].as_f64());
+        assert_eq!(result.metrics.direct_reuse_accepted, expected["direct_reuse_accepted"].as_u64().expect("count") as usize);
+        assert_eq!(result.metrics.recycling_feedstock_transferred, expected["recycling_feedstock_transferred"].as_u64().expect("count") as usize);
     }
 
     #[test]
