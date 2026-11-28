@@ -177,6 +177,11 @@ struct RiskCoveragePoint {
     mean_rotation_error_millidegrees: Option<u64>,
     p95_rotation_error_millidegrees: Option<u64>,
     mean_translation_error_micrometres: Option<u64>,
+    independent_units: usize,
+    units_with_gated_proposals: usize,
+    coverage_95_percentile_ci_q16_16: [u32; 2],
+    selective_risk_95_percentile_ci_q16_16: Option<[u32; 2]>,
+    catastrophic_flip_rate_95_percentile_ci_q16_16: Option<[u32; 2]>,
 }
 
 #[derive(Debug, Serialize, PartialEq)]
@@ -521,6 +526,30 @@ fn evaluate(
         let gated_translation: Vec<u64> = gated.iter().filter_map(|row| row.translation_error_um).collect();
         let failures = gated.iter().filter(|row| row.within_tolerance == Some(false)).count();
         let flips = gated.iter().filter(|row| row.catastrophic_flip == Some(true)).count();
+
+        let mut gated_by_unit: BTreeMap<IndependentUnit, Vec<&EvaluatedFrame>> = BTreeMap::new();
+        for row in &evaluated {
+            gated_by_unit.entry(row.unit.clone()).or_default();
+        }
+        for row in &gated {
+            gated_by_unit.entry(row.unit.clone()).or_default().push(*row);
+        }
+        let mut unit_coverage = Vec::with_capacity(gated_by_unit.len());
+        let mut unit_risk = Vec::new();
+        let mut unit_catastrophic = Vec::new();
+        for rows in gated_by_unit.values() {
+            let gated_count = rows.len();
+            let frame_count = evaluated.iter().filter(|row| row.unit == rows[0].unit).count();
+            let unit_failures = rows.iter().filter(|row| row.within_tolerance == Some(false)).count();
+            let unit_flips = rows.iter().filter(|row| row.catastrophic_flip == Some(true)).count();
+            unit_coverage.push(q16_rate(gated_count, frame_count).unwrap_or_default());
+            if gated_count > 0 {
+                unit_risk.push(q16_rate(unit_failures, gated_count).unwrap_or_default());
+                unit_catastrophic.push(q16_rate(unit_flips, gated_count).unwrap_or_default());
+            }
+        }
+        let curve_seed = 0x4355_5256_4500_0000u64 ^ u64::from(*threshold);
+
         risk_coverage_curve.push(RiskCoveragePoint {
             confidence_threshold_q16_16: *threshold,
             accepted_proposals: gated.len(),
@@ -531,6 +560,11 @@ fn evaluate(
             mean_rotation_error_millidegrees: mean_u64(&gated_errors),
             p95_rotation_error_millidegrees: p95_nearest_rank(&gated_errors),
             mean_translation_error_micrometres: mean_u64(&gated_translation),
+            independent_units: gated_by_unit.len(),
+            units_with_gated_proposals: unit_risk.len(),
+            coverage_95_percentile_ci_q16_16: bootstrap_ci(&unit_coverage, curve_seed ^ 0x434f_5645_5241_4745),
+            selective_risk_95_percentile_ci_q16_16: bootstrap_ci_optional(&unit_risk, curve_seed ^ 0x5345_4c45_4354_4956),
+            catastrophic_flip_rate_95_percentile_ci_q16_16: bootstrap_ci_optional(&unit_catastrophic, curve_seed ^ 0x4341_5441_5354_524f),
         });
     }
 
@@ -778,6 +812,22 @@ mod tests {
             .unwrap();
         assert_eq!(strict.accepted_proposals, 28);
         assert_eq!(strict.catastrophic_flip_count, 14);
+    }
+
+    #[test]
+    fn risk_coverage_curve_reports_trajectory_clustered_uncertainty() {
+        let (candidate, evaluator) = inputs();
+        let report = evaluate(&candidate, &evaluator).unwrap();
+        let zero = &report.risk_coverage_curve[0];
+        assert_eq!(zero.independent_units, 14);
+        assert_eq!(zero.units_with_gated_proposals, 14);
+        assert_eq!(zero.coverage_95_percentile_ci_q16_16[0], zero.coverage_q16_16);
+        assert!(zero.selective_risk_95_percentile_ci_q16_16.is_some());
+        let no_accept = report.risk_coverage_curve.last().unwrap();
+        assert_eq!(no_accept.independent_units, 14);
+        assert_eq!(no_accept.units_with_gated_proposals, 0);
+        assert!(no_accept.selective_risk_95_percentile_ci_q16_16.is_none());
+        assert_eq!(no_accept.coverage_95_percentile_ci_q16_16, [0, 0]);
     }
 
     #[test]
