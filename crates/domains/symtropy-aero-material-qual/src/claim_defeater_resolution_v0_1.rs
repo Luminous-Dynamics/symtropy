@@ -207,6 +207,20 @@ fn supporting_evidence_reasons(
     evidence_refs: &[String],
 ) -> BTreeSet<String> {
     let mut reasons = BTreeSet::new();
+    if !evidence_refs.is_empty() {
+        match binding.disposition {
+            ClaimObligationEvidenceBindingDispositionV0_1::Bound => {}
+            ClaimObligationEvidenceBindingDispositionV0_1::Incomplete => {
+                reasons.insert("CLAIM_DEFEATER_SUPPORT_SOURCE_CUT_INCOMPLETE".to_owned());
+            }
+            ClaimObligationEvidenceBindingDispositionV0_1::Unverified => {
+                reasons.insert("CLAIM_DEFEATER_SUPPORT_SOURCE_CUT_UNVERIFIED".to_owned());
+            }
+            ClaimObligationEvidenceBindingDispositionV0_1::Rejected => {
+                reasons.insert("CLAIM_DEFEATER_SUPPORT_SOURCE_CUT_REJECTED".to_owned());
+            }
+        }
+    }
     for evidence_ref in evidence_refs {
         let record = binding
             .evidence_class_obligations
@@ -544,6 +558,7 @@ pub fn bind_claim_defeater_resolutions_v0_1(
                 || reason.contains("INTEGRITY_FAILED")
                 || reason.contains("AUTHORITY_DENIED")
                 || reason.contains("SOURCE_REJECTED")
+                || reason.contains("SOURCE_CUT_REJECTED")
         });
         let unverified = reasons.iter().any(|reason| {
             reason.contains("UNVERIFIED")
@@ -551,6 +566,7 @@ pub fn bind_claim_defeater_resolutions_v0_1(
                 || reason.contains("NOT_KNOWN_AT_CUTOFF")
                 || reason.contains("AUTHORITY_UNKNOWN")
                 || reason.contains("TEMPORAL_CONFLICT")
+                || reason.contains("SOURCE_CUT_UNVERIFIED")
         });
         if rejected {
             has_rejected = true;
@@ -563,6 +579,7 @@ pub fn bind_claim_defeater_resolutions_v0_1(
                 || reason.contains("DOES_NOT_COVER_INTERVAL")
                 || reason.contains("SOURCE_HAS_OPEN_BLOCKERS")
                 || reason.contains("EFFECTIVITY_INVALID")
+                || reason.contains("SOURCE_CUT_INCOMPLETE")
         });
         if receipt.state == DefeaterResolutionStateV0_1::Open
             || rejected
