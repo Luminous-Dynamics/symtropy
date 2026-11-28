@@ -44,20 +44,28 @@ A v0.1 input represents one exact vehicle/body/battery/software/tyre configurati
 Synthetic -> modelled -> laboratory -> instrumented prototype -> fleet operational / certified-test evidence must be recorded per component. Evidence classes are not interchangeable and must not be silently upgraded. Production claims require fresh, independent evidence for the exact vehicle/body/configuration and operating envelope.
 
 
-## LC-02 design-space frontier v0.1
+## LC-02 design-space frontier v0.2
 
-The same crate now exposes a bounded deterministic package-frontier evaluator. It exhaustively evaluates candidate payload grids against static GVM/front/rear axle reactions, then checks a candidate-supplied battery energy window and six battery-terminal energy upper bounds. It returns all feasible payload intervals and a three-objective Pareto set (payload, energy surplus, exact Wh per payload tonne-km); there is no weighted score. It also rechecks static axle/GVM feasibility at every route segment's derived payload state; a maximum-load point cannot make a route pass when a lighter segment state is infeasible.
+The crate adds a bounded deterministic candidate sweep with two explicitly different payload modes:
 
-The design-space evaluator is deliberately separate from the single-mission CLI:
+- `candidate_relative`: a capacity-frontier study where each candidate receives the same route distances and normalized fractions of its own maximum feasible payload. This is not a matched competitor mission.
+- `fixed_mission`: an apples-to-apples mission where all candidates receive exactly the same absolute integer payload mass on every segment. A candidate that cannot carry the same route-state loads is infeasible; its payload is never scaled down to fit.
+
+Both modes exhaustively scan the declared payload grid, retain all feasible static two-axle/GVM intervals, recheck each route-segment payload state and report a non-dominated frontier across feasible payload, battery energy surplus and exact battery-terminal Wh per declared-profile payload tonne-km. No weighted score is used.
+
+The candidate-specific six-channel battery energy upper bounds are caller-supplied and must correspond to the selected payload mode. The evaluator does not predict energy from battery mass, payload, speed or grade. Candidate-relative and fixed-mission results must never be mixed in one leaderboard.
+
+Run:
 
 ```sh
 cargo test -p symtropy-ev-cargo-mission-bench
-cargo run -p symtropy-ev-cargo-mission-bench --bin design_space < crates/apps/symtropy-ev-cargo-mission-bench/fixtures/lc02_design_space_synthetic.json
+cargo run -p symtropy-ev-cargo-mission-bench --bin design_space < crates/apps/symtropy-ev-cargo-mission-bench/fixtures/lc02_design_space_synthetic_v0_2.json
+cargo run -p symtropy-ev-cargo-mission-bench --bin design_space < crates/apps/symtropy-ev-cargo-mission-bench/fixtures/lc02_design_space_fixed_mission_synthetic_v0_2.json
 ```
 
-Input contract: `schemas/ev-design-space-v0.1.schema.json`  
-Method and limitations: `docs/tech/EV_LC02_DESIGN_SPACE_FRONTIER_V0_1.md`
+Input schema: `schemas/ev-design-space-v0.2.schema.json`  
+Method and limitations: `docs/tech/EV_LC02_DESIGN_SPACE_FRONTIER_V0_2.md`
 
-The included 3,150/3,500 kg and 50/55/70 kWh examples are synthetic arithmetic fixtures. Candidate energy demand is supplied by the caller; this evaluator does not predict how battery mass or payload changes energy use. Static axle feasibility can be non-monotonic for overhang loads, so every bounded payload grid point is evaluated and feasible intervals are retained.
+The two included four-candidate examples are synthetic arithmetic fixtures only. Their 3,150/3,500 kg and 50/55/70 kWh package parameters are not a vehicle design, market test or performance claim. The fixed-mission example uses 1,100 kg, 550 kg and 0 kg route states for every candidate, so its tonne-kilometre numerator is identical across candidates. No real vehicle energy, CAD mass, axle rating, range or TCO data is embedded.
 
-This is not CAD, wheel-load, CG, structural, suspension, braking, handling, crash, range, battery-life, thermal, TCO, homologation or physical qualification. It is a package-screening tool whose results require independent engineering and physical evidence before design decisions.
+The evaluator is not CAD, wheel-load, CG, structural, suspension, braking, handling, crash, range, battery-life, thermal, TCO, homologation or physical qualification. Static axle feasibility is a longitudinal two-axle point-load screen using one fixed cargo centroid per candidate, not segment-specific cargo placement or dynamic load transfer. The output is only an engineering screening artifact pending exact configuration data and independent physical evidence.
