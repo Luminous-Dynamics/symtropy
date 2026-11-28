@@ -64,27 +64,27 @@
           "reviewer_namespace": {
             "type": "string",
             "minLength": 1,
-            "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+            "pattern": "^\\S.*\\S$|^\\S$"
           },
           "authority_holder_namespace": {
             "type": "string",
             "minLength": 1,
-            "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+            "pattern": "^\\S.*\\S$|^\\S$"
           },
           "authority_role_ref": {
             "type": "string",
             "minLength": 1,
-            "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+            "pattern": "^\\S.*\\S$|^\\S$"
           },
           "claim_id": {
             "type": "string",
             "minLength": 1,
-            "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+            "pattern": "^\\S.*\\S$|^\\S$"
           },
           "configuration_ref": {
             "type": "string",
             "minLength": 1,
-            "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+            "pattern": "^\\S.*\\S$|^\\S$"
           },
           "decision_context_sha256": {
             "type": "string",
@@ -105,12 +105,12 @@
           "obligation_id": {
             "type": "string",
             "minLength": 1,
-            "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+            "pattern": "^\\S.*\\S$|^\\S$"
           },
           "requirement_source_ref": {
             "type": "string",
             "minLength": 1,
-            "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+            "pattern": "^\\S.*\\S$|^\\S$"
           },
           "defeater_kind": {
             "enum": [
@@ -136,7 +136,7 @@
             "items": {
               "type": "string",
               "minLength": 1,
-              "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+              "pattern": "^\\S.*\\S$|^\\S$"
             }
           },
           "supporting_evidence_manifest_sha256": {
