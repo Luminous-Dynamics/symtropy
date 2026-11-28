@@ -103,6 +103,10 @@ jobs:
                   raise SystemExit(f"answer/task-completion gap mismatch for {baseline['name']}")
               if "N" in values and values["T"] > values["N"]:
                   raise SystemExit(f"strict success cannot exceed required-observation rate for {baseline['name']}")
+              if baseline["gap_cases_n"] != round(baseline["tasks"] * gap / 100):
+                  raise SystemExit(f"gap-case count does not match the reported A-T rate for {baseline['name']}")
+              if not 0 <= baseline["error_given_s_pct"] <= 100:
+                  raise SystemExit(f"invalid S-conditioned error for {baseline['name']}")
 
           source = matrix["source"]
           if source["repository"]["commit_sha"] != "96e2a926fdfbc80e67a0bf58dff63eef72eaa0c0":
