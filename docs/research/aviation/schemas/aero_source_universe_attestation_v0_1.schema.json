@@ -1,0 +1,425 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/schemas/aero_source_universe_attestation_v0_1.schema.json",
+  "title": "AERO Source Universe Attestation v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "scope",
+    "snapshot",
+    "owner_receipt",
+    "reconciliation"
+  ],
+  "properties": {
+    "schema": {
+      "const": "AeroSourceUniverseAttestationV0_1"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope_id",
+        "claim_id",
+        "owner_namespace",
+        "source_system_ref",
+        "subject_ref",
+        "configuration_ref",
+        "query_commitment_sha256",
+        "projection_profile_sha256",
+        "exclusion_policy_sha256",
+        "as_known_at_unix_ms",
+        "sequence_start_exclusive",
+        "sequence_end_inclusive",
+        "required_consistency",
+        "require_independent_reconciliation"
+      ],
+      "properties": {
+        "scope_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "claim_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "owner_namespace": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_system_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subject_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "configuration_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "query_commitment_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "projection_profile_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "exclusion_policy_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "as_known_at_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sequence_start_exclusive": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sequence_end_inclusive": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "required_consistency": {
+          "enum": [
+            "ATOMIC_SNAPSHOT",
+            "CONTIGUOUS_EVENT_LOG",
+            "UNVERIFIED"
+          ]
+        },
+        "require_independent_reconciliation": {
+          "type": "boolean"
+        }
+      }
+    },
+    "snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "snapshot_ref",
+        "created_at_unix_ms",
+        "sequence_start_exclusive",
+        "sequence_end_inclusive",
+        "sequence_range_contiguous",
+        "consistency",
+        "cursor",
+        "page_count",
+        "expected_page_count",
+        "records",
+        "exclusions"
+      ],
+      "properties": {
+        "snapshot_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "created_at_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sequence_start_exclusive": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sequence_end_inclusive": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sequence_range_contiguous": {
+          "type": "boolean"
+        },
+        "consistency": {
+          "enum": [
+            "ATOMIC_SNAPSHOT",
+            "CONTIGUOUS_EVENT_LOG",
+            "UNVERIFIED"
+          ]
+        },
+        "cursor": {
+          "enum": [
+            "EXHAUSTED",
+            "OPEN",
+            "UNKNOWN"
+          ]
+        },
+        "page_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "expected_page_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "exclusions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exclusion"
+          }
+        }
+      }
+    },
+    "owner_receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "owner_namespace",
+        "source_system_ref",
+        "scope_id",
+        "claim_id",
+        "subject_ref",
+        "configuration_ref",
+        "query_commitment_sha256",
+        "projection_profile_sha256",
+        "exclusion_policy_sha256",
+        "snapshot_ref",
+        "inventory_manifest_sha256",
+        "inventory_root_sha256",
+        "exclusion_manifest_sha256",
+        "inventory_count",
+        "exclusion_count",
+        "sequence_start_exclusive",
+        "sequence_end_inclusive",
+        "receiver_first_seen_at_unix_ms",
+        "authority_effective_from_unix_ms",
+        "authority_effective_until_unix_ms",
+        "receipt_sha256"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "VERIFIED",
+            "UNVERIFIED",
+            "FAILED"
+          ]
+        },
+        "owner_namespace": {
+          "type": "string"
+        },
+        "source_system_ref": {
+          "type": "string"
+        },
+        "scope_id": {
+          "type": "string"
+        },
+        "claim_id": {
+          "type": "string"
+        },
+        "subject_ref": {
+          "type": "string"
+        },
+        "configuration_ref": {
+          "type": "string"
+        },
+        "query_commitment_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "projection_profile_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "exclusion_policy_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "snapshot_ref": {
+          "type": "string"
+        },
+        "inventory_manifest_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "inventory_root_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "exclusion_manifest_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "inventory_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "exclusion_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sequence_start_exclusive": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sequence_end_inclusive": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "receiver_first_seen_at_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "authority_effective_from_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "authority_effective_until_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "receipt_sha256": {
+          "$ref": "#/$defs/sha"
+        }
+      }
+    },
+    "reconciliation": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "observer_namespace",
+            "source_system_ref",
+            "snapshot_ref",
+            "inventory_manifest_sha256",
+            "matched_count",
+            "owner_only_count",
+            "observer_only_count",
+            "receiver_first_seen_at_unix_ms",
+            "receipt_sha256"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "VERIFIED",
+                "UNVERIFIED",
+                "FAILED"
+              ]
+            },
+            "observer_namespace": {
+              "type": "string"
+            },
+            "source_system_ref": {
+              "type": "string"
+            },
+            "snapshot_ref": {
+              "type": "string"
+            },
+            "inventory_manifest_sha256": {
+              "$ref": "#/$defs/sha"
+            },
+            "matched_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "owner_only_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "observer_only_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "receiver_first_seen_at_unix_ms": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "receipt_sha256": {
+              "$ref": "#/$defs/sha"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_ref",
+        "record_sha256",
+        "owner_namespace",
+        "source_system_ref",
+        "claim_id",
+        "subject_ref",
+        "configuration_ref",
+        "relation_ref",
+        "source_sequence",
+        "effective_from_unix_ms",
+        "effective_until_unix_ms"
+      ],
+      "properties": {
+        "record_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "record_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "owner_namespace": {
+          "type": "string"
+        },
+        "source_system_ref": {
+          "type": "string"
+        },
+        "claim_id": {
+          "type": "string"
+        },
+        "subject_ref": {
+          "type": "string"
+        },
+        "configuration_ref": {
+          "type": "string"
+        },
+        "relation_ref": {
+          "type": "string"
+        },
+        "source_sequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "effective_from_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "effective_until_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "exclusion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_ref",
+        "source_sequence",
+        "policy_rule_ref",
+        "reason_code"
+      ],
+      "properties": {
+        "record_ref": {
+          "type": "string"
+        },
+        "source_sequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "policy_rule_ref": {
+          "type": "string"
+        },
+        "reason_code": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
