@@ -37,8 +37,9 @@
             "shared-extrinsic"
           ],
           "outcome_vocabulary": [
-            "same",
-            "different"
+            "aligned",
+            "degraded",
+            "offset_detected"
           ],
           "advisory_only": true,
           "actuation_authority": false
@@ -58,8 +59,9 @@
             "independent-clock"
           ],
           "outcome_vocabulary": [
-            "same",
-            "different"
+            "aligned",
+            "degraded",
+            "offset_detected"
           ],
           "advisory_only": true,
           "actuation_authority": false
@@ -103,8 +105,11 @@
             "shared-extrinsic"
           ],
           "outcome_vocabulary": [
-            "same",
-            "different"
+            "consistent",
+            "missing",
+            "range_conflict",
+            "range_consistent",
+            "weak"
           ],
           "advisory_only": true,
           "actuation_authority": false
@@ -125,8 +130,11 @@
             "independent-range"
           ],
           "outcome_vocabulary": [
-            "same",
-            "different"
+            "consistent",
+            "missing",
+            "range_conflict",
+            "range_consistent",
+            "weak"
           ],
           "advisory_only": true,
           "actuation_authority": false
@@ -169,8 +177,10 @@
             "main-clock"
           ],
           "outcome_vocabulary": [
-            "same",
-            "different"
+            "geometry_matches",
+            "geometry_mismatch",
+            "high_surprise",
+            "low_surprise"
           ],
           "advisory_only": true,
           "actuation_authority": false
@@ -190,8 +200,10 @@
             "independent-clock"
           ],
           "outcome_vocabulary": [
-            "same",
-            "different"
+            "geometry_matches",
+            "geometry_mismatch",
+            "high_surprise",
+            "low_surprise"
           ],
           "advisory_only": true,
           "actuation_authority": false
@@ -234,8 +246,7 @@
             "shared-clock"
           ],
           "outcome_vocabulary": [
-            "same",
-            "different"
+            "same"
           ],
           "advisory_only": true,
           "actuation_authority": false
@@ -255,8 +266,7 @@
             "shared-clock"
           ],
           "outcome_vocabulary": [
-            "same",
-            "different"
+            "same"
           ],
           "advisory_only": true,
           "actuation_authority": false
@@ -298,8 +308,8 @@
             "lidar-clock"
           ],
           "outcome_vocabulary": [
-            "same",
-            "different"
+            "range_fault",
+            "range_ok"
           ],
           "advisory_only": true,
           "actuation_authority": false
@@ -341,8 +351,8 @@
             "main-clock"
           ],
           "outcome_vocabulary": [
-            "same",
-            "different"
+            "bad",
+            "ok"
           ],
           "advisory_only": true,
           "actuation_authority": false
