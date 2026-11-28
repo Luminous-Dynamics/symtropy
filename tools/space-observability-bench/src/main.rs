@@ -320,6 +320,54 @@ mod tests {
     }
 
     #[test]
+    fn measurement_row_permutation_preserves_information_spectrum() {
+        let mut forward = episode(
+            "permutation-forward",
+            [1.0; 6],
+            6,
+            Disposition::LocallyObservable,
+        );
+        forward.jacobian = vec![
+            vec![1.0, 0.2, 0.0, 0.1, 0.0, 0.0],
+            vec![0.0, 1.0, 0.3, 0.0, 0.2, 0.0],
+            vec![0.1, 0.0, 1.0, 0.0, 0.0, 0.2],
+            vec![0.0, 0.1, 0.0, 1.0, 0.3, 0.0],
+            vec![0.2, 0.0, 0.1, 0.0, 1.0, 0.4],
+            vec![0.0, 0.3, 0.0, 0.2, 0.0, 1.0],
+            vec![0.5, -0.2, 0.1, 0.0, 0.1, -0.3],
+            vec![-0.1, 0.2, 0.4, 0.3, -0.2, 0.1],
+        ];
+        forward.weights = vec![1.0, 0.5, 2.0, 1.5, 0.8, 1.2, 0.7, 1.1];
+
+        let reversed = Episode {
+            episode_id: "permutation-reversed".into(),
+            jacobian: forward.jacobian.iter().cloned().rev().collect(),
+            weights: forward.weights.iter().copied().rev().collect(),
+            expected_rank: 6,
+            expected_disposition: Disposition::LocallyObservable,
+        };
+
+        let forward_report = evaluate(input(vec![forward])).unwrap();
+        let reversed_report = evaluate(input(vec![reversed])).unwrap();
+        let a = &forward_report.results[0];
+        let b = &reversed_report.results[0];
+
+        assert_eq!(a.rank, b.rank);
+        assert_eq!(a.disposition, b.disposition);
+        for (left, right) in a
+            .eigenvalues_descending
+            .iter()
+            .zip(&b.eigenvalues_descending)
+        {
+            let tolerance = 1e-10 * (1.0 + left.abs().max(right.abs()));
+            assert!((left - right).abs() <= tolerance);
+        }
+        let left_condition = a.condition_number.unwrap();
+        let right_condition = b.condition_number.unwrap();
+        assert!((left_condition - right_condition).abs() <= 1e-10);
+    }
+
+    #[test]
     fn rejects_nonpositive_weights() {
         let mut bad = episode(
             "bad-weight",
