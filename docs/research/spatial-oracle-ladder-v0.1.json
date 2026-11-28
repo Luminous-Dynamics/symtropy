@@ -194,6 +194,74 @@
         "Claude Opus 5.5 has the highest reported active score at 74.0, but its rejection rate is zero in the main active setting; in 37.4% of episodes it explicitly notes an object was never seen and still guesses. Accuracy must therefore be accompanied by evidence-conditioned abstention and selective-risk reporting."
       ],
       "comparability_warning": "ActSpace is a real-scanned frame-navigation benchmark with its own active, random and oracle routes. Do not pool its values with ROAM, OVO-S or the SPLIT diagnostic subsets. Dataset assets and derived annotations require separate licence/access review before reproduction. The highest reported active-policy result in Table 4 is Claude Opus 5.5 at 74.0; GPT-6.1 Sol is 68.7. A target should beat the 74.0 matched-protocol result, not merely the GPT-6.1 Sol row."
+    },
+    {
+      "name": "HiSpatial: Taming Hierarchical 3D Spatial Understanding in Vision-Language Models",
+      "url": "https://microsoft.github.io/HiSpatial/",
+      "evaluation_scope": "CVPR 2026 hierarchical 3D VQA; published results separately identify RGB-only, RGB-XYZ point-map input and RGB-XYZ ground-truth variants. Dataset construction reports approximately 5M images and 45M objects.",
+      "reported_comparisons": [
+        {
+          "model": "HiSpatial-3B-RGB",
+          "input": "RGB",
+          "benchmark": "EmbSpatial",
+          "score": 79.78
+        },
+        {
+          "model": "HiSpatial-3B-RGB",
+          "input": "RGB",
+          "benchmark": "RoboSpatial",
+          "score": 83.74
+        },
+        {
+          "model": "HiSpatial-3B-RGB",
+          "input": "RGB",
+          "benchmark": "CV-Bench-3D",
+          "score": 95.58
+        },
+        {
+          "model": "HiSpatial-3B-RGB",
+          "input": "RGB",
+          "benchmark": "CV-Bench-Relation",
+          "score": 95.08
+        },
+        {
+          "model": "HiSpatial-3B-RGB",
+          "input": "RGB",
+          "benchmark": "3DSRBench",
+          "score": 64.34
+        },
+        {
+          "model": "HiSpatial-3B",
+          "input": "RGB-XYZ metric point maps",
+          "benchmark": "EmbSpatial",
+          "score": 80.71
+        },
+        {
+          "model": "HiSpatial-3B",
+          "input": "RGB-XYZ metric point maps",
+          "benchmark": "RoboSpatial",
+          "score": 86.18
+        },
+        {
+          "model": "HiSpatial-3B",
+          "input": "RGB-XYZ metric point maps",
+          "benchmark": "CV-Bench-3D",
+          "score": 97.58
+        },
+        {
+          "model": "HiSpatial-3B",
+          "input": "RGB-XYZ metric point maps",
+          "benchmark": "CV-Bench-Relation",
+          "score": 95.69
+        },
+        {
+          "model": "HiSpatial-3B",
+          "input": "RGB-XYZ metric point maps",
+          "benchmark": "3DSRBench",
+          "score": 63.81
+        }
+      ],
+      "comparability_warning": "These hierarchical 3D VQA results are a metric-geometry representation comparator, not an active streaming or embodied task-completion score. RGB and RGB-XYZ inputs are separate conditions; record training data and modality. Do not pool with ROAM, ActSpace, OVO-S, SPLIT or Axis."
     }
   ],
   "axes": [
