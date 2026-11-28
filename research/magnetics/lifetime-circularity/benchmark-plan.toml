@@ -40,6 +40,8 @@ negative_avoided_burden_credit_allowed = false
 offsets_allowed = false
 impact_categories_in_scope = ["climate_change", "primary_energy"]
 impact_categories_out_of_scope = ["water_use", "mineral_resource_depletion", "toxicity", "land_use", "human_health", "ecosystem_damage", "social", "economic"]
+additional_dimensions_deferred = ["techno_economic_cost", "supply_risk"]
+additional_dimensions_must_not_be_inferred = true
 end_of_life_impact_missing = "indeterminate"
 
 [recovery]
