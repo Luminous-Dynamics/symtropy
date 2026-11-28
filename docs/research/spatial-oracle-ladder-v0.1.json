@@ -61,9 +61,84 @@
           "split_tool_pipeline_pct": 77.7,
           "split_plus_ground_truth_pct": 94.8,
           "scope": "matched analysis subset; GT replaces estimated tool outputs"
+        },
+        {
+          "benchmark": "MMSI-Bench",
+          "arm": "Table 1 full-benchmark result",
+          "model": "Gemini 3.1 Pro",
+          "base_vlm_pct": 52.3,
+          "split_tool_pipeline_pct": 67.8,
+          "scope": "full-benchmark Table 1"
+        },
+        {
+          "benchmark": "STI-Bench",
+          "arm": "Table 3 dynamic-video result",
+          "model": "Gemini 3.1 Pro",
+          "base_vlm_pct": 48.5,
+          "split_tool_pipeline_pct": 51.2,
+          "scope": "dynamic video full comparison"
+        },
+        {
+          "benchmark": "ReSTI",
+          "arm": "Table 3 dynamic-video result",
+          "model": "Gemini 3.1 Pro",
+          "base_vlm_pct": 40.7,
+          "split_tool_pipeline_pct": 57,
+          "scope": "dynamic video full comparison"
+        },
+        {
+          "benchmark": "OSI-Bench",
+          "arm": "Table 3 dynamic-video result",
+          "model": "Gemini 3.1 Pro",
+          "base_vlm_pct": 35.2,
+          "split_tool_pipeline_pct": 40.8,
+          "scope": "dynamic video full comparison"
+        },
+        {
+          "benchmark": "DSI-Bench",
+          "arm": "Table 3 dynamic-video result",
+          "model": "Gemini 3.1 Pro",
+          "base_vlm_pct": 50.2,
+          "split_tool_pipeline_pct": 77.2,
+          "scope": "dynamic video full comparison"
+        },
+        {
+          "benchmark": "SPLIT efficiency",
+          "model": "Gemini 3.1 Pro",
+          "metric": "mean accuracy over analysis subsets",
+          "value_pct": 75.9,
+          "scope": "Table 4 analysis-subset mean; not Table 1 full-benchmark"
+        },
+        {
+          "benchmark": "SPLIT efficiency",
+          "model": "Gemini 3.1 Pro",
+          "metric": "median time per question",
+          "value_seconds": 20.2,
+          "scope": "Table 4"
+        },
+        {
+          "benchmark": "SPLIT efficiency",
+          "model": "Gemini 3.1 Pro",
+          "metric": "median generated tokens per question",
+          "value_tokens": 1379,
+          "scope": "Table 4"
+        },
+        {
+          "benchmark": "SPLIT efficiency",
+          "model": "Gemini 3.1 Pro",
+          "metric": "median estimated cost per question",
+          "value_usd": 0.0911,
+          "scope": "Table 4, including model API + H100-time reconstruction/SAM3 boundary"
         }
       ],
-      "comparability_warning": "Table 1 full-benchmark results and Table 2 matched analysis-subset results are distinct. Table 1 SPLIT + GT is not a matched full-benchmark score; use Table 2 for within-subset GT diagnostics. Do not combine or pool rows across these scopes."
+      "comparability_warning": "Keep static full-benchmark Table 1, matched analysis-subset Table 2 with GT, dynamic-video Table 3 and analysis-subset efficiency Table 4 distinct. Do not pool their denominators or score them as one benchmark.",
+      "methodology_limits": [
+        "Table 1 reports full-benchmark scores for VSIBench/VSTIBench/ReVSI/MMSI; its SPLIT+GT row is run on Table 2 analysis subsets, not full benchmark.",
+        "Table 2 is a matched model comparison on the three analysis subsets; never pool Table 2 oracles into Table 1 leaderboard rows.",
+        "Table 3 is a distinct dynamic-video family (STI-Bench, ReSTI, OSI-Bench, DSI-Bench), so it must remain a separate task-family slice.",
+        "Table 4 reports median accuracy/time/tokens/cost on analysis subsets, not per-task full benchmark resource measurements.",
+        "SPLIT's reported cost boundary includes API token prices and H100-time for 3D reconstruction and SAM3; do not omit perception tool costs in a Luminous comparison."
+      ]
     },
     {
       "name": "OVO-S-Bench: A Hierarchical Benchmark for Streaming Spatial Intelligence in Multimodal LLMs",
@@ -331,7 +406,7 @@
           "index": "Spatial Intelligence Index v2",
           "view": "Text only",
           "model": "GPT-6.1 Sol (medium)",
-          "score_pct": 86,
+          "score_pct": 86.4,
           "scope": "no-tool intelligence index; distinct from Agent Index"
         }
       ],
@@ -339,7 +414,9 @@
         "The Agent Index uses one attempt per task; pass@1 and code checking for numeric/data/geometry outputs, with an AI judge for maps and trace review.",
         "The methodology reports about 2.2 points of task-selection uncertainty for the top index and about 3.3 points pairwise; repeated-run variance is not included.",
         "167 tasks were excluded before execution and 124 tasks were removed after audit confirmed the tasks were broken rather than merely difficult.",
-        "The scored task matrix has no SAR index task; the Sol-Atlas scorecard separately tracks point-cloud, STAC, desktop-GIS and malformed-CRS workflow gaps."
+        "The scored task matrix has no SAR index task; the Sol-Atlas scorecard separately tracks point-cloud, STAC, desktop-GIS and malformed-CRS workflow gaps.",
+        "The Agent Index text-only view covers 488 scored tasks from Earth-Bench V2 (117), GeoBenchX (150) and GS-QA2 (221); Text+vision adds 81 Vision-agent tasks (569 total).",
+        "The methodology states all failures count in cost/time and code checks are used for numeric/data/geometry outputs; map/trace outputs receive AI judging."
       ],
       "comparability_warning": "Keep Agent Index and Intelligence Index separate. The former ranks model+harness tool use; the latter is a no-tool weighted model index. Do not compare either composite with ROAM, ActSpace, OVO-S, SPLIT, SLAM or physical robotics scores."
     },
@@ -921,24 +998,33 @@
     },
     {
       "id": "SPLIT-METRIC-001",
-      "benchmark": "VSIBench / VSTIBench / ReVSI",
-      "metric": "matched full-benchmark accuracy",
+      "benchmark": "SPLIT matched static and dynamic video benchmark families",
+      "metric": "task-wise accuracy on the same official benchmark protocols",
       "current_anchor_pct_by_task": {
         "VSIBench": 67.9,
         "VSTIBench": 79,
-        "ReVSI": 72.1
+        "ReVSI": 72.1,
+        "MMSI-Bench": 67.8,
+        "STI-Bench": 51.2,
+        "ReSTI": 57,
+        "OSI-Bench": 40.8,
+        "DSI-Bench": 77.2
       },
       "target_gain_percentage_points": 3,
       "conditions": [
         "same base model/backbone and version",
         "same sensor modalities, image resolution and evidence availability",
         "same task and evaluation subsets",
-        "measured end-to-end latency, token and tool-compute budgets"
+        "measured end-to-end latency, token and tool-compute budgets",
+        "include separate dynamic-video task family rows (STI, ReSTI, OSI, DSI) without pooling them with static scene benchmarks"
       ],
       "safeguards": [
-        "do not compare Table 1 full-benchmark rows with Table 2 analysis-subset rows",
-        "SPLIT+GT remains diagnostic only, never a candidate score",
-        "prefer Pareto improvements; accuracy gain must not be purchased with unreported cost"
+        "keep Table 1 static benchmarks and Table 3 dynamic-video benchmarks in separate rows and denominators",
+        "do not compare Table 1 full-benchmark rows with Table 2 matched analysis-subset rows",
+        "SPLIT+GT remains diagnostic only and never a candidate score",
+        "use same base model/backbone, video modality, sampled frames, geometry ground truth availability and scoring protocol",
+        "no average may hide regression in any individual task family",
+        "report all-in time, output tokens, API spend and perception-tool compute"
       ],
       "status": "prospective_only"
     },
@@ -1020,20 +1106,22 @@
       "id": "AXIS-INTEL-001",
       "benchmark": "Axis Spatial Intelligence Index v2 (Text only)",
       "metric": "matched public intelligence-index score",
-      "current_anchor_pct": 89,
-      "current_anchor_model": "Claude Opus 5.5 (xhigh)",
+      "current_anchor_pct": 88.7,
+      "current_anchor_model": "Claude Opus 5.5 (xhigh), Spatial Intelligence Index v2 Text only",
       "target_pct": 94,
-      "target_delta_percentage_points": 5,
+      "target_delta_percentage_points": 5.3,
       "conditions": [
         "reproduce exact v2 version, task set, group weights and no-tool one-call protocol",
         "same model/harness configuration and reasoning level",
-        "report all four component groups, not only the composite"
+        "report all four component groups, not only the composite",
+        "reproduce published one-call/no-tool Text-only v2 index; do not use agent tools in this leaderboard arm"
       ],
       "safeguards": [
         "task-selection uncertainty for the top score is approximately 2.2 points and pairwise difference uncertainty approximately 3.3 points before run variance",
         "require repeated runs and confidence intervals; do not claim superiority from a sub-noise point improvement",
         "do not mix this no-tool index with the Spatial Agent Index",
-        "report group-level and modality-specific results alongside the composite"
+        "report group-level and modality-specific results alongside the composite",
+        "the latest exact text-only score is 88.7, not the rounded 89; preserve 86.4 for GPT-6.1 Sol rather than rounding away the margin"
       ],
       "status": "prospective_only"
     },
@@ -1062,6 +1150,41 @@
         "target OOD macro average >=45.0 across the same six OOD benchmarks, not merely in-domain accuracy",
         "no L1 static or L2 regression greater than 1 percentage point when targeting L3 gains",
         "no physics, dynamics, friction, collision, deformation or robot manipulation claim from geometric transforms"
+      ],
+      "status": "prospective_only"
+    },
+    {
+      "id": "SPLIT-EFFICIENCY-001",
+      "benchmark": "SPLIT Table 4 matched analysis-subset efficiency",
+      "metric": "quality/resource Pareto comparison",
+      "current_anchor_pct": 75.9,
+      "current_anchor_model": "SPLIT + Gemini 3.1 Pro",
+      "target_pct": 75.9,
+      "target_delta_percentage_points": 0,
+      "secondary_target": {
+        "metric": "median per-question resource envelope",
+        "current": {
+          "time_seconds": 20.2,
+          "generated_tokens": 1379,
+          "cost_usd": 0.0911
+        },
+        "target": {
+          "time_seconds_max": 16.2,
+          "generated_tokens_max": 1103,
+          "cost_usd_max": 0.0729
+        }
+      },
+      "conditions": [
+        "same three Table 2 analysis subsets and evaluator",
+        "same Gemini 3.1 Pro planner or a paired same-model comparison",
+        "cost boundary includes API use plus reconstruction/segmentation GPU time",
+        "report accuracy, latency, tokens and cost as separate Pareto dimensions"
+      ],
+      "safeguards": [
+        "Table 4 values are analysis-subset medians and cannot be compared with Table 1 full benchmark",
+        "do not omit sensor/perception model inference, preprocessing, GPU memory or retry costs",
+        "accuracy must remain non-inferior at a preregistered margin while reducing measured all-in cost by at least 20%",
+        "report task-level latency tails and tool failure rates, not only medians"
       ],
       "status": "prospective_only"
     }
