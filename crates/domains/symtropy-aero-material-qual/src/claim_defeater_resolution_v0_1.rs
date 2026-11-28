@@ -11,6 +11,12 @@ use super::claim_obligation_profile_v0_1::{
     derive_claim_obligation_profile_v0_1, DerivedClaimObligationProfileV0_1,
     RegisteredClaimRequirementProfileV0_1,
 };
+use super::claim_obligation_evidence_binding_v0_1::{
+    bind_claim_obligation_evidence_v0_1, ClaimObligationEvidenceBindingDispositionV0_1,
+    ClaimObligationEvidenceBindingInputV0_1, ClaimObligationEvidenceBindingAssessmentV0_1,
+    EvidenceBindingIntegrityStateV0_1, EvidenceProducerAuthorityStateV0_1,
+    EvidenceTemporalStateV0_1, EvidenceEffectivityStateV0_1,
+};
 use super::claim_specification_v0_1::ClaimSpecificationV0_1;
 use super::decision_context_v0_1::DecisionContextV0_1;
 use serde::{Deserialize, Serialize};
@@ -95,8 +101,9 @@ pub struct ClaimDefeaterResolutionReceiptV0_1 {
 pub struct ClaimDefeaterResolutionInputV0_1<'a> {
     pub schema: String,
     pub requirement_profile: RegisteredClaimRequirementProfileV0_1,
-    pub claim_specification: &'a ClaimSpecificationV0_1,
-    pub decision_context: &'a DecisionContextV0_1,
+    /// The complete raw/typed claim, owner cut and per-record receipt input.
+    /// Supporting evidence references are resolved only through this exact cut.
+    pub evidence_binding_input: &'a ClaimObligationEvidenceBindingInputV0_1<'a>,
     pub receipts: &'a [ClaimDefeaterResolutionReceiptV0_1],
 }
 
@@ -195,6 +202,86 @@ fn effective_at(from: u64, until: u64, cutoff: u64) -> bool {
     from < until && from <= cutoff && cutoff < until
 }
 
+fn supporting_evidence_reasons(
+    binding: &ClaimObligationEvidenceBindingAssessmentV0_1,
+    evidence_refs: &[String],
+) -> BTreeSet<String> {
+    let mut reasons = BTreeSet::new();
+    for evidence_ref in evidence_refs {
+        let record = binding
+            .evidence_class_obligations
+            .iter()
+            .flat_map(|obligation| obligation.evidence_records.iter())
+            .find(|record| record.evidence_ref == *evidence_ref);
+        let Some(record) = record else {
+            reasons.insert(
+                "CLAIM_DEFEATER_SUPPORT_EVIDENCE_NOT_IN_CLAIM_CUT".to_owned(),
+            );
+            continue;
+        };
+        if record.admission_state != "ADMITTED" {
+            reasons.insert("CLAIM_DEFEATER_SUPPORT_EVIDENCE_NOT_ADMITTED".to_owned());
+        }
+        match record.integrity_state {
+            EvidenceBindingIntegrityStateV0_1::Verified => {}
+            EvidenceBindingIntegrityStateV0_1::Unverified => {
+                reasons.insert("CLAIM_DEFEATER_SUPPORT_EVIDENCE_INTEGRITY_UNVERIFIED".to_owned());
+            }
+            EvidenceBindingIntegrityStateV0_1::Failed => {
+                reasons.insert("CLAIM_DEFEATER_SUPPORT_EVIDENCE_INTEGRITY_FAILED".to_owned());
+            }
+        }
+        match record.producer_authority_state {
+            EvidenceProducerAuthorityStateV0_1::Authorized => {}
+            EvidenceProducerAuthorityStateV0_1::Unknown => {
+                reasons.insert("CLAIM_DEFEATER_SUPPORT_EVIDENCE_AUTHORITY_UNKNOWN".to_owned());
+            }
+            EvidenceProducerAuthorityStateV0_1::Denied => {
+                reasons.insert("CLAIM_DEFEATER_SUPPORT_EVIDENCE_AUTHORITY_DENIED".to_owned());
+            }
+        }
+        match record.temporal_state {
+            EvidenceTemporalStateV0_1::KnownAtCutoff => {}
+            EvidenceTemporalStateV0_1::NotKnownAtCutoff => {
+                reasons.insert("CLAIM_DEFEATER_SUPPORT_EVIDENCE_NOT_KNOWN_AT_CUTOFF".to_owned());
+            }
+            EvidenceTemporalStateV0_1::Conflict => {
+                reasons.insert("CLAIM_DEFEATER_SUPPORT_EVIDENCE_TEMPORAL_CONFLICT".to_owned());
+            }
+            EvidenceTemporalStateV0_1::Invalid => {
+                reasons.insert("CLAIM_DEFEATER_SUPPORT_EVIDENCE_TEMPORAL_INVALID".to_owned());
+            }
+        }
+        match record.effectivity_state {
+            EvidenceEffectivityStateV0_1::CoversAcquisitionInterval => {}
+            EvidenceEffectivityStateV0_1::DoesNotCoverAcquisitionInterval => {
+                reasons.insert("CLAIM_DEFEATER_SUPPORT_EVIDENCE_DOES_NOT_COVER_INTERVAL".to_owned());
+            }
+            EvidenceEffectivityStateV0_1::InvalidInterval => {
+                reasons.insert("CLAIM_DEFEATER_SUPPORT_EVIDENCE_EFFECTIVITY_INVALID".to_owned());
+            }
+        }
+        for source_reason in &record.reason_codes {
+            if source_reason.contains("FAILED")
+                || source_reason.contains("DENIED")
+                || source_reason.contains("REVOKED")
+                || source_reason.contains("WITHDRAWN")
+            {
+                reasons.insert("CLAIM_DEFEATER_SUPPORT_EVIDENCE_SOURCE_REJECTED".to_owned());
+            } else if source_reason.contains("UNVERIFIED")
+                || source_reason.contains("NOT_KNOWN")
+                || source_reason.contains("UNKNOWN")
+                || source_reason.contains("CONFLICT")
+            {
+                reasons.insert("CLAIM_DEFEATER_SUPPORT_EVIDENCE_SOURCE_UNVERIFIED".to_owned());
+            } else {
+                reasons.insert("CLAIM_DEFEATER_SUPPORT_EVIDENCE_SOURCE_HAS_OPEN_BLOCKERS".to_owned());
+            }
+        }
+    }
+    reasons
+}
+
 fn defeater_specs(
     spec: &ClaimSpecificationV0_1,
     profile: &DerivedClaimObligationProfileV0_1,
@@ -282,8 +369,8 @@ fn invalid_assessment(
 ) -> ClaimDefeaterResolutionAssessmentV0_1 {
     ClaimDefeaterResolutionAssessmentV0_1 {
         disposition: DefeaterBindingDispositionV0_1::InvalidInput,
-        claim_id: input.claim_specification.claim_id.clone(),
-        configuration_ref: input.claim_specification.configuration_ref.clone(),
+        claim_id: input.evidence_binding_input.claim_specification.claim_id.clone(),
+        configuration_ref: input.evidence_binding_input.claim_specification.configuration_ref.clone(),
         decision_context_sha256: String::new(),
         claim_specification_semantic_sha256: String::new(),
         obligation_profile_sha256: String::new(),
@@ -305,11 +392,13 @@ fn invalid_assessment(
 pub fn bind_claim_defeater_resolutions_v0_1(
     input: ClaimDefeaterResolutionInputV0_1<'_>,
 ) -> ClaimDefeaterResolutionAssessmentV0_1 {
-    let spec = input.claim_specification;
-    let context = input.decision_context;
+    let evidence_input = input.evidence_binding_input;
+    let spec = evidence_input.claim_specification;
+    let context = evidence_input.decision_context;
     if input.schema != CLAIM_DEFEATER_RESOLUTION_SCHEMA_V0_1
         || input.requirement_profile
             != RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1
+        || evidence_input.requirement_profile != input.requirement_profile
         || context.claim_id != spec.claim_id
         || context.subject_ref != spec.subject_ref
         || context.configuration_ref != spec.configuration_ref
@@ -325,6 +414,12 @@ pub fn bind_claim_defeater_resolutions_v0_1(
         Ok(value) => value,
         Err(_) => return invalid_assessment(&input, "CLAIM_DEFEATER_DECISION_CONTEXT_INVALID"),
     };
+    let evidence_binding = bind_claim_obligation_evidence_v0_1(evidence_input.clone());
+    if evidence_binding.claim_specification_semantic_sha256 != semantic_sha
+        || evidence_binding.decision_context_sha256 != context_sha
+    {
+        return invalid_assessment(&input, "CLAIM_DEFEATER_UPSTREAM_EVIDENCE_BINDING_SCOPE_MISMATCH");
+    }
     let profile = derive_claim_obligation_profile_v0_1(spec, input.requirement_profile);
     let Some(profile) = profile.profile else {
         return invalid_assessment(&input, "CLAIM_DEFEATER_OBLIGATION_PROFILE_NOT_DERIVED");
@@ -400,6 +495,12 @@ pub fn bind_claim_defeater_resolutions_v0_1(
                 reasons.insert("CLAIM_DEFEATER_RATIONALE_DIGEST_INVALID".to_owned());
             }
         }
+        if receipt.state == DefeaterResolutionStateV0_1::ResolvedWithEvidence {
+            reasons.extend(supporting_evidence_reasons(
+                &evidence_binding,
+                &receipt.supporting_evidence_refs,
+            ));
+        }
         match receipt.state {
             DefeaterResolutionStateV0_1::Open => {}
             DefeaterResolutionStateV0_1::ResolvedWithEvidence => {
@@ -439,10 +540,17 @@ pub fn bind_claim_defeater_resolutions_v0_1(
                 || reason.contains("WITHOUT_SUPPORTING")
                 || reason.contains("JUSTIFICATION_MISSING")
                 || reason.contains("VERIFICATION_FAILED")
+                || reason.contains("NOT_IN_CLAIM_CUT")
+                || reason.contains("INTEGRITY_FAILED")
+                || reason.contains("AUTHORITY_DENIED")
+                || reason.contains("SOURCE_REJECTED")
         });
         let unverified = reasons.iter().any(|reason| {
             reason.contains("UNVERIFIED")
                 || reason.contains("NOT_KNOWN_OR_EFFECTIVE")
+                || reason.contains("NOT_KNOWN_AT_CUTOFF")
+                || reason.contains("AUTHORITY_UNKNOWN")
+                || reason.contains("TEMPORAL_CONFLICT")
         });
         if rejected {
             has_rejected = true;
@@ -450,7 +558,17 @@ pub fn bind_claim_defeater_resolutions_v0_1(
         if unverified {
             has_unverified = true;
         }
-        if receipt.state == DefeaterResolutionStateV0_1::Open || rejected || unverified {
+        let support_incomplete = reasons.iter().any(|reason| {
+            reason.contains("NOT_ADMITTED")
+                || reason.contains("DOES_NOT_COVER_INTERVAL")
+                || reason.contains("SOURCE_HAS_OPEN_BLOCKERS")
+                || reason.contains("EFFECTIVITY_INVALID")
+        });
+        if receipt.state == DefeaterResolutionStateV0_1::Open
+            || rejected
+            || unverified
+            || support_incomplete
+        {
             open_ids.push(obligation_id.clone());
         }
         output.push(BoundClaimDefeaterV0_1 {
@@ -504,7 +622,11 @@ pub fn bind_claim_defeater_resolutions_v0_1(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::claim_obligation_evidence_binding_v0_1::tests::build_case;
+    use crate::claim_obligation_evidence_binding_v0_1::{
+        tests::build_case,
+        ClaimObligationEvidenceBindingInputV0_1,
+        CLAIM_OBLIGATION_EVIDENCE_BINDING_SCHEMA_V0_1,
+    };
 
     fn receipts_for_case(
         spec: &ClaimSpecificationV0_1,
@@ -525,7 +647,7 @@ mod tests {
             .enumerate()
             .map(|(index, ((obligation_id, source_ref, kind, statement_sha), state))| {
                 let evidence_refs = if *state == DefeaterResolutionStateV0_1::ResolvedWithEvidence {
-                    vec![format!("evidence:defeater-support-{index}")]
+                    vec!["evidence:evidence-class-material-characterization".to_owned()]
                 } else {
                     Vec::new()
                 };
@@ -571,12 +693,34 @@ mod tests {
     fn evaluate_case(
         receipts: &[ClaimDefeaterResolutionReceiptV0_1],
     ) -> ClaimDefeaterResolutionAssessmentV0_1 {
-        let (_, spec, context, ..) = build_case();
+        let (
+            raw,
+            spec,
+            context,
+            owner_cut,
+            admissions,
+            mapping_entries,
+            mapping_receipt,
+            source_receipts,
+        ) = build_case();
+        let raw_sha = sha256_hex(&raw);
+        let evidence_input = ClaimObligationEvidenceBindingInputV0_1 {
+            schema: CLAIM_OBLIGATION_EVIDENCE_BINDING_SCHEMA_V0_1.to_owned(),
+            raw_claim_specification_payload: &raw,
+            expected_raw_claim_specification_sha256: &raw_sha,
+            claim_specification: &spec,
+            decision_context: &context,
+            requirement_profile: RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
+            owner_evidence_cut: &owner_cut,
+            required_evidence_admissions: &admissions,
+            mapping_entries: &mapping_entries,
+            mapping_receipt: Some(&mapping_receipt),
+            source_receipts: &source_receipts,
+        };
         bind_claim_defeater_resolutions_v0_1(ClaimDefeaterResolutionInputV0_1 {
             schema: CLAIM_DEFEATER_RESOLUTION_SCHEMA_V0_1.to_owned(),
             requirement_profile: RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
-            claim_specification: &spec,
-            decision_context: &context,
+            evidence_binding_input: &evidence_input,
             receipts,
         })
     }
