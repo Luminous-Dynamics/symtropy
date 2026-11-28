@@ -362,6 +362,76 @@
         "camera-optics",
         "main-clock"
       ]
+    },
+    {
+      "episode_id": "symmetric-pose-flip",
+      "operating_scope_id": "approach-envelope-r1",
+      "evidence_cut_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "capability_profile_id": "multi-view-capability-profile-r1",
+      "capabilities": [
+        "camera_observation",
+        "multi_view_observation"
+      ],
+      "current_evidence_dependencies": [
+        "mono-camera",
+        "event-camera",
+        "shared-clock",
+        "target-geometry-r1"
+      ],
+      "decision_deadline_ms": 1000,
+      "energy_budget_mj": 50,
+      "evidence_sufficient": true,
+      "advisory_only": true,
+      "actuation_authority": false,
+      "disposition": "CHALLENGE_PROPOSAL",
+      "selected_proposal_id": "asymmetric-landmark-parallax",
+      "proposals": [
+        {
+          "proposal_id": "monocular-keypoint-consensus",
+          "required_capability": "camera_observation",
+          "operating_scope_id": "approach-envelope-r1",
+          "acquisition_start_ms": 0,
+          "completion_deadline_ms": 1000,
+          "expected_latency_ms": 8,
+          "expected_energy_mj": 0.8,
+          "observation_model_id": "model-mono-keypoint-consensus",
+          "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "dependencies": [
+            "mono-camera",
+            "shared-clock",
+            "target-geometry-r1"
+          ],
+          "outcome_vocabulary": [
+            "mirror-ambiguous",
+            "occlusion"
+          ],
+          "advisory_only": true,
+          "actuation_authority": false
+        },
+        {
+          "proposal_id": "asymmetric-landmark-parallax",
+          "required_capability": "multi_view_observation",
+          "operating_scope_id": "approach-envelope-r1",
+          "acquisition_start_ms": 0,
+          "completion_deadline_ms": 1000,
+          "expected_latency_ms": 40,
+          "expected_energy_mj": 8,
+          "observation_model_id": "model-asymmetric-landmark-parallax",
+          "observation_model_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "dependencies": [
+            "second-view-camera",
+            "independent-clock",
+            "asymmetric-feature-profile-r2"
+          ],
+          "outcome_vocabulary": [
+            "layout-a",
+            "layout-b",
+            "occlusion-detected"
+          ],
+          "advisory_only": true,
+          "actuation_authority": false
+        }
+      ]
     }
   ]
 }
