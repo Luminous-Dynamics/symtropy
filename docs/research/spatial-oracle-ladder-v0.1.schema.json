@@ -1,0 +1,245 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/main/docs/research/spatial-oracle-ladder-v0.1.schema.json",
+  "title": "Spatial Oracle Ladder v0.1 metadata contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "benchmark_id",
+    "issue",
+    "status",
+    "official_spatial_benchmark_score",
+    "research_basis",
+    "axes",
+    "factorial",
+    "fixed_within_episode_identity_fields",
+    "execution_lanes",
+    "candidate_visibility_contract",
+    "scorecard",
+    "negative_controls",
+    "rights_and_custody",
+    "evaluation_state",
+    "claim_ceiling"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "benchmark_id": {
+      "const": "spatial-oracle-ladder-v0.1"
+    },
+    "issue": {
+      "const": 7977
+    },
+    "status": {
+      "const": "proposed_metadata_only"
+    },
+    "official_spatial_benchmark_score": {
+      "const": false
+    },
+    "design_claim": {
+      "type": "string",
+      "minLength": 20
+    },
+    "research_basis": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object"
+      }
+    },
+    "axes": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "native_side",
+          "oracle_side",
+          "oracle_scope",
+          "oracle_forbidden"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "P",
+              "F",
+              "A",
+              "M"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "native_side": {
+            "type": "string"
+          },
+          "oracle_side": {
+            "type": "string"
+          },
+          "oracle_scope": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "oracle_forbidden": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "factorial": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "axis_order",
+        "condition_count",
+        "conditions"
+      ],
+      "properties": {
+        "axis_order": {
+          "const": [
+            "P",
+            "F",
+            "A",
+            "M"
+          ]
+        },
+        "condition_count": {
+          "const": 16
+        },
+        "conditions": {
+          "type": "array",
+          "minItems": 16,
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "condition_id",
+              "factorial_code",
+              "levels",
+              "candidate_leaderboard_eligible",
+              "oracle_diagnostic_only",
+              "fixture_binding_status",
+              "oracle_axes"
+            ],
+            "properties": {
+              "condition_id": {
+                "type": "string",
+                "pattern": "^SOL001-P[01]F[01]A[01]M[01]$"
+              },
+              "factorial_code": {
+                "type": "string",
+                "pattern": "^[01]{4}$"
+              },
+              "levels": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "P",
+                  "F",
+                  "A",
+                  "M"
+                ],
+                "properties": {
+                  "P": {
+                    "enum": [
+                      0,
+                      1
+                    ]
+                  },
+                  "F": {
+                    "enum": [
+                      0,
+                      1
+                    ]
+                  },
+                  "A": {
+                    "enum": [
+                      0,
+                      1
+                    ]
+                  },
+                  "M": {
+                    "enum": [
+                      0,
+                      1
+                    ]
+                  }
+                }
+              },
+              "candidate_leaderboard_eligible": {
+                "type": "boolean"
+              },
+              "oracle_diagnostic_only": {
+                "type": "boolean"
+              },
+              "fixture_binding_status": {
+                "const": "unbound_until_M1"
+              },
+              "oracle_axes": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "P",
+                    "F",
+                    "A",
+                    "M"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "fixed_within_episode_identity_fields": {
+      "type": "array",
+      "minItems": 8,
+      "items": {
+        "type": "string"
+      }
+    },
+    "execution_lanes": {
+      "type": "object"
+    },
+    "candidate_visibility_contract": {
+      "type": "object"
+    },
+    "scorecard": {
+      "type": "object"
+    },
+    "negative_controls": {
+      "type": "array",
+      "minItems": 8,
+      "items": {
+        "type": "string"
+      }
+    },
+    "rights_and_custody": {
+      "type": "object"
+    },
+    "evaluation_state": {
+      "type": "object"
+    },
+    "claim_ceiling": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
