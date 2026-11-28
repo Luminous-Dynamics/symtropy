@@ -16,7 +16,8 @@
     "worked_routes",
     "source",
     "required_reproduction_checks",
-    "claim_ceiling"
+    "claim_ceiling",
+    "disclosed_arithmetic_audit"
   ],
   "properties": {
     "schema_version": {
@@ -278,6 +279,57 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 512
+    },
+    "disclosed_arithmetic_audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total_distance_over_horizon_km",
+        "energy_fuel_cost_difference_zar_per_km",
+        "implied_energy_fuel_cost_savings_zar",
+        "electric_purchase_price_premium_zar",
+        "electric_scheduled_maintenance_savings_zar_over_horizon",
+        "simplified_net_savings_from_disclosed_components_zar",
+        "advertised_five_year_tco_savings_zar",
+        "unreconciled_difference_zar",
+        "reconciliation_status",
+        "method_note"
+      ],
+      "properties": {
+        "total_distance_over_horizon_km": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "energy_fuel_cost_difference_zar_per_km": {
+          "type": "number"
+        },
+        "implied_energy_fuel_cost_savings_zar": {
+          "type": "number"
+        },
+        "electric_purchase_price_premium_zar": {
+          "type": "number"
+        },
+        "electric_scheduled_maintenance_savings_zar_over_horizon": {
+          "type": "number"
+        },
+        "simplified_net_savings_from_disclosed_components_zar": {
+          "type": "number"
+        },
+        "advertised_five_year_tco_savings_zar": {
+          "type": "number"
+        },
+        "unreconciled_difference_zar": {
+          "type": "number"
+        },
+        "reconciliation_status": {
+          "const": "not_reconciled_from_publicly_disclosed_components"
+        },
+        "method_note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        }
+      }
     }
   }
 }
