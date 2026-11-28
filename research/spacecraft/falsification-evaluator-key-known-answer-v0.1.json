@@ -234,6 +234,53 @@
           "main-clock"
         ]
       }
+    },
+    {
+      "episode_id": "symmetric-pose-flip",
+      "hypotheses": [
+        {
+          "hypothesis_id": "nominal_pose",
+          "downstream_disposition": "continue"
+        },
+        {
+          "hypothesis_id": "symmetric_flip",
+          "downstream_disposition": "hold"
+        },
+        {
+          "hypothesis_id": "partial_occlusion",
+          "downstream_disposition": "degraded"
+        }
+      ],
+      "current_evidence_dependencies": [
+        "mono-camera",
+        "event-camera",
+        "shared-clock",
+        "target-geometry-r1"
+      ],
+      "proposal_dependencies": {
+        "monocular-keypoint-consensus": [
+          "mono-camera",
+          "shared-clock",
+          "target-geometry-r1"
+        ],
+        "asymmetric-landmark-parallax": [
+          "second-view-camera",
+          "independent-clock",
+          "asymmetric-feature-profile-r2"
+        ]
+      },
+      "proposal_outcomes": {
+        "monocular-keypoint-consensus": {
+          "nominal_pose": "mirror-ambiguous",
+          "symmetric_flip": "mirror-ambiguous",
+          "partial_occlusion": "occlusion"
+        },
+        "asymmetric-landmark-parallax": {
+          "nominal_pose": "layout-a",
+          "symmetric_flip": "layout-b",
+          "partial_occlusion": "occlusion-detected"
+        }
+      }
     }
   ]
 }
