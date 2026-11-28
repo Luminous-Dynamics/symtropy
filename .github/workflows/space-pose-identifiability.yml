@@ -1,0 +1,53 @@
+name: Spacecraft global pose identifiability evaluator
+
+on:
+  pull_request:
+    paths:
+      - "tools/space-pose-identifiability-bench/**"
+      - "schemas/spacecraft/pose-identifiability-*.schema.json"
+      - "research/spacecraft/pose-identifiability-*-known-answer-v0.1.json"
+      - "scripts/space-pose-identifiability-challenger.py"
+      - "research/spacecraft/global-pose-identifiability-v0.1.md"
+      - ".github/workflows/space-pose-identifiability.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "tools/space-pose-identifiability-bench/**"
+      - "schemas/spacecraft/pose-identifiability-*.schema.json"
+      - "research/spacecraft/pose-identifiability-*-known-answer-v0.1.json"
+      - "scripts/space-pose-identifiability-challenger.py"
+      - "research/spacecraft/global-pose-identifiability-v0.1.md"
+      - ".github/workflows/space-pose-identifiability.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  global-identifiability:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@1.96.0
+        with:
+          components: rustfmt, clippy
+      - name: Format
+        run: cargo fmt --manifest-path tools/space-pose-identifiability-bench/Cargo.toml -- --check
+      - name: Unit tests
+        run: cargo test --manifest-path tools/space-pose-identifiability-bench/Cargo.toml
+      - name: Strict Clippy
+        run: cargo clippy --manifest-path tools/space-pose-identifiability-bench/Cargo.toml --all-targets -- -D warnings
+      - name: Rust global ambiguity receipt
+        run: |
+          cargo run --quiet --manifest-path tools/space-pose-identifiability-bench/Cargo.toml -- \
+            --candidate research/spacecraft/pose-identifiability-candidate-known-answer-v0.1.json \
+            --evaluator research/spacecraft/pose-identifiability-evaluator-key-known-answer-v0.1.json > /tmp/global-identifiability-rust.json
+      - name: Independent Python challenger
+        run: |
+          python3 scripts/space-pose-identifiability-challenger.py \
+            --candidate research/spacecraft/pose-identifiability-candidate-known-answer-v0.1.json \
+            --evaluator research/spacecraft/pose-identifiability-evaluator-key-known-answer-v0.1.json > /tmp/global-identifiability-python.json
+      - name: Challenger parity
+        run: diff -u /tmp/global-identifiability-rust.json /tmp/global-identifiability-python.json
