@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/schemas/safrb/mobility-candidate-archive-v0.1.schema.json",
+  "title": "SAFRB Verified Physical Mobility Candidate Archive v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "instance_sha256",
+    "entries",
+    "claim_ceiling"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "safrb-mobility-candidate-archive-v0.1"
+    },
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "instance_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "$ref": "https://luminousdynamics.io/schemas/safrb/mobility-candidate-receipt-v0.1.schema.json"
+      }
+    },
+    "claim_ceiling": {
+      "const": "Independent replay of a feasible plan against the exact supplied bounded synthetic physical-mobility model only. This does not authenticate source evidence, actor identity, knowledge eligibility, authority, legal access, physical route truth, scenario completeness, dispatch permission, or delivered field service."
+    }
+  }
+}
