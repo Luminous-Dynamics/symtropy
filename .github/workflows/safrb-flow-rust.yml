@@ -25,6 +25,7 @@ on:
       - research/safrb-temporal-semantics-v0
       - research/safrb-beneficiary-floor-feasibility-v0
       - research/safrb-capacity-admission-v0
+      - research/safrb-capacity-mobility-v0
     paths:
       - "Cargo.toml"
       - "Cargo.lock"
