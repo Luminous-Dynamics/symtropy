@@ -247,7 +247,7 @@ Frozen tests exercise temporal capacity changes, shared corridor aliases, one lo
 
 The `mobility_candidate_archive` module admits only plans that pass the existing independent `verify_mobility_report` replay against the exact supplied mobility instance. It emits a content-addressed `physical_model_verified` receipt binding the instance, plan, deterministic Serde JSON report serialization and verifier profile.
 
-The append-only archive is idempotent for an exact receipt and refuses a different report for an already archived plan. A failed candidate cannot overwrite or extend the archive. Changing the physical input makes the archive stale for the new input; historical receipts remain available and can still be replayed against the original input.
+The monotone archive API exposes admission but no update/removal operation: it is idempotent for an exact receipt and refuses a different report for an already archived plan. A failed candidate cannot overwrite or extend the archive. Changing the physical input makes the archive stale for the new input; historical receipts remain available and can still be replayed against the original input.
 
 This is deliberately a **physical-model-only** qualification layer. It does not qualify evidence authenticity, actor-specific knowledge, current authority, legal access, source independence, field conditions, dispatch authorization or delivered beneficiary service. Those obligations remain separate and must compose later through #7919/#7921 and the portable capsule contract in #7812.
 
