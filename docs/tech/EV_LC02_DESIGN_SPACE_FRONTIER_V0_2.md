@@ -1,4 +1,4 @@
-> **Superseded:** v0.2 introduced candidate-relative and fixed-absolute mission payload modes. The current evaluator has moved to v0.3, adding candidate-specific segment cargo loading maps and exact integer point-load allocation. See [EV_LC02_DESIGN_SPACE_FRONTIER_V0_3.md](EV_LC02_DESIGN_SPACE_FRONTIER_V0_3.md) and [ev-design-space-v0.3.schema.json](../../schemas/ev-design-space-v0.3.schema.json).
+> **Superseded:** v0.3 adds candidate-specific cargo-bay intervals, per-segment cargo placements, exact integer largest-remainder allocation and distribution digests, while retaining v0.2 legacy single-centroid input compatibility. See [EV_LC02_DESIGN_SPACE_FRONTIER_V0_3.md](EV_LC02_DESIGN_SPACE_FRONTIER_V0_3.md) and [ev-design-space-v0.3.schema.json](../../schemas/ev-design-space-v0.3.schema.json).
 
 # LC-02 design-space frontier v0.2
 
