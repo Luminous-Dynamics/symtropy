@@ -253,8 +253,8 @@ if not scorecard.get("dimensions") or "paired_P_F_A_M_main_effects_and_interacti
     fail("scorecard must retain component effects and interactions")
 
 targets = data.get("competitive_targets", [])
-if len(targets) != 10:
-    fail("expected ten separate, prospective competitive target families")
+if len(targets) != 11:
+    fail("expected eleven separate, prospective competitive target families")
 target_ids = [target.get("id") for target in targets]
 if len(set(target_ids)) != 8:
     fail("competitive target IDs must be unique")
@@ -269,6 +269,13 @@ if not actspace_target or "selective risk at equal coverage must improve over st
 roam_target = next((t for t in targets if t.get("id") == "ROAM-STRICT-001"), None)
 if not roam_target or "corroboration coverage must not fall to game the conditional error" not in roam_target["safeguards"]:
     fail("ROAM conditional error target must protect corroboration coverage")
+split_efficiency = next((t for t in targets if t.get("id") == "SPLIT-EFFICIENCY-001"), None)
+if not split_efficiency or split_efficiency.get("current_anchor_pct") != 75.9:
+    fail("SPLIT efficiency comparator must bind the reported matched-analysis accuracy")
+if split_efficiency.get("secondary_target", {}).get("target", {}).get("cost_usd_max") > 0.0729:
+    fail("SPLIT cost target must not exceed the declared 20% reduction envelope")
+if not any("all-in cost" in s for s in split_efficiency.get("safeguards", [])):
+    fail("SPLIT efficiency must include all-in tool cost")
 spacecast_target = next((t for t in targets if t.get("id") == "SPACECAST-PRED-001"), None)
 if not spacecast_target or spacecast_target.get("current_anchor_pct") != 65.7 or spacecast_target.get("target_pct") != 70.0:
     fail("SpaceCast target must bind the fine-tuned in-domain baseline and a distinct prospective target")
@@ -281,7 +288,7 @@ axis_target = next((t for t in targets if t.get("id") == "AXIS-GEO-001"), None)
 intel_target = next((t for t in targets if t.get("id") == "AXIS-INTEL-001"), None)
 if not axis_target or axis_target.get("current_anchor_pct") != 86 or axis_target.get("target_pct") != 91 or not any("3.3 points" in s for s in axis_target["safeguards"]):
     fail("Axis Agent Index comparison must use the current 86 anchor and a target beyond task-sampling noise")
-if not intel_target or intel_target.get("current_anchor_pct") != 89 or intel_target.get("target_pct") != 94 or not any("3.3 points" in s for s in intel_target["safeguards"]):
+if not intel_target or intel_target.get("current_anchor_pct") != 88.7 or intel_target.get("target_pct") != 94 or not any("3.3 points" in s for s in intel_target["safeguards"]):
     fail("Axis Intelligence Index must remain distinct and account for pairwise noise")
 
 rights = data.get("rights_and_custody", {})
