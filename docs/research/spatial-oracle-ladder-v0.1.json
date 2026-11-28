@@ -1,0 +1,509 @@
+{
+  "schema_version": "0.1.0",
+  "benchmark_id": "spatial-oracle-ladder-v0.1",
+  "issue": 7977,
+  "status": "proposed_metadata_only",
+  "official_spatial_benchmark_score": false,
+  "design_claim": "A matched component-substitution diagnostic for localizing spatial task failures. Oracle arms are evaluator-only and are not eligible for candidate rankings or deployment claims.",
+  "research_basis": [
+    {
+      "name": "SPLIT: Perception, Not Reasoning, Limits Video Spatial Understanding",
+      "url": "https://split-spatial.github.io/",
+      "evaluation_scope": "Same Gemini 3.1 Pro planner; tool-based metric 3D reconstruction and measurement.",
+      "reported_comparisons": [
+        {
+          "benchmark": "VSIBench",
+          "baseline_pct": 60.4,
+          "tool_pipeline_pct": 66.9,
+          "delta_percentage_points": 6.5,
+          "scope": "reported benchmark result"
+        },
+        {
+          "benchmark": "VSTIBench",
+          "baseline_pct": 57.7,
+          "tool_pipeline_pct": 78.3,
+          "delta_percentage_points": 20.6,
+          "scope": "reported benchmark result"
+        },
+        {
+          "benchmark": "ReVSI",
+          "baseline_pct": 63.8,
+          "tool_pipeline_pct": 71.5,
+          "delta_percentage_points": 7.7,
+          "scope": "reported benchmark result"
+        },
+        {
+          "benchmark": "VSTIBench",
+          "baseline_pct": 79.7,
+          "tool_pipeline_pct": 95.7,
+          "delta_percentage_points": 16,
+          "scope": "analysis subset; tool pipeline plus ground-truth measurements, diagnostic oracle"
+        }
+      ],
+      "comparability_warning": "Do not pool the VSTIBench analysis-subset oracle diagnostic with full-benchmark results or compare across benchmark protocols."
+    },
+    {
+      "name": "OVO-S-Bench: A Hierarchical Benchmark for Streaming Spatial Intelligence in Multimodal LLMs",
+      "url": "https://aclanthology.org/2026.emnlp-main.2374/",
+      "evaluation_scope": "1,680 timestamped questions over 348 videos; the candidate receives only the prefix before each query.",
+      "reported_comparisons": [
+        {
+          "metric": "overall_accuracy_pct",
+          "model": "Gemini-3.1-Pro",
+          "value": 59.2
+        },
+        {
+          "metric": "overall_accuracy_pct",
+          "model": "human_experts",
+          "value": 92.2
+        }
+      ],
+      "comparability_warning": "Published abstract values; keep the allocentric L4 result and any alternate human cohort/protocol as separate records."
+    }
+  ],
+  "axes": [
+    {
+      "id": "P",
+      "title": "Perception and metric measurement",
+      "native_side": "candidate-produced measurements",
+      "oracle_side": "evaluator-derived measurements at the exact admitted observation prefix",
+      "oracle_scope": [
+        "depth or range where reference data exists",
+        "object extent and surface geometry",
+        "landmark coordinates or metric measurements"
+      ],
+      "oracle_forbidden": [
+        "unobserved geometry",
+        "future observations",
+        "task answer labels",
+        "hidden world entity IDs"
+      ]
+    },
+    {
+      "id": "F",
+      "title": "Localization and frame registration",
+      "native_side": "candidate pose, calibration and transform estimates",
+      "oracle_side": "evaluator-verified pose, calibration and frame registration for the same time support",
+      "oracle_scope": [
+        "camera/agent pose",
+        "intrinsics or extrinsics where reference data exists",
+        "directed frame transforms with units and validity intervals"
+      ],
+      "oracle_forbidden": [
+        "future pose-graph corrections",
+        "unobserved motion",
+        "stale or unsupported calibration promoted to current"
+      ]
+    },
+    {
+      "id": "A",
+      "title": "Entity correspondence and association",
+      "native_side": "candidate entity and landmark correspondence",
+      "oracle_side": "evaluator-verified correspondence projected into opaque candidate-local IDs",
+      "oracle_scope": [
+        "identity association among entities already supported by the observation prefix",
+        "track continuity across admitted observations"
+      ],
+      "oracle_forbidden": [
+        "hidden world IDs",
+        "answer labels",
+        "future re-identification evidence",
+        "unobserved entities"
+      ]
+    },
+    {
+      "id": "M",
+      "title": "Persistent map-state projection",
+      "native_side": "candidate-created spatial-state projection and memory",
+      "oracle_side": "canonical state derived only from the same admitted observation prefix and projected into the same candidate-visible schema",
+      "oracle_scope": [
+        "relations and geometry derivable from admitted observations",
+        "source/time/frame lineage",
+        "state revision at the exact decision cutoff"
+      ],
+      "oracle_forbidden": [
+        "future map state",
+        "query-specific answer labels",
+        "unobserved geometry",
+        "evaluator-only world identities"
+      ]
+    }
+  ],
+  "factorial": {
+    "axis_order": [
+      "P",
+      "F",
+      "A",
+      "M"
+    ],
+    "condition_count": 16,
+    "conditions": [
+      {
+        "condition_id": "SOL001-P0F0A0M0",
+        "factorial_code": "0000",
+        "levels": {
+          "P": 0,
+          "F": 0,
+          "A": 0,
+          "M": 0
+        },
+        "candidate_leaderboard_eligible": true,
+        "oracle_diagnostic_only": false,
+        "fixture_binding_status": "unbound_until_M1",
+        "oracle_axes": []
+      },
+      {
+        "condition_id": "SOL001-P0F0A0M1",
+        "factorial_code": "0001",
+        "levels": {
+          "P": 0,
+          "F": 0,
+          "A": 0,
+          "M": 1
+        },
+        "candidate_leaderboard_eligible": false,
+        "oracle_diagnostic_only": true,
+        "fixture_binding_status": "unbound_until_M1",
+        "oracle_axes": [
+          "M"
+        ]
+      },
+      {
+        "condition_id": "SOL001-P0F0A1M0",
+        "factorial_code": "0010",
+        "levels": {
+          "P": 0,
+          "F": 0,
+          "A": 1,
+          "M": 0
+        },
+        "candidate_leaderboard_eligible": false,
+        "oracle_diagnostic_only": true,
+        "fixture_binding_status": "unbound_until_M1",
+        "oracle_axes": [
+          "A"
+        ]
+      },
+      {
+        "condition_id": "SOL001-P0F0A1M1",
+        "factorial_code": "0011",
+        "levels": {
+          "P": 0,
+          "F": 0,
+          "A": 1,
+          "M": 1
+        },
+        "candidate_leaderboard_eligible": false,
+        "oracle_diagnostic_only": true,
+        "fixture_binding_status": "unbound_until_M1",
+        "oracle_axes": [
+          "A",
+          "M"
+        ]
+      },
+      {
+        "condition_id": "SOL001-P0F1A0M0",
+        "factorial_code": "0100",
+        "levels": {
+          "P": 0,
+          "F": 1,
+          "A": 0,
+          "M": 0
+        },
+        "candidate_leaderboard_eligible": false,
+        "oracle_diagnostic_only": true,
+        "fixture_binding_status": "unbound_until_M1",
+        "oracle_axes": [
+          "F"
+        ]
+      },
+      {
+        "condition_id": "SOL001-P0F1A0M1",
+        "factorial_code": "0101",
+        "levels": {
+          "P": 0,
+          "F": 1,
+          "A": 0,
+          "M": 1
+        },
+        "candidate_leaderboard_eligible": false,
+        "oracle_diagnostic_only": true,
+        "fixture_binding_status": "unbound_until_M1",
+        "oracle_axes": [
+          "F",
+          "M"
+        ]
+      },
+      {
+        "condition_id": "SOL001-P0F1A1M0",
+        "factorial_code": "0110",
+        "levels": {
+          "P": 0,
+          "F": 1,
+          "A": 1,
+          "M": 0
+        },
+        "candidate_leaderboard_eligible": false,
+        "oracle_diagnostic_only": true,
+        "fixture_binding_status": "unbound_until_M1",
+        "oracle_axes": [
+          "F",
+          "A"
+        ]
+      },
+      {
+        "condition_id": "SOL001-P0F1A1M1",
+        "factorial_code": "0111",
+        "levels": {
+          "P": 0,
+          "F": 1,
+          "A": 1,
+          "M": 1
+        },
+        "candidate_leaderboard_eligible": false,
+        "oracle_diagnostic_only": true,
+        "fixture_binding_status": "unbound_until_M1",
+        "oracle_axes": [
+          "F",
+          "A",
+          "M"
+        ]
+      },
+      {
+        "condition_id": "SOL001-P1F0A0M0",
+        "factorial_code": "1000",
+        "levels": {
+          "P": 1,
+          "F": 0,
+          "A": 0,
+          "M": 0
+        },
+        "candidate_leaderboard_eligible": false,
+        "oracle_diagnostic_only": true,
+        "fixture_binding_status": "unbound_until_M1",
+        "oracle_axes": [
+          "P"
+        ]
+      },
+      {
+        "condition_id": "SOL001-P1F0A0M1",
+        "factorial_code": "1001",
+        "levels": {
+          "P": 1,
+          "F": 0,
+          "A": 0,
+          "M": 1
+        },
+        "candidate_leaderboard_eligible": false,
+        "oracle_diagnostic_only": true,
+        "fixture_binding_status": "unbound_until_M1",
+        "oracle_axes": [
+          "P",
+          "M"
+        ]
+      },
+      {
+        "condition_id": "SOL001-P1F0A1M0",
+        "factorial_code": "1010",
+        "levels": {
+          "P": 1,
+          "F": 0,
+          "A": 1,
+          "M": 0
+        },
+        "candidate_leaderboard_eligible": false,
+        "oracle_diagnostic_only": true,
+        "fixture_binding_status": "unbound_until_M1",
+        "oracle_axes": [
+          "P",
+          "A"
+        ]
+      },
+      {
+        "condition_id": "SOL001-P1F0A1M1",
+        "factorial_code": "1011",
+        "levels": {
+          "P": 1,
+          "F": 0,
+          "A": 1,
+          "M": 1
+        },
+        "candidate_leaderboard_eligible": false,
+        "oracle_diagnostic_only": true,
+        "fixture_binding_status": "unbound_until_M1",
+        "oracle_axes": [
+          "P",
+          "A",
+          "M"
+        ]
+      },
+      {
+        "condition_id": "SOL001-P1F1A0M0",
+        "factorial_code": "1100",
+        "levels": {
+          "P": 1,
+          "F": 1,
+          "A": 0,
+          "M": 0
+        },
+        "candidate_leaderboard_eligible": false,
+        "oracle_diagnostic_only": true,
+        "fixture_binding_status": "unbound_until_M1",
+        "oracle_axes": [
+          "P",
+          "F"
+        ]
+      },
+      {
+        "condition_id": "SOL001-P1F1A0M1",
+        "factorial_code": "1101",
+        "levels": {
+          "P": 1,
+          "F": 1,
+          "A": 0,
+          "M": 1
+        },
+        "candidate_leaderboard_eligible": false,
+        "oracle_diagnostic_only": true,
+        "fixture_binding_status": "unbound_until_M1",
+        "oracle_axes": [
+          "P",
+          "F",
+          "M"
+        ]
+      },
+      {
+        "condition_id": "SOL001-P1F1A1M0",
+        "factorial_code": "1110",
+        "levels": {
+          "P": 1,
+          "F": 1,
+          "A": 1,
+          "M": 0
+        },
+        "candidate_leaderboard_eligible": false,
+        "oracle_diagnostic_only": true,
+        "fixture_binding_status": "unbound_until_M1",
+        "oracle_axes": [
+          "P",
+          "F",
+          "A"
+        ]
+      },
+      {
+        "condition_id": "SOL001-P1F1A1M1",
+        "factorial_code": "1111",
+        "levels": {
+          "P": 1,
+          "F": 1,
+          "A": 1,
+          "M": 1
+        },
+        "candidate_leaderboard_eligible": false,
+        "oracle_diagnostic_only": true,
+        "fixture_binding_status": "unbound_until_M1",
+        "oracle_axes": [
+          "P",
+          "F",
+          "A",
+          "M"
+        ]
+      }
+    ]
+  },
+  "fixed_within_episode_identity_fields": [
+    "world_or_episode_identity",
+    "task_identity",
+    "query_digest",
+    "decision_policy_digest",
+    "reasoner_model_and_config_digest",
+    "observation_prefix_digest",
+    "decision_cutoff_and_clock_domain",
+    "action_budget",
+    "compute_and_latency_budget",
+    "random_seed_identity"
+  ],
+  "execution_lanes": {
+    "candidate_leaderboard": {
+      "eligible_conditions": [
+        "SOL001-P0F0A0M0"
+      ],
+      "rule": "Only native candidate components are eligible for candidate ranking; report all-in observed candidate resource use."
+    },
+    "oracle_diagnostic": {
+      "eligible_conditions": "All remaining 15 factorial conditions",
+      "rule": "Evaluator substitutions must be separately labelled, with injected information and oracle provenance reported. Never rank these as candidate capability."
+    }
+  },
+  "candidate_visibility_contract": {
+    "oracle_outputs_must_use_existing_typed_boundaries": true,
+    "candidate_ids_must_be_opaque_and_candidate_local": true,
+    "oracle_measurements_must_match_decision_cutoff": true,
+    "no_future_observations": true,
+    "no_hidden_world_ids": true,
+    "no_answer_labels_or_evaluator_partitions": true,
+    "missing_reference_measurement": "NOT_AVAILABLE",
+    "forbidden_substitutions": [
+      "answer annotation",
+      "future frame",
+      "future pose-graph correction",
+      "unobserved geometry",
+      "unselected action outcome",
+      "query-specific evaluator result"
+    ]
+  },
+  "scorecard": {
+    "dimensions": [
+      "task_outcome_and_strict_completion",
+      "metric_measurement_error_and_uncertainty_coverage",
+      "pose_frame_scale_and_registration_error",
+      "entity_association_precision_recall_false_merge_false_split",
+      "map_relation_topology_and_claim_support",
+      "decision_partition_agreement_and_realized_regret",
+      "false_safe_and_correct_unnecessary_abstention",
+      "paired_P_F_A_M_main_effects_and_interactions",
+      "residual_error_after_each_oracle_substitution",
+      "candidate_resource_cost_latency_and_memory",
+      "oracle_injected_fields_and_exclusion_ledger"
+    ],
+    "confidence_unit": "independent scene, world or recording; not individual frames or questions",
+    "composite_score": false,
+    "denominator_rule": "Retain every attempted episode, abstention, failure, timeout and unavailable-reference disposition."
+  },
+  "negative_controls": [
+    "plausible_but_wrong_depth_or_scale",
+    "frame_inversion_axis_swap_and_unit_error",
+    "stale_calibration",
+    "near_identical_entity_identity_swap",
+    "duplicate_source_ancestor",
+    "post_cutoff_oracle_measurement",
+    "hidden_world_or_answer_label_leak",
+    "map_oracle_includes_unobserved_future_geometry",
+    "missing_ground_truth_and_out_of_support_sensor_regime",
+    "local_metric_improves_but_downstream_decision_worsens",
+    "all_oracle_arm_retains_irreducible_ambiguity_or_policy_failure"
+  ],
+  "rights_and_custody": {
+    "scene_media_downloaded": false,
+    "third_party_scene_assets_admitted": false,
+    "rights_review_required_before_media_or_data_admission": true,
+    "preferred_initial_fixture": "procedural_synthetic_scene",
+    "hidden_truth_separation": "evaluator_only"
+  },
+  "evaluation_state": {
+    "manifest_created": true,
+    "metadata_integrity_qualified": false,
+    "synthetic_fixture_rendered": false,
+    "candidate_native_run": false,
+    "oracle_diagnostic_run": false,
+    "heldout_confirmation": false,
+    "physical_validation": false
+  },
+  "claim_ceiling": [
+    "Metadata and factorial-contract integrity only until the corresponding exact-head audit passes.",
+    "No candidate model evaluation or official benchmark score.",
+    "No claim that oracle-derived measurements are deployable candidate capabilities.",
+    "No claim of physical-world validity, robot safety or SOTA superiority.",
+    "No causal attribution when an intervention changes more than its declared component or the relevant interface is non-identifiable."
+  ]
+}
