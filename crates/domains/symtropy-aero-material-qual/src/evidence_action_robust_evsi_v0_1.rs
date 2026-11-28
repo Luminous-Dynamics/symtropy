@@ -292,7 +292,10 @@ mod tests {
             ],
         );
         let result = rank_robust_evidence_actions_v0_1(&input);
-        assert_eq!(result.disposition, RobustEVSIDispositionV0_1::RobustRankedActions);
+        assert_eq!(
+            result.disposition,
+            RobustEVSIDispositionV0_1::RobustRankedActions
+        );
         assert_eq!(
             result.selected_action_id.as_deref(),
             Some("action:request-calibration-report")
@@ -347,9 +350,11 @@ mod tests {
             .receiver_first_seen_at_unix_ms = cutoff + 1;
         let result = rank_robust_evidence_actions_v0_1(&input);
         assert_eq!(result.disposition, RobustEVSIDispositionV0_1::InvalidInput);
-        assert!(result
-            .reason_codes
-            .contains(&"ROBUST_EVSI_SCENARIO_SET_APPROVAL_NOT_KNOWN_AT_CUTOFF".to_owned()));
+        assert!(
+            result
+                .reason_codes
+                .contains(&"ROBUST_EVSI_SCENARIO_SET_APPROVAL_NOT_KNOWN_AT_CUTOFF".to_owned())
+        );
     }
 
     #[test]
@@ -365,9 +370,11 @@ mod tests {
         input.scenarios[1].input.outcome_model_sha256 = "f".repeat(64);
         let result = rank_robust_evidence_actions_v0_1(&input);
         assert_eq!(result.disposition, RobustEVSIDispositionV0_1::InvalidInput);
-        assert!(result
-            .reason_codes
-            .contains(&"ROBUST_EVSI_SCENARIO_SET_COMMITMENT_MISMATCH".to_owned()));
+        assert!(
+            result
+                .reason_codes
+                .contains(&"ROBUST_EVSI_SCENARIO_SET_COMMITMENT_MISMATCH".to_owned())
+        );
     }
 
     #[test]
@@ -409,10 +416,14 @@ pub fn compute_scenario_set_sha256_v0_1(
                     ScenarioActionCalibrationCommitmentV0_1 {
                         action_id: &action.action_id,
                         outcome_model_owner_namespace: &action.outcome_model_owner_namespace,
-                        calibration_owner_namespace: receipt.map(|item| item.owner_namespace.as_str()),
-                        calibration_receipt_sha256: receipt.map(|item| item.calibration_report_sha256.as_str()),
-                        calibration_profile_sha256: receipt.map(|item| item.calibration_profile_sha256.as_str()),
-                        outcome_likelihoods_sha256: receipt.map(|item| item.outcome_likelihoods_sha256.as_str()),
+                        calibration_owner_namespace: receipt
+                            .map(|item| item.owner_namespace.as_str()),
+                        calibration_receipt_sha256: receipt
+                            .map(|item| item.calibration_report_sha256.as_str()),
+                        calibration_profile_sha256: receipt
+                            .map(|item| item.calibration_profile_sha256.as_str()),
+                        outcome_likelihoods_sha256: receipt
+                            .map(|item| item.outcome_likelihoods_sha256.as_str()),
                     }
                 })
                 .collect();
@@ -444,28 +455,61 @@ fn invalid_result(
     reasons: BTreeSet<String>,
 ) -> RobustEvidenceActionPlannerAssessmentV0_1 {
     let anchor = input.scenarios.first().map(|scenario| &scenario.input);
-    let (claim_id, disposition, configuration, as_known, context, state, state_receipt, unresolved, catalogue, catalogue_receipt) =
-        if let Some(anchor) = anchor {
-            (
-                anchor.claim_id.clone(),
-                anchor.frozen_claim_disposition.clone(),
-                anchor.configuration_ref.clone(),
-                anchor.as_known_at_unix_ms,
-                anchor.decision_context_sha256.clone(),
-                anchor.assurance_state_sha256.clone(),
-                anchor.assurance_state_receipt.as_ref().map(|r| r.receipt_sha256.clone()).unwrap_or_default(),
-                anchor.unresolved_obligation_manifest_sha256.clone(),
-                anchor.action_catalogue_sha256.clone(),
-                anchor.action_catalogue_receipt.as_ref().map(|r| r.receipt_sha256.clone()).unwrap_or_default(),
-            )
-        } else {
-            (String::new(), String::new(), String::new(), 0, String::new(), String::new(), String::new(), String::new(), String::new(), String::new())
-        };
+    let (
+        claim_id,
+        disposition,
+        configuration,
+        as_known,
+        context,
+        state,
+        state_receipt,
+        unresolved,
+        catalogue,
+        catalogue_receipt,
+    ) = if let Some(anchor) = anchor {
+        (
+            anchor.claim_id.clone(),
+            anchor.frozen_claim_disposition.clone(),
+            anchor.configuration_ref.clone(),
+            anchor.as_known_at_unix_ms,
+            anchor.decision_context_sha256.clone(),
+            anchor.assurance_state_sha256.clone(),
+            anchor
+                .assurance_state_receipt
+                .as_ref()
+                .map(|r| r.receipt_sha256.clone())
+                .unwrap_or_default(),
+            anchor.unresolved_obligation_manifest_sha256.clone(),
+            anchor.action_catalogue_sha256.clone(),
+            anchor
+                .action_catalogue_receipt
+                .as_ref()
+                .map(|r| r.receipt_sha256.clone())
+                .unwrap_or_default(),
+        )
+    } else {
+        (
+            String::new(),
+            String::new(),
+            String::new(),
+            0,
+            String::new(),
+            String::new(),
+            String::new(),
+            String::new(),
+            String::new(),
+            String::new(),
+        )
+    };
     RobustEvidenceActionPlannerAssessmentV0_1 {
         disposition: RobustEVSIDispositionV0_1::InvalidInput,
         scenario_set_id: input.scenario_set_id.clone(),
         scenario_set_sha256: input.scenario_set_sha256.clone(),
-        approval_receipt_sha256: input.approval_receipt.as_ref().map(|r| r.receipt_sha256.clone()).unwrap_or_default(),
+        approval_receipt_sha256: input
+            .approval_receipt
+            .as_ref()
+            .map(|r| r.receipt_sha256.clone())
+            .unwrap_or_default(),
         scenario_count: input.scenarios.len(),
         claim_id,
         frozen_claim_disposition: disposition,
@@ -489,11 +533,11 @@ fn invalid_result(
     }
 }
 
-fn validate_scenario_set(
-    input: &RobustEvidenceActionPlannerInputV0_1,
-) -> BTreeSet<String> {
+fn validate_scenario_set(input: &RobustEvidenceActionPlannerInputV0_1) -> BTreeSet<String> {
     let mut errors = BTreeSet::new();
-    if input.schema != ROBUST_EVSI_AMBIGUITY_SCHEMA_V0_1 || !valid_identifier(&input.scenario_set_id) {
+    if input.schema != ROBUST_EVSI_AMBIGUITY_SCHEMA_V0_1
+        || !valid_identifier(&input.scenario_set_id)
+    {
         errors.insert("ROBUST_EVSI_SCHEMA_OR_SET_ID_INVALID".to_owned());
     }
     if input.scenarios.len() < 2 {
@@ -515,7 +559,9 @@ fn validate_scenario_set(
     };
     let anchor = &anchor_scenario.input;
     for scenario in &input.scenarios {
-        if !valid_identifier(&scenario.scenario_id) || !scenario_ids.insert(scenario.scenario_id.as_str()) {
+        if !valid_identifier(&scenario.scenario_id)
+            || !scenario_ids.insert(scenario.scenario_id.as_str())
+        {
             errors.insert("ROBUST_EVSI_SCENARIO_ID_INVALID_OR_DUPLICATE".to_owned());
         }
         let candidate = &scenario.input;
@@ -526,7 +572,8 @@ fn validate_scenario_set(
             || candidate.decision_context_sha256 != anchor.decision_context_sha256
             || candidate.assurance_state_sha256 != anchor.assurance_state_sha256
             || candidate.assurance_state_receipt != anchor.assurance_state_receipt
-            || candidate.unresolved_obligation_manifest_sha256 != anchor.unresolved_obligation_manifest_sha256
+            || candidate.unresolved_obligation_manifest_sha256
+                != anchor.unresolved_obligation_manifest_sha256
             || candidate.action_catalogue_sha256 != anchor.action_catalogue_sha256
             || candidate.action_catalogue_receipt != anchor.action_catalogue_receipt
         {
@@ -542,8 +589,7 @@ fn validate_scenario_set(
             if receipt.verification_status != RobustEVSIReceiptVerificationStatusV0_1::Verified {
                 errors.insert("ROBUST_EVSI_SCENARIO_SET_APPROVAL_NOT_VERIFIED".to_owned());
             }
-            if !valid_identifier(&receipt.owner_namespace)
-                || !valid_sha256(&receipt.receipt_sha256)
+            if !valid_identifier(&receipt.owner_namespace) || !valid_sha256(&receipt.receipt_sha256)
             {
                 errors.insert("ROBUST_EVSI_SCENARIO_SET_APPROVAL_RECEIPT_INVALID".to_owned());
             }
@@ -562,7 +608,8 @@ fn validate_scenario_set(
                 || receipt.effective_from_unix_ms > anchor.as_known_at_unix_ms
                 || receipt.effective_until_unix_ms <= anchor.as_known_at_unix_ms
             {
-                errors.insert("ROBUST_EVSI_SCENARIO_SET_APPROVAL_NOT_EFFECTIVE_AT_CUTOFF".to_owned());
+                errors
+                    .insert("ROBUST_EVSI_SCENARIO_SET_APPROVAL_NOT_EFFECTIVE_AT_CUTOFF".to_owned());
             }
         }
     }
@@ -598,9 +645,12 @@ pub fn rank_robust_evidence_actions_v0_1(
                 "ROBUST_EVSI_SCENARIO_INPUT_INVALID:{}",
                 scenario.scenario_id
             ));
-            reasons.extend(result.reason_codes.iter().map(|code| {
-                format!("SCENARIO:{}:{code}", scenario.scenario_id)
-            }));
+            reasons.extend(
+                result
+                    .reason_codes
+                    .iter()
+                    .map(|code| format!("SCENARIO:{}:{code}", scenario.scenario_id)),
+            );
             return invalid_result(input, reasons);
         }
         for excluded_action in &result.excluded_actions {
@@ -659,12 +709,14 @@ pub fn rank_robust_evidence_actions_v0_1(
             for (scenario_id, action_map) in &evaluations {
                 if !action_map.contains_key(&action_id) {
                     if !excluded.iter().any(|item| {
-                        item.scenario_id.as_str() == *scenario_id && item.action_id.as_str() == action_id.as_str()
+                        item.scenario_id.as_str() == *scenario_id
+                            && item.action_id.as_str() == action_id.as_str()
                     }) {
                         excluded.push(RobustEvidenceActionExclusionV0_1 {
                             scenario_id: scenario_id.to_string(),
                             action_id: action_id.clone(),
-                            reason_code: "ACTION_NOT_QUALIFIED_IN_EVERY_APPROVED_SCENARIO".to_owned(),
+                            reason_code: "ACTION_NOT_QUALIFIED_IN_EVERY_APPROVED_SCENARIO"
+                                .to_owned(),
                         });
                     }
                 }
@@ -694,7 +746,10 @@ pub fn rank_robust_evidence_actions_v0_1(
         let mut calibration_receipt_sha256_by_scenario = per_scenario
             .iter()
             .map(|(scenario_id, action, _, _)| {
-                (scenario_id.to_string(), action.calibration_receipt_sha256.clone())
+                (
+                    scenario_id.to_string(),
+                    action.calibration_receipt_sha256.clone(),
+                )
             })
             .collect::<Vec<_>>();
         calibration_receipt_sha256_by_scenario.sort_by(|a, b| a.0.cmp(&b.0));
@@ -718,9 +773,17 @@ pub fn rank_robust_evidence_actions_v0_1(
     }
 
     bounds.sort_by(|left, right| {
-        let left_nb = left.net_benefit_lower_scaled_numerator.parse::<i128>().unwrap_or(i128::MIN);
-        let right_nb = right.net_benefit_lower_scaled_numerator.parse::<i128>().unwrap_or(i128::MIN);
-        right_nb.cmp(&left_nb).then_with(|| left.action_id.cmp(&right.action_id))
+        let left_nb = left
+            .net_benefit_lower_scaled_numerator
+            .parse::<i128>()
+            .unwrap_or(i128::MIN);
+        let right_nb = right
+            .net_benefit_lower_scaled_numerator
+            .parse::<i128>()
+            .unwrap_or(i128::MIN);
+        right_nb
+            .cmp(&left_nb)
+            .then_with(|| left.action_id.cmp(&right.action_id))
     });
     for (index, item) in bounds.iter_mut().enumerate() {
         item.rank = index + 1;
@@ -751,15 +814,18 @@ pub fn rank_robust_evidence_actions_v0_1(
     };
     let mut reason_codes = BTreeSet::new();
     if selected_action_id.is_none() {
-        reason_codes.insert(match disposition {
-            RobustEVSIDispositionV0_1::AbstainNoCommonQualifiedActions => {
-                "NO_ACTION_QUALIFIED_IN_EVERY_SCENARIO"
+        reason_codes.insert(
+            match disposition {
+                RobustEVSIDispositionV0_1::AbstainNoCommonQualifiedActions => {
+                    "NO_ACTION_QUALIFIED_IN_EVERY_SCENARIO"
+                }
+                RobustEVSIDispositionV0_1::NoRobustPositiveNetBenefit => {
+                    "NO_ACTION_HAS_POSITIVE_LOWER_NET_BENEFIT"
+                }
+                _ => "NO_ROBUST_ACTION_SELECTED",
             }
-            RobustEVSIDispositionV0_1::NoRobustPositiveNetBenefit => {
-                "NO_ACTION_HAS_POSITIVE_LOWER_NET_BENEFIT"
-            }
-            _ => "NO_ROBUST_ACTION_SELECTED",
-        }.to_owned());
+            .to_owned(),
+        );
     }
 
     let anchor = &input.scenarios[0].input;
@@ -767,7 +833,12 @@ pub fn rank_robust_evidence_actions_v0_1(
         disposition,
         scenario_set_id: input.scenario_set_id.clone(),
         scenario_set_sha256: input.scenario_set_sha256.clone(),
-        approval_receipt_sha256: input.approval_receipt.as_ref().unwrap().receipt_sha256.clone(),
+        approval_receipt_sha256: input
+            .approval_receipt
+            .as_ref()
+            .unwrap()
+            .receipt_sha256
+            .clone(),
         scenario_count: input.scenarios.len(),
         claim_id: anchor.claim_id.clone(),
         frozen_claim_disposition: anchor.frozen_claim_disposition.clone(),
@@ -775,10 +846,20 @@ pub fn rank_robust_evidence_actions_v0_1(
         as_known_at_unix_ms: anchor.as_known_at_unix_ms,
         decision_context_sha256: anchor.decision_context_sha256.clone(),
         assurance_state_sha256: anchor.assurance_state_sha256.clone(),
-        assurance_state_receipt_sha256: anchor.assurance_state_receipt.as_ref().unwrap().receipt_sha256.clone(),
+        assurance_state_receipt_sha256: anchor
+            .assurance_state_receipt
+            .as_ref()
+            .unwrap()
+            .receipt_sha256
+            .clone(),
         unresolved_obligation_manifest_sha256: anchor.unresolved_obligation_manifest_sha256.clone(),
         action_catalogue_sha256: anchor.action_catalogue_sha256.clone(),
-        action_catalogue_receipt_sha256: anchor.action_catalogue_receipt.as_ref().unwrap().receipt_sha256.clone(),
+        action_catalogue_receipt_sha256: anchor
+            .action_catalogue_receipt
+            .as_ref()
+            .unwrap()
+            .receipt_sha256
+            .clone(),
         scenario_action_results,
         ranked_actions: bounds,
         excluded_actions: excluded,
