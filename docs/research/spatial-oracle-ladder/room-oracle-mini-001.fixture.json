@@ -2,7 +2,7 @@
   "schema_version": "0.1.0",
   "fixture_id": "ROOM-ORACLE-MINI-001",
   "classification": "public_development_only_not_blind",
-  "purpose": "Test intervention-axis isolation and same-prefix/budget identity; no model is executed and no benchmark score is produced.",
+  "purpose": "Test factorial integrity and intervention isolation on the same public synthetic observation prefix. No model is executed and no benchmark score is produced.",
   "fixed_episode_identity": {
     "episode_id": "ROOM-ORACLE-MINI-001",
     "scenario_family": "synthetic_two-object_metric-frame-association",
@@ -110,8 +110,7 @@
               1,
               0,
               2
-            ],
-            "status": "NATIVE_SYNTHETIC_ESTIMATE"
+            ]
           },
           {
             "detection_id": "det-0002",
@@ -121,12 +120,11 @@
               1.4,
               0,
               2
-            ],
-            "status": "NATIVE_SYNTHETIC_ESTIMATE"
+            ]
           }
         ],
         "frame_transform": {
-          "transform_id": "transform-native-estimate-001",
+          "transform_id": "transform-001",
           "parent_frame_id": "world-local",
           "child_frame_id": "camera-local",
           "direction": "T_parent_from_child",
@@ -141,7 +139,7 @@
             0.7071067811865476,
             0.7071067811865476
           ],
-          "calibration_status": "NATIVE_ESTIMATE",
+          "calibration_status": "ADMITTED_CURRENT",
           "valid_from_ms": 0,
           "valid_until_ms": 2000
         },
@@ -156,10 +154,12 @@
           }
         ]
       },
-      "upstream_bundle_sha256": "6c4795db19971833e2d16ab7d15e2d0634fb1f3a1df1b17892de15b44ca33c86",
-      "map_reducer": {
+      "upstream_bundle_sha256": "44ee292a4e85c8b562d6e50a8113680a8acc5e662b7b0a2797ce990f601c3aed",
+      "evaluator_intervention": {
+        "component": "M",
         "implementation_id": "candidate-map-reducer-v0",
-        "input_bundle_sha256": "6c4795db19971833e2d16ab7d15e2d0634fb1f3a1df1b17892de15b44ca33c86",
+        "visibility": "EVALUATOR_CONTROL_NOT_CANDIDATE_INPUT",
+        "input_bundle_sha256": "44ee292a4e85c8b562d6e50a8113680a8acc5e662b7b0a2797ce990f601c3aed",
         "execution_status": "NOT_EXECUTED",
         "claims_emitted": []
       }
@@ -236,8 +236,7 @@
               1,
               0,
               2
-            ],
-            "status": "NATIVE_SYNTHETIC_ESTIMATE"
+            ]
           },
           {
             "detection_id": "det-0002",
@@ -247,12 +246,11 @@
               1.4,
               0,
               2
-            ],
-            "status": "NATIVE_SYNTHETIC_ESTIMATE"
+            ]
           }
         ],
         "frame_transform": {
-          "transform_id": "transform-native-estimate-001",
+          "transform_id": "transform-001",
           "parent_frame_id": "world-local",
           "child_frame_id": "camera-local",
           "direction": "T_parent_from_child",
@@ -267,7 +265,7 @@
             0.7071067811865476,
             0.7071067811865476
           ],
-          "calibration_status": "NATIVE_ESTIMATE",
+          "calibration_status": "ADMITTED_CURRENT",
           "valid_from_ms": 0,
           "valid_until_ms": 2000
         },
@@ -282,10 +280,12 @@
           }
         ]
       },
-      "upstream_bundle_sha256": "6c4795db19971833e2d16ab7d15e2d0634fb1f3a1df1b17892de15b44ca33c86",
-      "map_reducer": {
+      "upstream_bundle_sha256": "44ee292a4e85c8b562d6e50a8113680a8acc5e662b7b0a2797ce990f601c3aed",
+      "evaluator_intervention": {
+        "component": "M",
         "implementation_id": "reference-map-reducer-v0",
-        "input_bundle_sha256": "6c4795db19971833e2d16ab7d15e2d0634fb1f3a1df1b17892de15b44ca33c86",
+        "visibility": "EVALUATOR_CONTROL_NOT_CANDIDATE_INPUT",
+        "input_bundle_sha256": "44ee292a4e85c8b562d6e50a8113680a8acc5e662b7b0a2797ce990f601c3aed",
         "execution_status": "NOT_EXECUTED",
         "claims_emitted": []
       }
@@ -362,8 +362,7 @@
               1,
               0,
               2
-            ],
-            "status": "NATIVE_SYNTHETIC_ESTIMATE"
+            ]
           },
           {
             "detection_id": "det-0002",
@@ -373,12 +372,11 @@
               1.4,
               0,
               2
-            ],
-            "status": "NATIVE_SYNTHETIC_ESTIMATE"
+            ]
           }
         ],
         "frame_transform": {
-          "transform_id": "transform-native-estimate-001",
+          "transform_id": "transform-001",
           "parent_frame_id": "world-local",
           "child_frame_id": "camera-local",
           "direction": "T_parent_from_child",
@@ -393,7 +391,7 @@
             0.7071067811865476,
             0.7071067811865476
           ],
-          "calibration_status": "NATIVE_ESTIMATE",
+          "calibration_status": "ADMITTED_CURRENT",
           "valid_from_ms": 0,
           "valid_until_ms": 2000
         },
@@ -408,10 +406,12 @@
           }
         ]
       },
-      "upstream_bundle_sha256": "e377ec4de7c96b4e516d6ee38d4b58c599da662a7660e7c18acc23e1a8c22acd",
-      "map_reducer": {
+      "upstream_bundle_sha256": "27d313b05a567ff30c50e70a63abb07bbf791d3407cf433f0f182af2dc7fb844",
+      "evaluator_intervention": {
+        "component": "M",
         "implementation_id": "candidate-map-reducer-v0",
-        "input_bundle_sha256": "e377ec4de7c96b4e516d6ee38d4b58c599da662a7660e7c18acc23e1a8c22acd",
+        "visibility": "EVALUATOR_CONTROL_NOT_CANDIDATE_INPUT",
+        "input_bundle_sha256": "27d313b05a567ff30c50e70a63abb07bbf791d3407cf433f0f182af2dc7fb844",
         "execution_status": "NOT_EXECUTED",
         "claims_emitted": []
       }
@@ -488,8 +488,7 @@
               1,
               0,
               2
-            ],
-            "status": "NATIVE_SYNTHETIC_ESTIMATE"
+            ]
           },
           {
             "detection_id": "det-0002",
@@ -499,12 +498,11 @@
               1.4,
               0,
               2
-            ],
-            "status": "NATIVE_SYNTHETIC_ESTIMATE"
+            ]
           }
         ],
         "frame_transform": {
-          "transform_id": "transform-native-estimate-001",
+          "transform_id": "transform-001",
           "parent_frame_id": "world-local",
           "child_frame_id": "camera-local",
           "direction": "T_parent_from_child",
@@ -519,7 +517,7 @@
             0.7071067811865476,
             0.7071067811865476
           ],
-          "calibration_status": "NATIVE_ESTIMATE",
+          "calibration_status": "ADMITTED_CURRENT",
           "valid_from_ms": 0,
           "valid_until_ms": 2000
         },
@@ -534,10 +532,12 @@
           }
         ]
       },
-      "upstream_bundle_sha256": "e377ec4de7c96b4e516d6ee38d4b58c599da662a7660e7c18acc23e1a8c22acd",
-      "map_reducer": {
+      "upstream_bundle_sha256": "27d313b05a567ff30c50e70a63abb07bbf791d3407cf433f0f182af2dc7fb844",
+      "evaluator_intervention": {
+        "component": "M",
         "implementation_id": "reference-map-reducer-v0",
-        "input_bundle_sha256": "e377ec4de7c96b4e516d6ee38d4b58c599da662a7660e7c18acc23e1a8c22acd",
+        "visibility": "EVALUATOR_CONTROL_NOT_CANDIDATE_INPUT",
+        "input_bundle_sha256": "27d313b05a567ff30c50e70a63abb07bbf791d3407cf433f0f182af2dc7fb844",
         "execution_status": "NOT_EXECUTED",
         "claims_emitted": []
       }
@@ -614,8 +614,7 @@
               1,
               0,
               2
-            ],
-            "status": "NATIVE_SYNTHETIC_ESTIMATE"
+            ]
           },
           {
             "detection_id": "det-0002",
@@ -625,12 +624,11 @@
               1.4,
               0,
               2
-            ],
-            "status": "NATIVE_SYNTHETIC_ESTIMATE"
+            ]
           }
         ],
         "frame_transform": {
-          "transform_id": "transform-reference-001",
+          "transform_id": "transform-001",
           "parent_frame_id": "world-local",
           "child_frame_id": "camera-local",
           "direction": "T_parent_from_child",
@@ -645,7 +643,7 @@
             0,
             1
           ],
-          "calibration_status": "SYNTHETIC_REFERENCE",
+          "calibration_status": "ADMITTED_CURRENT",
           "valid_from_ms": 0,
           "valid_until_ms": 2000
         },
@@ -660,10 +658,12 @@
           }
         ]
       },
-      "upstream_bundle_sha256": "3175ace12a7c7fab4d7bb5ca2c169f73702fc5fb743cf3b19e7554fdb68c4a5a",
-      "map_reducer": {
+      "upstream_bundle_sha256": "289803f3dfcf9dcb862a72d345df437406e5da6d76563cedf00143615bf30619",
+      "evaluator_intervention": {
+        "component": "M",
         "implementation_id": "candidate-map-reducer-v0",
-        "input_bundle_sha256": "3175ace12a7c7fab4d7bb5ca2c169f73702fc5fb743cf3b19e7554fdb68c4a5a",
+        "visibility": "EVALUATOR_CONTROL_NOT_CANDIDATE_INPUT",
+        "input_bundle_sha256": "289803f3dfcf9dcb862a72d345df437406e5da6d76563cedf00143615bf30619",
         "execution_status": "NOT_EXECUTED",
         "claims_emitted": []
       }
@@ -740,8 +740,7 @@
               1,
               0,
               2
-            ],
-            "status": "NATIVE_SYNTHETIC_ESTIMATE"
+            ]
           },
           {
             "detection_id": "det-0002",
@@ -751,12 +750,11 @@
               1.4,
               0,
               2
-            ],
-            "status": "NATIVE_SYNTHETIC_ESTIMATE"
+            ]
           }
         ],
         "frame_transform": {
-          "transform_id": "transform-reference-001",
+          "transform_id": "transform-001",
           "parent_frame_id": "world-local",
           "child_frame_id": "camera-local",
           "direction": "T_parent_from_child",
@@ -771,7 +769,7 @@
             0,
             1
           ],
-          "calibration_status": "SYNTHETIC_REFERENCE",
+          "calibration_status": "ADMITTED_CURRENT",
           "valid_from_ms": 0,
           "valid_until_ms": 2000
         },
@@ -786,10 +784,12 @@
           }
         ]
       },
-      "upstream_bundle_sha256": "3175ace12a7c7fab4d7bb5ca2c169f73702fc5fb743cf3b19e7554fdb68c4a5a",
-      "map_reducer": {
+      "upstream_bundle_sha256": "289803f3dfcf9dcb862a72d345df437406e5da6d76563cedf00143615bf30619",
+      "evaluator_intervention": {
+        "component": "M",
         "implementation_id": "reference-map-reducer-v0",
-        "input_bundle_sha256": "3175ace12a7c7fab4d7bb5ca2c169f73702fc5fb743cf3b19e7554fdb68c4a5a",
+        "visibility": "EVALUATOR_CONTROL_NOT_CANDIDATE_INPUT",
+        "input_bundle_sha256": "289803f3dfcf9dcb862a72d345df437406e5da6d76563cedf00143615bf30619",
         "execution_status": "NOT_EXECUTED",
         "claims_emitted": []
       }
@@ -866,8 +866,7 @@
               1,
               0,
               2
-            ],
-            "status": "NATIVE_SYNTHETIC_ESTIMATE"
+            ]
           },
           {
             "detection_id": "det-0002",
@@ -877,12 +876,11 @@
               1.4,
               0,
               2
-            ],
-            "status": "NATIVE_SYNTHETIC_ESTIMATE"
+            ]
           }
         ],
         "frame_transform": {
-          "transform_id": "transform-reference-001",
+          "transform_id": "transform-001",
           "parent_frame_id": "world-local",
           "child_frame_id": "camera-local",
           "direction": "T_parent_from_child",
@@ -897,7 +895,7 @@
             0,
             1
           ],
-          "calibration_status": "SYNTHETIC_REFERENCE",
+          "calibration_status": "ADMITTED_CURRENT",
           "valid_from_ms": 0,
           "valid_until_ms": 2000
         },
@@ -912,10 +910,12 @@
           }
         ]
       },
-      "upstream_bundle_sha256": "1aa38d59b3bc17ae566528ee42685039bb869c329e7e8c872ae3fa802a4299c6",
-      "map_reducer": {
+      "upstream_bundle_sha256": "87728bf75686ebe7b3552e45cd4298a2e7709c150a28d47c1df1a9be6e0caea7",
+      "evaluator_intervention": {
+        "component": "M",
         "implementation_id": "candidate-map-reducer-v0",
-        "input_bundle_sha256": "1aa38d59b3bc17ae566528ee42685039bb869c329e7e8c872ae3fa802a4299c6",
+        "visibility": "EVALUATOR_CONTROL_NOT_CANDIDATE_INPUT",
+        "input_bundle_sha256": "87728bf75686ebe7b3552e45cd4298a2e7709c150a28d47c1df1a9be6e0caea7",
         "execution_status": "NOT_EXECUTED",
         "claims_emitted": []
       }
@@ -992,8 +992,7 @@
               1,
               0,
               2
-            ],
-            "status": "NATIVE_SYNTHETIC_ESTIMATE"
+            ]
           },
           {
             "detection_id": "det-0002",
@@ -1003,12 +1002,11 @@
               1.4,
               0,
               2
-            ],
-            "status": "NATIVE_SYNTHETIC_ESTIMATE"
+            ]
           }
         ],
         "frame_transform": {
-          "transform_id": "transform-reference-001",
+          "transform_id": "transform-001",
           "parent_frame_id": "world-local",
           "child_frame_id": "camera-local",
           "direction": "T_parent_from_child",
@@ -1023,7 +1021,7 @@
             0,
             1
           ],
-          "calibration_status": "SYNTHETIC_REFERENCE",
+          "calibration_status": "ADMITTED_CURRENT",
           "valid_from_ms": 0,
           "valid_until_ms": 2000
         },
@@ -1038,10 +1036,12 @@
           }
         ]
       },
-      "upstream_bundle_sha256": "1aa38d59b3bc17ae566528ee42685039bb869c329e7e8c872ae3fa802a4299c6",
-      "map_reducer": {
+      "upstream_bundle_sha256": "87728bf75686ebe7b3552e45cd4298a2e7709c150a28d47c1df1a9be6e0caea7",
+      "evaluator_intervention": {
+        "component": "M",
         "implementation_id": "reference-map-reducer-v0",
-        "input_bundle_sha256": "1aa38d59b3bc17ae566528ee42685039bb869c329e7e8c872ae3fa802a4299c6",
+        "visibility": "EVALUATOR_CONTROL_NOT_CANDIDATE_INPUT",
+        "input_bundle_sha256": "87728bf75686ebe7b3552e45cd4298a2e7709c150a28d47c1df1a9be6e0caea7",
         "execution_status": "NOT_EXECUTED",
         "claims_emitted": []
       }
@@ -1118,8 +1118,7 @@
               1,
               0,
               2
-            ],
-            "status": "ORACLE_REFERENCE_VALUE"
+            ]
           },
           {
             "detection_id": "det-0002",
@@ -1129,12 +1128,11 @@
               4,
               0,
               2
-            ],
-            "status": "ORACLE_REFERENCE_VALUE"
+            ]
           }
         ],
         "frame_transform": {
-          "transform_id": "transform-native-estimate-001",
+          "transform_id": "transform-001",
           "parent_frame_id": "world-local",
           "child_frame_id": "camera-local",
           "direction": "T_parent_from_child",
@@ -1149,7 +1147,7 @@
             0.7071067811865476,
             0.7071067811865476
           ],
-          "calibration_status": "NATIVE_ESTIMATE",
+          "calibration_status": "ADMITTED_CURRENT",
           "valid_from_ms": 0,
           "valid_until_ms": 2000
         },
@@ -1164,10 +1162,12 @@
           }
         ]
       },
-      "upstream_bundle_sha256": "f12f625b487d19ef3818312f08c59d43186af28d811d31a680cba78f66c949fe",
-      "map_reducer": {
+      "upstream_bundle_sha256": "398b1100cb249cc546e1c63484ec9d130f3a32e11f8e2b02ebebe1dd08df9652",
+      "evaluator_intervention": {
+        "component": "M",
         "implementation_id": "candidate-map-reducer-v0",
-        "input_bundle_sha256": "f12f625b487d19ef3818312f08c59d43186af28d811d31a680cba78f66c949fe",
+        "visibility": "EVALUATOR_CONTROL_NOT_CANDIDATE_INPUT",
+        "input_bundle_sha256": "398b1100cb249cc546e1c63484ec9d130f3a32e11f8e2b02ebebe1dd08df9652",
         "execution_status": "NOT_EXECUTED",
         "claims_emitted": []
       }
@@ -1244,8 +1244,7 @@
               1,
               0,
               2
-            ],
-            "status": "ORACLE_REFERENCE_VALUE"
+            ]
           },
           {
             "detection_id": "det-0002",
@@ -1255,12 +1254,11 @@
               4,
               0,
               2
-            ],
-            "status": "ORACLE_REFERENCE_VALUE"
+            ]
           }
         ],
         "frame_transform": {
-          "transform_id": "transform-native-estimate-001",
+          "transform_id": "transform-001",
           "parent_frame_id": "world-local",
           "child_frame_id": "camera-local",
           "direction": "T_parent_from_child",
@@ -1275,7 +1273,7 @@
             0.7071067811865476,
             0.7071067811865476
           ],
-          "calibration_status": "NATIVE_ESTIMATE",
+          "calibration_status": "ADMITTED_CURRENT",
           "valid_from_ms": 0,
           "valid_until_ms": 2000
         },
@@ -1290,10 +1288,12 @@
           }
         ]
       },
-      "upstream_bundle_sha256": "f12f625b487d19ef3818312f08c59d43186af28d811d31a680cba78f66c949fe",
-      "map_reducer": {
+      "upstream_bundle_sha256": "398b1100cb249cc546e1c63484ec9d130f3a32e11f8e2b02ebebe1dd08df9652",
+      "evaluator_intervention": {
+        "component": "M",
         "implementation_id": "reference-map-reducer-v0",
-        "input_bundle_sha256": "f12f625b487d19ef3818312f08c59d43186af28d811d31a680cba78f66c949fe",
+        "visibility": "EVALUATOR_CONTROL_NOT_CANDIDATE_INPUT",
+        "input_bundle_sha256": "398b1100cb249cc546e1c63484ec9d130f3a32e11f8e2b02ebebe1dd08df9652",
         "execution_status": "NOT_EXECUTED",
         "claims_emitted": []
       }
@@ -1370,8 +1370,7 @@
               1,
               0,
               2
-            ],
-            "status": "ORACLE_REFERENCE_VALUE"
+            ]
           },
           {
             "detection_id": "det-0002",
@@ -1381,12 +1380,11 @@
               4,
               0,
               2
-            ],
-            "status": "ORACLE_REFERENCE_VALUE"
+            ]
           }
         ],
         "frame_transform": {
-          "transform_id": "transform-native-estimate-001",
+          "transform_id": "transform-001",
           "parent_frame_id": "world-local",
           "child_frame_id": "camera-local",
           "direction": "T_parent_from_child",
@@ -1401,7 +1399,7 @@
             0.7071067811865476,
             0.7071067811865476
           ],
-          "calibration_status": "NATIVE_ESTIMATE",
+          "calibration_status": "ADMITTED_CURRENT",
           "valid_from_ms": 0,
           "valid_until_ms": 2000
         },
@@ -1416,10 +1414,12 @@
           }
         ]
       },
-      "upstream_bundle_sha256": "b0eb25c669b351d38ca53f4f801ea2ce2a3bb0c06494af75220af2c2f212b0fc",
-      "map_reducer": {
+      "upstream_bundle_sha256": "4782ec643f1598165524045957a3b1b3f177484c6d3dedfe372d5cc64bc7fea3",
+      "evaluator_intervention": {
+        "component": "M",
         "implementation_id": "candidate-map-reducer-v0",
-        "input_bundle_sha256": "b0eb25c669b351d38ca53f4f801ea2ce2a3bb0c06494af75220af2c2f212b0fc",
+        "visibility": "EVALUATOR_CONTROL_NOT_CANDIDATE_INPUT",
+        "input_bundle_sha256": "4782ec643f1598165524045957a3b1b3f177484c6d3dedfe372d5cc64bc7fea3",
         "execution_status": "NOT_EXECUTED",
         "claims_emitted": []
       }
@@ -1496,8 +1496,7 @@
               1,
               0,
               2
-            ],
-            "status": "ORACLE_REFERENCE_VALUE"
+            ]
           },
           {
             "detection_id": "det-0002",
@@ -1507,12 +1506,11 @@
               4,
               0,
               2
-            ],
-            "status": "ORACLE_REFERENCE_VALUE"
+            ]
           }
         ],
         "frame_transform": {
-          "transform_id": "transform-native-estimate-001",
+          "transform_id": "transform-001",
           "parent_frame_id": "world-local",
           "child_frame_id": "camera-local",
           "direction": "T_parent_from_child",
@@ -1527,7 +1525,7 @@
             0.7071067811865476,
             0.7071067811865476
           ],
-          "calibration_status": "NATIVE_ESTIMATE",
+          "calibration_status": "ADMITTED_CURRENT",
           "valid_from_ms": 0,
           "valid_until_ms": 2000
         },
@@ -1542,10 +1540,12 @@
           }
         ]
       },
-      "upstream_bundle_sha256": "b0eb25c669b351d38ca53f4f801ea2ce2a3bb0c06494af75220af2c2f212b0fc",
-      "map_reducer": {
+      "upstream_bundle_sha256": "4782ec643f1598165524045957a3b1b3f177484c6d3dedfe372d5cc64bc7fea3",
+      "evaluator_intervention": {
+        "component": "M",
         "implementation_id": "reference-map-reducer-v0",
-        "input_bundle_sha256": "b0eb25c669b351d38ca53f4f801ea2ce2a3bb0c06494af75220af2c2f212b0fc",
+        "visibility": "EVALUATOR_CONTROL_NOT_CANDIDATE_INPUT",
+        "input_bundle_sha256": "4782ec643f1598165524045957a3b1b3f177484c6d3dedfe372d5cc64bc7fea3",
         "execution_status": "NOT_EXECUTED",
         "claims_emitted": []
       }
@@ -1622,8 +1622,7 @@
               1,
               0,
               2
-            ],
-            "status": "ORACLE_REFERENCE_VALUE"
+            ]
           },
           {
             "detection_id": "det-0002",
@@ -1633,12 +1632,11 @@
               4,
               0,
               2
-            ],
-            "status": "ORACLE_REFERENCE_VALUE"
+            ]
           }
         ],
         "frame_transform": {
-          "transform_id": "transform-reference-001",
+          "transform_id": "transform-001",
           "parent_frame_id": "world-local",
           "child_frame_id": "camera-local",
           "direction": "T_parent_from_child",
@@ -1653,7 +1651,7 @@
             0,
             1
           ],
-          "calibration_status": "SYNTHETIC_REFERENCE",
+          "calibration_status": "ADMITTED_CURRENT",
           "valid_from_ms": 0,
           "valid_until_ms": 2000
         },
@@ -1668,10 +1666,12 @@
           }
         ]
       },
-      "upstream_bundle_sha256": "47bbb7fcfad44205682cff616d3f0f14b9a8491e4aba9ff3f6d742790c85b2b4",
-      "map_reducer": {
+      "upstream_bundle_sha256": "9903b3decde5468dffd5e332e18315deb4a9eb9864b795a82da6d4eefdd21afd",
+      "evaluator_intervention": {
+        "component": "M",
         "implementation_id": "candidate-map-reducer-v0",
-        "input_bundle_sha256": "47bbb7fcfad44205682cff616d3f0f14b9a8491e4aba9ff3f6d742790c85b2b4",
+        "visibility": "EVALUATOR_CONTROL_NOT_CANDIDATE_INPUT",
+        "input_bundle_sha256": "9903b3decde5468dffd5e332e18315deb4a9eb9864b795a82da6d4eefdd21afd",
         "execution_status": "NOT_EXECUTED",
         "claims_emitted": []
       }
@@ -1748,8 +1748,7 @@
               1,
               0,
               2
-            ],
-            "status": "ORACLE_REFERENCE_VALUE"
+            ]
           },
           {
             "detection_id": "det-0002",
@@ -1759,12 +1758,11 @@
               4,
               0,
               2
-            ],
-            "status": "ORACLE_REFERENCE_VALUE"
+            ]
           }
         ],
         "frame_transform": {
-          "transform_id": "transform-reference-001",
+          "transform_id": "transform-001",
           "parent_frame_id": "world-local",
           "child_frame_id": "camera-local",
           "direction": "T_parent_from_child",
@@ -1779,7 +1777,7 @@
             0,
             1
           ],
-          "calibration_status": "SYNTHETIC_REFERENCE",
+          "calibration_status": "ADMITTED_CURRENT",
           "valid_from_ms": 0,
           "valid_until_ms": 2000
         },
@@ -1794,10 +1792,12 @@
           }
         ]
       },
-      "upstream_bundle_sha256": "47bbb7fcfad44205682cff616d3f0f14b9a8491e4aba9ff3f6d742790c85b2b4",
-      "map_reducer": {
+      "upstream_bundle_sha256": "9903b3decde5468dffd5e332e18315deb4a9eb9864b795a82da6d4eefdd21afd",
+      "evaluator_intervention": {
+        "component": "M",
         "implementation_id": "reference-map-reducer-v0",
-        "input_bundle_sha256": "47bbb7fcfad44205682cff616d3f0f14b9a8491e4aba9ff3f6d742790c85b2b4",
+        "visibility": "EVALUATOR_CONTROL_NOT_CANDIDATE_INPUT",
+        "input_bundle_sha256": "9903b3decde5468dffd5e332e18315deb4a9eb9864b795a82da6d4eefdd21afd",
         "execution_status": "NOT_EXECUTED",
         "claims_emitted": []
       }
@@ -1874,8 +1874,7 @@
               1,
               0,
               2
-            ],
-            "status": "ORACLE_REFERENCE_VALUE"
+            ]
           },
           {
             "detection_id": "det-0002",
@@ -1885,12 +1884,11 @@
               4,
               0,
               2
-            ],
-            "status": "ORACLE_REFERENCE_VALUE"
+            ]
           }
         ],
         "frame_transform": {
-          "transform_id": "transform-reference-001",
+          "transform_id": "transform-001",
           "parent_frame_id": "world-local",
           "child_frame_id": "camera-local",
           "direction": "T_parent_from_child",
@@ -1905,7 +1903,7 @@
             0,
             1
           ],
-          "calibration_status": "SYNTHETIC_REFERENCE",
+          "calibration_status": "ADMITTED_CURRENT",
           "valid_from_ms": 0,
           "valid_until_ms": 2000
         },
@@ -1920,10 +1918,12 @@
           }
         ]
       },
-      "upstream_bundle_sha256": "459aebe2bf81f9137a898698128834aed2f0e091fafb0f8ed6cca466532bec05",
-      "map_reducer": {
+      "upstream_bundle_sha256": "dedcb2da14008bba2a7d836307a45ae9d1c468bf0e3de9e64825fcfdf6daef5b",
+      "evaluator_intervention": {
+        "component": "M",
         "implementation_id": "candidate-map-reducer-v0",
-        "input_bundle_sha256": "459aebe2bf81f9137a898698128834aed2f0e091fafb0f8ed6cca466532bec05",
+        "visibility": "EVALUATOR_CONTROL_NOT_CANDIDATE_INPUT",
+        "input_bundle_sha256": "dedcb2da14008bba2a7d836307a45ae9d1c468bf0e3de9e64825fcfdf6daef5b",
         "execution_status": "NOT_EXECUTED",
         "claims_emitted": []
       }
@@ -2000,8 +2000,7 @@
               1,
               0,
               2
-            ],
-            "status": "ORACLE_REFERENCE_VALUE"
+            ]
           },
           {
             "detection_id": "det-0002",
@@ -2011,12 +2010,11 @@
               4,
               0,
               2
-            ],
-            "status": "ORACLE_REFERENCE_VALUE"
+            ]
           }
         ],
         "frame_transform": {
-          "transform_id": "transform-reference-001",
+          "transform_id": "transform-001",
           "parent_frame_id": "world-local",
           "child_frame_id": "camera-local",
           "direction": "T_parent_from_child",
@@ -2031,7 +2029,7 @@
             0,
             1
           ],
-          "calibration_status": "SYNTHETIC_REFERENCE",
+          "calibration_status": "ADMITTED_CURRENT",
           "valid_from_ms": 0,
           "valid_until_ms": 2000
         },
@@ -2046,10 +2044,12 @@
           }
         ]
       },
-      "upstream_bundle_sha256": "459aebe2bf81f9137a898698128834aed2f0e091fafb0f8ed6cca466532bec05",
-      "map_reducer": {
+      "upstream_bundle_sha256": "dedcb2da14008bba2a7d836307a45ae9d1c468bf0e3de9e64825fcfdf6daef5b",
+      "evaluator_intervention": {
+        "component": "M",
         "implementation_id": "reference-map-reducer-v0",
-        "input_bundle_sha256": "459aebe2bf81f9137a898698128834aed2f0e091fafb0f8ed6cca466532bec05",
+        "visibility": "EVALUATOR_CONTROL_NOT_CANDIDATE_INPUT",
+        "input_bundle_sha256": "dedcb2da14008bba2a7d836307a45ae9d1c468bf0e3de9e64825fcfdf6daef5b",
         "execution_status": "NOT_EXECUTED",
         "claims_emitted": []
       }
