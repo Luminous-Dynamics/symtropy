@@ -1,0 +1,243 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pinned T3CO Reference Manifest v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "reference_id",
+    "evidence_class",
+    "upstream",
+    "source_files",
+    "lockfile",
+    "execution",
+    "known_scope",
+    "claim_ceiling"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "t3co-reference-manifest-v0.1"
+    },
+    "reference_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence_class": {
+      "const": "external_source_identity_verified_execution_not_run"
+    },
+    "upstream": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "version",
+        "commit",
+        "license",
+        "package_name",
+        "python_requirement",
+        "release_notes",
+        "overview"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "format": "uri"
+        },
+        "version": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "license": {
+          "type": "string"
+        },
+        "package_name": {
+          "type": "string"
+        },
+        "python_requirement": {
+          "type": "string"
+        },
+        "release_notes": {
+          "type": "string",
+          "format": "uri"
+        },
+        "overview": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "source_files": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "git_blob_oid",
+          "role"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "git_blob_oid": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "sha256_of_file_bytes": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    "lockfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "generator",
+        "fastsim",
+        "git_blob_oid",
+        "git_blob_hash_algorithm",
+        "sha256_of_file_bytes"
+      ],
+      "properties": {
+        "generator": {
+          "type": "string"
+        },
+        "fastsim": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "version",
+            "optional",
+            "python_versions",
+            "activation_marker",
+            "implication"
+          ],
+          "properties": {
+            "version": {
+              "type": "string"
+            },
+            "optional": {
+              "type": "boolean"
+            },
+            "python_versions": {
+              "type": "string"
+            },
+            "activation_marker": {
+              "type": "string"
+            },
+            "implication": {
+              "type": "string"
+            }
+          }
+        },
+        "git_blob_oid": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "git_blob_hash_algorithm": {
+          "const": "sha1"
+        },
+        "sha256_of_file_bytes": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "environment_lock_created",
+        "t3co_baseline_executed",
+        "fastsim_enabled_baseline_executed",
+        "outputs_sha256",
+        "notes"
+      ],
+      "properties": {
+        "status": {
+          "const": "not_run"
+        },
+        "environment_lock_created": {
+          "type": "boolean"
+        },
+        "t3co_baseline_executed": {
+          "type": "boolean"
+        },
+        "fastsim_enabled_baseline_executed": {
+          "type": "boolean"
+        },
+        "outputs_sha256": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "known_scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "documented_objectives",
+        "documented_performance_metrics",
+        "documented_optimizer_families",
+        "south_african_eia_region_mapping_supported",
+        "variable_payload_multistop_mission_native_support_verified"
+      ],
+      "properties": {
+        "documented_objectives": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "documented_performance_metrics": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "documented_optimizer_families": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "south_african_eia_region_mapping_supported": {
+          "type": "boolean"
+        },
+        "variable_payload_multistop_mission_native_support_verified": {
+          "type": "boolean"
+        }
+      }
+    },
+    "claim_ceiling": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}
