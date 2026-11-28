@@ -256,7 +256,7 @@ targets = data.get("competitive_targets", [])
 if len(targets) != 11:
     fail("expected eleven separate, prospective competitive target families")
 target_ids = [target.get("id") for target in targets]
-if len(set(target_ids)) != 8:
+if len(set(target_ids)) != 11:
     fail("competitive target IDs must be unique")
 for target in targets:
     if target.get("status") != "prospective_only":
