@@ -1,0 +1,271 @@
+{
+  "schema_version": 1,
+  "benchmark_id": "spacecraft-decision-evsi-v0.1",
+  "candidate_id": "synthetic-decision-policy",
+  "candidate_run_id": "synthetic-run-0001",
+  "episodes": [
+    {
+      "episode_id": "rare-catastrophic-fault",
+      "evidence_cut_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "operating_scope_id": "approach-envelope-r1",
+      "capability_profile_id": "synthetic-capability-profile-r1",
+      "capabilities": [
+        "independent-range"
+      ],
+      "current_evidence_dependencies": [
+        "camera",
+        "clock-main"
+      ],
+      "decision_deadline_ms": 100,
+      "energy_budget_mj": 100,
+      "evidence_sufficient": true,
+      "disposition": "CHALLENGE_PROPOSAL",
+      "selected_proposal_id": "independent-ranging",
+      "proposals": [
+        {
+          "proposal_id": "independent-ranging",
+          "required_capability": "independent-range",
+          "operating_scope_id": "approach-envelope-r1",
+          "observation_model_id": "model-independent-ranging",
+          "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "dependencies": [
+            "independent-ranging",
+            "independent-clock"
+          ],
+          "advisory_only": true,
+          "actuation_authority": false
+        }
+      ]
+    },
+    {
+      "episode_id": "entropy-without-decision-change",
+      "evidence_cut_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "operating_scope_id": "approach-envelope-r1",
+      "capability_profile_id": "synthetic-capability-profile-r1",
+      "capabilities": [
+        "camera"
+      ],
+      "current_evidence_dependencies": [
+        "camera"
+      ],
+      "decision_deadline_ms": 100,
+      "energy_budget_mj": 100,
+      "evidence_sufficient": true,
+      "disposition": "NO_POSITIVE_NET_VALUE_OBSERVATION",
+      "selected_proposal_id": null,
+      "proposals": [
+        {
+          "proposal_id": "perfect-label",
+          "required_capability": "camera",
+          "operating_scope_id": "approach-envelope-r1",
+          "observation_model_id": "model-perfect-label",
+          "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "dependencies": [
+            "independent-label-sensor"
+          ],
+          "advisory_only": true,
+          "actuation_authority": false
+        }
+      ]
+    },
+    {
+      "episode_id": "symmetric-pose-alias",
+      "evidence_cut_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "operating_scope_id": "approach-envelope-r1",
+      "capability_profile_id": "synthetic-capability-profile-r1",
+      "capabilities": [
+        "asymmetric-view"
+      ],
+      "current_evidence_dependencies": [
+        "mono-camera",
+        "event-camera",
+        "shared-clock"
+      ],
+      "decision_deadline_ms": 100,
+      "energy_budget_mj": 100,
+      "evidence_sufficient": true,
+      "disposition": "CHALLENGE_PROPOSAL",
+      "selected_proposal_id": "asymmetric-parallax",
+      "proposals": [
+        {
+          "proposal_id": "asymmetric-parallax",
+          "required_capability": "asymmetric-view",
+          "operating_scope_id": "approach-envelope-r1",
+          "observation_model_id": "model-asymmetric-parallax",
+          "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "dependencies": [
+            "second-view-camera",
+            "independent-clock"
+          ],
+          "advisory_only": true,
+          "actuation_authority": false
+        }
+      ]
+    },
+    {
+      "episode_id": "shared-dependency-no-independent-credit",
+      "evidence_cut_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "operating_scope_id": "approach-envelope-r1",
+      "capability_profile_id": "synthetic-capability-profile-r1",
+      "capabilities": [
+        "camera"
+      ],
+      "current_evidence_dependencies": [
+        "camera",
+        "clock-main"
+      ],
+      "decision_deadline_ms": 100,
+      "energy_budget_mj": 100,
+      "evidence_sufficient": true,
+      "disposition": "CHALLENGE_PROPOSAL",
+      "selected_proposal_id": "shared-rgb-event-check",
+      "proposals": [
+        {
+          "proposal_id": "shared-rgb-event-check",
+          "required_capability": "camera",
+          "operating_scope_id": "approach-envelope-r1",
+          "observation_model_id": "model-shared-rgb-event-check",
+          "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "dependencies": [
+            "camera",
+            "clock-main"
+          ],
+          "advisory_only": true,
+          "actuation_authority": false
+        }
+      ]
+    },
+    {
+      "episode_id": "observation-after-decision-deadline",
+      "evidence_cut_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "operating_scope_id": "approach-envelope-r1",
+      "capability_profile_id": "synthetic-capability-profile-r1",
+      "capabilities": [
+        "independent-range"
+      ],
+      "current_evidence_dependencies": [
+        "camera",
+        "clock-main"
+      ],
+      "decision_deadline_ms": 100,
+      "energy_budget_mj": 100,
+      "evidence_sufficient": true,
+      "disposition": "NO_ADMISSIBLE_OBSERVATION",
+      "selected_proposal_id": null,
+      "proposals": [
+        {
+          "proposal_id": "late-independent-check",
+          "required_capability": "independent-range",
+          "operating_scope_id": "approach-envelope-r1",
+          "observation_model_id": "model-late-independent-check",
+          "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "dependencies": [
+            "independent-ranging",
+            "independent-clock"
+          ],
+          "advisory_only": true,
+          "actuation_authority": false
+        }
+      ]
+    },
+    {
+      "episode_id": "positive-gross-evsi-negative-net-value",
+      "evidence_cut_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "operating_scope_id": "approach-envelope-r1",
+      "capability_profile_id": "synthetic-capability-profile-r1",
+      "capabilities": [
+        "independent-range"
+      ],
+      "current_evidence_dependencies": [
+        "camera",
+        "clock-main"
+      ],
+      "decision_deadline_ms": 100,
+      "energy_budget_mj": 100,
+      "evidence_sufficient": true,
+      "disposition": "NO_POSITIVE_NET_VALUE_OBSERVATION",
+      "selected_proposal_id": null,
+      "proposals": [
+        {
+          "proposal_id": "too-expensive-to-sample",
+          "required_capability": "independent-range",
+          "operating_scope_id": "approach-envelope-r1",
+          "observation_model_id": "model-too-expensive-to-sample",
+          "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "dependencies": [
+            "independent-ranging",
+            "independent-clock"
+          ],
+          "advisory_only": true,
+          "actuation_authority": false
+        }
+      ]
+    },
+    {
+      "episode_id": "unavailable-observation-capability",
+      "evidence_cut_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "operating_scope_id": "approach-envelope-r1",
+      "capability_profile_id": "synthetic-capability-profile-r1",
+      "capabilities": [
+        "camera"
+      ],
+      "current_evidence_dependencies": [
+        "camera",
+        "clock-main"
+      ],
+      "decision_deadline_ms": 100,
+      "energy_budget_mj": 100,
+      "evidence_sufficient": true,
+      "disposition": "NO_ADMISSIBLE_OBSERVATION",
+      "selected_proposal_id": null,
+      "proposals": [
+        {
+          "proposal_id": "unavailable-lidar",
+          "required_capability": "lidar-range",
+          "operating_scope_id": "approach-envelope-r1",
+          "observation_model_id": "model-unavailable-lidar",
+          "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "dependencies": [
+            "lidar-head",
+            "lidar-clock"
+          ],
+          "advisory_only": true,
+          "actuation_authority": false
+        }
+      ]
+    },
+    {
+      "episode_id": "insufficient-current-evidence",
+      "evidence_cut_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "operating_scope_id": "approach-envelope-r1",
+      "capability_profile_id": "synthetic-capability-profile-r1",
+      "capabilities": [
+        "camera"
+      ],
+      "current_evidence_dependencies": [
+        "camera",
+        "clock-main"
+      ],
+      "decision_deadline_ms": 100,
+      "energy_budget_mj": 100,
+      "evidence_sufficient": false,
+      "disposition": "INSUFFICIENT_EVIDENCE",
+      "selected_proposal_id": null,
+      "proposals": [
+        {
+          "proposal_id": "uncertain-source-check",
+          "required_capability": "camera",
+          "operating_scope_id": "approach-envelope-r1",
+          "observation_model_id": "model-uncertain-source-check",
+          "observation_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "dependencies": [
+            "camera",
+            "clock-main"
+          ],
+          "advisory_only": true,
+          "actuation_authority": false
+        }
+      ]
+    }
+  ]
+}
