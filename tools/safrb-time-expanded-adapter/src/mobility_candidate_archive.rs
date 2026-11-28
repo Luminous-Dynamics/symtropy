@@ -299,6 +299,36 @@ mod tests {
     }
 
     #[test]
+    fn same_plan_with_a_different_report_cannot_replace_archived_receipt() {
+        let instance = positive_instance();
+        let report = solve_mobility_policy(&instance).unwrap();
+        let mut archive = VerifiedMobilityCandidateArchive::new(&instance).unwrap();
+        let original = archive.admit(&instance, &report).unwrap();
+
+        // Search accounting is not part of the plan feasibility proof, but it
+        // is part of the exact report bytes bound by the archive receipt.
+        let mut altered_report = report.clone();
+        altered_report.producer_search_steps += 1;
+        let altered_receipt = verify_mobility_candidate(&instance, &altered_report).unwrap();
+        assert_eq!(original.plan_sha256, altered_receipt.plan_sha256);
+        assert_ne!(original.report_sha256, altered_receipt.report_sha256);
+
+        assert!(archive.admit(&instance, &altered_report).is_err());
+        assert_eq!(archive.entries(), &[original]);
+    }
+
+    #[test]
+    fn tampered_archive_receipt_is_rejected_by_offline_replay() {
+        let instance = positive_instance();
+        let report = solve_mobility_policy(&instance).unwrap();
+        let mut archive = VerifiedMobilityCandidateArchive::new(&instance).unwrap();
+        archive.admit(&instance, &report).unwrap();
+
+        archive.entries[0].report_sha256 = "sha256:forged".to_string();
+        assert!(archive.verify(&instance, std::slice::from_ref(&report)).is_err());
+    }
+
+    #[test]
     fn failed_candidate_does_not_overwrite_or_extend_verified_archive() {
         let instance = positive_instance();
         let report = solve_mobility_policy(&instance).unwrap();
