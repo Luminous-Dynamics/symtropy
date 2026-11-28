@@ -1,0 +1,1258 @@
+{
+  "schema_version": 1,
+  "benchmark_id": "space-pose-risk-coverage-v0.1",
+  "dataset_revision": "synthetic-known-answer-r1",
+  "rights_record_id": "synthetic-fixture-no-external-dataset-rights",
+  "thresholds": {
+    "in_tolerance_rotation_degrees": 5,
+    "in_tolerance_translation_metres": 0.05,
+    "catastrophic_flip_rotation_degrees": 90,
+    "confidence_thresholds_q16_16": [
+      0,
+      6554,
+      13107,
+      19661,
+      26214,
+      32768,
+      39322,
+      45875,
+      52429,
+      58982,
+      65536
+    ]
+  },
+  "episodes": [
+    {
+      "episode_id": "episode-01",
+      "input_bundle_sha256": "0101010101010101010101010101010101010101010101010101010101010101",
+      "independent_unit": {
+        "target_id": "target-01",
+        "session_id": "session-01",
+        "trajectory_id": "trajectory-01",
+        "sensor_rig_id": "rig-01"
+      },
+      "frames": [
+        {
+          "frame_id": "episode-01-frame-1",
+          "sequence": 0,
+          "timestamp_us": 1000000,
+          "source_frame_sha256": "0101010101010101010101010101010101010101010101010101010101010101",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-01-frame-2",
+          "sequence": 1,
+          "timestamp_us": 1033333,
+          "source_frame_sha256": "0102010201020102010201020102010201020102010201020102010201020102",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-01-frame-3",
+          "sequence": 2,
+          "timestamp_us": 1066666,
+          "source_frame_sha256": "0103010301030103010301030103010301030103010301030103010301030103",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-01-frame-4",
+          "sequence": 3,
+          "timestamp_us": 1099999,
+          "source_frame_sha256": "0104010401040104010401040104010401040104010401040104010401040104",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "episode_id": "episode-02",
+      "input_bundle_sha256": "0202020202020202020202020202020202020202020202020202020202020202",
+      "independent_unit": {
+        "target_id": "target-02",
+        "session_id": "session-02",
+        "trajectory_id": "trajectory-02",
+        "sensor_rig_id": "rig-02"
+      },
+      "frames": [
+        {
+          "frame_id": "episode-02-frame-1",
+          "sequence": 0,
+          "timestamp_us": 1100000,
+          "source_frame_sha256": "0201020102010201020102010201020102010201020102010201020102010201",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-02-frame-2",
+          "sequence": 1,
+          "timestamp_us": 1133333,
+          "source_frame_sha256": "0202020202020202020202020202020202020202020202020202020202020202",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-02-frame-3",
+          "sequence": 2,
+          "timestamp_us": 1166666,
+          "source_frame_sha256": "0203020302030203020302030203020302030203020302030203020302030203",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-02-frame-4",
+          "sequence": 3,
+          "timestamp_us": 1199999,
+          "source_frame_sha256": "0204020402040204020402040204020402040204020402040204020402040204",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "episode_id": "episode-03",
+      "input_bundle_sha256": "0303030303030303030303030303030303030303030303030303030303030303",
+      "independent_unit": {
+        "target_id": "target-03",
+        "session_id": "session-03",
+        "trajectory_id": "trajectory-03",
+        "sensor_rig_id": "rig-03"
+      },
+      "frames": [
+        {
+          "frame_id": "episode-03-frame-1",
+          "sequence": 0,
+          "timestamp_us": 1200000,
+          "source_frame_sha256": "0301030103010301030103010301030103010301030103010301030103010301",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-03-frame-2",
+          "sequence": 1,
+          "timestamp_us": 1233333,
+          "source_frame_sha256": "0302030203020302030203020302030203020302030203020302030203020302",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-03-frame-3",
+          "sequence": 2,
+          "timestamp_us": 1266666,
+          "source_frame_sha256": "0303030303030303030303030303030303030303030303030303030303030303",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-03-frame-4",
+          "sequence": 3,
+          "timestamp_us": 1299999,
+          "source_frame_sha256": "0304030403040304030403040304030403040304030403040304030403040304",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "episode_id": "episode-04",
+      "input_bundle_sha256": "0404040404040404040404040404040404040404040404040404040404040404",
+      "independent_unit": {
+        "target_id": "target-04",
+        "session_id": "session-04",
+        "trajectory_id": "trajectory-04",
+        "sensor_rig_id": "rig-04"
+      },
+      "frames": [
+        {
+          "frame_id": "episode-04-frame-1",
+          "sequence": 0,
+          "timestamp_us": 1300000,
+          "source_frame_sha256": "0401040104010401040104010401040104010401040104010401040104010401",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-04-frame-2",
+          "sequence": 1,
+          "timestamp_us": 1333333,
+          "source_frame_sha256": "0402040204020402040204020402040204020402040204020402040204020402",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-04-frame-3",
+          "sequence": 2,
+          "timestamp_us": 1366666,
+          "source_frame_sha256": "0403040304030403040304030403040304030403040304030403040304030403",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-04-frame-4",
+          "sequence": 3,
+          "timestamp_us": 1399999,
+          "source_frame_sha256": "0404040404040404040404040404040404040404040404040404040404040404",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "episode_id": "episode-05",
+      "input_bundle_sha256": "0505050505050505050505050505050505050505050505050505050505050505",
+      "independent_unit": {
+        "target_id": "target-05",
+        "session_id": "session-05",
+        "trajectory_id": "trajectory-05",
+        "sensor_rig_id": "rig-05"
+      },
+      "frames": [
+        {
+          "frame_id": "episode-05-frame-1",
+          "sequence": 0,
+          "timestamp_us": 1400000,
+          "source_frame_sha256": "0501050105010501050105010501050105010501050105010501050105010501",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-05-frame-2",
+          "sequence": 1,
+          "timestamp_us": 1433333,
+          "source_frame_sha256": "0502050205020502050205020502050205020502050205020502050205020502",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-05-frame-3",
+          "sequence": 2,
+          "timestamp_us": 1466666,
+          "source_frame_sha256": "0503050305030503050305030503050305030503050305030503050305030503",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-05-frame-4",
+          "sequence": 3,
+          "timestamp_us": 1499999,
+          "source_frame_sha256": "0504050405040504050405040504050405040504050405040504050405040504",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "episode_id": "episode-06",
+      "input_bundle_sha256": "0606060606060606060606060606060606060606060606060606060606060606",
+      "independent_unit": {
+        "target_id": "target-06",
+        "session_id": "session-06",
+        "trajectory_id": "trajectory-06",
+        "sensor_rig_id": "rig-06"
+      },
+      "frames": [
+        {
+          "frame_id": "episode-06-frame-1",
+          "sequence": 0,
+          "timestamp_us": 1500000,
+          "source_frame_sha256": "0601060106010601060106010601060106010601060106010601060106010601",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-06-frame-2",
+          "sequence": 1,
+          "timestamp_us": 1533333,
+          "source_frame_sha256": "0602060206020602060206020602060206020602060206020602060206020602",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-06-frame-3",
+          "sequence": 2,
+          "timestamp_us": 1566666,
+          "source_frame_sha256": "0603060306030603060306030603060306030603060306030603060306030603",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-06-frame-4",
+          "sequence": 3,
+          "timestamp_us": 1599999,
+          "source_frame_sha256": "0604060406040604060406040604060406040604060406040604060406040604",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "episode_id": "episode-07",
+      "input_bundle_sha256": "0707070707070707070707070707070707070707070707070707070707070707",
+      "independent_unit": {
+        "target_id": "target-07",
+        "session_id": "session-07",
+        "trajectory_id": "trajectory-07",
+        "sensor_rig_id": "rig-07"
+      },
+      "frames": [
+        {
+          "frame_id": "episode-07-frame-1",
+          "sequence": 0,
+          "timestamp_us": 1600000,
+          "source_frame_sha256": "0701070107010701070107010701070107010701070107010701070107010701",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-07-frame-2",
+          "sequence": 1,
+          "timestamp_us": 1633333,
+          "source_frame_sha256": "0702070207020702070207020702070207020702070207020702070207020702",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-07-frame-3",
+          "sequence": 2,
+          "timestamp_us": 1666666,
+          "source_frame_sha256": "0703070307030703070307030703070307030703070307030703070307030703",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-07-frame-4",
+          "sequence": 3,
+          "timestamp_us": 1699999,
+          "source_frame_sha256": "0704070407040704070407040704070407040704070407040704070407040704",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "episode_id": "episode-08",
+      "input_bundle_sha256": "0808080808080808080808080808080808080808080808080808080808080808",
+      "independent_unit": {
+        "target_id": "target-08",
+        "session_id": "session-08",
+        "trajectory_id": "trajectory-08",
+        "sensor_rig_id": "rig-08"
+      },
+      "frames": [
+        {
+          "frame_id": "episode-08-frame-1",
+          "sequence": 0,
+          "timestamp_us": 1700000,
+          "source_frame_sha256": "0801080108010801080108010801080108010801080108010801080108010801",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-08-frame-2",
+          "sequence": 1,
+          "timestamp_us": 1733333,
+          "source_frame_sha256": "0802080208020802080208020802080208020802080208020802080208020802",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-08-frame-3",
+          "sequence": 2,
+          "timestamp_us": 1766666,
+          "source_frame_sha256": "0803080308030803080308030803080308030803080308030803080308030803",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-08-frame-4",
+          "sequence": 3,
+          "timestamp_us": 1799999,
+          "source_frame_sha256": "0804080408040804080408040804080408040804080408040804080408040804",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "episode_id": "episode-09",
+      "input_bundle_sha256": "0909090909090909090909090909090909090909090909090909090909090909",
+      "independent_unit": {
+        "target_id": "target-09",
+        "session_id": "session-09",
+        "trajectory_id": "trajectory-09",
+        "sensor_rig_id": "rig-09"
+      },
+      "frames": [
+        {
+          "frame_id": "episode-09-frame-1",
+          "sequence": 0,
+          "timestamp_us": 1800000,
+          "source_frame_sha256": "0901090109010901090109010901090109010901090109010901090109010901",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-09-frame-2",
+          "sequence": 1,
+          "timestamp_us": 1833333,
+          "source_frame_sha256": "0902090209020902090209020902090209020902090209020902090209020902",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-09-frame-3",
+          "sequence": 2,
+          "timestamp_us": 1866666,
+          "source_frame_sha256": "0903090309030903090309030903090309030903090309030903090309030903",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-09-frame-4",
+          "sequence": 3,
+          "timestamp_us": 1899999,
+          "source_frame_sha256": "0904090409040904090409040904090409040904090409040904090409040904",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "episode_id": "episode-10",
+      "input_bundle_sha256": "0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a",
+      "independent_unit": {
+        "target_id": "target-10",
+        "session_id": "session-10",
+        "trajectory_id": "trajectory-10",
+        "sensor_rig_id": "rig-10"
+      },
+      "frames": [
+        {
+          "frame_id": "episode-10-frame-1",
+          "sequence": 0,
+          "timestamp_us": 1900000,
+          "source_frame_sha256": "0a010a010a010a010a010a010a010a010a010a010a010a010a010a010a010a01",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-10-frame-2",
+          "sequence": 1,
+          "timestamp_us": 1933333,
+          "source_frame_sha256": "0a020a020a020a020a020a020a020a020a020a020a020a020a020a020a020a02",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-10-frame-3",
+          "sequence": 2,
+          "timestamp_us": 1966666,
+          "source_frame_sha256": "0a030a030a030a030a030a030a030a030a030a030a030a030a030a030a030a03",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-10-frame-4",
+          "sequence": 3,
+          "timestamp_us": 1999999,
+          "source_frame_sha256": "0a040a040a040a040a040a040a040a040a040a040a040a040a040a040a040a04",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "episode_id": "episode-11",
+      "input_bundle_sha256": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+      "independent_unit": {
+        "target_id": "target-11",
+        "session_id": "session-11",
+        "trajectory_id": "trajectory-11",
+        "sensor_rig_id": "rig-11"
+      },
+      "frames": [
+        {
+          "frame_id": "episode-11-frame-1",
+          "sequence": 0,
+          "timestamp_us": 2000000,
+          "source_frame_sha256": "0b010b010b010b010b010b010b010b010b010b010b010b010b010b010b010b01",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-11-frame-2",
+          "sequence": 1,
+          "timestamp_us": 2033333,
+          "source_frame_sha256": "0b020b020b020b020b020b020b020b020b020b020b020b020b020b020b020b02",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-11-frame-3",
+          "sequence": 2,
+          "timestamp_us": 2066666,
+          "source_frame_sha256": "0b030b030b030b030b030b030b030b030b030b030b030b030b030b030b030b03",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-11-frame-4",
+          "sequence": 3,
+          "timestamp_us": 2099999,
+          "source_frame_sha256": "0b040b040b040b040b040b040b040b040b040b040b040b040b040b040b040b04",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "episode_id": "episode-12",
+      "input_bundle_sha256": "0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c",
+      "independent_unit": {
+        "target_id": "target-12",
+        "session_id": "session-12",
+        "trajectory_id": "trajectory-12",
+        "sensor_rig_id": "rig-12"
+      },
+      "frames": [
+        {
+          "frame_id": "episode-12-frame-1",
+          "sequence": 0,
+          "timestamp_us": 2100000,
+          "source_frame_sha256": "0c010c010c010c010c010c010c010c010c010c010c010c010c010c010c010c01",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-12-frame-2",
+          "sequence": 1,
+          "timestamp_us": 2133333,
+          "source_frame_sha256": "0c020c020c020c020c020c020c020c020c020c020c020c020c020c020c020c02",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-12-frame-3",
+          "sequence": 2,
+          "timestamp_us": 2166666,
+          "source_frame_sha256": "0c030c030c030c030c030c030c030c030c030c030c030c030c030c030c030c03",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-12-frame-4",
+          "sequence": 3,
+          "timestamp_us": 2199999,
+          "source_frame_sha256": "0c040c040c040c040c040c040c040c040c040c040c040c040c040c040c040c04",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "episode_id": "episode-13",
+      "input_bundle_sha256": "0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d",
+      "independent_unit": {
+        "target_id": "target-13",
+        "session_id": "session-13",
+        "trajectory_id": "trajectory-13",
+        "sensor_rig_id": "rig-13"
+      },
+      "frames": [
+        {
+          "frame_id": "episode-13-frame-1",
+          "sequence": 0,
+          "timestamp_us": 2200000,
+          "source_frame_sha256": "0d010d010d010d010d010d010d010d010d010d010d010d010d010d010d010d01",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-13-frame-2",
+          "sequence": 1,
+          "timestamp_us": 2233333,
+          "source_frame_sha256": "0d020d020d020d020d020d020d020d020d020d020d020d020d020d020d020d02",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-13-frame-3",
+          "sequence": 2,
+          "timestamp_us": 2266666,
+          "source_frame_sha256": "0d030d030d030d030d030d030d030d030d030d030d030d030d030d030d030d03",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-13-frame-4",
+          "sequence": 3,
+          "timestamp_us": 2299999,
+          "source_frame_sha256": "0d040d040d040d040d040d040d040d040d040d040d040d040d040d040d040d04",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "episode_id": "episode-14",
+      "input_bundle_sha256": "0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e",
+      "independent_unit": {
+        "target_id": "target-14",
+        "session_id": "session-14",
+        "trajectory_id": "trajectory-14",
+        "sensor_rig_id": "rig-14"
+      },
+      "frames": [
+        {
+          "frame_id": "episode-14-frame-1",
+          "sequence": 0,
+          "timestamp_us": 2300000,
+          "source_frame_sha256": "0e010e010e010e010e010e010e010e010e010e010e010e010e010e010e010e01",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-14-frame-2",
+          "sequence": 1,
+          "timestamp_us": 2333333,
+          "source_frame_sha256": "0e020e020e020e020e020e020e020e020e020e020e020e020e020e020e020e02",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-14-frame-3",
+          "sequence": 2,
+          "timestamp_us": 2366666,
+          "source_frame_sha256": "0e030e030e030e030e030e030e030e030e030e030e030e030e030e030e030e03",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "frame_id": "episode-14-frame-4",
+          "sequence": 3,
+          "timestamp_us": 2399999,
+          "source_frame_sha256": "0e040e040e040e040e040e040e040e040e040e040e040e040e040e040e040e04",
+          "truth_pose": {
+            "position_metres": [
+              0,
+              0,
+              1
+            ],
+            "orientation_quaternion_wxyz": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
