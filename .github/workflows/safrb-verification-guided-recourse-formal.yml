@@ -1,12 +1,6 @@
 name: SAFRB Verification-Guided Recourse Formal Model
 
 on:
-  push:
-    branches:
-      - research/safrb-verified-recourse-formal-v0.1
-    paths:
-      - "research/safrb-verification-guided-recourse/model/**"
-      - ".github/workflows/safrb-verification-guided-recourse-formal.yml"
   pull_request:
     paths:
       - "research/safrb-verification-guided-recourse/model/**"
