@@ -98,6 +98,11 @@ jobs:
                   raise SystemExit("human reference is a 100-task stratified sample")
               if baseline["name"] != "Human" and baseline["tasks"] != 250:
                   raise SystemExit(f"wrong full-task denominator for {baseline['name']}")
+              gap = baseline["answer_task_completion_gap_pp"]
+              if abs(gap - (values["A"] - values["T"])) > 1e-9:
+                  raise SystemExit(f"answer/task-completion gap mismatch for {baseline['name']}")
+              if "N" in values and values["T"] > values["N"]:
+                  raise SystemExit(f"strict success cannot exceed required-observation rate for {baseline['name']}")
 
           source = matrix["source"]
           if source["repository"]["commit_sha"] != "96e2a926fdfbc80e67a0bf58dff63eef72eaa0c0":
