@@ -46,7 +46,7 @@ Synthetic -> modelled -> laboratory -> instrumented prototype -> fleet operation
 
 ## LC-02 design-space frontier v0.1
 
-The same crate now exposes a bounded deterministic package-frontier evaluator. It exhaustively evaluates candidate payload grids against static GVM/front/rear axle reactions, then checks a candidate-supplied battery energy window and six battery-terminal energy upper bounds. It returns all feasible payload intervals and a three-objective Pareto set (payload, energy surplus, exact Wh per payload tonne-km); there is no weighted score.
+The same crate now exposes a bounded deterministic package-frontier evaluator. It exhaustively evaluates candidate payload grids against static GVM/front/rear axle reactions, then checks a candidate-supplied battery energy window and six battery-terminal energy upper bounds. It returns all feasible payload intervals and a three-objective Pareto set (payload, energy surplus, exact Wh per payload tonne-km); there is no weighted score. It also rechecks static axle/GVM feasibility at every route segment's derived payload state; a maximum-load point cannot make a route pass when a lighter segment state is infeasible.
 
 The design-space evaluator is deliberately separate from the single-mission CLI:
 
