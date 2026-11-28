@@ -482,10 +482,21 @@ fn evaluate_candidate(
         });
     }
 
-    let route_payload_mass_states = match maximum_feasible_payload_g {
-        Some(maximum_payload_g) => {
-            evaluate_route_payload_states(candidate, payload_basis, route_profile, maximum_payload_g)?
-        }
+    // Candidate-relative profiles need a maximum feasible payload as their
+    // scaling reference. Fixed missions have absolute gram loads and must be
+    // evaluated independently of the selected capacity-search grid.
+    let profile_reference_payload_g = match (payload_basis, maximum_feasible_payload_g) {
+        (PayloadProfileBasis::CandidateRelative, Some(payload_g)) => Some(payload_g),
+        (PayloadProfileBasis::CandidateRelative, None) => None,
+        (PayloadProfileBasis::FixedMission, _) => Some(search.maximum_payload_g),
+    };
+    let route_payload_mass_states = match profile_reference_payload_g {
+        Some(reference_payload_g) => evaluate_route_payload_states(
+            candidate,
+            payload_basis,
+            route_profile,
+            reference_payload_g,
+        )?,
         None => Vec::new(),
     };
     let route_payload_states_status = if !route_payload_mass_states.is_empty()
@@ -499,15 +510,22 @@ fn evaluate_candidate(
     };
 
     let battery_energy = evaluate_energy(&candidate.battery, &candidate.energy_channels)?;
-    let payload_work_for_declared_profile = match maximum_feasible_payload_g {
-        Some(payload_g) => Some(evaluate_payload_profile(payload_g, payload_basis, route_profile, battery_energy.required_upper_bound_wh)?),
+    let payload_work_for_declared_profile = match profile_reference_payload_g {
+        Some(reference_payload_g) => Some(evaluate_payload_profile(
+            reference_payload_g,
+            payload_basis,
+            route_profile,
+            battery_energy.required_upper_bound_wh,
+        )?),
         None => None,
     };
     let has_positive_work = payload_work_for_declared_profile
         .as_ref()
         .map(|work| work.payload_tonne_km_numerator != "0")
         .unwrap_or(false);
-    let combined_status = if maximum_feasible_payload_g.is_some()
+    let capacity_frontier_available = payload_basis == PayloadProfileBasis::FixedMission
+        || maximum_feasible_payload_g.is_some();
+    let combined_status = if capacity_frontier_available
         && route_payload_states_status == Feasibility::Feasible
         && battery_energy.status == Feasibility::Feasible
         && has_positive_work
@@ -813,6 +831,36 @@ mod tests {
         assert_eq!(by_id("lc02-3150-55").combined_static_mass_and_energy_status, Feasibility::Infeasible);
         assert_eq!(by_id("lc02-3500-55").route_payload_states_status, Feasibility::Feasible);
         assert_eq!(by_id("lc02-3500-55").combined_static_mass_and_energy_status, Feasibility::Feasible);
+    }
+
+    #[test]
+    fn fixed_mission_result_is_independent_of_payload_search_grid() {
+        let mut value: Value = serde_json::from_str(FIXED_MISSION_FIXTURE).unwrap();
+        let candidate = value["candidates"].as_array_mut().unwrap()
+            .iter_mut()
+            .find(|candidate| candidate["candidate_id"] == "lc02-3150-55")
+            .unwrap();
+        candidate["payload_search"] = serde_json::json!({
+            "minimum_payload_g": 1_300_000,
+            "maximum_payload_g": 1_500_000,
+            "step_payload_g": 100_000
+        });
+        for (segment, mass_g) in value["route_profile"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .zip([100_000_u64, 50_000_u64, 0_u64])
+        {
+            segment["payload_mass_g"] = serde_json::json!(mass_g);
+        }
+
+        let report = evaluate_design_space_json(&serde_json::to_string(&value).unwrap()).unwrap();
+        let candidate = report.candidate_reports.iter()
+            .find(|candidate| candidate.candidate_id == "lc02-3150-55")
+            .unwrap();
+        assert_eq!(candidate.maximum_feasible_payload_g, None);
+        assert_eq!(candidate.route_payload_states_status, Feasibility::Feasible);
+        assert_eq!(candidate.combined_static_mass_and_energy_status, Feasibility::Feasible);
     }
 
     #[test]
