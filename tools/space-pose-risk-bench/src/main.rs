@@ -528,8 +528,10 @@ fn evaluate(
         let flips = gated.iter().filter(|row| row.catastrophic_flip == Some(true)).count();
 
         let mut gated_by_unit: BTreeMap<IndependentUnit, Vec<&EvaluatedFrame>> = BTreeMap::new();
+        let mut frame_counts: BTreeMap<IndependentUnit, usize> = BTreeMap::new();
         for row in &evaluated {
             gated_by_unit.entry(row.unit.clone()).or_default();
+            *frame_counts.entry(row.unit.clone()).or_default() += 1;
         }
         for row in &gated {
             gated_by_unit.entry(row.unit.clone()).or_default().push(*row);
@@ -537,9 +539,9 @@ fn evaluate(
         let mut unit_coverage = Vec::with_capacity(gated_by_unit.len());
         let mut unit_risk = Vec::new();
         let mut unit_catastrophic = Vec::new();
-        for rows in gated_by_unit.values() {
+        for (unit, rows) in &gated_by_unit {
             let gated_count = rows.len();
-            let frame_count = evaluated.iter().filter(|row| row.unit == rows[0].unit).count();
+            let frame_count = frame_counts[unit];
             let unit_failures = rows.iter().filter(|row| row.within_tolerance == Some(false)).count();
             let unit_flips = rows.iter().filter(|row| row.catastrophic_flip == Some(true)).count();
             unit_coverage.push(q16_rate(gated_count, frame_count).unwrap_or_default());
