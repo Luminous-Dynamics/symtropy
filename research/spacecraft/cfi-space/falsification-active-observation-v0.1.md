@@ -172,3 +172,12 @@ The existing independent sensing/action admission and pre-effect gates remain au
 ## 11. Claim ceiling
 
 This document defines a research benchmark. It does not establish source authenticity, sensor independence in physical hardware, physical truth, flight readiness, HIL qualification, certification or maneuver authority.
+
+
+## 12. Executable falsification evaluator v0.1
+
+The research branch now includes a Rust evaluator that accepts a candidate-visible proposal receipt and a separate evaluator-only key. The candidate receipt contains capability profile, operating scope, timing/energy budgets, observation-model identity and digest, dependency lineage, outcome vocabulary, and explicit advisory-only/no-actuation fields. The evaluator key contains hidden hypothesis IDs, downstream dispositions, and counterfactual outcomes per proposal. The candidate does not receive those outcome maps or hypothesis identifiers.
+
+For each eligible proposal, the evaluator independently computes the fraction of materially different downstream-disposition pairs that the observation could distinguish, plus the rate at which it splits hypotheses that share the same downstream disposition. Eligibility is checked against declared capability, operating scope, completion deadline, energy budget and advisory-only boundary. The evaluator reports the oracle-best eligible proposal and candidate discrimination regret. It verifies that explicit NO_ADMISSIBLE_OBSERVATION and NO_DISCRIMINATIVE_OBSERVATION dispositions are justified by the evaluator key. The tool is a benchmark evaluator, not a live proposal selector or sensor controller.
+
+The frozen candidate and evaluator fixtures are synthetic and contain no flight data. Their separate files model the candidate/evaluator custody boundary; a real evaluation service must preserve that access separation operationally.
