@@ -16,6 +16,7 @@ The two views must not be conflated. An abstained proposal may have a valid pose
 - A separate evaluator-defined catastrophic orientation-flip threshold.
 - Full fixed-threshold confidence risk/coverage curve with accepted counts, task risk, catastrophic flips, mean/P95 rotation error and mean translation error.
 - Brier score and ten-bin expected calibration error **only** when the candidate explicitly declares confidence as probability of joint pose meeting evaluator tolerance. An uncalibrated rank score never receives probability calibration metrics.
+- At every confidence threshold, trajectory-clustered 95% percentile intervals for coverage, selective risk and catastrophic-flip rate. Units with zero gated proposals remain in coverage intervals; selective-risk intervals are undefined for those units.
 - Per-independent-unit bootstrap (10,000 deterministic cluster replicates) over target/session/trajectory/sensor-rig units. Frames remain repeated measures.
 - Full-frame latency/energy summary, when declared and measured.
 
