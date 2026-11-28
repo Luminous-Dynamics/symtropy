@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/schemas/spacecraft/decision-evsi-evaluator-v0.1.schema.json",
+  "title": "Spacecraft decision EVSI evaluator key v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "benchmark_id",
+    "rights_record_id",
+    "episodes"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "benchmark_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rights_record_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "episodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/episode"
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "stringSet": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "unit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_id",
+        "session_id",
+        "trajectory_id",
+        "sensor_rig_id"
+      ],
+      "properties": {
+        "target_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "session_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trajectory_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sensor_rig_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "hypothesis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hypothesis_id",
+        "prior_probability_ppm"
+      ],
+      "properties": {
+        "hypothesis_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prior_probability_ppm": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action_id",
+        "loss_by_hypothesis_milliunits"
+      ],
+      "properties": {
+        "action_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "loss_by_hypothesis_milliunits": {
+          "type": "object",
+          "minProperties": 2,
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        }
+      }
+    },
+    "proposalModel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "proposal_id",
+        "observation_model_id",
+        "observation_model_sha256",
+        "dependencies",
+        "expected_latency_ms",
+        "expected_energy_mj",
+        "decision_cost_milliunits",
+        "outcome_likelihoods"
+      ],
+      "properties": {
+        "proposal_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observation_model_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observation_model_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "dependencies": {
+          "$ref": "#/$defs/stringSet"
+        },
+        "expected_latency_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "expected_energy_mj": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "decision_cost_milliunits": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "outcome_likelihoods": {
+          "type": "object",
+          "minProperties": 2,
+          "additionalProperties": {
+            "type": "object",
+            "minProperties": 2,
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            }
+          }
+        }
+      }
+    },
+    "episode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "episode_id",
+        "independent_unit",
+        "current_evidence_dependencies",
+        "hypotheses",
+        "actions",
+        "proposals"
+      ],
+      "properties": {
+        "episode_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "independent_unit": {
+          "$ref": "#/$defs/unit"
+        },
+        "current_evidence_dependencies": {
+          "$ref": "#/$defs/stringSet"
+        },
+        "hypotheses": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/hypothesis"
+          }
+        },
+        "actions": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/action"
+          }
+        },
+        "proposals": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/proposalModel"
+          }
+        }
+      }
+    }
+  }
+}
