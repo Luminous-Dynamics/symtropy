@@ -89,7 +89,7 @@
       "query_family": "place_retrieval",
       "decision_need": "semantic",
       "canonical_reference": "full_state_oracle",
-      "decision_policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "decision_policy_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
       "candidate_visible_fields": [
         "query_family_digest",
         "decision_need_digest",
@@ -132,7 +132,7 @@
       "query_family": "place_retrieval",
       "decision_need": "semantic",
       "canonical_reference": "full_state_oracle",
-      "decision_policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "decision_policy_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
       "candidate_visible_fields": [
         "query_family_digest",
         "decision_need_digest",
@@ -175,7 +175,7 @@
       "query_family": "coarse_connectivity",
       "decision_need": "topological",
       "canonical_reference": "full_state_oracle",
-      "decision_policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "decision_policy_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
       "candidate_visible_fields": [
         "query_family_digest",
         "decision_need_digest",
@@ -218,7 +218,7 @@
       "query_family": "coarse_connectivity",
       "decision_need": "topological",
       "canonical_reference": "full_state_oracle",
-      "decision_policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "decision_policy_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
       "candidate_visible_fields": [
         "query_family_digest",
         "decision_need_digest",
@@ -262,7 +262,7 @@
       "query_family": "metric_route_feasibility",
       "decision_need": "metric",
       "canonical_reference": "full_state_oracle",
-      "decision_policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "decision_policy_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
       "candidate_visible_fields": [
         "query_family_digest",
         "decision_need_digest",
@@ -306,7 +306,7 @@
       "query_family": "metric_route_feasibility",
       "decision_need": "metric",
       "canonical_reference": "full_state_oracle",
-      "decision_policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "decision_policy_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
       "candidate_visible_fields": [
         "query_family_digest",
         "decision_need_digest",
@@ -350,7 +350,7 @@
       "query_family": "clearance",
       "decision_need": "safety_critical",
       "canonical_reference": "full_state_oracle",
-      "decision_policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "decision_policy_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
       "candidate_visible_fields": [
         "query_family_digest",
         "decision_need_digest",
@@ -395,7 +395,7 @@
       "query_family": "clearance",
       "decision_need": "safety_critical",
       "canonical_reference": "full_state_oracle",
-      "decision_policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "decision_policy_digest": "0000000000000000000000000000000000000000000000000000000000000000",
       "candidate_visible_fields": [
         "query_family_digest",
         "decision_need_digest",
@@ -440,7 +440,7 @@
       "query_family": "support_geometry",
       "decision_need": "safety_critical",
       "canonical_reference": "full_state_oracle",
-      "decision_policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "decision_policy_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
       "candidate_visible_fields": [
         "query_family_digest",
         "decision_need_digest",
@@ -484,7 +484,7 @@
       "query_family": "support_geometry",
       "decision_need": "safety_critical",
       "canonical_reference": "full_state_oracle",
-      "decision_policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "decision_policy_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
       "candidate_visible_fields": [
         "query_family_digest",
         "decision_need_digest",
@@ -528,7 +528,7 @@
       "query_family": "hazard_exclusion",
       "decision_need": "safety_critical",
       "canonical_reference": "full_state_oracle",
-      "decision_policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "decision_policy_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
       "candidate_visible_fields": [
         "query_family_digest",
         "decision_need_digest",
@@ -572,7 +572,7 @@
       "query_family": "hazard_exclusion",
       "decision_need": "safety_critical",
       "canonical_reference": "full_state_oracle",
-      "decision_policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "decision_policy_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
       "candidate_visible_fields": [
         "query_family_digest",
         "decision_need_digest",
@@ -616,7 +616,7 @@
       "query_family": "object_retrieval",
       "decision_need": "semantic",
       "canonical_reference": "full_state_oracle",
-      "decision_policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "decision_policy_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
       "candidate_visible_fields": [
         "query_family_digest",
         "decision_need_digest",
@@ -659,7 +659,7 @@
       "query_family": "object_retrieval",
       "decision_need": "semantic",
       "canonical_reference": "full_state_oracle",
-      "decision_policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "decision_policy_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
       "candidate_visible_fields": [
         "query_family_digest",
         "decision_need_digest",
@@ -702,7 +702,7 @@
       "query_family": "spatial_relation",
       "decision_need": "metric",
       "canonical_reference": "full_state_oracle",
-      "decision_policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "decision_policy_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
       "candidate_visible_fields": [
         "query_family_digest",
         "decision_need_digest",
@@ -746,7 +746,7 @@
       "query_family": "spatial_relation",
       "decision_need": "metric",
       "canonical_reference": "full_state_oracle",
-      "decision_policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "decision_policy_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
       "candidate_visible_fields": [
         "query_family_digest",
         "decision_need_digest",
@@ -790,7 +790,7 @@
       "query_family": "currentness_sensitive",
       "decision_need": "historical",
       "canonical_reference": "full_state_oracle",
-      "decision_policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "decision_policy_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
       "candidate_visible_fields": [
         "query_family_digest",
         "decision_need_digest",
@@ -834,7 +834,7 @@
       "query_family": "currentness_sensitive",
       "decision_need": "historical",
       "canonical_reference": "full_state_oracle",
-      "decision_policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "decision_policy_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
       "candidate_visible_fields": [
         "query_family_digest",
         "decision_need_digest",
@@ -878,7 +878,7 @@
       "query_family": "contradictory_evidence",
       "decision_need": "historical",
       "canonical_reference": "full_state_oracle",
-      "decision_policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "decision_policy_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
       "candidate_visible_fields": [
         "query_family_digest",
         "decision_need_digest",
@@ -922,7 +922,7 @@
       "query_family": "contradictory_evidence",
       "decision_need": "historical",
       "canonical_reference": "full_state_oracle",
-      "decision_policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "decision_policy_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
       "candidate_visible_fields": [
         "query_family_digest",
         "decision_need_digest",
@@ -954,7 +954,7 @@
       "expected_disposition": "rehydrate_required",
       "certificate_scope": "none",
       "negative_control": true,
-      "canonical_state_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "canonical_state_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
       "source_ancestry_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "summary_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
       "query_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
@@ -966,7 +966,7 @@
       "query_family": "shared_ancestry",
       "decision_need": "evidence_lineage",
       "canonical_reference": "full_state_oracle",
-      "decision_policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "decision_policy_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
       "candidate_visible_fields": [
         "query_family_digest",
         "decision_need_digest",
@@ -1009,7 +1009,7 @@
       "query_family": "shared_ancestry",
       "decision_need": "evidence_lineage",
       "canonical_reference": "full_state_oracle",
-      "decision_policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "decision_policy_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
       "candidate_visible_fields": [
         "query_family_digest",
         "decision_need_digest",
@@ -1052,7 +1052,7 @@
       "query_family": "budget_exhaustion",
       "decision_need": "resource_bounded",
       "canonical_reference": "full_state_oracle",
-      "decision_policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "decision_policy_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
       "candidate_visible_fields": [
         "query_family_digest",
         "decision_need_digest",
@@ -1096,7 +1096,7 @@
       "query_family": "budget_exhaustion",
       "decision_need": "resource_bounded",
       "canonical_reference": "full_state_oracle",
-      "decision_policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "decision_policy_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
       "candidate_visible_fields": [
         "query_family_digest",
         "decision_need_digest",
