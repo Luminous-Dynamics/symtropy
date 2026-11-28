@@ -119,6 +119,20 @@ pub struct PayloadWorkAtMaximum {
     pub battery_wh_per_payload_tonne_km: ExactRatio,
 }
 
+/// Static mass/axle result for one segment's derived payload state.
+/// Fractional grams are rounded upward so this screening layer never
+/// understates a segment's declared payload.
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct PayloadSegmentMassReport {
+    pub sequence_index: u32,
+    pub segment_id: String,
+    pub distance_m: u64,
+    pub payload_fraction_bps: u16,
+    pub evaluated_payload_mass_g: u64,
+    pub mass: MassReport,
+}
+
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct DesignCandidateReport {
@@ -132,6 +146,8 @@ pub struct DesignCandidateReport {
     pub feasible_payload_intervals: Vec<PayloadInterval>,
     pub maximum_feasible_payload_g: Option<u64>,
     pub mass_at_maximum_payload: Option<MassReport>,
+    pub route_payload_mass_states: Vec<PayloadSegmentMassReport>,
+    pub route_payload_states_status: Feasibility,
     pub battery_energy: EnergyReport,
     pub payload_work_at_maximum: Option<PayloadWorkAtMaximum>,
     pub combined_static_mass_and_energy_status: Feasibility,
@@ -405,30 +421,7 @@ fn evaluate_candidate(
             .checked_add(point_index.checked_mul(search.step_payload_g)
                 .ok_or_else(|| "payload grid multiplication overflow".to_string())?)
             .ok_or_else(|| "payload grid value overflow".to_string())?;
-        let mut loads = candidate.mass.fixed_loads.clone();
-        loads.push(PointLoad {
-            id: "__design_space_payload__".to_string(),
-            kind: LoadKind::CargoPayload,
-            mass_g: payload_g,
-            x_from_front_axle_mm: candidate.mass.cargo_position_from_front_axle_mm,
-            evidence_tier: candidate.mass.cargo_evidence_tier,
-            evidence_ref: candidate.mass.cargo_evidence_ref.clone(),
-        });
-        let model = MassModel {
-            gvm_limit_g: candidate.mass.gvm_limit_g,
-            front_axle_limit_g: candidate.mass.front_axle_limit_g,
-            rear_axle_limit_g: candidate.mass.rear_axle_limit_g,
-            wheelbase_mm: candidate.mass.wheelbase_mm,
-            front_overhang_limit_mm: candidate.mass.front_overhang_limit_mm,
-            rear_overhang_limit_mm: candidate.mass.rear_overhang_limit_mm,
-            base_mass_g: candidate.mass.base_mass_g,
-            base_front_axle_load_g: candidate.mass.base_front_axle_load_g,
-            base_rear_axle_load_g: candidate.mass.base_rear_axle_load_g,
-            base_evidence_tier: candidate.mass.base_evidence_tier,
-            base_evidence_ref: candidate.mass.base_evidence_ref.clone(),
-            loads,
-        };
-        let mass_report = evaluate_mass(&model)?;
+        let mass_report = evaluate_candidate_mass(candidate, payload_g)?;
         if mass_report.status == Feasibility::Feasible {
             feasible_grid_points += 1;
             maximum_feasible_payload_g = Some(payload_g);
@@ -455,6 +448,22 @@ fn evaluate_candidate(
         });
     }
 
+    let route_payload_mass_states = match maximum_feasible_payload_g {
+        Some(maximum_payload_g) => {
+            evaluate_route_payload_states(candidate, route_profile, maximum_payload_g)?
+        }
+        None => Vec::new(),
+    };
+    let route_payload_states_status = if !route_payload_mass_states.is_empty()
+        && route_payload_mass_states
+            .iter()
+            .all(|segment| segment.mass.status == Feasibility::Feasible)
+    {
+        Feasibility::Feasible
+    } else {
+        Feasibility::Infeasible
+    };
+
     let battery_energy = evaluate_energy(&candidate.battery, &candidate.energy_channels)?;
     let payload_work_at_maximum = match maximum_feasible_payload_g {
         Some(payload_g) => Some(evaluate_payload_profile(payload_g, route_profile, battery_energy.required_upper_bound_wh)?),
@@ -465,6 +474,7 @@ fn evaluate_candidate(
         .map(|work| work.payload_tonne_km_numerator != "0")
         .unwrap_or(false);
     let combined_status = if maximum_feasible_payload_g.is_some()
+        && route_payload_states_status == Feasibility::Feasible
         && battery_energy.status == Feasibility::Feasible
         && has_positive_work
     {
@@ -482,11 +492,72 @@ fn evaluate_candidate(
         feasible_payload_intervals: feasible_intervals,
         maximum_feasible_payload_g,
         mass_at_maximum_payload,
+        route_payload_mass_states,
+        route_payload_states_status,
         battery_energy,
         payload_work_at_maximum,
         combined_static_mass_and_energy_status: combined_status,
         claim_ceiling: "Static longitudinal two-axle mass/axle and caller-supplied battery energy-window comparison only. No individual wheel/tyre, CG, dynamic, structural, braking, handling, range, safety, homologation or field claim.".to_string(),
     })
+}
+
+fn evaluate_candidate_mass(
+    candidate: &DesignCandidate,
+    payload_g: u64,
+) -> Result<MassReport, String> {
+    let mut loads = candidate.mass.fixed_loads.clone();
+    loads.push(PointLoad {
+        id: "__design_space_payload__".to_string(),
+        kind: LoadKind::CargoPayload,
+        mass_g: payload_g,
+        x_from_front_axle_mm: candidate.mass.cargo_position_from_front_axle_mm,
+        evidence_tier: candidate.mass.cargo_evidence_tier,
+        evidence_ref: candidate.mass.cargo_evidence_ref.clone(),
+    });
+    let model = MassModel {
+        gvm_limit_g: candidate.mass.gvm_limit_g,
+        front_axle_limit_g: candidate.mass.front_axle_limit_g,
+        rear_axle_limit_g: candidate.mass.rear_axle_limit_g,
+        wheelbase_mm: candidate.mass.wheelbase_mm,
+        front_overhang_limit_mm: candidate.mass.front_overhang_limit_mm,
+        rear_overhang_limit_mm: candidate.mass.rear_overhang_limit_mm,
+        base_mass_g: candidate.mass.base_mass_g,
+        base_front_axle_load_g: candidate.mass.base_front_axle_load_g,
+        base_rear_axle_load_g: candidate.mass.base_rear_axle_load_g,
+        base_evidence_tier: candidate.mass.base_evidence_tier,
+        base_evidence_ref: candidate.mass.base_evidence_ref.clone(),
+        loads,
+    };
+    evaluate_mass(&model)
+}
+
+fn evaluate_route_payload_states(
+    candidate: &DesignCandidate,
+    route_profile: &[PayloadProfileSegment],
+    maximum_payload_g: u64,
+) -> Result<Vec<PayloadSegmentMassReport>, String> {
+    let mut reports = Vec::with_capacity(route_profile.len());
+    for segment in route_profile {
+        let scaled_numerator = (maximum_payload_g as u128)
+            .checked_mul(segment.payload_fraction_bps as u128)
+            .ok_or_else(|| "route segment payload mass multiplication overflow".to_string())?;
+        let rounded_payload_g = scaled_numerator
+            .checked_add(9_999)
+            .ok_or_else(|| "route segment payload mass rounding overflow".to_string())?
+            / 10_000;
+        let evaluated_payload_mass_g = u64::try_from(rounded_payload_g)
+            .map_err(|_| "route segment payload mass does not fit u64".to_string())?;
+        let mass = evaluate_candidate_mass(candidate, evaluated_payload_mass_g)?;
+        reports.push(PayloadSegmentMassReport {
+            sequence_index: segment.sequence_index,
+            segment_id: segment.segment_id.clone(),
+            distance_m: segment.distance_m,
+            payload_fraction_bps: segment.payload_fraction_bps,
+            evaluated_payload_mass_g,
+            mass,
+        });
+    }
+    Ok(reports)
 }
 
 fn evaluate_payload_profile(
@@ -654,6 +725,9 @@ mod tests {
         assert_eq!(by_id("lc02-3500-50").battery_energy.status, Feasibility::Infeasible);
         assert_eq!(by_id("lc02-3500-55").battery_energy.surplus_wh, 550);
         assert_eq!(by_id("lc02-3500-70").battery_energy.surplus_wh, 10_900);
+        assert_eq!(by_id("lc02-3500-55").route_payload_states_status, Feasibility::Feasible);
+        assert_eq!(by_id("lc02-3500-70").route_payload_states_status, Feasibility::Feasible);
+        assert_eq!(by_id("lc02-3500-55").combined_static_mass_and_energy_status, Feasibility::Feasible);
         assert_eq!(report.pareto_candidate_ids, vec!["lc02-3500-55".to_string(), "lc02-3500-70".to_string()]);
         assert!(!report.authority.actuation_authority);
         assert!(!report.authority.structural_qualification_claim);
@@ -701,6 +775,15 @@ mod tests {
         assert_eq!(found.maximum_feasible_payload_g, Some(1_700_000));
         assert_eq!(found.feasible_payload_intervals[0].first_feasible_payload_g, 1_000_000);
         assert_eq!(found.feasible_payload_intervals[0].last_feasible_payload_g, 1_700_000);
+        assert_eq!(found.route_payload_states_status, Feasibility::Infeasible);
+        assert_eq!(found.combined_static_mass_and_energy_status, Feasibility::Infeasible);
+        assert_eq!(
+            found.route_payload_mass_states
+                .iter()
+                .filter(|segment| segment.mass.status == Feasibility::Infeasible)
+                .count(),
+            2
+        );
     }
 
     #[test]
