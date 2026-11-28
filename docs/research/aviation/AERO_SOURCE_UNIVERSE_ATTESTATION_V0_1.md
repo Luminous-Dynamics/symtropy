@@ -20,10 +20,11 @@ The snapshot supplies:
 - a snapshot identifier and creation time;
 - atomic-snapshot or contiguous-event-log consistency mode;
 - exhausted/open/unknown cursor state and page-count reconciliation;
-- explicit sequence-range continuity;
+- per-page input/output cursor commitments, page digests and exact record-reference partitions;
+- contiguous page sequence subranges covering the declared source interval;
 - a complete record list and an explicit exclusion list.
 
-The owner receipt binds the exact scope, snapshot, record and exclusion counts, sequence range, inventory manifest, Merkle root, first-seen chronology and authority effectivity. The optional reconciliation receipt must come from a distinct observer and match the committed inventory exactly. A scope policy may require that independent reconciliation.
+The owner receipt binds the exact scope, snapshot, ordered page-manifest digest, record and exclusion counts, sequence range, inventory manifest, Merkle root, first-seen chronology and authority effectivity. Every page must connect to its predecessor's output cursor, the first page must start without an input cursor, the last page must terminate without an output cursor, and every inventory reference must occur in exactly one page. The optional reconciliation receipt must come from a distinct observer and match the committed inventory exactly. A scope policy may require that independent reconciliation.
 
 ## Dispositions
 
@@ -45,7 +46,7 @@ The CI-only Python oracle independently reconstructs these commitments. Rust uni
 
 ## Adversarial controls
 
-The baseline and controls cover open cursors, missing pages, sequence gaps, late owner receipts, wrong query commitments, record mutation without receipt refresh, omitted records detected by a distinct observer, missing required reconciliation and order-only permutation.
+The baseline and controls cover open cursors, missing pages, disconnected cursor chains, page-digest mutation, sequence gaps, late owner receipts, wrong query commitments, record mutation without receipt refresh, omitted records detected by a distinct observer, missing required reconciliation and order-only permutation.
 
 Generated mutations are controls, not independent statistical episodes. The benchmark must additionally use independently adjudicated source omissions, pagination defects, query-filter errors, event-log gaps and source-system export defects.
 
@@ -58,7 +59,7 @@ Every assessment keeps these flags false:
 - physical work authorized;
 - assurance state mutated.
 
-The adapter does not authenticate the owner or observer signatures, establish the correctness of the query predicate, prove that the source system itself is complete, or establish that the physical world is represented by the source. Those require separately trusted source-owner identity, extraction controls, independent audits and domain evidence.
+The adapter does not authenticate the owner or observer signatures itself; VERIFIED is an upstream verifier disposition that must be bound to trusted identity and policy outside this crate. It does not establish the correctness of the query predicate, prove that the source system itself is complete, or establish that the physical world is represented by the source. Those require separately trusted source-owner identity, extraction controls, independent audits and domain evidence.
 
 ## Planned integration
 
