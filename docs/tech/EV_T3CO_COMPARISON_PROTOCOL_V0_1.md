@@ -127,6 +127,20 @@ Create a dated, source-qualified South African scenario pack for:
 
 T3CO output fields carry names such as _dol. Do not infer the currency convention from these suffixes alone. Review the code/input path and use one consistent declared currency for every input, curve and output. Do not mix local ZAR capital prices with US-dollar auxiliary cost curves or US regional energy prices. If a currency conversion is required, pin the FX source, observation date, rate and transformation. Prefer a fully localized ZAR scenario where the model convention permits it.
 
+### Published local OEM scenario to reproduce (not independent evidence)
+
+Farizon South Africa's "For Fleets" page publishes an 83 kWh SuperVan L1H1 worked TCO case:
+- R0.70/km depot-charged BEV versus R2.44/km equivalent diesel;
+- electricity assumption R2.80/kWh;
+- diesel assumption R28.00/L (stated VAT-exclusive);
+- annual distance 60,000 km;
+- five-year estimated TCO R1,059,021 versus R1,506,169;
+- route examples include Johannesburg 150–220 km/day, Cape Town approximately 200 km/day and Durban–Johannesburg approximately 570 km with a fast-charge stop.
+
+Source: https://www.farizon.co.za/for-fleets
+
+This is an OEM/distributor economic model, not an independent matched test, binding quotation or instrumented fleet result. Keep the 83 kWh SuperVan separate from the V7E 50/67 kWh variants. The R2.80/kWh assumption must be reconstructed from its tariff/time-band and site-cost boundary; do not assume it includes City of Johannesburg demand/fixed charges, network/business surcharges, VAT or depot capex. Reproduce the vendor scenario as a frozen input case, then run a separate independently localized case using actual bills, tariff class, charging losses, payload, utilization, maintenance, downtime and route evidence. Do not present the OEM-reported cost gap as a Luminous saving claim.
+
 South African Section 12V/AIS incentives remain outside the base-case cash flow until eligibility, asset use, taxpayer structure and interaction are independently confirmed.
 
 ## 7. Matched benchmark cases
