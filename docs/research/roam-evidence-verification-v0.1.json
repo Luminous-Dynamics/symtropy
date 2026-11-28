@@ -1,0 +1,201 @@
+{
+  "schema_version": "0.1.0",
+  "benchmark_id": "roam-evidence-verification-v0.1",
+  "issue": 7960,
+  "status": "metadata_only",
+  "claim_ceiling": [
+    "source metadata and contract integrity only",
+    "no simulator or model evaluation has been executed",
+    "no scene archives or third-party assets have been downloaded",
+    "no commercial-use permission is inferred from the benchmark code licence",
+    "no SOTA, embodied robotics, or physical-world efficacy claim is established"
+  ],
+  "source": {
+    "paper": {
+      "arxiv_id": "2611.33143",
+      "submitted_date": "2026-11-24",
+      "url": "https://arxiv.org/abs/2611.33143"
+    },
+    "repository": {
+      "url": "https://github.com/rxjfighting/ROAM-Bench",
+      "branch": "main",
+      "commit_sha": "96e2a926fdfbc80e67a0bf58dff63eef72eaa0c0",
+      "code_and_task_license": "MIT",
+      "license_scope": "benchmark code, task annotations, and benchmark-authored assets only"
+    },
+    "source_blob_shas": {
+      "manifest": "23693d0de62b1573a6cd217603e04777b8afae4e",
+      "readme": "05bbd369de310fdc144acebe566c0eb83c837769",
+      "license": "4a73550cdd17f8bffe5037ae2630cc4cfbe3c2a5",
+      "third_party_notices": "7abf7ce83f400ccc99b1a5a0020c93c628e916ff"
+    },
+    "scene_assets": {
+      "url": "https://huggingface.co/datasets/xjran/ROAM-Bench-scenes",
+      "rights_status": "separate_terms_not_admitted",
+      "downloaded": false,
+      "compressed_size_gb_approx": 17.13,
+      "extracted_size_gb_approx": 19.68
+    },
+    "third_party_licence_status": [
+      {
+        "component": "ArtVIP-derived articulated meshes and textures",
+        "source_license": "Apache-2.0",
+        "admission": "not_admitted"
+      },
+      {
+        "component": "AmbientCG room materials",
+        "source_license": "CC0-1.0",
+        "admission": "not_admitted"
+      },
+      {
+        "component": "SAM 3D Objects tooling and weights",
+        "source_license": "SAM License",
+        "admission": "not_admitted"
+      },
+      {
+        "component": "NVIDIA Isaac Sim 5.1.0",
+        "source_license": "NVIDIA terms",
+        "admission": "not_admitted"
+      },
+      {
+        "component": "Unitree G1 and Inspire-hand assets",
+        "source_license": "source-specific terms",
+        "admission": "not_admitted"
+      }
+    ]
+  },
+  "benchmark": {
+    "task_count": 250,
+    "scene_count": 27,
+    "reference_image_count": 388,
+    "task_type_count": 11,
+    "groups": [
+      {
+        "id": "G1",
+        "name": "semantic_spatial_grounding",
+        "task_count": 49,
+        "task_types": [
+          "surface_contents",
+          "room_localization"
+        ]
+      },
+      {
+        "id": "G2",
+        "name": "spatial_aggregation",
+        "task_count": 38,
+        "task_types": [
+          "object_count",
+          "room_count"
+        ]
+      },
+      {
+        "id": "G3",
+        "name": "metric_comparative_geometry",
+        "task_count": 77,
+        "task_types": [
+          "object_distance",
+          "nearer_object_comparison",
+          "room_area",
+          "gap_width"
+        ]
+      },
+      {
+        "id": "G4",
+        "name": "reference_frame_integration",
+        "task_count": 56,
+        "task_types": [
+          "relative_direction",
+          "path_integration"
+        ]
+      },
+      {
+        "id": "G5",
+        "name": "goal_directed_spatial_action",
+        "task_count": 30,
+        "task_types": [
+          "relocation"
+        ]
+      }
+    ],
+    "metrics": [
+      {
+        "code": "A",
+        "name": "outcome_correctness",
+        "definition": "answer correctness or final-state goal correctness",
+        "task_success_component": true
+      },
+      {
+        "code": "N",
+        "name": "required_observation_interaction",
+        "definition": "task-required observations and prescribed interactions verified from episode records",
+        "task_success_component": true
+      },
+      {
+        "code": "S",
+        "name": "stronger_corroboration",
+        "definition": "additional task-specific geometry, coverage, or support readbacks; S does not imply A",
+        "task_success_component": false,
+        "implies_A": false
+      },
+      {
+        "code": "T",
+        "name": "strict_task_success",
+        "definition": "strict task completion as the conjunction of A and N",
+        "formula": "A AND N",
+        "task_success_component": true
+      }
+    ]
+  },
+  "published_baselines": [
+    {
+      "name": "GPT-6-astra",
+      "tasks": 250,
+      "reported_metrics": {
+        "A": 73.2,
+        "N": 83.6,
+        "S": 68,
+        "T": 69.2
+      }
+    },
+    {
+      "name": "GPT-6.1-sol",
+      "tasks": 250,
+      "reported_metrics": {
+        "A": 58.8,
+        "T": 46.8
+      }
+    },
+    {
+      "name": "Claude Opus 5.5",
+      "tasks": 250,
+      "reported_metrics": {
+        "A": 54.4,
+        "T": 40
+      }
+    },
+    {
+      "name": "Human",
+      "tasks": 100,
+      "sample": "stratified_sample",
+      "reported_metrics": {
+        "A": 84,
+        "T": 84
+      }
+    }
+  ],
+  "protocol_facts": {
+    "image_width_px": 768,
+    "image_height_px": 432,
+    "recent_visual_history_rounds": 20,
+    "max_image_parts_per_decision": 50,
+    "max_retrieved_images_per_decision": 12,
+    "action_budget_rule": "normally 25 times room count",
+    "python_version": "3.11",
+    "isaac_sim_version": "5.1.0"
+  },
+  "evaluation_state": {
+    "scene_assets_downloaded": false,
+    "simulator_executed": false,
+    "model_calls_executed": false
+  }
+}
