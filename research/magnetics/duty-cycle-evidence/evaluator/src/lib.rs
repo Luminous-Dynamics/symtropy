@@ -240,9 +240,7 @@ impl Default for EnergyAccumulator {
 
 impl EnergyAccumulator {
     fn add_segment(&mut self, quadrant: OperatingQuadrant, flows: EnergyFlows) {
-        self.auxiliary_dc_input = self
-            .auxiliary_dc_input
-            .add(flows.auxiliary_dc_input_j);
+        self.auxiliary_dc_input = self.auxiliary_dc_input.add(flows.auxiliary_dc_input_j);
         match quadrant {
             OperatingQuadrant::Motoring => {
                 self.has_motoring = true;
@@ -333,15 +331,11 @@ impl EnergyAccumulator {
 
         EnergySummary {
             motoring_dc_input_j: self.has_motoring.then_some(self.motoring_dc_input),
-            motoring_shaft_output_j: self
-                .has_motoring
-                .then_some(self.motoring_shaft_output),
+            motoring_shaft_output_j: self.has_motoring.then_some(self.motoring_shaft_output),
             regenerative_shaft_input_j: self
                 .has_regeneration
                 .then_some(self.regenerative_shaft_input),
-            regenerative_dc_output_j: self
-                .has_regeneration
-                .then_some(self.regenerative_dc_output),
+            regenerative_dc_output_j: self.has_regeneration.then_some(self.regenerative_dc_output),
             auxiliary_dc_input_j: self.auxiliary_dc_input,
             net_dc_input_j,
             motoring_efficiency,
@@ -443,8 +437,7 @@ pub fn evaluate_duty_cycle(
                 .get(index - 1)
                 .map(|previous| previous.thermal_end_state_digest.as_str())
         };
-        if expected_thermal_start
-            .is_some_and(|value| value != observed.thermal_start_state_digest)
+        if expected_thermal_start.is_some_and(|value| value != observed.thermal_start_state_digest)
         {
             blockers.push(if index == 0 {
                 Blocker::ThermalInitialStateMismatch
@@ -605,8 +598,7 @@ fn validate_spec(spec: &DutyCycleSpec) -> Vec<Blocker> {
 
     let mut segment_ids = BTreeSet::new();
     for (index, segment) in spec.segments.iter().enumerate() {
-        if segment.segment_id.trim().is_empty()
-            || !segment_ids.insert(segment.segment_id.as_str())
+        if segment.segment_id.trim().is_empty() || !segment_ids.insert(segment.segment_id.as_str())
         {
             blockers.push(Blocker::DuplicateExpectedSegment);
         }
@@ -667,10 +659,7 @@ fn validate_provenance(item: &SegmentEvidence, blockers: &mut Vec<Blocker>) -> b
     valid
 }
 
-fn validate_observation_intervals(
-    item: &SegmentEvidence,
-    blockers: &mut Vec<Blocker>,
-) -> bool {
+fn validate_observation_intervals(item: &SegmentEvidence, blockers: &mut Vec<Blocker>) -> bool {
     let valid = [
         item.torque_tracking,
         item.speed_tracking,
@@ -809,11 +798,7 @@ mod tests {
         format!("sha256:{}", character.to_string().repeat(64))
     }
 
-    fn segment(
-        id: &str,
-        index: u32,
-        quadrant: OperatingQuadrant,
-    ) -> SegmentSpec {
+    fn segment(id: &str, index: u32, quadrant: OperatingQuadrant) -> SegmentSpec {
         SegmentSpec {
             segment_id: id.to_string(),
             sequence_index: index,
@@ -927,9 +912,12 @@ mod tests {
         assert_eq!(result.disposition, Disposition::Qualified);
         assert_eq!(result.expected_segment_count, 4);
         assert_eq!(result.observed_segment_count, 4);
-        assert!(result.segment_evaluations.iter().all(|item| {
-            item.disposition == Disposition::Qualified
-        }));
+        assert!(
+            result
+                .segment_evaluations
+                .iter()
+                .all(|item| { item.disposition == Disposition::Qualified })
+        );
         assert!(result.energy.is_some());
     }
 
@@ -1020,9 +1008,11 @@ mod tests {
         records[2].thermal_start_state_digest = digest('9');
         let result = evaluate_duty_cycle(&spec(), &records);
         assert_eq!(result.disposition, Disposition::Indeterminate);
-        assert!(result.segment_evaluations[2]
-            .blockers
-            .contains(&Blocker::ThermalStateDiscontinuity));
+        assert!(
+            result.segment_evaluations[2]
+                .blockers
+                .contains(&Blocker::ThermalStateDiscontinuity)
+        );
     }
 
     #[test]
@@ -1031,9 +1021,11 @@ mod tests {
         records[0].thermal_start_state_digest = digest('8');
         let result = evaluate_duty_cycle(&spec(), &records);
         assert_eq!(result.disposition, Disposition::Indeterminate);
-        assert!(result.segment_evaluations[0]
-            .blockers
-            .contains(&Blocker::ThermalInitialStateMismatch));
+        assert!(
+            result.segment_evaluations[0]
+                .blockers
+                .contains(&Blocker::ThermalInitialStateMismatch)
+        );
     }
 
     #[test]
@@ -1042,9 +1034,11 @@ mod tests {
         records[0].evidence_class = EvidenceClass::SyntheticControl;
         let result = evaluate_duty_cycle(&spec(), &records);
         assert_eq!(result.disposition, Disposition::Indeterminate);
-        assert!(result.segment_evaluations[0]
-            .blockers
-            .contains(&Blocker::NonPhysicalEvidence));
+        assert!(
+            result.segment_evaluations[0]
+                .blockers
+                .contains(&Blocker::NonPhysicalEvidence)
+        );
     }
 
     #[test]
@@ -1053,9 +1047,11 @@ mod tests {
         records[0].profile_digest = digest('9');
         let result = evaluate_duty_cycle(&spec(), &records);
         assert_eq!(result.disposition, Disposition::NotComparable);
-        assert!(result.segment_evaluations[0]
-            .blockers
-            .contains(&Blocker::ProfileMismatch));
+        assert!(
+            result.segment_evaluations[0]
+                .blockers
+                .contains(&Blocker::ProfileMismatch)
+        );
     }
 
     #[test]
@@ -1065,9 +1061,11 @@ mod tests {
         let result = evaluate_duty_cycle(&spec(), &records);
         assert_eq!(result.disposition, Disposition::Indeterminate);
         assert!(result.energy.is_none());
-        assert!(result.segment_evaluations[2]
-            .blockers
-            .contains(&Blocker::InvalidEnergyQuadrant));
+        assert!(
+            result.segment_evaluations[2]
+                .blockers
+                .contains(&Blocker::InvalidEnergyQuadrant)
+        );
     }
 
     #[test]
@@ -1081,7 +1079,11 @@ mod tests {
         let energy = result.energy.expect("energy record is still present");
         assert!(energy.motoring_efficiency.is_none());
         assert_eq!(result.disposition, Disposition::Indeterminate);
-        assert!(result.blockers.contains(&Blocker::NonPositiveEnergyDenominator));
+        assert!(
+            result
+                .blockers
+                .contains(&Blocker::NonPositiveEnergyDenominator)
+        );
     }
 
     #[test]
@@ -1099,9 +1101,11 @@ mod tests {
         records[0].torque_tracking = Interval::new(1.1, 1.0);
         let result = evaluate_duty_cycle(&spec(), &records);
         assert_eq!(result.disposition, Disposition::Indeterminate);
-        assert!(result.segment_evaluations[0]
-            .blockers
-            .contains(&Blocker::InvalidInterval));
+        assert!(
+            result.segment_evaluations[0]
+                .blockers
+                .contains(&Blocker::InvalidInterval)
+        );
     }
 
     #[test]
@@ -1110,9 +1114,11 @@ mod tests {
         records[1].torque_tracking = Interval::new(0.90, 0.95);
         let result = evaluate_duty_cycle(&spec(), &records);
         assert_eq!(result.disposition, Disposition::Fail);
-        assert!(result.segment_evaluations[1]
-            .blockers
-            .contains(&Blocker::TorqueShortfall));
+        assert!(
+            result.segment_evaluations[1]
+                .blockers
+                .contains(&Blocker::TorqueShortfall)
+        );
     }
 
     #[test]
@@ -1124,9 +1130,11 @@ mod tests {
         }
         let result = evaluate_duty_cycle(&spec(), &records);
         assert_eq!(result.disposition, Disposition::Indeterminate);
-        assert!(result
-            .blockers
-            .contains(&Blocker::OverflowInEnergyArithmetic));
+        assert!(
+            result
+                .blockers
+                .contains(&Blocker::OverflowInEnergyArithmetic)
+        );
     }
 
     #[test]
@@ -1135,6 +1143,10 @@ mod tests {
         records[0].energy.shaft_output_j = Some(Interval::new(1_200.0, 1_201.0));
         let result = evaluate_duty_cycle(&spec(), &records);
         assert_eq!(result.disposition, Disposition::Indeterminate);
-        assert!(result.blockers.contains(&Blocker::EnergyEfficiencyPhysicallyInconsistent));
+        assert!(
+            result
+                .blockers
+                .contains(&Blocker::EnergyEfficiencyPhysicallyInconsistent)
+        );
     }
 }
