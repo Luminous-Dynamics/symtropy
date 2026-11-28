@@ -40,13 +40,14 @@ Every witness binds:
 - measurement-model and Jacobian implementation digests;
 - noise model and bounded systematic-error assumptions;
 - state parameterization, tangent-frame convention and units;
+- a frozen characteristic perturbation scale for each state coordinate, used to nondimensionalize mixed metre/radian conditioning; the scale profile is part of the witness identity and must be shared across matched arms;
 - information matrix or sufficient independently recomputable inputs;
 - singular/eigen spectrum, rank threshold and condition metric;
 - weakest observable directions and translation/rotation coupling;
 - unobservable subspace and unresolved discrete ambiguities;
 - operating scope, validity horizon and typed disposition.
 
-The witness must state whether its information matrix is based on a local linearization, which pose it is linearized around, and whether correspondences are fixed or uncertain.
+The witness must state whether its information matrix is based on a local linearization, which pose it is linearized around, and whether correspondences are fixed or uncertain. Condition numbers must be computed in the declared scaled tangent coordinates; otherwise they can change merely because translation is expressed in metres versus millimetres or because a rotation parameterization is rescaled.
 
 ## 4. Candidate/evaluator separation
 
@@ -133,7 +134,7 @@ These are research targets, not achieved results or mission acceptance requireme
 
 ## 10. First implementation boundary
 
-Start with a small Rust scorer over frozen synthetic measurements and known-answer spectra. Keep the measurement/Jacobian producer separate from the scorer so the evaluator can independently recompute the information spectrum.
+Start with a small Rust scorer over frozen synthetic measurements and known-answer spectra. The current v0.1 scorer forms the weighted normal matrix from the supplied Jacobian and positive weights after applying a declared six-coordinate characteristic scale. Its condition number is therefore conditional on that scale profile, which must be frozen and justified for the operating envelope. Keep the measurement/Jacobian producer separate from the scorer so the evaluator can independently recompute the information spectrum.
 
 Before adding a new Jacobian implementation, identify and reuse the canonical SE(3) measurement model already present in the workspace. Do not duplicate an existing solver or invent a second pose convention.
 
