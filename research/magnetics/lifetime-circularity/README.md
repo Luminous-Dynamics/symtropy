@@ -12,6 +12,11 @@ Compare candidates by accepted useful shaft service, not magnet mass or recycled
 
 The functional unit is useful shaft energy delivered under a frozen application contract. Architecture, materials, process routes, transport, operation, repair, and end-of-life recovery belong to one declared system boundary. No single weighted score can conceal a tradeoff.
 
+
+
+## Recovery-passport integration
+
+Route eligibility, source/process/modification history, detailed stage mass closure, recovered product-form quality, and closed-loop manufacturing genealogy remain owned by the existing recovery passport evaluator (#7791). Each lifecycle recovery row references a qualified passport and digest-bound elemental-composition record; a non-qualified, missing, or non-comparable upstream passport cannot qualify the lifecycle record. This evaluator performs only a bounded cross-check of the summarized element input/output intervals and aggregates service-normalized outcomes. It does not reimplement route qualification or stage mass-balance logic.
 The v0.1 evaluator checks submitted records and performs interval arithmetic. It does not perform electromagnetic analysis, thermal simulation, life-cycle inventory modelling, impact characterization, issuer authentication, or physical measurements. Its environmental screen is deliberately limited to two indicators—kg CO2e and MJ primary energy—across six stages. It is not a complete life-cycle impact assessment: water use, mineral/resource depletion, toxicity, land use, human health, ecosystem damage, and social/economic indicators are not assessed and must not be inferred.
 
 ## Registered dimensions
