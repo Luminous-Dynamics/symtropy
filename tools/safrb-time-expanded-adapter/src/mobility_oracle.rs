@@ -191,7 +191,10 @@ struct SearchBudget {
 
 impl SearchBudget {
     fn new() -> Self {
-        Self { steps: 0, limit: MAX_SEARCH_STEPS }
+        Self {
+            steps: 0,
+            limit: MAX_SEARCH_STEPS,
+        }
     }
 
     fn step(&mut self) -> bool {
@@ -228,19 +231,28 @@ fn canonical_instance_bytes(instance: &MobilityInstance) -> Result<Vec<u8>, Stri
     for arc in &mut canonical.arcs {
         arc.available_departure_periods.sort_unstable();
     }
-    canonical.scenarios.sort_by(|a, b| a.scenario_id.cmp(&b.scenario_id));
+    canonical
+        .scenarios
+        .sort_by(|a, b| a.scenario_id.cmp(&b.scenario_id));
     for scenario in &mut canonical.scenarios {
         scenario.observations.sort_by(|a, b| {
-            (&a.reveal_period, &a.event_id, &a.key, &a.value)
-                .cmp(&(&b.reveal_period, &b.event_id, &b.key, &b.value))
+            (&a.reveal_period, &a.event_id, &a.key, &a.value).cmp(&(
+                &b.reveal_period,
+                &b.event_id,
+                &b.key,
+                &b.value,
+            ))
         });
         scenario.route_closures.sort_by(|a, b| {
-            (&a.arc_id, &a.departure_period, &a.observed_at_period)
-                .cmp(&(&b.arc_id, &b.departure_period, &b.observed_at_period))
+            (&a.arc_id, &a.departure_period, &a.observed_at_period).cmp(&(
+                &b.arc_id,
+                &b.departure_period,
+                &b.observed_at_period,
+            ))
         });
-        scenario.service_floors.sort_by(|a, b| {
-            (&a.period, &a.site_id).cmp(&(&b.period, &b.site_id))
-        });
+        scenario
+            .service_floors
+            .sort_by(|a, b| (&a.period, &a.site_id).cmp(&(&b.period, &b.site_id)));
     }
     serde_json::to_vec(&canonical)
         .map_err(|error| format!("could not encode canonical mobility instance: {error}"))
@@ -248,14 +260,20 @@ fn canonical_instance_bytes(instance: &MobilityInstance) -> Result<Vec<u8>, Stri
 
 pub fn mobility_instance_digest(instance: &MobilityInstance) -> Result<String, String> {
     let bytes = canonical_instance_bytes(instance)?;
-    Ok(hash_domain(b"LUMINOUS-SAFRB-MOBILITY-INSTANCE-V1\0", &bytes))
+    Ok(hash_domain(
+        b"LUMINOUS-SAFRB-MOBILITY-INSTANCE-V1\0",
+        &bytes,
+    ))
 }
 
 fn canonical_plan_bytes(plan: &MobilityPlan) -> Result<Vec<u8>, String> {
     let mut canonical = plan.clone();
     canonical.decisions.sort_by(|a, b| {
-        (&a.period, &a.information_set_sha256, &a.unit_id)
-            .cmp(&(&b.period, &b.information_set_sha256, &b.unit_id))
+        (&a.period, &a.information_set_sha256, &a.unit_id).cmp(&(
+            &b.period,
+            &b.information_set_sha256,
+            &b.unit_id,
+        ))
     });
     serde_json::to_vec(&canonical)
         .map_err(|error| format!("could not encode canonical mobility plan: {error}"))
@@ -300,7 +318,9 @@ pub fn validate_mobility_instance(instance: &MobilityInstance) -> Result<(), Str
         }
     }
     if instance.arcs.len() > MAX_ARCS {
-        return Err(format!("arc count exceeds exact reference limit {MAX_ARCS}"));
+        return Err(format!(
+            "arc count exceeds exact reference limit {MAX_ARCS}"
+        ));
     }
     let mut arc_ids = BTreeSet::new();
     let mut corridor_capacities = BTreeMap::<&str, u64>::new();
@@ -317,7 +337,10 @@ pub fn validate_mobility_instance(instance: &MobilityInstance) -> Result<(), Str
             return Err(format!("arc {} has invalid directed endpoints", arc.arc_id));
         }
         if arc.travel_time_periods == 0 || arc.travel_time_periods > MAX_TRAVEL_PERIODS {
-            return Err(format!("arc {} has unsupported travel duration", arc.arc_id));
+            return Err(format!(
+                "arc {} has unsupported travel duration",
+                arc.arc_id
+            ));
         }
         if arc.arc_capacity_per_departure == 0 || arc.corridor_capacity_per_departure == 0 {
             return Err(format!("arc {} has zero departure capacity", arc.arc_id));
@@ -347,9 +370,7 @@ pub fn validate_mobility_instance(instance: &MobilityInstance) -> Result<(), Str
         }
     }
     if instance.scenarios.is_empty() || instance.scenarios.len() > MAX_SCENARIOS {
-        return Err(format!(
-            "scenario count must be within 1..={MAX_SCENARIOS}"
-        ));
+        return Err(format!("scenario count must be within 1..={MAX_SCENARIOS}"));
     }
     let mut scenario_ids = BTreeSet::new();
     for scenario in &instance.scenarios {
@@ -433,18 +454,17 @@ fn information_set_digest(
     let mut visible = Vec::<(u64, String, String)>::new();
     for event in &scenario.observations {
         if event.reveal_period <= period {
-            visible.push((
-                event.reveal_period,
-                event.key.clone(),
-                event.value.clone(),
-            ));
+            visible.push((event.reveal_period, event.key.clone(), event.value.clone()));
         }
     }
     for closure in &scenario.route_closures {
         if closure.observed_at_period <= period {
             visible.push((
                 closure.observed_at_period,
-                format!("route-closure:{}:{}", closure.arc_id, closure.departure_period),
+                format!(
+                    "route-closure:{}:{}",
+                    closure.arc_id, closure.departure_period
+                ),
                 "closed".to_string(),
             ));
         }
@@ -465,17 +485,17 @@ fn checked_arrival_period(departure_period: u64, travel_time_periods: u64) -> Re
 }
 
 fn arc_by_id<'a>(instance: &'a MobilityInstance, arc_id: &str) -> Option<&'a MovementArc> {
-    instance.arcs.iter().find(|arc| arc.arc_id.as_str() == arc_id.as_str())
+    instance
+        .arcs
+        .iter()
+        .find(|arc| arc.arc_id.as_str() == arc_id.as_str())
 }
 
-fn closure_blocks(
-    scenario: &MobilityScenario,
-    arc_id: &str,
-    departure_period: u64,
-) -> bool {
-    scenario.route_closures.iter().any(|closure| {
-        closure.arc_id == arc_id && closure.departure_period == departure_period
-    })
+fn closure_blocks(scenario: &MobilityScenario, arc_id: &str, departure_period: u64) -> bool {
+    scenario
+        .route_closures
+        .iter()
+        .any(|closure| closure.arc_id == arc_id && closure.departure_period == departure_period)
 }
 
 fn independent_information_set_digest(
@@ -505,14 +525,18 @@ fn independent_information_set_digest(
         if closure.observed_at_period <= period {
             history.push((
                 closure.observed_at_period,
-                format!("route-closure:{}:{}", closure.arc_id, closure.departure_period),
+                format!(
+                    "route-closure:{}:{}",
+                    closure.arc_id, closure.departure_period
+                ),
                 "closed".to_string(),
             ));
         }
     }
     history.sort();
-    let encoded = serde_json::to_vec(&history)
-        .map_err(|error| format!("independent verifier could not encode visible history: {error}"))?;
+    let encoded = serde_json::to_vec(&history).map_err(|error| {
+        format!("independent verifier could not encode visible history: {error}")
+    })?;
     Ok(hash_domain(
         b"LUMINOUS-SAFRB-MOBILITY-OBSERVED-HISTORY-V1\0",
         &encoded,
@@ -566,7 +590,11 @@ fn independent_service_floor_check(
     boundary: u64,
 ) -> bool {
     let scenario = &instance.scenarios[scenario_index];
-    for floor in scenario.service_floors.iter().filter(|floor| floor.period == boundary) {
+    for floor in scenario
+        .service_floors
+        .iter()
+        .filter(|floor| floor.period == boundary)
+    {
         let mut present = 0_u64;
         for position in positions {
             if matches!(position, Position::AtSite(site) if site == &floor.site_id) {
@@ -596,21 +624,21 @@ fn independent_policy_capacity_valid(
     };
     let mut arc_use = BTreeMap::<String, u64>::new();
     let mut corridor_use = BTreeMap::<String, u64>::new();
-    for decision in decisions.iter().filter(|decision| {
-        decision.period == period && decision.information_set_sha256 == history
-    }) {
+    for decision in decisions
+        .iter()
+        .filter(|decision| decision.period == period && decision.information_set_sha256 == history)
+    {
         let MobilityAction::Move { arc_id } = &decision.action else {
             continue;
         };
-        let Some(arc) = instance.arcs.iter().find(|arc| arc.arc_id.as_str() == arc_id.as_str()) else {
+        let Some(arc) = instance
+            .arcs
+            .iter()
+            .find(|arc| arc.arc_id.as_str() == arc_id.as_str())
+        else {
             return false;
         };
-        let Some(next_arc) = arc_use
-            .get(arc_id)
-            .copied()
-            .unwrap_or(0)
-            .checked_add(1)
-        else {
+        let Some(next_arc) = arc_use.get(arc_id).copied().unwrap_or(0).checked_add(1) else {
             return false;
         };
         arc_use.insert(arc_id.clone(), next_arc);
@@ -625,18 +653,21 @@ fn independent_policy_capacity_valid(
         corridor_use.insert(arc.corridor_ref.clone(), next_corridor);
     }
     arc_use.iter().all(|(arc_id, used)| {
-        instance.arcs.iter().find(|arc| arc.arc_id.as_str() == arc_id.as_str())
+        instance
+            .arcs
+            .iter()
+            .find(|arc| arc.arc_id.as_str() == arc_id.as_str())
             .is_some_and(|arc| *used <= arc.arc_capacity_per_departure)
     }) && corridor_use.iter().all(|(corridor_id, used)| {
-        instance.arcs.iter().find(|arc| arc.corridor_ref.as_str() == corridor_id.as_str())
+        instance
+            .arcs
+            .iter()
+            .find(|arc| arc.corridor_ref.as_str() == corridor_id.as_str())
             .is_some_and(|arc| *used <= arc.corridor_capacity_per_departure)
     })
 }
 
-fn independent_states_match(
-    states: &[Vec<Position>],
-    scenario_indices: &[usize],
-) -> bool {
+fn independent_states_match(states: &[Vec<Position>], scenario_indices: &[usize]) -> bool {
     let Some(first_index) = scenario_indices.first() else {
         return false;
     };
@@ -657,7 +688,11 @@ fn independent_zero_time_relaxation(instance: &MobilityInstance) -> bool {
     for scenario in &instance.scenarios {
         for boundary in 0..=instance.horizon_last_period {
             let mut total_floor = 0_u64;
-            for floor in scenario.service_floors.iter().filter(|floor| floor.period == boundary) {
+            for floor in scenario
+                .service_floors
+                .iter()
+                .filter(|floor| floor.period == boundary)
+            {
                 let Some(next) = total_floor.checked_add(floor.minimum_units) else {
                     return false;
                 };
@@ -731,14 +766,14 @@ fn service_satisfied(
         })
 }
 
-fn same_group_state(
-    states: &[Vec<Position>],
-    scenario_indices: &[usize],
-) -> bool {
+fn same_group_state(states: &[Vec<Position>], scenario_indices: &[usize]) -> bool {
     let Some(first) = scenario_indices.first() else {
         return false;
     };
-    scenario_indices.iter().skip(1).all(|index| states[*index] == states[*first])
+    scenario_indices
+        .iter()
+        .skip(1)
+        .all(|index| states[*index] == states[*first])
 }
 
 fn group_scenarios(
@@ -814,7 +849,9 @@ fn period_capacity_valid(
                 Some(value) => value,
                 None => return false,
             };
-            let corridor_count = corridor_counts.entry(arc.corridor_ref.as_str()).or_default();
+            let corridor_count = corridor_counts
+                .entry(arc.corridor_ref.as_str())
+                .or_default();
             *corridor_count = match corridor_count.checked_add(1) {
                 Some(value) => value,
                 None => return false,
@@ -822,8 +859,7 @@ fn period_capacity_valid(
         }
     }
     arc_counts.iter().all(|(arc_id, count)| {
-        arc_by_id(instance, arc_id)
-            .is_some_and(|arc| *count <= arc.arc_capacity_per_departure)
+        arc_by_id(instance, arc_id).is_some_and(|arc| *count <= arc.arc_capacity_per_departure)
     }) && corridor_counts.iter().all(|(corridor, count)| {
         instance
             .arcs
@@ -840,18 +876,14 @@ fn producer_search(
 ) -> Result<(SearchResult, Option<MobilityPlan>), String> {
     let mut decisions = Vec::new();
     let states = initial_positions(instance);
-    let result = search_period(
-        instance,
-        0,
-        states,
-        adaptive,
-        &mut decisions,
-        budget,
-    )?;
+    let result = search_period(instance, 0, states, adaptive, &mut decisions, budget)?;
     if result == SearchResult::Found {
         decisions.sort_by(|a, b| {
-            (&a.period, &a.information_set_sha256, &a.unit_id)
-                .cmp(&(&b.period, &b.information_set_sha256, &b.unit_id))
+            (&a.period, &a.information_set_sha256, &a.unit_id).cmp(&(
+                &b.period,
+                &b.information_set_sha256,
+                &b.unit_id,
+            ))
         });
         Ok((
             result,
@@ -888,14 +920,7 @@ fn search_period(
     }
     let groups = group_scenarios(instance, period, adaptive)?;
     search_groups(
-        instance,
-        period,
-        &groups,
-        0,
-        states,
-        adaptive,
-        decisions,
-        budget,
+        instance, period, &groups, 0, states, adaptive, decisions, budget,
     )
 }
 
@@ -917,14 +942,7 @@ fn search_groups(
                 return Ok(SearchResult::Exhausted);
             }
         }
-        return search_period(
-            instance,
-            period + 1,
-            states,
-            adaptive,
-            decisions,
-            budget,
-        );
+        return search_period(instance, period + 1, states, adaptive, decisions, budget);
     }
 
     let (history, scenario_indices) = &groups[group_index];
@@ -996,8 +1014,7 @@ fn enumerate_group_actions(
             if let MobilityAction::Move { arc_id } = action {
                 let arc = arc_by_id(instance, arc_id)
                     .ok_or_else(|| "producer selected an unknown movement arc".to_string())?;
-                let arrival_period =
-                    checked_arrival_period(period, arc.travel_time_periods)?;
+                let arrival_period = checked_arrival_period(period, arc.travel_time_periods)?;
                 for scenario_index in scenario_indices {
                     next_states[*scenario_index][*unit_index] = Position::InTransit {
                         arc_id: arc_id.clone(),
@@ -1093,8 +1110,7 @@ pub fn solve_mobility_policy(instance: &MobilityInstance) -> Result<MobilityRepo
     }
 
     let mut adaptive_budget = SearchBudget::new();
-    let (adaptive_result, adaptive_plan) =
-        producer_search(instance, true, &mut adaptive_budget)?;
+    let (adaptive_result, adaptive_plan) = producer_search(instance, true, &mut adaptive_budget)?;
     let mut steps = here_budget.steps.saturating_add(adaptive_budget.steps);
     let (disposition, here_status, mobility_status, plan) = match adaptive_result {
         SearchResult::Found => {
@@ -1133,18 +1149,16 @@ pub fn solve_mobility_policy(instance: &MobilityInstance) -> Result<MobilityRepo
                 )
             }
         }
-        SearchResult::LimitExceeded => {
-            (
-                MobilityDisposition::SearchLimitExceeded,
-                if here_result == SearchResult::Exhausted {
-                    FeasibilityStatus::InfeasibleWithinSuppliedTree
-                } else {
-                    FeasibilityStatus::IndeterminateSearchLimit
-                },
-                FeasibilityStatus::IndeterminateSearchLimit,
-                None,
-            )
-        }
+        SearchResult::LimitExceeded => (
+            MobilityDisposition::SearchLimitExceeded,
+            if here_result == SearchResult::Exhausted {
+                FeasibilityStatus::InfeasibleWithinSuppliedTree
+            } else {
+                FeasibilityStatus::IndeterminateSearchLimit
+            },
+            FeasibilityStatus::IndeterminateSearchLimit,
+            None,
+        ),
     };
     if adaptive_result != SearchResult::Found {
         steps = steps.max(here_budget.steps);
@@ -1165,10 +1179,7 @@ pub fn solve_mobility_policy(instance: &MobilityInstance) -> Result<MobilityRepo
     })
 }
 
-fn replay_policy(
-    instance: &MobilityInstance,
-    plan: &MobilityPlan,
-) -> Result<(), String> {
+fn replay_policy(instance: &MobilityInstance, plan: &MobilityPlan) -> Result<(), String> {
     let adaptive = plan.mode == PolicyMode::ObservationAdaptive;
     let mut decisions = BTreeMap::<(u64, String, String), &MobilityAction>::new();
     for decision in &plan.decisions {
@@ -1176,7 +1187,11 @@ fn replay_policy(
             return Err("policy contains a decision outside the movement horizon".to_string());
         }
         nonempty(&decision.unit_id, "policy unit_id")?;
-        if !instance.units.iter().any(|unit| unit.unit_id == decision.unit_id) {
+        if !instance
+            .units
+            .iter()
+            .any(|unit| unit.unit_id == decision.unit_id)
+        {
             return Err("policy references an unknown mobile unit".to_string());
         }
         if !decision.information_set_sha256.starts_with("sha256:") {
@@ -1214,7 +1229,10 @@ fn replay_policy(
         }
         for (history, scenario_indices) in &groups {
             if !independent_states_match(&states, scenario_indices) {
-                return Err("equal observable histories have different physical resource states".to_string());
+                return Err(
+                    "equal observable histories have different physical resource states"
+                        .to_string(),
+                );
             }
             let first = scenario_indices[0];
             for (unit_index, position) in states[first].iter().enumerate() {
@@ -1232,13 +1250,19 @@ fn replay_policy(
                         let site_id = match &states[first][unit_index] {
                             Position::AtSite(site_id) => site_id.clone(),
                             Position::InTransit { .. } => {
-                                return Err("policy move references a unit already in transit".to_string());
+                                return Err(
+                                    "policy move references a unit already in transit".to_string()
+                                );
                             }
                         };
                         if arc.from_site_id != site_id
                             || !arc.available_departure_periods.contains(&period)
                             || scenario_indices.iter().any(|scenario_index| {
-                                independent_route_is_closed(&instance.scenarios[*scenario_index], arc_id, period)
+                                independent_route_is_closed(
+                                    &instance.scenarios[*scenario_index],
+                                    arc_id,
+                                    period,
+                                )
                             })
                         {
                             return Err(format!(
@@ -1258,8 +1282,13 @@ fn replay_policy(
             }
         }
         for scenario_index in 0..instance.scenarios.len() {
-            if !independent_policy_capacity_valid(instance, &instance.scenarios[scenario_index], period, &plan.decisions, adaptive)
-            {
+            if !independent_policy_capacity_valid(
+                instance,
+                &instance.scenarios[scenario_index],
+                period,
+                &plan.decisions,
+                adaptive,
+            ) {
                 return Err(format!(
                     "policy exceeds a route or shared-corridor capacity in scenario {} at period {period}",
                     instance.scenarios[scenario_index].scenario_id
@@ -1269,7 +1298,10 @@ fn replay_policy(
     }
     let submitted = decisions.keys().cloned().collect::<BTreeSet<_>>();
     if submitted != expected {
-        return Err("policy decision set does not exactly match required information-set actions".to_string());
+        return Err(
+            "policy decision set does not exactly match required information-set actions"
+                .to_string(),
+        );
     }
     Ok(())
 }
@@ -1407,9 +1439,10 @@ fn enumerate_single_scenario_actions(
             if let MobilityAction::Move { arc_id } = action {
                 let arc = arc_by_id(instance, arc_id)
                     .ok_or_else(|| "independent oracle selected unknown route".to_string())?;
-                let arrival_period = period.checked_add(arc.travel_time_periods).ok_or_else(|| {
-                    "independent trajectory oracle arrival overflows u64".to_string()
-                })?;
+                let arrival_period =
+                    period.checked_add(arc.travel_time_periods).ok_or_else(|| {
+                        "independent trajectory oracle arrival overflows u64".to_string()
+                    })?;
                 next_positions[*unit_index] = Position::InTransit {
                     arc_id: arc_id.clone(),
                     arrival_period,
@@ -1423,12 +1456,13 @@ fn enumerate_single_scenario_actions(
                 let arc = arc_by_id(instance, arc_id)
                     .ok_or_else(|| "independent oracle references unknown route".to_string())?;
                 *arc_counts.entry(arc.arc_id.as_str()).or_default() += 1;
-                *corridor_counts.entry(arc.corridor_ref.as_str()).or_default() += 1;
+                *corridor_counts
+                    .entry(arc.corridor_ref.as_str())
+                    .or_default() += 1;
             }
         }
         let capacity_ok = arc_counts.iter().all(|(arc_id, count)| {
-            arc_by_id(instance, arc_id)
-                .is_some_and(|arc| *count <= arc.arc_capacity_per_departure)
+            arc_by_id(instance, arc_id).is_some_and(|arc| *count <= arc.arc_capacity_per_departure)
         }) && corridor_counts.iter().all(|(corridor, count)| {
             instance
                 .arcs
@@ -1605,7 +1639,9 @@ pub fn verify_mobility_report(
                 return Err("here-and-now disposition/status mismatch".to_string());
             }
             if independent_policy_oracle(instance, false)? != OracleResult::Found {
-                return Err("independent oracle did not confirm here-and-now feasibility".to_string());
+                return Err(
+                    "independent oracle did not confirm here-and-now feasibility".to_string(),
+                );
             }
         }
         MobilityDisposition::MobilityFeasibleOnlyWithRecourse => {
@@ -1622,7 +1658,10 @@ pub fn verify_mobility_report(
             if independent_policy_oracle(instance, false)? != OracleResult::NoPolicy
                 || independent_policy_oracle(instance, true)? != OracleResult::Found
             {
-                return Err("independent policy-path oracle disagrees with recourse disposition".to_string());
+                return Err(
+                    "independent policy-path oracle disagrees with recourse disposition"
+                        .to_string(),
+                );
             }
         }
         MobilityDisposition::MobilityFeasiblePolicyHereAndNowUnresolved => {
@@ -1647,7 +1686,10 @@ pub fn verify_mobility_report(
                 || !expected_relaxation
                 || independent_policy_oracle(instance, true)? != OracleResult::NoPolicy
             {
-                return Err("information-relaxation-only result was not independently established".to_string());
+                return Err(
+                    "information-relaxation-only result was not independently established"
+                        .to_string(),
+                );
             }
         }
         MobilityDisposition::NotFeasibleWithinSuppliedTree => {
@@ -1673,9 +1715,7 @@ pub fn verify_mobility_report(
 
 // This verifier-side validator intentionally reconstructs basic admission
 // conditions separately from validate_mobility_instance.
-fn validate_mobility_instance_for_verification(
-    instance: &MobilityInstance,
-) -> Result<(), String> {
+fn validate_mobility_instance_for_verification(instance: &MobilityInstance) -> Result<(), String> {
     // Re-admit the instance independently instead of delegating to the
     // producer's validator. Keep the checks explicit so a producer regression
     // cannot silently certify the same malformed input through shared logic.
@@ -1692,7 +1732,11 @@ fn validate_mobility_instance_for_verification(
         return Err("independent verifier rejected mobility instance envelope".to_string());
     }
 
-    let sites = instance.sites.iter().map(String::as_str).collect::<BTreeSet<_>>();
+    let sites = instance
+        .sites
+        .iter()
+        .map(String::as_str)
+        .collect::<BTreeSet<_>>();
     if sites.len() != instance.sites.len()
         || instance.sites.iter().any(|site| site.trim().is_empty())
     {
@@ -1706,14 +1750,19 @@ fn validate_mobility_instance_for_verification(
         .collect::<BTreeSet<_>>();
     if units.len() != instance.units.len()
         || instance.units.iter().any(|unit| {
-            unit.unit_id.trim().is_empty()
-                || !sites.contains(unit.initial_site_id.as_str())
+            unit.unit_id.trim().is_empty() || !sites.contains(unit.initial_site_id.as_str())
         })
     {
-        return Err("independent verifier rejected mobile-unit identity or initial position".to_string());
+        return Err(
+            "independent verifier rejected mobile-unit identity or initial position".to_string(),
+        );
     }
 
-    let arc_ids = instance.arcs.iter().map(|arc| arc.arc_id.as_str()).collect::<BTreeSet<_>>();
+    let arc_ids = instance
+        .arcs
+        .iter()
+        .map(|arc| arc.arc_id.as_str())
+        .collect::<BTreeSet<_>>();
     let mut corridor_capacities = BTreeMap::<&str, u64>::new();
     if arc_ids.len() != instance.arcs.len() {
         return Err("independent verifier found duplicate movement-arc identity".to_string());
@@ -1732,10 +1781,15 @@ fn validate_mobility_instance_for_verification(
             return Err("independent verifier rejected movement-arc semantics".to_string());
         }
         if corridor_capacities
-            .insert(arc.corridor_ref.as_str(), arc.corridor_capacity_per_departure)
+            .insert(
+                arc.corridor_ref.as_str(),
+                arc.corridor_capacity_per_departure,
+            )
             .is_some_and(|previous| previous != arc.corridor_capacity_per_departure)
         {
-            return Err("independent verifier found inconsistent shared-corridor capacity".to_string());
+            return Err(
+                "independent verifier found inconsistent shared-corridor capacity".to_string(),
+            );
         }
         let departure_periods = arc
             .available_departure_periods
@@ -1757,9 +1811,14 @@ fn validate_mobility_instance_for_verification(
         .map(|scenario| scenario.scenario_id.as_str())
         .collect::<BTreeSet<_>>();
     if scenarios.len() != instance.scenarios.len()
-        || instance.scenarios.iter().any(|scenario| scenario.scenario_id.trim().is_empty())
+        || instance
+            .scenarios
+            .iter()
+            .any(|scenario| scenario.scenario_id.trim().is_empty())
     {
-        return Err("independent verifier found invalid or duplicate scenario identity".to_string());
+        return Err(
+            "independent verifier found invalid or duplicate scenario identity".to_string(),
+        );
     }
     for scenario in &instance.scenarios {
         let event_ids = scenario
@@ -1885,11 +1944,22 @@ mod tests {
             1,
             &["depot", "water-site"],
             vec![unit("pump-1", "depot")],
-            vec![arc("depot-water", "depot", "water-site", 2, "road-1", 1, &[0])],
+            vec![arc(
+                "depot-water",
+                "depot",
+                "water-site",
+                2,
+                "road-1",
+                1,
+                &[0],
+            )],
             vec![scenario("world", vec![floor("water-site", 1, 1)])],
         );
         let report = solve_mobility_policy(&model).unwrap();
-        assert_eq!(report.disposition, MobilityDisposition::InformationRelaxationOnly);
+        assert_eq!(
+            report.disposition,
+            MobilityDisposition::InformationRelaxationOnly
+        );
         assert!(report.zero_time_information_relaxation_feasible);
         verify_mobility_report(&model, &report).unwrap();
     }
@@ -1919,7 +1989,10 @@ mod tests {
         );
         let report = solve_mobility_policy(&model).unwrap();
         assert!(report.zero_time_information_relaxation_feasible);
-        assert_eq!(report.disposition, MobilityDisposition::InformationRelaxationOnly);
+        assert_eq!(
+            report.disposition,
+            MobilityDisposition::InformationRelaxationOnly
+        );
         verify_mobility_report(&model, &report).unwrap();
     }
 
@@ -2019,7 +2092,10 @@ mod tests {
             vec![alpha, beta],
         );
         let report = solve_mobility_policy(&model).unwrap();
-        assert_eq!(report.disposition, MobilityDisposition::InformationRelaxationOnly);
+        assert_eq!(
+            report.disposition,
+            MobilityDisposition::InformationRelaxationOnly
+        );
         verify_mobility_report(&model, &report).unwrap();
     }
 
@@ -2037,7 +2113,10 @@ mod tests {
         );
         let report = solve_mobility_policy(&model).unwrap();
         assert!(report.zero_time_information_relaxation_feasible);
-        assert_eq!(report.disposition, MobilityDisposition::InformationRelaxationOnly);
+        assert_eq!(
+            report.disposition,
+            MobilityDisposition::InformationRelaxationOnly
+        );
         verify_mobility_report(&model, &report).unwrap();
     }
 
@@ -2055,7 +2134,10 @@ mod tests {
         );
         let report = solve_mobility_policy(&model).unwrap();
         assert!(!report.zero_time_information_relaxation_feasible);
-        assert_eq!(report.disposition, MobilityDisposition::NotFeasibleWithinSuppliedTree);
+        assert_eq!(
+            report.disposition,
+            MobilityDisposition::NotFeasibleWithinSuppliedTree
+        );
         verify_mobility_report(&model, &report).unwrap();
     }
 
@@ -2066,13 +2148,32 @@ mod tests {
             &["depot", "site-a"],
             vec![unit("pump-1", "depot"), unit("pump-2", "depot")],
             vec![
-                arc("logical-route-1", "depot", "site-a", 1, "physical-corridor", 1, &[0]),
-                arc("logical-route-2", "depot", "site-a", 1, "physical-corridor", 1, &[0]),
+                arc(
+                    "logical-route-1",
+                    "depot",
+                    "site-a",
+                    1,
+                    "physical-corridor",
+                    1,
+                    &[0],
+                ),
+                arc(
+                    "logical-route-2",
+                    "depot",
+                    "site-a",
+                    1,
+                    "physical-corridor",
+                    1,
+                    &[0],
+                ),
             ],
             vec![scenario("world", vec![floor("site-a", 1, 2)])],
         );
         let report = solve_mobility_policy(&model).unwrap();
-        assert_eq!(report.disposition, MobilityDisposition::InformationRelaxationOnly);
+        assert_eq!(
+            report.disposition,
+            MobilityDisposition::InformationRelaxationOnly
+        );
         verify_mobility_report(&model, &report).unwrap();
     }
 
@@ -2132,7 +2233,10 @@ mod tests {
             vec![open, closed],
         );
         let report = solve_mobility_policy(&model).unwrap();
-        assert_eq!(report.disposition, MobilityDisposition::InformationRelaxationOnly);
+        assert_eq!(
+            report.disposition,
+            MobilityDisposition::InformationRelaxationOnly
+        );
         verify_mobility_report(&model, &report).unwrap();
     }
 
@@ -2166,9 +2270,11 @@ mod tests {
         let plan = report.plan.as_mut().unwrap();
         plan.decisions[0].information_set_sha256 = no_information_digest();
         report.plan_sha256 = Some(mobility_plan_digest(plan).unwrap());
-        assert!(verify_mobility_report(&model, &report)
-            .unwrap_err()
-            .contains("policy omitted"));
+        assert!(
+            verify_mobility_report(&model, &report)
+                .unwrap_err()
+                .contains("policy omitted")
+        );
     }
 
     #[test]
@@ -2208,15 +2314,16 @@ mod tests {
                 rng = rng
                     .wrapping_mul(6_364_136_223_846_793_005)
                     .wrapping_add(1_442_695_040_888_963_407);
-                let site = if (rng >> 32) % 2 == 0 { "site-a" } else { "site-b" };
+                let site = if (rng >> 32) % 2 == 0 {
+                    "site-a"
+                } else {
+                    "site-b"
+                };
                 rng = rng
                     .wrapping_mul(6_364_136_223_846_793_005)
                     .wrapping_add(1_442_695_040_888_963_407);
                 let reveal_period = (rng >> 32) % 2;
-                let mut candidate = scenario(
-                    &format!("world-{index}"),
-                    vec![floor(site, 1, 1)],
-                );
+                let mut candidate = scenario(&format!("world-{index}"), vec![floor(site, 1, 1)]);
                 candidate.observations.push(ObservationEvent {
                     reveal_period,
                     event_id: format!("observation-{index}"),
@@ -2258,16 +2365,17 @@ mod tests {
                 rng = rng
                     .wrapping_mul(6_364_136_223_846_793_005)
                     .wrapping_add(1_442_695_040_888_963_407);
-                let target = if (rng >> 32) % 2 == 0 { "site-a" } else { "site-b" };
+                let target = if (rng >> 32) % 2 == 0 {
+                    "site-a"
+                } else {
+                    "site-b"
+                };
                 targets.push(target.to_string());
                 rng = rng
                     .wrapping_mul(6_364_136_223_846_793_005)
                     .wrapping_add(1_442_695_040_888_963_407);
                 let reveal_period = (rng >> 32) % 2;
-                let mut candidate = scenario(
-                    &format!("world-{index}"),
-                    vec![floor(target, 2, 1)],
-                );
+                let mut candidate = scenario(&format!("world-{index}"), vec![floor(target, 2, 1)]);
                 candidate.observations.push(ObservationEvent {
                     reveal_period,
                     event_id: format!("target-{index}"),
@@ -2327,10 +2435,9 @@ mod tests {
             "../schemas/mobility-instance-v0.1.schema.json"
         ))
         .unwrap();
-        let report_schema: serde_json::Value = serde_json::from_str(include_str!(
-            "../schemas/mobility-report-v0.1.schema.json"
-        ))
-        .unwrap();
+        let report_schema: serde_json::Value =
+            serde_json::from_str(include_str!("../schemas/mobility-report-v0.1.schema.json"))
+                .unwrap();
         assert_eq!(
             input_schema["properties"]["schema_version"]["const"],
             MOBILITY_INSTANCE_SCHEMA
