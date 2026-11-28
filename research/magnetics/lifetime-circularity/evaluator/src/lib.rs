@@ -343,12 +343,12 @@ pub fn evaluate_candidate(spec: &LifecycleSpec, candidate: &CandidateRecord) -> 
                 blockers.push(Blocker::RecoveryPassportNotQualified);
                 hard_failure = true;
             }
-            RecoveryPassportDisposition::NotComparable => {
+            RecoveryPassportDisposition::NotComparable
+            | RecoveryPassportDisposition::NotEvaluable => {
                 blockers.push(Blocker::RecoveryPassportNotComparable);
                 not_comparable = true;
             }
             RecoveryPassportDisposition::Indeterminate
-            | RecoveryPassportDisposition::NotEvaluable
             | RecoveryPassportDisposition::SyntheticControl => {
                 blockers.push(Blocker::RecoveryPassportNotQualified);
                 unresolved = true;
