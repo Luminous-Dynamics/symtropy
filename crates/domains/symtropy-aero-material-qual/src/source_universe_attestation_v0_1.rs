@@ -80,7 +80,8 @@ pub struct Input { pub schema:String, pub scope:Scope, pub snapshot:Snapshot, pu
 pub struct Assessment {
     pub disposition:Disposition, pub scope_id:String, pub claim_id:String, pub owner_namespace:String,
     pub source_system_ref:String, pub configuration_ref:String, pub snapshot_ref:String, pub as_known_at_unix_ms:u64,
-    pub inventory_count:u64, pub exclusion_count:u64, pub inventory_manifest_sha256:String,
+    pub query_commitment_sha256:String, pub projection_profile_sha256:String, pub exclusion_policy_sha256:String,
+    pub page_manifest_sha256:String, pub inventory_count:u64, pub exclusion_count:u64, pub inventory_manifest_sha256:String,
     pub inventory_root_sha256:String, pub exclusion_manifest_sha256:String, pub owner_receipt_sha256:String,
     pub independent_reconciliation_used:bool, pub complete_for_declared_query:bool,
     pub global_dependency_universe_proven:bool, pub physical_truth_established:bool,
@@ -138,7 +139,9 @@ pub fn merkle_root(records:&[Record])->Result<String,String>{
 fn initial(i:&Input)->Assessment{Assessment{disposition:Disposition::Rejected,scope_id:i.scope.scope_id.clone(),
  claim_id:i.scope.claim_id.clone(),owner_namespace:i.scope.owner_namespace.clone(),source_system_ref:i.scope.source_system_ref.clone(),
  configuration_ref:i.scope.configuration_ref.clone(),snapshot_ref:i.snapshot.snapshot_ref.clone(),
- as_known_at_unix_ms:i.scope.as_known_at_unix_ms,inventory_count:i.snapshot.records.len() as u64,
+ as_known_at_unix_ms:i.scope.as_known_at_unix_ms,query_commitment_sha256:i.scope.query_commitment_sha256.clone(),
+ projection_profile_sha256:i.scope.projection_profile_sha256.clone(),exclusion_policy_sha256:i.scope.exclusion_policy_sha256.clone(),
+ page_manifest_sha256:String::new(),inventory_count:i.snapshot.records.len() as u64,
  exclusion_count:i.snapshot.exclusions.len() as u64,inventory_manifest_sha256:String::new(),inventory_root_sha256:String::new(),
  exclusion_manifest_sha256:String::new(),owner_receipt_sha256:i.owner_receipt.receipt_sha256.clone(),
  independent_reconciliation_used:i.reconciliation.is_some(),complete_for_declared_query:false,
@@ -151,7 +154,7 @@ pub fn evaluate(i:&Input)->Assessment{
  for value in [&s.scope_id,&s.claim_id,&s.owner_namespace,&s.source_system_ref,&s.subject_ref,&s.configuration_ref,&p.snapshot_ref]{
   if !id(value){bad=true;reasons.insert("INVALID_IDENTIFIER".into());}}
  for value in [&s.query_commitment_sha256,&s.projection_profile_sha256,&s.exclusion_policy_sha256,
-  &r.inventory_manifest_sha256,&r.inventory_root_sha256,&r.exclusion_manifest_sha256,&r.receipt_sha256]{
+  &r.page_manifest_sha256,&r.inventory_manifest_sha256,&r.inventory_root_sha256,&r.exclusion_manifest_sha256,&r.receipt_sha256]{
   if !sha(value){bad=true;reasons.insert("INVALID_DIGEST".into());}}
  if r.status==ReceiptStatus::Failed{bad=true;reasons.insert("OWNER_RECEIPT_FAILED".into());}
  if r.status==ReceiptStatus::Unverified{unknown=true;reasons.insert("OWNER_RECEIPT_UNVERIFIED".into());}
@@ -209,7 +212,8 @@ pub fn evaluate(i:&Input)->Assessment{
   if x.source_sequence<=s.sequence_start_exclusive||x.source_sequence>s.sequence_end_inclusive{scope_bad=true;reasons.insert("EXCLUSION_OUTSIDE_RANGE".into());}}
  if r.inventory_count!=p.records.len() as u64||r.exclusion_count!=p.exclusions.len() as u64{bad=true;reasons.insert("RECEIPT_COUNT_MISMATCH".into());}
  match (page_manifest(i),inventory_manifest(i),merkle_root(&p.records),exclusion_manifest(i)){
-  (Ok(pages),Ok(a),Ok(b),Ok(c))=>{out.inventory_manifest_sha256=a.clone();out.inventory_root_sha256=b.clone();out.exclusion_manifest_sha256=c.clone();
+  (Ok(pages),Ok(a),Ok(b),Ok(c))=>{out.page_manifest_sha256=pages.clone();out.inventory_manifest_sha256=a.clone();
+   out.inventory_root_sha256=b.clone();out.exclusion_manifest_sha256=c.clone();
    if r.page_manifest_sha256!=pages||r.inventory_manifest_sha256!=a||r.inventory_root_sha256!=b||r.exclusion_manifest_sha256!=c{
     bad=true;reasons.insert("COMMITMENT_MISMATCH".into());}}
   _=>{bad=true;reasons.insert("COMMITMENT_SERIALIZATION_FAILED".into());}}
