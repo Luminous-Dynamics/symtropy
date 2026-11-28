@@ -35,7 +35,7 @@ Operational coverage uses only rows explicitly marked `Accept` with a pose. Oper
 
 The risk-coverage curve is counterfactual: at each frozen confidence threshold, it includes every pose proposal meeting the threshold, including candidate rows marked `Abstain`. This asks what risk a confidence gate alone would retain. It does not change operational decisions, and is not an estimate of a different system's deployed behavior unless that gate is actually used.
 
-Coverage denominator is every evaluator frame, including missing proposals and abstentions. The report exposes counts and missing proposals so selective metrics cannot hide missing coverage.
+Coverage denominator is every evaluator frame, including missing proposals and abstentions. The report exposes counts and missing proposals so selective metrics cannot hide missing coverage. Every confidence cut also receives deterministic cluster-bootstrap intervals for coverage, selective risk and catastrophic rate. Zero-gated clusters remain in coverage; their undefined per-cluster selective risk is not imputed as zero.
 
 ## Clustering / uncertainty
 
