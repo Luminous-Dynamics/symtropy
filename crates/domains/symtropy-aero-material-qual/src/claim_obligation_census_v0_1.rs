@@ -313,6 +313,7 @@ fn all_authority_flags_false(input: &ClaimObligationCensusInputV0_1<'_>) -> bool
         && !input.authority_observer_temporal_binding.engineering_acceptance_granted
         && !input.authority_observer_temporal_binding.physical_work_authorized
         && !input.defeater_resolution.complete_claim_assurance_state
+        && input.defeater_resolution.advisory_nonblocking
         && !input.defeater_resolution.assurance_state_mutated
         && !input.defeater_resolution.engineering_acceptance_granted
         && !input.defeater_resolution.physical_work_authorized
@@ -370,6 +371,8 @@ pub fn census_claim_obligation_coverage_v0_1(
             != RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1
         || input.evidence_binding.claim_id != spec.claim_id
         || input.evidence_binding.configuration_ref != spec.configuration_ref
+        || input.evidence_binding.as_known_at_unix_ms != context.as_known_at_unix_ms
+        || input.authority_observer_temporal_binding.as_known_at_unix_ms != context.as_known_at_unix_ms
         || context.claim_id != spec.claim_id
         || context.subject_ref != spec.subject_ref
         || context.configuration_ref != spec.configuration_ref
@@ -472,7 +475,9 @@ pub fn census_claim_obligation_coverage_v0_1(
         .map(|item| (item.obligation_id.as_str(), item))
         .collect::<BTreeMap<_, _>>();
     if defeaters.len() != defeater_entries.len()
-        || defeaters.keys().any(|obligation_id| !profile_ids.contains(obligation_id))
+        || defeaters
+            .keys()
+            .any(|obligation_id| !profile_ids.contains(*obligation_id))
     {
         reasons.insert("CENSUS_DEFEATER_ENTRY_SET_INVALID".to_owned());
     }
@@ -622,5 +627,156 @@ pub fn census_claim_obligation_coverage_v0_1(
             .collect::<BTreeSet<_>>()
             .into_iter()
             .collect(),
+    }
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::claim_authority_observer_temporal_binding_v0_1::tests::bound_assessment_for_census as authority_fixture;
+    use crate::claim_defeater_resolution_v0_1::tests::all_reviewed_assessment_for_census as defeater_fixture;
+    use crate::claim_model_obligation_binding_v0_1::tests::bound_assessment_for_census as model_fixture;
+    use crate::claim_obligation_evidence_binding_v0_1::tests::bound_assessment_for_census as evidence_fixture;
+
+    fn complete_case() -> (
+        ClaimSpecificationV0_1,
+        DecisionContextV0_1,
+        ClaimObligationEvidenceBindingAssessmentV0_1,
+        ClaimModelObligationBindingAssessmentV0_1,
+        ClaimAuthorityObserverTemporalBindingAssessmentV0_1,
+        ClaimDefeaterResolutionAssessmentV0_1,
+    ) {
+        let (spec, context, mut evidence) = evidence_fixture();
+        let mut model = model_fixture();
+        let mut authority = authority_fixture();
+        let mut defeater = defeater_fixture();
+
+        // These independent synthetic adapter fixtures use distinct generated
+        // owner-cut digests. The census tests its aggregation contract using
+        // one common claim/context cut; each adapter's own test suite covers
+        // its source-level digest and receipt validation.
+        let canonical_context_sha = model.decision_context_sha256.clone();
+        evidence.decision_context_sha256 = canonical_context_sha.clone();
+        authority.decision_context_sha256 = canonical_context_sha.clone();
+        defeater.decision_context_sha256 = canonical_context_sha;
+
+        (
+            spec,
+            context,
+            evidence,
+            model,
+            authority,
+            defeater,
+        )
+    }
+
+    fn evaluate(
+        spec: &ClaimSpecificationV0_1,
+        context: &DecisionContextV0_1,
+        evidence: &ClaimObligationEvidenceBindingAssessmentV0_1,
+        model: &ClaimModelObligationBindingAssessmentV0_1,
+        authority: &ClaimAuthorityObserverTemporalBindingAssessmentV0_1,
+        defeater: &ClaimDefeaterResolutionAssessmentV0_1,
+    ) -> ClaimObligationCensusAssessmentV0_1 {
+        census_claim_obligation_coverage_v0_1(ClaimObligationCensusInputV0_1 {
+            schema: CLAIM_OBLIGATION_CENSUS_SCHEMA_V0_1.to_owned(),
+            requirement_profile: RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
+            claim_specification: spec,
+            decision_context: context,
+            evidence_binding: evidence,
+            model_binding: model,
+            authority_observer_temporal_binding: authority,
+            defeater_resolution: defeater,
+        })
+    }
+
+    #[test]
+    fn complete_mandatory_adapter_coverage_is_reported_without_claim_acceptance() {
+        let (spec, context, evidence, model, authority, defeater) = complete_case();
+        assert_eq!(evidence.disposition, ClaimObligationEvidenceBindingDispositionV0_1::Bound);
+        assert_eq!(model.disposition, ModelObligationDispositionV0_1::Bound);
+        let result = evaluate(&spec, &context, &evidence, &model, &authority, &defeater);
+        assert_eq!(
+            result.disposition,
+            ClaimObligationCensusDispositionV0_1::MandatoryObligationsBound
+        );
+        let profile = derive_claim_obligation_profile_v0_1(
+            &spec,
+            RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
+        )
+        .profile
+        .expect("derived profile");
+        assert_eq!(result.rows.len(), profile.obligations.len());
+        assert!(result.all_derived_obligations_accounted_for);
+        assert!(result.mandatory_obligation_coverage_complete);
+        assert!(result.unassessed_mandatory_obligation_ids.is_empty());
+        assert!(result.open_advisory_defeater_ids.is_empty());
+        assert!(!result.claim_gate_parity_verified);
+        assert!(!result.complete_claim_assurance_state);
+        assert!(!result.assurance_state_mutated);
+        assert!(!result.physical_truth_established);
+        assert!(!result.engineering_acceptance_granted);
+        assert!(!result.physical_work_authorized);
+    }
+
+    #[test]
+    fn missing_metric_contribution_leaves_derived_mandatory_obligations_unassessed() {
+        let (spec, context, evidence, mut model, authority, defeater) = complete_case();
+        model.metric_strata.pop();
+        let result = evaluate(&spec, &context, &evidence, &model, &authority, &defeater);
+        assert_eq!(result.disposition, ClaimObligationCensusDispositionV0_1::Incomplete);
+        assert!(!result.mandatory_obligation_coverage_complete);
+        assert!(!result.unassessed_mandatory_obligation_ids.is_empty());
+        assert!(result.unassessed_mandatory_obligation_ids.iter().any(|id| {
+            id.starts_with("model-credibility:")
+        }));
+    }
+
+    #[test]
+    fn an_open_advisory_defeater_does_not_downgrade_bound_mandatory_coverage() {
+        let (spec, context, evidence, model, authority, mut defeater) = complete_case();
+        defeater.disposition = DefeaterBindingDispositionV0_1::OpenItemsRemain;
+        defeater.open_obligation_ids = vec![
+            "assumption-defeater:assumption:synthetic-boundary-conditions".to_owned()
+        ];
+        let target = defeater
+            .defeaters
+            .iter_mut()
+            .next()
+            .expect("at least one declared defeater");
+        target.state = Some(
+            super::super::claim_defeater_resolution_v0_1::DefeaterResolutionStateV0_1::Open
+        );
+        let result = evaluate(&spec, &context, &evidence, &model, &authority, &defeater);
+        assert_eq!(
+            result.disposition,
+            ClaimObligationCensusDispositionV0_1::MandatoryObligationsBound
+        );
+        assert!(result.mandatory_obligation_coverage_complete);
+        assert_eq!(
+            result.advisory_adapter_disposition,
+            AdvisoryDefeaterDispositionV0_1::OpenItemsRemain
+        );
+        assert!(!result.open_advisory_defeater_ids.is_empty());
+    }
+
+    #[test]
+    fn context_mismatch_between_adapter_assessments_is_invalid_input() {
+        let (spec, context, evidence, mut model, authority, defeater) = complete_case();
+        model.decision_context_sha256 = "0".repeat(64);
+        let result = evaluate(&spec, &context, &evidence, &model, &authority, &defeater);
+        assert_eq!(result.disposition, ClaimObligationCensusDispositionV0_1::InvalidInput);
+        assert!(!result.claim_gate_parity_verified);
+        assert!(!result.complete_claim_assurance_state);
+    }
+
+    #[test]
+    fn model_adapter_level_rejection_cannot_be_masked_by_green_rows() {
+        let (spec, context, evidence, mut model, authority, defeater) = complete_case();
+        model.disposition = ModelObligationDispositionV0_1::Rejected;
+        let result = evaluate(&spec, &context, &evidence, &model, &authority, &defeater);
+        assert_eq!(result.disposition, ClaimObligationCensusDispositionV0_1::Rejected);
+        assert!(!result.mandatory_obligation_coverage_complete);
     }
 }
