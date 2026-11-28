@@ -596,7 +596,8 @@ pub fn evaluate(plan: &Plan, trace: &Trace) -> Evaluation {
                                 if let Some(parents) = reverse.get(&current) { pending.extend(parents.iter().cloned()); }
                             }
                             let operated_components: BTreeSet<_> = operation.component_ids.iter().collect();
-                            is_ancestor && operated_components.is_subset(&inspected_components.iter().collect())
+                            let inspected_component_set: BTreeSet<_> = inspected_components.iter().collect();
+                            is_ancestor && operated_components.is_subset(&inspected_component_set)
                                 && gate_id == receipt_id && gate_digest == digest && *ended_at <= first_start
                         })
                     });
