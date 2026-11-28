@@ -546,6 +546,12 @@ fn evaluate_episode(candidate: &CandidateEpisode, evaluator: &EvaluatorEpisode) 
     }
     let mut scenario_ids = BTreeSet::new();
     let mut proposal_ids: Option<BTreeSet<&str>> = None;
+    let evaluator_current: BTreeSet<&str> = evaluator.current_evidence_dependencies.iter().map(String::as_str).collect();
+    if evaluator_current.len() != evaluator.current_evidence_dependencies.len()
+        || evaluator_current.iter().any(|value| !nonempty(value))
+    {
+        return Err(format!("{} evaluator current-evidence dependency set invalid", candidate.episode_id));
+    }
     let first_hypotheses: BTreeSet<String> = evaluator.scenarios[0].hypotheses.iter()
         .map(|row| row.hypothesis_id.clone()).collect();
     let first_actions: BTreeSet<String> = evaluator.scenarios[0].actions.iter()
@@ -570,7 +576,10 @@ fn evaluate_episode(candidate: &CandidateEpisode, evaluator: &EvaluatorEpisode) 
 
     let requests: BTreeMap<&str, &ProposalRequest> = candidate.proposals.iter()
         .map(|row| (row.proposal_id.as_str(), row)).collect();
-    if proposal_ids.as_ref().is_none_or(|ids| *ids != requests.keys().copied().collect()) {
+    let request_ids: BTreeSet<&str> = requests.keys().copied().collect();
+    if requests.len() != candidate.proposals.len()
+        || proposal_ids.as_ref().is_none_or(|ids| ids != &request_ids)
+    {
         return Err(format!("{} candidate and evaluator proposal IDs differ", candidate.episode_id));
     }
 
@@ -579,7 +588,6 @@ fn evaluate_episode(candidate: &CandidateEpisode, evaluator: &EvaluatorEpisode) 
         let mut receipts = Vec::new();
         let mut feasible_everywhere = true;
         let mut reasons_union = BTreeSet::new();
-        let mut gross_by_scenario = Vec::new();
         let mut net_by_scenario = Vec::new();
         let mut independent_net_by_scenario = Vec::new();
         let mut weight_gross = Vec::new();
@@ -619,7 +627,6 @@ fn evaluate_episode(candidate: &CandidateEpisode, evaluator: &EvaluatorEpisode) 
             let independent_net = i64::try_from(independent_gross).unwrap_or(i64::MAX)
                 - i64::try_from(cost_q32).unwrap_or(i64::MAX);
 
-            gross_by_scenario.push(calculation.gross_evsi_q32);
             net_by_scenario.push(net);
             independent_net_by_scenario.push(independent_net);
             weight_gross.push((calculation.gross_evsi_q32, scenario.scenario_weight_ppm));
@@ -656,8 +663,8 @@ fn evaluate_episode(candidate: &CandidateEpisode, evaluator: &EvaluatorEpisode) 
             worst_case_energy_mj: worst_energy,
             ineligibility_reasons: reasons_union.into_iter().collect(),
             worst_case_gross_evsi_q32_milliunits: worst_gross,
-            worst_case_net_evsi_q32_milliunits: worst_net,
             weighted_mean_gross_evsi_q32_milliunits: weighted_gross,
+            worst_case_net_evsi_q32_milliunits: worst_net,
             weighted_mean_net_evsi_q32_milliunits: weighted_net,
             lower_tail_cvar_5pct_net_evsi_q32_milliunits: cvar,
             negative_net_scenario_count: negative_net_count,
@@ -881,8 +888,8 @@ mod tests {
     #[test]
     fn robust_policy_uses_worst_case_not_weighted_mean() {
         let scenarios = vec![
-            scenario("nominal-good", 900_000, 1000, 10, 1),
-            scenario("degraded-likelihood", 100_000, 1000, 10, 10_000),
+            scenario("nominal-good", 990_000, 1000, 10, 1),
+            scenario("degraded-likelihood", 10_000, 1000, 10, 10_000),
         ];
         let row = evaluate_episode(
             &candidate(Disposition::NoPositiveNetValueObservation, None),
@@ -915,10 +922,9 @@ mod tests {
             scenario("a", 500_000, 1000, 10, 1),
             scenario("b", 499_999, 1000, 10, 1),
         ];
-        let mut candidate = candidate(Disposition::ChallengeProposal, Some("sensor-check"));
+        let candidate = candidate(Disposition::ChallengeProposal, Some("sensor-check"));
         let hidden = evaluator(scenarios);
         assert!(evaluate_episode(&candidate, &hidden).is_err());
-        candidate.evidence_sufficient = false;
     }
 
     #[test]
