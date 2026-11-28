@@ -90,7 +90,13 @@
           "certificate_scope",
           "evaluator_truth_sealed",
           "split_group",
-          "negative_control"
+          "negative_control",
+          "canonical_state_digest",
+          "source_ancestry_digest",
+          "summary_digest",
+          "query_digest",
+          "validity_state",
+          "resource_budget_bytes"
         ],
         "properties": {
           "case_id": {
@@ -236,6 +242,33 @@
           },
           "negative_control": {
             "type": "boolean"
+          },
+          "canonical_state_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "source_ancestry_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "summary_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "query_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "validity_state": {
+            "enum": [
+              "current",
+              "expired",
+              "unknown"
+            ]
+          },
+          "resource_budget_bytes": {
+            "type": "integer",
+            "minimum": 0
           }
         }
       }
