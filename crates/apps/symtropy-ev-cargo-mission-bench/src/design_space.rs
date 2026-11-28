@@ -7,7 +7,8 @@ use serde::{Deserialize, Serialize};
 use std::cmp::Ordering;
 use std::collections::BTreeSet;
 
-pub const DESIGN_SPACE_SCHEMA_VERSION: &str = "ev-design-space-v0.2";
+pub const DESIGN_SPACE_SCHEMA_VERSION: &str = "ev-design-space-v0.3";
+pub const LEGACY_DESIGN_SPACE_SCHEMA_VERSION: &str = "ev-design-space-v0.2";
 pub const MAX_DESIGN_SPACE_INPUT_BYTES: usize = 16 * 1024 * 1024;
 const MAX_TEXT_BYTES: usize = 512;
 const PAYLOAD_TONNE_KM_DENOMINATOR: u128 = 1_000_000_000;
