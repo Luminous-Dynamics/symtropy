@@ -46,12 +46,12 @@
         "claim_id": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+          "pattern": "^\\S.*\\S$|^\\S$"
         },
         "subject_ref": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+          "pattern": "^\\S.*\\S$|^\\S$"
         },
         "decision_context_sha256": {
           "type": "string",
@@ -64,7 +64,7 @@
         "evaluator_profile": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+          "pattern": "^\\S.*\\S$|^\\S$"
         }
       }
     },
@@ -97,7 +97,7 @@
           "items": {
             "type": "string",
             "minLength": 1,
-            "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+            "pattern": "^\\S.*\\S$|^\\S$"
           }
         }
       }
@@ -132,32 +132,32 @@
         "owner_namespace": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+          "pattern": "^\\S.*\\S$|^\\S$"
         },
         "authority_holder_namespace": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+          "pattern": "^\\S.*\\S$|^\\S$"
         },
         "authority_role_ref": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+          "pattern": "^\\S.*\\S$|^\\S$"
         },
         "claim_id": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+          "pattern": "^\\S.*\\S$|^\\S$"
         },
         "subject_ref": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+          "pattern": "^\\S.*\\S$|^\\S$"
         },
         "configuration_ref": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+          "pattern": "^\\S.*\\S$|^\\S$"
         },
         "decision_context_sha256": {
           "type": "string",
@@ -228,22 +228,22 @@
         "owner_namespace": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+          "pattern": "^\\S.*\\S$|^\\S$"
         },
         "claim_id": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+          "pattern": "^\\S.*\\S$|^\\S$"
         },
         "subject_ref": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+          "pattern": "^\\S.*\\S$|^\\S$"
         },
         "configuration_ref": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+          "pattern": "^\\S.*\\S$|^\\S$"
         },
         "decision_context_sha256": {
           "type": "string",
@@ -264,7 +264,7 @@
         "observer_coverage_profile_id": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+          "pattern": "^\\S.*\\S$|^\\S$"
         },
         "owner_observer_coverage_status": {
           "enum": [
@@ -362,17 +362,17 @@
         "owner_namespace": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+          "pattern": "^\\S.*\\S$|^\\S$"
         },
         "claim_id": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+          "pattern": "^\\S.*\\S$|^\\S$"
         },
         "configuration_ref": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^\\\\S.*\\\\S$|^\\\\S$"
+          "pattern": "^\\S.*\\S$|^\\S$"
         },
         "decision_context_sha256": {
           "type": "string",
