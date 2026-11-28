@@ -725,6 +725,7 @@ fn generalized_4d_cross_product_is_orthogonal_to_its_generators() {
     const CASES: usize = 1_024;
     const SEED: u64 = 0x3444_4352_4f53_5350;
     let mut state = SEED;
+    let mut checked = 0usize;
 
     for _ in 0..CASES {
         let a = [
@@ -746,14 +747,37 @@ fn generalized_4d_cross_product_is_orthogonal_to_its_generators() {
             sample_range(&mut state, -1.0, 1.0),
         ];
         let normal = cross4(a, b, c);
-        let norm = dot4(normal, normal).sqrt();
-        if norm < 1.0e-10 {
-            continue;
-        }
-        assert!(dot4(normal, a).abs() <= 1.0e-10 * norm);
-        assert!(dot4(normal, b).abs() <= 1.0e-10 * norm);
-        assert!(dot4(normal, c).abs() <= 1.0e-10 * norm);
+        let norm_squared = dot4(normal, normal);
+        assert!(
+            norm_squared > 1.0e-20,
+            "seeded generic 4D triple {checked} unexpectedly degenerated"
+        );
+
+        let gram = [
+            [dot4(a, a), dot4(a, b), dot4(a, c)],
+            [dot4(b, a), dot4(b, b), dot4(b, c)],
+            [dot4(c, a), dot4(c, b), dot4(c, c)],
+        ];
+        let gram_determinant = det3(gram);
+        assert!(
+            gram_determinant > 0.0,
+            "independent Gram determinant must be positive for a generic triple"
+        );
+        assert!(
+            (norm_squared - gram_determinant).abs()
+                <= 1.0e-10 * gram_determinant.abs().max(1.0),
+            "4D cross-product norm must equal the Gram determinant"
+        );
+        assert!(dot4(normal, a).abs() <= 1.0e-10 * norm_squared.sqrt());
+        assert!(dot4(normal, b).abs() <= 1.0e-10 * norm_squared.sqrt());
+        assert!(dot4(normal, c).abs() <= 1.0e-10 * norm_squared.sqrt());
+        checked += 1;
     }
+
+    assert_eq!(
+        checked, CASES,
+        "every seeded generic 4D triple must exercise the cross-product oracle"
+    );
 }
 
 #[test]
