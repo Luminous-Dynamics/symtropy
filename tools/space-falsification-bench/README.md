@@ -2,7 +2,7 @@
 
 Rust evaluator for a candidate's advisory-only next-observation proposal.
 
-The candidate file and evaluator key are separate inputs. Candidate-visible proposals bind capability, operating scope, timing, energy, observation-model digest, dependency lineage, outcome vocabulary, and explicit no-actuation semantics. The evaluator key contains hidden hypothesis IDs, downstream dispositions, and per-proposal counterfactual outcomes.
+The candidate file and evaluator key are separate inputs. Candidate-visible proposals bind capability, operating scope, timing, energy, observation-model digest, dependency lineage, outcome vocabulary, and explicit no-actuation semantics. The evaluator key contains hidden hypothesis IDs, downstream dispositions, authoritative current/proposal dependency lineage, and per-proposal counterfactual outcomes. The evaluator rejects candidate dependency declarations that disagree with this hidden truth and does not trust candidate assertions of independence.
 
 The evaluator independently recomputes:
 - proposal eligibility under capability, operating-scope, deadline and energy constraints;
