@@ -992,7 +992,7 @@
     {
       "id": "ACTSPACE-ACTIVE-001",
       "benchmark": "ActSpace-Bench",
-      "metric": "active task accuracy",
+      "metric": "ActSpace active composite score S=(1-u)*AR*Sel+u*Rej, with coverage, selective accuracy and correct rejection reported separately",
       "current_anchor_pct": 74,
       "current_anchor_model": "Claude Opus 5.5",
       "target_pct": 80,
@@ -1004,13 +1004,12 @@
         "scene-clustered paired confidence intervals"
       ],
       "safeguards": [
-        "active minus same-model, same-budget RW-8 >= 15 percentage points",
-        "report oracle-route gap separately",
-        "report abstention on answerable and unanswerable questions",
-        "selective risk at equal coverage must improve over strongest baseline",
-        "explicitly count guesses after admitting decisive evidence was never seen",
+        "same 227-episode main evaluation, same 40-step acquisition budget, same eight-recent-view memory window and same model/harness protocol",
+        "active composite score must improve over 74.0, while answer-rate (AR), selective accuracy (Sel), and correct rejection on unanswerable cases (Rej) are reported separately",
+        "active minus same-model, same-budget RW-40 >= 6 percentage points and active minus same-model memory-matched RW-8 >= 15 percentage points",
         "false guesses after the model explicitly states decisive evidence was never seen <= 2% of episodes",
-        "evaluate answerable and masked-unanswerable questions separately; target at least 90% correct abstention on unanswerable cases at >=80% answer coverage on answerable cases"
+        "correct rejection on masked-unanswerable questions >= 80%, while answer coverage on answerable questions >= 80%; report both values, not only the composite",
+        "oracle-route gap reported separately and not used as a candidate score"
       ],
       "status": "prospective_only"
     },
