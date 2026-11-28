@@ -82,6 +82,43 @@
         }
       ],
       "comparability_warning": "Published abstract values; keep the allocentric L4 result and any alternate human cohort/protocol as separate records."
+    },
+    {
+      "name": "Seeking in Space: Benchmarking Purposeful Active Exploration of Vision-Language Models for Spatial Reasoning (ActSpace-Bench)",
+      "url": "https://arxiv.org/abs/2611.31215",
+      "evaluation_scope": "994 questions, 234 episodes, 72 real-scanned indoor scenes; the main evaluation includes 227 episodes whose shortest evidence route fits the step budget.",
+      "reported_comparisons": [
+        {
+          "model": "GPT-6.1 Sol",
+          "metric": "active task accuracy",
+          "value_pct": 68.7,
+          "scope": "227-episode main evaluation"
+        },
+        {
+          "model": "GPT-6.1 Sol",
+          "metric": "full-history random walk RW-40",
+          "value_pct": 61.8,
+          "scope": "matched task/episode reference"
+        },
+        {
+          "model": "GPT-6.1 Sol",
+          "metric": "memory-matched random walk RW-8",
+          "value_pct": 43.2,
+          "scope": "start image plus last eight views"
+        },
+        {
+          "model": "GPT-6.1 Sol",
+          "metric": "oracle evidence route",
+          "value_pct": 89.7,
+          "scope": "evaluator-selected route through required evidence"
+        }
+      ],
+      "diagnostic_findings": [
+        "Active minus RW-40 is +6.9 percentage points; active minus memory-matched RW-8 is +25.6 percentage points. These comparisons isolate different memory conditions and must remain separate.",
+        "For GPT-6.1 Terra, a cognitive-map probe localizes 91.4% of seen objects remaining in context but only 14.6% of objects evicted from context.",
+        "The oracle route improves metric precision but does not eliminate systematic distance underestimation; frame-axis errors persist for some strong models even when objects are located."
+      ],
+      "comparability_warning": "ActSpace is a real-scanned frame-navigation benchmark with its own active, random and oracle routes. Do not pool its values with ROAM, OVO-S or the SPLIT diagnostic subsets. Dataset assets and derived annotations require separate licence/access review before reproduction."
     }
   ],
   "axes": [
