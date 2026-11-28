@@ -410,7 +410,11 @@
         },
         "evidence_receipt_id": "REC-RECEIPT-0",
         "evidence_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-        "evidence_class": "SyntheticControl"
+        "evidence_class": "SyntheticControl",
+        "recovery_passport_id": "SYNTHETIC-PASSPORT-BASELINE-SYNTHETIC-0",
+        "recovery_passport_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "recovery_passport_disposition": "SyntheticControl",
+        "elemental_composition_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
       },
       {
         "event_id": "RECOVERY-1",
@@ -426,7 +430,11 @@
         },
         "evidence_receipt_id": "REC-RECEIPT-1",
         "evidence_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-        "evidence_class": "SyntheticControl"
+        "evidence_class": "SyntheticControl",
+        "recovery_passport_id": "SYNTHETIC-PASSPORT-BASELINE-SYNTHETIC-1",
+        "recovery_passport_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "recovery_passport_disposition": "SyntheticControl",
+        "elemental_composition_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
       },
       {
         "event_id": "RECOVERY-2",
@@ -442,7 +450,11 @@
         },
         "evidence_receipt_id": "REC-RECEIPT-2",
         "evidence_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-        "evidence_class": "SyntheticControl"
+        "evidence_class": "SyntheticControl",
+        "recovery_passport_id": "SYNTHETIC-PASSPORT-BASELINE-SYNTHETIC-2",
+        "recovery_passport_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "recovery_passport_disposition": "SyntheticControl",
+        "elemental_composition_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
       },
       {
         "event_id": "RECOVERY-3",
@@ -458,7 +470,11 @@
         },
         "evidence_receipt_id": "REC-RECEIPT-3",
         "evidence_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-        "evidence_class": "SyntheticControl"
+        "evidence_class": "SyntheticControl",
+        "recovery_passport_id": "SYNTHETIC-PASSPORT-BASELINE-SYNTHETIC-3",
+        "recovery_passport_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "recovery_passport_disposition": "SyntheticControl",
+        "elemental_composition_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
       }
     ]
   },
@@ -847,7 +863,11 @@
         },
         "evidence_receipt_id": "REC-RECEIPT-0",
         "evidence_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-        "evidence_class": "SyntheticControl"
+        "evidence_class": "SyntheticControl",
+        "recovery_passport_id": "SYNTHETIC-PASSPORT-CANDIDATE-SYNTHETIC-0",
+        "recovery_passport_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "recovery_passport_disposition": "SyntheticControl",
+        "elemental_composition_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
       },
       {
         "event_id": "RECOVERY-1",
@@ -863,7 +883,11 @@
         },
         "evidence_receipt_id": "REC-RECEIPT-1",
         "evidence_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-        "evidence_class": "SyntheticControl"
+        "evidence_class": "SyntheticControl",
+        "recovery_passport_id": "SYNTHETIC-PASSPORT-CANDIDATE-SYNTHETIC-1",
+        "recovery_passport_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "recovery_passport_disposition": "SyntheticControl",
+        "elemental_composition_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
       },
       {
         "event_id": "RECOVERY-2",
@@ -879,7 +903,11 @@
         },
         "evidence_receipt_id": "REC-RECEIPT-2",
         "evidence_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-        "evidence_class": "SyntheticControl"
+        "evidence_class": "SyntheticControl",
+        "recovery_passport_id": "SYNTHETIC-PASSPORT-CANDIDATE-SYNTHETIC-2",
+        "recovery_passport_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "recovery_passport_disposition": "SyntheticControl",
+        "elemental_composition_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
       },
       {
         "event_id": "RECOVERY-3",
@@ -895,7 +923,11 @@
         },
         "evidence_receipt_id": "REC-RECEIPT-3",
         "evidence_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-        "evidence_class": "SyntheticControl"
+        "evidence_class": "SyntheticControl",
+        "recovery_passport_id": "SYNTHETIC-PASSPORT-CANDIDATE-SYNTHETIC-3",
+        "recovery_passport_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "recovery_passport_disposition": "SyntheticControl",
+        "elemental_composition_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
       }
     ]
   },
