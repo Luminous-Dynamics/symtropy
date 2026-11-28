@@ -482,6 +482,123 @@ fn validate_candidate(candidate: &DesignCandidate) -> Result<(), String> {
     Ok(())
 }
 
+fn validate_candidate_route_distributions(
+    candidate: &DesignCandidate,
+    route_profile: &[PayloadProfileSegment],
+    schema_version: &str,
+) -> Result<(), String> {
+    let mass = &candidate.mass;
+    if schema_version == LEGACY_DESIGN_SPACE_SCHEMA_VERSION {
+        if !mass.route_load_distributions.is_empty()
+            || mass.cargo_bay_start_x_mm.is_some()
+            || mass.cargo_bay_end_x_mm.is_some()
+        {
+            return Err(format!(
+                "candidate {} v0.2 input must not include v0.3 cargo-bay or route-load distribution fields",
+                candidate.candidate_id
+            ));
+        }
+        return Ok(());
+    }
+
+    let bay_start = mass.cargo_bay_start_x_mm
+        .ok_or_else(|| format!("candidate {} missing cargo_bay_start_x_mm", candidate.candidate_id))?;
+    let bay_end = mass.cargo_bay_end_x_mm
+        .ok_or_else(|| format!("candidate {} missing cargo_bay_end_x_mm", candidate.candidate_id))?;
+    if bay_start > bay_end {
+        return Err(format!("candidate {} cargo-bay start exceeds end", candidate.candidate_id));
+    }
+
+    let wheelbase = i64::try_from(mass.wheelbase_mm)
+        .map_err(|_| format!("candidate {} wheelbase exceeds signed geometry range", candidate.candidate_id))?;
+    let front_overhang = i64::try_from(mass.front_overhang_limit_mm)
+        .map_err(|_| format!("candidate {} front overhang exceeds signed geometry range", candidate.candidate_id))?;
+    let rear_overhang = i64::try_from(mass.rear_overhang_limit_mm)
+        .map_err(|_| format!("candidate {} rear overhang exceeds signed geometry range", candidate.candidate_id))?;
+    let geometry_min = front_overhang.checked_neg()
+        .ok_or_else(|| "front overhang geometry overflow".to_string())?;
+    let geometry_max = wheelbase.checked_add(rear_overhang)
+        .ok_or_else(|| "rear overhang geometry overflow".to_string())?;
+    if bay_start < geometry_min || bay_end > geometry_max {
+        return Err(format!("candidate {} cargo-bay interval exceeds declared overhang envelope", candidate.candidate_id));
+    }
+    if mass.route_load_distributions.len() != route_profile.len() {
+        return Err(format!(
+            "candidate {} must provide exactly one route load distribution for every route segment",
+            candidate.candidate_id
+        ));
+    }
+
+    let mut distributions = BTreeSet::new();
+    for distribution in &mass.route_load_distributions {
+        validate_text("route load distribution segment_id", &distribution.segment_id)?;
+        if !distributions.insert(distribution.segment_id.as_str()) {
+            return Err(format!("candidate {} duplicate load distribution for segment {}", candidate.candidate_id, distribution.segment_id));
+        }
+        let segment = route_profile.iter()
+            .find(|segment| segment.segment_id == distribution.segment_id)
+            .ok_or_else(|| format!("candidate {} load distribution references unknown segment {}", candidate.candidate_id, distribution.segment_id))?;
+        let declared_empty = match (segment.payload_fraction_bps, segment.payload_mass_g) {
+            (Some(0), None) | (None, Some(0)) => true,
+            _ => false,
+        };
+
+        if distribution.placements.is_empty() {
+            if !declared_empty {
+                return Err(format!("candidate {} segment {} has positive payload but no cargo placements", candidate.candidate_id, distribution.segment_id));
+            }
+            validate_text(
+                "empty_state_evidence_ref",
+                distribution.empty_state_evidence_ref.as_deref().unwrap_or(""),
+            )?;
+            continue;
+        }
+
+        if declared_empty {
+            return Err(format!("candidate {} segment {} declares empty payload but contains cargo placements", candidate.candidate_id, distribution.segment_id));
+        }
+        if distribution.empty_state_evidence_ref.is_some() {
+            return Err(format!("candidate {} segment {} must not provide empty_state_evidence_ref with non-empty placements", candidate.candidate_id, distribution.segment_id));
+        }
+
+        let mut placement_ids = BTreeSet::new();
+        let mut fraction_sum = 0_u32;
+        for placement in &distribution.placements {
+            validate_text("cargo placement_id", &placement.placement_id)?;
+            validate_text("cargo placement evidence_ref", &placement.evidence_ref)?;
+            if !placement_ids.insert(placement.placement_id.as_str()) {
+                return Err(format!("candidate {} segment {} duplicate placement_id {}", candidate.candidate_id, distribution.segment_id, placement.placement_id));
+            }
+            if placement.mass_fraction_bps == 0 {
+                return Err(format!("candidate {} segment {} placement {} has zero mass fraction", candidate.candidate_id, distribution.segment_id, placement.placement_id));
+            }
+            fraction_sum = fraction_sum.checked_add(placement.mass_fraction_bps as u32)
+                .ok_or_else(|| "cargo placement fraction sum overflow".to_string())?;
+            if placement.x_from_front_axle_mm < bay_start || placement.x_from_front_axle_mm > bay_end {
+                return Err(format!(
+                    "candidate {} segment {} placement {} lies outside cargo-bay interval",
+                    candidate.candidate_id, distribution.segment_id, placement.placement_id
+                ));
+            }
+        }
+        if fraction_sum != 10_000 {
+            return Err(format!(
+                "candidate {} segment {} placement mass fractions sum to {fraction_sum}, expected 10000",
+                candidate.candidate_id, distribution.segment_id
+            ));
+        }
+    }
+    for segment in route_profile {
+        if !distributions.contains(segment.segment_id.as_str()) {
+            return Err(format!(
+                "candidate {} missing cargo distribution for segment {}",
+                candidate.candidate_id, segment.segment_id
+            ));
+        }
+    }
+    Ok(())
+}
+
 fn evaluate_candidate(
     candidate: &DesignCandidate,
     payload_basis: PayloadProfileBasis,
