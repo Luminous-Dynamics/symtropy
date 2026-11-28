@@ -282,6 +282,66 @@
         }
       ],
       "comparability_warning": "These hierarchical 3D VQA results are a metric-geometry representation comparator, not an active streaming or embodied task-completion score. RGB and RGB-XYZ inputs are separate conditions; record training data and modality. Do not pool with ROAM, ActSpace, OVO-S, SPLIT or Axis."
+    },
+    {
+      "name": "Axis Spatial Index v2: Spatial Agent Index and Spatial Intelligence Index",
+      "url": "https://www.axisspatial.com/arena/methodology",
+      "secondary_urls": [
+        "https://www.axisspatial.com/arena/methodology/agent-index",
+        "https://www.axisspatial.com/arena/agent-index"
+      ],
+      "evaluation_scope": "Current 25 November 2026 snapshot. Spatial Agent Index v2 ranks a model-plus-harness sandbox on Earth-Bench V2, GeoBenchX and GS-QA2 (with 81 Vision-agent tasks in Text+vision); Spatial Intelligence Index v2 also weights guided workflows, no-tool vision and geospatial knowledge.",
+      "reported_comparisons": [
+        {
+          "index": "Spatial Agent Index v2",
+          "view": "Text only",
+          "leader": "Claude Opus 5.5 (max), Claude Code",
+          "score_pct": 86,
+          "scope": "best of family/configuration; 488 tasks across three evaluations"
+        },
+        {
+          "index": "Spatial Agent Index v2",
+          "view": "Text + vision",
+          "leader": "Claude Opus 5.5 (max), Claude Code",
+          "score_pct": 87,
+          "scope": "adds 81 Vision-agent tasks; 569 tasks total"
+        },
+        {
+          "index": "Spatial Agent Index v2",
+          "view": "Text only",
+          "model": "GPT-6.1 Sol (xhigh), Codex",
+          "score_pct": 82,
+          "scope": "current public configuration result"
+        },
+        {
+          "index": "Spatial Agent Index v2",
+          "view": "Text + vision",
+          "model": "GPT-6.1 Sol (xhigh), Codex",
+          "score_pct": 84,
+          "scope": "current public configuration result"
+        },
+        {
+          "index": "Spatial Intelligence Index v2",
+          "view": "Text only",
+          "leader": "Claude Opus 5.5 (xhigh)",
+          "score_pct": 89,
+          "scope": "no-tool intelligence index; distinct from Agent Index"
+        },
+        {
+          "index": "Spatial Intelligence Index v2",
+          "view": "Text only",
+          "model": "GPT-6.1 Sol (medium)",
+          "score_pct": 86,
+          "scope": "no-tool intelligence index; distinct from Agent Index"
+        }
+      ],
+      "methodology_limitations": [
+        "The Agent Index uses one attempt per task; pass@1 and code checking for numeric/data/geometry outputs, with an AI judge for maps and trace review.",
+        "The methodology reports about 2.2 points of task-selection uncertainty for the top index and about 3.3 points pairwise; repeated-run variance is not included.",
+        "167 tasks were excluded before execution and 124 tasks were removed after audit confirmed the tasks were broken rather than merely difficult.",
+        "The scored task matrix has no SAR index task; the Sol-Atlas scorecard separately tracks point-cloud, STAC, desktop-GIS and malformed-CRS workflow gaps."
+      ],
+      "comparability_warning": "Keep Agent Index and Intelligence Index separate. The former ranks model+harness tool use; the latter is a no-tool weighted model index. Do not compare either composite with ROAM, ActSpace, OVO-S, SPLIT, SLAM or physical robotics scores."
     }
   ],
   "axes": [
@@ -837,8 +897,8 @@
       "metric": "matched public agent-index score",
       "current_anchor_pct": 86,
       "current_anchor_model": "Claude Opus 5.5 (max), Claude Code",
-      "target_pct": 89,
-      "target_delta_percentage_points": 3,
+      "target_pct": 91,
+      "target_delta_percentage_points": 5,
       "conditions": [
         "reproduce exact v2 Spatial Agent Index Text only protocol",
         "same sandbox tools, task inputs, limits, model/harness version and output checks",
@@ -846,11 +906,16 @@
       ],
       "safeguards": [
         "reproduce exact v2 task set, harness, reasoning settings and pass@1 evaluator",
-        "account for task-selection noise and repeated-run variance before claiming superiority",
+        "account for task-selection uncertainty (about 2.2 points for top index and 3.3 points pairwise) plus repeated-run variance; require clustered confidence intervals",
         "include all failed attempts in time/cost and report output tokens and harness configuration",
         "report uncovered SAR, point-cloud, STAC catalogue and malformed-CRS tasks separately"
       ],
-      "status": "prospective_only"
+      "status": "prospective_only",
+      "secondary_target": {
+        "metric": "Spatial Agent Index v2 Text + vision",
+        "current_anchor_pct": 87,
+        "target_pct": 90
+      }
     },
     {
       "id": "MEMORY-SUFFICIENCY-001",
@@ -906,8 +971,8 @@
       "metric": "matched public intelligence-index score",
       "current_anchor_pct": 89,
       "current_anchor_model": "Claude Opus 5.5 (xhigh)",
-      "target_pct": 92,
-      "target_delta_percentage_points": 3,
+      "target_pct": 94,
+      "target_delta_percentage_points": 5,
       "conditions": [
         "reproduce exact v2 version, task set, group weights and no-tool one-call protocol",
         "same model/harness configuration and reasoning level",
@@ -915,8 +980,9 @@
       ],
       "safeguards": [
         "task-selection uncertainty for the top score is approximately 2.2 points and pairwise difference uncertainty approximately 3.3 points before run variance",
-        "do not claim index superiority on a 3-point gain alone; require repeated runs and confidence intervals",
-        "do not mix this no-tool index with the Spatial Agent Index"
+        "require repeated runs and confidence intervals; do not claim superiority from a sub-noise point improvement",
+        "do not mix this no-tool index with the Spatial Agent Index",
+        "report group-level and modality-specific results alongside the composite"
       ],
       "status": "prospective_only"
     }
