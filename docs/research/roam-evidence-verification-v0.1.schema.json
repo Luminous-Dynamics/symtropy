@@ -310,7 +310,9 @@
           "name",
           "tasks",
           "reported_metrics",
-          "answer_task_completion_gap_pp"
+          "answer_task_completion_gap_pp",
+          "gap_cases_n",
+          "error_given_s_pct"
         ],
         "properties": {
           "name": {
@@ -356,6 +358,15 @@
             }
           },
           "answer_task_completion_gap_pp": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "gap_cases_n": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "error_given_s_pct": {
             "type": "number",
             "minimum": 0,
             "maximum": 100
