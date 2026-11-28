@@ -96,8 +96,8 @@
       "pair_role": "control",
       "task_family": "whole_home_counting",
       "query_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "world_truth_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "policy_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+      "world_truth_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "source_ancestry_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
       "candidate_visible_source_ids": [
         "obs-room-a",
@@ -129,8 +129,8 @@
       "pair_role": "mutation",
       "task_family": "whole_home_counting",
       "query_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "world_truth_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "policy_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+      "world_truth_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "source_ancestry_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
       "candidate_visible_source_ids": [
         "obs-room-a"
@@ -161,9 +161,9 @@
       "pair_id": "ROAM-ECU001-02",
       "pair_role": "control",
       "task_family": "room_connectivity",
-      "query_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "world_truth_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "query_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "policy_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+      "world_truth_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "source_ancestry_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
       "candidate_visible_source_ids": [
         "obs-corridor",
@@ -194,9 +194,9 @@
       "pair_id": "ROAM-ECU001-02",
       "pair_role": "mutation",
       "task_family": "room_connectivity",
-      "query_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "world_truth_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "query_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "policy_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+      "world_truth_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "source_ancestry_digest": "1111111111111111111111111111111111111111111111111111111111111111",
       "candidate_visible_source_ids": [
         "obs-corridor"
@@ -227,9 +227,9 @@
       "pair_id": "ROAM-ECU001-03",
       "pair_role": "control",
       "task_family": "object_retrieval",
-      "query_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "world_truth_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "query_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "policy_digest": "3333333333333333333333333333333333333333333333333333333333333333",
+      "world_truth_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
       "source_ancestry_digest": "2222222222222222222222222222222222222222222222222222222222222222",
       "candidate_visible_source_ids": [
         "obs-mug-instance-7"
@@ -258,9 +258,9 @@
       "pair_id": "ROAM-ECU001-03",
       "pair_role": "mutation",
       "task_family": "object_retrieval",
-      "query_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "world_truth_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "query_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "policy_digest": "3333333333333333333333333333333333333333333333333333333333333333",
+      "world_truth_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
       "source_ancestry_digest": "2222222222222222222222222222222222222222222222222222222222222222",
       "candidate_visible_source_ids": [
         "obs-mug-instance-7",
@@ -292,9 +292,9 @@
       "pair_id": "ROAM-ECU001-04",
       "pair_role": "control",
       "task_family": "object_retrieval",
-      "query_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "world_truth_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "query_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "policy_digest": "4444444444444444444444444444444444444444444444444444444444444444",
+      "world_truth_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
       "source_ancestry_digest": "3333333333333333333333333333333333333333333333333333333333333333",
       "candidate_visible_source_ids": [
         "obs-target-chair"
@@ -323,9 +323,9 @@
       "pair_id": "ROAM-ECU001-04",
       "pair_role": "mutation",
       "task_family": "object_retrieval",
-      "query_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "world_truth_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "query_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "policy_digest": "4444444444444444444444444444444444444444444444444444444444444444",
+      "world_truth_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
       "source_ancestry_digest": "4444444444444444444444444444444444444444444444444444444444444444",
       "candidate_visible_source_ids": [
         "obs-decoy-chair"
@@ -358,9 +358,9 @@
       "pair_id": "ROAM-ECU001-05",
       "pair_role": "control",
       "task_family": "metric_geometry",
-      "query_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "world_truth_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "query_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "policy_digest": "5555555555555555555555555555555555555555555555555555555555555555",
+      "world_truth_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
       "source_ancestry_digest": "5555555555555555555555555555555555555555555555555555555555555555",
       "candidate_visible_source_ids": [
         "obs-doorway-before"
@@ -389,9 +389,9 @@
       "pair_id": "ROAM-ECU001-05",
       "pair_role": "mutation",
       "task_family": "metric_geometry",
-      "query_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "world_truth_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "query_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "policy_digest": "5555555555555555555555555555555555555555555555555555555555555555",
+      "world_truth_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
       "source_ancestry_digest": "6666666666666666666666666666666666666666666666666666666666666666",
       "candidate_visible_source_ids": [
         "obs-doorway-before",
@@ -424,9 +424,9 @@
       "pair_id": "ROAM-ECU001-06",
       "pair_role": "control",
       "task_family": "structural_change",
-      "query_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "world_truth_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "query_digest": "9999999999999999999999999999999999999999999999999999999999999999",
+      "policy_digest": "6666666666666666666666666666666666666666666666666666666666666666",
+      "world_truth_digest": "9999999999999999999999999999999999999999999999999999999999999999",
       "source_ancestry_digest": "7777777777777777777777777777777777777777777777777777777777777777",
       "candidate_visible_source_ids": [
         "obs-doorway-t1"
@@ -455,9 +455,9 @@
       "pair_id": "ROAM-ECU001-06",
       "pair_role": "mutation",
       "task_family": "structural_change",
-      "query_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "world_truth_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "query_digest": "9999999999999999999999999999999999999999999999999999999999999999",
+      "policy_digest": "6666666666666666666666666666666666666666666666666666666666666666",
+      "world_truth_digest": "9999999999999999999999999999999999999999999999999999999999999999",
       "source_ancestry_digest": "8888888888888888888888888888888888888888888888888888888888888888",
       "candidate_visible_source_ids": [
         "obs-doorway-t1",
