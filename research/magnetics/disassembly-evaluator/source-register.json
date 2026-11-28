@@ -86,6 +86,42 @@
       "relevance": "LCA requirements and guidelines.",
       "use": "Method context for the #7940 lifecycle programme.",
       "transfer_limit": "This evaluator does not claim ISO 14044 conformity or independent critical review."
+    },
+    {
+      "id": "EU-CRMA-2024-1252-ARTICLE-28",
+      "type": "eu_regulation",
+      "citation": "Regulation (EU) 2024/1252, Article 28 — Recyclability of permanent magnets.",
+      "url": "https://eur-lex.europa.eu/eli/reg/2024/1252/oj",
+      "relevance": "Product label, data carrier, unique product identifier, magnet identity/location/composition, coating/glue/additive information, safe removal information, motor-only location/removal alternative, passport inclusion, audiences and lifetime-plus-10-year availability.",
+      "use": "Regulatory-readiness crosswalk in Symtropy #7982.",
+      "transfer_limit": "Implementing/delegated acts, product-category applicability, application dates, exclusions and any later amendments require primary-source verification before compliance conclusions."
+    },
+    {
+      "id": "EU-CRMA-CORRIGENDUM-2024-90330",
+      "type": "eu_corrigendum",
+      "citation": "Corrigendum to Regulation (EU) 2024/1252, OJ L 2024/90330, 3 June 2024.",
+      "url": "https://eur-lex.europa.eu/eli/reg/2024/1252/corrigendum/2024-06-03/oj/eng",
+      "relevance": "Corrects Article 28(2) label-format implementing-act deadline from 24 November 2026 to 24 November 2025.",
+      "use": "Use corrected date in regulatory dependency register; retain original and correction provenance.",
+      "transfer_limit": "The corrected deadline does not itself establish whether a later implementing act has been adopted or when the label/data-carrier provisions start applying."
+    },
+    {
+      "id": "EU-CRMA-2026-1116",
+      "type": "eu_implementing_regulation",
+      "citation": "Commission Implementing Regulation (EU) 2026/1116 of 26 May 2026, made under Article 26(7) of Regulation (EU) 2024/1252.",
+      "url": "https://eur-lex.europa.eu/eli/reg_impl/2026/1116/oj/eng",
+      "relevance": "Lists product/component categories considered to have relevant critical raw material recovery potential, including permanent magnets and permanent-magnet traction motors.",
+      "use": "Programme-context and recovery-targeting reference.",
+      "transfer_limit": "This is an Article 26(7) recovery-potential list, not the Article 28(2) permanent-magnet label-format implementing act."
+    },
+    {
+      "id": "EASA-AR100-2025",
+      "type": "industry_recommended_practice",
+      "citation": "ANSI/EASA AR100-2025, Recommended Practice for the Repair of Rotating Electrical Apparatus (approved 2025; EASA resource listing January 2026).",
+      "url": "https://test.easa.com/resources/resource-library/ansieasa-standard-ar100-2025-recommended-practice-for-the-repair-of-rotating-electrical-apparatus",
+      "relevance": "Repair-workflow context covering record keeping, testing, analysis, and repair practice for induction, synchronous and DC rotating electrical apparatus.",
+      "use": "Adjacent industry baseline for service/repair record completeness and repair process traceability.",
+      "transfer_limit": "Not an Article 28 passport standard, not a permanent-magnet-specific teardown protocol, and not a physical qualification for traction-motor recovery."
     }
   ]
 }
