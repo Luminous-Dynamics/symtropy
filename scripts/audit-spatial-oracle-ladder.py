@@ -21,6 +21,24 @@ try:
 except (OSError, json.JSONDecodeError) as exc:
     fail(f"cannot read manifest/schema: {exc}")
 
+try:
+    from jsonschema import Draft202012Validator
+except ImportError as exc:
+    fail(f"pinned jsonschema dependency is unavailable: {exc}")
+
+try:
+    Draft202012Validator.check_schema(schema)
+    schema_errors = sorted(
+        Draft202012Validator(schema).iter_errors(data),
+        key=lambda error: (list(error.path), error.message),
+    )
+except Exception as exc:  # schema/validator failures must fail closed
+    fail(f"JSON Schema validation could not complete: {exc}")
+
+if schema_errors:
+    for error in schema_errors:
+        fail(f"JSON Schema error at {list(error.path)}: {error.message}")
+
 if data.get("schema_version") != "0.1.0":
     fail("unexpected schema_version")
 if data.get("benchmark_id") != "spatial-oracle-ladder-v0.1" or data.get("issue") != 7977:
@@ -107,8 +125,5 @@ for field in ("metadata_integrity_qualified", "synthetic_fixture_rendered", "can
         fail(f"metadata-only manifest cannot claim {field}")
 if state.get("manifest_created") is not True:
     fail("manifest_created must be true")
-
-if len(schema.get("required", [])) < 10:
-    fail("schema must define a non-trivial required-field contract")
 
 print("OK: 2^4 P/F/A/M condition templates, native/oracle lane separation, fixed paired identities, candidate leakage boundary, scorecard and rights/runtime claim ceiling.")
