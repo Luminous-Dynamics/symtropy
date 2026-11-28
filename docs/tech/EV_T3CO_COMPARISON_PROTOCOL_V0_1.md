@@ -139,6 +139,8 @@ Farizon South Africa's "For Fleets" page publishes an 83 kWh SuperVan L1H1 worke
 
 Source: https://www.farizon.co.za/for-fleets
 
+A partial public-figure arithmetic audit is also stored in the OEM scenario JSON. At 60,000 km/year for five years, the displayed R2.44/km versus R0.70/km energy/fuel costs imply R522,000 difference; the displayed electric purchase premium is R94,600 and the scheduled-maintenance advantage across three 100,000 km intervals is R1,770. These disclosed components imply simplified savings of R429,170, compared with the page's five-year TCO gap of R447,148, leaving R17,978 not reconciled by the displayed items. This is not evidence of an error: it identifies financing, residual, insurance, tax and other cost boundaries that must be recovered before reproducing the OEM result.
+
 This is an OEM/distributor economic model, not an independent matched test, binding quotation or instrumented fleet result. Keep the 83 kWh SuperVan separate from the V7E 50/67 kWh variants. The R2.80/kWh assumption must be reconstructed from its tariff/time-band and site-cost boundary; do not assume it includes City of Johannesburg demand/fixed charges, network/business surcharges, VAT or depot capex. Reproduce the vendor scenario as a frozen input case, then run a separate independently localized case using actual bills, tariff class, charging losses, payload, utilization, maintenance, downtime and route evidence. Do not present the OEM-reported cost gap as a Luminous saving claim.
 
 ### Machine-readable local scenario records
