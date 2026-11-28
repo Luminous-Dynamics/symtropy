@@ -129,6 +129,34 @@
           "metric": "median estimated cost per question",
           "value_usd": 0.0911,
           "scope": "Table 4, including model API + H100-time reconstruction/SAM3 boundary"
+        },
+        {
+          "benchmark": "SpaceCast-Bench unseen viewpoints (>=4 views)",
+          "model": "Gemini 3.1 Pro",
+          "base_vlm_pct": 43.6,
+          "split_tool_pipeline_pct": 76.1,
+          "scope": "SPLIT project hero comparison; unseen camera viewpoints"
+        },
+        {
+          "benchmark": "HD-EPIC long videos (4–55 minutes)",
+          "model": "Gemini 3.1 Pro",
+          "base_vlm_pct": 53.2,
+          "split_tool_pipeline_pct": 87,
+          "scope": "SPLIT project hero comparison; long video reasoning"
+        },
+        {
+          "benchmark": "VSIBench no shared frame",
+          "model": "Gemini 3.1 Pro",
+          "base_vlm_pct": 60.7,
+          "split_tool_pipeline_pct": 89.2,
+          "scope": "SPLIT project hero comparison; target objects never co-visible"
+        },
+        {
+          "benchmark": "Metric 3D measurement median error",
+          "model": "Gemini 3.1 Pro",
+          "base_vlm_median_error_m": 1.4,
+          "split_median_error_m": 0.46,
+          "scope": "SPLIT project hero comparison; lower is better"
         }
       ],
       "comparability_warning": "Keep static full-benchmark Table 1, matched analysis-subset Table 2 with GT, dynamic-video Table 3 and analysis-subset efficiency Table 4 distinct. Do not pool their denominators or score them as one benchmark.",
@@ -1275,6 +1303,35 @@
         "do not omit sensor/perception model inference, preprocessing, GPU memory or retry costs",
         "accuracy must remain non-inferior at a preregistered margin while reducing measured all-in cost by at least 20%",
         "report task-level latency tails and tool failure rates, not only medians"
+      ],
+      "status": "prospective_only"
+    },
+    {
+      "id": "SPLIT-GEOMETRY-001",
+      "benchmark": "SPLIT metric 3D measurement / reconstruction",
+      "metric": "median 3D measurement error in metres",
+      "current_anchor_value": 0.46,
+      "current_anchor_model": "SPLIT + Gemini 3.1 Pro",
+      "target_value_max": 0.35,
+      "target_delta_improvement_pct": 23.9,
+      "secondary_target": {
+        "metric": "unseen-viewpoint / never-co-visible matched task accuracy",
+        "current_spacecast_unseen_pct": 76.1,
+        "target_spacecast_unseen_pct": 80,
+        "current_vsibench_no_shared_frame_pct": 89.2,
+        "target_vsibench_no_shared_frame_pct": 92
+      },
+      "conditions": [
+        "same calibration, 3D reference, sequence/frame selection and evaluation support",
+        "report coverage and accuracy as well as median error",
+        "report measurement error by distance, occlusion, viewpoint baseline and object size"
+      ],
+      "safeguards": [
+        "median 3D error only measured where independent metric reference and calibration are admitted",
+        "do not use the same reconstruction outputs as their own independent truth",
+        "retain tail error, outliers, missed objects and unobservable cases; do not report median alone",
+        "no shared-frame and unseen-viewpoint results stay separate task families",
+        "include reconstruction, segmentation, storage and query cost in all-in resource accounting"
       ],
       "status": "prospective_only"
     }
