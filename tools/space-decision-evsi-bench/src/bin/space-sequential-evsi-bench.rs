@@ -444,6 +444,9 @@ fn validate_episode(candidate: &CandidateEpisode, evaluator: &EvaluatorEpisode) 
 
     for (root_outcome, selected_follow_up) in &candidate.follow_up_by_root_outcome {
         if let Some(proposal_id) = selected_follow_up {
+            if proposal_id == &candidate.root_proposal_id {
+                return Err(format!("{} cannot reuse the root proposal ID for a second-stage acquisition", candidate.episode_id));
+            }
             let available = evaluator.follow_up_models_by_root_outcome.get(root_outcome)
                 .ok_or_else(|| format!("{} no follow-up catalogue for {root_outcome}", candidate.episode_id))?;
             let model = available.iter().find(|model| &model.proposal_id == proposal_id)
