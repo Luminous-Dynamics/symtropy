@@ -24,7 +24,7 @@ cargo run -p symtropy-ev-cargo-mission-bench -- < crates/apps/symtropy-ev-cargo-
 
 - The included LC-02 fixture is fully synthetic and proves arithmetic only.
 - It is not a CAD solver, structural analysis, braking analysis, homologation tool, range predictor, battery safety evaluator or dispatch controller.
-- Static axle calculations assume all discrete load centroids lie between the front and rear axles. Out-of-wheelbase loads are rejected rather than silently approximated. A later version must add signed overhang reactions and dynamic load cases with an independent oracle before it can cover dropside, tipper, towing or overhang-heavy bodies.
+- Static axle calculations support static signed front/rear axle reactions for point loads within caller-declared front/rear overhang envelopes. Dynamic load transfer, lateral wheel loads, structural response and suspension/braking analysis remain outside v0.1; those require independent oracles and physical validation before a conversion can be qualified.
 - Energy feasibility uses caller-supplied conservative upper-bound Wh for every channel. It does not infer missing channels, calibrate a predictor or claim a statistical confidence level.
 - Energy is evaluated at the vehicle battery boundary. Charger-input energy and site-meter energy are separate accounting boundaries and must not be mixed into these channels.
 - The outcome rate is descriptive for the supplied cohort, not a population reliability probability.
