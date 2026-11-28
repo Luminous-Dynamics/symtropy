@@ -219,6 +219,7 @@ mod tests {
             rank_abs_tol: 1e-12,
             rank_rel_tol: 1e-9,
             max_condition_number: 100.0,
+            state_scale: [1.0; STATE_DIM],
             episodes: vec![episode("rank-five", [1.0, 1.0, 1.0, 1.0, 1.0, 0.0], 5, Disposition::RankDeficient)],
         }).unwrap();
         assert_eq!(report.results[0].rank, 5);
@@ -231,6 +232,7 @@ mod tests {
             rank_abs_tol: 1e-16,
             rank_rel_tol: 1e-14,
             max_condition_number: 100.0,
+            state_scale: [1.0; STATE_DIM],
             episodes: vec![episode("ill", [1.0, 1.0, 1.0, 1.0, 1.0, 1e-3], 6, Disposition::IllConditioned)],
         }).unwrap();
         assert_eq!(report.results[0].rank, 6);
