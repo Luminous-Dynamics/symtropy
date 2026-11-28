@@ -1,3 +1,5 @@
+> **Superseded:** This v0.1 candidate-relative-only contract is retained for history. The current evaluator and input contract are v0.2, which explicitly separates candidate-relative capacity screening from fixed absolute payload missions. See [EV_LC02_DESIGN_SPACE_FRONTIER_V0_2.md](EV_LC02_DESIGN_SPACE_FRONTIER_V0_2.md) and [ev-design-space-v0.2.schema.json](../../schemas/ev-design-space-v0.2.schema.json).
+
 # LC-02 design-space frontier v0.1
 
 **Status:** deterministic engineering research kernel; fixture is synthetic  
