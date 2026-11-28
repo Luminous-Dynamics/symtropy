@@ -7,7 +7,8 @@ This standalone workspace member provides a deterministic Rust kernel for the EV
 - A declared battery energy window using integer basis points.
 - Six independently accounted battery-side energy channels: traction, cabin HVAC, cargo thermal, liftgate/PTO, body auxiliary and standby.
 - Finished-configuration mass, GVM-only residual payload ceiling and static front/rear axle reactions.
-- Exact segment-weighted payload tonne-kilometres from distance and payload mass carried on each route segment; it does not multiply initial payload by total route distance. The report retains each segment's identifier, mass, distance, work numerator, evidence tier and evidence reference.
+- Exact segment-weighted payload tonne-kilometres from distance and payload mass carried on each route segment; it does not multiply initial payload by total route distance. Segments have unique, contiguous sequence indices, and the first segment payload must reconcile with the initial mass-model cargo load. The report retains each segment's sequence, identifier, mass, distance, work numerator, evidence tier and evidence reference.
+- The mission identity records battery pack, software revision and tyre configuration. Battery, route-segment, service-outcome and cost inputs retain evidence class and source reference.
 - A scoped resource-envelope status that includes static mass/axle, energy-window and segment GVM-payload checks, but does not certify delivery performance or population reliability.
 - Committed mission outcomes with an explicit denominator.
 - Cost per completed-on-time mission as an exact cents/count ratio with a declared currency and cost-scope label.
