@@ -1,0 +1,42 @@
+name: Spatial oracle ladder metadata integrity
+
+on:
+  push:
+    branches:
+      - research/spatial-oracle-ladder-v0
+    paths:
+      - "docs/research/spatial-oracle-ladder-v0.1.json"
+      - "docs/research/spatial-oracle-ladder-v0.1.schema.json"
+      - "scripts/audit-spatial-oracle-ladder.py"
+      - ".github/workflows/spatial-oracle-ladder.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "docs/research/spatial-oracle-ladder-v0.1.json"
+      - "docs/research/spatial-oracle-ladder-v0.1.schema.json"
+      - "scripts/audit-spatial-oracle-ladder.py"
+      - ".github/workflows/spatial-oracle-ladder.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: spatial-oracle-ladder-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  metadata-integrity:
+    name: Exact-head 2^4 factorial and claim-boundary audit
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout exact candidate head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Check JSON syntax
+        run: |
+          python -m json.tool docs/research/spatial-oracle-ladder-v0.1.json > /dev/null
+          python -m json.tool docs/research/spatial-oracle-ladder-v0.1.schema.json > /dev/null
+      - name: Audit factorial completeness and evidence boundaries
+        run: python scripts/audit-spatial-oracle-ladder.py
