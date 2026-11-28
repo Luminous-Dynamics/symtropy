@@ -66,9 +66,48 @@ pub struct CandidateMassConfiguration {
     pub base_evidence_tier: EvidenceTier,
     pub base_evidence_ref: String,
     pub fixed_loads: Vec<PointLoad>,
+    /// Legacy single-centroid fields used only by v0.2 inputs.
     pub cargo_position_from_front_axle_mm: i64,
     pub cargo_evidence_tier: EvidenceTier,
     pub cargo_evidence_ref: String,
+    /// Candidate-specific usable cargo-bay interval from the front axle datum.
+    #[serde(default)]
+    pub cargo_bay_start_x_mm: Option<i64>,
+    #[serde(default)]
+    pub cargo_bay_end_x_mm: Option<i64>,
+    /// Segment-specific cargo placements. Required for v0.3; omitted in v0.2.
+    #[serde(default)]
+    pub route_load_distributions: Vec<RouteLoadDistribution>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct RouteLoadDistribution {
+    pub segment_id: String,
+    pub placements: Vec<CargoPlacement>,
+    /// Required only when placements is empty (the explicit empty-cargo state).
+    pub empty_state_evidence_ref: Option<String>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct CargoPlacement {
+    pub placement_id: String,
+    pub mass_fraction_bps: u16,
+    pub x_from_front_axle_mm: i64,
+    pub evidence_tier: EvidenceTier,
+    pub evidence_ref: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct CargoPlacementResult {
+    pub placement_id: String,
+    pub mass_fraction_bps: u16,
+    pub allocated_mass_g: u64,
+    pub x_from_front_axle_mm: i64,
+    pub evidence_tier: EvidenceTier,
+    pub evidence_ref: String,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -142,6 +181,7 @@ pub struct PayloadSegmentMassReport {
     pub payload_fraction_bps: Option<u16>,
     pub declared_payload_mass_g: Option<u64>,
     pub evaluated_payload_mass_g: u64,
+    pub cargo_placements: Vec<CargoPlacementResult>,
     pub mass: MassReport,
 }
 
@@ -255,14 +295,20 @@ fn normalize_design_space(input: &mut DesignSpaceInput) {
     input.candidates.sort_by_cached_key(|candidate| candidate.candidate_id.clone());
     for candidate in &mut input.candidates {
         candidate.mass.fixed_loads.sort_by_cached_key(|load| load.id.clone());
+        candidate.mass.route_load_distributions.sort_by_cached_key(|distribution| distribution.segment_id.clone());
+        for distribution in &mut candidate.mass.route_load_distributions {
+            distribution.placements.sort_by_cached_key(|placement| placement.placement_id.clone());
+        }
         candidate.energy_channels.sort_by_key(|channel| channel.channel);
     }
 }
 
 fn validate_design_space(input: &DesignSpaceInput) -> Result<(), String> {
-    if input.schema_version != DESIGN_SPACE_SCHEMA_VERSION {
+    if input.schema_version != DESIGN_SPACE_SCHEMA_VERSION
+        && input.schema_version != LEGACY_DESIGN_SPACE_SCHEMA_VERSION
+    {
         return Err(format!(
-            "unsupported schema_version: expected {DESIGN_SPACE_SCHEMA_VERSION}"
+            "unsupported schema_version: expected {DESIGN_SPACE_SCHEMA_VERSION} or {LEGACY_DESIGN_SPACE_SCHEMA_VERSION}"
         ));
     }
     if input.candidates.is_empty() || input.candidates.len() > MAX_CANDIDATES {
@@ -280,6 +326,7 @@ fn validate_design_space(input: &DesignSpaceInput) -> Result<(), String> {
         }
         validate_sha256("candidate configuration_sha256", &candidate.configuration_sha256)?;
         validate_candidate(candidate)?;
+        validate_candidate_route_distributions(candidate, &input.route_profile, &input.schema_version)?;
     }
 
     let mut sequence_indices = BTreeSet::new();
