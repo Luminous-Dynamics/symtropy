@@ -30,6 +30,30 @@ def sha_json(value: Any) -> str:
     return sha_bytes(json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
 
 
+def page_body(page: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "page_index": page["page_index"],
+        "cursor_in_sha256": page["cursor_in_sha256"],
+        "cursor_out_sha256": page["cursor_out_sha256"],
+        "sequence_start_exclusive": page["sequence_start_exclusive"],
+        "sequence_end_inclusive": page["sequence_end_inclusive"],
+        "record_refs": page["record_refs"],
+    }
+
+
+def page_sha256(page: dict[str, Any]) -> str:
+    return sha_json(page_body(page))
+
+
+def page_manifest(source: dict[str, Any]) -> str:
+    return sha_json({
+        "schema": "AeroSourceUniversePageManifestV0_1",
+        "canonicalization_profile": CANON,
+        "snapshot_ref": source["snapshot"]["snapshot_ref"],
+        "pages": sorted(source["snapshot"]["pages"], key=lambda x: x["page_index"]),
+    })
+
+
 def inventory_manifest(source: dict[str, Any]) -> str:
     return sha_json({
         "schema": "AeroSourceUniverseInventoryManifestV0_1",
@@ -123,9 +147,48 @@ def evaluate(source: dict[str, Any]) -> tuple[list[str], str]:
         errors.append("owner authority not effective at cutoff")
 
     if (snapshot["cursor"] != "EXHAUSTED" or snapshot["page_count"] == 0
-            or snapshot["page_count"] != snapshot["expected_page_count"]):
+            or snapshot["page_count"] != snapshot["expected_page_count"]
+            or len(snapshot["pages"]) != snapshot["page_count"]):
         incomplete = True
         errors.append("enumeration not closed")
+
+    expected_cursor = None
+    expected_sequence = snapshot["sequence_start_exclusive"]
+    paged_refs: set[str] = set()
+    for index, page in enumerate(snapshot["pages"]):
+        if (page["page_index"] != index or page["cursor_in_sha256"] != expected_cursor
+                or (index + 1 == len(snapshot["pages"]) and page["cursor_out_sha256"] is not None)
+                or (index + 1 < len(snapshot["pages"]) and page["cursor_out_sha256"] is None)):
+            incomplete = True
+            errors.append("page cursor chain not closed")
+        if (page["sequence_start_exclusive"] != expected_sequence
+                or page["sequence_end_inclusive"] <= page["sequence_start_exclusive"]):
+            incomplete = True
+            errors.append("page sequence partition not closed")
+        for cursor_digest in (page["cursor_in_sha256"], page["cursor_out_sha256"]):
+            if cursor_digest is not None and (len(cursor_digest) != 64 or any(c not in "0123456789abcdef" for c in cursor_digest)):
+                rejected = True
+                errors.append("invalid page cursor digest")
+        if page_sha256(page) != page["page_sha256"]:
+            rejected = True
+            errors.append("page commitment mismatch")
+        for ref in page["record_refs"]:
+            if ref in paged_refs:
+                rejected = True
+                errors.append(f"record assigned to multiple pages: {ref}")
+            paged_refs.add(ref)
+        for record in snapshot["records"]:
+            if record["record_ref"] in page["record_refs"]:
+                if not (page["sequence_start_exclusive"] < record["source_sequence"] <= page["sequence_end_inclusive"]):
+                    out_of_scope = True
+                    errors.append(f"record outside page sequence: {record['record_ref']}")
+        expected_cursor = page["cursor_out_sha256"]
+        expected_sequence = page["sequence_end_inclusive"]
+
+    if (paged_refs != {record["record_ref"] for record in snapshot["records"]}
+            or expected_sequence != snapshot["sequence_end_inclusive"]):
+        incomplete = True
+        errors.append("page record partition not closed")
     if (not snapshot["sequence_range_contiguous"]
             or snapshot["sequence_start_exclusive"] != scope["sequence_start_exclusive"]
             or snapshot["sequence_end_inclusive"] != scope["sequence_end_inclusive"]):
@@ -169,10 +232,12 @@ def evaluate(source: dict[str, Any]) -> tuple[list[str], str]:
         rejected = True
         errors.append("owner receipt counts mismatch")
 
+    expected_pages = page_manifest(source)
     expected_inventory = inventory_manifest(source)
     expected_root = inventory_root(snapshot["records"])
     expected_exclusions = exclusion_manifest(source)
-    if (receipt["inventory_manifest_sha256"] != expected_inventory
+    if (receipt["page_manifest_sha256"] != expected_pages
+            or receipt["inventory_manifest_sha256"] != expected_inventory
             or receipt["inventory_root_sha256"] != expected_root
             or receipt["exclusion_manifest_sha256"] != expected_exclusions):
         rejected = True
@@ -243,6 +308,15 @@ def main() -> int:
     case = copy.deepcopy(source)
     case["snapshot"]["sequence_range_contiguous"] = False
     mutations.append(("sequence gap", case, "INCOMPLETE"))
+    case = copy.deepcopy(source)
+    case["snapshot"]["pages"][1]["cursor_in_sha256"] = "2" * 64
+    for page in case["snapshot"]["pages"]:
+        page["page_sha256"] = page_sha256(page)
+    case["owner_receipt"]["page_manifest_sha256"] = page_manifest(case)
+    mutations.append(("disconnected page cursor", case, "INCOMPLETE"))
+    case = copy.deepcopy(source)
+    case["snapshot"]["pages"][0]["page_sha256"] = "2" * 64
+    mutations.append(("tampered page commitment", case, "REJECTED"))
     case = copy.deepcopy(source)
     case["owner_receipt"]["receiver_first_seen_at_unix_ms"] += 10
     mutations.append(("late owner receipt", case, "UNVERIFIED"))
