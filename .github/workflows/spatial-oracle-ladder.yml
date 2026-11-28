@@ -38,5 +38,7 @@ jobs:
         run: |
           python -m json.tool docs/research/spatial-oracle-ladder-v0.1.json > /dev/null
           python -m json.tool docs/research/spatial-oracle-ladder-v0.1.schema.json > /dev/null
+      - name: Install pinned JSON Schema validator
+        run: python -m pip install --disable-pip-version-check jsonschema==4.23.0
       - name: Audit factorial completeness and evidence boundaries
         run: python scripts/audit-spatial-oracle-ladder.py
