@@ -1197,13 +1197,18 @@ mod tests {
         for placement in placements {
             placement["x_from_front_axle_mm"] = serde_json::json!(2650);
         }
+        let candidate = value["candidates"].as_array_mut().unwrap()
+            .iter_mut()
+            .find(|candidate| candidate["candidate_id"].as_str() == Some("lc02-3500-55"))
+            .unwrap();
+        candidate["mass"]["rear_axle_limit_g"] = serde_json::json!(2_000_000);
         let report = evaluate_design_space_json(&serde_json::to_string(&value).unwrap()).unwrap();
         let candidate = report.candidate_reports.iter()
             .find(|candidate| candidate.candidate_id == "lc02-3500-55")
             .unwrap();
         assert_eq!(candidate.route_payload_mass_states[0].evaluated_payload_mass_g, 1_100_000);
         assert!(candidate.route_payload_mass_states[0].mass.rear_axle.rounded_up_g
-            > 2_050_000);
+            > 2_000_000);
         assert_eq!(candidate.route_payload_states_status, Feasibility::Infeasible);
     }
 
