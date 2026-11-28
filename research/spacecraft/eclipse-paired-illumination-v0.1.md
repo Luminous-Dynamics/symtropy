@@ -102,3 +102,12 @@ Research targets, not achieved results or mission requirements:
 ## 10. Claim ceiling
 
 Results establish robustness only across the declared laboratory lighting interventions and evaluated sensor configuration. They do not establish arbitrary orbital illumination robustness, sensor independence in flight hardware, physical qualification, flight readiness or mission safety.
+
+
+## 11. Executable paired evaluator v0.1
+
+The research branch now includes a Rust paired-intervention evaluator. It is deliberately separate from any pose estimator and accepts evaluator-side ground-truth poses plus candidate outputs or explicit abstentions. It requires exactly 14 independent trajectory IDs, four declared (opaque) lighting-condition IDs per trajectory, identical frame ID sequences, and invariant reference poses across lighting siblings. It rejects changed labels under an illumination-only intervention.
+
+The evaluator reports per-condition coverage, mean and P95 trajectory-mean translation/rotation error, optional measured latency/energy, and all six pairwise lighting contrasts. Pairwise accuracy deltas are computed on jointly estimated frame siblings, averaged within trajectory, then bootstrapped at the trajectory level with a deterministic 10,000-replicate schedule. Jointly scored frame/trajectory counts are exposed, and coverage is never folded into accuracy as if abstentions were zero-error predictions.
+
+The checked-in 14-trajectory fixture is synthetic known-answer data only. It is not ECLIPSE HIL data, is not a baseline reproduction, and does not establish any real lighting robustness. A separate access/license and evaluator-label custody record is required before real ECLIPSE ingestion.
