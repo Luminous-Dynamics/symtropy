@@ -741,8 +741,7 @@ fn generalized_4d_cross_product_is_orthogonal_to_its_generators() {
             "independent Gram determinant must be positive for a generic triple"
         );
         assert!(
-            (norm_squared - gram_determinant).abs()
-                <= 1.0e-10 * gram_determinant.abs().max(1.0),
+            (norm_squared - gram_determinant).abs() <= 1.0e-10 * gram_determinant.abs().max(1.0),
             "4D cross-product norm must equal the Gram determinant"
         );
         assert!(dot4(normal, a).abs() <= 1.0e-10 * norm_squared.sqrt());
@@ -897,7 +896,12 @@ fn transformed_obb_4d_classification_is_invariant_under_common_rigid_motion() {
         let moved_rotation_a = global_rotation.compose(&rotation_a);
         let moved_rotation_b = global_rotation.compose(&rotation_b);
         let (moved_expected, moved_axes) = obb_sat_4d_reference(
-            moved_center_a, half_a, &moved_rotation_a, moved_center_b, half_b, &moved_rotation_b,
+            moved_center_a,
+            half_a,
+            &moved_rotation_a,
+            moved_center_b,
+            half_b,
+            &moved_rotation_b,
         );
         assert_eq!(moved_axes, 56);
 
