@@ -71,12 +71,14 @@ RejectionReason(c, epoch) ==
              "physical_counterexample"
       [] CandidateVerdict(c, epoch) = "rejected_authority" ->
              "authority_denial"
+      [] OTHER -> "not_rejected"
 
 RejectionPredicate(c, epoch) ==
     CASE CandidateVerdict(c, epoch) = "rejected_physical" ->
              "physical.capacity"
       [] CandidateVerdict(c, epoch) = "rejected_authority" ->
              "authority.permission"
+      [] OTHER -> "none"
 
 Evaluation(c, epoch) ==
     [ candidate              |-> c,
