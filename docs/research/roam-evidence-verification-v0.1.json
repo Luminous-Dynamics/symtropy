@@ -156,25 +156,35 @@
         "S": 68,
         "T": 69.2
       },
-      "answer_task_completion_gap_pp": 4
+      "answer_task_completion_gap_pp": 4,
+      "gap_cases_n": 10,
+      "error_given_s_pct": 15.9
     },
     {
       "name": "GPT-6.1-sol",
       "tasks": 250,
       "reported_metrics": {
         "A": 58.8,
+        "N": 67.6,
+        "S": 56.8,
         "T": 46.8
       },
-      "answer_task_completion_gap_pp": 12
+      "answer_task_completion_gap_pp": 12,
+      "gap_cases_n": 30,
+      "error_given_s_pct": 31
     },
     {
       "name": "Claude Opus 5.5",
       "tasks": 250,
       "reported_metrics": {
         "A": 54.4,
+        "N": 63.2,
+        "S": 52.8,
         "T": 40
       },
-      "answer_task_completion_gap_pp": 14.4
+      "answer_task_completion_gap_pp": 14.4,
+      "gap_cases_n": 36,
+      "error_given_s_pct": 34.1
     },
     {
       "name": "Human",
@@ -182,9 +192,13 @@
       "sample": "stratified_sample",
       "reported_metrics": {
         "A": 84,
+        "N": 92,
+        "S": 73,
         "T": 84
       },
-      "answer_task_completion_gap_pp": 0
+      "answer_task_completion_gap_pp": 0,
+      "gap_cases_n": 0,
+      "error_given_s_pct": 4.1
     }
   ],
   "protocol_facts": {
