@@ -35,7 +35,10 @@ impl Interval {
     }
 
     pub fn is_valid_nonnegative(self) -> bool {
-        self.lower.is_finite() && self.upper.is_finite() && self.lower >= 0.0 && self.lower <= self.upper
+        self.lower.is_finite()
+            && self.upper.is_finite()
+            && self.lower >= 0.0
+            && self.lower <= self.upper
     }
 
     pub fn corners(self) -> [f64; 2] {
@@ -242,8 +245,7 @@ fn evaluate_candidate(
                 || result.null_analysis_coverage.lower < 0.95
             {
                 indeterminate = true;
-            } else if result.null_rejection_probability.upper
-                > spec.maximum_type1_error_upper_bound
+            } else if result.null_rejection_probability.upper > spec.maximum_type1_error_upper_bound
             {
                 type_i_uncontrolled = true;
             }
@@ -339,8 +341,10 @@ fn simulate_scenario(
     let null_ci = wilson_interval(null_rejections, null_analyzable_replicates);
     let power_ci = wilson_interval(alternative_rejections, spec.monte_carlo_replicates);
     let null_coverage = wilson_interval(null_analyzable_replicates, spec.monte_carlo_replicates);
-    let alternative_coverage =
-        wilson_interval(alternative_analyzable_replicates, spec.monte_carlo_replicates);
+    let alternative_coverage = wilson_interval(
+        alternative_analyzable_replicates,
+        spec.monte_carlo_replicates,
+    );
     let mean_analyzable = analyzable_total as f64 / f64::from(total);
     let below_probability = f64::from(below_minimum) / f64::from(total);
 
@@ -395,7 +399,11 @@ fn one_sample_t_statistic(values: &[f64], null_boundary: f64) -> Option<f64> {
     }
     let n = values.len() as f64;
     let mean = values.iter().sum::<f64>() / n;
-    let variance = values.iter().map(|value| (value - mean).powi(2)).sum::<f64>() / (n - 1.0);
+    let variance = values
+        .iter()
+        .map(|value| (value - mean).powi(2))
+        .sum::<f64>()
+        / (n - 1.0);
     if !variance.is_finite() {
         return None;
     }
@@ -486,10 +494,8 @@ fn regularized_incomplete_beta(x: f64, a: f64, b: f64) -> f64 {
     if x >= 1.0 {
         return 1.0;
     }
-    let factor = (log_gamma(a + b) - log_gamma(a) - log_gamma(b)
-        + a * x.ln()
-        + b * (1.0 - x).ln())
-    .exp();
+    let factor =
+        (log_gamma(a + b) - log_gamma(a) - log_gamma(b) + a * x.ln() + b * (1.0 - x).ln()).exp();
     if x < (a + 1.0) / (a + b + 2.0) {
         factor * beta_continued_fraction(a, b, x) / a
     } else {
@@ -572,17 +578,18 @@ fn log_gamma(z: f64) -> f64 {
         x += coefficient / (shifted + index as f64);
     }
     let t = shifted + 7.5;
-    0.5 * (2.0 * std::f64::consts::PI).ln()
-        + (shifted + 0.5) * t.ln()
-        - t
-        + x.ln()
+    0.5 * (2.0 * std::f64::consts::PI).ln() + (shifted + 0.5) * t.ln() - t + x.ln()
 }
 
 fn mix_seed(seed: u64, lots: u64, builds: u64, scenario: u64) -> u64 {
     let mut value = seed ^ lots.wrapping_mul(0x9E37_79B9_7F4A_7C15);
     value ^= builds.wrapping_mul(0xBF58_476D_1CE4_E5B9);
     value ^= scenario.wrapping_mul(0x94D0_49BB_1331_11EB);
-    if value == 0 { 0xA076_1D64_78BD_642F } else { value }
+    if value == 0 {
+        0xA076_1D64_78BD_642F
+    } else {
+        value
+    }
 }
 
 struct XorShift64 {
@@ -593,7 +600,11 @@ struct XorShift64 {
 impl XorShift64 {
     fn new(seed: u64) -> Self {
         Self {
-            state: if seed == 0 { 0xA076_1D64_78BD_642F } else { seed },
+            state: if seed == 0 {
+                0xA076_1D64_78BD_642F
+            } else {
+                seed
+            },
             spare_normal: None,
         }
     }
@@ -649,7 +660,10 @@ fn validate_spec(spec: &PowerSpec) -> Vec<String> {
         || !spec.build_pair_missing_probability.is_finite()
         || !(0.0..1.0).contains(&spec.build_pair_missing_probability)
         || !spec.variance_bounds.between_lot_sd.is_valid_nonnegative()
-        || !spec.variance_bounds.within_lot_build_sd.is_valid_nonnegative()
+        || !spec
+            .variance_bounds
+            .within_lot_build_sd
+            .is_valid_nonnegative()
         || spec.monte_carlo_replicates < 500
     {
         blockers.push("InvalidOrIncompletePowerSpecification".to_string());
@@ -728,7 +742,11 @@ mod tests {
             .find(|candidate| candidate.candidate_id == "PILOT-3x3")
             .unwrap();
         assert_eq!(pilot.decision, DesignDecision::Underpowered);
-        assert!(pilot.blockers.contains(&"InsufficientIndependentLotPairs".to_string()));
+        assert!(
+            pilot
+                .blockers
+                .contains(&"InsufficientIndependentLotPairs".to_string())
+        );
     }
 
     #[test]
@@ -778,7 +796,12 @@ mod tests {
             },
         ];
         let result = evaluate_power_design(&design);
-        assert!(result.candidates.iter().all(|candidate| candidate.independent_lot_pairs == 12));
+        assert!(
+            result
+                .candidates
+                .iter()
+                .all(|candidate| candidate.independent_lot_pairs == 12)
+        );
     }
 
     #[test]
@@ -904,8 +927,18 @@ mod tests {
     #[test]
     fn model_assumptions_are_reported_with_every_design() {
         let result = evaluate_power_design(&spec());
-        assert!(result.assumptions.iter().any(|value| value.contains("top-level inferential units")));
-        assert!(result.assumptions.iter().any(|value| value.contains("Gaussian")));
+        assert!(
+            result
+                .assumptions
+                .iter()
+                .any(|value| value.contains("top-level inferential units"))
+        );
+        assert!(
+            result
+                .assumptions
+                .iter()
+                .any(|value| value.contains("Gaussian"))
+        );
     }
 
     #[test]
@@ -944,8 +977,14 @@ mod tests {
 
     #[test]
     fn degenerate_zero_variance_samples_have_defined_boundary_behavior() {
-        assert_eq!(one_sample_t_statistic(&[0.1, 0.1, 0.1], 0.0), Some(f64::INFINITY));
-        assert_eq!(one_sample_t_statistic(&[-0.05, -0.05, -0.05], -0.05), Some(0.0));
+        assert_eq!(
+            one_sample_t_statistic(&[0.1, 0.1, 0.1], 0.0),
+            Some(f64::INFINITY)
+        );
+        assert_eq!(
+            one_sample_t_statistic(&[-0.05, -0.05, -0.05], -0.05),
+            Some(0.0)
+        );
     }
 
     #[test]
@@ -961,8 +1000,12 @@ mod tests {
         let a = evaluate_power_design(&first);
         let b = evaluate_power_design(&second);
         assert_ne!(
-            a.candidates[0].scenario_results[0].alternative_power.estimate,
-            b.candidates[0].scenario_results[0].alternative_power.estimate
+            a.candidates[0].scenario_results[0]
+                .alternative_power
+                .estimate,
+            b.candidates[0].scenario_results[0]
+                .alternative_power
+                .estimate
         );
     }
 }
