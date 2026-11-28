@@ -12,7 +12,7 @@ Compare candidates by accepted useful shaft service, not magnet mass or recycled
 
 The functional unit is useful shaft energy delivered under a frozen application contract. Architecture, materials, process routes, transport, operation, repair, and end-of-life recovery belong to one declared system boundary. No single weighted score can conceal a tradeoff.
 
-The v0.1 evaluator checks submitted records and performs interval arithmetic. It does not perform electromagnetic analysis, thermal simulation, life-cycle inventory modelling, impact characterization, issuer authentication, or physical measurements.
+The v0.1 evaluator checks submitted records and performs interval arithmetic. It does not perform electromagnetic analysis, thermal simulation, life-cycle inventory modelling, impact characterization, issuer authentication, or physical measurements. Its environmental screen is deliberately limited to two indicators—kg CO2e and MJ primary energy—across six stages. It is not a complete life-cycle impact assessment: water use, mineral/resource depletion, toxicity, land use, human health, ecosystem damage, and social/economic indicators are not assessed and must not be inferred.
 
 ## Registered dimensions
 
