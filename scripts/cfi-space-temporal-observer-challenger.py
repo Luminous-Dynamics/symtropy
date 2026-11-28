@@ -262,18 +262,15 @@ def score(manifest: dict, ledger: dict, predictions: dict, root: Path) -> dict:
         episode_horizons = []
         for i in range(len(HORIZONS)):
             count = metrics["horizon_sample_counts"][i]
-            if count == 0:
-                episode_horizons.append(None)
-            else:
-                episode_horizons.append({
-                    "forecast_error": metrics["horizon_prediction_error_q16_16"][i],
-                    "persistence_error": metrics["horizon_persistence_error_q16_16"][i],
-                    "relative_skill": metrics["horizon_relative_skill_q16_16"][i],
-                    "sample_count": count,
-                    "dropped": metrics["horizon_dropped_forecasts"][i],
-                    "expired": metrics["horizon_expired_forecasts"][i],
-                    "lateness_us": metrics["horizon_mean_lateness_us"][i],
-                })
+            episode_horizons.append({
+                "forecast_error": metrics["horizon_prediction_error_q16_16"][i],
+                "persistence_error": metrics["horizon_persistence_error_q16_16"][i],
+                "relative_skill": metrics["horizon_relative_skill_q16_16"][i],
+                "sample_count": count,
+                "dropped": metrics["horizon_dropped_forecasts"][i],
+                "expired": metrics["horizon_expired_forecasts"][i],
+                "lateness_us": metrics["horizon_mean_lateness_us"][i],
+            })
         unit = l["independent_unit"]
         episode_rows.append({
             "unit": (unit["target_id"], unit["session_id"], unit["trajectory_id"], unit["sensor_rig_id"]),
@@ -301,12 +298,12 @@ def score(manifest: dict, ledger: dict, predictions: dict, root: Path) -> dict:
         expired = 0
         for row in episode_rows:
             sample = row["horizons"][index]
-            if sample is not None:
+            dropped += sample["dropped"]
+            expired += sample["expired"]
+            if sample["sample_count"] > 0:
                 by_unit[row["unit"]].append(sample)
                 episodes_with_samples += 1
                 matured_samples += sample["sample_count"]
-                dropped += sample["dropped"]
-                expired += sample["expired"]
         means_forecast = []
         means_persistence = []
         means_skill = []
