@@ -127,6 +127,27 @@ if scorecard.get("composite_score") is not False:
 if not scorecard.get("dimensions") or "paired_P_F_A_M_main_effects_and_interactions" not in scorecard["dimensions"]:
     fail("scorecard must retain component effects and interactions")
 
+targets = data.get("competitive_targets", [])
+if len(targets) != 8:
+    fail("expected eight separate, prospective competitive target families")
+target_ids = [target.get("id") for target in targets]
+if len(set(target_ids)) != 8:
+    fail("competitive target IDs must be unique")
+for target in targets:
+    if target.get("status") != "prospective_only":
+        fail(f"{target.get('id')}: benchmark targets must remain prospective")
+    if not target.get("conditions") or not target.get("safeguards"):
+        fail(f"{target.get('id')}: targets need matched-protocol conditions and anti-gaming safeguards")
+actspace_target = next((t for t in targets if t.get("id") == "ACTSPACE-ACTIVE-001"), None)
+if not actspace_target or "selective risk at equal coverage must improve over strongest baseline" not in actspace_target["safeguards"]:
+    fail("ActSpace target must qualify evidence-conditioned selective risk, not accuracy alone")
+roam_target = next((t for t in targets if t.get("id") == "ROAM-STRICT-001"), None)
+if not roam_target or "corroboration coverage must not fall to game the conditional error" not in roam_target["safeguards"]:
+    fail("ROAM conditional error target must protect corroboration coverage")
+axis_target = next((t for t in targets if t.get("id") == "AXIS-GEO-001"), None)
+if not axis_target or not any("noise" in s for s in axis_target["safeguards"]):
+    fail("Axis comparison must account for task-selection noise")
+
 rights = data.get("rights_and_custody", {})
 if rights.get("scene_media_downloaded") is not False or rights.get("third_party_scene_assets_admitted") is not False:
     fail("unreviewed scene media/assets cannot be admitted")
