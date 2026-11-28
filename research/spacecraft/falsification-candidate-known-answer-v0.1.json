@@ -64,6 +64,11 @@
           "advisory_only": true,
           "actuation_authority": false
         }
+      ],
+      "current_evidence_dependencies": [
+        "camera-optics",
+        "shared-clock",
+        "shared-extrinsic"
       ]
     },
     {
@@ -126,6 +131,10 @@
           "advisory_only": true,
           "actuation_authority": false
         }
+      ],
+      "current_evidence_dependencies": [
+        "camera-optics",
+        "shared-extrinsic"
       ]
     },
     {
@@ -187,6 +196,11 @@
           "advisory_only": true,
           "actuation_authority": false
         }
+      ],
+      "current_evidence_dependencies": [
+        "camera-optics",
+        "main-clock",
+        "calibration-main"
       ]
     },
     {
@@ -247,6 +261,10 @@
           "advisory_only": true,
           "actuation_authority": false
         }
+      ],
+      "current_evidence_dependencies": [
+        "camera-optics",
+        "shared-clock"
       ]
     },
     {
@@ -286,6 +304,10 @@
           "advisory_only": true,
           "actuation_authority": false
         }
+      ],
+      "current_evidence_dependencies": [
+        "camera-optics",
+        "shared-clock"
       ]
     },
     {
@@ -325,6 +347,10 @@
           "advisory_only": true,
           "actuation_authority": false
         }
+      ],
+      "current_evidence_dependencies": [
+        "camera-optics",
+        "main-clock"
       ]
     }
   ]
