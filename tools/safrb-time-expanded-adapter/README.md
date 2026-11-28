@@ -245,7 +245,7 @@ Frozen tests exercise temporal capacity changes, shared corridor aliases, one lo
 
 ## Physical mobility candidate verification archive v0.1
 
-The `mobility_candidate_archive` module admits only plans that pass the existing independent `verify_mobility_report` replay against the exact supplied mobility instance. It emits a content-addressed `physical_model_verified` receipt binding the instance, plan, exact report bytes and verifier profile.
+The `mobility_candidate_archive` module admits only plans that pass the existing independent `verify_mobility_report` replay against the exact supplied mobility instance. It emits a content-addressed `physical_model_verified` receipt binding the instance, plan, deterministic Serde JSON report serialization and verifier profile.
 
 The append-only archive is idempotent for an exact receipt and refuses a different report for an already archived plan. A failed candidate cannot overwrite or extend the archive. Changing the physical input makes the archive stale for the new input; historical receipts remain available and can still be replayed against the original input.
 
@@ -255,4 +255,4 @@ Portable schemas:
 - `schemas/mobility-candidate-receipt-v0.1.schema.json`
 - `schemas/mobility-candidate-archive-v0.1.schema.json`
 
-The receipt digest is an integrity binding, not a signature or an external trust anchor. The archive does not establish global completeness; a verifier must replay each receipt against the exact input and report bytes.
+The report digest is over the deterministic Serde JSON serialization used by this verifier profile, not arbitrary original transport bytes. The receipt digest is an integrity binding, not a signature or an external trust anchor. The archive does not establish global completeness; a verifier must replay each receipt against the exact input and report bytes.
