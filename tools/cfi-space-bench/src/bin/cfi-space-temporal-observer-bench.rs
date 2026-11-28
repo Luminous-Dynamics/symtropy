@@ -317,7 +317,7 @@ struct EpisodeTelemetry {
     attention_entropy: u64,
     encode_time_per_frame: u64,
     evolve_time_per_frame: u64,
-    horizons: Vec<Option<EpisodeHorizon>>,
+    horizons: Vec<EpisodeHorizon>,
 }
 
 #[derive(Debug, Clone)]
