@@ -45,17 +45,23 @@ pub struct Record {
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 pub struct Exclusion { pub record_ref:String, pub source_sequence:u64, pub policy_rule_ref:String, pub reason_code:String }
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub struct PageReceipt {
+    pub page_index:u64, pub cursor_in_sha256:Option<String>, pub cursor_out_sha256:Option<String>,
+    pub sequence_start_exclusive:u64, pub sequence_end_inclusive:u64, pub record_refs:Vec<String>, pub page_sha256:String,
+}
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 pub struct Snapshot {
     pub snapshot_ref:String, pub created_at_unix_ms:u64, pub sequence_start_exclusive:u64, pub sequence_end_inclusive:u64,
     pub sequence_range_contiguous:bool, pub consistency:Consistency, pub cursor:Cursor,
-    pub page_count:u64, pub expected_page_count:u64, pub records:Vec<Record>, pub exclusions:Vec<Exclusion>,
+    pub page_count:u64, pub expected_page_count:u64, pub pages:Vec<PageReceipt>,
+    pub records:Vec<Record>, pub exclusions:Vec<Exclusion>,
 }
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 pub struct OwnerReceipt {
     pub status:ReceiptStatus, pub owner_namespace:String, pub source_system_ref:String, pub scope_id:String,
     pub claim_id:String, pub subject_ref:String, pub configuration_ref:String, pub query_commitment_sha256:String,
     pub projection_profile_sha256:String, pub exclusion_policy_sha256:String, pub snapshot_ref:String,
-    pub inventory_manifest_sha256:String, pub inventory_root_sha256:String, pub exclusion_manifest_sha256:String,
+    pub page_manifest_sha256:String, pub inventory_manifest_sha256:String, pub inventory_root_sha256:String, pub exclusion_manifest_sha256:String,
     pub inventory_count:u64, pub exclusion_count:u64, pub sequence_start_exclusive:u64, pub sequence_end_inclusive:u64,
     pub receiver_first_seen_at_unix_ms:u64, pub authority_effective_from_unix_ms:u64,
     pub authority_effective_until_unix_ms:u64, pub receipt_sha256:String,
@@ -88,6 +94,11 @@ struct ExclusionManifest<'a>{schema:&'static str,canonicalization_profile:&'stat
     snapshot_ref:&'a str,exclusions:Vec<&'a Exclusion>}
 #[derive(Serialize)]
 struct Leaf<'a>{domain:&'static str,entry:&'a Record}
+#[derive(Serialize)]
+struct PageBody<'a>{page_index:u64,cursor_in_sha256:&'a Option<String>,cursor_out_sha256:&'a Option<String>,
+    sequence_start_exclusive:u64,sequence_end_inclusive:u64,record_refs:&'a [String]}
+#[derive(Serialize)]
+struct PageManifest<'a>{schema:&'static str,canonicalization_profile:&'static str,snapshot_ref:&'a str,pages:Vec<&'a PageReceipt>}
 
 fn digest(bytes:&[u8])->[u8;32]{let d=Sha256::digest(bytes);let mut out=[0;32];out.copy_from_slice(&d);out}
 fn hex(bytes:&[u8])->String{bytes.iter().map(|b|format!("{b:02x}")).collect()}
@@ -95,6 +106,15 @@ fn hash<T:Serialize>(v:&T)->Result<String,String>{serde_json::to_vec(v).map(|b|h
 fn id(s:&str)->bool{!s.trim().is_empty()&&s==s.trim()&&s.bytes().all(|b|b.is_ascii_graphic())}
 fn sha(s:&str)->bool{s.len()==64&&s.bytes().all(|b|b.is_ascii_digit()||(b'a'..=b'f').contains(&b))}
 
+pub fn page_sha256(page:&PageReceipt)->Result<String,String>{
+ hash(&PageBody{page_index:page.page_index,cursor_in_sha256:&page.cursor_in_sha256,cursor_out_sha256:&page.cursor_out_sha256,
+ sequence_start_exclusive:page.sequence_start_exclusive,sequence_end_inclusive:page.sequence_end_inclusive,record_refs:&page.record_refs})
+}
+pub fn page_manifest(input:&Input)->Result<String,String>{
+ let mut pages=input.snapshot.pages.iter().collect::<Vec<_>>();pages.sort_by_key(|page|page.page_index);
+ hash(&PageManifest{schema:"AeroSourceUniversePageManifestV0_1",canonicalization_profile:CANON,
+ snapshot_ref:&input.snapshot.snapshot_ref,pages})
+}
 pub fn inventory_manifest(input:&Input)->Result<String,String>{
  let mut records=input.snapshot.records.iter().collect::<Vec<_>>();records.sort_by(|a,b|a.record_ref.cmp(&b.record_ref));
  hash(&InventoryManifest{schema:"AeroSourceUniverseInventoryManifestV0_1",canonicalization_profile:CANON,
@@ -145,8 +165,31 @@ pub fn evaluate(i:&Input)->Assessment{
   unknown=true;reasons.insert("NOT_KNOWN_AT_CUTOFF".into());}
  if !(r.authority_effective_from_unix_ms<=s.as_known_at_unix_ms&&s.as_known_at_unix_ms<r.authority_effective_until_unix_ms){
   unknown=true;reasons.insert("OWNER_AUTHORITY_NOT_EFFECTIVE".into());}
- if p.cursor!=Cursor::Exhausted||p.page_count==0||p.page_count!=p.expected_page_count{
+ if p.cursor!=Cursor::Exhausted||p.page_count==0||p.page_count!=p.expected_page_count||p.pages.len() as u64!=p.page_count{
   open=true;reasons.insert("ENUMERATION_NOT_CLOSED".into());}
+ let mut expected_cursor:Option<String>=None;
+ let mut expected_sequence=p.sequence_start_exclusive;
+ let mut paged_refs=BTreeSet::new();
+ for (index,page) in p.pages.iter().enumerate(){
+  if page.page_index!=index as u64||page.cursor_in_sha256!=expected_cursor
+   ||(index+1==p.pages.len()&&page.cursor_out_sha256.is_some())
+   ||(index+1<p.pages.len()&&page.cursor_out_sha256.is_none()){
+   open=true;reasons.insert("PAGE_CURSOR_CHAIN_NOT_CLOSED".into());}
+  if page.sequence_start_exclusive!=expected_sequence||page.sequence_end_inclusive<=page.sequence_start_exclusive{
+   open=true;reasons.insert("PAGE_SEQUENCE_PARTITION_NOT_CLOSED".into());}
+  if page.cursor_in_sha256.as_ref().is_some_and(|v|!sha(v))||page.cursor_out_sha256.as_ref().is_some_and(|v|!sha(v)){
+   bad=true;reasons.insert("PAGE_CURSOR_DIGEST_INVALID".into());}
+  for ref_id in &page.record_refs{if !paged_refs.insert(ref_id.clone()){bad=true;reasons.insert("PAGE_RECORD_REFERENCE_DUPLICATED".into());}}
+  if page_sha256(page).map_or(true,|expected|expected!=page.page_sha256){bad=true;reasons.insert("PAGE_COMMITMENT_MISMATCH".into());}
+  for record in p.records.iter().filter(|record|page.record_refs.contains(&record.record_ref)){
+   if record.source_sequence<=page.sequence_start_exclusive||record.source_sequence>page.sequence_end_inclusive{
+    scope_bad=true;reasons.insert("PAGE_RECORD_OUTSIDE_PAGE_SEQUENCE".into());}
+  }
+  expected_cursor=page.cursor_out_sha256.clone();expected_sequence=page.sequence_end_inclusive;
+ }
+ let all_record_refs=p.records.iter().map(|record|record.record_ref.clone()).collect::<BTreeSet<_>>();
+ if paged_refs!=all_record_refs||expected_sequence!=p.sequence_end_inclusive{
+  open=true;reasons.insert("PAGE_RECORD_PARTITION_NOT_CLOSED".into());}
  if !p.sequence_range_contiguous||p.sequence_start_exclusive!=s.sequence_start_exclusive||p.sequence_end_inclusive!=s.sequence_end_inclusive{
   open=true;reasons.insert("SEQUENCE_RANGE_NOT_CLOSED".into());}
  if r.sequence_start_exclusive!=p.sequence_start_exclusive||r.sequence_end_inclusive!=p.sequence_end_inclusive{
@@ -163,9 +206,10 @@ pub fn evaluate(i:&Input)->Assessment{
   if !excluded.insert(x.record_ref.clone())||refs.contains(&x.record_ref){bad=true;reasons.insert("DUPLICATE_OR_OVERLAPPING_EXCLUSION".into());}
   if x.source_sequence<=s.sequence_start_exclusive||x.source_sequence>s.sequence_end_inclusive{scope_bad=true;reasons.insert("EXCLUSION_OUTSIDE_RANGE".into());}}
  if r.inventory_count!=p.records.len() as u64||r.exclusion_count!=p.exclusions.len() as u64{bad=true;reasons.insert("RECEIPT_COUNT_MISMATCH".into());}
- match (inventory_manifest(i),merkle_root(&p.records),exclusion_manifest(i)){
-  (Ok(a),Ok(b),Ok(c))=>{out.inventory_manifest_sha256=a.clone();out.inventory_root_sha256=b.clone();out.exclusion_manifest_sha256=c.clone();
-   if r.inventory_manifest_sha256!=a||r.inventory_root_sha256!=b||r.exclusion_manifest_sha256!=c{bad=true;reasons.insert("COMMITMENT_MISMATCH".into());}}
+ match (page_manifest(i),inventory_manifest(i),merkle_root(&p.records),exclusion_manifest(i)){
+  (Ok(pages),Ok(a),Ok(b),Ok(c))=>{out.inventory_manifest_sha256=a.clone();out.inventory_root_sha256=b.clone();out.exclusion_manifest_sha256=c.clone();
+   if r.page_manifest_sha256!=pages||r.inventory_manifest_sha256!=a||r.inventory_root_sha256!=b||r.exclusion_manifest_sha256!=c{
+    bad=true;reasons.insert("COMMITMENT_MISMATCH".into());}}
   _=>{bad=true;reasons.insert("COMMITMENT_SERIALIZATION_FAILED".into());}}
  if let Some(x)=&i.reconciliation{
   if x.status==ReceiptStatus::Failed{bad=true;reasons.insert("RECONCILIATION_FAILED".into());}
@@ -197,6 +241,9 @@ mod tests{
    effective_from_unix_ms:100,effective_until_unix_ms:900};
   let p=Snapshot{snapshot_ref:"snapshot:ledger".into(),created_at_unix_ms:490,sequence_start_exclusive:10,sequence_end_inclusive:12,
    sequence_range_contiguous:true,consistency:Consistency::ContiguousEventLog,cursor:Cursor::Exhausted,page_count:2,expected_page_count:2,
+   pages:vec![
+    PageReceipt{page_index:0,cursor_in_sha256:None,cursor_out_sha256:Some("1".repeat(64)),sequence_start_exclusive:10,sequence_end_inclusive:11,record_refs:vec!["record:lot-1".into()],page_sha256:String::new()},
+    PageReceipt{page_index:1,cursor_in_sha256:Some("1".repeat(64)),cursor_out_sha256:None,sequence_start_exclusive:11,sequence_end_inclusive:12,record_refs:vec!["record:lot-2".into()],page_sha256:String::new()}],
    records:vec![rec("record:lot-1","d",11),rec("record:lot-2","e",12)],
    exclusions:vec![Exclusion{record_ref:"record:unrelated".into(),source_sequence:11,policy_rule_ref:"rule:exclude".into(),reason_code:"UNRELATED".into()}]};
   let mut i=Input{schema:SCHEMA.into(),scope:s.clone(),snapshot:p,owner_receipt:OwnerReceipt{status:ReceiptStatus::Verified,
@@ -204,9 +251,11 @@ mod tests{
    claim_id:s.claim_id.clone(),subject_ref:s.subject_ref.clone(),configuration_ref:s.configuration_ref.clone(),
    query_commitment_sha256:s.query_commitment_sha256.clone(),projection_profile_sha256:s.projection_profile_sha256.clone(),
    exclusion_policy_sha256:s.exclusion_policy_sha256.clone(),snapshot_ref:"snapshot:ledger".into(),
-   inventory_manifest_sha256:"0".repeat(64),inventory_root_sha256:"0".repeat(64),exclusion_manifest_sha256:"0".repeat(64),
+   page_manifest_sha256:"0".repeat(64),inventory_manifest_sha256:"0".repeat(64),inventory_root_sha256:"0".repeat(64),exclusion_manifest_sha256:"0".repeat(64),
    inventory_count:0,exclusion_count:0,sequence_start_exclusive:10,sequence_end_inclusive:12,receiver_first_seen_at_unix_ms:495,
    authority_effective_from_unix_ms:400,authority_effective_until_unix_ms:600,receipt_sha256:"f".repeat(64)},reconciliation:None};
+  for page in &mut i.snapshot.pages{page.page_sha256=page_sha256(page).unwrap();}
+  i.owner_receipt.page_manifest_sha256=page_manifest(&i).unwrap();
   i.owner_receipt.inventory_manifest_sha256=inventory_manifest(&i).unwrap();
   i.owner_receipt.inventory_root_sha256=merkle_root(&i.snapshot.records).unwrap();
   i.owner_receipt.exclusion_manifest_sha256=exclusion_manifest(&i).unwrap();
