@@ -23,6 +23,10 @@ cargo test -p symtropy-ev-cargo-mission-bench
 cargo run -p symtropy-ev-cargo-mission-bench -- < crates/apps/symtropy-ev-cargo-mission-bench/fixtures/lc02_panel_van_synthetic.json
 ```
 
+## Input scope
+
+A v0.1 input represents one exact vehicle/body/battery/software/tyre configuration and one route/load archetype, plus aggregate outcomes and cost for a homogeneous cohort executing that same declared mission contract. The mass and energy result applies to the supplied reference route and load states; the on-time counts and costs are cohort-level aggregates. Do not mix different vehicles, bodies, routes, payload archetypes or tariffs into one input. Heterogeneous fleet comparison requires separate inputs and a paired cohort-level evaluator (compose with #7240 and #7410); v0.1 does not join every individual mission outcome to a distinct per-mission telemetry trace.
+
 ## Important v0.1 boundaries
 
 - The included LC-02 fixture is fully synthetic and proves arithmetic only.
