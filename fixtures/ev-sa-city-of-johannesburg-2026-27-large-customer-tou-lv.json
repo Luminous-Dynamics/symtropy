@@ -1,0 +1,53 @@
+{
+  "schema_version": "ev-sa-tariff-scenario-v0.1",
+  "scenario_id": "city-of-johannesburg-2026-27-large-customer-tou-lv",
+  "evidence_class": "published_budget_tariff_schedule",
+  "geography": {
+    "country": "South Africa",
+    "municipality": "City of Johannesburg"
+  },
+  "financial_year": "2026/27",
+  "tariff_class": "Large Customer - Time-of-Use - Low Voltage",
+  "currency": "ZAR",
+  "energy_rates_cents_per_kwh": {
+    "summer": {
+      "peak": 322,
+      "standard": 242.42,
+      "off_peak": 186.35
+    },
+    "winter": {
+      "peak": 766.24,
+      "standard": 292.56,
+      "off_peak": 200.44
+    }
+  },
+  "monthly_charges": {
+    "maximum_demand_zar_per_kva": 461.28,
+    "service_charge_zar_per_month": 2444.32,
+    "capacity_charge_zar_per_month": 2185.32
+  },
+  "excluded_charges": {
+    "network_surcharge_cents_per_kwh": 6,
+    "business_and_large_power_user_surcharge_percent": 2,
+    "vat": true
+  },
+  "unprovided_or_unresolved": [
+    "actual account-specific tariff and contract",
+    "TOU period clock-hour definitions and applicable calendar mapping",
+    "maximum-demand billing window and ratchet rules",
+    "contracted notified maximum demand for a specific site",
+    "metering, power-factor and reactive-energy charges where applicable",
+    "connection/capacity upgrade costs",
+    "actual invoice verification"
+  ],
+  "source": {
+    "publisher": "City of Johannesburg",
+    "document_title": "Medium-Term Budget 2026/27–2028/29: Final Budget Book",
+    "section": "Annexure B - Proposed schedule of tariffs FY26/27",
+    "printed_pages": "78-79",
+    "source_url": "https://joburg.org.za/documents_/Documents/2026-27-Final-Medium-Budget-Reports/2026-27-FINAL-BUDGET-BOOK.pdf",
+    "accessed_date": "2026-11-28",
+    "sha256": null
+  },
+  "claim_ceiling": "One published budget tariff schedule reference only; not proof of the tariff applicable to any actual depot account, and excludes listed surcharges and VAT."
+}
