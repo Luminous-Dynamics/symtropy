@@ -315,7 +315,11 @@ fn do_simplex_4d_closest_point<const D: usize>(
     // input. Fail closed rather than reporting an intersection.
     if best_count == 0 || !best_distance_squared.is_finite() {
         simplex.clear();
+        // The outer GJK loop treats a near-zero search direction as contact.
+        // Use a non-zero deterministic sentinel so malformed non-finite input
+        // cannot accidentally become a false-positive intersection.
         *direction = SVector::zeros();
+        direction[0] = 1.0;
         return false;
     }
 
@@ -636,6 +640,17 @@ mod tests {
         let mut direction = SVector::zeros();
 
         assert!(!do_simplex(&mut outside, &mut direction));
+        assert!(direction.norm_squared() > 0.0);
+    }
+
+    #[test]
+    fn four_dimensional_non_finite_simplex_fails_closed_without_zero_direction() {
+        let mut simplex = Simplex::<4>::new();
+        simplex.push(SVector::from([f64::NAN, 0.0, 0.0, 0.0]));
+        simplex.push(SVector::from([1.0, 0.0, 0.0, 0.0]));
+        let mut direction = SVector::zeros();
+
+        assert!(!do_simplex(&mut simplex, &mut direction));
         assert!(direction.norm_squared() > 0.0);
     }
 
