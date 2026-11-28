@@ -71,6 +71,9 @@ def make_receipts(upstream: dict[str, Any]) -> list[dict[str, Any]]:
     )
     expected = expected_defeaters(spec)
     cutoff = context["as_known_at_unix_ms"]
+    owner_records = upstream["owner_evidence_cut"]["evidence_records"]
+    if not owner_records:
+        raise ValueError("owner evidence cut has no records for defeater support")
     receipts: list[dict[str, Any]] = []
     for index, item in enumerate(expected):
         states = [
@@ -79,7 +82,11 @@ def make_receipts(upstream: dict[str, Any]) -> list[dict[str, Any]]:
             "NOT_APPLICABLE_WITH_JUSTIFICATION",
         ]
         state = states[index % len(states)]
-        refs = [f"evidence:defeater-review-{index}"] if state == "RESOLVED_WITH_EVIDENCE" else []
+        refs = (
+            [owner_records[index % len(owner_records)]["evidence_ref"]]
+            if state == "RESOLVED_WITH_EVIDENCE"
+            else []
+        )
         receipts.append({
             "verification_status": "VERIFIED",
             "reviewer_namespace": "reviewer:structures-board",
@@ -191,6 +198,72 @@ def validate(source: dict[str, Any]) -> tuple[list[str], str, list[str]]:
         if state == "RESOLVED_WITH_EVIDENCE" and not receipt["supporting_evidence_refs"]:
             errors.append(f"resolved state has no evidence: {receipt['obligation_id']}")
             has_rejected = True
+        if state == "RESOLVED_WITH_EVIDENCE":
+            owner_records = {
+                item["evidence_ref"]: item
+                for item in source["upstream_evidence_binding"]["owner_evidence_cut"]["evidence_records"]
+            }
+            source_receipts = {
+                item["evidence_ref"]: item
+                for item in source["upstream_evidence_binding"]["source_receipts"]
+            }
+            admissions = {
+                item["evidence_ref"]: item
+                for item in source["upstream_evidence_binding"]["required_evidence_admissions"]
+            }
+            for evidence_ref in receipt["supporting_evidence_refs"]:
+                record = owner_records.get(evidence_ref)
+                source_receipt = source_receipts.get(evidence_ref)
+                admission = admissions.get(evidence_ref)
+                if record is None or source_receipt is None or admission is None:
+                    errors.append(f"supporting source is not in the claim owner cut: {evidence_ref}")
+                    has_rejected = True
+                    continue
+                if (
+                    record["subject_ref"] != spec["subject_ref"]
+                    or record["configuration_ref"] != spec["configuration_ref"]
+                    or source_receipt["owner_namespace"] != source["upstream_evidence_binding"]["owner_evidence_cut"]["owner_namespace"]
+                    or source_receipt["claim_id"] != spec["claim_id"]
+                    or source_receipt["subject_ref"] != spec["subject_ref"]
+                    or source_receipt["configuration_ref"] != spec["configuration_ref"]
+                    or source_receipt["evidence_record_sha256"] != record["record_sha256"]
+                    or source_receipt["trust_policy_sha256"] != context["trust_policy_sha256"]
+                ):
+                    errors.append(f"supporting source scope/digest mismatch: {evidence_ref}")
+                    has_rejected = True
+                    continue
+                if (
+                    source_receipt["verification_status"] == "FAILED"
+                    or source_receipt["integrity_state"] == "FAILED"
+                    or source_receipt["producer_authority_state"] == "DENIED"
+                    or record["lifecycle"] in ("revoked", "withdrawn")
+                ):
+                    errors.append(f"supporting source rejected: {evidence_ref}")
+                    has_rejected = True
+                elif (
+                    source_receipt["verification_status"] == "UNVERIFIED"
+                    or source_receipt["integrity_state"] == "UNVERIFIED"
+                    or source_receipt["producer_authority_state"] == "UNKNOWN"
+                    or source_receipt["receiver_first_seen_at_unix_ms"] > cutoff
+                    or not source_receipt["authority_effective_from_unix_ms"] <= cutoff < source_receipt["authority_effective_until_unix_ms"]
+                ):
+                    errors.append(f"supporting source is unverified at cutoff: {evidence_ref}")
+                    has_unverified = True
+                    open_ids.append(receipt["obligation_id"])
+                elif (
+                    admission["state"] != "ADMITTED"
+                    or admission["decision_context_sha256"] != context_sha
+                    or not source_receipt["evidence_effective_from_unix_ms"] <= context["acquisition_time_earliest_unix_ms"]
+                    or not context["acquisition_time_latest_unix_ms"] < source_receipt["evidence_effective_until_unix_ms"]
+                    or record["lifecycle"] != "active"
+                    or record["freshness"] != "fresh"
+                    or record["dependency_coverage"] != "complete"
+                    or record["unresolved_inputs"]
+                    or record["requires_reverification"]
+                    or not record["eligible_under_declared_coverage"]
+                ):
+                    errors.append(f"supporting source remains incomplete: {evidence_ref}")
+                    open_ids.append(receipt["obligation_id"])
         if state in ("ACCEPTED_AS_LIMITATION", "NOT_APPLICABLE_WITH_JUSTIFICATION") and rationale is None:
             errors.append(f"justification missing: {receipt['obligation_id']}")
             has_rejected = True
@@ -312,9 +385,32 @@ def main() -> int:
     if permuted_errors or permuted_disposition != "ALL_REVIEWED" or permuted_open:
         raise SystemExit("FAIL: receipt order permutation changed defeater resolution")
 
+    unknown_support = copy.deepcopy(instance)
+    support_item = next(x for x in unknown_support["receipts"] if x["state"] == "RESOLVED_WITH_EVIDENCE")
+    support_item["supporting_evidence_refs"] = ["evidence:not-in-owner-cut"]
+    support_item["supporting_evidence_manifest_sha256"] = support_manifest_sha256(
+        support_item["supporting_evidence_refs"]
+    )
+    _, unknown_support_disposition, _ = validate(unknown_support)
+    if unknown_support_disposition != "REJECTED":
+        raise SystemExit("FAIL: resolved defeater cited a source outside the owner evidence cut")
+
+    unqualified_support = copy.deepcopy(instance)
+    support_ref = next(
+        x for x in unqualified_support["receipts"] if x["state"] == "RESOLVED_WITH_EVIDENCE"
+    )["supporting_evidence_refs"][0]
+    source_receipt = next(
+        x for x in unqualified_support["upstream_evidence_binding"]["source_receipts"]
+        if x["evidence_ref"] == support_ref
+    )
+    source_receipt["producer_authority_state"] = "UNKNOWN"
+    _, unqualified_support_disposition, _ = validate(unqualified_support)
+    if unqualified_support_disposition != "REJECTED":
+        raise SystemExit("FAIL: resolved defeater cited source with an unqualified owner receipt")
+
     print(
-        "PASS: AERO advisory defeater resolution v0.1 derived universe, receipt scope, "
-        "evidence/rationale requirements, historical chronology and 9 mutation/permutation controls."
+        "PASS: AERO advisory defeater resolution v0.1 derived universe, source-bound support records, "
+        "receipt scope, evidence/rationale requirements, historical chronology and 11 mutation/permutation controls."
     )
     print(
         "NOTE: receipt VERIFIED is an upstream disposition. This adapter does not authenticate "
