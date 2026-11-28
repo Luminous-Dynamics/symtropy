@@ -588,6 +588,7 @@ fn evaluate_episode(candidate: &CandidateEpisode, evaluator: &EvaluatorEpisode) 
         let mut receipts = Vec::new();
         let mut feasible_everywhere = true;
         let mut reasons_union = BTreeSet::new();
+        let mut gross_by_scenario = Vec::new();
         let mut net_by_scenario = Vec::new();
         let mut independent_net_by_scenario = Vec::new();
         let mut weight_gross = Vec::new();
@@ -620,6 +621,7 @@ fn evaluate_episode(candidate: &CandidateEpisode, evaluator: &EvaluatorEpisode) 
             let calculation = calculate_evsi(scenario, model)?;
             let cost_q32 = u64::try_from(u128::from(model.decision_cost_milliunits) * Q32)
                 .map_err(|_| "scenario decision cost overflow".to_string())?;
+            gross_by_scenario.push(calculation.gross_evsi_q32);
             let net = i64::try_from(calculation.gross_evsi_q32)
                 .map_err(|_| "gross EVSI exceeds signed bound".to_string())?
                 - i64::try_from(cost_q32).map_err(|_| "decision cost exceeds signed bound".to_string())?;
