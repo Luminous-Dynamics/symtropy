@@ -509,7 +509,7 @@ fn rational_mass(
     within_limit: bool,
 ) -> Result<RationalMass, String> {
     let rounded = numerator / denominator as u128
-        + u128::from(numerator % denominator as u128 != 0);
+        + if numerator % denominator as u128 != 0 { 1 } else { 0 };
     Ok(RationalMass {
         numerator_g_mm: u64::try_from(numerator)
             .map_err(|_| "axle rational numerator does not fit u64".to_string())?,
