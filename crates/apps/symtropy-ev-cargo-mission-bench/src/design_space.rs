@@ -221,9 +221,9 @@ pub fn evaluate_design_space_json(raw: &str) -> Result<DesignSpaceReport, String
 
 fn normalize_design_space(input: &mut DesignSpaceInput) {
     input.route_profile.sort_by_key(|segment| segment.sequence_index);
-    input.candidates.sort_by_key(|candidate| candidate.candidate_id.as_str());
+    input.candidates.sort_by_cached_key(|candidate| candidate.candidate_id.clone());
     for candidate in &mut input.candidates {
-        candidate.mass.fixed_loads.sort_by_key(|load| load.id.as_str());
+        candidate.mass.fixed_loads.sort_by_cached_key(|load| load.id.clone());
         candidate.energy_channels.sort_by_key(|channel| channel.channel);
     }
 }
