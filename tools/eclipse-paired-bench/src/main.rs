@@ -174,7 +174,14 @@ fn quaternion_norm(q: &[f64; 4]) -> f64 {
 }
 
 fn quaternion_angular_error_degrees(a: &[f64; 4], b: &[f64; 4]) -> f64 {
-    let dot = a.iter().zip(b).map(|(left, right)| left * right).sum::<f64>();
+    let norm_a = quaternion_norm(a);
+    let norm_b = quaternion_norm(b);
+    let dot = a
+        .iter()
+        .zip(b)
+        .map(|(left, right)| left * right)
+        .sum::<f64>()
+        / (norm_a * norm_b);
     2.0 * dot.abs().clamp(0.0, 1.0).acos().to_degrees()
 }
 
