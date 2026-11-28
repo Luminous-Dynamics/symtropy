@@ -19,6 +19,7 @@ const REQUIRED_CHANNELS: [EnergyChannelKind; 6] = [
 ];
 const MAX_CANDIDATES: usize = 64;
 const MAX_ROUTE_SEGMENTS: usize = 10_000;
+const MAX_FIXED_LOADS_PER_CANDIDATE: usize = 256;
 const MAX_POINTS_PER_CANDIDATE: u64 = 10_001;
 const MAX_TOTAL_POINTS: u64 = 100_000;
 
@@ -271,6 +272,9 @@ fn validate_design_space(input: &DesignSpaceInput) -> Result<(), String> {
             return Err("route profile sequence indices must be contiguous from zero".to_string());
         }
     }
+    if total_distance_m == 0 {
+        return Err("route profile total distance must be positive".to_string());
+    }
     if input.route_profile[0].payload_fraction_bps != 10_000 {
         return Err("first route profile segment must start at 10000 basis points of searched payload".to_string());
     }
@@ -309,10 +313,16 @@ fn validate_candidate(candidate: &DesignCandidate) -> Result<(), String> {
         return Err(format!("candidate {} cargo position outside declared overhang envelope", candidate.candidate_id));
     }
 
+    if mass.fixed_loads.len() > MAX_FIXED_LOADS_PER_CANDIDATE {
+        return Err(format!("candidate {} fixed load count exceeds {MAX_FIXED_LOADS_PER_CANDIDATE}", candidate.candidate_id));
+    }
     let mut load_ids = BTreeSet::new();
     for load in &mass.fixed_loads {
         validate_text("fixed load id", &load.id)?;
         validate_text("fixed load evidence_ref", &load.evidence_ref)?;
+        if load.id == "__design_space_payload__" {
+            return Err(format!("candidate {} fixed load id is reserved for the payload sweep", candidate.candidate_id));
+        }
         if !load_ids.insert(load.id.as_str()) {
             return Err(format!("candidate {} duplicate fixed load id {}", candidate.candidate_id, load.id));
         }
@@ -636,7 +646,7 @@ mod tests {
         assert_eq!(by_id("lc02-3500-50").battery_energy.status, Feasibility::Infeasible);
         assert_eq!(by_id("lc02-3500-55").battery_energy.surplus_wh, 550);
         assert_eq!(by_id("lc02-3500-70").battery_energy.surplus_wh, 10_900);
-        assert_eq!(report.pareto_candidate_ids, vec!["lc02-3500-55", "lc02-3500-70"]);
+        assert_eq!(report.pareto_candidate_ids, vec!["lc02-3500-55".to_string(), "lc02-3500-70".to_string()]);
         assert!(!report.authority.actuation_authority);
         assert!(!report.authority.structural_qualification_claim);
         assert!(!report.authority.wheel_load_qualification_claim);
@@ -682,6 +692,7 @@ mod tests {
         assert_eq!(found.feasible_payload_intervals.len(), 1);
         assert_eq!(found.maximum_feasible_payload_g, Some(1_700_000));
         assert_eq!(found.feasible_payload_intervals[0].first_feasible_payload_g, 1_000_000);
+        assert_eq!(found.feasible_payload_intervals[0].last_feasible_payload_g, 1_700_000);
     }
 
     #[test]
