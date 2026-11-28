@@ -29,6 +29,8 @@ external_secondary_requires_provenance = true
 internal_recycled_requires_scrap_origin_provenance = true
 direct_reuse_requires_provenance = true
 duplicate_provenance_credit_rejected = true
+qualified_upstream_recovery_passport_required = true
+passport_and_composition_digests_required = true
 
 [impact]
 required_stages = ["Materials", "Manufacturing", "Transport", "Use", "Repair", "EndOfLife"]
@@ -61,7 +63,7 @@ source = "evaluator/src/lib.rs"
 schema = "evaluator/magnetic-lifetime-circularity-v0.1.schema.json"
 fixture = "evaluator/fixtures/magnetic-lifetime-circularity-synthetic-v0.1.json"
 workflow = ".github/workflows/magnetic-lifetime-circularity.yml"
-authored_unit_tests = 23
+authored_unit_tests = 26
 tests_executed = false
 exact_head_ci_pass = false
 
