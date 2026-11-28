@@ -94,10 +94,7 @@ impl Interval {
     }
 
     pub fn overlaps(self, rhs: Self) -> bool {
-        self.is_valid()
-            && rhs.is_valid()
-            && self.lower <= rhs.upper
-            && rhs.lower <= self.upper
+        self.is_valid() && rhs.is_valid() && self.lower <= rhs.upper && rhs.lower <= self.upper
     }
 
     pub fn is_positive(self) -> bool {
@@ -284,11 +281,7 @@ pub fn evaluate_route(
     let mut hard_failure = false;
     let mut unresolved = false;
 
-    if !supported_family_form_route(
-        spec.feedstock_family,
-        spec.feedstock_form,
-        spec.route,
-    ) {
+    if !supported_family_form_route(spec.feedstock_family, spec.feedstock_form, spec.route) {
         blockers.push(Blocker::UnsupportedFamilyFormRoute);
         not_comparable = true;
     }
@@ -307,14 +300,11 @@ pub fn evaluate_route(
         blockers.push(Blocker::RouteIneligible);
         not_comparable = true;
     }
-    if eligibility.receipt_id.trim().is_empty()
-        || eligibility.issuer_id.trim().is_empty()
-    {
+    if eligibility.receipt_id.trim().is_empty() || eligibility.issuer_id.trim().is_empty() {
         blockers.push(Blocker::MissingIdentity);
         unresolved = true;
     }
-    if !valid_digest(&eligibility.receipt_digest) || !valid_digest(&eligibility.scope_digest)
-    {
+    if !valid_digest(&eligibility.receipt_digest) || !valid_digest(&eligibility.scope_digest) {
         blockers.push(Blocker::InvalidDigest);
         unresolved = true;
     }
@@ -365,9 +355,7 @@ pub fn evaluate_route(
         not_comparable = true;
     }
 
-    let input_mass = spec
-        .feedstock_input_mass_mg
-        .add(spec.added_input_mass_mg);
+    let input_mass = spec.feedstock_input_mass_mg.add(spec.added_input_mass_mg);
     if !spec.feedstock_input_mass_mg.is_nonnegative()
         || !spec.added_input_mass_mg.is_nonnegative()
         || !input_mass.is_nonnegative()
@@ -448,7 +436,11 @@ pub fn evaluate_route(
         outputs_complete = false;
     }
     for required_kind in &spec.required_output_kinds {
-        if !process.outputs.iter().any(|output| output.kind == *required_kind) {
+        if !process
+            .outputs
+            .iter()
+            .any(|output| output.kind == *required_kind)
+        {
             blockers.push(Blocker::MissingOutputKind);
             unresolved = true;
             outputs_complete = false;
@@ -496,9 +488,7 @@ pub fn evaluate_route(
             blockers.push(Blocker::DuplicateAssay);
             unresolved = true;
         }
-        if observation.product_lot_id != spec.product_lot_id
-            || observation.route != spec.route
-        {
+        if observation.product_lot_id != spec.product_lot_id || observation.route != spec.route {
             blockers.push(Blocker::AssayScopeMismatch);
             not_comparable = true;
         }
@@ -532,9 +522,7 @@ pub fn evaluate_route(
             assay_blockers.push(Blocker::AssayUnitMismatch);
             not_comparable = true;
         }
-        if observation.laboratory_method_scope_digest
-            != required.laboratory_method_scope_digest
-        {
+        if observation.laboratory_method_scope_digest != required.laboratory_method_scope_digest {
             assay_blockers.push(Blocker::AssayMethodScopeMismatch);
             not_comparable = true;
         }
@@ -546,8 +534,7 @@ pub fn evaluate_route(
             assay_blockers.push(Blocker::InadmissibleAssayEvidence);
             assay_unresolved = true;
         }
-        if observation.evidence_id.trim().is_empty()
-            || observation.laboratory_id.trim().is_empty()
+        if observation.evidence_id.trim().is_empty() || observation.laboratory_id.trim().is_empty()
         {
             assay_blockers.push(Blocker::MissingLaboratoryIdentity);
             assay_unresolved = true;
@@ -671,8 +658,7 @@ fn validate_spec(spec: &RouteSpec) -> Vec<Blocker> {
     {
         blockers.push(Blocker::InvalidDigest);
     }
-    if !spec.feedstock_input_mass_mg.is_nonnegative()
-        || !spec.added_input_mass_mg.is_nonnegative()
+    if !spec.feedstock_input_mass_mg.is_nonnegative() || !spec.added_input_mass_mg.is_nonnegative()
     {
         blockers.push(Blocker::InvalidInputMass);
     }
@@ -1084,7 +1070,12 @@ mod tests {
         assert_eq!(result.expected_output_streams, 2);
         assert_eq!(result.observed_output_streams, 2);
         assert_eq!(result.assay_results.len(), 8);
-        assert!(result.input_mass_mg.unwrap().overlaps(result.output_mass_mg.unwrap()));
+        assert!(
+            result
+                .input_mass_mg
+                .unwrap()
+                .overlaps(result.output_mass_mg.unwrap())
+        );
     }
 
     #[test]
@@ -1127,11 +1118,7 @@ mod tests {
 
         let eligibility_receipt = eligibility(&specification);
         let process_evidence = process(&specification);
-        let result = evaluate(
-            &specification,
-            &process_evidence,
-            &eligibility_receipt,
-        );
+        let result = evaluate(&specification, &process_evidence, &eligibility_receipt);
         assert_eq!(result.disposition, Disposition::QualifiedFeedstockRoute);
         assert_eq!(result.route, ProcessRoute::MaterialExtrusionBonded);
         assert!(supported_family_form_route(
@@ -1163,7 +1150,11 @@ mod tests {
         let process_evidence = process(&specification);
         let result = evaluate(&specification, &process_evidence, &eligibility_receipt);
         assert_eq!(result.disposition, Disposition::NotComparable);
-        assert!(result.blockers.contains(&Blocker::UnsupportedFamilyFormRoute));
+        assert!(
+            result
+                .blockers
+                .contains(&Blocker::UnsupportedFamilyFormRoute)
+        );
     }
 
     #[test]
@@ -1171,13 +1162,13 @@ mod tests {
         let specification = spec();
         let mut receipt = eligibility(&specification);
         receipt.source_lot_id = "OTHER-LOT".to_string();
-        let result = evaluate(
-            &specification,
-            &process(&specification),
-            &receipt,
-        );
+        let result = evaluate(&specification, &process(&specification), &receipt);
         assert_eq!(result.disposition, Disposition::NotComparable);
-        assert!(result.blockers.contains(&Blocker::EligibilityReceiptScopeMismatch));
+        assert!(
+            result
+                .blockers
+                .contains(&Blocker::EligibilityReceiptScopeMismatch)
+        );
     }
 
     #[test]
@@ -1185,11 +1176,7 @@ mod tests {
         let specification = spec();
         let mut receipt = eligibility(&specification);
         receipt.eligible = false;
-        let result = evaluate(
-            &specification,
-            &process(&specification),
-            &receipt,
-        );
+        let result = evaluate(&specification, &process(&specification), &receipt);
         assert_eq!(result.disposition, Disposition::NotComparable);
         assert!(result.blockers.contains(&Blocker::RouteIneligible));
     }
@@ -1205,7 +1192,11 @@ mod tests {
             &eligibility(&specification),
         );
         assert_eq!(result.disposition, Disposition::NotComparable);
-        assert!(result.blockers.contains(&Blocker::ProcessReceiptScopeMismatch));
+        assert!(
+            result
+                .blockers
+                .contains(&Blocker::ProcessReceiptScopeMismatch)
+        );
     }
 
     #[test]
@@ -1232,7 +1223,11 @@ mod tests {
             &eligibility(&specification),
         );
         assert_eq!(result.disposition, Disposition::Fail);
-        assert!(result.blockers.contains(&Blocker::DefiniteMassBalanceFailure));
+        assert!(
+            result
+                .blockers
+                .contains(&Blocker::DefiniteMassBalanceFailure)
+        );
     }
 
     #[test]
@@ -1299,7 +1294,9 @@ mod tests {
     fn missing_magnet_product_stream_is_indeterminate() {
         let specification = spec();
         let mut process_evidence = process(&specification);
-        process_evidence.outputs.retain(|item| item.kind != OutputKind::MagnetProduct);
+        process_evidence
+            .outputs
+            .retain(|item| item.kind != OutputKind::MagnetProduct);
         let result = evaluate(
             &specification,
             &process_evidence,
@@ -1334,7 +1331,11 @@ mod tests {
             &eligibility(&specification),
         );
         assert_eq!(result.disposition, Disposition::Fail);
-        assert!(result.blockers.contains(&Blocker::DefiniteAssayLimitViolation));
+        assert!(
+            result
+                .blockers
+                .contains(&Blocker::DefiniteAssayLimitViolation)
+        );
     }
 
     #[test]
@@ -1362,7 +1363,11 @@ mod tests {
             &eligibility(&specification),
         );
         assert_eq!(result.disposition, Disposition::Indeterminate);
-        assert!(result.blockers.contains(&Blocker::InadmissibleAssayEvidence));
+        assert!(
+            result
+                .blockers
+                .contains(&Blocker::InadmissibleAssayEvidence)
+        );
     }
 
     #[test]
@@ -1401,7 +1406,9 @@ mod tests {
     fn required_output_stream_kinds_are_explicit_not_assumed() {
         let specification = spec();
         let mut process_evidence = process(&specification);
-        process_evidence.outputs.retain(|item| item.kind != OutputKind::BinderOrLubricantResidue);
+        process_evidence
+            .outputs
+            .retain(|item| item.kind != OutputKind::BinderOrLubricantResidue);
         let result = evaluate(
             &specification,
             &process_evidence,
