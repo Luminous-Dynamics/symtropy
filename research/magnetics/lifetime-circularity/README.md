@@ -30,7 +30,7 @@ Source classes remain distinct: virgin, external post-industrial secondary, exte
 - One aggregate impact record is required for each declared lifecycle stage: materials, manufacturing, transport, use, repair, and end of life.
 - Stage impacts must be nonnegative in v0.1. Avoided-burden credits, offsets, and substitution credits are not netted against impacts. This prevents circularity credit from being counted twice.
 - End-of-life recovery yield is a separate physical outcome. It is not subtracted from virgin material intensity of the current product.
-- Service requires physical measurement evidence. Synthetic controls can test software behavior but cannot qualify physical service.
+- Service requires physical measurement evidence. Synthetic controls can test software behavior but cannot qualify physical service. Rust unit-test helper values exercise admissible evidence-class branches only; they are not measurements or production records. The external JSON fixture is explicitly `SyntheticControl` and is expected to remain indeterminate.
 - Impact datasets may be published or modelled, but method and dataset identity remain explicit. This is not a critically reviewed ISO-conformant LCA.
 
 ## Evidence states
