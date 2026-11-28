@@ -214,7 +214,8 @@
                       "minLength": 1
                     }
                   }
-                }
+                },
+                "maxItems": 256
               },
               "cargo_position_from_front_axle_mm": {
                 "type": "integer"
