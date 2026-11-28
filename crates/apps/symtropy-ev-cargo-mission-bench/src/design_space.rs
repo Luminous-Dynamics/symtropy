@@ -1198,6 +1198,25 @@ mod tests {
     }
 
     #[test]
+    fn v0_3_cargo_placement_resource_limit_fails_closed() {
+        let mut value: Value = serde_json::from_str(PLACEMENT_RELATIVE_FIXTURE).unwrap();
+        let placements: Vec<Value> = (0..=MAX_CARGO_PLACEMENTS_PER_SEGMENT)
+            .map(|index| serde_json::json!({
+                "placement_id": format!("bin-{index:03}"),
+                "mass_fraction_bps": 1,
+                "x_from_front_axle_mm": 1500,
+                "evidence_tier": "synthetic",
+                "evidence_ref": "synthetic:resource-bound"
+            }))
+            .collect();
+        value["candidates"][0]["mass"]["route_load_distributions"][0]["placements"] =
+            serde_json::Value::Array(placements);
+        assert!(evaluate_design_space_json(&serde_json::to_string(&value).unwrap())
+            .unwrap_err()
+            .contains("cargo placement count exceeds 256"));
+    }
+
+    #[test]
     fn v0_3_payload_mass_and_centroid_changes_change_axle_reactions() {
         let mut value: Value = serde_json::from_str(PLACEMENT_FIXED_FIXTURE).unwrap();
         let candidate = value["candidates"].as_array_mut().unwrap()
