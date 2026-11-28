@@ -105,7 +105,7 @@ struct DecisionAction {
     loss_by_hypothesis_milliunits: BTreeMap<String, u64>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 struct ProposalModel {
     proposal_id: String,
@@ -1025,7 +1025,7 @@ mod tests {
     #[test]
     fn observation_with_positive_evsi_but_excessive_cost_has_negative_net_value() {
         let (hypotheses, actions, mut model) = two_hypothesis_model();
-        model.decision_cost_milliunits = 50;
+        model.decision_cost_milliunits = 10_000;
         let result = calculate_evsi(&hypotheses, &actions, &model).unwrap();
         let cost = i64::try_from(u128::from(model.decision_cost_milliunits) * Q32_ONE).unwrap();
         assert!((i64::try_from(result.gross_evsi_q32).unwrap() - cost) < 0);
