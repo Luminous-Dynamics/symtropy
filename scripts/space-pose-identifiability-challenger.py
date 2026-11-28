@@ -70,6 +70,14 @@ def compatible(branch: dict, thresholds: dict) -> bool:
 
 
 def validate_episode(candidate: dict, evaluator: dict, thresholds: dict) -> None:
+    for name in ("episode_id", "frame_id", "target_geometry_revision", "calibration_revision",
+                 "measurement_model_revision"):
+        require(bool(candidate[name].strip()) and bool(evaluator[name].strip()), f"empty provenance field {name}")
+    for record, label in ((candidate, "candidate"), (evaluator, "evaluator")):
+        for name in ("source_bundle_sha256", "clock_profile_sha256"):
+            digest = record[name]
+            require(len(digest) == 64 and all(char in "0123456789abcdef" for char in digest),
+                    f"{label}: malformed {name}")
     mode_ids = [row["mode_id"] for row in candidate["modes"]]
     require(len(mode_ids) == len(set(mode_ids)), "candidate mode IDs duplicated")
     decision = candidate["decision"]
@@ -91,6 +99,7 @@ def validate_episode(candidate: dict, evaluator: dict, thresholds: dict) -> None
                 "calibration_revision", "clock_profile_sha256", "measurement_model_revision"):
         require(candidate[key] == evaluator[key], f"{candidate['episode_id']}: {key} mismatch")
     branches = evaluator["branches"]
+    require(2 <= len(branches) <= 10_000, "evaluator branch count outside bounds")
     ids = [row["branch_id"] for row in branches]
     require(2 <= len(branches) <= 10_000 and len(ids) == len(set(ids)), "branch IDs invalid")
     require(evaluator["true_branch_id"] in set(ids), "true branch missing")
@@ -111,6 +120,7 @@ def validate_episode(candidate: dict, evaluator: dict, thresholds: dict) -> None
         require(class_id not in class_disposition or class_disposition[class_id] == disposition,
                 "task equivalence class maps to multiple dispositions")
         class_disposition[class_id] = disposition
+    require(evaluator["true_branch_id"] in set(ids), "true branch ID is absent")
     true = next(row for row in branches if row["branch_id"] == evaluator["true_branch_id"])
     require(compatible(true, thresholds), "true branch is outside measurement compatibility gate")
     for index, left in enumerate(branches):
@@ -229,7 +239,8 @@ def score(candidate: dict, evaluator: dict) -> dict:
     thresholds = evaluator["thresholds"]
     require(0 < thresholds["max_normalized_reprojection_milli"] <= 1_000_000
             and 0 < thresholds["rotation_match_tolerance_millidegrees"] <= 180_000
-            and thresholds["translation_match_tolerance_micrometres"] > 0, "invalid evaluator thresholds")
+            and 0 < thresholds["translation_match_tolerance_micrometres"] <= 1_000_000_000_000,
+            "invalid evaluator thresholds")
     cids = [row["episode_id"] for row in candidate["episodes"]]
     eids = [row["episode_id"] for row in evaluator["episodes"]]
     require(bool(cids) and len(cids) == len(set(cids)) and len(eids) == len(set(eids))
