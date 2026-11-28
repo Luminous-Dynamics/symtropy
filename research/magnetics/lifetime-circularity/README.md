@@ -27,6 +27,8 @@ The v0.1 evaluator checks submitted records and performs interval arithmetic. It
 - total registered virgin critical-material mass in g per delivered shaft MWh;
 - end-of-life recovered mass divided by declared input mass, separately reported.
 
+**Explicit v0.1 exclusions:** cost/TEA, supply-risk scoring, water use, mineral/resource depletion, toxicity, land use, human-health/ecosystem impacts, and social indicators are not yet evaluated. Cost and supply risk must be added as separately scoped dimensions in a future revision; they must not be inferred from material intensity or recovery yield.
+
 Source classes remain distinct: virgin, external post-industrial secondary, external post-consumer secondary, internally recycled, and direct reuse. Each of the four registered elements must have all five source-class rows and each of the six impact stages is mandatory. Explicit `[0,0]` element/source mass is allowed and is not confused with an omitted row. An absent row is unknown, not zero. External secondary, internal-recycled, and direct-reuse streams with nonzero mass require unique source provenance identifiers. Internal recycle must point to its originating scrap event/lot. An explicitly zero-input and zero-output recovery stream is not applicable (N/A), not a failed recovery rate; a missing recovery event remains indeterminate. Recovery yield is reported per element and in aggregate, and all applicable yields enter Pareto comparison.
 
 ## v0.1 allocation and credit policy
