@@ -123,11 +123,11 @@ def validate(source: dict[str, Any]) -> tuple[list[str], str, list[str]]:
     spec = source["claim_specification"]
     context = source["decision_context"]
     cutoff = context["as_known_at_unix_ms"]
-    upstream_errors, upstream_state = evidence_binding_oracle.validate(
+    _, upstream_state = evidence_binding_oracle.validate(
         source["upstream_evidence_binding"]
     )
-    if upstream_errors or upstream_state != "BOUND":
-        errors.append("upstream evidence-class binding is not BOUND")
+    if upstream_state == "REJECTED":
+        errors.append("upstream evidence-class binding is REJECTED")
 
     if (
         context["claim_id"] != spec["claim_id"]
@@ -199,6 +199,15 @@ def validate(source: dict[str, Any]) -> tuple[list[str], str, list[str]]:
             errors.append(f"resolved state has no evidence: {receipt['obligation_id']}")
             has_rejected = True
         if state == "RESOLVED_WITH_EVIDENCE":
+            if upstream_state == "REJECTED":
+                errors.append(f"owner evidence cut rejected for resolved support: {receipt['obligation_id']}")
+                has_rejected = True
+                open_ids.append(receipt["obligation_id"])
+            elif upstream_state == "UNVERIFIED":
+                has_unverified = True
+                open_ids.append(receipt["obligation_id"])
+            elif upstream_state == "INCOMPLETE":
+                open_ids.append(receipt["obligation_id"])
             owner_records = {
                 item["evidence_ref"]: item
                 for item in source["upstream_evidence_binding"]["owner_evidence_cut"]["evidence_records"]
