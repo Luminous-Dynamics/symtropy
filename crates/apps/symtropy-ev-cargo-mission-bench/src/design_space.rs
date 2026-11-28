@@ -23,6 +23,7 @@ const REQUIRED_CHANNELS: [EnergyChannelKind; 6] = [
 const MAX_CANDIDATES: usize = 64;
 const MAX_ROUTE_SEGMENTS: usize = 10_000;
 const MAX_FIXED_LOADS_PER_CANDIDATE: usize = 256;
+const MAX_CARGO_PLACEMENTS_PER_SEGMENT: usize = 256;
 const MAX_POINTS_PER_CANDIDATE: u64 = 10_001;
 const MAX_TOTAL_POINTS: u64 = 100_000;
 
@@ -545,6 +546,14 @@ fn validate_candidate_route_distributions(
             _ => false,
         };
 
+        if distribution.placements.len() > MAX_CARGO_PLACEMENTS_PER_SEGMENT {
+            return Err(format!(
+                "candidate {} segment {} cargo placement count exceeds {}",
+                candidate.candidate_id,
+                distribution.segment_id,
+                MAX_CARGO_PLACEMENTS_PER_SEGMENT
+            ));
+        }
         if distribution.placements.is_empty() {
             if !declared_empty {
                 return Err(format!("candidate {} segment {} has positive payload but no cargo placements", candidate.candidate_id, distribution.segment_id));
