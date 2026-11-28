@@ -272,6 +272,12 @@ if not any("knowingly unsupported guesses <= 2%" in item for item in actspace_ta
     fail("ActSpace target must directly bound guesses after admitting decisive evidence was not seen")
 if not any("AR" in item and "Sel" in item and "Rej" in item for item in actspace_target["safeguards"]):
     fail("ActSpace target must report answer rate, selective accuracy and rejection separately")
+if not any("active minus same-model, same-budget RW-40 >= 6 percentage points" in item for item in actspace_target["safeguards"]):
+    fail("ActSpace target must beat its same-budget random-walk reference")
+if not any("active minus same-model memory-matched RW-8 >= 15 percentage points" in item for item in actspace_target["safeguards"]):
+    fail("ActSpace target must beat its memory-matched random-walk reference")
+if actspace_target.get("current_anchor_pct") != 74 or actspace_target.get("target_pct") != 80:
+    fail("ActSpace active-score anchor/target must remain tied to its strongest current protocol row")
 roam_target = next((t for t in targets if t.get("id") == "ROAM-STRICT-001"), None)
 if not roam_target or "corroboration coverage must not fall to game the conditional error" not in roam_target["safeguards"]:
     fail("ROAM conditional error target must protect corroboration coverage")
