@@ -192,7 +192,9 @@
                 "currentness_profile",
                 "compression_profile_digest",
                 "resource_budget",
-                "validity_interval"
+                "validity_interval",
+                "source_ancestry_digest",
+                "query_digest"
               ]
             }
           },
