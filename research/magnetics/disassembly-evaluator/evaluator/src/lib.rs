@@ -47,6 +47,8 @@ pub struct Operation {
     pub operation_id: String,
     pub kind: OperationKind,
     pub predecessor_ids: Vec<String>,
+    /// Components physically touched or inspected by this operation.
+    pub component_ids: Vec<String>,
     pub irreversible: bool,
 }
 
@@ -283,6 +285,18 @@ fn plan_graph(plan: &Plan) -> Result<(BTreeMap<String, Operation>, BTreeMap<Stri
         indegree.insert(id.clone(), 0);
     }
     for operation in operations.values() {
+        let mut scoped_components = BTreeSet::new();
+        for component in &operation.component_ids {
+            if !components.contains(component) {
+                errors.push(format!("operation {} references unregistered component {component}", operation.operation_id));
+            }
+            if !scoped_components.insert(component) {
+                errors.push(format!("operation {} repeats component scope {component}", operation.operation_id));
+            }
+        }
+        if (operation.kind == OperationKind::Inspection || operation.irreversible) && scoped_components.is_empty() {
+            errors.push(format!("inspection or irreversible operation {} must declare component scope", operation.operation_id));
+        }
         let mut seen_predecessors = BTreeSet::new();
         for predecessor in &operation.predecessor_ids {
             if predecessor == &operation.operation_id {
@@ -333,11 +347,15 @@ fn plan_graph(plan: &Plan) -> Result<(BTreeMap<String, Operation>, BTreeMap<Stri
         let mut has_inspection_ancestor = false;
         while let Some(current) = pending.pop() {
             if !visited.insert(current.clone()) { continue; }
-            if current != operation.operation_id
-                && operations.get(&current).is_some_and(|candidate| candidate.kind == OperationKind::Inspection)
-            {
-                has_inspection_ancestor = true;
-                break;
+            if current != operation.operation_id {
+                if let Some(candidate) = operations.get(&current) {
+                    let inspected: BTreeSet<_> = candidate.component_ids.iter().collect();
+                    let operated: BTreeSet<_> = operation.component_ids.iter().collect();
+                    if candidate.kind == OperationKind::Inspection && operated.is_subset(&inspected) {
+                        has_inspection_ancestor = true;
+                        break;
+                    }
+                }
             }
             if let Some(parents) = reverse.get(&current) { pending.extend(parents.iter().cloned()); }
         }
@@ -474,7 +492,7 @@ pub fn evaluate(plan: &Plan, trace: &Trace) -> Evaluation {
 
     let mut completion_ns = BTreeMap::<String, u64>::new();
     let mut first_start_ns = BTreeMap::<String, u64>::new();
-    let mut successful_inspections = BTreeMap::<String, (String, String, u64)>::new();
+    let mut successful_inspections = BTreeMap::<String, (String, String, u64, BTreeSet<String>)>::new();
     let mut duration_by_operation = BTreeMap::<String, f64>::new();
 
     for id in &selected {
@@ -524,6 +542,7 @@ pub fn evaluate(plan: &Plan, trace: &Trace) -> Evaluation {
                             last.evidence_receipt_id.clone(),
                             last.evidence_digest.clone(),
                             last.ended_monotonic_ns,
+                            operation.component_ids.iter().cloned().collect(),
                         ));
                     }
                 }
@@ -567,7 +586,7 @@ pub fn evaluate(plan: &Plan, trace: &Trace) -> Evaluation {
             for attempt in receipts_by_operation.get(id).into_iter().flatten() {
                 let gate_matches = attempt.decision_gate_receipt_id.as_ref().zip(attempt.decision_gate_digest.as_ref())
                     .is_some_and(|(gate_id, gate_digest)| {
-                        successful_inspections.iter().any(|(inspection_id, (receipt_id, digest, ended_at))| {
+                        successful_inspections.iter().any(|(inspection_id, (receipt_id, digest, ended_at, inspected_components))| {
                             let mut pending = reverse.get(id).cloned().unwrap_or_default();
                             let mut visited = BTreeSet::new();
                             let mut is_ancestor = false;
@@ -576,7 +595,9 @@ pub fn evaluate(plan: &Plan, trace: &Trace) -> Evaluation {
                                 if current == *inspection_id { is_ancestor = true; break; }
                                 if let Some(parents) = reverse.get(&current) { pending.extend(parents.iter().cloned()); }
                             }
-                            is_ancestor && gate_id == receipt_id && gate_digest == digest && *ended_at <= first_start
+                            let operated_components: BTreeSet<_> = operation.component_ids.iter().collect();
+                            is_ancestor && operated_components.is_subset(&inspected_components.iter().collect())
+                                && gate_id == receipt_id && gate_digest == digest && *ended_at <= first_start
                         })
                     });
                 if !gate_matches {
@@ -628,8 +649,9 @@ pub fn evaluate(plan: &Plan, trace: &Trace) -> Evaluation {
         }
         if !valid_digest(&outcome.inspection_digest)
             || completed_receipts.get(&outcome.inspection_receipt_id) != Some(&outcome.inspection_digest)
-            || !successful_inspections.values().any(|(id, digest, _)| {
+            || !successful_inspections.values().any(|(id, digest, _, inspected_components)| {
                 id == &outcome.inspection_receipt_id && digest == &outcome.inspection_digest
+                    && inspected_components.contains(&outcome.component_id)
             })
         {
             blockers.push(format!("component {} is not bound to a completed inspection", outcome.component_id));
@@ -853,6 +875,24 @@ mod tests {
         receipt.decision_gate_receipt_id = None;
         receipt.decision_gate_digest = None;
         assert_eq!(evaluate(&plan, &trace).disposition, Disposition::Fail);
+    }
+
+    #[test]
+    fn irreversible_gate_must_cover_every_operated_component() {
+        let (mut plan, trace) = fixture();
+        let inspection = plan.operations.iter_mut().find(|op| op.operation_id == "op-inspect").expect("inspection operation");
+        inspection.component_ids.retain(|component| component != "magnet");
+        assert_eq!(evaluate(&plan, &trace).disposition, Disposition::NotComparable);
+    }
+
+    #[test]
+    fn component_outcome_must_reference_an_inspection_of_that_component() {
+        let (mut plan, mut trace) = fixture();
+        let inspection = plan.operations.iter_mut().find(|op| op.operation_id == "op-inspect").expect("inspection operation");
+        inspection.component_ids.retain(|component| component != "stator");
+        let stator = trace.component_outcomes.iter_mut().find(|outcome| outcome.component_id == "stator").expect("stator outcome");
+        assert_eq!(stator.inspection_receipt_id, "receipt-inspect-001");
+        assert_eq!(evaluate(&plan, &trace).disposition, Disposition::Indeterminate);
     }
 
     #[test]
