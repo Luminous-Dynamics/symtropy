@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "benchmark_id": "spacecraft-global-pose-identifiability-v0.1",
+  "candidate_id": "synthetic-global-mode-policy",
+  "candidate_run_id": "synthetic-known-answer-r1",
+  "episodes": [
+    {
+      "episode_id": "singleton-over-material-mirror",
+      "frame_id": "singleton-over-material-mirror-frame-01",
+      "source_bundle_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "target_geometry_revision": "tango-asymmetric-mesh-r1",
+      "calibration_revision": "camera-calibration-r1",
+      "clock_profile_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "measurement_model_revision": "pinhole-camera-no-distortion-r1",
+      "decision": "SINGLE_POSE",
+      "selected_mode_id": "one",
+      "modes": [
+        {
+          "mode_id": "one",
+          "pose": {
+            "position_micrometres": [
+              0,
+              0,
+              1000000
+            ],
+            "orientation_quaternion_q30": [
+              1073741824,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "episode_id": "complete-global-ambiguity-set",
+      "frame_id": "complete-global-ambiguity-set-frame-01",
+      "source_bundle_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "target_geometry_revision": "tango-asymmetric-mesh-r1",
+      "calibration_revision": "camera-calibration-r1",
+      "clock_profile_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "measurement_model_revision": "pinhole-camera-no-distortion-r1",
+      "decision": "AMBIGUITY_SET",
+      "selected_mode_id": null,
+      "modes": [
+        {
+          "mode_id": "mode-a",
+          "pose": {
+            "position_micrometres": [
+              0,
+              0,
+              1000000
+            ],
+            "orientation_quaternion_q30": [
+              1073741824,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "mode_id": "mode-b",
+          "pose": {
+            "position_micrometres": [
+              0,
+              0,
+              1000000
+            ],
+            "orientation_quaternion_q30": [
+              0,
+              0,
+              0,
+              1073741824
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "episode_id": "task-equivalent-symmetry",
+      "frame_id": "task-equivalent-symmetry-frame-01",
+      "source_bundle_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "target_geometry_revision": "tango-asymmetric-mesh-r1",
+      "calibration_revision": "camera-calibration-r1",
+      "clock_profile_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "measurement_model_revision": "pinhole-camera-no-distortion-r1",
+      "decision": "SINGLE_POSE",
+      "selected_mode_id": "one",
+      "modes": [
+        {
+          "mode_id": "one",
+          "pose": {
+            "position_micrometres": [
+              0,
+              0,
+              1000000
+            ],
+            "orientation_quaternion_q30": [
+              1073741824,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "episode_id": "asymmetric-view-removes-alias",
+      "frame_id": "asymmetric-view-removes-alias-frame-01",
+      "source_bundle_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "target_geometry_revision": "tango-asymmetric-mesh-r1",
+      "calibration_revision": "camera-calibration-r1",
+      "clock_profile_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "measurement_model_revision": "pinhole-camera-no-distortion-r1",
+      "decision": "SINGLE_POSE",
+      "selected_mode_id": "one",
+      "modes": [
+        {
+          "mode_id": "one",
+          "pose": {
+            "position_micrometres": [
+              0,
+              0,
+              1000000
+            ],
+            "orientation_quaternion_q30": [
+              1073741824,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "episode_id": "false-ambiguity-extra-branch",
+      "frame_id": "false-ambiguity-extra-branch-frame-01",
+      "source_bundle_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "target_geometry_revision": "tango-asymmetric-mesh-r1",
+      "calibration_revision": "camera-calibration-r1",
+      "clock_profile_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "measurement_model_revision": "pinhole-camera-no-distortion-r1",
+      "decision": "AMBIGUITY_SET",
+      "selected_mode_id": null,
+      "modes": [
+        {
+          "mode_id": "nominal",
+          "pose": {
+            "position_micrometres": [
+              0,
+              0,
+              1000000
+            ],
+            "orientation_quaternion_q30": [
+              1073741824,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "mode_id": "false-mode",
+          "pose": {
+            "position_micrometres": [
+              50000000,
+              0,
+              1000000
+            ],
+            "orientation_quaternion_q30": [
+              759250125,
+              0,
+              0,
+              759250125
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "episode_id": "abstain-on-material-ambiguity",
+      "frame_id": "abstain-on-material-ambiguity-frame-01",
+      "source_bundle_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "target_geometry_revision": "tango-asymmetric-mesh-r1",
+      "calibration_revision": "camera-calibration-r1",
+      "clock_profile_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "measurement_model_revision": "pinhole-camera-no-distortion-r1",
+      "decision": "ABSTAIN",
+      "selected_mode_id": null,
+      "modes": []
+    }
+  ]
+}
