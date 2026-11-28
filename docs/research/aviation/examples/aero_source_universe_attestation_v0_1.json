@@ -122,6 +122,10 @@
     "owner_only_count": 0,
     "observer_only_count": 0,
     "receiver_first_seen_at_unix_ms": 496,
-    "receipt_sha256": "9999999999999999999999999999999999999999999999999999999999999999"
+    "receipt_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+    "query_commitment_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "projection_profile_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "exclusion_policy_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "page_manifest_sha256": "c9958582ebbc81e4920c872b578540013dbdf27ba33a5a666c3f677a6cc8617b"
   }
 }
