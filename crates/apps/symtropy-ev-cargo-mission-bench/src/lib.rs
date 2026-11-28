@@ -222,6 +222,7 @@ pub struct PayloadWorkReport {
     /// Capacity derived from GVM only; this does not prove axle/tyre/CG compliance.
     pub gvm_based_payload_capacity_g: Option<u64>,
     pub every_segment_within_gvm_payload_capacity: bool,
+    pub gvm_payload_status: Feasibility,
     pub evidence_tiers: Vec<EvidenceTier>,
 }
 
@@ -315,6 +316,7 @@ pub fn evaluate_json(raw: &str) -> Result<BenchmarkReport, String> {
 
     let resource_envelope_status = if mass.status == Feasibility::Feasible
         && energy.status == Feasibility::Feasible
+        && payload_work.gvm_payload_status == Feasibility::Feasible
     {
         Feasibility::Feasible
     } else {
@@ -690,6 +692,11 @@ fn evaluate_payload_work(
         maximum_segment_payload_g,
         gvm_based_payload_capacity_g,
         every_segment_within_gvm_payload_capacity,
+        gvm_payload_status: if every_segment_within_gvm_payload_capacity {
+            Feasibility::Feasible
+        } else {
+            Feasibility::Infeasible
+        },
         evidence_tiers,
     })
 }
@@ -777,15 +784,46 @@ mod tests {
 
     #[test]
     fn input_order_permutations_have_identical_digest_and_report() {
-        let mut value = fixture_value();
-        value["mass"]["loads"].as_array_mut().unwrap().reverse();
-        value["energy_channels"].as_array_mut().unwrap().reverse();
-        let permuted = serde_json::to_string(&value).unwrap();
         let first = evaluate_json(FIXTURE).unwrap();
-        let second = evaluate_json(&permuted).unwrap();
-        assert_eq!(first.input_sha256, second.input_sha256);
-        assert_eq!(first.report_sha256, second.report_sha256);
-        assert_eq!(first.mass.front_axle.numerator_g_mm, second.mass.front_axle.numerator_g_mm);
+        for shift in 0..100 {
+            let mut value = fixture_value();
+            value["mass"]["loads"].as_array_mut().unwrap().rotate_left(shift % 3);
+            value["energy_channels"].as_array_mut().unwrap().rotate_left(shift % 6);
+            value["route_segments"].as_array_mut().unwrap().rotate_left(shift % 3);
+            if shift % 2 == 1 {
+                value["mass"]["loads"].as_array_mut().unwrap().reverse();
+                value["energy_channels"].as_array_mut().unwrap().reverse();
+                value["route_segments"].as_array_mut().unwrap().reverse();
+            }
+            let permuted = serde_json::to_string(&value).unwrap();
+            let second = evaluate_json(&permuted).unwrap();
+            assert_eq!(first.input_sha256, second.input_sha256, "input permutation {shift}");
+            assert_eq!(first.report_sha256, second.report_sha256, "report permutation {shift}");
+        }
+    }
+
+    #[test]
+    fn route_payload_above_gvm_based_capacity_makes_envelope_infeasible() {
+        let mut value = fixture_value();
+        value["route_segments"][0]["cargo_payload_mass_g"] = serde_json::json!(750_001);
+        let input = serde_json::to_string(&value).unwrap();
+        let report = evaluate_json(&input).unwrap();
+        assert!(!report.payload_work.every_segment_within_gvm_payload_capacity);
+        assert_eq!(report.payload_work.gvm_payload_status, Feasibility::Infeasible);
+        assert_eq!(report.resource_envelope_status, Feasibility::Infeasible);
+    }
+
+    #[test]
+    fn zero_distance_and_duplicate_route_segments_are_rejected() {
+        let mut value = fixture_value();
+        value["route_segments"][0]["distance_m"] = serde_json::json!(0);
+        let input = serde_json::to_string(&value).unwrap();
+        assert!(evaluate_json(&input).unwrap_err().contains("distance_m must be positive"));
+
+        let mut value = fixture_value();
+        value["route_segments"][1]["segment_id"] = serde_json::json!("segment-001");
+        let input = serde_json::to_string(&value).unwrap();
+        assert!(evaluate_json(&input).unwrap_err().contains("duplicate route segment id"));
     }
 
     #[test]
@@ -835,7 +873,7 @@ mod tests {
         let input = serde_json::to_string(&value).unwrap();
         let report = evaluate_json(&input).unwrap();
         assert!(!report.mass.within_gvm);
-        assert_eq!(report.status, Feasibility::Infeasible);
+        assert_eq!(report.resource_envelope_status, Feasibility::Infeasible);
     }
 
     #[test]
