@@ -85,6 +85,12 @@
             }
           }
         ]
+      },
+      "independent_unit": {
+        "target_id": "tango-target",
+        "session_id": "session-adaptive-follow-up-after-uncertain",
+        "trajectory_id": "trajectory-adaptive-follow-up-after-uncertain",
+        "sensor_rig_id": "camera-rig-01"
       }
     },
     {
@@ -169,6 +175,12 @@
             }
           }
         ]
+      },
+      "independent_unit": {
+        "target_id": "tango-target",
+        "session_id": "session-root-only-stop-when-sufficient",
+        "trajectory_id": "trajectory-root-only-stop-when-sufficient",
+        "sensor_rig_id": "camera-rig-01"
       }
     },
     {
@@ -253,6 +265,12 @@
             }
           }
         ]
+      },
+      "independent_unit": {
+        "target_id": "tango-target",
+        "session_id": "session-deadline-miss-on-follow-up-path",
+        "trajectory_id": "trajectory-deadline-miss-on-follow-up-path",
+        "sensor_rig_id": "camera-rig-01"
       }
     },
     {
@@ -338,6 +356,12 @@
             }
           }
         ]
+      },
+      "independent_unit": {
+        "target_id": "tango-target",
+        "session_id": "session-shared-dependency-follow-up",
+        "trajectory_id": "trajectory-shared-dependency-follow-up",
+        "sensor_rig_id": "camera-rig-01"
       }
     },
     {
@@ -422,6 +446,12 @@
             }
           }
         ]
+      },
+      "independent_unit": {
+        "target_id": "tango-target",
+        "session_id": "session-suboptimal-terminal-action",
+        "trajectory_id": "trajectory-suboptimal-terminal-action",
+        "sensor_rig_id": "camera-rig-01"
       }
     }
   ]
