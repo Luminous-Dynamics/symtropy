@@ -369,6 +369,9 @@ pub fn bind_claim_defeater_resolutions_v0_1(
             compute_defeater_supporting_evidence_manifest_sha256_v0_1(
                 &receipt.supporting_evidence_refs,
             );
+        let support_manifest_matches = expected_support_sha
+            .as_ref()
+            .is_ok_and(|digest| digest == &receipt.supporting_evidence_manifest_sha256);
         let mut reasons = BTreeSet::new();
         if !valid_identifier(&receipt.reviewer_namespace)
             || !valid_identifier(&receipt.authority_holder_namespace)
@@ -385,8 +388,7 @@ pub fn bind_claim_defeater_resolutions_v0_1(
             || receipt.defeater_kind != *kind
             || receipt.statement_sha256 != *statement_sha
             || receipt.authority_role_ref != spec.acceptance_authority_role_ref
-            || expected_support_sha.as_deref()
-                != Ok(receipt.supporting_evidence_manifest_sha256.as_str())
+            || !support_manifest_matches
         {
             reasons.insert("CLAIM_DEFEATER_RECEIPT_SCOPE_OR_COMMITMENT_MISMATCH".to_owned());
         }
@@ -692,6 +694,38 @@ mod tests {
         receipts[0].authority_role_ref = "role:unrelated".to_owned();
         let result = evaluate_case(&receipts);
         assert_eq!(result.disposition, DefeaterBindingDispositionV0_1::Rejected);
+    }
+
+    #[test]
+    fn resolution_manifest_is_order_invariant_and_mutation_sensitive() {
+        let (_, spec, context, ..) = build_case();
+        let states = vec![DefeaterResolutionStateV0_1::AcceptedAsLimitation;
+            spec.assumptions.len() + spec.exclusions.len()];
+        let mut receipts = receipts_for_case(&spec, &context, &states);
+        let profile = derive_claim_obligation_profile_v0_1(
+            &spec,
+            RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
+        )
+        .profile
+        .expect("registered profile");
+        let semantic_sha = spec.compute_semantic_sha256().expect("semantic digest");
+        let context_sha = context.compute_sha256().expect("context digest");
+        let baseline = compute_claim_defeater_resolution_manifest_sha256_v0_1(
+            &spec.claim_id, &context_sha, &semantic_sha, &profile, &receipts,
+        )
+        .expect("resolution manifest");
+        receipts.reverse();
+        let permuted = compute_claim_defeater_resolution_manifest_sha256_v0_1(
+            &spec.claim_id, &context_sha, &semantic_sha, &profile, &receipts,
+        )
+        .expect("permuted resolution manifest");
+        assert_eq!(baseline, permuted);
+        receipts[0].rationale_sha256 = Some("9".repeat(64));
+        let changed = compute_claim_defeater_resolution_manifest_sha256_v0_1(
+            &spec.claim_id, &context_sha, &semantic_sha, &profile, &receipts,
+        )
+        .expect("changed resolution manifest");
+        assert_ne!(baseline, changed);
     }
 
     #[test]
