@@ -610,6 +610,43 @@ mod tests {
     }
 
     #[test]
+    fn frozen_dependency_adequacy_corpus_replays_all_seeded_fault_families() {
+        let source = include_str!("../fixtures/v0.1/dependency-adequacy-cases.json");
+        let corpus: AdequacyCorpus = serde_json::from_str(source).unwrap();
+        let evaluation = evaluate(&corpus).unwrap();
+
+        assert_eq!(evaluation.result, "pass");
+        assert_eq!(evaluation.summary.case_count, 7);
+        assert_eq!(evaluation.summary.graph_complete_cases, 2);
+        assert_eq!(evaluation.summary.missing_edge_cases, 1);
+        assert_eq!(evaluation.summary.common_mode_omission_cases, 1);
+        assert_eq!(evaluation.summary.dependency_model_inadequate_cases, 2);
+        assert_eq!(evaluation.summary.dependency_source_unavailable_cases, 1);
+        assert_eq!(evaluation.summary.missing_edges, 2);
+        assert_eq!(evaluation.summary.common_mode_missing_edges, 1);
+        assert_eq!(evaluation.summary.extra_composed_edges, 1);
+        assert_eq!(evaluation.summary.expected_result_mismatches, 0);
+        assert_eq!(evaluation.summary.authority_grants, 0);
+    }
+
+    #[test]
+    fn portable_dependency_adequacy_schema_is_strict_and_versioned() {
+        let schema: serde_json::Value = serde_json::from_str(include_str!(
+            "../schemas/dependency-adequacy-corpus-v0.1.schema.json"
+        ))
+        .unwrap();
+        assert_eq!(schema["properties"]["schema"]["const"], SCHEMA);
+        assert_eq!(
+            schema["properties"]["claim_ceiling"]["const"],
+            CLAIM_CEILING
+        );
+        assert_eq!(
+            schema["additionalProperties"],
+            serde_json::Value::Bool(false)
+        );
+    }
+
+    #[test]
     fn independently_derived_required_edges_accept_complete_graph() {
         let case = base_case("complete");
         let result = evaluate_case(&case);
