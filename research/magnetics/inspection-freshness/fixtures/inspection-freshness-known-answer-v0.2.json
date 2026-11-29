@@ -7,7 +7,10 @@
     "specimen_id": "motor-specimen-synthetic-001",
     "specimen_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
     "clock_domain_id": "synthetic-monotonic-sequence-01",
-    "component_ids": ["rotor", "magnet"],
+    "component_ids": [
+      "rotor",
+      "magnet"
+    ],
     "events": [
       {
         "event_type": "inspection",
@@ -18,7 +21,10 @@
         "method_id": "synthetic-inspection-method-v0",
         "observation_receipt_id": "observation-initial",
         "observation_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa12",
-        "component_ids": ["rotor", "magnet"]
+        "component_ids": [
+          "rotor",
+          "magnet"
+        ]
       },
       {
         "event_type": "operation_attempt",
@@ -32,12 +38,26 @@
         "operation_receipt_id": "receipt-remove-attempt-1",
         "operation_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa13",
         "effects": [
-          {"component_id": "rotor", "effect": "may_change"},
-          {"component_id": "magnet", "effect": "may_change"}
+          {
+            "component_id": "rotor",
+            "effect": "may_change"
+          },
+          {
+            "component_id": "magnet",
+            "effect": "may_change"
+          }
         ],
         "gate_bindings": [
-          {"component_id": "rotor", "inspection_receipt_id": "inspection-initial", "inspection_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa11"},
-          {"component_id": "magnet", "inspection_receipt_id": "inspection-initial", "inspection_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa11"}
+          {
+            "component_id": "rotor",
+            "inspection_receipt_id": "inspection-initial",
+            "inspection_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa11"
+          },
+          {
+            "component_id": "magnet",
+            "inspection_receipt_id": "inspection-initial",
+            "inspection_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa11"
+          }
         ]
       },
       {
@@ -49,7 +69,10 @@
         "method_id": "synthetic-inspection-method-v0",
         "observation_receipt_id": "observation-after-failed-attempt",
         "observation_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb22",
-        "component_ids": ["rotor", "magnet"]
+        "component_ids": [
+          "rotor",
+          "magnet"
+        ]
       },
       {
         "event_type": "operation_attempt",
@@ -63,12 +86,26 @@
         "operation_receipt_id": "receipt-remove-attempt-2",
         "operation_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb23",
         "effects": [
-          {"component_id": "rotor", "effect": "may_change"},
-          {"component_id": "magnet", "effect": "may_change"}
+          {
+            "component_id": "rotor",
+            "effect": "may_change"
+          },
+          {
+            "component_id": "magnet",
+            "effect": "may_change"
+          }
         ],
         "gate_bindings": [
-          {"component_id": "rotor", "inspection_receipt_id": "inspection-after-failed-attempt", "inspection_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb21"},
-          {"component_id": "magnet", "inspection_receipt_id": "inspection-after-failed-attempt", "inspection_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb21"}
+          {
+            "component_id": "rotor",
+            "inspection_receipt_id": "inspection-after-failed-attempt",
+            "inspection_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb21"
+          },
+          {
+            "component_id": "magnet",
+            "inspection_receipt_id": "inspection-after-failed-attempt",
+            "inspection_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb21"
+          }
         ]
       },
       {
@@ -80,7 +117,10 @@
         "method_id": "synthetic-inspection-method-v0",
         "observation_receipt_id": "observation-after-removal",
         "observation_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc32",
-        "component_ids": ["rotor", "magnet"]
+        "component_ids": [
+          "rotor",
+          "magnet"
+        ]
       },
       {
         "event_type": "operation_attempt",
@@ -94,10 +134,17 @@
         "operation_receipt_id": "receipt-liberate-attempt-1",
         "operation_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc33",
         "effects": [
-          {"component_id": "magnet", "effect": "may_change"}
+          {
+            "component_id": "magnet",
+            "effect": "may_change"
+          }
         ],
         "gate_bindings": [
-          {"component_id": "magnet", "inspection_receipt_id": "inspection-after-removal", "inspection_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc31"}
+          {
+            "component_id": "magnet",
+            "inspection_receipt_id": "inspection-after-removal",
+            "inspection_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc31"
+          }
         ]
       },
       {
@@ -109,7 +156,10 @@
         "method_id": "synthetic-inspection-method-v0",
         "observation_receipt_id": "observation-final",
         "observation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd42",
-        "component_ids": ["rotor", "magnet"]
+        "component_ids": [
+          "rotor",
+          "magnet"
+        ]
       },
       {
         "event_type": "component_outcome",
@@ -141,7 +191,7 @@
     "disposition": "qualified",
     "operation_attempts": 3,
     "failed_attempts": 1,
-    "reinspection_events": 4,
+    "reinspection_events": 3,
     "components_with_final_inspection": 2,
     "direct_reuse_accepted": 1,
     "recycling_feedstock_transferred": 1
