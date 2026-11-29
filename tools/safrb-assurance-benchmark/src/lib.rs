@@ -1326,7 +1326,8 @@ mod tests {
     fn duplicate_episode_receipt_is_not_silently_deduplicated() {
         let manifest = valid_manifest();
         let mut receipts = complete_assurance_cohort_receipts(&manifest);
-        receipts.push(receipts[0].clone());
+        let duplicate = receipts[0].clone();
+        receipts.push(duplicate);
         let issues = validate_cohort_episode_coverage(
             &manifest,
             BenchmarkAxis::Assurance,
@@ -1397,7 +1398,7 @@ mod tests {
         let mut receipts = assurance_receipts(&manifest, "root-positive-001", &digest('f'));
         receipts[3].final_candidate_output_sha256 = Some(digest('0'));
         let issues =
-            validate_matched_assurance_outputs("root-positive-001", &receipts).unwrap_err();
+            validate_matched_assurance_outputs("root-positive-001", 42, &receipts).unwrap_err();
         assert!(issues.iter().any(|item| {
             item.code == "candidate_replanned_in_fixed_output_assurance_arm"
         }));
