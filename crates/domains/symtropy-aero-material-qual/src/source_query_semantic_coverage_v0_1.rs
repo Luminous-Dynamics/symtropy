@@ -740,15 +740,21 @@ pub fn evaluate(input: &Input) -> Assessment {
 
     let catalogue_sha = catalogue_commitment_sha256(&input.catalogue);
     let manifest_sha = required_relation_manifest_sha256(&input.required_relations);
-    if catalogue_sha.as_ref().is_err_or(|value| value != &input.catalogue.catalogue_sha256)
+    let catalogue_commitment_mismatch = match catalogue_sha {
+        Ok(value) => value != input.catalogue.catalogue_sha256,
+        Err(_) => true,
+    };
+    let relation_manifest_commitment_mismatch = match manifest_sha {
+        Ok(value) => value != input.required_relations.manifest_sha256,
+        Err(_) => true,
+    };
+    if catalogue_commitment_mismatch
         || input.catalogue.source_system_ref != input.scope.source_system_ref
     {
         rejected = true;
         reasons.insert("SOURCE_CATALOGUE_COMMITMENT_MISMATCH".to_owned());
     }
-    if manifest_sha
-        .as_ref()
-        .is_err_or(|value| value != &input.required_relations.manifest_sha256)
+    if relation_manifest_commitment_mismatch
         || input.required_relations.catalogue_sha256 != input.catalogue.catalogue_sha256
         || input.required_relations.claim_id != input.scope.claim_id
         || input.required_relations.subject_ref != input.scope.subject_ref
@@ -835,7 +841,12 @@ pub fn evaluate(input: &Input) -> Assessment {
         );
         independence_unverified = !independence_reasons.is_empty();
         reasons.extend(independence_reasons);
-        independent_observer_verified = !independence_unverified && !semantic_gap;
+        independent_observer_verified = !independence_unverified
+            && !semantic_gap
+            && owner_result.rejected.is_empty()
+            && owner_result.unverified.is_empty()
+            && observer_result.rejected.is_empty()
+            && observer_result.unverified.is_empty();
     } else if input.independence_policy.require_observer {
         incomplete = true;
         reasons.insert("REQUIRED_INDEPENDENT_OBSERVER_MISSING".to_owned());
