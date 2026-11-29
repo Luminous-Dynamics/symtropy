@@ -201,6 +201,13 @@ def evaluate(fixture: dict[str, Any], spec: dict[str, Any]) -> tuple[str, set[st
     catalogue = fixture["source_catalogue"]
     policy = fixture["binding_policy"]
     semantic = claim_semantic_sha(spec)
+    expected_evidence_manifest = sha_json({
+        "schema": "AeroRequiredEvidenceManifestV1",
+        "canonicalization_profile": CANON,
+        "evidence_refs": sorted(spec["required_evidence_classes"]),
+    })
+    if context["required_evidence_manifest_sha256"] != expected_evidence_manifest:
+        return "REJECTED", {"RELATION_COMPILER_REQUIRED_EVIDENCE_MANIFEST_MISMATCH"}, None, []
     profile_digest = profile_sha()
     obligations = derive_obligations(spec)
     manifest_digest = obligation_manifest_sha(spec, semantic, profile_digest, obligations)
