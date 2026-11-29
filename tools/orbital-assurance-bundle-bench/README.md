@@ -160,3 +160,28 @@ node tools/orbital-assurance-bundle-bench/tests/dependency_invalidation_oracle.m
 This crate composes; it does not duplicate lifecycle/event semantics (#6485/#6516), campaign adequacy (#6542), one-shot mission reliability (#6553), constant-intensity statistics (#6593), trust roots/credentials/signatures/revocation (#6519), physical test safety and metrology (#6256/#6303), or the broader assurance-case/adversarial challenge patterns (#5647/#5721).
 
 A passing synthetic corpus establishes only that the reference evaluator classifies the declared graph structure and metadata as expected. It does not authenticate evidence, prove claims true, establish hazard completeness, qualify a mechanism, accept risk, establish flight readiness, or authorize operations.
+
+
+## Independent dependency-graph adequacy challenge v0.1
+
+The dependency-adequacy module is a distinct check from graph invalidation:
+
+- the invalidation evaluator asks which declared descendants become stale when a pinned node changes;
+- the adequacy evaluator asks whether the declared producer/consumer/composed edges include the dependencies required by a separately authored typed dependency grammar.
+
+Each independent requirement selects exactly one producer and one consumer by node kind, subject identity and exact scope digest. Missing endpoints produce SOURCE_UNAVAILABLE; ambiguous selectors or uncovered required decision roots produce MODEL_INADEQUATE. The resolved producer-to-consumer edges are then compared with the producer manifest, consumer manifest and composed graph.
+
+The evaluator distinguishes:
+- MISSING_DEPENDENCY_EDGE: the composed graph omitted an independently required edge that appears in at least one source declaration;
+- COMMON_MODE_DEPENDENCY_OMISSION: the independently required edge is absent from both source manifests and from the composed graph;
+- DEPENDENCY_SOURCE_UNAVAILABLE: an independently required typed endpoint is absent;
+- DEPENDENCY_MODEL_INADEQUATE: a selector is ambiguous or a required decision root is not covered by any independent rule;
+- GRAPH_COMPLETE_WITHIN_DECLARED_GRAMMAR: all required grammar edges are present in the composed graph; extra composed edges are reported separately as overdeclarations.
+
+The independent grammar rules are deliberately a separate input, pinned by their own digest. A self-consistent producer/consumer pair is not an oracle: tests plant omissions into both manifests and the composed graph while retaining the independently authored requirement. The expected outcome must detect that common-mode omission.
+
+This is a **bounded synthetic adequacy benchmark**, not proof of open-world completeness. A passing case means only that the composed graph covers the dependencies listed by the supplied independent grammar. It does not prove the grammar itself is exhaustive, that every real consumer/domain was included, or that the dependency inventory can never evolve. Open-world/scope completeness and independently falsifying omitted rule families remain separate research obligations under #7001/#7089.
+
+The module never grants authority. It also does not reimplement transitive invalidation; use the separate invalidation module for change propagation, and require its graph-adequacy prerequisite before any SAFRB selective-currentness claim.
+
+Portable schema: schemas/dependency-adequacy-corpus-v0.1.schema.json.
