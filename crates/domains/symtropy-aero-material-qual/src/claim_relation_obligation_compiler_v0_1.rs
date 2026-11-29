@@ -312,10 +312,7 @@ pub fn compile(input: &Input<'_>) -> Assessment {
                 derived.profile_sha256, derived.obligation_manifest_sha256, String::new(), String::new());
         }
     };
-    if catalogue_sha != input.source_catalogue.catalogue_sha256
-        || input.source_catalogue.source_system_ref != context.source_scope_manifest_sha256 /* checked below against policy and source */
-            && input.source_catalogue.source_system_ref.is_empty()
-    {
+    if catalogue_sha != input.source_catalogue.catalogue_sha256 {
         reasons.insert("RELATION_COMPILER_SOURCE_CATALOGUE_MISMATCH".to_owned());
     }
 
@@ -349,6 +346,9 @@ pub fn compile(input: &Input<'_>) -> Assessment {
     if policy.verification_status == VerificationStatus::Failed {
         reasons.insert("RELATION_COMPILER_POLICY_RECEIPT_FAILED".to_owned());
     }
+    if policy.verification_status == VerificationStatus::Unverified {
+        reasons.insert("RELATION_COMPILER_POLICY_RECEIPT_UNVERIFIED".to_owned());
+    }
     if policy.receiver_first_seen_at_unix_ms > context.as_known_at_unix_ms
         || !(policy.authority_effective_from_unix_ms <= context.as_known_at_unix_ms
             && context.as_known_at_unix_ms < policy.authority_effective_until_unix_ms)
@@ -362,8 +362,16 @@ pub fn compile(input: &Input<'_>) -> Assessment {
     let relation_index = input.source_catalogue.relation_definitions.iter()
         .map(|item| (item.relation_family_ref.as_str(), item))
         .collect::<BTreeMap<_, _>>();
+    if relation_index.len() != input.source_catalogue.relation_definitions.len() {
+        reasons.insert("RELATION_COMPILER_DUPLICATE_CATALOGUE_RELATION".to_owned());
+    }
     let allowed_exclusions = policy.allowed_exclusion_rule_refs.iter()
         .map(String::as_str).collect::<BTreeSet<_>>();
+    if allowed_exclusions.len() != policy.allowed_exclusion_rule_refs.len()
+        || policy.allowed_exclusion_rule_refs.iter().any(|value| !valid_id(value))
+    {
+        reasons.insert("RELATION_COMPILER_ALLOWED_EXCLUSION_POLICY_INVALID".to_owned());
+    }
     let mut pairs = BTreeSet::new();
     let mut rule_count_by_obligation = BTreeMap::<String, usize>::new();
     let mut required_relations = Vec::new();
@@ -427,7 +435,8 @@ pub fn compile(input: &Input<'_>) -> Assessment {
         || reason.contains("UNKNOWN_") || reason.contains("DUPLICATE") || reason.contains("INVALID")
         || reason.contains("FAILED") || reason.contains("SERIALIZATION"));
     let unverified = policy.verification_status == VerificationStatus::Unverified
-        || reasons.contains("RELATION_COMPILER_POLICY_NOT_VALID_AT_CUTOFF");
+        || reasons.contains("RELATION_COMPILER_POLICY_NOT_VALID_AT_CUTOFF")
+        || reasons.contains("RELATION_COMPILER_POLICY_RECEIPT_UNVERIFIED");
     let incomplete = !unmapped_mandatory.is_empty();
 
     let disposition = if rejected_codes {
@@ -453,7 +462,11 @@ pub fn compile(input: &Input<'_>) -> Assessment {
             catalogue_sha256: catalogue_sha.clone(),
             derived_from_obligation_manifest_sha256: derived.obligation_manifest_sha256.clone(),
             derivation_profile_sha256: policy_sha.clone(),
-            verification_status: policy.verification_status,
+            verification_status: if unverified {
+                VerificationStatus::Unverified
+            } else {
+                policy.verification_status
+            },
             receiver_first_seen_at_unix_ms: policy.receiver_first_seen_at_unix_ms,
             authority_effective_from_unix_ms: policy.authority_effective_from_unix_ms,
             authority_effective_until_unix_ms: policy.authority_effective_until_unix_ms,
@@ -591,7 +604,7 @@ mod tests {
 
     fn relation(id:&str, object:&str, subject:&str, configuration:&str, parent:Option<&str>)->super::super::source_query_semantic_coverage_v0_1::RelationDefinition {
         let (parent_relation_family_ref,parent_join_field_ref,relation_join_field_ref)=if let Some(p)=parent {
-            (Some(p.to_owned()),Some("field:claim:id".into()),Some(format!("field:{}:claim",id.split(':').last().unwrap())))
+            (Some(p.to_owned()),Some(format!("field:{}:id",p.split(':').last().unwrap())),Some(format!("field:{}:claim",id.split(':').last().unwrap())))
         } else {(None,None,None)};
         super::super::source_query_semantic_coverage_v0_1::RelationDefinition {
             relation_family_ref:id.into(),source_object_ref:object.into(),source_system_ref:"system:engineering-records".into(),
