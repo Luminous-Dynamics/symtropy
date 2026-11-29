@@ -390,7 +390,7 @@ fn evaluate_case(case: &AdequacyCase) -> CaseResult {
     };
 
     if edge_set_digest(
-        b"LUMINOUS-DEPENDENCY-ADEQUACY-PRODUCER-EDGES-V1\\0",
+        b"LUMINOUS-DEPENDENCY-ADEQUACY-PRODUCER-EDGES-V1\0",
         &case.graph_scope_sha256,
         &case.producer_manifest_edges,
     ) != case.producer_manifest_sha256
@@ -398,7 +398,7 @@ fn evaluate_case(case: &AdequacyCase) -> CaseResult {
         return invalid_case(case, "producer edge-manifest digest mismatch");
     }
     if edge_set_digest(
-        b"LUMINOUS-DEPENDENCY-ADEQUACY-CONSUMER-EDGES-V1\\0",
+        b"LUMINOUS-DEPENDENCY-ADEQUACY-CONSUMER-EDGES-V1\0",
         &case.graph_scope_sha256,
         &case.consumer_manifest_edges,
     ) != case.consumer_manifest_sha256
