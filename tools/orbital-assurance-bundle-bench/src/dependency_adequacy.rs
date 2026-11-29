@@ -391,6 +391,10 @@ fn evaluate_case(case: &AdequacyCase) -> CaseResult {
         common_mode_edges.iter().map(edge_digest).collect::<Vec<_>>();
     let extra_composed_edge_ids = extra_edges.iter().map(edge_digest).collect::<Vec<_>>();
 
+    ambiguous_requirement_ids.sort();
+    unavailable_requirement_ids.sort();
+    uncovered_required_root_node_ids.sort();
+
     let status = if !ambiguous_requirement_ids.is_empty()
         || !uncovered_required_root_node_ids.is_empty()
     {
