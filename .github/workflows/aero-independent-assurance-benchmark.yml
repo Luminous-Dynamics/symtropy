@@ -11,6 +11,7 @@ on:
       - research/aero-robust-evsi-v0.1
       - research/aero-assurance-delta-v0.1
       - research/aero-source-universe-attestation-v0.1
+      - research/aero-source-query-coverage-v0.1
       - research/aero-tool-assurance-v0.1
     paths:
       - .github/workflows/aero-independent-assurance-benchmark.yml
@@ -53,6 +54,8 @@ jobs:
         run: python tools/aero/validate_assurance_delta_impact.py
       - name: Validate source-universe closure fixture and independent oracle
         run: python tools/aero/validate_source_universe_attestation.py
+      - name: Validate query semantic coverage and independent oracle
+        run: python tools/aero/validate_source_query_semantic_coverage.py
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
         with:

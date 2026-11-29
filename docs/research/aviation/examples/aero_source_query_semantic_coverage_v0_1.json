@@ -1,0 +1,359 @@
+{
+  "schema": "AeroSourceQuerySemanticCoverageV0_1",
+  "scope": {
+    "claim_id": "claim:wing-strength",
+    "subject_ref": "part:wing",
+    "configuration_ref": "configuration:r17",
+    "window_start_unix_ms": 100,
+    "window_end_unix_ms": 150,
+    "as_known_at_unix_ms": 100,
+    "source_system_ref": "system:materials"
+  },
+  "catalogue": {
+    "catalogue_ref": "catalogue:materials",
+    "source_system_ref": "system:materials",
+    "version_ref": "version:1",
+    "relation_definitions": [
+      {
+        "relation_family_ref": "relation:assembly",
+        "source_object_ref": "object:assembly",
+        "source_system_ref": "system:materials",
+        "subject_field_ref": "field:assembly:part",
+        "configuration_field_ref": "field:assembly:config",
+        "effective_from_field_ref": "field:assembly:from",
+        "effective_until_field_ref": "field:assembly:until",
+        "required_projection_field_refs": [
+          "field:assembly:config",
+          "field:assembly:from",
+          "field:assembly:id",
+          "field:assembly:part",
+          "field:assembly:until"
+        ],
+        "parent_relation_family_ref": null,
+        "parent_join_field_ref": null,
+        "relation_join_field_ref": null
+      },
+      {
+        "relation_family_ref": "relation:material-lot",
+        "source_object_ref": "object:material-lot",
+        "source_system_ref": "system:materials",
+        "subject_field_ref": "field:lot:assembly",
+        "configuration_field_ref": "field:lot:config",
+        "effective_from_field_ref": "field:lot:from",
+        "effective_until_field_ref": "field:lot:until",
+        "required_projection_field_refs": [
+          "field:lot:assembly",
+          "field:lot:config",
+          "field:lot:from",
+          "field:lot:id",
+          "field:lot:until"
+        ],
+        "parent_relation_family_ref": "relation:assembly",
+        "parent_join_field_ref": "field:assembly:id",
+        "relation_join_field_ref": "field:lot:assembly"
+      }
+    ],
+    "catalogue_sha256": "9e7fa9f34d485af749cc0bb79d3ae057f2534ac010b34f51e6c55644ca81f99c"
+  },
+  "required_relations": {
+    "manifest_ref": "manifest:wing-relations",
+    "claim_id": "claim:wing-strength",
+    "subject_ref": "part:wing",
+    "configuration_ref": "configuration:r17",
+    "window_start_unix_ms": 100,
+    "window_end_unix_ms": 150,
+    "source_system_ref": "system:materials",
+    "catalogue_sha256": "9e7fa9f34d485af749cc0bb79d3ae057f2534ac010b34f51e6c55644ca81f99c",
+    "derived_from_obligation_manifest_sha256": "6a2e7bdb6e61f6e98dd45bef8dd8de7bcd649b30818a7426d105a59d79ed3983",
+    "derivation_profile_sha256": "0e4ec56f3214cac127bb53e4842c734ccee97051cef9b9db6977b6c735de289e",
+    "verification_status": "VERIFIED",
+    "receiver_first_seen_at_unix_ms": 95,
+    "authority_effective_from_unix_ms": 80,
+    "authority_effective_until_unix_ms": 200,
+    "obligations": [
+      {
+        "obligation_id": "obligation:assembly",
+        "relation_family_ref": "relation:assembly",
+        "mandatory": true,
+        "required_projection_field_refs": [],
+        "allowed_exclusion_rule_refs": []
+      },
+      {
+        "obligation_id": "obligation:material-lot",
+        "relation_family_ref": "relation:material-lot",
+        "mandatory": true,
+        "required_projection_field_refs": [
+          "field:lot:grade"
+        ],
+        "allowed_exclusion_rule_refs": []
+      }
+    ],
+    "manifest_sha256": "87a96c74f10985e6de68ace223395e1de6e8a7695d97444615c25c46f3c482c6"
+  },
+  "owner_query": {
+    "path_ref": "path:owner",
+    "query_semantics": {
+      "scans": [
+        {
+          "relation_family_ref": "relation:assembly",
+          "source_object_ref": "object:assembly",
+          "alias": "assembly",
+          "projected_field_refs": [
+            "field:assembly:config",
+            "field:assembly:from",
+            "field:assembly:id",
+            "field:assembly:part",
+            "field:assembly:until"
+          ],
+          "predicates": [
+            {
+              "kind": "SUBJECT_SCOPE",
+              "field_ref": "field:assembly:part",
+              "operator": "EQUAL",
+              "operand_ref": "part:wing",
+              "approved_rule_ref": null
+            },
+            {
+              "kind": "CONFIGURATION_SCOPE",
+              "field_ref": "field:assembly:config",
+              "operator": "EQUAL",
+              "operand_ref": "configuration:r17",
+              "approved_rule_ref": null
+            },
+            {
+              "kind": "EFFECTIVE_START_BEFORE_WINDOW_END",
+              "field_ref": "field:assembly:from",
+              "operator": "LESS_THAN",
+              "operand_ref": "decision-window:end",
+              "approved_rule_ref": null
+            },
+            {
+              "kind": "EFFECTIVE_END_AFTER_WINDOW_START",
+              "field_ref": "field:assembly:until",
+              "operator": "GREATER_THAN",
+              "operand_ref": "decision-window:start",
+              "approved_rule_ref": null
+            }
+          ]
+        },
+        {
+          "relation_family_ref": "relation:material-lot",
+          "source_object_ref": "object:material-lot",
+          "alias": "lot",
+          "projected_field_refs": [
+            "field:lot:assembly",
+            "field:lot:config",
+            "field:lot:from",
+            "field:lot:grade",
+            "field:lot:id",
+            "field:lot:until"
+          ],
+          "predicates": [
+            {
+              "kind": "SUBJECT_SCOPE",
+              "field_ref": "field:lot:assembly",
+              "operator": "EQUAL",
+              "operand_ref": "part:wing",
+              "approved_rule_ref": null
+            },
+            {
+              "kind": "CONFIGURATION_SCOPE",
+              "field_ref": "field:lot:config",
+              "operator": "EQUAL",
+              "operand_ref": "configuration:r17",
+              "approved_rule_ref": null
+            },
+            {
+              "kind": "EFFECTIVE_START_BEFORE_WINDOW_END",
+              "field_ref": "field:lot:from",
+              "operator": "LESS_THAN",
+              "operand_ref": "decision-window:end",
+              "approved_rule_ref": null
+            },
+            {
+              "kind": "EFFECTIVE_END_AFTER_WINDOW_START",
+              "field_ref": "field:lot:until",
+              "operator": "GREATER_THAN",
+              "operand_ref": "decision-window:start",
+              "approved_rule_ref": null
+            }
+          ]
+        }
+      ],
+      "joins": [
+        {
+          "parent_relation_family_ref": "relation:assembly",
+          "relation_family_ref": "relation:material-lot",
+          "parent_field_ref": "field:assembly:id",
+          "relation_field_ref": "field:lot:assembly",
+          "preservation": "PRESERVE_RELATION"
+        }
+      ]
+    },
+    "semantic_commitment_sha256": "0917b70e48016e5d388a4ecaf4c4be54c27661b6e72ed153fbe266fdc7a4c70e",
+    "provenance": {
+      "verification_status": "VERIFIED",
+      "authority_namespace": "owner:materials",
+      "receiver_first_seen_at_unix_ms": 95,
+      "authority_effective_from_unix_ms": 80,
+      "authority_effective_until_unix_ms": 200,
+      "adapter_build_sha256": "5c50c9cb746d7b349797b5094625d9aa84e4cdce6629515e1cc289e8d467c441",
+      "query_compiler_sha256": "88ade309e59dfb4ca182345b77d7a3866e14ec5a950ab9d174241cbda5280783",
+      "execution_domain_ref": "domain:owner",
+      "control_plane_ref": "control:owner",
+      "etl_pipeline_ref": "etl:owner",
+      "database_view_ref": "view:owner",
+      "replica_ref": "replica:owner",
+      "access_policy_ref": "access:owner",
+      "lineage_dependency_refs": [
+        "catalogue:materials-v1",
+        "adapter:owner-adapter-v1",
+        "compiler:owner-query-v1",
+        "etl:etl:owner",
+        "view:view:owner",
+        "replica:replica:owner",
+        "access:access:owner"
+      ]
+    }
+  },
+  "observer_query": {
+    "path_ref": "path:observer",
+    "query_semantics": {
+      "scans": [
+        {
+          "relation_family_ref": "relation:assembly",
+          "source_object_ref": "object:assembly",
+          "alias": "assembly",
+          "projected_field_refs": [
+            "field:assembly:config",
+            "field:assembly:from",
+            "field:assembly:id",
+            "field:assembly:part",
+            "field:assembly:until"
+          ],
+          "predicates": [
+            {
+              "kind": "SUBJECT_SCOPE",
+              "field_ref": "field:assembly:part",
+              "operator": "EQUAL",
+              "operand_ref": "part:wing",
+              "approved_rule_ref": null
+            },
+            {
+              "kind": "CONFIGURATION_SCOPE",
+              "field_ref": "field:assembly:config",
+              "operator": "EQUAL",
+              "operand_ref": "configuration:r17",
+              "approved_rule_ref": null
+            },
+            {
+              "kind": "EFFECTIVE_START_BEFORE_WINDOW_END",
+              "field_ref": "field:assembly:from",
+              "operator": "LESS_THAN",
+              "operand_ref": "decision-window:end",
+              "approved_rule_ref": null
+            },
+            {
+              "kind": "EFFECTIVE_END_AFTER_WINDOW_START",
+              "field_ref": "field:assembly:until",
+              "operator": "GREATER_THAN",
+              "operand_ref": "decision-window:start",
+              "approved_rule_ref": null
+            }
+          ]
+        },
+        {
+          "relation_family_ref": "relation:material-lot",
+          "source_object_ref": "object:material-lot",
+          "alias": "lot",
+          "projected_field_refs": [
+            "field:lot:assembly",
+            "field:lot:config",
+            "field:lot:from",
+            "field:lot:grade",
+            "field:lot:id",
+            "field:lot:until"
+          ],
+          "predicates": [
+            {
+              "kind": "SUBJECT_SCOPE",
+              "field_ref": "field:lot:assembly",
+              "operator": "EQUAL",
+              "operand_ref": "part:wing",
+              "approved_rule_ref": null
+            },
+            {
+              "kind": "CONFIGURATION_SCOPE",
+              "field_ref": "field:lot:config",
+              "operator": "EQUAL",
+              "operand_ref": "configuration:r17",
+              "approved_rule_ref": null
+            },
+            {
+              "kind": "EFFECTIVE_START_BEFORE_WINDOW_END",
+              "field_ref": "field:lot:from",
+              "operator": "LESS_THAN",
+              "operand_ref": "decision-window:end",
+              "approved_rule_ref": null
+            },
+            {
+              "kind": "EFFECTIVE_END_AFTER_WINDOW_START",
+              "field_ref": "field:lot:until",
+              "operator": "GREATER_THAN",
+              "operand_ref": "decision-window:start",
+              "approved_rule_ref": null
+            }
+          ]
+        }
+      ],
+      "joins": [
+        {
+          "parent_relation_family_ref": "relation:assembly",
+          "relation_family_ref": "relation:material-lot",
+          "parent_field_ref": "field:assembly:id",
+          "relation_field_ref": "field:lot:assembly",
+          "preservation": "PRESERVE_RELATION"
+        }
+      ]
+    },
+    "semantic_commitment_sha256": "0917b70e48016e5d388a4ecaf4c4be54c27661b6e72ed153fbe266fdc7a4c70e",
+    "provenance": {
+      "verification_status": "VERIFIED",
+      "authority_namespace": "observer:audit",
+      "receiver_first_seen_at_unix_ms": 95,
+      "authority_effective_from_unix_ms": 80,
+      "authority_effective_until_unix_ms": 200,
+      "adapter_build_sha256": "fc19bb3b4c18ae7612ac338e425617b7dca8ff01053611a9c78fa0ea65e1ce85",
+      "query_compiler_sha256": "4730dcddc7bd974d6e13facb460ac7595395ec3ef35b14bf436839fc5b6b93c1",
+      "execution_domain_ref": "domain:observer",
+      "control_plane_ref": "control:observer",
+      "etl_pipeline_ref": "etl:observer",
+      "database_view_ref": "view:observer",
+      "replica_ref": "replica:observer",
+      "access_policy_ref": "access:observer",
+      "lineage_dependency_refs": [
+        "catalogue:materials-v1",
+        "adapter:observer-adapter-v1",
+        "compiler:observer-query-v1",
+        "etl:etl:observer",
+        "view:view:observer",
+        "replica:replica:observer",
+        "access:access:observer"
+      ]
+    }
+  },
+  "independence_policy": {
+    "require_observer": true,
+    "require_distinct_adapter_build": true,
+    "require_distinct_query_compiler": true,
+    "require_distinct_execution_domain": true,
+    "require_distinct_control_plane": true,
+    "require_distinct_etl_pipeline": true,
+    "require_distinct_database_view": true,
+    "require_distinct_replica": true,
+    "require_distinct_access_policy": true,
+    "allowed_shared_dependency_refs": [
+      "catalogue:materials-v1"
+    ]
+  }
+}

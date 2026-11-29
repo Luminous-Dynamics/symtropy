@@ -1,0 +1,635 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/schemas/aero_source_query_semantic_coverage_v0_1.schema.json",
+  "title": "AERO Source Query Semantic Coverage v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "scope",
+    "catalogue",
+    "required_relations",
+    "owner_query",
+    "observer_query",
+    "independence_policy"
+  ],
+  "properties": {
+    "schema": {
+      "const": "AeroSourceQuerySemanticCoverageV0_1"
+    },
+    "scope": {
+      "$ref": "#/$defs/claimScope"
+    },
+    "catalogue": {
+      "$ref": "#/$defs/catalogue"
+    },
+    "required_relations": {
+      "$ref": "#/$defs/requiredManifest"
+    },
+    "owner_query": {
+      "$ref": "#/$defs/queryPath"
+    },
+    "observer_query": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/queryPath"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "independence_policy": {
+      "$ref": "#/$defs/independencePolicy"
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[!-~]+$"
+    },
+    "sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "status": {
+      "enum": [
+        "VERIFIED",
+        "UNVERIFIED",
+        "FAILED"
+      ]
+    },
+    "claimScope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claim_id",
+        "subject_ref",
+        "configuration_ref",
+        "window_start_unix_ms",
+        "window_end_unix_ms",
+        "as_known_at_unix_ms",
+        "source_system_ref"
+      ],
+      "properties": {
+        "claim_id": {
+          "$ref": "#/$defs/id"
+        },
+        "subject_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "configuration_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "window_start_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "window_end_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "as_known_at_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source_system_ref": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "relationDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "relation_family_ref",
+        "source_object_ref",
+        "source_system_ref",
+        "subject_field_ref",
+        "configuration_field_ref",
+        "effective_from_field_ref",
+        "effective_until_field_ref",
+        "required_projection_field_refs",
+        "parent_relation_family_ref",
+        "parent_join_field_ref",
+        "relation_join_field_ref"
+      ],
+      "properties": {
+        "relation_family_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "source_object_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "source_system_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "subject_field_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "configuration_field_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "effective_from_field_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "effective_until_field_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "required_projection_field_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "parent_relation_family_ref": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "parent_join_field_ref": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "relation_join_field_ref": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "catalogue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "catalogue_ref",
+        "source_system_ref",
+        "version_ref",
+        "relation_definitions",
+        "catalogue_sha256"
+      ],
+      "properties": {
+        "catalogue_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "source_system_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "version_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "relation_definitions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/relationDefinition"
+          }
+        },
+        "catalogue_sha256": {
+          "$ref": "#/$defs/sha"
+        }
+      }
+    },
+    "relationObligation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "obligation_id",
+        "relation_family_ref",
+        "mandatory",
+        "required_projection_field_refs",
+        "allowed_exclusion_rule_refs"
+      ],
+      "properties": {
+        "obligation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "relation_family_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "mandatory": {
+          "type": "boolean"
+        },
+        "required_projection_field_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "allowed_exclusion_rule_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "requiredManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manifest_ref",
+        "claim_id",
+        "subject_ref",
+        "configuration_ref",
+        "window_start_unix_ms",
+        "window_end_unix_ms",
+        "source_system_ref",
+        "catalogue_sha256",
+        "derived_from_obligation_manifest_sha256",
+        "derivation_profile_sha256",
+        "verification_status",
+        "receiver_first_seen_at_unix_ms",
+        "authority_effective_from_unix_ms",
+        "authority_effective_until_unix_ms",
+        "obligations",
+        "manifest_sha256"
+      ],
+      "properties": {
+        "manifest_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "claim_id": {
+          "$ref": "#/$defs/id"
+        },
+        "subject_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "configuration_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "window_start_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "window_end_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source_system_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "catalogue_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "derived_from_obligation_manifest_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "derivation_profile_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "verification_status": {
+          "$ref": "#/$defs/status"
+        },
+        "receiver_first_seen_at_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "authority_effective_from_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "authority_effective_until_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "obligations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/relationObligation"
+          }
+        },
+        "manifest_sha256": {
+          "$ref": "#/$defs/sha"
+        }
+      }
+    },
+    "predicate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "field_ref",
+        "operator",
+        "operand_ref",
+        "approved_rule_ref"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "SUBJECT_SCOPE",
+            "CONFIGURATION_SCOPE",
+            "EFFECTIVE_START_BEFORE_WINDOW_END",
+            "EFFECTIVE_END_AFTER_WINDOW_START",
+            "APPROVED_EXCLUSION",
+            "UNREVIEWED_FILTER"
+          ]
+        },
+        "field_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "operator": {
+          "enum": [
+            "EQUAL",
+            "LESS_THAN",
+            "GREATER_THAN"
+          ]
+        },
+        "operand_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "approved_rule_ref": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "relationScan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "relation_family_ref",
+        "source_object_ref",
+        "alias",
+        "projected_field_refs",
+        "predicates"
+      ],
+      "properties": {
+        "relation_family_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "source_object_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "alias": {
+          "$ref": "#/$defs/id"
+        },
+        "projected_field_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "predicates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/predicate"
+          }
+        }
+      }
+    },
+    "relationJoin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "parent_relation_family_ref",
+        "relation_family_ref",
+        "parent_field_ref",
+        "relation_field_ref",
+        "preservation"
+      ],
+      "properties": {
+        "parent_relation_family_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "relation_family_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "parent_field_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "relation_field_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "preservation": {
+          "enum": [
+            "PRESERVE_RELATION",
+            "PRESERVE_BOTH",
+            "INNER",
+            "FILTER_RELATION",
+            "UNKNOWN"
+          ]
+        }
+      }
+    },
+    "querySemantics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scans",
+        "joins"
+      ],
+      "properties": {
+        "scans": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/relationScan"
+          }
+        },
+        "joins": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relationJoin"
+          }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verification_status",
+        "authority_namespace",
+        "receiver_first_seen_at_unix_ms",
+        "authority_effective_from_unix_ms",
+        "authority_effective_until_unix_ms",
+        "adapter_build_sha256",
+        "query_compiler_sha256",
+        "execution_domain_ref",
+        "control_plane_ref",
+        "etl_pipeline_ref",
+        "database_view_ref",
+        "replica_ref",
+        "access_policy_ref",
+        "lineage_dependency_refs"
+      ],
+      "properties": {
+        "verification_status": {
+          "$ref": "#/$defs/status"
+        },
+        "authority_namespace": {
+          "$ref": "#/$defs/id"
+        },
+        "receiver_first_seen_at_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "authority_effective_from_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "authority_effective_until_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "adapter_build_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "query_compiler_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "execution_domain_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "control_plane_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "etl_pipeline_ref": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "database_view_ref": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "replica_ref": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "access_policy_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "lineage_dependency_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "queryPath": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path_ref",
+        "query_semantics",
+        "semantic_commitment_sha256",
+        "provenance"
+      ],
+      "properties": {
+        "path_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "query_semantics": {
+          "$ref": "#/$defs/querySemantics"
+        },
+        "semantic_commitment_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        }
+      }
+    },
+    "independencePolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "require_observer",
+        "require_distinct_adapter_build",
+        "require_distinct_query_compiler",
+        "require_distinct_execution_domain",
+        "require_distinct_control_plane",
+        "require_distinct_etl_pipeline",
+        "require_distinct_database_view",
+        "require_distinct_replica",
+        "require_distinct_access_policy",
+        "allowed_shared_dependency_refs"
+      ],
+      "properties": {
+        "require_observer": {
+          "type": "boolean"
+        },
+        "require_distinct_adapter_build": {
+          "type": "boolean"
+        },
+        "require_distinct_query_compiler": {
+          "type": "boolean"
+        },
+        "require_distinct_execution_domain": {
+          "type": "boolean"
+        },
+        "require_distinct_control_plane": {
+          "type": "boolean"
+        },
+        "require_distinct_etl_pipeline": {
+          "type": "boolean"
+        },
+        "require_distinct_database_view": {
+          "type": "boolean"
+        },
+        "require_distinct_replica": {
+          "type": "boolean"
+        },
+        "require_distinct_access_policy": {
+          "type": "boolean"
+        },
+        "allowed_shared_dependency_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        }
+      }
+    }
+  }
+}
