@@ -335,9 +335,7 @@ pub fn evaluate(spec: &BenchmarkSpec, trials: &[Trial]) -> Vec<Evaluation> {
         for family in &spec.required_baseline_families {
             let matching: Vec<&Trial> = trials
                 .iter()
-                .filter(|trial| {
-                    trial.role == Role::RequiredBaseline && trial.family == *family
-                })
+                .filter(|trial| trial.role == Role::RequiredBaseline && trial.family == *family)
                 .collect();
 
             if matching.is_empty() {
@@ -375,12 +373,8 @@ pub fn evaluate(spec: &BenchmarkSpec, trials: &[Trial]) -> Vec<Evaluation> {
                     continue;
                 }
 
-                let comparison = compare_metrics(
-                    spec,
-                    &candidate_intervals,
-                    &intervals,
-                    &mut blockers,
-                );
+                let comparison =
+                    compare_metrics(spec, &candidate_intervals, &intervals, &mut blockers);
                 baseline_comparisons.push(BaselineComparison {
                     baseline_id: baseline.architecture_id.clone(),
                     all_mandatory_metrics_non_inferior: comparison.non_inferior,
@@ -518,9 +512,9 @@ fn validate_spec(spec: &BenchmarkSpec) -> Vec<Blocker> {
             MetricClass::MandatoryFunction => {
                 mandatory_count += 1;
                 if metric.source != MetricSource::Observation
-                    || metric.non_inferiority_margin.is_none_or(|margin| {
-                        !margin.is_finite() || margin < 0.0
-                    })
+                    || metric
+                        .non_inferiority_margin
+                        .is_none_or(|margin| !margin.is_finite() || margin < 0.0)
                     || (metric.hard_min.is_none() && metric.hard_max.is_none())
                 {
                     blockers.push(Blocker::InvalidBenchmarkSpec);
@@ -701,10 +695,7 @@ fn expected_evidence_class(metric_id: &str) -> EvidenceClass {
     }
 }
 
-fn validate_disassembly(
-    trial: &Trial,
-    blockers: &mut Vec<Blocker>,
-) -> BTreeMap<String, Interval> {
+fn validate_disassembly(trial: &Trial, blockers: &mut Vec<Blocker>) -> BTreeMap<String, Interval> {
     let evidence = &trial.disassembly;
     let identity_valid = evidence.component_id == trial.component_id
         && evidence.specimen_id == trial.acceptance.specimen_id
@@ -869,13 +860,11 @@ fn validate_recovery(
             .clamp(0.0, 1.0),
     };
     let remanufactured_fraction = Interval {
-        lower: ((receipt.remanufactured_accepted_mass_kg
-            - receipt.remanufactured_uncertainty_kg)
+        lower: ((receipt.remanufactured_accepted_mass_kg - receipt.remanufactured_uncertainty_kg)
             .max(0.0)
             / input_upper)
             .clamp(0.0, 1.0),
-        upper: ((receipt.remanufactured_accepted_mass_kg
-            + receipt.remanufactured_uncertainty_kg)
+        upper: ((receipt.remanufactured_accepted_mass_kg + receipt.remanufactured_uncertainty_kg)
             / input_lower)
             .clamp(0.0, 1.0),
     };
@@ -928,10 +917,7 @@ struct HardStatus {
     unresolved: bool,
 }
 
-fn hard_limit_status(
-    intervals: &BTreeMap<String, Interval>,
-    metrics: &[MetricSpec],
-) -> HardStatus {
+fn hard_limit_status(intervals: &BTreeMap<String, Interval>, metrics: &[MetricSpec]) -> HardStatus {
     let mut blockers = Vec::new();
     let mut unresolved = false;
     for metric in metrics
@@ -973,9 +959,10 @@ fn compare_metrics(
     let mut non_inferior = true;
     let mut robust_benefits = Vec::new();
     for metric in &spec.metrics {
-        let (Some(candidate_interval), Some(baseline_interval)) =
-            (candidate.get(&metric_id(metric)), baseline.get(&metric_id(metric)))
-        else {
+        let (Some(candidate_interval), Some(baseline_interval)) = (
+            candidate.get(&metric_id(metric)),
+            baseline.get(&metric_id(metric)),
+        ) else {
             blockers.push(Blocker::MissingObservation);
             non_inferior = false;
             continue;
@@ -1022,9 +1009,7 @@ fn metric_id(metric: &MetricSpec) -> String {
         MetricSource::RemanufacturedAcceptedFraction => {
             "accepted_remanufacture_fraction".to_string()
         }
-        MetricSource::RecyclingFeedstockFraction => {
-            "recycling_feedstock_fraction".to_string()
-        }
+        MetricSource::RecyclingFeedstockFraction => "recycling_feedstock_fraction".to_string(),
     }
 }
 
@@ -1260,33 +1245,77 @@ mod tests {
         let build_id = format!("BUILD-{id}");
         let lot_id = format!("LOT-{id}");
         let metrics = [
-            ("post_service_torque_nm", "Nm", values[0], 0.2, 'a', EvidenceClass::PhysicalMeasurement),
-            ("lifetime_energy_weighted_efficiency", "fraction", values[1], 0.001, 'b', EvidenceClass::PhysicalMeasurement),
-            ("demagnetization_margin", "ratio", values[2], 0.02, 'c', EvidenceClass::PhysicalMeasurement),
-            ("magnet_retention_margin", "ratio", values[3], 0.02, 'd', EvidenceClass::PhysicalMeasurement),
-            ("service_cycle_survival", "cycles", values[4], 0.5, 'e', EvidenceClass::PhysicalMeasurement),
-            ("lifetime_cost_per_kwh", "USD/kWh", values[5], 0.00005, 'f', EvidenceClass::AuditedCostRecord),
+            (
+                "post_service_torque_nm",
+                "Nm",
+                values[0],
+                0.2,
+                'a',
+                EvidenceClass::PhysicalMeasurement,
+            ),
+            (
+                "lifetime_energy_weighted_efficiency",
+                "fraction",
+                values[1],
+                0.001,
+                'b',
+                EvidenceClass::PhysicalMeasurement,
+            ),
+            (
+                "demagnetization_margin",
+                "ratio",
+                values[2],
+                0.02,
+                'c',
+                EvidenceClass::PhysicalMeasurement,
+            ),
+            (
+                "magnet_retention_margin",
+                "ratio",
+                values[3],
+                0.02,
+                'd',
+                EvidenceClass::PhysicalMeasurement,
+            ),
+            (
+                "service_cycle_survival",
+                "cycles",
+                values[4],
+                0.5,
+                'e',
+                EvidenceClass::PhysicalMeasurement,
+            ),
+            (
+                "lifetime_cost_per_kwh",
+                "USD/kWh",
+                values[5],
+                0.00005,
+                'f',
+                EvidenceClass::AuditedCostRecord,
+            ),
         ];
         let observations: Vec<Observation> = metrics
             .into_iter()
-            .map(|(metric_id, unit, value, uncertainty_radius, suffix, evidence_class)| {
-                Observation {
-                    metric_id: metric_id.to_string(),
-                    component_id: component_id.clone(),
-                    specimen_id: specimen_id.clone(),
-                    build_id: build_id.clone(),
-                    material_lot_id: lot_id.clone(),
-                    unit: unit.to_string(),
-                    value,
-                    uncertainty_radius,
-                    evidence_id: format!("OBS-{id}-{metric_id}"),
-                    evidence_digest: digest(suffix),
-                    evidence_class,
-                    method_id: format!("METHOD-{metric_id}"),
-                    calibration_digest: digest('9'),
-                    uncertainty_digest: digest('0'),
-                }
-            })
+            .map(
+                |(metric_id, unit, value, uncertainty_radius, suffix, evidence_class)| {
+                    Observation {
+                        metric_id: metric_id.to_string(),
+                        component_id: component_id.clone(),
+                        specimen_id: specimen_id.clone(),
+                        build_id: build_id.clone(),
+                        material_lot_id: lot_id.clone(),
+                        unit: unit.to_string(),
+                        value,
+                        uncertainty_radius,
+                        evidence_id: format!("OBS-{id}-{metric_id}"),
+                        evidence_digest: digest(suffix),
+                        evidence_class,
+                        method_id: format!("METHOD-{metric_id}"),
+                        calibration_digest: digest('9'),
+                        uncertainty_digest: digest('0'),
+                    }
+                },
+            )
             .collect();
 
         let disassembly = DisassemblyEvidence {
@@ -1335,10 +1364,12 @@ mod tests {
                 evidence_digest: digest('a'),
                 output_lot_id: format!("REUSE-LOT-{id}"),
             }),
-            remanufacture_acceptance_receipt: (recovery_masses[2] > 0.0).then(|| RecoveryPathReceipt {
-                evidence_id: format!("REMAN-ACCEPT-{id}"),
-                evidence_digest: digest('b'),
-                output_lot_id: format!("REMAN-LOT-{id}"),
+            remanufacture_acceptance_receipt: (recovery_masses[2] > 0.0).then(|| {
+                RecoveryPathReceipt {
+                    evidence_id: format!("REMAN-ACCEPT-{id}"),
+                    evidence_digest: digest('b'),
+                    output_lot_id: format!("REMAN-LOT-{id}"),
+                }
             }),
             recycling_intake_receipt: (recovery_masses[3] > 0.0).then(|| RecoveryPathReceipt {
                 evidence_id: format!("RECYCLER-INTAKE-{id}"),
@@ -1427,12 +1458,16 @@ mod tests {
     fn modular_rotor_is_advantage_when_function_and_recovery_are_proven() {
         let result = evaluate(&spec(), &known_trials());
         assert_eq!(result[0].decision, Decision::CircularityAdvantage);
-        assert!(result[0]
-            .robust_circularity_benefits
-            .contains(&"direct_reuse_fraction".to_string()));
-        assert!(result[0]
-            .robust_circularity_benefits
-            .contains(&"accepted_remanufacture_fraction".to_string()));
+        assert!(
+            result[0]
+                .robust_circularity_benefits
+                .contains(&"direct_reuse_fraction".to_string())
+        );
+        assert!(
+            result[0]
+                .robust_circularity_benefits
+                .contains(&"accepted_remanufacture_fraction".to_string())
+        );
     }
 
     #[test]
@@ -1441,10 +1476,16 @@ mod tests {
         trials[0].recovery.reuse_acceptance_receipt = None;
         let result = evaluate(&spec(), &trials);
         assert_eq!(result[0].decision, Decision::Indeterminate);
-        assert!(result[0].blockers.contains(&Blocker::InvalidRecoveryReceipt));
-        assert!(!result[0]
-            .robust_circularity_benefits
-            .contains(&"direct_reuse_fraction".to_string()));
+        assert!(
+            result[0]
+                .blockers
+                .contains(&Blocker::InvalidRecoveryReceipt)
+        );
+        assert!(
+            !result[0]
+                .robust_circularity_benefits
+                .contains(&"direct_reuse_fraction".to_string())
+        );
     }
 
     #[test]
@@ -1453,10 +1494,16 @@ mod tests {
         trials[0].recovery.recycling_intake_receipt = None;
         let result = evaluate(&spec(), &trials);
         assert_eq!(result[0].decision, Decision::Indeterminate);
-        assert!(result[0].blockers.contains(&Blocker::InvalidRecoveryReceipt));
-        assert!(!result[0]
-            .robust_circularity_benefits
-            .contains(&"recycling_feedstock_fraction".to_string()));
+        assert!(
+            result[0]
+                .blockers
+                .contains(&Blocker::InvalidRecoveryReceipt)
+        );
+        assert!(
+            !result[0]
+                .robust_circularity_benefits
+                .contains(&"recycling_feedstock_fraction".to_string())
+        );
     }
 
     #[test]
@@ -1468,12 +1515,16 @@ mod tests {
         trials[0].recovery.reject_waste_mass_kg = 2.0;
         let result = evaluate(&spec(), &trials);
         assert_eq!(result[0].decision, Decision::CircularityAdvantage);
-        assert!(!result[0]
-            .robust_circularity_benefits
-            .contains(&"direct_reuse_fraction".to_string()));
-        assert!(result[0]
-            .robust_circularity_benefits
-            .contains(&"accepted_remanufacture_fraction".to_string()));
+        assert!(
+            !result[0]
+                .robust_circularity_benefits
+                .contains(&"direct_reuse_fraction".to_string())
+        );
+        assert!(
+            result[0]
+                .robust_circularity_benefits
+                .contains(&"accepted_remanufacture_fraction".to_string())
+        );
     }
 
     #[test]
@@ -1482,7 +1533,11 @@ mod tests {
         trials[0].observations[0].evidence_class = EvidenceClass::Synthetic;
         let result = evaluate(&spec(), &trials);
         assert_eq!(result[0].decision, Decision::Indeterminate);
-        assert!(result[0].blockers.contains(&Blocker::InadmissibleEvidenceClass));
+        assert!(
+            result[0]
+                .blockers
+                .contains(&Blocker::InadmissibleEvidenceClass)
+        );
     }
 
     #[test]
