@@ -160,3 +160,19 @@ node tools/orbital-assurance-bundle-bench/tests/dependency_invalidation_oracle.m
 This crate composes; it does not duplicate lifecycle/event semantics (#6485/#6516), campaign adequacy (#6542), one-shot mission reliability (#6553), constant-intensity statistics (#6593), trust roots/credentials/signatures/revocation (#6519), physical test safety and metrology (#6256/#6303), or the broader assurance-case/adversarial challenge patterns (#5647/#5721).
 
 A passing synthetic corpus establishes only that the reference evaluator classifies the declared graph structure and metadata as expected. It does not authenticate evidence, prove claims true, establish hazard completeness, qualify a mechanism, accept risk, establish flight readiness, or authorize operations.
+
+
+## Consumer-facing recomputation API
+
+The invalidation module now exposes InvalidationRequest, InvalidationPlan and recompute(&request).
+
+This API accepts only:
+- a case identifier;
+- required decision-root node IDs;
+- the declared dependency nodes with exact content and scope pins.
+
+It does not require benchmark expected_disposition or expected_invalidated_node_ids. The existing evaluate(&Corpus) path remains the frozen benchmark/conformance interface: it calls the same recomputation engine and compares the computed plan against those expected answers. This prevents a consumer from having to invent expected outcomes just to request a diagnostic invalidation plan.
+
+recompute still operates only over the supplied graph. A CURRENT result means no changed nodes were detected in that declared graph; it does not prove the graph includes every relevant dependency. Consumers must not use it to claim current decision applicability until an independent graph-adequacy result is established for the exact graph/scope. [#7089](https://github.com/Luminous-Dynamics/symtropy/issues/7089) owns that distinct falsification problem.
+
+No result grants authority. The public plan keeps the authority field false.
