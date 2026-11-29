@@ -497,9 +497,7 @@ pub fn evaluate(input: &Input) -> Assessment {
     }
 
     let expected_kinds = rules.iter().map(|rule| rule.component_kind).collect::<BTreeSet<_>>();
-    if receipts_by_kind.keys().any(|kind| !expected_kinds.contains(kind))
-        || receipts_by_kind.len() != rules.len()
-    {
+    if receipts_by_kind.keys().any(|kind| !expected_kinds.contains(kind)) {
         rejected = true;
         reasons.insert("AERO_COMPOSITION_COMPONENT_SET_MISMATCH".to_owned());
     }
@@ -509,6 +507,7 @@ pub fn evaluate(input: &Input) -> Assessment {
     for rule in &rules {
         let Some(receipt) = receipts_by_kind.get(&rule.component_kind).copied() else {
             incomplete = true;
+            reasons.insert("AERO_COMPOSITION_MANDATORY_COMPONENT_MISSING".to_owned());
             continue;
         };
 
@@ -757,6 +756,50 @@ mod tests {
         input.receipts.retain(|item| item.component_kind != ComponentKind::ModelCredibility);
         let result = evaluate(&input);
         assert_eq!(result.disposition, CompositionDisposition::Incomplete);
+        assert!(result.missing_component_kinds.contains(&ComponentKind::ModelCredibility));
+    }
+
+    #[test]
+    fn multiple_missing_components_remain_incomplete() {
+        let mut input = valid_input();
+        input.receipts.retain(|item| !matches!(
+            item.component_kind,
+            ComponentKind::ModelCredibility | ComponentKind::AssuranceDeltaImpact
+        ));
+        let result = evaluate(&input);
+        assert_eq!(result.disposition, CompositionDisposition::Incomplete);
+        assert!(result.missing_component_kinds.contains(&ComponentKind::ModelCredibility));
+        assert!(result.missing_component_kinds.contains(&ComponentKind::AssuranceDeltaImpact));
+        assert!(result.reason_codes.iter().any(|code| {
+            code == "AERO_COMPOSITION_MANDATORY_COMPONENT_MISSING"
+        }));
+    }
+
+    #[test]
+    fn missing_component_does_not_mask_a_failed_component() {
+        let mut input = valid_input();
+        input.receipts.retain(|item| item.component_kind != ComponentKind::ModelCredibility);
+        let receipt = input.receipts.iter_mut()
+            .find(|item| item.component_kind == ComponentKind::ClaimObligationProfile)
+            .unwrap();
+        receipt.status = ComponentStatus::Failed;
+        receipt.receipt_sha256 = component_receipt_sha256(receipt).unwrap();
+        let result = evaluate(&input);
+        assert_eq!(result.disposition, CompositionDisposition::Rejected);
+        assert!(result.missing_component_kinds.contains(&ComponentKind::ModelCredibility));
+    }
+
+    #[test]
+    fn missing_component_does_not_mask_unverified_receipt() {
+        let mut input = valid_input();
+        input.receipts.retain(|item| item.component_kind != ComponentKind::ModelCredibility);
+        let receipt = input.receipts.iter_mut()
+            .find(|item| item.component_kind == ComponentKind::ObserverTemporalCoverage)
+            .unwrap();
+        receipt.receiver_first_seen_at_unix_ms = 501;
+        receipt.receipt_sha256 = component_receipt_sha256(receipt).unwrap();
+        let result = evaluate(&input);
+        assert_eq!(result.disposition, CompositionDisposition::Unverified);
         assert!(result.missing_component_kinds.contains(&ComponentKind::ModelCredibility));
     }
 
