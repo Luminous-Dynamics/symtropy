@@ -243,6 +243,8 @@ pub const MOBILITY_COUNTEREXAMPLE_SCHEMA: &str =
     "safrb-mobility-counterexample-v0.1";
 pub const MOBILITY_EXACT_NO_GOOD_SCHEMA: &str =
     "safrb-mobility-exact-no-good-v0.1";
+pub const MOBILITY_EXACT_NO_GOOD_SET_SCHEMA: &str =
+    "safrb-mobility-exact-no-good-set-v0.1";
 pub const MOBILITY_SERVICE_FLOOR_PREDICATE: &str =
     "beneficiary_service_floor_not_met";
 pub const MOBILITY_COUNTEREXAMPLE_CLAIM_CEILING: &str =
@@ -317,6 +319,21 @@ pub struct MobilityExactCandidateNoGood {
     pub predicate: MobilityCounterexamplePredicate,
     pub claim_ceiling: String,
 }
+
+/// Physical-model-only no-good set. Its mutation API is admission-only;
+/// serialized bytes are not a cryptographic append-only completeness proof.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MobilityExactNoGoodSet {
+    pub schema_version: String,
+    pub case_id: String,
+    pub instance_sha256: String,
+    entries: Vec<MobilityExactCandidateNoGood>,
+    pub claim_ceiling: String,
+}
+
+pub const MOBILITY_EXACT_NO_GOOD_SET_CLAIM_CEILING: &str =
+    "Monotone in-process admission of exact candidate exclusions for one supplied synthetic physical-mobility instance only. The serialized set is not a signature, transparency log, external append-only proof, or completeness proof. Each entry must be independently replayed. This does not qualify evidence authority, actor eligibility, legal access, dispatch permission, or delivered field service.";
 
 /// Position state used only by the narrow counterexample replay. This is kept
 /// separate from the mobility oracle's producer and verifier state types.
@@ -672,6 +689,143 @@ pub fn admit_exact_mobility_no_good(
         predicate: counterexample.predicate,
         claim_ceiling: MOBILITY_EXACT_NO_GOOD_CLAIM_CEILING.to_string(),
     })
+}
+
+impl MobilityExactNoGoodSet {
+    pub fn new(instance: &MobilityInstance) -> Result<Self, String> {
+        validate_mobility_instance_for_verification(instance)?;
+        Ok(Self {
+            schema_version: MOBILITY_EXACT_NO_GOOD_SET_SCHEMA.to_string(),
+            case_id: instance.case_id.clone(),
+            instance_sha256: mobility_instance_digest(instance)?,
+            entries: Vec::new(),
+            claim_ceiling: MOBILITY_EXACT_NO_GOOD_SET_CLAIM_CEILING.to_string(),
+        })
+    }
+
+    pub fn entries(&self) -> &[MobilityExactCandidateNoGood] {
+        &self.entries
+    }
+
+    pub fn len(&self) -> usize {
+        self.entries.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.entries.is_empty()
+    }
+
+    /// Admits only a no-good derived from an independently replayed concrete
+    /// service-floor counterexample. Exact duplicate admission is idempotent;
+    /// conflicting evidence for the same plan is rejected without mutation.
+    pub fn admit(
+        &mut self,
+        instance: &MobilityInstance,
+        report: &MobilityReport,
+        counterexample: &MobilityServiceFloorCounterexample,
+    ) -> Result<MobilityExactCandidateNoGood, String> {
+        self.validate_binding(instance)?;
+        let no_good = admit_exact_mobility_no_good(instance, report, counterexample)?;
+
+        if let Some(existing) = self
+            .entries
+            .iter()
+            .find(|entry| entry.plan_sha256 == no_good.plan_sha256)
+        {
+            if existing == &no_good {
+                return Ok(existing.clone());
+            }
+            return Err(
+                "exact candidate already has a conflicting physical no-good receipt".to_string(),
+            );
+        }
+
+        self.entries.push(no_good.clone());
+        Ok(no_good)
+    }
+
+    /// Returns true only for the exact plan digest under this exact physical
+    /// instance. It does not suppress neighboring plans or new model snapshots.
+    pub fn contains_exact_plan(
+        &self,
+        instance: &MobilityInstance,
+        plan_sha256: &str,
+    ) -> Result<bool, String> {
+        self.validate_binding(instance)?;
+        if !is_sha256_digest(plan_sha256) {
+            return Err("candidate plan digest is malformed".to_string());
+        }
+        Ok(self
+            .entries
+            .iter()
+            .any(|entry| entry.plan_sha256 == plan_sha256))
+    }
+
+    /// Replays every stored no-good against its exact source report and
+    /// counterexample. Extra supplied reports are permitted; every stored entry
+    /// must have one exact independently replayable pair.
+    pub fn verify(
+        &self,
+        instance: &MobilityInstance,
+        reports: &[(MobilityReport, MobilityServiceFloorCounterexample)],
+    ) -> Result<(), String> {
+        self.validate_binding(instance)?;
+
+        let mut replayed = BTreeMap::<String, MobilityExactCandidateNoGood>::new();
+        for (report, counterexample) in reports {
+            let no_good = admit_exact_mobility_no_good(instance, report, counterexample)?;
+            if replayed
+                .insert(no_good.plan_sha256.clone(), no_good)
+                .is_some()
+            {
+                return Err(
+                    "multiple supplied counterexample pairs target the same plan digest"
+                        .to_string(),
+                );
+            }
+        }
+
+        let mut seen = BTreeSet::new();
+        for archived in &self.entries {
+            if !seen.insert(archived.plan_sha256.as_str()) {
+                return Err("physical no-good set contains a duplicate plan digest".to_string());
+            }
+            let replay = replayed.get(&archived.plan_sha256).ok_or_else(|| {
+                "physical no-good entry has no independently replayable source pair".to_string()
+            })?;
+            if replay != archived {
+                return Err(
+                    "physical no-good entry differs from its independently replayed receipt"
+                        .to_string(),
+                );
+            }
+        }
+        Ok(())
+    }
+
+    fn validate_binding(&self, instance: &MobilityInstance) -> Result<(), String> {
+        validate_mobility_instance_for_verification(instance)?;
+        if self.schema_version != MOBILITY_EXACT_NO_GOOD_SET_SCHEMA
+            || self.case_id != instance.case_id
+            || self.instance_sha256 != mobility_instance_digest(instance)?
+            || self.claim_ceiling != MOBILITY_EXACT_NO_GOOD_SET_CLAIM_CEILING
+        {
+            return Err(
+                "physical no-good set is stale or has an invalid claim/scope binding".to_string(),
+            );
+        }
+        Ok(())
+    }
+}
+
+fn is_sha256_digest(value: &str) -> bool {
+    let Some(hex) = value.strip_prefix("sha256:") else {
+        return false;
+    };
+    hex.len() == 64
+        && hex
+            .bytes()
+            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
 }
 
 /// Checks that an exact no-good is backed by the exact counterexample, report,
