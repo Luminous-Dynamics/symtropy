@@ -1553,7 +1553,11 @@ mod tests {
         trials.remove(1);
         let result = evaluate(&spec(), &trials);
         assert_eq!(result[0].decision, Decision::NotComparable);
-        assert!(result[0].blockers.contains(&Blocker::MissingRequiredBaseline));
+        assert!(
+            result[0]
+                .blockers
+                .contains(&Blocker::MissingRequiredBaseline)
+        );
     }
 
     #[test]
@@ -1586,15 +1590,18 @@ mod tests {
         trials[0].recovery.reject_waste_mass_kg = 4.0;
         trials[0].observations[5].value = 0.003;
         let result = evaluate(&spec(), &trials);
-        assert_eq!(result[0].decision, Decision::NonInferiorNoCircularityBenefit);
+        assert_eq!(
+            result[0].decision,
+            Decision::NonInferiorNoCircularityBenefit
+        );
     }
 
     #[test]
     fn every_required_pm_family_must_be_beaten() {
         let mut benchmark = spec();
-        benchmark.required_baseline_families.push(
-            Family::ConventionalMechanicallyRetainedSegmentedPmRotor,
-        );
+        benchmark
+            .required_baseline_families
+            .push(Family::ConventionalMechanicallyRetainedSegmentedPmRotor);
         let mut trials = known_trials();
         let mut segmented = trial(
             "CONVENTIONAL-SEGMENTED",
@@ -1607,7 +1614,10 @@ mod tests {
         segmented.disassembly.energy_wh = 10.0;
         trials.push(segmented);
         let result = evaluate(&benchmark, &trials);
-        assert_eq!(result[0].decision, Decision::NonInferiorNoCircularityBenefit);
+        assert_eq!(
+            result[0].decision,
+            Decision::NonInferiorNoCircularityBenefit
+        );
     }
 
     #[test]
@@ -1626,16 +1636,28 @@ mod tests {
         trials[0].observations[0].specimen_id = "SPEC-OTHER".to_string();
         let result = evaluate(&spec(), &trials);
         assert_eq!(result[0].decision, Decision::Indeterminate);
-        assert!(!result[0].blockers.contains(&Blocker::DefiniteHardLimitViolation));
+        assert!(
+            !result[0]
+                .blockers
+                .contains(&Blocker::DefiniteHardLimitViolation)
+        );
     }
 
     #[test]
     fn candidate_and_baseline_need_frozen_optimization_receipts() {
         let mut trials = known_trials();
-        trials[1].optimization.as_mut().unwrap().frozen_before_comparison = false;
+        trials[1]
+            .optimization
+            .as_mut()
+            .unwrap()
+            .frozen_before_comparison = false;
         let result = evaluate(&spec(), &trials);
         assert_eq!(result[0].decision, Decision::Indeterminate);
-        assert!(result[0].blockers.contains(&Blocker::InvalidOptimizationReceipt));
+        assert!(
+            result[0]
+                .blockers
+                .contains(&Blocker::InvalidOptimizationReceipt)
+        );
     }
 
     #[test]
@@ -1645,7 +1667,11 @@ mod tests {
         trials[1].disassembly.recovery_receipt_id = trials[1].recovery.evidence_id.clone();
         let result = evaluate(&spec(), &trials);
         assert_eq!(result[0].decision, Decision::NotComparable);
-        assert!(result[0].blockers.contains(&Blocker::DuplicateEvidenceIdentity));
+        assert!(
+            result[0]
+                .blockers
+                .contains(&Blocker::DuplicateEvidenceIdentity)
+        );
     }
 
     #[test]
