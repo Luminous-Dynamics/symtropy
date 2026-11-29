@@ -40,8 +40,8 @@ function edgeSetDigest(domain, scope, edges) {
   hash.update(Buffer.from(domain, "utf8"));
   updateField(hash, scope);
   const ordered = edges.slice().sort((a, b) =>
-    a.from_node_id.localeCompare(b.from_node_id)
-      || a.to_node_id.localeCompare(b.to_node_id));
+    cmpText(a.from_node_id, b.from_node_id)
+      || cmpText(a.to_node_id, b.to_node_id));
   updateCount(hash, ordered.length);
   for (const edge of ordered) {
     updateField(hash, edge.from_node_id);
@@ -53,7 +53,7 @@ function composedGraphDigest(testCase) {
   const hash = createHash("sha256");
   hash.update(Buffer.from("LUMINOUS-DEPENDENCY-ADEQUACY-COMPOSED-GRAPH-V1\0", "utf8"));
   updateField(hash, testCase.graph_scope_sha256);
-  const nodes = testCase.nodes.slice().sort((a, b) => a.node_id.localeCompare(b.node_id));
+  const nodes = testCase.nodes.slice().sort((a, b) => cmpText(a.node_id, b.node_id));
   updateCount(hash, nodes.length);
   for (const node of nodes) {
     updateField(hash, node.node_id);
@@ -62,8 +62,8 @@ function composedGraphDigest(testCase) {
     updateField(hash, node.scope_sha256);
   }
   const edges = testCase.composed_edges.slice().sort((a, b) =>
-    a.from_node_id.localeCompare(b.from_node_id)
-      || a.to_node_id.localeCompare(b.to_node_id));
+    cmpText(a.from_node_id, b.from_node_id)
+      || cmpText(a.to_node_id, b.to_node_id));
   updateCount(hash, edges.length);
   for (const edge of edges) {
     updateField(hash, edge.from_node_id);
@@ -76,7 +76,7 @@ function independentGrammarDigest(testCase) {
   hash.update(Buffer.from("LUMINOUS-DEPENDENCY-ADEQUACY-INDEPENDENT-GRAMMAR-V1\0", "utf8"));
   updateField(hash, testCase.graph_scope_sha256);
   const rules = testCase.independent_requirements.slice()
-    .sort((a, b) => a.requirement_id.localeCompare(b.requirement_id));
+    .sort((a, b) => cmpText(a.requirement_id, b.requirement_id));
   updateCount(hash, rules.length);
   for (const rule of rules) {
     for (const field of [
@@ -176,7 +176,7 @@ function evaluateCase(testCase) {
   const ambiguousIds = sorted(ambiguous);
   const unavailableIds = sorted(unavailable);
   const uncoveredRootIds = sorted(uncoveredRoots);
-  resolutions.sort((a, b) => a.requirement_id.localeCompare(b.requirement_id));
+  resolutions.sort((a, b) => cmpText(a.requirement_id, b.requirement_id));
   const expectedMissing = sorted(testCase.expected_missing_edges.map(edgeKey));
   const expectedCommon = sorted(testCase.expected_common_mode_edges.map(edgeKey));
   const expectedExtra = sorted(testCase.expected_extra_composed_edges.map(edgeKey));
@@ -206,7 +206,7 @@ function evaluateCase(testCase) {
   };
 }
 
-const expected = corpus.cases.map(evaluateCase).sort((a, b) => a.case_id.localeCompare(b.case_id));
+const expected = corpus.cases.map(evaluateCase).sort((a, b) => cmpText(a.case_id, b.case_id));
 const actual = receipt.evaluation.cases;
 assert.equal(actual.length, expected.length);
 for (let index = 0; index < expected.length; index += 1) {
