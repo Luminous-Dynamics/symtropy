@@ -886,18 +886,15 @@ pub fn validate_cohort_episode_coverage(
         BenchmarkAxis::Assurance => manifest
             .assurance_arms
             .iter()
-            .map(|arm| {
-                let id = match arm.id {
-                    AssuranceArmId::F0 => BenchmarkArmId::F0,
-                    AssuranceArmId::F1 => BenchmarkArmId::F1,
-                    AssuranceArmId::F2 => BenchmarkArmId::F2,
-                    AssuranceArmId::F3 => BenchmarkArmId::F3,
-                    AssuranceArmId::F4 => BenchmarkArmId::F4,
-                    AssuranceArmId::F5 => BenchmarkArmId::F5,
-                    AssuranceArmId::F6 => BenchmarkArmId::F6,
-                    AssuranceArmId::F7 => BenchmarkArmId::F7,
-                };
-                id
+            .map(|arm| match arm.id {
+                AssuranceArmId::F0 => BenchmarkArmId::F0,
+                AssuranceArmId::F1 => BenchmarkArmId::F1,
+                AssuranceArmId::F2 => BenchmarkArmId::F2,
+                AssuranceArmId::F3 => BenchmarkArmId::F3,
+                AssuranceArmId::F4 => BenchmarkArmId::F4,
+                AssuranceArmId::F5 => BenchmarkArmId::F5,
+                AssuranceArmId::F6 => BenchmarkArmId::F6,
+                AssuranceArmId::F7 => BenchmarkArmId::F7,
             })
             .collect::<BTreeSet<_>>(),
         BenchmarkAxis::Recourse => manifest
