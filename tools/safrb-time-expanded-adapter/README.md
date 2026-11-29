@@ -256,3 +256,25 @@ Portable schemas:
 - `schemas/mobility-candidate-archive-v0.1.schema.json`
 
 The report digest is over the deterministic Serde JSON serialization used by this verifier profile, not arbitrary original transport bytes. The receipt digest is an integrity binding, not a signature or an external trust anchor. The archive does not establish global completeness; a verifier must replay each receipt against the exact input and report bytes.
+
+
+## Typed mobility counterexamples and exact no-goods v0.1
+
+The candidate archive now has a typed evaluation boundary. A failed call to the existing string-error verifier is **not** automatically a physical rejection:
+
+- a positively replayed feasible candidate returns the existing PHYSICAL_MODEL_VERIFIED receipt;
+- a concrete counterexample is emitted only when the dedicated checker independently reconstructs a beneficiary service-floor shortfall;
+- every other unclassified verifier failure remains INDETERMINATE;
+- an unknown input/report schema is UNSUPPORTED.
+
+The first counterexample profile is intentionally narrow: one supplied scenario, a here-and-now policy, no observation events, no route closures and no dynamic route-capacity overrides. The checker independently reconstructs unit positions, route legality, per-departure arc/corridor capacities and service at each boundary. A service-floor counterexample binds the exact instance, plan and serialized report digests, verifier profile, scenario, site, service period, required units, observed units and shortfall. Offline verification re-derives every field.
+
+A replayed counterexample may be converted into an **exact candidate-and-model no-good**. It applies only to that exact plan digest and physical-model digest. It is not a generalized cut, it does not affect neighboring plans, and it does not qualify actor knowledge, evidence authority, legal access or dispatch.
+
+Unsupported profiles, malformed/digest-mismatched reports, missing evidence, timeouts and other unclassified failures never produce no-goods. Generalized cuts remain excluded until a separately implemented independent checker proves their derivation and validity domain.
+
+Portable schemas:
+- schemas/mobility-counterexample-v0.1.schema.json
+- schemas/mobility-exact-no-good-v0.1.schema.json
+
+This is a first bounded witness lane, not a claim of a complete typed counterexample taxonomy. The next increments should add separately identified and independently replayed predicates for route closure/departure legality, travel-time arrival, route/corridor overload and non-anticipativity. Each predicate needs its own frozen known-answer and mutation corpus before it can create a no-good.
