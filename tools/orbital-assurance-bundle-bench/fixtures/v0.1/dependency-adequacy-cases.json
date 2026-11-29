@@ -57,12 +57,12 @@
         }
       ],
       "expected_status": "graph_complete_within_declared_grammar",
-      "expected_missing_edge_ids": [],
-      "expected_common_mode_edge_ids": [],
-      "expected_extra_composed_edge_ids": [],
       "expected_ambiguous_requirement_ids": [],
       "expected_unavailable_requirement_ids": [],
-      "expected_uncovered_required_root_node_ids": []
+      "expected_uncovered_required_root_node_ids": [],
+      "expected_missing_edges": [],
+      "expected_common_mode_edges": [],
+      "expected_extra_composed_edges": []
     },
     {
       "case_id": "missing-composed-edge",
@@ -114,14 +114,17 @@
         }
       ],
       "expected_status": "missing_dependency_edge",
-      "expected_missing_edge_ids": [
-        "b74bc72d8c292937542f878b15092efb996b52a4f4c58b2ff033834fdbde2a0d"
-      ],
-      "expected_common_mode_edge_ids": [],
-      "expected_extra_composed_edge_ids": [],
       "expected_ambiguous_requirement_ids": [],
       "expected_unavailable_requirement_ids": [],
-      "expected_uncovered_required_root_node_ids": []
+      "expected_uncovered_required_root_node_ids": [],
+      "expected_missing_edges": [
+        {
+          "from_node_id": "physical-model",
+          "to_node_id": "decision"
+        }
+      ],
+      "expected_common_mode_edges": [],
+      "expected_extra_composed_edges": []
     },
     {
       "case_id": "common-mode-omission",
@@ -163,16 +166,22 @@
         }
       ],
       "expected_status": "common_mode_dependency_omission",
-      "expected_missing_edge_ids": [
-        "b74bc72d8c292937542f878b15092efb996b52a4f4c58b2ff033834fdbde2a0d"
-      ],
-      "expected_common_mode_edge_ids": [
-        "b74bc72d8c292937542f878b15092efb996b52a4f4c58b2ff033834fdbde2a0d"
-      ],
-      "expected_extra_composed_edge_ids": [],
       "expected_ambiguous_requirement_ids": [],
       "expected_unavailable_requirement_ids": [],
-      "expected_uncovered_required_root_node_ids": []
+      "expected_uncovered_required_root_node_ids": [],
+      "expected_missing_edges": [
+        {
+          "from_node_id": "physical-model",
+          "to_node_id": "decision"
+        }
+      ],
+      "expected_common_mode_edges": [
+        {
+          "from_node_id": "physical-model",
+          "to_node_id": "decision"
+        }
+      ],
+      "expected_extra_composed_edges": []
     },
     {
       "case_id": "producer-unavailable",
@@ -208,14 +217,14 @@
         }
       ],
       "expected_status": "dependency_source_unavailable",
-      "expected_missing_edge_ids": [],
-      "expected_common_mode_edge_ids": [],
-      "expected_extra_composed_edge_ids": [],
       "expected_ambiguous_requirement_ids": [],
       "expected_unavailable_requirement_ids": [
         "rule-1"
       ],
-      "expected_uncovered_required_root_node_ids": []
+      "expected_uncovered_required_root_node_ids": [],
+      "expected_missing_edges": [],
+      "expected_common_mode_edges": [],
+      "expected_extra_composed_edges": []
     },
     {
       "case_id": "ambiguous-producer",
@@ -278,14 +287,14 @@
         }
       ],
       "expected_status": "dependency_model_inadequate",
-      "expected_missing_edge_ids": [],
-      "expected_common_mode_edge_ids": [],
-      "expected_extra_composed_edge_ids": [],
       "expected_ambiguous_requirement_ids": [
         "rule-1"
       ],
       "expected_unavailable_requirement_ids": [],
-      "expected_uncovered_required_root_node_ids": []
+      "expected_uncovered_required_root_node_ids": [],
+      "expected_missing_edges": [],
+      "expected_common_mode_edges": [],
+      "expected_extra_composed_edges": []
     },
     {
       "case_id": "overdeclared-edge",
@@ -352,14 +361,17 @@
         }
       ],
       "expected_status": "graph_complete_within_declared_grammar",
-      "expected_missing_edge_ids": [],
-      "expected_common_mode_edge_ids": [],
-      "expected_extra_composed_edge_ids": [
-        "99ae39050158c8af89b6254e109281dc5099ad80036c215a8797b39487ee1721"
-      ],
       "expected_ambiguous_requirement_ids": [],
       "expected_unavailable_requirement_ids": [],
-      "expected_uncovered_required_root_node_ids": []
+      "expected_uncovered_required_root_node_ids": [],
+      "expected_missing_edges": [],
+      "expected_common_mode_edges": [],
+      "expected_extra_composed_edges": [
+        {
+          "from_node_id": "irrelevant",
+          "to_node_id": "decision"
+        }
+      ]
     },
     {
       "case_id": "missing-root-grammar",
@@ -390,14 +402,14 @@
       "composed_edges": [],
       "independent_requirements": [],
       "expected_status": "dependency_model_inadequate",
-      "expected_missing_edge_ids": [],
-      "expected_common_mode_edge_ids": [],
-      "expected_extra_composed_edge_ids": [],
       "expected_ambiguous_requirement_ids": [],
       "expected_unavailable_requirement_ids": [],
       "expected_uncovered_required_root_node_ids": [
         "decision"
-      ]
+      ],
+      "expected_missing_edges": [],
+      "expected_common_mode_edges": [],
+      "expected_extra_composed_edges": []
     }
   ]
 }
