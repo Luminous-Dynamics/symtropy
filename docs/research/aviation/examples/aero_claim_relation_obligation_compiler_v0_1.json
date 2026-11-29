@@ -1,0 +1,217 @@
+{
+  "schema": "AeroClaimRelationObligationCompilerV0_1",
+  "requirement_profile": "AERO_SCALAR_ENGINEERING_CLAIM_V0_1",
+  "claim_specification_ref": "docs/research/aviation/examples/aero_claim_specification_v0_1.json",
+  "decision_context": {
+    "claim_id": "aero:claim:wing-panel-strength-001",
+    "subject_ref": "part:wing-panel-synthetic-001",
+    "configuration_ref": "configuration:wing-r17-synthetic",
+    "operating_envelope_ref": "envelope:transport-normal-synthetic",
+    "acquisition_time_earliest_unix_ms": 1795514399900,
+    "acquisition_time_latest_unix_ms": 1795514400000,
+    "as_known_at_unix_ms": 1795514400400,
+    "source_scope_manifest_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "evidence_knowledge_cut_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "trust_policy_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+    "claim_specification_sha256": "f285772a5a87cb958799a78ee0150a51afd41079153c23ec4ebdf56c0b1d8095",
+    "required_evidence_manifest_sha256": "8f9bfefe5e01b5e02f7cc9730f43678cc5b7c8d9eacc4612cd26b9bb9772ad48",
+    "risk_classification_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+    "model_applicability_profile_sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+  },
+  "source_catalogue": {
+    "catalogue_ref": "catalogue:wing-assembly",
+    "source_system_ref": "system:engineering-records",
+    "version_ref": "version:1",
+    "relation_definitions": [
+      {
+        "relation_family_ref": "relation:authority",
+        "source_object_ref": "object:authority",
+        "source_system_ref": "system:engineering-records",
+        "subject_field_ref": "field:authority:subject",
+        "configuration_field_ref": "field:authority:configuration",
+        "effective_from_field_ref": "field:authority:from",
+        "effective_until_field_ref": "field:authority:until",
+        "required_projection_field_refs": [
+          "field:authority:configuration",
+          "field:authority:from",
+          "field:authority:id",
+          "field:authority:subject",
+          "field:authority:until"
+        ],
+        "parent_relation_family_ref": "relation:claim-basis",
+        "parent_join_field_ref": "field:claim-basis:id",
+        "relation_join_field_ref": "field:authority:claim"
+      },
+      {
+        "relation_family_ref": "relation:claim-basis",
+        "source_object_ref": "object:claim-basis",
+        "source_system_ref": "system:engineering-records",
+        "subject_field_ref": "field:claim-basis:subject",
+        "configuration_field_ref": "field:claim-basis:configuration",
+        "effective_from_field_ref": "field:claim-basis:from",
+        "effective_until_field_ref": "field:claim-basis:until",
+        "required_projection_field_refs": [
+          "field:claim-basis:configuration",
+          "field:claim-basis:from",
+          "field:claim-basis:id",
+          "field:claim-basis:subject",
+          "field:claim-basis:until"
+        ],
+        "parent_relation_family_ref": null,
+        "parent_join_field_ref": null,
+        "relation_join_field_ref": null
+      },
+      {
+        "relation_family_ref": "relation:evidence",
+        "source_object_ref": "object:evidence",
+        "source_system_ref": "system:engineering-records",
+        "subject_field_ref": "field:evidence:subject",
+        "configuration_field_ref": "field:evidence:configuration",
+        "effective_from_field_ref": "field:evidence:from",
+        "effective_until_field_ref": "field:evidence:until",
+        "required_projection_field_refs": [
+          "field:evidence:configuration",
+          "field:evidence:from",
+          "field:evidence:id",
+          "field:evidence:subject",
+          "field:evidence:until"
+        ],
+        "parent_relation_family_ref": "relation:claim-basis",
+        "parent_join_field_ref": "field:claim-basis:id",
+        "relation_join_field_ref": "field:evidence:claim"
+      },
+      {
+        "relation_family_ref": "relation:model",
+        "source_object_ref": "object:model",
+        "source_system_ref": "system:engineering-records",
+        "subject_field_ref": "field:model:subject",
+        "configuration_field_ref": "field:model:configuration",
+        "effective_from_field_ref": "field:model:from",
+        "effective_until_field_ref": "field:model:until",
+        "required_projection_field_refs": [
+          "field:model:configuration",
+          "field:model:from",
+          "field:model:id",
+          "field:model:subject",
+          "field:model:until"
+        ],
+        "parent_relation_family_ref": "relation:claim-basis",
+        "parent_join_field_ref": "field:claim-basis:id",
+        "relation_join_field_ref": "field:model:claim"
+      }
+    ],
+    "catalogue_sha256": "c157544190bb4fa1e8fbeb68df39e77fca8ca40a18be178f91710d628cf67de2"
+  },
+  "binding_policy": {
+    "schema": "AeroClaimRelationBindingPolicyV0_1",
+    "policy_ref": "policy:wing-claim-relation-map",
+    "owner_namespace": "owner:engineering-methods",
+    "authority_role_ref": "authority-role:engineering-methods",
+    "claim_id": "aero:claim:wing-panel-strength-001",
+    "source_system_ref": "system:engineering-records",
+    "decision_context_sha256": "e15b4c6010ba7cf9d6223ad2a9104bcda0ecf4d7a13f8b00a1fcdeaea54e187f",
+    "trust_policy_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+    "catalogue_sha256": "c157544190bb4fa1e8fbeb68df39e77fca8ca40a18be178f91710d628cf67de2",
+    "requirement_profile_id": "aero-scalar-engineering-claim-v0.1",
+    "requirement_profile_sha256": "cdbaf5a44783de557a59e7b9b64ae77fe5b020c418459e10f0eefb662371fb60",
+    "obligation_manifest_sha256": "7c9567afddc06889183ad31428c61ab4114917e571568c2fb2c63a34fe016ea0",
+    "verification_status": "VERIFIED",
+    "receiver_first_seen_at_unix_ms": 1795514400390,
+    "authority_effective_from_unix_ms": 1795514400300,
+    "authority_effective_until_unix_ms": 1795514400500,
+    "allowed_exclusion_rule_refs": [],
+    "rules": [
+      {
+        "obligation_id": "assumption-defeater:assumption:synthetic-boundary-conditions",
+        "relation_family_ref": "relation:evidence",
+        "additional_required_projection_field_refs": [],
+        "allowed_exclusion_rule_refs": []
+      },
+      {
+        "obligation_id": "claim-identity",
+        "relation_family_ref": "relation:claim-basis",
+        "additional_required_projection_field_refs": [],
+        "allowed_exclusion_rule_refs": []
+      },
+      {
+        "obligation_id": "dependency-observation",
+        "relation_family_ref": "relation:claim-basis",
+        "additional_required_projection_field_refs": [],
+        "allowed_exclusion_rule_refs": []
+      },
+      {
+        "obligation_id": "evidence-integrity:evidence-class:material-characterization",
+        "relation_family_ref": "relation:evidence",
+        "additional_required_projection_field_refs": [],
+        "allowed_exclusion_rule_refs": []
+      },
+      {
+        "obligation_id": "evidence-integrity:evidence-class:model-validation",
+        "relation_family_ref": "relation:evidence",
+        "additional_required_projection_field_refs": [],
+        "allowed_exclusion_rule_refs": []
+      },
+      {
+        "obligation_id": "evidence-integrity:evidence-class:structural-test",
+        "relation_family_ref": "relation:evidence",
+        "additional_required_projection_field_refs": [],
+        "allowed_exclusion_rule_refs": []
+      },
+      {
+        "obligation_id": "exclusion-defeater:exclusion:damage-growth",
+        "relation_family_ref": "relation:evidence",
+        "additional_required_projection_field_refs": [],
+        "allowed_exclusion_rule_refs": []
+      },
+      {
+        "obligation_id": "model-applicability",
+        "relation_family_ref": "relation:claim-basis",
+        "additional_required_projection_field_refs": [],
+        "allowed_exclusion_rule_refs": []
+      },
+      {
+        "obligation_id": "model-credibility:stratum:limit-load",
+        "relation_family_ref": "relation:model",
+        "additional_required_projection_field_refs": [],
+        "allowed_exclusion_rule_refs": []
+      },
+      {
+        "obligation_id": "model-credibility:stratum:temperature-ambient",
+        "relation_family_ref": "relation:model",
+        "additional_required_projection_field_refs": [],
+        "allowed_exclusion_rule_refs": []
+      },
+      {
+        "obligation_id": "model-uncertainty",
+        "relation_family_ref": "relation:model",
+        "additional_required_projection_field_refs": [],
+        "allowed_exclusion_rule_refs": []
+      },
+      {
+        "obligation_id": "producer-authority",
+        "relation_family_ref": "relation:authority",
+        "additional_required_projection_field_refs": [],
+        "allowed_exclusion_rule_refs": []
+      },
+      {
+        "obligation_id": "semantic-validity",
+        "relation_family_ref": "relation:claim-basis",
+        "additional_required_projection_field_refs": [],
+        "allowed_exclusion_rule_refs": []
+      },
+      {
+        "obligation_id": "temporal-knowledge",
+        "relation_family_ref": "relation:claim-basis",
+        "additional_required_projection_field_refs": [],
+        "allowed_exclusion_rule_refs": []
+      }
+    ],
+    "policy_sha256": "b7f44245c7f78b67eab4de6dc9f5937e0df79fdccdb8e7e7b51ec5b32ecde170"
+  },
+  "expected_profile_sha256": "cdbaf5a44783de557a59e7b9b64ae77fe5b020c418459e10f0eefb662371fb60",
+  "expected_obligation_manifest_sha256": "7c9567afddc06889183ad31428c61ab4114917e571568c2fb2c63a34fe016ea0",
+  "expected_relation_manifest_sha256": "a254f87a61c7fd40dc5d7449efa448baa689a20ece8c7c4631c2584820b3b5c0",
+  "expected_obligation_count": 14,
+  "expected_mandatory_obligation_count": 12,
+  "expected_relation_rule_count": 14
+}
