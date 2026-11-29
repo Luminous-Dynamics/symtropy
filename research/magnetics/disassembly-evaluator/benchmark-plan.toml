@@ -1,0 +1,81 @@
+schema_version = "0.1"
+program_id = "MAG-DISASSEMBLY-EVALUATOR-001"
+revision = "0.1-draft"
+status = "synthetic_process_trace_evaluator"
+parent_issue = 7951
+date = "2026-11-28"
+
+[scope]
+frozen_configuration = true
+frozen_component_universe = true
+frozen_operator_protocol = true
+frozen_tool_budget = true
+single_monotonic_clock_domain = true
+required_operation_dependency_closure = true
+
+[irreversible_action]
+inspection_ancestor_required = true
+exact_completed_inspection_receipt_required = true
+receipt_required_for_every_attempt = true
+
+[operation_accounting]
+attempts_may_retry = true
+attempt_indices_contiguous = true
+retries_must_not_overlap = true
+retry_after_completion = false
+irreversible_operation_retries = "fail_closed_v0_1"
+failed_attempt_cost_retained = true
+failed_terminal_attempt = "fail"
+censored_terminal_attempt = "indeterminate"
+
+[component_accounting]
+every_registered_component_once = true
+direct_reuse_requires_downstream_acceptance = true
+remanufacture_requires_downstream_acceptance = true
+recycling_feedstock_requires_recycler_intake = true
+recycler_intake_is_recycling_yield = false
+reuse_with_function_affecting_or_destructive_damage = false
+reuse_with_unknown_damage = false
+
+[comparison]
+method = "robust_interval_pareto"
+weighted_single_score = false
+scope_mismatch = "not_comparable"
+incomplete_execution = "indeterminate"
+overlapping_required_dimension = "cannot_dominate"
+
+[metrics]
+elapsed_wall_time = true
+precedence_critical_path = true
+active_labor_time = true
+machine_time = true
+energy = true
+retry_count = true
+censoring_count = true
+component_outcomes_by_destination = true
+damage_outcomes = true
+
+[benchmark_ladder]
+levels = ["D0_schema_known_answer", "D1_adversarial_semantics", "D2_manual_trace_replay", "D3_matched_physical_trials", "D4_build_lot_replication", "D5_external_replication", "D6_lifecycle_passport_composition"]
+
+[implementation]
+language = "Rust 2024"
+toolchain = "1.96.0"
+manifest = "evaluator/Cargo.toml"
+source = "evaluator/src/lib.rs"
+schema = "magnetic-disassembly-v0.1.schema.json"
+fixture = "fixtures/magnetic-disassembly-known-answer-v0.1.json"
+authored_tests = 17
+tests_executed = false
+exact_head_ci_pass = false
+
+[claim_policy]
+synthetic_fixture_is_physical_result = false
+recycler_intake_is_recycling_yield = false
+evaluated_output_is_safety_authorization = false
+evaluated_output_is_lca = false
+[repository_snapshot]
+base_branch = "main"
+base_commit = "16e823acab71ed3b99ac720f58735e1320941e30"
+integration_commit = "1936aad991a67225a648339f5d102a97cb98776d"
+integration_date = "2026-11-29"

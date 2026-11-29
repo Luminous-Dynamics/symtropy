@@ -1,0 +1,127 @@
+{
+  "schema_version": "0.1",
+  "program_id": "MAG-DISASSEMBLY-EVALUATOR-001",
+  "entries": [
+    {
+      "id": "KLEIN-DECISION-TOOL-2026",
+      "type": "peer_reviewed_research",
+      "citation": "Klein, N.; Heim, M.; Zorn, H.P.; Kößler, F.; Fleischer, J. (2026). Development of a Decision Tool for Assessing the Circularity of Electric Traction Motors. Procedia CIRP 140, 641–646.",
+      "doi": "10.1016/j.procir.2026.05.108",
+      "url": "https://doi.org/10.1016/j.procir.2026.05.108",
+      "relevance": "Mechanical dependencies constrain feasible disassembly order; component residual value can be outweighed by disassembly, preparation and diagnostic costs.",
+      "use": "Motivates precedence-constrained operation graphs and measured cost/value-retention outcomes.",
+      "transfer_limit": "Study findings do not establish universal teardown times, values or industrial performance."
+    },
+    {
+      "id": "KLEIN-REMAN-DECISION-2026",
+      "type": "peer_reviewed_research",
+      "citation": "Klein, N.; Henschel, S.; Fleischer, J. (2026). A Data-Driven Decision Framework for Value Retention Strategy Selection in Electric Traction Motor Remanufacturing. Procedia CIRP 146, 154–159.",
+      "doi": "10.1016/j.procir.2026.03.193",
+      "url": "https://doi.org/10.1016/j.procir.2026.03.193",
+      "relevance": "Selects value-retention strategies based on motor condition and diagnosis.",
+      "use": "Motivates a separate condition-adaptive recovery-policy benchmark.",
+      "transfer_limit": "Does not by itself establish a universally superior decision policy."
+    },
+    {
+      "id": "HAMIDI-DISASSEMBLY-2026",
+      "type": "peer_reviewed_research",
+      "citation": "Hamidi, A.S.; Hazra, S.; Soulard, J.; Mertzios, A.; Dashfield, L. (2026). Maximising material recovery from end-of-life electric traction motors via disassembly. Resources, Conservation and Recycling 234, 109078.",
+      "doi": "10.1016/j.resconrec.2026.109078",
+      "url": "https://doi.org/10.1016/j.resconrec.2026.109078",
+      "relevance": "Maps component hierarchy and joining technologies and explores automation with custom tooling.",
+      "use": "Baseline context for manual process maps and robotic disassembly configurations.",
+      "transfer_limit": "Reported hours-to-minutes improvement is study-specific automation potential, not proof of a deployed line or universal target."
+    },
+    {
+      "id": "NIST-TRACTION-MOTOR-CIRCULARITY-2025",
+      "type": "government_research",
+      "citation": "Pérez-Cardona, J.; Shakelly, N.; Triebe, M.; Sutherland, J. (2025). Optimizing Electric Traction Motor Design: Analyzing the Benefits of a Circular Economy. Journal of Cleaner Production 486.",
+      "doi": "10.1016/j.jclepro.2024.144522",
+      "url": "https://www.nist.gov/publications/optimizing-electric-traction-motor-design-analyzing-benefits-circular-economy",
+      "relevance": "Combines life-cycle and techno-economic assessment with parametric design and a disassembly-planning algorithm linking reuse, remanufacturing, recycling and landfill outcomes.",
+      "use": "External reference for the lifecycle boundary and the #7940 composition.",
+      "transfer_limit": "Its model and case results are not a physical performance baseline for this evaluator."
+    },
+    {
+      "id": "IEC-60034-2-3-2024",
+      "type": "international_standard",
+      "citation": "IEC 60034-2-3:2024. Rotating electrical machines — Part 2-3: Specific test methods for determining losses and efficiency of converter-fed AC motors.",
+      "url": "https://webstore.iec.ch/en/publication/67758",
+      "relevance": "Converter-fed AC motor loss/efficiency tests and interpolation over standardized operating points.",
+      "use": "Motor-use-phase measurement anchor for #7940 and matched application comparisons.",
+      "transfer_limit": "Does not specify disassembly, salvage integrity or circularity qualification."
+    },
+    {
+      "id": "IEC-60404-5-2015",
+      "type": "international_standard",
+      "citation": "IEC 60404-5:2015. Magnetic materials — Part 5: Permanent magnet (magnetically hard) materials — Methods of measurement of magnetic properties.",
+      "url": "https://webstore.iec.ch/en/publication/22142",
+      "relevance": "Measurement of flux density, polarization, field strength, demagnetization curve and recoil line.",
+      "use": "Post-recovery magnetic-property method anchor when reused magnet output is qualified.",
+      "transfer_limit": "Measurement method is not a disassembly or downstream product-acceptance decision."
+    },
+    {
+      "id": "IEC-60404-18-2025",
+      "type": "international_standard",
+      "citation": "IEC 60404-18:2025. Magnetic materials — Part 18: Permanent magnet materials — Methods of measurement in an open magnetic circuit using a superconducting magnet.",
+      "url": "https://webstore.iec.ch/en/publication/76495",
+      "relevance": "DC magnetic-property measurement using superconducting-magnet VSM or extraction methods with self-demagnetizing-field correction.",
+      "use": "Additional method anchor for homogeneous hard-magnet materials where applicable.",
+      "transfer_limit": "Applicability and specimen homogeneity assumptions must be checked; it does not prove component-level motor function."
+    },
+    {
+      "id": "ISO-14040-2006",
+      "type": "international_standard",
+      "citation": "ISO 14040:2006. Environmental management — Life cycle assessment — Principles and framework.",
+      "url": "https://www.iso.org/standard/37456.html",
+      "relevance": "LCA principles and framework.",
+      "use": "Boundary and method context for the #7940 lifecycle programme.",
+      "transfer_limit": "This disassembly evaluator is not an LCA study or conformity assessment."
+    },
+    {
+      "id": "ISO-14044-2006",
+      "type": "international_standard",
+      "citation": "ISO 14044:2006. Environmental management — Life cycle assessment — Requirements and guidelines.",
+      "url": "https://www.iso.org/standard/38498.html",
+      "relevance": "LCA requirements and guidelines.",
+      "use": "Method context for the #7940 lifecycle programme.",
+      "transfer_limit": "This evaluator does not claim ISO 14044 conformity or independent critical review."
+    },
+    {
+      "id": "EU-CRMA-2024-1252-ARTICLE-28",
+      "type": "eu_regulation",
+      "citation": "Regulation (EU) 2024/1252, Article 28 — Recyclability of permanent magnets.",
+      "url": "https://eur-lex.europa.eu/eli/reg/2024/1252/oj",
+      "relevance": "Product label, data carrier, unique product identifier, magnet identity/location/composition, coating/glue/additive information, safe removal information, motor-only location/removal alternative, passport inclusion, audiences and lifetime-plus-10-year availability.",
+      "use": "Regulatory-readiness crosswalk in Symtropy #7982.",
+      "transfer_limit": "Implementing/delegated acts, product-category applicability, application dates, exclusions and any later amendments require primary-source verification before compliance conclusions."
+    },
+    {
+      "id": "EU-CRMA-CORRIGENDUM-2024-90330",
+      "type": "eu_corrigendum",
+      "citation": "Corrigendum to Regulation (EU) 2024/1252, OJ L 2024/90330, 3 June 2024.",
+      "url": "https://eur-lex.europa.eu/eli/reg/2024/1252/corrigendum/2024-06-03/oj/eng",
+      "relevance": "Corrects Article 28(2) label-format implementing-act deadline from 24 November 2026 to 24 November 2025.",
+      "use": "Use corrected date in regulatory dependency register; retain original and correction provenance.",
+      "transfer_limit": "The corrected deadline does not itself establish whether a later implementing act has been adopted or when the label/data-carrier provisions start applying."
+    },
+    {
+      "id": "EU-CRMA-2026-1116",
+      "type": "eu_implementing_regulation",
+      "citation": "Commission Implementing Regulation (EU) 2026/1116 of 26 May 2026, made under Article 26(7) of Regulation (EU) 2024/1252.",
+      "url": "https://eur-lex.europa.eu/eli/reg_impl/2026/1116/oj/eng",
+      "relevance": "Lists product/component categories considered to have relevant critical raw material recovery potential, including permanent magnets and permanent-magnet traction motors.",
+      "use": "Programme-context and recovery-targeting reference.",
+      "transfer_limit": "This is an Article 26(7) recovery-potential list, not the Article 28(2) permanent-magnet label-format implementing act."
+    },
+    {
+      "id": "EASA-AR100-2025",
+      "type": "industry_recommended_practice",
+      "citation": "ANSI/EASA AR100-2025, Recommended Practice for the Repair of Rotating Electrical Apparatus (approved 2025; EASA resource listing January 2026).",
+      "url": "https://test.easa.com/resources/resource-library/ansieasa-standard-ar100-2025-recommended-practice-for-the-repair-of-rotating-electrical-apparatus",
+      "relevance": "Repair-workflow context covering record keeping, testing, analysis, and repair practice for induction, synchronous and DC rotating electrical apparatus.",
+      "use": "Adjacent industry baseline for service/repair record completeness and repair process traceability.",
+      "transfer_limit": "Not an Article 28 passport standard, not a permanent-magnet-specific teardown protocol, and not a physical qualification for traction-motor recovery."
+    }
+  ]
+}
