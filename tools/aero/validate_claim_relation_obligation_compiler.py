@@ -425,6 +425,12 @@ def main() -> int:
     mutations.append(("policy expired at historical cutoff", case, "UNVERIFIED"))
 
     case = copy.deepcopy(fixture)
+    case["decision_context"]["required_evidence_manifest_sha256"] = "0" * 64
+    case["binding_policy"]["decision_context_sha256"] = decision_context_sha(case["decision_context"])
+    case["binding_policy"]["policy_sha256"] = policy_sha(case["binding_policy"])
+    mutations.append(("required-evidence manifest not derived from claim", case, "REJECTED"))
+
+    case = copy.deepcopy(fixture)
     case["binding_policy"]["catalogue_sha256"] = "f" * 64
     case["binding_policy"]["policy_sha256"] = policy_sha(case["binding_policy"])
     mutations.append(("wrong catalogue binding", case, "REJECTED"))
