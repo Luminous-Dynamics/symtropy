@@ -101,6 +101,7 @@ pub struct AdequacyCase {
     pub expected_common_mode_edge_ids: Vec<String>,
     pub expected_ambiguous_requirement_ids: Vec<String>,
     pub expected_unavailable_requirement_ids: Vec<String>,
+    pub expected_uncovered_required_root_node_ids: Vec<String>,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize, PartialEq, Eq)]
@@ -132,6 +133,7 @@ pub struct CaseResult {
     pub extra_composed_edge_ids: Vec<String>,
     pub ambiguous_requirement_ids: Vec<String>,
     pub unavailable_requirement_ids: Vec<String>,
+    pub uncovered_required_root_node_ids: Vec<String>,
     pub resolutions: Vec<RequirementResolution>,
     pub invalid_graph_detail: Option<String>,
     pub authority_granted: bool,
@@ -152,6 +154,7 @@ pub struct Summary {
     pub extra_composed_edges: usize,
     pub ambiguous_requirements: usize,
     pub unavailable_requirements: usize,
+    pub uncovered_required_roots: usize,
     pub expected_result_mismatches: usize,
     pub authority_grants: usize,
 }
@@ -181,6 +184,7 @@ fn invalid_case(case: &AdequacyCase, detail: &str) -> CaseResult {
         extra_composed_edge_ids: Vec::new(),
         ambiguous_requirement_ids: Vec::new(),
         unavailable_requirement_ids: Vec::new(),
+        uncovered_required_root_node_ids: Vec::new(),
         resolutions: Vec::new(),
         invalid_graph_detail: Some(detail.to_string()),
         authority_granted: false,
@@ -277,7 +281,6 @@ fn evaluate_case(case: &AdequacyCase) -> CaseResult {
         || !valid_sha256(&case.independent_grammar_sha256)
         || case.nodes.is_empty()
         || case.nodes.len() > MAX_NODES
-        || case.independent_requirements.is_empty()
         || case.independent_requirements.len() > MAX_REQUIREMENTS
         || case.required_root_node_ids.is_empty()
     {
@@ -356,6 +359,23 @@ fn evaluate_case(case: &AdequacyCase) -> CaseResult {
         }
     }
 
+    let covered_root_node_ids = resolutions
+        .iter()
+        .filter_map(|resolution| {
+            if resolution.status == "RESOLVED" {
+                resolution.consumer_node_id.as_deref()
+            } else {
+                None
+            }
+        })
+        .collect::<BTreeSet<_>>();
+    let uncovered_required_root_node_ids = case
+        .required_root_node_ids
+        .iter()
+        .filter(|root| !covered_root_node_ids.contains(root.as_str()))
+        .cloned()
+        .collect::<Vec<_>>();
+
     let missing_edges = required_edges
         .difference(&composed_edges)
         .cloned()
@@ -379,7 +399,9 @@ fn evaluate_case(case: &AdequacyCase) -> CaseResult {
         common_mode_edges.iter().map(edge_digest).collect::<Vec<_>>();
     let extra_composed_edge_ids = extra_edges.iter().map(edge_digest).collect::<Vec<_>>();
 
-    let status = if !ambiguous_requirement_ids.is_empty() {
+    let status = if !ambiguous_requirement_ids.is_empty()
+        || !uncovered_required_root_node_ids.is_empty()
+    {
         AdequacyStatus::DependencyModelInadequate
     } else if !unavailable_requirement_ids.is_empty() {
         AdequacyStatus::DependencySourceUnavailable
@@ -397,6 +419,11 @@ fn evaluate_case(case: &AdequacyCase) -> CaseResult {
     let expected_common = case.expected_common_mode_edge_ids.iter().cloned().collect::<BTreeSet<_>>();
     let expected_ambiguous = case.expected_ambiguous_requirement_ids.iter().cloned().collect::<BTreeSet<_>>();
     let expected_unavailable = case.expected_unavailable_requirement_ids.iter().cloned().collect::<BTreeSet<_>>();
+    let expected_uncovered_roots = case
+        .expected_uncovered_required_root_node_ids
+        .iter()
+        .cloned()
+        .collect::<BTreeSet<_>>();
     let matched = status == case.expected_status
         && expected_missing == missing_edge_ids.iter().cloned().collect()
         && expected_common == common_mode_missing_edge_ids.iter().cloned().collect()
@@ -414,6 +441,7 @@ fn evaluate_case(case: &AdequacyCase) -> CaseResult {
         extra_composed_edge_ids,
         ambiguous_requirement_ids,
         unavailable_requirement_ids,
+        uncovered_required_root_node_ids,
         resolutions,
         invalid_graph_detail: None,
         authority_granted: false,
@@ -465,6 +493,10 @@ pub fn evaluate(corpus: &AdequacyCorpus) -> Result<AdequacyEvaluation, String> {
         unavailable_requirements: cases
             .iter()
             .map(|case| case.unavailable_requirement_ids.len())
+            .sum(),
+        uncovered_required_roots: cases
+            .iter()
+            .map(|case| case.uncovered_required_root_node_ids.len())
             .sum(),
         expected_result_mismatches: cases
             .iter()
@@ -555,6 +587,7 @@ mod tests {
             expected_common_mode_edge_ids: Vec::new(),
             expected_ambiguous_requirement_ids: Vec::new(),
             expected_unavailable_requirement_ids: Vec::new(),
+            expected_uncovered_required_root_node_ids: Vec::new(),
         }
     }
 
@@ -647,6 +680,25 @@ mod tests {
         case.composed_edges.reverse();
         let permuted = evaluate_case(&case);
         assert_eq!(baseline, permuted);
+    }
+
+    #[test]
+    fn every_required_decision_root_needs_independent_grammar_coverage() {
+        let mut case = base_case("missing-root-grammar");
+        case.independent_requirements.clear();
+        case.producer_manifest_edges.clear();
+        case.consumer_manifest_edges.clear();
+        case.composed_edges.clear();
+        case.expected_status = AdequacyStatus::DependencyModelInadequate;
+        case.expected_uncovered_required_root_node_ids = vec!["decision".to_string()];
+
+        let result = evaluate_case(&case);
+        assert_eq!(result.status, AdequacyStatus::DependencyModelInadequate);
+        assert_eq!(
+            result.uncovered_required_root_node_ids,
+            vec!["decision".to_string()]
+        );
+        assert!(result.expected_result_matched);
     }
 
     #[test]
