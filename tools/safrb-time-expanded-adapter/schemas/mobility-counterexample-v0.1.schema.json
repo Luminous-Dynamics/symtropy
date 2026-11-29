@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/schemas/safrb/mobility-counterexample-v0.1.schema.json",
+  "title": "SAFRB Mobility Counterexample v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "instance_sha256",
+    "plan_sha256",
+    "report_sha256",
+    "verifier_profile",
+    "predicate",
+    "scenario_id",
+    "site_id",
+    "period",
+    "required_units",
+    "observed_units",
+    "shortfall_units",
+    "claim_ceiling"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "safrb-mobility-counterexample-v0.1"
+    },
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "instance_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "plan_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "report_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "verifier_profile": {
+      "const": "safrb-bounded-mobility-independent-replay-v0.1"
+    },
+    "predicate": {
+      "const": "beneficiary_service_floor_not_met"
+    },
+    "scenario_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "site_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "period": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "required_units": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "observed_units": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "shortfall_units": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "claim_ceiling": {
+      "const": "Concrete beneficiary service-floor shortfall replayed against one supplied bounded synthetic physical-mobility scenario and one here-and-now plan only. This does not establish source authenticity, actor eligibility, authority, legal access, scenario completeness, dispatch permission, or delivered field service."
+    }
+  }
+}

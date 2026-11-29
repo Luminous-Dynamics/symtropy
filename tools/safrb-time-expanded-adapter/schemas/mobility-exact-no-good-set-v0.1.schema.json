@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/schemas/safrb/mobility-exact-no-good-set-v0.1.schema.json",
+  "title": "SAFRB Exact Physical Mobility No-Good Set v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "instance_sha256",
+    "entries",
+    "claim_ceiling"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "safrb-mobility-exact-no-good-set-v0.1"
+    },
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "instance_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/no_good"
+      }
+    },
+    "claim_ceiling": {
+      "const": "Monotone in-process admission of exact candidate exclusions for one supplied synthetic physical-mobility instance only. The serialized set is not a signature, transparency log, external append-only proof, or completeness proof. Each entry must be independently replayed. This does not qualify evidence authority, actor eligibility, legal access, dispatch permission, or delivered field service."
+    }
+  },
+  "$defs": {
+    "no_good": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "case_id",
+        "instance_sha256",
+        "plan_sha256",
+        "counterexample_sha256",
+        "verifier_profile",
+        "predicate",
+        "claim_ceiling"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "safrb-mobility-exact-no-good-v0.1"
+        },
+        "case_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "instance_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "plan_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "counterexample_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "verifier_profile": {
+          "const": "safrb-bounded-mobility-independent-replay-v0.1"
+        },
+        "predicate": {
+          "const": "beneficiary_service_floor_not_met"
+        },
+        "claim_ceiling": {
+          "const": "Excludes only the exact candidate plan digest against the exact supplied physical-model digest under this bounded synthetic profile. It is not a generalized physical constraint or a decision-level authority restriction."
+        }
+      }
+    }
+  }
+}

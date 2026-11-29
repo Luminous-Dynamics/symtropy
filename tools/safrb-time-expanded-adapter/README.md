@@ -256,3 +256,44 @@ Portable schemas:
 - `schemas/mobility-candidate-archive-v0.1.schema.json`
 
 The report digest is over the deterministic Serde JSON serialization used by this verifier profile, not arbitrary original transport bytes. The receipt digest is an integrity binding, not a signature or an external trust anchor. The archive does not establish global completeness; a verifier must replay each receipt against the exact input and report bytes.
+
+
+## Typed mobility counterexamples and exact no-goods v0.1
+
+The candidate archive now has a typed evaluation boundary. A failed call to the existing string-error verifier is **not** automatically a physical rejection:
+
+- a positively replayed feasible candidate returns the existing PHYSICAL_MODEL_VERIFIED receipt;
+- a concrete counterexample is emitted only when the dedicated checker independently reconstructs a beneficiary service-floor shortfall;
+- every other unclassified verifier failure remains INDETERMINATE;
+- an unknown input/report schema is UNSUPPORTED.
+
+The first counterexample profile is intentionally narrow: one supplied scenario, a here-and-now policy, no observation events, no route closures and no dynamic route-capacity overrides. The checker independently reconstructs unit positions, route legality, per-departure arc/corridor capacities and service at each boundary. A service-floor counterexample binds the exact instance, plan and serialized report digests, verifier profile, scenario, site, service period, required units, observed units and shortfall. Offline verification re-derives every field.
+
+A replayed counterexample may be converted into an **exact candidate-and-model no-good**. It applies only to that exact plan digest and physical-model digest. It is not a generalized cut, it does not affect neighboring plans, and it does not qualify actor knowledge, evidence authority, legal access or dispatch.
+
+Unsupported profiles, malformed/digest-mismatched reports, missing evidence, timeouts and other unclassified failures never produce no-goods. Generalized cuts remain excluded until a separately implemented independent checker proves their derivation and validity domain.
+
+Portable schemas:
+- schemas/mobility-counterexample-v0.1.schema.json
+- schemas/mobility-exact-no-good-v0.1.schema.json
+
+This is a first bounded witness lane, not a claim of a complete typed counterexample taxonomy. The next increments should add separately identified and independently replayed predicates for route closure/departure legality, travel-time arrival, route/corridor overload and non-anticipativity. Each predicate needs its own frozen known-answer and mutation corpus before it can create a no-good.
+
+
+### Exact physical-model no-good set v0.1
+
+The module also provides a bounded, admission-only physical no-good set. It is created for one exact MobilityInstance digest and admits an entry only by replaying its typed service-floor counterexample against the original report and plan.
+
+- Exact duplicate admission is idempotent.
+- A conflicting report/witness for an already rejected plan is refused without mutation.
+- A plan is skipped only when its exact canonical plan digest is present under the exact bound physical-model digest.
+- A neighboring plan is not excluded.
+- A changed physical model makes the set stale; historical entries are retained but cannot be queried for the new model.
+- Offline verification reconstructs every no-good from the exact source report and counterexample. Tampered entries and omitted source pairs are rejected.
+
+The set's serialized representation is **not** a cryptographic append-only log or a proof of global completeness. An in-process API without removal methods only enforces local admission behavior; durable external integrity and omission/split-view resistance remain Mycelix transparency/checkpoint responsibilities.
+
+This no-good is limited to the exact physical model and beneficiary-floor predicate. It is **not** an all-decision R2 no-good: actor, purpose, evidence basis, issuer checkpoints, revocation, legal authority, policy and the decision service interval are not bound here. Do not reuse it to suppress a decision under a different assurance scope. A full decision-level no-good must wait for #7921 and Mycelix owner-native authority/evidence receipts and bind the entire decision scope.
+
+Portable schema:
+- schemas/mobility-exact-no-good-set-v0.1.schema.json
