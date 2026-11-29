@@ -132,6 +132,9 @@ jobs:
             and .authority_granted == false
           ' dependency-adequacy-receipt.json
 
+      - name: Compare dependency adequacy receipt with independent reference oracle
+        run: node tools/orbital-assurance-bundle-bench/tests/dependency_adequacy_reference.mjs tools/orbital-assurance-bundle-bench/fixtures/v0.1/dependency-adequacy-cases.json dependency-adequacy-receipt.json
+
       - name: Run independent JavaScript invalidation oracle
         run: node tools/orbital-assurance-bundle-bench/tests/dependency_invalidation_oracle.mjs tools/orbital-assurance-bundle-bench/fixtures/v0.1/invalidation-cases.json > dependency-invalidation-oracle.json
 
