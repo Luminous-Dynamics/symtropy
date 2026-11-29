@@ -519,6 +519,7 @@ pub fn cohort_denominators(
 /// content is bound; caller array ordering is not a source of cohort identity.
 pub fn cohort_manifest_digest(manifest: &CohortManifest) -> Result<String, String> {
     let mut canonical = manifest.clone();
+    canonical.replicate_seeds.sort_unstable();
     canonical
         .independent_root_cases
         .sort_by(|a, b| a.case_id.cmp(&b.case_id));
