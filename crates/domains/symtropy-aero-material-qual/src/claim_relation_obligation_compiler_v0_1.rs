@@ -770,6 +770,26 @@ mod tests {
         );
     }
     #[test]
+    fn expired_policy_authority_cannot_support_a_historical_relation_manifest() {
+        let (spec, context, catalogue, mut policy) = base_case();
+        policy.authority_effective_until_unix_ms = context.as_known_at_unix_ms;
+        policy.policy_sha256 = binding_policy_sha256(&policy).unwrap();
+        let result = compile(&Input {
+            schema: SCHEMA,
+            requirement_profile: RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
+            claim_specification: &spec,
+            decision_context: &context,
+            source_catalogue: &catalogue,
+            binding_policy: &policy,
+        });
+        assert_eq!(result.disposition, Disposition::Unverified);
+        assert_eq!(
+            result.relation_manifest.unwrap().verification_status,
+            VerificationStatus::Unverified
+        );
+    }
+
+    #[test]
     fn policy_rule_order_does_not_change_commitment_or_output_manifest() {
         let (spec,context,catalogue,mut policy)=base_case();
         let original=compile(&Input{schema:SCHEMA,requirement_profile:RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
