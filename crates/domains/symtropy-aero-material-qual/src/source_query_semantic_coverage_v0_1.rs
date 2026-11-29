@@ -1079,6 +1079,7 @@ mod tests {
             window_start_unix_ms: 100,
             window_end_unix_ms: 150,
             as_known_at_unix_ms: 100,
+            decision_context_sha256: "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789".to_owned(),
             source_system_ref: "system:materials".to_owned(),
         };
         let mut catalogue = SourceCatalogue {
@@ -1137,6 +1138,7 @@ mod tests {
             window_start_unix_ms: scope.window_start_unix_ms,
             window_end_unix_ms: scope.window_end_unix_ms,
             source_system_ref: scope.source_system_ref.clone(),
+            decision_context_sha256: scope.decision_context_sha256.clone(),
             catalogue_sha256: catalogue.catalogue_sha256.clone(),
             derived_from_obligation_manifest_sha256: sha("claim-obligation-manifest"),
             derivation_profile_sha256: sha("relation-derivation-profile"),
@@ -1147,15 +1149,21 @@ mod tests {
             obligations: vec![
                 RequiredRelationObligation {
                     obligation_id: "obligation:assembly".to_owned(),
-                    relation_family_ref: "relation:assembly".to_owned(),
+                    obligation_kind: ObligationKindV0_1::ClaimIdentity,
                     mandatory: true,
+                    hard_gate: true,
+                    requirement_source_ref: "claim-spec:/claim_id".to_owned(),
+                    relation_family_ref: "relation:assembly".to_owned(),
                     required_projection_field_refs: vec![],
                     allowed_exclusion_rule_refs: vec![],
                 },
                 RequiredRelationObligation {
                     obligation_id: "obligation:material-lot".to_owned(),
-                    relation_family_ref: "relation:material-lot".to_owned(),
+                    obligation_kind: ObligationKindV0_1::EvidenceIntegrity,
                     mandatory: true,
+                    hard_gate: true,
+                    requirement_source_ref: "claim-spec:/required_evidence_classes/structural-test".to_owned(),
+                    relation_family_ref: "relation:material-lot".to_owned(),
                     required_projection_field_refs: vec!["field:lot:grade".to_owned()],
                     allowed_exclusion_rule_refs: vec![],
                 },
