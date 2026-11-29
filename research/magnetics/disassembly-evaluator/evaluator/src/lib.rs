@@ -503,6 +503,15 @@ pub fn evaluate(plan: &Plan, trace: &Trace) -> Evaluation {
             continue;
         };
         attempts.sort_by_key(|receipt| receipt.attempt_index);
+        // A failed irreversible attempt may have changed the physical component.
+        // The v0.1 plan model cannot represent an intervening re-inspection cycle,
+        // so fail closed rather than reusing the pre-attempt inspection gate.
+        if operation.irreversible && attempts.len() > 1 {
+            blockers.push(format!(
+                "irreversible operation {id} has multiple attempts; v0.1 requires an explicit re-inspection model before retry"
+            ));
+            hard_failure = true;
+        }
         let mut previous_index = 0;
         let mut previous_end = None;
         let mut completed_seen = false;
@@ -875,6 +884,28 @@ mod tests {
         let receipt = trace.operation_receipts.iter_mut().find(|r| r.operation_id == "op-remove").expect("removal receipt");
         receipt.decision_gate_receipt_id = None;
         receipt.decision_gate_digest = None;
+        assert_eq!(evaluate(&plan, &trace).disposition, Disposition::Fail);
+    }
+
+    #[test]
+    fn irreversible_operation_retry_cannot_reuse_pre_attempt_inspection() {
+        let (plan, mut trace) = fixture();
+        let retry = {
+            let first = trace.operation_receipts.iter_mut()
+                .find(|r| r.operation_id == "op-remove")
+                .expect("removal receipt");
+            first.disposition = AttemptDisposition::Failed;
+            let mut retry = first.clone();
+            retry.attempt_id = "attempt-remove-retry-002".to_owned();
+            retry.attempt_index = 2;
+            retry.disposition = AttemptDisposition::Completed;
+            retry.started_monotonic_ns = 56_000_000_000;
+            retry.ended_monotonic_ns = 58_000_000_000;
+            retry.evidence_receipt_id = "receipt-remove-retry-002".to_owned();
+            retry.evidence_digest = format!("sha256:{}", "9".repeat(64));
+            retry
+        };
+        trace.operation_receipts.push(retry);
         assert_eq!(evaluate(&plan, &trace).disposition, Disposition::Fail);
     }
 
