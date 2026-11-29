@@ -755,6 +755,49 @@ mod tests {
     }
 
     #[test]
+    fn prior_inspection_receipt_mutation_sweep_fails_closed() {
+        let stale_cases = [
+            ("op-remove", 2, "rotor", "inspection-initial", 'a'),
+            ("op-liberate", 1, "magnet", "inspection-initial", 'a'),
+            (
+                "op-liberate",
+                1,
+                "magnet",
+                "inspection-after-failed-attempt",
+                'b',
+            ),
+        ];
+
+        for (operation_id, attempt_index, component_id, stale_receipt, digest_character) in
+            stale_cases
+        {
+            let mut trace = fixture();
+            let bindings = trace.events.iter_mut().find_map(|event| match event {
+                Event::OperationAttempt {
+                    operation_id: actual_operation,
+                    attempt_index: actual_index,
+                    gate_bindings,
+                    ..
+                } if actual_operation == operation_id && *actual_index == attempt_index => {
+                    Some(gate_bindings)
+                }
+                _ => None,
+            }).expect("target irreversible operation attempt");
+            let binding = bindings
+                .iter_mut()
+                .find(|binding| binding.component_id == component_id)
+                .expect("target component gate binding");
+            binding.inspection_receipt_id = stale_receipt.to_owned();
+            binding.inspection_digest = digest(digest_character);
+            assert_eq!(
+                evaluate(&trace).disposition,
+                Disposition::Fail,
+                "stale gate accepted for {operation_id} attempt {attempt_index} component {component_id}"
+            );
+        }
+    }
+
+    #[test]
     fn pre_action_inspection_cannot_qualify_final_salvage_condition() {
         let mut trace = fixture();
         let outcome = trace.events.iter_mut().find_map(|event| match event {
