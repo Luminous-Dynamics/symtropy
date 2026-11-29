@@ -550,6 +550,34 @@ mod tests {
     }
 
     #[test]
+    fn consumer_recompute_api_matches_frozen_oracle_for_every_case() {
+        let corpus = fixture();
+        for case in &corpus.cases {
+            let plan = recompute(&InvalidationRequest {
+                case_id: case.case_id.clone(),
+                required_root_node_ids: case.required_root_node_ids.clone(),
+                nodes: case.nodes.clone(),
+            });
+            assert_eq!(
+                plan.disposition,
+                case.expected_disposition,
+                "case {} disposition",
+                case.case_id
+            );
+            assert_eq!(
+                plan.invalidated_node_ids.iter().cloned().collect::<BTreeSet<_>>(),
+                case.expected_invalidated_node_ids
+                    .iter()
+                    .cloned()
+                    .collect::<BTreeSet<_>>(),
+                "case {} invalidated nodes",
+                case.case_id
+            );
+            assert!(!plan.authority_granted);
+        }
+    }
+
+    #[test]
     fn unchanged_dependency_graph_remains_current() {
         let result = evaluate(&fixture()).expect("fixture evaluates");
         assert_eq!(case(&result, "baseline_current").disposition, "CURRENT");
