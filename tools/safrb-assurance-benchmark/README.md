@@ -117,3 +117,20 @@ EVSI arms require a measured evidence-acquisition elapsed value, including an ex
 ## Frozen tiny cohort fixture
 
 The first machine-readable example is `fixtures/tiny-cohort-v0.1.json`. It includes positive and hard-negative controls, a sealed holdout root, a derived mutation, one fixed replicate seed, the complete F0–F7 ladder, and R0–R5 with R3 explicitly not admissible. A Rust test deserializes the fixture through the strict type, validates it, and checks the independent-root, family, mutation and replicate denominators. The fixture is a structural known-answer example, not a measured benchmark result.
+
+
+## Sealed evaluator manifest vs blinded participant view
+
+The CohortManifest is an **evaluator-only** artifact. It contains root IDs, root-cause families, positive/hard-negative/boundary/calibration/holdout roles, mutation parentage and commitments to adjudicated truth. It must never be passed to a candidate planner.
+
+The participant-facing projection is ParticipantCohortView. It exposes only:
+- an opaque participant-cohort token digest;
+- pinned source/data/scenario/model/policy/evidence/authority/optimizer/hardware digests and operational budgets;
+- fixed replicate seeds;
+- opaque case-token digests and planner-input digests.
+
+It intentionally omits all root IDs, case roles, root-cause families, expected outcomes, mutation ancestry, adjudication commitments and holdout commitments. The custody/evaluator layer retains the mapping from opaque case tokens to evaluator roots. The participant view does not provide that mapping and cannot be used to infer positive/negative/holdout labels.
+
+The builder verifies slot count against the evaluator case inventory, and the validator rejects duplicate blind tokens, invalid digests and unknown fields. This is a structural privacy boundary: actual secrecy still depends on the benchmark runner keeping the evaluator manifest, custody map and hidden truth outside the planner process. A schema alone is not a holdout firewall.
+
+Portable schema: schemas/participant-cohort-view-v0.1.schema.json.
