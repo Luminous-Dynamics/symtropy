@@ -381,10 +381,19 @@ fn evaluate_case(case: &AdequacyCase) -> CaseResult {
         })
         .cloned()
         .collect::<Vec<_>>();
-    let extra_edges = composed_edges
-        .difference(&required_edges)
-        .cloned()
-        .collect::<Vec<_>>();
+    // Until every requirement endpoint resolves uniquely, the independent
+    // grammar does not define a complete required-edge set. Do not label any
+    // composed edge "extra" against an incomplete/ambiguous grammar.
+    let extra_edges = if ambiguous_requirement_ids.is_empty()
+        && unavailable_requirement_ids.is_empty()
+    {
+        composed_edges
+            .difference(&required_edges)
+            .cloned()
+            .collect::<Vec<_>>()
+    } else {
+        Vec::new()
+    };
 
     let missing_edge_ids = missing_edges.iter().map(edge_digest).collect::<Vec<_>>();
     let common_mode_missing_edge_ids =
