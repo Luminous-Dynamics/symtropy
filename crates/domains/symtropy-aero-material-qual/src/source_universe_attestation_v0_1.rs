@@ -290,6 +290,13 @@ mod tests{
   x.reconciliation.as_mut().unwrap().page_manifest_sha256=committed_page_manifest;
   assert_eq!(evaluate(&x).disposition,Disposition::Incomplete);
  }
+ #[test]fn observer_receipt_conflict_rejects_disconnected_cursor_claim(){
+  let mut x=sample();x.snapshot.pages[1].cursor_in_sha256=Some("2".repeat(64));
+  x.snapshot.pages[1].page_sha256=page_sha256(&x.snapshot.pages[1]).unwrap();
+  x.owner_receipt.page_manifest_sha256=page_manifest(&x).unwrap();
+  // The observer still attests the original page manifest: this is a conflict, not merely an open cursor.
+  assert_eq!(evaluate(&x).disposition,Disposition::Rejected);
+ }
  #[test]fn sequence_gap_is_incomplete(){let mut x=sample();x.snapshot.sequence_range_contiguous=false;assert_eq!(evaluate(&x).disposition,Disposition::Incomplete);}
  #[test]fn late_receipt_cannot_backfill_history(){let mut x=sample();x.owner_receipt.receiver_first_seen_at_unix_ms=501;assert_eq!(evaluate(&x).disposition,Disposition::Unverified);}
  #[test]fn mutation_without_new_owner_commitment_is_rejected(){let mut x=sample();x.snapshot.records[0].record_sha256="8".repeat(64);assert_eq!(evaluate(&x).disposition,Disposition::Rejected);}
