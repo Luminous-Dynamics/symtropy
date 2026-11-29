@@ -1111,6 +1111,67 @@ mod tests {
         .collect()
     }
 
+    fn complete_assurance_cohort_receipts(
+        manifest: &CohortManifest,
+    ) -> Vec<EpisodeRunReceipt> {
+        let mut receipts = Vec::new();
+        for root in &manifest.independent_root_cases {
+            receipts.extend(assurance_receipts(
+                manifest,
+                &root.case_id,
+                &digest('f'),
+            ));
+        }
+        for mutation in &manifest.derived_mutations {
+            let mut rows =
+                assurance_receipts(manifest, &mutation.case_id, &digest('f'));
+            for receipt in &mut rows {
+                receipt.root_case_id = mutation.parent_root_case_id.clone();
+            }
+            receipts.extend(rows);
+        }
+        receipts
+    }
+
+    fn recourse_receipts(
+        manifest: &CohortManifest,
+        case_id: &str,
+        root_case_id: &str,
+    ) -> Vec<EpisodeRunReceipt> {
+        let cohort = cohort_manifest_digest(manifest).unwrap();
+        [
+            RecourseArmId::R0,
+            RecourseArmId::R1,
+            RecourseArmId::R2,
+            RecourseArmId::R4,
+            RecourseArmId::R5,
+        ]
+        .into_iter()
+        .map(|id| EpisodeRunReceipt {
+            schema_version: RUN_RECEIPT_SCHEMA.to_string(),
+            cohort_sha256: cohort.clone(),
+            case_id: case_id.to_string(),
+            root_case_id: root_case_id.to_string(),
+            seed: 42,
+            axis: BenchmarkAxis::Recourse,
+            arm_id: match id {
+                RecourseArmId::R0 => BenchmarkArmId::R0,
+                RecourseArmId::R1 => BenchmarkArmId::R1,
+                RecourseArmId::R2 => BenchmarkArmId::R2,
+                RecourseArmId::R3 => BenchmarkArmId::R3,
+                RecourseArmId::R4 => BenchmarkArmId::R4,
+                RecourseArmId::R5 => BenchmarkArmId::R5,
+            },
+            initial_candidate_output_sha256: digest('f'),
+            final_candidate_output_sha256: None,
+            disposition: EpisodeDisposition::Completed,
+            costs: RunCostMeasurements::default(),
+            verifier_receipt_sha256: None,
+            adjudication_receipt_sha256: None,
+        })
+        .collect()
+    }
+
     #[test]
     fn valid_manifest_has_stable_digest_under_array_reordering() {
         let manifest = valid_manifest();
@@ -1236,6 +1297,66 @@ mod tests {
         let issues =
             validate_matched_assurance_outputs("root-positive-001", 42, &changed).unwrap_err();
         assert!(issues.iter().any(|item| item.code == "candidate_output_changed_between_assurance_arms"));
+    }
+
+    #[test]
+    fn complete_assurance_coverage_retains_timed_out_episode_in_denominator() {
+        let manifest = valid_manifest();
+        let mut receipts = complete_assurance_cohort_receipts(&manifest);
+        assert_eq!(receipts.len(), 32);
+        receipts[0].disposition = EpisodeDisposition::TimedOut;
+        validate_cohort_episode_coverage(
+            &manifest,
+            BenchmarkAxis::Assurance,
+            &receipts,
+        )
+        .unwrap();
+
+        receipts.pop();
+        let issues = validate_cohort_episode_coverage(
+            &manifest,
+            BenchmarkAxis::Assurance,
+            &receipts,
+        )
+        .unwrap_err();
+        assert!(issues.iter().any(|item| item.code == "missing_episode_receipts"));
+    }
+
+    #[test]
+    fn duplicate_episode_receipt_is_not_silently_deduplicated() {
+        let manifest = valid_manifest();
+        let mut receipts = complete_assurance_cohort_receipts(&manifest);
+        receipts.push(receipts[0].clone());
+        let issues = validate_cohort_episode_coverage(
+            &manifest,
+            BenchmarkAxis::Assurance,
+            &receipts,
+        )
+        .unwrap_err();
+        assert!(issues.iter().any(|item| item.code == "duplicate_episode_receipt"));
+    }
+
+    #[test]
+    fn recourse_coverage_excludes_unimplemented_r3_instead_of_fabricating_it() {
+        let manifest = valid_manifest();
+        let mut receipts = Vec::new();
+        for root in &manifest.independent_root_cases {
+            receipts.extend(recourse_receipts(&manifest, &root.case_id, &root.case_id));
+        }
+        for mutation in &manifest.derived_mutations {
+            receipts.extend(recourse_receipts(
+                &manifest,
+                &mutation.case_id,
+                &mutation.parent_root_case_id,
+            ));
+        }
+        assert_eq!(receipts.len(), 20);
+        validate_cohort_episode_coverage(
+            &manifest,
+            BenchmarkAxis::Recourse,
+            &receipts,
+        )
+        .unwrap();
     }
 
     #[test]
