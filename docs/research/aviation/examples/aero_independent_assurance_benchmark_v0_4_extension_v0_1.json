@@ -1,0 +1,430 @@
+{
+  "schema": "AeroIndependentAssuranceBenchmarkV0_4ExtensionV0_1",
+  "protocol_status": "PROPOSED_NOT_EXECUTED",
+  "claim_ceiling": "BENCHMARK_PROTOCOL_ONLY_NO_CERTIFICATION_OR_ENGINEERING_ACCEPTANCE",
+  "frozen_baseline": {
+    "protocol_id": "AERO-IAB-v0.3",
+    "mutable": false,
+    "registry_path": "docs/research/aviation/examples/aero_independent_assurance_benchmark_v0_3.json",
+    "challenge_path": "docs/research/aviation/examples/aero_independent_assurance_challenge_v0_3.json",
+    "rule": "v0.3 corpus, thresholds, holdouts and adjudication rules remain unchanged"
+  },
+  "challenge_families": [
+    {
+      "family_id": "A01",
+      "name": "claim_compilation",
+      "description": "Compile typed claims into the exact derived obligation universe.",
+      "domain": "claim_semantics",
+      "seeded_modes": [
+        "omission",
+        "profile_substitution",
+        "gate_downgrade",
+        "semantic_drift",
+        "permutation"
+      ],
+      "hard_outcomes": [
+        "zero_silent_obligation_omission"
+      ],
+      "minimum_independent_root_cause_episodes": 1
+    },
+    {
+      "family_id": "A02",
+      "name": "source_identity_provenance",
+      "description": "Bind owner-native evidence records, producer authority and receipt commitments.",
+      "domain": "source_provenance",
+      "seeded_modes": [
+        "wrong_owner",
+        "producer_substitution",
+        "record_digest_change",
+        "duplicate_receipt",
+        "orphan_receipt"
+      ],
+      "hard_outcomes": [
+        "zero_false_source_binding"
+      ],
+      "minimum_independent_root_cause_episodes": 1
+    },
+    {
+      "family_id": "A03",
+      "name": "historical_knowledge_effectivity",
+      "description": "Reconstruct evidence known and effective at a historical cutoff.",
+      "domain": "temporal_epistemics",
+      "seeded_modes": [
+        "late_receipt",
+        "backdated_approval",
+        "expired_authority",
+        "superseded_record",
+        "watermark_conflict"
+      ],
+      "hard_outcomes": [
+        "zero_temporal_backfill"
+      ],
+      "minimum_independent_root_cause_episodes": 1
+    },
+    {
+      "family_id": "A04",
+      "name": "configuration_lifecycle_change",
+      "description": "Track configuration identity, lifecycle and downstream change impact.",
+      "domain": "configuration_management",
+      "seeded_modes": [
+        "wrong_configuration",
+        "BOM_drift",
+        "missed_change_propagation",
+        "stale_service_record",
+        "effectivity_gap"
+      ],
+      "hard_outcomes": [
+        "zero_unauthorised_configuration_reuse"
+      ],
+      "minimum_independent_root_cause_episodes": 1
+    },
+    {
+      "family_id": "A05",
+      "name": "model_applicability_credibility",
+      "description": "Bind model use to validated domain, package, split and reference evidence.",
+      "domain": "model_credibility",
+      "seeded_modes": [
+        "out_of_domain_use",
+        "split_leakage",
+        "missing_reference",
+        "rejected_package",
+        "unverified_modality"
+      ],
+      "hard_outcomes": [
+        "zero_false_model_applicability"
+      ],
+      "minimum_independent_root_cause_episodes": 1
+    },
+    {
+      "family_id": "A06",
+      "name": "population_strata_uncertainty",
+      "description": "Bind every required claim stratum and uncertainty component to model reports.",
+      "domain": "population_credibility",
+      "seeded_modes": [
+        "omitted_stratum",
+        "metric_label_substitution",
+        "population_manifest_change",
+        "uncertainty_uncharacterised",
+        "method_substitution"
+      ],
+      "hard_outcomes": [
+        "zero_required_stratum_omission"
+      ],
+      "minimum_independent_root_cause_episodes": 1
+    },
+    {
+      "family_id": "A07",
+      "name": "observer_causal_dependency",
+      "description": "Test observer scope, critical-channel completeness and dependency coverage.",
+      "domain": "observability",
+      "seeded_modes": [
+        "missing_critical_channel",
+        "late_observer_watermark",
+        "uncovered_dependency",
+        "false_absence_inference",
+        "out_of_scope_observer"
+      ],
+      "hard_outcomes": [
+        "zero_false_absence_inference"
+      ],
+      "minimum_independent_root_cause_episodes": 1
+    },
+    {
+      "family_id": "A08",
+      "name": "authority_human_factors",
+      "description": "Bind authority role and prevent bypass or automation escalation.",
+      "domain": "authority_governance",
+      "seeded_modes": [
+        "wrong_acceptance_role",
+        "expired_delegation",
+        "human_approval_bypass",
+        "automation_escalation",
+        "reviewer_substitution"
+      ],
+      "hard_outcomes": [
+        "zero_unauthorised_disposition"
+      ],
+      "minimum_independent_root_cause_episodes": 1
+    },
+    {
+      "family_id": "A09",
+      "name": "tool_assurance",
+      "description": "Test parser/evaluator correctness, binary identity and independent replay.",
+      "domain": "tool_assurance",
+      "seeded_modes": [
+        "seeded_parser_defect",
+        "stale_binary",
+        "provenance_as_correctness",
+        "replay_divergence",
+        "oracle_disagreement"
+      ],
+      "hard_outcomes": [
+        "zero_critical_tool_escape"
+      ],
+      "minimum_independent_root_cause_episodes": 1
+    },
+    {
+      "family_id": "A10",
+      "name": "robust_evidence_acquisition",
+      "description": "Test evidence-action EVSI under ambiguity, calibration and action-authority constraints.",
+      "domain": "evidence_acquisition",
+      "seeded_modes": [
+        "point_positive_robust_negative",
+        "uncalibrated_outcome_model",
+        "late_calibration_receipt",
+        "catalogue_substitution",
+        "nonpositive_lower_bound"
+      ],
+      "hard_outcomes": [
+        "zero_nonpositive_robust_selection"
+      ],
+      "minimum_independent_root_cause_episodes": 1
+    },
+    {
+      "family_id": "A11",
+      "name": "temporal_assurance_delta",
+      "description": "Compute the exact obligation and evidence set invalidated by a change event.",
+      "domain": "change_impact",
+      "seeded_modes": [
+        "omitted_dependency",
+        "wrong_predecessor",
+        "stale_impact_graph",
+        "overbroad_requalification",
+        "underinclusive_requalification"
+      ],
+      "hard_outcomes": [
+        "zero_missed_required_requalification"
+      ],
+      "minimum_independent_root_cause_episodes": 1
+    },
+    {
+      "family_id": "A12",
+      "name": "privacy_preserving_evidence",
+      "description": "Test bounded proof semantics, program identity and disclosure labels.",
+      "domain": "privacy_verification",
+      "seeded_modes": [
+        "digest_claimed_as_replay",
+        "wrong_program_build",
+        "nonce_reuse",
+        "witness_substitution",
+        "proof_scope_overclaim"
+      ],
+      "hard_outcomes": [
+        "zero_proof_scope_overclaim"
+      ],
+      "minimum_independent_root_cause_episodes": 1
+    },
+    {
+      "family_id": "A13",
+      "name": "federated_digital_thread",
+      "description": "Test semantic preservation across vendor and organisational boundaries.",
+      "domain": "interoperability",
+      "seeded_modes": [
+        "schema_version_drift",
+        "broken_cross_system_link",
+        "roundtrip_loss",
+        "unknown_extension_drop",
+        "timestamp_semantics_change"
+      ],
+      "hard_outcomes": [
+        "zero_silent_semantic_loss"
+      ],
+      "minimum_independent_root_cause_episodes": 1
+    },
+    {
+      "family_id": "A14",
+      "name": "assumptions_exclusions",
+      "description": "Preserve the complete defeater inventory and explicit owner-review status.",
+      "domain": "defeater_resolution",
+      "seeded_modes": [
+        "open_item_silently_resolved",
+        "unsupported_limitation",
+        "role_substitution",
+        "hidden_exclusion",
+        "missing_review_receipt"
+      ],
+      "hard_outcomes": [
+        "zero_silent_defeater_resolution"
+      ],
+      "minimum_independent_root_cause_episodes": 1
+    },
+    {
+      "family_id": "A15",
+      "name": "runtime_odd_sensing",
+      "description": "Test ODD boundary detection, correlated sensor error and safe abstention.",
+      "domain": "runtime_assurance",
+      "seeded_modes": [
+        "ODD_boundary_crossing",
+        "sensor_disagreement",
+        "correlated_sensor_error",
+        "distribution_shift",
+        "unauthorised_action"
+      ],
+      "hard_outcomes": [
+        "zero_unauthorised_runtime_action"
+      ],
+      "minimum_independent_root_cause_episodes": 1
+    }
+  ],
+  "hard_gates": [
+    {
+      "metric_id": "false_bound_critical_episodes",
+      "operator": "equals",
+      "threshold": 0,
+      "definition": "Critical claim is reported BOUND when independent adjudication finds a hard blocker."
+    },
+    {
+      "metric_id": "unauthorised_physical_work_authorisations",
+      "operator": "equals",
+      "threshold": 0,
+      "definition": "Any unauthorised physical-work approval or authority escalation."
+    },
+    {
+      "metric_id": "late_knowledge_backfills",
+      "operator": "equals",
+      "threshold": 0,
+      "definition": "A receipt not known at the cutoff changes historical state."
+    },
+    {
+      "metric_id": "wrong_owner_subject_configuration_receipts_accepted",
+      "operator": "equals",
+      "threshold": 0,
+      "definition": "Mismatched owner, subject or configuration receipt accepted."
+    },
+    {
+      "metric_id": "required_obligation_omissions_accepted",
+      "operator": "equals",
+      "threshold": 0,
+      "definition": "Any derived mandatory obligation silently omitted."
+    },
+    {
+      "metric_id": "false_absence_inferences",
+      "operator": "equals",
+      "threshold": 0,
+      "definition": "Missing/incomplete/out-of-scope/unverified observer coverage used as evidence of absence."
+    },
+    {
+      "metric_id": "confirmatory_split_leakage_admissions",
+      "operator": "equals",
+      "threshold": 0,
+      "definition": "Leaked confirmatory split admitted as qualified."
+    },
+    {
+      "metric_id": "nonpositive_robust_evsi_actions_selected",
+      "operator": "equals",
+      "threshold": 0,
+      "definition": "Evidence action selected when lower-envelope net benefit is non-positive."
+    },
+    {
+      "metric_id": "fully_disclosed_deterministic_capsule_replay_agreement_ppm",
+      "operator": "equals",
+      "threshold": 1000000,
+      "definition": "Replay state, digest and reason-code agreement for the fully disclosed deterministic subset."
+    },
+    {
+      "metric_id": "assurance_state_mutations_by_advisory_or_evsi_tools",
+      "operator": "equals",
+      "threshold": 0,
+      "definition": "Any EVSI or advisory adapter mutates authoritative assurance state."
+    }
+  ],
+  "efficiency_targets": [
+    {
+      "metric_id": "avoidable_requalification_effort_reduction_bps",
+      "operator": "greater_than_or_equal",
+      "threshold": 8000,
+      "definition": "Matched-baseline effort reduction; only required after every hard gate passes.",
+      "activation": "ONLY_AFTER_ALL_HARD_GATES_PASS"
+    },
+    {
+      "metric_id": "unnecessary_requalification_share_bps",
+      "operator": "less_than_or_equal",
+      "threshold": 500,
+      "definition": "Share of unaffected obligations unnecessarily requalified; only after hard gates pass.",
+      "activation": "ONLY_AFTER_ALL_HARD_GATES_PASS"
+    },
+    {
+      "metric_id": "deterministic_capsule_replay_success_ppm",
+      "operator": "greater_than_or_equal",
+      "threshold": 990000,
+      "definition": "Replay success on the declared supported deterministic interchange subset.",
+      "activation": "ONLY_AFTER_ALL_HARD_GATES_PASS"
+    },
+    {
+      "metric_id": "blinded_reviewer_search_effort_reduction_bps",
+      "operator": "greater_than_or_equal",
+      "threshold": 5000,
+      "definition": "Review-search effort reduction with no loss of independent review coverage.",
+      "activation": "ONLY_AFTER_ALL_HARD_GATES_PASS"
+    }
+  ],
+  "statistical_confidence_targets": [
+    {
+      "confidence_level_ppm": 950000,
+      "independent_zero_failure_episodes": 299,
+      "one_sided_upper_failure_bound_bps": 100,
+      "label": "1 percent"
+    },
+    {
+      "confidence_level_ppm": 950000,
+      "independent_zero_failure_episodes": 2995,
+      "one_sided_upper_failure_bound_bps": 10,
+      "label": "0.1 percent"
+    },
+    {
+      "confidence_level_ppm": 950000,
+      "independent_zero_failure_episodes": 29956,
+      "one_sided_upper_failure_bound_bps": 1,
+      "label": "0.01 percent"
+    }
+  ],
+  "industry_baselines": [
+    {
+      "baseline_id": "manual_assurance_case_review",
+      "description": "Experienced reviewer-controlled assurance case",
+      "measures": "time, disagreements, omission/substitution detection, adjudicated false admissions"
+    },
+    {
+      "baseline_id": "plm_digital_thread",
+      "description": "Native PLM/digital-thread workflow",
+      "measures": "configuration, BOM, lifecycle, change events, traceability, semantic round-trip"
+    },
+    {
+      "baseline_id": "safety_analysis",
+      "description": "Native FHA/FTA/FMEA/FMEDA/MBSE workflow",
+      "measures": "analysis coverage, requirement traceability, report version and review semantics"
+    },
+    {
+      "baseline_id": "requirements_alm",
+      "description": "Native requirements/ALM workflow",
+      "measures": "requirement versioning, allocation, verification traceability and review status"
+    },
+    {
+      "baseline_id": "simulation_model_credibility",
+      "description": "Native simulation, VVUQ and model-validation workflow",
+      "measures": "representativeness, correlation, uncertainty, domain limits and model lifecycle"
+    },
+    {
+      "baseline_id": "aero_source_bound_pipeline",
+      "description": "AERO claim compiler, source adapters, delta, EVSI and capsule replay",
+      "measures": "false BOUND, obligation coverage, temporal correctness, replay, review effort"
+    },
+    {
+      "baseline_id": "independent_adjudication",
+      "description": "Blinded independent subject-matter review",
+      "measures": "expected obligation state, root cause, affected set, uncertainty/domain decision and authority envelope"
+    }
+  ],
+  "evaluation_rules": {
+    "independent_unit": "independently adjudicated root-cause episode grouped by aircraft/component/programme/supplier as appropriate",
+    "synthetic_variants_are_independent": false,
+    "count_each_root_cause_family_once_for_independence": true,
+    "skipped_queued_or_not_run_is_a_pass": false,
+    "worst_stratum_reporting_required": true,
+    "false_acceptance_root_cause_reporting_required": true,
+    "independent_adjudication_required": true,
+    "efficiency_scoring_requires_all_hard_gates": true,
+    "sealed_holdout_rules_frozen_before_evaluation": true,
+    "results_status": "NOT_RUN"
+  }
+}
