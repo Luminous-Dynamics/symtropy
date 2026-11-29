@@ -1213,6 +1213,32 @@ mod tests {
     }
 
     #[test]
+    fn frozen_tiny_cohort_fixture_deserializes_and_validates() {
+        let source = include_str!("../fixtures/tiny-cohort-v0.1.json");
+        let manifest: CohortManifest = serde_json::from_str(source).unwrap();
+        validate_cohort_manifest(&manifest).unwrap();
+
+        let denominators = cohort_denominators(&manifest).unwrap();
+        assert_eq!(denominators.independent_root_cases, 3);
+        assert_eq!(denominators.root_cause_families, 3);
+        assert_eq!(denominators.derived_mutations, 1);
+        assert_eq!(denominators.replicate_seeds, 1);
+        assert_eq!(manifest.assurance_arms.len(), 8);
+        assert_eq!(
+            manifest
+                .recourse_arms
+                .iter()
+                .filter(|arm| arm.status == RecourseArmStatus::Executable)
+                .count(),
+            5
+        );
+
+        let mut value: serde_json::Value = serde_json::from_str(source).unwrap();
+        value["unrecognized_extension"] = serde_json::Value::Bool(true);
+        assert!(serde_json::from_value::<CohortManifest>(value).is_err());
+    }
+
+    #[test]
     fn valid_manifest_has_stable_digest_under_array_reordering() {
         let manifest = valid_manifest();
         validate_cohort_manifest(&manifest).unwrap();
