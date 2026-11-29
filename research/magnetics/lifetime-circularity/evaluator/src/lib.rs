@@ -843,7 +843,6 @@ mod tests {
         assert!(result.summary.end_of_life_recovery_yield.is_none());
         assert!(result.summary.element_recovery_yields.iter().all(|item| !item.applicable && item.recovery_yield.is_none()));
     }
-}
 
     #[test] fn rare_earth_free_topology_is_compared_without_fake_recovery_penalty() {
         let baseline = candidate("NDFEB", 100.0, 500.0, 100.0);
