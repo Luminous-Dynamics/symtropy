@@ -95,6 +95,10 @@ The comparison must reconcile record identities and relation keys, not just coun
 
 A second process is not independent merely because its namespace differs. Independence requires a policy-defined profile covering control-plane separation, source access path, implementation lineage, build/provenance, authority and conflict-of-interest controls. If both paths use the same underlying database view or ETL, the shared dependency must be disclosed and the independence claim downgraded.
 
+Where the policy requires distinct ETL, database-view or replica identities, **both owner and observer identities must be present and distinct**. A missing optional identifier is UNKNOWN, not evidence that the paths differ and not proof that the dependency is absent. The v0.1 verifier now emits a specific `INDEPENDENCE_UNVERIFIED` reason when either side lacks a required identity. A future profile may admit `VERIFIED_ABSENT`, but only with an authenticated source-architecture manifest that proves the dependency is not in the path; a null field is never that proof.
+
+The current v0.1 lineage comparison still checks shared references only among the supplied dependency lists. It does not independently prove those lists are complete. Production use therefore requires an authenticated, completeness-bound failure-domain manifest; an empty or partial list must not be interpreted as an exhaustive dependency universe. This limitation is tracked separately in #8022.
+
 For high-risk obligations, require multiple distinct observations or an alternative authoritative source, not two replicas of the same ingestion pipeline.
 
 ## 7. Executable v0.1 prototype
@@ -112,7 +116,7 @@ The branch now contains `source_query_semantic_coverage_v0_1.rs`, a typed, deter
 
 The semantic digest normalizes set-like scan, projection, predicate, join and obligation ordering. The query paths may use different implementations while independently satisfying the same claim-derived relation obligations. The verifier intentionally does not require their implementation digests to match; it requires their trusted execution paths to be distinct under the registered independence policy.
 
-The branch also contains a Draft 2020-12 schema, a two-relation synthetic fixture and a CI-only Python oracle. The authored Rust tests cover full coverage, omitted relation, row-dropping inner join, missing projection, unreviewed filter, shared compiler/ETL, late observer knowledge and owner/observer semantic divergence. The Python oracle adds source/catalogue/manifest/query commitment checks, corresponding mutation controls and set-order permutation.
+The branch also contains a Draft 2020-12 schema, a two-relation synthetic fixture and a CI-only Python oracle. The authored Rust tests cover full coverage, omitted relation, row-dropping inner join, missing projection, unreviewed filter, shared compiler/ETL, missing required ETL/view/replica identities, late observer knowledge and owner/observer semantic divergence. The Python oracle adds source/catalogue/manifest/query commitment checks, corresponding mutation controls and set-order permutation.
 
 **Important trust boundary:** the verifier consumes an upstream-verified claim-obligation manifest, source catalogue and execution receipts. It verifies that the typed IR expresses the required relations; it does not prove that a SQL parser/compiler faithfully translated production SQL into that IR. A later database adapter must carry authenticated parser/compiler build provenance and test the translation against source-system fixtures. The typed IR is a portable contract, not a universal query engine.
 

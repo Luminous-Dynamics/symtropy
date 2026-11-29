@@ -680,6 +680,24 @@ fn verify_path_semantics(
     result
 }
 
+fn verify_distinct_optional_identity(
+    owner: &Option<String>,
+    observer: &Option<String>,
+    shared_reason: &str,
+    unknown_reason: &str,
+    reasons: &mut BTreeSet<String>,
+) {
+    match (owner.as_deref(), observer.as_deref()) {
+        (Some(owner_ref), Some(observer_ref)) if owner_ref == observer_ref => {
+            reasons.insert(shared_reason.to_owned());
+        }
+        (Some(_), Some(_)) => {}
+        _ => {
+            reasons.insert(unknown_reason.to_owned());
+        }
+    }
+}
+
 fn verify_independence(
     owner: &ExecutionProvenance,
     observer: &ExecutionProvenance,
@@ -710,23 +728,32 @@ fn verify_independence(
     {
         reasons.insert("OBSERVER_SHARES_CONTROL_PLANE".to_owned());
     }
-    if policy.require_distinct_etl_pipeline
-        && owner.etl_pipeline_ref.is_some()
-        && owner.etl_pipeline_ref == observer.etl_pipeline_ref
-    {
-        reasons.insert("OBSERVER_SHARES_ETL_PIPELINE".to_owned());
+    if policy.require_distinct_etl_pipeline {
+        verify_distinct_optional_identity(
+            &owner.etl_pipeline_ref,
+            &observer.etl_pipeline_ref,
+            "OBSERVER_SHARES_ETL_PIPELINE",
+            "OBSERVER_ETL_PIPELINE_IDENTITY_UNVERIFIED",
+            &mut reasons,
+        );
     }
-    if policy.require_distinct_database_view
-        && owner.database_view_ref.is_some()
-        && owner.database_view_ref == observer.database_view_ref
-    {
-        reasons.insert("OBSERVER_SHARES_DATABASE_VIEW".to_owned());
+    if policy.require_distinct_database_view {
+        verify_distinct_optional_identity(
+            &owner.database_view_ref,
+            &observer.database_view_ref,
+            "OBSERVER_SHARES_DATABASE_VIEW",
+            "OBSERVER_DATABASE_VIEW_IDENTITY_UNVERIFIED",
+            &mut reasons,
+        );
     }
-    if policy.require_distinct_replica
-        && owner.replica_ref.is_some()
-        && owner.replica_ref == observer.replica_ref
-    {
-        reasons.insert("OBSERVER_SHARES_REPLICA".to_owned());
+    if policy.require_distinct_replica {
+        verify_distinct_optional_identity(
+            &owner.replica_ref,
+            &observer.replica_ref,
+            "OBSERVER_SHARES_REPLICA",
+            "OBSERVER_REPLICA_IDENTITY_UNVERIFIED",
+            &mut reasons,
+        );
     }
     if policy.require_distinct_access_policy
         && owner.access_policy_ref == observer.access_policy_ref
@@ -1276,6 +1303,43 @@ mod tests {
             query_semantic_commitment_sha256(&input.owner_query.query_semantics).unwrap();
         let result = evaluate(&input);
         assert_eq!(result.disposition, Disposition::SemanticCoverageGap);
+    }
+
+    #[test]
+    fn missing_observer_etl_identity_is_not_independence() {
+        let mut input = build_case();
+        input.observer_query.as_mut().unwrap().provenance.etl_pipeline_ref = None;
+        let result = evaluate(&input);
+        assert_eq!(result.disposition, Disposition::IndependenceUnverified);
+        assert!(!result.independent_observer_verified);
+        assert!(result.reason_codes.iter().any(|code| {
+            code == "OBSERVER_ETL_PIPELINE_IDENTITY_UNVERIFIED"
+        }));
+    }
+
+    #[test]
+    fn missing_owner_database_view_identity_is_not_independence() {
+        let mut input = build_case();
+        input.owner_query.provenance.database_view_ref = None;
+        let result = evaluate(&input);
+        assert_eq!(result.disposition, Disposition::IndependenceUnverified);
+        assert!(!result.independent_observer_verified);
+        assert!(result.reason_codes.iter().any(|code| {
+            code == "OBSERVER_DATABASE_VIEW_IDENTITY_UNVERIFIED"
+        }));
+    }
+
+    #[test]
+    fn missing_both_replica_identities_is_not_independence() {
+        let mut input = build_case();
+        input.owner_query.provenance.replica_ref = None;
+        input.observer_query.as_mut().unwrap().provenance.replica_ref = None;
+        let result = evaluate(&input);
+        assert_eq!(result.disposition, Disposition::IndependenceUnverified);
+        assert!(!result.independent_observer_verified);
+        assert!(result.reason_codes.iter().any(|code| {
+            code == "OBSERVER_REPLICA_IDENTITY_UNVERIFIED"
+        }));
     }
 
     #[test]

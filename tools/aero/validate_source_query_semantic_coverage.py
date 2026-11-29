@@ -290,13 +290,22 @@ def verify_independence(owner: dict[str, Any], observer: dict[str, Any],
         if policy[enabled] and owner[field] == observer[field]:
             reasons.add(reason)
     optional_checks = [
-        ("require_distinct_etl_pipeline", "etl_pipeline_ref", "OBSERVER_SHARES_ETL_PIPELINE"),
-        ("require_distinct_database_view", "database_view_ref", "OBSERVER_SHARES_DATABASE_VIEW"),
-        ("require_distinct_replica", "replica_ref", "OBSERVER_SHARES_REPLICA"),
+        ("require_distinct_etl_pipeline", "etl_pipeline_ref",
+         "OBSERVER_SHARES_ETL_PIPELINE", "OBSERVER_ETL_PIPELINE_IDENTITY_UNVERIFIED"),
+        ("require_distinct_database_view", "database_view_ref",
+         "OBSERVER_SHARES_DATABASE_VIEW", "OBSERVER_DATABASE_VIEW_IDENTITY_UNVERIFIED"),
+        ("require_distinct_replica", "replica_ref",
+         "OBSERVER_SHARES_REPLICA", "OBSERVER_REPLICA_IDENTITY_UNVERIFIED"),
     ]
-    for enabled, field, reason in optional_checks:
-        if policy[enabled] and owner[field] is not None and owner[field] == observer[field]:
-            reasons.add(reason)
+    for enabled, field, shared_reason, unknown_reason in optional_checks:
+        if not policy[enabled]:
+            continue
+        owner_ref = owner[field]
+        observer_ref = observer[field]
+        if owner_ref is None or observer_ref is None:
+            reasons.add(unknown_reason)
+        elif owner_ref == observer_ref:
+            reasons.add(shared_reason)
     allowed = set(policy["allowed_shared_dependency_refs"])
     shared = (set(owner["lineage_dependency_refs"]) & set(observer["lineage_dependency_refs"])) - allowed
     if shared:
@@ -463,6 +472,19 @@ def main() -> int:
     case = copy.deepcopy(fixture)
     case["observer_query"]["provenance"]["replica_ref"] = case["owner_query"]["provenance"]["replica_ref"]
     mutations.append(("shared replica", case, "INDEPENDENCE_UNVERIFIED"))
+
+    case = copy.deepcopy(fixture)
+    case["observer_query"]["provenance"]["etl_pipeline_ref"] = None
+    mutations.append(("missing observer ETL identity", case, "INDEPENDENCE_UNVERIFIED"))
+
+    case = copy.deepcopy(fixture)
+    case["owner_query"]["provenance"]["database_view_ref"] = None
+    mutations.append(("missing owner database view identity", case, "INDEPENDENCE_UNVERIFIED"))
+
+    case = copy.deepcopy(fixture)
+    case["owner_query"]["provenance"]["replica_ref"] = None
+    case["observer_query"]["provenance"]["replica_ref"] = None
+    mutations.append(("missing both replica identities", case, "INDEPENDENCE_UNVERIFIED"))
 
     case = copy.deepcopy(fixture)
     case["observer_query"]["provenance"]["receiver_first_seen_at_unix_ms"] = 101
