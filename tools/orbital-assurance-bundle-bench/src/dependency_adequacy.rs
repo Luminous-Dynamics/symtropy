@@ -99,6 +99,7 @@ pub struct AdequacyCase {
     pub expected_status: AdequacyStatus,
     pub expected_missing_edge_ids: Vec<String>,
     pub expected_common_mode_edge_ids: Vec<String>,
+    pub expected_extra_composed_edge_ids: Vec<String>,
     pub expected_ambiguous_requirement_ids: Vec<String>,
     pub expected_unavailable_requirement_ids: Vec<String>,
     pub expected_uncovered_required_root_node_ids: Vec<String>,
@@ -419,6 +420,11 @@ fn evaluate_case(case: &AdequacyCase) -> CaseResult {
     let expected_common = case.expected_common_mode_edge_ids.iter().cloned().collect::<BTreeSet<_>>();
     let expected_ambiguous = case.expected_ambiguous_requirement_ids.iter().cloned().collect::<BTreeSet<_>>();
     let expected_unavailable = case.expected_unavailable_requirement_ids.iter().cloned().collect::<BTreeSet<_>>();
+    let expected_extra = case
+        .expected_extra_composed_edge_ids
+        .iter()
+        .cloned()
+        .collect::<BTreeSet<_>>();
     let expected_uncovered_roots = case
         .expected_uncovered_required_root_node_ids
         .iter()
@@ -428,7 +434,10 @@ fn evaluate_case(case: &AdequacyCase) -> CaseResult {
         && expected_missing == missing_edge_ids.iter().cloned().collect()
         && expected_common == common_mode_missing_edge_ids.iter().cloned().collect()
         && expected_ambiguous == ambiguous_requirement_ids.iter().cloned().collect()
-        && expected_unavailable == unavailable_requirement_ids.iter().cloned().collect();
+        && expected_unavailable == unavailable_requirement_ids.iter().cloned().collect()
+        && expected_extra == extra_composed_edge_ids.iter().cloned().collect()
+        && expected_uncovered_roots
+            == uncovered_required_root_node_ids.iter().cloned().collect();
 
     CaseResult {
         case_id: case.case_id.clone(),
@@ -585,6 +594,7 @@ mod tests {
             expected_status: AdequacyStatus::GraphCompleteWithinDeclaredGrammar,
             expected_missing_edge_ids: Vec::new(),
             expected_common_mode_edge_ids: Vec::new(),
+            expected_extra_composed_edge_ids: Vec::new(),
             expected_ambiguous_requirement_ids: Vec::new(),
             expected_unavailable_requirement_ids: Vec::new(),
             expected_uncovered_required_root_node_ids: Vec::new(),
@@ -663,6 +673,8 @@ mod tests {
         case.nodes.push(node("irrelevant", "evidence", "other", "a"));
         case.composed_edges.push(edge("irrelevant", "decision"));
         case.expected_status = AdequacyStatus::GraphCompleteWithinDeclaredGrammar;
+        case.expected_extra_composed_edge_ids =
+            vec![edge_digest(&edge("irrelevant", "decision"))];
         let result = evaluate_case(&case);
         assert_eq!(result.status, AdequacyStatus::GraphCompleteWithinDeclaredGrammar);
         assert_eq!(result.extra_composed_edge_ids.len(), 1);
