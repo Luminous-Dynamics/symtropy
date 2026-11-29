@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/schemas/safrb/participant-cohort-view-v0.1.schema.json",
+  "title": "SAFRB Blinded Participant Cohort View v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "participant_cohort_token_sha256",
+    "source_commit",
+    "dataset_manifest_sha256",
+    "scenario_manifest_sha256",
+    "physical_model_manifest_sha256",
+    "policy_manifest_sha256",
+    "evidence_snapshot_sha256",
+    "authority_checkpoint_sha256",
+    "optimizer_build_sha256",
+    "optimizer_config_sha256",
+    "hardware_profile_sha256",
+    "budgets",
+    "replicate_seeds",
+    "case_slots"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "safrb-participant-cohort-view-v0.1"
+    },
+    "participant_cohort_token_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "source_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "dataset_manifest_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "scenario_manifest_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "physical_model_manifest_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "policy_manifest_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "evidence_snapshot_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "authority_checkpoint_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "optimizer_build_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "optimizer_config_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "hardware_profile_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "budgets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision_deadline_utc",
+        "wall_clock_budget_ms",
+        "compute_budget_milli_core_seconds"
+      ],
+      "properties": {
+        "decision_deadline_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "wall_clock_budget_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "compute_budget_milli_core_seconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "replicate_seeds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "case_slots": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "case_token_sha256",
+          "planner_input_sha256"
+        ],
+        "properties": {
+          "case_token_sha256": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "planner_input_sha256": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        }
+      }
+    }
+  }
+}
