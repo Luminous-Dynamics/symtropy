@@ -16,21 +16,92 @@ assert.equal(receipt.authority_granted, false);
 
 function edgeKey(edge) { return edge.from_node_id + "\u0000" + edge.to_node_id; }
 function sha256(bytes) { return createHash("sha256").update(bytes).digest("hex"); }
+function updateField(hash, value) {
+  const bytes = Buffer.from(value, "utf8");
+  const length = Buffer.alloc(8);
+  length.writeBigUInt64BE(BigInt(bytes.length));
+  hash.update(length);
+  hash.update(bytes);
+}
+function updateCount(hash, count) {
+  const bytes = Buffer.alloc(8);
+  bytes.writeBigUInt64BE(BigInt(count));
+  hash.update(bytes);
+}
 function edgeDigest(edge) {
   const hash = createHash("sha256");
   hash.update(Buffer.from("LUMINOUS-DEPENDENCY-ADEQUACY-EDGE-V1\0", "utf8"));
-  for (const value of [edge.from_node_id, edge.to_node_id]) {
-    const bytes = Buffer.from(value, "utf8");
-    const length = Buffer.alloc(8);
-    length.writeBigUInt64BE(BigInt(bytes.length));
-    hash.update(length);
-    hash.update(bytes);
+  updateField(hash, edge.from_node_id);
+  updateField(hash, edge.to_node_id);
+  return hash.digest("hex");
+}
+function edgeSetDigest(domain, scope, edges) {
+  const hash = createHash("sha256");
+  hash.update(Buffer.from(domain, "utf8"));
+  updateField(hash, scope);
+  const ordered = edges.slice().sort((a, b) =>
+    a.from_node_id.localeCompare(b.from_node_id)
+      || a.to_node_id.localeCompare(b.to_node_id));
+  updateCount(hash, ordered.length);
+  for (const edge of ordered) {
+    updateField(hash, edge.from_node_id);
+    updateField(hash, edge.to_node_id);
+  }
+  return hash.digest("hex");
+}
+function composedGraphDigest(testCase) {
+  const hash = createHash("sha256");
+  hash.update(Buffer.from("LUMINOUS-DEPENDENCY-ADEQUACY-COMPOSED-GRAPH-V1\0", "utf8"));
+  updateField(hash, testCase.graph_scope_sha256);
+  const nodes = testCase.nodes.slice().sort((a, b) => a.node_id.localeCompare(b.node_id));
+  updateCount(hash, nodes.length);
+  for (const node of nodes) {
+    updateField(hash, node.node_id);
+    updateField(hash, node.node_kind);
+    updateField(hash, node.subject_id);
+    updateField(hash, node.scope_sha256);
+  }
+  const edges = testCase.composed_edges.slice().sort((a, b) =>
+    a.from_node_id.localeCompare(b.from_node_id)
+      || a.to_node_id.localeCompare(b.to_node_id));
+  updateCount(hash, edges.length);
+  for (const edge of edges) {
+    updateField(hash, edge.from_node_id);
+    updateField(hash, edge.to_node_id);
+  }
+  return hash.digest("hex");
+}
+function independentGrammarDigest(testCase) {
+  const hash = createHash("sha256");
+  hash.update(Buffer.from("LUMINOUS-DEPENDENCY-ADEQUACY-INDEPENDENT-GRAMMAR-V1\0", "utf8"));
+  updateField(hash, testCase.graph_scope_sha256);
+  const rules = testCase.independent_requirements.slice()
+    .sort((a, b) => a.requirement_id.localeCompare(b.requirement_id));
+  updateCount(hash, rules.length);
+  for (const rule of rules) {
+    for (const field of [
+      "requirement_id", "rule_id",
+      "producer_kind", "producer_subject_id", "producer_scope_sha256",
+      "consumer_kind", "consumer_subject_id", "consumer_scope_sha256"
+    ]) updateField(hash, rule[field]);
   }
   return hash.digest("hex");
 }
 function sorted(values) { return values.slice().sort(); }
 
 function evaluateCase(testCase) {
+  assert.equal(
+    edgeSetDigest("LUMINOUS-DEPENDENCY-ADEQUACY-PRODUCER-EDGES-V1\0", testCase.graph_scope_sha256, testCase.producer_manifest_edges),
+    testCase.producer_manifest_sha256,
+    testCase.case_id + ": producer edge-manifest digest"
+  );
+  assert.equal(
+    edgeSetDigest("LUMINOUS-DEPENDENCY-ADEQUACY-CONSUMER-EDGES-V1\0", testCase.graph_scope_sha256, testCase.consumer_manifest_edges),
+    testCase.consumer_manifest_sha256,
+    testCase.case_id + ": consumer edge-manifest digest"
+  );
+  assert.equal(composedGraphDigest(testCase), testCase.composed_graph_sha256, testCase.case_id + ": composed graph digest");
+  assert.equal(independentGrammarDigest(testCase), testCase.independent_grammar_sha256, testCase.case_id + ": independent grammar digest");
   const requirementIds = new Set();
   const requiredEdges = new Map();
   const resolutions = [];
@@ -146,7 +217,7 @@ for (let index = 0; index < expected.length; index += 1) {
     "independently_required_edge_count", "missing_edge_ids",
     "common_mode_missing_edge_ids", "extra_composed_edge_ids",
     "ambiguous_requirement_ids", "unavailable_requirement_ids",
-    "uncovered_required_root_node_ids", "authority_granted",
+    "uncovered_required_root_node_ids", "resolutions", "authority_granted",
     "expected_result_matched"
   ]) {
     assert.deepEqual(got[field], want[field], want.case_id + ": " + field);
