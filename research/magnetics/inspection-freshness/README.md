@@ -35,14 +35,15 @@ This crate checks digest syntax and exact receipt joins; it does not authenticat
 
 1. One immutable trace binds plan, specimen, configuration scope (through the plan digest), clock domain and registered component universe.
 2. Events have unique IDs and strictly increasing sequence numbers in one declared clock domain.
-3. Inspection events bind inspection receipt, method, observation receipt and exact component coverage.
+3. Inspection events bind inspection receipt, method, observation receipt, explicit disposition and exact component coverage. Only `completed` inspections become current assertions; failed, censored or insufficient-coverage inspections clear the current assertion for covered components until a later completed reinspection.
 4. Operation attempts bind unique attempt IDs, contiguous per-operation indices, observed disposition and per-component state effects.
 5. `no_change` is admissible only with an explicit effect-evidence receipt; otherwise the evaluator conservatively invalidates the previous inspection and records an unresolved blocker.
 6. `may_change` and `unknown` advance the component state epoch. This applies to failed/censored attempts and recorded manual interventions too.
-7. Every irreversible attempt needs the exact latest completed inspection for each affected component. A gate cannot be borrowed from an earlier assembly state.
-8. Direct reuse, remanufacture and recycler transfer remain distinct downstream outcomes; each requires its own destination receipt. Recycler intake is not elemental recovery yield.
-9. Every registered component requires exactly one outcome. An accepted reuse/remanufacture claim with function-affecting or destructive damage fails; unknown condition remains indeterminate.
-10. If any later event changes a component after its recorded outcome, that outcome is invalidated.
+7. Only a completed inspection may authorize an action. Failed, censored or insufficient-coverage inspection clears the current assertion for its covered components; a later completed inspection can restore it.
+8. Every irreversible attempt needs the exact latest completed inspection for each affected component. A gate cannot be borrowed from an earlier assembly state.
+9. Direct reuse, remanufacture and recycler transfer remain distinct downstream outcomes; each requires its own destination receipt. Recycler intake is not elemental recovery yield.
+10. Every registered component requires exactly one outcome. An accepted reuse/remanufacture claim with function-affecting or destructive damage fails; unknown condition remains indeterminate.
+11. If any later event changes a component after its recorded outcome, that outcome is invalidated.
 
 ## Benchmark ladder
 
