@@ -312,7 +312,21 @@ pub fn compile(input: &Input<'_>) -> Assessment {
                 derived.profile_sha256, derived.obligation_manifest_sha256, String::new(), String::new());
         }
     };
-    if catalogue_sha != input.source_catalogue.catalogue_sha256 {
+    if catalogue_sha != input.source_catalogue.catalogue_sha256
+        || !valid_id(&input.source_catalogue.catalogue_ref)
+        || !valid_id(&input.source_catalogue.source_system_ref)
+        || !valid_id(&input.source_catalogue.version_ref)
+        || input.source_catalogue.relation_definitions.iter().any(|relation| {
+            !valid_id(&relation.relation_family_ref)
+                || !valid_id(&relation.source_object_ref)
+                || !valid_id(&relation.source_system_ref)
+                || !valid_id(&relation.subject_field_ref)
+                || !valid_id(&relation.configuration_field_ref)
+                || !valid_id(&relation.effective_from_field_ref)
+                || !valid_id(&relation.effective_until_field_ref)
+                || relation.required_projection_field_refs.iter().any(|field| !valid_id(field))
+        })
+    {
         reasons.insert("RELATION_COMPILER_SOURCE_CATALOGUE_MISMATCH".to_owned());
     }
 
@@ -359,6 +373,11 @@ pub fn compile(input: &Input<'_>) -> Assessment {
     let obligation_index = derived.obligations.iter()
         .map(|item| (item.obligation_id.as_str(), item))
         .collect::<BTreeMap<_, _>>();
+    if policy.rules.iter().any(|rule| {
+        !valid_id(&rule.obligation_id) || !valid_id(&rule.relation_family_ref)
+    }) {
+        reasons.insert("RELATION_COMPILER_BINDING_RULE_IDENTIFIER_INVALID".to_owned());
+    }
     let relation_index = input.source_catalogue.relation_definitions.iter()
         .map(|item| (item.relation_family_ref.as_str(), item))
         .collect::<BTreeMap<_, _>>();
@@ -490,6 +509,11 @@ pub fn compile(input: &Input<'_>) -> Assessment {
     } else {
         None
     };
+
+    let mut disposition = disposition;
+    if reasons.contains("RELATION_COMPILER_OUTPUT_MANIFEST_SERIALIZATION_FAILED") {
+        disposition = Disposition::Rejected;
+    }
 
     Assessment {
         disposition,
@@ -675,7 +699,10 @@ mod tests {
         let result=compile(&Input{schema:SCHEMA,requirement_profile:RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
             claim_specification:&spec,decision_context:&context,source_catalogue:&catalogue,binding_policy:&policy});
         assert_eq!(result.disposition,Disposition::Unverified);
-        assert!(result.relation_manifest.unwrap().verification_status==VerificationStatus::Verified); // compile disposition retains the policy's upstream verification result
+        assert_eq!(
+            result.relation_manifest.unwrap().verification_status,
+            VerificationStatus::Unverified
+        );
     }
     #[test]
     fn policy_rule_order_does_not_change_commitment_or_output_manifest() {
