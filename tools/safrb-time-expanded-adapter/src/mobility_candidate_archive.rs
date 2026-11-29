@@ -1015,6 +1015,22 @@ mod tests {
     }
 
     #[test]
+    fn adaptive_candidate_is_unsupported_by_the_narrow_counterexample_profile() {
+        let instance = positive_instance();
+        let mut report = solve_mobility_policy(&instance).unwrap();
+        let plan = report.plan.as_mut().unwrap();
+        plan.mode = PolicyMode::ObservationAdaptive;
+        report.plan_sha256 = Some(mobility_plan_digest(plan).unwrap());
+
+        assert_eq!(
+            evaluate_mobility_candidate(&instance, &report),
+            MobilityCandidateEvaluation::Unsupported {
+                reason: MobilityEvaluationUnsupportedReason::UnsupportedCandidateProfile,
+            }
+        );
+    }
+
+    #[test]
     fn portable_counterexample_and_no_good_schemas_are_strict_and_versioned() {
         let counterexample_schema: serde_json::Value = serde_json::from_str(include_str!(
             "../schemas/mobility-counterexample-v0.1.schema.json"
@@ -1040,6 +1056,12 @@ mod tests {
         assert_eq!(
             no_good_schema["additionalProperties"],
             serde_json::Value::Bool(false)
+        );
+
+        assert_eq!(
+            serde_json::to_value(MobilityCounterexamplePredicate::BeneficiaryServiceFloorNotMet)
+                .unwrap(),
+            MOBILITY_SERVICE_FLOOR_PREDICATE
         );
     }
 
