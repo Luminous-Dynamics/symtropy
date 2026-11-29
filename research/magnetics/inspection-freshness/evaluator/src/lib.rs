@@ -355,11 +355,14 @@ pub fn evaluate(trace: &Trace) -> Evaluation {
                     Ok(covered) => covered,
                     Err(error) => return invalid_trace(&error),
                 };
+                let is_reinspection = covered
+                    .iter()
+                    .any(|component_id| latest_inspection.contains_key(component_id));
+                if is_reinspection {
+                    metrics.reinspection_events += 1;
+                }
                 for component_id in covered {
                     let state_epoch = *epochs.get(&component_id).unwrap_or(&0);
-                    if latest_inspection.contains_key(&component_id) {
-                        metrics.reinspection_events += 1;
-                    }
                     latest_inspection.insert(
                         component_id,
                         InspectionSnapshot {
@@ -756,7 +759,7 @@ mod tests {
     fn intervening_manual_intervention_invalidates_the_old_inspection() {
         let mut trace = fixture();
         let insertion = Event::Intervention {
-            sequence: 3,
+            sequence: 6,
             event_id: "event-manual-intervention".to_owned(),
             intervention_id: "manual-adjustment-001".to_owned(),
             evidence_receipt_id: "intervention-evidence-001".to_owned(),
@@ -768,16 +771,15 @@ mod tests {
                 effect_digest: None,
             }],
         };
-        trace.events.insert(2, insertion);
-        for event in &mut trace.events {
+        trace.events.insert(5, insertion);
+        for event in trace.events.iter_mut().skip(6) {
             match event {
                 Event::Inspection { sequence, .. }
                 | Event::OperationAttempt { sequence, .. }
                 | Event::Intervention { sequence, .. }
-                | Event::ComponentOutcome { sequence, .. } if *sequence >= 3 => {
+                | Event::ComponentOutcome { sequence, .. } => {
                     *sequence += 1;
                 }
-                _ => {}
             }
         }
         assert_eq!(evaluate(&trace).disposition, Disposition::Fail);
