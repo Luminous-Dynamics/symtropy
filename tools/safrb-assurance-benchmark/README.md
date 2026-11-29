@@ -109,3 +109,6 @@ Next implementation steps:
 5. Add public routing and energy adapters while preserving original CVRPLIB, OR-Tools/VROOM and PyPSA task semantics. Assurance-on-identical-output remains a separate scoreboard.
 
 A successful manifest validation proves only that the declared experiment is internally well-formed. It does not prove that a root is truly independent, that a source dataset is physically representative, that an optimizer is correct, or that SAFRB outperforms any SOTA or industry system.
+
+
+EVSI arms require a measured evidence-acquisition elapsed value, including an explicit measured zero when no acquisition was needed. A null/absent acquisition duration is not accepted for F7 or R5. Other arms cannot silently attach acquisition latency and make it appear that acquisition occurred outside the EVSI treatment.
