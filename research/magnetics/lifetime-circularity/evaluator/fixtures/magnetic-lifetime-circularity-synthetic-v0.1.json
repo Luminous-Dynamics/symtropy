@@ -1,0 +1,939 @@
+{
+  "schema_version": "0.1",
+  "spec": {
+    "benchmark_id": "MAG-LIFECYCLE-001",
+    "scope_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "application_contract_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "system_boundary_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "allocation_method_id": "cutoff_no_avoided_burden_v0",
+    "geography_id": "ZA",
+    "electricity_scenario_id": "ZA-GRID-2026-DECLARED",
+    "optimization_budget_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "minimum_accepted_shaft_service_mwh": 10,
+    "required_elements": [
+      "Nd",
+      "Pr",
+      "Dy",
+      "Tb"
+    ],
+    "required_impact_stages": [
+      "Materials",
+      "Manufacturing",
+      "Transport",
+      "Use",
+      "Repair",
+      "EndOfLife"
+    ]
+  },
+  "baseline": {
+    "candidate_id": "BASELINE-SYNTHETIC",
+    "scope_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "application_contract_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "system_boundary_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "allocation_method_id": "cutoff_no_avoided_burden_v0",
+    "geography_id": "ZA",
+    "electricity_scenario_id": "ZA-GRID-2026-DECLARED",
+    "optimization_budget_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "service_delivered_mwh": {
+      "lower": 10,
+      "upper": 10
+    },
+    "service_evidence_id": "SYNTHETIC-BASELINE-SYNTHETIC",
+    "service_evidence_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "service_evidence_class": "SyntheticControl",
+    "material_flows": [
+      {
+        "flow_id": "Nd-Virgin",
+        "element": "Nd",
+        "source_class": "Virgin",
+        "mass_g": {
+          "lower": 100,
+          "upper": 100.1
+        },
+        "lot_id": "LOT-Nd-Virgin",
+        "provenance_record_id": null,
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Nd-ExternalSecondaryPostIndustrial",
+        "element": "Nd",
+        "source_class": "ExternalSecondaryPostIndustrial",
+        "mass_g": {
+          "lower": 0,
+          "upper": 0.1
+        },
+        "lot_id": "LOT-Nd-ExternalSecondaryPostIndustrial",
+        "provenance_record_id": "SYNTH-PROV-Nd-ExternalSecondaryPostIndustrial",
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Nd-ExternalSecondaryPostConsumer",
+        "element": "Nd",
+        "source_class": "ExternalSecondaryPostConsumer",
+        "mass_g": {
+          "lower": 5,
+          "upper": 5.1
+        },
+        "lot_id": "LOT-Nd-ExternalSecondaryPostConsumer",
+        "provenance_record_id": "SYNTH-PROV-Nd-ExternalSecondaryPostConsumer",
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Nd-InternalRecycled",
+        "element": "Nd",
+        "source_class": "InternalRecycled",
+        "mass_g": {
+          "lower": 0,
+          "upper": 0.1
+        },
+        "lot_id": "LOT-Nd-InternalRecycled",
+        "provenance_record_id": "SYNTH-PROV-Nd-InternalRecycled",
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Nd-DirectReuse",
+        "element": "Nd",
+        "source_class": "DirectReuse",
+        "mass_g": {
+          "lower": 0,
+          "upper": 0.1
+        },
+        "lot_id": "LOT-Nd-DirectReuse",
+        "provenance_record_id": "SYNTH-PROV-Nd-DirectReuse",
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Pr-Virgin",
+        "element": "Pr",
+        "source_class": "Virgin",
+        "mass_g": {
+          "lower": 30,
+          "upper": 30.1
+        },
+        "lot_id": "LOT-Pr-Virgin",
+        "provenance_record_id": null,
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Pr-ExternalSecondaryPostIndustrial",
+        "element": "Pr",
+        "source_class": "ExternalSecondaryPostIndustrial",
+        "mass_g": {
+          "lower": 0,
+          "upper": 0.1
+        },
+        "lot_id": "LOT-Pr-ExternalSecondaryPostIndustrial",
+        "provenance_record_id": "SYNTH-PROV-Pr-ExternalSecondaryPostIndustrial",
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Pr-ExternalSecondaryPostConsumer",
+        "element": "Pr",
+        "source_class": "ExternalSecondaryPostConsumer",
+        "mass_g": {
+          "lower": 0,
+          "upper": 0.1
+        },
+        "lot_id": "LOT-Pr-ExternalSecondaryPostConsumer",
+        "provenance_record_id": "SYNTH-PROV-Pr-ExternalSecondaryPostConsumer",
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Pr-InternalRecycled",
+        "element": "Pr",
+        "source_class": "InternalRecycled",
+        "mass_g": {
+          "lower": 0,
+          "upper": 0.1
+        },
+        "lot_id": "LOT-Pr-InternalRecycled",
+        "provenance_record_id": "SYNTH-PROV-Pr-InternalRecycled",
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Pr-DirectReuse",
+        "element": "Pr",
+        "source_class": "DirectReuse",
+        "mass_g": {
+          "lower": 0,
+          "upper": 0.1
+        },
+        "lot_id": "LOT-Pr-DirectReuse",
+        "provenance_record_id": "SYNTH-PROV-Pr-DirectReuse",
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Dy-Virgin",
+        "element": "Dy",
+        "source_class": "Virgin",
+        "mass_g": {
+          "lower": 2,
+          "upper": 2.1
+        },
+        "lot_id": "LOT-Dy-Virgin",
+        "provenance_record_id": null,
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Dy-ExternalSecondaryPostIndustrial",
+        "element": "Dy",
+        "source_class": "ExternalSecondaryPostIndustrial",
+        "mass_g": {
+          "lower": 0,
+          "upper": 0.1
+        },
+        "lot_id": "LOT-Dy-ExternalSecondaryPostIndustrial",
+        "provenance_record_id": "SYNTH-PROV-Dy-ExternalSecondaryPostIndustrial",
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Dy-ExternalSecondaryPostConsumer",
+        "element": "Dy",
+        "source_class": "ExternalSecondaryPostConsumer",
+        "mass_g": {
+          "lower": 0,
+          "upper": 0.1
+        },
+        "lot_id": "LOT-Dy-ExternalSecondaryPostConsumer",
+        "provenance_record_id": "SYNTH-PROV-Dy-ExternalSecondaryPostConsumer",
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Dy-InternalRecycled",
+        "element": "Dy",
+        "source_class": "InternalRecycled",
+        "mass_g": {
+          "lower": 0,
+          "upper": 0.1
+        },
+        "lot_id": "LOT-Dy-InternalRecycled",
+        "provenance_record_id": "SYNTH-PROV-Dy-InternalRecycled",
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Dy-DirectReuse",
+        "element": "Dy",
+        "source_class": "DirectReuse",
+        "mass_g": {
+          "lower": 0,
+          "upper": 0.1
+        },
+        "lot_id": "LOT-Dy-DirectReuse",
+        "provenance_record_id": "SYNTH-PROV-Dy-DirectReuse",
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Tb-Virgin",
+        "element": "Tb",
+        "source_class": "Virgin",
+        "mass_g": {
+          "lower": 1,
+          "upper": 1.1
+        },
+        "lot_id": "LOT-Tb-Virgin",
+        "provenance_record_id": null,
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Tb-ExternalSecondaryPostIndustrial",
+        "element": "Tb",
+        "source_class": "ExternalSecondaryPostIndustrial",
+        "mass_g": {
+          "lower": 0,
+          "upper": 0.1
+        },
+        "lot_id": "LOT-Tb-ExternalSecondaryPostIndustrial",
+        "provenance_record_id": "SYNTH-PROV-Tb-ExternalSecondaryPostIndustrial",
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Tb-ExternalSecondaryPostConsumer",
+        "element": "Tb",
+        "source_class": "ExternalSecondaryPostConsumer",
+        "mass_g": {
+          "lower": 0,
+          "upper": 0.1
+        },
+        "lot_id": "LOT-Tb-ExternalSecondaryPostConsumer",
+        "provenance_record_id": "SYNTH-PROV-Tb-ExternalSecondaryPostConsumer",
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Tb-InternalRecycled",
+        "element": "Tb",
+        "source_class": "InternalRecycled",
+        "mass_g": {
+          "lower": 0,
+          "upper": 0.1
+        },
+        "lot_id": "LOT-Tb-InternalRecycled",
+        "provenance_record_id": "SYNTH-PROV-Tb-InternalRecycled",
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Tb-DirectReuse",
+        "element": "Tb",
+        "source_class": "DirectReuse",
+        "mass_g": {
+          "lower": 0,
+          "upper": 0.1
+        },
+        "lot_id": "LOT-Tb-DirectReuse",
+        "provenance_record_id": "SYNTH-PROV-Tb-DirectReuse",
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      }
+    ],
+    "impact_records": [
+      {
+        "record_id": "IMPACT-0",
+        "stage": "Materials",
+        "greenhouse_gas_kg_co2e": {
+          "lower": 16.666666666666668,
+          "upper": 16.67666666666667
+        },
+        "primary_energy_mj": {
+          "lower": 83.33333333333333,
+          "upper": 83.43333333333332
+        },
+        "method_id": "ILLUSTRATIVE-LCI",
+        "dataset_or_measurement_digest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "record_id": "IMPACT-1",
+        "stage": "Manufacturing",
+        "greenhouse_gas_kg_co2e": {
+          "lower": 16.666666666666668,
+          "upper": 16.67666666666667
+        },
+        "primary_energy_mj": {
+          "lower": 83.33333333333333,
+          "upper": 83.43333333333332
+        },
+        "method_id": "ILLUSTRATIVE-LCI",
+        "dataset_or_measurement_digest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "record_id": "IMPACT-2",
+        "stage": "Transport",
+        "greenhouse_gas_kg_co2e": {
+          "lower": 16.666666666666668,
+          "upper": 16.67666666666667
+        },
+        "primary_energy_mj": {
+          "lower": 83.33333333333333,
+          "upper": 83.43333333333332
+        },
+        "method_id": "ILLUSTRATIVE-LCI",
+        "dataset_or_measurement_digest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "record_id": "IMPACT-3",
+        "stage": "Use",
+        "greenhouse_gas_kg_co2e": {
+          "lower": 16.666666666666668,
+          "upper": 16.67666666666667
+        },
+        "primary_energy_mj": {
+          "lower": 83.33333333333333,
+          "upper": 83.43333333333332
+        },
+        "method_id": "ILLUSTRATIVE-LCI",
+        "dataset_or_measurement_digest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "record_id": "IMPACT-4",
+        "stage": "Repair",
+        "greenhouse_gas_kg_co2e": {
+          "lower": 16.666666666666668,
+          "upper": 16.67666666666667
+        },
+        "primary_energy_mj": {
+          "lower": 83.33333333333333,
+          "upper": 83.43333333333332
+        },
+        "method_id": "ILLUSTRATIVE-LCI",
+        "dataset_or_measurement_digest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "record_id": "IMPACT-5",
+        "stage": "EndOfLife",
+        "greenhouse_gas_kg_co2e": {
+          "lower": 16.666666666666668,
+          "upper": 16.67666666666667
+        },
+        "primary_energy_mj": {
+          "lower": 83.33333333333333,
+          "upper": 83.43333333333332
+        },
+        "method_id": "ILLUSTRATIVE-LCI",
+        "dataset_or_measurement_digest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "evidence_class": "SyntheticControl"
+      }
+    ],
+    "recovery_events": [
+      {
+        "event_id": "RECOVERY-0",
+        "element": "Nd",
+        "route_id": "ILLUSTRATIVE-RECOVERY",
+        "input_mass_g": {
+          "lower": 100,
+          "upper": 100
+        },
+        "recovered_mass_g": {
+          "lower": 80,
+          "upper": 80
+        },
+        "evidence_receipt_id": "REC-RECEIPT-0",
+        "evidence_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "evidence_class": "SyntheticControl",
+        "recovery_passport_id": "SYNTHETIC-PASSPORT-BASELINE-SYNTHETIC-0",
+        "recovery_passport_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "recovery_passport_disposition": "SyntheticControl",
+        "elemental_composition_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      {
+        "event_id": "RECOVERY-1",
+        "element": "Pr",
+        "route_id": "ILLUSTRATIVE-RECOVERY",
+        "input_mass_g": {
+          "lower": 100,
+          "upper": 100
+        },
+        "recovered_mass_g": {
+          "lower": 80,
+          "upper": 80
+        },
+        "evidence_receipt_id": "REC-RECEIPT-1",
+        "evidence_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "evidence_class": "SyntheticControl",
+        "recovery_passport_id": "SYNTHETIC-PASSPORT-BASELINE-SYNTHETIC-1",
+        "recovery_passport_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "recovery_passport_disposition": "SyntheticControl",
+        "elemental_composition_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      {
+        "event_id": "RECOVERY-2",
+        "element": "Dy",
+        "route_id": "ILLUSTRATIVE-RECOVERY",
+        "input_mass_g": {
+          "lower": 100,
+          "upper": 100
+        },
+        "recovered_mass_g": {
+          "lower": 80,
+          "upper": 80
+        },
+        "evidence_receipt_id": "REC-RECEIPT-2",
+        "evidence_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "evidence_class": "SyntheticControl",
+        "recovery_passport_id": "SYNTHETIC-PASSPORT-BASELINE-SYNTHETIC-2",
+        "recovery_passport_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "recovery_passport_disposition": "SyntheticControl",
+        "elemental_composition_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      {
+        "event_id": "RECOVERY-3",
+        "element": "Tb",
+        "route_id": "ILLUSTRATIVE-RECOVERY",
+        "input_mass_g": {
+          "lower": 100,
+          "upper": 100
+        },
+        "recovered_mass_g": {
+          "lower": 80,
+          "upper": 80
+        },
+        "evidence_receipt_id": "REC-RECEIPT-3",
+        "evidence_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "evidence_class": "SyntheticControl",
+        "recovery_passport_id": "SYNTHETIC-PASSPORT-BASELINE-SYNTHETIC-3",
+        "recovery_passport_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "recovery_passport_disposition": "SyntheticControl",
+        "elemental_composition_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    ]
+  },
+  "candidate": {
+    "candidate_id": "CANDIDATE-SYNTHETIC",
+    "scope_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "application_contract_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "system_boundary_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "allocation_method_id": "cutoff_no_avoided_burden_v0",
+    "geography_id": "ZA",
+    "electricity_scenario_id": "ZA-GRID-2026-DECLARED",
+    "optimization_budget_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "service_delivered_mwh": {
+      "lower": 10,
+      "upper": 10
+    },
+    "service_evidence_id": "SYNTHETIC-CANDIDATE-SYNTHETIC",
+    "service_evidence_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "service_evidence_class": "SyntheticControl",
+    "material_flows": [
+      {
+        "flow_id": "Nd-Virgin",
+        "element": "Nd",
+        "source_class": "Virgin",
+        "mass_g": {
+          "lower": 70,
+          "upper": 70.1
+        },
+        "lot_id": "LOT-Nd-Virgin",
+        "provenance_record_id": null,
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Nd-ExternalSecondaryPostIndustrial",
+        "element": "Nd",
+        "source_class": "ExternalSecondaryPostIndustrial",
+        "mass_g": {
+          "lower": 0,
+          "upper": 0.1
+        },
+        "lot_id": "LOT-Nd-ExternalSecondaryPostIndustrial",
+        "provenance_record_id": "SYNTH-PROV-Nd-ExternalSecondaryPostIndustrial",
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Nd-ExternalSecondaryPostConsumer",
+        "element": "Nd",
+        "source_class": "ExternalSecondaryPostConsumer",
+        "mass_g": {
+          "lower": 5,
+          "upper": 5.1
+        },
+        "lot_id": "LOT-Nd-ExternalSecondaryPostConsumer",
+        "provenance_record_id": "SYNTH-PROV-Nd-ExternalSecondaryPostConsumer",
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Nd-InternalRecycled",
+        "element": "Nd",
+        "source_class": "InternalRecycled",
+        "mass_g": {
+          "lower": 0,
+          "upper": 0.1
+        },
+        "lot_id": "LOT-Nd-InternalRecycled",
+        "provenance_record_id": "SYNTH-PROV-Nd-InternalRecycled",
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Nd-DirectReuse",
+        "element": "Nd",
+        "source_class": "DirectReuse",
+        "mass_g": {
+          "lower": 0,
+          "upper": 0.1
+        },
+        "lot_id": "LOT-Nd-DirectReuse",
+        "provenance_record_id": "SYNTH-PROV-Nd-DirectReuse",
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Pr-Virgin",
+        "element": "Pr",
+        "source_class": "Virgin",
+        "mass_g": {
+          "lower": 30,
+          "upper": 30.1
+        },
+        "lot_id": "LOT-Pr-Virgin",
+        "provenance_record_id": null,
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Pr-ExternalSecondaryPostIndustrial",
+        "element": "Pr",
+        "source_class": "ExternalSecondaryPostIndustrial",
+        "mass_g": {
+          "lower": 0,
+          "upper": 0.1
+        },
+        "lot_id": "LOT-Pr-ExternalSecondaryPostIndustrial",
+        "provenance_record_id": "SYNTH-PROV-Pr-ExternalSecondaryPostIndustrial",
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Pr-ExternalSecondaryPostConsumer",
+        "element": "Pr",
+        "source_class": "ExternalSecondaryPostConsumer",
+        "mass_g": {
+          "lower": 0,
+          "upper": 0.1
+        },
+        "lot_id": "LOT-Pr-ExternalSecondaryPostConsumer",
+        "provenance_record_id": "SYNTH-PROV-Pr-ExternalSecondaryPostConsumer",
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Pr-InternalRecycled",
+        "element": "Pr",
+        "source_class": "InternalRecycled",
+        "mass_g": {
+          "lower": 0,
+          "upper": 0.1
+        },
+        "lot_id": "LOT-Pr-InternalRecycled",
+        "provenance_record_id": "SYNTH-PROV-Pr-InternalRecycled",
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Pr-DirectReuse",
+        "element": "Pr",
+        "source_class": "DirectReuse",
+        "mass_g": {
+          "lower": 0,
+          "upper": 0.1
+        },
+        "lot_id": "LOT-Pr-DirectReuse",
+        "provenance_record_id": "SYNTH-PROV-Pr-DirectReuse",
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Dy-Virgin",
+        "element": "Dy",
+        "source_class": "Virgin",
+        "mass_g": {
+          "lower": 2,
+          "upper": 2.1
+        },
+        "lot_id": "LOT-Dy-Virgin",
+        "provenance_record_id": null,
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Dy-ExternalSecondaryPostIndustrial",
+        "element": "Dy",
+        "source_class": "ExternalSecondaryPostIndustrial",
+        "mass_g": {
+          "lower": 0,
+          "upper": 0.1
+        },
+        "lot_id": "LOT-Dy-ExternalSecondaryPostIndustrial",
+        "provenance_record_id": "SYNTH-PROV-Dy-ExternalSecondaryPostIndustrial",
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Dy-ExternalSecondaryPostConsumer",
+        "element": "Dy",
+        "source_class": "ExternalSecondaryPostConsumer",
+        "mass_g": {
+          "lower": 0,
+          "upper": 0.1
+        },
+        "lot_id": "LOT-Dy-ExternalSecondaryPostConsumer",
+        "provenance_record_id": "SYNTH-PROV-Dy-ExternalSecondaryPostConsumer",
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Dy-InternalRecycled",
+        "element": "Dy",
+        "source_class": "InternalRecycled",
+        "mass_g": {
+          "lower": 0,
+          "upper": 0.1
+        },
+        "lot_id": "LOT-Dy-InternalRecycled",
+        "provenance_record_id": "SYNTH-PROV-Dy-InternalRecycled",
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Dy-DirectReuse",
+        "element": "Dy",
+        "source_class": "DirectReuse",
+        "mass_g": {
+          "lower": 0,
+          "upper": 0.1
+        },
+        "lot_id": "LOT-Dy-DirectReuse",
+        "provenance_record_id": "SYNTH-PROV-Dy-DirectReuse",
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Tb-Virgin",
+        "element": "Tb",
+        "source_class": "Virgin",
+        "mass_g": {
+          "lower": 1,
+          "upper": 1.1
+        },
+        "lot_id": "LOT-Tb-Virgin",
+        "provenance_record_id": null,
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Tb-ExternalSecondaryPostIndustrial",
+        "element": "Tb",
+        "source_class": "ExternalSecondaryPostIndustrial",
+        "mass_g": {
+          "lower": 0,
+          "upper": 0.1
+        },
+        "lot_id": "LOT-Tb-ExternalSecondaryPostIndustrial",
+        "provenance_record_id": "SYNTH-PROV-Tb-ExternalSecondaryPostIndustrial",
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Tb-ExternalSecondaryPostConsumer",
+        "element": "Tb",
+        "source_class": "ExternalSecondaryPostConsumer",
+        "mass_g": {
+          "lower": 0,
+          "upper": 0.1
+        },
+        "lot_id": "LOT-Tb-ExternalSecondaryPostConsumer",
+        "provenance_record_id": "SYNTH-PROV-Tb-ExternalSecondaryPostConsumer",
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Tb-InternalRecycled",
+        "element": "Tb",
+        "source_class": "InternalRecycled",
+        "mass_g": {
+          "lower": 0,
+          "upper": 0.1
+        },
+        "lot_id": "LOT-Tb-InternalRecycled",
+        "provenance_record_id": "SYNTH-PROV-Tb-InternalRecycled",
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "flow_id": "Tb-DirectReuse",
+        "element": "Tb",
+        "source_class": "DirectReuse",
+        "mass_g": {
+          "lower": 0,
+          "upper": 0.1
+        },
+        "lot_id": "LOT-Tb-DirectReuse",
+        "provenance_record_id": "SYNTH-PROV-Tb-DirectReuse",
+        "receipt_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "evidence_class": "SyntheticControl"
+      }
+    ],
+    "impact_records": [
+      {
+        "record_id": "IMPACT-0",
+        "stage": "Materials",
+        "greenhouse_gas_kg_co2e": {
+          "lower": 13.333333333333334,
+          "upper": 13.343333333333334
+        },
+        "primary_energy_mj": {
+          "lower": 66.66666666666667,
+          "upper": 66.76666666666667
+        },
+        "method_id": "ILLUSTRATIVE-LCI",
+        "dataset_or_measurement_digest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "record_id": "IMPACT-1",
+        "stage": "Manufacturing",
+        "greenhouse_gas_kg_co2e": {
+          "lower": 13.333333333333334,
+          "upper": 13.343333333333334
+        },
+        "primary_energy_mj": {
+          "lower": 66.66666666666667,
+          "upper": 66.76666666666667
+        },
+        "method_id": "ILLUSTRATIVE-LCI",
+        "dataset_or_measurement_digest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "record_id": "IMPACT-2",
+        "stage": "Transport",
+        "greenhouse_gas_kg_co2e": {
+          "lower": 13.333333333333334,
+          "upper": 13.343333333333334
+        },
+        "primary_energy_mj": {
+          "lower": 66.66666666666667,
+          "upper": 66.76666666666667
+        },
+        "method_id": "ILLUSTRATIVE-LCI",
+        "dataset_or_measurement_digest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "record_id": "IMPACT-3",
+        "stage": "Use",
+        "greenhouse_gas_kg_co2e": {
+          "lower": 13.333333333333334,
+          "upper": 13.343333333333334
+        },
+        "primary_energy_mj": {
+          "lower": 66.66666666666667,
+          "upper": 66.76666666666667
+        },
+        "method_id": "ILLUSTRATIVE-LCI",
+        "dataset_or_measurement_digest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "record_id": "IMPACT-4",
+        "stage": "Repair",
+        "greenhouse_gas_kg_co2e": {
+          "lower": 13.333333333333334,
+          "upper": 13.343333333333334
+        },
+        "primary_energy_mj": {
+          "lower": 66.66666666666667,
+          "upper": 66.76666666666667
+        },
+        "method_id": "ILLUSTRATIVE-LCI",
+        "dataset_or_measurement_digest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "evidence_class": "SyntheticControl"
+      },
+      {
+        "record_id": "IMPACT-5",
+        "stage": "EndOfLife",
+        "greenhouse_gas_kg_co2e": {
+          "lower": 13.333333333333334,
+          "upper": 13.343333333333334
+        },
+        "primary_energy_mj": {
+          "lower": 66.66666666666667,
+          "upper": 66.76666666666667
+        },
+        "method_id": "ILLUSTRATIVE-LCI",
+        "dataset_or_measurement_digest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "evidence_class": "SyntheticControl"
+      }
+    ],
+    "recovery_events": [
+      {
+        "event_id": "RECOVERY-0",
+        "element": "Nd",
+        "route_id": "ILLUSTRATIVE-RECOVERY",
+        "input_mass_g": {
+          "lower": 100,
+          "upper": 100
+        },
+        "recovered_mass_g": {
+          "lower": 80,
+          "upper": 80
+        },
+        "evidence_receipt_id": "REC-RECEIPT-0",
+        "evidence_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "evidence_class": "SyntheticControl",
+        "recovery_passport_id": "SYNTHETIC-PASSPORT-CANDIDATE-SYNTHETIC-0",
+        "recovery_passport_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "recovery_passport_disposition": "SyntheticControl",
+        "elemental_composition_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      {
+        "event_id": "RECOVERY-1",
+        "element": "Pr",
+        "route_id": "ILLUSTRATIVE-RECOVERY",
+        "input_mass_g": {
+          "lower": 100,
+          "upper": 100
+        },
+        "recovered_mass_g": {
+          "lower": 80,
+          "upper": 80
+        },
+        "evidence_receipt_id": "REC-RECEIPT-1",
+        "evidence_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "evidence_class": "SyntheticControl",
+        "recovery_passport_id": "SYNTHETIC-PASSPORT-CANDIDATE-SYNTHETIC-1",
+        "recovery_passport_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "recovery_passport_disposition": "SyntheticControl",
+        "elemental_composition_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      {
+        "event_id": "RECOVERY-2",
+        "element": "Dy",
+        "route_id": "ILLUSTRATIVE-RECOVERY",
+        "input_mass_g": {
+          "lower": 100,
+          "upper": 100
+        },
+        "recovered_mass_g": {
+          "lower": 80,
+          "upper": 80
+        },
+        "evidence_receipt_id": "REC-RECEIPT-2",
+        "evidence_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "evidence_class": "SyntheticControl",
+        "recovery_passport_id": "SYNTHETIC-PASSPORT-CANDIDATE-SYNTHETIC-2",
+        "recovery_passport_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "recovery_passport_disposition": "SyntheticControl",
+        "elemental_composition_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      {
+        "event_id": "RECOVERY-3",
+        "element": "Tb",
+        "route_id": "ILLUSTRATIVE-RECOVERY",
+        "input_mass_g": {
+          "lower": 100,
+          "upper": 100
+        },
+        "recovered_mass_g": {
+          "lower": 80,
+          "upper": 80
+        },
+        "evidence_receipt_id": "REC-RECEIPT-3",
+        "evidence_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "evidence_class": "SyntheticControl",
+        "recovery_passport_id": "SYNTHETIC-PASSPORT-CANDIDATE-SYNTHETIC-3",
+        "recovery_passport_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "recovery_passport_disposition": "SyntheticControl",
+        "elemental_composition_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    ]
+  },
+  "expected": {
+    "baseline_disposition": "Indeterminate",
+    "candidate_disposition": "Indeterminate",
+    "comparison_decision": "Indeterminate"
+  }
+}

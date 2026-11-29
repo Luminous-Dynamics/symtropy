@@ -1,0 +1,76 @@
+schema_version = "0.1"
+program_id = "MAG-LIFETIME-CIRCULARITY-001"
+revision = "0.1-draft"
+status = "synthetic_semantic_evaluator"
+date = "2026-11-28"
+issue = 7940
+
+[scope]
+functional_unit = "accepted_useful_shaft_service_mwh"
+application_contract_frozen = true
+system_boundary_frozen = true
+allocation_method_frozen = true
+geography_frozen = true
+electricity_scenario_frozen = true
+optimization_budget_matched = true
+
+[normalization]
+impact_unit_1 = "kg_CO2e_per_delivered_shaft_MWh"
+impact_unit_2 = "MJ_primary_energy_per_delivered_shaft_MWh"
+material_unit = "virgin_element_g_per_delivered_shaft_MWh"
+recovery_yield_reported_separately = true
+
+[inventory]
+elements = ["Nd", "Pr", "Dy", "Tb"]
+source_classes = ["Virgin", "ExternalSecondaryPostIndustrial", "ExternalSecondaryPostConsumer", "InternalRecycled", "DirectReuse"]
+complete_element_source_matrix_required = true
+zero_requires_explicit_record = true
+external_secondary_requires_provenance = true
+internal_recycled_requires_scrap_origin_provenance = true
+direct_reuse_requires_provenance = true
+duplicate_provenance_credit_rejected = true
+qualified_upstream_recovery_passport_required = true
+passport_and_composition_digests_required = true
+
+[impact]
+required_stages = ["Materials", "Manufacturing", "Transport", "Use", "Repair", "EndOfLife"]
+ghg_unit = "kg_CO2e"
+primary_energy_unit = "MJ"
+negative_avoided_burden_credit_allowed = false
+offsets_allowed = false
+impact_categories_in_scope = ["climate_change", "primary_energy"]
+impact_categories_out_of_scope = ["water_use", "mineral_resource_depletion", "toxicity", "land_use", "human_health", "ecosystem_damage", "social", "economic"]
+additional_dimensions_deferred = ["techno_economic_cost", "supply_risk"]
+additional_dimensions_must_not_be_inferred = true
+end_of_life_impact_missing = "indeterminate"
+
+[recovery]
+one_event_per_registered_element = true
+recovered_mass_must_not_exceed_input = true
+uncertainty_overlap = "indeterminate"
+recovery_credit_deducted_from_current_product_impact = false
+
+[comparison]
+method = "robust_interval_pareto"
+weighted_single_score = false
+dominance_requires_no_worse_all_dimensions = true
+dominance_requires_strict_improvement_one_dimension = true
+overlap_establishes_dominance = false
+
+[implementation]
+language = "Rust 2024"
+dependencies = []
+manifest = "evaluator/Cargo.toml"
+source = "evaluator/src/lib.rs"
+schema = "evaluator/magnetic-lifetime-circularity-v0.1.schema.json"
+fixture = "evaluator/fixtures/magnetic-lifetime-circularity-synthetic-v0.1.json"
+workflow = ".github/workflows/magnetic-lifetime-circularity.yml"
+authored_unit_tests = 26
+tests_executed = false
+exact_head_ci_pass = false
+
+[claim_policy]
+synthetic_fixture_is_physical_result = false
+evaluation_is_critical_reviewed_lca = false
+evaluation_is_standard_conformity = false
+weighted_score_can_establish_superiority = false

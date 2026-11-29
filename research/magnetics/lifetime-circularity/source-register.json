@@ -1,0 +1,112 @@
+{
+  "schema_version": "0.1",
+  "program_id": "MAG-LIFETIME-CIRCULARITY-001",
+  "sources": [
+    {
+      "id": "ISO-14040-2006",
+      "citation": "ISO 14040:2006, Environmental management — Life cycle assessment — Principles and framework",
+      "url": "https://www.iso.org/standard/37456.html",
+      "published": "2006-07",
+      "reviewed_or_confirmed": "2022",
+      "relevance": "Goal and scope, lifecycle inventory, impact assessment, interpretation, reporting, critical review and limitations.",
+      "boundary": "Framework anchor; the benchmark is not declared conformant."
+    },
+    {
+      "id": "ISO-14044-2006",
+      "citation": "ISO 14044:2006, Environmental management — Life cycle assessment — Requirements and guidelines",
+      "url": "https://www.iso.org/standard/38498.html",
+      "published": "2006-07",
+      "reviewed_or_confirmed": "2022",
+      "relevance": "LCA requirements, lifecycle inventory, impact assessment, interpretation, reporting and critical review.",
+      "boundary": "Requirements reference only; implementation and external critical review remain future work."
+    },
+    {
+      "id": "ISO-14025-2026",
+      "citation": "ISO 14025:2026, Environmental statements and programmes for products — Environmental product declarations",
+      "url": "https://www.iso.org/standard/87610.html",
+      "published": "2026-06",
+      "relevance": "Current EPD programme and communication reference; it specifies use of ISO 14040/14044 in EPD development.",
+      "boundary": "The evaluator is not an EPD programme, verified EPD, or conformity assessment."
+    },
+    {
+      "id": "IEC-60034-2-3-2024",
+      "citation": "IEC 60034-2-3:2024, Rotating electrical machines — Specific test methods for determining losses and efficiency of converter-fed AC motors",
+      "url": "https://webstore.iec.ch/en/publication/67758",
+      "published": "2024",
+      "relevance": "Motor-efficiency measurement anchor, with seven standardized load points and interpolation across torque-speed regions.",
+      "boundary": "Standard motor tests are not a lifetime duty, materials, fault, or lifecycle assessment."
+    },
+    {
+      "id": "NIST-CE-TRACTION-2025",
+      "citation": "Pérez-Cardona, Shakelly, Triebe and Sutherland (2025), Optimizing Electric Traction Motor Design: Analyzing the Benefits of a Circular Economy, Journal of Cleaner Production 486, DOI 10.1016/j.jclepro.2024.144522",
+      "url": "https://www.nist.gov/publications/optimizing-electric-traction-motor-design-analyzing-benefits-circular-economy",
+      "published": "2025-01",
+      "relevance": "Parametric circular-economy model ties disassembly planning and end-of-life reuse, remanufacture, recycling and landfill routes into life-cycle inventories.",
+      "boundary": "Methodological precedent; its assumptions and application data are not automatically transferrable to this benchmark.",
+      "doi": "10.1016/j.jclepro.2024.144522",
+      "journal": "Journal of Cleaner Production",
+      "volume": "486"
+    },
+    {
+      "id": "WANG-NDFEB-CIRCULAR-LCA-2025",
+      "citation": "Wang et al. (2025), A critical life cycle assessment of present and potential rare earth circularity routes from permanent magnets, Resources, Conservation and Recycling 215, 108106",
+      "doi": "10.1016/j.resconrec.2024.108106",
+      "url": "https://doi.org/10.1016/j.resconrec.2024.108106",
+      "published": "2025-04",
+      "relevance": "Compares five NdFeB circularity pathways; reports route-dependent impact and significant contributions from recycled-REE production and pretreatment.",
+      "boundary": "The reported approximately 50% recycled-share threshold is study-specific, not a universal design target."
+    },
+    {
+      "id": "EOL-PM-RECYCLING-MFA-2026",
+      "citation": "Cerrillo-Gonzalez, Birloaga and Beolchini (2026), End of life permanent magnet recycling: State of the art and material flow analysis in the framework of potential substitution of RE-based magnets with ferrites, Journal of Environmental Chemical Engineering 14(1), 120928",
+      "doi": "10.1016/j.jece.2025.120928",
+      "url": "https://doi.org/10.1016/j.jece.2025.120928",
+      "published": "2026-02",
+      "relevance": "Reviews permanent-magnet recycling and studies ferrite substitution using material flow analysis; identifies gaps in ferrite recycling evidence.",
+      "boundary": "European market / product assumptions and material-flow estimates are not globally generalizable."
+    },
+    {
+      "id": "DEVITO-TRACTION-RE-REDUCTION-2026",
+      "citation": "Devito, Nuzzo and Barater (2026), Rare-Earth Reduction in Electric Traction Motors: A Design-Oriented Review Linking Topology, Magnetic Materials, Soft-Magnetic Cores and Windings Across Ground-Vehicle Segments, Energies 19(18), 4316",
+      "doi": "10.3390/en19184316",
+      "url": "https://doi.org/10.3390/en19184316",
+      "published": "2026",
+      "relevance": "Topology and material tradeoffs across vehicle classes; highlights that small use-phase efficiency penalties can erase manufacturing lifecycle advantages.",
+      "boundary": "Case studies use different application assumptions; comparisons must be reconstructed on matched duty and system boundaries."
+    },
+    {
+      "id": "MOTOR-DISASSEMBLY-RECOVERY-2026",
+      "citation": "Hamidi, Hazra, Soulard, Mertzios and Dashfield (2026), Maximising material recovery from end-of-life electric traction motors via disassembly, Resources, Conservation and Recycling 234, 109078",
+      "doi": "10.1016/j.resconrec.2026.109078",
+      "url": "https://doi.org/10.1016/j.resconrec.2026.109078",
+      "published": "2026-08-30",
+      "relevance": "Maps component hierarchy and joining technologies; treats automated disassembly, custom tooling, component integrity and material recovery as coupled engineering variables.",
+      "boundary": "Reported reductions from hours to minutes are process-study-specific, not a universal target or proven result for this programme.",
+      "publication_context": "Manual Tesla Model Y drive-unit teardown informed a process map; robotic simulation explored automation potential. Custom-tooling reduction from hours to minutes is a proposed potential, not a deployed automated-line result."
+    },
+    {
+      "id": "REPM-MICROSTRUCTURE-RECYCLABILITY-2026",
+      "citation": "Bai, Guo, Li, Chang, Li, Wang, Qin and Xu (2026), Rare earth permanent magnets in the energy transition: reconciling microstructure design with recyclability constraints, Renewable and Sustainable Energy Reviews 241, 117244",
+      "doi": "10.1016/j.rser.2026.117244",
+      "url": "https://doi.org/10.1016/j.rser.2026.117244",
+      "published": "2026-11",
+      "relevance": "Proposes a route-aware, evidence-graded framework linking grain-boundary diffusion, microalloying, densification, coatings, service evolution, provenance and target-product form to recovery feasibility.",
+      "boundary": "The authors characterize it as a literature-based screening framework, not a validated predictive recovery model.",
+      "publication_context": "Literature-based route-aware screening framework for NdFeB, SmCo and SmFeN. Authors explicitly state it is not a validated predictive model."
+    },
+    {
+      "id": "TRACTION-MOTOR-CIRCULARITY-DECISION-2026",
+      "citation": "Klein, Heim, Zorn, Kößler and Fleischer (2026), Development of a Decision Tool for Assessing the Circularity of Electric Traction Motors, Procedia CIRP 140, 641–646",
+      "doi": "10.1016/j.procir.2026.05.108",
+      "url": "https://doi.org/10.1016/j.procir.2026.05.108",
+      "published": "2026",
+      "relevance": "Technical-economic-environmental decision support; component residual value, disassembly/preparation/diagnostic costs, and precedence dependencies in feasible disassembly order.",
+      "boundary": "Methodological precedent only. Its case-specific values are not universal thresholds and do not qualify Symtropy disassembly outcomes."
+    }
+  ],
+  "claim_policy": {
+    "citations_are_research_anchors_not_validation": "The cited standards and papers inform protocol design; they do not establish Symtropy compliance or performance.",
+    "synthetic_fixture_is_not_physical_evidence": true,
+    "market_wide_sota_claims_require_matched_datasets": true
+  }
+}
