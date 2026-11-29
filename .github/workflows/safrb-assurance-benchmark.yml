@@ -1,0 +1,86 @@
+name: SAFRB Assurance Benchmark Core Exact-Head Qualification
+
+on:
+  push:
+    branches:
+      - research/safrb-assurance-benchmark-core-v0.1
+    paths:
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "tools/safrb-assurance-benchmark/**"
+      - ".github/workflows/safrb-assurance-benchmark.yml"
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches:
+      - research/safrb-cross-domain-assurance-v0.1
+    paths:
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "tools/safrb-assurance-benchmark/**"
+      - ".github/workflows/safrb-assurance-benchmark.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: safrb-assurance-bench-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  exact-head:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      EXPECTED_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+      CARGO_TERM_COLOR: always
+    steps:
+      - name: Checkout exact tested revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Verify exact checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "$EXPECTED_COMMIT"
+          printf 'QUALIFIED_SOURCE_COMMIT=%s\n' "$actual" >> "$GITHUB_ENV"
+
+      - name: Install repository-pinned Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.96.0
+          components: clippy, rustfmt
+
+      - name: Validate workspace package membership
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo metadata --locked --manifest-path Cargo.toml --no-deps --format-version 1 \
+            | python3 -c 'import json,sys; d=json.load(sys.stdin); p=[p for p in d["packages"] if p["name"]=="safrb-assurance-benchmark"]; assert len(p)==1, f"expected one benchmark core package, got {len(p)}"; print(p[0]["manifest_path"])'
+
+      - name: Format benchmark core
+        run: cargo fmt --manifest-path tools/safrb-assurance-benchmark/Cargo.toml -- --check
+
+      - name: Clippy benchmark core
+        run: cargo clippy --locked -p safrb-assurance-benchmark --all-targets -- -D warnings
+
+      - name: Test benchmark core and schema fixtures
+        run: cargo test --locked -p safrb-assurance-benchmark --all-targets
+
+      - name: Emit exact-head qualification receipt
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## SAFRB assurance benchmark core exact-head qualification"
+            echo
+            echo "- Source commit: $QUALIFIED_SOURCE_COMMIT"
+            echo "- Workflow: ${{ github.workflow }}"
+            echo "- Run: ${{ github.run_id }}"
+            echo "- Job result: ${{ job.status }}"
+            echo "- Scope: cohort/run-manifest validation and paired-experiment integrity only"
+            echo "- Claim ceiling: no planner, verifier, physical, authority, service, statistical or SOTA performance qualification"
+          } >> "$GITHUB_STEP_SUMMARY"
