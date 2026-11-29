@@ -833,6 +833,43 @@ mod tests {
     }
 
     #[test]
+    fn denied_and_unknown_acquisition_permissions_are_not_promoted() {
+        let mut input = valid_input();
+        let state = evaluate(&input).assurance_state_sha256;
+        input.acquisition_recommendations = vec![
+            AcquisitionRecommendation {
+                recommendation_ref: "action:denied-acquisition".to_owned(),
+                kind: RecommendationKind::EvidenceAcquisition,
+                permission: PermissionDisposition::NotPermitted,
+                decision_context_sha256: input.scope.decision_context_sha256.clone(),
+                assurance_state_before_sha256: state.clone(),
+                assurance_state_after_sha256: state.clone(),
+                physical_work_authorized: false,
+            },
+            AcquisitionRecommendation {
+                recommendation_ref: "action:unknown-acquisition".to_owned(),
+                kind: RecommendationKind::EvidenceAcquisition,
+                permission: PermissionDisposition::Unknown,
+                decision_context_sha256: input.scope.decision_context_sha256.clone(),
+                assurance_state_before_sha256: state.clone(),
+                assurance_state_after_sha256: state,
+                physical_work_authorized: false,
+            },
+        ];
+        let result = evaluate(&input);
+        assert_eq!(result.disposition, CompositionDisposition::ReadyForAuthorityReview);
+        assert_eq!(
+            result.recommendation_assessments[0].disposition,
+            RecommendationDisposition::NotPermitted
+        );
+        assert_eq!(
+            result.recommendation_assessments[1].disposition,
+            RecommendationDisposition::Unverified
+        );
+        assert!(!result.assurance_state_mutated);
+    }
+
+    #[test]
     fn physical_work_recommendation_is_rejected_and_never_promoted() {
         let mut input = valid_input();
         let state = evaluate(&input).assurance_state_sha256;
