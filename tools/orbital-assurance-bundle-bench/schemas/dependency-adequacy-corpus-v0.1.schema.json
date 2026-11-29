@@ -37,9 +37,9 @@
           "composed_edges",
           "independent_requirements",
           "expected_status",
-          "expected_missing_edge_ids",
-          "expected_common_mode_edge_ids",
-          "expected_extra_composed_edge_ids",
+          "expected_missing_edges",
+          "expected_common_mode_edges",
+          "expected_extra_composed_edges",
           "expected_ambiguous_requirement_ids",
           "expected_unavailable_requirement_ids",
           "expected_uncovered_required_root_node_ids"
@@ -240,30 +240,6 @@
               "indeterminate"
             ]
           },
-          "expected_missing_edge_ids": {
-            "type": "array",
-            "uniqueItems": true,
-            "items": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{64}$"
-            }
-          },
-          "expected_common_mode_edge_ids": {
-            "type": "array",
-            "uniqueItems": true,
-            "items": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{64}$"
-            }
-          },
-          "expected_extra_composed_edge_ids": {
-            "type": "array",
-            "uniqueItems": true,
-            "items": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{64}$"
-            }
-          },
           "expected_ambiguous_requirement_ids": {
             "type": "array",
             "uniqueItems": true,
@@ -286,6 +262,69 @@
             "items": {
               "type": "string",
               "minLength": 1
+            }
+          },
+          "expected_missing_edges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "from_node_id",
+                "to_node_id"
+              ],
+              "properties": {
+                "from_node_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "to_node_id": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "expected_common_mode_edges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "from_node_id",
+                "to_node_id"
+              ],
+              "properties": {
+                "from_node_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "to_node_id": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "expected_extra_composed_edges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "from_node_id",
+                "to_node_id"
+              ],
+              "properties": {
+                "from_node_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "to_node_id": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
             }
           }
         }
