@@ -322,6 +322,12 @@ def main() -> int:
     case["reconciliation"]["page_manifest_sha256"] = disconnected_page_manifest
     mutations.append(("disconnected page cursor, independently reconciled", case, "INCOMPLETE"))
     case = copy.deepcopy(source)
+    case["snapshot"]["pages"][1]["cursor_in_sha256"] = "2" * 64
+    for page in case["snapshot"]["pages"]:
+        page["page_sha256"] = page_sha256(page)
+    case["owner_receipt"]["page_manifest_sha256"] = page_manifest(case)
+    mutations.append(("observer retained conflicting page manifest", case, "REJECTED"))
+    case = copy.deepcopy(source)
     case["snapshot"]["pages"][0]["page_sha256"] = "2" * 64
     mutations.append(("tampered page commitment", case, "REJECTED"))
     case = copy.deepcopy(source)
