@@ -86,7 +86,9 @@ function evaluateCase(testCase) {
     const key = edgeKey(edge);
     return !producerEdges.has(key) && !consumerEdges.has(key) && !composedEdges.has(key);
   });
-  const extra = testCase.composed_edges.filter((edge) => !requiredEdges.has(edgeKey(edge)));
+  const extra = ambiguous.length === 0 && unavailable.length === 0
+    ? testCase.composed_edges.filter((edge) => !requiredEdges.has(edgeKey(edge)))
+    : [];
   const coveredRoots = new Set(resolutions
     .map((resolution) => resolution.consumer_node_id)
     .filter((id) => id !== null));
