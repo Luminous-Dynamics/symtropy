@@ -52,7 +52,7 @@ manifest = "evaluator/Cargo.toml"
 source = "evaluator/src/lib.rs"
 schema = "inspection-freshness-v0.2.schema.json"
 fixture = "fixtures/inspection-freshness-known-answer-v0.2.json"
-authored_tests = 12
+authored_tests = 13
 tests_executed = false
 exact_head_ci_pass = false
 
