@@ -571,6 +571,9 @@ pub fn validate_run_receipt(
     manifest: &CohortManifest,
     receipt: &EpisodeRunReceipt,
 ) -> Result<(), Vec<ValidationIssue>> {
+    if let Err(manifest_issues) = validate_cohort_manifest(manifest) {
+        return Err(manifest_issues);
+    }
     let mut issues = Vec::new();
     let expected_cohort = cohort_manifest_digest(manifest).ok();
     if receipt.schema_version != RUN_RECEIPT_SCHEMA {
@@ -649,9 +652,17 @@ pub fn validate_run_receipt(
     }
 }
 
+/// Only F6/F7 can supply a complete end-to-end decision qualification
+/// result. F0-F5 are ablation/diagnostic arms and cannot earn qualified-plan
+/// or beneficiary-service credit, regardless of their optimizer score.
+pub const fn assurance_arm_may_earn_qualified_decision(arm: AssuranceArmId) -> bool {
+    matches!(arm, AssuranceArmId::F6 | AssuranceArmId::F7)
+}
+
 /// Confirms that F0-F7 evaluated the same initial optimizer candidate for one
 /// case. Final outputs may differ only in F7 after its separately costed
-/// evidence-acquisition/replanning phase.
+/// evidence-acquisition/replanning phase. The cohort and root lineage must also
+/// match; otherwise this is not a paired comparison.
 pub fn validate_matched_assurance_outputs(
     case_id: &str,
     receipts: &[EpisodeRunReceipt],
@@ -687,6 +698,36 @@ pub fn validate_matched_assurance_outputs(
         .collect::<BTreeSet<_>>();
     if candidate_digests.len() > 1 {
         issue(&mut issues, "candidate_output_changed_between_assurance_arms", "receipts");
+    }
+
+    let cohort_digests = by_arm
+        .values()
+        .map(|receipt| receipt.cohort_sha256.as_str())
+        .collect::<BTreeSet<_>>();
+    if cohort_digests.len() > 1 {
+        issue(&mut issues, "cohort_changed_between_assurance_arms", "receipts");
+    }
+    let root_ids = by_arm
+        .values()
+        .map(|receipt| receipt.root_case_id.as_str())
+        .collect::<BTreeSet<_>>();
+    if root_ids.len() > 1 {
+        issue(&mut issues, "root_case_changed_between_assurance_arms", "receipts");
+    }
+
+    for (arm_id, receipt) in &by_arm {
+        if *arm_id != BenchmarkArmId::F7
+            && receipt
+                .final_candidate_output_sha256
+                .as_ref()
+                .is_some_and(|digest| digest != &receipt.initial_candidate_output_sha256)
+        {
+            issue(
+                &mut issues,
+                "candidate_replanned_in_fixed_output_assurance_arm",
+                "receipts",
+            );
+        }
     }
 
     if issues.is_empty() {
@@ -935,6 +976,50 @@ mod tests {
         let issues =
             validate_matched_assurance_outputs("root-positive-001", &changed).unwrap_err();
         assert!(issues.iter().any(|item| item.code == "candidate_output_changed_between_assurance_arms"));
+    }
+
+    #[test]
+    fn only_f6_and_f7_can_earn_qualified_decision_credit() {
+        for id in [
+            AssuranceArmId::F0,
+            AssuranceArmId::F1,
+            AssuranceArmId::F2,
+            AssuranceArmId::F3,
+            AssuranceArmId::F4,
+            AssuranceArmId::F5,
+        ] {
+            assert!(!assurance_arm_may_earn_qualified_decision(id));
+        }
+        assert!(assurance_arm_may_earn_qualified_decision(AssuranceArmId::F6));
+        assert!(assurance_arm_may_earn_qualified_decision(AssuranceArmId::F7));
+    }
+
+    #[test]
+    fn matched_assurance_arms_cannot_change_cohort_or_root_lineage() {
+        let manifest = valid_manifest();
+        let mut receipts = assurance_receipts(&manifest, "root-positive-001", &digest('f'));
+        receipts[7].root_case_id = "root-negative-001".to_string();
+        let issues =
+            validate_matched_assurance_outputs("root-positive-001", &receipts).unwrap_err();
+        assert!(issues.iter().any(|item| item.code == "root_case_changed_between_assurance_arms"));
+
+        let mut receipts = assurance_receipts(&manifest, "root-positive-001", &digest('f'));
+        receipts[6].cohort_sha256 = digest('0');
+        let issues =
+            validate_matched_assurance_outputs("root-positive-001", &receipts).unwrap_err();
+        assert!(issues.iter().any(|item| item.code == "cohort_changed_between_assurance_arms"));
+    }
+
+    #[test]
+    fn fixed_output_assurance_arms_cannot_replan_the_candidate() {
+        let manifest = valid_manifest();
+        let mut receipts = assurance_receipts(&manifest, "root-positive-001", &digest('f'));
+        receipts[3].final_candidate_output_sha256 = Some(digest('0'));
+        let issues =
+            validate_matched_assurance_outputs("root-positive-001", &receipts).unwrap_err();
+        assert!(issues.iter().any(|item| {
+            item.code == "candidate_replanned_in_fixed_output_assurance_arm"
+        }));
     }
 
     #[test]
