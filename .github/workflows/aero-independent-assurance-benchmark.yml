@@ -13,6 +13,7 @@ on:
       - research/aero-source-universe-attestation-v0.1
       - research/aero-source-query-coverage-v0.1
       - research/aero-claim-relation-obligation-compiler-v0.1
+      - research/aero-proof-carrying-assurance-composition-v0.1
       - research/aero-tool-assurance-v0.1
     paths:
       - .github/workflows/aero-independent-assurance-benchmark.yml
@@ -59,6 +60,8 @@ jobs:
         run: python tools/aero/validate_source_query_semantic_coverage.py
       - name: Validate claim-to-relation obligation compiler and independent oracle
         run: python tools/aero/validate_claim_relation_obligation_compiler.py
+      - name: Validate proof-carrying assurance composition and independent oracle
+        run: python tools/aero/validate_assurance_composition.py
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
         with:
