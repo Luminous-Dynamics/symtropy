@@ -171,9 +171,6 @@ pub struct AdequacyEvaluation {
 }
 
 fn invalid_case(case: &AdequacyCase, detail: &str) -> CaseResult {
-    let mut ids = case.nodes.iter().map(|node| node.node_id.clone()).collect::<Vec<_>>();
-    ids.sort();
-    ids.dedup();
     CaseResult {
         case_id: case.case_id.clone(),
         status: AdequacyStatus::InvalidGraph,
