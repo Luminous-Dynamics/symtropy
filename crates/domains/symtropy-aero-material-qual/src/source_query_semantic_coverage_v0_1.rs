@@ -816,6 +816,17 @@ pub fn evaluate(input: &Input) -> Assessment {
         rejected = true;
         reasons.insert("OBLIGATION_DERIVATION_COMMITMENT_INVALID".to_owned());
     }
+    if input.required_relations.obligations.iter().any(|item| item.mandatory != item.hard_gate) {
+        rejected = true;
+        reasons.insert("REQUIRED_RELATION_OBLIGATION_HARD_GATE_SEVERITY_MISMATCH".to_owned());
+    }
+    if input.required_relations.obligations.iter().any(|item| {
+        !valid_id(&item.obligation_id) || !valid_id(&item.requirement_source_ref)
+            || !valid_id(&item.relation_family_ref)
+    }) {
+        rejected = true;
+        reasons.insert("REQUIRED_RELATION_OBLIGATION_PROVENANCE_INVALID".to_owned());
+    }
     if input.required_relations.verification_status == VerificationStatus::Failed {
         rejected = true;
         reasons.insert("REQUIRED_RELATION_MANIFEST_FAILED".to_owned());
