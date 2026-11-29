@@ -17,6 +17,8 @@ per_component_state_epochs = true
 scope_is_component_specific = true
 receipt_is_state_scoped = true
 latest_current_receipt_required = true
+only_completed_inspections_are_admissible = true
+failed_censored_or_insufficient_inspection_clears_current_assertion = true
 post_state_condition_inspection_required = true
 issuer_authentication = "upstream"
 
@@ -52,7 +54,7 @@ manifest = "evaluator/Cargo.toml"
 source = "evaluator/src/lib.rs"
 schema = "inspection-freshness-v0.2.schema.json"
 fixture = "fixtures/inspection-freshness-known-answer-v0.2.json"
-authored_tests = 13
+authored_tests = 15
 tests_executed = false
 exact_head_ci_pass = false
 
