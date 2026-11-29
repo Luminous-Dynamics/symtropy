@@ -299,12 +299,6 @@ fn valid_sha(value: &str) -> bool {
             .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
 }
 
-fn sorted<T>(values: &[T], key: impl Fn(&T) -> String) -> Vec<&T> {
-    let mut output = values.iter().collect::<Vec<_>>();
-    output.sort_by_key(|value| key(value));
-    output
-}
-
 pub fn catalogue_commitment_sha256(catalogue: &SourceCatalogue) -> Result<String, String> {
     let mut definitions = catalogue.relation_definitions.clone();
     for definition in &mut definitions {
@@ -503,6 +497,15 @@ fn verify_path_semantics(
 
     let mut joins = BTreeMap::new();
     for join in &query.query_semantics.joins {
+        if !definitions.contains_key(join.parent_relation_family_ref.as_str())
+            || !definitions.contains_key(join.relation_family_ref.as_str())
+            || !scans.contains_key(join.parent_relation_family_ref.as_str())
+            || !scans.contains_key(join.relation_family_ref.as_str())
+        {
+            result
+                .rejected
+                .insert(format!("{label}_JOIN_REFERENCES_UNKNOWN_OR_UNSCANNED_RELATION"));
+        }
         let key = (
             join.parent_relation_family_ref.as_str(),
             join.relation_family_ref.as_str(),
@@ -544,6 +547,12 @@ fn verify_path_semantics(
             .iter()
             .map(String::as_str)
             .collect::<BTreeSet<_>>();
+        if projection.len() != scan.projected_field_refs.len() {
+            result
+                .rejected
+                .insert(format!("{label}_DUPLICATE_PROJECTED_FIELD"));
+            obligation_covered = false;
+        }
         let required_fields = definition
             .required_projection_field_refs
             .iter()
