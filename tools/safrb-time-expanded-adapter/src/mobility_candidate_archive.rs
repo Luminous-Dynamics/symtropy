@@ -374,12 +374,37 @@ pub fn evaluate_mobility_candidate(
         return MobilityCandidateEvaluation::PhysicalModelVerified { receipt };
     }
 
+    if !supports_service_floor_counterexample_profile(instance, report) {
+        return MobilityCandidateEvaluation::Unsupported {
+            reason: MobilityEvaluationUnsupportedReason::UnsupportedCandidateProfile,
+        };
+    }
+
     match derive_service_floor_counterexample(instance, report) {
         Ok(Some(counterexample)) => MobilityCandidateEvaluation::Rejected { counterexample },
         Ok(None) | Err(_) => MobilityCandidateEvaluation::Indeterminate {
             reason: MobilityEvaluationIndeterminateReason::NoSupportedReplayableCounterexample,
         },
     }
+}
+
+fn supports_service_floor_counterexample_profile(
+    instance: &MobilityInstance,
+    report: &MobilityReport,
+) -> bool {
+    if instance.scenarios.len() != 1 {
+        return false;
+    }
+    let Some(plan) = report.plan.as_ref() else {
+        return false;
+    };
+    if plan.mode != PolicyMode::HereAndNow {
+        return false;
+    }
+    let scenario = &instance.scenarios[0];
+    scenario.observations.is_empty()
+        && scenario.route_closures.is_empty()
+        && scenario.route_capacity_overrides.is_empty()
 }
 
 /// Independently re-derives the narrow supported service-floor counterexample.
@@ -483,12 +508,14 @@ fn derive_service_floor_counterexample(
             .iter()
             .filter(|floor| floor.period == period)
         {
-            let observed_units = positions
+            let observed_count = positions
                 .iter()
                 .filter(|position| {
                     matches!(position, CounterexamplePosition::AtSite(site) if site == &floor.site_id)
                 })
-                .count() as u64;
+                .count();
+            let observed_units =
+                u64::try_from(observed_count).map_err(|_| "observed unit count exceeds u64")?;
             if observed_units < floor.minimum_units && first_shortfall.is_none() {
                 first_shortfall = Some((
                     floor.site_id.clone(),
