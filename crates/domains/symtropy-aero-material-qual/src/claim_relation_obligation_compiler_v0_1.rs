@@ -410,7 +410,13 @@ pub fn compile(input: &Input<'_>) -> Assessment {
         if !pairs.insert((rule.obligation_id.as_str(), rule.relation_family_ref.as_str())) {
             reasons.insert("RELATION_COMPILER_DUPLICATE_BINDING_RULE".to_owned());
         }
-        if rule.additional_required_projection_field_refs.iter().any(|field| !valid_id(field))
+        let additional_fields = rule.additional_required_projection_field_refs.iter()
+            .collect::<BTreeSet<_>>();
+        let rule_exclusions = rule.allowed_exclusion_rule_refs.iter()
+            .collect::<BTreeSet<_>>();
+        if additional_fields.len() != rule.additional_required_projection_field_refs.len()
+            || rule_exclusions.len() != rule.allowed_exclusion_rule_refs.len()
+            || rule.additional_required_projection_field_refs.iter().any(|field| !valid_id(field))
             || rule.allowed_exclusion_rule_refs.iter().any(|rule_ref| {
                 !valid_id(rule_ref) || !allowed_exclusions.contains(rule_ref.as_str())
             })
