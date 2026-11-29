@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/schemas/safrb/assurance-run-receipt-v0.1.schema.json",
+  "title": "SAFRB Assurance Experiment Run Receipt v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "cohort_sha256",
+    "case_id",
+    "root_case_id",
+    "seed",
+    "axis",
+    "arm_id",
+    "initial_candidate_output_sha256",
+    "final_candidate_output_sha256",
+    "disposition",
+    "costs",
+    "verifier_receipt_sha256",
+    "adjudication_receipt_sha256"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "safrb-assurance-run-receipt-v0.1"
+    },
+    "cohort_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "root_case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "axis": {
+      "enum": [
+        "assurance",
+        "recourse"
+      ]
+    },
+    "arm_id": {
+      "enum": [
+        "f0",
+        "f1",
+        "f2",
+        "f3",
+        "f4",
+        "f5",
+        "f6",
+        "f7",
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5"
+      ]
+    },
+    "initial_candidate_output_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "final_candidate_output_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "disposition": {
+      "enum": [
+        "completed",
+        "incomplete",
+        "timed_out",
+        "abstained",
+        "malformed",
+        "infrastructure_failed"
+      ]
+    },
+    "costs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "planner_elapsed_ms",
+        "verifier_elapsed_ms",
+        "evidence_acquisition_elapsed_ms",
+        "cpu_millis",
+        "energy_millijoules",
+        "provider_cost_microusd"
+      ],
+      "properties": {
+        "planner_elapsed_ms": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "verifier_elapsed_ms": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "evidence_acquisition_elapsed_ms": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "cpu_millis": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "energy_millijoules": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "provider_cost_microusd": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "verifier_receipt_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "adjudication_receipt_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}
