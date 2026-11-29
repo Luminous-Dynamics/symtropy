@@ -356,6 +356,18 @@
           },
           "status": {
             "const": "prospective_only"
+          },
+          "current_anchor_value": {
+            "type": "number",
+            "minimum": 0
+          },
+          "target_delta_improvement_pct": {
+            "type": "number",
+            "minimum": 0
+          },
+          "target_value_max": {
+            "type": "number",
+            "minimum": 0
           }
         }
       }
