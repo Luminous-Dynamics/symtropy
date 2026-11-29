@@ -20,6 +20,15 @@ pub enum AttemptDisposition {
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
+pub enum InspectionDisposition {
+    Completed,
+    Failed,
+    Censored,
+    InsufficientCoverage,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
 pub enum StateEffect {
     NoChange,
     MayChange,
@@ -85,6 +94,7 @@ pub enum Event {
         method_id: String,
         observation_receipt_id: String,
         observation_digest: String,
+        disposition: InspectionDisposition,
         component_ids: Vec<String>,
     },
     OperationAttempt {
@@ -139,6 +149,9 @@ pub struct Trace {
 pub struct Metrics {
     pub event_count: usize,
     pub inspections: usize,
+    pub failed_inspections: usize,
+    pub censored_inspections: usize,
+    pub insufficient_coverage_inspections: usize,
     pub operation_attempts: usize,
     pub failed_attempts: usize,
     pub censored_attempts: usize,
@@ -331,6 +344,7 @@ pub fn evaluate(trace: &Trace) -> Evaluation {
                 method_id,
                 observation_receipt_id,
                 observation_digest,
+                disposition,
                 component_ids,
                 ..
             } => {
@@ -343,6 +357,9 @@ pub fn evaluate(trace: &Trace) -> Evaluation {
                 {
                     blockers.push("inspection lacks a valid receipt, method, or observation binding".to_owned());
                     unresolved = true;
+                    for component_id in component_ids {
+                        latest_inspection.remove(component_id);
+                    }
                     continue;
                 }
                 if inspection_receipts
@@ -360,6 +377,20 @@ pub fn evaluate(trace: &Trace) -> Evaluation {
                     .any(|component_id| latest_inspection.contains_key(component_id));
                 if is_reinspection {
                     metrics.reinspection_events += 1;
+                }
+                if *disposition != InspectionDisposition::Completed {
+                    match disposition {
+                        InspectionDisposition::Failed => metrics.failed_inspections += 1,
+                        InspectionDisposition::Censored => metrics.censored_inspections += 1,
+                        InspectionDisposition::InsufficientCoverage => {
+                            metrics.insufficient_coverage_inspections += 1;
+                        }
+                        InspectionDisposition::Completed => {}
+                    }
+                    for component_id in covered {
+                        latest_inspection.remove(&component_id);
+                    }
+                    continue;
                 }
                 for component_id in covered {
                     let state_epoch = *epochs.get(&component_id).unwrap_or(&0);
