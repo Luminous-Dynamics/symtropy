@@ -1,0 +1,1339 @@
+{
+  "schema_version": "0.1.0",
+  "benchmark_id": "spatial-oracle-ladder-v0.1",
+  "issue": 7977,
+  "status": "proposed_metadata_only",
+  "official_spatial_benchmark_score": false,
+  "design_claim": "A matched component-substitution diagnostic for localizing spatial task failures. Oracle arms are evaluator-only and are not eligible for candidate rankings or deployment claims.",
+  "research_basis": [
+    {
+      "name": "SPLIT: Perception, Not Reasoning, Limits Video Spatial Understanding",
+      "url": "https://split-spatial.github.io/",
+      "evaluation_scope": "Same Gemini 3.1 Pro planner; tool-based metric 3D reconstruction and measurement.",
+      "reported_comparisons": [
+        {
+          "benchmark": "VSIBench",
+          "arm": "Table 1 full-benchmark result",
+          "model": "Gemini 3.1 Pro",
+          "base_vlm_pct": 60.4,
+          "split_tool_pipeline_pct": 67.9,
+          "scope": "full-benchmark Table 1"
+        },
+        {
+          "benchmark": "VSTIBench",
+          "arm": "Table 1 full-benchmark result",
+          "model": "Gemini 3.1 Pro",
+          "base_vlm_pct": 57.7,
+          "split_tool_pipeline_pct": 79,
+          "scope": "full-benchmark Table 1"
+        },
+        {
+          "benchmark": "ReVSI",
+          "arm": "Table 1 full-benchmark result",
+          "model": "Gemini 3.1 Pro",
+          "base_vlm_pct": 63.8,
+          "split_tool_pipeline_pct": 72.1,
+          "scope": "full-benchmark Table 1"
+        },
+        {
+          "benchmark": "VSIBench",
+          "arm": "Table 2 matched analysis-subset comparison",
+          "model": "Gemini 3.1 Pro",
+          "base_vlm_pct": 60.9,
+          "split_tool_pipeline_pct": 68.5,
+          "split_plus_ground_truth_pct": 87.3,
+          "scope": "matched analysis subset; GT replaces estimated tool outputs"
+        },
+        {
+          "benchmark": "VSTIBench",
+          "arm": "Table 2 matched analysis-subset comparison",
+          "model": "Gemini 3.1 Pro",
+          "base_vlm_pct": 59,
+          "split_tool_pipeline_pct": 81.5,
+          "split_plus_ground_truth_pct": 95.7,
+          "scope": "matched analysis subset; GT replaces estimated tool outputs"
+        },
+        {
+          "benchmark": "ReVSI",
+          "arm": "Table 2 matched analysis-subset comparison",
+          "model": "Gemini 3.1 Pro",
+          "base_vlm_pct": 65.9,
+          "split_tool_pipeline_pct": 77.7,
+          "split_plus_ground_truth_pct": 94.8,
+          "scope": "matched analysis subset; GT replaces estimated tool outputs"
+        },
+        {
+          "benchmark": "MMSI-Bench",
+          "arm": "Table 1 full-benchmark result",
+          "model": "Gemini 3.1 Pro",
+          "base_vlm_pct": 52.3,
+          "split_tool_pipeline_pct": 67.8,
+          "scope": "full-benchmark Table 1"
+        },
+        {
+          "benchmark": "STI-Bench",
+          "arm": "Table 3 dynamic-video result",
+          "model": "Gemini 3.1 Pro",
+          "base_vlm_pct": 48.5,
+          "split_tool_pipeline_pct": 51.2,
+          "scope": "dynamic video full comparison"
+        },
+        {
+          "benchmark": "ReSTI",
+          "arm": "Table 3 dynamic-video result",
+          "model": "Gemini 3.1 Pro",
+          "base_vlm_pct": 40.7,
+          "split_tool_pipeline_pct": 57,
+          "scope": "dynamic video full comparison"
+        },
+        {
+          "benchmark": "OSI-Bench",
+          "arm": "Table 3 dynamic-video result",
+          "model": "Gemini 3.1 Pro",
+          "base_vlm_pct": 35.2,
+          "split_tool_pipeline_pct": 40.8,
+          "scope": "dynamic video full comparison"
+        },
+        {
+          "benchmark": "DSI-Bench",
+          "arm": "Table 3 dynamic-video result",
+          "model": "Gemini 3.1 Pro",
+          "base_vlm_pct": 50.2,
+          "split_tool_pipeline_pct": 77.2,
+          "scope": "dynamic video full comparison"
+        },
+        {
+          "benchmark": "SPLIT efficiency",
+          "model": "Gemini 3.1 Pro",
+          "metric": "mean accuracy over analysis subsets",
+          "value_pct": 75.9,
+          "scope": "Table 4 analysis-subset mean; not Table 1 full-benchmark"
+        },
+        {
+          "benchmark": "SPLIT efficiency",
+          "model": "Gemini 3.1 Pro",
+          "metric": "median time per question",
+          "value_seconds": 20.2,
+          "scope": "Table 4"
+        },
+        {
+          "benchmark": "SPLIT efficiency",
+          "model": "Gemini 3.1 Pro",
+          "metric": "median generated tokens per question",
+          "value_tokens": 1379,
+          "scope": "Table 4"
+        },
+        {
+          "benchmark": "SPLIT efficiency",
+          "model": "Gemini 3.1 Pro",
+          "metric": "median estimated cost per question",
+          "value_usd": 0.0911,
+          "scope": "Table 4, including model API + H100-time reconstruction/SAM3 boundary"
+        },
+        {
+          "benchmark": "SpaceCast-Bench unseen viewpoints (>=4 views)",
+          "model": "Gemini 3.1 Pro",
+          "base_vlm_pct": 43.6,
+          "split_tool_pipeline_pct": 76.1,
+          "scope": "SPLIT project hero comparison; unseen camera viewpoints"
+        },
+        {
+          "benchmark": "HD-EPIC long videos (4–55 minutes)",
+          "model": "Gemini 3.1 Pro",
+          "base_vlm_pct": 53.2,
+          "split_tool_pipeline_pct": 87,
+          "scope": "SPLIT project hero comparison; long video reasoning"
+        },
+        {
+          "benchmark": "VSIBench no shared frame",
+          "model": "Gemini 3.1 Pro",
+          "base_vlm_pct": 60.7,
+          "split_tool_pipeline_pct": 89.2,
+          "scope": "SPLIT project hero comparison; target objects never co-visible"
+        },
+        {
+          "benchmark": "Metric 3D measurement median error",
+          "model": "Gemini 3.1 Pro",
+          "base_vlm_median_error_m": 1.4,
+          "split_median_error_m": 0.46,
+          "scope": "SPLIT project hero comparison; lower is better"
+        }
+      ],
+      "comparability_warning": "Keep static full-benchmark Table 1, matched analysis-subset Table 2 with GT, dynamic-video Table 3 and analysis-subset efficiency Table 4 distinct. Do not pool their denominators or score them as one benchmark.",
+      "methodology_limits": [
+        "Table 1 reports full-benchmark scores for VSIBench/VSTIBench/ReVSI/MMSI; its SPLIT+GT row is run on Table 2 analysis subsets, not full benchmark.",
+        "Table 2 is a matched model comparison on the three analysis subsets; never pool Table 2 oracles into Table 1 leaderboard rows.",
+        "Table 3 is a distinct dynamic-video family (STI-Bench, ReSTI, OSI-Bench, DSI-Bench), so it must remain a separate task-family slice.",
+        "Table 4 reports median accuracy/time/tokens/cost on analysis subsets, not per-task full benchmark resource measurements.",
+        "SPLIT's reported cost boundary includes API token prices and H100-time for 3D reconstruction and SAM3; do not omit perception tool costs in a Luminous comparison."
+      ]
+    },
+    {
+      "name": "OVO-S-Bench: A Hierarchical Benchmark for Streaming Spatial Intelligence in Multimodal LLMs",
+      "url": "https://internlm.github.io/OVO-S-Bench/",
+      "evaluation_scope": "1,680 timestamped questions over 348 videos; the candidate receives only the prefix before each query.",
+      "reported_comparisons": [
+        {
+          "metric": "overall_accuracy_pct",
+          "model": "Gemini-3.1-Pro",
+          "value": 59.2,
+          "scope": "current project leaderboard streaming protocol"
+        },
+        {
+          "metric": "allocentric_L4_accuracy_pct",
+          "model": "Gemini-3.1-Pro",
+          "value": 54.9,
+          "scope": "current project leaderboard streaming protocol"
+        },
+        {
+          "metric": "overall_accuracy_pct",
+          "model": "human_streaming",
+          "value": 86.6,
+          "scope": "current project leaderboard streaming protocol"
+        },
+        {
+          "metric": "allocentric_L4_accuracy_pct",
+          "model": "human_streaming",
+          "value": 79.2,
+          "scope": "current project leaderboard streaming protocol"
+        },
+        {
+          "metric": "overall_accuracy_pct",
+          "model": "human_offline",
+          "value": 92.2,
+          "scope": "offline comparator; not interchangeable with streaming"
+        },
+        {
+          "metric": "allocentric_L4_accuracy_pct",
+          "model": "human_offline",
+          "value": 89.2,
+          "scope": "offline comparator; not interchangeable with streaming"
+        },
+        {
+          "metric": "L4_is_lowest_level_system_count",
+          "value": 28,
+          "denominator": 34,
+          "scope": "systems with comparable L4 results"
+        },
+        {
+          "metric": "mean_L1_L3_minus_L4_gap_percentage_points",
+          "value": 9.3,
+          "scope": "published project leaderboard analysis"
+        }
+      ],
+      "comparability_warning": "Use human streaming (86.6 overall / 79.2 L4) against model streaming results. Human offline (92.2 / 89.2) is separate. Evidence recall, frame budget and L4 map correctness are distinct metrics. Do not infer that memory or retrieval is solved because recall is high; preserve exact model/prefix/cohort provenance.",
+      "paper_url": "https://aclanthology.org/2026.emnlp-main.2374/",
+      "diagnostic_findings": [
+        "Evidence Recall and per-query correctness have near-zero Pearson correlation (r approximately -0.07 to 0.00) for HERMES, StreamingTOM and FluxMem; recall alone is not a proxy for correct allocentric state.",
+        "An oracle evidence sampler and doubling the frame budget each improve no more than +0.3 over uniform 128-frame sampling in the reported streaming-memory comparisons.",
+        "13 of 15 streaming/spatially fine-tuned variants underperform their corresponding general backbone overall; 13 of 15 regress on L4, with mean L4 change -6.1 points.",
+        "Chain-of-thought can amplify errors when unsupported by visual stream evidence; the paper attributes 60-80% of selected wrong traces across three evaluated model families to mis-grounded visual evidence."
+      ]
+    },
+    {
+      "name": "Seeking in Space: Benchmarking Purposeful Active Exploration of Vision-Language Models for Spatial Reasoning (ActSpace-Bench)",
+      "url": "https://arxiv.org/abs/2611.31215",
+      "evaluation_scope": "994 questions, 234 episodes, 72 real-scanned indoor scenes; the main evaluation includes 227 episodes whose shortest evidence route fits the step budget.",
+      "reported_comparisons": [
+        {
+          "model": "GPT-6.1 Sol",
+          "metric": "active composite score",
+          "value_pct": 68.7,
+          "scope": "227-episode main evaluation"
+        },
+        {
+          "model": "GPT-6.1 Sol",
+          "metric": "RW-40 composite score",
+          "value_pct": 61.8,
+          "scope": "matched task/episode reference"
+        },
+        {
+          "model": "GPT-6.1 Sol",
+          "metric": "RW-8 composite score",
+          "value_pct": 43.2,
+          "scope": "start image plus last eight views"
+        },
+        {
+          "model": "GPT-6.1 Sol",
+          "metric": "oracle-route composite score",
+          "value_pct": 89.7,
+          "scope": "evaluator-selected route through required evidence"
+        },
+        {
+          "model": "Claude Opus 5.5",
+          "metric": "active composite score",
+          "value_pct": 74,
+          "scope": "227-episode main evaluation; highest reported active score"
+        },
+        {
+          "model": "Claude Opus 5.5",
+          "metric": "RW-40 composite score",
+          "value_pct": 70.1,
+          "scope": "same matched exploration comparison"
+        },
+        {
+          "model": "Claude Opus 5.5",
+          "metric": "RW-8 composite score",
+          "value_pct": 61.7,
+          "scope": "same matched memory comparison"
+        },
+        {
+          "model": "Claude Opus 5.5",
+          "metric": "oracle-route composite score",
+          "value_pct": 85.6,
+          "scope": "same main evaluation episode set"
+        },
+        {
+          "model": "Claude Opus 5.5",
+          "metric": "active-minus-oracle accuracy gap",
+          "value_percentage_points": 11.6,
+          "scope": "main evaluation"
+        },
+        {
+          "model": "Claude Opus 5.5",
+          "metric": "active rejection rate",
+          "value_pct": 0,
+          "scope": "main evaluation"
+        },
+        {
+          "model": "Claude Opus 5.5",
+          "metric": "oracle-route composite score",
+          "value_pct": 85.6,
+          "scope": "227-episode main evaluation"
+        },
+        {
+          "model": "Claude Opus 5.5",
+          "metric": "active rejection rate",
+          "value_pct": 0,
+          "scope": "main evaluation; same table as 74.0 active accuracy"
+        },
+        {
+          "model": "Claude Opus 5.5",
+          "metric": "episodes admitting unseen target then guessing",
+          "value_pct": 37.4,
+          "scope": "trace analysis"
+        },
+        {
+          "model": "Claude Opus 5.5",
+          "metric": "active answer rate AR_pct",
+          "value_pct": 100,
+          "scope": "main Table 2 active setting"
+        },
+        {
+          "model": "Claude Opus 5.5",
+          "metric": "active selective accuracy Sel_pct",
+          "value_pct": 79.2,
+          "scope": "main Table 2 active setting"
+        },
+        {
+          "model": "Claude Opus 5.5",
+          "metric": "active correct rejection Rej_pct",
+          "value_pct": 0,
+          "scope": "main Table 2 active setting"
+        },
+        {
+          "model": "GPT-6.1 Sol",
+          "metric": "active answer rate AR_pct",
+          "value_pct": 87.4,
+          "scope": "main Table 2 active setting"
+        },
+        {
+          "model": "GPT-6.1 Sol",
+          "metric": "active selective accuracy Sel_pct",
+          "value_pct": 81.5,
+          "scope": "main Table 2 active setting"
+        },
+        {
+          "model": "GPT-6.1 Sol",
+          "metric": "active correct rejection Rej_pct",
+          "value_pct": 33.3,
+          "scope": "main Table 2 active setting"
+        },
+        {
+          "model": "Claude Opus 5.5",
+          "metric": "RW-40 vs active composite score delta_pp",
+          "value_percentage_points": 3.9,
+          "scope": "same-budget exploration comparison"
+        },
+        {
+          "model": "Claude Opus 5.5",
+          "metric": "RW-8 vs active composite score delta_pp",
+          "value_percentage_points": 12.3,
+          "scope": "memory-matched comparison"
+        }
+      ],
+      "diagnostic_findings": [
+        "Active minus RW-40 is +6.9 percentage points; active minus memory-matched RW-8 is +25.6 percentage points. These comparisons isolate different memory conditions and must remain separate.",
+        "For GPT-6.1 Terra, a cognitive-map probe localizes 91.4% of seen objects remaining in context but only 14.6% of objects evicted from context.",
+        "The oracle route improves metric precision but does not eliminate systematic distance underestimation; frame-axis errors persist for some strong models even when objects are located.",
+        "Claude Opus 5.5 has the highest reported active score at 74.0, but its rejection rate is zero in the main active setting; in 37.4% of episodes it explicitly notes an object was never seen and still guesses. Accuracy must therefore be accompanied by evidence-conditioned abstention and selective-risk reporting.",
+        "For strong models the oracle route improves distance precision but does not remove systematic metric-scale bias; median predicted/true distance remains around 0.95 for Opus and GPT-6.1 Sol. Metric measurement itself is a bottleneck independent of exploration.",
+        "Some directional errors persist after evidence is supplied: GPT-6 Luna and Claude Sonnet show one-axis-only errors in 91% and 83% of oracle-route errors respectively, consistent with reference-frame misalignment.",
+        "ActSpace's active composite is S=(1-u)*AR*Sel+u*Rej. For Claude Opus 5.5, AR=100%, Sel=79.2%, Rej=0%; for GPT-6.1 Sol, AR=87.4%, Sel=81.5%, Rej=33.3%. Declining an answerable question earns no credit, so the aggregate can reward guesses; publish all three components and the rate of unsupported guesses."
+      ],
+      "comparability_warning": "ActSpace is a real-scanned frame-navigation benchmark with its own active, random and oracle routes. Do not pool its values with ROAM, OVO-S or the SPLIT diagnostic subsets. Dataset assets and derived annotations require separate licence/access review before reproduction. The highest reported active-policy result in Table 4 is Claude Opus 5.5 at 74.0; GPT-6.1 Sol is 68.7. A target should beat the 74.0 matched-protocol result, not merely the GPT-6.1 Sol row."
+    },
+    {
+      "name": "HiSpatial: Taming Hierarchical 3D Spatial Understanding in Vision-Language Models",
+      "url": "https://microsoft.github.io/HiSpatial/",
+      "evaluation_scope": "CVPR 2026 hierarchical 3D VQA; published results separately identify RGB-only, RGB-XYZ point-map input and RGB-XYZ ground-truth variants. Dataset construction reports approximately 5M images and 45M objects.",
+      "reported_comparisons": [
+        {
+          "model": "HiSpatial-3B-RGB",
+          "input": "RGB",
+          "benchmark": "EmbSpatial",
+          "score": 79.78
+        },
+        {
+          "model": "HiSpatial-3B-RGB",
+          "input": "RGB",
+          "benchmark": "RoboSpatial",
+          "score": 83.74
+        },
+        {
+          "model": "HiSpatial-3B-RGB",
+          "input": "RGB",
+          "benchmark": "CV-Bench-3D",
+          "score": 95.58
+        },
+        {
+          "model": "HiSpatial-3B-RGB",
+          "input": "RGB",
+          "benchmark": "CV-Bench-Relation",
+          "score": 95.08
+        },
+        {
+          "model": "HiSpatial-3B-RGB",
+          "input": "RGB",
+          "benchmark": "3DSRBench",
+          "score": 64.34
+        },
+        {
+          "model": "HiSpatial-3B",
+          "input": "RGB-XYZ metric point maps",
+          "benchmark": "EmbSpatial",
+          "score": 80.71
+        },
+        {
+          "model": "HiSpatial-3B",
+          "input": "RGB-XYZ metric point maps",
+          "benchmark": "RoboSpatial",
+          "score": 86.18
+        },
+        {
+          "model": "HiSpatial-3B",
+          "input": "RGB-XYZ metric point maps",
+          "benchmark": "CV-Bench-3D",
+          "score": 97.58
+        },
+        {
+          "model": "HiSpatial-3B",
+          "input": "RGB-XYZ metric point maps",
+          "benchmark": "CV-Bench-Relation",
+          "score": 95.69
+        },
+        {
+          "model": "HiSpatial-3B",
+          "input": "RGB-XYZ metric point maps",
+          "benchmark": "3DSRBench",
+          "score": 63.81
+        }
+      ],
+      "comparability_warning": "Report RGB-only and RGB-XYZ point-map variants separately; these are modality-mismatched comparators to RGB video-only ROAM/OVO-S tracks. Do not pool hierarchical 3D VQA scores with map-state or closed-loop outcomes.",
+      "methodology_limitations": [
+        "RGB-XYZ point-map variants provide metric geometry that RGB-only variants do not; keep input modalities separate.",
+        "Benchmark results cover EmbSpatial, RoboSpatial, CV-Bench-3D, CV-Bench-Relation and 3DSRBench; do not transfer those scores to streaming video or persistent-map evaluation.",
+        "The reported best 3D point-map scores are not a substitute for causal observation, temporal validity, map revision, provenance or downstream task execution."
+      ]
+    },
+    {
+      "name": "Axis Spatial Index v2: Spatial Agent Index and Spatial Intelligence Index",
+      "url": "https://www.axisspatial.com/arena/methodology",
+      "secondary_urls": [
+        "https://www.axisspatial.com/arena/methodology/agent-index",
+        "https://www.axisspatial.com/arena/agent-index"
+      ],
+      "evaluation_scope": "Current live v2 benchmark snapshot (methodology results dated 25 November 2026; current public Agent Index page): Spatial Agent Index has 48 models from 14 labs and 92 model/harness/reasoning configurations; Text only covers 488 tasks across Earth-Bench V2 (117), GeoBenchX (150) and GS-QA2 (221), while Text+vision adds 81 Vision-agent tasks (569 total). Spatial Intelligence Index is a separate no-tool model index with its own weights and views.",
+      "reported_comparisons": [
+        {
+          "index": "Spatial Agent Index v2",
+          "view": "Text only",
+          "leader": "Claude Opus 5.5 (max), Claude Code",
+          "score_pct": 86,
+          "scope": "best of family/configuration; 488 tasks across three evaluations"
+        },
+        {
+          "index": "Spatial Agent Index v2",
+          "view": "Text + vision",
+          "leader": "Claude Opus 5.5 (max), Claude Code",
+          "score_pct": 87,
+          "scope": "adds 81 Vision-agent tasks; 569 tasks total"
+        },
+        {
+          "index": "Spatial Agent Index v2",
+          "view": "Text only",
+          "model": "GPT-6.1 Sol (xhigh), Codex",
+          "score_pct": 82,
+          "scope": "current public configuration result"
+        },
+        {
+          "index": "Spatial Agent Index v2",
+          "view": "Text + vision",
+          "model": "GPT-6.1 Sol (xhigh), Codex",
+          "score_pct": 84,
+          "scope": "current public configuration result"
+        },
+        {
+          "index": "Spatial Intelligence Index v2",
+          "view": "Text only",
+          "leader": "Claude Opus 5.5 (xhigh)",
+          "score_pct": 89,
+          "scope": "no-tool intelligence index; distinct from Agent Index"
+        },
+        {
+          "index": "Spatial Intelligence Index v2",
+          "view": "Text only",
+          "model": "GPT-6.1 Sol (medium)",
+          "score_pct": 86.4,
+          "scope": "no-tool intelligence index; distinct from Agent Index"
+        }
+      ],
+      "methodology_limitations": [
+        "The Agent Index uses one scored pass@1 attempt per task; numeric/data/geometry outputs are code-checked, maps/traces AI-judged, and failed attempts count in time/cost.",
+        "Task-selection uncertainty is about 2.2 points for the top score and about 3.3 pairwise; repeated-run variance is not included.",
+        "167 tasks were excluded before execution and 124 additional tasks were removed after post-run audit confirmed they were broken rather than merely difficult.",
+        "The live task matrix has no SAR index task; it does not cover point clouds, STAC catalogue search, desktop GIS or long workflows starting from malformed/missing CRS or scanned maps requiring georeferencing.",
+        "Agent Index and Intelligence Index rank different systems (model+harness agent vs no-tool weighted model index) and must not be blended."
+      ],
+      "comparability_warning": "Keep Agent Index and Intelligence Index separate. The former ranks model+harness tool use; the latter is a no-tool weighted model index. Do not compare either composite with ROAM, ActSpace, OVO-S, SPLIT, SLAM or physical robotics scores."
+    },
+    {
+      "name": "SpaceCast-Bench: Evaluating Predictive Spatial Reasoning in Vision-Language Models",
+      "url": "https://arxiv.org/abs/2610.12402",
+      "code_url": "https://github.com/ZJU-REAL/SpaceCast-Bench",
+      "evaluation_scope": "3,862 questions across 182 indoor scenes and 16 task types using an observe–transform–infer protocol. 1,368 L1 static, 1,709 L2 local-prediction and 785 L3 global-prediction questions. Evaluation scenes come from ScanNet and ScanNet++ validation splits; task-generated training questions use 54 disjoint scenes.",
+      "reported_comparisons": [
+        {
+          "model": "Gemini 3.5 Flash",
+          "metric": "overall task-macro accuracy",
+          "value_pct": 58,
+          "scope": "21-model benchmark evaluation"
+        },
+        {
+          "model": "human",
+          "metric": "overall task-macro accuracy",
+          "value_pct": 87.2,
+          "scope": "human evaluation"
+        },
+        {
+          "model": "random baseline",
+          "metric": "overall task-macro accuracy",
+          "value_pct": 25.9,
+          "scope": "25.9% random baseline"
+        },
+        {
+          "model": "Qwen3-VL-4B",
+          "metric": "before task-specific staged SFT",
+          "value_pct": 34,
+          "scope": "base model on SpaceCast"
+        },
+        {
+          "model": "Qwen3-VL-4B",
+          "metric": "after task-specific staged SFT",
+          "value_pct": 65.7,
+          "scope": "trained using 12,249 programmatically generated questions from 54 disjoint training scenes"
+        },
+        {
+          "model": "Qwen3-VL-4B",
+          "metric": "six-benchmark out-of-domain macro average after SFT",
+          "value_pct": 38.1,
+          "scope": "six OOD benchmarks; keep separate from SpaceCast in-domain accuracy"
+        }
+      ],
+      "diagnostic_findings": [
+        "The evaluation includes 2,217 relation-changing cases and 277 relation-preserving cases across local/global interventions; preserving unchanged relations is a distinct requirement from predicting changed relations.",
+        "Bridge views are important for integrating distributed observations; removing bridge views decreases some world-centric direction accuracy by up to 5.3 percentage points.",
+        "Explicit 3D evidence improves model performance more reliably than generated outcome images or videos; generated outcome assets are not ground truth.",
+        "Task-specific fine-tuning substantially improves the in-domain score but transfers weakly to the six-benchmark OOD macro average (38.1%)."
+      ],
+      "comparability_warning": "SpaceCast measures geometric transformations of static indoor reconstructions. It does not establish physical dynamics, friction, collisions, deformation, or manipulation safety. Keep zero-shot, task-specific fine-tuned and OOD transfer results separate; require scene-disjoint evaluation and macro-averaging across task types."
+    },
+    {
+      "name": "A Survey of World Model Benchmarks (2018–2026)",
+      "url": "https://world-model-benchmarks.github.io/World-Model-Benchmarks/",
+      "evaluation_scope": "Evaluation-centric survey snapshot of 130 benchmarks across capability targets, evaluation protocols, metric families and data sources; corpus checked 18 October 2026 and coding finalized 8 November 2026.",
+      "reported_comparisons": [
+        {
+          "metric": "open_loop_evaluation_benchmark_count",
+          "value": 98,
+          "scope": "survey snapshot"
+        },
+        {
+          "metric": "closed_loop_interaction_benchmark_count",
+          "value": 13,
+          "scope": "survey snapshot"
+        },
+        {
+          "metric": "prediction_level_metric_entry_count",
+          "value": 99,
+          "scope": "survey snapshot"
+        },
+        {
+          "metric": "downstream_outcome_metric_entry_count",
+          "value": 14,
+          "scope": "survey snapshot"
+        }
+      ],
+      "diagnostic_findings": [
+        "The field's benchmark portfolio is weighted toward open-loop predictions rather than closed-loop interaction and downstream outcome evaluation.",
+        "Results should be compared only when capability target, protocol, metric family and data source are compatible; a pooled world-model score can hide unsupported claims."
+      ],
+      "comparability_warning": "Counts refer to the survey's coded benchmark corpus, not a census of every available benchmark. Use as a research-portfolio gap signal, not a performance leaderboard."
+    }
+  ],
+  "axes": [
+    {
+      "id": "P",
+      "title": "Perception and metric measurement",
+      "native_side": "candidate-produced measurements",
+      "oracle_side": "evaluator-derived measurements at the exact admitted observation prefix",
+      "oracle_scope": [
+        "depth or range where reference data exists",
+        "object extent and surface geometry",
+        "landmark coordinates or metric measurements"
+      ],
+      "oracle_forbidden": [
+        "unobserved geometry",
+        "future observations",
+        "task answer labels",
+        "hidden world entity IDs"
+      ]
+    },
+    {
+      "id": "F",
+      "title": "Localization and frame registration",
+      "native_side": "candidate pose, calibration and transform estimates",
+      "oracle_side": "evaluator-verified pose, calibration and frame registration for the same time support",
+      "oracle_scope": [
+        "camera/agent pose",
+        "intrinsics or extrinsics where reference data exists",
+        "directed frame transforms with units and validity intervals"
+      ],
+      "oracle_forbidden": [
+        "future pose-graph corrections",
+        "unobserved motion",
+        "stale or unsupported calibration promoted to current"
+      ]
+    },
+    {
+      "id": "A",
+      "title": "Entity correspondence and association",
+      "native_side": "candidate entity and landmark correspondence",
+      "oracle_side": "evaluator-verified correspondence projected into opaque candidate-local IDs",
+      "oracle_scope": [
+        "identity association among entities already supported by the observation prefix",
+        "track continuity across admitted observations"
+      ],
+      "oracle_forbidden": [
+        "hidden world IDs",
+        "answer labels",
+        "future re-identification evidence",
+        "unobserved entities"
+      ]
+    },
+    {
+      "id": "M",
+      "title": "Persistent map-state projection",
+      "native_side": "candidate-created spatial-state projection and memory",
+      "oracle_side": "independent map-state reducer fed the exact same typed upstream intermediate bundle produced under the selected P/F/A condition; only the downstream map reducer may differ",
+      "oracle_scope": [
+        "persist, revise and query relations/geometry derivable from the exact upstream bundle",
+        "source/time/frame lineage and map revision at the exact decision cutoff",
+        "state update and dependency propagation over existing candidate-local IDs only"
+      ],
+      "oracle_forbidden": [
+        "adding detections, measurements, pose/frame transforms or entity correspondences not present in the P/F/A-selected upstream bundle",
+        "using a hidden-world canonical map to fill upstream gaps",
+        "future map state or future observations",
+        "query-specific answer labels or evaluator partitions",
+        "unobserved geometry or evaluator-only world identities"
+      ]
+    }
+  ],
+  "factorial": {
+    "axis_order": [
+      "P",
+      "F",
+      "A",
+      "M"
+    ],
+    "condition_count": 16,
+    "conditions": [
+      {
+        "condition_id": "SOL001-P0F0A0M0",
+        "factorial_code": "0000",
+        "levels": {
+          "P": 0,
+          "F": 0,
+          "A": 0,
+          "M": 0
+        },
+        "candidate_leaderboard_eligible": true,
+        "oracle_diagnostic_only": false,
+        "fixture_binding_status": "unbound_until_M1",
+        "oracle_axes": []
+      },
+      {
+        "condition_id": "SOL001-P0F0A0M1",
+        "factorial_code": "0001",
+        "levels": {
+          "P": 0,
+          "F": 0,
+          "A": 0,
+          "M": 1
+        },
+        "candidate_leaderboard_eligible": false,
+        "oracle_diagnostic_only": true,
+        "fixture_binding_status": "unbound_until_M1",
+        "oracle_axes": [
+          "M"
+        ]
+      },
+      {
+        "condition_id": "SOL001-P0F0A1M0",
+        "factorial_code": "0010",
+        "levels": {
+          "P": 0,
+          "F": 0,
+          "A": 1,
+          "M": 0
+        },
+        "candidate_leaderboard_eligible": false,
+        "oracle_diagnostic_only": true,
+        "fixture_binding_status": "unbound_until_M1",
+        "oracle_axes": [
+          "A"
+        ]
+      },
+      {
+        "condition_id": "SOL001-P0F0A1M1",
+        "factorial_code": "0011",
+        "levels": {
+          "P": 0,
+          "F": 0,
+          "A": 1,
+          "M": 1
+        },
+        "candidate_leaderboard_eligible": false,
+        "oracle_diagnostic_only": true,
+        "fixture_binding_status": "unbound_until_M1",
+        "oracle_axes": [
+          "A",
+          "M"
+        ]
+      },
+      {
+        "condition_id": "SOL001-P0F1A0M0",
+        "factorial_code": "0100",
+        "levels": {
+          "P": 0,
+          "F": 1,
+          "A": 0,
+          "M": 0
+        },
+        "candidate_leaderboard_eligible": false,
+        "oracle_diagnostic_only": true,
+        "fixture_binding_status": "unbound_until_M1",
+        "oracle_axes": [
+          "F"
+        ]
+      },
+      {
+        "condition_id": "SOL001-P0F1A0M1",
+        "factorial_code": "0101",
+        "levels": {
+          "P": 0,
+          "F": 1,
+          "A": 0,
+          "M": 1
+        },
+        "candidate_leaderboard_eligible": false,
+        "oracle_diagnostic_only": true,
+        "fixture_binding_status": "unbound_until_M1",
+        "oracle_axes": [
+          "F",
+          "M"
+        ]
+      },
+      {
+        "condition_id": "SOL001-P0F1A1M0",
+        "factorial_code": "0110",
+        "levels": {
+          "P": 0,
+          "F": 1,
+          "A": 1,
+          "M": 0
+        },
+        "candidate_leaderboard_eligible": false,
+        "oracle_diagnostic_only": true,
+        "fixture_binding_status": "unbound_until_M1",
+        "oracle_axes": [
+          "F",
+          "A"
+        ]
+      },
+      {
+        "condition_id": "SOL001-P0F1A1M1",
+        "factorial_code": "0111",
+        "levels": {
+          "P": 0,
+          "F": 1,
+          "A": 1,
+          "M": 1
+        },
+        "candidate_leaderboard_eligible": false,
+        "oracle_diagnostic_only": true,
+        "fixture_binding_status": "unbound_until_M1",
+        "oracle_axes": [
+          "F",
+          "A",
+          "M"
+        ]
+      },
+      {
+        "condition_id": "SOL001-P1F0A0M0",
+        "factorial_code": "1000",
+        "levels": {
+          "P": 1,
+          "F": 0,
+          "A": 0,
+          "M": 0
+        },
+        "candidate_leaderboard_eligible": false,
+        "oracle_diagnostic_only": true,
+        "fixture_binding_status": "unbound_until_M1",
+        "oracle_axes": [
+          "P"
+        ]
+      },
+      {
+        "condition_id": "SOL001-P1F0A0M1",
+        "factorial_code": "1001",
+        "levels": {
+          "P": 1,
+          "F": 0,
+          "A": 0,
+          "M": 1
+        },
+        "candidate_leaderboard_eligible": false,
+        "oracle_diagnostic_only": true,
+        "fixture_binding_status": "unbound_until_M1",
+        "oracle_axes": [
+          "P",
+          "M"
+        ]
+      },
+      {
+        "condition_id": "SOL001-P1F0A1M0",
+        "factorial_code": "1010",
+        "levels": {
+          "P": 1,
+          "F": 0,
+          "A": 1,
+          "M": 0
+        },
+        "candidate_leaderboard_eligible": false,
+        "oracle_diagnostic_only": true,
+        "fixture_binding_status": "unbound_until_M1",
+        "oracle_axes": [
+          "P",
+          "A"
+        ]
+      },
+      {
+        "condition_id": "SOL001-P1F0A1M1",
+        "factorial_code": "1011",
+        "levels": {
+          "P": 1,
+          "F": 0,
+          "A": 1,
+          "M": 1
+        },
+        "candidate_leaderboard_eligible": false,
+        "oracle_diagnostic_only": true,
+        "fixture_binding_status": "unbound_until_M1",
+        "oracle_axes": [
+          "P",
+          "A",
+          "M"
+        ]
+      },
+      {
+        "condition_id": "SOL001-P1F1A0M0",
+        "factorial_code": "1100",
+        "levels": {
+          "P": 1,
+          "F": 1,
+          "A": 0,
+          "M": 0
+        },
+        "candidate_leaderboard_eligible": false,
+        "oracle_diagnostic_only": true,
+        "fixture_binding_status": "unbound_until_M1",
+        "oracle_axes": [
+          "P",
+          "F"
+        ]
+      },
+      {
+        "condition_id": "SOL001-P1F1A0M1",
+        "factorial_code": "1101",
+        "levels": {
+          "P": 1,
+          "F": 1,
+          "A": 0,
+          "M": 1
+        },
+        "candidate_leaderboard_eligible": false,
+        "oracle_diagnostic_only": true,
+        "fixture_binding_status": "unbound_until_M1",
+        "oracle_axes": [
+          "P",
+          "F",
+          "M"
+        ]
+      },
+      {
+        "condition_id": "SOL001-P1F1A1M0",
+        "factorial_code": "1110",
+        "levels": {
+          "P": 1,
+          "F": 1,
+          "A": 1,
+          "M": 0
+        },
+        "candidate_leaderboard_eligible": false,
+        "oracle_diagnostic_only": true,
+        "fixture_binding_status": "unbound_until_M1",
+        "oracle_axes": [
+          "P",
+          "F",
+          "A"
+        ]
+      },
+      {
+        "condition_id": "SOL001-P1F1A1M1",
+        "factorial_code": "1111",
+        "levels": {
+          "P": 1,
+          "F": 1,
+          "A": 1,
+          "M": 1
+        },
+        "candidate_leaderboard_eligible": false,
+        "oracle_diagnostic_only": true,
+        "fixture_binding_status": "unbound_until_M1",
+        "oracle_axes": [
+          "P",
+          "F",
+          "A",
+          "M"
+        ]
+      }
+    ]
+  },
+  "fixed_within_episode_identity_fields": [
+    "world_or_episode_identity",
+    "task_identity",
+    "query_digest",
+    "decision_policy_digest",
+    "reasoner_model_and_config_digest",
+    "observation_prefix_digest",
+    "decision_cutoff_and_clock_domain",
+    "action_budget",
+    "compute_and_latency_budget",
+    "random_seed_identity"
+  ],
+  "execution_lanes": {
+    "candidate_leaderboard": {
+      "eligible_conditions": [
+        "SOL001-P0F0A0M0"
+      ],
+      "rule": "Only native candidate components are eligible for candidate ranking; report all-in observed candidate resource use."
+    },
+    "oracle_diagnostic": {
+      "eligible_conditions": "All remaining 15 factorial conditions",
+      "rule": "Evaluator substitutions must be separately labelled, with injected information and oracle provenance reported. Never rank these as candidate capability."
+    }
+  },
+  "candidate_visibility_contract": {
+    "oracle_outputs_must_use_existing_typed_boundaries": true,
+    "candidate_ids_must_be_opaque_and_candidate_local": true,
+    "oracle_measurements_must_match_decision_cutoff": true,
+    "no_future_observations": true,
+    "no_hidden_world_ids": true,
+    "no_answer_labels_or_evaluator_partitions": true,
+    "missing_reference_measurement": "NOT_AVAILABLE",
+    "forbidden_substitutions": [
+      "answer annotation",
+      "future frame",
+      "future pose-graph correction",
+      "unobserved geometry",
+      "unselected action outcome",
+      "query-specific evaluator result"
+    ]
+  },
+  "scorecard": {
+    "dimensions": [
+      "task_outcome_and_strict_completion",
+      "metric_measurement_error_and_uncertainty_coverage",
+      "pose_frame_scale_and_registration_error",
+      "entity_association_precision_recall_false_merge_false_split",
+      "map_relation_topology_and_claim_support",
+      "decision_partition_agreement_and_realized_regret",
+      "false_safe_and_correct_unnecessary_abstention",
+      "paired_P_F_A_M_main_effects_and_interactions",
+      "residual_error_after_each_oracle_substitution",
+      "candidate_resource_cost_latency_and_memory",
+      "oracle_injected_fields_and_exclusion_ledger"
+    ],
+    "confidence_unit": "independent scene, world or recording; not individual frames or questions",
+    "composite_score": false,
+    "denominator_rule": "Retain every attempted episode, abstention, failure, timeout and unavailable-reference disposition."
+  },
+  "negative_controls": [
+    "plausible_but_wrong_depth_or_scale",
+    "frame_inversion_axis_swap_and_unit_error",
+    "stale_calibration",
+    "near_identical_entity_identity_swap",
+    "duplicate_source_ancestor",
+    "post_cutoff_oracle_measurement",
+    "hidden_world_or_answer_label_leak",
+    "map_oracle_includes_unobserved_future_geometry",
+    "missing_ground_truth_and_out_of_support_sensor_regime",
+    "local_metric_improves_but_downstream_decision_worsens",
+    "all_oracle_arm_retains_irreducible_ambiguity_or_policy_failure"
+  ],
+  "rights_and_custody": {
+    "scene_media_downloaded": false,
+    "third_party_scene_assets_admitted": false,
+    "rights_review_required_before_media_or_data_admission": true,
+    "preferred_initial_fixture": "procedural_synthetic_scene",
+    "hidden_truth_separation": "evaluator_only"
+  },
+  "evaluation_state": {
+    "manifest_created": true,
+    "metadata_integrity_qualified": false,
+    "synthetic_fixture_rendered": false,
+    "candidate_native_run": false,
+    "oracle_diagnostic_run": false,
+    "heldout_confirmation": false,
+    "physical_validation": false
+  },
+  "claim_ceiling": [
+    "Metadata and factorial-contract integrity only until the corresponding exact-head audit passes.",
+    "No candidate model evaluation or official benchmark score.",
+    "No claim that oracle-derived measurements are deployable candidate capabilities.",
+    "No claim of physical-world validity, robot safety or SOTA superiority.",
+    "No causal attribution when an intervention changes more than its declared component or the relevant interface is non-identifiable."
+  ],
+  "axis_independence_contract": {
+    "principle": "Every substitution changes exactly one declared component boundary. The input and output of all non-intervened components remain identity-bound and fixed.",
+    "P": "Replace only metric measurement values for already candidate-visible detection/hypothesis IDs and the same admitted source observations; preserve candidate-local IDs, local coordinate frame, timestamp support and observation lineage.",
+    "F": "Replace only the transform/localization/calibration artifact for the same observation support; preserve source measurements, candidate-local entity IDs, decision cutoff and transform semantics.",
+    "A": "Replace only identity/correspondence links among already visible detection hypotheses; preserve observation IDs, measured geometry, frame values and time support. Opaque candidate-local IDs are used downstream.",
+    "M": "For every fixed P/F/A combination, bind both M=0 and M=1 to the same canonical digest of the typed upstream intermediate bundle. M=1 may change only the downstream state reducer/persistence/revision logic; it may not enrich the bundle or read hidden-world truth.",
+    "non_identifiable": "If an existing typed boundary cannot expose and digest-bind the exact upstream bundle, mark the corresponding M contrast NOT_IDENTIFIABLE and do not attribute its score difference to mapping or memory."
+  },
+  "competitive_targets": [
+    {
+      "id": "ROAM-STRICT-001",
+      "benchmark": "ROAM-Bench",
+      "metric": "strict evidence-qualified task success",
+      "current_anchor_pct": 69.2,
+      "target_pct": 74.2,
+      "target_delta_percentage_points": 5,
+      "conditions": [
+        "same observation/action budget",
+        "same official split and scoring",
+        "full attempt denominator"
+      ],
+      "safeguards": [
+        "answer-minus-strict-success gap <= 2 percentage points",
+        "error among corroboration-pass episodes <= 8%",
+        "corroboration coverage must not fall to game the conditional error"
+      ],
+      "status": "prospective_only"
+    },
+    {
+      "id": "ACTSPACE-ACTIVE-001",
+      "benchmark": "ActSpace-Bench",
+      "metric": "ActSpace active composite score S=(1-u)*AR*Sel+u*Rej, with coverage, selective accuracy and correct rejection reported separately",
+      "current_anchor_pct": 74,
+      "current_anchor_model": "Claude Opus 5.5",
+      "target_pct": 80,
+      "target_delta_percentage_points": 6,
+      "conditions": [
+        "same 227-episode main evaluation",
+        "same view/action budget",
+        "same memory window and route protocol",
+        "scene-clustered paired confidence intervals"
+      ],
+      "safeguards": [
+        "same 227-episode main evaluation, same 40-step acquisition budget, same eight-recent-view memory window and same model/harness protocol",
+        "active composite score must improve over 74.0, while answer-rate (AR), selective accuracy (Sel), and correct rejection on unanswerable cases (Rej) are reported separately",
+        "active minus same-model, same-budget RW-40 >= 6 percentage points and active minus same-model memory-matched RW-8 >= 15 percentage points",
+        "false guesses after the model explicitly states decisive evidence was never seen <= 2% of episodes",
+        "correct rejection on masked-unanswerable questions >= 80%, while answer coverage on answerable questions >= 80%; report both values, not only the composite",
+        "oracle-route gap reported separately and not used as a candidate score"
+      ],
+      "status": "prospective_only"
+    },
+    {
+      "id": "OVOS-L4-001",
+      "benchmark": "OVO-S-Bench",
+      "metric": "allocentric mapping L4 accuracy",
+      "current_anchor_pct": 54.9,
+      "current_anchor_model": "Gemini-3.1-Pro streaming",
+      "target_pct": 65,
+      "target_delta_percentage_points": 10.1,
+      "secondary_target": {
+        "metric": "overall streaming accuracy",
+        "current_anchor_pct": 59.2,
+        "target_pct": 62
+      },
+      "conditions": [
+        "official query-prefix protocol",
+        "same media modality and frame budget",
+        "held-out source videos and scene clusters"
+      ],
+      "safeguards": [
+        "no L1-L3 regression greater than 1 percentage point",
+        "report human streaming and offline controls separately",
+        "no future-frame access"
+      ],
+      "status": "prospective_only"
+    },
+    {
+      "id": "SPLIT-METRIC-001",
+      "benchmark": "SPLIT matched static and dynamic video benchmark families",
+      "metric": "task-wise accuracy on the same official benchmark protocols",
+      "current_anchor_pct_by_task": {
+        "VSIBench": 67.9,
+        "VSTIBench": 79,
+        "ReVSI": 72.1,
+        "MMSI-Bench": 67.8,
+        "STI-Bench": 51.2,
+        "ReSTI": 57,
+        "OSI-Bench": 40.8,
+        "DSI-Bench": 77.2
+      },
+      "target_gain_percentage_points": 3,
+      "conditions": [
+        "same base model/backbone and version",
+        "same sensor modalities, image resolution and evidence availability",
+        "same task and evaluation subsets",
+        "measured end-to-end latency, token and tool-compute budgets",
+        "include separate dynamic-video task family rows (STI, ReSTI, OSI, DSI) without pooling them with static scene benchmarks"
+      ],
+      "safeguards": [
+        "keep Table 1 static benchmarks and Table 3 dynamic-video benchmarks in separate rows and denominators",
+        "do not compare Table 1 full-benchmark rows with Table 2 matched analysis-subset rows",
+        "SPLIT+GT remains diagnostic only and never a candidate score",
+        "use same base model/backbone, video modality, sampled frames, geometry ground truth availability and scoring protocol",
+        "no average may hide regression in any individual task family",
+        "report all-in time, output tokens, API spend and perception-tool compute"
+      ],
+      "status": "prospective_only"
+    },
+    {
+      "id": "AXIS-GEO-001",
+      "benchmark": "Axis Spatial Agent Index v2 (Text only)",
+      "metric": "matched public agent-index score",
+      "current_anchor_pct": 86,
+      "current_anchor_model": "Claude Opus 5.5 (max), Claude Code",
+      "target_pct": 91,
+      "target_delta_percentage_points": 5,
+      "conditions": [
+        "reproduce exact v2 Spatial Agent Index Text only protocol",
+        "same sandbox tools, task inputs, limits, model/harness version and output checks",
+        "compare repeated runs and task-cluster uncertainty"
+      ],
+      "safeguards": [
+        "reproduce exact v2 task set, harness, reasoning settings and pass@1 evaluator",
+        "account for task-selection uncertainty (about 2.2 points for top index and 3.3 points pairwise) plus repeated-run variance; require clustered confidence intervals",
+        "include all failed attempts in time/cost and report output tokens and harness configuration",
+        "report uncovered SAR, point-cloud, STAC catalogue and malformed-CRS tasks separately"
+      ],
+      "status": "prospective_only",
+      "secondary_target": {
+        "metric": "Spatial Agent Index v2 Text + vision",
+        "current_anchor_pct": 87,
+        "target_pct": 90
+      }
+    },
+    {
+      "id": "MEMORY-SUFFICIENCY-001",
+      "benchmark": "VIS-012 decision-sufficient memory",
+      "metric": "decision agreement in certified query families",
+      "target_pct": 99,
+      "conditions": [
+        "same query, policy, evidence, frame and source ancestry",
+        "report exact query family and compression ratio"
+      ],
+      "safeguards": [
+        "zero false-safe certificates in deterministic clearance/hazard negative controls",
+        "4x resident-byte reduction only on certified coarse queries at <= 1 percentage point decision-accuracy loss",
+        "no pooled agreement across incompatible query families"
+      ],
+      "status": "prospective_only"
+    },
+    {
+      "id": "FRAME-METAMORPHIC-001",
+      "benchmark": "SE(3) frame metamorphic controls",
+      "metric": "exact analytic invariants",
+      "target_pct": 100,
+      "conditions": [
+        "fixed analytic fixtures and explicit tolerances"
+      ],
+      "safeguards": [
+        "zero silent mixed-frame acceptance",
+        "observer-relative relations must be recomputed, not treated as world invariants",
+        "stale or unsupported calibration must fail closed"
+      ],
+      "status": "prospective_only"
+    },
+    {
+      "id": "REP-UTILITY-001",
+      "benchmark": "VIS-REP-001 matched representation tournament",
+      "metric": "held-out downstream task gain or efficiency",
+      "target_gain_percentage_points": 5,
+      "alternative_resource_reduction_pct": 30,
+      "conditions": [
+        "same observation, consumer, model, hardware, seed policy and dimension/compute accounting",
+        "native discrete HDC, dense/RBF, Spatial Fourier and hybrid baselines all pass their scoped primitive controls"
+      ],
+      "safeguards": [
+        "no representation replacement based on similarity/locality alone",
+        "resource gains must count provenance sidecars and decode/query costs",
+        "no numerical target is treated as attained until native baselines qualify"
+      ],
+      "status": "prospective_only"
+    },
+    {
+      "id": "AXIS-INTEL-001",
+      "benchmark": "Axis Spatial Intelligence Index v2 (Text only)",
+      "metric": "matched public intelligence-index score",
+      "current_anchor_pct": 88.7,
+      "current_anchor_model": "Claude Opus 5.5 (xhigh), Spatial Intelligence Index v2 Text only",
+      "target_pct": 94,
+      "target_delta_percentage_points": 5.3,
+      "conditions": [
+        "reproduce exact v2 version, task set, group weights and no-tool one-call protocol",
+        "same model/harness configuration and reasoning level",
+        "report all four component groups, not only the composite",
+        "reproduce published one-call/no-tool Text-only v2 index; do not use agent tools in this leaderboard arm"
+      ],
+      "safeguards": [
+        "task-selection uncertainty for the top score is approximately 2.2 points and pairwise difference uncertainty approximately 3.3 points before run variance",
+        "require repeated runs and confidence intervals; do not claim superiority from a sub-noise point improvement",
+        "do not mix this no-tool index with the Spatial Agent Index",
+        "report group-level and modality-specific results alongside the composite",
+        "the latest exact text-only score is 88.7, not the rounded 89; preserve 86.4 for GPT-6.1 Sol rather than rounding away the margin"
+      ],
+      "status": "prospective_only"
+    },
+    {
+      "id": "SPACECAST-PRED-001",
+      "benchmark": "SpaceCast-Bench observe–transform–infer",
+      "metric": "task-type macro accuracy after declared training regime",
+      "current_anchor_pct": 65.7,
+      "current_anchor_model": "Qwen3-VL-4B after task-specific staged SFT",
+      "target_pct": 70,
+      "target_delta_percentage_points": 4.3,
+      "secondary_target": {
+        "metric": "six-benchmark OOD macro average",
+        "current_anchor_pct": 38.1,
+        "target_pct": 45
+      },
+      "conditions": [
+        "same 16 task types and scene-disjoint validation protocol",
+        "compare zero-shot with zero-shot and task-specific SFT with the same declared training-pool regime",
+        "report L1 static, L2 local intervention and L3 global intervention separately",
+        "cluster uncertainty by independent scene"
+      ],
+      "safeguards": [
+        "do not compare the 58.0 general-model result directly with the 65.7 task-specific SFT result",
+        "retain changed-relation and preserved-relation cohorts separately, including the 277 preservation cases",
+        "target OOD macro average >=45.0 across the same six OOD benchmarks, not merely in-domain accuracy",
+        "no L1 static or L2 regression greater than 1 percentage point when targeting L3 gains",
+        "no physics, dynamics, friction, collision, deformation or robot manipulation claim from geometric transforms"
+      ],
+      "status": "prospective_only"
+    },
+    {
+      "id": "SPLIT-EFFICIENCY-001",
+      "benchmark": "SPLIT Table 4 matched analysis-subset efficiency",
+      "metric": "quality/resource Pareto comparison",
+      "current_anchor_pct": 75.9,
+      "current_anchor_model": "SPLIT + Gemini 3.1 Pro",
+      "target_pct": 75.9,
+      "target_delta_percentage_points": 0,
+      "secondary_target": {
+        "metric": "median per-question resource envelope",
+        "current": {
+          "time_seconds": 20.2,
+          "generated_tokens": 1379,
+          "cost_usd": 0.0911
+        },
+        "target": {
+          "time_seconds_max": 16.2,
+          "generated_tokens_max": 1103,
+          "cost_usd_max": 0.0729
+        }
+      },
+      "conditions": [
+        "same three Table 2 analysis subsets and evaluator",
+        "same Gemini 3.1 Pro planner or a paired same-model comparison",
+        "cost boundary includes API use plus reconstruction/segmentation GPU time",
+        "report accuracy, latency, tokens and cost as separate Pareto dimensions"
+      ],
+      "safeguards": [
+        "Table 4 values are analysis-subset medians and cannot be compared with Table 1 full benchmark",
+        "do not omit sensor/perception model inference, preprocessing, GPU memory or retry costs",
+        "accuracy must remain non-inferior at a preregistered margin while reducing measured all-in cost by at least 20%",
+        "report task-level latency tails and tool failure rates, not only medians"
+      ],
+      "status": "prospective_only"
+    },
+    {
+      "id": "SPLIT-GEOMETRY-001",
+      "benchmark": "SPLIT metric 3D measurement / reconstruction",
+      "metric": "median 3D measurement error in metres",
+      "current_anchor_value": 0.46,
+      "current_anchor_model": "SPLIT + Gemini 3.1 Pro",
+      "target_value_max": 0.35,
+      "target_delta_improvement_pct": 23.9,
+      "secondary_target": {
+        "metric": "unseen-viewpoint / never-co-visible matched task accuracy",
+        "current_spacecast_unseen_pct": 76.1,
+        "target_spacecast_unseen_pct": 80,
+        "current_vsibench_no_shared_frame_pct": 89.2,
+        "target_vsibench_no_shared_frame_pct": 92
+      },
+      "conditions": [
+        "same calibration, 3D reference, sequence/frame selection and evaluation support",
+        "report coverage and accuracy as well as median error",
+        "report measurement error by distance, occlusion, viewpoint baseline and object size"
+      ],
+      "safeguards": [
+        "median 3D error only measured where independent metric reference and calibration are admitted",
+        "do not use the same reconstruction outputs as their own independent truth",
+        "retain tail error, outliers, missed objects and unobservable cases; do not report median alone",
+        "no shared-frame and unseen-viewpoint results stay separate task families",
+        "include reconstruction, segmentation, storage and query cost in all-in resource accounting"
+      ],
+      "status": "prospective_only"
+    }
+  ]
+}

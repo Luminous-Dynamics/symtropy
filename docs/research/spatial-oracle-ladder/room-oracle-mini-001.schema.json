@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/main/docs/research/room-oracle-mini-001.schema.json",
+  "title": "ROOM-ORACLE-MINI-001 public development factorial fixture",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "fixture_id",
+    "classification",
+    "purpose",
+    "fixed_episode_identity",
+    "evaluator_truth_file",
+    "evaluator_truth_sha256",
+    "axis_semantics",
+    "condition_count",
+    "conditions",
+    "claim_ceiling"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "fixture_id": {
+      "const": "ROOM-ORACLE-MINI-001"
+    },
+    "classification": {
+      "const": "public_development_only_not_blind"
+    },
+    "purpose": {
+      "type": "string"
+    },
+    "fixed_episode_identity": {
+      "type": "object"
+    },
+    "evaluator_truth_file": {
+      "const": "room-oracle-mini-001.evaluator-truth.json"
+    },
+    "evaluator_truth_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "axis_semantics": {
+      "type": "object",
+      "required": [
+        "P",
+        "F",
+        "A",
+        "M"
+      ],
+      "properties": {
+        "P": {
+          "type": "string"
+        },
+        "F": {
+          "type": "string"
+        },
+        "A": {
+          "type": "string"
+        },
+        "M": {
+          "type": "string"
+        }
+      }
+    },
+    "condition_count": {
+      "const": 16
+    },
+    "conditions": {
+      "type": "array",
+      "minItems": 16,
+      "maxItems": 16
+    },
+    "claim_ceiling": {
+      "type": "array",
+      "minItems": 6,
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "schema_version": "0.1.0",
+  "fixture_id": "ROOM-ORACLE-MINI-001",
+  "classification": "public_development_truth_not_blind",
+  "world_frame_id": "world-local",
+  "hidden_world_objects": [
+    {
+      "evaluator_entity_id": "world-object-17",
+      "source_detection_id": "det-0001",
+      "xyz_world_m": [
+        1,
+        0,
+        2
+      ]
+    },
+    {
+      "evaluator_entity_id": "world-object-42",
+      "source_detection_id": "det-0002",
+      "xyz_world_m": [
+        4,
+        0,
+        2
+      ]
+    }
+  ],
+  "expected_relation": {
+    "predicate": "farther_east_than",
+    "subject_evaluator_entity_id": "world-object-42",
+    "object_evaluator_entity_id": "world-object-17",
+    "truth": "TRUE"
+  },
+  "truth_usage": "development_fixture_integrity_only; never available to candidate execution"
+}
