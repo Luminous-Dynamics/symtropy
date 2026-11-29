@@ -359,13 +359,7 @@ fn evaluate_case(case: &AdequacyCase) -> CaseResult {
 
     let covered_root_node_ids = resolutions
         .iter()
-        .filter_map(|resolution| {
-            if resolution.status == "RESOLVED" {
-                resolution.consumer_node_id.as_deref()
-            } else {
-                None
-            }
-        })
+        .filter_map(|resolution| resolution.consumer_node_id.as_deref())
         .collect::<BTreeSet<_>>();
     let uncovered_required_root_node_ids = case
         .required_root_node_ids
