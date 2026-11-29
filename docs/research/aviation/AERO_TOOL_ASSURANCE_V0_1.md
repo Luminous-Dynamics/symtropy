@@ -204,6 +204,8 @@ A zero-failure synthetic corpus is not a field failure-rate estimate. A tool-ass
 - #7899 — IAB v0.4 benchmark extension.
 - FAA AC 20-115D / DO-330 — possible tool-assurance comparator; applicability must be assessed, not assumed.
 - SLSA / in-toto — build provenance; not functional correctness or tool qualification.
+- SAE AIR6276 (issued 1 March 2026) — model/tool-use risk identification, prioritization and mitigation for aircraft/system development; AERO should bind this use-risk context to exact tool/model builds and intended uses, not claim to replace it.
+- #7998 — typed query-semantic IR prototype; vendor SQL-to-IR adapters require their own independent translation assurance. See `AERO_TOOL_QUERY_COMPILER_ASSURANCE_ADDENDUM_2026_11.md`.
 
 ## 10. Non-claims
 
