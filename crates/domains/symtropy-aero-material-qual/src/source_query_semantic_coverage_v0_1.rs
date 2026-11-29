@@ -1268,6 +1268,53 @@ mod tests {
     }
 
     #[test]
+    fn catalogue_manifest_and_query_set_order_is_canonical() {
+        let mut input = build_case();
+        let baseline = evaluate(&input);
+        input.catalogue.relation_definitions.reverse();
+        for definition in &mut input.catalogue.relation_definitions {
+            definition.required_projection_field_refs.reverse();
+        }
+        input.catalogue.catalogue_sha256 =
+            catalogue_commitment_sha256(&input.catalogue).unwrap();
+        input.required_relations.catalogue_sha256 = input.catalogue.catalogue_sha256.clone();
+        input.required_relations.obligations.reverse();
+        for obligation in &mut input.required_relations.obligations {
+            obligation.required_projection_field_refs.reverse();
+            obligation.allowed_exclusion_rule_refs.reverse();
+        }
+        input.required_relations.manifest_sha256 =
+            required_relation_manifest_sha256(&input.required_relations).unwrap();
+
+        for path in [&mut input.owner_query, input.observer_query.as_mut().unwrap()] {
+            path.query_semantics.scans.reverse();
+            for scan in &mut path.query_semantics.scans {
+                scan.projected_field_refs.reverse();
+                scan.predicates.reverse();
+            }
+            path.query_semantics.joins.reverse();
+            path.semantic_commitment_sha256 =
+                query_semantic_commitment_sha256(&path.query_semantics).unwrap();
+        }
+
+        let reordered = evaluate(&input);
+        assert_eq!(baseline.disposition, reordered.disposition);
+        assert_eq!(
+            baseline.catalogue_sha256,
+            reordered.catalogue_sha256
+        );
+        assert_eq!(
+            baseline.required_relation_manifest_sha256,
+            reordered.required_relation_manifest_sha256
+        );
+        assert_eq!(
+            baseline.owner_semantic_commitment_sha256,
+            reordered.owner_semantic_commitment_sha256
+        );
+        assert!(reordered.independent_observer_verified);
+    }
+
+    #[test]
     fn owner_observer_must_agree_on_semantics_not_just_relation_names() {
         let mut input = build_case();
         let observer = input.observer_query.as_mut().unwrap();
