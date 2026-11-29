@@ -31,8 +31,8 @@ All registered components remain in the denominator. Failed, censored, missing, 
 1. Unique operation and component identities; known dependency endpoints; acyclic graph; required-operation closure.
 2. Selected operation set must include every required operation and all of its direct predecessors.
 3. One declared monotonic clock domain; timestamps per operation attempt; exact execution order checked against predecessors.
-4. Multiple attempts are allowed and costed. Attempt indices must be contiguous, same-operation retries may not overlap, and an operation cannot be retried after completion.
-5. A final failed operation is FAIL; a censored operation is INDETERMINATE. Neither is a pass.
+4. Multiple attempts are allowed and costed for reversible operations. An irreversible operation may not be retried in v0.1: a failed attempt may have changed the component, and its pre-attempt inspection cannot qualify a later attempt. Attempt indices must be contiguous, same-operation retries may not overlap, and an operation cannot be retried after completion.
+5. A final failed operation is FAIL; a censored operation is INDETERMINATE. Neither is a pass. Any second attempt of an irreversible operation is FAIL in v0.1 because the current static DAG cannot express a post-failure re-inspection cycle.
 6. Every irreversible operation must declare its component scope, have an upstream inspection ancestor that covers every operated component, and bind each attempt to that completed inspection receipt and digest.
 7. Every component in the frozen component universe has exactly one outcome and a completed inspection receipt.
 8. Direct reuse and remanufacture require downstream acceptance. Recycling requires downstream recycler intake/transfer. These are distinct destinations.
