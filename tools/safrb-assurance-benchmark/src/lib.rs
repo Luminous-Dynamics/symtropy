@@ -1405,6 +1405,49 @@ mod tests {
     }
 
     #[test]
+    fn portable_cohort_and_run_receipt_schemas_are_strict_and_versioned() {
+        let cohort_schema: serde_json::Value = serde_json::from_str(include_str!(
+            "../schemas/assurance-cohort-v0.1.schema.json"
+        ))
+        .unwrap();
+        let run_schema: serde_json::Value = serde_json::from_str(include_str!(
+            "../schemas/assurance-run-receipt-v0.1.schema.json"
+        ))
+        .unwrap();
+
+        assert_eq!(
+            cohort_schema["properties"]["schema_version"]["const"],
+            COHORT_SCHEMA
+        );
+        assert_eq!(
+            run_schema["properties"]["schema_version"]["const"],
+            RUN_RECEIPT_SCHEMA
+        );
+        assert_eq!(
+            cohort_schema["additionalProperties"],
+            serde_json::Value::Bool(false)
+        );
+        assert_eq!(
+            run_schema["additionalProperties"],
+            serde_json::Value::Bool(false)
+        );
+        assert!(
+            cohort_schema["required"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|field| field == "replicate_seeds")
+        );
+        assert!(
+            run_schema["required"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|field| field == "seed")
+        );
+    }
+
+    #[test]
     fn non_admissible_r3_cannot_receive_a_run_receipt() {
         let manifest = valid_manifest();
         let mut receipt = assurance_receipts(&manifest, "root-positive-001", &digest('f')).remove(0);
