@@ -97,7 +97,13 @@ A second process is not independent merely because its namespace differs. Indepe
 
 For high-risk obligations, require multiple distinct observations or an alternative authoritative source, not two replicas of the same ingestion pipeline.
 
-## 7. Executable v0.1 prototype
+## 7. Upstream relation-manifest derivation
+
+A caller-supplied required-relation manifest is not enough: a caller could omit a mandatory claim obligation, recompute the relation-manifest digest, and ask the query verifier to cover that smaller universe. The separate claim-to-relation compiler workstream (issue #8005 / draft PR to follow) addresses this by re-deriving the complete registered claim-obligation profile from the typed claim specification, then requiring an authority-controlled source-relation mapping for every mandatory obligation. It preserves obligation kind, mandatory/hard-gate status, requirement source and decision-context digest in the output manifest.
+
+The query-semantic verifier must reject a relation manifest whose mandatory and hard-gate flags disagree or whose obligation provenance is invalid. The compiler and query verifier answer different questions: the compiler derives *what relations are required*; the query verifier assesses *whether the declared query IR covers those relations*.
+
+## 8. Executable v0.1 prototype
 
 The branch now contains `source_query_semantic_coverage_v0_1.rs`, a typed, deterministic verifier for a normalized relational-query IR. It evaluates:
 - presence of every mandatory relation family derived from the obligation manifest;
@@ -116,7 +122,7 @@ The branch also contains a Draft 2020-12 schema, a two-relation synthetic fixtur
 
 **Important trust boundary:** the verifier consumes an upstream-verified claim-obligation manifest, source catalogue and execution receipts. It verifies that the typed IR expresses the required relations; it does not prove that a SQL parser/compiler faithfully translated production SQL into that IR. A later database adapter must carry authenticated parser/compiler build provenance and test the translation against source-system fixtures. The typed IR is a portable contract, not a universal query engine.
 
-## 8. Bounded dispositions
+## 9. Bounded dispositions
 
 Use separate, non-compensatory states for query semantics and execution closure:
 
@@ -137,7 +143,7 @@ The positive statement remains bounded:
 
 It is not a claim about all real-world dependencies or physical truth.
 
-## 9. Verification and benchmark protocol
+## 10. Verification and benchmark protocol
 
 ### Frozen challenge families
 
@@ -178,7 +184,7 @@ It is not a claim about all real-world dependencies or physical truth.
 
 The primary hard gate is zero false positive `SEMANTICALLY_COVERED` dispositions in the adjudicated challenge corpus. Report false negatives and abstentions separately; do not optimize coverage recall by relaxing the authority or evidence rules.
 
-## 10. Architecture integration
+## 11. Architecture integration
 
 The dependency order should be:
 
@@ -192,7 +198,7 @@ The dependency order should be:
 
 This contract should remain separate from AERO source-universe v0.1. A later versioned adapter may compose the two, after parity tests establish that each layer preserves its own scope and limitations.
 
-## 11. Implementation order
+## 12. Implementation order
 
 1. Define a typed relation-obligation IR from the claim specification profile.
 2. Build a minimal source catalogue fixture with three relation families and temporal/configuration constraints.
