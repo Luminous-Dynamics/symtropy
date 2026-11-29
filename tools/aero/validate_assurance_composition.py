@@ -153,7 +153,7 @@ def evaluate(source: dict[str, Any]) -> tuple[str, set[str], str, list[dict[str,
             reasons.add("AERO_COMPOSITION_DUPLICATE_COMPONENT_RECEIPT")
         receipt_map[kind] = receipt
     expected_kinds = set(ORDER)
-    if set(receipt_map) != expected_kinds:
+    if not set(receipt_map).issubset(expected_kinds):
         rejected = True
         reasons.add("AERO_COMPOSITION_COMPONENT_SET_MISMATCH")
 
@@ -162,6 +162,7 @@ def evaluate(source: dict[str, Any]) -> tuple[str, set[str], str, list[dict[str,
         receipt = receipt_map.get(kind)
         if receipt is None:
             incomplete = True
+            reasons.add("AERO_COMPOSITION_MANDATORY_COMPONENT_MISSING")
             continue
 
         if receipt_sha256(receipt) != receipt["receipt_sha256"]:
@@ -291,6 +292,31 @@ def main() -> int:
     case = copy.deepcopy(fixture)
     case["receipts"] = [r for r in case["receipts"] if r["component_kind"] != "MODEL_CREDIBILITY"]
     mutations.append(("missing model credibility", case, "INCOMPLETE"))
+
+    case = copy.deepcopy(fixture)
+    case["receipts"] = [
+        r for r in case["receipts"]
+        if r["component_kind"] not in ("MODEL_CREDIBILITY", "ASSURANCE_DELTA_IMPACT")
+    ]
+    mutations.append(("multiple missing mandatory components", case, "INCOMPLETE"))
+
+    case = copy.deepcopy(fixture)
+    case["receipts"] = [
+        r for r in case["receipts"] if r["component_kind"] != "MODEL_CREDIBILITY"
+    ]
+    target = next(r for r in case["receipts"] if r["component_kind"] == "CLAIM_OBLIGATION_PROFILE")
+    target["status"] = "FAILED"
+    target["receipt_sha256"] = receipt_sha256(target)
+    mutations.append(("missing component with failed component", case, "REJECTED"))
+
+    case = copy.deepcopy(fixture)
+    case["receipts"] = [
+        r for r in case["receipts"] if r["component_kind"] != "MODEL_CREDIBILITY"
+    ]
+    target = next(r for r in case["receipts"] if r["component_kind"] == "OBSERVER_TEMPORAL_COVERAGE")
+    target["receiver_first_seen_at_unix_ms"] = 501
+    target["receipt_sha256"] = receipt_sha256(target)
+    mutations.append(("missing component with late receipt", case, "UNVERIFIED"))
 
     case = copy.deepcopy(fixture)
     target = next(r for r in case["receipts"] if r["component_kind"] == "MODEL_CREDIBILITY")
