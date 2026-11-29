@@ -46,7 +46,7 @@
     "inspection": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["event_type", "sequence", "event_id", "inspection_receipt_id", "inspection_digest", "method_id", "observation_receipt_id", "observation_digest", "component_ids"],
+      "required": ["event_type", "sequence", "event_id", "inspection_receipt_id", "inspection_digest", "method_id", "observation_receipt_id", "observation_digest", "disposition", "component_ids"],
       "properties": {
         "event_type": {"const": "inspection"},
         "sequence": {"type": "integer", "minimum": 1},
@@ -56,6 +56,7 @@
         "method_id": {"type": "string", "minLength": 1},
         "observation_receipt_id": {"type": "string", "minLength": 1},
         "observation_digest": {"$ref": "#/$defs/digest"},
+        "disposition": {"enum": ["completed", "failed", "censored", "insufficient_coverage"]},
         "component_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
       }
     },
