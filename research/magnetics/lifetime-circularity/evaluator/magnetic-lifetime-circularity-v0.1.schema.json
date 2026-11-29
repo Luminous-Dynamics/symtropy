@@ -1,0 +1,493 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Magnetic lifetime circularity benchmark v0.1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "spec",
+    "baseline",
+    "candidate",
+    "expected"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "spec": {
+      "$ref": "#/$defs/spec"
+    },
+    "baseline": {
+      "$ref": "#/$defs/candidate"
+    },
+    "candidate": {
+      "$ref": "#/$defs/candidate"
+    },
+    "expected": {
+      "type": "object",
+      "required": [
+        "baseline_disposition",
+        "candidate_disposition",
+        "comparison_decision"
+      ],
+      "properties": {
+        "baseline_disposition": {
+          "enum": [
+            "Qualified",
+            "Fail",
+            "Indeterminate",
+            "NotComparable"
+          ]
+        },
+        "candidate_disposition": {
+          "enum": [
+            "Qualified",
+            "Fail",
+            "Indeterminate",
+            "NotComparable"
+          ]
+        },
+        "comparison_decision": {
+          "enum": [
+            "CandidateDominates",
+            "BaselineDominates",
+            "Tradeoff",
+            "Indeterminate",
+            "NotComparable"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[a-fA-F0-9]{64}$"
+    },
+    "interval": {
+      "type": "object",
+      "required": [
+        "lower",
+        "upper"
+      ],
+      "properties": {
+        "lower": {
+          "type": "number"
+        },
+        "upper": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "spec": {
+      "type": "object",
+      "required": [
+        "benchmark_id",
+        "scope_digest",
+        "application_contract_digest",
+        "system_boundary_digest",
+        "allocation_method_id",
+        "geography_id",
+        "electricity_scenario_id",
+        "optimization_budget_digest",
+        "minimum_accepted_shaft_service_mwh",
+        "required_elements",
+        "required_impact_stages"
+      ],
+      "properties": {
+        "benchmark_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "application_contract_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "system_boundary_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "allocation_method_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "geography_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "electricity_scenario_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "optimization_budget_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "minimum_accepted_shaft_service_mwh": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "required_elements": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "Nd",
+              "Pr",
+              "Dy",
+              "Tb"
+            ]
+          }
+        },
+        "required_impact_stages": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "Materials",
+              "Manufacturing",
+              "Transport",
+              "Use",
+              "Repair",
+              "EndOfLife"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "material_flow": {
+      "type": "object",
+      "required": [
+        "flow_id",
+        "element",
+        "source_class",
+        "mass_g",
+        "lot_id",
+        "receipt_digest",
+        "evidence_class"
+      ],
+      "properties": {
+        "flow_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "element": {
+          "enum": [
+            "Nd",
+            "Pr",
+            "Dy",
+            "Tb"
+          ]
+        },
+        "source_class": {
+          "enum": [
+            "Virgin",
+            "ExternalSecondaryPostIndustrial",
+            "ExternalSecondaryPostConsumer",
+            "InternalRecycled",
+            "DirectReuse"
+          ]
+        },
+        "mass_g": {
+          "$ref": "#/$defs/interval"
+        },
+        "lot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provenance_record_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "receipt_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "evidence_class": {
+          "enum": [
+            "PhysicalMeasurement",
+            "ProductionRecord",
+            "PublishedDataset",
+            "ModelledImpact",
+            "SupplierDeclaration",
+            "Simulation",
+            "SyntheticControl"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "source_class": {
+                "enum": [
+                  "ExternalSecondaryPostIndustrial",
+                  "ExternalSecondaryPostConsumer",
+                  "InternalRecycled",
+                  "DirectReuse"
+                ]
+              },
+              "mass_g": {
+                "properties": {
+                  "upper": {
+                    "exclusiveMinimum": 0
+                  }
+                }
+              }
+            },
+            "required": [
+              "source_class",
+              "mass_g"
+            ]
+          },
+          "then": {
+            "required": [
+              "provenance_record_id"
+            ],
+            "properties": {
+              "provenance_record_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "impact_record": {
+      "type": "object",
+      "required": [
+        "record_id",
+        "stage",
+        "greenhouse_gas_kg_co2e",
+        "primary_energy_mj",
+        "method_id",
+        "dataset_or_measurement_digest",
+        "evidence_class"
+      ],
+      "properties": {
+        "record_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stage": {
+          "enum": [
+            "Materials",
+            "Manufacturing",
+            "Transport",
+            "Use",
+            "Repair",
+            "EndOfLife"
+          ]
+        },
+        "greenhouse_gas_kg_co2e": {
+          "$ref": "#/$defs/interval"
+        },
+        "primary_energy_mj": {
+          "$ref": "#/$defs/interval"
+        },
+        "method_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dataset_or_measurement_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "evidence_class": {
+          "enum": [
+            "PhysicalMeasurement",
+            "ProductionRecord",
+            "PublishedDataset",
+            "ModelledImpact",
+            "SupplierDeclaration",
+            "Simulation",
+            "SyntheticControl"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "recovery_event": {
+      "type": "object",
+      "required": [
+        "event_id",
+        "recovery_passport_id",
+        "recovery_passport_digest",
+        "recovery_passport_disposition",
+        "elemental_composition_digest",
+        "element",
+        "route_id",
+        "input_mass_g",
+        "recovered_mass_g",
+        "evidence_receipt_id",
+        "evidence_digest",
+        "evidence_class"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "element": {
+          "enum": [
+            "Nd",
+            "Pr",
+            "Dy",
+            "Tb"
+          ]
+        },
+        "route_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "input_mass_g": {
+          "$ref": "#/$defs/interval"
+        },
+        "recovered_mass_g": {
+          "$ref": "#/$defs/interval"
+        },
+        "evidence_receipt_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "evidence_class": {
+          "enum": [
+            "PhysicalMeasurement",
+            "ProductionRecord",
+            "PublishedDataset",
+            "ModelledImpact",
+            "SupplierDeclaration",
+            "Simulation",
+            "SyntheticControl"
+          ]
+        },
+        "recovery_passport_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "recovery_passport_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "recovery_passport_disposition": {
+          "enum": [
+            "Qualified",
+            "Fail",
+            "Indeterminate",
+            "NotEvaluable",
+            "NotComparable",
+            "SyntheticControl"
+          ]
+        },
+        "elemental_composition_digest": {
+          "$ref": "#/$defs/digest"
+        }
+      },
+      "additionalProperties": false
+    },
+    "candidate": {
+      "type": "object",
+      "required": [
+        "candidate_id",
+        "scope_digest",
+        "application_contract_digest",
+        "system_boundary_digest",
+        "allocation_method_id",
+        "geography_id",
+        "electricity_scenario_id",
+        "optimization_budget_digest",
+        "service_delivered_mwh",
+        "service_evidence_id",
+        "service_evidence_digest",
+        "service_evidence_class",
+        "material_flows",
+        "impact_records",
+        "recovery_events"
+      ],
+      "properties": {
+        "candidate_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "application_contract_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "system_boundary_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "allocation_method_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "geography_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "electricity_scenario_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "optimization_budget_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "service_delivered_mwh": {
+          "$ref": "#/$defs/interval"
+        },
+        "service_evidence_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "service_evidence_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "service_evidence_class": {
+          "enum": [
+            "PhysicalMeasurement",
+            "ProductionRecord",
+            "PublishedDataset",
+            "ModelledImpact",
+            "SupplierDeclaration",
+            "Simulation",
+            "SyntheticControl"
+          ]
+        },
+        "material_flows": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/material_flow"
+          }
+        },
+        "impact_records": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/impact_record"
+          }
+        },
+        "recovery_events": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/recovery_event"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
