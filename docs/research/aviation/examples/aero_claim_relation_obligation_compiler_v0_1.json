@@ -14,7 +14,7 @@
     "evidence_knowledge_cut_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
     "trust_policy_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
     "claim_specification_sha256": "f285772a5a87cb958799a78ee0150a51afd41079153c23ec4ebdf56c0b1d8095",
-    "required_evidence_manifest_sha256": "8f9bfefe5e01b5e02f7cc9730f43678cc5b7c8d9eacc4612cd26b9bb9772ad48",
+    "required_evidence_manifest_sha256": "270135d1e162beebdb64a89796e6815dd7b735c8f7cf2f10a31a88d405d2a6cf",
     "risk_classification_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
     "model_applicability_profile_sha256": "5555555555555555555555555555555555555555555555555555555555555555"
   },
@@ -109,7 +109,7 @@
     "authority_role_ref": "authority-role:engineering-methods",
     "claim_id": "aero:claim:wing-panel-strength-001",
     "source_system_ref": "system:engineering-records",
-    "decision_context_sha256": "e15b4c6010ba7cf9d6223ad2a9104bcda0ecf4d7a13f8b00a1fcdeaea54e187f",
+    "decision_context_sha256": "270336f874b7129d78ab61a69d333b4a6cccd9a93c90b3ef6a6e57148d3a438b",
     "trust_policy_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
     "catalogue_sha256": "c157544190bb4fa1e8fbeb68df39e77fca8ca40a18be178f91710d628cf67de2",
     "requirement_profile_id": "aero-scalar-engineering-claim-v0.1",
@@ -206,11 +206,11 @@
         "allowed_exclusion_rule_refs": []
       }
     ],
-    "policy_sha256": "bfe6dda0679ac6242fc88856501b3fc70a12afe2b7f29d3b5d1cc6e11ea22034"
+    "policy_sha256": "0c909fdf76e344823c734fd3f5d7453c20d9728b7a56c9901d417806aa9e12ad"
   },
   "expected_profile_sha256": "cdbaf5a44783de557a59e7b9b64ae77fe5b020c418459e10f0eefb662371fb60",
   "expected_obligation_manifest_sha256": "7c9567afddc06889183ad31428c61ab4114917e571568c2fb2c63a34fe016ea0",
-  "expected_relation_manifest_sha256": "1d0c11c983a6e9e0fa299cddb0043ecb7aeadd43846233711ef9b8f3c5801cca",
+  "expected_relation_manifest_sha256": "eb30e47d545977c95060f5bde1f56b5448e499c7c89678f942240e97ccdcbfaf",
   "expected_obligation_count": 14,
   "expected_mandatory_obligation_count": 12,
   "expected_relation_rule_count": 14
