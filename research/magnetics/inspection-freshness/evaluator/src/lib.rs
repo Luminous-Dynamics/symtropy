@@ -772,6 +772,45 @@ mod tests {
     }
 
     #[test]
+    fn failed_inspection_cannot_authorize_an_irreversible_attempt() {
+        let mut trace = fixture();
+        if let Some(Event::Inspection { disposition, .. }) = trace.events.iter_mut().find(|event| {
+            matches!(event, Event::Inspection { inspection_receipt_id, .. } if inspection_receipt_id == "inspection-after-failed-attempt")
+        }) {
+            *disposition = InspectionDisposition::Failed;
+        }
+        assert_eq!(evaluate(&trace).disposition, Disposition::Fail);
+    }
+
+    #[test]
+    fn a_later_completed_inspection_restores_current_state_evidence() {
+        let mut trace = fixture();
+        let failed_inspection = Event::Inspection {
+            sequence: 3,
+            event_id: "event-inspection-failed".to_owned(),
+            inspection_receipt_id: "inspection-failed".to_owned(),
+            inspection_digest: digest('f'),
+            method_id: "synthetic-inspection-method-v0".to_owned(),
+            observation_receipt_id: "observation-failed".to_owned(),
+            observation_digest: digest('f'),
+            disposition: InspectionDisposition::Failed,
+            component_ids: vec!["rotor".to_owned(), "magnet".to_owned()],
+        };
+        trace.events.insert(2, failed_inspection);
+        for event in trace.events.iter_mut().skip(3) {
+            match event {
+                Event::Inspection { sequence, .. }
+                | Event::OperationAttempt { sequence, .. }
+                | Event::Intervention { sequence, .. }
+                | Event::ComponentOutcome { sequence, .. } => {
+                    *sequence += 1;
+                }
+            }
+        }
+        assert_eq!(evaluate(&trace).disposition, Disposition::Qualified);
+    }
+
+    #[test]
     fn component_coverage_must_include_every_affected_part() {
         let mut trace = fixture();
         let initial = trace.events.iter_mut().find_map(|event| match event {
