@@ -332,7 +332,18 @@ def evaluate(fixture: dict[str, Any], spec: dict[str, Any]) -> tuple[str, set[st
         manifest_commitment = {
             "schema": "AeroRequiredSourceRelationManifestCommitmentV0_1",
             "canonicalization_profile": CANON,
-            **manifest,
+            "manifest_ref": manifest["manifest_ref"],
+            "claim_id": manifest["claim_id"],
+            "subject_ref": manifest["subject_ref"],
+            "configuration_ref": manifest["configuration_ref"],
+            "window_start_unix_ms": manifest["window_start_unix_ms"],
+            "window_end_unix_ms": manifest["window_end_unix_ms"],
+            "source_system_ref": manifest["source_system_ref"],
+            "decision_context_sha256": manifest["decision_context_sha256"],
+            "catalogue_sha256": manifest["catalogue_sha256"],
+            "derived_from_obligation_manifest_sha256": manifest["derived_from_obligation_manifest_sha256"],
+            "derivation_profile_sha256": manifest["derivation_profile_sha256"],
+            "obligations": manifest["obligations"],
         }
         manifest["manifest_sha256"] = sha_json(manifest_commitment)
     return disposition, reasons, manifest, missing
