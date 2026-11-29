@@ -78,6 +78,32 @@ pub struct CaseResult {
     pub expected_result_matched: bool,
 }
 
+/// Runtime request for dependency-scoped invalidation. It contains no
+/// expected disposition or expected invalidation set; those remain in the
+/// frozen benchmark corpus and are checked separately.
+#[derive(Debug, Clone, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct InvalidationRequest {
+    pub case_id: String,
+    pub required_root_node_ids: Vec<String>,
+    pub nodes: Vec<EvidenceNode>,
+}
+
+/// Diagnostic invalidation plan for the supplied dependency graph only.
+/// This does not establish graph completeness or operational authority.
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+pub struct InvalidationPlan {
+    pub case_id: String,
+    pub disposition: String,
+    pub required_root_node_ids: Vec<String>,
+    pub invalidated_required_root_node_ids: Vec<String>,
+    pub invalidated_node_ids: Vec<String>,
+    pub current_node_count: usize,
+    pub invalidated_node_count: usize,
+    pub nodes: Vec<NodeResult>,
+    pub authority_granted: bool,
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct Summary {
     pub case_count: usize,
@@ -114,7 +140,7 @@ fn valid_sha256(value: &str) -> bool {
             .all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase())
 }
 
-fn invalid_graph(case: &InvalidationCase, detail: &str) -> CaseResult {
+fn invalid_graph(case: &InvalidationRequest, detail: &str) -> InvalidationPlan {
     let mut node_ids = case
         .nodes
         .iter()
@@ -128,7 +154,7 @@ fn invalid_graph(case: &InvalidationCase, detail: &str) -> CaseResult {
         .filter(|id| node_ids.contains(id))
         .cloned()
         .collect::<Vec<_>>();
-    CaseResult {
+    InvalidationPlan {
         case_id: case.case_id.clone(),
         disposition: "INVALID_GRAPH".to_owned(),
         required_root_node_ids: case.required_root_node_ids.clone(),
@@ -145,28 +171,23 @@ fn invalid_graph(case: &InvalidationCase, detail: &str) -> CaseResult {
             })
             .collect(),
         authority_granted: false,
-        expected_result_matched: case.expected_disposition == "INVALID_GRAPH"
-            && case
-                .expected_invalidated_node_ids
-                .iter()
-                .collect::<BTreeSet<_>>()
-                == node_ids.iter().collect::<BTreeSet<_>>(),
     }
 }
 
-fn evaluate_case(case: &InvalidationCase) -> CaseResult {
+pub fn recompute(request: &InvalidationRequest) -> InvalidationPlan {
+    let case = InvalidationRequest {
+        case_id: request.case_id.clone(),
+        required_root_node_ids: request.required_root_node_ids.clone(),
+        nodes: request.nodes.clone(),
+    };
     if !valid_id(&case.case_id)
         || case.nodes.is_empty()
         || case.nodes.len() > MAX_NODES
         || case.required_root_node_ids.is_empty()
         || case.required_root_node_ids.len() > MAX_NODES
-        || case.expected_invalidated_node_ids.len() > MAX_NODES
-        || !matches!(
-            case.expected_disposition.as_str(),
-            "CURRENT" | "REQUALIFICATION_REQUIRED" | "INVALID_GRAPH"
-        )
+
     {
-        return invalid_graph(case, "invalid case identity or bounds");
+        return invalid_graph(&case, "invalid case identity or bounds");
     }
 
     let mut node_index = BTreeMap::new();
@@ -181,11 +202,11 @@ fn evaluate_case(case: &InvalidationCase) -> CaseResult {
             || node.dependencies.len() > MAX_NODES
             || node_index.insert(node.node_id.as_str(), index).is_some()
         {
-            return invalid_graph(case, "duplicate node or malformed node identity");
+            return invalid_graph(&case, "duplicate node or malformed node identity");
         }
         dependency_count += node.dependencies.len();
         if dependency_count > MAX_DEPENDENCIES {
-            return invalid_graph(case, "dependency inventory exceeds bound");
+            return invalid_graph(&case, "dependency inventory exceeds bound");
         }
     }
 
@@ -195,7 +216,7 @@ fn evaluate_case(case: &InvalidationCase) -> CaseResult {
             || !roots.insert(root_id.as_str())
             || !node_index.contains_key(root_id.as_str())
         {
-            return invalid_graph(case, "required root is missing, empty or duplicated");
+            return invalid_graph(&case, "required root is missing, empty or duplicated");
         }
     }
 
@@ -216,7 +237,7 @@ fn evaluate_case(case: &InvalidationCase) -> CaseResult {
                 || !node_index.contains_key(dependency.node_id.as_str())
                 || dependency.node_id == node.node_id
             {
-                return invalid_graph(case, "missing, duplicated or malformed dependency pin");
+                return invalid_graph(&case, "missing, duplicated or malformed dependency pin");
             }
             children
                 .entry(dependency.node_id.as_str())
@@ -244,7 +265,7 @@ fn evaluate_case(case: &InvalidationCase) -> CaseResult {
         }
     }
     if visited != case.nodes.len() {
-        return invalid_graph(case, "dependency graph contains a cycle");
+        return invalid_graph(&case, "dependency graph contains a cycle");
     }
 
     let mut statuses: BTreeMap<&str, String> = BTreeMap::new();
@@ -349,23 +370,7 @@ fn evaluate_case(case: &InvalidationCase) -> CaseResult {
         "REQUALIFICATION_REQUIRED"
     };
 
-    let expected_invalidated = case
-        .expected_invalidated_node_ids
-        .iter()
-        .cloned()
-        .collect::<BTreeSet<_>>();
-    let actual_invalidated = invalidated_node_ids
-        .iter()
-        .cloned()
-        .collect::<BTreeSet<_>>();
-    let mut expected_roots = case.required_root_node_ids.clone();
-    expected_roots.sort();
-    expected_roots.dedup();
-    let expected_result_matched = expected_roots.len() == case.required_root_node_ids.len()
-        && expected_invalidated == actual_invalidated
-        && disposition == case.expected_disposition;
-
-    CaseResult {
+    InvalidationPlan {
         case_id: case.case_id.clone(),
         disposition: disposition.to_owned(),
         required_root_node_ids: case.required_root_node_ids.clone(),
@@ -375,6 +380,42 @@ fn evaluate_case(case: &InvalidationCase) -> CaseResult {
         invalidated_node_ids,
         nodes: node_results,
         authority_granted: false,
+    }
+}
+
+fn evaluate_case(case: &InvalidationCase) -> CaseResult {
+    let plan = recompute(&InvalidationRequest {
+        case_id: case.case_id.clone(),
+        required_root_node_ids: case.required_root_node_ids.clone(),
+        nodes: case.nodes.clone(),
+    });
+    let expected_invalidated = case
+        .expected_invalidated_node_ids
+        .iter()
+        .cloned()
+        .collect::<BTreeSet<_>>();
+    let actual_invalidated = plan
+        .invalidated_node_ids
+        .iter()
+        .cloned()
+        .collect::<BTreeSet<_>>();
+    let mut expected_roots = case.required_root_node_ids.clone();
+    expected_roots.sort();
+    expected_roots.dedup();
+    let expected_result_matched = expected_roots.len() == case.required_root_node_ids.len()
+        && expected_invalidated == actual_invalidated
+        && plan.disposition == case.expected_disposition;
+
+    CaseResult {
+        case_id: plan.case_id,
+        disposition: plan.disposition,
+        required_root_node_ids: plan.required_root_node_ids,
+        invalidated_required_root_node_ids: plan.invalidated_required_root_node_ids,
+        invalidated_node_ids: plan.invalidated_node_ids,
+        current_node_count: plan.current_node_count,
+        invalidated_node_count: plan.invalidated_node_count,
+        nodes: plan.nodes,
+        authority_granted: plan.authority_granted,
         expected_result_matched,
     }
 }
@@ -458,6 +499,82 @@ mod tests {
             .iter()
             .find(|item| item.case_id == id)
             .expect("invalidation case exists")
+    }
+
+    #[test]
+    fn consumer_recompute_api_requires_no_embedded_expected_answer() {
+        let corpus = fixture();
+        let baseline = corpus
+            .cases
+            .iter()
+            .find(|case| case.case_id == "baseline_current")
+            .expect("baseline fixture exists");
+        let plan = recompute(&InvalidationRequest {
+            case_id: baseline.case_id.clone(),
+            required_root_node_ids: baseline.required_root_node_ids.clone(),
+            nodes: baseline.nodes.clone(),
+        });
+        assert_eq!(plan.disposition, "CURRENT");
+        assert!(plan.invalidated_node_ids.is_empty());
+        assert!(!plan.authority_granted);
+
+        let changed = corpus
+            .cases
+            .iter()
+            .find(|case| case.case_id == "domain_snapshot_changed")
+            .expect("changed fixture exists");
+        let plan = recompute(&InvalidationRequest {
+            case_id: changed.case_id.clone(),
+            required_root_node_ids: changed.required_root_node_ids.clone(),
+            nodes: changed.nodes.clone(),
+        });
+        assert_eq!(plan.disposition, "REQUALIFICATION_REQUIRED");
+        assert!(plan.invalidated_node_ids.contains(&"decision_frontier".to_owned()));
+    }
+
+    #[test]
+    fn consumer_recompute_api_fails_closed_for_missing_dependency() {
+        let corpus = fixture();
+        let source = corpus
+            .cases
+            .iter()
+            .find(|case| case.case_id == "missing_dependency")
+            .expect("missing-dependency fixture exists");
+        let plan = recompute(&InvalidationRequest {
+            case_id: source.case_id.clone(),
+            required_root_node_ids: source.required_root_node_ids.clone(),
+            nodes: source.nodes.clone(),
+        });
+        assert_eq!(plan.disposition, "INVALID_GRAPH");
+        assert!(!plan.authority_granted);
+    }
+
+    #[test]
+    fn consumer_recompute_api_matches_frozen_oracle_for_every_case() {
+        let corpus = fixture();
+        for case in &corpus.cases {
+            let plan = recompute(&InvalidationRequest {
+                case_id: case.case_id.clone(),
+                required_root_node_ids: case.required_root_node_ids.clone(),
+                nodes: case.nodes.clone(),
+            });
+            assert_eq!(
+                plan.disposition,
+                case.expected_disposition,
+                "case {} disposition",
+                case.case_id
+            );
+            assert_eq!(
+                plan.invalidated_node_ids.iter().cloned().collect::<BTreeSet<_>>(),
+                case.expected_invalidated_node_ids
+                    .iter()
+                    .cloned()
+                    .collect::<BTreeSet<_>>(),
+                "case {} invalidated nodes",
+                case.case_id
+            );
+            assert!(!plan.authority_granted);
+        }
     }
 
     #[test]
