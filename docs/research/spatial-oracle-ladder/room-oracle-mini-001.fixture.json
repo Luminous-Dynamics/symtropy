@@ -2,7 +2,7 @@
   "schema_version": "0.1.0",
   "fixture_id": "ROOM-ORACLE-MINI-001",
   "classification": "public_development_only_not_blind",
-  "purpose": "Test factorial integrity and intervention isolation on the same public synthetic observation prefix. No model is executed and no benchmark score is produced.",
+  "purpose": "Test factorial integrity and intervention isolation on the same public synthetic observation prefix. This fixture is development-only; no model is executed and no benchmark score is produced.",
   "fixed_episode_identity": {
     "episode_id": "ROOM-ORACLE-MINI-001",
     "scenario_family": "synthetic_two-object_metric-frame-association",
