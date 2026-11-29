@@ -206,11 +206,11 @@
         "allowed_exclusion_rule_refs": []
       }
     ],
-    "policy_sha256": "b7f44245c7f78b67eab4de6dc9f5937e0df79fdccdb8e7e7b51ec5b32ecde170"
+    "policy_sha256": "bfe6dda0679ac6242fc88856501b3fc70a12afe2b7f29d3b5d1cc6e11ea22034"
   },
   "expected_profile_sha256": "cdbaf5a44783de557a59e7b9b64ae77fe5b020c418459e10f0eefb662371fb60",
   "expected_obligation_manifest_sha256": "7c9567afddc06889183ad31428c61ab4114917e571568c2fb2c63a34fe016ea0",
-  "expected_relation_manifest_sha256": "a254f87a61c7fd40dc5d7449efa448baa689a20ece8c7c4631c2584820b3b5c0",
+  "expected_relation_manifest_sha256": "1d0c11c983a6e9e0fa299cddb0043ecb7aeadd43846233711ef9b8f3c5801cca",
   "expected_obligation_count": 14,
   "expected_mandatory_obligation_count": 12,
   "expected_relation_rule_count": 14
