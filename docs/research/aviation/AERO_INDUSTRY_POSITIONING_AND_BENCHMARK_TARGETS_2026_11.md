@@ -120,6 +120,7 @@ All arms must receive equivalent source access and the same frozen case cut. Do 
 |---|---|---|
 | Assurance admission | Critical false-admit rate; wrong owner/configuration; late-knowledge acceptance; hard-gate downgrade | Zero critical false admissions, zero scope/authority/time violations on the sealed challenge corpus |
 | Obligation compiler | Derived obligation precision/recall; profile mutation sensitivity; independent manifest parity | 100% parity with the approved reference derivation on the frozen corpus; zero omitted mandatory obligations |
+| Claim-to-relation compiler | Mandatory-obligation-to-source-relation mapping recall; caller downgrade attempts; catalogue/profile/context/policy digest parity | 100% mapping of mandatory obligations or explicit incomplete/rejected disposition; zero caller-controlled hard-gate downgrade |
 | Source-universe closure | Missed in-scope record rate; skipped/overlapping pages; broken cursor chain; sequence gaps; hidden exclusions; query drift | Zero false-closure cases; every injected omission/control must reject or abstain, never return a positive closure |
 | Change impact | Recall of affected hard-gate obligations; false-retained rate; requalification scope; closure proof completeness | 100% recall of affected critical obligations; zero retained hard-gate obligations without complete source and dependency closure |
 | Temporal replay | Future-evidence leakage; first-seen/effectivity mistakes; historical replay determinism | Zero late-evidence acceptance at earlier cutoffs; 100% deterministic replay for identical admitted inputs |
@@ -149,7 +150,7 @@ Separate:
 
 Do not combine these into a single “assurance score”.
 
-The AERO implementation now separates query execution closure (#7994) from query semantic coverage (#7998). The latter has an executable typed relational-query IR prototype: mandatory relation-family presence, source catalogue alignment, required projections, subject/configuration scoping, half-open temporal predicates, row-preserving join semantics and independent execution lineage. It intentionally does not parse arbitrary SQL or prove the vendor database implements the typed IR correctly. Its production value depends on trusted query compilers/adapters and independently adjudicated source-catalogue coverage.
+The AERO implementation now separates query execution closure (#7994) from query semantic coverage (#7998), and adds an upstream claim-to-relation compiler (issue #8005 / child draft branch) that derives the required relation universe from the full registered claim-obligation profile. The latter has an executable typed relational-query IR prototype: mandatory relation-family presence, source catalogue alignment, required projections, subject/configuration scoping, half-open temporal predicates, row-preserving join semantics and independent execution lineage. It intentionally does not parse arbitrary SQL or prove the vendor database implements the typed IR correctly. Its production value depends on trusted query compilers/adapters and independently adjudicated source-catalogue coverage.
 
 ## 5. New source-universe challenge set
 
