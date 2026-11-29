@@ -227,6 +227,9 @@ pub struct CohortManifest {
     pub adjudicator_profile_sha256: String,
     pub sealed_holdout_commitment_sha256: String,
     pub budgets: CohortBudgets,
+    /// Frozen optimizer/experiment seeds. Each seed is a replicate, not an
+    /// independent root case; statistical n remains rooted in independent cases.
+    pub replicate_seeds: Vec<u64>,
     pub independent_root_cases: Vec<IndependentRootCase>,
     pub derived_mutations: Vec<DerivedMutationCase>,
     pub assurance_arms: Vec<AssuranceArm>,
@@ -289,11 +292,21 @@ pub fn validate_cohort_manifest(manifest: &CohortManifest) -> Result<(), Vec<Val
     if manifest.budgets.wall_clock_budget_ms == 0 {
         issue(&mut issues, "zero_wall_clock_budget", "budgets.wall_clock_budget_ms");
     }
+    let mut replicate_seeds = BTreeSet::new();
+    if manifest.replicate_seeds.is_empty() {
+        issue(&mut issues, "missing_replicate_seeds", "replicate_seeds");
+    }
+    for (index, seed) in manifest.replicate_seeds.iter().enumerate() {
+        if !replicate_seeds.insert(*seed) {
+            issue(&mut issues, "duplicate_replicate_seed", &format!("replicate_seeds[{index}]"));
+        }
+    }
 
     let mut root_ids = BTreeSet::new();
     let mut root_independence = BTreeSet::new();
     let mut has_positive = false;
     let mut has_hard_negative = false;
+    let mut has_holdout = false;
     for (index, root) in manifest.independent_root_cases.iter().enumerate() {
         let base = format!("independent_root_cases[{index}]");
         if !nonempty(&root.case_id) || !root_ids.insert(root.case_id.as_str()) {
@@ -312,6 +325,7 @@ pub fn validate_cohort_manifest(manifest: &CohortManifest) -> Result<(), Vec<Val
         }
         has_positive |= root.role == RootCaseRole::PositiveControl;
         has_hard_negative |= root.role == RootCaseRole::HardNegative;
+        has_holdout |= root.role == RootCaseRole::Holdout;
     }
     if manifest.independent_root_cases.is_empty() {
         issue(&mut issues, "missing_independent_roots", "independent_root_cases");
@@ -321,6 +335,9 @@ pub fn validate_cohort_manifest(manifest: &CohortManifest) -> Result<(), Vec<Val
     }
     if !has_hard_negative {
         issue(&mut issues, "missing_hard_negative_control", "independent_root_cases");
+    }
+    if !has_holdout {
+        issue(&mut issues, "missing_sealed_holdout_root", "independent_root_cases");
     }
 
     let mut mutation_ids = BTreeSet::new();
@@ -554,6 +571,7 @@ pub struct EpisodeRunReceipt {
     pub cohort_sha256: String,
     pub case_id: String,
     pub root_case_id: String,
+    pub seed: u64,
     pub axis: BenchmarkAxis,
     pub arm_id: BenchmarkArmId,
     pub initial_candidate_output_sha256: String,
@@ -581,6 +599,9 @@ pub fn validate_run_receipt(
     }
     if expected_cohort.as_deref() != Some(receipt.cohort_sha256.as_str()) {
         issue(&mut issues, "run_cohort_digest_mismatch", "cohort_sha256");
+    }
+    if !manifest.replicate_seeds.contains(&receipt.seed) {
+        issue(&mut issues, "unregistered_replicate_seed", "seed");
     }
     if !is_sha256(&receipt.initial_candidate_output_sha256) {
         issue(&mut issues, "invalid_initial_candidate_digest", "initial_candidate_output_sha256");
@@ -665,6 +686,7 @@ pub const fn assurance_arm_may_earn_qualified_decision(arm: AssuranceArmId) -> b
 /// match; otherwise this is not a paired comparison.
 pub fn validate_matched_assurance_outputs(
     case_id: &str,
+    seed: u64,
     receipts: &[EpisodeRunReceipt],
 ) -> Result<(), Vec<ValidationIssue>> {
     let mut issues = Vec::new();
@@ -683,7 +705,9 @@ pub fn validate_matched_assurance_outputs(
     let mut by_arm = BTreeMap::<BenchmarkArmId, &EpisodeRunReceipt>::new();
 
     for receipt in receipts.iter().filter(|receipt| {
-        receipt.case_id == case_id && receipt.axis == BenchmarkAxis::Assurance
+        receipt.case_id == case_id
+            && receipt.seed == seed
+            && receipt.axis == BenchmarkAxis::Assurance
     }) {
         if by_arm.insert(receipt.arm_id, receipt).is_some() {
             issue(&mut issues, "duplicate_matched_assurance_arm", "receipts");
@@ -828,7 +852,15 @@ mod tests {
                     independence_basis_sha256: digest('0'),
                     adjudication_truth_commitment_sha256: digest('b'),
                 },
+                IndependentRootCase {
+                    case_id: "root-holdout-001".to_string(),
+                    root_cause_family: "held-out-authority-conflict".to_string(),
+                    role: RootCaseRole::Holdout,
+                    independence_basis_sha256: digest('1'),
+                    adjudication_truth_commitment_sha256: digest('c'),
+                },
             ],
+            replicate_seeds: vec![42],
             derived_mutations: vec![DerivedMutationCase {
                 case_id: "mutation-positive-001".to_string(),
                 parent_root_case_id: "root-positive-001".to_string(),
@@ -862,6 +894,7 @@ mod tests {
             cohort_sha256: cohort.clone(),
             case_id: case_id.to_string(),
             root_case_id: case_id.to_string(),
+            seed: 42,
             axis: BenchmarkAxis::Assurance,
             arm_id,
             initial_candidate_output_sha256: candidate_digest.to_string(),
@@ -906,7 +939,7 @@ mod tests {
             fixture_sha256: digest('c'),
         }));
         validate_cohort_manifest(&manifest).unwrap();
-        assert_eq!(manifest.independent_root_cases.len(), 2);
+        assert_eq!(manifest.independent_root_cases.len(), 3);
         assert_eq!(manifest.derived_mutations.len(), 51);
     }
 
@@ -969,12 +1002,12 @@ mod tests {
         for receipt in &receipts {
             validate_run_receipt(&manifest, receipt).unwrap();
         }
-        validate_matched_assurance_outputs("root-positive-001", &receipts).unwrap();
+        validate_matched_assurance_outputs("root-positive-001", 42, &receipts).unwrap();
 
         let mut changed = receipts;
         changed[5].initial_candidate_output_sha256 = digest('0');
         let issues =
-            validate_matched_assurance_outputs("root-positive-001", &changed).unwrap_err();
+            validate_matched_assurance_outputs("root-positive-001", 42, &changed).unwrap_err();
         assert!(issues.iter().any(|item| item.code == "candidate_output_changed_between_assurance_arms"));
     }
 
@@ -1000,7 +1033,7 @@ mod tests {
         let mut receipts = assurance_receipts(&manifest, "root-positive-001", &digest('f'));
         receipts[7].root_case_id = "root-negative-001".to_string();
         let issues =
-            validate_matched_assurance_outputs("root-positive-001", &receipts).unwrap_err();
+            validate_matched_assurance_outputs("root-positive-001", 42, &receipts).unwrap_err();
         assert!(issues.iter().any(|item| item.code == "root_case_changed_between_assurance_arms"));
 
         let mut receipts = assurance_receipts(&manifest, "root-positive-001", &digest('f'));
