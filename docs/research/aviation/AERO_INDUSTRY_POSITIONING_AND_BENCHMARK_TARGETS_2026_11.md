@@ -6,6 +6,8 @@
 
 AERO should not become another requirements manager, safety-analysis workbench, simulation environment, digital-twin platform or certification database. Those categories already contain mature products, established methods and domain-specific authority structures.
 
+A further architectural distinction is **assurance composition**. Mature safety-case and assurance-case methods already organize claims, arguments, context, assumptions and evidence. AERO should not replace that argumentation or a regulator's accepted safety case. It should make cross-system evidence propositions, temporal validity, predecessor commitments and non-compensatory component dispositions machine-checkable, then emit inspectable evidence that an authority or an existing assurance-case system can consume.
+
 The stronger product thesis is an **assurance control plane** that connects those systems without replacing them. For one exact engineering claim, configuration and historical cutoff, AERO should be able to compile the required assurance obligations, bind each obligation to evidence and source-owner receipts, establish what was knowable at the time, test model applicability and uncertainty, calculate change impact, and recommend only permitted evidence-acquisition actions.
 
 The product should make the boundary between “the source says this”, “the evidence is admissible for this claim”, “the model is applicable here”, “the obligation is covered”, “the result is accepted by the responsible authority” and “physical work is authorized” explicit and machine-checkable.
@@ -122,6 +124,7 @@ All arms must receive equivalent source access and the same frozen case cut. Do 
 | Obligation compiler | Derived obligation precision/recall; profile mutation sensitivity; independent manifest parity | 100% parity with the approved reference derivation on the frozen corpus; zero omitted mandatory obligations |
 | Claim-to-relation compiler | Mandatory-obligation-to-source-relation mapping recall; caller downgrade attempts; catalogue/profile/context/policy digest parity | 100% mapping of mandatory obligations or explicit incomplete/rejected disposition; zero caller-controlled hard-gate downgrade |
 | Source-universe closure | Missed in-scope record rate; skipped/overlapping pages; broken cursor chain; sequence gaps; hidden exclusions; query drift | Zero false-closure cases; every injected omission/control must reject or abstain, never return a positive closure |
+| Assurance composition | False-ready rate; omitted component detection; scope mismatch; predecessor-chain integrity; temporal and authority consistency; action-state preservation | Zero false-ready compositions; every mandatory component and predecessor must be present and verified; EVSI recommendations must preserve the exact assurance-state digest |
 | Change impact | Recall of affected hard-gate obligations; false-retained rate; requalification scope; closure proof completeness | 100% recall of affected critical obligations; zero retained hard-gate obligations without complete source and dependency closure |
 | Temporal replay | Future-evidence leakage; first-seen/effectivity mistakes; historical replay determinism | Zero late-evidence acceptance at earlier cutoffs; 100% deterministic replay for identical admitted inputs |
 | Model credibility | Applicability/stratum coverage; validation package identity; uncertainty treatment; flight-test correlation and discrepancy | Zero acceptance outside declared applicability or without a mandatory evidence class/stratum |
@@ -171,6 +174,20 @@ AERO v0.4 should add a sealed source-census track, including:
 - a source export that is internally complete but incomplete relative to an independent system of record.
 
 The last two cases are especially important. They demonstrate the boundary of the proof: cursor exhaustion and a valid owner receipt only establish closure for the committed query and trusted extraction process. Independent source semantics and cross-system reconciliation are needed to challenge whether the query itself covers the relevant dependency relation.
+
+### Assurance-case interoperability and differentiation
+
+Goal Structuring Notation (GSN), assurance-case management tools and established safety-case workflows already provide structured claim/argument/evidence organization. AERO should treat them as upstream/downstream partners, not competitors to replace. Its differentiated contribution is the deterministic composition of cross-vendor evidence propositions that those arguments cite: exact scope and historical cutoff, owner and tool provenance, source-universe execution closure, query semantic coverage, typed hard-gate dispositions and explicit predecessor commitments.
+
+The composition benchmark must compare:
+- a conventional GSN/assurance-case workflow with human-managed evidence links;
+- a structured assurance-case tool with its native traceability and review process;
+- a graph-only evidence aggregator;
+- AERO's proof-carrying composition kernel.
+
+Use identical claims, configurations, source snapshots and adjudicated defects. Compare false-ready conclusions, missing-component detection, scope/chronology errors, review effort and deterministic replay. Do not score argument elegance or certification authority as if they were AERO's product features.
+
+The proposed composition invariant is monotonic and non-compensatory: adding a valid component cannot erase another component's failure; removing or invalidating a mandatory component cannot improve the disposition; changing the predecessor digest must reject; and no number of satisfied components can compensate for one failed hard gate. A successful composition remains `READY_FOR_AUTHORITY_REVIEW`, not accepted or certified.
 
 ## 6. What AERO must beat — and what it must not claim
 
