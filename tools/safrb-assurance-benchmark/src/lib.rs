@@ -236,6 +236,145 @@ pub struct CohortManifest {
     pub recourse_arms: Vec<RecourseArm>,
 }
 
+pub const PARTICIPANT_VIEW_SCHEMA: &str = "safrb-participant-cohort-view-v0.1";
+
+/// One blinded case slot presented to a planner. The token must be opaque and
+/// distinct from evaluator case/root IDs; only the custody/evaluator layer
+/// retains the token-to-root mapping.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ParticipantCaseSlot {
+    pub case_token_sha256: String,
+    pub planner_input_sha256: String,
+}
+
+/// Participant-facing projection of an evaluator-only CohortManifest.
+/// It deliberately excludes case roles, root-cause families, root IDs,
+/// mutation ancestry, expected outcomes, adjudication commitments and holdout
+/// metadata. Do not serialize/share CohortManifest with candidate planners.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ParticipantCohortView {
+    pub schema_version: String,
+    pub participant_cohort_token_sha256: String,
+    pub source_commit: String,
+    pub dataset_manifest_sha256: String,
+    pub scenario_manifest_sha256: String,
+    pub physical_model_manifest_sha256: String,
+    pub policy_manifest_sha256: String,
+    pub evidence_snapshot_sha256: String,
+    pub authority_checkpoint_sha256: String,
+    pub optimizer_build_sha256: String,
+    pub optimizer_config_sha256: String,
+    pub hardware_profile_sha256: String,
+    pub budgets: CohortBudgets,
+    pub replicate_seeds: Vec<u64>,
+    pub case_slots: Vec<ParticipantCaseSlot>,
+}
+
+pub fn validate_participant_view(
+    view: &ParticipantCohortView,
+) -> Result<(), Vec<ValidationIssue>> {
+    let mut issues = Vec::new();
+    if view.schema_version != PARTICIPANT_VIEW_SCHEMA {
+        issue(&mut issues, "unsupported_participant_view_schema", "schema_version");
+    }
+    for (name, digest) in [
+        ("participant_cohort_token_sha256", &view.participant_cohort_token_sha256),
+        ("dataset_manifest_sha256", &view.dataset_manifest_sha256),
+        ("scenario_manifest_sha256", &view.scenario_manifest_sha256),
+        ("physical_model_manifest_sha256", &view.physical_model_manifest_sha256),
+        ("policy_manifest_sha256", &view.policy_manifest_sha256),
+        ("evidence_snapshot_sha256", &view.evidence_snapshot_sha256),
+        ("authority_checkpoint_sha256", &view.authority_checkpoint_sha256),
+        ("optimizer_build_sha256", &view.optimizer_build_sha256),
+        ("optimizer_config_sha256", &view.optimizer_config_sha256),
+        ("hardware_profile_sha256", &view.hardware_profile_sha256),
+    ] {
+        if !is_sha256(digest) {
+            issue(&mut issues, "invalid_sha256", name);
+        }
+    }
+    if !is_git_commit(&view.source_commit) {
+        issue(&mut issues, "invalid_git_commit", "source_commit");
+    }
+    if view.budgets.wall_clock_budget_ms == 0 {
+        issue(&mut issues, "zero_wall_clock_budget", "budgets.wall_clock_budget_ms");
+    }
+    if view.replicate_seeds.is_empty() {
+        issue(&mut issues, "missing_replicate_seeds", "replicate_seeds");
+    }
+    let mut seeds = BTreeSet::new();
+    for (index, seed) in view.replicate_seeds.iter().enumerate() {
+        if !seeds.insert(*seed) {
+            issue(&mut issues, "duplicate_replicate_seed", &format!("replicate_seeds[{index}]"));
+        }
+    }
+    if view.case_slots.is_empty() {
+        issue(&mut issues, "missing_blinded_case_slots", "case_slots");
+    }
+    let mut tokens = BTreeSet::new();
+    for (index, slot) in view.case_slots.iter().enumerate() {
+        if !is_sha256(&slot.case_token_sha256) {
+            issue(&mut issues, "invalid_case_token_digest", &format!("case_slots[{index}].case_token_sha256"));
+        } else if !tokens.insert(slot.case_token_sha256.as_str()) {
+            issue(&mut issues, "duplicate_blinded_case_token", &format!("case_slots[{index}].case_token_sha256"));
+        }
+        if !is_sha256(&slot.planner_input_sha256) {
+            issue(&mut issues, "invalid_planner_input_digest", &format!("case_slots[{index}].planner_input_sha256"));
+        }
+    }
+
+    if issues.is_empty() {
+        Ok(())
+    } else {
+        issues.sort_by(|left, right| (&left.path, &left.code).cmp(&(&right.path, &right.code)));
+        Err(issues)
+    }
+}
+
+/// Builds a planner-facing view from a sealed evaluator manifest and a
+/// separately generated blinded token/input map. The map size must cover every
+/// declared root and derived case, but no evaluator labels or lineage are copied.
+pub fn build_participant_view(
+    manifest: &CohortManifest,
+    participant_cohort_token_sha256: String,
+    case_slots: Vec<ParticipantCaseSlot>,
+) -> Result<ParticipantCohortView, Vec<ValidationIssue>> {
+    validate_cohort_manifest(manifest)?;
+    let expected_slots = manifest.independent_root_cases.len() + manifest.derived_mutations.len();
+    let mut issues = Vec::new();
+    if case_slots.len() != expected_slots {
+        issue(&mut issues, "participant_case_slot_count_mismatch", "case_slots");
+    }
+    let view = ParticipantCohortView {
+        schema_version: PARTICIPANT_VIEW_SCHEMA.to_string(),
+        participant_cohort_token_sha256,
+        source_commit: manifest.source_commit.clone(),
+        dataset_manifest_sha256: manifest.dataset_manifest_sha256.clone(),
+        scenario_manifest_sha256: manifest.scenario_manifest_sha256.clone(),
+        physical_model_manifest_sha256: manifest.physical_model_manifest_sha256.clone(),
+        policy_manifest_sha256: manifest.policy_manifest_sha256.clone(),
+        evidence_snapshot_sha256: manifest.evidence_snapshot_sha256.clone(),
+        authority_checkpoint_sha256: manifest.authority_checkpoint_sha256.clone(),
+        optimizer_build_sha256: manifest.optimizer_build_sha256.clone(),
+        optimizer_config_sha256: manifest.optimizer_config_sha256.clone(),
+        hardware_profile_sha256: manifest.hardware_profile_sha256.clone(),
+        budgets: manifest.budgets.clone(),
+        replicate_seeds: manifest.replicate_seeds.clone(),
+        case_slots,
+    };
+    if let Err(mut view_issues) = validate_participant_view(&view) {
+        issues.append(&mut view_issues);
+    }
+    if issues.is_empty() {
+        Ok(view)
+    } else {
+        issues.sort_by(|left, right| (&left.path, &left.code).cmp(&(&right.path, &right.code)));
+        Err(issues)
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CohortDenominators {
@@ -1207,6 +1346,55 @@ mod tests {
             adjudication_receipt_sha256: None,
         })
         .collect()
+    }
+
+    #[test]
+    fn participant_view_blinds_evaluator_labels_and_holdout_truth() {
+        let manifest = valid_manifest();
+        let slots = (0..manifest.independent_root_cases.len() + manifest.derived_mutations.len())
+            .map(|index| ParticipantCaseSlot {
+                case_token_sha256: digest(char::from(b'1' + index as u8)),
+                planner_input_sha256: digest(char::from(b'a' + index as u8)),
+            })
+            .collect();
+        let view = build_participant_view(&manifest, digest('e'), slots).unwrap();
+        validate_participant_view(&view).unwrap();
+
+        let encoded = serde_json::to_string(&view).unwrap();
+        for forbidden in [
+            "positive_control",
+            "hard_negative",
+            "holdout",
+            "root_cause_family",
+            "adjudication_truth_commitment_sha256",
+            "parent_root_case_id",
+            "sealed_holdout_commitment_sha256",
+            "root-positive-001",
+            "root-negative-001",
+            "root-holdout-001",
+        ] {
+            assert!(
+                !encoded.contains(forbidden),
+                "participant view leaked evaluator-only field/value: {forbidden}"
+            );
+        }
+        assert_eq!(view.case_slots.len(), 4);
+    }
+
+    #[test]
+    fn participant_view_rejects_duplicate_blind_tokens_and_wrong_slot_count() {
+        let manifest = valid_manifest();
+        let slot = ParticipantCaseSlot {
+            case_token_sha256: digest('a'),
+            planner_input_sha256: digest('b'),
+        };
+        let duplicate = vec![slot.clone(), slot.clone(), slot.clone(), slot.clone()];
+        let issues = build_participant_view(&manifest, digest('e'), duplicate).unwrap_err();
+        assert!(issues.iter().any(|item| item.code == "duplicate_blinded_case_token"));
+
+        let wrong_count = vec![slot];
+        let issues = build_participant_view(&manifest, digest('e'), wrong_count).unwrap_err();
+        assert!(issues.iter().any(|item| item.code == "participant_case_slot_count_mismatch"));
     }
 
     #[test]
