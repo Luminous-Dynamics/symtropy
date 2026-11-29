@@ -10,6 +10,7 @@ on:
       - research/safrb-robust-floor-scenarios-v0.2
       - research/safrb-capacity-admission-v0
       - research/safrb-capacity-mobility-v0
+      - research/safrb-mobility-typed-counterexamples-v0.1
     paths:
       - "Cargo.toml"
       - "Cargo.lock"
@@ -26,6 +27,7 @@ on:
       - research/safrb-beneficiary-floor-feasibility-v0
       - research/safrb-capacity-admission-v0
       - research/safrb-capacity-mobility-v0
+      - research/safrb-mobility-verified-candidates-v0.1
     paths:
       - "Cargo.toml"
       - "Cargo.lock"
