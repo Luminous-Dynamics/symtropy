@@ -68,7 +68,7 @@ def relation_manifest_commitment(manifest: dict[str, Any]) -> str:
     for item in obligations:
         item["required_projection_field_refs"].sort()
         item["allowed_exclusion_rule_refs"].sort()
-    obligations.sort(key=lambda item: item["obligation_id"])
+    obligations.sort(key=lambda item: (item["obligation_id"], item["relation_family_ref"]))
     return sha_json({
         "schema": "AeroRequiredSourceRelationManifestCommitmentV0_1",
         "canonicalization_profile": CANON,
@@ -79,6 +79,7 @@ def relation_manifest_commitment(manifest: dict[str, Any]) -> str:
         "window_start_unix_ms": manifest["window_start_unix_ms"],
         "window_end_unix_ms": manifest["window_end_unix_ms"],
         "source_system_ref": manifest["source_system_ref"],
+        "decision_context_sha256": manifest["decision_context_sha256"],
         "catalogue_sha256": manifest["catalogue_sha256"],
         "derived_from_obligation_manifest_sha256": manifest["derived_from_obligation_manifest_sha256"],
         "derivation_profile_sha256": manifest["derivation_profile_sha256"],
@@ -324,6 +325,7 @@ def evaluate(source: dict[str, Any]) -> tuple[str, set[str], set[str]]:
         rejected = True
         reasons.add("SOURCE_CATALOGUE_COMMITMENT_MISMATCH")
     if (relation_manifest_commitment(manifest) != manifest["manifest_sha256"]
+            or manifest["decision_context_sha256"] != scope["decision_context_sha256"]
             or manifest["catalogue_sha256"] != catalogue["catalogue_sha256"]
             or manifest["claim_id"] != scope["claim_id"]
             or manifest["subject_ref"] != scope["subject_ref"]
