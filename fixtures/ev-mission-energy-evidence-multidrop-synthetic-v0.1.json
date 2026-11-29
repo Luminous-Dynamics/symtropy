@@ -1,0 +1,257 @@
+{
+  "schema_version": "ev-mission-energy-evidence-v0.1",
+  "bundle_id": "SYN-EV-MULTIDROP-ENERGY-001",
+  "result_mode": "validated_state_handoff_segments",
+  "evidence_role": "synthetic_reference",
+  "identity": {
+    "vehicle_configuration_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "mission_contract_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "fixed_manifest_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+    "route_profile_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+    "payload_sequence_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+    "auxiliary_configuration_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+    "environment_profile_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+    "initial_state_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+  },
+  "producer": {
+    "family": "synthetic_reference",
+    "name": "integer hand-calculated mission oracle",
+    "version": "0.1.0",
+    "source_revision": "fixture-only",
+    "runtime_environment_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "vehicle_input_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "cycle_input_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "raw_output_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "normalized_output_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "artifact_ref": "synthetic:ev-energy-evidence-multidrop-v0.1",
+    "warnings": [],
+    "unsupported_features": []
+  },
+  "continuity": {
+    "mode": "validated_state_handoff",
+    "initial_state_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+    "final_state_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "state_transfer_basis": "synthetic exact state-chain control; not a physical model handoff"
+  },
+  "segments": [
+    {
+      "sequence_index": 0,
+      "segment_id": "urban-leg-001",
+      "start_offset_ms": 0,
+      "end_offset_ms": 900000,
+      "distance_m": 5000,
+      "payload_mass_g": 1000000,
+      "cargo_loading_map_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+      "start_events": [],
+      "end_events": [],
+      "state_in": {
+        "state_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+        "soc_bps": 9000,
+        "pack_temperature_millic": 25000,
+        "thermal_state_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "auxiliary_state_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "state_evidence_role": "synthetic_reference",
+        "unknown_state_components": []
+      },
+      "state_out": {
+        "state_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "soc_bps": 8200,
+        "pack_temperature_millic": 26000,
+        "thermal_state_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "auxiliary_state_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "state_evidence_role": "synthetic_reference",
+        "unknown_state_components": []
+      },
+      "battery_terminal": {
+        "measurement_plane": "battery_terminal_dc",
+        "gross_discharge_mwh": 8500000,
+        "gross_charge_mwh": 500000,
+        "net_discharge_mwh": 8000000,
+        "evidence_role": "synthetic_reference",
+        "evidence_ref": "synthetic:battery-terminal-leg-001"
+      },
+      "channels": [
+        {
+          "channel": "traction",
+          "energy_mwh": 7500000,
+          "flow": "out_of_pack",
+          "measurement_plane": "battery_terminal_dc",
+          "accounting_bucket": "gross_discharge",
+          "evidence_role": "synthetic_reference",
+          "evidence_ref": "synthetic:traction-001"
+        },
+        {
+          "channel": "regeneration",
+          "energy_mwh": 500000,
+          "flow": "into_pack",
+          "measurement_plane": "battery_terminal_dc",
+          "accounting_bucket": "gross_charge",
+          "evidence_role": "synthetic_reference",
+          "evidence_ref": "synthetic:regen-001"
+        },
+        {
+          "channel": "cabin_hvac",
+          "energy_mwh": 300000,
+          "flow": "out_of_pack",
+          "measurement_plane": "battery_terminal_dc",
+          "accounting_bucket": "gross_discharge",
+          "evidence_role": "synthetic_reference",
+          "evidence_ref": "synthetic:hvac-001"
+        },
+        {
+          "channel": "cargo_thermal",
+          "energy_mwh": 400000,
+          "flow": "out_of_pack",
+          "measurement_plane": "battery_terminal_dc",
+          "accounting_bucket": "gross_discharge",
+          "evidence_role": "synthetic_reference",
+          "evidence_ref": "synthetic:thermal-001"
+        },
+        {
+          "channel": "liftgate_pto",
+          "energy_mwh": 100000,
+          "flow": "out_of_pack",
+          "measurement_plane": "battery_terminal_dc",
+          "accounting_bucket": "gross_discharge",
+          "evidence_role": "synthetic_reference",
+          "evidence_ref": "synthetic:pto-001"
+        },
+        {
+          "channel": "body_auxiliary",
+          "energy_mwh": 150000,
+          "flow": "out_of_pack",
+          "measurement_plane": "battery_terminal_dc",
+          "accounting_bucket": "gross_discharge",
+          "evidence_role": "synthetic_reference",
+          "evidence_ref": "synthetic:body-aux-001"
+        },
+        {
+          "channel": "standby",
+          "energy_mwh": 50000,
+          "flow": "out_of_pack",
+          "measurement_plane": "battery_terminal_dc",
+          "accounting_bucket": "gross_discharge",
+          "evidence_role": "synthetic_reference",
+          "evidence_ref": "synthetic:standby-001"
+        }
+      ]
+    },
+    {
+      "sequence_index": 1,
+      "segment_id": "urban-leg-002-after-delivery",
+      "start_offset_ms": 900000,
+      "end_offset_ms": 1800000,
+      "distance_m": 3500,
+      "payload_mass_g": 500000,
+      "cargo_loading_map_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "start_events": [
+        {
+          "event_id": "deliver-stop-001",
+          "event_type": "cargo_unload",
+          "event_time_offset_ms": 900000,
+          "payload_mass_before_g": 1000000,
+          "payload_mass_after_g": 500000,
+          "evidence_ref": "synthetic:delivery-event-001"
+        }
+      ],
+      "end_events": [],
+      "state_in": {
+        "state_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "soc_bps": 8200,
+        "pack_temperature_millic": 26000,
+        "thermal_state_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "auxiliary_state_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "state_evidence_role": "synthetic_reference",
+        "unknown_state_components": []
+      },
+      "state_out": {
+        "state_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "soc_bps": 7800,
+        "pack_temperature_millic": 27000,
+        "thermal_state_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "auxiliary_state_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "state_evidence_role": "synthetic_reference",
+        "unknown_state_components": []
+      },
+      "battery_terminal": {
+        "measurement_plane": "battery_terminal_dc",
+        "gross_discharge_mwh": 4000000,
+        "gross_charge_mwh": 200000,
+        "net_discharge_mwh": 3800000,
+        "evidence_role": "synthetic_reference",
+        "evidence_ref": "synthetic:battery-terminal-leg-002"
+      },
+      "channels": [
+        {
+          "channel": "traction",
+          "energy_mwh": 3500000,
+          "flow": "out_of_pack",
+          "measurement_plane": "battery_terminal_dc",
+          "accounting_bucket": "gross_discharge",
+          "evidence_role": "synthetic_reference",
+          "evidence_ref": "synthetic:traction-002"
+        },
+        {
+          "channel": "regeneration",
+          "energy_mwh": 200000,
+          "flow": "into_pack",
+          "measurement_plane": "battery_terminal_dc",
+          "accounting_bucket": "gross_charge",
+          "evidence_role": "synthetic_reference",
+          "evidence_ref": "synthetic:regen-002"
+        },
+        {
+          "channel": "cabin_hvac",
+          "energy_mwh": 150000,
+          "flow": "out_of_pack",
+          "measurement_plane": "battery_terminal_dc",
+          "accounting_bucket": "gross_discharge",
+          "evidence_role": "synthetic_reference",
+          "evidence_ref": "synthetic:hvac-002"
+        },
+        {
+          "channel": "cargo_thermal",
+          "energy_mwh": 100000,
+          "flow": "out_of_pack",
+          "measurement_plane": "battery_terminal_dc",
+          "accounting_bucket": "gross_discharge",
+          "evidence_role": "synthetic_reference",
+          "evidence_ref": "synthetic:thermal-002"
+        },
+        {
+          "channel": "liftgate_pto",
+          "energy_mwh": 50000,
+          "flow": "out_of_pack",
+          "measurement_plane": "battery_terminal_dc",
+          "accounting_bucket": "gross_discharge",
+          "evidence_role": "synthetic_reference",
+          "evidence_ref": "synthetic:pto-002"
+        },
+        {
+          "channel": "body_auxiliary",
+          "energy_mwh": 100000,
+          "flow": "out_of_pack",
+          "measurement_plane": "battery_terminal_dc",
+          "accounting_bucket": "gross_discharge",
+          "evidence_role": "synthetic_reference",
+          "evidence_ref": "synthetic:body-aux-002"
+        },
+        {
+          "channel": "standby",
+          "energy_mwh": 100000,
+          "flow": "out_of_pack",
+          "measurement_plane": "battery_terminal_dc",
+          "accounting_bucket": "gross_discharge",
+          "evidence_role": "synthetic_reference",
+          "evidence_ref": "synthetic:standby-002"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "All values are synthetic integer arithmetic controls; none are vehicle measurements or FASTSim/T3CO outputs.",
+    "The segment-2 start state is an exact handoff from segment-1 end state; the delivery event changes the payload from 1,000,000 g to 500,000 g.",
+    "Per-segment battery terminal reconciliation: gross discharge minus gross charge equals net discharge; named channel buckets reconcile to the corresponding aggregate.",
+    "The fixture tests schema and semantic contracts only. It does not prove that a production simulator can preserve state across payload-changing legs."
+  ]
+}
