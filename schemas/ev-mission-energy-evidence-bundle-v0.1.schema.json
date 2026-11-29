@@ -1,0 +1,506 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.luminousdynamics.io/ev-mission-energy-evidence-bundle-v0.1.schema.json",
+  "title": "EV Mission Energy Evidence Bundle v0.1",
+  "description": "Mission-bound, configuration-bound energy run evidence. Semantic cross-field and chronology rules are enforced by the independent Rust verifier, not by JSON Schema alone.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "bundle_id",
+    "result_mode",
+    "evidence_role",
+    "identity",
+    "producer",
+    "continuity",
+    "segments"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "ev-mission-energy-evidence-v0.1"
+    },
+    "bundle_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "result_mode": {
+      "enum": [
+        "continuous_mission",
+        "validated_state_handoff_segments",
+        "independent_segment_sensitivity"
+      ]
+    },
+    "evidence_role": {
+      "enum": [
+        "synthetic_reference",
+        "model_prediction",
+        "supplier_declared",
+        "laboratory_observation",
+        "instrumented_prototype",
+        "fleet_operational",
+        "certified_test"
+      ]
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "vehicle_configuration_sha256",
+        "mission_contract_sha256",
+        "fixed_manifest_sha256",
+        "route_profile_sha256",
+        "payload_sequence_sha256",
+        "auxiliary_configuration_sha256",
+        "environment_profile_sha256",
+        "initial_state_sha256"
+      ],
+      "properties": {
+        "vehicle_configuration_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "mission_contract_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "fixed_manifest_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "route_profile_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "payload_sequence_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "auxiliary_configuration_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "environment_profile_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "initial_state_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "producer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "family",
+        "name",
+        "version",
+        "source_revision",
+        "runtime_environment_sha256",
+        "vehicle_input_sha256",
+        "cycle_input_sha256",
+        "raw_output_sha256",
+        "normalized_output_sha256",
+        "artifact_ref",
+        "warnings",
+        "unsupported_features"
+      ],
+      "properties": {
+        "family": {
+          "enum": [
+            "t3co",
+            "fastsim2",
+            "fastsim3",
+            "physical_measurement",
+            "other_solver",
+            "synthetic_reference"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "source_revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "dependency_lock_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "runtime_environment_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "vehicle_input_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "cycle_input_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "raw_output_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "normalized_output_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "artifact_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 1024
+          }
+        },
+        "unsupported_features": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 1024
+          }
+        }
+      }
+    },
+    "continuity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "initial_state_sha256",
+        "final_state_sha256",
+        "state_transfer_basis"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "continuous_single_run",
+            "validated_state_handoff",
+            "independent_segments"
+          ]
+        },
+        "initial_state_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "final_state_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "state_transfer_basis": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        }
+      }
+    },
+    "segments": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10000,
+      "items": {
+        "$ref": "#/$defs/segment"
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 2048
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{64}$"
+    },
+    "state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state_sha256",
+        "soc_bps",
+        "state_evidence_role",
+        "unknown_state_components"
+      ],
+      "properties": {
+        "state_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "soc_bps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "pack_temperature_millic": {
+          "type": "integer",
+          "minimum": -100000,
+          "maximum": 200000
+        },
+        "thermal_state_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "auxiliary_state_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "state_evidence_role": {
+          "enum": [
+            "model_prediction",
+            "physical_observation",
+            "synthetic_reference"
+          ]
+        },
+        "unknown_state_components": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "event_type",
+        "event_time_offset_ms"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "event_type": {
+          "enum": [
+            "cargo_load",
+            "cargo_unload",
+            "door_open",
+            "door_close",
+            "charge_start",
+            "charge_end",
+            "refrigeration_mode_change",
+            "fault",
+            "repair",
+            "other"
+          ]
+        },
+        "event_time_offset_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload_mass_before_g": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload_mass_after_g": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "evidence_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        }
+      }
+    },
+    "channel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "channel",
+        "energy_mwh",
+        "flow",
+        "measurement_plane",
+        "accounting_bucket",
+        "evidence_role",
+        "evidence_ref"
+      ],
+      "properties": {
+        "channel": {
+          "enum": [
+            "traction",
+            "regeneration",
+            "cabin_hvac",
+            "cargo_thermal",
+            "liftgate_pto",
+            "body_auxiliary",
+            "standby",
+            "battery_thermal_management",
+            "other"
+          ]
+        },
+        "energy_mwh": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "flow": {
+          "enum": [
+            "out_of_pack",
+            "into_pack",
+            "measurement_only"
+          ]
+        },
+        "measurement_plane": {
+          "enum": [
+            "battery_terminal_dc",
+            "inverter_dc_bus",
+            "auxiliary_bus_dc",
+            "ac_evse_output",
+            "grid_import_pcc",
+            "other_declared_plane"
+          ]
+        },
+        "accounting_bucket": {
+          "enum": [
+            "gross_discharge",
+            "gross_charge",
+            "not_aggregated"
+          ]
+        },
+        "evidence_role": {
+          "enum": [
+            "synthetic_reference",
+            "model_prediction",
+            "physical_observation",
+            "supplier_declared"
+          ]
+        },
+        "evidence_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "meter_or_model_channel_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      }
+    },
+    "segment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sequence_index",
+        "segment_id",
+        "start_offset_ms",
+        "end_offset_ms",
+        "distance_m",
+        "payload_mass_g",
+        "cargo_loading_map_sha256",
+        "start_events",
+        "end_events",
+        "state_in",
+        "state_out",
+        "battery_terminal",
+        "channels"
+      ],
+      "properties": {
+        "sequence_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "segment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "start_offset_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_offset_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "distance_m": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "payload_mass_g": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cargo_loading_map_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "start_events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/event"
+          }
+        },
+        "end_events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/event"
+          }
+        },
+        "state_in": {
+          "$ref": "#/$defs/state"
+        },
+        "state_out": {
+          "$ref": "#/$defs/state"
+        },
+        "battery_terminal": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "measurement_plane",
+            "gross_discharge_mwh",
+            "gross_charge_mwh",
+            "net_discharge_mwh",
+            "evidence_role",
+            "evidence_ref"
+          ],
+          "properties": {
+            "measurement_plane": {
+              "const": "battery_terminal_dc"
+            },
+            "gross_discharge_mwh": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "gross_charge_mwh": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "net_discharge_mwh": {
+              "type": "integer"
+            },
+            "evidence_role": {
+              "enum": [
+                "synthetic_reference",
+                "model_prediction",
+                "physical_observation"
+              ]
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            },
+            "meter_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        },
+        "channels": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/channel"
+          }
+        }
+      }
+    }
+  }
+}
