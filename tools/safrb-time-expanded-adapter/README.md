@@ -278,3 +278,22 @@ Portable schemas:
 - schemas/mobility-exact-no-good-v0.1.schema.json
 
 This is a first bounded witness lane, not a claim of a complete typed counterexample taxonomy. The next increments should add separately identified and independently replayed predicates for route closure/departure legality, travel-time arrival, route/corridor overload and non-anticipativity. Each predicate needs its own frozen known-answer and mutation corpus before it can create a no-good.
+
+
+### Exact physical-model no-good set v0.1
+
+The module also provides a bounded, admission-only physical no-good set. It is created for one exact MobilityInstance digest and admits an entry only by replaying its typed service-floor counterexample against the original report and plan.
+
+- Exact duplicate admission is idempotent.
+- A conflicting report/witness for an already rejected plan is refused without mutation.
+- A plan is skipped only when its exact canonical plan digest is present under the exact bound physical-model digest.
+- A neighboring plan is not excluded.
+- A changed physical model makes the set stale; historical entries are retained but cannot be queried for the new model.
+- Offline verification reconstructs every no-good from the exact source report and counterexample. Tampered entries and omitted source pairs are rejected.
+
+The set's serialized representation is **not** a cryptographic append-only log or a proof of global completeness. An in-process API without removal methods only enforces local admission behavior; durable external integrity and omission/split-view resistance remain Mycelix transparency/checkpoint responsibilities.
+
+This no-good is limited to the exact physical model and beneficiary-floor predicate. It is **not** an all-decision R2 no-good: actor, purpose, evidence basis, issuer checkpoints, revocation, legal authority, policy and the decision service interval are not bound here. Do not reuse it to suppress a decision under a different assurance scope. A full decision-level no-good must wait for #7921 and Mycelix owner-native authority/evidence receipts and bind the entire decision scope.
+
+Portable schema:
+- schemas/mobility-exact-no-good-set-v0.1.schema.json
