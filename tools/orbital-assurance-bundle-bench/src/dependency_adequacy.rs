@@ -593,6 +593,23 @@ mod tests {
     }
 
     #[test]
+    fn portable_adequacy_corpus_schema_is_strict_and_versioned() {
+        let schema: serde_json::Value = serde_json::from_str(include_str!(
+            "../schemas/dependency-adequacy-corpus-v0.1.schema.json"
+        ))
+        .unwrap();
+        assert_eq!(schema["properties"]["schema"]["const"], SCHEMA);
+        assert_eq!(
+            schema["properties"]["claim_ceiling"]["const"],
+            CLAIM_CEILING
+        );
+        assert_eq!(
+            schema["additionalProperties"],
+            serde_json::Value::Bool(false)
+        );
+    }
+
+    #[test]
     fn independently_derived_required_edges_accept_complete_graph() {
         let case = base_case("complete");
         let result = evaluate_case(&case);
