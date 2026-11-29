@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/schemas/magnetic-inspection-freshness-trace-0.2.json",
+  "title": "Magnetic component inspection-freshness trace v0.2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "plan_id", "plan_digest", "specimen_id", "specimen_digest", "clock_domain_id", "component_ids", "events"],
+  "properties": {
+    "schema_version": {"const": "magnetic-inspection-freshness-trace/0.2"},
+    "plan_id": {"type": "string", "minLength": 1},
+    "plan_digest": {"$ref": "#/$defs/digest"},
+    "specimen_id": {"type": "string", "minLength": 1},
+    "specimen_digest": {"$ref": "#/$defs/digest"},
+    "clock_domain_id": {"type": "string", "minLength": 1},
+    "component_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "events": {"type": "array", "minItems": 1, "items": {"oneOf": [
+      {"$ref": "#/$defs/inspection"},
+      {"$ref": "#/$defs/operation_attempt"},
+      {"$ref": "#/$defs/intervention"},
+      {"$ref": "#/$defs/component_outcome"}
+    ]}}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^sha256:[0-9a-fA-F]{64}$"},
+    "component_effect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["component_id", "effect"],
+      "properties": {
+        "component_id": {"type": "string", "minLength": 1},
+        "effect": {"enum": ["no_change", "may_change", "unknown"]},
+        "effect_receipt_id": {"type": ["string", "null"]},
+        "effect_digest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]}
+      }
+    },
+    "gate_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["component_id", "inspection_receipt_id", "inspection_digest"],
+      "properties": {
+        "component_id": {"type": "string", "minLength": 1},
+        "inspection_receipt_id": {"type": "string", "minLength": 1},
+        "inspection_digest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "inspection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["event_type", "sequence", "event_id", "inspection_receipt_id", "inspection_digest", "method_id", "observation_receipt_id", "observation_digest", "disposition", "component_ids"],
+      "properties": {
+        "event_type": {"const": "inspection"},
+        "sequence": {"type": "integer", "minimum": 1},
+        "event_id": {"type": "string", "minLength": 1},
+        "inspection_receipt_id": {"type": "string", "minLength": 1},
+        "inspection_digest": {"$ref": "#/$defs/digest"},
+        "method_id": {"type": "string", "minLength": 1},
+        "observation_receipt_id": {"type": "string", "minLength": 1},
+        "observation_digest": {"$ref": "#/$defs/digest"},
+        "disposition": {"enum": ["completed", "failed", "censored", "insufficient_coverage"]},
+        "component_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "operation_attempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["event_type", "sequence", "event_id", "operation_id", "attempt_id", "attempt_index", "disposition", "irreversible", "operation_receipt_id", "operation_digest", "effects", "gate_bindings"],
+      "properties": {
+        "event_type": {"const": "operation_attempt"},
+        "sequence": {"type": "integer", "minimum": 1},
+        "event_id": {"type": "string", "minLength": 1},
+        "operation_id": {"type": "string", "minLength": 1},
+        "attempt_id": {"type": "string", "minLength": 1},
+        "attempt_index": {"type": "integer", "minimum": 1},
+        "disposition": {"enum": ["completed", "failed", "censored"]},
+        "irreversible": {"type": "boolean"},
+        "operation_receipt_id": {"type": "string", "minLength": 1},
+        "operation_digest": {"$ref": "#/$defs/digest"},
+        "effects": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/component_effect"}},
+        "gate_bindings": {"type": "array", "items": {"$ref": "#/$defs/gate_binding"}}
+      }
+    },
+    "intervention": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["event_type", "sequence", "event_id", "intervention_id", "evidence_receipt_id", "evidence_digest", "effects"],
+      "properties": {
+        "event_type": {"const": "intervention"},
+        "sequence": {"type": "integer", "minimum": 1},
+        "event_id": {"type": "string", "minLength": 1},
+        "intervention_id": {"type": "string", "minLength": 1},
+        "evidence_receipt_id": {"type": "string", "minLength": 1},
+        "evidence_digest": {"$ref": "#/$defs/digest"},
+        "effects": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/component_effect"}}
+      }
+    },
+    "component_outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["event_type", "sequence", "event_id", "component_id", "disposition", "damage", "inspection_receipt_id", "inspection_digest", "destination_receipt_id", "destination_digest"],
+      "properties": {
+        "event_type": {"const": "component_outcome"},
+        "sequence": {"type": "integer", "minimum": 1},
+        "event_id": {"type": "string", "minLength": 1},
+        "component_id": {"type": "string", "minLength": 1},
+        "disposition": {"enum": ["direct_reuse_accepted", "remanufacture_accepted", "recycling_feedstock_transferred", "rejected", "indeterminate"]},
+        "damage": {"enum": ["none", "recoverable", "function_affecting", "destructive", "unknown"]},
+        "inspection_receipt_id": {"type": "string", "minLength": 1},
+        "inspection_digest": {"$ref": "#/$defs/digest"},
+        "destination_receipt_id": {"type": ["string", "null"]},
+        "destination_digest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]}
+      }
+    }
+  }
+}

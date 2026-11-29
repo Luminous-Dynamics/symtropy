@@ -1,0 +1,70 @@
+schema_version = "0.2"
+program_id = "MAG-INSPECTION-FRESHNESS-001"
+revision = "0.2-draft"
+status = "synthetic_event_semantics_reference"
+parent_issue = 8009
+date = "2026-11-29"
+
+[scope]
+registered_component_universe = true
+exact_specimen_binding = true
+single_monotonic_event_sequence = true
+unique_event_ids = true
+attempt_level_event_model = true
+per_component_state_epochs = true
+
+[inspection]
+scope_is_component_specific = true
+receipt_is_state_scoped = true
+latest_current_receipt_required = true
+only_completed_inspections_are_admissible = true
+failed_censored_or_insufficient_inspection_clears_current_assertion = true
+post_state_condition_inspection_required = true
+issuer_authentication = "upstream"
+
+[state_invalidation]
+may_change_advances_component_epoch = true
+unknown_advances_component_epoch = true
+failed_attempt_can_change_state = true
+censored_attempt_can_change_state = true
+manual_intervention_can_change_state = true
+no_change_requires_evidence_receipt = true
+
+[irreversible_action]
+one_current_inspection_per_affected_component = true
+stale_gate = "fail"
+missing_gate = "fail"
+retry_requires_post_attempt_reinspection = true
+sequential_irreversible_action_requires_reinspection_after_prior_change = true
+
+[component_outcomes]
+one_outcome_per_registered_component = true
+final_inspection_must_match_current_state_epoch = true
+reuse_remanufacture_requires_downstream_acceptance = true
+recycling_transfer_is_not_elemental_recovery = true
+later_state_change_invalidates_prior_outcome = true
+
+[benchmark_ladder]
+levels = ["F0_schema_known_answer", "F1_finite_state_oracle", "F2_mutation_testing", "F3_trace_replay", "F4_matched_physical_trials", "F5_independent_replication"]
+
+[implementation]
+language = "Rust 2024"
+toolchain = "1.96.0"
+manifest = "evaluator/Cargo.toml"
+source = "evaluator/src/lib.rs"
+schema = "inspection-freshness-v0.2.schema.json"
+fixture = "fixtures/inspection-freshness-known-answer-v0.2.json"
+authored_tests = 16
+tests_executed = false
+exact_head_ci_pass = false
+
+[claim_policy]
+synthetic_fixture_is_physical_result = false
+pass_is_safety_authorization = false
+pass_is_physical_inspection_qualification = false
+pass_is_recovery_yield = false
+pass_is_lca = false
+
+[repository_snapshot]
+base_branch = "main"
+base_commit = "16e823acab71ed3b99ac720f58735e1320941e30"
