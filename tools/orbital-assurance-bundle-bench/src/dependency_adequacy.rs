@@ -766,6 +766,30 @@ mod tests {
     }
 
     #[test]
+    fn declared_edge_manifest_digest_must_match_exact_edge_content() {
+        let mut case = base_case("tampered-producer-manifest-digest");
+        case.producer_manifest_sha256 = "0".repeat(64);
+        let result = evaluate_case(&case);
+        assert_eq!(result.status, AdequacyStatus::InvalidGraph);
+        assert!(result.invalid_graph_detail.as_deref().unwrap().contains("producer edge-manifest digest"));
+    }
+
+    #[test]
+    fn composed_graph_and_independent_grammar_digests_are_content_bound() {
+        let mut graph_case = base_case("tampered-composed-digest");
+        graph_case.composed_graph_sha256 = "0".repeat(64);
+        let graph_result = evaluate_case(&graph_case);
+        assert_eq!(graph_result.status, AdequacyStatus::InvalidGraph);
+        assert!(graph_result.invalid_graph_detail.as_deref().unwrap().contains("composed graph content digest"));
+
+        let mut grammar_case = base_case("tampered-grammar-digest");
+        grammar_case.independent_grammar_sha256 = "0".repeat(64);
+        let grammar_result = evaluate_case(&grammar_case);
+        assert_eq!(grammar_result.status, AdequacyStatus::InvalidGraph);
+        assert!(grammar_result.invalid_graph_detail.as_deref().unwrap().contains("independent grammar content digest"));
+    }
+
+    #[test]
     fn independently_derived_required_edges_accept_complete_graph() {
         let case = base_case("complete");
         let result = evaluate_case(&case);
