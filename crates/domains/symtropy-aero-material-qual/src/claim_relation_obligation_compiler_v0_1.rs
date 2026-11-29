@@ -680,6 +680,49 @@ mod tests {
         assert!(!result.physical_truth_established && !result.engineering_acceptance_granted && !result.physical_work_authorized);
     }
     #[test]
+    fn advisory_assumption_and_exclusion_mappings_remain_non_gating() {
+        let (spec, context, catalogue, policy) = base_case();
+        let result = compile(&Input {
+            schema: SCHEMA,
+            requirement_profile: RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
+            claim_specification: &spec,
+            decision_context: &context,
+            source_catalogue: &catalogue,
+            binding_policy: &policy,
+        });
+        let manifest = result.relation_manifest.unwrap();
+        let advisory = manifest
+            .obligations
+            .iter()
+            .filter(|item| item.obligation_kind == super::super::assurance_disposition_v0_1::ObligationKindV0_1::DefeaterResolution)
+            .collect::<Vec<_>>();
+        assert_eq!(advisory.len(), 2);
+        assert!(advisory.iter().all(|item| !item.mandatory && !item.hard_gate));
+        assert!(manifest.obligations.iter().filter(|item| item.mandatory).all(|item| item.hard_gate));
+    }
+
+    #[test]
+    fn required_evidence_context_digest_must_be_derived_from_the_claim_specification() {
+        let (spec, mut context, catalogue, mut policy) = base_case();
+        context.required_evidence_manifest_sha256 = "0".repeat(64);
+        policy.decision_context_sha256 = context.compute_sha256().unwrap();
+        policy.policy_sha256 = binding_policy_sha256(&policy).unwrap();
+        let result = compile(&Input {
+            schema: SCHEMA,
+            requirement_profile: RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
+            claim_specification: &spec,
+            decision_context: &context,
+            source_catalogue: &catalogue,
+            binding_policy: &policy,
+        });
+        assert_eq!(result.disposition, Disposition::Rejected);
+        assert!(result.reason_codes.iter().any(|reason| {
+            reason == "RELATION_COMPILER_REQUIRED_EVIDENCE_MANIFEST_MISMATCH"
+        }));
+        assert!(result.relation_manifest.is_none());
+    }
+
+    #[test]
     fn omitted_mandatory_mapping_fails_closed_even_after_policy_recommitment() {
         let (spec,context,catalogue,mut policy)=base_case();
         policy.rules.retain(|rule|rule.obligation_id!="producer-authority");
