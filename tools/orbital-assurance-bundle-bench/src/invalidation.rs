@@ -187,7 +187,7 @@ pub fn recompute(request: &InvalidationRequest) -> InvalidationPlan {
         || case.required_root_node_ids.len() > MAX_NODES
 
     {
-        return invalid_graph(case, "invalid case identity or bounds");
+        return invalid_graph(&case, "invalid case identity or bounds");
     }
 
     let mut node_index = BTreeMap::new();
@@ -202,11 +202,11 @@ pub fn recompute(request: &InvalidationRequest) -> InvalidationPlan {
             || node.dependencies.len() > MAX_NODES
             || node_index.insert(node.node_id.as_str(), index).is_some()
         {
-            return invalid_graph(case, "duplicate node or malformed node identity");
+            return invalid_graph(&case, "duplicate node or malformed node identity");
         }
         dependency_count += node.dependencies.len();
         if dependency_count > MAX_DEPENDENCIES {
-            return invalid_graph(case, "dependency inventory exceeds bound");
+            return invalid_graph(&case, "dependency inventory exceeds bound");
         }
     }
 
@@ -216,7 +216,7 @@ pub fn recompute(request: &InvalidationRequest) -> InvalidationPlan {
             || !roots.insert(root_id.as_str())
             || !node_index.contains_key(root_id.as_str())
         {
-            return invalid_graph(case, "required root is missing, empty or duplicated");
+            return invalid_graph(&case, "required root is missing, empty or duplicated");
         }
     }
 
@@ -237,7 +237,7 @@ pub fn recompute(request: &InvalidationRequest) -> InvalidationPlan {
                 || !node_index.contains_key(dependency.node_id.as_str())
                 || dependency.node_id == node.node_id
             {
-                return invalid_graph(case, "missing, duplicated or malformed dependency pin");
+                return invalid_graph(&case, "missing, duplicated or malformed dependency pin");
             }
             children
                 .entry(dependency.node_id.as_str())
@@ -265,7 +265,7 @@ pub fn recompute(request: &InvalidationRequest) -> InvalidationPlan {
         }
     }
     if visited != case.nodes.len() {
-        return invalid_graph(case, "dependency graph contains a cycle");
+        return invalid_graph(&case, "dependency graph contains a cycle");
     }
 
     let mut statuses: BTreeMap<&str, String> = BTreeMap::new();
