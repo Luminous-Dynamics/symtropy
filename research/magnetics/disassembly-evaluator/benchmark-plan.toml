@@ -23,6 +23,7 @@ attempts_may_retry = true
 attempt_indices_contiguous = true
 retries_must_not_overlap = true
 retry_after_completion = false
+irreversible_operation_retries = "fail_closed_v0_1"
 failed_attempt_cost_retained = true
 failed_terminal_attempt = "fail"
 censored_terminal_attempt = "indeterminate"
@@ -64,7 +65,7 @@ manifest = "evaluator/Cargo.toml"
 source = "evaluator/src/lib.rs"
 schema = "magnetic-disassembly-v0.1.schema.json"
 fixture = "fixtures/magnetic-disassembly-known-answer-v0.1.json"
-authored_tests = 16
+authored_tests = 17
 tests_executed = false
 exact_head_ci_pass = false
 
