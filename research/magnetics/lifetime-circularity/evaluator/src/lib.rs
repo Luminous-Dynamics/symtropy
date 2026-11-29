@@ -633,7 +633,8 @@ mod tests {
         }
     }
 
-    #[test] fn complete_record_with_admissible_evidence_classes_is_qualified() {
+    #[test]
+    fn complete_record_with_admissible_evidence_classes_is_qualified() {
         let result = evaluate_candidate(&spec(), &candidate("BASE", 100.0, 500.0, 100.0));
         assert_eq!(result.disposition, Disposition::Qualified);
         assert_eq!(result.summary.virgin_element_intensities.len(), 4);
@@ -641,26 +642,30 @@ mod tests {
         assert!(result.summary.element_recovery_yields.iter().all(|item| item.applicable));
         assert!(result.summary.greenhouse_gas_kg_co2e_per_mwh.is_some());
     }
-    #[test] fn service_is_the_normalization_denominator() {
+    #[test]
+    fn service_is_the_normalization_denominator() {
         let result = evaluate_candidate(&spec(), &candidate("BASE", 100.0, 500.0, 100.0));
         let value = result.summary.greenhouse_gas_kg_co2e_per_mwh.expect("normalized impact");
         assert!(value.lower <= 10.0);
         assert!(value.upper >= 10.0);
     }
-    #[test] fn missing_impact_stage_is_indeterminate() {
+    #[test]
+    fn missing_impact_stage_is_indeterminate() {
         let mut item = candidate("BASE", 100.0, 500.0, 100.0); item.impact_records.pop();
         let result = evaluate_candidate(&spec(), &item);
         assert_eq!(result.disposition, Disposition::Indeterminate);
         assert!(result.blockers.contains(&Blocker::MissingImpactStage));
     }
-    #[test] fn missing_material_source_class_is_not_zero_filled() {
+    #[test]
+    fn missing_material_source_class_is_not_zero_filled() {
         let mut item = candidate("BASE", 100.0, 500.0, 100.0);
         item.material_flows.retain(|f| !(f.element == MaterialElement::Dy && f.source_class == SourceClass::Virgin));
         let result = evaluate_candidate(&spec(), &item);
         assert_eq!(result.disposition, Disposition::Indeterminate);
         assert!(result.blockers.contains(&Blocker::MissingMaterialFlow));
     }
-    #[test] fn duplicate_provenance_cannot_be_credited_twice() {
+    #[test]
+    fn duplicate_provenance_cannot_be_credited_twice() {
         let mut item = candidate("BASE", 100.0, 500.0, 100.0);
         let duplicate = item.material_flows.iter_mut().find(|f| {
             f.element == MaterialElement::Nd && f.source_class == SourceClass::ExternalSecondaryPostConsumer
@@ -676,7 +681,8 @@ mod tests {
         assert!(result.blockers.contains(&Blocker::DuplicateProvenanceCredit));
         assert_ne!(result.disposition, Disposition::Qualified);
     }
-    #[test] fn recovered_feedstock_requires_source_provenance() {
+    #[test]
+    fn recovered_feedstock_requires_source_provenance() {
         let mut item = candidate("BASE", 100.0, 500.0, 100.0);
         let flow = item.material_flows.iter_mut().find(|f| f.source_class == SourceClass::ExternalSecondaryPostConsumer)
             .expect("secondary row");
@@ -686,7 +692,8 @@ mod tests {
         assert_eq!(result.disposition, Disposition::Indeterminate);
     }
 
-    #[test] fn internal_recycled_stream_requires_scrap_origin_provenance() {
+    #[test]
+    fn internal_recycled_stream_requires_scrap_origin_provenance() {
         let mut item = candidate("BASE", 100.0, 500.0, 100.0);
         let flow = item.material_flows.iter_mut().find(|f| f.source_class == SourceClass::InternalRecycled)
             .expect("internal scrap row");
@@ -695,35 +702,40 @@ mod tests {
         assert!(result.blockers.contains(&Blocker::MissingSourceProvenance));
         assert_eq!(result.disposition, Disposition::Indeterminate);
     }
-    #[test] fn synthetic_service_cannot_qualify_physical_lifetime() {
+    #[test]
+    fn synthetic_service_cannot_qualify_physical_lifetime() {
         let mut item = candidate("BASE", 100.0, 500.0, 100.0);
         item.service_evidence_class = EvidenceClass::SyntheticControl;
         let result = evaluate_candidate(&spec(), &item);
         assert_eq!(result.disposition, Disposition::Indeterminate);
         assert!(result.blockers.contains(&Blocker::NonPhysicalServiceEvidence));
     }
-    #[test] fn definite_service_shortfall_fails() {
+    #[test]
+    fn definite_service_shortfall_fails() {
         let mut item = candidate("BASE", 100.0, 500.0, 100.0);
         item.service_delivered_mwh = Interval::new(8.0, 9.0);
         let result = evaluate_candidate(&spec(), &item);
         assert_eq!(result.disposition, Disposition::Fail);
         assert!(result.blockers.contains(&Blocker::ServiceBelowMinimum));
     }
-    #[test] fn service_interval_crossing_target_is_indeterminate() {
+    #[test]
+    fn service_interval_crossing_target_is_indeterminate() {
         let mut item = candidate("BASE", 100.0, 500.0, 100.0);
         item.service_delivered_mwh = Interval::new(9.5, 10.5);
         let result = evaluate_candidate(&spec(), &item);
         assert_eq!(result.disposition, Disposition::Indeterminate);
         assert!(result.blockers.contains(&Blocker::ServiceThresholdUnresolved));
     }
-    #[test] fn recovery_overclaim_is_a_hard_failure() {
+    #[test]
+    fn recovery_overclaim_is_a_hard_failure() {
         let mut item = candidate("BASE", 100.0, 500.0, 100.0);
         item.recovery_events[0].recovered_mass_g = Interval::new(101.0, 102.0);
         let result = evaluate_candidate(&spec(), &item);
         assert_eq!(result.disposition, Disposition::Fail);
         assert!(result.blockers.contains(&Blocker::RecoveredMassExceedsInput));
     }
-    #[test] fn recovery_interval_overlap_is_indeterminate() {
+    #[test]
+    fn recovery_interval_overlap_is_indeterminate() {
         let mut item = candidate("BASE", 100.0, 500.0, 100.0);
         item.recovery_events[0].input_mass_g = Interval::new(99.0, 101.0);
         item.recovery_events[0].recovered_mass_g = Interval::new(100.0, 100.5);
@@ -731,47 +743,54 @@ mod tests {
         assert_eq!(result.disposition, Disposition::Indeterminate);
         assert!(result.blockers.contains(&Blocker::InvalidRecoveryMass));
     }
-    #[test] fn upstream_recovery_passport_must_be_qualified() {
+    #[test]
+    fn upstream_recovery_passport_must_be_qualified() {
         let mut item = candidate("BASE", 100.0, 500.0, 100.0);
         item.recovery_events[0].recovery_passport_disposition = RecoveryPassportDisposition::Indeterminate;
         let result = evaluate_candidate(&spec(), &item);
         assert_eq!(result.disposition, Disposition::Indeterminate);
         assert!(result.blockers.contains(&Blocker::RecoveryPassportNotQualified));
     }
-    #[test] fn failed_upstream_recovery_passport_fails_closed() {
+    #[test]
+    fn failed_upstream_recovery_passport_fails_closed() {
         let mut item = candidate("BASE", 100.0, 500.0, 100.0);
         item.recovery_events[0].recovery_passport_disposition = RecoveryPassportDisposition::Fail;
         let result = evaluate_candidate(&spec(), &item);
         assert_eq!(result.disposition, Disposition::Fail);
         assert!(result.blockers.contains(&Blocker::RecoveryPassportNotQualified));
     }
-    #[test] fn not_comparable_upstream_passport_blocks_lifecycle_comparison() {
+    #[test]
+    fn not_comparable_upstream_passport_blocks_lifecycle_comparison() {
         let mut item = candidate("BASE", 100.0, 500.0, 100.0);
         item.recovery_events[0].recovery_passport_disposition = RecoveryPassportDisposition::NotComparable;
         let result = evaluate_candidate(&spec(), &item);
         assert_eq!(result.disposition, Disposition::NotComparable);
         assert!(result.blockers.contains(&Blocker::RecoveryPassportNotComparable));
     }
-    #[test] fn negative_avoided_burden_credit_is_rejected_in_v01() {
+    #[test]
+    fn negative_avoided_burden_credit_is_rejected_in_v01() {
         let mut item = candidate("BASE", 100.0, 500.0, 100.0);
         item.impact_records[5].greenhouse_gas_kg_co2e = Interval::new(-10.0, -5.0);
         let result = evaluate_candidate(&spec(), &item);
         assert_eq!(result.disposition, Disposition::Indeterminate);
         assert!(result.blockers.contains(&Blocker::InvalidImpactInterval));
     }
-    #[test] fn changed_grid_scenario_is_not_comparable() {
+    #[test]
+    fn changed_grid_scenario_is_not_comparable() {
         let mut item = candidate("BASE", 100.0, 500.0, 100.0); item.electricity_scenario_id = "OTHER-GRID".to_string();
         let result = evaluate_candidate(&spec(), &item);
         assert_eq!(result.disposition, Disposition::NotComparable);
         assert!(result.blockers.contains(&Blocker::ScopeMismatch));
     }
-    #[test] fn mismatched_optimization_budget_is_not_comparable() {
+    #[test]
+    fn mismatched_optimization_budget_is_not_comparable() {
         let mut item = candidate("BASE", 100.0, 500.0, 100.0); item.optimization_budget_digest = digest('9');
         let result = evaluate_candidate(&spec(), &item);
         assert_eq!(result.disposition, Disposition::NotComparable);
         assert!(result.blockers.contains(&Blocker::OptimizationBudgetMismatch));
     }
-    #[test] fn robust_pareto_dominance_requires_separation_on_every_dimension() {
+    #[test]
+    fn robust_pareto_dominance_requires_separation_on_every_dimension() {
         let baseline = candidate("BASE", 100.0, 500.0, 100.0);
         let candidate = candidate("CANDIDATE", 80.0, 400.0, 70.0);
         let result = compare_candidates(&spec(), &baseline, &candidate);
@@ -779,7 +798,8 @@ mod tests {
         assert!(!result.candidate_better_dimensions.is_empty());
         assert_eq!(result.candidate_worse_dimensions.len(), 0);
     }
-    #[test] fn an_environmental_material_tradeoff_is_not_hidden_by_weighting() {
+    #[test]
+    fn an_environmental_material_tradeoff_is_not_hidden_by_weighting() {
         let baseline = candidate("BASE", 100.0, 500.0, 100.0);
         let candidate = candidate("CANDIDATE", 80.0, 450.0, 130.0);
         let result = compare_candidates(&spec(), &baseline, &candidate);
@@ -787,14 +807,16 @@ mod tests {
         assert!(result.candidate_better_dimensions.contains(&"greenhouse_gas_kg_co2e_per_mwh".to_string()));
         assert!(result.candidate_worse_dimensions.contains(&"total_virgin_critical_material_g_per_mwh".to_string()));
     }
-    #[test] fn overlapping_intervals_do_not_establish_dominance() {
+    #[test]
+    fn overlapping_intervals_do_not_establish_dominance() {
         let baseline = candidate("BASE", 100.0, 500.0, 100.0);
         let candidate = candidate("CANDIDATE", 99.9, 499.9, 99.9);
         let result = compare_candidates(&spec(), &baseline, &candidate);
         assert_eq!(result.decision, ComparisonDecision::Indeterminate);
     }
 
-    #[test] fn every_registered_element_has_a_separate_recovery_yield() {
+    #[test]
+    fn every_registered_element_has_a_separate_recovery_yield() {
         let result = evaluate_candidate(&spec(), &candidate("BASE", 100.0, 500.0, 100.0));
         assert_eq!(result.disposition, Disposition::Qualified);
         assert_eq!(result.summary.element_recovery_yields.len(), 4);
@@ -805,7 +827,8 @@ mod tests {
         }));
     }
 
-    #[test] fn element_recovery_tradeoff_is_not_hidden_by_aggregate_yield() {
+    #[test]
+    fn element_recovery_tradeoff_is_not_hidden_by_aggregate_yield() {
         let baseline = candidate("BASE", 100.0, 500.0, 100.0);
         let mut alternative = candidate("ALTERNATIVE", 80.0, 400.0, 70.0);
         alternative.recovery_events[0].recovered_mass_g = Interval::new(50.0, 50.0);
@@ -818,7 +841,8 @@ mod tests {
         assert!(result.candidate_better_dimensions.contains(&"end_of_life_recovery_yield".to_string()));
     }
 
-    #[test] fn lifecycle_scope_cannot_omit_required_stages() {
+    #[test]
+    fn lifecycle_scope_cannot_omit_required_stages() {
         let mut incomplete_spec = spec();
         incomplete_spec.required_impact_stages.remove(1);
         let result = evaluate_candidate(&incomplete_spec, &candidate("BASE", 100.0, 500.0, 100.0));
@@ -826,7 +850,8 @@ mod tests {
         assert!(result.blockers.contains(&Blocker::InvalidSpec));
     }
 
-    #[test] fn rare_earth_free_candidate_uses_explicit_zero_flows_without_fake_recovery_rate() {
+    #[test]
+    fn rare_earth_free_candidate_uses_explicit_zero_flows_without_fake_recovery_rate() {
         let mut item = candidate("FERRITE-SYNRM", 100.0, 500.0, 0.0);
         for flow in &mut item.material_flows {
             flow.mass_g = Interval::new(0.0, 0.0);
@@ -844,7 +869,8 @@ mod tests {
         assert!(result.summary.element_recovery_yields.iter().all(|item| !item.applicable && item.recovery_yield.is_none()));
     }
 
-    #[test] fn rare_earth_free_topology_is_compared_without_fake_recovery_penalty() {
+    #[test]
+    fn rare_earth_free_topology_is_compared_without_fake_recovery_penalty() {
         let baseline = candidate("NDFEB", 100.0, 500.0, 100.0);
         let mut alternative = candidate("FERRITE-SYNRM", 100.0, 500.0, 0.0);
         for flow in &mut alternative.material_flows {
