@@ -12,7 +12,9 @@ use super::claim_obligation_profile_v0_1::{
     RegisteredClaimRequirementProfileV0_1,
 };
 use super::claim_specification_v0_1::{ClaimSpecificationDispositionV0_1, ClaimSpecificationV0_1};
-use super::decision_context_v0_1::DecisionContextV0_1;
+use super::decision_context_v0_1::{
+    compute_required_evidence_manifest_sha256, DecisionContextV0_1,
+};
 use super::source_query_semantic_coverage_v0_1::{
     catalogue_commitment_sha256, required_relation_manifest_sha256, RequiredRelationManifest,
     RequiredRelationObligation, SourceCatalogue, VerificationStatus,
@@ -269,6 +271,20 @@ pub fn compile(input: &Input<'_>) -> Assessment {
                 String::new(), String::new(), String::new());
         }
     };
+    let required_evidence_manifest_sha = match compute_required_evidence_manifest_sha256(
+        &input.claim_specification.required_evidence_classes,
+    ) {
+        Ok(value) => value,
+        Err(_) => {
+            reasons.insert("RELATION_COMPILER_REQUIRED_EVIDENCE_MANIFEST_INVALID".to_owned());
+            String::new()
+        }
+    };
+    if required_evidence_manifest_sha.is_empty()
+        || context.required_evidence_manifest_sha256 != required_evidence_manifest_sha
+    {
+        reasons.insert("RELATION_COMPILER_REQUIRED_EVIDENCE_MANIFEST_MISMATCH".to_owned());
+    }
     if context.claim_id != input.claim_specification.claim_id
         || context.subject_ref != input.claim_specification.subject_ref
         || context.configuration_ref != input.claim_specification.configuration_ref
