@@ -70,7 +70,8 @@ pub struct OwnerReceipt {
 pub struct Reconciliation {
     pub status:ReceiptStatus, pub observer_namespace:String, pub source_system_ref:String, pub snapshot_ref:String,
     pub query_commitment_sha256:String, pub projection_profile_sha256:String, pub exclusion_policy_sha256:String,
-    pub page_manifest_sha256:String, pub inventory_manifest_sha256:String, pub matched_count:u64, pub owner_only_count:u64,
+    pub page_manifest_sha256:String, pub inventory_manifest_sha256:String, pub exclusion_manifest_sha256:String,
+    pub matched_count:u64, pub owner_only_count:u64,
     pub observer_only_count:u64, pub receiver_first_seen_at_unix_ms:u64, pub receipt_sha256:String,
 }
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -223,7 +224,8 @@ pub fn evaluate(i:&Input)->Assessment{
   if x.observer_namespace==s.owner_namespace||x.source_system_ref!=s.source_system_ref||x.snapshot_ref!=p.snapshot_ref||
    x.query_commitment_sha256!=s.query_commitment_sha256||x.projection_profile_sha256!=s.projection_profile_sha256||
    x.exclusion_policy_sha256!=s.exclusion_policy_sha256||x.page_manifest_sha256!=r.page_manifest_sha256||
-   x.inventory_manifest_sha256!=out.inventory_manifest_sha256||x.matched_count!=p.records.len() as u64||
+   x.inventory_manifest_sha256!=out.inventory_manifest_sha256||x.exclusion_manifest_sha256!=out.exclusion_manifest_sha256||
+   x.matched_count!=p.records.len() as u64||
    x.owner_only_count!=0||x.observer_only_count!=0||!sha(&x.receipt_sha256){
    bad=true;reasons.insert("RECONCILIATION_MISMATCH".into());}
   if x.receiver_first_seen_at_unix_ms>s.as_known_at_unix_ms{unknown=true;reasons.insert("RECONCILIATION_NOT_KNOWN_AT_CUTOFF".into());}
@@ -272,6 +274,7 @@ mod tests{
    source_system_ref:s.source_system_ref,snapshot_ref:"snapshot:ledger".into(),query_commitment_sha256:s.query_commitment_sha256.clone(),
    projection_profile_sha256:s.projection_profile_sha256.clone(),exclusion_policy_sha256:s.exclusion_policy_sha256.clone(),
    page_manifest_sha256:i.owner_receipt.page_manifest_sha256.clone(),inventory_manifest_sha256:i.owner_receipt.inventory_manifest_sha256.clone(),
+   exclusion_manifest_sha256:i.owner_receipt.exclusion_manifest_sha256.clone(),
    matched_count:2,owner_only_count:0,observer_only_count:0,receiver_first_seen_at_unix_ms:496,receipt_sha256:"9".repeat(64)});i
  }
  #[test]fn binds_declared_query_only_and_never_escalates_authority(){let x=evaluate(&sample());assert_eq!(x.disposition,Disposition::BoundForDeclaredQuery);
@@ -289,6 +292,10 @@ mod tests{
  #[test]fn late_receipt_cannot_backfill_history(){let mut x=sample();x.owner_receipt.receiver_first_seen_at_unix_ms=501;assert_eq!(evaluate(&x).disposition,Disposition::Unverified);}
  #[test]fn mutation_without_new_owner_commitment_is_rejected(){let mut x=sample();x.snapshot.records[0].record_sha256="8".repeat(64);assert_eq!(evaluate(&x).disposition,Disposition::Rejected);}
  #[test]fn independent_reconciliation_detects_omission(){let mut x=sample();x.snapshot.records.pop();x.reconciliation.as_mut().unwrap().matched_count=1;assert_eq!(evaluate(&x).disposition,Disposition::Rejected);}
+ #[test]fn observer_exclusion_manifest_must_match_owner_exclusion_manifest(){
+  let mut x=sample();x.reconciliation.as_mut().unwrap().exclusion_manifest_sha256="0".repeat(64);
+  assert_eq!(evaluate(&x).disposition,Disposition::Rejected);
+ }
  #[test]fn required_reconciliation_cannot_be_skipped(){let mut x=sample();x.reconciliation=None;assert_eq!(evaluate(&x).disposition,Disposition::Incomplete);}
  #[test]fn order_does_not_change_inventory_commitments(){let mut x=sample();let a=evaluate(&x);x.snapshot.records.reverse();x.snapshot.exclusions.reverse();let b=evaluate(&x);
   assert_eq!(a.inventory_manifest_sha256,b.inventory_manifest_sha256);assert_eq!(a.inventory_root_sha256,b.inventory_root_sha256);assert_eq!(a.exclusion_manifest_sha256,b.exclusion_manifest_sha256);}
