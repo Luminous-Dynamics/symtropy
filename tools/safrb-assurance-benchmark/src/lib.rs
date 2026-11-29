@@ -704,6 +704,24 @@ pub fn validate_run_receipt(
             if !manifest.assurance_arms.iter().any(|arm| arm.id == id) {
                 issue(&mut issues, "unknown_assurance_arm", "arm_id");
             }
+            if id == AssuranceArmId::F7
+                && receipt.costs.evidence_acquisition_elapsed_ms.is_none()
+            {
+                issue(
+                    &mut issues,
+                    "f7_requires_measured_acquisition_elapsed",
+                    "costs.evidence_acquisition_elapsed_ms",
+                );
+            }
+            if id != AssuranceArmId::F7
+                && receipt.costs.evidence_acquisition_elapsed_ms.is_some()
+            {
+                issue(
+                    &mut issues,
+                    "acquisition_cost_outside_f7",
+                    "costs.evidence_acquisition_elapsed_ms",
+                );
+            }
         }
         BenchmarkAxis::Recourse => {
             let Some(id) = receipt.arm_id.recourse() else {
@@ -716,6 +734,24 @@ pub fn validate_run_receipt(
                     issue(&mut issues, "recourse_arm_not_admissible", "arm_id");
                 }
                 Some(_) => {}
+            }
+            if id == RecourseArmId::R5
+                && receipt.costs.evidence_acquisition_elapsed_ms.is_none()
+            {
+                issue(
+                    &mut issues,
+                    "r5_requires_measured_acquisition_elapsed",
+                    "costs.evidence_acquisition_elapsed_ms",
+                );
+            }
+            if id != RecourseArmId::R5
+                && receipt.costs.evidence_acquisition_elapsed_ms.is_some()
+            {
+                issue(
+                    &mut issues,
+                    "acquisition_cost_outside_r5",
+                    "costs.evidence_acquisition_elapsed_ms",
+                );
             }
         }
     }
@@ -1166,7 +1202,10 @@ mod tests {
             initial_candidate_output_sha256: digest('f'),
             final_candidate_output_sha256: None,
             disposition: EpisodeDisposition::Completed,
-            costs: RunCostMeasurements::default(),
+            costs: RunCostMeasurements {
+                evidence_acquisition_elapsed_ms: (id == RecourseArmId::R5).then_some(0),
+                ..RunCostMeasurements::default()
+            },
             verifier_receipt_sha256: None,
             adjudication_receipt_sha256: None,
         })
@@ -1267,6 +1306,32 @@ mod tests {
             .status = RecourseArmStatus::Executable;
         let issues = validate_cohort_manifest(&manifest).unwrap_err();
         assert!(issues.iter().any(|item| item.code == "r3_requires_independent_cut_checker"));
+    }
+
+    #[test]
+    fn evsi_arms_require_measured_acquisition_latency_even_when_zero() {
+        let manifest = valid_manifest();
+        let mut f7 = assurance_receipts(&manifest, "root-positive-001", &digest('f'))
+            .into_iter()
+            .find(|receipt| receipt.arm_id == BenchmarkArmId::F7)
+            .unwrap();
+        assert_eq!(f7.costs.evidence_acquisition_elapsed_ms, Some(0));
+        validate_run_receipt(&manifest, &f7).unwrap();
+
+        f7.costs.evidence_acquisition_elapsed_ms = None;
+        let issues = validate_run_receipt(&manifest, &f7).unwrap_err();
+        assert!(issues.iter().any(|item| item.code == "f7_requires_measured_acquisition_elapsed"));
+
+        let mut r5 = recourse_receipts(&manifest, "root-positive-001", "root-positive-001")
+            .into_iter()
+            .find(|receipt| receipt.arm_id == BenchmarkArmId::R5)
+            .unwrap();
+        assert_eq!(r5.costs.evidence_acquisition_elapsed_ms, Some(0));
+        validate_run_receipt(&manifest, &r5).unwrap();
+
+        r5.costs.evidence_acquisition_elapsed_ms = None;
+        let issues = validate_run_receipt(&manifest, &r5).unwrap_err();
+        assert!(issues.iter().any(|item| item.code == "r5_requires_measured_acquisition_elapsed"));
     }
 
     #[test]
