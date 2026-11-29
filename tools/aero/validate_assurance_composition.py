@@ -364,6 +364,18 @@ def main() -> int:
     if action_result[3][0]["disposition"] != "REJECTED" or action_result[2] != state_sha:
         raise SystemExit("FAIL: state-mutating action recommendation was not isolated/rejected")
 
+    denied_action = copy.deepcopy(permitted_action)
+    denied_action["acquisition_recommendations"][0]["permission"] = "NOT_PERMITTED"
+    action_result = evaluate(denied_action)
+    if action_result[3][0]["disposition"] != "NOT_PERMITTED" or action_result[2] != state_sha:
+        raise SystemExit("FAIL: denied evidence action was not preserved as not permitted")
+
+    unknown_action = copy.deepcopy(permitted_action)
+    unknown_action["acquisition_recommendations"][0]["permission"] = "UNKNOWN"
+    action_result = evaluate(unknown_action)
+    if action_result[3][0]["disposition"] != "UNVERIFIED" or action_result[2] != state_sha:
+        raise SystemExit("FAIL: unknown evidence action permission was promoted")
+
     physical_action = copy.deepcopy(permitted_action)
     physical_action["acquisition_recommendations"][0]["kind"] = "PHYSICAL_WORK"
     physical_action["acquisition_recommendations"][0]["physical_work_authorized"] = True
