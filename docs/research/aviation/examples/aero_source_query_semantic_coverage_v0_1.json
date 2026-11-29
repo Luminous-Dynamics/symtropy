@@ -7,7 +7,8 @@
     "window_start_unix_ms": 100,
     "window_end_unix_ms": 150,
     "as_known_at_unix_ms": 100,
-    "source_system_ref": "system:materials"
+    "source_system_ref": "system:materials",
+    "decision_context_sha256": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"
   },
   "catalogue": {
     "catalogue_ref": "catalogue:materials",
@@ -76,7 +77,10 @@
         "relation_family_ref": "relation:assembly",
         "mandatory": true,
         "required_projection_field_refs": [],
-        "allowed_exclusion_rule_refs": []
+        "allowed_exclusion_rule_refs": [],
+        "obligation_kind": "CLAIM_IDENTITY",
+        "hard_gate": true,
+        "requirement_source_ref": "claim-spec:/claim_id+subject_ref+configuration_ref"
       },
       {
         "obligation_id": "obligation:material-lot",
@@ -85,10 +89,14 @@
         "required_projection_field_refs": [
           "field:lot:grade"
         ],
-        "allowed_exclusion_rule_refs": []
+        "allowed_exclusion_rule_refs": [],
+        "obligation_kind": "EVIDENCE_INTEGRITY",
+        "hard_gate": true,
+        "requirement_source_ref": "claim-spec:/required_evidence_classes/structural-test"
       }
     ],
-    "manifest_sha256": "87a96c74f10985e6de68ace223395e1de6e8a7695d97444615c25c46f3c482c6"
+    "manifest_sha256": "da2efcdd1b700bc0975cc7ae37fa1f069ecb3d5b267f67b312212ef49435c676",
+    "decision_context_sha256": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"
   },
   "owner_query": {
     "path_ref": "path:owner",

@@ -70,7 +70,8 @@
         "window_start_unix_ms",
         "window_end_unix_ms",
         "as_known_at_unix_ms",
-        "source_system_ref"
+        "source_system_ref",
+        "decision_context_sha256"
       ],
       "properties": {
         "claim_id": {
@@ -96,6 +97,9 @@
         },
         "source_system_ref": {
           "$ref": "#/$defs/id"
+        },
+        "decision_context_sha256": {
+          "$ref": "#/$defs/sha"
         }
       }
     },
@@ -216,7 +220,10 @@
         "relation_family_ref",
         "mandatory",
         "required_projection_field_refs",
-        "allowed_exclusion_rule_refs"
+        "allowed_exclusion_rule_refs",
+        "obligation_kind",
+        "hard_gate",
+        "requirement_source_ref"
       ],
       "properties": {
         "obligation_id": {
@@ -241,6 +248,26 @@
             "$ref": "#/$defs/id"
           },
           "uniqueItems": true
+        },
+        "obligation_kind": {
+          "enum": [
+            "CLAIM_IDENTITY",
+            "EVIDENCE_INTEGRITY",
+            "PRODUCER_AUTHORITY",
+            "SEMANTIC_VALIDITY",
+            "MODEL_APPLICABILITY",
+            "MODEL_CREDIBILITY",
+            "TEMPORAL_KNOWLEDGE",
+            "DEPENDENCY_OBSERVATION",
+            "DEFEATER_RESOLUTION",
+            "INDEPENDENT_REPLAY"
+          ]
+        },
+        "hard_gate": {
+          "type": "boolean"
+        },
+        "requirement_source_ref": {
+          "$ref": "#/$defs/id"
         }
       }
     },
@@ -263,7 +290,8 @@
         "authority_effective_from_unix_ms",
         "authority_effective_until_unix_ms",
         "obligations",
-        "manifest_sha256"
+        "manifest_sha256",
+        "decision_context_sha256"
       ],
       "properties": {
         "manifest_ref": {
@@ -321,6 +349,9 @@
           }
         },
         "manifest_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "decision_context_sha256": {
           "$ref": "#/$defs/sha"
         }
       }
