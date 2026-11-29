@@ -37,6 +37,76 @@ fn edge_digest(edge: &DependencyEdge) -> String {
     format!("{:x}", hasher.finalize())
 }
 
+fn hash_field(hasher: &mut Sha256, value: &str) {
+    hasher.update((value.len() as u64).to_be_bytes());
+    hasher.update(value.as_bytes());
+}
+
+fn sorted_edges(edges: &[DependencyEdge]) -> Vec<&DependencyEdge> {
+    let mut sorted = edges.iter().collect::<Vec<_>>();
+    sorted.sort_by(|left, right| {
+        (&left.from_node_id, &left.to_node_id)
+            .cmp(&(&right.from_node_id, &right.to_node_id))
+    });
+    sorted
+}
+
+fn edge_set_digest(domain: &[u8], scope_sha256: &str, edges: &[DependencyEdge]) -> String {
+    let mut hasher = Sha256::new();
+    hasher.update(domain);
+    hash_field(&mut hasher, scope_sha256);
+    let sorted = sorted_edges(edges);
+    hasher.update((sorted.len() as u64).to_be_bytes());
+    for edge in sorted {
+        hash_field(&mut hasher, &edge.from_node_id);
+        hash_field(&mut hasher, &edge.to_node_id);
+    }
+    format!("{:x}", hasher.finalize())
+}
+
+fn composed_graph_digest(case: &AdequacyCase) -> String {
+    let mut hasher = Sha256::new();
+    hasher.update(b"LUMINOUS-DEPENDENCY-ADEQUACY-COMPOSED-GRAPH-V1\0");
+    hash_field(&mut hasher, &case.graph_scope_sha256);
+    let mut nodes = case.nodes.iter().collect::<Vec<_>>();
+    nodes.sort_by(|left, right| left.node_id.cmp(&right.node_id));
+    hasher.update((nodes.len() as u64).to_be_bytes());
+    for node in nodes {
+        hash_field(&mut hasher, &node.node_id);
+        hash_field(&mut hasher, &node.node_kind);
+        hash_field(&mut hasher, &node.subject_id);
+        hash_field(&mut hasher, &node.scope_sha256);
+    }
+    let edges = sorted_edges(&case.composed_edges);
+    hasher.update((edges.len() as u64).to_be_bytes());
+    for edge in edges {
+        hash_field(&mut hasher, &edge.from_node_id);
+        hash_field(&mut hasher, &edge.to_node_id);
+    }
+    format!("{:x}", hasher.finalize())
+}
+
+fn independent_grammar_digest(case: &AdequacyCase) -> String {
+    let mut hasher = Sha256::new();
+    hasher.update(b"LUMINOUS-DEPENDENCY-ADEQUACY-INDEPENDENT-GRAMMAR-V1\0");
+    hash_field(&mut hasher, &case.graph_scope_sha256);
+    let mut requirements = case.independent_requirements.iter().collect::<Vec<_>>();
+    requirements.sort_by(|left, right| left.requirement_id.cmp(&right.requirement_id));
+    hasher.update((requirements.len() as u64).to_be_bytes());
+    for requirement in requirements {
+        hash_field(&mut hasher, &requirement.requirement_id);
+        hash_field(&mut hasher, &requirement.rule_id);
+        hash_field(&mut hasher, &requirement.producer_kind);
+        hash_field(&mut hasher, &requirement.producer_subject_id);
+        hash_field(&mut hasher, &requirement.producer_scope_sha256);
+        hash_field(&mut hasher, &requirement.consumer_kind);
+        hash_field(&mut hasher, &requirement.consumer_subject_id);
+        hash_field(&mut hasher, &requirement.consumer_scope_sha256);
+    }
+    format!("{:x}", hasher.finalize())
+}
+
+
 #[derive(Debug, Clone, Copy, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord)]
 #[serde(rename_all = "snake_case")]
 pub enum AdequacyStatus {
@@ -318,6 +388,29 @@ fn evaluate_case(case: &AdequacyCase) -> CaseResult {
         Ok(edges) => edges,
         Err(detail) => return invalid_case(case, &detail),
     };
+
+    if edge_set_digest(
+        b"LUMINOUS-DEPENDENCY-ADEQUACY-PRODUCER-EDGES-V1\\0",
+        &case.graph_scope_sha256,
+        &case.producer_manifest_edges,
+    ) != case.producer_manifest_sha256
+    {
+        return invalid_case(case, "producer edge-manifest digest mismatch");
+    }
+    if edge_set_digest(
+        b"LUMINOUS-DEPENDENCY-ADEQUACY-CONSUMER-EDGES-V1\\0",
+        &case.graph_scope_sha256,
+        &case.consumer_manifest_edges,
+    ) != case.consumer_manifest_sha256
+    {
+        return invalid_case(case, "consumer edge-manifest digest mismatch");
+    }
+    if composed_graph_digest(case) != case.composed_graph_sha256 {
+        return invalid_case(case, "composed graph content digest mismatch");
+    }
+    if independent_grammar_digest(case) != case.independent_grammar_sha256 {
+        return invalid_case(case, "independent grammar content digest mismatch");
+    }
 
     let mut requirement_ids = BTreeSet::new();
     let mut required_edges = BTreeSet::new();
