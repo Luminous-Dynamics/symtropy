@@ -1,0 +1,187 @@
+{
+  "schema_version": "safrb-assurance-cohort-v0.1",
+  "cohort_id": "safrb-mobility-tiny-cohort-v0.1",
+  "preregistration_ref": "Luminous-Dynamics/symtropy#7830",
+  "source_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "dataset_manifest_sha256": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+  "case_manifest_sha256": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+  "scenario_manifest_sha256": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+  "physical_model_manifest_sha256": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+  "policy_manifest_sha256": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+  "evidence_snapshot_sha256": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+  "authority_checkpoint_sha256": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+  "optimizer_build_sha256": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+  "optimizer_config_sha256": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+  "verifier_build_sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "verifier_profile_sha256": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "hardware_profile_sha256": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "adjudicator_profile_sha256": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "sealed_holdout_commitment_sha256": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "budgets": {
+    "decision_deadline_utc": "2026-11-29T12:00:00Z",
+    "wall_clock_budget_ms": 60000,
+    "compute_budget_milli_core_seconds": 120000
+  },
+  "replicate_seeds": [
+    42
+  ],
+  "independent_root_cases": [
+    {
+      "case_id": "root-positive-001",
+      "root_cause_family": "positive-service",
+      "role": "positive_control",
+      "independence_basis_sha256": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "adjudication_truth_commitment_sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "case_id": "root-negative-001",
+      "root_cause_family": "capacity-shortfall",
+      "role": "hard_negative",
+      "independence_basis_sha256": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "adjudication_truth_commitment_sha256": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    {
+      "case_id": "root-holdout-001",
+      "root_cause_family": "held-out-authority-conflict",
+      "role": "holdout",
+      "independence_basis_sha256": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "adjudication_truth_commitment_sha256": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+  ],
+  "derived_mutations": [
+    {
+      "case_id": "mutation-positive-001",
+      "parent_root_case_id": "root-positive-001",
+      "mutation_family": "irrelevant-field-order",
+      "fixture_sha256": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+    }
+  ],
+  "assurance_arms": [
+    {
+      "id": "f0",
+      "enabled_layers": [
+        "optimizer_output"
+      ]
+    },
+    {
+      "id": "f1",
+      "enabled_layers": [
+        "optimizer_output",
+        "typed_model_validation"
+      ]
+    },
+    {
+      "id": "f2",
+      "enabled_layers": [
+        "optimizer_output",
+        "typed_model_validation",
+        "physical_capacity_and_service_floors"
+      ]
+    },
+    {
+      "id": "f3",
+      "enabled_layers": [
+        "optimizer_output",
+        "typed_model_validation",
+        "physical_capacity_and_service_floors",
+        "actor_knowledge_and_non_anticipativity"
+      ]
+    },
+    {
+      "id": "f4",
+      "enabled_layers": [
+        "optimizer_output",
+        "typed_model_validation",
+        "physical_capacity_and_service_floors",
+        "actor_knowledge_and_non_anticipativity",
+        "evidence_provenance_freshness_and_revocation"
+      ]
+    },
+    {
+      "id": "f5",
+      "enabled_layers": [
+        "optimizer_output",
+        "typed_model_validation",
+        "physical_capacity_and_service_floors",
+        "actor_knowledge_and_non_anticipativity",
+        "evidence_provenance_freshness_and_revocation",
+        "current_authority_and_issuer_checkpoint"
+      ]
+    },
+    {
+      "id": "f6",
+      "enabled_layers": [
+        "optimizer_output",
+        "typed_model_validation",
+        "physical_capacity_and_service_floors",
+        "actor_knowledge_and_non_anticipativity",
+        "evidence_provenance_freshness_and_revocation",
+        "current_authority_and_issuer_checkpoint",
+        "independent_end_to_end_reconstruction"
+      ]
+    },
+    {
+      "id": "f7",
+      "enabled_layers": [
+        "optimizer_output",
+        "typed_model_validation",
+        "physical_capacity_and_service_floors",
+        "actor_knowledge_and_non_anticipativity",
+        "evidence_provenance_freshness_and_revocation",
+        "current_authority_and_issuer_checkpoint",
+        "independent_end_to_end_reconstruction",
+        "evsi_evidence_acquisition"
+      ]
+    }
+  ],
+  "recourse_arms": [
+    {
+      "id": "r0",
+      "status": "executable",
+      "no_good_contract_sha256": null,
+      "generalized_cut_checker_sha256": null,
+      "incumbent_contract_sha256": null,
+      "evsi_profile_sha256": null
+    },
+    {
+      "id": "r1",
+      "status": "executable",
+      "no_good_contract_sha256": null,
+      "generalized_cut_checker_sha256": null,
+      "incumbent_contract_sha256": null,
+      "evsi_profile_sha256": null
+    },
+    {
+      "id": "r2",
+      "status": "executable",
+      "no_good_contract_sha256": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "generalized_cut_checker_sha256": null,
+      "incumbent_contract_sha256": null,
+      "evsi_profile_sha256": null
+    },
+    {
+      "id": "r3",
+      "status": "not_admissible",
+      "no_good_contract_sha256": null,
+      "generalized_cut_checker_sha256": null,
+      "incumbent_contract_sha256": null,
+      "evsi_profile_sha256": null
+    },
+    {
+      "id": "r4",
+      "status": "executable",
+      "no_good_contract_sha256": null,
+      "generalized_cut_checker_sha256": null,
+      "incumbent_contract_sha256": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+      "evsi_profile_sha256": null
+    },
+    {
+      "id": "r5",
+      "status": "executable",
+      "no_good_contract_sha256": null,
+      "generalized_cut_checker_sha256": null,
+      "incumbent_contract_sha256": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+      "evsi_profile_sha256": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+    }
+  ]
+}
