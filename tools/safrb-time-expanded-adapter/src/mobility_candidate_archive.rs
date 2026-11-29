@@ -1147,6 +1147,132 @@ mod tests {
     }
 
     #[test]
+    fn exact_no_good_set_is_idempotent_and_never_excludes_neighboring_plans() {
+        let (instance, report) = forged_service_floor_miss_report();
+        let MobilityCandidateEvaluation::Rejected { counterexample } =
+            evaluate_mobility_candidate(&instance, &report)
+        else {
+            panic!("expected a supported replayable service-floor counterexample");
+        };
+
+        let mut set = MobilityExactNoGoodSet::new(&instance).unwrap();
+        let first = set.admit(&instance, &report, &counterexample).unwrap();
+        let duplicate = set.admit(&instance, &report, &counterexample).unwrap();
+        assert_eq!(first, duplicate);
+        assert_eq!(set.len(), 1);
+        assert!(
+            set.contains_exact_plan(&instance, &report.plan_sha256.clone().unwrap())
+                .unwrap()
+        );
+
+        let mut other_plan = report.plan.as_ref().unwrap().clone();
+        other_plan.decisions[0].action = MobilityAction::Move {
+            arc_id: "arc-a-b".to_string(),
+        };
+        let other_digest = mobility_plan_digest(&other_plan).unwrap();
+        assert!(!set.contains_exact_plan(&instance, &other_digest).unwrap());
+
+        set.verify(
+            &instance,
+            &[(report.clone(), counterexample.clone())],
+        )
+        .unwrap();
+    }
+
+    #[test]
+    fn conflicting_report_receipt_for_same_plan_is_not_admitted() {
+        let (instance, report) = forged_service_floor_miss_report();
+        let MobilityCandidateEvaluation::Rejected { counterexample } =
+            evaluate_mobility_candidate(&instance, &report)
+        else {
+            panic!("expected a supported service-floor rejection");
+        };
+        let mut set = MobilityExactNoGoodSet::new(&instance).unwrap();
+        set.admit(&instance, &report, &counterexample).unwrap();
+
+        let mut changed_report = report.clone();
+        changed_report.producer_search_steps += 1;
+        let MobilityCandidateEvaluation::Rejected {
+            counterexample: changed_counterexample,
+        } = evaluate_mobility_candidate(&instance, &changed_report)
+        else {
+            panic!("changed report should retain the same supported physical rejection");
+        };
+        assert_eq!(report.plan_sha256, changed_report.plan_sha256);
+        assert_ne!(
+            counterexample.report_sha256,
+            changed_counterexample.report_sha256
+        );
+
+        assert!(
+            set.admit(&instance, &changed_report, &changed_counterexample)
+                .is_err()
+        );
+        assert_eq!(set.len(), 1);
+    }
+
+    #[test]
+    fn no_good_set_rejects_failed_admission_without_mutation() {
+        let (instance, report) = forged_service_floor_miss_report();
+        let MobilityCandidateEvaluation::Rejected { mut counterexample } =
+            evaluate_mobility_candidate(&instance, &report)
+        else {
+            panic!("expected a supported service-floor rejection");
+        };
+        let mut set = MobilityExactNoGoodSet::new(&instance).unwrap();
+        counterexample.observed_units = 1;
+
+        assert!(set.admit(&instance, &report, &counterexample).is_err());
+        assert!(set.is_empty());
+    }
+
+    #[test]
+    fn no_good_set_is_stale_for_a_changed_physical_model() {
+        let (instance, report) = forged_service_floor_miss_report();
+        let MobilityCandidateEvaluation::Rejected { counterexample } =
+            evaluate_mobility_candidate(&instance, &report)
+        else {
+            panic!("expected a supported service-floor rejection");
+        };
+        let mut set = MobilityExactNoGoodSet::new(&instance).unwrap();
+        set.admit(&instance, &report, &counterexample).unwrap();
+
+        let mut changed = instance.clone();
+        changed.case_id = "changed-model-snapshot".to_string();
+        assert!(set.contains_exact_plan(&changed, &report.plan_sha256.unwrap()).is_err());
+        assert_eq!(set.len(), 1);
+    }
+
+    #[test]
+    fn serialized_no_good_set_requires_offline_replay_and_detects_tampering() {
+        let (instance, report) = forged_service_floor_miss_report();
+        let MobilityCandidateEvaluation::Rejected { counterexample } =
+            evaluate_mobility_candidate(&instance, &report)
+        else {
+            panic!("expected a supported service-floor rejection");
+        };
+        let mut set = MobilityExactNoGoodSet::new(&instance).unwrap();
+        set.admit(&instance, &report, &counterexample).unwrap();
+
+        let bytes = serde_json::to_vec(&set).unwrap();
+        let restored: MobilityExactNoGoodSet = serde_json::from_slice(&bytes).unwrap();
+        restored
+            .verify(
+                &instance,
+                &[(report.clone(), counterexample.clone())],
+            )
+            .unwrap();
+
+        let mut tampered = restored.clone();
+        tampered.entries[0].counterexample_sha256 = "sha256:forged".to_string();
+        assert!(
+            tampered
+                .verify(&instance, &[(report, counterexample)])
+                .is_err()
+        );
+    }
+
+    #[test]
     fn generic_digest_failure_remains_indeterminate_and_never_becomes_a_no_good() {
         let instance = service_floor_miss_instance();
         let mut report = solve_mobility_policy(&instance).unwrap();
@@ -1188,6 +1314,22 @@ mod tests {
             MobilityCandidateEvaluation::Unsupported {
                 reason: MobilityEvaluationUnsupportedReason::UnsupportedCandidateProfile,
             }
+        );
+    }
+
+    #[test]
+    fn portable_no_good_set_schema_is_strict_and_versioned() {
+        let schema: serde_json::Value = serde_json::from_str(include_str!(
+            "../schemas/mobility-exact-no-good-set-v0.1.schema.json"
+        ))
+        .unwrap();
+        assert_eq!(
+            schema["properties"]["schema_version"]["const"],
+            MOBILITY_EXACT_NO_GOOD_SET_SCHEMA
+        );
+        assert_eq!(
+            schema["additionalProperties"],
+            serde_json::Value::Bool(false)
         );
     }
 
