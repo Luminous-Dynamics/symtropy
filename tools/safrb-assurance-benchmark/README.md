@@ -112,3 +112,8 @@ A successful manifest validation proves only that the declared experiment is int
 
 
 EVSI arms require a measured evidence-acquisition elapsed value, including an explicit measured zero when no acquisition was needed. A null/absent acquisition duration is not accepted for F7 or R5. Other arms cannot silently attach acquisition latency and make it appear that acquisition occurred outside the EVSI treatment.
+
+
+## Frozen tiny cohort fixture
+
+The first machine-readable example is `fixtures/tiny-cohort-v0.1.json`. It includes positive and hard-negative controls, a sealed holdout root, a derived mutation, one fixed replicate seed, the complete F0–F7 ladder, and R0–R5 with R3 explicitly not admissible. A Rust test deserializes the fixture through the strict type, validates it, and checks the independent-root, family, mutation and replicate denominators. The fixture is a structural known-answer example, not a measured benchmark result.
