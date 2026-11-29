@@ -1682,6 +1682,31 @@ mod tests {
     }
 
     #[test]
+    fn portable_participant_view_schema_is_strict_and_blinded() {
+        let schema: serde_json::Value = serde_json::from_str(include_str!(
+            "../schemas/participant-cohort-view-v0.1.schema.json"
+        ))
+        .unwrap();
+        assert_eq!(
+            schema["properties"]["schema_version"]["const"],
+            PARTICIPANT_VIEW_SCHEMA
+        );
+        assert_eq!(
+            schema["additionalProperties"],
+            serde_json::Value::Bool(false)
+        );
+        for forbidden in [
+            "independent_root_cases",
+            "root_cause_family",
+            "adjudication_truth_commitment_sha256",
+            "sealed_holdout_commitment_sha256",
+            "parent_root_case_id",
+        ] {
+            assert!(schema["properties"].get(forbidden).is_none());
+        }
+    }
+
+    #[test]
     fn portable_cohort_and_run_receipt_schemas_are_strict_and_versioned() {
         let cohort_schema: serde_json::Value = serde_json::from_str(include_str!(
             "../schemas/assurance-cohort-v0.1.schema.json"
