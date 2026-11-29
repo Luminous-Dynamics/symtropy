@@ -1,6 +1,6 @@
 # AERO Source Query Semantic Coverage v0.1 — Research Contract
 
-**Status:** proposed research contract. This document is not an implemented verifier, a certification method, or evidence that any source query is complete.
+**Status:** v0.1 executable typed-IR prototype added on this branch. The verifier does not parse arbitrary SQL, execute a vendor query, certify the source catalogue, authenticate signatures or prove source/physical-world completeness. Exact-head CI and independent engineering review remain pending.
 
 ## 1. Problem statement
 
@@ -97,7 +97,26 @@ A second process is not independent merely because its namespace differs. Indepe
 
 For high-risk obligations, require multiple distinct observations or an alternative authoritative source, not two replicas of the same ingestion pipeline.
 
-## 7. Bounded dispositions
+## 7. Executable v0.1 prototype
+
+The branch now contains `source_query_semantic_coverage_v0_1.rs`, a typed, deterministic verifier for a normalized relational-query IR. It evaluates:
+- presence of every mandatory relation family derived from the obligation manifest;
+- source-object and source-system identity against a versioned relation catalogue;
+- required projection fields;
+- exact subject and configuration scope predicates;
+- half-open temporal overlap predicates for the claim window;
+- parent/child join keys and row-preserving relation semantics;
+- unreviewed row filters and policy-approved exclusions;
+- owner and observer execution provenance, historical first-seen time and authority effectivity;
+- distinct adapter/compiler builds, execution domains, control planes, ETL paths, views, replicas and access policies, plus undeclared shared lineage dependencies.
+
+The semantic digest normalizes set-like scan, projection, predicate, join and obligation ordering. The query paths may use different implementations while independently satisfying the same claim-derived relation obligations. The verifier intentionally does not require their implementation digests to match; it requires their trusted execution paths to be distinct under the registered independence policy.
+
+The branch also contains a Draft 2020-12 schema, a two-relation synthetic fixture and a CI-only Python oracle. The authored Rust tests cover full coverage, omitted relation, row-dropping inner join, missing projection, unreviewed filter, shared compiler/ETL, late observer knowledge and owner/observer semantic divergence. The Python oracle adds source/catalogue/manifest/query commitment checks, corresponding mutation controls and set-order permutation.
+
+**Important trust boundary:** the verifier consumes an upstream-verified claim-obligation manifest, source catalogue and execution receipts. It verifies that the typed IR expresses the required relations; it does not prove that a SQL parser/compiler faithfully translated production SQL into that IR. A later database adapter must carry authenticated parser/compiler build provenance and test the translation against source-system fixtures. The typed IR is a portable contract, not a universal query engine.
+
+## 8. Bounded dispositions
 
 Use separate, non-compensatory states for query semantics and execution closure:
 
@@ -118,7 +137,7 @@ The positive statement remains bounded:
 
 It is not a claim about all real-world dependencies or physical truth.
 
-## 8. Verification and benchmark protocol
+## 9. Verification and benchmark protocol
 
 ### Frozen challenge families
 
@@ -159,7 +178,7 @@ It is not a claim about all real-world dependencies or physical truth.
 
 The primary hard gate is zero false positive `SEMANTICALLY_COVERED` dispositions in the adjudicated challenge corpus. Report false negatives and abstentions separately; do not optimize coverage recall by relaxing the authority or evidence rules.
 
-## 9. Architecture integration
+## 10. Architecture integration
 
 The dependency order should be:
 
@@ -173,7 +192,7 @@ The dependency order should be:
 
 This contract should remain separate from AERO source-universe v0.1. A later versioned adapter may compose the two, after parity tests establish that each layer preserves its own scope and limitations.
 
-## 10. Implementation order
+## 11. Implementation order
 
 1. Define a typed relation-obligation IR from the claim specification profile.
 2. Build a minimal source catalogue fixture with three relation families and temporal/configuration constraints.
