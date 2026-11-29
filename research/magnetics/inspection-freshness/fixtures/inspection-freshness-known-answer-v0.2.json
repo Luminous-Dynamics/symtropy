@@ -24,7 +24,8 @@
         "component_ids": [
           "rotor",
           "magnet"
-        ]
+        ],
+        "disposition": "completed"
       },
       {
         "event_type": "operation_attempt",
@@ -72,7 +73,8 @@
         "component_ids": [
           "rotor",
           "magnet"
-        ]
+        ],
+        "disposition": "completed"
       },
       {
         "event_type": "operation_attempt",
@@ -120,7 +122,8 @@
         "component_ids": [
           "rotor",
           "magnet"
-        ]
+        ],
+        "disposition": "completed"
       },
       {
         "event_type": "operation_attempt",
@@ -159,7 +162,8 @@
         "component_ids": [
           "rotor",
           "magnet"
-        ]
+        ],
+        "disposition": "completed"
       },
       {
         "event_type": "component_outcome",
