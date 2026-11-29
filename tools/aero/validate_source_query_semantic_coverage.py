@@ -338,6 +338,13 @@ def evaluate(source: dict[str, Any]) -> tuple[str, set[str], set[str]]:
     if not valid_sha(manifest["derived_from_obligation_manifest_sha256"]) or not valid_sha(manifest["derivation_profile_sha256"]):
         rejected = True
         reasons.add("OBLIGATION_DERIVATION_COMMITMENT_INVALID")
+    if any(item["mandatory"] != item["hard_gate"] for item in manifest["obligations"]):
+        rejected = True
+        reasons.add("REQUIRED_RELATION_OBLIGATION_HARD_GATE_SEVERITY_MISMATCH")
+    if any(not valid_id(item["obligation_id"]) or not valid_id(item["requirement_source_ref"])
+           or not valid_id(item["relation_family_ref"]) for item in manifest["obligations"]):
+        rejected = True
+        reasons.add("REQUIRED_RELATION_OBLIGATION_PROVENANCE_INVALID")
     if manifest["verification_status"] == "FAILED":
         rejected = True
         reasons.add("REQUIRED_RELATION_MANIFEST_FAILED")
