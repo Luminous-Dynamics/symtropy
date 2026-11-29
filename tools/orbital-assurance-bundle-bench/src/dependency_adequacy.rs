@@ -97,9 +97,9 @@ pub struct AdequacyCase {
     pub composed_edges: Vec<DependencyEdge>,
     pub independent_requirements: Vec<IndependentDependencyRequirement>,
     pub expected_status: AdequacyStatus,
-    pub expected_missing_edge_ids: Vec<String>,
-    pub expected_common_mode_edge_ids: Vec<String>,
-    pub expected_extra_composed_edge_ids: Vec<String>,
+    pub expected_missing_edges: Vec<DependencyEdge>,
+    pub expected_common_mode_edges: Vec<DependencyEdge>,
+    pub expected_extra_composed_edges: Vec<DependencyEdge>,
     pub expected_ambiguous_requirement_ids: Vec<String>,
     pub expected_unavailable_requirement_ids: Vec<String>,
     pub expected_uncovered_required_root_node_ids: Vec<String>,
@@ -407,15 +407,11 @@ fn evaluate_case(case: &AdequacyCase) -> CaseResult {
 
     let mut resolutions = resolutions;
     resolutions.sort_by(|left, right| left.requirement_id.cmp(&right.requirement_id));
-    let expected_missing = case.expected_missing_edge_ids.iter().cloned().collect::<BTreeSet<_>>();
-    let expected_common = case.expected_common_mode_edge_ids.iter().cloned().collect::<BTreeSet<_>>();
+    let expected_missing = case.expected_missing_edges.iter().map(edge_digest).collect::<BTreeSet<_>>();
+    let expected_common = case.expected_common_mode_edges.iter().map(edge_digest).collect::<BTreeSet<_>>();
     let expected_ambiguous = case.expected_ambiguous_requirement_ids.iter().cloned().collect::<BTreeSet<_>>();
     let expected_unavailable = case.expected_unavailable_requirement_ids.iter().cloned().collect::<BTreeSet<_>>();
-    let expected_extra = case
-        .expected_extra_composed_edge_ids
-        .iter()
-        .cloned()
-        .collect::<BTreeSet<_>>();
+    let expected_extra = case.expected_extra_composed_edges.iter().map(edge_digest).collect::<BTreeSet<_>>();
     let expected_uncovered_roots = case
         .expected_uncovered_required_root_node_ids
         .iter()
@@ -583,9 +579,9 @@ mod tests {
                 "mission-1",
             )],
             expected_status: AdequacyStatus::GraphCompleteWithinDeclaredGrammar,
-            expected_missing_edge_ids: Vec::new(),
-            expected_common_mode_edge_ids: Vec::new(),
-            expected_extra_composed_edge_ids: Vec::new(),
+            expected_missing_edges: Vec::new(),
+            expected_common_mode_edges: Vec::new(),
+            expected_extra_composed_edges: Vec::new(),
             expected_ambiguous_requirement_ids: Vec::new(),
             expected_unavailable_requirement_ids: Vec::new(),
             expected_uncovered_required_root_node_ids: Vec::new(),
@@ -661,7 +657,7 @@ mod tests {
         let mut case = base_case("missing-composed");
         case.composed_edges.clear();
         case.expected_status = AdequacyStatus::MissingDependencyEdge;
-        case.expected_missing_edge_ids = vec![edge_digest(&edge("physical-model", "decision"))];
+        case.expected_missing_edges = vec![edge("physical-model", "decision")];
 
         let result = evaluate_case(&case);
         assert_eq!(result.status, AdequacyStatus::MissingDependencyEdge);
@@ -676,8 +672,8 @@ mod tests {
         case.consumer_manifest_edges.clear();
         case.composed_edges.clear();
         case.expected_status = AdequacyStatus::CommonModeDependencyOmission;
-        case.expected_missing_edge_ids = vec![edge_digest(&edge("physical-model", "decision"))];
-        case.expected_common_mode_edge_ids = vec![edge_digest(&edge("physical-model", "decision"))];
+        case.expected_missing_edges = vec![edge("physical-model", "decision")];
+        case.expected_common_mode_edges = vec![edge("physical-model", "decision")];
 
         let result = evaluate_case(&case);
         assert_eq!(result.status, AdequacyStatus::CommonModeDependencyOmission);
@@ -718,8 +714,8 @@ mod tests {
         case.nodes.push(node("irrelevant", "evidence", "other", "a"));
         case.composed_edges.push(edge("irrelevant", "decision"));
         case.expected_status = AdequacyStatus::GraphCompleteWithinDeclaredGrammar;
-        case.expected_extra_composed_edge_ids =
-            vec![edge_digest(&edge("irrelevant", "decision"))];
+        case.expected_extra_composed_edges =
+            vec![edge("irrelevant", "decision")];
         let result = evaluate_case(&case);
         assert_eq!(result.status, AdequacyStatus::GraphCompleteWithinDeclaredGrammar);
         assert_eq!(result.extra_composed_edge_ids.len(), 1);
