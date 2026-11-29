@@ -1,0 +1,265 @@
+{
+  "schema": "AeroAssuranceCompositionV0_1",
+  "scope": {
+    "claim_id": "claim:wing-strength",
+    "subject_ref": "part:wing-panel",
+    "configuration_ref": "configuration:r17",
+    "decision_context_sha256": "fc797caf720193593f386d6825b743fe4c4b38066390bc2714e8b7d1cd120b92",
+    "trust_policy_sha256": "e3dadeea35b09683a3b49c5fcae289109a4035d26d7a6ac276d9f8cdb857f620",
+    "as_known_at_unix_ms": 500
+  },
+  "receipts": [
+    {
+      "component_kind": "CLAIM_OBLIGATION_PROFILE",
+      "proposition_ref": "CLAIM_OBLIGATION_UNIVERSE_DERIVED",
+      "status": "SATISFIED",
+      "receipt_verification_status": "VERIFIED",
+      "claim_id": "claim:wing-strength",
+      "subject_ref": "part:wing-panel",
+      "configuration_ref": "configuration:r17",
+      "decision_context_sha256": "fc797caf720193593f386d6825b743fe4c4b38066390bc2714e8b7d1cd120b92",
+      "trust_policy_sha256": "e3dadeea35b09683a3b49c5fcae289109a4035d26d7a6ac276d9f8cdb857f620",
+      "as_known_at_unix_ms": 500,
+      "authority_namespace": "authority:claim_obligation_profile",
+      "authority_role_ref": "authority-role:assurance-review",
+      "source_namespace": "source:claim_obligation_profile",
+      "receiver_first_seen_at_unix_ms": 490,
+      "authority_effective_from_unix_ms": 400,
+      "authority_effective_until_unix_ms": 600,
+      "component_result_sha256": "3d4f1923232f59507f152f0be487904b11ee88bfdc08c15d02c894ccbcb697c5",
+      "predecessor_commitments": [],
+      "global_dependency_universe_proven": false,
+      "physical_truth_established": false,
+      "engineering_acceptance_granted": false,
+      "physical_work_authorized": false,
+      "receipt_sha256": "69e512694aac8b1054a02af94b333394f1886ed908712846ac7a83d5244f80dc"
+    },
+    {
+      "component_kind": "CLAIM_RELATION_MANIFEST",
+      "proposition_ref": "MANDATORY_OBLIGATIONS_MAPPED_TO_SOURCE_RELATIONS",
+      "status": "SATISFIED",
+      "receipt_verification_status": "VERIFIED",
+      "claim_id": "claim:wing-strength",
+      "subject_ref": "part:wing-panel",
+      "configuration_ref": "configuration:r17",
+      "decision_context_sha256": "fc797caf720193593f386d6825b743fe4c4b38066390bc2714e8b7d1cd120b92",
+      "trust_policy_sha256": "e3dadeea35b09683a3b49c5fcae289109a4035d26d7a6ac276d9f8cdb857f620",
+      "as_known_at_unix_ms": 500,
+      "authority_namespace": "authority:claim_relation_manifest",
+      "authority_role_ref": "authority-role:assurance-review",
+      "source_namespace": "source:claim_relation_manifest",
+      "receiver_first_seen_at_unix_ms": 490,
+      "authority_effective_from_unix_ms": 400,
+      "authority_effective_until_unix_ms": 600,
+      "component_result_sha256": "fb03c20fe96bd5b76e59837a36fdc9fb4cd9bc1d875d0d68caa99fb25c45a693",
+      "predecessor_commitments": [
+        {
+          "component_kind": "CLAIM_OBLIGATION_PROFILE",
+          "component_result_sha256": "3d4f1923232f59507f152f0be487904b11ee88bfdc08c15d02c894ccbcb697c5"
+        }
+      ],
+      "global_dependency_universe_proven": false,
+      "physical_truth_established": false,
+      "engineering_acceptance_granted": false,
+      "physical_work_authorized": false,
+      "receipt_sha256": "6f906e01dfad2d0aef2fcb09223692d7a28c57d88645c4c0a4bce39bbdd5f3ea"
+    },
+    {
+      "component_kind": "QUERY_SEMANTIC_COVERAGE",
+      "proposition_ref": "REQUIRED_RELATIONS_COVERED_BY_QUERY_IR",
+      "status": "SATISFIED",
+      "receipt_verification_status": "VERIFIED",
+      "claim_id": "claim:wing-strength",
+      "subject_ref": "part:wing-panel",
+      "configuration_ref": "configuration:r17",
+      "decision_context_sha256": "fc797caf720193593f386d6825b743fe4c4b38066390bc2714e8b7d1cd120b92",
+      "trust_policy_sha256": "e3dadeea35b09683a3b49c5fcae289109a4035d26d7a6ac276d9f8cdb857f620",
+      "as_known_at_unix_ms": 500,
+      "authority_namespace": "authority:query_semantic_coverage",
+      "authority_role_ref": "authority-role:assurance-review",
+      "source_namespace": "source:query_semantic_coverage",
+      "receiver_first_seen_at_unix_ms": 490,
+      "authority_effective_from_unix_ms": 400,
+      "authority_effective_until_unix_ms": 600,
+      "component_result_sha256": "9808ecf82ca2e7db2cbbb51dc8ed09fb5e428aea27cb94b303be6392e5486439",
+      "predecessor_commitments": [
+        {
+          "component_kind": "CLAIM_RELATION_MANIFEST",
+          "component_result_sha256": "fb03c20fe96bd5b76e59837a36fdc9fb4cd9bc1d875d0d68caa99fb25c45a693"
+        }
+      ],
+      "global_dependency_universe_proven": false,
+      "physical_truth_established": false,
+      "engineering_acceptance_granted": false,
+      "physical_work_authorized": false,
+      "receipt_sha256": "221a0f2071a6a9e382052ece63d41f920fca9107308a20b0e8cba156976e6a00"
+    },
+    {
+      "component_kind": "SOURCE_UNIVERSE_EXECUTION_CLOSURE",
+      "proposition_ref": "DECLARED_QUERY_EXECUTION_CLOSED",
+      "status": "SATISFIED",
+      "receipt_verification_status": "VERIFIED",
+      "claim_id": "claim:wing-strength",
+      "subject_ref": "part:wing-panel",
+      "configuration_ref": "configuration:r17",
+      "decision_context_sha256": "fc797caf720193593f386d6825b743fe4c4b38066390bc2714e8b7d1cd120b92",
+      "trust_policy_sha256": "e3dadeea35b09683a3b49c5fcae289109a4035d26d7a6ac276d9f8cdb857f620",
+      "as_known_at_unix_ms": 500,
+      "authority_namespace": "authority:source_universe_execution_closure",
+      "authority_role_ref": "authority-role:assurance-review",
+      "source_namespace": "source:source_universe_execution_closure",
+      "receiver_first_seen_at_unix_ms": 490,
+      "authority_effective_from_unix_ms": 400,
+      "authority_effective_until_unix_ms": 600,
+      "component_result_sha256": "cf3d254ab53faec05b42c4c2ae7621e954de4400634409a1153f93fa83230f2b",
+      "predecessor_commitments": [
+        {
+          "component_kind": "QUERY_SEMANTIC_COVERAGE",
+          "component_result_sha256": "9808ecf82ca2e7db2cbbb51dc8ed09fb5e428aea27cb94b303be6392e5486439"
+        }
+      ],
+      "global_dependency_universe_proven": false,
+      "physical_truth_established": false,
+      "engineering_acceptance_granted": false,
+      "physical_work_authorized": false,
+      "receipt_sha256": "723ddb8ccb7b2b01ff54240bd77b676692a2042935abe098a3a63e3b80785056"
+    },
+    {
+      "component_kind": "EVIDENCE_BINDING",
+      "proposition_ref": "EVIDENCE_BOUND_TO_CLAIM_OWNER_AND_CONFIGURATION",
+      "status": "SATISFIED",
+      "receipt_verification_status": "VERIFIED",
+      "claim_id": "claim:wing-strength",
+      "subject_ref": "part:wing-panel",
+      "configuration_ref": "configuration:r17",
+      "decision_context_sha256": "fc797caf720193593f386d6825b743fe4c4b38066390bc2714e8b7d1cd120b92",
+      "trust_policy_sha256": "e3dadeea35b09683a3b49c5fcae289109a4035d26d7a6ac276d9f8cdb857f620",
+      "as_known_at_unix_ms": 500,
+      "authority_namespace": "authority:evidence_binding",
+      "authority_role_ref": "authority-role:assurance-review",
+      "source_namespace": "source:evidence_binding",
+      "receiver_first_seen_at_unix_ms": 490,
+      "authority_effective_from_unix_ms": 400,
+      "authority_effective_until_unix_ms": 600,
+      "component_result_sha256": "1508aa334310f4e7174c15d24f0fa7e65af773ac9d5ce7fb7405e8291a9f45ac",
+      "predecessor_commitments": [
+        {
+          "component_kind": "CLAIM_OBLIGATION_PROFILE",
+          "component_result_sha256": "3d4f1923232f59507f152f0be487904b11ee88bfdc08c15d02c894ccbcb697c5"
+        },
+        {
+          "component_kind": "SOURCE_UNIVERSE_EXECUTION_CLOSURE",
+          "component_result_sha256": "cf3d254ab53faec05b42c4c2ae7621e954de4400634409a1153f93fa83230f2b"
+        }
+      ],
+      "global_dependency_universe_proven": false,
+      "physical_truth_established": false,
+      "engineering_acceptance_granted": false,
+      "physical_work_authorized": false,
+      "receipt_sha256": "01d6165bfa76c13438350617333d357878ea7929e9320ce72ab4f16c71e8ea9e"
+    },
+    {
+      "component_kind": "MODEL_CREDIBILITY",
+      "proposition_ref": "MODEL_APPLICABILITY_AND_UNCERTAINTY_VERIFIED",
+      "status": "SATISFIED",
+      "receipt_verification_status": "VERIFIED",
+      "claim_id": "claim:wing-strength",
+      "subject_ref": "part:wing-panel",
+      "configuration_ref": "configuration:r17",
+      "decision_context_sha256": "fc797caf720193593f386d6825b743fe4c4b38066390bc2714e8b7d1cd120b92",
+      "trust_policy_sha256": "e3dadeea35b09683a3b49c5fcae289109a4035d26d7a6ac276d9f8cdb857f620",
+      "as_known_at_unix_ms": 500,
+      "authority_namespace": "authority:model_credibility",
+      "authority_role_ref": "authority-role:assurance-review",
+      "source_namespace": "source:model_credibility",
+      "receiver_first_seen_at_unix_ms": 490,
+      "authority_effective_from_unix_ms": 400,
+      "authority_effective_until_unix_ms": 600,
+      "component_result_sha256": "b5ce93bc9e50e73d4c316a0f33147fce714f6abc80254abc7a00f9735f6bd0c2",
+      "predecessor_commitments": [
+        {
+          "component_kind": "CLAIM_OBLIGATION_PROFILE",
+          "component_result_sha256": "3d4f1923232f59507f152f0be487904b11ee88bfdc08c15d02c894ccbcb697c5"
+        },
+        {
+          "component_kind": "EVIDENCE_BINDING",
+          "component_result_sha256": "1508aa334310f4e7174c15d24f0fa7e65af773ac9d5ce7fb7405e8291a9f45ac"
+        }
+      ],
+      "global_dependency_universe_proven": false,
+      "physical_truth_established": false,
+      "engineering_acceptance_granted": false,
+      "physical_work_authorized": false,
+      "receipt_sha256": "50fb54f073430d6acbb2586d20fdd494361b34808a84ed5dbaa9d5a83c5ed4ad"
+    },
+    {
+      "component_kind": "OBSERVER_TEMPORAL_COVERAGE",
+      "proposition_ref": "OBSERVER_COVERAGE_AND_HISTORICAL_KNOWLEDGE_VERIFIED",
+      "status": "SATISFIED",
+      "receipt_verification_status": "VERIFIED",
+      "claim_id": "claim:wing-strength",
+      "subject_ref": "part:wing-panel",
+      "configuration_ref": "configuration:r17",
+      "decision_context_sha256": "fc797caf720193593f386d6825b743fe4c4b38066390bc2714e8b7d1cd120b92",
+      "trust_policy_sha256": "e3dadeea35b09683a3b49c5fcae289109a4035d26d7a6ac276d9f8cdb857f620",
+      "as_known_at_unix_ms": 500,
+      "authority_namespace": "authority:observer_temporal_coverage",
+      "authority_role_ref": "authority-role:assurance-review",
+      "source_namespace": "source:observer_temporal_coverage",
+      "receiver_first_seen_at_unix_ms": 490,
+      "authority_effective_from_unix_ms": 400,
+      "authority_effective_until_unix_ms": 600,
+      "component_result_sha256": "53b33ecb511ff4d99e9980b3d7c2774831a09d8e3eb3c36a73f2d8532678fcfe",
+      "predecessor_commitments": [
+        {
+          "component_kind": "SOURCE_UNIVERSE_EXECUTION_CLOSURE",
+          "component_result_sha256": "cf3d254ab53faec05b42c4c2ae7621e954de4400634409a1153f93fa83230f2b"
+        }
+      ],
+      "global_dependency_universe_proven": false,
+      "physical_truth_established": false,
+      "engineering_acceptance_granted": false,
+      "physical_work_authorized": false,
+      "receipt_sha256": "a61f0b5902a2fc4336e0aa81e9e67eed7e005b31df3d4208351dce432f68d774"
+    },
+    {
+      "component_kind": "ASSURANCE_DELTA_IMPACT",
+      "proposition_ref": "IMPACT_CLASSIFIED_OVER_DECLARED_DEPENDENCY_GRAPH",
+      "status": "SATISFIED",
+      "receipt_verification_status": "VERIFIED",
+      "claim_id": "claim:wing-strength",
+      "subject_ref": "part:wing-panel",
+      "configuration_ref": "configuration:r17",
+      "decision_context_sha256": "fc797caf720193593f386d6825b743fe4c4b38066390bc2714e8b7d1cd120b92",
+      "trust_policy_sha256": "e3dadeea35b09683a3b49c5fcae289109a4035d26d7a6ac276d9f8cdb857f620",
+      "as_known_at_unix_ms": 500,
+      "authority_namespace": "authority:assurance_delta_impact",
+      "authority_role_ref": "authority-role:assurance-review",
+      "source_namespace": "source:assurance_delta_impact",
+      "receiver_first_seen_at_unix_ms": 490,
+      "authority_effective_from_unix_ms": 400,
+      "authority_effective_until_unix_ms": 600,
+      "component_result_sha256": "2471f600f0b44b78598e6956f39c6dea6af8f993fbc4b58fe82e1de49b8c6012",
+      "predecessor_commitments": [
+        {
+          "component_kind": "CLAIM_RELATION_MANIFEST",
+          "component_result_sha256": "fb03c20fe96bd5b76e59837a36fdc9fb4cd9bc1d875d0d68caa99fb25c45a693"
+        },
+        {
+          "component_kind": "QUERY_SEMANTIC_COVERAGE",
+          "component_result_sha256": "9808ecf82ca2e7db2cbbb51dc8ed09fb5e428aea27cb94b303be6392e5486439"
+        },
+        {
+          "component_kind": "SOURCE_UNIVERSE_EXECUTION_CLOSURE",
+          "component_result_sha256": "cf3d254ab53faec05b42c4c2ae7621e954de4400634409a1153f93fa83230f2b"
+        }
+      ],
+      "global_dependency_universe_proven": false,
+      "physical_truth_established": false,
+      "engineering_acceptance_granted": false,
+      "physical_work_authorized": false,
+      "receipt_sha256": "ed06a5a2256b46c8a9393bc531d458ac1609eb919930d217e7f280c4dc5eebf0"
+    }
+  ],
+  "acquisition_recommendations": []
+}

@@ -18,6 +18,7 @@ pub mod claim_specification_binding_v0_1;
 pub mod claim_specification_v0_1;
 pub mod claim_obligation_profile_v0_1;
 pub mod claim_relation_obligation_compiler_v0_1;
+pub mod assurance_composition_v0_1;
 pub mod decision_context_v0_1;
 pub mod effectivity_interval_v0_1;
 pub mod evidence_action_evsi_v0_1;
