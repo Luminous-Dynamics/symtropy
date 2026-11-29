@@ -841,6 +841,7 @@ pub fn evaluate(input: &Input) -> Assessment {
 
     let mut observer_semantic_sha = None;
     let mut observer_covered = BTreeSet::new();
+    let mut observer_uncovered = BTreeSet::new();
     let mut independent_observer_verified = false;
 
     if let Some(observer) = &input.observer_query {
@@ -864,6 +865,7 @@ pub fn evaluate(input: &Input) -> Assessment {
         unverified |= !observer_result.unverified.is_empty();
         semantic_gap |= !observer_result.gaps.is_empty();
         observer_covered = observer_result.covered;
+        observer_uncovered = observer_result.gaps;
 
         let independence_reasons = verify_independence(
             &input.owner_query.provenance,
@@ -920,6 +922,20 @@ pub fn evaluate(input: &Input) -> Assessment {
         Disposition::SemanticallyCovered
     };
 
+    let mut uncovered_obligation_ids = owner_result.gaps.clone();
+    uncovered_obligation_ids.extend(observer_uncovered);
+    let covered_relation_families = if input.independence_policy.require_observer
+        && input.observer_query.is_some()
+    {
+        owner_result
+            .covered
+            .intersection(&observer_covered)
+            .cloned()
+            .collect::<Vec<_>>()
+    } else {
+        owner_result.covered.iter().cloned().collect::<Vec<_>>()
+    };
+
     Assessment {
         disposition,
         claim_id: input.scope.claim_id.clone(),
@@ -930,8 +946,8 @@ pub fn evaluate(input: &Input) -> Assessment {
         required_relation_manifest_sha256: input.required_relations.manifest_sha256.clone(),
         owner_semantic_commitment_sha256: input.owner_query.semantic_commitment_sha256.clone(),
         observer_semantic_commitment_sha256: observer_semantic_sha,
-        covered_relation_families: owner_result.covered.into_iter().collect(),
-        uncovered_obligation_ids: owner_result.gaps.into_iter().collect(),
+        covered_relation_families,
+        uncovered_obligation_ids: uncovered_obligation_ids.into_iter().collect(),
         independent_observer_verified,
         global_dependency_universe_proven: false,
         physical_truth_established: false,
