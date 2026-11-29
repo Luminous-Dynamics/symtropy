@@ -331,7 +331,7 @@ The benchmark should use version-aware mappings to the standards relevant to the
 Public reference links are included for reproducibility:
 - [FAA AC 20-115D](https://www.faa.gov/regulations_policies/advisory_circulars/index.cfm/go/document.information/documentID/1032046)
 - [SAE ARP4754B](https://saemobilus.sae.org/standards/arp4754b-guidelines-development-civil-aircraft-systems)
-- [SAE ARP4761A](https://saemobilus.sae.org/standards/arp4761a-guidelines-methods-conducting-safety-assessment-process-civil-airborne-systems-equipment)
+- [SAE ARP4761A](https://saemobilus.sae.org/standards/arp4761-guidelines-methods-conducting-safety-assessment-process-civil-airborne-systems-equipment)
 - [SAE AIR6276](https://saemobilus.sae.org/standards/air6276-use-models-tools-aircraft-systems-development-a-strategy-development-assurance-aspects-examples)
 - [NASA-STD-7009B](https://standards.nasa.gov/standard/NASA/NASA-STD-7009)
 - [NASA-HDBK-7009B](https://standards.nasa.gov/standard/nasa/nasa-hdbk-7009)
