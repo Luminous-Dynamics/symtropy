@@ -304,7 +304,8 @@
             "query_commitment_sha256",
             "projection_profile_sha256",
             "exclusion_policy_sha256",
-            "page_manifest_sha256"
+            "page_manifest_sha256",
+            "exclusion_manifest_sha256"
           ],
           "properties": {
             "status": {
@@ -355,6 +356,9 @@
               "$ref": "#/$defs/sha"
             },
             "page_manifest_sha256": {
+              "$ref": "#/$defs/sha"
+            },
+            "exclusion_manifest_sha256": {
               "$ref": "#/$defs/sha"
             }
           }
