@@ -1,0 +1,415 @@
+{
+  "schema": "luminous.orbital-dependency-adequacy.corpus.v0.1",
+  "claim_ceiling": "synthetic-independent-dependency-grammar-adequacy-only",
+  "cases": [
+    {
+      "case_id": "complete",
+      "graph_scope_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "producer_manifest_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "consumer_manifest_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "composed_graph_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "independent_grammar_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "required_root_node_ids": [
+        "decision"
+      ],
+      "nodes": [
+        {
+          "node_id": "physical-model",
+          "node_kind": "physical_model",
+          "subject_id": "asset-1",
+          "scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "node_id": "decision",
+          "node_kind": "decision_claim",
+          "subject_id": "mission-1",
+          "scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "producer_manifest_edges": [
+        {
+          "from_node_id": "physical-model",
+          "to_node_id": "decision"
+        }
+      ],
+      "consumer_manifest_edges": [
+        {
+          "from_node_id": "physical-model",
+          "to_node_id": "decision"
+        }
+      ],
+      "composed_edges": [
+        {
+          "from_node_id": "physical-model",
+          "to_node_id": "decision"
+        }
+      ],
+      "independent_requirements": [
+        {
+          "requirement_id": "rule-1",
+          "rule_id": "decision-requires-physical-model-v0.1",
+          "producer_kind": "physical_model",
+          "producer_subject_id": "asset-1",
+          "producer_scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "consumer_kind": "decision_claim",
+          "consumer_subject_id": "mission-1",
+          "consumer_scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "expected_status": "graph_complete_within_declared_grammar",
+      "expected_ambiguous_requirement_ids": [],
+      "expected_unavailable_requirement_ids": [],
+      "expected_uncovered_required_root_node_ids": [],
+      "expected_missing_edges": [],
+      "expected_common_mode_edges": [],
+      "expected_extra_composed_edges": []
+    },
+    {
+      "case_id": "missing-composed-edge",
+      "graph_scope_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "producer_manifest_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "consumer_manifest_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "composed_graph_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "independent_grammar_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "required_root_node_ids": [
+        "decision"
+      ],
+      "nodes": [
+        {
+          "node_id": "physical-model",
+          "node_kind": "physical_model",
+          "subject_id": "asset-1",
+          "scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "node_id": "decision",
+          "node_kind": "decision_claim",
+          "subject_id": "mission-1",
+          "scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "producer_manifest_edges": [
+        {
+          "from_node_id": "physical-model",
+          "to_node_id": "decision"
+        }
+      ],
+      "consumer_manifest_edges": [
+        {
+          "from_node_id": "physical-model",
+          "to_node_id": "decision"
+        }
+      ],
+      "composed_edges": [],
+      "independent_requirements": [
+        {
+          "requirement_id": "rule-1",
+          "rule_id": "decision-requires-physical-model-v0.1",
+          "producer_kind": "physical_model",
+          "producer_subject_id": "asset-1",
+          "producer_scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "consumer_kind": "decision_claim",
+          "consumer_subject_id": "mission-1",
+          "consumer_scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "expected_status": "missing_dependency_edge",
+      "expected_ambiguous_requirement_ids": [],
+      "expected_unavailable_requirement_ids": [],
+      "expected_uncovered_required_root_node_ids": [],
+      "expected_missing_edges": [
+        {
+          "from_node_id": "physical-model",
+          "to_node_id": "decision"
+        }
+      ],
+      "expected_common_mode_edges": [],
+      "expected_extra_composed_edges": []
+    },
+    {
+      "case_id": "common-mode-omission",
+      "graph_scope_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "producer_manifest_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "consumer_manifest_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "composed_graph_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "independent_grammar_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "required_root_node_ids": [
+        "decision"
+      ],
+      "nodes": [
+        {
+          "node_id": "physical-model",
+          "node_kind": "physical_model",
+          "subject_id": "asset-1",
+          "scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "node_id": "decision",
+          "node_kind": "decision_claim",
+          "subject_id": "mission-1",
+          "scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "producer_manifest_edges": [],
+      "consumer_manifest_edges": [],
+      "composed_edges": [],
+      "independent_requirements": [
+        {
+          "requirement_id": "rule-1",
+          "rule_id": "decision-requires-physical-model-v0.1",
+          "producer_kind": "physical_model",
+          "producer_subject_id": "asset-1",
+          "producer_scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "consumer_kind": "decision_claim",
+          "consumer_subject_id": "mission-1",
+          "consumer_scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "expected_status": "common_mode_dependency_omission",
+      "expected_ambiguous_requirement_ids": [],
+      "expected_unavailable_requirement_ids": [],
+      "expected_uncovered_required_root_node_ids": [],
+      "expected_missing_edges": [
+        {
+          "from_node_id": "physical-model",
+          "to_node_id": "decision"
+        }
+      ],
+      "expected_common_mode_edges": [
+        {
+          "from_node_id": "physical-model",
+          "to_node_id": "decision"
+        }
+      ],
+      "expected_extra_composed_edges": []
+    },
+    {
+      "case_id": "producer-unavailable",
+      "graph_scope_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "producer_manifest_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "consumer_manifest_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "composed_graph_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "independent_grammar_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "required_root_node_ids": [
+        "decision"
+      ],
+      "nodes": [
+        {
+          "node_id": "decision",
+          "node_kind": "decision_claim",
+          "subject_id": "mission-1",
+          "scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "producer_manifest_edges": [],
+      "consumer_manifest_edges": [],
+      "composed_edges": [],
+      "independent_requirements": [
+        {
+          "requirement_id": "rule-1",
+          "rule_id": "decision-requires-physical-model-v0.1",
+          "producer_kind": "physical_model",
+          "producer_subject_id": "asset-1",
+          "producer_scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "consumer_kind": "decision_claim",
+          "consumer_subject_id": "mission-1",
+          "consumer_scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "expected_status": "dependency_source_unavailable",
+      "expected_ambiguous_requirement_ids": [],
+      "expected_unavailable_requirement_ids": [
+        "rule-1"
+      ],
+      "expected_uncovered_required_root_node_ids": [],
+      "expected_missing_edges": [],
+      "expected_common_mode_edges": [],
+      "expected_extra_composed_edges": []
+    },
+    {
+      "case_id": "ambiguous-producer",
+      "graph_scope_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "producer_manifest_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "consumer_manifest_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "composed_graph_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "independent_grammar_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "required_root_node_ids": [
+        "decision"
+      ],
+      "nodes": [
+        {
+          "node_id": "physical-model",
+          "node_kind": "physical_model",
+          "subject_id": "asset-1",
+          "scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "node_id": "decision",
+          "node_kind": "decision_claim",
+          "subject_id": "mission-1",
+          "scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "node_id": "physical-model-alias",
+          "node_kind": "physical_model",
+          "subject_id": "asset-1",
+          "scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "producer_manifest_edges": [
+        {
+          "from_node_id": "physical-model",
+          "to_node_id": "decision"
+        }
+      ],
+      "consumer_manifest_edges": [
+        {
+          "from_node_id": "physical-model",
+          "to_node_id": "decision"
+        }
+      ],
+      "composed_edges": [
+        {
+          "from_node_id": "physical-model",
+          "to_node_id": "decision"
+        }
+      ],
+      "independent_requirements": [
+        {
+          "requirement_id": "rule-1",
+          "rule_id": "decision-requires-physical-model-v0.1",
+          "producer_kind": "physical_model",
+          "producer_subject_id": "asset-1",
+          "producer_scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "consumer_kind": "decision_claim",
+          "consumer_subject_id": "mission-1",
+          "consumer_scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "expected_status": "dependency_model_inadequate",
+      "expected_ambiguous_requirement_ids": [
+        "rule-1"
+      ],
+      "expected_unavailable_requirement_ids": [],
+      "expected_uncovered_required_root_node_ids": [],
+      "expected_missing_edges": [],
+      "expected_common_mode_edges": [],
+      "expected_extra_composed_edges": []
+    },
+    {
+      "case_id": "overdeclared-edge",
+      "graph_scope_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "producer_manifest_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "consumer_manifest_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "composed_graph_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "independent_grammar_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "required_root_node_ids": [
+        "decision"
+      ],
+      "nodes": [
+        {
+          "node_id": "physical-model",
+          "node_kind": "physical_model",
+          "subject_id": "asset-1",
+          "scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "node_id": "decision",
+          "node_kind": "decision_claim",
+          "subject_id": "mission-1",
+          "scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "node_id": "irrelevant",
+          "node_kind": "evidence",
+          "subject_id": "other",
+          "scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "producer_manifest_edges": [
+        {
+          "from_node_id": "physical-model",
+          "to_node_id": "decision"
+        }
+      ],
+      "consumer_manifest_edges": [
+        {
+          "from_node_id": "physical-model",
+          "to_node_id": "decision"
+        }
+      ],
+      "composed_edges": [
+        {
+          "from_node_id": "physical-model",
+          "to_node_id": "decision"
+        },
+        {
+          "from_node_id": "irrelevant",
+          "to_node_id": "decision"
+        }
+      ],
+      "independent_requirements": [
+        {
+          "requirement_id": "rule-1",
+          "rule_id": "decision-requires-physical-model-v0.1",
+          "producer_kind": "physical_model",
+          "producer_subject_id": "asset-1",
+          "producer_scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "consumer_kind": "decision_claim",
+          "consumer_subject_id": "mission-1",
+          "consumer_scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "expected_status": "graph_complete_within_declared_grammar",
+      "expected_ambiguous_requirement_ids": [],
+      "expected_unavailable_requirement_ids": [],
+      "expected_uncovered_required_root_node_ids": [],
+      "expected_missing_edges": [],
+      "expected_common_mode_edges": [],
+      "expected_extra_composed_edges": [
+        {
+          "from_node_id": "irrelevant",
+          "to_node_id": "decision"
+        }
+      ]
+    },
+    {
+      "case_id": "missing-root-grammar",
+      "graph_scope_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "producer_manifest_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "consumer_manifest_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "composed_graph_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "independent_grammar_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "required_root_node_ids": [
+        "decision"
+      ],
+      "nodes": [
+        {
+          "node_id": "physical-model",
+          "node_kind": "physical_model",
+          "subject_id": "asset-1",
+          "scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "node_id": "decision",
+          "node_kind": "decision_claim",
+          "subject_id": "mission-1",
+          "scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "producer_manifest_edges": [],
+      "consumer_manifest_edges": [],
+      "composed_edges": [],
+      "independent_requirements": [],
+      "expected_status": "dependency_model_inadequate",
+      "expected_ambiguous_requirement_ids": [],
+      "expected_unavailable_requirement_ids": [],
+      "expected_uncovered_required_root_node_ids": [
+        "decision"
+      ],
+      "expected_missing_edges": [],
+      "expected_common_mode_edges": [],
+      "expected_extra_composed_edges": []
+    }
+  ]
+}

@@ -112,6 +112,29 @@ jobs:
             and .authority_granted == false
           ' dependency-invalidation-receipt.json
 
+      - name: Validate dependency-adequacy corpus schema JSON
+        run: node -e 'JSON.parse(require("node:fs").readFileSync("tools/orbital-assurance-bundle-bench/schemas/dependency-adequacy-corpus-v0.1.schema.json", "utf8"))'
+
+      - name: Generate dependency-graph adequacy receipt
+        run: |
+          cargo run --locked --quiet --manifest-path tools/orbital-assurance-bundle-bench/Cargo.toml --bin dependency-graph-adequacy -- tools/orbital-assurance-bundle-bench/fixtures/v0.1/dependency-adequacy-cases.json --source-commit "$BENCHMARK_COMMIT" > dependency-adequacy-receipt.json
+          jq -e --arg expected_commit "$BENCHMARK_COMMIT" '
+            .receipt_schema == "luminous.orbital-dependency-adequacy.receipt.v0.1"
+            and .source_commit == $expected_commit
+            and (.fixture_sha256 | test("^[0-9a-f]{64}$"))
+            and .result == "pass"
+            and .evaluation.schema == "luminous.orbital-dependency-adequacy.corpus.v0.1"
+            and .evaluation.summary.case_count == 7
+            and .evaluation.summary.common_mode_omission_cases == 1
+            and .evaluation.summary.expected_result_mismatches == 0
+            and .evaluation.summary.authority_grants == 0
+            and .evaluation.authority_granted == false
+            and .authority_granted == false
+          ' dependency-adequacy-receipt.json
+
+      - name: Compare dependency adequacy receipt with independent reference oracle
+        run: node tools/orbital-assurance-bundle-bench/tests/dependency_adequacy_reference.mjs tools/orbital-assurance-bundle-bench/fixtures/v0.1/dependency-adequacy-cases.json dependency-adequacy-receipt.json
+
       - name: Run independent JavaScript invalidation oracle
         run: node tools/orbital-assurance-bundle-bench/tests/dependency_invalidation_oracle.mjs tools/orbital-assurance-bundle-bench/fixtures/v0.1/invalidation-cases.json > dependency-invalidation-oracle.json
 
@@ -126,5 +149,6 @@ jobs:
             orbital-assurance-bundle-receipt.json
             dependency-invalidation-receipt.json
             dependency-invalidation-oracle.json
+            dependency-adequacy-receipt.json
           if-no-files-found: error
           retention-days: 30
