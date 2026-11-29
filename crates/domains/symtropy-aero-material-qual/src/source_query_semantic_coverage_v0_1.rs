@@ -7,6 +7,7 @@
 //! faithfully. The query compiler, source catalogue, owner/observer identity,
 //! and execution receipts must be authenticated by trusted upstream adapters.
 
+use super::assurance_disposition_v0_1::ObligationKindV0_1;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
@@ -72,6 +73,7 @@ pub struct ClaimScope {
     pub window_start_unix_ms: u64,
     pub window_end_unix_ms: u64,
     pub as_known_at_unix_ms: u64,
+    pub decision_context_sha256: String,
     pub source_system_ref: String,
 }
 
@@ -102,8 +104,11 @@ pub struct SourceCatalogue {
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 pub struct RequiredRelationObligation {
     pub obligation_id: String,
-    pub relation_family_ref: String,
+    pub obligation_kind: ObligationKindV0_1,
     pub mandatory: bool,
+    pub hard_gate: bool,
+    pub requirement_source_ref: String,
+    pub relation_family_ref: String,
     pub required_projection_field_refs: Vec<String>,
     pub allowed_exclusion_rule_refs: Vec<String>,
 }
@@ -117,6 +122,7 @@ pub struct RequiredRelationManifest {
     pub window_start_unix_ms: u64,
     pub window_end_unix_ms: u64,
     pub source_system_ref: String,
+    pub decision_context_sha256: String,
     pub catalogue_sha256: String,
     pub derived_from_obligation_manifest_sha256: String,
     pub derivation_profile_sha256: String,
@@ -255,6 +261,7 @@ struct RelationManifestCommitment {
     window_start_unix_ms: u64,
     window_end_unix_ms: u64,
     source_system_ref: String,
+    decision_context_sha256: String,
     catalogue_sha256: String,
     derived_from_obligation_manifest_sha256: String,
     derivation_profile_sha256: String,
@@ -325,7 +332,10 @@ pub fn required_relation_manifest_sha256(
         obligation.required_projection_field_refs.sort();
         obligation.allowed_exclusion_rule_refs.sort();
     }
-    obligations.sort_by(|left, right| left.obligation_id.cmp(&right.obligation_id));
+    obligations.sort_by(|left, right| {
+        (left.obligation_id.as_str(), left.relation_family_ref.as_str())
+            .cmp(&(right.obligation_id.as_str(), right.relation_family_ref.as_str()))
+    });
     hash(&RelationManifestCommitment {
         schema: "AeroRequiredSourceRelationManifestCommitmentV0_1",
         canonicalization_profile: CANON,
@@ -336,6 +346,7 @@ pub fn required_relation_manifest_sha256(
         window_start_unix_ms: manifest.window_start_unix_ms,
         window_end_unix_ms: manifest.window_end_unix_ms,
         source_system_ref: manifest.source_system_ref.clone(),
+        decision_context_sha256: manifest.decision_context_sha256.clone(),
         catalogue_sha256: manifest.catalogue_sha256.clone(),
         derived_from_obligation_manifest_sha256: manifest.derived_from_obligation_manifest_sha256.clone(),
         derivation_profile_sha256: manifest.derivation_profile_sha256.clone(),
@@ -760,6 +771,7 @@ pub fn evaluate(input: &Input) -> Assessment {
         reasons.insert("SCHEMA_MISMATCH".to_owned());
     }
     if input.scope.window_start_unix_ms >= input.scope.window_end_unix_ms
+        || !valid_sha(&input.scope.decision_context_sha256)
         || !valid_id(&input.scope.claim_id)
         || !valid_id(&input.scope.subject_ref)
         || !valid_id(&input.scope.configuration_ref)
@@ -791,6 +803,7 @@ pub fn evaluate(input: &Input) -> Assessment {
         || input.required_relations.subject_ref != input.scope.subject_ref
         || input.required_relations.configuration_ref != input.scope.configuration_ref
         || input.required_relations.source_system_ref != input.scope.source_system_ref
+        || input.required_relations.decision_context_sha256 != input.scope.decision_context_sha256
         || input.required_relations.window_start_unix_ms != input.scope.window_start_unix_ms
         || input.required_relations.window_end_unix_ms != input.scope.window_end_unix_ms
     {
