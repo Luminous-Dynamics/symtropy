@@ -940,6 +940,10 @@ mod tests {
             MOBILITY_CANDIDATE_VERIFIER_PROFILE
         );
         verify_mobility_counterexample(&instance, &report, &counterexample).unwrap();
+
+        let mut forged = counterexample.clone();
+        forged.observed_units = 1;
+        assert!(verify_mobility_counterexample(&instance, &report, &forged).is_err());
     }
 
     #[test]
@@ -952,6 +956,9 @@ mod tests {
         };
         let no_good =
             admit_exact_mobility_no_good(&instance, &report, &counterexample).unwrap();
+        let duplicate =
+            admit_exact_mobility_no_good(&instance, &report, &counterexample).unwrap();
+        assert_eq!(no_good, duplicate);
         verify_exact_mobility_no_good(&instance, &report, &counterexample, &no_good).unwrap();
 
         let mut different_plan = report.clone();
