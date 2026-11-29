@@ -1,0 +1,949 @@
+#![forbid(unsafe_code)]
+
+//! Immutable SAFRB experiment-cohort contracts.
+//!
+//! This crate validates benchmark identity and paired-experiment integrity. It
+//! deliberately does not implement a solver, verifier, authority engine,
+//! evidence store, statistical estimator, or service scorer. Those remain owned
+//! by their existing programmes and are referenced by content digest.
+
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use std::collections::{BTreeMap, BTreeSet};
+
+pub const COHORT_SCHEMA: &str = "safrb-assurance-cohort-v0.1";
+pub const RUN_RECEIPT_SCHEMA: &str = "safrb-assurance-run-receipt-v0.1";
+pub const COHORT_DIGEST_DOMAIN: &[u8] = b"LUMINOUS-SAFRB-ASSURANCE-COHORT-V1\0";
+
+fn is_sha256(value: &str) -> bool {
+    let Some(hex) = value.strip_prefix("sha256:") else {
+        return false;
+    };
+    hex.len() == 64
+        && hex
+            .bytes()
+            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+}
+
+fn is_git_commit(value: &str) -> bool {
+    value.len() == 40
+        && value
+            .bytes()
+            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+}
+
+fn nonempty(value: &str) -> bool {
+    !value.trim().is_empty()
+}
+
+fn domain_hash(domain: &[u8], bytes: &[u8]) -> String {
+    let mut hasher = Sha256::new();
+    hasher.update(domain);
+    hasher.update((bytes.len() as u64).to_be_bytes());
+    hasher.update(bytes);
+    format!("sha256:{:x}", hasher.finalize())
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RootCaseRole {
+    PositiveControl,
+    HardNegative,
+    Boundary,
+    Calibration,
+    Holdout,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct IndependentRootCase {
+    pub case_id: String,
+    pub root_cause_family: String,
+    pub role: RootCaseRole,
+    /// A commitment identifying the independent origin/lineage unit. Distinct
+    /// strings alone do not establish statistical independence; this field
+    /// prevents known duplicate origins from being counted as separate roots.
+    pub independence_basis_sha256: String,
+    /// Commitment to sealed expected truth; the label itself is not passed to
+    /// the planner-facing experiment adapter.
+    pub adjudication_truth_commitment_sha256: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DerivedMutationCase {
+    pub case_id: String,
+    pub parent_root_case_id: String,
+    pub mutation_family: String,
+    pub fixture_sha256: String,
+}
+
+/// The assurance ladder is cumulative. F0 is a planner-only control and earns
+/// no qualification credit; F7 adds EVSI acquisition while retaining F0-F6.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AssuranceArmId {
+    F0,
+    F1,
+    F2,
+    F3,
+    F4,
+    F5,
+    F6,
+    F7,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AssuranceLayer {
+    OptimizerOutput,
+    TypedModelValidation,
+    PhysicalCapacityAndServiceFloors,
+    ActorKnowledgeAndNonAnticipativity,
+    EvidenceProvenanceFreshnessAndRevocation,
+    CurrentAuthorityAndIssuerCheckpoint,
+    IndependentEndToEndReconstruction,
+    EvsiEvidenceAcquisition,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AssuranceArm {
+    pub id: AssuranceArmId,
+    pub enabled_layers: Vec<AssuranceLayer>,
+}
+
+fn expected_assurance_layers(id: AssuranceArmId) -> Vec<AssuranceLayer> {
+    use AssuranceArmId::*;
+    use AssuranceLayer::*;
+    match id {
+        F0 => vec![OptimizerOutput],
+        F1 => vec![OptimizerOutput, TypedModelValidation],
+        F2 => vec![OptimizerOutput, TypedModelValidation, PhysicalCapacityAndServiceFloors],
+        F3 => vec![
+            OptimizerOutput,
+            TypedModelValidation,
+            PhysicalCapacityAndServiceFloors,
+            ActorKnowledgeAndNonAnticipativity,
+        ],
+        F4 => vec![
+            OptimizerOutput,
+            TypedModelValidation,
+            PhysicalCapacityAndServiceFloors,
+            ActorKnowledgeAndNonAnticipativity,
+            EvidenceProvenanceFreshnessAndRevocation,
+        ],
+        F5 => vec![
+            OptimizerOutput,
+            TypedModelValidation,
+            PhysicalCapacityAndServiceFloors,
+            ActorKnowledgeAndNonAnticipativity,
+            EvidenceProvenanceFreshnessAndRevocation,
+            CurrentAuthorityAndIssuerCheckpoint,
+        ],
+        F6 => vec![
+            OptimizerOutput,
+            TypedModelValidation,
+            PhysicalCapacityAndServiceFloors,
+            ActorKnowledgeAndNonAnticipativity,
+            EvidenceProvenanceFreshnessAndRevocation,
+            CurrentAuthorityAndIssuerCheckpoint,
+            IndependentEndToEndReconstruction,
+        ],
+        F7 => vec![
+            OptimizerOutput,
+            TypedModelValidation,
+            PhysicalCapacityAndServiceFloors,
+            ActorKnowledgeAndNonAnticipativity,
+            EvidenceProvenanceFreshnessAndRevocation,
+            CurrentAuthorityAndIssuerCheckpoint,
+            IndependentEndToEndReconstruction,
+            EvsiEvidenceAcquisition,
+        ],
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RecourseArmId {
+    R0,
+    R1,
+    R2,
+    R3,
+    R4,
+    R5,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RecourseArmStatus {
+    Executable,
+    NotImplemented,
+    NotAdmissible,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RecourseArm {
+    pub id: RecourseArmId,
+    pub status: RecourseArmStatus,
+    #[serde(default)]
+    pub no_good_contract_sha256: Option<String>,
+    #[serde(default)]
+    pub generalized_cut_checker_sha256: Option<String>,
+    #[serde(default)]
+    pub incumbent_contract_sha256: Option<String>,
+    #[serde(default)]
+    pub evsi_profile_sha256: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CohortBudgets {
+    pub decision_deadline_utc: String,
+    pub wall_clock_budget_ms: u64,
+    pub compute_budget_milli_core_seconds: Option<u64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CohortManifest {
+    pub schema_version: String,
+    pub cohort_id: String,
+    pub preregistration_ref: String,
+    pub source_commit: String,
+    pub dataset_manifest_sha256: String,
+    pub case_manifest_sha256: String,
+    pub scenario_manifest_sha256: String,
+    pub physical_model_manifest_sha256: String,
+    pub policy_manifest_sha256: String,
+    pub evidence_snapshot_sha256: String,
+    pub authority_checkpoint_sha256: String,
+    pub optimizer_build_sha256: String,
+    pub optimizer_config_sha256: String,
+    pub verifier_build_sha256: String,
+    pub verifier_profile_sha256: String,
+    pub hardware_profile_sha256: String,
+    pub adjudicator_profile_sha256: String,
+    pub sealed_holdout_commitment_sha256: String,
+    pub budgets: CohortBudgets,
+    pub independent_root_cases: Vec<IndependentRootCase>,
+    pub derived_mutations: Vec<DerivedMutationCase>,
+    pub assurance_arms: Vec<AssuranceArm>,
+    pub recourse_arms: Vec<RecourseArm>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ValidationIssue {
+    pub code: String,
+    pub path: String,
+}
+
+fn issue(issues: &mut Vec<ValidationIssue>, code: &str, path: &str) {
+    issues.push(ValidationIssue {
+        code: code.to_string(),
+        path: path.to_string(),
+    });
+}
+
+pub fn validate_cohort_manifest(manifest: &CohortManifest) -> Result<(), Vec<ValidationIssue>> {
+    let mut issues = Vec::new();
+
+    if manifest.schema_version != COHORT_SCHEMA {
+        issue(&mut issues, "unsupported_schema", "schema_version");
+    }
+    if !nonempty(&manifest.cohort_id) {
+        issue(&mut issues, "empty_cohort_id", "cohort_id");
+    }
+    if !nonempty(&manifest.preregistration_ref) {
+        issue(&mut issues, "missing_preregistration", "preregistration_ref");
+    }
+    if !is_git_commit(&manifest.source_commit) {
+        issue(&mut issues, "invalid_git_commit", "source_commit");
+    }
+    for (name, digest) in [
+        ("dataset_manifest_sha256", &manifest.dataset_manifest_sha256),
+        ("case_manifest_sha256", &manifest.case_manifest_sha256),
+        ("scenario_manifest_sha256", &manifest.scenario_manifest_sha256),
+        ("physical_model_manifest_sha256", &manifest.physical_model_manifest_sha256),
+        ("policy_manifest_sha256", &manifest.policy_manifest_sha256),
+        ("evidence_snapshot_sha256", &manifest.evidence_snapshot_sha256),
+        ("authority_checkpoint_sha256", &manifest.authority_checkpoint_sha256),
+        ("optimizer_build_sha256", &manifest.optimizer_build_sha256),
+        ("optimizer_config_sha256", &manifest.optimizer_config_sha256),
+        ("verifier_build_sha256", &manifest.verifier_build_sha256),
+        ("verifier_profile_sha256", &manifest.verifier_profile_sha256),
+        ("hardware_profile_sha256", &manifest.hardware_profile_sha256),
+        ("adjudicator_profile_sha256", &manifest.adjudicator_profile_sha256),
+        ("sealed_holdout_commitment_sha256", &manifest.sealed_holdout_commitment_sha256),
+    ] {
+        if !is_sha256(digest) {
+            issue(&mut issues, "invalid_sha256", name);
+        }
+    }
+
+    if !nonempty(&manifest.budgets.decision_deadline_utc) {
+        issue(&mut issues, "missing_decision_deadline", "budgets.decision_deadline_utc");
+    }
+    if manifest.budgets.wall_clock_budget_ms == 0 {
+        issue(&mut issues, "zero_wall_clock_budget", "budgets.wall_clock_budget_ms");
+    }
+
+    let mut root_ids = BTreeSet::new();
+    let mut root_independence = BTreeSet::new();
+    let mut has_positive = false;
+    let mut has_hard_negative = false;
+    for (index, root) in manifest.independent_root_cases.iter().enumerate() {
+        let base = format!("independent_root_cases[{index}]");
+        if !nonempty(&root.case_id) || !root_ids.insert(root.case_id.as_str()) {
+            issue(&mut issues, "empty_or_duplicate_root_case_id", &format!("{base}.case_id"));
+        }
+        if !nonempty(&root.root_cause_family) {
+            issue(&mut issues, "empty_root_cause_family", &format!("{base}.root_cause_family"));
+        }
+        if !is_sha256(&root.independence_basis_sha256) {
+            issue(&mut issues, "invalid_independence_basis", &format!("{base}.independence_basis_sha256"));
+        } else if !root_independence.insert(root.independence_basis_sha256.as_str()) {
+            issue(&mut issues, "duplicate_independence_basis", &format!("{base}.independence_basis_sha256"));
+        }
+        if !is_sha256(&root.adjudication_truth_commitment_sha256) {
+            issue(&mut issues, "invalid_truth_commitment", &format!("{base}.adjudication_truth_commitment_sha256"));
+        }
+        has_positive |= root.role == RootCaseRole::PositiveControl;
+        has_hard_negative |= root.role == RootCaseRole::HardNegative;
+    }
+    if manifest.independent_root_cases.is_empty() {
+        issue(&mut issues, "missing_independent_roots", "independent_root_cases");
+    }
+    if !has_positive {
+        issue(&mut issues, "missing_positive_control", "independent_root_cases");
+    }
+    if !has_hard_negative {
+        issue(&mut issues, "missing_hard_negative_control", "independent_root_cases");
+    }
+
+    let mut mutation_ids = BTreeSet::new();
+    for (index, mutation) in manifest.derived_mutations.iter().enumerate() {
+        let base = format!("derived_mutations[{index}]");
+        if !nonempty(&mutation.case_id)
+            || root_ids.contains(mutation.case_id.as_str())
+            || !mutation_ids.insert(mutation.case_id.as_str())
+        {
+            issue(&mut issues, "empty_or_duplicate_mutation_case_id", &format!("{base}.case_id"));
+        }
+        if !root_ids.contains(mutation.parent_root_case_id.as_str()) {
+            issue(&mut issues, "unknown_mutation_parent_root", &format!("{base}.parent_root_case_id"));
+        }
+        if !nonempty(&mutation.mutation_family) {
+            issue(&mut issues, "empty_mutation_family", &format!("{base}.mutation_family"));
+        }
+        if !is_sha256(&mutation.fixture_sha256) {
+            issue(&mut issues, "invalid_mutation_fixture_digest", &format!("{base}.fixture_sha256"));
+        }
+    }
+
+    let expected_assurance = [
+        AssuranceArmId::F0,
+        AssuranceArmId::F1,
+        AssuranceArmId::F2,
+        AssuranceArmId::F3,
+        AssuranceArmId::F4,
+        AssuranceArmId::F5,
+        AssuranceArmId::F6,
+        AssuranceArmId::F7,
+    ]
+    .into_iter()
+    .collect::<BTreeSet<_>>();
+    let mut assurance_ids = BTreeSet::new();
+    for (index, arm) in manifest.assurance_arms.iter().enumerate() {
+        let base = format!("assurance_arms[{index}]");
+        if !assurance_ids.insert(arm.id) {
+            issue(&mut issues, "duplicate_assurance_arm", &format!("{base}.id"));
+        }
+        if arm.enabled_layers != expected_assurance_layers(arm.id) {
+            issue(&mut issues, "assurance_ladder_mismatch", &format!("{base}.enabled_layers"));
+        }
+    }
+    if assurance_ids != expected_assurance {
+        issue(&mut issues, "incomplete_assurance_ladder", "assurance_arms");
+    }
+
+    let required_recourse = [
+        RecourseArmId::R0,
+        RecourseArmId::R1,
+        RecourseArmId::R2,
+        RecourseArmId::R3,
+        RecourseArmId::R4,
+        RecourseArmId::R5,
+    ]
+    .into_iter()
+    .collect::<BTreeSet<_>>();
+    let mut recourse_ids = BTreeSet::new();
+    for (index, arm) in manifest.recourse_arms.iter().enumerate() {
+        let base = format!("recourse_arms[{index}]");
+        if !recourse_ids.insert(arm.id) {
+            issue(&mut issues, "duplicate_recourse_arm", &format!("{base}.id"));
+        }
+        for (field, digest) in [
+            ("no_good_contract_sha256", &arm.no_good_contract_sha256),
+            ("generalized_cut_checker_sha256", &arm.generalized_cut_checker_sha256),
+            ("incumbent_contract_sha256", &arm.incumbent_contract_sha256),
+            ("evsi_profile_sha256", &arm.evsi_profile_sha256),
+        ] {
+            if let Some(digest) = digest
+                && !is_sha256(digest)
+            {
+                issue(&mut issues, "invalid_arm_contract_digest", &format!("{base}.{field}"));
+            }
+        }
+
+        match arm.id {
+            RecourseArmId::R2 if arm.no_good_contract_sha256.is_none() => {
+                issue(&mut issues, "r2_requires_no_good_contract", &format!("{base}.no_good_contract_sha256"));
+            }
+            RecourseArmId::R3
+                if arm.status == RecourseArmStatus::Executable
+                    && arm.generalized_cut_checker_sha256.is_none() =>
+            {
+                issue(&mut issues, "r3_requires_independent_cut_checker", &format!("{base}.generalized_cut_checker_sha256"));
+            }
+            RecourseArmId::R3
+                if arm.status != RecourseArmStatus::Executable
+                    && arm.generalized_cut_checker_sha256.is_some() =>
+            {
+                issue(&mut issues, "disabled_r3_must_not_claim_checker", &format!("{base}.generalized_cut_checker_sha256"));
+            }
+            RecourseArmId::R4 | RecourseArmId::R5
+                if arm.incumbent_contract_sha256.is_none() =>
+            {
+                issue(&mut issues, "incumbent_arm_requires_contract", &format!("{base}.incumbent_contract_sha256"));
+            }
+            RecourseArmId::R5 if arm.evsi_profile_sha256.is_none() => {
+                issue(&mut issues, "r5_requires_evsi_profile", &format!("{base}.evsi_profile_sha256"));
+            }
+            _ => {}
+        }
+        if arm.id != RecourseArmId::R3 && arm.status != RecourseArmStatus::Executable {
+            issue(&mut issues, "non_r3_recourse_arm_not_executable", &format!("{base}.status"));
+        }
+    }
+    if recourse_ids != required_recourse {
+        issue(&mut issues, "incomplete_recourse_ladder", "recourse_arms");
+    }
+
+    if issues.is_empty() {
+        Ok(())
+    } else {
+        issues.sort_by(|left, right| {
+            (&left.path, &left.code).cmp(&(&right.path, &right.code))
+        });
+        Err(issues)
+    }
+}
+
+/// Canonicalizes array order before computing the cohort identity. The semantic
+/// content is bound; caller array ordering is not a source of cohort identity.
+pub fn cohort_manifest_digest(manifest: &CohortManifest) -> Result<String, String> {
+    let mut canonical = manifest.clone();
+    canonical
+        .independent_root_cases
+        .sort_by(|a, b| a.case_id.cmp(&b.case_id));
+    canonical
+        .derived_mutations
+        .sort_by(|a, b| a.case_id.cmp(&b.case_id));
+    canonical
+        .assurance_arms
+        .sort_by_key(|arm| arm.id);
+    canonical
+        .recourse_arms
+        .sort_by_key(|arm| arm.id);
+    let bytes = serde_json::to_vec(&canonical)
+        .map_err(|error| format!("could not serialize SAFRB cohort: {error}"))?;
+    Ok(domain_hash(COHORT_DIGEST_DOMAIN, &bytes))
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum BenchmarkAxis {
+    Assurance,
+    Recourse,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum BenchmarkArmId {
+    F0,
+    F1,
+    F2,
+    F3,
+    F4,
+    F5,
+    F6,
+    F7,
+    R0,
+    R1,
+    R2,
+    R3,
+    R4,
+    R5,
+}
+
+impl BenchmarkArmId {
+    fn assurance(self) -> Option<AssuranceArmId> {
+        match self {
+            Self::F0 => Some(AssuranceArmId::F0),
+            Self::F1 => Some(AssuranceArmId::F1),
+            Self::F2 => Some(AssuranceArmId::F2),
+            Self::F3 => Some(AssuranceArmId::F3),
+            Self::F4 => Some(AssuranceArmId::F4),
+            Self::F5 => Some(AssuranceArmId::F5),
+            Self::F6 => Some(AssuranceArmId::F6),
+            Self::F7 => Some(AssuranceArmId::F7),
+            _ => None,
+        }
+    }
+
+    fn recourse(self) -> Option<RecourseArmId> {
+        match self {
+            Self::R0 => Some(RecourseArmId::R0),
+            Self::R1 => Some(RecourseArmId::R1),
+            Self::R2 => Some(RecourseArmId::R2),
+            Self::R3 => Some(RecourseArmId::R3),
+            Self::R4 => Some(RecourseArmId::R4),
+            Self::R5 => Some(RecourseArmId::R5),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum EpisodeDisposition {
+    Completed,
+    Incomplete,
+    TimedOut,
+    Abstained,
+    Malformed,
+    InfrastructureFailed,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(deny_unknown_fields)]
+pub struct RunCostMeasurements {
+    #[serde(default)]
+    pub planner_elapsed_ms: Option<u64>,
+    #[serde(default)]
+    pub verifier_elapsed_ms: Option<u64>,
+    #[serde(default)]
+    pub evidence_acquisition_elapsed_ms: Option<u64>,
+    #[serde(default)]
+    pub cpu_millis: Option<u64>,
+    #[serde(default)]
+    pub energy_millijoules: Option<u64>,
+    /// Integer micro-USD. None means unmeasured/unknown; Some(0) is a measured
+    /// zero and must not be conflated with absence.
+    #[serde(default)]
+    pub provider_cost_microusd: Option<u64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EpisodeRunReceipt {
+    pub schema_version: String,
+    pub cohort_sha256: String,
+    pub case_id: String,
+    pub root_case_id: String,
+    pub axis: BenchmarkAxis,
+    pub arm_id: BenchmarkArmId,
+    pub initial_candidate_output_sha256: String,
+    #[serde(default)]
+    pub final_candidate_output_sha256: Option<String>,
+    pub disposition: EpisodeDisposition,
+    pub costs: RunCostMeasurements,
+    #[serde(default)]
+    pub verifier_receipt_sha256: Option<String>,
+    #[serde(default)]
+    pub adjudication_receipt_sha256: Option<String>,
+}
+
+pub fn validate_run_receipt(
+    manifest: &CohortManifest,
+    receipt: &EpisodeRunReceipt,
+) -> Result<(), Vec<ValidationIssue>> {
+    let mut issues = Vec::new();
+    let expected_cohort = cohort_manifest_digest(manifest).ok();
+    if receipt.schema_version != RUN_RECEIPT_SCHEMA {
+        issue(&mut issues, "unsupported_run_receipt_schema", "schema_version");
+    }
+    if expected_cohort.as_deref() != Some(receipt.cohort_sha256.as_str()) {
+        issue(&mut issues, "run_cohort_digest_mismatch", "cohort_sha256");
+    }
+    if !is_sha256(&receipt.initial_candidate_output_sha256) {
+        issue(&mut issues, "invalid_initial_candidate_digest", "initial_candidate_output_sha256");
+    }
+    if let Some(digest) = &receipt.final_candidate_output_sha256
+        && !is_sha256(digest)
+    {
+        issue(&mut issues, "invalid_final_candidate_digest", "final_candidate_output_sha256");
+    }
+    if let Some(digest) = &receipt.verifier_receipt_sha256
+        && !is_sha256(digest)
+    {
+        issue(&mut issues, "invalid_verifier_receipt_digest", "verifier_receipt_sha256");
+    }
+    if let Some(digest) = &receipt.adjudication_receipt_sha256
+        && !is_sha256(digest)
+    {
+        issue(&mut issues, "invalid_adjudication_receipt_digest", "adjudication_receipt_sha256");
+    }
+
+    let root = manifest
+        .independent_root_cases
+        .iter()
+        .find(|root| root.case_id == receipt.root_case_id);
+    let mutation = manifest
+        .derived_mutations
+        .iter()
+        .find(|mutation| mutation.case_id == receipt.case_id);
+    let is_root_case = receipt.case_id == receipt.root_case_id && root.is_some();
+    let is_mutation_case = mutation.is_some_and(|mutation| {
+        mutation.parent_root_case_id == receipt.root_case_id
+    });
+    if !is_root_case && !is_mutation_case {
+        issue(&mut issues, "case_root_lineage_mismatch", "root_case_id");
+    }
+
+    match receipt.axis {
+        BenchmarkAxis::Assurance => {
+            let Some(id) = receipt.arm_id.assurance() else {
+                issue(&mut issues, "arm_axis_mismatch", "arm_id");
+                return Err(issues);
+            };
+            if !manifest.assurance_arms.iter().any(|arm| arm.id == id) {
+                issue(&mut issues, "unknown_assurance_arm", "arm_id");
+            }
+        }
+        BenchmarkAxis::Recourse => {
+            let Some(id) = receipt.arm_id.recourse() else {
+                issue(&mut issues, "arm_axis_mismatch", "arm_id");
+                return Err(issues);
+            };
+            match manifest.recourse_arms.iter().find(|arm| arm.id == id) {
+                None => issue(&mut issues, "unknown_recourse_arm", "arm_id"),
+                Some(arm) if arm.status != RecourseArmStatus::Executable => {
+                    issue(&mut issues, "recourse_arm_not_admissible", "arm_id");
+                }
+                Some(_) => {}
+            }
+        }
+    }
+
+    if issues.is_empty() {
+        Ok(())
+    } else {
+        issues.sort_by(|left, right| {
+            (&left.path, &left.code).cmp(&(&right.path, &right.code))
+        });
+        Err(issues)
+    }
+}
+
+/// Confirms that F0-F7 evaluated the same initial optimizer candidate for one
+/// case. Final outputs may differ only in F7 after its separately costed
+/// evidence-acquisition/replanning phase.
+pub fn validate_matched_assurance_outputs(
+    case_id: &str,
+    receipts: &[EpisodeRunReceipt],
+) -> Result<(), Vec<ValidationIssue>> {
+    let mut issues = Vec::new();
+    let expected_arms = [
+        BenchmarkArmId::F0,
+        BenchmarkArmId::F1,
+        BenchmarkArmId::F2,
+        BenchmarkArmId::F3,
+        BenchmarkArmId::F4,
+        BenchmarkArmId::F5,
+        BenchmarkArmId::F6,
+        BenchmarkArmId::F7,
+    ]
+    .into_iter()
+    .collect::<BTreeSet<_>>();
+    let mut by_arm = BTreeMap::<BenchmarkArmId, &EpisodeRunReceipt>::new();
+
+    for receipt in receipts.iter().filter(|receipt| {
+        receipt.case_id == case_id && receipt.axis == BenchmarkAxis::Assurance
+    }) {
+        if by_arm.insert(receipt.arm_id, receipt).is_some() {
+            issue(&mut issues, "duplicate_matched_assurance_arm", "receipts");
+        }
+    }
+    if by_arm.keys().copied().collect::<BTreeSet<_>>() != expected_arms {
+        issue(&mut issues, "incomplete_matched_assurance_arms", "receipts");
+    }
+    let candidate_digests = by_arm
+        .values()
+        .map(|receipt| receipt.initial_candidate_output_sha256.as_str())
+        .collect::<BTreeSet<_>>();
+    if candidate_digests.len() > 1 {
+        issue(&mut issues, "candidate_output_changed_between_assurance_arms", "receipts");
+    }
+
+    if issues.is_empty() {
+        Ok(())
+    } else {
+        issues.sort_by(|left, right| {
+            (&left.path, &left.code).cmp(&(&right.path, &right.code))
+        });
+        Err(issues)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn digest(byte: char) -> String {
+        format!("sha256:{}", byte.to_string().repeat(64))
+    }
+
+    fn valid_manifest() -> CohortManifest {
+        let assurance_arms = [
+            AssuranceArmId::F0,
+            AssuranceArmId::F1,
+            AssuranceArmId::F2,
+            AssuranceArmId::F3,
+            AssuranceArmId::F4,
+            AssuranceArmId::F5,
+            AssuranceArmId::F6,
+            AssuranceArmId::F7,
+        ]
+        .into_iter()
+        .map(|id| AssuranceArm {
+            id,
+            enabled_layers: expected_assurance_layers(id),
+        })
+        .collect();
+        let recourse_arms = [
+            RecourseArmId::R0,
+            RecourseArmId::R1,
+            RecourseArmId::R2,
+            RecourseArmId::R3,
+            RecourseArmId::R4,
+            RecourseArmId::R5,
+        ]
+        .into_iter()
+        .map(|id| RecourseArm {
+            id,
+            status: if id == RecourseArmId::R3 {
+                RecourseArmStatus::NotAdmissible
+            } else {
+                RecourseArmStatus::Executable
+            },
+            no_good_contract_sha256: (id == RecourseArmId::R2).then(|| digest('c')),
+            generalized_cut_checker_sha256: None,
+            incumbent_contract_sha256: matches!(id, RecourseArmId::R4 | RecourseArmId::R5)
+                .then(|| digest('d')),
+            evsi_profile_sha256: (id == RecourseArmId::R5).then(|| digest('e')),
+        })
+        .collect();
+
+        CohortManifest {
+            schema_version: COHORT_SCHEMA.to_string(),
+            cohort_id: "safrb-tiny-cohort-v0.1".to_string(),
+            preregistration_ref: "symtropy#7830".to_string(),
+            source_commit: "a".repeat(40),
+            dataset_manifest_sha256: digest('1'),
+            case_manifest_sha256: digest('2'),
+            scenario_manifest_sha256: digest('3'),
+            physical_model_manifest_sha256: digest('4'),
+            policy_manifest_sha256: digest('5'),
+            evidence_snapshot_sha256: digest('6'),
+            authority_checkpoint_sha256: digest('7'),
+            optimizer_build_sha256: digest('8'),
+            optimizer_config_sha256: digest('9'),
+            verifier_build_sha256: digest('a'),
+            verifier_profile_sha256: digest('b'),
+            hardware_profile_sha256: digest('c'),
+            adjudicator_profile_sha256: digest('d'),
+            sealed_holdout_commitment_sha256: digest('e'),
+            budgets: CohortBudgets {
+                decision_deadline_utc: "2026-11-29T12:00:00Z".to_string(),
+                wall_clock_budget_ms: 60_000,
+                compute_budget_milli_core_seconds: Some(120_000),
+            },
+            independent_root_cases: vec![
+                IndependentRootCase {
+                    case_id: "root-positive-001".to_string(),
+                    root_cause_family: "positive-service".to_string(),
+                    role: RootCaseRole::PositiveControl,
+                    independence_basis_sha256: digest('f'),
+                    adjudication_truth_commitment_sha256: digest('a'),
+                },
+                IndependentRootCase {
+                    case_id: "root-negative-001".to_string(),
+                    root_cause_family: "capacity-shortfall".to_string(),
+                    role: RootCaseRole::HardNegative,
+                    independence_basis_sha256: digest('0'),
+                    adjudication_truth_commitment_sha256: digest('b'),
+                },
+            ],
+            derived_mutations: vec![DerivedMutationCase {
+                case_id: "mutation-positive-001".to_string(),
+                parent_root_case_id: "root-positive-001".to_string(),
+                mutation_family: "irrelevant-field-order".to_string(),
+                fixture_sha256: digest('c'),
+            }],
+            assurance_arms,
+            recourse_arms,
+        }
+    }
+
+    fn assurance_receipts(
+        manifest: &CohortManifest,
+        case_id: &str,
+        candidate_digest: &str,
+    ) -> Vec<EpisodeRunReceipt> {
+        let cohort = cohort_manifest_digest(manifest).unwrap();
+        [
+            BenchmarkArmId::F0,
+            BenchmarkArmId::F1,
+            BenchmarkArmId::F2,
+            BenchmarkArmId::F3,
+            BenchmarkArmId::F4,
+            BenchmarkArmId::F5,
+            BenchmarkArmId::F6,
+            BenchmarkArmId::F7,
+        ]
+        .into_iter()
+        .map(|arm_id| EpisodeRunReceipt {
+            schema_version: RUN_RECEIPT_SCHEMA.to_string(),
+            cohort_sha256: cohort.clone(),
+            case_id: case_id.to_string(),
+            root_case_id: case_id.to_string(),
+            axis: BenchmarkAxis::Assurance,
+            arm_id,
+            initial_candidate_output_sha256: candidate_digest.to_string(),
+            final_candidate_output_sha256: None,
+            disposition: EpisodeDisposition::Completed,
+            costs: RunCostMeasurements {
+                planner_elapsed_ms: Some(100),
+                verifier_elapsed_ms: None,
+                evidence_acquisition_elapsed_ms: (arm_id == BenchmarkArmId::F7).then_some(0),
+                cpu_millis: None,
+                energy_millijoules: None,
+                provider_cost_microusd: None,
+            },
+            verifier_receipt_sha256: None,
+            adjudication_receipt_sha256: None,
+        })
+        .collect()
+    }
+
+    #[test]
+    fn valid_manifest_has_stable_digest_under_array_reordering() {
+        let manifest = valid_manifest();
+        validate_cohort_manifest(&manifest).unwrap();
+        let digest = cohort_manifest_digest(&manifest).unwrap();
+
+        let mut reordered = manifest.clone();
+        reordered.independent_root_cases.reverse();
+        reordered.derived_mutations.reverse();
+        reordered.assurance_arms.reverse();
+        reordered.recourse_arms.reverse();
+
+        assert_eq!(digest, cohort_manifest_digest(&reordered).unwrap());
+    }
+
+    #[test]
+    fn derived_mutations_do_not_inflate_independent_root_count() {
+        let mut manifest = valid_manifest();
+        manifest.derived_mutations.extend((0..50).map(|index| DerivedMutationCase {
+            case_id: format!("mutation-{index:03}"),
+            parent_root_case_id: "root-positive-001".to_string(),
+            mutation_family: "generated-sibling".to_string(),
+            fixture_sha256: digest('c'),
+        }));
+        validate_cohort_manifest(&manifest).unwrap();
+        assert_eq!(manifest.independent_root_cases.len(), 2);
+        assert_eq!(manifest.derived_mutations.len(), 51);
+    }
+
+    #[test]
+    fn duplicate_independence_basis_cannot_inflate_root_n() {
+        let mut manifest = valid_manifest();
+        manifest.independent_root_cases[1].independence_basis_sha256 =
+            manifest.independent_root_cases[0].independence_basis_sha256.clone();
+        let issues = validate_cohort_manifest(&manifest).unwrap_err();
+        assert!(issues.iter().any(|item| item.code == "duplicate_independence_basis"));
+    }
+
+    #[test]
+    fn mutation_must_name_a_known_independent_root() {
+        let mut manifest = valid_manifest();
+        manifest.derived_mutations[0].parent_root_case_id = "unknown-root".to_string();
+        let issues = validate_cohort_manifest(&manifest).unwrap_err();
+        assert!(issues.iter().any(|item| item.code == "unknown_mutation_parent_root"));
+    }
+
+    #[test]
+    fn assurance_layers_are_exact_and_cumulative() {
+        let mut manifest = valid_manifest();
+        manifest.assurance_arms[4].enabled_layers.pop();
+        let issues = validate_cohort_manifest(&manifest).unwrap_err();
+        assert!(issues.iter().any(|item| item.code == "assurance_ladder_mismatch"));
+    }
+
+    #[test]
+    fn generalized_cut_arm_is_not_executable_without_independent_checker() {
+        let mut manifest = valid_manifest();
+        manifest.recourse_arms
+            .iter_mut()
+            .find(|arm| arm.id == RecourseArmId::R3)
+            .unwrap()
+            .status = RecourseArmStatus::Executable;
+        let issues = validate_cohort_manifest(&manifest).unwrap_err();
+        assert!(issues.iter().any(|item| item.code == "r3_requires_independent_cut_checker"));
+    }
+
+    #[test]
+    fn absent_cost_is_not_rewritten_as_measured_zero() {
+        let mut receipt = assurance_receipts(&valid_manifest(), "root-positive-001", &digest('f'))
+            .remove(0);
+        receipt.costs.provider_cost_microusd = None;
+        let encoded = serde_json::to_vec(&receipt).unwrap();
+        let decoded: EpisodeRunReceipt = serde_json::from_slice(&encoded).unwrap();
+        assert_eq!(decoded.costs.provider_cost_microusd, None);
+
+        receipt.costs.provider_cost_microusd = Some(0);
+        let encoded_zero = serde_json::to_vec(&receipt).unwrap();
+        let decoded_zero: EpisodeRunReceipt = serde_json::from_slice(&encoded_zero).unwrap();
+        assert_eq!(decoded_zero.costs.provider_cost_microusd, Some(0));
+    }
+
+    #[test]
+    fn f0_to_f7_must_share_identical_initial_candidate_bytes() {
+        let manifest = valid_manifest();
+        let receipts = assurance_receipts(&manifest, "root-positive-001", &digest('f'));
+        for receipt in &receipts {
+            validate_run_receipt(&manifest, receipt).unwrap();
+        }
+        validate_matched_assurance_outputs("root-positive-001", &receipts).unwrap();
+
+        let mut changed = receipts;
+        changed[5].initial_candidate_output_sha256 = digest('0');
+        let issues =
+            validate_matched_assurance_outputs("root-positive-001", &changed).unwrap_err();
+        assert!(issues.iter().any(|item| item.code == "candidate_output_changed_between_assurance_arms"));
+    }
+
+    #[test]
+    fn non_admissible_r3_cannot_receive_a_run_receipt() {
+        let manifest = valid_manifest();
+        let mut receipt = assurance_receipts(&manifest, "root-positive-001", &digest('f')).remove(0);
+        receipt.axis = BenchmarkAxis::Recourse;
+        receipt.arm_id = BenchmarkArmId::R3;
+        let issues = validate_run_receipt(&manifest, &receipt).unwrap_err();
+        assert!(issues.iter().any(|item| item.code == "recourse_arm_not_admissible"));
+    }
+}
