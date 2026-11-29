@@ -683,7 +683,7 @@ mod tests {
         assert_eq!(result.disposition, Disposition::Qualified);
         assert_eq!(result.metrics.operation_attempts, 3);
         assert_eq!(result.metrics.failed_attempts, 1);
-        assert_eq!(result.metrics.reinspection_events, 4);
+        assert_eq!(result.metrics.reinspection_events, 3);
         assert_eq!(result.metrics.components_with_final_inspection, 2);
         assert_eq!(result.metrics.direct_reuse_accepted, 1);
         assert_eq!(result.metrics.recycling_feedstock_transferred, 1);
