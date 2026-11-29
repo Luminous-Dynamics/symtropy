@@ -74,3 +74,8 @@ synthetic_fixture_is_physical_result = false
 recycler_intake_is_recycling_yield = false
 evaluated_output_is_safety_authorization = false
 evaluated_output_is_lca = false
+[repository_snapshot]
+base_branch = "main"
+base_commit = "16e823acab71ed3b99ac720f58735e1320941e30"
+integration_commit = "1936aad991a67225a648339f5d102a97cb98776d"
+integration_date = "2026-11-29"
