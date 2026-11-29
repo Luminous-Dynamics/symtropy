@@ -1,0 +1,264 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/schemas/aero_assurance_composition_v0_1.schema.json",
+  "title": "AERO Assurance Composition v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "scope",
+    "receipts",
+    "acquisition_recommendations"
+  ],
+  "properties": {
+    "schema": {
+      "const": "AeroAssuranceCompositionV0_1"
+    },
+    "scope": {
+      "$ref": "#/$defs/scope"
+    },
+    "receipts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/receipt"
+      }
+    },
+    "acquisition_recommendations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/recommendation"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[!-~]+$"
+    },
+    "sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "component": {
+      "enum": [
+        "CLAIM_OBLIGATION_PROFILE",
+        "CLAIM_RELATION_MANIFEST",
+        "QUERY_SEMANTIC_COVERAGE",
+        "SOURCE_UNIVERSE_EXECUTION_CLOSURE",
+        "EVIDENCE_BINDING",
+        "MODEL_CREDIBILITY",
+        "OBSERVER_TEMPORAL_COVERAGE",
+        "ASSURANCE_DELTA_IMPACT"
+      ]
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claim_id",
+        "subject_ref",
+        "configuration_ref",
+        "decision_context_sha256",
+        "trust_policy_sha256",
+        "as_known_at_unix_ms"
+      ],
+      "properties": {
+        "claim_id": {
+          "$ref": "#/$defs/id"
+        },
+        "subject_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "configuration_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "decision_context_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "trust_policy_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "as_known_at_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "predecessor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "component_kind",
+        "component_result_sha256"
+      ],
+      "properties": {
+        "component_kind": {
+          "$ref": "#/$defs/component"
+        },
+        "component_result_sha256": {
+          "$ref": "#/$defs/sha"
+        }
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "component_kind",
+        "proposition_ref",
+        "status",
+        "receipt_verification_status",
+        "claim_id",
+        "subject_ref",
+        "configuration_ref",
+        "decision_context_sha256",
+        "trust_policy_sha256",
+        "as_known_at_unix_ms",
+        "authority_namespace",
+        "authority_role_ref",
+        "source_namespace",
+        "receiver_first_seen_at_unix_ms",
+        "authority_effective_from_unix_ms",
+        "authority_effective_until_unix_ms",
+        "component_result_sha256",
+        "predecessor_commitments",
+        "global_dependency_universe_proven",
+        "physical_truth_established",
+        "engineering_acceptance_granted",
+        "physical_work_authorized",
+        "receipt_sha256"
+      ],
+      "properties": {
+        "component_kind": {
+          "$ref": "#/$defs/component"
+        },
+        "proposition_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "status": {
+          "enum": [
+            "SATISFIED",
+            "INCOMPLETE",
+            "UNVERIFIED",
+            "FAILED"
+          ]
+        },
+        "receipt_verification_status": {
+          "enum": [
+            "VERIFIED",
+            "UNVERIFIED",
+            "FAILED"
+          ]
+        },
+        "claim_id": {
+          "$ref": "#/$defs/id"
+        },
+        "subject_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "configuration_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "decision_context_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "trust_policy_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "as_known_at_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "authority_namespace": {
+          "$ref": "#/$defs/id"
+        },
+        "authority_role_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "source_namespace": {
+          "$ref": "#/$defs/id"
+        },
+        "receiver_first_seen_at_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "authority_effective_from_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "authority_effective_until_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "component_result_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "predecessor_commitments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/predecessor"
+          }
+        },
+        "global_dependency_universe_proven": {
+          "const": false
+        },
+        "physical_truth_established": {
+          "const": false
+        },
+        "engineering_acceptance_granted": {
+          "const": false
+        },
+        "physical_work_authorized": {
+          "const": false
+        },
+        "receipt_sha256": {
+          "$ref": "#/$defs/sha"
+        }
+      }
+    },
+    "recommendation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recommendation_ref",
+        "kind",
+        "permission",
+        "decision_context_sha256",
+        "assurance_state_before_sha256",
+        "assurance_state_after_sha256",
+        "physical_work_authorized"
+      ],
+      "properties": {
+        "recommendation_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "enum": [
+            "EVIDENCE_ACQUISITION",
+            "PHYSICAL_WORK"
+          ]
+        },
+        "permission": {
+          "enum": [
+            "PERMITTED",
+            "NOT_PERMITTED",
+            "UNKNOWN"
+          ]
+        },
+        "decision_context_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "assurance_state_before_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "assurance_state_after_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "physical_work_authorized": {
+          "const": false
+        }
+      }
+    }
+  }
+}
