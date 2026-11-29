@@ -662,7 +662,7 @@ mod tests {
 
     fn base_case(id: &str) -> AdequacyCase {
         let expected_edge = edge("physical-model", "decision");
-        AdequacyCase {
+        let mut case = AdequacyCase {
             case_id: id.to_string(),
             graph_scope_sha256: sha('a'),
             producer_manifest_sha256: sha('b'),
@@ -691,7 +691,24 @@ mod tests {
             expected_ambiguous_requirement_ids: Vec::new(),
             expected_unavailable_requirement_ids: Vec::new(),
             expected_uncovered_required_root_node_ids: Vec::new(),
-        }
+        };
+        refresh_digests(&mut case);
+        case
+    }
+
+    fn refresh_digests(case: &mut AdequacyCase) {
+        case.producer_manifest_sha256 = edge_set_digest(
+            b"LUMINOUS-DEPENDENCY-ADEQUACY-PRODUCER-EDGES-V1\0",
+            &case.graph_scope_sha256,
+            &case.producer_manifest_edges,
+        );
+        case.consumer_manifest_sha256 = edge_set_digest(
+            b"LUMINOUS-DEPENDENCY-ADEQUACY-CONSUMER-EDGES-V1\0",
+            &case.graph_scope_sha256,
+            &case.consumer_manifest_edges,
+        );
+        case.composed_graph_sha256 = composed_graph_digest(case);
+        case.independent_grammar_sha256 = independent_grammar_digest(case);
     }
 
     #[test]
@@ -763,6 +780,7 @@ mod tests {
         let mut case = base_case("missing-composed");
         case.composed_edges.clear();
         case.expected_status = AdequacyStatus::MissingDependencyEdge;
+        refresh_digests(&mut case);
         case.expected_missing_edges = vec![edge("physical-model", "decision")];
 
         let result = evaluate_case(&case);
@@ -778,6 +796,7 @@ mod tests {
         case.consumer_manifest_edges.clear();
         case.composed_edges.clear();
         case.expected_status = AdequacyStatus::CommonModeDependencyOmission;
+        refresh_digests(&mut case);
         case.expected_missing_edges = vec![edge("physical-model", "decision")];
         case.expected_common_mode_edges = vec![edge("physical-model", "decision")];
 
@@ -795,6 +814,7 @@ mod tests {
         case.consumer_manifest_edges.clear();
         case.composed_edges.clear();
         case.expected_status = AdequacyStatus::DependencySourceUnavailable;
+        refresh_digests(&mut case);
         case.expected_unavailable_requirement_ids = vec!["rule-1".to_string()];
 
         let result = evaluate_case(&case);
@@ -807,6 +827,7 @@ mod tests {
         let mut case = base_case("ambiguous-producer");
         case.nodes.push(node("physical-model-alias", "physical_model", "asset-1", "a"));
         case.expected_status = AdequacyStatus::DependencyModelInadequate;
+        refresh_digests(&mut case);
         case.expected_ambiguous_requirement_ids = vec!["rule-1".to_string()];
 
         let result = evaluate_case(&case);
@@ -820,6 +841,7 @@ mod tests {
         case.nodes.push(node("irrelevant", "evidence", "other", "a"));
         case.composed_edges.push(edge("irrelevant", "decision"));
         case.expected_status = AdequacyStatus::GraphCompleteWithinDeclaredGrammar;
+        refresh_digests(&mut case);
         case.expected_extra_composed_edges =
             vec![edge("irrelevant", "decision")];
         let result = evaluate_case(&case);
@@ -849,6 +871,7 @@ mod tests {
         case.consumer_manifest_edges.clear();
         case.composed_edges.clear();
         case.expected_status = AdequacyStatus::DependencyModelInadequate;
+        refresh_digests(&mut case);
         case.expected_uncovered_required_root_node_ids = vec!["decision".to_string()];
 
         let result = evaluate_case(&case);
@@ -865,6 +888,7 @@ mod tests {
         let mut case = base_case("malformed-edge");
         case.composed_edges.push(edge("missing-source", "decision"));
         case.expected_status = AdequacyStatus::InvalidGraph;
+        refresh_digests(&mut case);
         let result = evaluate_case(&case);
         assert_eq!(result.status, AdequacyStatus::InvalidGraph);
         assert!(!result.authority_granted);
