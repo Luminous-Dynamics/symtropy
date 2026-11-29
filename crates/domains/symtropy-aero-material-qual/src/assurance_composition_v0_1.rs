@@ -69,6 +69,7 @@ pub enum PermissionDisposition {
     Unknown,
 }
 
+#[serde(deny_unknown_fields)]
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 pub struct CompositionScope {
     pub claim_id: String,
@@ -79,12 +80,14 @@ pub struct CompositionScope {
     pub as_known_at_unix_ms: u64,
 }
 
+#[serde(deny_unknown_fields)]
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 pub struct ComponentPredecessorCommitment {
     pub component_kind: ComponentKind,
     pub component_result_sha256: String,
 }
 
+#[serde(deny_unknown_fields)]
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 pub struct ComponentReceipt {
     pub component_kind: ComponentKind,
@@ -112,6 +115,7 @@ pub struct ComponentReceipt {
     pub receipt_sha256: String,
 }
 
+#[serde(deny_unknown_fields)]
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 pub struct AcquisitionRecommendation {
     pub recommendation_ref: String,
@@ -143,6 +147,7 @@ pub struct RecommendationAssessment {
     pub reason_codes: Vec<String>,
 }
 
+#[serde(deny_unknown_fields)]
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 pub struct Input {
     pub schema: String,
@@ -342,12 +347,6 @@ fn component_rules() -> Vec<ComponentRule> {
     ]
 }
 
-fn rule_for(kind: ComponentKind) -> Option<ComponentRule> {
-    component_rules()
-        .into_iter()
-        .find(|rule| rule.component_kind == kind)
-}
-
 fn profile_commitment() -> CompositionProfileCommitment {
     CompositionProfileCommitment {
         schema: "AeroAssuranceCompositionProfileCommitmentV0_1",
@@ -510,7 +509,11 @@ pub fn evaluate(input: &Input) -> Assessment {
         };
 
         let receipt_digest = component_receipt_sha256(receipt);
-        if receipt_digest.as_ref().is_err_or(|value| value != &receipt.receipt_sha256) {
+        let receipt_commitment_mismatch = match receipt_digest {
+            Ok(value) => value != receipt.receipt_sha256,
+            Err(_) => true,
+        };
+        if receipt_commitment_mismatch {
             rejected = true;
             reasons.insert("AERO_COMPOSITION_COMPONENT_RECEIPT_COMMITMENT_MISMATCH".to_owned());
         }
