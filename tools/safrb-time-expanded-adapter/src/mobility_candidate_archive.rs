@@ -8,7 +8,7 @@
 
 use crate::mobility_oracle::{
     FeasibilityStatus, MOBILITY_CLAIM_CEILING, MOBILITY_INSTANCE_SCHEMA, MOBILITY_REPORT_SCHEMA,
-    MobilityAction, MobilityDisposition, MobilityInstance, MobilityPlan, MobilityReport, PolicyMode,
+    MobilityAction, MobilityDisposition, MobilityInstance, MobilityReport, PolicyMode,
     mobility_instance_digest, mobility_plan_digest, validate_mobility_instance,
     validate_mobility_instance_for_verification, verify_mobility_report,
 };
@@ -841,4 +841,179 @@ mod tests {
             serde_json::Value::Bool(false)
         );
     }
+
+    fn service_floor_miss_instance() -> MobilityInstance {
+        use crate::mobility_oracle::MovementArc;
+
+        MobilityInstance {
+            schema_version: MOBILITY_INSTANCE_SCHEMA.to_string(),
+            case_id: "candidate-counterexample-service-floor".to_string(),
+            horizon_last_period: 1,
+            sites: vec!["site-a".to_string(), "site-b".to_string()],
+            units: vec![MobilityUnit {
+                unit_id: "unit-1".to_string(),
+                initial_site_id: "site-a".to_string(),
+            }],
+            arcs: vec![MovementArc {
+                arc_id: "arc-a-b".to_string(),
+                from_site_id: "site-a".to_string(),
+                to_site_id: "site-b".to_string(),
+                travel_time_periods: 1,
+                arc_capacity_per_departure: 1,
+                corridor_ref: "corridor-a-b".to_string(),
+                corridor_capacity_per_departure: 1,
+                available_departure_periods: vec![0],
+            }],
+            scenarios: vec![MobilityScenario {
+                scenario_id: "world-1".to_string(),
+                observations: Vec::new(),
+                route_closures: Vec::new(),
+                service_floors: vec![ServiceFloor {
+                    site_id: "site-b".to_string(),
+                    period: 1,
+                    minimum_units: 1,
+                }],
+                route_capacity_overrides: Vec::new(),
+            }],
+        }
+    }
+
+    fn forged_service_floor_miss_report() -> (MobilityInstance, MobilityReport) {
+        let instance = service_floor_miss_instance();
+        let mut report = solve_mobility_policy(&instance).unwrap();
+        let plan = report.plan.as_mut().unwrap();
+        assert_eq!(plan.mode, PolicyMode::HereAndNow);
+        assert_eq!(plan.decisions.len(), 1);
+        plan.decisions[0].action = MobilityAction::Wait;
+        report.plan_sha256 = Some(mobility_plan_digest(plan).unwrap());
+        (instance, report)
+    }
+
+    #[test]
+    fn supported_service_floor_violation_emits_replayable_typed_counterexample() {
+        let (instance, report) = forged_service_floor_miss_report();
+        assert!(verify_mobility_report(&instance, &report).is_err());
+
+        let evaluation = evaluate_mobility_candidate(&instance, &report);
+        let MobilityCandidateEvaluation::Rejected { counterexample } = evaluation else {
+            panic!("supported service-floor violation must be rejected with a typed witness");
+        };
+        assert_eq!(
+            counterexample.predicate,
+            MobilityCounterexamplePredicate::BeneficiaryServiceFloorNotMet
+        );
+        assert_eq!(counterexample.scenario_id, "world-1");
+        assert_eq!(counterexample.site_id, "site-b");
+        assert_eq!(counterexample.period, 1);
+        assert_eq!(counterexample.required_units, 1);
+        assert_eq!(counterexample.observed_units, 0);
+        assert_eq!(counterexample.shortfall_units, 1);
+        assert_eq!(
+            counterexample.verifier_profile,
+            MOBILITY_CANDIDATE_VERIFIER_PROFILE
+        );
+        verify_mobility_counterexample(&instance, &report, &counterexample).unwrap();
+    }
+
+    #[test]
+    fn exact_no_good_replays_only_against_its_exact_candidate_and_model() {
+        let (instance, report) = forged_service_floor_miss_report();
+        let MobilityCandidateEvaluation::Rejected { counterexample } =
+            evaluate_mobility_candidate(&instance, &report)
+        else {
+            panic!("expected a supported service-floor rejection");
+        };
+        let no_good =
+            admit_exact_mobility_no_good(&instance, &report, &counterexample).unwrap();
+        verify_exact_mobility_no_good(&instance, &report, &counterexample, &no_good).unwrap();
+
+        let mut different_plan = report.clone();
+        different_plan.plan.as_mut().unwrap().decisions[0].action =
+            MobilityAction::Move {
+                arc_id: "arc-a-b".to_string(),
+            };
+        different_plan.plan_sha256 = Some(
+            mobility_plan_digest(different_plan.plan.as_ref().unwrap()).unwrap(),
+        );
+        assert!(
+            verify_exact_mobility_no_good(
+                &instance,
+                &different_plan,
+                &counterexample,
+                &no_good
+            )
+            .is_err()
+        );
+
+        let mut changed_instance = instance.clone();
+        changed_instance.case_id = "different-physical-scope".to_string();
+        assert!(
+            verify_exact_mobility_no_good(
+                &changed_instance,
+                &report,
+                &counterexample,
+                &no_good
+            )
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn generic_digest_failure_remains_indeterminate_and_never_becomes_a_no_good() {
+        let instance = service_floor_miss_instance();
+        let mut report = solve_mobility_policy(&instance).unwrap();
+        report.plan_sha256 = Some("sha256:forged".to_string());
+
+        assert_eq!(
+            evaluate_mobility_candidate(&instance, &report),
+            MobilityCandidateEvaluation::Indeterminate {
+                reason:
+                    MobilityEvaluationIndeterminateReason::NoSupportedReplayableCounterexample,
+            }
+        );
+    }
+
+    #[test]
+    fn unsupported_report_schema_is_not_a_candidate_rejection() {
+        let instance = positive_instance();
+        let mut report = solve_mobility_policy(&instance).unwrap();
+        report.schema_version = "safrb-mobility-report-v99".to_string();
+
+        assert_eq!(
+            evaluate_mobility_candidate(&instance, &report),
+            MobilityCandidateEvaluation::Unsupported {
+                reason: MobilityEvaluationUnsupportedReason::UnsupportedInputSchema,
+            }
+        );
+    }
+
+    #[test]
+    fn portable_counterexample_and_no_good_schemas_are_strict_and_versioned() {
+        let counterexample_schema: serde_json::Value = serde_json::from_str(include_str!(
+            "../schemas/mobility-counterexample-v0.1.schema.json"
+        ))
+        .unwrap();
+        let no_good_schema: serde_json::Value = serde_json::from_str(include_str!(
+            "../schemas/mobility-exact-no-good-v0.1.schema.json"
+        ))
+        .unwrap();
+
+        assert_eq!(
+            counterexample_schema["properties"]["schema_version"]["const"],
+            MOBILITY_COUNTEREXAMPLE_SCHEMA
+        );
+        assert_eq!(
+            no_good_schema["properties"]["schema_version"]["const"],
+            MOBILITY_EXACT_NO_GOOD_SCHEMA
+        );
+        assert_eq!(
+            counterexample_schema["additionalProperties"],
+            serde_json::Value::Bool(false)
+        );
+        assert_eq!(
+            no_good_schema["additionalProperties"],
+            serde_json::Value::Bool(false)
+        );
+    }
+
 }
