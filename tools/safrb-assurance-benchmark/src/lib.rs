@@ -236,6 +236,23 @@ pub struct CohortManifest {
     pub recourse_arms: Vec<RecourseArm>,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CohortDenominators {
+    /// Counts independent base-case commitments. Derived mutations and seeds
+    /// never increase this count.
+    pub independent_root_cases: usize,
+    /// Number of declared root-cause-family clusters.
+    pub root_cause_families: usize,
+    pub positive_controls: usize,
+    pub hard_negative_controls: usize,
+    pub boundary_cases: usize,
+    pub calibration_cases: usize,
+    pub sealed_holdout_cases: usize,
+    pub derived_mutations: usize,
+    pub replicate_seeds: usize,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ValidationIssue {
@@ -457,6 +474,45 @@ pub fn validate_cohort_manifest(manifest: &CohortManifest) -> Result<(), Vec<Val
         });
         Err(issues)
     }
+}
+
+/// Reports independent root, family, mutation and replicate denominators
+/// separately. This metadata does not itself prove statistical independence;
+/// it prevents generated siblings or repeated seeds from being silently
+/// represented as additional independent root cases.
+pub fn cohort_denominators(
+    manifest: &CohortManifest,
+) -> Result<CohortDenominators, Vec<ValidationIssue>> {
+    validate_cohort_manifest(manifest)?;
+    let mut families = BTreeSet::new();
+    let mut positive_controls = 0;
+    let mut hard_negative_controls = 0;
+    let mut boundary_cases = 0;
+    let mut calibration_cases = 0;
+    let mut sealed_holdout_cases = 0;
+
+    for root in &manifest.independent_root_cases {
+        families.insert(root.root_cause_family.as_str());
+        match root.role {
+            RootCaseRole::PositiveControl => positive_controls += 1,
+            RootCaseRole::HardNegative => hard_negative_controls += 1,
+            RootCaseRole::Boundary => boundary_cases += 1,
+            RootCaseRole::Calibration => calibration_cases += 1,
+            RootCaseRole::Holdout => sealed_holdout_cases += 1,
+        }
+    }
+
+    Ok(CohortDenominators {
+        independent_root_cases: manifest.independent_root_cases.len(),
+        root_cause_families: families.len(),
+        positive_controls,
+        hard_negative_controls,
+        boundary_cases,
+        calibration_cases,
+        sealed_holdout_cases,
+        derived_mutations: manifest.derived_mutations.len(),
+        replicate_seeds: manifest.replicate_seeds.len(),
+    })
 }
 
 /// Canonicalizes array order before computing the cohort identity. The semantic
@@ -1082,6 +1138,36 @@ mod tests {
         validate_cohort_manifest(&manifest).unwrap();
         assert_eq!(manifest.independent_root_cases.len(), 3);
         assert_eq!(manifest.derived_mutations.len(), 51);
+    }
+
+    #[test]
+    fn cohort_denominators_keep_roots_mutations_and_seeds_separate() {
+        let mut manifest = valid_manifest();
+        manifest.replicate_seeds = vec![42, 43];
+        manifest.derived_mutations.extend((0..10).map(|index| DerivedMutationCase {
+            case_id: format!("mutation-extra-{index:03}"),
+            parent_root_case_id: "root-positive-001".to_string(),
+            mutation_family: "generated-sibling".to_string(),
+            fixture_sha256: digest('c'),
+        }));
+        let denominators = cohort_denominators(&manifest).unwrap();
+        assert_eq!(denominators.independent_root_cases, 3);
+        assert_eq!(denominators.root_cause_families, 3);
+        assert_eq!(denominators.derived_mutations, 11);
+        assert_eq!(denominators.replicate_seeds, 2);
+        assert_eq!(denominators.positive_controls, 1);
+        assert_eq!(denominators.hard_negative_controls, 1);
+        assert_eq!(denominators.sealed_holdout_cases, 1);
+    }
+
+    #[test]
+    fn replicate_seed_must_be_registered() {
+        let manifest = valid_manifest();
+        let mut receipt =
+            assurance_receipts(&manifest, "root-positive-001", &digest('f')).remove(0);
+        receipt.seed = 99;
+        let issues = validate_run_receipt(&manifest, &receipt).unwrap_err();
+        assert!(issues.iter().any(|item| item.code == "unregistered_replicate_seed"));
     }
 
     #[test]
