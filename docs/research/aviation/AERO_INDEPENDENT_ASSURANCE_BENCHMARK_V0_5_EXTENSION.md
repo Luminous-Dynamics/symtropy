@@ -8,7 +8,7 @@
 
 **Tracking:** #8025  
 **Related implementation:** #7994, #7998, #8006, #8012  
-**Related hardening:** #8017, #8018, #8021, #8022  
+**Related hardening:** #8017, #8018, #8021, #8022, #8028  
 **Related assurance infrastructure:** #7898, #7901, #7909, #7899, #7959
 
 ---
@@ -92,7 +92,21 @@ Root-cause families:
 
 Use a signed-envelope model such as DSSE with an in-toto Statement as a candidate interoperable representation, but benchmark trust-policy admission separately. DSSE authenticates the exact payload bytes and payload type; its optional key identifier is an unauthenticated hint. An in-toto Statement binds subject digests and predicate type. Neither format alone proves that a key is trusted for a given authority role, claim, intended use or time. See the public specifications: [DSSE protocol](https://github.com/secure-systems-lab/dsse/blob/master/protocol.md), [in-toto Statement v1](https://github.com/in-toto/attestation/blob/main/spec/v1/statement.md).
 
-### B — Proof-composition correctness
+### B — Independent ClaimGate obligation derivation parity
+
+**Question:** Does the closed claim-profile registry and obligation compiler derive every mandatory obligation for the supported engineering claim, or explicitly abstain?
+
+Use a frozen engineering-claim corpus independently adjudicated before seeing compiler outputs. Cover structures/load paths, materials/process/suppliers, software and tools, electrical/power/thermal, model/simulation, safety/hazards, configuration/effectivity, manufacturing/inspection/NDT, digital-thread lineage and cross-domain claims.
+
+Implement a separately authored ClaimGate oracle that does not reuse the #8006 Rust compiler, its registry/mapping tables, code generator, canonicalizer or relation-lowering path. A separate adjudicator labels the expected obligation set, hard-gate severity, relation mapping, projections, scope, prerequisites, exclusions and permitted abstentions.
+
+Bind each claim to profile/version, subject, configuration, operating envelope, intended use, authority, source catalogue and historical cutoff. Test registry omissions, mandatory-to-optional downgrades, caller-supplied partial registries, profile substitutions, relation-family aliasing, hidden exclusions, missing temporal predicates, scope narrowing, incomplete mappings, profile migrations and common-source/oracle coupling.
+
+**Acceptance:** 100% exact mandatory-obligation parity on the frozen supported corpus or explicit abstention; zero omitted mandatory obligations accepted as complete; zero caller-controlled hard-gate downgrades; 100% scope/effectivity/intended-use binding; every exclusion authority-approved and justified. Precision/recall may be reported diagnostically, but a critical false negative cannot be compensated by surplus obligations.
+
+The executable compiler under evaluation is #8006; the parity programme is tracked by #8028. Its own generated fixtures do not count as independent evidence.
+
+### C — Proof-composition correctness
 
 **Question:** Can a verifier prove that exactly the closed set of mandatory propositions is present and correctly related?
 
@@ -112,7 +126,7 @@ Root-cause families:
 
 Controls must exercise the full disposition precedence, including combined cases. No test may infer the expected state from the implementation under test.
 
-### C — Production query-to-IR and execution conformance
+### D — Production query-to-IR and execution conformance
 
 **Question:** Does the actual query submitted to an engineering source mean what AERO's typed IR says it means, and did that exact query execute over the committed source cut?
 
@@ -138,7 +152,7 @@ Root-cause families:
 
 Compare row identities and typed projected values, not counts alone. Use an independently authored semantic oracle that does not share the implementation parser, query builder or lowering library. The exact supported grammar must be preregistered.
 
-### D — Failure-domain independence
+### E — Failure-domain independence
 
 **Question:** Are the owner and observer actually independent in the dimensions relevant to the claim?
 
@@ -170,7 +184,7 @@ Root-cause families:
 - owner-hosted verifier represented as independent execution;
 - independent execution incorrectly represented as independent source data/truth.
 
-### E — Historical trust, chronology and revocation
+### F — Historical trust, chronology and revocation
 
 **Question:** Does the capsule reconstruct exactly what was effective and knowable at the decision cutoff?
 
@@ -192,7 +206,7 @@ Root-cause families:
 
 Append revocations and supersession as authenticated events. Do not erase or silently rewrite historical receipts.
 
-### F — Capsule portability and bounded disclosure
+### G — Capsule portability and bounded disclosure
 
 **Question:** Does a recipient verify the exact same propositions and limitations after crossing system, supplier or organizational boundaries?
 
