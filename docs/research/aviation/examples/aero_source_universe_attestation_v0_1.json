@@ -1,0 +1,132 @@
+{
+  "schema": "AeroSourceUniverseAttestationV0_1",
+  "scope": {
+    "scope_id": "scope:materials-cut",
+    "claim_id": "claim:wing-panel",
+    "owner_namespace": "owner:materials",
+    "source_system_ref": "system:materials-ledger",
+    "subject_ref": "part:wing-panel",
+    "configuration_ref": "configuration:wing-r17",
+    "query_commitment_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "projection_profile_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "exclusion_policy_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "as_known_at_unix_ms": 500,
+    "sequence_start_exclusive": 10,
+    "sequence_end_inclusive": 12,
+    "required_consistency": "CONTIGUOUS_EVENT_LOG",
+    "require_independent_reconciliation": true
+  },
+  "snapshot": {
+    "snapshot_ref": "snapshot:materials-ledger-001",
+    "created_at_unix_ms": 490,
+    "sequence_start_exclusive": 10,
+    "sequence_end_inclusive": 12,
+    "sequence_range_contiguous": true,
+    "consistency": "CONTIGUOUS_EVENT_LOG",
+    "cursor": "EXHAUSTED",
+    "page_count": 2,
+    "expected_page_count": 2,
+    "records": [
+      {
+        "record_ref": "record:material-lot-001",
+        "record_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "owner_namespace": "owner:materials",
+        "source_system_ref": "system:materials-ledger",
+        "claim_id": "claim:wing-panel",
+        "subject_ref": "part:wing-panel",
+        "configuration_ref": "configuration:wing-r17",
+        "relation_ref": "relation:material-for-part",
+        "source_sequence": 11,
+        "effective_from_unix_ms": 100,
+        "effective_until_unix_ms": 900
+      },
+      {
+        "record_ref": "record:material-lot-002",
+        "record_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "owner_namespace": "owner:materials",
+        "source_system_ref": "system:materials-ledger",
+        "claim_id": "claim:wing-panel",
+        "subject_ref": "part:wing-panel",
+        "configuration_ref": "configuration:wing-r17",
+        "relation_ref": "relation:material-for-part",
+        "source_sequence": 12,
+        "effective_from_unix_ms": 100,
+        "effective_until_unix_ms": 900
+      }
+    ],
+    "exclusions": [
+      {
+        "record_ref": "record:legacy-supplier-note-001",
+        "source_sequence": 11,
+        "policy_rule_ref": "rule:exclude-unrelated-supplier-note",
+        "reason_code": "UNRELATED_TO_DECLARED_SUBJECT"
+      }
+    ],
+    "pages": [
+      {
+        "page_index": 0,
+        "cursor_in_sha256": null,
+        "cursor_out_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "sequence_start_exclusive": 10,
+        "sequence_end_inclusive": 11,
+        "record_refs": [
+          "record:material-lot-001"
+        ],
+        "page_sha256": "d4125b72e0387aba78844dea399d18706ce40b4f1d86c59efdcd4c114f24e66a"
+      },
+      {
+        "page_index": 1,
+        "cursor_in_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "cursor_out_sha256": null,
+        "sequence_start_exclusive": 11,
+        "sequence_end_inclusive": 12,
+        "record_refs": [
+          "record:material-lot-002"
+        ],
+        "page_sha256": "6b8840563b87990baab3d9c375213eca0d0d408d3cd340eef8e53cf1622e99f5"
+      }
+    ]
+  },
+  "owner_receipt": {
+    "status": "VERIFIED",
+    "owner_namespace": "owner:materials",
+    "source_system_ref": "system:materials-ledger",
+    "scope_id": "scope:materials-cut",
+    "claim_id": "claim:wing-panel",
+    "subject_ref": "part:wing-panel",
+    "configuration_ref": "configuration:wing-r17",
+    "query_commitment_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "projection_profile_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "exclusion_policy_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "snapshot_ref": "snapshot:materials-ledger-001",
+    "inventory_manifest_sha256": "3262f40a70ab0f154068cb2d236f0ba7b981e9dfbda981eff758cccfc8a24977",
+    "inventory_root_sha256": "76b1c610304fd3e361b040365f4d41329ee1b00207a61e2fcc4b83178b1b9325",
+    "exclusion_manifest_sha256": "2323310b499c993fb57b43923ea01e0433fc9c942ca58282de52bbb0a828455a",
+    "inventory_count": 2,
+    "exclusion_count": 1,
+    "sequence_start_exclusive": 10,
+    "sequence_end_inclusive": 12,
+    "receiver_first_seen_at_unix_ms": 495,
+    "authority_effective_from_unix_ms": 400,
+    "authority_effective_until_unix_ms": 600,
+    "receipt_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "page_manifest_sha256": "c9958582ebbc81e4920c872b578540013dbdf27ba33a5a666c3f677a6cc8617b"
+  },
+  "reconciliation": {
+    "status": "VERIFIED",
+    "observer_namespace": "observer:independent-materials-audit",
+    "source_system_ref": "system:materials-ledger",
+    "snapshot_ref": "snapshot:materials-ledger-001",
+    "inventory_manifest_sha256": "3262f40a70ab0f154068cb2d236f0ba7b981e9dfbda981eff758cccfc8a24977",
+    "matched_count": 2,
+    "owner_only_count": 0,
+    "observer_only_count": 0,
+    "receiver_first_seen_at_unix_ms": 496,
+    "receipt_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+    "query_commitment_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "projection_profile_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "exclusion_policy_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "page_manifest_sha256": "c9958582ebbc81e4920c872b578540013dbdf27ba33a5a666c3f677a6cc8617b",
+    "exclusion_manifest_sha256": "2323310b499c993fb57b43923ea01e0433fc9c942ca58282de52bbb0a828455a"
+  }
+}
