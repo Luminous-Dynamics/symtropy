@@ -764,6 +764,147 @@ pub fn validate_matched_assurance_outputs(
     }
 }
 
+/// Requires one recorded episode for every declared case × replicate ×
+/// executable arm. Failed, timed-out, abstained and incomplete episodes are
+/// still present as receipts; this gate prevents silent denominator deletion.
+/// It does not assign a success score or infer independence from repeated seeds.
+pub fn validate_cohort_episode_coverage(
+    manifest: &CohortManifest,
+    axis: BenchmarkAxis,
+    receipts: &[EpisodeRunReceipt],
+) -> Result<(), Vec<ValidationIssue>> {
+    if let Err(manifest_issues) = validate_cohort_manifest(manifest) {
+        return Err(manifest_issues);
+    }
+
+    let mut issues = Vec::new();
+    let mut cases = Vec::<(String, String)>::new();
+    for root in &manifest.independent_root_cases {
+        cases.push((root.case_id.clone(), root.case_id.clone()));
+    }
+    for mutation in &manifest.derived_mutations {
+        cases.push((
+            mutation.case_id.clone(),
+            mutation.parent_root_case_id.clone(),
+        ));
+    }
+
+    let arms = match axis {
+        BenchmarkAxis::Assurance => manifest
+            .assurance_arms
+            .iter()
+            .map(|arm| {
+                let id = match arm.id {
+                    AssuranceArmId::F0 => BenchmarkArmId::F0,
+                    AssuranceArmId::F1 => BenchmarkArmId::F1,
+                    AssuranceArmId::F2 => BenchmarkArmId::F2,
+                    AssuranceArmId::F3 => BenchmarkArmId::F3,
+                    AssuranceArmId::F4 => BenchmarkArmId::F4,
+                    AssuranceArmId::F5 => BenchmarkArmId::F5,
+                    AssuranceArmId::F6 => BenchmarkArmId::F6,
+                    AssuranceArmId::F7 => BenchmarkArmId::F7,
+                };
+                id
+            })
+            .collect::<BTreeSet<_>>(),
+        BenchmarkAxis::Recourse => manifest
+            .recourse_arms
+            .iter()
+            .filter(|arm| arm.status == RecourseArmStatus::Executable)
+            .map(|arm| match arm.id {
+                RecourseArmId::R0 => BenchmarkArmId::R0,
+                RecourseArmId::R1 => BenchmarkArmId::R1,
+                RecourseArmId::R2 => BenchmarkArmId::R2,
+                RecourseArmId::R3 => BenchmarkArmId::R3,
+                RecourseArmId::R4 => BenchmarkArmId::R4,
+                RecourseArmId::R5 => BenchmarkArmId::R5,
+            })
+            .collect::<BTreeSet<_>>(),
+    };
+
+    let mut expected = BTreeSet::<(String, String, u64, BenchmarkArmId)>::new();
+    for (case_id, root_case_id) in &cases {
+        for seed in &manifest.replicate_seeds {
+            for arm in &arms {
+                expected.insert((
+                    case_id.clone(),
+                    root_case_id.clone(),
+                    *seed,
+                    *arm,
+                ));
+            }
+        }
+    }
+
+    let mut actual = BTreeSet::<(String, String, u64, BenchmarkArmId)>::new();
+    for (index, receipt) in receipts
+        .iter()
+        .enumerate()
+        .filter(|(_, receipt)| receipt.axis == axis)
+    {
+        if let Err(receipt_issues) = validate_run_receipt(manifest, receipt) {
+            issues.extend(receipt_issues.into_iter().map(|mut item| {
+                item.path = format!("receipts[{index}].{}", item.path);
+                item
+            }));
+        }
+        let key = (
+            receipt.case_id.clone(),
+            receipt.root_case_id.clone(),
+            receipt.seed,
+            receipt.arm_id,
+        );
+        if !actual.insert(key) {
+            issue(
+                &mut issues,
+                "duplicate_episode_receipt",
+                &format!("receipts[{index}]"),
+            );
+        }
+    }
+
+    let missing_count = expected.difference(&actual).count();
+    if missing_count > 0 {
+        issue(
+            &mut issues,
+            "missing_episode_receipts",
+            &format!("receipts.missing_count={missing_count}"),
+        );
+    }
+    let extra_count = actual.difference(&expected).count();
+    if extra_count > 0 {
+        issue(
+            &mut issues,
+            "unexpected_episode_receipts",
+            &format!("receipts.extra_count={extra_count}"),
+        );
+    }
+
+    if axis == BenchmarkAxis::Assurance {
+        for (case_id, _) in &cases {
+            for seed in &manifest.replicate_seeds {
+                if let Err(matched_issues) =
+                    validate_matched_assurance_outputs(case_id, *seed, receipts)
+                {
+                    issues.extend(matched_issues.into_iter().map(|mut item| {
+                        item.path = format!("case={case_id},seed={seed}.{}", item.path);
+                        item
+                    }));
+                }
+            }
+        }
+    }
+
+    if issues.is_empty() {
+        Ok(())
+    } else {
+        issues.sort_by(|left, right| {
+            (&left.path, &left.code).cmp(&(&right.path, &right.code))
+        });
+        Err(issues)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1039,7 +1180,7 @@ mod tests {
         let mut receipts = assurance_receipts(&manifest, "root-positive-001", &digest('f'));
         receipts[6].cohort_sha256 = digest('0');
         let issues =
-            validate_matched_assurance_outputs("root-positive-001", &receipts).unwrap_err();
+            validate_matched_assurance_outputs("root-positive-001", 42, &receipts).unwrap_err();
         assert!(issues.iter().any(|item| item.code == "cohort_changed_between_assurance_arms"));
     }
 
