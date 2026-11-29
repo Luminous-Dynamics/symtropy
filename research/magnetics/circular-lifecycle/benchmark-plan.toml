@@ -52,3 +52,8 @@ weighted_score = false
 hard_limits_non_compensatory = true
 robust_benefit_requires_non_overlapping_intervals = true
 unknown_or_missing_evidence = "Indeterminate"
+[repository_snapshot]
+base_branch = "main"
+base_commit = "16e823acab71ed3b99ac720f58735e1320941e30"
+integration_commit = "0ea4f9736ad4726b4ee0bd69398853da58344c37"
+integration_date = "2026-11-29"
