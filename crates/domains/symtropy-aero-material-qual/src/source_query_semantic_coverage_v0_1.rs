@@ -235,38 +235,38 @@ pub struct Assessment {
 }
 
 #[derive(Serialize)]
-struct CatalogueCommitment<'a> {
+struct CatalogueCommitment {
     schema: &'static str,
     canonicalization_profile: &'static str,
-    catalogue_ref: &'a str,
-    source_system_ref: &'a str,
-    version_ref: &'a str,
-    relation_definitions: Vec<&'a RelationDefinition>,
+    catalogue_ref: String,
+    source_system_ref: String,
+    version_ref: String,
+    relation_definitions: Vec<RelationDefinition>,
 }
 
 #[derive(Serialize)]
-struct RelationManifestCommitment<'a> {
+struct RelationManifestCommitment {
     schema: &'static str,
     canonicalization_profile: &'static str,
-    manifest_ref: &'a str,
-    claim_id: &'a str,
-    subject_ref: &'a str,
-    configuration_ref: &'a str,
+    manifest_ref: String,
+    claim_id: String,
+    subject_ref: String,
+    configuration_ref: String,
     window_start_unix_ms: u64,
     window_end_unix_ms: u64,
-    source_system_ref: &'a str,
-    catalogue_sha256: &'a str,
-    derived_from_obligation_manifest_sha256: &'a str,
-    derivation_profile_sha256: &'a str,
-    obligations: Vec<&'a RequiredRelationObligation>,
+    source_system_ref: String,
+    catalogue_sha256: String,
+    derived_from_obligation_manifest_sha256: String,
+    derivation_profile_sha256: String,
+    obligations: Vec<RequiredRelationObligation>,
 }
 
 #[derive(Serialize)]
-struct QuerySemanticsCommitment<'a> {
+struct QuerySemanticsCommitment {
     schema: &'static str,
     canonicalization_profile: &'static str,
-    scans: Vec<&'a RelationScan>,
-    joins: Vec<&'a RelationJoin>,
+    scans: Vec<RelationScan>,
+    joins: Vec<RelationJoin>,
 }
 
 fn digest(bytes: &[u8]) -> [u8; 32] {
@@ -306,53 +306,75 @@ fn sorted<T>(values: &[T], key: impl Fn(&T) -> String) -> Vec<&T> {
 }
 
 pub fn catalogue_commitment_sha256(catalogue: &SourceCatalogue) -> Result<String, String> {
+    let mut definitions = catalogue.relation_definitions.clone();
+    for definition in &mut definitions {
+        definition.required_projection_field_refs.sort();
+    }
+    definitions.sort_by(|left, right| {
+        left.relation_family_ref.cmp(&right.relation_family_ref)
+    });
     hash(&CatalogueCommitment {
         schema: "AeroSourceRelationCatalogueCommitmentV0_1",
         canonicalization_profile: CANON,
-        catalogue_ref: &catalogue.catalogue_ref,
-        source_system_ref: &catalogue.source_system_ref,
-        version_ref: &catalogue.version_ref,
-        relation_definitions: sorted(&catalogue.relation_definitions, |item| {
-            item.relation_family_ref.clone()
-        }),
+        catalogue_ref: catalogue.catalogue_ref.clone(),
+        source_system_ref: catalogue.source_system_ref.clone(),
+        version_ref: catalogue.version_ref.clone(),
+        relation_definitions: definitions,
     })
 }
 
 pub fn required_relation_manifest_sha256(
     manifest: &RequiredRelationManifest,
 ) -> Result<String, String> {
+    let mut obligations = manifest.obligations.clone();
+    for obligation in &mut obligations {
+        obligation.required_projection_field_refs.sort();
+        obligation.allowed_exclusion_rule_refs.sort();
+    }
+    obligations.sort_by(|left, right| left.obligation_id.cmp(&right.obligation_id));
     hash(&RelationManifestCommitment {
         schema: "AeroRequiredSourceRelationManifestCommitmentV0_1",
         canonicalization_profile: CANON,
-        manifest_ref: &manifest.manifest_ref,
-        claim_id: &manifest.claim_id,
-        subject_ref: &manifest.subject_ref,
-        configuration_ref: &manifest.configuration_ref,
+        manifest_ref: manifest.manifest_ref.clone(),
+        claim_id: manifest.claim_id.clone(),
+        subject_ref: manifest.subject_ref.clone(),
+        configuration_ref: manifest.configuration_ref.clone(),
         window_start_unix_ms: manifest.window_start_unix_ms,
         window_end_unix_ms: manifest.window_end_unix_ms,
-        source_system_ref: &manifest.source_system_ref,
-        catalogue_sha256: &manifest.catalogue_sha256,
-        derived_from_obligation_manifest_sha256: &manifest
-            .derived_from_obligation_manifest_sha256,
-        derivation_profile_sha256: &manifest.derivation_profile_sha256,
-        obligations: sorted(&manifest.obligations, |item| item.obligation_id.clone()),
+        source_system_ref: manifest.source_system_ref.clone(),
+        catalogue_sha256: manifest.catalogue_sha256.clone(),
+        derived_from_obligation_manifest_sha256: manifest.derived_from_obligation_manifest_sha256.clone(),
+        derivation_profile_sha256: manifest.derivation_profile_sha256.clone(),
+        obligations,
     })
 }
 
 pub fn query_semantic_commitment_sha256(query: &QuerySemantics) -> Result<String, String> {
+    let mut scans = query.scans.clone();
+    for scan in &mut scans {
+        scan.projected_field_refs.sort();
+        scan.predicates.sort_by_key(|predicate| (
+            predicate.kind as u8,
+            predicate.field_ref.clone(),
+            predicate.operator as u8,
+            predicate.operand_ref.clone(),
+            predicate.approved_rule_ref.clone(),
+        ));
+    }
+    scans.sort_by(|left, right| left.relation_family_ref.cmp(&right.relation_family_ref));
+    let mut joins = query.joins.clone();
+    joins.sort_by_key(|join| (
+        join.parent_relation_family_ref.clone(),
+        join.relation_family_ref.clone(),
+        join.parent_field_ref.clone(),
+        join.relation_field_ref.clone(),
+        join.preservation as u8,
+    ));
     hash(&QuerySemanticsCommitment {
         schema: "AeroNormalizedQuerySemanticsV0_1",
         canonicalization_profile: CANON,
-        scans: sorted(&query.scans, |item| item.relation_family_ref.clone()),
-        joins: sorted(&query.joins, |item| {
-            format!(
-                "{}|{}|{}|{}",
-                item.parent_relation_family_ref,
-                item.relation_family_ref,
-                item.parent_field_ref,
-                item.relation_field_ref
-            )
-        }),
+        scans,
+        joins,
     })
 }
 
