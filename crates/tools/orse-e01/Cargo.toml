@@ -1,0 +1,11 @@
+[package]
+name = "orse-e01"
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+publish = false
+description = "Deterministic three-observer common-mode error fixture for ORSE-Bench"
+
+# Keep this small research utility outside the main Symtropy workspace so it
+# can be run independently without pulling in Bevy or consciousness features.
+[workspace]
