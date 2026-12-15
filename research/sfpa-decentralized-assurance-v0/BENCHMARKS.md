@@ -9,7 +9,7 @@ Every evaluation should include, where technically and ethically feasible:
 1. **Current Symtropy baseline:** existing lockstep/peer coordination, same-architecture replay assumptions, present state hashes and event-chain behavior.
 2. **Single-operator authoritative baseline:** conventional dedicated server that validates game-state transitions.
 3. **Client-distributed authority baseline:** a Unity Distributed Authority-style topology where clients own subsets of state.
-4. **Decentralized-referee research baseline:** the Tošić–Vičič VDF/referee-assignment model and Challenger's distributed narrative-game middleware, where artifacts permit reproducible comparison.
+4. **Decentralized game-state baselines:** IBM CoNEXT 2018's peer consensus on player actions (reported under 150 ms cheat-prevention latency for 32 Internet peers); Tošić–Vičič's VDF/referee-assignment model; and Challenger's distributed narrative-game middleware. Reproduce only with matched workloads and clearly disclosed assumptions.
 5. **Client-integrity baseline:** optional measured-boot/TPM or protected-VM configuration, measured independently from game-state authority.
 6. **Behavioural-only baseline:** detector without protocol, information-flow or provenance evidence.
 
@@ -32,7 +32,7 @@ Do not compare unlike workloads or present an aggregate score that hides safety 
 
 These targets apply to the specified test space, not to all possible attacks in the real world.
 
-## 3. Distributed-systems benchmarks
+## 3. Distributed-systems benchmarks\n\nCommittee assignment must be tested against adversarial population share and correlated ownership, not only uniform random selection. For each committee size, estimate the probability that a randomly selected committee contains more than its tolerated f Byzantine members using the actual candidate pool and sampling policy. Repeat under Sybil identities, operator-level aggregation, geographic/cloud-provider concentration, stake/eligibility weights, and seed manipulation. Randomness without identity and operator diversity is not a Sybil defense.\n
 
 Test committee sizes 4/7/10/13 and fault budgets 1/2/3/4. Vary:
 - honest and Byzantine proposer;
