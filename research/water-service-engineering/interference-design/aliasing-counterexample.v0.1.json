@@ -1,0 +1,16 @@
+{
+  "case_id": "WIDS-002",
+  "evidence_class": "deterministic_synthetic_design_counterexample_not_utility_data",
+  "cluster_count": 8,
+  "graph": "undirected_ring",
+  "assignment": "alternating_treatment_control",
+  "outcome_equation": "Y = 100 - 10*Z - 4*G",
+  "controlled_direct_effect": -10,
+  "spillover_coefficient_per_unit_exposure": -4,
+  "naive_treated_minus_control_contrast": -6,
+  "same_period_common_exposure_support": false,
+  "causal_effects_estimated": false,
+  "randomization_created": false,
+  "launch_authorized": false,
+  "interpretation": "The stipulated allocation aliases own treatment and neighbor exposure. The value -10 is a parameter of the synthetic equation, not an estimated causal effect."
+}
