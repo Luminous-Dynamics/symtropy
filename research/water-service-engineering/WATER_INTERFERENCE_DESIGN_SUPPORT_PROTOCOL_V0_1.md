@@ -17,7 +17,7 @@ For channel `c`, target cluster `i` and calendar period `t`, define a prespecifi
 
 `G[i,t,c] = sum_j(w[c,j->i,t] * Z[j,t]) / sum_j(w[c,j->i,t])`
 
-where `Z[j,t]` is treatment assignment or treatment-active status as defined by the trial protocol, and `w` is an evidence-backed, pre-outcome edge weight. The mapping, direction, denominator rule and exposure cut points must be frozen before outcome access.
+where `Z[j,t]` is the assigned treatment / randomized rollout state for the primary intention-to-treat design, and `w` is an evidence-backed, pre-outcome edge weight. The mapping, direction, denominator rule and exposure cut points must be frozen before outcome access. Actual intervention receipt/adoption (`D[j,t]`) is a separate post-assignment variable. Do not substitute `D` for `Z` in the primary assignment-exposure mapping. A received-treatment exposure mapping requires a separately declared estimand and compliance/identification analysis; v0.1 does not implement it.
 
 `G` is a **neighbor treatment-assignment saturation proxy**. It is not a measured hydraulic transfer, pressure/flow response, crew workload or causal effect. Mechanism measurements (e.g. pressure, flow, valve state, crew hours and crew capacity) remain separate and must be collected under their own metrology contracts.
 
@@ -66,6 +66,8 @@ Prespecify distinct targets:
 
 The overall policy effect need not equal a simple sum of direct and spillover effects when there is interaction, nonlinearity or heterogeneous exposure.
 
+For a nested two-stage randomized-saturation design, within-DMA exposure (treatment saturation among units/assets inside a DMA) and between-DMA exposure (treatment saturation in connected neighboring DMAs) are distinct mappings and distinct estimands. The v0.1 adapter only audits DMA-level between-DMA exposure; it must return `unsupported/not_assessable` for a design whose target estimands require nested within-DMA exposure until a separately specified mapping and oracle exist. The 2026 randomized-saturation literature explicitly distinguishes within-cluster from between-cluster spillovers (Lu, Shi & Ding, 2026, DOI 10.1016/j.socnet.2026.04.015).
+
 Do not default to a stepped-wedge design. Compare feasible options using the actual number of clusters, time periods, network structure, treatment persistence, operational constraints, standard of care and urgency:
 - parallel cluster-randomized design;
 - stepped-wedge cluster-randomized design;
@@ -101,7 +103,7 @@ This is a deterministic design counterexample, not a real-utility outcome, a cau
 
 ## 9. Frozen challenge cases
 
-The accompanying machine-readable register lists 12 minimum cases: balanced ring support; treatment/exposure aliasing; cross-period pooling trap; repeated-row cluster inflation; time-varying hydraulic edge; separate shared-crew graph; incomplete graph; complete no-edge graph; graph-weight sensitivity; robust support under all registered scenarios; duplicate/contradictory edge evidence; and preservation of standard-of-care/urgent repairs.
+The accompanying machine-readable register lists 15 minimum cases: balanced ring support; treatment/exposure aliasing; cross-period pooling trap; repeated-row cluster inflation; time-varying hydraulic edge; separate shared-crew graph; incomplete graph; complete no-edge graph; graph-weight sensitivity; robust support under all registered scenarios; duplicate/contradictory edge evidence; preservation of standard-of-care/urgent repairs; rejection of received-treatment substitution for assignment; explicit unsupported disposition for nested two-stage saturation; and rejection of post-assignment crew hours as an assignment-exposure weight.
 
 Acceptance requires exact known-answer replay, zero unknown-to-zero coercions, zero duplicate-cluster inflation, zero cross-period support pooling and explicit false values for causal-effect estimation, randomization creation, power calculation and launch authorization.
 
