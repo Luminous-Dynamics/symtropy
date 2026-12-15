@@ -1,0 +1,135 @@
+# Symtropy Fair-Play Assurance (SFPA)
+
+**Programme:** Decentralized competitive integrity  
+**Status:** Research/design draft — no production implementation or benchmark claims yet  
+**Branch:** `research/sfpa-decentralized-assurance-v0`  
+**Primary constraint:** Symtropy is a decentralized server/simulation infrastructure. This programme must not quietly turn it into a conventional centralized authoritative-server product.
+
+## Thesis
+
+Build **Federated Authoritative Simulation (FAS)**: a peer-to-peer, multi-operator game-state service in which simulation authority is distributed across independently operated validator committees, clients remain untrusted input/rendering endpoints, and competitive outcomes become final only when supported by verifiable authority evidence.
+
+The aim is not to make a compromised PC impossible. The aim is to constrain what a compromised client can cause the network to accept; prevent any single peer or operator from unilaterally rewriting competitive state; reduce unauthorized information disclosure; and make contested outcomes independently reproducible.
+
+## Foundational principles
+
+1. **No unilateral authority.** A proposer may suggest an ordered transition. A leader, player, host, AI model, or operator cannot finalize it alone.
+2. **Decentralized authority is not client trust.** Computation and operations may be distributed while player-originated inputs remain untrusted.
+3. **Separate proposal, execution, verification, and finality.** The same node should not be able to author a claim and self-certify it.
+4. **Finality is explicit.** Predicted and speculative state is not a ranked result, transferable asset, or irreversible reward.
+5. **Evidence qualifies; claims do not self-qualify.** Every certificate binds a ruleset, state transition, execution profile, validator set, and prior state root.
+6. **Privacy is an integrity property.** A node must not disclose hidden game state to a client that is not authorized to observe it.
+7. **Abstention is a valid outcome.** If quorum, evidence independence, or model adequacy is insufficient, do not manufacture certainty.
+8. **No model-only permanent bans.** Behavioural systems can prioritize review and corroborate evidence; they cannot be the sole basis for irreversible punishment.
+9. **No global consensus on every keystroke.** Use local prediction and bounded speculative execution, with quorum certification for the state transitions and outcomes that need it.
+10. **Security claims are scoped.** Same-machine replay, cross-platform deterministic execution, authenticated evidence, and Byzantine safety are different properties and require separate proofs.
+
+## Why this belongs in Symtropy
+
+The current repository already contains relevant pieces:
+
+- `symtropy-physics` exposes deterministic record/replay primitives and bitwise snapshots.
+- `symtropy-net` has a lockstep session, ordered command handling, peer membership, state divergence checks, and leader-based resynchronization.
+- `symtropy-net-core` contains peer and spatial-authority abstractions.
+- `symtropy-game-state` provides deterministic identifiers, fixed simulation time, causal event envelopes, and a SHA-256 hash-linked event chain.
+- `symtropy-lightyear` and `symtropy-multiplayer-demo` provide an integration surface to investigate.
+- `research/civdyn-observation-integrity` already implements provenance-aware evidence admission, dependency checks, and abstaining dispositions that can inform anti-cheat evidence handling.
+
+These are foundations, not proof of an adversarially secure decentralized anti-cheat. See [ARCHITECTURE.md](ARCHITECTURE.md) for the code-level gap assessment.
+
+## Proposed logical architecture
+
+### 1. Player endpoints
+
+Clients submit authenticated **intent**, not authoritative state. Session signatures prove which key submitted a message and protect against replay; they do not prove that a human generated the input or that the client is uncompromised.
+
+Clients may predict presentation locally. Their predicted state never becomes competitive finality without the relevant distributed certificate.
+
+### 2. Authority shards
+
+The simulation is partitioned into bounded authority domains (for example, spatial regions, match instances, or logical subsystems). Each domain is served by a committee of independently operated validators.
+
+A committee has:
+- a versioned membership snapshot;
+- an unpredictable, auditable assignment process;
+- an explicit Byzantine fault assumption;
+- a deterministic execution profile;
+- a monotonically increasing authority epoch;
+- a quorum rule;
+- an authenticated handover protocol.
+
+A rotating proposer is a liveness optimization, not a root of trust. Validators independently validate inputs and execute the same transition rules before voting.
+
+### 3. Cross-shard verification
+
+Interactions crossing shard boundaries require evidence from every affected authority domain, or a separately specified atomic handoff/escrow protocol. A shard cannot unilaterally spend, transfer, damage, or otherwise mutate state owned by another shard.
+
+### 4. Evidence and replay
+
+Each committed batch binds:
+- game/session and ruleset digest;
+- shard identifier and authority epoch;
+- tick interval and canonical input-batch digest;
+- prior and resulting state roots;
+- deterministic execution profile and version;
+- validator-set digest;
+- quorum certificate and signer identities;
+- relevant evidence/provenance references.
+
+Hash chains and Merkle trees make changes detectable; signatures and quorum certificates establish origin and authority. A hash alone does not prove who created an event or that a committee accepted it.
+
+### 5. Control, data, and settlement planes
+
+- **Control plane:** membership, validator eligibility, committee assignment, game rules, policy versions, key rotation, disputes, and appeals. Mycelix is the natural authority/provenance/governance integration point.
+- **Data plane:** low-latency peer-to-peer input delivery, replicated execution, shard-local state exchange, and prediction.
+- **Settlement plane:** quorum-certified checkpoints, cross-shard transfers, rankings, rewards, inventory/economy changes, and durable audit commitments.
+
+Do not put every movement input on a global ledger. Do not allow control-plane governance to rewrite a match retroactively without an explicit, auditable process.
+
+## First research hypotheses
+
+- **H1 — No unilateral cheating authority:** a malicious player or single malicious validator cannot cause a conflicting competitive state transition to finalize under the stated committee assumptions.
+- **H2 — Bounded client compromise:** completely compromising a client does not grant that client authority to mutate protected game state beyond its authorized intent budget.
+- **H3 — Distributed operator integrity:** a malicious proposer cannot commit an invalid transition without the required quorum; a minority network partition cannot create finality.
+- **H4 — Information minimization:** protocol-level delivery excludes state a client is not authorized to observe, subject to explicitly measured side-channel limitations.
+- **H5 — Reproducible adjudication:** an independent verifier can validate a committed batch's signatures, membership, state roots, and execution profile without trusting the original proposer.
+- **H6 — Privacy-respecting detection:** optional platform attestations and calibrated behavioural evidence improve detection without becoming unconditional access or guilt signals.
+
+## Work phases
+
+1. **FAS-001 — Authority and threat-model contract.** Define what "decentralized server" means operationally, committee assumptions, shard boundaries, trust roots, and non-goals.
+2. **FAS-002 — Certificate and event format.** Specify canonical transition digests, validator identities, quorum certificates, authority epochs, and replay protection.
+3. **FAS-003 — Adversarial committee simulator.** Test malicious proposer, equivocation, Byzantine votes, partitions, churn, leader rotation, and shard handover.
+4. **FAS-004 — Client intent and game-rule invariants.** Separate player input vocabulary from direct state mutation; test the invariant boundary.
+5. **FAS-005 — Information-flow and visibility controls.** Build disclosure policies, negative fixtures, and leakage measurement.
+6. **FAS-006 — Evidence and behavioural assurance.** Reuse observation-integrity principles; calibrate per attack family, preserve uncertainty, and require independent corroboration.
+7. **FAS-007 — Platform integrity profiles.** Evaluate optional TPM/Measured Boot/TEE/Protected VM claims as one evidence source, not a prerequisite for all players.
+8. **FAS-008 — Independent verification SDK.** Produce small, portable verifier APIs and a public reproducibility suite.
+
+## Non-goals
+
+- Claiming that any system makes a player device impossible to compromise.
+- Requiring a proprietary always-on kernel driver as the baseline.
+- Treating peer count, votes, stake, or popularity as truth.
+- Assuming P2P transport or a blockchain automatically provides application-level correctness.
+- Treating current Symtropy lockstep as Byzantine fault tolerant.
+- Using Φ, consciousness metrics, or a general AI confidence score as evidence of cheating.
+- Requiring global consensus for every render frame or raw input event.
+- Issuing permanent bans based solely on model output or failed optional hardware attestation.
+
+## Initial acceptance gates
+
+No gate is a measured result yet. The proposed benchmarks in [BENCHMARKS.md](BENCHMARKS.md) must be run with frozen fixtures and independent negative controls. A test skipped by CI, a planned test, or a successful compile is not a security pass.
+
+## Research references
+
+- Tošić & Vičič (2021), [A Decentralized Authoritative Multiplayer Architecture for Games on the Edge](https://doi.org/10.31577/cai_2021_3_522).
+- Hon et al. (2024), [Challenger: Blockchain-based Massively Multiplayer Online Game Architecture](https://eprint.iacr.org/2024/726).
+- [Trustworthy High-Performance Multiplayer Games with Trust-but-Verify Protocol Sensor Validation](https://doi.org/10.3390/s24144737) (2024).
+- Unity, [Distributed Authority](https://docs.unity.com/ugs/en-us/manual/mps-sdk/manual/concepts/distributed-authority) — useful comparator; its own documentation describes competitive-game limitations.
+- Narayanan et al. (ACM CCS 2026), [You Shall Not Pass into Ring-0!](https://www.microsoft.com/en-us/research/publication/you-shall-not-pass-into-ring-0-a-user-privacy-friendly-anti-cheat-architecture-for-personal-computers/).
+- OWASP, [Game Security Framework](https://github.com/OWASP/www-project-gamesec-framework).
+
+## Status discipline
+
+**This branch contains research specifications only.** No distributed consensus, quorum-certificate implementation, anti-cheat detector, production network transport, client attestation, or benchmark result is being claimed as implemented by this work.
