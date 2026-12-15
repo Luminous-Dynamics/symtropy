@@ -56,7 +56,9 @@ jobs:
         run: cargo test --manifest-path crates/tools/orse-e01/Cargo.toml
 
       - name: Run fixture and capture CSV
-        run: cargo run --release --manifest-path crates/tools/orse-e01/Cargo.toml | tee target/orse-e01-receipt/results.csv
+        run: |
+          set -o pipefail
+          cargo run --release --manifest-path crates/tools/orse-e01/Cargo.toml | tee target/orse-e01-receipt/results.csv
 
       - name: Digest result receipt
         run: |
