@@ -177,3 +177,46 @@ Do not lock these prematurely:
 - content-addressed storage and data retention;
 - sanctions and appeal thresholds;
 - integration boundary with Mycelix identity/governance.
+
+
+## 14. Current repository integration constraints
+
+The existing code should be reused selectively, but the current multiplayer surface is not yet a production-ready decentralized server or an anti-cheat baseline.
+
+### Transport status
+
+The `crates/domains/symtropy-net/README.md` explicitly states:
+- `LoopbackTransport` is the only transport in that crate proven to move bytes between peers (single-process/in-memory).
+- `RelayTransport` compiles but has not been validated end-to-end against a live signaling server.
+- `IrohTransport` is a stub: it has no `iroh` dependency or QUIC endpoint and only pushes/drains in-memory queues.
+
+The current `symtropy-lightyear::iroh_io` adapter constructs `symtropy_net::iroh_transport::IrohTransport` and forwards Lightyear buffers through it. Therefore the adapter does not by itself provide real Iroh/QUIC connectivity today. Comments describing the intended Iroh/QUIC architecture or latency are not transport-validation evidence.
+
+**FAS consequence:** begin with deterministic model-level and multi-process harnesses only after a real process boundary is available. Before any live-decentralized deployment claim, implement and validate a real transport with authenticated peer identity, key lifecycle, message framing, replay/ordering behavior, NAT/discovery handling, and multi-process tests.
+
+### Multiplayer demo status
+
+The current `crates/apps/symtropy-multiplayer-demo/src/main.rs` is a prototype integration surface:
+- `main` registers the Symtropy protocol and adds `SymtropyNetPlugin`, but does not configure Lightyear's client/server plugins; the Lightyear plugin comments say those must be configured separately.
+- `handle_input` iterates all queried player entities and applies the same local keyboard movement to every `NetPosition`; the current handler does not filter by local player ownership or validate a player-specific intent envelope.
+- The demo's `NetAuthority` fields and `SpatialZone` markers are not, on their own, certificates of authority.
+
+This does not imply the demo is defective for its intended scaffolding purpose. It means it must not be used as evidence of per-player input isolation, secure authority, real network connectivity, or anti-cheat enforcement.
+
+### Event encoding and authenticity
+
+The current `symtropy-game-state::EventChain` hashes `serde_json::to_vec` over generic serializable payloads. The chain's integrity is only as portable as the payload's serialization contract. For cross-node certificates, define canonical encoding (including ordered map representation, float policy, schema/versioning, and domain separation) and reject payload types without a deterministic encoding contract.
+
+The current chain verifies deterministic IDs, monotonic ticks, predecessor hashes and event hashes. It does not authenticate the author, validator membership, quorum agreement, or finality. Extend it with authenticated envelopes and quorum certificates rather than treating its SHA-256 link as a complete trust proof.
+
+### Lockstep is not BFT finality
+
+The current lockstep design uses a deterministic round-robin leader over the known sorted peer set and a state hash for divergence/resynchronization. The code's `snapshot_hash_fnv1a64` is a non-cryptographic diagnostic hash. The message model does not itself provide a quorum certificate over an independently verified state transition. Keep this useful for synchronization/replay experiments, but do not label it Byzantine-resistant state finality.
+
+### Implementation ordering
+
+1. Keep the first FAS committee model independent from production networking and explicitly label it a model.
+2. Establish canonical serialization and signed identity envelopes.
+3. Implement and validate a real multi-process transport.
+4. Integrate committee finality into one small game-state vertical slice.
+5. Only then use the full multiplayer demo for end-to-end anti-cheat evaluation.
