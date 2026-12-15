@@ -1,0 +1,173 @@
+# SFPA Benchmark and Assurance Plan
+
+**Status:** Proposed acceptance suite. All numeric values below are research targets, not measurements.
+
+## 1. Comparison baselines
+
+Every evaluation should include, where technically and ethically feasible:
+
+1. **Current Symtropy baseline:** existing lockstep/peer coordination, same-architecture replay assumptions, present state hashes and event-chain behavior.
+2. **Single-operator authoritative baseline:** conventional dedicated server that validates game-state transitions.
+3. **Client-distributed authority baseline:** a Unity Distributed Authority-style topology where clients own subsets of state.
+4. **Decentralized-referee research baseline:** the Tošić–Vičič VDF/referee-assignment model and Challenger's distributed narrative-game middleware, where artifacts permit reproducible comparison.
+5. **Client-integrity baseline:** optional measured-boot/TPM or protected-VM configuration, measured independently from game-state authority.
+6. **Behavioural-only baseline:** detector without protocol, information-flow or provenance evidence.
+
+Do not compare unlike workloads or present an aggregate score that hides safety failures.
+
+## 2. Security gates (non-compensatory)
+
+| ID | Benchmark | Proposed acceptance target |
+|---|---|---|
+| FAS-SAFE-01 | Conflicting certificates for same shard/epoch | Zero accepted conflicting certificates in exhaustive/model-checked bounded scenarios under f Byzantine nodes |
+| FAS-SAFE-02 | Malicious proposer sends invalid transition | Zero invalid transitions finalized in the defined attack suite |
+| FAS-SAFE-03 | Committee size n=3f+1 with f faults | Safety maintained; liveness claims only under stated synchrony and network assumptions |
+| FAS-SAFE-04 | Minority partition creates finality | Zero |
+| FAS-SAFE-05 | Replay/duplicate/out-of-window intents | 100% rejected in the frozen protocol fixture suite |
+| FAS-SAFE-06 | Stale authority epoch or conflicting handover | 100% rejected in the defined handover suite |
+| FAS-SAFE-07 | Cross-shard double-spend/double-mutation | Zero accepted duplicate finalizations |
+| FAS-SAFE-08 | Hidden state in unauthorized protocol payloads | Zero unauthorized state fields in instrumented disclosure tests |
+| FAS-SAFE-09 | Event/certificate tampering | 100% detected in frozen tamper fixtures |
+| FAS-SAFE-10 | Missing/invalid quorum evidence | Fail closed; no certified-state promotion |
+
+These targets apply to the specified test space, not to all possible attacks in the real world.
+
+## 3. Distributed-systems benchmarks
+
+Test committee sizes 4/7/10/13 and fault budgets 1/2/3/4. Vary:
+- honest and Byzantine proposer;
+- Byzantine vote withholding, equivocation and invalid votes;
+- message delay, loss, duplication, reordering and partitions;
+- peer churn and validator recovery;
+- correlated operator/cloud/provider ownership;
+- committee assignment bias and Sybil concentration;
+- authority handover and cross-shard race conditions;
+- snapshot corruption, stale roots and partial event availability.
+
+Measure:
+- safety violations (must be zero in the claimed model);
+- liveness/recovery time;
+- p50/p95/p99 certificate latency;
+- proposal-to-finality latency;
+- messages and bytes per certified transition;
+- CPU/memory/network per validator;
+- committee concentration and capture probability;
+- data loss and replay-recovery cost.
+
+## 4. Gameplay and physics invariants
+
+Create a game-independent conformance suite and then game-specific profiles.
+
+Test invalid transitions involving:
+- impossible displacement/velocity/acceleration under the declared movement model;
+- collision and collision-boundary inconsistency;
+- cooldown/resource/weapon/ammunition constraints;
+- health/damage/inventory invariants;
+- action rate limits and stale commands;
+- NaN/infinity/overflow/denormal and rounding behavior;
+- tick rollback and authority-epoch rollback;
+- invalid RNG/seed or ruleset-version substitution.
+
+The client may predict these states, but only valid certified transitions affect competitive state.
+
+## 5. Information-flow and causal evidence
+
+Build positive and negative fixtures for:
+- visible versus occluded entities;
+- authorized versus unauthorized recipients;
+- spectator, teammate, replay, admin and tournament roles;
+- snapshots, debug streams, caches, logs and replay export;
+- visibility transitions at shard boundaries;
+- stale or revoked disclosure permissions;
+- client actions that appear to exploit information never disclosed through authorized protocol channels.
+
+Target: zero unauthorized game-state fields in protocol-visible data fixtures. Report timing and traffic side channels separately. A player may obtain information outside the protocol; absence of disclosure evidence is not proof that the player lacked knowledge.
+
+## 6. Behavioural detection evaluation
+
+Evaluate independently by attack family rather than one pooled accuracy number:
+- aim assistance;
+- recoil/compensation automation;
+- input macros and timing automation;
+- movement automation;
+- hidden-information exploitation;
+- impossible resource/action sequences;
+- external visual or hardware assistance where safe test fixtures can be produced.
+
+Required reporting:
+- per-family recall with confidence intervals;
+- false-positive rate per match and per player-hour;
+- precision at realistic base rates;
+- calibration error and reliability curves;
+- performance on unseen players, devices, skill levels, game versions and regions;
+- time-to-detection and abstention rate;
+- subgroup error analysis, including accessibility and alternative input devices;
+- robustness to latency, frame-rate, network loss and patch drift.
+
+A long-term research target is an upper 95% confidence bound of less than 1 false positive per 100,000 legitimate matches. Demonstrating zero false positives across 300,000 independent, representative legitimate matches would only support that statistical bound under the sampling assumptions; it would not prove universal absence of false positives.
+
+A held-out attack-family recall target of at least 95% may be explored after the baseline and data validity are established. Never trade severe false positives for recall.
+
+## 7. Performance targets
+
+Do not set one global latency target for all game types. Measure local committee RTT and game tick budget.
+
+Initial objectives:
+- client prediction remains independent of finality round trips;
+- no irreversible reward is issued before certification;
+- validator execution p95 remains within a game-specific simulation budget;
+- record per-tick and per-batch CPU/memory/bytes;
+- publish p50/p95/p99 finality, not averages alone;
+- compare 32/64/128-player sessions and multiple shard layouts;
+- measure handover pause, rollback count and recovery latency;
+- maintain explicit caps for memory growth and evidence retention.
+
+Provisional research goals (to be calibrated with real engine/game workloads):
+- less than 5% p95 server CPU overhead versus the same simulation without assurance, excluding consensus/network cost;
+- local-region certificate p95 below 150 ms for settlement-class events;
+- zero added client round trips for presentation-only prediction;
+- no hidden state sent to clients merely to simplify reconciliation.
+
+These are stretch goals and do not imply that each frame of a high-speed shooter can receive globally distributed finality within 150 ms.
+
+## 8. Client integrity and privacy
+
+Compare baseline, TPM/Measured Boot, IOMMU/VBS, and Protected VM profiles where supported.
+
+Measure:
+- detection coverage against defined tamper classes;
+- false rejection of legitimate configurations;
+- FPS average, 1% low and frame-time distribution;
+- input latency p50/p95/p99;
+- startup and attestation latency;
+- crash/compatibility rates;
+- privilege required and data collected;
+- Linux/Windows support and accessibility impacts.
+
+Hardware attestation is a trust signal with a bounded scope, not proof that gameplay is honest. Missing attestation must not automatically imply cheating.
+
+## 9. Evidence quality and adjudication
+
+Require:
+- source, gateway and trust-root provenance;
+- independence/dependency analysis (do not count correlated copies as independent witnesses);
+- exact ruleset and policy version;
+- signed event and quorum receipts;
+- immutable negative controls and known-good fixtures;
+- reproducible replay or explicit reason replay is unavailable;
+- calibrated confidence and abstention;
+- human appeal path and reversal tracking.
+
+Track erroneous sanctions as a first-class failure. Measure appeal overturn rate, time to resolution, evidence completeness and reproducibility.
+
+## 10. Release gates
+
+- **R0 — Specification:** threat model and protocol invariants reviewed.
+- **R1 — Model:** bounded model checking / property tests for quorum safety, handover, epochs and partitions.
+- **R2 — Local harness:** deterministic committee simulator with negative controls.
+- **R3 — Multi-process harness:** authenticated messages, independent nodes and fault injection.
+- **R4 — Real transport:** measured peer-to-peer network behavior and independent operators.
+- **R5 — Game integration:** dedicated test game with authoritative input vocabulary and disclosure policy.
+- **R6 — External evaluation:** independent reproduction, adversarial review and published limitations.
+
+No skipped, queued or unrun check counts as pass. A CI green check alone is not security qualification.
