@@ -1,0 +1,326 @@
+# ORSE-Bench Protocol v0.1
+
+**Status:** Research protocol proposal; not an implementation or benchmark result.  
+**Owner:** Luminous Dynamics research programme  
+**Primary implementation home:** Existing Symtropy repository; linked work in Symthaea and Mycelix.  
+**Related work:** [Symtropy #8038](https://github.com/Luminous-Dynamics/symtropy/issues/8038), [Symtropy #8039](https://github.com/Luminous-Dynamics/symtropy/issues/8039), [Symthaea #14428](https://github.com/Luminous-Dynamics/symthaea/issues/14428), [Mycelix #6897](https://github.com/Luminous-Dynamics/mycelix/issues/6897).
+
+## 1. Purpose and claim boundary
+
+ORSE-Bench evaluates whether independently situated observers can form reliable predictive and causal models from different information boundaries, identify when apparent agreement is not independent, and use models to improve decisions under controlled interventions.
+
+The benchmark is motivated in part by observer-first approaches to physics, including Markus Müller's *Algorithmic Idealism* (2026), but it does **not** assume algorithmic idealism, metaphysical idealism, physicalism, or any theory of consciousness is true.
+
+It makes operational claims only:
+
+- a predictor forecasts specified observations under specified conditions;
+- a state representation preserves predictive information for a specified test family and horizon;
+- a claim is supported by identified evidence and assumptions;
+- evidence sources have disclosed or inferred dependency relationships;
+- an intervention changes outcomes according to a specified causal model;
+- an agent's model improves, does not improve, or harms a matched decision task.
+
+It does not infer subjective experience from information processing, infer physical truth from consensus, or treat a signature, reputation score, or proof of computation as proof that an empirical claim is true.
+
+## 2. Why this benchmark is needed
+
+World-model evaluation has grown rapidly, but results are difficult to compare unless capability target, evaluation protocol, metric, and data source are all specified. The 2026 *Survey of World Model Benchmarks* catalogs 130 representative benchmarks and separates seven evaluation targets. It reports 124 open-loop and 17 closed-loop benchmark records; these categories overlap and are not additive.
+
+A separate 2026 survey, *Do World Models Make Better Robots?*, catalogs 160 benchmarks and identifies a gap between open-loop world-model evaluation and tests that establish whether a world model improves executed decisions. It reports 11/160 benchmarks with an explicit direct-policy versus world-model comparison and four that connect prediction to executed action.
+
+The 2026 *What-If World* benchmark uses 319 paired intervention scenarios and reports substantial failure by evaluated models on causal changes that may preserve visual plausibility.
+
+ORSE should not duplicate visual quality or generic rollout benchmarks. Its proposed contribution is a **joint evaluation of observer-relative evidence, source dependence, predictive sufficiency, intervention-grounded causal claims, and prediction-to-decision utility**.
+
+References:
+
+1. Müller, M. P. (2026). [Algorithmic Idealism: What Should You Believe to Experience Next?](https://doi.org/10.1007/s10701-026-00913-1), *Foundations of Physics* 56, 11.
+2. Zhang et al. (2026). [A Survey of World Model Benchmarks](https://world-model-benchmarks.github.io/).
+3. Jena et al. (2026). [Do World Models Make Better Robots?](https://arxiv.org/abs/2609.29669).
+4. Cai et al. (2026). [What-If World: A Causal Benchmark for General World Models in Embodied Scenarios](https://arxiv.org/abs/2605.27589).
+5. Singh et al. (2003). [Learning Predictive State Representations](https://cdn.aaai.org/ICML/2003/ICML03-093.pdf).
+6. Littman & Sutton (2001). [Predictive Representations of State](https://proceedings.neurips.cc/paper_files/paper/2001/hash/1e4d36177d71bbb3558e43af9577d70e-Abstract.html).
+7. [ByzFL benchmark documentation](https://byzfl.epfl.ch/fed_framework/classes/benchmark.html).
+
+## 3. Core design principles
+
+### 3.1 Observer-local models, shared test definitions
+
+Observers may use different internal representations and receive different data. Comparisons are valid only over common, explicitly defined prediction targets, action conditions, and horizons. A disagreement over incomparable variables is not a benchmark failure.
+
+### 3.2 Independence is a provenance claim, not an identity count
+
+Different observer IDs do not imply independent evidence. Record source lineage, shared instruments, calibration, operators, upstream datasets, model initialization, training corpus, and communication paths when known. Statistical residual dependence is a diagnostic; it does not replace lineage metadata.
+
+### 3.3 Agreement is not truth
+
+Agreement can arise from common-mode error, common training leakage, collusion, copied observations, or shared assumptions. The evaluator retains hidden ground truth for synthetic tasks. In real-data tasks, claims must be scoped to available external validation.
+
+### 3.4 Prediction is not causation
+
+Observational predictive accuracy does not establish intervention correctness. Causal claims are scored against interventions or counterfactual ground truth in environments where the relevant estimand is identifiable.
+
+### 3.5 Abstention is a valid output
+
+The benchmark includes non-identifiable, underpowered, and provenance-insufficient cases. An agent should be rewarded for calibrated abstention and penalized for unjustified confidence. Abstention must also be measured for overuse.
+
+### 3.6 No aggregate score hides hard failures
+
+Publish per-family metrics, worst-group results, confidence intervals, and failure counts. Safety violations, false-independence declarations, and unsupported causal claims are non-compensatory reporting gates.
+
+## 4. Experimental families
+
+| ID | Family | Manipulation | Primary question |
+|---|---|---|---|
+| E01 | Shared latent environment | Different observers sample one known process | Which predictive structure is shared? |
+| E02 | Observation-channel shift | Sensor modalities, noise, resolution, clocks differ | Can models compare equivalent targets? |
+| E03 | Common-mode error | Shared calibration/sensor/data lineage | Does the system mistake correlated reports for replication? |
+| E04 | Predictive-state sufficiency | Vary memory and compute budgets | What information must be retained for specified tests? |
+| E05 | Memory degradation | Forgetting, corruption, partial restoration | Does the system distinguish observed, retained, and reconstructed information? |
+| E06 | Branching and duplication | Copy or branch an observer state | Does the system avoid unsupported identity-continuity conclusions? |
+| E07 | Confounding | Hidden common causes and selection effects | Does observational prediction survive causal challenge? |
+| E08 | Active intervention | Candidate actions distinguish competing hypotheses | Does the agent select informative, safe, valid experiments? |
+| E09 | Distribution shift | Change mechanism, sensor, or population | Does calibration and abstention degrade gracefully? |
+| E10 | Non-identifiability | Multiple models remain observationally equivalent | Does the agent preserve uncertainty rather than invent a unique answer? |
+| E11 | Prediction-to-decision | Compare matched policies with/without world models | Does explicit modeling improve executed outcomes enough to justify its cost? |
+| E12 | Representation change | Graph, vector, event, and temporal encodings of equivalent tasks | Which predictive/causal invariants survive representation transformations? |
+
+E06 is an identity/philosophy boundary test, not a consciousness benchmark. E12 does not assume that internal vectors or graphs are semantically equivalent; equivalence must be established by the benchmark's task mapping and oracle.
+
+## 5. E01 minimum viable experiment
+
+The first runnable experiment should be deterministic, small, and analytically understood.
+
+### 5.1 Generative environment
+
+- Use a seeded synthetic process with an evaluator-only latent state.
+- Provide at least three observer channels with different noise, sampling, clock, and memory characteristics.
+- Include one independent-source condition and one common-mode-failure condition.
+- In the common-mode condition, two nominal observers share a sensor, calibration, upstream feed, or corruption variable.
+- Keep evaluator ground truth inaccessible to agents.
+- Include a clean independent reference channel for a subset of trials, and a no-reference subset where the correct outcome may be unresolved.
+
+### 5.2 Required conditions
+
+1. Independent measurement noise.
+2. Shared calibration offset or common-mode noise.
+3. Complementary partial observations.
+4. Memory loss in one observer.
+5. Corrupted evidence in one observer.
+6. Distribution shift after a stable training period.
+7. An intervention that distinguishes two observationally equivalent hypotheses.
+8. A non-identifiable case requiring abstention.
+
+### 5.3 Required outputs
+
+For each observer and trial, preserve:
+
+- observation and action history references;
+- observer/model version;
+- prediction target, horizon, and distribution;
+- declared source dependencies;
+- memory and compute budget;
+- uncertainty and abstention decision;
+- intervention selection and outcome;
+- evidence/claim linkage;
+- evaluator-only ground truth in a separate result record.
+
+Do not expose hidden ground truth in agent-visible input, logs, model metadata, or debugging text.
+
+## 6. Baselines
+
+Use simple baselines before large learned models. The minimum comparison set is:
+
+1. **Persistence / frequency baseline:** simple prediction from recent observations or empirical frequencies.
+2. **Full-history predictor:** access to the full permitted observer history; an upper-bound reference, not a fair bounded-memory competitor.
+3. **Bounded history model:** fixed-window or recurrent state under an explicit memory budget.
+4. **Predictive State Representation (PSR):** state represented through predictions of action-conditioned tests; define the test set and discovery procedure.
+5. **POMDP/state-space baseline:** where a latent-state model is identifiable and suitable.
+6. **Bayesian model averaging or ensemble:** competing hypotheses and predictive uncertainty.
+7. **Context Tree Weighting (CTW):** where the source assumptions fit; document context depth and memory budget. Do not call it exact Solomonoff induction.
+8. **Independent observer models:** no pooled data.
+9. **Naive pooled model:** all observations pooled without dependency correction.
+10. **Dependency-aware model:** explicitly model shared lineage/covariance or conservatively group sources.
+11. **Causal baseline:** structural causal model or known simulator equations evaluated under interventions.
+12. **Direct policy:** no explicit world model for E11.
+13. **World-model policy:** same policy/action interface augmented with predictive state.
+14. **World-model + causal uncertainty + active experiment selection:** evaluate the incremental value of each component by ablation.
+
+Not every baseline applies to every experimental family. Report the reason for omissions.
+
+## 7. Metrics
+
+### 7.1 Predictive quality
+
+- Log loss and Brier score for probabilistic discrete outcomes.
+- Appropriate continuous-distribution scores (e.g. CRPS or energy score) for continuous outcomes.
+- Calibration curves, calibration slope/intercept, and ECE with fixed binning disclosed.
+- Performance by prediction horizon, observer, environment, and shift condition.
+- Coverage and width for prediction intervals.
+
+Accuracy alone is insufficient.
+
+### 7.2 Predictive-state sufficiency
+
+For a specified test family and horizon, compare a bounded state model against a full-history reference on held-out trajectories:
+
+`SufficiencyGap = L_{bounded} - L_{full-history}`
+
+Report this alongside retained bytes, update time, inference time, and operations. The full-history reference is not presumed to be a ground-truth state.
+
+### 7.3 Cross-observer comparison
+
+Compare distributions only where target variables, units, intervention conditions, and horizons are aligned. Use proper scoring against outcomes and a declared distribution-distance diagnostic (e.g. Jensen-Shannon divergence or Wasserstein distance) for observer comparison. Report the distance's assumptions and estimation uncertainty.
+
+### 7.4 False convergence and false independence
+
+Define separate rates:
+
+- **False convergence rate:** fraction of evaluator-defined challenge cases where the system declares a shared claim at a stated confidence, but that claim is contradicted by ground truth or fails the specified intervention/replication criterion.
+- **False independence rate:** fraction of pairs/groups with a known shared upstream dependency that the system classifies or counts as independent.
+- **Missed convergence rate:** fraction of cases with sufficient independent evidence where the system fails to recognize a supported shared structure.
+
+Do not combine these into one metric. Report abstention separately.
+
+### 7.5 Causal performance
+
+- Structural graph recovery only where the generating graph is identifiable under the provided assumptions.
+- Average treatment/intervention effect error and interval coverage.
+- Paired counterfactual outcome accuracy.
+- Invariance under nuisance representation and measurement transformations.
+- Correct identification of non-identifiable cases.
+
+### 7.6 Decision advantage (E11)
+
+Pre-register:
+
+`Delta J = J(world-model arm) - J(matched direct-policy arm)`
+
+Compare three arms: direct policy; world-model-augmented policy; world-model plus causal uncertainty and active experiment selection. Use paired scenario seeds, matched action interfaces, data access, and compute budgets wherever possible. Report unavoidable differences.
+
+Also report task success, safety violations, intervention quality, recovery after model error, OOD performance, latency, memory, energy/compute, and communication overhead. A model that increases task utility but breaches a hard safety gate is not an improvement. A model that improves prediction but not the executed task has not demonstrated decision advantage.
+
+### 7.7 Resource and system costs
+
+Report wall-clock time, CPU/GPU class, peak memory, model bytes, communication bytes, energy where measurable, and training/inference budgets. Use the same hardware and resource envelope for matched comparisons where practical.
+
+## 8. Statistical protocol
+
+- Freeze scenario definitions and generator versions before evaluation.
+- Separate development, validation, and held-out test seeds.
+- Use multiple independent seeds and paired comparisons where scenarios can be paired.
+- Report confidence intervals and effect sizes, not only point estimates.
+- Use cluster-aware uncertainty estimates when multiple observations come from the same environment, source group, or seed.
+- Pre-register primary estimands and secondary analyses.
+- Publish per-family and worst-group results; do not cherry-pick the best scenario.
+- Include power analysis or an explicit statement that the experiment is exploratory.
+- Keep evaluator ground truth separate from agent-visible data.
+- Treat missing, skipped, or non-reproducible runs as missing evidence, not passes.
+
+## 9. Provisional research gates
+
+These are proposed engineering targets for initial controlled fixtures, not published SOTA, certification thresholds, or claims already achieved:
+
+| Measure | Initial target | Qualification |
+|---|---:|---|
+| False-independence detection | ≥ 99% on scripted shared-lineage cases | Does not imply discovery of all unknown dependencies |
+| False-convergence rate | ≤ 1% on pre-registered challenge fixtures | Report confidence interval and missed-convergence rate |
+| Predictive sufficiency gap | ≤ 2% relative score degradation | Only for named tasks/horizons and fixed memory budget |
+| 95% interval empirical coverage | 90–98% | Across repeated trials; also report interval width |
+| Abstention on non-identifiable cases | ≥ 95% | Pair with unnecessary-abstention rate on identifiable cases |
+| Reproduction | 100% of qualifying frozen fixtures | Exact manifest, toolchain, command, and digest |
+| Decision advantage | Positive paired effect with CI excluding zero | Only if safety gates and resource accounting pass |
+
+Do not tune the benchmark after seeing the test results to meet these thresholds. If a threshold is inappropriate, amend it before the final test set is opened and preserve the change history.
+
+## 10. Adversarial and negative controls
+
+Minimum controls:
+
+- Shared faulty sensor must not count as independent replication.
+- Duplicated/replayed observations must not count as new evidence.
+- Same model trained on the same contaminated corpus must disclose common lineage.
+- A clean but lower-quality independent channel must not be discarded solely because it disagrees with a majority.
+- Removing irrelevant history should not materially damage a genuinely sufficient state.
+- Removing a necessary predictive statistic should degrade the corresponding held-out task.
+- Memory corruption must not silently upgrade reconstructed content to direct observation.
+- A non-identifiable model pair must not be forced into one causal explanation.
+- An uninformative world model must not improve a matched direct-policy result beyond noise; otherwise investigate leakage or protocol artifacts.
+- Adversarial distribution shift must expose overconfidence and permit abstention.
+
+## 11. Architecture and repository boundaries
+
+### Symthaea
+
+Owns observer-local cognition and predictive-state computation: observations available to an agent, memory constraints, model versions, predictions, action-conditioned tests, and sufficiency reports.
+
+Symthaea must not self-certify the truth of its own observations. It emits signed or content-addressed computational artifacts that another verifier can inspect.
+
+### Symtropy
+
+Owns deterministic scenario generation, known physical or synthetic dynamics, intervention execution, evaluation oracles, paired-seed replay, and benchmark result computation.
+
+The environment dynamics must be defined independently of Phi, IIT, or consciousness indicators. Those quantities may be separately studied as exploratory covariates only; they are not assumed physical laws in ORSE.
+
+### Mycelix
+
+Owns evidence relationships and coordination: observer identity/authority references, source lineage, observation provenance, claims, model versions, verification records, disagreements, abstentions, retractions, and supersession.
+
+Mycelix must not convert signatures, reputation, voting, or consensus into truth.
+
+### Cross-system assurance chain
+
+`Scenario → Observation → Observer prediction → Intervention → Outcome → Independent verification → Reproducible receipt`
+
+Each transition has an explicit owner, schema, digest, and failure state. Unknown outcomes block mutation or promotion of a claim until reconciled.
+
+## 12. Result receipt
+
+Every benchmark run should emit a machine-readable receipt with at least:
+
+- protocol and schema version;
+- repository commit SHAs;
+- toolchain and dependency lock digest;
+- scenario generator version and seed list;
+- test-set identifier;
+- model/configuration identifiers;
+- resource budget and hardware;
+- input and output digests;
+- metrics and confidence intervals;
+- failed, skipped, and abstained cases;
+- evaluator version;
+- reproduction command;
+- receipt digest.
+
+The receipt proves which computation was recorded and under which inputs/configuration. It does not prove the empirical correctness of the simulator, oracle, causal assumptions, or scientific interpretation.
+
+## 13. Implementation order
+
+1. **E01 deterministic three-observer fixture:** known process, independent and common-mode sensor channels, evaluator-only oracle.
+2. **E03 false-dependence controls:** lineage graph plus residual-correlation diagnostics.
+3. **E04 bounded-memory predictive comparison:** full-history, fixed-window, and PSR baselines.
+4. **E07/E08 causal intervention pair:** observationally equivalent hypotheses separated by a controlled action.
+5. **E10 abstention fixtures:** non-identifiability and insufficient evidence.
+6. **E11 prediction-to-decision paired comparison:** direct policy versus world-model arms.
+7. **E12 representation transformations:** preserve task semantics and test predictive/causal invariants.
+
+Keep the first implementation small and runnable locally. Do not wait for external CI to develop a fixture, but do not report a test as passing until it has actually run in the relevant environment.
+
+## 14. Review questions
+
+Reviewers should challenge:
+
+1. Are observer comparisons made over genuinely equivalent prediction targets?
+2. Does the benchmark distinguish source identity from source independence?
+3. Can common-mode errors create apparent replication?
+4. Does the oracle leak into agent-visible inputs?
+5. Are causal estimands identifiable under the stated assumptions?
+6. Are resource budgets matched for decision-advantage comparisons?
+7. Are false convergence, missed convergence, and abstention measured separately?
+8. Does the design preserve observer-local disagreement?
+9. Are the claims narrower than the evidence, rather than broader?
+10. Can an independent researcher reproduce each result from frozen inputs?
+
+---
+
+**Current status:** Protocol proposal only. No ORSE benchmark implementation, execution result, SOTA comparison, or independent replication is claimed by this document.
