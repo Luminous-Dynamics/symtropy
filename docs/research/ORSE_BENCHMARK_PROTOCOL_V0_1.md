@@ -324,3 +324,35 @@ Reviewers should challenge:
 ---
 
 **Current status:** Protocol proposal only. No ORSE benchmark implementation, execution result, SOTA comparison, or independent replication is claimed by this document.
+
+
+## 15. Category-native comparison and the information-loss trap
+
+Hamzi & Hutter (2026), *Category-Native Solomonoff Approximation: From Algorithmic Geometry to Kernels, Operators, and Induction*, sharpens E12 and adds a critical constraint to this protocol:
+
+- declare the representation family and its native comparison functional;
+- declare the code/complexity term for candidate models;
+- declare the representation map and what information it discards;
+- include a task-marked predictive term whenever unmarked structure is insufficient;
+- test candidate-family adequacy before attributing failure to the optimizer.
+
+The paper's metric-measure branch uses compression-derived relational geometry, Gromov-Wasserstein comparison, MDL model cost, and kernelization. Its own reported cellular-automaton and SMS experiments show an important failure: a geometrically attractive quotient can discard task-relevant information, and a later validation or marking step cannot recover information that is no longer represented. The paper explicitly distinguishes the developed metric-measure results from graph, topological, Banach/Barron, tree, and operator branches that remain constructional research programmes.
+
+For ORSE, this means **representation invariance is never assumed globally**. It is tested only under a named admissible transformation and a named task.
+
+For a candidate representation (r), make the objective's components inspectable:
+
+`Objective(r) = NativeDistortion_C(r) + λ·CodeLength(r) + η·HeldOutPredictiveLoss(r)`
+
+This is a typed design schema, not a universal theorem. The three terms may need different normalization and assumptions in different representation families. Do not compare raw values across categories unless a justified calibration is supplied.
+
+### E12 additions
+
+- Include raw/uncompressed representation as a baseline.
+- Include an over-coarsened quotient that is expected to fail.
+- Include a task-marked criterion and a structural-only criterion.
+- Test whether held-out validation can detect collapse, while acknowledging it cannot recreate information discarded by the candidate family.
+- Report when a transformation is lossless, sufficient only for a specific task, or not shown to preserve the task.
+- For graph, topological, Banach/Barron, and operator comparisons, explicitly label the relevant theory as open until branch-specific stability and predictive guarantees are established.
+
+**Additional reference:** Hamzi, B. & Hutter, M. (2026). [Category-Native Solomonoff Approximation: From Algorithmic Geometry to Kernels, Operators, and Induction](https://doi.org/10.3390/e28091005), *Entropy* 28(9), 1005.
