@@ -32,7 +32,7 @@ The current repository already contains relevant pieces:
 - `symtropy-net` has a lockstep session, ordered command handling, peer membership, state divergence checks, and leader-based resynchronization.
 - `symtropy-net-core` contains peer and spatial-authority abstractions.
 - `symtropy-game-state` provides deterministic identifiers, fixed simulation time, causal event envelopes, and a SHA-256 hash-linked event chain.
-- `symtropy-lightyear` and `symtropy-multiplayer-demo` provide an integration surface to investigate.
+- `symtropy-lightyear` and `symtropy-multiplayer-demo` provide an integration surface to investigate; current source inspection shows the Iroh transport is a stub and the demo input path does not enforce per-player ownership. See [ARCHITECTURE.md](ARCHITECTURE.md#14-current-repository-integration-constraints).
 - `research/civdyn-observation-integrity` already implements provenance-aware evidence admission, dependency checks, and abstaining dispositions that can inform anti-cheat evidence handling.
 
 These are foundations, not proof of an adversarially secure decentralized anti-cheat. See [ARCHITECTURE.md](ARCHITECTURE.md) for the code-level gap assessment and [COMMITTEE_SELECTION.md](COMMITTEE_SELECTION.md) for an initial capture-risk calculation.
