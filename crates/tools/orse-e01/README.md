@@ -42,7 +42,7 @@ Changing any of these values, tags, or PRNG operations creates a new fixture ver
 
 ## Metrics and limitations
 
-- **Accuracy:** mean of the three observers' agreement with evaluator truth.
+- **Per-observer accuracy:** each observer's agreement with evaluator truth, plus the mean across all three observers.
 - **Pairwise observation agreement:** how often two observers report the same bit.
 - **Residual-error correlation:** evaluator-only correlation between each observer's error sequence and another observer's error sequence.
 - **Oracle effective sample size:** equal-variance diagnostic `n_eff = n² / (1' R 1)`, clamped to [1, 3], where R is the evaluator-side residual-error correlation matrix.
