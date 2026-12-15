@@ -1,6 +1,6 @@
 {
   "schema_version": "orse.fixture-manifest/0.1",
-  "status": "research_fixture_specification_not_executed_in_repository",
+  "status": "source_and_tests_staged; rust_toolchain_validation_pending",
   "benchmark": {
     "name": "ORSE-Bench",
     "family": "E01",
@@ -65,9 +65,26 @@
       30,
       31
     ],
-    "seed_split": "independent_named_streams",
-    "rng_requirement": "Specify one cross-language integer PRNG and stream derivation in the implementation before freezing the fixture.",
-    "bernoulli_sampling": "integer_threshold_comparison; avoid platform-dependent floating RNG"
+    "seed_split": "master_seed XOR stream_tag",
+    "rng_requirement": {
+      "algorithm": "SplitMix64",
+      "word_size_bits": 64,
+      "arithmetic": "wrapping_u64",
+      "seed_derivation": "master_seed XOR stream_tag",
+      "streams": {
+        "world": "0x01",
+        "independent_group_a": "0x10",
+        "independent_group_b": "0x11",
+        "group_c": "0x12",
+        "shared_group_ab": "0x20",
+        "local_a": "0xA0",
+        "local_b": "0xA1",
+        "local_c": "0xA2"
+      },
+      "bernoulli": "next_u64() % denominator < numerator",
+      "modulo_bias": "Bounded by (denominator - 1) / 2^64; accepted and frozen for this fixture."
+    },
+    "bernoulli_sampling": "SplitMix64 integer draw; next_u64() % denominator < numerator"
   },
   "observation_model": {
     "equation": "Y[i,t] = X[t] XOR E[group(i),t] XOR E[local(i),t]",
@@ -145,6 +162,8 @@
     "Lineage disclosure is not proof of honest lineage; adversarial lineage claims need separate integrity/authentication tests.",
     "Residual correlation uses evaluator truth only and is not assumed available to deployed observers.",
     "The hidden-lineage condition is intentionally non-identifiable without additional evidence; unknown/abstain must be accepted.",
-    "Freeze the exact PRNG, stream derivation, integer thresholds, and serialization before claiming cross-platform replay."
+    "Freeze the exact PRNG, stream derivation, integer thresholds, and serialization before claiming cross-platform replay.",
+    "The staged standalone Rust reference crate is crates/tools/orse-e01; its default seeds, steps, stream tags, and integer sampling must remain identical to this manifest.",
+    "Rust compile, rustfmt, and tests have not yet been executed; do not treat the source as validated until the toolchain run is recorded."
   ]
 }
