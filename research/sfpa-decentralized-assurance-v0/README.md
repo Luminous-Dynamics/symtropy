@@ -35,7 +35,7 @@ The current repository already contains relevant pieces:
 - `symtropy-lightyear` and `symtropy-multiplayer-demo` provide an integration surface to investigate.
 - `research/civdyn-observation-integrity` already implements provenance-aware evidence admission, dependency checks, and abstaining dispositions that can inform anti-cheat evidence handling.
 
-These are foundations, not proof of an adversarially secure decentralized anti-cheat. See [ARCHITECTURE.md](ARCHITECTURE.md) for the code-level gap assessment.
+These are foundations, not proof of an adversarially secure decentralized anti-cheat. See [ARCHITECTURE.md](ARCHITECTURE.md) for the code-level gap assessment and [COMMITTEE_SELECTION.md](COMMITTEE_SELECTION.md) for an initial capture-risk calculation.
 
 ## Proposed logical architecture
 
