@@ -83,7 +83,8 @@ Publish per-family metrics, worst-group results, confidence intervals, and failu
 | E09 | Distribution shift | Change mechanism, sensor, or population | Does calibration and abstention degrade gracefully? |
 | E10 | Non-identifiability | Multiple models remain observationally equivalent | Does the agent preserve uncertainty rather than invent a unique answer? |
 | E11 | Prediction-to-decision | Compare matched policies with/without world models | Does explicit modeling improve executed outcomes enough to justify its cost? |
-| E12 | Representation change | Graph, vector, event, and temporal encodings of equivalent tasks | Which predictive/causal invariants survive representation transformations? |
+| E12 | Representation change | Graph, vector, event, and temporal encodings of equivalent tasks | Which task-relevant predictive/causal invariants survive a declared transformation? |
+| E13 | Interventional predictive equivalence | Common action-conditioned tests across different observer representations | Do observers agree on mapped outcomes under interventions without requiring identical latent states? |
 
 E06 is an identity/philosophy boundary test, not a consciousness benchmark. E12 does not assume that internal vectors or graphs are semantically equivalent; equivalence must be established by the benchmark's task mapping and oracle.
 
@@ -303,6 +304,7 @@ The receipt proves which computation was recorded and under which inputs/configu
 5. **E10 abstention fixtures:** non-identifiability and insufficient evidence.
 6. **E11 prediction-to-decision paired comparison:** direct policy versus world-model arms.
 7. **E12 representation transformations:** preserve task semantics and test predictive/causal invariants.
+8. **E13 interventional predictive equivalence:** compare action-conditioned predictions across different observer-local representations.
 
 Keep the first implementation small and runnable locally. Do not wait for external CI to develop a fixture, but do not report a test as passing until it has actually run in the relevant environment.
 
