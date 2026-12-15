@@ -356,3 +356,35 @@ This is a typed design schema, not a universal theorem. The three terms may need
 - For graph, topological, Banach/Barron, and operator comparisons, explicitly label the relevant theory as open until branch-specific stability and predictive guarantees are established.
 
 **Additional reference:** Hamzi, B. & Hutter, M. (2026). [Category-Native Solomonoff Approximation: From Algorithmic Geometry to Kernels, Operators, and Induction](https://doi.org/10.3390/e28091005), *Entropy* 28(9), 1005.
+
+
+## 16. Interventional predictive equivalence across observer-local representations
+
+ORSE should not compare observers by directly measuring distances between their hidden states, embeddings, or internal vector representations unless a task-preserving correspondence has been established. Two representations can be geometrically close yet make different predictions under intervention; conversely, very different latent coordinate systems can encode equivalent observable predictions.
+
+Define a common test q as a tuple containing:
+
+- an intervention or action policy;
+- an observable outcome and measurement mapping;
+- a prediction horizon;
+- the conditioning information made available to the observer;
+- a declared environment and applicability scope.
+
+For observer i with local history h_i, let P_i(Y_q | h_i) be its predictive distribution over the mapped outcome. For a declared test distribution Q, an inter-observer disagreement diagnostic can be:
+
+`D_Q(i,j) = E_{q~Q}[ JS(P_i(Y_q | h_i), P_j(Y_q | h_j)) ]`
+
+This is only a disagreement diagnostic. It is not an accuracy measure, a truth score, or evidence of a shared external world by itself. The comparison is valid only when outcome spaces, units, mappings, and conditioning semantics are commensurate.
+
+Always pair it with each observer's proper predictive score against realized outcomes, calibration, intervention performance, applicability scope, and the count of non-comparable tests. Low disagreement plus poor external calibration is shared error. High disagreement may be legitimate when observers possess complementary information or face different observation boundaries.
+
+### E13 additions
+
+- Compare common action-conditioned tests rather than internal latent vectors.
+- Include observers with different latent coordinates but equivalent observable/interventional predictions.
+- Include observers with similar embeddings but divergent intervention predictions.
+- Include a shared wrong prediction to test that agreement alone is not rewarded.
+- Include complementary-information observers and explicit not-comparable outcomes.
+- Evaluate PSR-style action-conditioned predictions as one baseline, not as a presumed universal solution.
+
+The construct is scoped to the declared test family and intervention distribution. No general observer-equivalence theorem is claimed.
