@@ -1,0 +1,56 @@
+# ORSE E01 — Three-observer common-mode fixture
+
+This is a dependency-free Rust research fixture for ORSE-Bench E01. It compares three observers of one evaluator-known binary Markov process under three source-lineage conditions:
+
+1. **Independent:** each observer has its own common sensor-error stream.
+2. **Common mode, declared:** observers A and B share an error stream and the lineage is disclosed.
+3. **Common mode, hidden:** A and B still share the stream, but the agent-facing lineage is unknown. The valid epistemic output is not to assert independence.
+
+Each observation is:
+
+`Y[i,t] = X[t] XOR E[group(i),t] XOR E[local(i),t]`
+
+The latent process and residual-error vectors are evaluator-only. The Rust program reports residual correlations as oracle diagnostics, not as information available to observers.
+
+## Run
+
+From the Symtropy repository root:
+
+```bash
+cargo test --manifest-path crates/tools/orse-e01/Cargo.toml
+cargo run --release --manifest-path crates/tools/orse-e01/Cargo.toml
+```
+
+The executable emits one CSV row per condition. The default design uses 32 master seeds and 4,096 observations per seed.
+
+The crate is intentionally an independent nested Cargo workspace with no external dependencies. It does not pull Bevy, Symthaea, Phi, or any consciousness-related component into the fixture.
+
+## Reproducibility contract
+
+- PRNG: SplitMix64 with wrapping u64 arithmetic.
+- Each named stream is seeded with `master_seed XOR stream_tag`.
+- Bernoulli draws use `next_u64() % denominator < numerator`. The bounded modulo bias is negligible for the denominators in this fixture and is part of the frozen protocol.
+- World stream tag: `0x01`.
+- Independent sensor-group tags: A `0x10`, B `0x11`, C `0x12`.
+- Shared A/B group tag: `0x20`; C remains `0x12`.
+- Observer-local tags: A `0xA0`, B `0xA1`, C `0xA2`.
+- World transition flip probability: 1/10.
+- Sensor-group error probability: 1/10.
+- Observer-local error probability: 1/50.
+
+Changing any of these values, tags, or PRNG operations creates a new fixture version.
+
+## Metrics and limitations
+
+- **Accuracy:** mean of the three observers' agreement with evaluator truth.
+- **Pairwise observation agreement:** how often two observers report the same bit.
+- **Residual-error correlation:** evaluator-only correlation between each observer's error sequence and another observer's error sequence.
+- **Oracle effective sample size:** equal-variance diagnostic `n_eff = n² / (1' R 1)`, clamped to [1, 3], where R is the evaluator-side residual-error correlation matrix.
+
+The effective-sample-size diagnostic is not a general estimator for arbitrary source dependence. Its interpretation assumes the declared equal-variance setting in this synthetic fixture. Provenance lineage is the primary observable dependency signal in the declared condition; residual correlations are available only to the evaluator.
+
+The hidden-lineage condition intentionally has no agent-visible reference source. The system must report the independence relation as unknown rather than infer that the sources are independent.
+
+## Validation status
+
+The source and tests are staged for review. No Rust compile, rustfmt, or test execution is claimed in this authoring environment. Before merge, run the commands above in the pinned Nix/Rust environment and attach the exact output, toolchain version, and commit SHA. A skipped or queued runner is not a pass.
