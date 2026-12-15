@@ -149,8 +149,8 @@ fn binary_correlation(left: &[bool], right: &[bool]) -> f64 {
     let mut variance_right = 0.0;
 
     for (left_value, right_value) in left.iter().zip(right) {
-        let x = if *left_value { 1.0 } else { 0.0 } - mean_left;
-        let y = if *right_value { 1.0 } else { 0.0 } - mean_right;
+        let x = (if *left_value { 1.0 } else { 0.0 }) - mean_left;
+        let y = (if *right_value { 1.0 } else { 0.0 }) - mean_right;
         covariance += x * y;
         variance_left += x * x;
         variance_right += y * y;
