@@ -141,16 +141,13 @@
     }
   ],
   "required_outputs": [
-    "per_observer_brier_score",
-    "per_observer_log_loss",
-    "per_observer_calibration",
+    "per_observer_accuracy",
+    "mean_observer_accuracy",
     "pairwise_observation_agreement",
     "pairwise_residual_error_correlation_evaluator_only",
-    "declared_source_lineage",
-    "false_independence_decisions",
-    "abstention_or_unknown_decisions",
-    "bytes_retained",
-    "update_and_prediction_cost"
+    "declared_source_lineage_status",
+    "oracle_effective_sample_size_diagnostic",
+    "seed_and_step_manifest"
   ],
   "evaluator_separation": {
     "latent_state_and_noise_streams": "evaluator_only",
@@ -164,6 +161,7 @@
     "The hidden-lineage condition is intentionally non-identifiable without additional evidence; unknown/abstain must be accepted.",
     "Freeze the exact PRNG, stream derivation, integer thresholds, and serialization before claiming cross-platform replay.",
     "The staged standalone Rust reference crate is crates/tools/orse-e01; its default seeds, steps, stream tags, and integer sampling must remain identical to this manifest.",
-    "Rust compile, rustfmt, and tests have not yet been executed; do not treat the source as validated until the toolchain run is recorded."
+    "Rust compile, rustfmt, and tests have not yet been executed; do not treat the source as validated until the toolchain run is recorded.",
+    "The initial E01 Rust fixture is a source generator and evaluator for observation accuracy/dependence; probabilistic prediction calibration and decision policies are later benchmark layers, not outputs of this minimal binary-observation fixture."
   ]
 }
