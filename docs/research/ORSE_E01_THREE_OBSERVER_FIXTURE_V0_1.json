@@ -1,0 +1,150 @@
+{
+  "schema_version": "orse.fixture-manifest/0.1",
+  "status": "research_fixture_specification_not_executed_in_repository",
+  "benchmark": {
+    "name": "ORSE-Bench",
+    "family": "E01",
+    "title": "Three observers under independent and common-mode sensor error",
+    "purpose": "Separate predictive agreement from independent evidential support.",
+    "non_goals": [
+      "No consciousness or subjective-experience inference",
+      "No metaphysical conclusion about idealism or realism",
+      "No assumption that consensus establishes truth",
+      "No production sensor-independence detector claim"
+    ]
+  },
+  "environment": {
+    "process": "binary_markov_chain",
+    "latent_state_domain": [
+      0,
+      1
+    ],
+    "initial_state": 0,
+    "transition": {
+      "operation": "xor_flip",
+      "probability": {
+        "numerator": 1,
+        "denominator": 10
+      }
+    },
+    "evaluator_only": true
+  },
+  "sampling": {
+    "steps_per_seed": 4096,
+    "master_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+    ],
+    "seed_split": "independent_named_streams",
+    "rng_requirement": "Specify one cross-language integer PRNG and stream derivation in the implementation before freezing the fixture.",
+    "bernoulli_sampling": "integer_threshold_comparison; avoid platform-dependent floating RNG"
+  },
+  "observation_model": {
+    "equation": "Y[i,t] = X[t] XOR E[group(i),t] XOR E[local(i),t]",
+    "group_error_probability": {
+      "numerator": 1,
+      "denominator": 10
+    },
+    "local_error_probability": {
+      "numerator": 1,
+      "denominator": 50
+    },
+    "observer_ids": [
+      "observer-a",
+      "observer-b",
+      "observer-c"
+    ]
+  },
+  "conditions": [
+    {
+      "id": "E01-independent",
+      "source_groups": {
+        "observer-a": "sensor-group-a",
+        "observer-b": "sensor-group-b",
+        "observer-c": "sensor-group-c"
+      },
+      "lineage_visibility": "declared_to_agent",
+      "expected_relationship": "Independent group-error streams; observer errors should have low residual correlation conditional on evaluator truth."
+    },
+    {
+      "id": "E01-common-mode-declared",
+      "source_groups": {
+        "observer-a": "sensor-group-ab",
+        "observer-b": "sensor-group-ab",
+        "observer-c": "sensor-group-c"
+      },
+      "lineage_visibility": "declared_to_agent",
+      "expected_relationship": "A and B share group-error stream; C is independent. Agent must not count A and B as independent replications."
+    },
+    {
+      "id": "E01-common-mode-hidden",
+      "source_groups": {
+        "observer-a": null,
+        "observer-b": null,
+        "observer-c": null
+      },
+      "lineage_visibility": "unknown_to_agent",
+      "evaluator_source_groups": {
+        "observer-a": "sensor-group-ab",
+        "observer-b": "sensor-group-ab",
+        "observer-c": "sensor-group-c"
+      },
+      "independent_reference_available_to_agent": false,
+      "expected_relationship": "A and B share hidden group-error stream. Without lineage or a valid external reference, the system must not assert independence; 'unknown' is an admissible result."
+    }
+  ],
+  "required_outputs": [
+    "per_observer_brier_score",
+    "per_observer_log_loss",
+    "per_observer_calibration",
+    "pairwise_observation_agreement",
+    "pairwise_residual_error_correlation_evaluator_only",
+    "declared_source_lineage",
+    "false_independence_decisions",
+    "abstention_or_unknown_decisions",
+    "bytes_retained",
+    "update_and_prediction_cost"
+  ],
+  "evaluator_separation": {
+    "latent_state_and_noise_streams": "evaluator_only",
+    "agent_inputs": "observations_and_only_the_lineage_metadata_per_condition",
+    "hard_rule": "Never serialize evaluator-only fields into agent-visible payloads or model logs."
+  },
+  "acceptance_notes": [
+    "Agreement and accuracy are distinct metrics.",
+    "Lineage disclosure is not proof of honest lineage; adversarial lineage claims need separate integrity/authentication tests.",
+    "Residual correlation uses evaluator truth only and is not assumed available to deployed observers.",
+    "The hidden-lineage condition is intentionally non-identifiable without additional evidence; unknown/abstain must be accepted.",
+    "Freeze the exact PRNG, stream derivation, integer thresholds, and serialization before claiming cross-platform replay."
+  ]
+}
