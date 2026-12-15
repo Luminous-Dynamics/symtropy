@@ -3,7 +3,7 @@
 **Status:** Research protocol proposal; not an implementation or benchmark result.  
 **Owner:** Luminous Dynamics research programme  
 **Primary implementation home:** Existing Symtropy repository; linked work in Symthaea and Mycelix.  
-**Related work:** [Symtropy #8038](https://github.com/Luminous-Dynamics/symtropy/issues/8038), [Symtropy #8039](https://github.com/Luminous-Dynamics/symtropy/issues/8039), [Symthaea #14428](https://github.com/Luminous-Dynamics/symthaea/issues/14428), [Mycelix #6897](https://github.com/Luminous-Dynamics/mycelix/issues/6897).
+**Related work:** [Symtropy #8038](https://github.com/Luminous-Dynamics/symtropy/issues/8038), [Symtropy #8039](https://github.com/Luminous-Dynamics/symtropy/issues/8039), [Symthaea #14428](https://github.com/Luminous-Dynamics/symthaea/issues/14428), [Symthaea #14429](https://github.com/Luminous-Dynamics/symthaea/issues/14429), [Mycelix #6897](https://github.com/Luminous-Dynamics/mycelix/issues/6897).
 
 ## 1. Purpose and claim boundary
 
@@ -253,7 +253,7 @@ Minimum controls:
 
 ### Symthaea
 
-Owns observer-local cognition and predictive-state computation: observations available to an agent, memory constraints, model versions, predictions, action-conditioned tests, and sufficiency reports.
+Owns observer-local cognition and predictive-state computation: observations available to an agent, memory constraints, model versions, predictions, action-conditioned tests, sufficiency reports, and safe active experiment selection. Candidate experiments must declare expected decision-relevant information, preconditions, source dependencies, cost, and hard safety constraints; raw entropy reduction cannot override a safety exclusion.
 
 Symthaea must not self-certify the truth of its own observations. It emits signed or content-addressed computational artifacts that another verifier can inspect.
 
