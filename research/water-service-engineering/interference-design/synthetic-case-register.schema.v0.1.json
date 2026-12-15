@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/schemas/water-interference-design-case-register-v0.1.schema.json",
+  "title": "Water interference design support synthetic case register",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "tracking_issue",
+    "evidence_class",
+    "cases",
+    "mandatory_false_claims",
+    "notes"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "tracking_issue": {
+      "const": "https://github.com/Luminous-Dynamics/symtropy/issues/8033"
+    },
+    "evidence_class": {
+      "const": "deterministic_synthetic_design_support_contract_only"
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 15,
+      "maxItems": 15,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "case_id",
+          "name",
+          "expected",
+          "negative_control"
+        ],
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "pattern": "^WIDS-[0-9]{3}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "expected": {
+            "type": "string",
+            "minLength": 1
+          },
+          "negative_control": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "mandatory_false_claims": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "causal_effects_estimated",
+        "randomization_created",
+        "power_calculated",
+        "launch_authorized"
+      ],
+      "properties": {
+        "causal_effects_estimated": {
+          "const": false
+        },
+        "randomization_created": {
+          "const": false
+        },
+        "power_calculated": {
+          "const": false
+        },
+        "launch_authorized": {
+          "const": false
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "minItems": 6,
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

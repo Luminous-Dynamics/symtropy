@@ -1,0 +1,111 @@
+{
+  "schema_version": "0.1",
+  "tracking_issue": "https://github.com/Luminous-Dynamics/symtropy/issues/8033",
+  "evidence_class": "deterministic_synthetic_design_support_contract_only",
+  "cases": [
+    {
+      "case_id": "WIDS-001",
+      "name": "balanced_ring_support",
+      "expected": "direct_and_spillover_support_within_each_period",
+      "negative_control": false
+    },
+    {
+      "case_id": "WIDS-002",
+      "name": "alternating_assignment_aliasing",
+      "expected": "direct_and_spillover_not_separately_supported",
+      "negative_control": true
+    },
+    {
+      "case_id": "WIDS-003",
+      "name": "pooled_period_positivity_trap",
+      "expected": "reject_cross_period_manufactured_support",
+      "negative_control": true
+    },
+    {
+      "case_id": "WIDS-004",
+      "name": "repeated_cluster_period_rows",
+      "expected": "unique_cluster_count_unchanged",
+      "negative_control": true
+    },
+    {
+      "case_id": "WIDS-005",
+      "name": "time_varying_hydraulic_edge",
+      "expected": "edge_applies_only_in_declared_valid_periods",
+      "negative_control": false
+    },
+    {
+      "case_id": "WIDS-006",
+      "name": "separate_shared_crew_graph",
+      "expected": "channel_specific_support_changes_without_graph_collapse",
+      "negative_control": false
+    },
+    {
+      "case_id": "WIDS-007",
+      "name": "unknown_hydraulic_graph",
+      "expected": "not_assessable_not_zero_exposure",
+      "negative_control": true
+    },
+    {
+      "case_id": "WIDS-008",
+      "name": "verified_complete_empty_graph",
+      "expected": "spillover_estimand_not_applicable",
+      "negative_control": false
+    },
+    {
+      "case_id": "WIDS-009",
+      "name": "alternative_weight_sensitivity",
+      "expected": "not_robust_if_any_complete_scenario_lacks_support",
+      "negative_control": true
+    },
+    {
+      "case_id": "WIDS-010",
+      "name": "all_registered_scenarios_support",
+      "expected": "robust_over_registered_scenarios_only",
+      "negative_control": false
+    },
+    {
+      "case_id": "WIDS-011",
+      "name": "duplicate_or_conflicting_edge_evidence",
+      "expected": "invalid_input",
+      "negative_control": true
+    },
+    {
+      "case_id": "WIDS-012",
+      "name": "standard_of_care_and_urgent_repair",
+      "expected": "preserved_in_every_arm_no_launch_authority",
+      "negative_control": false
+    },
+    {
+      "case_id": "WIDS-013",
+      "name": "received_treatment_substituted_for_assignment",
+      "expected": "reject_mixed_assignment_and_received_exposure_estimand",
+      "negative_control": true
+    },
+    {
+      "case_id": "WIDS-014",
+      "name": "nested_two_stage_saturation",
+      "expected": "unsupported_until_within_and_between_cluster_exposure_maps_are_declared",
+      "negative_control": true
+    },
+    {
+      "case_id": "WIDS-015",
+      "name": "post_assignment_crew_hours_used_as_assignment_weight",
+      "expected": "reject_post_assignment_mediator_as_assignment_exposure",
+      "negative_control": true
+    }
+  ],
+  "mandatory_false_claims": {
+    "causal_effects_estimated": false,
+    "randomization_created": false,
+    "power_calculated": false,
+    "launch_authorized": false
+  },
+  "notes": [
+    "Minimum cell counts are structural design screens, not power thresholds.",
+    "Graph scenario counts are not probabilities.",
+    "Hydraulic and shared-crew mechanisms remain separate.",
+    "The synthetic aliasing case uses a stipulated outcome equation; no effect is estimated from utility data.",
+    "Assigned treatment and received intervention are separate variables.",
+    "The v0.1 audit supports DMA-level between-DMA exposure, not nested within-DMA saturation."
+  ]
+}
