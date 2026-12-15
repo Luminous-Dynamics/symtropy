@@ -325,7 +325,7 @@ Reviewers should challenge:
 
 ---
 
-**Current status:** Protocol proposal only. No ORSE benchmark implementation, execution result, SOTA comparison, or independent replication is claimed by this document.
+**Current status:** Protocol and a minimal E01 source/manifest are staged in the draft PR. The Rust fixture has not yet been compiled, formatted, or executed in a Rust toolchain. No benchmark result, SOTA advantage, or independent replication is claimed.
 
 
 ## 15. Category-native comparison and the information-loss trap
