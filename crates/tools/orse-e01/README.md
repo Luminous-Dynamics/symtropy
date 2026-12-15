@@ -51,6 +51,12 @@ The effective-sample-size diagnostic is not a general estimator for arbitrary so
 
 The hidden-lineage condition intentionally has no agent-visible reference source. The system must report the independence relation as unknown rather than infer that the sources are independent.
 
-## Validation status
+## Automated validation
 
-The source and tests are staged for review. No Rust compile, rustfmt, or test execution is claimed in this authoring environment. Before merge, run the commands above in the pinned Nix/Rust environment and attach the exact output, toolchain version, and commit SHA. A skipped or queued runner is not a pass.
+The dedicated workflow `.github/workflows/orse-e01.yml` runs on relevant pull requests and pushes using Rust 1.96.0. It performs:
+
+1. `cargo fmt --manifest-path crates/tools/orse-e01/Cargo.toml -- --check`
+2. `cargo test --manifest-path crates/tools/orse-e01/Cargo.toml`
+3. `cargo run --release --manifest-path crates/tools/orse-e01/Cargo.toml`
+
+It uploads the CSV output, toolchain/source manifest, and result digest as a 90-day Actions artifact. The workflow is a validation mechanism; until an exact-head run completes successfully, no compile, test, or benchmark pass is claimed. A skipped, queued, or missing run is not a pass.
