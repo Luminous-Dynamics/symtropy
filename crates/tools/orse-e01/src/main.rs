@@ -111,6 +111,9 @@ fn latent_truth(seed: u64, steps: usize) -> Vec<bool> {
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Metrics {
+    accuracy_a: f64,
+    accuracy_b: f64,
+    accuracy_c: f64,
     mean_accuracy: f64,
     agreement_ab: f64,
     agreement_ac: f64,
@@ -233,10 +236,10 @@ fn run_seed(kind: ConditionKind, seed: u64, steps: usize) -> Metrics {
             .collect()
     });
 
-    let mean_accuracy = (0..3)
-        .map(|observer| accuracy(&observations[observer], &truth))
-        .sum::<f64>()
-        / 3.0;
+    let accuracy_a = accuracy(&observations[0], &truth);
+    let accuracy_b = accuracy(&observations[1], &truth);
+    let accuracy_c = accuracy(&observations[2], &truth);
+    let mean_accuracy = (accuracy_a + accuracy_b + accuracy_c) / 3.0;
 
     let residual_corr_ab = binary_correlation(&residuals[0], &residuals[1]);
     let residual_corr_ac = binary_correlation(&residuals[0], &residuals[2]);
@@ -254,6 +257,9 @@ fn run_seed(kind: ConditionKind, seed: u64, steps: usize) -> Metrics {
     };
 
     Metrics {
+        accuracy_a,
+        accuracy_b,
+        accuracy_c,
         mean_accuracy,
         agreement_ab: agreement(&observations[0], &observations[1]),
         agreement_ac: agreement(&observations[0], &observations[2]),
@@ -278,6 +284,9 @@ fn summarize(kind: ConditionKind, seeds: u64, steps: usize) -> Metrics {
         .collect();
 
     Metrics {
+        accuracy_a: mean(&rows, |row| row.accuracy_a),
+        accuracy_b: mean(&rows, |row| row.accuracy_b),
+        accuracy_c: mean(&rows, |row| row.accuracy_c),
         mean_accuracy: mean(&rows, |row| row.mean_accuracy),
         agreement_ab: mean(&rows, |row| row.agreement_ab),
         agreement_ac: mean(&rows, |row| row.agreement_ac),
@@ -291,7 +300,7 @@ fn summarize(kind: ConditionKind, seeds: u64, steps: usize) -> Metrics {
 
 fn main() {
     println!(
-        "condition,seeds,steps,mean_accuracy,agreement_ab,agreement_ac,agreement_bc,residual_corr_ab,residual_corr_ac,residual_corr_bc,oracle_effective_n,declared_source_groups"
+        "condition,seeds,steps,accuracy_a,accuracy_b,accuracy_c,mean_accuracy,agreement_ab,agreement_ac,agreement_bc,residual_corr_ab,residual_corr_ac,residual_corr_bc,oracle_effective_n,declared_source_groups"
     );
 
     for kind in [
@@ -301,10 +310,13 @@ fn main() {
     ] {
         let result = summarize(kind, DEFAULT_SEEDS, DEFAULT_STEPS);
         println!(
-            "{},{},{},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{}",
+            "{},{},{},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{}",
             kind.name(),
             DEFAULT_SEEDS,
             DEFAULT_STEPS,
+            result.accuracy_a,
+            result.accuracy_b,
+            result.accuracy_c,
             result.mean_accuracy,
             result.agreement_ab,
             result.agreement_ac,
