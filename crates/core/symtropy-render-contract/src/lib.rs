@@ -922,6 +922,16 @@ mod tests {
     }
 
     #[test]
+    fn desktop_balanced_profile_has_explicit_realtime_frame_budgets() {
+        let profile = RenderProfile::desktop_balanced();
+
+        assert_eq!(profile.quality.performance_mode, PerformanceMode::Realtime);
+        assert_eq!(profile.quality.p95_frame_budget_ms, Some(16.67));
+        assert_eq!(profile.quality.p99_frame_budget_ms, Some(20.83));
+        assert!(profile.validate().is_ok());
+    }
+
+    #[test]
     fn missing_optional_mesh_shaders_are_explicitly_degraded() {
         let profile = RenderProfile::desktop_high_refresh();
         let plan = profile
