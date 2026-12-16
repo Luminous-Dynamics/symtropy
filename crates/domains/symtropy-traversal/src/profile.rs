@@ -264,6 +264,42 @@ mod tests {
     }
 
     #[test]
+    fn profile_serialization_round_trip_preserves_identity() {
+        let original = profile();
+        let encoded = serde_json::to_vec(&original).unwrap();
+        let decoded: TraversalProfile = serde_json::from_slice(&encoded).unwrap();
+        assert_eq!(original, decoded);
+        assert_eq!(original.digest().unwrap(), decoded.digest().unwrap());
+    }
+
+    #[test]
+    fn gravity_and_step_rules_are_part_of_profile_identity() {
+        let original = profile();
+        let original_digest = original.digest().unwrap();
+
+        let mut changed_gravity = original.clone();
+        changed_gravity.gravity_mps2[1] = -9.8;
+        assert_ne!(original_digest, changed_gravity.digest().unwrap());
+
+        let mut changed_step_rule = original;
+        changed_step_rule.step_policy = StepPolicy::BoundedAutoStep;
+        changed_step_rule.max_step_height_m = 0.25;
+        changed_step_rule.max_step_width_m = 0.35;
+        assert_ne!(original_digest, changed_step_rule.digest().unwrap());
+    }
+
+    #[test]
+    fn bounded_auto_step_requires_explicit_positive_bounds() {
+        let mut invalid = profile();
+        invalid.step_policy = StepPolicy::BoundedAutoStep;
+        assert!(invalid.verify().is_err());
+
+        invalid.max_step_height_m = 0.2;
+        invalid.max_step_width_m = 0.3;
+        assert!(invalid.verify().is_ok());
+    }
+
+    #[test]
     fn rejects_non_finite_physics_parameters() {
         let mut invalid = profile();
         invalid.jump_takeoff_speed_mps = f64::NAN;
