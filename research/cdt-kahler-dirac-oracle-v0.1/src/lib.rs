@@ -1,0 +1,601 @@
+//! Exact combinatorial Kähler-Dirac reference on small closed oriented surfaces.
+//!
+//! This crate deliberately uses the unweighted combinatorial cochain inner
+//! product. It validates incidence, homology, chirality and spectral identities;
+//! it is NOT a metric DEC discretisation, a gauge-covariant QCD Dirac operator,
+//! or a production fermion determinant.
+
+#![allow(clippy::needless_range_loop)] // Explicit row/column indexing is intentional for dense incidence algebra.
+
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::fmt;
+
+pub type Edge = (usize, usize);
+pub type Triangle = [usize; 3];
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Error {
+    InvalidSide,
+    InvalidVertexCount,
+    InvalidTriangle,
+    DuplicateTriangle,
+    NonManifoldEdge(Edge),
+    InconsistentOrientation(Edge),
+    InvalidVertexLink(usize),
+    InvalidPermutation,
+    IllegalFlip(Edge),
+    MatrixShape,
+    IntegerOverflow,
+    RationalOverflow,
+    BrokenChainComplex,
+    NegativeBettiNumber,
+}
+
+impl fmt::Display for Error {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::InvalidSide => write!(f, "periodic torus side must be at least four"),
+            Self::InvalidVertexCount => write!(f, "invalid vertex count"),
+            Self::InvalidTriangle => write!(f, "triangle contains an invalid or repeated vertex"),
+            Self::DuplicateTriangle => write!(f, "duplicate triangle"),
+            Self::NonManifoldEdge(e) => write!(f, "edge {e:?} does not have exactly two incident faces"),
+            Self::InconsistentOrientation(e) => write!(f, "edge {e:?} has equal induced orientations"),
+            Self::InvalidVertexLink(v) => write!(f, "vertex {v} does not have one connected circular link"),
+            Self::InvalidPermutation => write!(f, "vertex map is not a permutation"),
+            Self::IllegalFlip(e) => write!(f, "edge {e:?} does not admit a simplicial 2-2 flip"),
+            Self::MatrixShape => write!(f, "matrix shape mismatch"),
+            Self::IntegerOverflow => write!(f, "integer matrix arithmetic overflow"),
+            Self::RationalOverflow => write!(f, "exact rational rank arithmetic overflow"),
+            Self::BrokenChainComplex => write!(f, "boundary-of-boundary is nonzero"),
+            Self::NegativeBettiNumber => write!(f, "computed a negative Betti number"),
+        }
+    }
+}
+
+impl std::error::Error for Error {}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct IntMatrix {
+    rows: usize,
+    cols: usize,
+    data: Vec<i64>,
+}
+
+impl IntMatrix {
+    pub fn zeros(rows: usize, cols: usize) -> Self {
+        Self { rows, cols, data: vec![0; rows * cols] }
+    }
+
+    pub fn rows(&self) -> usize { self.rows }
+    pub fn cols(&self) -> usize { self.cols }
+
+    pub fn get(&self, row: usize, col: usize) -> i64 {
+        self.data[row * self.cols + col]
+    }
+
+    fn set(&mut self, row: usize, col: usize, value: i64) {
+        self.data[row * self.cols + col] = value;
+    }
+
+    fn add_at(&mut self, row: usize, col: usize, value: i64) -> Result<(), Error> {
+        let idx = row * self.cols + col;
+        self.data[idx] = self.data[idx].checked_add(value).ok_or(Error::IntegerOverflow)?;
+        Ok(())
+    }
+
+    pub fn transpose(&self) -> Self {
+        let mut out = Self::zeros(self.cols, self.rows);
+        for i in 0..self.rows {
+            for j in 0..self.cols {
+                out.set(j, i, self.get(i, j));
+            }
+        }
+        out
+    }
+
+    pub fn checked_mul(&self, rhs: &Self) -> Result<Self, Error> {
+        if self.cols != rhs.rows { return Err(Error::MatrixShape); }
+        let mut out = Self::zeros(self.rows, rhs.cols);
+        for i in 0..self.rows {
+            for k in 0..self.cols {
+                let left = self.get(i, k);
+                if left == 0 { continue; }
+                for j in 0..rhs.cols {
+                    let value = left.checked_mul(rhs.get(k, j)).ok_or(Error::IntegerOverflow)?;
+                    out.add_at(i, j, value)?;
+                }
+            }
+        }
+        Ok(out)
+    }
+
+    pub fn checked_sub(&self, rhs: &Self) -> Result<Self, Error> {
+        if self.rows != rhs.rows || self.cols != rhs.cols { return Err(Error::MatrixShape); }
+        let mut out = Self::zeros(self.rows, self.cols);
+        for (i, (a, b)) in self.data.iter().zip(&rhs.data).enumerate() {
+            out.data[i] = a.checked_sub(*b).ok_or(Error::IntegerOverflow)?;
+        }
+        Ok(out)
+    }
+
+    pub fn checked_add(&self, rhs: &Self) -> Result<Self, Error> {
+        if self.rows != rhs.rows || self.cols != rhs.cols { return Err(Error::MatrixShape); }
+        let mut out = Self::zeros(self.rows, self.cols);
+        for (i, (a, b)) in self.data.iter().zip(&rhs.data).enumerate() {
+            out.data[i] = a.checked_add(*b).ok_or(Error::IntegerOverflow)?;
+        }
+        Ok(out)
+    }
+
+    pub fn checked_neg(&self) -> Result<Self, Error> {
+        let mut out = Self::zeros(self.rows, self.cols);
+        for (i, a) in self.data.iter().enumerate() {
+            out.data[i] = a.checked_neg().ok_or(Error::IntegerOverflow)?;
+        }
+        Ok(out)
+    }
+
+    pub fn trace(&self) -> Result<i64, Error> {
+        if self.rows != self.cols { return Err(Error::MatrixShape); }
+        let mut total = 0_i64;
+        for i in 0..self.rows {
+            total = total.checked_add(self.get(i, i)).ok_or(Error::IntegerOverflow)?;
+        }
+        Ok(total)
+    }
+
+    pub fn is_zero(&self) -> bool { self.data.iter().all(|x| *x == 0) }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct BettiNumbers {
+    pub b0: usize,
+    pub b1: usize,
+    pub b2: usize,
+}
+
+impl BettiNumbers {
+    pub fn total_zero_modes(&self) -> usize { self.b0 + self.b1 + self.b2 }
+    pub fn chiral_index(&self) -> isize {
+        self.b0 as isize - self.b1 as isize + self.b2 as isize
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FVector {
+    pub vertices: usize,
+    pub edges: usize,
+    pub faces: usize,
+}
+
+impl FVector {
+    pub fn euler_characteristic(&self) -> isize {
+        self.vertices as isize - self.edges as isize + self.faces as isize
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct KdOperators {
+    /// Cochain differential D = d_0 + d_1 in C^0 ⊕ C^1 ⊕ C^2.
+    pub d: IntMatrix,
+    /// Real combinatorial Kähler-Dirac operator K = D - D^T.
+    pub k: IntMatrix,
+    /// Combinatorial Hodge Laplacian H = D^T D + D D^T = K^T K = -K^2.
+    pub hodge: IntMatrix,
+    pub chirality: Vec<i8>,
+}
+
+#[derive(Clone, Debug)]
+pub struct SpectralMoments {
+    pub dimension: usize,
+    pub trace_h2: i64,
+    pub trace_h3: i64,
+    pub coordination_histogram: BTreeMap<usize, usize>,
+}
+
+#[derive(Clone, Debug)]
+pub struct OrientedSurface2D {
+    vertex_count: usize,
+    edges: Vec<Edge>,
+    faces: Vec<Triangle>,
+    boundary_1: IntMatrix,
+    boundary_2: IntMatrix,
+}
+
+impl OrientedSurface2D {
+    /// A periodic square torus with each square divided along its ascending diagonal.
+    pub fn periodic_torus(side: usize) -> Result<Self, Error> {
+        if side < 4 { return Err(Error::InvalidSide); }
+        let vertex = |x: usize, y: usize| (x % side) * side + (y % side);
+        let mut faces = Vec::with_capacity(2 * side * side);
+        for x in 0..side {
+            for y in 0..side {
+                let a = vertex(x, y);
+                let b = vertex(x + 1, y);
+                let c = vertex(x + 1, y + 1);
+                let d = vertex(x, y + 1);
+                faces.push([a, b, c]);
+                faces.push([a, c, d]);
+            }
+        }
+        Self::from_oriented_triangles(side * side, faces)
+    }
+
+    /// Boundary of the oriented tetrahedron, a minimal triangulation of S^2.
+    pub fn tetrahedral_sphere() -> Result<Self, Error> {
+        let faces = vec![[1, 2, 3], [0, 3, 2], [0, 1, 3], [0, 2, 1]];
+        Self::from_oriented_triangles(4, faces)
+    }
+
+    pub fn from_oriented_triangles(vertex_count: usize, faces: Vec<Triangle>) -> Result<Self, Error> {
+        if vertex_count == 0 { return Err(Error::InvalidVertexCount); }
+        let mut unique_faces = BTreeSet::new();
+        let mut edge_set = BTreeSet::new();
+        for face in &faces {
+            if face.iter().any(|v| *v >= vertex_count)
+                || face[0] == face[1] || face[1] == face[2] || face[2] == face[0] {
+                return Err(Error::InvalidTriangle);
+            }
+            let mut key = *face;
+            key.sort_unstable();
+            if !unique_faces.insert(key) { return Err(Error::DuplicateTriangle); }
+            for (a, b) in [(face[0], face[1]), (face[1], face[2]), (face[2], face[0])] {
+                edge_set.insert(canonical_edge(a, b));
+            }
+        }
+        let edges: Vec<Edge> = edge_set.into_iter().collect();
+        let edge_index: BTreeMap<Edge, usize> = edges.iter().enumerate().map(|(i, e)| (*e, i)).collect();
+
+        let mut boundary_1 = IntMatrix::zeros(vertex_count, edges.len());
+        for (eid, (a, b)) in edges.iter().enumerate() {
+            boundary_1.set(*a, eid, -1);
+            boundary_1.set(*b, eid, 1);
+        }
+
+        let mut boundary_2 = IntMatrix::zeros(edges.len(), faces.len());
+        let mut edge_face_signs: BTreeMap<Edge, Vec<i8>> = BTreeMap::new();
+        let mut vertex_links: Vec<BTreeMap<usize, Vec<usize>>> = vec![BTreeMap::new(); vertex_count];
+        for (fid, face) in faces.iter().enumerate() {
+            let [a, b, c] = *face;
+            let boundary_terms = [(b, c, 1_i64), (a, c, -1_i64), (a, b, 1_i64)];
+            for (u, v, coefficient) in boundary_terms {
+                let key = canonical_edge(u, v);
+                let sign = coefficient * if u < v { 1 } else { -1 };
+                boundary_2.add_at(edge_index[&key], fid, sign)?;
+                edge_face_signs.entry(key).or_default().push(sign as i8);
+            }
+            for (center, u, v) in [(a, b, c), (b, c, a), (c, a, b)] {
+                vertex_links[center].entry(u).or_default().push(v);
+                vertex_links[center].entry(v).or_default().push(u);
+            }
+        }
+
+        for (edge, signs) in &edge_face_signs {
+            if signs.len() != 2 { return Err(Error::NonManifoldEdge(*edge)); }
+            if signs[0] + signs[1] != 0 { return Err(Error::InconsistentOrientation(*edge)); }
+        }
+        validate_vertex_links(&vertex_links)?;
+
+        let surface = Self { vertex_count, edges, faces, boundary_1, boundary_2 };
+        if !surface.boundary_1.checked_mul(&surface.boundary_2)?.is_zero() {
+            return Err(Error::BrokenChainComplex);
+        }
+        Ok(surface)
+    }
+
+    pub fn vertex_count(&self) -> usize { self.vertex_count }
+    pub fn edges(&self) -> &[Edge] { &self.edges }
+    pub fn faces(&self) -> &[Triangle] { &self.faces }
+    pub fn f_vector(&self) -> FVector {
+        FVector { vertices: self.vertex_count, edges: self.edges.len(), faces: self.faces.len() }
+    }
+
+    pub fn validate(&self) -> Result<(), Error> {
+        if !self.boundary_1.checked_mul(&self.boundary_2)?.is_zero() {
+            return Err(Error::BrokenChainComplex);
+        }
+        Ok(())
+    }
+
+    pub fn coordination_numbers(&self) -> Vec<usize> {
+        let mut degrees = vec![0; self.vertex_count];
+        for face in &self.faces {
+            for v in face { degrees[*v] += 1; }
+        }
+        degrees
+    }
+
+    pub fn coordination_histogram(&self) -> BTreeMap<usize, usize> {
+        let mut histogram = BTreeMap::new();
+        for degree in self.coordination_numbers() {
+            *histogram.entry(degree).or_insert(0) += 1;
+        }
+        histogram
+    }
+
+    pub fn boundary_1(&self) -> &IntMatrix { &self.boundary_1 }
+    pub fn boundary_2(&self) -> &IntMatrix { &self.boundary_2 }
+
+    pub fn betti_numbers(&self) -> Result<BettiNumbers, Error> {
+        self.validate()?;
+        let r1 = rank_over_rationals(&self.boundary_1)?;
+        let r2 = rank_over_rationals(&self.boundary_2)?;
+        let b0 = self.vertex_count.checked_sub(r1).ok_or(Error::NegativeBettiNumber)?;
+        let b1 = self.edges.len().checked_sub(r1 + r2).ok_or(Error::NegativeBettiNumber)?;
+        let b2 = self.faces.len().checked_sub(r2).ok_or(Error::NegativeBettiNumber)?;
+        Ok(BettiNumbers { b0, b1, b2 })
+    }
+
+    pub fn kahler_dirac_operators(&self) -> Result<KdOperators, Error> {
+        self.validate()?;
+        let v = self.vertex_count;
+        let e = self.edges.len();
+        let f = self.faces.len();
+        let n = v + e + f;
+        let mut d = IntMatrix::zeros(n, n);
+        // D maps p-cochains to (p+1)-cochains: coboundary matrices are ∂^T.
+        for edge in 0..e {
+            for vertex in 0..v {
+                d.set(v + edge, vertex, self.boundary_1.get(vertex, edge));
+            }
+        }
+        for face in 0..f {
+            for edge in 0..e {
+                d.set(v + e + face, v + edge, self.boundary_2.get(edge, face));
+            }
+        }
+        let dt = d.transpose();
+        let k = d.checked_sub(&dt)?;
+        let hodge = dt.checked_mul(&d)?.checked_add(&d.checked_mul(&dt)?)?;
+        let chirality = (0..n)
+            .map(|i| if i < v { 1 } else if i < v + e { -1 } else { 1 })
+            .collect();
+        Ok(KdOperators { d, k, hodge, chirality })
+    }
+
+    pub fn spectral_moments(&self) -> Result<SpectralMoments, Error> {
+        let operators = self.kahler_dirac_operators()?;
+        let h2 = operators.hodge.checked_mul(&operators.hodge)?;
+        let h3 = h2.checked_mul(&operators.hodge)?;
+        Ok(SpectralMoments {
+            dimension: operators.hodge.rows(),
+            trace_h2: h2.trace()?,
+            trace_h3: h3.trace()?,
+            coordination_histogram: self.coordination_histogram(),
+        })
+    }
+
+    /// Reverse every 2-simplex orientation while retaining the same underlying complex.
+    pub fn reversed_orientation(&self) -> Result<Self, Error> {
+        let faces = self.faces.iter().map(|face| [face[0], face[2], face[1]]).collect();
+        Self::from_oriented_triangles(self.vertex_count, faces)
+    }
+
+    /// Relabel vertices by an old-index -> new-index permutation.
+    pub fn relabel_vertices(&self, permutation: &[usize]) -> Result<Self, Error> {
+        if permutation.len() != self.vertex_count {
+            return Err(Error::InvalidPermutation);
+        }
+        let mut sorted = permutation.to_vec();
+        sorted.sort_unstable();
+        if sorted != (0..self.vertex_count).collect::<Vec<_>>() {
+            return Err(Error::InvalidPermutation);
+        }
+        let faces = self.faces.iter().map(|t| [permutation[t[0]], permutation[t[1]], permutation[t[2]]]).collect();
+        Self::from_oriented_triangles(self.vertex_count, faces)
+    }
+
+    /// Apply a legal oriented 2-2 Pachner flip across one edge.
+    pub fn flip_edge(&self, edge: Edge) -> Result<Self, Error> {
+        let edge = canonical_edge(edge.0, edge.1);
+        if edge.0 == edge.1 { return Err(Error::IllegalFlip(edge)); }
+        let (a, b) = edge;
+        let mut first: Option<(usize, usize)> = None; // (face index, opposite vertex) with a->b
+        let mut second: Option<(usize, usize)> = None; // (face index, opposite vertex) with b->a
+        for (fid, face) in self.faces.iter().enumerate() {
+            for i in 0..3 {
+                let u = face[i];
+                let v = face[(i + 1) % 3];
+                let opposite = face[(i + 2) % 3];
+                if u == a && v == b { first = Some((fid, opposite)); }
+                if u == b && v == a { second = Some((fid, opposite)); }
+            }
+        }
+        let ((f0, c), (f1, d)) = match (first, second) {
+            (Some(x), Some(y)) => (x, y),
+            _ => return Err(Error::IllegalFlip(edge)),
+        };
+        if c == d || self.edges.binary_search(&canonical_edge(c, d)).is_ok() {
+            return Err(Error::IllegalFlip(edge));
+        }
+        let mut faces = self.faces.clone();
+        // If old faces are (a,b,c) and (b,a,d), replace with
+        // (c,d,b) and (d,c,a). Shared-edge orientations remain opposite.
+        faces[f0] = [c, d, b];
+        faces[f1] = [d, c, a];
+        Self::from_oriented_triangles(self.vertex_count, faces)
+    }
+}
+
+fn canonical_edge(a: usize, b: usize) -> Edge { if a < b { (a, b) } else { (b, a) } }
+
+fn validate_vertex_links(links: &[BTreeMap<usize, Vec<usize>>]) -> Result<(), Error> {
+    for (vertex, adjacency) in links.iter().enumerate() {
+        if adjacency.len() < 3 || adjacency.values().any(|neighbors| neighbors.len() != 2) {
+            return Err(Error::InvalidVertexLink(vertex));
+        }
+        let start = *adjacency.keys().next().ok_or(Error::InvalidVertexLink(vertex))?;
+        let mut seen = BTreeSet::new();
+        let mut queue = VecDeque::from([start]);
+        while let Some(node) = queue.pop_front() {
+            if !seen.insert(node) { continue; }
+            let Some(neighbors) = adjacency.get(&node) else { return Err(Error::InvalidVertexLink(vertex)); };
+            for neighbor in neighbors {
+                if !seen.contains(neighbor) { queue.push_back(*neighbor); }
+            }
+        }
+        if seen.len() != adjacency.len() { return Err(Error::InvalidVertexLink(vertex)); }
+    }
+    Ok(())
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct Rat { num: i128, den: i128 }
+
+impl Rat {
+    fn new(mut num: i128, mut den: i128) -> Result<Self, Error> {
+        if den == 0 { return Err(Error::RationalOverflow); }
+        if den < 0 { num = num.checked_neg().ok_or(Error::RationalOverflow)?; den = den.checked_neg().ok_or(Error::RationalOverflow)?; }
+        if num == 0 { return Ok(Self { num: 0, den: 1 }); }
+        let g = gcd_i128(num.abs(), den);
+        Ok(Self { num: num / g, den: den / g })
+    }
+    fn is_zero(self) -> bool { self.num == 0 }
+    fn add(self, rhs: Self) -> Result<Self, Error> {
+        let a = self.num.checked_mul(rhs.den).ok_or(Error::RationalOverflow)?;
+        let b = rhs.num.checked_mul(self.den).ok_or(Error::RationalOverflow)?;
+        let n = a.checked_add(b).ok_or(Error::RationalOverflow)?;
+        let d = self.den.checked_mul(rhs.den).ok_or(Error::RationalOverflow)?;
+        Self::new(n, d)
+    }
+    fn sub(self, rhs: Self) -> Result<Self, Error> {
+        let neg = Self::new(rhs.num.checked_neg().ok_or(Error::RationalOverflow)?, rhs.den)?;
+        self.add(neg)
+    }
+    fn mul(self, rhs: Self) -> Result<Self, Error> {
+        let n = self.num.checked_mul(rhs.num).ok_or(Error::RationalOverflow)?;
+        let d = self.den.checked_mul(rhs.den).ok_or(Error::RationalOverflow)?;
+        Self::new(n, d)
+    }
+    fn div(self, rhs: Self) -> Result<Self, Error> {
+        if rhs.num == 0 { return Err(Error::RationalOverflow); }
+        let n = self.num.checked_mul(rhs.den).ok_or(Error::RationalOverflow)?;
+        let d = self.den.checked_mul(rhs.num).ok_or(Error::RationalOverflow)?;
+        Self::new(n, d)
+    }
+}
+
+fn gcd_i128(mut a: i128, mut b: i128) -> i128 {
+    while b != 0 { let r = a % b; a = b; b = r; }
+    a.max(1)
+}
+
+/// Exact rank over Q; incidence entries are small, and the oracle is intentionally finite.
+pub fn rank_over_rationals(matrix: &IntMatrix) -> Result<usize, Error> {
+    let mut a: Vec<Vec<Rat>> = (0..matrix.rows)
+        .map(|i| (0..matrix.cols).map(|j| Rat { num: i128::from(matrix.get(i, j)), den: 1 }).collect())
+        .collect();
+    let mut pivot_row = 0;
+    for col in 0..matrix.cols {
+        let Some(found) = (pivot_row..matrix.rows).find(|r| !a[*r][col].is_zero()) else { continue; };
+        a.swap(pivot_row, found);
+        let pivot = a[pivot_row][col];
+        for j in col..matrix.cols { a[pivot_row][j] = a[pivot_row][j].div(pivot)?; }
+        for row in 0..matrix.rows {
+            if row == pivot_row { continue; }
+            let factor = a[row][col];
+            if factor.is_zero() { continue; }
+            for j in col..matrix.cols {
+                a[row][j] = a[row][j].sub(factor.mul(a[pivot_row][j])?)?;
+            }
+        }
+        pivot_row += 1;
+        if pivot_row == matrix.rows { break; }
+    }
+    Ok(pivot_row)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn periodic_torus_has_exact_chain_complex_and_expected_betti_numbers() {
+        let surface = OrientedSurface2D::periodic_torus(4).unwrap();
+        assert_eq!(surface.f_vector(), FVector { vertices: 16, edges: 48, faces: 32 });
+        assert_eq!(surface.f_vector().euler_characteristic(), 0);
+        assert!(surface.boundary_1.checked_mul(&surface.boundary_2).unwrap().is_zero());
+        assert_eq!(surface.betti_numbers().unwrap(), BettiNumbers { b0: 1, b1: 2, b2: 1 });
+    }
+
+    #[test]
+    fn tetrahedral_sphere_has_euler_index_two() {
+        let surface = OrientedSurface2D::tetrahedral_sphere().unwrap();
+        assert_eq!(surface.f_vector(), FVector { vertices: 4, edges: 6, faces: 4 });
+        assert_eq!(surface.betti_numbers().unwrap(), BettiNumbers { b0: 1, b1: 0, b2: 1 });
+        assert_eq!(surface.betti_numbers().unwrap().chiral_index(), 2);
+    }
+
+    #[test]
+    fn kahler_dirac_is_skew_and_squares_to_negative_hodge_laplacian() {
+        let surface = OrientedSurface2D::periodic_torus(4).unwrap();
+        let op = surface.kahler_dirac_operators().unwrap();
+        assert_eq!(op.k.transpose(), op.k.checked_neg().unwrap());
+        let k2 = op.k.checked_mul(&op.k).unwrap();
+        assert_eq!(k2.checked_neg().unwrap(), op.hodge);
+        assert!(op.d.checked_mul(&op.d).unwrap().is_zero());
+    }
+
+    #[test]
+    fn chirality_anticommutes_with_kahler_dirac_operator() {
+        let surface = OrientedSurface2D::periodic_torus(4).unwrap();
+        let op = surface.kahler_dirac_operators().unwrap();
+        for i in 0..op.k.rows() {
+            for j in 0..op.k.cols() {
+                let anticommutator = (i64::from(op.chirality[i]) + i64::from(op.chirality[j])) * op.k.get(i, j);
+                assert_eq!(anticommutator, 0);
+            }
+        }
+    }
+
+    #[test]
+    fn harmonic_zero_mode_count_matches_cohomology_dimension() {
+        for surface in [OrientedSurface2D::periodic_torus(4).unwrap(), OrientedSurface2D::tetrahedral_sphere().unwrap()] {
+            let betti = surface.betti_numbers().unwrap();
+            let n = surface.vertex_count + surface.edges.len() + surface.faces.len();
+            let d_rank = rank_over_rationals(&surface.kahler_dirac_operators().unwrap().d).unwrap();
+            let expected_rank = 2 * d_rank;
+            assert_eq!(n - expected_rank, betti.total_zero_modes());
+        }
+    }
+
+    #[test]
+    fn global_orientation_reversal_preserves_betti_and_hodge_spectrum() {
+        let surface = OrientedSurface2D::periodic_torus(4).unwrap();
+        let reversed = surface.reversed_orientation().unwrap();
+        assert_eq!(surface.betti_numbers().unwrap(), reversed.betti_numbers().unwrap());
+        assert_eq!(surface.spectral_moments().unwrap().trace_h2, reversed.spectral_moments().unwrap().trace_h2);
+        assert_eq!(surface.spectral_moments().unwrap().trace_h3, reversed.spectral_moments().unwrap().trace_h3);
+    }
+
+    #[test]
+    fn vertex_relabelling_preserves_topological_and_spectral_invariants() {
+        let surface = OrientedSurface2D::periodic_torus(4).unwrap();
+        let permutation: Vec<usize> = (0..16).map(|i| (5 * i) % 16).collect();
+        let relabelled = surface.relabel_vertices(&permutation).unwrap();
+        assert_eq!(surface.f_vector(), relabelled.f_vector());
+        assert_eq!(surface.betti_numbers().unwrap(), relabelled.betti_numbers().unwrap());
+        assert_eq!(surface.spectral_moments().unwrap().trace_h2, relabelled.spectral_moments().unwrap().trace_h2);
+        assert_eq!(surface.spectral_moments().unwrap().trace_h3, relabelled.spectral_moments().unwrap().trace_h3);
+    }
+
+    #[test]
+    fn two_two_flip_preserves_topology_but_changes_fermion_spectral_moments() {
+        let surface = OrientedSurface2D::periodic_torus(4).unwrap();
+        let flipped = surface.flip_edge((0, 4)).unwrap();
+        assert_eq!(surface.f_vector(), flipped.f_vector());
+        assert_eq!(surface.betti_numbers().unwrap(), flipped.betti_numbers().unwrap());
+        assert_eq!(surface.betti_numbers().unwrap().chiral_index(), 0);
+        let before = surface.spectral_moments().unwrap();
+        let after = flipped.spectral_moments().unwrap();
+        assert_eq!((before.trace_h2, before.trace_h3), (2112, 13440));
+        assert_eq!((after.trace_h2, after.trace_h3), (2120, 13608));
+    }
+
+    #[test]
+    fn invalid_torus_and_illegal_flip_fail_closed() {
+        assert_eq!(OrientedSurface2D::periodic_torus(3).unwrap_err(), Error::InvalidSide);
+        let surface = OrientedSurface2D::periodic_torus(4).unwrap();
+        assert_eq!(surface.flip_edge((0, 2)).unwrap_err(), Error::IllegalFlip((0, 2)));
+    }
+}
