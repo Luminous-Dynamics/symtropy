@@ -35,6 +35,9 @@ def semantic_errors(record: dict[str, Any]) -> list[str]:
         if "lower" in uncertainty and "upper" in uncertainty:
             if uncertainty["lower"] > uncertainty["upper"]:
                 errors.append(f"{oid}: uncertainty lower exceeds upper")
+            value = observation["value"]
+            if isinstance(value, (int, float)) and not (uncertainty["lower"] <= value <= uncertainty["upper"]):
+                errors.append(f"{oid}: value lies outside declared uncertainty interval")
 
     blindness = record["blindness"]
     if blindness["ground_truth_hidden_during_search"] and blindness["oracle_labels_used_for_selection"]:
