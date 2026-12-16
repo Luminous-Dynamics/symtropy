@@ -3,7 +3,7 @@
   "benchmark": "ORSE-Bench",
   "family": "E04",
   "title": "Memory consolidation under predictive sufficiency, redundancy, synergy and forgetting",
-  "status": "e04_fixture_v0_1_exact_head_validated; full_workspace_ci_pending",
+  "status": "e04_fixture_v0_1_source_and_docs_exact_head_validated; full_workspace_ci_pending",
   "seed_protocol": {
     "prng": "SplitMix64 wrapping u64",
     "master_seeds": [
@@ -220,7 +220,9 @@
     "The output now reports distinct evidence IDs, not independent source counts. These identifiers do not establish statistical independence.",
     "The prior appropriate/unnecessary abstention rate columns were removed because the predictor and answerability helper shared the same retrieval resolver and generated tautological values.",
     "Corrupt-record retention count measures how often a retention policy stores the high-salience poisoned record; the predictor's separate unit test verifies it abstains when no trusted evidence exists.",
-    "Deterministic-policy between-seed SD is zero for this generator because task family counts and binary correctness structure are fixed across seeds. This is not real-world uncertainty."
+    "Deterministic-policy between-seed SD is zero for this generator because task family counts and binary correctness structure are fixed across seeds. This is not real-world uncertainty.",
+    "Exact-head source and documentation validation passed at PR head c57ed7e8b36f4b4ad01d4d6aa68a5dc14268497c on 2026-12-16: Rust 1.96.0 format check, 20 tests, release fixture, digest, and artifact upload all passed.",
+    "The full Symtropy three-platform workspace CI matrix is a separate check and had not completed when this receipt was inspected."
   ],
   "required_outputs": [
     "mean_retained_bytes",
@@ -242,10 +244,11 @@
   ],
   "validation_status": "pending_exact_head_after_evidence_controls",
   "validation": {
-    "workflow_run_id": 49710086520,
-    "workflow_run_url": "https://github.com/Luminous-Dynamics/symtropy/actions/runs/49710086520",
-    "pr_head_sha": "1416df690aa9e57c21e478c3ef76acd0a530c7cf",
-    "workflow_checkout_sha": "ee50a406a032df7c8f37dddaf614c91ea6be6726",
+    "workflow_run_id": 49710560319,
+    "workflow_run_url": "https://github.com/Luminous-Dynamics/symtropy/actions/runs/49710560319",
+    "pr_head_sha": "c57ed7e8b36f4b4ad01d4d6aa68a5dc14268497c",
+    "workflow_checkout_sha": "c279a3005edc247fc85515b8b2fca94f65a49c1e",
+    "pr_base_sha": "16e823acab71ed3b99ac720f58735e1320941e30",
     "rust_toolchain": "1.96.0",
     "format_check": "passed",
     "unit_tests": {
@@ -254,10 +257,11 @@
       "ignored": 0
     },
     "release_fixture": "passed",
+    "result_digest": "passed",
     "receipt_upload": "passed",
-    "artifact_id": 16959516675,
-    "artifact_name": "orse-e04-receipt-ee50a406a032df7c8f37dddaf614c91ea6be6726",
-    "artifact_sha256": "05d218342dd789ef36a72c1648fc7baa0eafa6bd16750bd4880b0dee08138232",
+    "artifact_id": 16959690671,
+    "artifact_name": "orse-e04-receipt-c279a3005edc247fc85515b8b2fca94f65a49c1e",
+    "artifact_sha256": "6aac1be786238347166946fa197d0adaf0a15a146a07f6f14900916b6c1df9a8",
     "results_sha256": "7366d6bfbe2789b21836bc97b55700fdc848222803ae9bdcdf6b37a14e1b6650"
   },
   "reference_results": {
