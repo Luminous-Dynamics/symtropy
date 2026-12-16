@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Tristan Stoltz / Luminous Dynamics
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+
 //! Deterministic, rights-aware asset manifest core.
 //!
 //! This crate is deliberately the first compiler slice, not a full Blender,
@@ -226,7 +229,7 @@ impl AssetManifest {
                     ));
                 }
                 if self.rights.status == RightsStatus::ApprovedAttribution
-                    && self.rights.attribution.as_deref().map_or(true, |value| value.trim().is_empty())
+                    && self.rights.attribution.as_deref().is_none_or(|value| value.trim().is_empty())
                 {
                     return Err(AssetManifestError::new(
                         "approved attribution license requires attribution text",
