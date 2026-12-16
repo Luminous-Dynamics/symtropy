@@ -279,7 +279,7 @@ Use the dedicated [HOLOCHAIN_FIT.md](HOLOCHAIN_FIT.md) plan. The DHT profile is 
 
 ## 16. Executable model status
 
-Ten standalone research harnesses are present:
+Eleven standalone research harnesses are present:
 [`committee-model/`](committee-model/),
 [`visibility-model/`](visibility-model/),
 [`control-domain-model/`](control-domain-model/),
@@ -288,8 +288,10 @@ Ten standalone research harnesses are present:
 [`transition-model/`](transition-model/),
 [`query-leakage-model/`](query-leakage-model/),
 [`behaviour-evidence-model/`](behaviour-evidence-model/),
-[`crypto-profile/`](crypto-profile/) and
-[`independent-verifier/`](independent-verifier/).
+[`crypto-profile/`](crypto-profile/),
+[`independent-verifier/`](independent-verifier/) and
+[`finality-ledger-model/`](finality-ledger-model/) for checkpoint chain continuity,
+equivocation and explicit epoch handover.
 
 The first seven dependency-free crates passed formatting, strict Clippy and
 **108/108 tests** in [CI run #49761656005](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49761656005).
