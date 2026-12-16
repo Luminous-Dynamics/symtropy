@@ -92,3 +92,15 @@ These are challenge targets, not existing results.
 ## Non-goals
 
 No new repository, no duplicate orbital physics, no universal composite environmental score, no launch or maneuver authority, and no claim that a synthetic or model-agreement result is physical truth.
+
+
+## Baseline availability and correct first adapter
+
+See `docs/research/SPACE_PHYSICAL_MODEL_BASELINE_AUDIT_V0_1.md` for the dated source/availability audit. The practical ordering is:
+
+1. **MOCAT-SSEM** is the first public aggregate-model adapter candidate: MIT-licensed source, pinned audit snapshot `1c3babc63dfc580b1f132ce969f5c07ea5fd6f5f`, MATLAB workbooks, species/shell aggregate state. It does not retain individual-object state and is unsuitable for conjunction/Pc claims. No MATLAB or Octave runtime is installed in this environment, and its `.mlx`/toolbox dependencies have not been established.
+2. **OPUS** is the essential coupled economics/physical baseline. The 2026 PMD paper publishes code and data at Zenodo DOI `10.5281/zenodo.20506352`. Its representative-operator model solves launch choices for multiple satellite species and its authors explicitly identify unmodelled firm risk preferences, finance, insurance/underwriting, licensing and stochastic disposal failures. The substitution elasticity is explored as a range because it is not published. The archive has not yet been retrieved or executed here.
+3. **Kessler@home v2** is a strong dated physical validation reference, but its forum said on 2026-11-06 that source and full raw results were closed/unavailable during the paper programme. Use its published checks only until a later public source/data release and license are verified. Its v2 validation explicitly states that operators do not adapt launches, disposal reliability or collision avoidance to changing environment conditions.
+4. **ORDEM 3.2** is an engineering flux/impact-directionality reference, not a long-horizon aggregate evolutionary model. **LEGEND** is a long-horizon 3D evolutionary comparison. Compare only compatible output semantics and domains.
+
+This ordering narrows the novelty claim: BENCH-SPACE-017 is not the first economic/physical coupling. It targets empirically defensible heterogeneous operator financing, risk, information and policy response, propagated through matched, independently qualified physical model families.
