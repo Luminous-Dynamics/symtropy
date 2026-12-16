@@ -22,6 +22,7 @@ pub type Triangle = [usize; 3];
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TopologyError {
     InvalidSide,
+    SectorOutOfRange,
     InvalidVertexCount,
     InvalidTriangle,
     DuplicateTriangle,
@@ -37,6 +38,7 @@ impl fmt::Display for TopologyError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::InvalidSide => write!(f, "torus side must be at least four"),
+            Self::SectorOutOfRange => write!(f, "absolute topological sector must be smaller than side squared"),
             Self::InvalidVertexCount => write!(f, "vertex count must be positive"),
             Self::InvalidTriangle => write!(f, "triangle contains an invalid or repeated vertex"),
             Self::DuplicateTriangle => write!(f, "duplicate triangle"),
@@ -211,15 +213,35 @@ impl U1LinkField2D {
     /// the two triangles in each square. The link assignment includes the
     /// periodic-boundary twist needed for a globally consistent flux sector.
     pub fn uniform_unit_flux_torus(side: usize) -> Result<Self, TopologyError> {
+        Self::uniform_flux_sector(side, 1)
+    }
+
+    /// Construct a uniform integer-flux sector Q on a periodic square torus.
+    ///
+    /// Every triangular plaquette carries principal flux pi*Q/side^2. The
+    /// sector is restricted so that each plaquette lies strictly inside the
+    /// principal branch and the geometric Chern number is unambiguous.
+    pub fn uniform_flux_sector(
+        side: usize,
+        charge: i64,
+    ) -> Result<Self, TopologyError> {
         if side < 4 {
             return Err(TopologyError::InvalidSide);
         }
+        let face_count_per_square = side.checked_mul(side).ok_or(TopologyError::InvalidSide)?;
+        if charge.unsigned_abs() as u128 >= face_count_per_square as u128 {
+            return Err(TopologyError::SectorOutOfRange);
+        }
+
         let surface = ClosedOrientedSurface2D::periodic_square_torus(side)?;
         let vertex = |x: usize, y: usize| (x % side) * side + (y % side);
-        let theta_x = |y: usize| -TAU * y as f64 / (side * side) as f64;
+        let flux_per_square =
+            TAU * charge as f64 / face_count_per_square as f64;
+        let flux_per_triangle = 0.5 * flux_per_square;
+        let theta_x = |y: usize| -flux_per_square * y as f64;
         let theta_y = |x: usize, y: usize| {
             if y + 1 == side {
-                TAU * (x % side) as f64 / side as f64
+                TAU * charge as f64 * (x % side) as f64 / side as f64
             } else {
                 0.0
             }
@@ -241,7 +263,11 @@ impl U1LinkField2D {
 
                 insert_directed(a, b, theta_x(y));
                 insert_directed(a, d, theta_y(x, y));
-                insert_directed(a, c, theta_x(y) + theta_y(x + 1, y));
+                insert_directed(
+                    a,
+                    c,
+                    theta_x(y) + theta_y(x + 1, y) - flux_per_triangle,
+                );
             }
         }
 
@@ -251,7 +277,11 @@ impl U1LinkField2D {
             .map(|edge| directed_angles.get(edge).copied())
             .collect::<Option<Vec<_>>>()
             .ok_or(TopologyError::InvalidLinkFieldLength)?;
-        Self::new(surface, edge_angles)
+        let field = Self::new(surface, edge_angles)?;
+        if field.topological_charge()? != charge {
+            return Err(TopologyError::NonIntegralCharge);
+        }
+        Ok(field)
     }
 
     pub fn surface(&self) -> &ClosedOrientedSurface2D {
@@ -342,7 +372,28 @@ mod tests {
         assert!(field
             .plaquette_angles()
             .iter()
-            .all(|angle| *angle >= -PI && *angle < PI));
+            .all(|angle| (*angle - PI / 16.0).abs() < 1.0e-12));
+    }
+
+    #[test]
+    fn integer_flux_sectors_are_quantized_with_uniform_plaquettes() {
+        for charge in [-2_i64, -1, 0, 1, 2] {
+            let field = U1LinkField2D::uniform_flux_sector(4, charge).unwrap();
+            assert_eq!(field.topological_charge().unwrap(), charge);
+            let expected = PI * charge as f64 / 16.0;
+            assert!(field
+                .plaquette_angles()
+                .iter()
+                .all(|angle| (*angle - expected).abs() < 1.0e-12));
+        }
+    }
+
+    #[test]
+    fn out_of_range_flux_sector_fails_closed() {
+        assert_eq!(
+            U1LinkField2D::uniform_flux_sector(4, 16).unwrap_err(),
+            TopologyError::SectorOutOfRange
+        );
     }
 
     #[test]
