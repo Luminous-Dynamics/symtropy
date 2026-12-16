@@ -54,3 +54,8 @@ Early — the core projection API and custom 4D material extension exist. The Be
 
 - [The Symtropy Book](https://github.com/luminous-dynamics/symtropy/tree/main/book) — overview and tutorials.
 - [ten Bosch, M. (2020). *N-Dimensional Rigid Body Dynamics*, SIGGRAPH](https://marctenbosch.com/) — theoretical foundation for 4D rotation.
+
+
+### Live 3D drone material wiring
+
+The launcher records the entity-to-node index map during telemetry hydration, uploads the node buffer, and assigns the telemetry tint material to 3D Null Drones. The tint material is updated from that same frame's node index and buffer handle; missing telemetry invalidates the index rather than reusing stale state. 2D drone sprites remain on their existing path. Material pipeline and GPU output still require a renderer-capable validation run.
