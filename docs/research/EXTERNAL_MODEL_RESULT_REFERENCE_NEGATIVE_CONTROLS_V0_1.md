@@ -18,3 +18,13 @@
 | EMRR-014 | Use undocumented reference class | Reject | Only repository artifacts and publication claims are admitted |
 
 The schema validates reference structure. It does not validate the external model, the source publication, artifact bytes, physical state, calibration or reproducibility. Git blob SHA-1 is an identifier for the stored Git object; it is not a SHA-256 execution receipt.
+
+
+## Additional positive source-reference controls
+
+- OPUS EconParameters constructor source is pinned by repository commit and Git blob SHA-1; it is a source reference, not an executed result.
+- OPUS MultiSpeciesOpenAccessSolver lookup source is pinned independently; its source reference does not prove the simulation exercised the substitution term.
+
+## Candidate OPUS substitution-path defect
+
+The inspected GitHub snapshot assigns `substiution_rate` in EconParameters.py and reads `substitution_rate` in MultiSpeciesOpenAccessSolver.py. The external reference fixtures pin both source blobs. No OPUS execution is claimed. A future reproduction must use a behavioral parameter-effectiveness test to determine whether changing the substitution parameter changes the model state or equilibrium.
