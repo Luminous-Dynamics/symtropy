@@ -93,7 +93,7 @@ pub struct ScenarioResult {
     pub unavailable_validators: BTreeSet<ValidatorId>,
     pub active_validators: BTreeSet<ValidatorId>,
     pub failed_services: BTreeSet<ServiceId>,
-    pub independent_operator_count: usize,
+    pub declared_operator_domain_count: usize,
     pub fault_budget: usize,
     pub quorum: usize,
     pub safety_assumption_maintained: bool,
@@ -239,7 +239,7 @@ impl ControlDomainModel {
 
     /// Count distinct operator control domains, not public keys or validator
     /// identities. Other shared dependencies are reported separately.
-    pub fn independent_operator_count(&self) -> usize {
+    pub fn declared_operator_domain_count(&self) -> usize {
         self.validators
             .iter()
             .map(|validator| validator.operator_domain)
@@ -429,7 +429,7 @@ impl ControlDomainModel {
             compromised_validators.len() <= self.fault_budget;
 
         ScenarioResult {
-            independent_operator_count: self.independent_operator_count(),
+            declared_operator_domain_count: self.declared_operator_domain_count(),
             selected_domains,
             compromised_validators,
             unavailable_validators,
@@ -569,10 +569,10 @@ mod tests {
     }
 
     #[test]
-    fn raw_key_count_and_independent_operator_count_are_distinct() {
+    fn raw_key_count_and_declared_operator_domain_count_are_distinct() {
         let model = fixture();
         assert_eq!(model.validator_count(), 4);
-        assert_eq!(model.independent_operator_count(), 4);
+        assert_eq!(model.declared_operator_domain_count(), 4);
 
         let shared_owner_validators = vec![
             profile(V1, OP1, &[OP1, KEY1, BUILD], &[CLOUD_X]),
@@ -584,7 +584,7 @@ mod tests {
         let grouped = ControlDomainModel::new(1, domains, shared_owner_validators, Vec::new())
             .expect("the shared operator domain is explicit");
         assert_eq!(grouped.validator_count(), 4);
-        assert_eq!(grouped.independent_operator_count(), 3);
+        assert_eq!(grouped.declared_operator_domain_count(), 3);
     }
 
     #[test]
@@ -668,6 +668,25 @@ mod tests {
         assert_eq!(finality.len(), 2);
         assert!(finality.iter().any(|cut| cut.domains == vec![CLOUD_X]));
         assert!(finality.iter().any(|cut| cut.domains == vec![RELAY]));
+    }
+
+    #[test]
+    fn cut_set_search_finds_multi_domain_compromise_and_outage_sets() {
+        let model = fixture();
+
+        let safety = model
+            .minimal_cut_sets(CutTarget::ExceedByzantineBudget, 2)
+            .expect("two-domain cuts are within the bounded search");
+        assert!(safety.iter().any(|cut| cut.domains == vec![OP1, OP2]));
+        assert!(safety.iter().any(|cut| cut.domains == vec![KEY1, KEY2]));
+        assert!(!safety.iter().any(|cut| cut.domains == vec![OP1]));
+
+        let quorum = model
+            .minimal_cut_sets(CutTarget::LoseQuorum, 2)
+            .expect("two-domain cuts are within the bounded search");
+        assert!(quorum.iter().any(|cut| cut.domains == vec![CLOUD_Y, CLOUD_Z]));
+        assert!(quorum.iter().any(|cut| cut.domains == vec![CLOUD_X]));
+        assert!(!quorum.iter().any(|cut| cut.domains == vec![CLOUD_Y]));
     }
 
     #[test]
