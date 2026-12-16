@@ -6,7 +6,7 @@ The exact pure-gauge 2D CDT marginal in the companion oracle PR [#8094](https://
 
 ## Frozen pair
 
-Both complexes are periodic 4x4 square tori, each square split into two oriented triangles.
+Both complexes are fixed-profile 2D causal torus geometries with four periodic time slices and four spatial vertices per slice. Each strip cell is split into two oriented triangles.
 
 | Quantity | Uniform diagonal pattern | First-row diagonal stripe |
 |---|---:|---:|
@@ -17,7 +17,7 @@ Both complexes are periodic 4x4 square tori, each square split into two oriented
 | Betti numbers | (1,2,1) | (1,2,1) |
 | Coordination histogram | {6: 16} | {6: 16} |
 
-The first triangulation uses the ascending diagonal in every square. In the second, the four squares in the first periodic row use the other diagonal and all remaining squares retain the ascending diagonal. Both are closed, oriented simplicial 2-manifolds with the same f-vector and every vertex incident to six triangles.
+The first triangulation uses the ascending diagonal in every square. In the second, the four squares in the first periodic row use the other diagonal and all remaining squares retain the ascending diagonal. Both are closed, oriented simplicial 2-manifolds with the same f-vector and every vertex incident to six triangles. The code's causal-foliation validator confirms every triangle spans adjacent time slices with 2+1 incidence, every spatial slice is a four-edge cycle, and each strip contains eight triangles.
 
 Therefore the restricted pure-gauge 2D marginal in #8094 assigns them the same gauge-induced factor for the same couplings and rooting convention: it depends on the coordination multiset, not on adjacency arrangement.
 
@@ -94,3 +94,5 @@ The regression is implemented in src/lib.rs as:
 - coordination_histogram_does_not_determine_kahler_dirac_spectrum.
 
 The dedicated CI workflow runs cargo fmt, cargo fmt --check, cargo test --locked, and cargo clippy --locked on Rust 1.96.
+
+Scope boundary: these are fixed-profile causal strip geometries. They do not implement the variable-volume rooted CDT ensemble, the full (2,2)/(2,4)/(4,2) gauge-coupled move chain, or the transfer measure in #8094.
