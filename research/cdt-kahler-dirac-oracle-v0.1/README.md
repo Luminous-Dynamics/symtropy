@@ -21,6 +21,7 @@ The code constructs a periodic 4x4 fixed-profile 2D causal strip torus and the b
 - exact boundary-of-boundary: ∂1 ∂2 = 0;
 - closed oriented 2-manifold edge incidence and connected circular vertex links;
 - fixed-profile causal foliation: each spatial slice is a periodic cycle, each triangle spans adjacent slices with 2+1 incidence, and each strip has 2N triangles;
+- a background U(1) triangle connection control: the covariant cochain differential transforms locally, and its square equals the oriented plaquette holonomy minus identity; flat holonomy restores nilpotency;
 - skew-adjointness of K;
 - K^T K = -K^2 = H;
 - anticommutation {Gamma,K}=0;
@@ -58,7 +59,7 @@ For the tetrahedral sphere:
 
 ## Boundaries and non-claims
 
-This is the unweighted combinatorial operator, not the metric-weighted DEC Hodge–Dirac operator. It implements an exact determinant only for the finite toy operator mI+K; it does not yet implement a physical metric-weighted or gauge-covariant fermion determinant, edge-parallel transport, background/dynamical SU(3) fields, rooting/taste reduction, dynamical fermion backreaction, or a continuum extrapolation. It is not a QCD Dirac operator validated against a physical index theorem on CDT ensembles.
+This is the unweighted combinatorial operator, not the metric-weighted DEC Hodge–Dirac operator. It implements an exact determinant only for the finite toy operator mI+K and a separate triangle-level background U(1) covariance/curvature control; it does not yet implement a full simplicial gauge-covariant Hodge–Dirac operator, a physical metric-weighted fermion determinant, non-Abelian SU(3) fields, rooting/taste reduction, dynamical fermion backreaction, or a continuum extrapolation. It is not a QCD Dirac operator validated against a physical index theorem on CDT ensembles.
 
 In four dimensions, Kähler–Dirac fermions have a continuum flavour/taste multiplicity that must be handled explicitly; this reference does not convert its zero-mode count into a physical one-flavour QCD index. Background-gauge coupling in the literature is also not automatically a dynamical gauge action or a nonperturbative QCD simulation.
 
