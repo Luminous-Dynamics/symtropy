@@ -13,7 +13,7 @@ The contract owns:
 - frame-time and GPU-memory budgets;
 - required versus optional rendering capabilities;
 - explicit capability negotiation and degradation reasons;
-- a self-contained machine-readable plan that records profile kind, requested target, actual backend target and backend identity, with an unambiguous NOT_RUN execution state and NOT_MEASURED performance state.
+- a self-contained machine-readable plan that records profile kind, degradation policy, requested target, actual backend target and backend identity, with an unambiguous NOT_RUN execution state and NOT_MEASURED performance state.
 
 It does not own the GPU device, render graph, shader compiler, mesh upload, material system or draw calls.
 
@@ -123,7 +123,7 @@ Implemented in the initial Rust crate:
 - texture dimension checks;
 - GPU memory reserve calculation;
 - non-compensatory ready/degraded/blocked semantics;
-- tests for minimal portability, missing mesh shaders, scientific requirements, resolution blocking, memory reporting, validation and JSON round trips.
+- tests for minimal portability, missing mesh shaders, scientific requirements, target mismatch, resolution blocking, memory reporting, realtime/offline budget semantics, plan-status consistency, validation and JSON round trips.
 
 Not implemented:
 - Bevy adapter and plugin;
