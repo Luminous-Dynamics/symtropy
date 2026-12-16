@@ -604,6 +604,15 @@ mod tests {
             .expect("the shared operator domain is explicit");
         assert_eq!(grouped.validator_count(), 4);
         assert_eq!(grouped.declared_operator_domain_count(), 3);
+
+        let owner_compromise = grouped
+            .evaluate_compromise(&[OP1])
+            .expect("operator domain is known");
+        assert_eq!(
+            owner_compromise.compromised_validators,
+            set_validator_ids(&[V1, V2])
+        );
+        assert!(!owner_compromise.safety_assumption_maintained);
     }
 
     #[test]
