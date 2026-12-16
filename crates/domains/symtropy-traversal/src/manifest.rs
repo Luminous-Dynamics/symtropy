@@ -10,6 +10,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
 use std::{error::Error, fmt};
+
 use crate::TraversalProfile;
 use symtropy_game_state::{StableId, input_timeline::InputTimeline};
 use symtropy_physics::{BodyType, replay::WorldSnapshot};
@@ -280,24 +281,26 @@ impl RunManifest {
     ) -> Result<(), RunManifestError> {
         self.verify()?;
 
-        let profile_digest = profile.digest().map_err(|error| {
-            RunManifestError::BindingSourceInvalid {
-                field: "traversal_profile",
-                reason: error.to_string(),
-            }
-        })?;
+        let profile_digest =
+            profile
+                .digest()
+                .map_err(|error| RunManifestError::BindingSourceInvalid {
+                    field: "traversal_profile",
+                    reason: error.to_string(),
+                })?;
         if profile_digest != self.traversal_profile_sha256 {
             return Err(RunManifestError::BindingDigestMismatch(
                 "traversal_profile_sha256",
             ));
         }
 
-        let timeline_digest = timeline.digest().map_err(|error| {
-            RunManifestError::BindingSourceInvalid {
-                field: "input_timeline",
-                reason: error.to_string(),
-            }
-        })?;
+        let timeline_digest =
+            timeline
+                .digest()
+                .map_err(|error| RunManifestError::BindingSourceInvalid {
+                    field: "input_timeline",
+                    reason: error.to_string(),
+                })?;
         if timeline_digest != self.input_timeline_sha256 {
             return Err(RunManifestError::BindingDigestMismatch(
                 "input_timeline_sha256",
@@ -339,9 +342,7 @@ impl RunManifest {
                 .get(checkpoint.checkpoint_id.as_str())
                 .copied()
                 .ok_or_else(|| {
-                    RunManifestError::MissingCheckpointSnapshot(
-                        checkpoint.checkpoint_id.clone(),
-                    )
+                    RunManifestError::MissingCheckpointSnapshot(checkpoint.checkpoint_id.clone())
                 })?;
             let digest = world_snapshot_sha256(snapshot)?;
             if digest != checkpoint.world_snapshot_sha256 {
@@ -476,7 +477,10 @@ impl fmt::Display for RunManifestError {
                 write!(formatter, "missing supplied checkpoint snapshot {id}")
             }
             Self::CheckpointSnapshotDigestMismatch(id) => {
-                write!(formatter, "checkpoint snapshot {id} does not match its receipt")
+                write!(
+                    formatter,
+                    "checkpoint snapshot {id} does not match its receipt"
+                )
             }
             Self::InvalidCheckpointOrdinal { expected, actual } => write!(
                 formatter,
@@ -521,9 +525,7 @@ mod tests {
     use crate::{
         StepPolicy, SubtickInputPolicy, TRAVERSAL_PROFILE_SCHEMA_VERSION, TraversalProfile,
     };
-    use symtropy_game_state::input_timeline::{
-        InitialInputState, InputChange, RationalTickRate,
-    };
+    use symtropy_game_state::input_timeline::{InitialInputState, InputChange, RationalTickRate};
     use symtropy_physics::{
         BodyHandle,
         replay::{BodySnapshot, CollisionEventSnapshot, WorldSnapshot},
@@ -625,8 +627,7 @@ mod tests {
         let mut value = manifest();
         value.traversal_profile_sha256 = profile.digest().unwrap();
         value.input_timeline_sha256 = timeline.digest().unwrap();
-        value.initial_world_snapshot_sha256 =
-            world_snapshot_sha256(&initial_snapshot).unwrap();
+        value.initial_world_snapshot_sha256 = world_snapshot_sha256(&initial_snapshot).unwrap();
         value.checkpoints[0].world_snapshot_sha256 =
             world_snapshot_sha256(&checkpoint_start).unwrap();
         value.checkpoints[1].world_snapshot_sha256 =
@@ -713,14 +714,16 @@ mod tests {
     #[test]
     fn manifest_verifies_exact_profile_timeline_and_initial_snapshot_bindings() {
         let fixture = binding_fixture();
-        assert!(fixture
-            .manifest
-            .verify_input_bindings(
-                &fixture.profile,
-                &fixture.timeline,
-                &fixture.initial_snapshot,
-            )
-            .is_ok());
+        assert!(
+            fixture
+                .manifest
+                .verify_input_bindings(
+                    &fixture.profile,
+                    &fixture.timeline,
+                    &fixture.initial_snapshot,
+                )
+                .is_ok()
+        );
     }
 
     #[test]
@@ -780,16 +783,15 @@ mod tests {
     #[test]
     fn manifest_verifies_exact_checkpoint_snapshot_set() {
         let fixture = binding_fixture();
-        assert!(fixture
-            .manifest
-            .verify_checkpoint_snapshots(&[
-                (
-                    "vector.checkpoint.start",
-                    &fixture.checkpoint_start,
-                ),
-                ("vector.checkpoint.mid", &fixture.checkpoint_mid),
-            ])
-            .is_ok());
+        assert!(
+            fixture
+                .manifest
+                .verify_checkpoint_snapshots(&[
+                    ("vector.checkpoint.start", &fixture.checkpoint_start,),
+                    ("vector.checkpoint.mid", &fixture.checkpoint_mid),
+                ])
+                .is_ok()
+        );
     }
 
     #[test]
