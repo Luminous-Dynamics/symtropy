@@ -1327,6 +1327,7 @@ mod tests {
         let mut authorization = AuthorizedEvent {
             lease_id: 1,
             address: event.clone(),
+            coupling_plan: None,
             draw_outcome: DrawOutcome::NotAttempted,
         };
         ledger.reserve(&authorization).expect("reserve");
@@ -1355,6 +1356,7 @@ mod tests {
         let mut authorization = AuthorizedEvent {
             lease_id: 1,
             address: event.clone(),
+            coupling_plan: None,
             draw_outcome: DrawOutcome::NotAttempted,
         };
         ledger.reserve(&authorization).expect("reserve");
