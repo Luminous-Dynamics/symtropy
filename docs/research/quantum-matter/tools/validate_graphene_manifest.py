@@ -30,6 +30,17 @@ def semantic_errors(record: dict[str, Any]) -> list[str]:
         total = sum(fractions)
         if abs(total - 1.0) > 1e-6:
             errors.append(f"stacking fractions must sum to 1.0; got {total:.9f}")
+    active = record["device"]["active_area_overlap"]
+    active_fractions = [
+        active["abc_fraction"],
+        active["aba_fraction"],
+        active["sr_abc_fraction"],
+        active["unresolved_fraction"],
+    ]
+    if abs(sum(active_fractions) - 1.0) > 1e-6:
+        errors.append(
+            f"active-area stacking fractions must sum to 1.0; got {sum(active_fractions):.9f}"
+        )
     if stacking["method"] == "not_available":
         if stacking["raw_map_uri"] is not None or stacking["raw_map_sha256"] is not None:
             errors.append("not_available stacking map cannot claim a raw map URI or digest")
@@ -74,6 +85,7 @@ def main() -> int:
     print("  synthetic known-answer manifest: PASS")
     print("  invalid stacking fractions: REJECTED")
     print("  evaluator phase-label leakage: REJECTED")
+    print("  active-area and whole-flake stacking fractions: checked")
     print("  raw-data URI / SHA-256 and dataset status semantics: checked")
     return 0
 

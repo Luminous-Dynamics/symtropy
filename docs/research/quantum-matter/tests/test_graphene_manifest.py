@@ -32,6 +32,12 @@ class RhombohedralDeviceManifestTests(unittest.TestCase):
         bad["stacking_map"]["unresolved_fraction"] = 0.2
         self.assertTrue(any("sum to 1.0" in e for e in module.validate(bad, self.validator)))
 
+
+    def test_active_area_stacking_fractions_sum_to_one(self):
+        bad = copy.deepcopy(self.good)
+        bad["device"]["active_area_overlap"]["unresolved_fraction"] = 0.3
+        self.assertTrue(any("active-area stacking fractions must sum" in e for e in module.validate(bad, self.validator)))
+
     def test_evaluator_phase_label_rejected(self):
         bad = copy.deepcopy(self.good)
         bad["phase_label"] = "superconducting"
