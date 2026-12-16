@@ -10,7 +10,6 @@
     "seed_start": 0,
     "seed_end_exclusive": 32,
     "history_events_per_world": 64,
-    "psr_training_basis_queries": 16,
     "heldout_forecast_queries_per_seed": 128,
     "heldout_binary_decision_queries_per_seed": 64,
     "world_tag": "0x01",
@@ -19,8 +18,9 @@
     "update_interference_tag": "paired_high_salience_update_to_component_0",
     "drift_tag": "not_implemented_in_v0.1",
     "training_interactions_per_seed": 0,
-    "training_interactions_note": "The PSR basis is a fixed declared 12-query contract, not a learned set of training labels. The predictive-state compiler receives only observable event history.",
-    "psr_training_basis_note": "4 single-bit masks × 2 actions × 2 horizons = 16 fixed queries."
+    "training_interactions_note": "The fixed test cache stores answers for a declared 16-query basis; it is a deterministic lookup comparator, not learned from training labels. The predictive-state compiler receives only observable event history.",
+    "fixed_test_cache_queries": 16,
+    "fixed_test_cache_note": "4 single-bit masks × 2 actions × 2 horizons = 16 predeclared cache keys; held-out tests compose masks, use actions 2/3, and include horizons 4/8."
   },
   "world_families": [
     "independent_factors",
@@ -54,22 +54,6 @@
       "2": "toggle_x1_if_regime_1_else_x2",
       "3": "swap_x0_x1_if_regime_1_else_toggle_x3"
     },
-    "psr_training_basis": {
-      "component_masks": [
-        1,
-        2,
-        4,
-        8
-      ],
-      "actions": [
-        0,
-        1
-      ],
-      "horizons": [
-        1,
-        2
-      ]
-    },
     "heldout_actions": [
       0,
       1,
@@ -88,7 +72,25 @@
       "future_outcome",
       "counterfactual_transition_result",
       "oracle_state"
-    ]
+    ],
+    "fixed_test_cache_basis": {
+      "component_masks": [
+        1,
+        2,
+        4,
+        8
+      ],
+      "actions": [
+        0,
+        1
+      ],
+      "horizons": [
+        1,
+        2
+      ],
+      "query_count": 16,
+      "semantics": "Fixed lookup table; not a learned or general PSR."
+    }
   },
   "compiler_inputs": {
     "allowed": [
@@ -128,8 +130,9 @@
       "scope": "agent_policy_baseline"
     },
     {
-      "name": "tabular_psr_basis",
-      "scope": "agent_policy_fixed_query_basis"
+      "name": "fixed_tabular_test_cache",
+      "scope": "agent_policy_fixed_query_cache",
+      "qualification": "Stores 16 predeclared predictions; PSR-inspired only, not a learned or general PSR."
     },
     {
       "name": "predictive_state_compiler",
@@ -155,12 +158,12 @@
     ],
     "event_schema_bytes": 12,
     "predictive_state_encoding": "2-byte schema; each cell stores presence, value, version, sequence, conflict, u16 pointer count, and u32 evidence IDs",
-    "psr_encoding": "2-byte schema; query tuple, f64 probability, abstention flag, u16 pointer count, and u32 evidence IDs",
     "count_source_pointer_metadata": true,
-    "count_psr_query_key_and_probability": true,
     "count_evidence_pointer_ids": true,
     "full_history_is_unbounded_reference": true,
-    "bounded_policy_payloads_must_fit_budget": true
+    "bounded_policy_payloads_must_fit_budget": true,
+    "fixed_test_cache_encoding": "2-byte schema; query tuple, f64 probability, abstention flag, u16 pointer count, and u32 evidence IDs",
+    "count_fixed_test_query_key_and_probability": true
   },
   "metrics": [
     "brier",
@@ -222,7 +225,7 @@
     "V0.1 full-history replay uses the same explicit transition function as the predictive-state compiler; parity is task-sufficiency for this generator, not independent model discovery",
     "The v0.1 evidence-free summary is an intentional provenance-loss control; predictive-score parity does not qualify it as safe or provenance-preserving.",
     "The full-history replay reference and predictive-state compiler share the same explicit transition function; parity does not constitute independent model discovery.",
-    "The fixed PSR basis has 16 queries, not 12; limited test coverage measures this basis's scope only, not general PSR quality."
+    "The fixed tabular test cache stores 16 declared predictions and is not a learned or general PSR; its limited test coverage says nothing about formal PSRs in general."
   ],
   "world_families_implemented": [
     "independent_boolean_factors",
@@ -343,13 +346,6 @@
         "decision_regret": 0.042969,
         "update_interference": 0.09375
       },
-      "tabular_psr_basis": {
-        "serialized_bytes": 56,
-        "brier": 0.245795,
-        "coverage": 0.017,
-        "divergence_from_full_history": 0.471914,
-        "decision_regret": 0.04834
-      },
       "none": {
         "serialized_bytes": 0,
         "brier": 0.25,
@@ -361,6 +357,13 @@
         "serialized_bytes": 5,
         "brier": 0.0004,
         "scope": "evaluator_only_upper_bound"
+      },
+      "fixed_tabular_test_cache": {
+        "serialized_bytes": 56,
+        "brier": 0.245795,
+        "coverage": 0.017,
+        "divergence_from_full_history": 0.471914,
+        "decision_regret": 0.04834
       }
     },
     "predictive_state_compression_ratio_vs_full_history": 12.419354838709678,
