@@ -127,7 +127,7 @@ These are research hypotheses, not achieved specifications or universal statutor
 - Battery endurance: 1,800 cycles to at least 80% rated capacity; 2,000-cycle stretch under a named matched method. This is deliberately above the OnePlus Nord 6 EPREL reference of 1,600 cycles and Fairphone FP5's 1,300 cycles; it remains a hypothesis until exact method and physical samples are matched.
 - Repeated drops: 300 minimum; 360 stretch under the exact applicable method.
 - Ingress: IP68 only if the selected enclosure and post-service procedure are independently qualified.
-- Repairability: target EU class A (index ≥ 4.00) under the applicable method, with ≥ 4.50 stretch; separately report owner/independent/authorized repair access.
+- Repairability: target the maximum EU Class A index of 5.00/5 under the applicable method; separately report owner/independent/authorized repair access and actual secure restorability. OnePlus Nord 6 currently records 5.00/5 in EPREL.
 - Owner battery replacement: p90 ≤ 180 seconds; 90-second stretch, measured from a defined start and end state.
 - Critical firmware inventory: 100% of a frozen critical-component list identified and support-evidenced. Unknown is a coverage failure.
 - Secure restoration: zero false-return-to-service dispositions in the frozen adversarial corpus. Physical false-accept claims require a justified independent sample plan.
