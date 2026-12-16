@@ -16,10 +16,11 @@ For an oriented simplicial complex, let D be the direct-sum cochain differential
     H = D^T D + D D^T = K^T K = -K^2
     Gamma|C^p = (-1)^p
 
-The code constructs a periodic 4x4 triangulated 2-torus and the boundary of an oriented tetrahedron (S^2). It checks:
+The code constructs a periodic 4x4 fixed-profile 2D causal strip torus and the boundary of an oriented tetrahedron (S^2). The torus labels the first coordinate as discrete time and the second as periodic space. It checks:
 
 - exact boundary-of-boundary: ∂1 ∂2 = 0;
 - closed oriented 2-manifold edge incidence and connected circular vertex links;
+- fixed-profile causal foliation: each spatial slice is a periodic cycle, each triangle spans adjacent slices with 2+1 incidence, and each strip has 2N triangles;
 - skew-adjointness of K;
 - K^T K = -K^2 = H;
 - anticommutation {Gamma,K}=0;
@@ -71,4 +72,4 @@ The full frozen-pair comparison, exact determinant values, Hodge-decomposition f
     cargo +1.96.0 test --locked --manifest-path research/cdt-kahler-dirac-oracle-v0.1/Cargo.toml
     cargo +1.96.0 clippy --locked --manifest-path research/cdt-kahler-dirac-oracle-v0.1/Cargo.toml --all-targets -- -D warnings
 
-The package is an isolated Cargo workspace and has no third-party dependencies.
+The package is an isolated Cargo workspace and has no third-party dependencies. The foliation validator does not implement variable spatial volumes, the complete CDT move proposal kernel or its statistical measure.
