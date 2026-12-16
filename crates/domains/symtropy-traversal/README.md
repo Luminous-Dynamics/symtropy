@@ -59,6 +59,13 @@ The exported `world_snapshot_sha256` helper hashes the existing bitwise
 and the captured float bit patterns. It does not hash collider geometry or
 world settings; those are bound separately by course/profile/build identity.
 
+`RunManifest::verify_input_bindings` recomputes and checks the exact profile,
+input-timeline, and initial-snapshot hashes against caller-supplied source
+objects. `verify_checkpoint_snapshots` requires an exact checkpoint ID set and
+recomputes each recorded checkpoint snapshot digest. This validates declared
+content binding; it is not a signature, trusted timestamp, proof of device or
+human provenance, or proof that the physics replay succeeded.
+
 The manifest deliberately does **not** assert that the binary actually ran,
 that a human authored the inputs, or that replay reproduction succeeded. Those
 require independent runtime capture, provenance/signature and verifier receipts.
