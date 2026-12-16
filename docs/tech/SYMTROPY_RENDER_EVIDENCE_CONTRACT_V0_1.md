@@ -195,3 +195,72 @@ Interpretation:
 At least five paired repetitions are required to run the initial analyzer. Five is a minimum for exploratory engineering, not an automatic scientific sample-size guarantee. Increase pair count when interval width, variance, thermal drift or effect size requires it. A report must preserve pair-level ratios and the raw receipts so independent analysis remains possible.
 
 The checked-in synthetic comparison fixture exercises this arithmetic only. It is not a Bevy, GPU, or Symtropy benchmark result.
+
+## 10. Temporal reconstruction, neural upscaling and generated frames
+
+The SOTA baseline is no longer just native raster versus path tracing. Production engines increasingly move work across time: they render at a lower internal resolution, reconstruct a higher-resolution output from motion/history, or synthesize additional displayed frames. These are separate mechanisms and must be measured separately.
+
+Relevant current references:
+- Unreal Engine 5.9 Temporal Super Resolution (TSR) documents reconstruction from lower internal resolution, temporal history, dynamic resolution support, and trade-offs involving ghosting and flicker: https://dev.epicgames.com/documentation/unreal-engine/temporal-super-resolution-in-unreal-engine.
+- Unreal Engine 5.9 Nanite is described as virtualized geometry that concentrates work on perceptible, pixel-scale detail; it is a geometry/visibility baseline, not a direct substitute for temporal upscaling: https://dev.epicgames.com/documentation/unreal-engine/nanite-in-unreal-engine.
+- NVIDIA DLSS 4.5 includes transformer-based Super Resolution and Dynamic Multi Frame Generation: https://developer.nvidia.com/rtx/dlss and https://developer.nvidia.com/blog/nvidia-dlss-4-5-delivers-super-resolution-upgrades-and-new-dynamic-multi-frame-generation/.
+- AMD's FidelityFX SDK documents FSR Upscaling 4.1.2 as ML-based temporal/spatial reconstruction: https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/blob/main/Kits/FidelityFX/docs/techniques/super-resolution-ml.md.
+- Intel XeSS 3 SDK documents XeSS Super Resolution, Frame Generation and Xe Low Latency: https://github.com/intel/xess.
+- Bevy 0.20's move to WESL and optional Solari/mesh-shader capability lanes makes the baseline more capable, but does not imply those features are automatically equivalent to vendor-specific reconstruction or geometry systems: https://bevy.org/news/bevy-0-20/.
+
+### Separate the clocks
+
+A single "FPS" field is insufficient. A frame-generation system can increase the number of displayed images without increasing the number of new simulation states or native renderer executions.
+
+Record at least four distinct rates/latencies:
+
+1. **Simulation cadence:** how often authoritative world state and input are advanced.
+2. **Native render cadence:** how often the engine renders a new frame from a new or selected simulation state.
+3. **Displayed cadence:** how often a frame appears on the display, including interpolated/generated frames.
+4. **Input-to-photon latency:** elapsed time from an input event to its corresponding visible response.
+
+Never count an interpolated frame as a new simulation tick, a newly rendered frame, or a new physical observation. Compare latency and responsiveness separately from displayed smoothness.
+
+### Required comparison lanes
+
+| Lane | Description | Must report |
+|---|---|---|
+| Native baseline | Native-resolution Bevy PBR, no temporal reconstruction or frame generation | Native render cadence, CPU/GPU frame-time distributions, memory, visual quality |
+| Temporal upscaling | Lower internal resolution reconstructed to the same output resolution | Internal/output resolution ratio, reconstruction cost, motion stability, disocclusion artifacts, latency |
+| Neural upscaling | Vendor-supported ML reconstruction (DLSS / FSR / XeSS) on compatible devices | Exact SDK/model/driver/device, internal resolution, inference cost, output quality, temporal artifacts |
+| Frame generation | Interpolated or synthesized display frames between native rendered frames | Native render cadence, generated-frame ratio, displayed cadence, input latency, artifact rates |
+| Geometry virtualisation | Nanite or a comparable geometry/visibility path | Content build settings, asset memory, streaming, visibility cost, unsupported-feature fallbacks, matched image quality |
+
+Vendor lanes must be run only on hardware and software combinations that actually support them. Do not compare an NVIDIA-only feature on one GPU against an AMD/Intel lane and present the result as a vendor-neutral ranking. Report the exact device, SDK, driver and mode for each lane.
+
+### Temporal quality gates
+
+Every upscaling/frame-generation comparison must include motion sequences, not only still screenshots. The capture suite should include thin geometry, high-frequency textures, foliage-like motion, fast occlusion/disocclusion, particles, specular highlights, transparency, animated UI and text overlays.
+
+Measure or review:
+- ghosting/trailing behind moving geometry;
+- disocclusion reconstruction error;
+- flicker and shimmer on thin/sub-pixel structures;
+- edge and silhouette retention;
+- temporal stability under camera motion;
+- UI/text readability and overlay stability;
+- generated-frame warping and object-interaction errors;
+- latency-to-photon and simulation/input response.
+
+Unreal's TSR documentation explicitly discusses the balance between ghosting and flicker, while its thin-geometry guidance describes instability around partially covered sub-pixel features. These are first-class benchmark cases, not cosmetic edge conditions: https://dev.epicgames.com/documentation/unreal-engine/thin-geometry-detection-with-temporal-super-resolution.
+
+A candidate that increases displayed cadence but fails temporal quality or worsens input latency must not be reported as an unqualified performance win. Report both the visual smoothness gain and any additional latency or reconstruction cost.
+
+### Scientific and robotics separation
+
+For scientific inspection, simulation, robotics and engineering visualization, generated frames are presentation-only. Preserve a separately addressable native frame and authoritative simulation-state ID for every actual observation. Measurement overlays, units, confidence intervals and safety-critical indicators must bind to the authoritative state, not to an interpolated image.
+
+A generated image may make motion easier to view; it must not create a synthetic physical observation, hide an uncertainty interval, alter a measured edge position, or cause a downstream algorithm to treat an interpolated frame as new evidence. The receipt should label every frame as native_render, upscaled_native_render, or generated_presentation_frame.
+
+### Fairness rules
+
+Compare reconstruction lanes at the same output resolution and matched task-relevant quality, while also recording their different internal resolutions and costs. Do not force the same internal resolution when the purpose of the feature is to reduce rendering resolution; instead, measure the full quality/performance Pareto curve.
+
+For a frame-generation lane, report native render time and generated displayed cadence separately. The generated frame does not erase the cost or latency of producing the native frame that anchors it.
+
+A native-resolution baseline remains mandatory. Vendor-generated or temporally reconstructed output may be a better user experience, but it must not replace the baseline or obscure the separate costs of simulation, rendering, reconstruction and presentation.
