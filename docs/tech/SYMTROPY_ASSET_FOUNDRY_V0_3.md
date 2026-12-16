@@ -124,7 +124,7 @@ This is a schema illustration, not an approved real asset. Digest values below a
           "lod_policy": "hero-prop-v1"
         },
         "tools": {
-          "blender": "5.2.5",
+          "blender": "5.2.6",
           "gltfpack": "pinned-build-digest"
         }
       },
@@ -490,7 +490,7 @@ The production system must treat tool versions as inputs to the build graph, not
 
 ### Blender and captured environments
 
-Blender 5.2 LTS is the conservative, two-year-supported production baseline; pin an exact patch release, installer/binary digest, add-ons, and Python environment. Keep Blender 5.3 in a separate compatibility lane. Blender 5.3 adds native Gaussian-splat import from PLY/SPZ, Geometry Nodes integration, relighting/rendering support, and initial OpenTimelineIO support in the Video Sequencer.
+Blender 5.2 LTS is the conservative, two-year-supported production baseline; the 5.2.6 maintenance build was released on December 16, 2026. Pin the exact selected patch release, installer/binary digest, add-ons, and Python environment before production use. Keep Blender 5.3 in a separate compatibility lane. Blender 5.3 adds native Gaussian-splat import from PLY/SPZ, Geometry Nodes integration, relighting/rendering support, and initial OpenTimelineIO support in the Video Sequencer.
 
 This creates a new source class: captured radiance/splat data. Do not automatically convert every Gaussian-splat scene into a triangle mesh. Preserve the original capture and its alignment, capture coverage, reconstruction/registration parameters, and source digest. Derive a mesh, point cloud, surfel set, or runtime-specific representation only when the target requires it, and record the measured fidelity loss.
 
