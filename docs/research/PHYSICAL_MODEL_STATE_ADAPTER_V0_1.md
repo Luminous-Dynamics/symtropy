@@ -34,6 +34,8 @@ Only a completed, digest-bound model execution receipt can be considered as an i
 
 The JSON Schema deliberately defines only `space_physical_model_run_receipt`. A documentation-only model profile, paper-reported number or unexecuted run cannot validate as this record type. A genuinely executed run on synthetic inputs may validate its execution shape, but the conditional schema rule requires `admission_class=test_only`; it cannot be admitted as an empirical physical-state input. Runs based on public catalogues or assimilated measurements may be marked `candidate_for_physical_comparison`, but that status is only a candidate for independent calibration and review—not a claim of physical truth or decision readiness.
 
+The schema-only conformance suite is `scripts/validate_physical_model_state_schema.py`, run by `.github/workflows/physical-model-state-schema.yml`. It is intentionally a documentation-contract test, not the future production Rust admission validator.
+
 ## Required provenance
 
 Every receipt binds an explicit `admission_class`: `test_only` for synthetic input origins, or `candidate_for_physical_comparison` for public-catalogue/measurement-assimilated origins. There is no operational-use admission class.
@@ -69,7 +71,7 @@ The validator cannot decide from schema alone whether a physical model is empiri
 
 ## Next implementation slice
 
-1. Add the schema and validator tests to the existing space-economy benchmark branch after PR #1736 is synchronized with `main`.
+1. Add the schema and its schema-only test harness to the existing space-economy benchmark branch after PR #1736 is synchronized with `main`.
 2. Add a `ModelRunReceipt` Rust type with strict unknown-field rejection and digest validation.
 3. Add positive synthetic-shape fixtures explicitly marked test-only in a separate test harness; add negative fixtures for paper-only, docs-only, stale, incomplete and semantically incompatible records.
 4. Add an admission evaluator that returns `REJECTED`, `TEST_ONLY`, `CANDIDATE_FOR_COMPARISON`, or `INDETERMINATE`; it must never issue `PASS_FOR_OPERATIONAL_USE`.
