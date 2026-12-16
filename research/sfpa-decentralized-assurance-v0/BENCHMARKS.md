@@ -2,7 +2,22 @@
 
 **Status:** Proposed acceptance suite. All numeric values below are research targets, not measurements.
 
-## 1. Comparison baselines
+## 1. Certificate encoding and cryptographic verification
+
+Use [CERTIFICATE_FORMAT.md](CERTIFICATE_FORMAT.md) and [FAS-002 / issue #8091](https://github.com/Luminous-Dynamics/symtropy/issues/8091). Compare the restricted deterministic-CBOR v1 envelope, domain-separated SHA-256 digests, active membership manifests, Ed25519 candidate signatures and COSE_Sign multi-signer container.
+
+Required checks:
+- byte-identical canonical encoding across independent implementations;
+- decoder rejection of overlong integers, maps, floats, tags, indefinite-length items, trailing bytes, wrong field lengths and unknown schemas;
+- exact validator-set/membership-manifest digest and trust-anchor binding;
+- strict signature verification, unique validator IDs/public keys and q=2f+1;
+- replay/equivocation fencing, prior-certificate continuity and stale epoch rejection;
+- typed indeterminate result for missing manifest/prior-certificate dependencies;
+- language-neutral valid/invalid byte vectors and RFC signature known-answer fixtures.
+
+Benchmark encode/decode, canonical re-encode, digest, per-signature and q-of-n verification cost, certificate bytes, manifest lookup and missing-dependency recovery. Keep Holochain EntryHash, FAS state root, certificate digest and validator-set digest as distinct types.
+
+## 3. Comparison baselines
 
 Every evaluation should include, where technically and ethically feasible:
 
@@ -15,7 +30,7 @@ Every evaluation should include, where technically and ethically feasible:
 
 Do not compare unlike workloads or present an aggregate score that hides safety failures.
 
-## 2. Security gates (non-compensatory)
+## 3. Security gates (non-compensatory)
 
 | ID | Benchmark | Proposed acceptance target |
 |---|---|---|
@@ -32,7 +47,7 @@ Do not compare unlike workloads or present an aggregate score that hides safety 
 
 These targets apply to the specified test space, not to all possible attacks in the real world.
 
-## 3. Distributed-systems benchmarks
+## 4. Distributed-systems benchmarks
 
 Committee assignment must be tested against adversarial population share and correlated ownership, not only uniform random selection. For each committee size, estimate the probability that a randomly selected committee contains more than its tolerated f Byzantine members using the actual candidate pool and sampling policy. Repeat under Sybil identities, operator-level aggregation, geographic/cloud-provider concentration, stake/eligibility weights, and seed manipulation. Randomness without identity and operator diversity is not a Sybil defense.
 
@@ -57,7 +72,7 @@ Measure:
 - committee concentration and capture probability;
 - data loss and replay-recovery cost.
 
-## 4. Gameplay and physics invariants
+## 5. Gameplay and physics invariants
 
 Create a game-independent conformance suite and then game-specific profiles.
 
@@ -73,7 +88,7 @@ Test invalid transitions involving:
 
 The client may predict these states, but only valid certified transitions affect competitive state.
 
-## 5. Information-flow and causal evidence
+## 6. Information-flow and causal evidence
 
 Build positive and negative fixtures for:
 - visible versus occluded entities;
@@ -86,7 +101,7 @@ Build positive and negative fixtures for:
 
 Target: zero unauthorized game-state fields in protocol-visible data fixtures. Report timing and traffic side channels separately. A player may obtain information outside the protocol; absence of disclosure evidence is not proof that the player lacked knowledge.
 
-## 6. Behavioural detection evaluation
+## 7. Behavioural detection evaluation
 
 Evaluate independently by attack family rather than one pooled accuracy number:
 - aim assistance;
@@ -111,7 +126,7 @@ A long-term research target is an upper 95% confidence bound of less than 1 fals
 
 A held-out attack-family recall target of at least 95% may be explored after the baseline and data validity are established. Never trade severe false positives for recall.
 
-## 7. Performance targets
+## 8. Performance targets
 
 Do not set one global latency target for all game types. Measure local committee RTT and game tick budget.
 
@@ -134,7 +149,7 @@ Provisional research goals (to be calibrated with real engine/game workloads):
 
 These are stretch goals and do not imply that each frame of a high-speed shooter can receive globally distributed finality within 150 ms.
 
-## 8. Confidential transition verification
+## 9. Confidential transition verification
 
 Use [CONFIDENTIAL_TRANSITION_ASSURANCE.md](CONFIDENTIAL_TRANSITION_ASSURANCE.md) and [FAS-CONF-01 / issue #8079](https://github.com/Luminous-Dynamics/symtropy/issues/8079). This profile is distinct from FAS-005 recipient projection: the goal is to reduce which validators learn plaintext hidden state.
 
@@ -160,7 +175,7 @@ Measure p50/p95/p99 MPC round and proof generation/verification time separately 
 
 Do not treat a ZK proof or MPC result as a quorum certificate. Do not treat Holochain DHT validation as confidential computation. No profile may claim Byzantine confidentiality without an explicit corruption threshold and active-adversary evaluation.
 
-## 10. Client integrity and privacy
+## 11. Client integrity and privacy
 
 Compare baseline, TPM/Measured Boot, IOMMU/VBS, and Protected VM profiles where supported.
 
@@ -176,7 +191,7 @@ Measure:
 
 Hardware attestation is a trust signal with a bounded scope, not proof that gameplay is honest. Missing attestation must not automatically imply cheating.
 
-## 10. Evidence quality and adjudication
+## 11. Evidence quality and adjudication
 
 Require:
 - source, gateway and trust-root provenance;
@@ -190,7 +205,7 @@ Require:
 
 Track erroneous sanctions as a first-class failure. Measure appeal overturn rate, time to resolution, evidence completeness and reproducibility.
 
-## 11. Release gates
+## 12. Release gates
 
 - **R0 — Specification:** threat model and protocol invariants reviewed.
 - **R1 — Model:** bounded model checking / property tests for quorum safety, handover, epochs and partitions.
@@ -203,12 +218,12 @@ Track erroneous sanctions as a first-class failure. Measure appeal overturn rate
 No skipped, queued or unrun check counts as pass. A CI green check alone is not security qualification.
 
 
-## 12. Holochain integration profile
+## 13. Holochain integration profile
 
 Use the dedicated [HOLOCHAIN_FIT.md](HOLOCHAIN_FIT.md) plan. The DHT profile is asynchronous evidence replication, not game-tick finality. Test real multi-agent validation, certificate authenticity, stale epoch rejection, convergence after partition, data availability, zome validation cost, privacy and appeal provenance. A mock DHT or compiled zome does not qualify as multi-agent evidence.
 
 
-## 13. Executable model status
+## 14. Executable model status
 
 Four standalone research harnesses have been authored under this programme:
 [`committee-model/`](committee-model/) for the FAS-003 4-validator / 1-fault
@@ -228,7 +243,7 @@ are not passing evidence and must not be reported as such. Qualification require
 followed by independent review and the later multi-process and live-network
 acceptance stages.
 
-## 14. Economic efficiency and decentralization cost
+## 15. Economic efficiency and decentralization cost
 
 Compare the same workload against the single-operator and client-distributed baselines. Security that is technically sound but economically impossible to operate is not a deployable result.
 
