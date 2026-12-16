@@ -109,7 +109,33 @@ pub enum PeriodCapacityError {
 
 impl fmt::Display for PeriodCapacityError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{self:?}")
+        let message = match self {
+            Self::InvalidPolicy => "period-capacity policy is invalid",
+            Self::InvalidIdentityOrProvenance => "period quota identity or provenance is incomplete",
+            Self::InvalidRevisionLineage => "period quota revision lineage is invalid",
+            Self::InvalidPeriod => "period quota interval is empty or reversed",
+            Self::PeriodAlreadyStarted => "period quota has already started",
+            Self::TimeProfileMismatch => "period quota time profile does not match policy",
+            Self::MissingObservationTime => "period quota observation time is missing",
+            Self::MissingRepositoryRecordTime => "period quota repository record time is missing",
+            Self::MissingValidityInterval => "period quota validity interval is missing",
+            Self::InvalidValidityInterval => "period quota validity interval is invalid",
+            Self::PeriodNotCoveredByEvidence => "capacity evidence does not cover the full quota period",
+            Self::TimestampInFuture => "period quota evidence timestamp is beyond allowed clock skew",
+            Self::ObservationTooOld => "period quota observation is too old at evaluation time",
+            Self::ObservationTooOldAtPeriodStart => "period quota observation is too old at period start",
+            Self::NotCurrent => "period quota evidence is not current",
+            Self::DuplicateQuotaIdentity => "period quota identity is duplicated",
+            Self::AmbiguousQuotaEvidence => "period quota evidence is ambiguous for one physical resource",
+            Self::CapacityUnitMismatch => "period quota capacity units do not match",
+            Self::DuplicateAllocationIdentity => "period quota allocation identity is duplicated",
+            Self::UnknownQuota => "period quota reference is unknown",
+            Self::InvalidCapacityUse => "period quota capacity use is invalid",
+            Self::CapacityExceeded => "period quota capacity is exceeded",
+            Self::CapacityArithmeticOverflow => "period quota arithmetic overflowed",
+            Self::UnreferencedQuota => "period quota evidence is not referenced by any allocation",
+        };
+        f.write_str(message)
     }
 }
 
