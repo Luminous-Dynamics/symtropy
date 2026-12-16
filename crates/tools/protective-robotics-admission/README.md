@@ -24,6 +24,11 @@ cargo test --manifest-path crates/tools/protective-robotics-admission/Cargo.toml
   installation. The verifier adapter is part of the trusted computing base and
   must verify the complete canonical lease; the module does not implement a
   signature algorithm or PKI.
+- The signed lease uses portable issue/expiry wall-clock times and an offline
+  duration. The trusted verifier converts those into conservative, local
+  monotonic deadlines for the current boot, accounting for clock uncertainty.
+  The generated monotonic deadlines are cached locally and are not part of the
+  issuer-signed portable lease.
 - The per-command admission path makes no I/O/network calls and does not verify
   signatures on every tick.
 - The sequence guard and monotonic high-water mark are process-local and
