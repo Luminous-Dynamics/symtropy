@@ -43,6 +43,7 @@ These are foundations, not proof of an adversarially secure decentralized anti-c
 - [INFORMATION_FLOW_ASSURANCE.md](INFORMATION_FLOW_ASSURANCE.md) — visibility-bounded disclosure and confidentiality limits.
 - [DECENTRALIZATION_ASSURANCE.md](DECENTRALIZATION_ASSURANCE.md) — operator/control-domain independence.
 - [CONSENSUS_SELECTION.md](CONSENSUS_SELECTION.md) — established BFT family evaluation.
+- [CONFIDENTIAL_TRANSITION_ASSURANCE.md](CONFIDENTIAL_TRANSITION_ASSURANCE.md) — separate research on proving hidden-state transitions without plaintext-wide validators; profiles for compartmentalization, MPC, ZK, TEE and protected VMs.
 
 ## Proposed logical architecture
 
