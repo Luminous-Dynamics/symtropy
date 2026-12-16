@@ -46,6 +46,20 @@ It does not claim general character shape casting, rotational locking,
 angular support-point velocity, continuous moving-platform carry correction,
 or cross-platform deterministic simulation.
 
+## Run manifest
+
+`RunManifest` binds the declared build revision and binary digest, course epoch
+and digest, ruleset, traversal-profile digest, initial bitwise-world-snapshot
+digest, input-timeline digest, ordered checkpoint snapshot receipts, completion
+tick/status, competitive category and verifier identity. Its canonical SHA-256
+digest identifies the declaration.
+
+The manifest deliberately does **not** assert that the binary actually ran,
+that a human authored the inputs, or that replay reproduction succeeded. Those
+require independent runtime capture, provenance/signature and verifier receipts.
+The physics engine's existing `ReplayTape` and `WorldSnapshot` remain the
+replay/snapshot primitives; this manifest adds no competing replay engine.
+
 ## Evidence ceiling
 
 - Timeline verification validates schema, ordering, transitions and digestable
