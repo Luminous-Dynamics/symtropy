@@ -20,7 +20,8 @@
     "mission_authority_does_not_replace_hardware_safety": true,
     "high_rate_gate_must_not_require_network_round_trip": true,
     "offline_operation_must_not_expand_capability": true,
-    "revocation_tombstones_never_evicted": true
+    "revocation_tombstones_never_evicted": true,
+    "revocation_arriving_during_install_never_installs_lease": true
   },
   "capability_bindings": [
     "mission_id",
@@ -82,7 +83,9 @@
     "monotonic_deadlines_are_not_serialized_as_portable_signed_lease_fields",
     "revocation_tombstone_is_recorded_even_when_lease_not_yet_installed",
     "gate_restart_advances_trusted_runtime_boot_epoch",
-    "revocation_tombstone_cache_saturation_fails_closed_without_eviction"
+    "revocation_tombstone_cache_saturation_fails_closed_without_eviction",
+    "revocation_before_install_is_remembered",
+    "revocation_during_verification_is_rechecked_before_install"
   ],
   "non_goals": [
     "not a safety-rated controller",
@@ -117,7 +120,7 @@
     "module_path": "crates/bridges/symtropy-robotics-bridge-core/src/actuation_admission.rs",
     "standalone_harness": "crates/tools/protective-robotics-admission/Cargo.toml",
     "validation_workflow": ".github/workflows/protective-robotics-admission.yml",
-    "status": "source_staged; prior_exact_head_clippy_failed_borrow_check; borrow_and_time_model_refactored; newer_exact_head_validation_pending",
+    "status": "source_staged; previous_exact_head_clippy_found_compile_errors_E0599_E0063; corresponding_variant_and_fixture_fixes_committed; new_exact_head_validation_pending",
     "behavior": "non_actuating_local_authority_and_context_admission_only",
     "lease_verification": "delegated_to_trusted_MissionLeaseVerifier_at_install_time_not_each_control_tick",
     "replay_state": "process_local_only; trusted runtime must advance boot/runtime epoch and reissue lease after gate restart",
@@ -149,8 +152,9 @@
       "local_lease_window_cannot_exceed_signed_lease_lifetime": true,
       "local_offline_window_cannot_exceed_signed_offline_duration": true
     },
-    "test_functions_authored": 23,
-    "revocation_state": "bounded_process_local_tombstones; capacity exhaustion blocks admission and installation"
+    "test_functions_authored": 26,
+    "revocation_state": "bounded_process_local_tombstones; records revocations before/during installation; capacity exhaustion blocks all admission and installation without eviction",
+    "negative_control_rows": 45
   },
   "trusted_computing_base": [
     "MissionLeaseVerifier implementation and its canonical full-lease verification",
