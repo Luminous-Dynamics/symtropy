@@ -123,6 +123,7 @@ pub enum ModelError {
     },
 }
 
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ControlDomainModel {
     domains: Vec<ControlDomain>,
     validators: Vec<ValidatorProfile>,
@@ -424,6 +425,9 @@ impl ControlDomainModel {
             finality_available && !service_failed(ServiceRole::EpochTransition);
         let evidence_available = !service_failed(ServiceRole::Evidence);
 
+        let safety_assumption_maintained =
+            compromised_validators.len() <= self.fault_budget;
+
         ScenarioResult {
             independent_operator_count: self.independent_operator_count(),
             selected_domains,
@@ -433,7 +437,7 @@ impl ControlDomainModel {
             failed_services,
             fault_budget: self.fault_budget,
             quorum: self.quorum,
-            safety_assumption_maintained: compromised_validators.len() <= self.fault_budget,
+            safety_assumption_maintained,
             quorum_available,
             finality_available,
             epoch_transition_available,
