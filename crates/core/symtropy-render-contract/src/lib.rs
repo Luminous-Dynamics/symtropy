@@ -1,0 +1,683 @@
+// Copyright (C) 2026 Tristan Stoltz / Luminous Dynamics
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+
+//! Engine-neutral render intent and capability negotiation.
+//!
+//! This crate describes what a scene requires and what a renderer can provide.
+//! It deliberately does not depend on Bevy, wgpu, a GPU API, or a window system.
+//! An engine adapter may translate a RenderPlan into concrete renderer settings,
+//! but may not silently reinterpret a blocked or degraded plan as a pass.
+
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeSet;
+use std::error::Error;
+use std::fmt::{Display, Formatter};
+
+pub const RENDER_PROFILE_SCHEMA_V1: &str = "symtropy.render-profile/1";
+pub const BACKEND_CAPABILITIES_SCHEMA_V1: &str = "symtropy.render-backend-capabilities/1";
+pub const RENDER_PLAN_SCHEMA_V1: &str = "symtropy.render-plan/1";
+
+/// Intended class of rendered work.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(rename_all = "snake_case")]
+pub enum RenderProfileKind {
+    Portable,
+    DesktopBalanced,
+    DesktopHighRefresh,
+    MobileBalanced,
+    Cinematic,
+    ScientificInspection,
+}
+
+/// Deployment class for which a profile is qualified.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(rename_all = "snake_case")]
+pub enum TargetPlatform {
+    Web,
+    Mobile,
+    Desktop,
+    Offline,
+}
+
+/// Renderer features are capabilities, not promises that a particular backend implements them.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(rename_all = "snake_case")]
+pub enum RenderFeature {
+    RasterPbr,
+    ScreenSpaceTransmission,
+    MeshShaders,
+    RayTracing,
+    TemporalDenoising,
+    CalibratedColorOutput,
+    UnitsAndScaleOverlay,
+    UncertaintyVisualization,
+    GpuTimestampQueries,
+    OffscreenCapture,
+    ComputeShaders,
+}
+
+/// A feature that must exist or may be omitted with an explicit degraded result.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(rename_all = "snake_case")]
+pub enum FeatureImportance {
+    Required,
+    Optional,
+}
+
+/// Requested output and performance envelope.
+///
+/// These are target budgets. They are not measured performance values.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct QualityBudget {
+    pub resolution_px: [u32; 2],
+    pub target_fps: u32,
+    pub p95_frame_budget_ms: f32,
+    pub p99_frame_budget_ms: f32,
+    /// Fraction of reported GPU memory reserved for OS, driver, engine and transient work.
+    pub reserve_gpu_memory_fraction: f32,
+}
+
+impl QualityBudget {
+    pub fn validate(&self) -> Result<(), RenderContractError> {
+        if self.resolution_px[0] == 0 || self.resolution_px[1] == 0 {
+            return Err(RenderContractError::new("render resolution must be non-zero"));
+        }
+        if self.target_fps == 0 {
+            return Err(RenderContractError::new("target_fps must be non-zero"));
+        }
+        if !self.p95_frame_budget_ms.is_finite()
+            || !self.p99_frame_budget_ms.is_finite()
+            || self.p95_frame_budget_ms <= 0.0
+            || self.p99_frame_budget_ms < self.p95_frame_budget_ms
+        {
+            return Err(RenderContractError::new(
+                "frame budgets must be finite, positive, and p99 must be >= p95",
+            ));
+        }
+        if !self.reserve_gpu_memory_fraction.is_finite()
+            || !(0.0..1.0).contains(&self.reserve_gpu_memory_fraction)
+        {
+            return Err(RenderContractError::new(
+                "GPU memory reserve fraction must be finite and in [0, 1)",
+            ));
+        }
+        let frame_period_ms = 1000.0 / self.target_fps as f32;
+        if self.p95_frame_budget_ms > frame_period_ms * 1.001 {
+            return Err(RenderContractError::new(
+                "p95 frame budget exceeds the target frame period",
+            ));
+        }
+        Ok(())
+    }
+}
+
+/// A portable description of the visual and performance intent for a scene.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct RenderProfile {
+    pub schema: String,
+    pub profile_id: String,
+    pub kind: RenderProfileKind,
+    pub target: TargetPlatform,
+    pub quality: QualityBudget,
+    pub required_features: BTreeSet<RenderFeature>,
+    pub optional_features: BTreeSet<RenderFeature>,
+    /// When false, a missing optional feature blocks the profile instead of producing a degraded plan.
+    pub allow_degraded: bool,
+}
+
+impl RenderProfile {
+    pub fn validate(&self) -> Result<(), RenderContractError> {
+        if self.schema != RENDER_PROFILE_SCHEMA_V1 {
+            return Err(RenderContractError::new("unsupported render profile schema"));
+        }
+        if self.profile_id.trim().is_empty() {
+            return Err(RenderContractError::new("profile_id must not be empty"));
+        }
+        self.quality.validate()?;
+        if self
+            .required_features
+            .intersection(&self.optional_features)
+            .next()
+            .is_some()
+        {
+            return Err(RenderContractError::new(
+                "a render feature cannot be both required and optional",
+            ));
+        }
+        if self.required_features.is_empty() && self.optional_features.is_empty() {
+            return Err(RenderContractError::new(
+                "render profile must declare at least one renderer capability",
+            ));
+        }
+        Ok(())
+    }
+
+    /// Portable 720p profile. No vendor-specific or experimental feature is required.
+    pub fn portable() -> Self {
+        Self::new(
+            "portable-720p",
+            RenderProfileKind::Portable,
+            TargetPlatform::Web,
+            [1280, 720],
+            60,
+            16.67,
+            20.83,
+            [RenderFeature::RasterPbr],
+            [RenderFeature::ComputeShaders, RenderFeature::GpuTimestampQueries],
+            true,
+        )
+    }
+
+    /// Standard desktop gameplay profile.
+    pub fn desktop_balanced() -> Self {
+        Self::new(
+            "desktop-balanced-1080p60",
+            RenderProfileKind::DesktopBalanced,
+            TargetPlatform::Desktop,
+            [1920, 1080],
+            60,
+            16.67,
+            20.83,
+            [RenderFeature::RasterPbr],
+            [
+                RenderFeature::ScreenSpaceTransmission,
+                RenderFeature::GpuTimestampQueries,
+                RenderFeature::ComputeShaders,
+            ],
+            true,
+        )
+    }
+
+    /// High-refresh desktop target. Mesh shaders remain optional.
+    pub fn desktop_high_refresh() -> Self {
+        Self::new(
+            "desktop-high-refresh-1440p120",
+            RenderProfileKind::DesktopHighRefresh,
+            TargetPlatform::Desktop,
+            [2560, 1440],
+            120,
+            8.33,
+            10.42,
+            [RenderFeature::RasterPbr],
+            [
+                RenderFeature::MeshShaders,
+                RenderFeature::ScreenSpaceTransmission,
+                RenderFeature::GpuTimestampQueries,
+            ],
+            true,
+        )
+    }
+
+    /// Offline/cinematic output profile. Ray tracing and temporal denoising are optional experiments.
+    pub fn cinematic() -> Self {
+        Self::new(
+            "cinematic-offline",
+            RenderProfileKind::Cinematic,
+            TargetPlatform::Offline,
+            [3840, 2160],
+            24,
+            41.67,
+            50.0,
+            [RenderFeature::RasterPbr, RenderFeature::OffscreenCapture],
+            [
+                RenderFeature::RayTracing,
+                RenderFeature::TemporalDenoising,
+                RenderFeature::GpuTimestampQueries,
+            ],
+            true,
+        )
+    }
+
+    /// Scientific visualization profile. Color, units and uncertainty semantics are required.
+    pub fn scientific_inspection() -> Self {
+        Self::new(
+            "scientific-inspection-1440p60",
+            RenderProfileKind::ScientificInspection,
+            TargetPlatform::Desktop,
+            [2560, 1440],
+            60,
+            16.67,
+            20.83,
+            [
+                RenderFeature::RasterPbr,
+                RenderFeature::CalibratedColorOutput,
+                RenderFeature::UnitsAndScaleOverlay,
+                RenderFeature::UncertaintyVisualization,
+            ],
+            [RenderFeature::GpuTimestampQueries, RenderFeature::OffscreenCapture],
+            false,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn new<const REQUIRED: usize, const OPTIONAL: usize>(
+        profile_id: &str,
+        kind: RenderProfileKind,
+        target: TargetPlatform,
+        resolution_px: [u32; 2],
+        target_fps: u32,
+        p95_frame_budget_ms: f32,
+        p99_frame_budget_ms: f32,
+        required: [RenderFeature; REQUIRED],
+        optional: [RenderFeature; OPTIONAL],
+        allow_degraded: bool,
+    ) -> Self {
+        Self {
+            schema: RENDER_PROFILE_SCHEMA_V1.to_owned(),
+            profile_id: profile_id.to_owned(),
+            kind,
+            target,
+            quality: QualityBudget {
+                resolution_px,
+                target_fps,
+                p95_frame_budget_ms,
+                p99_frame_budget_ms,
+                reserve_gpu_memory_fraction: 0.20,
+            },
+            required_features: required.into_iter().collect(),
+            optional_features: optional.into_iter().collect(),
+            allow_degraded,
+        }
+    }
+
+    /// Produce an explicit plan against a renderer capability report.
+    ///
+    /// This is capability negotiation, not a performance measurement. The plan
+    /// does not claim that its frame-time or memory budgets have been met.
+    pub fn plan(
+        &self,
+        backend: &BackendCapabilities,
+    ) -> Result<RenderPlan, RenderContractError> {
+        self.validate()?;
+        backend.validate()?;
+
+        let mut feature_decisions = Vec::new();
+        let mut blocking_reasons = Vec::new();
+        let mut degraded_reasons = Vec::new();
+
+        for feature in &self.required_features {
+            if backend.supported_features.contains(feature) {
+                feature_decisions.push(FeatureDecision {
+                    feature: *feature,
+                    importance: FeatureImportance::Required,
+                    state: FeatureDecisionState::Enabled,
+                    explanation: "required feature is supported".to_owned(),
+                });
+            } else {
+                let reason = format!("required feature {:?} is unavailable", feature);
+                blocking_reasons.push(reason.clone());
+                feature_decisions.push(FeatureDecision {
+                    feature: *feature,
+                    importance: FeatureImportance::Required,
+                    state: FeatureDecisionState::Unavailable,
+                    explanation: reason,
+                });
+            }
+        }
+
+        for feature in &self.optional_features {
+            if backend.supported_features.contains(feature) {
+                feature_decisions.push(FeatureDecision {
+                    feature: *feature,
+                    importance: FeatureImportance::Optional,
+                    state: FeatureDecisionState::Enabled,
+                    explanation: "optional feature is supported".to_owned(),
+                });
+            } else {
+                let reason = format!("optional feature {:?} is unavailable", feature);
+                if self.allow_degraded {
+                    degraded_reasons.push(reason.clone());
+                } else {
+                    blocking_reasons.push(reason.clone());
+                }
+                feature_decisions.push(FeatureDecision {
+                    feature: *feature,
+                    importance: FeatureImportance::Optional,
+                    state: FeatureDecisionState::Unavailable,
+                    explanation: reason,
+                });
+            }
+        }
+
+        if let Some(max_dimension) = backend.max_texture_dimension {
+            if self.quality.resolution_px[0] > max_dimension
+                || self.quality.resolution_px[1] > max_dimension
+            {
+                blocking_reasons.push(format!(
+                    "requested resolution {:?} exceeds backend maximum texture dimension {}",
+                    self.quality.resolution_px, max_dimension
+                ));
+            }
+        } else {
+            degraded_reasons.push(
+                "backend did not report a maximum texture dimension".to_owned(),
+            );
+        }
+
+        let usable_gpu_memory_bytes = backend.gpu_memory_budget_bytes.map(|total| {
+            ((total as f64) * (1.0 - self.quality.reserve_gpu_memory_fraction as f64))
+                .floor() as u64
+        });
+        if backend.gpu_memory_budget_bytes.is_none() {
+            degraded_reasons.push("backend did not report a GPU memory budget".to_owned());
+        }
+
+        let status = if !blocking_reasons.is_empty() {
+            RenderPlanStatus::Blocked
+        } else if !degraded_reasons.is_empty() {
+            RenderPlanStatus::Degraded
+        } else {
+            RenderPlanStatus::Ready
+        };
+
+        feature_decisions.sort_by_key(|decision| decision.feature);
+
+        Ok(RenderPlan {
+            schema: RENDER_PLAN_SCHEMA_V1.to_owned(),
+            profile_id: self.profile_id.clone(),
+            backend_id: backend.backend_id.clone(),
+            status,
+            quality_target: self.quality.clone(),
+            feature_decisions,
+            usable_gpu_memory_bytes,
+            blocking_reasons,
+            degraded_reasons,
+            execution: ExecutionState::NotRun,
+            performance_qualification: PerformanceQualification::NotMeasured,
+        })
+    }
+}
+
+impl Default for RenderProfile {
+    fn default() -> Self {
+        Self::desktop_balanced()
+    }
+}
+
+/// Declared capabilities for one concrete renderer/backend/device configuration.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct BackendCapabilities {
+    pub schema: String,
+    pub backend_id: String,
+    pub supported_features: BTreeSet<RenderFeature>,
+    pub max_texture_dimension: Option<u32>,
+    /// Total GPU memory budget reported by the backend/device, not the currently free bytes.
+    pub gpu_memory_budget_bytes: Option<u64>,
+}
+
+impl BackendCapabilities {
+    pub fn validate(&self) -> Result<(), RenderContractError> {
+        if self.schema != BACKEND_CAPABILITIES_SCHEMA_V1 {
+            return Err(RenderContractError::new(
+                "unsupported backend capabilities schema",
+            ));
+        }
+        if self.backend_id.trim().is_empty() {
+            return Err(RenderContractError::new("backend_id must not be empty"));
+        }
+        if self.max_texture_dimension == Some(0) {
+            return Err(RenderContractError::new(
+                "max_texture_dimension must be non-zero when present",
+            ));
+        }
+        if self.gpu_memory_budget_bytes == Some(0) {
+            return Err(RenderContractError::new(
+                "GPU memory budget must be non-zero when present",
+            ));
+        }
+        Ok(())
+    }
+}
+
+/// Result for one feature requested by a profile.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct FeatureDecision {
+    pub feature: RenderFeature,
+    pub importance: FeatureImportance,
+    pub state: FeatureDecisionState,
+    pub explanation: String,
+}
+
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum FeatureDecisionState {
+    Enabled,
+    Unavailable,
+}
+
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum RenderPlanStatus {
+    Ready,
+    Degraded,
+    Blocked,
+}
+
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum ExecutionState {
+    NotRun,
+}
+
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum PerformanceQualification {
+    NotMeasured,
+}
+
+/// A deterministic plan. It does not execute a render or qualify frame-time performance.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct RenderPlan {
+    pub schema: String,
+    pub profile_id: String,
+    pub backend_id: String,
+    pub status: RenderPlanStatus,
+    pub quality_target: QualityBudget,
+    pub feature_decisions: Vec<FeatureDecision>,
+    pub usable_gpu_memory_bytes: Option<u64>,
+    pub blocking_reasons: Vec<String>,
+    pub degraded_reasons: Vec<String>,
+    pub execution: ExecutionState,
+    pub performance_qualification: PerformanceQualification,
+}
+
+impl RenderPlan {
+    pub fn validate(&self) -> Result<(), RenderContractError> {
+        if self.schema != RENDER_PLAN_SCHEMA_V1 {
+            return Err(RenderContractError::new("unsupported render plan schema"));
+        }
+        if self.profile_id.trim().is_empty() || self.backend_id.trim().is_empty() {
+            return Err(RenderContractError::new(
+                "render plan requires profile_id and backend_id",
+            ));
+        }
+        self.quality_target.validate()?;
+        match self.status {
+            RenderPlanStatus::Ready
+                if !self.blocking_reasons.is_empty() || !self.degraded_reasons.is_empty() =>
+            {
+                Err(RenderContractError::new(
+                    "ready plan cannot contain blockers or degradation reasons",
+                ))
+            }
+            RenderPlanStatus::Degraded if !self.blocking_reasons.is_empty() => Err(
+                RenderContractError::new("degraded plan cannot contain blocking reasons"),
+            ),
+            RenderPlanStatus::Blocked if self.blocking_reasons.is_empty() => Err(
+                RenderContractError::new("blocked plan must contain at least one blocking reason"),
+            ),
+            _ => Ok(()),
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RenderContractError {
+    message: String,
+}
+
+impl RenderContractError {
+    fn new(message: impl Into<String>) -> Self {
+        Self {
+            message: message.into(),
+        }
+    }
+}
+
+impl Display for RenderContractError {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str(&self.message)
+    }
+}
+
+impl Error for RenderContractError {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn backend(supported_features: impl IntoIterator<Item = RenderFeature>) -> BackendCapabilities {
+        BackendCapabilities {
+            schema: BACKEND_CAPABILITIES_SCHEMA_V1.to_owned(),
+            backend_id: "test-vulkan-adapter".to_owned(),
+            supported_features: supported_features.into_iter().collect(),
+            max_texture_dimension: Some(16_384),
+            gpu_memory_budget_bytes: Some(8 * 1024 * 1024 * 1024),
+        }
+    }
+
+    #[test]
+    fn portable_profile_passes_on_minimum_raster_backend() {
+        let profile = RenderProfile::portable();
+        let plan = profile
+            .plan(&backend([RenderFeature::RasterPbr]))
+            .expect("valid profile and backend must produce a plan");
+
+        assert_eq!(plan.status, RenderPlanStatus::Ready);
+        assert_eq!(plan.execution, ExecutionState::NotRun);
+        assert_eq!(
+            plan.performance_qualification,
+            PerformanceQualification::NotMeasured
+        );
+        assert_eq!(
+            plan.usable_gpu_memory_bytes,
+            Some(6_871_947_673)
+        );
+    }
+
+    #[test]
+    fn missing_optional_mesh_shaders_are_explicitly_degraded() {
+        let profile = RenderProfile::desktop_high_refresh();
+        let plan = profile
+            .plan(&backend([RenderFeature::RasterPbr]))
+            .expect("backend should produce a capability plan");
+
+        assert_eq!(plan.status, RenderPlanStatus::Degraded);
+        let mesh_shader = plan
+            .feature_decisions
+            .iter()
+            .find(|decision| decision.feature == RenderFeature::MeshShaders)
+            .expect("mesh shader decision must be present");
+        assert_eq!(mesh_shader.importance, FeatureImportance::Optional);
+        assert_eq!(mesh_shader.state, FeatureDecisionState::Unavailable);
+        assert!(mesh_shader.explanation.contains("unavailable"));
+    }
+
+    #[test]
+    fn missing_scientific_semantics_block_instead_of_downgrade() {
+        let profile = RenderProfile::scientific_inspection();
+        let plan = profile
+            .plan(&backend([RenderFeature::RasterPbr]))
+            .expect("valid profile should produce a blocked plan");
+
+        assert_eq!(plan.status, RenderPlanStatus::Blocked);
+        assert!(plan.blocking_reasons.len() >= 3);
+        assert_eq!(plan.degraded_reasons.len(), 0);
+    }
+
+    #[test]
+    fn resolution_exceeding_backend_limit_blocks_plan() {
+        let profile = RenderProfile::cinematic();
+        let backend = BackendCapabilities {
+            max_texture_dimension: Some(2048),
+            ..backend([
+                RenderFeature::RasterPbr,
+                RenderFeature::OffscreenCapture,
+            ])
+        };
+        let plan = profile.plan(&backend).expect("plan calculation should succeed");
+
+        assert_eq!(plan.status, RenderPlanStatus::Blocked);
+        assert!(plan
+            .blocking_reasons
+            .iter()
+            .any(|reason| reason.contains("maximum texture dimension")));
+    }
+
+    #[test]
+    fn memory_reserve_is_applied_before_budget_is_exposed() {
+        let profile = RenderProfile::desktop_balanced();
+        let plan = profile
+            .plan(&backend([RenderFeature::RasterPbr]))
+            .expect("plan should resolve");
+
+        assert_eq!(
+            plan.usable_gpu_memory_bytes,
+            Some(6_871_947_673)
+        );
+    }
+
+    #[test]
+    fn invalid_frame_budget_order_is_rejected() {
+        let mut profile = RenderProfile::desktop_balanced();
+        profile.quality.p95_frame_budget_ms = 20.0;
+        profile.quality.p99_frame_budget_ms = 10.0;
+        assert!(profile.validate().is_err());
+    }
+
+    #[test]
+    fn duplicate_required_and_optional_features_are_rejected() {
+        let mut profile = RenderProfile::desktop_balanced();
+        profile
+            .required_features
+            .insert(RenderFeature::MeshShaders);
+        assert!(profile.validate().is_err());
+    }
+
+    #[test]
+    fn backend_without_reported_memory_is_degraded_not_assumed() {
+        let profile = RenderProfile::desktop_balanced();
+        let backend = BackendCapabilities {
+            gpu_memory_budget_bytes: None,
+            ..backend([RenderFeature::RasterPbr])
+        };
+        let plan = profile.plan(&backend).unwrap();
+        assert_eq!(plan.status, RenderPlanStatus::Degraded);
+        assert_eq!(plan.usable_gpu_memory_bytes, None);
+    }
+
+    #[test]
+    fn render_profile_and_plan_round_trip_as_versioned_json() {
+        let profile = RenderProfile::desktop_balanced();
+        let encoded = serde_json::to_vec(&profile).unwrap();
+        let decoded: RenderProfile = serde_json::from_slice(&encoded).unwrap();
+        assert_eq!(profile, decoded);
+
+        let plan = profile
+            .plan(&backend([
+                RenderFeature::RasterPbr,
+                RenderFeature::ScreenSpaceTransmission,
+                RenderFeature::GpuTimestampQueries,
+                RenderFeature::ComputeShaders,
+            ]))
+            .unwrap();
+        let encoded = serde_json::to_vec(&plan).unwrap();
+        let decoded: RenderPlan = serde_json::from_slice(&encoded).unwrap();
+        assert_eq!(plan, decoded);
+        assert!(decoded.validate().is_ok());
+    }
+}
