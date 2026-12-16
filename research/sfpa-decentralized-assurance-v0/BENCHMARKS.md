@@ -184,17 +184,18 @@ Use the dedicated [HOLOCHAIN_FIT.md](HOLOCHAIN_FIT.md) plan. The DHT profile is 
 
 ## 12. Executable model status
 
-Two standalone research harnesses have been authored under this programme:
+Three standalone research harnesses have been authored under this programme:
 [`committee-model/`](committee-model/) for the FAS-003 4-validator / 1-fault
-committee slice and [`visibility-model/`](visibility-model/) for the FAS-005
-recipient-projection slice. Both are dependency-free, independently isolated
-Cargo workspaces with source and unit tests.
+committee slice, [`visibility-model/`](visibility-model/) for the FAS-005
+recipient-projection slice, and [`control-domain-model/`](control-domain-model/)
+for FAS-DEC-01 common-mode compromise/outage cut sets. All are dependency-free,
+independently isolated Cargo workspaces with source and unit tests.
 
 They have **not** been compiled or executed in the current authoring
 environment because `cargo`, `rustc`, and `rustfmt` are unavailable. Their
 test fixtures are not passing evidence and must not be reported as such.
 Qualification requires `cargo test --offline` and `cargo fmt -- --check`
-inside each crate, followed by independent review and the later multi-process
+inside all three crates, followed by independent review and the later multi-process
 and live-network acceptance stages.
 
 ## 13. Economic efficiency and decentralization cost
