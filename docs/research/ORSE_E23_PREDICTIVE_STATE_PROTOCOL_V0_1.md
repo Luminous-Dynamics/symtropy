@@ -186,8 +186,21 @@ The v0.1 Rust fixture currently implements: no-memory, full-history replay refer
 
 Its event, predictive-state, PSR, evidence-free, and oracle payloads use deterministic byte encoders. The encoders include evidence IDs and pointer counts where present; the benchmark gates each bounded representation against actual `Vec<u8>::len()`. The full event history is explicitly an unbounded reference.
 
-The generator's v0.1 actions are numeric: action 0 is no-op, action 1 toggles x0, action 2 toggles x1 or x2 according to the regime bit, and action 3 swaps x0/x1 in regime 1 or toggles x3 in regime 0. The PSR training basis contains 12 fixed queries (single-bit masks, actions 0/1, horizons 1/2); held-out evaluation uses 128 forecast queries and 64 binary two-action decision tasks per seed, with actions 0–3 and horizons 1/2/4/8.
+The generator's v0.1 actions are numeric: action 0 is no-op, action 1 toggles x0, action 2 toggles x1 or x2 according to the regime bit, and action 3 swaps x0/x1 in regime 1 or toggles x3 in regime 0. The PSR training basis contains 16 fixed queries (single-bit masks, actions 0/1, horizons 1/2); held-out evaluation uses 128 forecast queries and 64 binary two-action decision tasks per seed, with actions 0–3 and horizons 1/2/4/8.
 
 Not yet implemented in v0.1: hidden common-cause evidence dependencies, selective-disclosure authorization/revocation, explicit delayed-observation recovery, drift recovery latency, calibration/ECE, per-family × action × horizon × regime tables, quantized state, external benchmark adapters, and runtime/energy/write-amplification profiling. Those are v0.2 or external-evaluation work, not passed v0.1 acceptance claims.
 
 The full-history replay reference reconstructs state using the same explicitly defined transition function as the compiled state. Agreement between those two checks task-specific sufficient-state parity for this frozen generator; it is not independent model discovery or validation of a physical theory.
+
+
+## 12. Exact-head v0.1 validation and result (2026-12-16)
+
+Dedicated workflow [49720243448](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49720243448) passed Rust 1.96.0 formatting, 16 unit tests, release execution, result digest and artifact upload at PR head `480ca537a98209ac943e72416a7f488f9f265d31` (workflow checkout merge commit `2519f6570731dfd167d22cef40d364fb526a6d62`).
+
+Results CSV SHA256: `d7efefeb28aa22bd69e469baf5b8c2d1d949086e86b6d7d211cd534be2b09899`. Artifact SHA256: `d51f3d8ea720a8a0c1f42ba76896b50f3ba97a2cd23d85fa1bbb5833a376250f`.
+
+At 64 bytes, the predictive-state candidate uses 62 bytes and scores Brier 0.014931 with full coverage and 0.000488 binary decision regret. The 770-byte full-history replay reference yields the same score. The 32-byte evidence-free summary also matches the predictive score but has zero evidence-pointer coverage. This is the decisive v0.1 negative control: forecast accuracy can remain unchanged while lineage is removed, so evidence integrity cannot be a compensable term in a single aggregate score.
+
+The latest-value semantic map scores 0.083603 Brier; sliding window 0.159142; salience-only top-k 0.272383; the narrow tabular PSR basis 0.245795 at this budget; and no memory 0.25. The PSR basis includes 16 fixed training queries (4 single-bit masks × 2 actions × 2 horizons), while held-out tests shift to composed masks, actions 2/3 and horizons 4/8. Its low coverage measures this particular basis's limited scope, not the general quality of predictive-state representations.
+
+All these numbers are synthetic and specific to the explicit v0.1 transition law. Full-history replay and compiled-state parity do not establish independent model discovery, general transfer, physical theory or metaphysical claims.
