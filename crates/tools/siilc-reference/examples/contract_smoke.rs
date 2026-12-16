@@ -75,7 +75,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         },
         1,
     );
-    let mut permit = broker.authorize(scope, 1, 1)?;
+    let mut permit = broker.authorize(scope, 1, 1, 1)?;
     let mut authorized = permit.reserve_event(address.clone())?;
 
     let mut ledger = EventLedger::default();
