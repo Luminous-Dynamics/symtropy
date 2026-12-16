@@ -1517,11 +1517,68 @@ mod tests {
 
         let gate = AdmissionGate::new(profile());
         let mut malformed = lease();
-        malformed.offline_budget_deadline_monotonic_ns = 11_000_000_000;
+        malformed.offline_budget_ns = 61_000_000_000;
         assert_eq!(
             gate.install_lease(malformed, &verifier()),
             Err(LeaseInstallError::InvalidLeaseTimeBounds)
         );
+    }
+
+    #[test]
+    fn verifier_must_return_ordered_local_monotonic_deadlines() {
+        struct InvalidNormalization;
+        impl MissionLeaseVerifier for InvalidNormalization {
+            fn verify_lease(&self, lease: &MissionLease) -> LeaseVerification {
+                LeaseVerification::Verified {
+                    receipt_digest: "receipt".to_owned(),
+                    policy_digest: lease.policy_digest.clone(),
+                    verified_at_monotonic_ns: 2_000_000_000,
+                    expires_at_monotonic_ns: 1_000_000_000,
+                    offline_budget_deadline_monotonic_ns: 1_500_000_000,
+                    clock_uncertainty_at_verification_ns: 100_000,
+                }
+            }
+        }
+
+        let gate = AdmissionGate::new(profile());
+        assert_eq!(
+            gate.install_lease(lease(), &InvalidNormalization),
+            Err(LeaseInstallError::InvalidLocalTimeNormalization)
+        );
+    }
+
+    #[test]
+    fn verifier_clock_uncertainty_must_be_within_signed_lease_limit() {
+        struct UncertainClock;
+        impl MissionLeaseVerifier for UncertainClock {
+            fn verify_lease(&self, lease: &MissionLease) -> LeaseVerification {
+                LeaseVerification::Verified {
+                    receipt_digest: "receipt".to_owned(),
+                    policy_digest: lease.policy_digest.clone(),
+                    verified_at_monotonic_ns: 100_000_000,
+                    expires_at_monotonic_ns: 10_000_000_000,
+                    offline_budget_deadline_monotonic_ns: 8_000_000_000,
+                    clock_uncertainty_at_verification_ns: 3_000_000,
+                }
+            }
+        }
+
+        let gate = AdmissionGate::new(profile());
+        assert_eq!(
+            gate.install_lease(lease(), &UncertainClock),
+            Err(LeaseInstallError::ClockUncertaintyExceeded)
+        );
+    }
+
+    #[test]
+    fn local_command_time_before_lease_normalization_is_unknown() {
+        let gate = installed_gate();
+        let result = gate.admit(
+            &context(99_000_000),
+            &proposal(&[0.0, 0.0], 1),
+        );
+        assert_eq!(result.status(), AdmissionStatus::UnknownReconcile);
+        assert_eq!(result.reason(), AdmissionReason::MonotonicClockRollback);
     }
 
     #[test]
