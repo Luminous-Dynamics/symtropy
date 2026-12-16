@@ -65,6 +65,8 @@ The survival-value baseline reproduces the formula from the current Symthaea imp
 - Distinct evidence sources used per answer (replayed copies deduplicated by evidence ID).
 - Corrupt-record acceptance rate.
 - Confident stale-answer error rate on latest-version tasks.
+- Appropriate abstention rate when no trusted retained evidence can answer.
+- Unnecessary abstention rate when the retained set does contain sufficient trusted evidence.
 - Between-seed sample deviation and 95% t interval across 32 fixed seeds.
 
 This fixture's predictive-sufficiency gap is a synthetic, distribution-specific score. It is not a general statement about memory quality or cognitive continuity.
