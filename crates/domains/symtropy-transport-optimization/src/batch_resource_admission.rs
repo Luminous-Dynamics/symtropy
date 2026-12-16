@@ -575,7 +575,7 @@ mod tests {
                 evidence_id: spec.evidence_id.to_owned(),
                 resource_kind: crate::CargoTransferCapacityResourceKind::TransferEdge,
                 resource_id: spec.resource.to_owned(),
-                capacity_scope_id: "schedule-scope-alpha".to_owned(),
+                capacity_scope_id: "source-scope-alpha".to_owned(),
                 capacity_units: spec.units,
                 capacity_unit: QuantityUnit::Tonnes,
                 terminal_id: None,
