@@ -2,7 +2,7 @@
 
 A deterministic, dependency-free Rust benchmark for evaluating memory-retention policies by their effect on held-out future predictions.
 
-This is a **benchmark harness**, not a replacement for Symthaea's episodic memory subsystem. The incumbent retention score is copied from the current Symthaea `Episode::survival_value` contract for controlled comparison; production integration belongs to Symthaea issue [#14440](https://github.com/Luminous-Dynamics/symthaea/issues/14440).
+This is a **benchmark harness**, not a replacement for Symthaea's episodic memory subsystem. The incumbent retention score is copied from the current Symthaea `Episode::survival_value` contract for controlled comparison (source blob: `4ef37508e2c527bb23658f7bf4cd0478c794f76a`); a closed-form test pins the formula. Production integration belongs to Symthaea issue [#14440](https://github.com/Luminous-Dynamics/symthaea/issues/14440).
 
 ## Challenges represented
 
