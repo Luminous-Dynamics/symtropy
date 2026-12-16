@@ -39,8 +39,21 @@ Relevant prior art:
    - https://docs.jax.dev/en/latest/jep/263-prng.html
    - https://docs.jax.dev/en/latest/jax.random.html
 
-2. **llama.cpp transactional backend sampling.** At pinned upstream commit `864f14b86adb3bd42e318de97f8ffbe37f6d5293`, `src/llama-sampler.cpp` contains a transactional backend RNG path with a temporary RNG and separate generated/committed draw counters. This is an existing implementation to instrument and qualify, not a feature SIILC claims to have invented.  
-   - https://github.com/ggml-org/llama.cpp/blob/864f14b86adb3bd42e318de97f8ffbe37f6d5293/src/llama-sampler.cpp
+2. **llama.cpp transactional backend sampling.** Re-inspected at upstream `master` commit `db1abdd89d154a3cdd3261c233529c86267b123e` (2026-12-16). The exact source blobs inspected were:
+   - `src/llama-sampler.cpp`: `d8cd441a55838e9b5b53ecf23a0f2be901787504`
+   - `common/sampling.cpp`: `078bfd984f424573199841633a7fb419ea5d5591`
+   - `tools/server/server-context.cpp`: `63150cf2fa069954afe97bbd1339d829bcad7b2a`
+
+   In `src/llama-sampler.cpp`, the private `llama_sampler_dist` structure has `std::mt19937` state, a temporary `rng_backend`, `backend_transactional`, and separate `n_backend_draws_generated` / `n_backend_draws_committed` counters. Backend transactional mode is enabled for multi-output-per-sequence sampling; backend input generation draws from the temporary stream and increments the generated counter, while accept calls advance the committed stream only while generated draws remain uncommitted. This is prior art to measure, not a SIILC invention.
+
+   The adapter must not collapse this into one generic "sampler RNG" stream. `common/sampling.cpp` implements standard speculative rejection sampling with its own `common_sampler` RNG for acceptance uniforms and residual draws, separate from the backend `llama_sampler_dist` counters. `tools/server/server-context.cpp` clones the common sampler before speculative verification and restores it on a checkpoint rollback. Therefore the first read-only adapter needs distinct observations for backend transactional draws, common-sampler acceptance/residual draws, clone/copy and rollback boundaries.
+
+   The counters and RNG fields are private implementation details; no stable public observer API was established in this source review. A first adapter should add a compile-time test/diagnostic observer or narrowly scoped internal hook that emits metadata/counter snapshots only and provably does not consume draws, change call order, or affect sampler results. Pin this commit and qualify that observer against a no-observer control. Do not log raw production random words.
+
+   - https://github.com/ggml-org/llama.cpp/tree/db1abdd89d154a3cdd3261c233529c86267b123e
+   - https://github.com/ggml-org/llama.cpp/blob/db1abdd89d154a3cdd3261c233529c86267b123e/src/llama-sampler.cpp
+   - https://github.com/ggml-org/llama.cpp/blob/db1abdd89d154a3cdd3261c233529c86267b123e/common/sampling.cpp
+   - https://github.com/ggml-org/llama.cpp/blob/db1abdd89d154a3cdd3261c233529c86267b123e/tools/server/server-context.cpp
 
 3. **vLLM speculative decoding.** Current documentation distinguishes standard rejection sampling, whose intended target-distribution guarantee is subject to numerical precision, from FLy, which deliberately relaxes verification and is not distribution-preserving. SIILC must bind claims to the exact algorithm selected.  
    - https://docs.vllm.ai/en/latest/features/speculative_decoding/
@@ -65,7 +78,8 @@ It provides a testable contract model for:
 - separate generated and committed draw counters;
 - lifecycle states: reserved, derived, proposed, verified, rejected and committed;
 - exactly-once output identity in the reference ledger;
-- a one-shot output-release gate behind an injected receipt-verifier trait;
+- a one-shot output-release gate that checks the actual payload against the digest committed by the event and delegates receipt authentication to an injected verifier;
+- coupling-plan references containing only an identifier and digest, accepted only when an external authority pre-approves that exact reference for the event scope;
 - algorithm metadata that prevents relaxed or unknown algorithms from claiming exact target-marginal preservation.
 
 ### Explicit limitations
@@ -130,10 +144,13 @@ The read-only adapter should:
 2. Identify the sampler path and whether backend transactional mode is enabled.
 3. Observe the RNG-generated and committed counters separately.
 4. Observe accept/reject, reset, clone/copy and backend-begin boundaries.
-5. Record only metadata and digests in normal telemetry; never log raw production random words.
-6. Test fixed logits and deterministic fixture variates separately from production RNG.
-7. Vary candidate count, rejection count, rollback, clone/copy and backend mode.
-8. Verify that the adapter's token/draw mapping is declared rather than assumed.
+5. Observe the separate `common_sampler` RNG operations used by standard rejection sampling: target selection, acceptance uniform, residual sampling and fallback sampling. Do not infer these from the backend `llama_sampler_dist` counters.
+6. Observe speculative sampler clone/copy and checkpoint rollback, including the restored state boundary.
+7. Add only a read-only diagnostic observer for private counters; compare observer-enabled and observer-disabled runs to prove no draw consumption, ordering or output changes.
+8. Record only metadata and digests in normal telemetry; never log raw production random words.
+9. Test fixed logits and deterministic fixture variates separately from production RNG.
+10. Vary candidate count, rejection count, rollback, clone/copy and backend mode.
+11. Verify that the adapter's token/draw mapping is declared rather than assumed.
 
 Only after that should a vLLM challenger be added. Standard rejection sampling and relaxed methods such as FLy must be separate profiles, not averaged together.
 
