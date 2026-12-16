@@ -1,0 +1,26 @@
+{
+  "schema": "symtropy.render-profile/1",
+  "profile_id": "desktop-balanced-1080p60",
+  "kind": "desktop_balanced",
+  "target": "desktop",
+  "quality": {
+    "resolution_px": [
+      1920,
+      1080
+    ],
+    "target_fps": 60,
+    "performance_mode": "realtime",
+    "p95_frame_budget_ms": 16.67,
+    "p99_frame_budget_ms": 20.83,
+    "reserve_gpu_memory_fraction": 0.2
+  },
+  "required_features": [
+    "raster_pbr"
+  ],
+  "optional_features": [
+    "screen_space_transmission",
+    "gpu_timestamp_queries",
+    "compute_shaders"
+  ],
+  "allow_degraded": true
+}
