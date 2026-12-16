@@ -6,7 +6,7 @@ TEE/pVM-style profiles.
 
 ## Status
 
-**Research model only — source and tests are authored but not test-verified.**
+**Research model only — source and tests are authored but not test-verified (18 tests).**
 
 This crate does not implement:
 - cryptographic secret sharing, MPC, commitments, zero-knowledge proofs,
@@ -21,8 +21,8 @@ It checks only the architecture's declared knowledge assignment:
 - the declared share-reconstruction threshold;
 - which actors see commitments, declared-ZK-proof artifacts, ciphertext,
   public projections or attestations;
-- the smallest validator compromise sets that reconstruct the secret under
-  those declarations.
+- the smallest validator-identity compromise sets and declared control-domain
+  compromise sets that reconstruct the secret under those declarations.
 
 The labels `DeclaredZeroKnowledgeProof`, `Commitment` and `Ciphertext`
 are assumptions supplied by the profile. The model does not cryptographically
@@ -58,6 +58,12 @@ Using four validator actors and a declared FAS fault budget f=1:
   declared attestations/proof artifacts. The enclave and its hardware/monitor
   remain a separate trust boundary.
 
+With four separately controlled operator domains, a 2-of-4 share threshold
+requires two domain compromises. If one declared operator controls two
+validator identities, that one operator-domain compromise collects two shares
+and reconstructs the witness. An unresolved shared owner or signing service can
+be represented as one common domain and analyzed conservatively.
+
 These are model outputs from fixture declarations, not measured security
 properties of any cryptographic protocol.
 
@@ -72,7 +78,8 @@ validator keys are not necessarily four independent adversaries.
 ## Next work
 
 - Bind profile declarations to an explicit state/data-flow inventory.
-- Add control-domain-aware actor compromise sets and unknown-dependency modes.
+- Map actor knowledge to operator/key-custody/build/unknown control domains and
+  compare identity-level with domain-level compromise cut sets.
 - Implement one actual MPC/ZK/TEE candidate and independently audit its
   cryptographic assumptions and outputs.
 - Measure active abort, malformed input/proof, transcript leakage, side
