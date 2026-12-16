@@ -47,7 +47,7 @@ Early — the core projection API is stable; the 4D shader pipeline lands in Pha
 
 - `symtropy-math` — N-dimensional geometry primitives.
 - `symtropy-physics` — `PhysicsWorld<D>` source data.
-- `bevy` 0.18 — target renderer.
+- `bevy` 0.20.1 — migration candidate renderer.
 - `nalgebra` 0.34 — vector math.
 
 ## References
