@@ -248,6 +248,14 @@ impl PredictiveState {
         }
         bytes
     }
+
+    fn without_evidence(&self) -> Self {
+        let mut state = self.clone();
+        for cell in &mut state.cells {
+            cell.evidence_ids.clear();
+        }
+        state
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -591,7 +599,7 @@ fn build_models(
     });
     salient.truncate(max_events.min(salient.len()));
     salient.sort_by_key(|event| event.sequence);
-    models.push(("survival_salience_top_k", Model::EventSubset(salient)));
+    models.push(("salience_only_top_k", Model::EventSubset(salient)));
 
     let compiled = PredictiveState::from_history(history);
     let semantic_map = Model::SemanticMap(compiled.clone());
@@ -615,7 +623,7 @@ fn build_models(
         models.push(("predictive_state_compiler", Model::None));
     }
 
-    let evidence_free = Model::EvidenceFree(compiled);
+    let evidence_free = Model::EvidenceFree(compiled.without_evidence());
     if evidence_free.encoded_bytes() <= budget {
         models.push(("evidence_free_summary", evidence_free));
     } else {
@@ -1053,6 +1061,21 @@ mod tests {
         let event = build_history(29).0.remove(0);
         assert_eq!(event.encode().len(), EVENT_BYTES);
         assert_eq!(event.encoded_bytes(), EVENT_BYTES);
+    }
+
+    #[test]
+    fn evidence_free_summary_physically_drops_pointer_ids() {
+        let history = build_history(41).0;
+        let compiled = PredictiveState::from_history(&history);
+        let stripped = compiled.without_evidence();
+
+        assert!(compiled
+            .cells
+            .iter()
+            .any(|cell| !cell.evidence_ids.is_empty()));
+        assert!(stripped.cells.iter().all(|cell| cell.evidence_ids.is_empty()));
+        assert_eq!(compiled.cells.map(|cell| cell.value), stripped.cells.map(|cell| cell.value));
+        assert_eq!(stripped.encode(), stripped.encode_without_evidence());
     }
 
     #[test]
