@@ -83,7 +83,9 @@ fn emergency_assessment_does_not_convert_emergency_into_resident_consent() {
         "life-safety emergency must not silently override ConsentRequired"
     );
     assert!(
-        !assessment.statement.contains("resident depends on continuity"),
+        !assessment
+            .statement
+            .contains("resident depends on continuity"),
         "the emergency assessment must preserve the resident's disclosure boundary"
     );
 }
