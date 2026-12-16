@@ -81,17 +81,44 @@ pub enum MeshValidationError {
     EmptyVertices,
     EmptyIndices,
     IndexCountNotTriangleList,
-    IndexOutOfBounds { index: u32, vertex_count: usize },
-    NonFinitePosition { vertex: usize },
-    PhysicsGeometryVertexCountMismatch { render_vertices: usize, physics_vertices: usize },
-    PhysicsGeometryMismatch { vertex: usize },
-    NonFiniteVertexAttribute { vertex: usize },
-    RepeatedTriangleIndex { triangle: usize },
-    DegenerateTriangle { triangle: usize },
-    UnusedVertex { vertex: usize },
-    OpenOrNonManifoldEdge { a: u32, b: u32, incidence: usize },
-    InconsistentEdgeOrientation { a: u32, b: u32 },
-    NonManifoldVertex { vertex: usize },
+    IndexOutOfBounds {
+        index: u32,
+        vertex_count: usize,
+    },
+    NonFinitePosition {
+        vertex: usize,
+    },
+    PhysicsGeometryVertexCountMismatch {
+        render_vertices: usize,
+        physics_vertices: usize,
+    },
+    PhysicsGeometryMismatch {
+        vertex: usize,
+    },
+    NonFiniteVertexAttribute {
+        vertex: usize,
+    },
+    RepeatedTriangleIndex {
+        triangle: usize,
+    },
+    DegenerateTriangle {
+        triangle: usize,
+    },
+    UnusedVertex {
+        vertex: usize,
+    },
+    OpenOrNonManifoldEdge {
+        a: u32,
+        b: u32,
+        incidence: usize,
+    },
+    InconsistentEdgeOrientation {
+        a: u32,
+        b: u32,
+    },
+    NonManifoldVertex {
+        vertex: usize,
+    },
     DisconnectedShell,
     InvalidDensity,
     DensityMetadataMismatch { vertex: usize },
@@ -108,7 +135,10 @@ impl Display for MeshValidationError {
             Self::IndexCountNotTriangleList => {
                 write!(formatter, "index count is not divisible by three")
             }
-            Self::IndexOutOfBounds { index, vertex_count } => write!(
+            Self::IndexOutOfBounds {
+                index,
+                vertex_count,
+            } => write!(
                 formatter,
                 "index {index} is outside vertex count {vertex_count}"
             ),
@@ -133,7 +163,10 @@ impl Display for MeshValidationError {
                 )
             ),
             Self::NonFiniteVertexAttribute { vertex } => {
-                write!(formatter, "vertex {vertex} has a non-finite normal, UV, or material field")
+                write!(
+                    formatter,
+                    "vertex {vertex} has a non-finite normal, UV, or material field"
+                )
             }
             Self::RepeatedTriangleIndex { triangle } => {
                 write!(formatter, "triangle {triangle} repeats a vertex index")
@@ -142,17 +175,26 @@ impl Display for MeshValidationError {
                 write!(formatter, "triangle {triangle} is degenerate")
             }
             Self::UnusedVertex { vertex } => {
-                write!(formatter, "vertex {vertex} is not referenced by any triangle")
+                write!(
+                    formatter,
+                    "vertex {vertex} is not referenced by any triangle"
+                )
             }
             Self::OpenOrNonManifoldEdge { a, b, incidence } => write!(
                 formatter,
                 "edge ({a}, {b}) has {incidence} incident faces; expected exactly two"
             ),
             Self::InconsistentEdgeOrientation { a, b } => {
-                write!(formatter, "edge ({a}, {b}) has inconsistent face orientation")
+                write!(
+                    formatter,
+                    "edge ({a}, {b}) has inconsistent face orientation"
+                )
             }
             Self::NonManifoldVertex { vertex } => {
-                write!(formatter, "vertex {vertex} does not have a single cyclic face link")
+                write!(
+                    formatter,
+                    "vertex {vertex} does not have a single cyclic face link"
+                )
             }
             Self::DisconnectedShell => {
                 write!(formatter, "mass integration requires one connected shell")
@@ -174,7 +216,10 @@ impl Display for MeshValidationError {
                 )
             }
             Self::NonFiniteResult => {
-                write!(formatter, "mass-property integration produced a non-finite result")
+                write!(
+                    formatter,
+                    "mass-property integration produced a non-finite result"
+                )
             }
         }
     }
@@ -334,8 +379,10 @@ pub fn integrate_closed_shell_uniform_density(
     let mut bounds_min = [f64::INFINITY; 3];
     let mut bounds_max = [f64::NEG_INFINITY; 3];
     for point in positions_m {
-        for ((minimum, maximum), coordinate) in
-            bounds_min.iter_mut().zip(bounds_max.iter_mut()).zip(point.iter().copied())
+        for ((minimum, maximum), coordinate) in bounds_min
+            .iter_mut()
+            .zip(bounds_max.iter_mut())
+            .zip(point.iter().copied())
         {
             *minimum = minimum.min(coordinate);
             *maximum = maximum.max(coordinate);
@@ -399,11 +446,7 @@ pub fn integrate_closed_shell_uniform_density(
     let mass_kg = density_kg_m3 * volume_m3;
 
     let q = second_moment.map(|sum| sum.value() * orientation_sign * density_kg_m3);
-    let q_matrix = [
-        [q[0], q[3], q[4]],
-        [q[3], q[1], q[5]],
-        [q[4], q[5], q[2]],
-    ];
+    let q_matrix = [[q[0], q[3], q[4]], [q[3], q[1], q[5]], [q[4], q[5], q[2]]];
     let trace_q = q[0] + q[1] + q[2];
     let inertia_origin = [
         [trace_q - q_matrix[0][0], -q_matrix[0][1], -q_matrix[0][2]],
@@ -464,8 +507,10 @@ fn validate_triangle_mesh(
         if !point.iter().all(|coordinate| coordinate.is_finite()) {
             return Err(MeshValidationError::NonFinitePosition { vertex });
         }
-        for ((minimum, maximum), coordinate) in
-            bounds_min.iter_mut().zip(bounds_max.iter_mut()).zip(point.iter().copied())
+        for ((minimum, maximum), coordinate) in bounds_min
+            .iter_mut()
+            .zip(bounds_max.iter_mut())
+            .zip(point.iter().copied())
         {
             *minimum = (*minimum).min(coordinate);
             *maximum = (*maximum).max(coordinate);
@@ -511,11 +556,7 @@ fn validate_triangle_mesh(
     Ok(scale)
 }
 
-fn add_vertex_link_edge(
-    link: &mut BTreeMap<u32, BTreeSet<u32>>,
-    a: u32,
-    b: u32,
-) {
+fn add_vertex_link_edge(link: &mut BTreeMap<u32, BTreeSet<u32>>, a: u32, b: u32) {
     link.entry(a).or_default().insert(b);
     link.entry(b).or_default().insert(a);
 }
@@ -548,11 +589,7 @@ fn validate_closed_connected_shell(
 
     for ((a, b), (incidence, orientation_sum)) in edges {
         if incidence != 2 {
-            return Err(MeshValidationError::OpenOrNonManifoldEdge {
-                a,
-                b,
-                incidence,
-            });
+            return Err(MeshValidationError::OpenOrNonManifoldEdge { a, b, incidence });
         }
         if orientation_sum != 0 {
             return Err(MeshValidationError::InconsistentEdgeOrientation { a, b });
@@ -563,9 +600,10 @@ fn validate_closed_connected_shell(
         if link.is_empty() || link.values().any(|neighbors| neighbors.len() != 2) {
             return Err(MeshValidationError::NonManifoldVertex { vertex });
         }
-        let start_neighbor = *link.keys().next().ok_or(
-            MeshValidationError::NonManifoldVertex { vertex },
-        )?;
+        let start_neighbor = *link
+            .keys()
+            .next()
+            .ok_or(MeshValidationError::NonManifoldVertex { vertex })?;
         let mut link_visited = BTreeSet::new();
         let mut link_queue = VecDeque::new();
         link_queue.push_back(start_neighbor);
@@ -627,9 +665,7 @@ fn inertia_tensor_is_positive_semidefinite(matrix: &[[f64; 3]; 3]) -> bool {
     let e = matrix[1][2];
 
     let principal_minors_2 = [a * d - b * b, a * f - c * c, d * f - e * e];
-    let determinant = a * (d * f - e * e)
-        - b * (b * f - c * e)
-        + c * (b * e - c * d);
+    let determinant = a * (d * f - e * e) - b * (b * f - c * e) + c * (b * e - c * d);
 
     a >= -tolerance_1
         && d >= -tolerance_1
@@ -757,10 +793,8 @@ mod tests {
         let baseline =
             integrate_closed_shell_uniform_density(&positions, &indices, 1000.0).unwrap();
         let offset = [1.0e6, -2.0e6, 3.0e6];
-        let translated: Vec<[f64; 3]> =
-            positions.iter().map(|point| add(*point, offset)).collect();
-        let moved =
-            integrate_closed_shell_uniform_density(&translated, &indices, 1000.0).unwrap();
+        let translated: Vec<[f64; 3]> = positions.iter().map(|point| add(*point, offset)).collect();
+        let moved = integrate_closed_shell_uniform_density(&translated, &indices, 1000.0).unwrap();
 
         assert!((moved.volume_m3 - baseline.volume_m3).abs() < 1.0e-12);
         for ((moved_coordinate, baseline_coordinate), offset_coordinate) in moved
@@ -769,9 +803,7 @@ mod tests {
             .zip(baseline.center_of_mass_m)
             .zip(offset)
         {
-            assert!(
-                (moved_coordinate - (baseline_coordinate + offset_coordinate)).abs() < 1.0e-9
-            );
+            assert!((moved_coordinate - (baseline_coordinate + offset_coordinate)).abs() < 1.0e-9);
         }
         for (moved_row, baseline_row) in moved
             .inertia_tensor_com_kg_m2
@@ -795,8 +827,7 @@ mod tests {
             .iter()
             .map(|point| [-point[1], point[0], point[2]])
             .collect();
-        let result =
-            integrate_closed_shell_uniform_density(&rotated, &indices, 1000.0).unwrap();
+        let result = integrate_closed_shell_uniform_density(&rotated, &indices, 1000.0).unwrap();
 
         assert!((result.volume_m3 - baseline.volume_m3).abs() < 1.0e-12);
         assert!((result.mass_kg - baseline.mass_kg).abs() < 1.0e-10);
@@ -822,10 +853,8 @@ mod tests {
                 baseline.inertia_tensor_com_kg_m2[2][2],
             ],
         ];
-        for (actual_row, expected_row) in result
-            .inertia_tensor_com_kg_m2
-            .iter()
-            .zip(expected_inertia)
+        for (actual_row, expected_row) in
+            result.inertia_tensor_com_kg_m2.iter().zip(expected_inertia)
         {
             for (actual, expected) in actual_row.iter().zip(expected_row) {
                 assert!((actual - expected).abs() < 1.0e-10);
@@ -838,8 +867,7 @@ mod tests {
         let (positions, indices) = unit_tetrahedron();
         let baseline =
             integrate_closed_shell_uniform_density(&positions, &indices, 1000.0).unwrap();
-        let doubled =
-            integrate_closed_shell_uniform_density(&positions, &indices, 2000.0).unwrap();
+        let doubled = integrate_closed_shell_uniform_density(&positions, &indices, 2000.0).unwrap();
 
         assert!((doubled.volume_m3 - baseline.volume_m3).abs() < 1.0e-12);
         assert!((doubled.mass_kg - 2.0 * baseline.mass_kg).abs() < 1.0e-10);
@@ -885,8 +913,7 @@ mod tests {
             [0.0, 0.0, 2.0],
         ];
         let indices = vec![
-            0, 3, 2, 0, 1, 3, 0, 2, 1, 1, 2, 3,
-            0, 6, 5, 0, 4, 6, 0, 5, 4, 4, 5, 6,
+            0, 3, 2, 0, 1, 3, 0, 2, 1, 1, 2, 3, 0, 6, 5, 0, 4, 6, 0, 5, 4, 4, 5, 6,
         ];
 
         assert_eq!(
@@ -936,11 +963,7 @@ mod tests {
             Err(MeshValidationError::NonFinitePosition { vertex: 0 })
         );
 
-        let positions = [
-            [0.0, 0.0, 0.0],
-            [1.0, 0.0, 0.0],
-            [2.0, 0.0, 0.0],
-        ];
+        let positions = [[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [2.0, 0.0, 0.0]];
         assert_eq!(
             validate_triangle_mesh(&positions, &[0, 1, 2]),
             Err(MeshValidationError::DegenerateTriangle { triangle: 0 })
