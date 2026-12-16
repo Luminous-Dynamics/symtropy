@@ -792,6 +792,35 @@ mod tests {
         )
     }
 
+    // Candidate pools may contain only individually feasible routes. The
+    // shared edge is deliberately unavailable to a demand whose quantity
+    // exceeds that edge's standalone capacity; the alternate corridor remains
+    // feasible for every quantity in these tiny oracle fixtures.
+    fn candidates_for_quantities(
+        network: &Network,
+        quantities: [u64; 3],
+    ) -> Vec<DemandRouteCandidates> {
+        let (shared, alternate) = routes_for(network);
+        let shared_capacity = network
+            .edges
+            .iter()
+            .find(|edge| edge.id == "shared")
+            .expect("fixture network has the shared edge")
+            .capacity;
+        quantities
+            .into_iter()
+            .enumerate()
+            .map(|(index, quantity)| {
+                let mut routes = vec![alternate.clone()];
+                if quantity <= shared_capacity {
+                    routes.push(shared.clone());
+                }
+                routes.sort_by(|left, right| left.edge_ids.cmp(&right.edge_ids));
+                candidate(&format!("d{}", index + 1), quantity, routes)
+            })
+            .collect()
+    }
+
     fn candidate(id: &str, quantity: u64, routes: Vec<Route>) -> DemandRouteCandidates {
         candidate_with_completeness(id, quantity, routes, CandidatePoolCompleteness::Unknown)
     }
@@ -1307,12 +1336,7 @@ mod tests {
         for capacity in 1..=12 {
             for quantities in quantity_sets {
                 let network = network(capacity);
-                let (shared, alternate) = routes_for(&network);
-                let candidates = vec![
-                    candidate("d1", quantities[0], vec![shared.clone(), alternate.clone()]),
-                    candidate("d2", quantities[1], vec![shared.clone(), alternate.clone()]),
-                    candidate("d3", quantities[2], vec![shared, alternate]),
-                ];
+                let candidates = candidates_for_quantities(&network, quantities);
 
                 let expected = reference_best_batch(
                     &network,
@@ -1426,12 +1450,7 @@ mod tests {
         for capacity in 1..=12 {
             for quantities in quantity_sets {
                 let network = multi_objective_network(capacity);
-                let (shared, alternate) = routes_for(&network);
-                let candidates = vec![
-                    candidate("d1", quantities[0], vec![shared.clone(), alternate.clone()]),
-                    candidate("d2", quantities[1], vec![shared.clone(), alternate.clone()]),
-                    candidate("d3", quantities[2], vec![shared.clone(), alternate]),
-                ];
+                let candidates = candidates_for_quantities(&network, quantities);
 
                 let mut objective_signatures = std::collections::BTreeSet::new();
                 for objective in objectives {
