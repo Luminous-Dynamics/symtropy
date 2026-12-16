@@ -345,7 +345,7 @@ impl SamplerPermit {
         Ok(AuthorizedEvent {
             lease_id: self.lease_id,
             address,
-            draw_consumed: false,
+            draw_outcome: DrawOutcome::NotAttempted,
         })
     }
 
@@ -362,7 +362,7 @@ impl SamplerPermit {
         if event.address.scope != self.scope {
             return Err(ContractError::ScopeMismatch);
         }
-        if event.draw_consumed {
+        if event.draw_outcome != DrawOutcome::NotAttempted {
             return Err(ContractError::DrawAlreadyConsumed);
         }
         if self.remaining_draws == 0 {
@@ -370,17 +370,30 @@ impl SamplerPermit {
         }
 
         self.remaining_draws -= 1;
-        event.draw_consumed = true;
-        source
-            .draw(&event.address)
-            .map_err(|_| ContractError::DrawSourceFailure)
+        // Once the source callback is entered, a failure may still have
+        // advanced its internal state. Never refund or retry this address.
+        event.draw_outcome = DrawOutcome::IndeterminateFailure;
+        match source.draw(&event.address) {
+            Ok(record) => {
+                event.draw_outcome = DrawOutcome::Succeeded;
+                Ok(record)
+            }
+            Err(_) => Err(ContractError::DrawSourceFailure),
+        }
     }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum DrawOutcome {
+    NotAttempted,
+    Succeeded,
+    IndeterminateFailure,
 }
 
 pub struct AuthorizedEvent {
     lease_id: u64,
     address: EventAddress,
-    draw_consumed: bool,
+    draw_outcome: DrawOutcome,
 }
 
 impl AuthorizedEvent {
@@ -388,8 +401,12 @@ impl AuthorizedEvent {
         &self.address
     }
 
+    pub fn draw_outcome(&self) -> DrawOutcome {
+        self.draw_outcome
+    }
+
     pub fn draw_consumed(&self) -> bool {
-        self.draw_consumed
+        self.draw_outcome != DrawOutcome::NotAttempted
     }
 }
 
@@ -453,6 +470,7 @@ impl DrawCounterMonitor {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum LifecycleState {
     Reserved,
+    ReconciliationRequired,
     Derived,
     Proposed,
     Verified,
@@ -474,7 +492,7 @@ impl EventLedger {
     /// before the source draw is entered. This is an in-memory ordering oracle,
     /// not durable pre-consumption authorization.
     pub fn reserve(&mut self, authorization: &AuthorizedEvent) -> Result<(), ContractError> {
-        if authorization.draw_consumed {
+        if authorization.draw_outcome != DrawOutcome::NotAttempted {
             return Err(ContractError::AuthorizationAfterConsumption);
         }
         let address = authorization.address.clone();
@@ -491,8 +509,46 @@ impl EventLedger {
         self.authorization_leases.get(address).copied()
     }
 
-    pub fn mark_derived(&mut self, address: &EventAddress) -> Result<(), ContractError> {
+    /// Advance only when the matching authorized capability reports a
+    /// successful source draw. A mere reservation or indeterminate source
+    /// failure cannot be treated as a derived stochastic value.
+    pub fn mark_derived(&mut self, authorization: &AuthorizedEvent) -> Result<(), ContractError> {
+        let address = &authorization.address;
+        self.verify_authorization_lease(authorization)?;
+        if authorization.draw_outcome != DrawOutcome::Succeeded {
+            return Err(ContractError::DrawNotSuccessfullyProduced);
+        }
         self.transition(address, LifecycleState::Reserved, LifecycleState::Derived)
+    }
+
+    /// Record an indeterminate source failure as terminal for this event.
+    /// The reserved draw budget remains consumed; a new event/reconciliation
+    /// decision is required rather than retrying this address.
+    pub fn mark_draw_indeterminate(
+        &mut self,
+        authorization: &AuthorizedEvent,
+    ) -> Result<(), ContractError> {
+        let address = &authorization.address;
+        self.verify_authorization_lease(authorization)?;
+        if authorization.draw_outcome != DrawOutcome::IndeterminateFailure {
+            return Err(ContractError::DrawFailureNotIndeterminate);
+        }
+        self.transition(
+            address,
+            LifecycleState::Reserved,
+            LifecycleState::ReconciliationRequired,
+        )
+    }
+
+    fn verify_authorization_lease(
+        &self,
+        authorization: &AuthorizedEvent,
+    ) -> Result<(), ContractError> {
+        match self.authorization_leases.get(&authorization.address) {
+            Some(lease_id) if *lease_id == authorization.lease_id => Ok(()),
+            Some(_) => Err(ContractError::GrantMismatch),
+            None => Err(ContractError::UnknownEvent),
+        }
     }
 
     pub fn propose(&mut self, address: &EventAddress) -> Result<(), ContractError> {
@@ -651,6 +707,8 @@ pub enum ContractError {
     InvalidOperationPurpose,
     EmptyReservation,
     AuthorizationAfterConsumption,
+    DrawNotSuccessfullyProduced,
+    DrawFailureNotIndeterminate,
     QuotaExceeded,
     CounterOverflow,
     ScopeMismatch,
@@ -756,10 +814,10 @@ mod tests {
         let authorization = AuthorizedEvent {
             lease_id: 1,
             address: event.clone(),
-            draw_consumed: false,
+            draw_outcome: DrawOutcome::Succeeded,
         };
         ledger.reserve(&authorization).expect("reserve");
-        ledger.mark_derived(event).expect("derive");
+        ledger.mark_derived(&authorization).expect("derive");
         ledger.propose(event).expect("propose");
         ledger.verify(event).expect("verify");
     }
@@ -959,6 +1017,76 @@ mod tests {
     }
 
     #[test]
+    fn ledger_requires_successful_draw_before_derivation() {
+        let mut broker = AuthorityBroker::new(policy(), 3);
+        let scope = scope("t", "p", "r", "g", 1);
+        let address = address(scope.clone(), 0, 0);
+        let mut permit = broker.authorize(scope, 1, 1).expect("grant");
+        let mut authorization = permit
+            .reserve_event(address.clone())
+            .expect("authorized event");
+        let mut ledger = EventLedger::default();
+
+        ledger.reserve(&authorization).expect("reserve");
+        assert_eq!(
+            ledger.mark_derived(&authorization),
+            Err(ContractError::DrawNotSuccessfullyProduced)
+        );
+
+        let mut source = FixedSource {
+            next: 0,
+            fail: false,
+        };
+        permit
+            .draw(&mut authorization, &mut source)
+            .expect("successful draw");
+        ledger
+            .mark_derived(&authorization)
+            .expect("derive after draw");
+        assert_eq!(
+            ledger.authorization_lease(&address),
+            Some(authorization.lease_id)
+        );
+    }
+
+    #[test]
+    fn indeterminate_draw_requires_reconciliation_and_cannot_commit() {
+        let mut broker = AuthorityBroker::new(policy(), 3);
+        let scope = scope("t", "p", "r", "g", 1);
+        let address = address(scope.clone(), 0, 0);
+        let mut permit = broker.authorize(scope, 1, 1).expect("grant");
+        let mut authorization = permit
+            .reserve_event(address.clone())
+            .expect("authorized event");
+        let mut ledger = EventLedger::default();
+        ledger.reserve(&authorization).expect("reserve");
+
+        let mut source = FixedSource {
+            next: 0,
+            fail: true,
+        };
+        assert_eq!(
+            permit.draw(&mut authorization, &mut source),
+            Err(ContractError::DrawSourceFailure)
+        );
+        assert_eq!(
+            ledger.mark_derived(&authorization),
+            Err(ContractError::DrawNotSuccessfullyProduced)
+        );
+        ledger
+            .mark_draw_indeterminate(&authorization)
+            .expect("record indeterminate draw");
+        assert_eq!(
+            ledger.state(&address),
+            Some(LifecycleState::ReconciliationRequired)
+        );
+        assert_eq!(
+            ledger.commit(&address, id("must-not-commit")),
+            Err(ContractError::InvalidTransition)
+        );
+    }
+
+    #[test]
     fn draw_returns_word_but_receipt_keeps_counters_separate() {
         let mut broker = AuthorityBroker::new(policy(), 3);
         let s = scope("t", "p", "r", "g", 1);
@@ -1044,11 +1172,11 @@ mod tests {
         let authorization = AuthorizedEvent {
             lease_id: 1,
             address: event.clone(),
-            draw_consumed: false,
+            draw_outcome: DrawOutcome::Succeeded,
         };
         ledger.reserve(&authorization).expect("reserve");
         assert_eq!(ledger.verify(&event), Err(ContractError::InvalidTransition));
-        ledger.mark_derived(&event).expect("derive");
+        ledger.mark_derived(&authorization).expect("derive");
         assert_eq!(
             ledger.commit(&event, id("out-1")),
             Err(ContractError::InvalidTransition)
@@ -1071,10 +1199,10 @@ mod tests {
         let authorization = AuthorizedEvent {
             lease_id: 1,
             address: event.clone(),
-            draw_consumed: false,
+            draw_outcome: DrawOutcome::Succeeded,
         };
         ledger.reserve(&authorization).expect("reserve");
-        ledger.mark_derived(&event).expect("derive");
+        ledger.mark_derived(&authorization).expect("derive");
         ledger.propose(&event).expect("propose");
         ledger.reject(&event).expect("reject");
         assert_eq!(
