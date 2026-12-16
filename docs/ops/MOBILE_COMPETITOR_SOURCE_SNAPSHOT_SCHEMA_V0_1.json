@@ -80,7 +80,8 @@
             "regulator",
             "independent_lab",
             "researcher",
-            "unknown"
+            "unknown",
+            "independent_repair_evaluator"
           ]
         },
         "last_corrected_date": {
@@ -244,6 +245,14 @@
     "claim_ceiling": {
       "type": "string",
       "minLength": 1
+    },
+    "related_snapshot_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     }
   }
 }
