@@ -27,14 +27,13 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 use super::{
-    BatchAllocationLimits, BatchOptimalityScope, BatchObjective,
-    BatchReportVerificationError, DemandRouteCandidates, Network, PeriodCapacityError,
-    PeriodCapacityPolicyV1, PeriodCapacityQuotaV1, PeriodCapacityReportV1,
-    PeriodCapacityUseV1, QuantityUnit, ScheduledCapacityAssignmentV1,
-    ScheduledCapacityEvidenceV1,
-    ScheduledCapacityPlanError, ScheduledCapacityPolicyV1, ScheduledCapacityReportV1,
-    SharedCapacityBatchReport, verify_shared_capacity_batch_report,
+    BatchAllocationLimits, BatchObjective, BatchOptimalityScope, BatchReportVerificationError,
+    DemandRouteCandidates, Network, PeriodCapacityError, PeriodCapacityPolicyV1,
+    PeriodCapacityQuotaV1, PeriodCapacityReportV1, PeriodCapacityUseV1, QuantityUnit,
+    ScheduledCapacityAssignmentV1, ScheduledCapacityEvidenceV1, ScheduledCapacityPlanError,
+    ScheduledCapacityPolicyV1, ScheduledCapacityReportV1, SharedCapacityBatchReport,
     validate_period_capacity_plan, validate_scheduled_capacity_plan,
+    verify_shared_capacity_batch_report,
 };
 
 /// One explicit binding for one selected route leg.
@@ -133,20 +132,34 @@ impl fmt::Display for BatchPhysicalResourceAdmissionError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::BatchReport(error) => write!(f, "batch report verification failed: {error}"),
-            Self::InvalidInput(reason) => write!(f, "resource admission input is invalid: {reason}"),
-            Self::MissingBinding { demand_id, graph_edge_id } => write!(
+            Self::InvalidInput(reason) => {
+                write!(f, "resource admission input is invalid: {reason}")
+            }
+            Self::MissingBinding {
+                demand_id,
+                graph_edge_id,
+            } => write!(
                 f,
                 "selected route leg {demand_id}/{graph_edge_id} has no physical-resource binding"
             ),
-            Self::UnreferencedBinding { demand_id, graph_edge_id } => write!(
+            Self::UnreferencedBinding {
+                demand_id,
+                graph_edge_id,
+            } => write!(
                 f,
                 "physical-resource binding {demand_id}/{graph_edge_id} is not a selected route leg"
             ),
-            Self::DuplicateBinding { demand_id, graph_edge_id } => write!(
+            Self::DuplicateBinding {
+                demand_id,
+                graph_edge_id,
+            } => write!(
                 f,
                 "selected route leg {demand_id}/{graph_edge_id} has duplicate physical-resource bindings"
             ),
-            Self::QuantityOrUnitMismatch { demand_id, graph_edge_id } => write!(
+            Self::QuantityOrUnitMismatch {
+                demand_id,
+                graph_edge_id,
+            } => write!(
                 f,
                 "physical-resource binding {demand_id}/{graph_edge_id} does not use the demand's exact quantity and unit"
             ),
@@ -160,16 +173,28 @@ impl fmt::Display for BatchPhysicalResourceAdmissionError {
                 "period quota {id} does not contain the full operation window"
             ),
             Self::UnreferencedPeriodQuota(id) => {
-                write!(f, "period quota {id} is not referenced by a selected route leg")
+                write!(
+                    f,
+                    "period quota {id} is not referenced by a selected route leg"
+                )
             }
             Self::PeriodPolicyRequired => {
-                write!(f, "a period-capacity policy is required when a binding references a quota")
+                write!(
+                    f,
+                    "a period-capacity policy is required when a binding references a quota"
+                )
             }
             Self::PeriodPolicyWithoutUses => {
-                write!(f, "a period-capacity policy was supplied without any quota use")
+                write!(
+                    f,
+                    "a period-capacity policy was supplied without any quota use"
+                )
             }
             Self::PeriodTimeProfileMismatch => {
-                write!(f, "schedule and period-quota policies use different time profiles")
+                write!(
+                    f,
+                    "schedule and period-quota policies use different time profiles"
+                )
             }
             Self::ScheduledCapacity(error) => {
                 write!(f, "scheduled physical-resource capacity failed: {error}")
@@ -221,20 +246,17 @@ pub fn validate_batch_physical_resource_plan(
     // resource identity is inferred from that string.
     let mut expected_legs = BTreeMap::new();
     for selected in &input.batch_report.assignments {
-        let candidate_set = demands_by_id
-            .get(selected.demand_id.as_str())
-            .ok_or(BatchPhysicalResourceAdmissionError::InvalidInput(
+        let candidate_set = demands_by_id.get(selected.demand_id.as_str()).ok_or(
+            BatchPhysicalResourceAdmissionError::InvalidInput(
                 "verified assignment has no declared demand",
-            ))?;
+            ),
+        )?;
         for graph_edge_id in &selected.route.edge_ids {
             let key = (selected.demand_id.clone(), graph_edge_id.clone());
             if expected_legs
                 .insert(
                     key,
-                    (
-                        candidate_set.demand.quantity,
-                        candidate_set.demand.unit,
-                    ),
+                    (candidate_set.demand.quantity, candidate_set.demand.unit),
                 )
                 .is_some()
             {
@@ -267,13 +289,13 @@ pub fn validate_batch_physical_resource_plan(
         }
 
         let assignment = &binding.scheduled_assignment;
-        if assignment.capacity_units != demand_quantity
-            || assignment.capacity_unit != demand_unit
-        {
-            return Err(BatchPhysicalResourceAdmissionError::QuantityOrUnitMismatch {
-                demand_id: binding.demand_id.clone(),
-                graph_edge_id: binding.graph_edge_id.clone(),
-            });
+        if assignment.capacity_units != demand_quantity || assignment.capacity_unit != demand_unit {
+            return Err(
+                BatchPhysicalResourceAdmissionError::QuantityOrUnitMismatch {
+                    demand_id: binding.demand_id.clone(),
+                    graph_edge_id: binding.graph_edge_id.clone(),
+                },
+            );
         }
         schedule_assignments.push(assignment.clone());
 
@@ -327,9 +349,11 @@ pub fn validate_batch_physical_resource_plan(
 
     let period_capacity = if period_quota_ids.is_empty() {
         if !input.period_quotas.is_empty() {
-            return Err(BatchPhysicalResourceAdmissionError::UnreferencedPeriodQuota(
-                input.period_quotas[0].evidence.budget_id.clone(),
-            ));
+            return Err(
+                BatchPhysicalResourceAdmissionError::UnreferencedPeriodQuota(
+                    input.period_quotas[0].evidence.budget_id.clone(),
+                ),
+            );
         }
         if input.period_policy.is_some() {
             return Err(BatchPhysicalResourceAdmissionError::PeriodPolicyWithoutUses);
@@ -339,8 +363,7 @@ pub fn validate_batch_physical_resource_plan(
         let period_policy = input
             .period_policy
             .ok_or(BatchPhysicalResourceAdmissionError::PeriodPolicyRequired)?;
-        if period_policy.expected_time_profile_id
-            != input.schedule_policy.expected_time_profile_id
+        if period_policy.expected_time_profile_id != input.schedule_policy.expected_time_profile_id
         {
             return Err(BatchPhysicalResourceAdmissionError::PeriodTimeProfileMismatch);
         }
@@ -365,9 +388,9 @@ pub fn validate_batch_physical_resource_plan(
         for quota in input.period_quotas {
             let quota_id = &quota.evidence.budget_id;
             if !period_quota_ids.contains(quota_id) {
-                return Err(BatchPhysicalResourceAdmissionError::UnreferencedPeriodQuota(
-                    quota_id.clone(),
-                ));
+                return Err(
+                    BatchPhysicalResourceAdmissionError::UnreferencedPeriodQuota(quota_id.clone()),
+                );
             }
         }
 
@@ -375,29 +398,29 @@ pub fn validate_batch_physical_resource_plan(
             let Some(quota_id) = &binding.period_quota_id else {
                 continue;
             };
-            let quota = quotas_by_id
-                .get(quota_id.as_str())
-                .ok_or_else(|| BatchPhysicalResourceAdmissionError::UnknownPeriodQuota(
-                    quota_id.clone(),
-                ))?;
+            let quota = quotas_by_id.get(quota_id.as_str()).ok_or_else(|| {
+                BatchPhysicalResourceAdmissionError::UnknownPeriodQuota(quota_id.clone())
+            })?;
             let assignment = &binding.scheduled_assignment;
             if quota.evidence.resource_kind != assignment.resource_kind
                 || quota.evidence.resource_id != assignment.resource_id
                 || quota.evidence.capacity_unit != assignment.capacity_unit
                 || quota.evidence.time_profile_id != assignment.window.time_profile_id
             {
-                return Err(BatchPhysicalResourceAdmissionError::PeriodQuotaResourceMismatch(
-                    quota_id.clone(),
-                ));
+                return Err(
+                    BatchPhysicalResourceAdmissionError::PeriodQuotaResourceMismatch(
+                        quota_id.clone(),
+                    ),
+                );
             }
-            if quota.period_start_epoch_seconds
-                > assignment.window.planned_start_epoch_seconds
-                || assignment.window.planned_end_epoch_seconds
-                    > quota.period_end_epoch_seconds
+            if quota.period_start_epoch_seconds > assignment.window.planned_start_epoch_seconds
+                || assignment.window.planned_end_epoch_seconds > quota.period_end_epoch_seconds
             {
-                return Err(BatchPhysicalResourceAdmissionError::PeriodQuotaWindowNotCovered(
-                    quota_id.clone(),
-                ));
+                return Err(
+                    BatchPhysicalResourceAdmissionError::PeriodQuotaWindowNotCovered(
+                        quota_id.clone(),
+                    ),
+                );
             }
         }
 
@@ -413,8 +436,7 @@ pub fn validate_batch_physical_resource_plan(
     };
 
     binding_receipts.sort_by(|left, right| {
-        (&left.demand_id, &left.graph_edge_id)
-            .cmp(&(&right.demand_id, &right.graph_edge_id))
+        (&left.demand_id, &left.graph_edge_id).cmp(&(&right.demand_id, &right.graph_edge_id))
     });
 
     Ok(BatchPhysicalResourcePlanReportV1 {
@@ -492,7 +514,9 @@ mod tests {
                 completeness: CandidatePoolCompleteness::Unknown,
             },
         ];
-        let limits = BatchAllocationLimits { max_search_steps: 100 };
+        let limits = BatchAllocationLimits {
+            max_search_steps: 100,
+        };
         let report = select_shared_capacity_batch(
             &network,
             &candidates,
@@ -657,9 +681,7 @@ mod tests {
         let bindings = two_bindings((200, 300), (200, 300), 3, None);
         let evidence = vec![evidence("schedule-evidence", "physical-rail-section-7", 5)];
         assert_eq!(
-            validate_batch_physical_resource_plan(input(
-                &f, &bindings, &evidence, &[], None
-            )),
+            validate_batch_physical_resource_plan(input(&f, &bindings, &evidence, &[], None)),
             Err(BatchPhysicalResourceAdmissionError::ScheduledCapacity(
                 ScheduledCapacityPlanError::CapacityExceeded
             ))
@@ -671,10 +693,9 @@ mod tests {
         let f = fixture();
         let bindings = two_bindings((200, 300), (300, 400), 3, None);
         let evidence = vec![evidence("schedule-evidence", "physical-rail-section-7", 3)];
-        let report = validate_batch_physical_resource_plan(input(
-            &f, &bindings, &evidence, &[], None
-        ))
-        .unwrap();
+        let report =
+            validate_batch_physical_resource_plan(input(&f, &bindings, &evidence, &[], None))
+                .unwrap();
         assert_eq!(report.binding_receipts.len(), 2);
         assert_eq!(report.scheduled_capacity.resources.len(), 1);
         assert_eq!(
@@ -736,11 +757,17 @@ mod tests {
         let quotas = vec![quota("daily-rail-quota", "different-resource", 10)];
         assert_eq!(
             validate_batch_physical_resource_plan(input(
-                &f, &bindings, &schedule_evidence, &quotas, Some(&f.period_policy)
+                &f,
+                &bindings,
+                &schedule_evidence,
+                &quotas,
+                Some(&f.period_policy)
             )),
-            Err(BatchPhysicalResourceAdmissionError::PeriodQuotaResourceMismatch(
-                "daily-rail-quota".to_owned()
-            ))
+            Err(
+                BatchPhysicalResourceAdmissionError::PeriodQuotaResourceMismatch(
+                    "daily-rail-quota".to_owned()
+                )
+            )
         );
     }
 
@@ -754,11 +781,17 @@ mod tests {
         let quotas = vec![q];
         assert_eq!(
             validate_batch_physical_resource_plan(input(
-                &f, &bindings, &schedule_evidence, &quotas, Some(&f.period_policy)
+                &f,
+                &bindings,
+                &schedule_evidence,
+                &quotas,
+                Some(&f.period_policy)
             )),
-            Err(BatchPhysicalResourceAdmissionError::PeriodQuotaWindowNotCovered(
-                "daily-rail-quota".to_owned()
-            ))
+            Err(
+                BatchPhysicalResourceAdmissionError::PeriodQuotaWindowNotCovered(
+                    "daily-rail-quota".to_owned()
+                )
+            )
         );
     }
 
@@ -785,19 +818,23 @@ mod tests {
         let evidence = vec![evidence("schedule-evidence", "physical-rail-section-7", 10)];
         assert_eq!(
             validate_batch_physical_resource_plan(input(&f, &bindings, &evidence, &[], None)),
-            Err(BatchPhysicalResourceAdmissionError::QuantityOrUnitMismatch {
-                demand_id: "d1".to_owned(),
-                graph_edge_id: "edge-a".to_owned(),
-            })
+            Err(
+                BatchPhysicalResourceAdmissionError::QuantityOrUnitMismatch {
+                    demand_id: "d1".to_owned(),
+                    graph_edge_id: "edge-a".to_owned(),
+                }
+            )
         );
         bindings[0].scheduled_assignment.capacity_units = 3;
         bindings[0].scheduled_assignment.capacity_unit = QuantityUnit::Passengers;
         assert_eq!(
             validate_batch_physical_resource_plan(input(&f, &bindings, &evidence, &[], None)),
-            Err(BatchPhysicalResourceAdmissionError::QuantityOrUnitMismatch {
-                demand_id: "d1".to_owned(),
-                graph_edge_id: "edge-a".to_owned(),
-            })
+            Err(
+                BatchPhysicalResourceAdmissionError::QuantityOrUnitMismatch {
+                    demand_id: "d1".to_owned(),
+                    graph_edge_id: "edge-a".to_owned(),
+                }
+            )
         );
     }
 
@@ -815,9 +852,11 @@ mod tests {
                 &quotas,
                 None,
             )),
-            Err(BatchPhysicalResourceAdmissionError::UnreferencedPeriodQuota(
-                "unused-quota".to_owned()
-            ))
+            Err(
+                BatchPhysicalResourceAdmissionError::UnreferencedPeriodQuota(
+                    "unused-quota".to_owned()
+                )
+            )
         );
     }
 
@@ -825,17 +864,26 @@ mod tests {
     fn output_is_deterministic_under_binding_and_evidence_order_permutation() {
         let f = fixture();
         let mut bindings = two_bindings((200, 300), (300, 400), 3, Some("daily-rail-quota"));
-        let mut schedule_evidence = vec![evidence("schedule-evidence", "physical-rail-section-7", 10)];
+        let mut schedule_evidence =
+            vec![evidence("schedule-evidence", "physical-rail-section-7", 10)];
         let mut quotas = vec![quota("daily-rail-quota", "physical-rail-section-7", 10)];
         let expected = validate_batch_physical_resource_plan(input(
-            &f, &bindings, &schedule_evidence, &quotas, Some(&f.period_policy)
+            &f,
+            &bindings,
+            &schedule_evidence,
+            &quotas,
+            Some(&f.period_policy),
         ))
         .unwrap();
         bindings.reverse();
         schedule_evidence.reverse();
         quotas.reverse();
         let actual = validate_batch_physical_resource_plan(input(
-            &f, &bindings, &schedule_evidence, &quotas, Some(&f.period_policy)
+            &f,
+            &bindings,
+            &schedule_evidence,
+            &quotas,
+            Some(&f.period_policy),
         ))
         .unwrap();
         assert_eq!(actual, expected);
