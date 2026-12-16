@@ -83,6 +83,7 @@ pub enum MeshValidationError {
     IndexCountNotTriangleList,
     IndexOutOfBounds { index: u32, vertex_count: usize },
     NonFinitePosition { vertex: usize },
+    NonFiniteVertexAttribute { vertex: usize },
     RepeatedTriangleIndex { triangle: usize },
     DegenerateTriangle { triangle: usize },
     UnusedVertex { vertex: usize },
@@ -91,6 +92,7 @@ pub enum MeshValidationError {
     DisconnectedShell,
     InvalidDensity,
     ZeroOrNonFiniteVolume,
+    InvalidInertiaTensor,
     NonFiniteResult,
 }
 
@@ -108,6 +110,9 @@ impl Display for MeshValidationError {
             ),
             Self::NonFinitePosition { vertex } => {
                 write!(formatter, "vertex {vertex} has a non-finite position")
+            }
+            Self::NonFiniteVertexAttribute { vertex } => {
+                write!(formatter, "vertex {vertex} has a non-finite normal, UV, or material field")
             }
             Self::RepeatedTriangleIndex { triangle } => {
                 write!(formatter, "triangle {triangle} repeats a vertex index")
@@ -134,6 +139,9 @@ impl Display for MeshValidationError {
             Self::ZeroOrNonFiniteVolume => {
                 write!(formatter, "mesh has zero or non-finite signed volume")
             }
+            Self::InvalidInertiaTensor => {
+                write!(formatter, "central inertia tensor is not positive semidefinite within tolerance")
+            }
             Self::NonFiniteResult => {
                 write!(formatter, "mass-property integration produced a non-finite result")
             }
@@ -154,6 +162,19 @@ impl MultiPhysicsMeshletMesh {
     ) -> Result<Self, MeshValidationError> {
         let positions = positions_f64(&vertices);
         validate_triangle_mesh(&positions, &indices)?;
+        for (vertex_index, vertex) in vertices.iter().enumerate() {
+            let finite = vertex.normal.iter().all(|value| value.is_finite())
+                && vertex.uv.iter().all(|value| value.is_finite())
+                && vertex.mass_density.is_finite()
+                && vertex.elastic_modulus.is_finite()
+                && vertex.thermal_conductivity.is_finite()
+                && vertex.acoustic_impedance.is_finite();
+            if !finite {
+                return Err(MeshValidationError::NonFiniteVertexAttribute {
+                    vertex: vertex_index,
+                });
+            }
+        }
 
         let vertex_count =
             u32::try_from(vertices.len()).map_err(|_| MeshValidationError::IndexOutOfBounds {
@@ -255,7 +276,7 @@ pub fn integrate_closed_shell_uniform_density(
     // Symmetric second moment order: xx, yy, zz, xy, xz, yz.
     let mut second_moment = [CompensatedSum::default(); 6];
 
-    for (triangle_index, triangle) in indices.chunks_exact(3).enumerate() {
+    for triangle in indices.chunks_exact(3) {
         let a = subtract(positions_m[triangle[0] as usize], reference);
         let b = subtract(positions_m[triangle[1] as usize], reference);
         let c = subtract(positions_m[triangle[2] as usize], reference);
@@ -282,7 +303,6 @@ pub fn integrate_closed_shell_uniform_density(
         if !tetra_volume.is_finite() {
             return Err(MeshValidationError::NonFiniteResult);
         }
-        let _ = triangle_index;
     }
 
     let signed_volume = volume.value();
@@ -334,6 +354,9 @@ pub fn integrate_closed_shell_uniform_density(
             .all(|value| value.is_finite())
     {
         return Err(MeshValidationError::NonFiniteResult);
+    }
+    if !inertia_tensor_is_positive_semidefinite(&inertia_tensor_com_kg_m2) {
+        return Err(MeshValidationError::InvalidInertiaTensor);
     }
 
     Ok(MassProperties {
@@ -462,6 +485,43 @@ fn validate_closed_connected_shell(
         return Err(MeshValidationError::DisconnectedShell);
     }
     Ok(())
+}
+
+/// Check all principal minors of a symmetric 3x3 matrix within a
+/// scale-relative floating-point tolerance. For a symmetric matrix this is
+/// the positive-semidefinite criterion.
+fn inertia_tensor_is_positive_semidefinite(matrix: &[[f64; 3]; 3]) -> bool {
+    let scale = matrix
+        .iter()
+        .flatten()
+        .fold(0.0_f64, |maximum, value| maximum.max(value.abs()));
+    if !scale.is_finite() {
+        return false;
+    }
+    let scale = scale.max(f64::MIN_POSITIVE);
+    let tolerance_1 = scale * 1.0e-10;
+    let tolerance_2 = scale * scale * 1.0e-10;
+    let tolerance_3 = scale * scale * scale * 1.0e-10;
+
+    let a = matrix[0][0];
+    let d = matrix[1][1];
+    let f = matrix[2][2];
+    let b = matrix[0][1];
+    let c = matrix[0][2];
+    let e = matrix[1][2];
+
+    let principal_minors_2 = [a * d - b * b, a * f - c * c, d * f - e * e];
+    let determinant = a * (d * f - e * e)
+        - b * (b * f - c * e)
+        + c * (b * e - c * d);
+
+    a >= -tolerance_1
+        && d >= -tolerance_1
+        && f >= -tolerance_1
+        && principal_minors_2
+            .iter()
+            .all(|minor| *minor >= -tolerance_2)
+        && determinant >= -tolerance_3
 }
 
 #[derive(Clone, Copy, Debug, Default)]
