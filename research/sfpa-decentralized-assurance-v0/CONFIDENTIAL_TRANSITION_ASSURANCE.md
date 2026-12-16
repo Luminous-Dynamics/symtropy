@@ -283,8 +283,12 @@ Holochain remains asynchronous: publish FAS-certified receipt and provenance ref
 A dependency-free Rust model has been authored in [`confidentiality-model/`](confidentiality-model/).
 It compares declared plaintext, abstract secret-share, commitment, declared-ZK
 proof, ciphertext, public-projection and attestation knowledge assignments. It
-computes direct plaintext exposure and inclusion-minimal validator compromise
-sets under the fixture's declared share-reconstruction threshold.
+computes direct plaintext exposure and inclusion-minimal validator-identity
+and declared control-domain compromise sets under the fixture's share
+reconstruction threshold. It demonstrates that a 2-of-4 share threshold is
+only a two-validator threshold when the validator control domains are actually
+independent; a single declared operator controlling two share-holding validators
+can reconstruct the secret alone.
 
 The 4-validator fixture demonstrates the intended distinction between plaintext
 replication (one validator compromise exposes the witness), a declared 2-of-4
@@ -294,7 +298,7 @@ under the profile's stated zero-knowledge assumption), and a TEE profile (the
 enclave remains the plaintext trust boundary). The player retains their own
 plaintext in the MPC fixture.
 
-**13 tests are authored but have not been compiled or executed** in the current
+**18 tests are authored but have not been compiled or executed** in the current
 environment; see the crate README. These results are architecture-model outputs,
 not cryptographic security results. The model does not verify that an MPC
 protocol is actively secure, a ZK proof is sound/zero-knowledge, a commitment is
