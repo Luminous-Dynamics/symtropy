@@ -8904,6 +8904,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "symtropy-assetc"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "symtropy-basin"
 version = "0.1.0"
 dependencies = [
