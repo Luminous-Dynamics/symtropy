@@ -185,6 +185,34 @@ ZheroTag is a public proof-of-concept for a two-player hidden-information grid g
 
 It is useful for auditing a concrete small-game MPC/ZK implementation and for reusing the same style of visibility predicate in an independently authored fixture. It is not evidence of low-latency production MMO/FPS operation, multi-validator BFT safety, or production-grade malicious security. The public repository declares GPL-3.0; do not copy or port code into Symtropy without an explicit license-compatibility decision.
 
+### MIT *Secrets and Spies*: direct hidden-location MPC comparator (2025)
+
+Nwabueze, Prasanna and Tang, [*Secrets and Spies: Secure Multiparty Computation for Two Spies*](https://65610.csail.mit.edu/2025/reports/spies.pdf), is a particularly close comparator because it implements location privacy for a turn-based graph game rather than an abstract MPC microbenchmark.
+
+The report provides useful protocol patterns:
+- secret-share each player's location as a one-hot vector;
+- prove a proposed move is valid by jointly computing (\langle x_v,A(G)x_u\rangle) without revealing either location;
+- support private, semi-public and public disclosure modes;
+- use a recipient-only location-match result for private sharing;
+- use Pedersen commitments to contribute to a shared randomness seed;
+- include a probabilistic one-hotness check to limit malformed multi-hot location shares.
+
+**Security-model caveat:** the abstract states semi-honest security for (t<N/2) and malicious security for (t<N/3). The detailed implementation section assumes synchronous private/authenticated point-to-point channels, timely communication and well-formed messages; it explicitly says the location-sharing privacy section's security model only considers honest-but-curious parties, with a separate one-hotness-check extension against malformed shares. It therefore should not be treated as a complete asynchronous Byzantine FAS protocol or evidence of resilience to arbitrary message delay, selective abort and network partition.
+
+**Implementation-maturity caveat:** the authors describe their Go network prototype as closer to a proof of concept than production-ready. The reported prototype used plaintext RPC protected with a lightweight sign-then-encrypt layer rather than TLS, and the authors note non-constant-time `math/big` operations. The report does not publish a matched p50/p95/p99 transition-latency or resource benchmark for our game-action workload. Do not invent a throughput comparison.
+
+**What FAS should take from it:** one-hot secret sharing is a clear way to represent discrete hidden locations; MPC can verify move legality and perform recipient-limited predicates; Pedersen commitments offer a principled hiding/binding model for low-entropy intent fields when the group setup is sound. The FAS-CONF fixture is intentionally smaller: one hidden entity and one reveal/scan action with a fixed integer predicate. It should first reproduce the mathematical and leakage properties, then compare a BGW-style active-secure implementation under a declared (n=4,t=1) committee and authenticated transport.
+
+**FAS extensions beyond this report:**
+1. tie every private input to an authenticated player intent and authority epoch;
+2. enforce one-hotness and range validity on every private location/coordinate input, not only a selected share vector;
+3. bind the move/scan to prior and resulting state commitments and a quorum-certified transition;
+4. prevent query-composition leakage across turns and committee handovers with a policy-scoped query budget and posterior-information benchmark;
+5. explicitly handle abort, malformed messages, out-of-order/duplicate input, recovery and partition assumptions;
+6. benchmark authenticated active security, preprocessing and online costs separately under real network conditions.
+
+The report is a direct algorithmic comparator, not a competing production system or a current performance SOTA claim.
+
 ### Cross-framework MPC benchmarking methodology (2026)
 
 Harth-Kitzerow et al., [*Benchmarking Secure Multiparty Computation Frameworks for Real-World Workloads in Diverse Network Settings*](https://doi.org/10.1016/j.jisa.2026.104571), *Journal of Information Security and Applications* 102 (November 2026), is a current methodology comparator. The authors analyze 65 MPC applications, derive six reference use cases covering over 70% of their collected cases, and implement them across HPMPC, MPyC, MP-SPDZ and MOTION. Their open-source harness sweeps security settings and network conditions including bandwidth constraints, latency, packet loss and input sizes.
