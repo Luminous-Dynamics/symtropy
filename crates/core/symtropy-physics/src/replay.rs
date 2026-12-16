@@ -156,8 +156,7 @@ impl<const D: usize> BodySnapshot<D> {
         let ang = body.angular_velocity.to_matrix();
         let angular_velocity =
             std::array::from_fn(|r| std::array::from_fn(|c| ang[(r, c)].to_bits()));
-        let force_accumulator =
-            std::array::from_fn(|i| body.force_accumulator[i].to_bits());
+        let force_accumulator = std::array::from_fn(|i| body.force_accumulator[i].to_bits());
         let torque_matrix = body.torque_accumulator.to_matrix();
         let torque_accumulator =
             std::array::from_fn(|r| std::array::from_fn(|c| torque_matrix[(r, c)].to_bits()));
