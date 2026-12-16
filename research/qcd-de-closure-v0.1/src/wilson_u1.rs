@@ -122,6 +122,7 @@ pub struct WilsonU1FiniteLattice {
     plaquettes: usize,
     max_fourier_mode: usize,
     simpson_intervals: usize,
+    base_integral: f64,
     positive_modes: Vec<PlaquetteCoefficient>,
 }
 
@@ -178,6 +179,7 @@ impl WilsonU1FiniteLattice {
             plaquettes,
             max_fourier_mode,
             simpson_intervals,
+            base_integral: base,
             positive_modes,
         })
     }
@@ -211,7 +213,7 @@ impl WilsonU1FiniteLattice {
             let nu = mode as f64 + alpha;
             let coefficient =
                 integrate_mode(self.beta, nu, self.simpson_intervals)?;
-            let ratio = coefficient.ratio / self.positive_modes[0].ratio;
+            let ratio = coefficient.ratio / self.base_integral;
             partition += ratio.powi(exponent);
         }
 
@@ -285,6 +287,21 @@ mod tests {
 
     fn model(beta: f64, plaquettes: usize) -> WilsonU1FiniteLattice {
         WilsonU1FiniteLattice::new(beta, plaquettes, 28, 4096).unwrap()
+    }
+
+    #[test]
+    fn theta_zero_partition_is_normalized_to_the_plaquette_reference() {
+        let model = model(2.5, 16);
+        let theta_zero = model.partition_ratio(0.0).unwrap();
+        let expected = 1.0
+            + 2.0
+                * model
+                    .positive_modes
+                    .iter()
+                    .skip(1)
+                    .map(|coefficient| coefficient.ratio.powi(16))
+                    .sum::<f64>();
+        assert!((theta_zero - expected).abs() < 1.0e-12);
     }
 
     #[test]
