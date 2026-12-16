@@ -2,14 +2,21 @@
 
 - [Mobile Lifecycle Assurance Programme](./ops/MOBILE_LIFECYCLE_ASSURANCE_PROGRAM_V0_1.md)
 - [Mobile serviceability attempt schema](./ops/MOBILE_SERVICEABILITY_ATTEMPT_SCHEMA_V0_1.json)
+- [Mobile repair obligation matrix schema](./ops/MOBILE_REPAIR_OBLIGATION_MATRIX_SCHEMA_V0_1.json)
+- [Synthetic repair obligation matrix fixture](./ops/MOBILE_REPAIR_OBLIGATION_MATRIX_SYNTHETIC_FIXTURE_V0_1.json)
 - [Mobile component support graph schema](./ops/MOBILE_COMPONENT_SUPPORT_GRAPH_SCHEMA_V0_1.json)
+- [Competitor source snapshot schema](./ops/MOBILE_COMPETITOR_SOURCE_SNAPSHOT_SCHEMA_V0_1.json)
+- [Dated FP5/FP6 EPREL reference snapshots](./ops/MOBILE_EPReL_REFERENCE_SNAPSHOTS_V0_1.json)
+- [EPREL source correction and baseline note](./ops/MOBILE_EPReL_SOURCE_CORRECTION_NOTE_V0_1.md)
 - [Mobile lifecycle adversarial fixtures](./ops/MOBILE_LIFECYCLE_ADVERSARIAL_FIXTURES_V0_1.json)
 - [Mobile lifecycle benchmark definitions](./ops/MOBILE_LIFECYCLE_BENCHMARKS_V0_1.csv)
+- [Rust reference evaluator](../research/mobile-lifecycle-assurance/README.md)
 - [MOBILE-LIFECYCLE-001 tracking issue](https://github.com/Luminous-Dynamics/symtropy/issues/8086)
 
-This is a smartphone-specific research and benchmark profile. It composes the existing SOC-DSE compute/thermal work and Mycelix identity/provenance owners; it does not create a second optimizer, identity registry, evidence ledger or firmware-signing framework. All thresholds are research targets until matched physical and independent evidence exists.
+This smartphone-specific research profile composes the existing SOC-DSE compute/thermal study and Mycelix identity/provenance owners. It does not create a second optimizer, identity registry, evidence ledger or firmware-signing framework. All thresholds are research targets until matched physical and independent evidence exists.
 
 ---
+
 
 ## v2.6 Firstlight First 40 Hours Playable Realization
 
