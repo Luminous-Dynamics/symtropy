@@ -2,7 +2,7 @@
 
 This isolated Rust crate implements the first cryptographic boundary for FAS-002:
 - domain-separated SHA-256 transition digests over the canonical 17-field FAS envelope;
-- deterministic COSE protected-header byte strings for the FAS v1 content type, EdDSA algorithm and validator/key-version identifier;
+- deterministic constrained COSE_Sign container encoding/parsing with exact body/signer protected headers, attached digest payload and empty unprotected maps;
 - RFC 9052 `Signature` `Sig_structure` construction;
 - Ed25519 signing and strict verification;
 - validator-manifest binding to network, shard, epoch, activation height and validator-set digest;
@@ -11,7 +11,7 @@ This isolated Rust crate implements the first cryptographic boundary for FAS-002
 ## Explicit status
 
 **Research profile; not production-approved.** This crate does not:
-- serialize or parse a full `COSE_Sign` object;
+- implement a general-purpose COSE parser or all COSE profiles;
 - authorize the validator-manifest trust anchor or verify manifest governance signatures;
 - implement key generation, persistence, HSM integration, revocation or key rotation workflow;
 - implement a BFT consensus protocol, epoch handover, evidence storage or Holochain zome;
