@@ -458,19 +458,24 @@ impl<const D: usize> ConsciousnessField<D> {
 
     /// Finalize this tick's energy balance. Returns the balance report.
     pub fn tick_thermodynamics(&mut self) -> crate::thermodynamics::TickBalance {
-        self.drain_sanctuary_absorption();
-
         // Compatibility EnergyBudget methods latch rejected inputs. Transfer
-        // that status to the ledger before clearing each per-entity latch.
+        // that status to the ledger before any further tick-level mutation.
         let invalid_energy_input = self
             .entities
             .values()
             .any(|entity| !entity.energy.inputs_valid());
-        for entity in self.entities.values_mut() {
-            entity.energy.clear_input_status();
-        }
         if invalid_energy_input {
             self.ledger.mark_invalid_input();
+        }
+
+        // Do not drain queued transfers into a tick whose prior evidence is
+        // already invalid; preserve the queue for the next reconciled tick.
+        if self.ledger.inputs_valid() {
+            self.drain_sanctuary_absorption();
+        }
+
+        for entity in self.entities.values_mut() {
+            entity.energy.clear_input_status();
         }
 
         self.ledger.tick_balance()
@@ -604,6 +609,10 @@ impl<const D: usize> ConsciousnessField<D> {
         for (handle, pos) in positions {
             let effect = leakage.total_effect_at(pos);
             if let Some(entity) = self.entities.get_mut(handle) {
+                if !effect.is_finite() {
+                    entity.energy.mark_invalid_input();
+                    continue;
+                }
                 if effect > 0.0 {
                     match entity.energy.try_regenerate(effect) {
                         Ok(accepted) => self.ledger.record_dissipation(-accepted),
