@@ -713,10 +713,6 @@ impl AdmissionGate {
             }
         };
 
-        // Record the observed monotonic clock high-water mark before taking
-        // a mutable borrow of the lease entry. This is updated for every
-        // observed proposal, including denied/unknown proposals, so a later
-        // call cannot move the process clock backwards after an invalid input.
         // Borrow the two state fields separately so the monotonic clock
         // high-water mark can be checked/updated before the lease map is
         // mutably borrowed. The mark advances for every proposal observed
@@ -1595,6 +1591,44 @@ mod tests {
         );
         assert_eq!(result.status(), AdmissionStatus::UnknownReconcile);
         assert_eq!(result.reason(), AdmissionReason::MonotonicClockRollback);
+    }
+
+    #[test]
+    fn verifier_cannot_extend_signed_lease_or_offline_duration() {
+        struct ExtendedTimeMapping {
+            expires_at_monotonic_ns: u64,
+            offline_budget_deadline_monotonic_ns: u64,
+        }
+        impl MissionLeaseVerifier for ExtendedTimeMapping {
+            fn verify_lease(&self, lease: &MissionLease) -> LeaseVerification {
+                LeaseVerification::Verified {
+                    receipt_digest: "receipt".to_owned(),
+                    policy_digest: lease.policy_digest.clone(),
+                    verified_at_monotonic_ns: 100_000_000,
+                    expires_at_monotonic_ns: self.expires_at_monotonic_ns,
+                    offline_budget_deadline_monotonic_ns: self.offline_budget_deadline_monotonic_ns,
+                    clock_uncertainty_at_verification_ns: 100_000,
+                }
+            }
+        }
+
+        // Signed lease lifetime is 60 seconds; signed offline budget is 30 seconds.
+        for verifier in [
+            ExtendedTimeMapping {
+                expires_at_monotonic_ns: 70_100_000_000,
+                offline_budget_deadline_monotonic_ns: 8_000_000_000,
+            },
+            ExtendedTimeMapping {
+                expires_at_monotonic_ns: 10_000_000_000,
+                offline_budget_deadline_monotonic_ns: 30_100_000_000,
+            },
+        ] {
+            let gate = AdmissionGate::new(profile());
+            assert_eq!(
+                gate.install_lease(lease(), &verifier),
+                Err(LeaseInstallError::InvalidLocalTimeNormalization)
+            );
+        }
     }
 
     #[test]
