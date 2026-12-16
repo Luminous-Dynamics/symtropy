@@ -17,7 +17,7 @@ A result is valid only for the represented solid, its coordinate frame, its unit
 - each index within the vertex array;
 - no triangle with repeated indices;
 - no zero-area triangle within the declared tolerance;
-- welded/index-connected topology;
+- welded/index-connected topology; vertices duplicated only for UV seams or normal discontinuities must be resolved into a dedicated physical-solid representation before this integrator is called; no implicit welding is performed;
 - one connected closed shell;
 - every undirected edge used by exactly two faces, with opposing directed orientation;
 - each vertex has one connected cyclic face-link (rejecting a pinched vertex with disconnected face fans);
