@@ -505,6 +505,16 @@ mod tests {
     }
 
     #[test]
+    fn snapshot_hash_rejects_duplicate_body_handles() {
+        let mut snapshot = sample_snapshot();
+        snapshot.bodies[1].handle = snapshot.bodies[0].handle;
+        assert!(matches!(
+            world_snapshot_sha256(&snapshot),
+            Err(RunManifestError::DuplicateSnapshotBody(2))
+        ));
+    }
+
+    #[test]
     fn valid_manifest_has_a_stable_digest() {
         let value = manifest();
         assert!(value.verify().is_ok());
