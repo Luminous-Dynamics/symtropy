@@ -2479,8 +2479,9 @@ mod tests {
             EdgeMetrics::default(),
         ));
 
-        let routes =
-            pareto_routes(&network, &passenger_demand(1), SearchLimits::default()).unwrap();
+        let mut demand = passenger_demand(1);
+        demand.destination = "C".to_owned();
+        let routes = pareto_routes(&network, &demand, SearchLimits::default()).unwrap();
         assert_eq!(routes.len(), 1);
         assert_eq!(routes[0].edge_ids, vec!["z-direct".to_owned()]);
     }
