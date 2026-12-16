@@ -82,6 +82,36 @@ At a configurable checkpoint or match settlement boundary, publish:
 
 Holochain integrity validation can check schema, signatures, credential references, epoch consistency and the internal structure of the receipt. It cannot infer that the event happened merely because the receipt is present.
 
+### C1. Deterministic certificate dependency closure
+
+A checkpoint receipt must not rely on a mutable URL or an external object store as the only place where its FAS certificate can be found. The integrity zome needs a deterministic dependency graph that every DHT validator can independently resolve.
+
+The first profile should define the following immutable records:
+
+- `MatchCheckpointReceipt`: the signed/checkpoint tuple, `certificate_entry_hash` (a Holochain `EntryHash`), the FAS canonical-certificate digest, schema version, DNA/profile version, and any required artifact references.
+- `FasCommitCertificate`: canonical certificate bytes or a typed representation that can be re-encoded under one versioned canonical encoding; it contains the exact tuple, unique signer identities, signature algorithm/key identifiers, and signature bytes.
+- `ValidatorSetManifest`: validator identities, key material or verifiable credential references, fault bound/quorum rule, authority epoch, validity interval, and a content-derived manifest digest.
+- `RulesetExecutionManifest`: ruleset digest, execution-profile digest, serialization version, and protocol parameters needed to identify the transition being certified.
+- `MembershipSnapshot`: issuer, credential subject, scope, key binding, authority/policy epoch and validity interval. This is a historical, signed snapshot for the relevant epoch, not an unqualified query for current membership.
+
+The integrity `validate` callback should:
+
+1. Parse the receipt and reject unknown schema, protocol, hash, signature or canonical-encoding versions.
+2. Resolve the certificate and any validator-set / ruleset dependencies by deterministic DHT addresses (for example, `must_get_entry`). Do not use HTTP, IPFS gateways, mutable link collections or time-dependent external lookups inside validation.
+3. Recompute the FAS certificate digest from the exact canonical bytes and compare it with the receipt field. Keep this digest distinct from the Holochain `EntryHash`: Holochain's entry address is its own content-addressing scheme; the FAS digest is the protocol's separately specified cryptographic commitment.
+4. Reconstruct the domain-separated FAS signing message from the exact protocol version, match, shard, epoch, tick interval, prior root, input-batch digest, result root, ruleset digest, execution-profile digest and validator-set digest. The receipt fields and certificate fields must match byte-for-byte after canonical encoding.
+5. Verify each signature against the key bound to the referenced validator-set snapshot, reject duplicate signers and unknown/expired-for-this-epoch keys, and enforce the quorum rule recorded in that manifest. Do not infer operator independence from distinct public keys.
+6. Check epoch and prior-root continuity using immutable, addressable authority/checkpoint dependencies. Any revocation or membership change that affects a future epoch must be represented by a new signed snapshot/epoch transition, not by a mutable `latest` lookup.
+7. Return invalid for malformed, mismatched, unauthorized or cryptographically invalid data. Return indeterminate when a required DHT dependency is not yet available; missing replication is not evidence that the receipt is invalid or that the match never occurred.
+
+Holochain's documented validation host-function set permits deterministic DHT retrieval (`must_get_action`, `must_get_entry`, `must_get_valid_record`, and `must_get_agent_activity`) and Ed25519 cryptographic functions inside `validate`. Confirm the exact API under the pinned HDI/HDK before implementation. This permits an integrity-zome verifier for an Ed25519 FAS profile, subject to compatibility and negative-control tests; it is not a reason to assume every signature scheme or verifier will work in WASM.
+
+The receipt and certificate must remain small enough for the DHT entry-size limit. Store large replay/video artifacts outside the DNA, with content digests, retrieval metadata, encryption/access controls and retention policy. The integrity zome can verify an addressable certificate and its signatures; it cannot guarantee that an external artifact remains available, decrypt a private artifact for every reviewer, or prove that a signed simulation was physically truthful.
+
+**Important validation semantics:** Holochain requires validation outcomes to be deterministic. A missing dependency produces an indeterminate result and is retried when it becomes available. Therefore receipt publication, certificate publication and dependency availability must be observable as separate lifecycle states. A timeout in an application UI must not be converted into either a pass or a permanent invalidity verdict.
+
+The first vertical slice should use a deliberately shallow dependency graph (receipt → certificate + validator-set manifest + ruleset/execution manifest). Bound dependency count, bytes, signature count and validation work. Add inductive validation or a separately justified proof/manifest scheme only if real workloads show that a larger dependency tree is needed.
+
 ### D. Disputes and appeals
 - Signed dispute statement and evidence references.
 - Independent witness declarations with source/dependency provenance.
@@ -150,10 +180,26 @@ The current `docs/architecture/SWARM_CAPABILITIES.md` calls its Holochain Cortex
 Do not treat the aspirational Iroh + Holochain architecture diagram in Symthaea as an operational Holochain connection.
 
 ### Holochain version posture
-As checked on 2026-12-16, the official Holochain releases page lists 0.7.2 as the latest stable release and 0.8.0-dev.19 as the current development pre-release. Mycelix's current README says 0.6.0. Do not silently change Mycelix's pin or mix HDK/HDI/conductor versions.
 
-First make a versioned compatibility matrix and run the same multi-agent validation tests against the pinned Mycelix version and a 0.7.2 candidate. Avoid adopting a 0.8 development build for a security-critical integration without a specific reason and qualification.
+As checked on 2026-12-16, Holochain 0.7.2 is the current recommended stable release; the 0.8.0 development series is pre-release and should not be the first security-sensitive qualification target. Use the official [0.7 compatibility table](https://developer.holochain.org/resources/compatibility/holochain-0.7/) as the source of truth for compatible tooling.
 
+**Repository pin discrepancy found during review:** Mycelix's top-level README still says conductor/HDK 0.6.0 and HDI 0.7.0, and the older 0TML conductor guide still says 0.6.0. However, the current `mycelix-workspace/Cargo.toml` at repository revision `85e00d2a225169e878032b14357f43b723dd4657` pins the workspace family to:
+- `holochain = 0.6.1`, `hdk = 0.6.1`, `hdi = 0.7.1`;
+- `holochain_client = 0.8.1`, `holochain_types = 0.6.1`, `holochain_serialized_bytes = 0.0.57`;
+- `kitsune2 = 0.4.1`, `lair_keystore = 0.6.3`.
+
+This makes **0.6.1, not 0.6.0, the workspace dependency baseline to reproduce first**. The documentation/config discrepancy should be resolved from the actual locked build and Nix environment; do not infer the installed conductor version from a README line. The workspace lockfile, flake lock and built conductor binary should be captured together as one reproducible profile.
+
+For the 0.7.2 candidate, the official compatibility table lists `holochain/hc/hcterm 0.7.2`, `hdk 0.7.2`, `hdi 0.8.2`, `Kitsune2 bootstrap 0.5.4`, `Lair 0.9.0`, JavaScript client 0.21.2 and Rust client 0.9.2. Pin the exact complete matrix; do not upgrade only the conductor or copy the old `holochain_client` version into the new profile.
+
+The 0.6 → 0.7 upgrade is a real migration boundary, not a patch-level swap: the Action model changes and affect integrity callbacks, tx5/WebRTC are removed in favor of Iroh over QUIC, DNA hashes change, database names change, and the official guide states there is no data-migration path. Integrity-zome dependency changes also change the DNA hash and therefore create a separate DNA/DHT network. Test 0.7.2 in a separate test DNA/network and specify cross-DNA evidence export/import before selecting it. Do not present this as an in-place migration.
+
+The qualification matrix therefore starts with:
+1. **Baseline A — actual current Mycelix workspace lock:** Holochain/HDK 0.6.1 + HDI 0.7.1 and the exact dependent crates/toolchain from the workspace lock.
+2. **Candidate B — coherent 0.7.2 stack:** conductor/HDK 0.7.2 + HDI 0.8.2 and the matching clients, keystore, bootstrap server and toolchain from the official table.
+3. **Development lane — 0.8.0-dev:** excluded from acceptance unless a specific capability requires it and it receives its own explicit qualification.
+
+Do not silently change Mycelix's pinned hApps while the FAS-HC vertical slice is being developed.
 ## 9. Integration benchmark
 
 Create `FAS-HC-01` as a separate test profile:
@@ -207,6 +253,10 @@ Do not use inherited headline TPS or sub-millisecond cache numbers as acceptance
 - [Holochain: How it works](https://www.holochain.org/how-does-it-work/)
 - [Holochain DHT](https://developer.holochain.org/concepts/4_dht/)
 - [Holochain validation](https://developer.holochain.org/build/validation/)
+- [Holochain validation host functions and deterministic dependencies](https://developer.holochain.org/build/validation/)
+- [Holochain cryptography functions](https://developer.holochain.org/build/cryptography-functions/)
+- [Holochain 0.7 compatibility table](https://developer.holochain.org/resources/compatibility/holochain-0.7/)
+- [Holochain 0.6 → 0.7 upgrade guide](https://developer.holochain.org/resources/upgrade/upgrade-holochain-0.7/)
 - [Holochain DHT operations](https://developer.holochain.org/build/dht-operations/)
 - [Holochain countersigning](https://developer.holochain.org/concepts///10_countersigning/)
 - [Holochain releases](https://github.com/holochain/holochain/releases)
