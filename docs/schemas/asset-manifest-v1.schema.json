@@ -70,7 +70,8 @@
         "license_id",
         "evidence_digest_blake3",
         "redistribution_allowed",
-        "modification_allowed"
+        "modification_allowed",
+        "commercial_use_allowed"
       ],
       "properties": {
         "status": {
@@ -106,6 +107,9 @@
             "string",
             "null"
           ]
+        },
+        "commercial_use_allowed": {
+          "type": "boolean"
         }
       }
     },
