@@ -909,7 +909,7 @@ mod tests {
     }
 
     #[test]
-    fn 32_bit_indices_preserve_vertices_above_u8_range() {
+    fn u32_indices_preserve_vertices_above_u8_range() {
         let vertices: Vec<MultiPhysicsVertex> = (0..300)
             .map(|index| {
                 let triangle = (index / 3) as f32 * 2.0;
