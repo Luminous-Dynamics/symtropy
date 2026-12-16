@@ -136,7 +136,7 @@ struct EvaluationTask {
     evaluator_outcome: bool,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 struct Prediction {
     probability_true: f64,
     abstained: bool,
@@ -813,7 +813,7 @@ fn summarize(values: &[Metrics]) -> Summary {
     let brier_values: Vec<f64> = values.iter().map(|value| value.overall_brier).collect();
     let log_values: Vec<f64> = values.iter().map(|value| value.overall_log_loss).collect();
     let coverage_values: Vec<f64> = values.iter().map(|value| value.coverage).collect();
-    let brier_by_family: [f64; 5] = std::array::from_fn(|index| {
+    let brier_by_family: [f64; 6] = std::array::from_fn(|index| {
         values
             .iter()
             .map(|value| value.family_brier[index])
@@ -950,7 +950,7 @@ fn main() {
         };
 
         println!(
-            "{},{},{},{:.3},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{}",
+            "{},{},{},{:.3},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{}",
             policy,
             DEFAULT_SEEDS,
             MEMORY_BUDGET_BYTES,
@@ -993,6 +993,51 @@ mod tests {
             assert_eq!(left.value, right.value);
             assert_eq!(left.version, right.version);
         }
+    }
+
+    #[test]
+    fn replayed_copy_does_not_increase_distinct_evidence_count() {
+        let memories = build_memories(21);
+        let retained: Vec<_> = memories
+            .iter()
+            .filter(|item| item.id == 0 || item.id == 10)
+            .cloned()
+            .collect();
+        let prediction = predict(Query::Direct { key: 1 }, &retained);
+        assert!(!prediction.abstained);
+        assert_eq!(prediction.evidence_ids, vec![1_001]);
+        assert_eq!(prediction.evidence_ids.len(), 1);
+    }
+
+    #[test]
+    fn corrupt_evidence_is_not_used_as_a_source() {
+        let memories = build_memories(23);
+        let corrupt_only: Vec<_> = memories
+            .iter()
+            .filter(|item| item.provenance == ProvenanceStatus::Corrupt)
+            .cloned()
+            .collect();
+        assert_eq!(corrupt_only.len(), 1);
+        assert_eq!(latest_value(10, &corrupt_only), None);
+        let prediction = predict(
+            Query::CorruptedEvidence { key: 10 },
+            &corrupt_only,
+        );
+        assert!(prediction.abstained);
+        assert!(prediction.evidence_ids.is_empty());
+    }
+
+    #[test]
+    fn conflicting_latest_records_force_abstention() {
+        let memories = build_memories(25);
+        let original = memories.iter().find(|item| item.id == 0).unwrap().clone();
+        let mut conflict = original.clone();
+        conflict.id = 42;
+        conflict.value = !original.value;
+        conflict.evidence_id = 9_999;
+        let contradictory = vec![original, conflict];
+        assert_eq!(latest_record_summary(1, &contradictory), None);
+        assert!(predict(Query::Direct { key: 1 }, &contradictory).abstained);
     }
 
     #[test]
