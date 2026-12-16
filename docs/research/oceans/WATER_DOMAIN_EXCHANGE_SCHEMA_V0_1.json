@@ -328,7 +328,10 @@
                 "type": "number",
                 "minimum": 0
               }
-            }
+            },
+            "required": [
+              "integrated_mass_kg"
+            ]
           },
           "then": {
             "required": [
@@ -803,6 +806,34 @@
             "properties": {
               "source_references": {
                 "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "uncertainty": {
+            "properties": {
+              "correlation_state": {
+                "const": "known_correlated"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "uncertainty": {
+            "required": [
+              "covariance_reference"
+            ],
+            "properties": {
+              "covariance_reference": {
+                "type": "string",
+                "minLength": 1
               }
             }
           }
