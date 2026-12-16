@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/main/docs/research/PHYSICAL_MODEL_STATE_ENVELOPE_V0_1.schema.json",
   "title": "Space Physical Model State Envelope v0.1",
-  "description": "A provenance-bound record of an actually executed physical model run. It does not certify physical truth, calibration, completeness, or operational fitness.",
+  "description": "A provenance-bound record of an actually executed physical model run. Source identity may be an open Git commit or a vendor release; the exact executable artifact remains digest-bound in either case. It does not certify physical truth, calibration, completeness, or operational fitness.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -41,8 +41,8 @@
         "family",
         "name",
         "version",
-        "source_commit",
-        "build_digest",
+        "source_provenance",
+        "artifact_digest",
         "configuration_digest"
       ],
       "properties": {
@@ -65,18 +65,75 @@
           "type": "string",
           "minLength": 1
         },
-        "source_commit": {
-          "$ref": "#/$defs/sha1"
-        },
-        "build_digest": {
-          "$ref": "#/$defs/sha256"
-        },
         "configuration_digest": {
           "$ref": "#/$defs/sha256"
         },
         "model_documentation_url": {
           "type": "string",
           "format": "uri"
+        },
+        "source_provenance": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "repository_url",
+                "commit_sha"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "git_commit"
+                },
+                "repository_url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "commit_sha": {
+                  "$ref": "#/$defs/sha1"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "publisher",
+                "release_identifier",
+                "source_availability"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "vendor_release"
+                },
+                "publisher": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "release_identifier": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "source_availability": {
+                  "enum": [
+                    "public",
+                    "restricted",
+                    "closed",
+                    "unknown"
+                  ]
+                },
+                "release_url": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
+          ]
+        },
+        "artifact_digest": {
+          "$ref": "#/$defs/sha256"
         }
       }
     },
