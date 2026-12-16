@@ -225,21 +225,21 @@ Use the dedicated [HOLOCHAIN_FIT.md](HOLOCHAIN_FIT.md) plan. The DHT profile is 
 
 ## 14. Executable model status
 
-Four standalone research harnesses have been authored under this programme:
-[`committee-model/`](committee-model/) for the FAS-003 4-validator / 1-fault
-committee slice, [`visibility-model/`](visibility-model/) for FAS-005
-recipient projections, [`control-domain-model/`](control-domain-model/) for
-FAS-DEC-01 common-mode compromise/outage cut sets, and
-[`confidentiality-model/`](confidentiality-model/) for FAS-CONF-01 declared
-plaintext/share/proof/TEE knowledge boundaries, validator-identity compromise
-sets and control-domain-correlated share reconstruction. All four are
-dependency-free, independently isolated Cargo workspaces with source and unit
-tests.
+Five standalone research harnesses have been authored under this programme:
+[`committee-model/`](committee-model/) for the FAS-003 committee slice,
+[`visibility-model/`](visibility-model/) for FAS-005 recipient projections,
+[`control-domain-model/`](control-domain-model/) for FAS-DEC-01 control-domain
+cut sets, [`confidentiality-model/`](confidentiality-model/) for FAS-CONF-01
+plaintext/share/proof/TEE exposure and control-domain reconstruction, and
+[`certificate-envelope-model/`](certificate-envelope-model/) for FAS-002
+restricted deterministic-CBOR transition encoding and strict decoding. All
+five are dependency-free, independently isolated Cargo workspaces with source
+and unit tests.
 
 They have **not** been compiled or executed in the current authoring environment
 because `cargo`, `rustc`, and `rustfmt` are unavailable. Their test fixtures
 are not passing evidence and must not be reported as such. Qualification requires
-`cargo test --offline` and `cargo fmt -- --check` inside all four crates,
+`cargo test --offline` and `cargo fmt -- --check` inside all five crates,
 followed by independent review and the later multi-process and live-network
 acceptance stages.
 
