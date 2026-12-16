@@ -771,13 +771,13 @@ impl AdmissionGate {
             last_monotonic_ns,
             ..
         } = &mut *state;
-        if let Some(previous_time) = *last_monotonic_ns {
-            if context.now_monotonic_ns < previous_time {
-                return AdmissionResult::new(
-                    AdmissionStatus::UnknownReconcile,
-                    AdmissionReason::MonotonicClockRollback,
-                );
-            }
+        if let Some(previous_time) = *last_monotonic_ns
+            && context.now_monotonic_ns < previous_time
+        {
+            return AdmissionResult::new(
+                AdmissionStatus::UnknownReconcile,
+                AdmissionReason::MonotonicClockRollback,
+            );
         }
         *last_monotonic_ns = Some(context.now_monotonic_ns);
 
