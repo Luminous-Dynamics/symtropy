@@ -62,8 +62,23 @@ struct Event {
 }
 
 impl Event {
+    /// Canonical fixed-width v0.1 encoding: sequence, component, value,
+    /// version, salience, trust flag, evidence id, reserved byte.
+    fn encode(&self) -> Vec<u8> {
+        let mut bytes = Vec::with_capacity(EVENT_BYTES);
+        bytes.extend_from_slice(&self.sequence.to_le_bytes());
+        bytes.push(self.component);
+        bytes.push(u8::from(self.value));
+        bytes.push(self.version);
+        bytes.push(self.salience);
+        bytes.push(u8::from(self.trusted));
+        bytes.extend_from_slice(&self.evidence_id.to_le_bytes());
+        bytes.push(0); // reserved for schema-compatible extension
+        bytes
+    }
+
     fn encoded_bytes(&self) -> usize {
-        EVENT_BYTES
+        self.encode().len()
     }
 }
 
@@ -136,8 +151,12 @@ struct GroundTruth {
 }
 
 impl GroundTruth {
+    fn encode(&self) -> Vec<u8> {
+        self.values.iter().map(|value| u8::from(*value)).collect()
+    }
+
     fn encoded_bytes(&self) -> usize {
-        5
+        self.encode().len()
     }
 }
 
@@ -192,12 +211,42 @@ impl PredictiveState {
         state
     }
 
+    /// Canonical state encoding counts presence/value, version, sequence,
+    /// conflict status, pointer count and every evidence pointer.
+    fn encode(&self) -> Vec<u8> {
+        let mut bytes = Vec::new();
+        bytes.extend_from_slice(&1_u16.to_le_bytes()); // schema version
+        for cell in &self.cells {
+            bytes.push(u8::from(cell.value.is_some()));
+            bytes.push(u8::from(cell.value.unwrap_or(false)));
+            bytes.push(cell.version);
+            bytes.extend_from_slice(&cell.sequence.to_le_bytes());
+            bytes.push(u8::from(cell.conflict));
+            let pointer_count = u16::try_from(cell.evidence_ids.len())
+                .expect("E23 cell pointer count fits u16");
+            bytes.extend_from_slice(&pointer_count.to_le_bytes());
+            for evidence_id in &cell.evidence_ids {
+                bytes.extend_from_slice(&evidence_id.to_le_bytes());
+            }
+        }
+        bytes
+    }
+
     fn encoded_bytes(&self) -> usize {
-        // Header + one value/version/sequence/conflict tuple and evidence IDs
-        // for each of the four latent bits plus the regime bit.
-        2 + self.cells.iter().map(|cell| {
-            1 + 1 + 2 + 1 + cell.evidence_ids.len() * 4
-        }).sum::<usize>()
+        self.encode().len()
+    }
+
+    fn encode_without_evidence(&self) -> Vec<u8> {
+        let mut bytes = Vec::new();
+        bytes.extend_from_slice(&1_u16.to_le_bytes());
+        for cell in &self.cells {
+            bytes.push(u8::from(cell.value.is_some()));
+            bytes.push(u8::from(cell.value.unwrap_or(false)));
+            bytes.push(cell.version);
+            bytes.extend_from_slice(&cell.sequence.to_le_bytes());
+            bytes.push(u8::from(cell.conflict));
+        }
+        bytes
     }
 }
 
@@ -353,10 +402,27 @@ fn compile_psr(
     basis.iter().map(|query| (*query, predict_state(state, *query))).collect()
 }
 
+fn encode_psr(psr: &BTreeMap<Query, Prediction>) -> Vec<u8> {
+    let mut bytes = Vec::new();
+    bytes.extend_from_slice(&1_u16.to_le_bytes());
+    for (query, prediction) in psr {
+        bytes.push(query.mask);
+        bytes.push(query.action);
+        bytes.push(query.horizon);
+        bytes.extend_from_slice(&prediction.probability_true.to_le_bytes());
+        bytes.push(u8::from(prediction.abstained));
+        let pointer_count = u16::try_from(prediction.evidence_ids.len())
+            .expect("PSR pointer count fits u16");
+        bytes.extend_from_slice(&pointer_count.to_le_bytes());
+        for evidence_id in &prediction.evidence_ids {
+            bytes.extend_from_slice(&evidence_id.to_le_bytes());
+        }
+    }
+    bytes
+}
+
 fn psr_bytes(psr: &BTreeMap<Query, Prediction>) -> usize {
-    2 + psr.iter().map(|(_, prediction)| {
-        3 + 1 + 1 + 1 + prediction.evidence_ids.len() * 4
-    }).sum::<usize>()
+    encode_psr(psr).len()
 }
 
 fn build_test_queries(seed: u64) -> Vec<Query> {
@@ -476,19 +542,28 @@ impl Model {
         }
     }
 
-    fn encoded_bytes(&self) -> usize {
+    fn encode(&self) -> Vec<u8> {
         match self {
-            Self::None => 0,
+            Self::None => Vec::new(),
             Self::FullHistory(history) | Self::EventSubset(history) => {
-                2 + history.iter().map(Event::encoded_bytes).sum::<usize>()
+                let mut bytes = Vec::with_capacity(
+                    2 + history.iter().map(Event::encoded_bytes).sum::<usize>(),
+                );
+                bytes.extend_from_slice(&1_u16.to_le_bytes());
+                for event in history {
+                    bytes.extend_from_slice(&event.encode());
+                }
+                bytes
             }
-            Self::SemanticMap(state) | Self::PredictiveState(state) => state.encoded_bytes(),
-            Self::Oracle(_) => 5,
-            Self::EvidenceFree(state) => {
-                2 + state.cells.len() * 5
-            }
-            Self::Psr(psr) => psr_bytes(psr),
+            Self::SemanticMap(state) | Self::PredictiveState(state) => state.encode(),
+            Self::Psr(psr) => encode_psr(psr),
+            Self::EvidenceFree(state) => state.encode_without_evidence(),
+            Self::Oracle(state) => state.encode(),
         }
+    }
+
+    fn encoded_bytes(&self) -> usize {
+        self.encode().len()
     }
 
 }
@@ -519,7 +594,12 @@ fn build_models(
     models.push(("survival_salience_top_k", Model::EventSubset(salient)));
 
     let compiled = PredictiveState::from_history(history);
-    models.push(("latest_value_semantic_map", Model::SemanticMap(compiled.clone())));
+    let semantic_map = Model::SemanticMap(compiled.clone());
+    if semantic_map.encoded_bytes() <= budget {
+        models.push(("latest_value_semantic_map", semantic_map));
+    } else {
+        models.push(("latest_value_semantic_map", Model::None));
+    }
 
     let mut psr = compile_psr(&compiled, training_basis);
     while psr_bytes(&psr) > budget {
@@ -528,11 +608,17 @@ fn build_models(
     }
     models.push(("tabular_psr_basis", Model::Psr(psr)));
 
-    if compiled.encoded_bytes() <= budget {
-        models.push(("predictive_state_compiler", Model::PredictiveState(compiled.clone())));
-        models.push(("evidence_free_summary", Model::EvidenceFree(compiled.clone())));
+    let predictive_state = Model::PredictiveState(compiled.clone());
+    if predictive_state.encoded_bytes() <= budget {
+        models.push(("predictive_state_compiler", predictive_state));
     } else {
         models.push(("predictive_state_compiler", Model::None));
+    }
+
+    let evidence_free = Model::EvidenceFree(compiled);
+    if evidence_free.encoded_bytes() <= budget {
+        models.push(("evidence_free_summary", evidence_free));
+    } else {
         models.push(("evidence_free_summary", Model::None));
     }
 
@@ -946,6 +1032,44 @@ mod tests {
         let history = build_history(17).0;
         let state = compile_only(&history);
         assert!(state.cells.iter().any(|cell| cell.value.is_some()));
+    }
+
+    #[test]
+    fn event_encoding_is_fixed_width_and_serialized_size_is_actual() {
+        let event = build_history(29).0.remove(0);
+        assert_eq!(event.encode().len(), EVENT_BYTES);
+        assert_eq!(event.encoded_bytes(), EVENT_BYTES);
+    }
+
+    #[test]
+    fn model_byte_count_equals_canonical_payload_length() {
+        let (history, truth) = build_history(31);
+        let models = build_models(&history, &build_training_basis(), 512);
+        for (_, model) in models {
+            assert_eq!(model.encoded_bytes(), model.encode().len());
+        }
+        assert_eq!(truth.encoded_bytes(), truth.encode().len());
+    }
+
+    #[test]
+    fn every_bounded_policy_fits_actual_serialized_byte_budget() {
+        let (history, truth) = build_history(37);
+        for budget in BUDGETS {
+            let mut models = build_models(&history, &build_training_basis(), budget);
+            if truth.encoded_bytes() <= budget {
+                models.push(("oracle_state", Model::Oracle(truth.clone())));
+            }
+            for (name, model) in models {
+                if name == "full_history" {
+                    continue; // Explicit unbounded storage reference.
+                }
+                assert!(
+                    model.encoded_bytes() <= budget,
+                    "policy={name}, budget={budget}, bytes={}",
+                    model.encoded_bytes()
+                );
+            }
+        }
     }
 
     #[test]
