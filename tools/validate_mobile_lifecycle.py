@@ -21,9 +21,11 @@ def fail(message: str) -> None:
 def main() -> int:
     repair_schema = load("MOBILE_SERVICEABILITY_ATTEMPT_SCHEMA_V0_1.json")
     support_schema = load("MOBILE_COMPONENT_SUPPORT_GRAPH_SCHEMA_V0_1.json")
+    source_snapshot_schema = load("MOBILE_COMPETITOR_SOURCE_SNAPSHOT_SCHEMA_V0_1.json")
     for name, schema in [
         ("serviceability", repair_schema),
         ("component-support", support_schema),
+        ("competitor-source-snapshot", source_snapshot_schema),
     ]:
         Draft202012Validator.check_schema(schema)
         print(f"PASS schema structure: {name}")
@@ -126,12 +128,37 @@ def main() -> int:
         fail("support graph schema accepted duplicate expected inventory IDs")
     print("PASS support graph schema positive and negative fixtures")
 
+    source_validator = Draft202012Validator(source_snapshot_schema, format_checker=checker)
+    source_set = load("MOBILE_EPReL_REFERENCE_SNAPSHOTS_V0_1.json")
+    records = source_set.get("records", [])
+    record_ids = [record.get("snapshot_id") for record in records]
+    if len(records) != 3 or len(set(record_ids)) != len(record_ids):
+        fail("competitor source snapshot set must contain three unique records")
+    for record in records:
+        source_validator.validate(record)
+    by_id = {record["snapshot_id"]: record for record in records}
+    for record in records:
+        prior = record.get("supersedes_snapshot_id")
+        if prior and prior not in by_id:
+            fail(f"source snapshot points to unknown prior record: {prior}")
+    current_fp6 = by_id.get("EPREL-2372958-20261216")
+    old_fp6 = by_id.get("FP6-PIS-2025-06")
+    if not current_fp6 or not old_fp6:
+        fail("corrected FP6 EPREL record and historical supplier sheet are both required")
+    current_index = next(item["value"] for item in current_fp6["field_records"] if item["field_id"] == "repairability_index")
+    old_index = next(item["value"] for item in old_fp6["field_records"] if item["field_id"] == "repairability_index")
+    if current_index != 4.16 or old_index != 4.77:
+        fail("FP6 source correction values do not match the pinned historical/current records")
+    if current_fp6["source"]["revision_state"] != "corrected" or current_fp6["source"]["last_corrected_date"] != "2026-07-15":
+        fail("current FP6 record must preserve the supplier correction date")
+    print("PASS dated competitor snapshots and correction lineage")
+
     fixture = load("MOBILE_LIFECYCLE_ADVERSARIAL_FIXTURES_V0_1.json")
     cases = fixture.get("cases", [])
     case_ids = [item.get("case_id") for item in cases]
     if fixture.get("maturity") != "synthetic_only":
         fail("adversarial fixtures must remain synthetic_only")
-    if len(cases) != 12 or len(set(case_ids)) != len(case_ids) or None in case_ids:
+    if len(cases) != 13 or len(set(case_ids)) != len(case_ids) or None in case_ids:
         fail("adversarial fixture IDs must be 12 unique non-empty values")
     if not all(str(case_id).startswith("MLR-NEG-") for case_id in case_ids):
         fail("unexpected adversarial fixture ID namespace")
