@@ -1,6 +1,6 @@
 {
   "schema_version": "orse.fixture-manifest/0.1",
-  "status": "predecessor_e01_fixture_validated; interval_and_pairwise_lineage_extensions_pending_exact_head_ci",
+  "status": "bayesian_source_dependence_extension_staged; exact_head_validation_pending",
   "benchmark": {
     "name": "ORSE-Bench",
     "family": "E01",
@@ -19,7 +19,14 @@
       0,
       1
     ],
-    "initial_state": 0,
+    "initial_state": {
+      "distribution": "bernoulli",
+      "probability_of_one": {
+        "numerator": 1,
+        "denominator": 2
+      },
+      "purpose": "stationary marginal prior for symmetric binary Markov transition"
+    },
     "transition": {
       "operation": "xor_flip",
       "probability": {
@@ -72,7 +79,7 @@
       "arithmetic": "wrapping_u64",
       "seed_derivation": "master_seed XOR stream_tag",
       "streams": {
-        "world": "0x01",
+        "world": "0x01; first draw initializes X[0] ~ Bernoulli(0.5), subsequent draws control state flips",
         "independent_group_a": "0x10",
         "independent_group_b": "0x11",
         "group_c": "0x12",
@@ -154,7 +161,13 @@
     "between_seed_95_percent_t_interval_for_ab_agreement",
     "between_seed_sample_sd_for_ab_residual_correlation_evaluator_only",
     "between_seed_95_percent_t_interval_for_ab_residual_correlation_evaluator_only",
-    "pairwise_declared_lineage_ab_ac_bc"
+    "pairwise_declared_lineage_ab_ac_bc",
+    "naive_independence_brier",
+    "evaluator_true_lineage_brier",
+    "naive_independence_log_loss",
+    "evaluator_true_lineage_log_loss",
+    "unknown_lineage_posterior_sensitivity_interval_mean_width",
+    "between_seed_uncertainty_for_brier_scores"
   ],
   "evaluator_separation": {
     "latent_state_and_noise_streams": "evaluator_only",
@@ -174,6 +187,11 @@
     "Between-seed intervals describe variability over the fixed deterministic seed ensemble; they are not real-world sensor-performance intervals, and do not account for simulator/model misspecification.",
     "The predecessor source version at PR head ccc6d78c9604251b741fb877a0cd52c9d7cda5b2 passed exact-head Rust 1.96.0 formatting, seven tests, fixture execution, and receipt upload in workflow run 49692309008. The between-seed interval code is a new unvalidated change until its own exact-head run succeeds.",
     "Pairwise lineage output is a declared metadata relation only: shared, distinct, or unknown. Distinct observer IDs and declared distinct group names do not establish authentic independence; provenance integrity and adversarial claims require separate Mycelix-side checks.",
-    "The current source adds explicit pairwise lineage labels and must be revalidated at its exact PR head before those outputs are considered qualified."
+    "The current source adds explicit pairwise lineage labels and must be revalidated at its exact PR head before those outputs are considered qualified.",
+    "The Bayesian extension uses a single-tick marginal prior P(X_t=1)=0.5 from a stationary symmetric binary Markov chain. It does not use temporal filtering or action-conditioned PSR state.",
+    "The naive independent posterior is a deliberately misspecified baseline under common-mode sensor errors.",
+    "The known-lineage posterior uses the declared source partition in visible-lineage conditions; in the hidden-lineage condition it is evaluator-only oracle knowledge and must not be exposed to an agent.",
+    "The unknown-lineage posterior envelope ranges over all five set partitions of three observers and imposes no prior over partitions; it is a sensitivity/identification interval, not a Bayesian posterior over dependency structures.",
+    "This Bayesian aggregation code and stationary-initial-state change are new source changes; they require exact-head Rust formatting, tests, and run validation."
   ]
 }
