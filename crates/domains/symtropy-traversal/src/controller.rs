@@ -55,6 +55,14 @@ impl TraversalController {
     /// grounded-only shape-cast implementation exists.
     pub fn new(profile: TraversalProfile) -> Result<Self, TraversalControllerError> {
         profile.verify().map_err(TraversalControllerError::InvalidProfile)?;
+        if profile.controller_id != "vector.acceleration-controller"
+            || profile.controller_version != 1
+        {
+            return Err(TraversalControllerError::UnsupportedController);
+        }
+        if profile.collision_margin_m != 0.0 {
+            return Err(TraversalControllerError::UnsupportedCollisionMargin);
+        }
         if profile.gravity_mps2[1] >= 0.0
             || profile.gravity_mps2[0].abs() > 1e-9
             || profile.gravity_mps2[2].abs() > 1e-9
@@ -235,6 +243,8 @@ impl TraversalController {
 #[derive(Debug)]
 pub enum TraversalControllerError {
     InvalidProfile(TraversalProfileError),
+    UnsupportedController,
+    UnsupportedCollisionMargin,
     UnsupportedGravityFrame,
     UnsupportedStepPolicy,
     UnexpectedTick { expected: u64, actual: u64 },
@@ -247,6 +257,12 @@ impl std::fmt::Display for TraversalControllerError {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::InvalidProfile(error) => write!(formatter, "invalid traversal profile: {error}"),
+            Self::UnsupportedController => {
+                formatter.write_str("traversal controller ID or version is not supported")
+            }
+            Self::UnsupportedCollisionMargin => {
+                formatter.write_str("controller v1 does not implement a collision margin")
+            }
             Self::UnsupportedGravityFrame => {
                 formatter.write_str("controller v1 requires Y-up gravity with negative Y")
             }
@@ -489,6 +505,23 @@ mod tests {
             .advance(&frame(0, Vec::new(), Vec::new()), &observation)
             .unwrap();
         assert!(!command.grounded);
+    }
+
+    #[test]
+    fn rejects_unsupported_controller_identity_and_collision_margin() {
+        let mut unknown_controller = profile();
+        unknown_controller.controller_id = "vector.future-controller".to_owned();
+        assert!(matches!(
+            TraversalController::new(unknown_controller),
+            Err(TraversalControllerError::UnsupportedController)
+        ));
+
+        let mut margin_profile = profile();
+        margin_profile.collision_margin_m = 0.01;
+        assert!(matches!(
+            TraversalController::new(margin_profile),
+            Err(TraversalControllerError::UnsupportedCollisionMargin)
+        ));
     }
 
     #[test]
