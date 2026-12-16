@@ -1119,7 +1119,12 @@ mod tests {
         let handle = BodyHandle(0);
         field.register(handle, 100.0, 10.0);
 
-        let rejected = field.entities.get_mut(&handle).unwrap().energy.consume(-5.0);
+        let rejected = field
+            .entities
+            .get_mut(&handle)
+            .unwrap()
+            .energy
+            .consume(-5.0);
         assert_eq!(rejected, 0.0);
 
         let report = field.tick_thermodynamics();
