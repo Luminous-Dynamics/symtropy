@@ -1,6 +1,6 @@
 use siilc_reference::{
-    compare_counter_observations, ContractError, CounterObservation, DrawMapping, EventAddress,
-    Operation, Purpose,
+    ContractError, CounterObservation, DrawMapping, EventAddress, Operation, Purpose,
+    compare_counter_observations,
 };
 
 struct Case {
@@ -47,12 +47,8 @@ fn run() -> Vec<Case> {
         generated_draws: 14,
         committed_draws: 9,
     };
-    let unqualified = compare_counter_observations(
-        previous,
-        current,
-        50,
-        &DrawMapping::Unqualified,
-    );
+    let unqualified =
+        compare_counter_observations(previous, current, 50, &DrawMapping::Unqualified);
 
     cases.push(Case {
         id: "unqualified_draw_token_mapping_not_assumed",
@@ -68,12 +64,8 @@ fn run() -> Vec<Case> {
     };
     cases.push(Case {
         id: "counter_regression_rejected",
-        passed: compare_counter_observations(
-            previous,
-            regressed,
-            0,
-            &DrawMapping::Unqualified,
-        ) == Err(ContractError::CounterRegression),
+        passed: compare_counter_observations(previous, regressed, 0, &DrawMapping::Unqualified)
+            == Err(ContractError::CounterRegression),
     });
 
     let changed_epoch = CounterObservation {
@@ -83,12 +75,8 @@ fn run() -> Vec<Case> {
     };
     cases.push(Case {
         id: "process_epoch_change_rejected",
-        passed: compare_counter_observations(
-            previous,
-            changed_epoch,
-            0,
-            &DrawMapping::Unqualified,
-        ) == Err(ContractError::CounterEpochMismatch),
+        passed: compare_counter_observations(previous, changed_epoch, 0, &DrawMapping::Unqualified)
+            == Err(ContractError::CounterEpochMismatch),
     });
 
     cases
