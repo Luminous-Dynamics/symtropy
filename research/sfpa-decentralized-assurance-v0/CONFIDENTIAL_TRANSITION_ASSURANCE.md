@@ -278,7 +278,29 @@ Do not impose a universal target such as "every proof under 50 ms" before measur
 
 Holochain remains asynchronous: publish FAS-certified receipt and provenance references after the state transition. It is not in the per-action MPC/ZK critical path.
 
-## 11. Claim ceiling
+## 11. Prototype status
+
+A dependency-free Rust model has been authored in [`confidentiality-model/`](confidentiality-model/).
+It compares declared plaintext, abstract secret-share, commitment, declared-ZK
+proof, ciphertext, public-projection and attestation knowledge assignments. It
+computes direct plaintext exposure and inclusion-minimal validator compromise
+sets under the fixture's declared share-reconstruction threshold.
+
+The 4-validator fixture demonstrates the intended distinction between plaintext
+replication (one validator compromise exposes the witness), a declared 2-of-4
+share profile (one share is insufficient; any two colluding validator shares
+reconstruct), declared-ZK proof artifacts (validators do not receive the witness
+under the profile's stated zero-knowledge assumption), and a TEE profile (the
+enclave remains the plaintext trust boundary). The player retains their own
+plaintext in the MPC fixture.
+
+**13 tests are authored but have not been compiled or executed** in the current
+environment; see the crate README. These results are architecture-model outputs,
+not cryptographic security results. The model does not verify that an MPC
+protocol is actively secure, a ZK proof is sound/zero-knowledge, a commitment is
+hiding/binding, ciphertext is secure, or TEE hardware is trustworthy.
+
+## 12. Claim ceiling
 
 A successful fixture establishes only the property tested for its exact program, protocol, adversary threshold, compiler, platform, inputs and output leakage function. It does not establish production anti-cheat, universal confidentiality, fairness, no side channels, physical truth, independent operator ownership, safe governance or production performance.
 
