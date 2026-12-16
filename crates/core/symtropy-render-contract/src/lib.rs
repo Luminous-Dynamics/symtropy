@@ -411,6 +411,9 @@ impl RenderProfile {
         Ok(RenderPlan {
             schema: RENDER_PLAN_SCHEMA_V1.to_owned(),
             profile_id: self.profile_id.clone(),
+            profile_kind: self.kind,
+            target: self.target,
+            backend_target: backend.target,
             backend: backend.identity.clone(),
             status,
             quality_target: self.quality.clone(),
@@ -554,6 +557,9 @@ pub enum PerformanceQualification {
 pub struct RenderPlan {
     pub schema: String,
     pub profile_id: String,
+    pub profile_kind: RenderProfileKind,
+    pub target: TargetPlatform,
+    pub backend_target: TargetPlatform,
     pub backend: BackendIdentity,
     pub status: RenderPlanStatus,
     pub quality_target: QualityBudget,
@@ -575,6 +581,11 @@ impl RenderPlan {
         }
         self.backend.validate()?;
         self.quality_target.validate()?;
+        if self.target != self.backend_target && self.status != RenderPlanStatus::Blocked {
+            return Err(RenderContractError::new(
+                "a target-mismatched render plan must be blocked",
+            ));
+        }
         match self.status {
             RenderPlanStatus::Ready
                 if !self.blocking_reasons.is_empty() || !self.degraded_reasons.is_empty() =>
