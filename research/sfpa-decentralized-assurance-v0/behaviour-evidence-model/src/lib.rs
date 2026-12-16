@@ -104,8 +104,7 @@ pub fn evaluate_cohort(
             (false, true) => false_negative += 1,
         }
 
-        let bin = ((usize::from(prediction.probability_bps) * ECE_BINS) / 10_000)
-            .min(ECE_BINS - 1);
+        let bin = ((usize::from(prediction.probability_bps) * ECE_BINS) / 10_000).min(ECE_BINS - 1);
         bin_count[bin] += 1;
         bin_probability_sum[bin] += u64::from(prediction.probability_bps);
         if prediction.actual_cheat {
@@ -119,20 +118,17 @@ pub fn evaluate_cohort(
         if count == 0 {
             continue;
         }
-        let mean_probability =
-            bin_probability_sum[index] as f64 / (count as f64 * 10_000.0);
+        let mean_probability = bin_probability_sum[index] as f64 / (count as f64 * 10_000.0);
         let observed_frequency = bin_positive_sum[index] as f64 / count as f64;
-        ece += (count as f64 / sample_count as f64)
-            * (mean_probability - observed_frequency).abs();
+        ece += (count as f64 / sample_count as f64) * (mean_probability - observed_frequency).abs();
     }
 
     let predicted_positive_count = true_positive + false_positive;
     let precision = (predicted_positive_count > 0)
         .then_some(true_positive as f64 / predicted_positive_count as f64);
-    let recall = (positive_count > 0)
-        .then_some(true_positive as f64 / positive_count as f64);
-    let false_positive_rate = (negative_count > 0)
-        .then_some(false_positive as f64 / negative_count as f64);
+    let recall = (positive_count > 0).then_some(true_positive as f64 / positive_count as f64);
+    let false_positive_rate =
+        (negative_count > 0).then_some(false_positive as f64 / negative_count as f64);
 
     Ok(CalibrationReport {
         samples: sample_count,
@@ -278,8 +274,8 @@ pub fn decide(
     }
     if context.current_tick - output.window_end_tick > context.max_window_age_ticks {
         return Ok(Decision::NotAssessable(
-            NotAssessableReason::StaleWindow,
-        ));
+                NotAssessableReason::StaleWindow
+            ));
     }
     if output.ruleset_digest != context.expected_ruleset_digest
         || output.feature_schema_digest != context.expected_feature_schema_digest
@@ -381,7 +377,10 @@ mod tests {
     #[test]
     fn perfectly_calibrated_two_point_cohort_has_zero_ece() {
         let cohort = [
-            Prediction { probability_bps: 0, actual_cheat: false },
+            Prediction {
+                probability_bps: 0,
+                actual_cheat: false,
+            },
             Prediction { probability_bps: 10_000, actual_cheat: true },
         ];
         let report = evaluate_cohort(&cohort, 5_000).expect("valid cohort");
@@ -491,7 +490,13 @@ mod tests {
             Err(MetricsError::ProbabilityOutOfRange)
         );
         assert_eq!(
-            evaluate_cohort(&[Prediction { probability_bps: 100, actual_cheat: false }], 10_001),
+            evaluate_cohort(
+                &[Prediction {
+                    probability_bps: 100,
+                    actual_cheat: false,
+                }],
+                10_001
+            ),
             Err(MetricsError::InvalidThreshold)
         );
     }
@@ -505,28 +510,36 @@ mod tests {
         candidate.telemetry_complete = false;
         assert_eq!(
             decide(candidate, ctx, policy),
-            Ok(Decision::NotAssessable(NotAssessableReason::IncompleteTelemetry))
+            Ok(Decision::NotAssessable(
+                NotAssessableReason::IncompleteTelemetry
+            ))
         );
 
         let mut candidate = output(9_000);
         candidate.out_of_distribution = true;
         assert_eq!(
             decide(candidate, ctx, policy),
-            Ok(Decision::NotAssessable(NotAssessableReason::OutOfDistribution))
+            Ok(Decision::NotAssessable(
+                NotAssessableReason::OutOfDistribution
+            ))
         );
 
         let mut candidate = output(9_000);
         candidate.calibration_digest.0[0] ^= 1;
         assert_eq!(
             decide(candidate, ctx, policy),
-            Ok(Decision::NotAssessable(NotAssessableReason::ProfileMismatch))
+            Ok(Decision::NotAssessable(
+                NotAssessableReason::ProfileMismatch
+            ))
         );
 
         let mut candidate = output(9_000);
         candidate.window_end_tick = 800;
         assert_eq!(
             decide(candidate, ctx, policy),
-            Ok(Decision::NotAssessable(NotAssessableReason::StaleWindow))
+            Ok(Decision::NotAssessable(
+                NotAssessableReason::StaleWindow
+            ))
         );
     }
 
@@ -537,22 +550,35 @@ mod tests {
         candidate.window_end_tick = 900;
         assert_eq!(
             decide(candidate, context(), policy()),
-            Ok(Decision::NotAssessable(NotAssessableReason::MalformedWindow))
+            Ok(Decision::NotAssessable(
+                NotAssessableReason::MalformedWindow
+            ))
         );
 
         let mut candidate = output(9_000);
         candidate.confidence_bps = 1_000;
         assert_eq!(
             decide(candidate, context(), policy()),
-            Ok(Decision::NotAssessable(NotAssessableReason::InsufficientConfidence))
+            Ok(Decision::NotAssessable(
+                NotAssessableReason::InsufficientConfidence
+            ))
         );
     }
 
     #[test]
     fn policy_returns_only_no_escalation_soft_review_or_human_review() {
-        assert_eq!(decide(output(2_000), context(), policy()), Ok(Decision::NoEscalation));
-        assert_eq!(decide(output(7_000), context(), policy()), Ok(Decision::SoftReview));
-        assert_eq!(decide(output(9_000), context(), policy()), Ok(Decision::HumanReview));
+        assert_eq!(
+            decide(output(2_000), context(), policy()),
+            Ok(Decision::NoEscalation)
+        );
+        assert_eq!(
+            decide(output(7_000), context(), policy()),
+            Ok(Decision::SoftReview)
+        );
+        assert_eq!(
+            decide(output(9_000), context(), policy()),
+            Ok(Decision::HumanReview)
+        );
     }
 
     #[test]
@@ -574,7 +600,9 @@ mod tests {
         candidate.window_end_tick = context().current_tick + 1;
         assert_eq!(
             decide(candidate, context(), policy()),
-            Ok(Decision::NotAssessable(NotAssessableReason::MalformedWindow))
+            Ok(Decision::NotAssessable(
+                NotAssessableReason::MalformedWindow
+            ))
         );
     }
 
@@ -587,8 +615,14 @@ mod tests {
 
     #[test]
     fn probability_equal_to_threshold_escalates_conservatively() {
-        assert_eq!(decide(output(6_000), context(), policy()), Ok(Decision::SoftReview));
-        assert_eq!(decide(output(8_500), context(), policy()), Ok(Decision::HumanReview));
+        assert_eq!(
+            decide(output(6_000), context(), policy()),
+            Ok(Decision::SoftReview)
+        );
+        assert_eq!(
+            decide(output(8_500), context(), policy()),
+            Ok(Decision::HumanReview)
+        );
     }
 
     #[test]
@@ -597,7 +631,9 @@ mod tests {
         candidate.telemetry_complete = false;
         assert_eq!(
             decide(candidate, context(), policy()),
-            Ok(Decision::NotAssessable(NotAssessableReason::IncompleteTelemetry))
+            Ok(Decision::NotAssessable(
+                NotAssessableReason::IncompleteTelemetry
+            ))
         );
     }
 }
