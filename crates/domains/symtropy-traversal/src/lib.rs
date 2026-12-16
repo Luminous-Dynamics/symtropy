@@ -17,7 +17,7 @@ pub use controller::{
     TraversalCommand, TraversalController, TraversalControllerError, TraversalObservation,
 };
 pub use input::{AxisValue, TraversalInputCursor, TraversalInputError, TraversalInputFrame};
-pub use physics::{apply_physics_command, observe_physics, TraversalPhysicsError};
+pub use physics::{TraversalPhysicsError, apply_physics_command, observe_physics};
 pub use profile::{
     StepPolicy, SubtickInputPolicy, TRAVERSAL_PROFILE_SCHEMA_VERSION, TraversalProfile,
     TraversalProfileError,
