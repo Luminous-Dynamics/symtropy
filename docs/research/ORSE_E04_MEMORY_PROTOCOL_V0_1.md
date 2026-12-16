@@ -62,11 +62,10 @@ The survival-value baseline reproduces the formula from the current Symthaea imp
 - Brier score by task family: direct, redundant, XOR synergy, latest version, and unknown.
 - Coverage and abstention.
 - Retained bytes.
-- Distinct evidence sources used per answer (replayed copies deduplicated by evidence ID).
-- Corrupt-record acceptance rate.
+- Distinct evidence IDs used per answer (replayed copies deduplicated by evidence ID; this is not proof of independent sources).
+- Count of corrupted records retained by each policy (retention exposure, not answer correctness).
 - Confident stale-answer error rate on latest-version tasks.
-- Appropriate abstention rate when no trusted retained evidence can answer.
-- Unnecessary abstention rate when the retained set does contain sufficient trusted evidence.
+- Correct abstention on corrupt-only and unknown queries is enforced through direct tests and proper-score/coverage evaluation.
 - Between-seed sample deviation and 95% t interval across 32 fixed seeds.
 
 This fixture's predictive-sufficiency gap is a synthetic, distribution-specific score. It is not a general statement about memory quality or cognitive continuity.
