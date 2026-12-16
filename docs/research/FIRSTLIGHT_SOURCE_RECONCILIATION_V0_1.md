@@ -27,23 +27,29 @@ The Firstlight README explicitly says that gameplay truth, persistence, resident
 
 ## Confirmed gaps
 
-### A. Application event chronology is not yet a causal/replay record
+### A. Canonical headless fixture is a product spine, not the complete first-40-hour population
+
+The audited `FirstlightSession::canonical(seed)` path seeds a single resident fixture (Mina) with a need and obligation. `advance(ticks)` deterministically derives and returns resident intents, but the audited application path does not itself turn those intents into a complete autonomous multi-resident action/evidence loop. This is not necessarily a defect in a bounded vertical-slice fixture; it means the existing Four-NPC Household Protocol and 40-hour player-love benchmark have not been demonstrated by this one headless path.
+
+The app has a runnable reference sequence for Bent Feeder -> catastrophe state -> Crawler cargo/route -> departure. Treat that as an integration harness and scenario proof, not as evidence that the authored Firstlight first-40-hour experience is already playable.
+
+### B. Application event chronology is not yet a causal/replay record
 
 `FirstlightSession::record()` appends `FirstlightEvent { kind, summary }` with an empty `causal_parents` list. The app-level payload is useful for display but is not a typed replay command or state transition.
 
 `EventChain::verify()` checks deterministic IDs, predecessor hashes, monotonic ticks and event hashes. It does not check causal-parent existence, uniqueness, ordering, self-reference or cross-chain resolution.
 
-### B. Snapshot anchoring is weaker than snapshot equivalence
+### C. Snapshot anchoring is weaker than snapshot equivalence
 
 `SaveStore::verify_snapshot_anchor()` checks whether the snapshot head is `GENESIS` or appears in the loaded journal. It does not replay the journal and compare a canonical world-state digest, logical tick and reducer/content version with the snapshot.
 
-### C. Evidence writing is sequential and assumes an empty destination
+### D. Evidence writing is sequential and assumes an empty destination
 
 `FirstlightSession::write_evidence()` writes the snapshot, then appends events one at a time. The docstring assumes an empty evidence store, but the method does not enforce a fresh generation or publish a verified snapshot+journal bundle atomically.
 
 `SaveStore::append_event()` verifies an event's own hash but does not compare its `previous_hash` with the currently durable journal head before append. Full-chain validation occurs on journal load.
 
-### D. Knowledge/privacy controls already exist
+### E. Knowledge/privacy controls already exist
 
 Residents distinguish Public, Household, ConsentRequired, LifeSafetyRestricted and Private claims. IRIS applies disclosure filtering and separately checks explicit device-control authority. Reuse these owners; do not create parallel resident-memory or authorization stores.
 
