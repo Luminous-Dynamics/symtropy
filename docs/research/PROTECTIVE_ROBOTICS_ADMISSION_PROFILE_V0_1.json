@@ -104,5 +104,38 @@
     "duplicate_observation_sequence_is_rejected": true,
     "signature_authenticates_record_origin_not_physical_truth": true,
     "unknown_dependency_lineage_does_not_count_as_independence": true
+  },
+  "implementation": {
+    "module_path": "crates/bridges/symtropy-robotics-bridge-core/src/actuation_admission.rs",
+    "standalone_harness": "crates/tools/protective-robotics-admission/Cargo.toml",
+    "validation_workflow": ".github/workflows/protective-robotics-admission.yml",
+    "status": "source_staged; exact_head_rustfmt_clippy_and_tests_not_yet_verified",
+    "behavior": "non_actuating_local_authority_and_context_admission_only",
+    "lease_verification": "delegated_to_trusted_MissionLeaseVerifier_at_install_time_not_each_control_tick",
+    "replay_state": "in_memory_single_process_only",
+    "does_not_implement": [
+      "cryptographic_signature_or_PKI_verification",
+      "durable_or_distributed_replay_protection",
+      "sensor_or_haptic_signature_verification",
+      "collision_avoidance_or_trajectory_safety",
+      "Simplex_or_runtime_assurance_fallback",
+      "control_barrier_function",
+      "actuator_IO_or_command_transmission",
+      "hardware_interlocks_or_safety_PLC",
+      "hardware_in_the_loop_or_certification"
+    ]
+  },
+  "trusted_computing_base": [
+    "MissionLeaseVerifier implementation and its canonical full-lease verification",
+    "local monotonic clock provider",
+    "locally sampled E-stop/interlock and watchdog status",
+    "sensor freshness and localization context providers",
+    "trusted revocation receipt adapter"
+  ],
+  "command_results": {
+    "allow_bounded_returns_unchanged_command_copy": true,
+    "non_allow_never_returns_commands": true,
+    "no_clipping_or_transformation": true,
+    "no_network_or_IO_in_admit_path": true
   }
 }
