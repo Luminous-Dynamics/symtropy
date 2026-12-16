@@ -523,7 +523,7 @@ mod tests {
         let fixture: Value = serde_json::from_str(raw).unwrap();
         assert_eq!(fixture["maturity"], "synthetic_only");
         let cases = fixture["cases"].as_array().unwrap();
-        assert_eq!(cases.len(), 12);
+        assert_eq!(cases.len(), 13);
         let ids: BTreeSet<_> = cases.iter().filter_map(|case| case["case_id"].as_str()).collect();
         assert_eq!(ids.len(), cases.len());
     }
