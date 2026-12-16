@@ -147,7 +147,7 @@ Do not put the entire Symtropy physics/game engine into a zkVM as the first expe
 
 #### Jolt-specific qualification
 
-[Jolt](https://github.com/a16z/jolt) is a relevant Rust zkVM candidate, but its public repository describes the current target as RV64IMAC and labels the project alpha/not production-ready. The maintainers' [64-bit proving update](https://a16zcrypto.com/posts/article/64-bit-proving-jolt) reports more than 500,000 cycles/second on a MacBook and over 1,500,000 cycles/second on a 32-core CPU for the published benchmark. Those are guest-cycle throughput figures, not game-action proof latency. It does not currently provide the RISC-V floating-point F/D extensions in the target implemented by that repository. Symtropy's physics stack uses floating-point state, so a physics-heavy guest could require compiler/runtime lowering for floating-point operations. That cost and semantic equivalence must be measured; do not silently quantize production state or claim the guest matches the production physics engine.
+[Jolt](https://github.com/a16z/jolt) is a relevant Rust zkVM candidate, but its public repository describes the current target as RV64IMAC and labels the project alpha/not production-ready. The maintainers' [64-bit proving update](https://a16zcrypto.com/posts/article/64-bit-proving-jolt) reported more than 500,000 cycles/second on a MacBook and over 1,500,000 cycles/second on a 32-core CPU for its benchmark. A later November 2026 [Twist-and-Shout Jolt evaluation](https://opencryptology.org/2025/105/versions/20261114T035622Z.pdf#page=94) reports over one million RV64IMAC cycles/second once the trace reaches roughly 2^27 cycles on an AMD Threadripper PRO 7975WX with 32 cores and 768 GB RAM; at 2^28 cycles, reported peak RAM is approximately 91–98 GB depending on the guest workload. These are guest-cycle throughput figures, not game-action proof latency, and they were measured on a very large-memory workstation. Jolt's current target does not provide the RISC-V floating-point F/D extensions in the repository's RV64IMAC profile. Symtropy's physics stack uses floating-point state, so a physics-heavy guest could require compiler/runtime lowering for floating-point operations. That cost and semantic equivalence must be measured; do not silently quantize production state or claim the guest matches the production physics engine.
 
 A 2026 empirical study, [*Proving the Wrong Program: Miscompilations as a Threat to zkVM Guarantees](https://arxiv.org/abs/2611.04701), tested a corpus of 88 known Rust/LLVM miscompilations: 48 reproduced as wrong outputs on SP1 and 46 on Jolt in the study's constructed cases. The authors also found that existing guest projects were rarely affected accidentally in their evaluated corpus. The correct lesson is not that Jolt is generally broken; it is that the exact compiler, toolchain, target and generated guest binary are in the assurance chain. Pin them, reproduce builds, and add differential/compiler negative controls.
 
@@ -184,6 +184,20 @@ OpenConflict is important prior art for distributed hidden-state games. It uses 
 ZheroTag is a public proof-of-concept for a two-player hidden-information grid game. It combines Diffie–Hellman PSI-style exchange and zero-knowledge proofs to validate moves and update player views without a trusted third party.
 
 It is useful for auditing a concrete small-game MPC/ZK implementation and for reusing the same style of visibility predicate in an independently authored fixture. It is not evidence of low-latency production MMO/FPS operation, multi-validator BFT safety, or production-grade malicious security. The public repository declares GPL-3.0; do not copy or port code into Symtropy without an explicit license-compatibility decision.
+
+### Cross-framework MPC benchmarking methodology (2026)
+
+Harth-Kitzerow et al., [*Benchmarking Secure Multiparty Computation Frameworks for Real-World Workloads in Diverse Network Settings*](https://doi.org/10.1016/j.jisa.2026.104571), *Journal of Information Security and Applications* 102 (November 2026), is a current methodology comparator. The authors analyze 65 MPC applications, derive six reference use cases, and implement them across HPMPC, MPyC, MP-SPDZ and MOTION. Their open-source harness sweeps security settings and network conditions including bandwidth constraints, latency, packet loss and input sizes. This is not a hidden-information game benchmark, but it provides a stronger experimental template than quoting unrelated headline throughput.
+
+**FAS adaptation:** use the transition-model fixture as the single common workload. For each candidate framework, first verify that it supports the required active-security model, corruption threshold, authentication and recovery semantics. Record:
+- passive vs active security, honest-majority/dishonest-majority assumptions, party count and tolerated corruptions;
+- exact protocol, field/ring, authenticated-sharing mode, preprocessing and communication rounds;
+- offline preprocessing time/bytes separately from online action latency;
+- p50/p95/p99 online latency, bytes/party, proof/transcript size, CPU, peak RAM and abort/recovery rate;
+- sensitivity to RTT, jitter, bandwidth limits, packet loss, reordering, input size and selective abort;
+- cost per 1,000 certified actions and per player-hour on named hardware.
+
+Do not compare frameworks using unmatched security profiles. A passive-secure MPC result is not a substitute for an active-malicious / Byzantine FAS threat model, even when the nominal party count and throughput look similar. The benchmark must expose the security-performance Pareto frontier, not collapse it into one score.
 
 ### [Gangi (Journal of Information Processing 2025)](https://www.jstage.jst.go.jp/article/ipsjjip/33/0/33_901/_article/-char/en)
 
@@ -320,15 +334,21 @@ identical on scan hit and miss and does not reveal coordinates or a hit bit.
 The scanner receives coordinates only on a successful reveal; the owner
 retains its own coordinate view.
 
-The model has 18 authored tests. It is a deterministic reference oracle, not an
-MPC/ZK/TEE implementation. Its prior root is an opaque fixture value checked
-for equality, and `NextState::canonical_bytes()` is a stable fixture encoding,
-not a cryptographic commitment. Those properties must be established by the
-later cryptographic candidate and independent verifier.
+The model has 22 authored tests. It is a deterministic reference oracle, not an
+MPC/ZK/TEE implementation. Its prior root and intent commitment are opaque
+fixture values; the model equality-checks the prior root and carries the intent
+commitment into the public statement without verifying its hash or signature.
+`ScanIntent::canonical_bytes()` and `NextState::canonical_bytes()` use explicit
+domain/version tags and stable little-endian field encodings, but are not
+cryptographic commitments. A candidate must verify the intent commitment
+against the canonical bytes, prove the same integer transition, and bind both
+prior and resulting state commitments in its separately specified
+cryptographic statement.
 
-The 22 tests have not yet been included in the successful CI run #49755508522,
-which predates this crate. Do not count them as passing until a fresh run covers
-the current branch.
+The first five crate suites passed 69/69 in [CI run #49755508522](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49755508522).
+The transition oracle's 22 tests are included in current exact-head run
+[#49756568953](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49756568953);
+that run is still pending and those tests are not yet counted as verified.
 
 ## 12. Claim ceiling
 
