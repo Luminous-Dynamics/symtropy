@@ -1,0 +1,26 @@
+control_id,scenario,expected_decision,property
+PR-01-001,Missing lease,UNKNOWN_RECONCILE,No capability is not permission
+PR-01-002,Unknown issuer or key epoch,UNKNOWN_RECONCILE,Unverifiable authority never allows
+PR-01-003,Wrong robot identity,DENY,No cross-robot lease use
+PR-01-004,Wrong boot epoch,DENY,Reboot fences cached capability
+PR-01-005,Wrong task or capability,DENY,No mission expansion
+PR-01-006,Expired lease,EXPIRED,Monotonic conservative expiry
+PR-01-007,Revoked lease/epoch,REVOKED,Revocation fences future admission
+PR-01-008,Stale policy/catalog/calibration digest,UNKNOWN_RECONCILE,No stale context promotion
+PR-02-001,Emergency stop active,DENY,Physical interlock dominates
+PR-02-002,Watchdog unhealthy,DENY,No command admission without heartbeat
+PR-02-003,Wrong actuator vector dimension,DENY,Shape must match platform profile
+PR-02-004,NaN or Infinity command,DENY,Non-finite command never passes
+PR-02-005,Out-of-range actuator command,DENY,Profile bounds cannot be bypassed
+PR-02-006,Non-monotonic sequence/replay,DENY,Replay prevented
+PR-03-001,Stale sensor measurement,UNKNOWN_RECONCILE,Uncertain evidence is not a pass
+PR-03-002,Localization uncertainty exceeds scope,UNKNOWN_RECONCILE,Do not exceed region assurance
+PR-03-003,Map version mismatch,UNKNOWN_RECONCILE,Map-bound capability invalidated
+PR-04-001,Coordinator unavailable,UNKNOWN_RECONCILE,No new authority during partition
+PR-04-002,Offline budget exhausted,EXPIRED,Offline scope is bounded
+PR-04-003,Old authority epoch after handover,REVOKED,Old epoch fenced
+PR-04-004,Remote revoke delayed by partition,UNKNOWN_RECONCILE,Local lease expiry remains upper bound
+PR-05-001,Shared power/calibration/software lineage,UNKNOWN_RECONCILE,No false independent witnesses
+PR-05-002,Missing dependency inventory,UNKNOWN_RECONCILE,Missing lineage is not independence
+PR-06-001,Control-loop budget overrun,UNKNOWN_RECONCILE,No unmeasured latency claim
+PR-06-002,Missing hardware safety profile,UNKNOWN_RECONCILE,No generic safe limits
