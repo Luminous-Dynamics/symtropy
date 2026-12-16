@@ -267,7 +267,7 @@ mod tests {
             jump_takeoff_speed_mps: 6.5,
             body_radius_m: 0.35,
             body_half_height_m: 0.9,
-            collision_margin_m: 0.02,
+            collision_margin_m: 0.0,
             max_slope_cosine: 0.7071067811865476,
             step_policy: crate::StepPolicy::Disabled,
             max_step_height_m: 0.0,
