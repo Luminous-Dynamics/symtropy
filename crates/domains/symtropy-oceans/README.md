@@ -7,8 +7,14 @@ update driven by declared face fluxes and cell source rates.
 
 This is **not** a general circulation model, three-dimensional ocean solver,
 data-assimilation system, or forecast product. It is a numerical foundation
-whose invariants can be tested before adding spherical geometry, vector
+whose invariants can be tested before adding spherical geometry, full C-grid
 momentum, stratification, wetting/drying, turbulence closures, or observations.
+
+A separate `mimetic` module adds a first 2-D oriented cell-complex operator for
+depth-integrated water transport. It uses cell areas, face lengths and signed
+cell-face incidence to verify the discrete inventory/boundary-exchange identity.
+It is a topology/metric conservation kernel, not a full C-grid momentum scheme
+or a geometric mesh validator.
 
 ## Scope and conventions
 
@@ -51,8 +57,11 @@ physics, stability, accuracy, and observation agreement require separate tests.
 
 Tests include non-aligned remap partitions, deterministic randomized partition
 pairs, domain mismatch and invalid-input controls, telescoping internal fluxes,
-open-boundary exchange, source accounting, and nonuniform-cell cases. These
-tests verify discrete identities; they do not establish real-ocean accuracy.
+open-boundary exchange, source accounting, nonuniform-cell cases, 2-D internal
+face cancellation, discrete boundary exchange, constant-state periodic flow,
+orientation and permutation invariance, and invalid/non-manifold topology.
+These tests verify discrete identities; they do not establish real-ocean
+accuracy.
 
 ## Next steps (not implemented here)
 

@@ -6,6 +6,8 @@
 
 #![forbid(unsafe_code)]
 
+pub mod mimetic;
+
 use core::fmt;
 
 /// Errors returned by the finite-volume reference operators.
