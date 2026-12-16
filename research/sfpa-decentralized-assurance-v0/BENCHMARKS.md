@@ -134,7 +134,33 @@ Provisional research goals (to be calibrated with real engine/game workloads):
 
 These are stretch goals and do not imply that each frame of a high-speed shooter can receive globally distributed finality within 150 ms.
 
-## 8. Client integrity and privacy
+## 8. Confidential transition verification
+
+Use [CONFIDENTIAL_TRANSITION_ASSURANCE.md](CONFIDENTIAL_TRANSITION_ASSURANCE.md) and [FAS-CONF-01 / issue #8079](https://github.com/Luminous-Dynamics/symtropy/issues/8079). This profile is distinct from FAS-005 recipient projection: the goal is to reduce which validators learn plaintext hidden state.
+
+Reuse the same frozen hidden-entity/two-recipient/reveal-action fixture across:
+- plaintext replication plus FAS-005 projection (known-leakage baseline);
+- recipient-partitioned / compartmentalized state;
+- MPC or secret-shared transitions;
+- zero-knowledge proofs over committed state;
+- TEE/SGX-protected state;
+- protected-VM endpoint isolation as a separate boundary comparator.
+
+Required checks:
+- exact role-by-role accounting of plaintext, shares, keys, commitments, proofs, transcripts and public disclosures;
+- active malicious behavior, not only passive/honest-but-curious protocol observation;
+- corruption threshold aligned and compared against the declared FAS fault budget;
+- malformed/altered witness, bad share, wrong intent, invalid proof, wrong program digest, stale epoch and replay negative controls;
+- selective abort, withholding, collusion and partition behavior;
+- compiler/toolchain reproducibility and wrong-program differential tests for zkVM candidates;
+- attestation, rollback, stale quote and platform-root failures for TEE/pVM candidates;
+- metadata/access-pattern/timing/traffic leakage measured separately from private witness exposure.
+
+Measure p50/p95/p99 MPC round and proof generation/verification time separately from FAS certificate finality; bytes per transition, proof/transcript size, CPU, memory, recovery/abort rate, cost per 1,000 certified actions and cost per player-hour.
+
+Do not treat a ZK proof or MPC result as a quorum certificate. Do not treat Holochain DHT validation as confidential computation. No profile may claim Byzantine confidentiality without an explicit corruption threshold and active-adversary evaluation.
+
+## 10. Client integrity and privacy
 
 Compare baseline, TPM/Measured Boot, IOMMU/VBS, and Protected VM profiles where supported.
 
@@ -150,7 +176,7 @@ Measure:
 
 Hardware attestation is a trust signal with a bounded scope, not proof that gameplay is honest. Missing attestation must not automatically imply cheating.
 
-## 9. Evidence quality and adjudication
+## 10. Evidence quality and adjudication
 
 Require:
 - source, gateway and trust-root provenance;
@@ -164,7 +190,7 @@ Require:
 
 Track erroneous sanctions as a first-class failure. Measure appeal overturn rate, time to resolution, evidence completeness and reproducibility.
 
-## 10. Release gates
+## 11. Release gates
 
 - **R0 — Specification:** threat model and protocol invariants reviewed.
 - **R1 — Model:** bounded model checking / property tests for quorum safety, handover, epochs and partitions.
@@ -177,12 +203,12 @@ Track erroneous sanctions as a first-class failure. Measure appeal overturn rate
 No skipped, queued or unrun check counts as pass. A CI green check alone is not security qualification.
 
 
-## 11. Holochain integration profile
+## 12. Holochain integration profile
 
 Use the dedicated [HOLOCHAIN_FIT.md](HOLOCHAIN_FIT.md) plan. The DHT profile is asynchronous evidence replication, not game-tick finality. Test real multi-agent validation, certificate authenticity, stale epoch rejection, convergence after partition, data availability, zome validation cost, privacy and appeal provenance. A mock DHT or compiled zome does not qualify as multi-agent evidence.
 
 
-## 12. Executable model status
+## 13. Executable model status
 
 Three standalone research harnesses have been authored under this programme:
 [`committee-model/`](committee-model/) for the FAS-003 4-validator / 1-fault
@@ -198,7 +224,7 @@ Qualification requires `cargo test --offline` and `cargo fmt -- --check`
 inside all three crates, followed by independent review and the later multi-process
 and live-network acceptance stages.
 
-## 13. Economic efficiency and decentralization cost
+## 14. Economic efficiency and decentralization cost
 
 Compare the same workload against the single-operator and client-distributed baselines. Security that is technically sound but economically impossible to operate is not a deployable result.
 
@@ -216,7 +242,7 @@ Report the Pareto frontier across safety, latency, availability, privacy, and co
 
 Do not set a universal dollar target before a reproducible workload and real infrastructure prices exist. The first objective is transparent, reproducible cost per player-hour with a matched conventional baseline. Later targets should be grounded in actual deployment evidence.
 
-## 14. Control-domain resilience
+## 15. Control-domain resilience
 
 Use [DECENTRALIZATION_ASSURANCE.md](DECENTRALIZATION_ASSURANCE.md) as part of the benchmark suite. In addition to raw validator count, report:
 - effective independent control-domain count;
