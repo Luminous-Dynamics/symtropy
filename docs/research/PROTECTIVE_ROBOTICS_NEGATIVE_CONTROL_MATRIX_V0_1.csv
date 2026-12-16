@@ -40,3 +40,7 @@ PR-06-003,Gate state lock unavailable or poisoned,UNKNOWN_RECONCILE,Internal sta
 PR-01-013,Verifier returns local validity window longer than signed lease lifetime,INSTALL_REJECTED,Verifier cannot extend portable signed validity
 PR-01-014,Verifier returns offline deadline longer than signed offline duration,INSTALL_REJECTED,Verifier cannot enlarge disconnected authority
 PR-01-015,Verifier returns deadline earlier than verified-at or inverted local time bounds,INSTALL_REJECTED,Malformed monotonic normalization cannot install
+PR-01-016,Revocation arrives before lease installation,INSTALL_REJECTED,Unknown-lease revocation tombstone prevents resurrection
+PR-01-017,Revocation arrives while lease verifier is in flight,INSTALL_REJECTED,Post-verification recheck closes installation race
+PR-01-018,Revocation tombstone capacity exhausted,UNKNOWN_RECONCILE,Capacity exhaustion fails closed without eviction
+PR-04-006,Admission gate restarts without advancing trusted runtime epoch,UNKNOWN_RECONCILE,Process-local replay state is not durable
