@@ -1225,7 +1225,7 @@ pub fn waterworks_raw_camera_component_diagnostics_system(world: &mut World) {
             continue;
         };
         let components = component_info
-            .map(|info| info.name().to_string())
+            .map(|(_, info)| info.name().to_string())
             .collect::<Vec<_>>()
             .join(", ");
         info!("Old Waterworks raw camera components: entity={entity:?}, components=[{components}]");
