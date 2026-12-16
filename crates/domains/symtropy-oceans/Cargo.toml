@@ -1,0 +1,12 @@
+[package]
+name = "symtropy-oceans"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0 OR MIT"
+description = "Conservative finite-volume reference operators and verification primitives for ocean modeling."
+repository = "https://github.com/Luminous-Dynamics/symtropy"
+keywords = ["ocean", "finite-volume", "conservation", "simulation"]
+categories = ["science", "simulation"]
+
+[lib]
+path = "src/lib.rs"
