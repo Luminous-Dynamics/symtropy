@@ -123,4 +123,4 @@ Every report publishes:
 - image/temporal comparison outputs;
 - failures, skipped tests, known exclusions and raw artifacts.
 
-**Current state:** the ROOM-TWIN source exists but its directory has no Cargo manifest and is not a workspace member. The first implementation step is to make it an executable benchmark package and then qualify it on actual GPU hardware.
+**Current state:** ROOM-TWIN-01 is now packaged as the workspace application symtropy-render-benchmark. Run the A/B captures using the instructions in its README at ../../crates/apps/symtropy-render-benchmark/README.md. It is a frozen capture fixture, not yet a measured GPU performance result. Qualification still requires matched GPU hardware and the report protocol above.
