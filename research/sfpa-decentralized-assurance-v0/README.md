@@ -45,11 +45,12 @@ These are foundations, not proof of an adversarially secure decentralized anti-c
 - [CONSENSUS_SELECTION.md](CONSENSUS_SELECTION.md) — established BFT family evaluation.
 - [CERTIFICATE_FORMAT.md](CERTIFICATE_FORMAT.md) — FAS-002 deterministic 17-field transition envelope, domain-separated digest, membership manifest and q-of-n COSE/Ed25519 certificate profile.
 - [CRYPTO_LIBRARY_REVIEW.md](CRYPTO_LIBRARY_REVIEW.md) — conditional Ed25519-Dalek/SHA-2 recommendation, curve25519-dalek advisory, lockfile/backend requirements and isolated crypto qualification gates.
+- [crypto-profile/](crypto-profile/) — isolated Ed25519/COSE Sig_structure implementation and strict FAS quorum verification (**23 tests authored; CI pending**).
 - [CONFIDENTIAL_TRANSITION_ASSURANCE.md](CONFIDENTIAL_TRANSITION_ASSURANCE.md) — separate research on proving hidden-state transitions without plaintext-wide validators; profiles for compartmentalization, MPC, ZK, TEE and protected VMs.
 
 **FAS-002 / issue #8091** tracks the byte-exact transition and certificate contract. The protocol profile is a specification only; cryptographic implementation and language-neutral vectors remain unqualified.
 
-**FAS-CRYPTO-01 / issue #8092** tracks dependency, signing API, lockfile, backend and key-custody qualification. No cryptographic dependency has been added by this review.
+**FAS-CRYPTO-01 / issue #8093** tracks dependency, signing API, lockfile, backend and key-custody qualification. No cryptographic dependency has been added by this review.
 
 ## Proposed logical architecture
 
@@ -124,7 +125,7 @@ Do not put every movement input on a global ledger. Do not allow control-plane g
 
 ## Executable research artifacts
 
-Eight standalone, dependency-free Rust research crates are now present:
+Nine standalone Rust research crates are now present; eight are dependency-free and the ninth is a separately pinned cryptographic profile:
 
 - [FAS-003 committee model](committee-model/) — 4 validators, 1 modeled Byzantine fault, 3-vote quorum, admitted-intent binding, honest vote locking, Byzantine equivocation, replay/stale-epoch checks and bounded quorum-intersection fixtures (**13 tests**).
 - [FAS-005 visibility model](visibility-model/) — public/team/recipient/conditional/secret field rules, default-deny projection, deterministic ordering and independent projection verification (**9 tests**).
@@ -135,7 +136,7 @@ Eight standalone, dependency-free Rust research crates are now present:
 - [FAS-CONF-02 cumulative query-leakage model](query-leakage-model/) — finite-grid posterior filtering, exact triangulation known-answer trace (81 candidates to 3), information-gain metrics, and policy-scoped budgets that survive authority handover (**10 tests**).
 - [FAS-BEHAV-01 behavioural evidence model](behaviour-evidence-model/) — deterministic Brier/ECE/precision/recall/FPR metrics, grouped calibration/FPR, rare-base-rate precision controls, digest/freshness-bound output admission, OOD/low-confidence abstention, and a policy with no sanction or game-state mutation outcome (**15 tests authored; CI pending**).
 
-**Verification status:** the first five crates passed formatting, strict Clippy and 69/69 tests in [run #49755508522](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49755508522); the transition oracle passed formatting, strict Clippy and 29/29 tests in [run #49759978189](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49759978189). The cumulative query-leakage model's first exact-head run [#49761075596](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49761075596) stopped at rustfmt only; the exact runner diffs were applied in commit `6c32b2636c68418752a8fbc3d6da9eaeb38964c8`. The repaired exact-head run [#49761656005](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49761656005) passed formatting, strict Clippy and all **108/108 tests** across the seven previously-added isolated crates. The eighth behavioural-evidence model has **15 authored tests**, including subgroup false-positive disparity and rare-base-rate precision controls; it is included in the latest exact-head standalone-model CI run and is not counted as verified yet. All eight crates are independent Cargo workspaces outside the production workspace, have no third-party dependencies and use `#![forbid(unsafe_code)]`.
+**Verification status:** the first seven crates passed formatting, strict Clippy and **108/108 tests** in [run #49761656005](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49761656005); the cumulative query-leakage model's frozen trace reduced 81 candidates to 3 under the declared four-query fixture. The eighth behavioural-evidence model has **15 authored tests**; run [#49764711353](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49764711353) stopped at rustfmt before Clippy/tests, and its exact formatting diffs have now been applied. The ninth `crypto-profile/` crate has **23 authored tests** and pinned cryptographic dependencies; it awaits its first CI run. Total authored suite: **146 tests** (108 CI-verified, 38 awaiting exact-head CI). The first eight crates are dependency-free isolated workspaces; the crypto profile is isolated with exact direct versions and a local path dependency to the certificate-envelope model. All nine use `#![forbid(unsafe_code)]`.
 
 These are bounded research models, not production BFT, confidential-computation or anti-cheat implementations. The behavioural-evidence policy model has no training pipeline and cannot issue bans or mutate state. Its calibration tests use synthetic cohorts only; there is no live game data or detection-accuracy result. They do not claim cryptographic signatures, real player authentication, cryptographic MPC/ZK/TEE security, verified real-world operator independence, liveness, committee reconfiguration, cross-shard atomicity or live transport. The certificate model implements canonical bytes only, not SHA-256 or Ed25519. The transition oracle equality-checks an opaque prior root and carries a typed but unverified IntentCommitment; its domain/version-separated canonical bytes are not cryptographic commitments or signatures. Production intent commitments must hide low-entropy scan fields, and the visibility-budget epoch persists across authority handovers. See each crate README for its boundaries.
 
