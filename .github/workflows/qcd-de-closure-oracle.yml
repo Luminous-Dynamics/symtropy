@@ -1,0 +1,32 @@
+name: QCD-DE background closure oracle
+
+on:
+  push:
+    paths:
+      - 'research/qcd-de-closure-v0.1/**'
+      - '.github/workflows/qcd-de-closure-oracle.yml'
+  pull_request:
+    paths:
+      - 'research/qcd-de-closure-v0.1/**'
+      - '.github/workflows/qcd-de-closure-oracle.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  qcd-de-closure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.96.0
+          components: clippy, rustfmt
+      - name: Format source with pinned rustfmt
+        run: cargo fmt --manifest-path research/qcd-de-closure-v0.1/Cargo.toml
+      - name: Verify formatting
+        run: cargo fmt --manifest-path research/qcd-de-closure-v0.1/Cargo.toml -- --check
+      - name: Run equation and conservation tests
+        run: cargo test --locked --manifest-path research/qcd-de-closure-v0.1/Cargo.toml
+      - name: Run Clippy
+        run: cargo clippy --locked --manifest-path research/qcd-de-closure-v0.1/Cargo.toml --all-targets -- -D warnings
