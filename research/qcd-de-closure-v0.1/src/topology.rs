@@ -1,0 +1,399 @@
+//! Geometry-agnostic compact U(1) topological charge on closed oriented surfaces.
+//!
+//! The Chern number is obtained from principal plaquette holonomies:
+//! Q = sum_f Arg(U_f)/(2 pi). On a closed oriented surface the product of all
+//! plaquette holonomies is one, so the sum of principal angles is an integer
+//! multiple of 2 pi, up to floating-point tolerance.
+//!
+//! This is a 2D U(1) toy gauge system. It is not 4D SU(3) QCD, and it does not
+//! define a QCD vacuum energy or a cosmological stress tensor.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::error::Error as StdError;
+use std::f64::consts::PI;
+use std::fmt;
+
+const TAU: f64 = 2.0 * PI;
+const CHARGE_TOLERANCE: f64 = 1.0e-8;
+
+pub type Edge = (usize, usize);
+pub type Triangle = [usize; 3];
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TopologyError {
+    InvalidSide,
+    InvalidVertexCount,
+    InvalidTriangle,
+    DuplicateTriangle,
+    BoundaryOrNonManifoldEdge(Edge),
+    InconsistentOrientation(Edge),
+    InvalidLinkFieldLength,
+    NonFiniteLinkAngle,
+    InvalidGaugeTransformation,
+    NonIntegralCharge,
+}
+
+impl fmt::Display for TopologyError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::InvalidSide => write!(f, "torus side must be at least four"),
+            Self::InvalidVertexCount => write!(f, "vertex count must be positive"),
+            Self::InvalidTriangle => write!(f, "triangle contains an invalid or repeated vertex"),
+            Self::DuplicateTriangle => write!(f, "duplicate triangle"),
+            Self::BoundaryOrNonManifoldEdge(edge) => {
+                write!(f, "edge {edge:?} does not have exactly two incident faces")
+            }
+            Self::InconsistentOrientation(edge) => {
+                write!(f, "edge {edge:?} has equal induced face orientations")
+            }
+            Self::InvalidLinkFieldLength => write!(f, "one link angle is required per oriented edge"),
+            Self::NonFiniteLinkAngle => write!(f, "link angle must be finite"),
+            Self::InvalidGaugeTransformation => {
+                write!(f, "one finite gauge phase is required per vertex")
+            }
+            Self::NonIntegralCharge => write!(f, "total principal plaquette angle is not quantized"),
+        }
+    }
+}
+
+impl StdError for TopologyError {}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ClosedOrientedSurface2D {
+    vertex_count: usize,
+    edges: Vec<Edge>,
+    faces: Vec<Triangle>,
+}
+
+fn canonical_edge(a: usize, b: usize) -> Edge {
+    if a < b { (a, b) } else { (b, a) }
+}
+
+impl ClosedOrientedSurface2D {
+    pub fn periodic_square_torus(side: usize) -> Result<Self, TopologyError> {
+        if side < 4 {
+            return Err(TopologyError::InvalidSide);
+        }
+        let vertex_count = side
+            .checked_mul(side)
+            .ok_or(TopologyError::InvalidVertexCount)?;
+        let mut faces = Vec::with_capacity(2 * vertex_count);
+        let vertex = |x: usize, y: usize| (x % side) * side + (y % side);
+
+        for x in 0..side {
+            for y in 0..side {
+                let a = vertex(x, y);
+                let b = vertex(x + 1, y);
+                let c = vertex(x + 1, y + 1);
+                let d = vertex(x, y + 1);
+                faces.push([a, b, c]);
+                faces.push([a, c, d]);
+            }
+        }
+        Self::from_oriented_triangles(vertex_count, faces)
+    }
+
+    pub fn from_oriented_triangles(
+        vertex_count: usize,
+        faces: Vec<Triangle>,
+    ) -> Result<Self, TopologyError> {
+        if vertex_count == 0 {
+            return Err(TopologyError::InvalidVertexCount);
+        }
+        let mut unique_faces = BTreeSet::new();
+        let mut edge_set = BTreeSet::new();
+        let mut orientations = BTreeMap::<Edge, Vec<i8>>::new();
+
+        for face in &faces {
+            if face.iter().any(|vertex| *vertex >= vertex_count)
+                || face[0] == face[1]
+                || face[1] == face[2]
+                || face[2] == face[0]
+            {
+                return Err(TopologyError::InvalidTriangle);
+            }
+            let mut key = *face;
+            key.sort_unstable();
+            if !unique_faces.insert(key) {
+                return Err(TopologyError::DuplicateTriangle);
+            }
+
+            for (tail, head) in [
+                (face[0], face[1]),
+                (face[1], face[2]),
+                (face[2], face[0]),
+            ] {
+                let edge = canonical_edge(tail, head);
+                let sign = if tail < head { 1 } else { -1 };
+                edge_set.insert(edge);
+                orientations.entry(edge).or_default().push(sign);
+            }
+        }
+
+        for (edge, signs) in &orientations {
+            if signs.len() != 2 {
+                return Err(TopologyError::BoundaryOrNonManifoldEdge(*edge));
+            }
+            if signs[0] + signs[1] != 0 {
+                return Err(TopologyError::InconsistentOrientation(*edge));
+            }
+        }
+
+        Ok(Self {
+            vertex_count,
+            edges: edge_set.into_iter().collect(),
+            faces,
+        })
+    }
+
+    pub fn vertex_count(&self) -> usize {
+        self.vertex_count
+    }
+
+    pub fn edges(&self) -> &[Edge] {
+        &self.edges
+    }
+
+    pub fn faces(&self) -> &[Triangle] {
+        &self.faces
+    }
+
+    pub fn reversed_orientation(&self) -> Result<Self, TopologyError> {
+        let reversed = self
+            .faces
+            .iter()
+            .map(|face| [face[0], face[2], face[1]])
+            .collect();
+        Self::from_oriented_triangles(self.vertex_count, reversed)
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct U1LinkField2D {
+    surface: ClosedOrientedSurface2D,
+    /// Principal link angles oriented from the lower to the higher vertex ID.
+    edge_angles: Vec<f64>,
+}
+
+fn principal_angle(angle: f64) -> f64 {
+    let wrapped = (angle + PI).rem_euclid(TAU) - PI;
+    if wrapped <= -PI {
+        PI
+    } else {
+        wrapped
+    }
+}
+
+impl U1LinkField2D {
+    pub fn new(
+        surface: ClosedOrientedSurface2D,
+        edge_angles: Vec<f64>,
+    ) -> Result<Self, TopologyError> {
+        if edge_angles.len() != surface.edges.len() {
+            return Err(TopologyError::InvalidLinkFieldLength);
+        }
+        if edge_angles.iter().any(|angle| !angle.is_finite()) {
+            return Err(TopologyError::NonFiniteLinkAngle);
+        }
+        Ok(Self {
+            surface,
+            edge_angles: edge_angles
+                .into_iter()
+                .map(principal_angle)
+                .collect(),
+        })
+    }
+
+    /// A smooth unit-flux configuration with one unit of first Chern number.
+    ///
+    /// This is a discrete U(1) bundle fixture on the periodic square torus.
+    /// Plaquette flux is 2 pi / side^2, split as 0 and 2 pi / side^2 across
+    /// the two triangles in each square. The link assignment includes the
+    /// periodic-boundary twist needed for a globally consistent flux sector.
+    pub fn uniform_unit_flux_torus(side: usize) -> Result<Self, TopologyError> {
+        if side < 4 {
+            return Err(TopologyError::InvalidSide);
+        }
+        let surface = ClosedOrientedSurface2D::periodic_square_torus(side)?;
+        let vertex = |x: usize, y: usize| (x % side) * side + (y % side);
+        let theta_x = |y: usize| -TAU * y as f64 / (side * side) as f64;
+        let theta_y = |x: usize, y: usize| {
+            if y + 1 == side {
+                TAU * (x % side) as f64 / side as f64
+            } else {
+                0.0
+            }
+        };
+
+        let mut directed_angles = BTreeMap::<Edge, f64>::new();
+        let mut insert_directed = |tail: usize, head: usize, angle: f64| {
+            let edge = canonical_edge(tail, head);
+            let canonical_angle = if tail < head { angle } else { -angle };
+            directed_angles.insert(edge, principal_angle(canonical_angle));
+        };
+
+        for x in 0..side {
+            for y in 0..side {
+                let a = vertex(x, y);
+                let b = vertex(x + 1, y);
+                let c = vertex(x + 1, y + 1);
+                let d = vertex(x, y + 1);
+
+                insert_directed(a, b, theta_x(y));
+                insert_directed(a, d, theta_y(x, y));
+                insert_directed(a, c, theta_x(y) + theta_y(x + 1, y));
+            }
+        }
+
+        let edge_angles = surface
+            .edges
+            .iter()
+            .map(|edge| directed_angles.get(edge).copied())
+            .collect::<Option<Vec<_>>>()
+            .ok_or(TopologyError::InvalidLinkFieldLength)?;
+        Self::new(surface, edge_angles)
+    }
+
+    pub fn surface(&self) -> &ClosedOrientedSurface2D {
+        &self.surface
+    }
+
+    pub fn edge_angles(&self) -> &[f64] {
+        &self.edge_angles
+    }
+
+    fn directed_angle(&self, tail: usize, head: usize) -> f64 {
+        let edge = canonical_edge(tail, head);
+        let index = self
+            .surface
+            .edges
+            .binary_search(&edge)
+            .expect("validated face edges are indexed");
+        if tail < head {
+            self.edge_angles[index]
+        } else {
+            -self.edge_angles[index]
+        }
+    }
+
+    pub fn plaquette_angles(&self) -> Vec<f64> {
+        self.surface
+            .faces
+            .iter()
+            .map(|face| {
+                let [a, b, c] = *face;
+                principal_angle(
+                    self.directed_angle(a, b)
+                        + self.directed_angle(b, c)
+                        + self.directed_angle(c, a),
+                )
+            })
+            .collect()
+    }
+
+    /// The first Chern number from principal plaquette holonomies.
+    pub fn topological_charge(&self) -> Result<i64, TopologyError> {
+        let total_angle: f64 = self.plaquette_angles().iter().sum();
+        let charge = (total_angle / TAU).round();
+        if !charge.is_finite()
+            || (total_angle / TAU - charge).abs() > CHARGE_TOLERANCE
+        {
+            return Err(TopologyError::NonIntegralCharge);
+        }
+        Ok(charge as i64)
+    }
+
+    /// Apply vertex phases g_v = exp(i alpha_v): U_ab -> g_a U_ab g_b^{-1}.
+    pub fn gauge_transform(&self, vertex_phases: &[f64]) -> Result<Self, TopologyError> {
+        if vertex_phases.len() != self.surface.vertex_count
+            || vertex_phases.iter().any(|phase| !phase.is_finite())
+        {
+            return Err(TopologyError::InvalidGaugeTransformation);
+        }
+        let transformed = self
+            .surface
+            .edges
+            .iter()
+            .zip(&self.edge_angles)
+            .map(|((tail, head), angle)| {
+                principal_angle(angle + vertex_phases[*tail] - vertex_phases[*head])
+            })
+            .collect();
+        Self::new(self.surface.clone(), transformed)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn periodic_torus_is_closed_and_oriented() {
+        let surface = ClosedOrientedSurface2D::periodic_square_torus(4).unwrap();
+        assert_eq!(surface.vertex_count(), 16);
+        assert_eq!(surface.edges().len(), 48);
+        assert_eq!(surface.faces().len(), 32);
+    }
+
+    #[test]
+    fn uniform_flux_fixture_has_unit_first_chern_number() {
+        let field = U1LinkField2D::uniform_unit_flux_torus(4).unwrap();
+        assert_eq!(field.topological_charge().unwrap(), 1);
+        assert!(field
+            .plaquette_angles()
+            .iter()
+            .all(|angle| *angle >= -PI && *angle < PI));
+    }
+
+    #[test]
+    fn topological_charge_is_invariant_under_local_gauge_transformations() {
+        let field = U1LinkField2D::uniform_unit_flux_torus(4).unwrap();
+        let phases: Vec<f64> = (0..field.surface().vertex_count())
+            .map(|vertex| 0.37 * (vertex as f64 + 0.5).sin())
+            .collect();
+        let transformed = field.gauge_transform(&phases).unwrap();
+
+        assert_eq!(field.topological_charge().unwrap(), 1);
+        assert_eq!(transformed.topological_charge().unwrap(), 1);
+        for (before, after) in field
+            .plaquette_angles()
+            .iter()
+            .zip(transformed.plaquette_angles())
+        {
+            assert!((before - after).abs() < 1.0e-12);
+        }
+    }
+
+    #[test]
+    fn orientation_reversal_flips_the_chern_number() {
+        let field = U1LinkField2D::uniform_unit_flux_torus(4).unwrap();
+        let reversed_surface = field.surface().reversed_orientation().unwrap();
+        let reversed =
+            U1LinkField2D::new(reversed_surface, field.edge_angles().to_vec()).unwrap();
+        assert_eq!(field.topological_charge().unwrap(), 1);
+        assert_eq!(reversed.topological_charge().unwrap(), -1);
+    }
+
+    #[test]
+    fn trivial_connection_has_zero_topological_charge() {
+        let surface = ClosedOrientedSurface2D::periodic_square_torus(4).unwrap();
+        let field = U1LinkField2D::new(surface, vec![0.0; 48]).unwrap();
+        assert_eq!(field.topological_charge().unwrap(), 0);
+    }
+
+    #[test]
+    fn open_or_inconsistently_oriented_complexes_fail_closed() {
+        let open_faces = vec![[0, 1, 2], [0, 2, 3]];
+        assert!(matches!(
+            ClosedOrientedSurface2D::from_oriented_triangles(4, open_faces),
+            Err(TopologyError::BoundaryOrNonManifoldEdge(_))
+        ));
+
+        let inconsistent = vec![[0, 1, 2], [0, 1, 3], [1, 2, 3], [2, 0, 3]];
+        assert!(matches!(
+            ClosedOrientedSurface2D::from_oriented_triangles(4, inconsistent),
+            Err(TopologyError::InconsistentOrientation(_))
+                | Err(TopologyError::BoundaryOrNonManifoldEdge(_))
+        ));
+    }
+}
