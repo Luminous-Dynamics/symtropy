@@ -6,9 +6,7 @@ use nalgebra::SVector;
 use symtropy_math::Capsule;
 use symtropy_physics::{BodyHandle, PhysicsWorld, RigidBody};
 
-use crate::{
-    TraversalCommand, TraversalObservation, TraversalProfile, TraversalProfileError,
-};
+use crate::{TraversalCommand, TraversalObservation, TraversalProfile, TraversalProfileError};
 
 /// Reads the current player state and the best contact support from a physics step.
 ///
@@ -50,8 +48,15 @@ pub fn observe_physics(
             .ok_or(TraversalPhysicsError::MissingBody(other_handle))?;
         let normal = [support_normal[0], support_normal[1], support_normal[2]];
         let score = normal[1];
-        if best.as_ref().is_none_or(|(best_score, _, _)| score > *best_score) {
-            if !support.linear_velocity.iter().all(|component| component.is_finite()) {
+        if best
+            .as_ref()
+            .is_none_or(|(best_score, _, _)| score > *best_score)
+        {
+            if !support
+                .linear_velocity
+                .iter()
+                .all(|component| component.is_finite())
+            {
                 return Err(TraversalPhysicsError::InvalidSupportVelocity);
             }
             let velocity = [
@@ -63,7 +68,11 @@ pub fn observe_physics(
         }
     }
 
-    if !player_body.linear_velocity.iter().all(|component| component.is_finite()) {
+    if !player_body
+        .linear_velocity
+        .iter()
+        .all(|component| component.is_finite())
+    {
         return Err(TraversalPhysicsError::InvalidPlayerVelocity);
     }
 
@@ -112,7 +121,11 @@ pub fn apply_physics_command(
         return Err(TraversalPhysicsError::InvalidPlayerMass);
     }
 
-    if !body.linear_velocity.iter().all(|component| component.is_finite()) {
+    if !body
+        .linear_velocity
+        .iter()
+        .all(|component| component.is_finite())
+    {
         return Err(TraversalPhysicsError::InvalidPlayerVelocity);
     }
     let acceleration = SVector::<f64, 3>::from(command.horizontal_acceleration_mps2);
@@ -160,8 +173,7 @@ fn verify_world_and_player(
     if world.gravity != expected_gravity {
         return Err(TraversalPhysicsError::GravityMismatch);
     }
-    if profile.controller_id != "vector.acceleration-controller"
-        || profile.controller_version != 1
+    if profile.controller_id != "vector.acceleration-controller" || profile.controller_version != 1
     {
         return Err(TraversalPhysicsError::UnsupportedController);
     }
@@ -237,28 +249,26 @@ impl std::fmt::Display for TraversalPhysicsError {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::InvalidProfile(error) => write!(formatter, "invalid traversal profile: {error}"),
-            Self::MissingBody(handle) => write!(formatter, "physics body {:?} does not exist", handle),
+            Self::MissingBody(handle) => {
+                write!(formatter, "physics body {:?} does not exist", handle)
+            }
             Self::GravityMismatch => {
                 formatter.write_str("physics world gravity does not match traversal profile")
             }
-            Self::UnsupportedController => {
-                formatter.write_str("physics adapter v1 does not support this controller ID/version")
-            }
+            Self::UnsupportedController => formatter
+                .write_str("physics adapter v1 does not support this controller ID/version"),
             Self::UnsupportedCollisionMargin => {
                 formatter.write_str("physics adapter v1 does not implement a collision margin")
             }
-            Self::NonDynamicPlayer => {
-                formatter.write_str("traversal player body must be dynamic")
-            }
+            Self::NonDynamicPlayer => formatter.write_str("traversal player body must be dynamic"),
             Self::InvalidPlayerMass => {
                 formatter.write_str("traversal player mass must be finite and positive")
             }
             Self::UnsupportedColliderShape => {
                 formatter.write_str("physics adapter v1 supports only capsule.y_up")
             }
-            Self::PlayerColliderMismatch => {
-                formatter.write_str("player collider or orientation does not match traversal profile")
-            }
+            Self::PlayerColliderMismatch => formatter
+                .write_str("player collider or orientation does not match traversal profile"),
             Self::InvalidContactNormal => {
                 formatter.write_str("physics contact has an invalid support normal")
             }
@@ -268,9 +278,8 @@ impl std::fmt::Display for TraversalPhysicsError {
             Self::InvalidSupportVelocity => {
                 formatter.write_str("physics support velocity must be finite")
             }
-            Self::InvalidCommand => {
-                formatter.write_str("traversal command contains invalid acceleration or jump velocity")
-            }
+            Self::InvalidCommand => formatter
+                .write_str("traversal command contains invalid acceleration or jump velocity"),
         }
     }
 }
@@ -287,7 +296,9 @@ impl std::error::Error for TraversalPhysicsError {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{StepPolicy, SubtickInputPolicy, TraversalCommand, TRAVERSAL_PROFILE_SCHEMA_VERSION};
+    use crate::{
+        StepPolicy, SubtickInputPolicy, TRAVERSAL_PROFILE_SCHEMA_VERSION, TraversalCommand,
+    };
     use nalgebra::SVector;
     use symtropy_game_state::input_timeline::RationalTickRate;
     use symtropy_math::{HalfSpace, Point, Sphere, Transform};
@@ -381,7 +392,11 @@ mod tests {
         };
 
         apply_physics_command(&mut world, player, &profile(), &command).unwrap();
-        let body = world.bodies.iter().find(|body| body.handle == player).unwrap();
+        let body = world
+            .bodies
+            .iter()
+            .find(|body| body.handle == player)
+            .unwrap();
 
         assert_eq!(body.force_accumulator, SVector::from([240.0, 0.0, -320.0]));
         assert!((body.linear_velocity[1] - 7.5).abs() < 1e-12);
