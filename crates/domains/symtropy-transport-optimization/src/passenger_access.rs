@@ -278,6 +278,7 @@ struct AccessPath {
 }
 
 type DemandPathIndex = BTreeMap<String, BTreeMap<String, AccessPath>>;
+type AccessHeapEntry = Reverse<(u64, Vec<String>, String, u64)>;
 type AreaKey = (String, PassengerAccessRequirement);
 
 fn validate_input(input: &PassengerAccessPlanInput) -> Result<(), PassengerAccessError> {
@@ -434,7 +435,7 @@ fn shortest_access_paths(
 
     // Heap order is deterministic: minimum walk time, then lexicographic edge
     // sequence, then destination node. This defines stable equal-cost path ties.
-    let mut heap: BinaryHeap<Reverse<(u64, Vec<String>, String, u64)>> = BinaryHeap::new();
+    let mut heap: BinaryHeap<AccessHeapEntry> = BinaryHeap::new();
     let mut best = BTreeMap::new();
     best.insert(
         origin.to_owned(),
