@@ -803,7 +803,7 @@ mod tests {
             authority_epoch: next_state.authority_epoch,
             slot: next_state.slot + 1,
             prior_state_root: next_root,
-            intent_commitment: StateRoot([0x55; 32]),
+            intent_commitment: IntentCommitment([0x55; 32]),
             ruleset_digest: RULESET,
             execution_profile_digest: EXECUTION,
             policy_digest: POLICY,
@@ -812,6 +812,71 @@ mod tests {
 
         assert_eq!(
             execute_transition(&next_state, profile(), request),
+            Err(TransitionError::QueryBudgetExhausted)
+        );
+    }
+
+    #[test]
+    fn visibility_budget_epoch_is_separate_from_authority_epoch() {
+        assert_ne!(EPOCH, VISIBILITY_BUDGET_EPOCH);
+        let outcome = execute(PointMm { x: 3, y: 4 }, 5).expect("valid scan");
+        assert_eq!(outcome.statement.authority_epoch, EPOCH);
+        assert_eq!(
+            outcome.statement.visibility_budget_epoch,
+            VISIBILITY_BUDGET_EPOCH
+        );
+        assert_eq!(
+            outcome.next_state.visibility_budget_epoch,
+            VISIBILITY_BUDGET_EPOCH
+        );
+    }
+
+    #[test]
+    fn profile_cannot_silently_change_the_visibility_budget_epoch() {
+        let mut rules = profile();
+        rules.visibility_budget_epoch += 1;
+        assert_eq!(
+            execute_transition(&state(PointMm { x: 3, y: 4 }), rules, envelope(5)),
+            Err(TransitionError::WrongVisibilityBudgetEpoch {
+                expected: VISIBILITY_BUDGET_EPOCH + 1,
+                actual: VISIBILITY_BUDGET_EPOCH,
+            })
+        );
+    }
+
+    #[test]
+    fn authority_handover_does_not_replenish_visibility_budget() {
+        let first = execute(PointMm { x: 3, y: 4 }, 5).expect("first authorized scan");
+        let next_root = StateRoot([0xB7; 32]);
+        let handed_over_state = GameState {
+            match_id: first.next_state.match_id,
+            shard_id: first.next_state.shard_id,
+            authority_epoch: first.next_state.authority_epoch + 1,
+            visibility_budget_epoch: first.next_state.visibility_budget_epoch,
+            slot: first.next_state.slot,
+            state_root: next_root,
+            last_scanner_sequence: first.next_state.last_scanner_sequence,
+            scans_remaining: first.next_state.scans_remaining,
+            entity: first.next_state.entity,
+        };
+        let request = TransitionEnvelope {
+            match_id: handed_over_state.match_id,
+            shard_id: handed_over_state.shard_id,
+            authority_epoch: handed_over_state.authority_epoch,
+            slot: handed_over_state.slot + 1,
+            prior_state_root: next_root,
+            intent_commitment: IntentCommitment([0x56; 32]),
+            intent: ScanIntent {
+                player: SCANNER,
+                sequence: 9,
+                origin: PointMm { x: 1, y: 1 },
+                radius_mm: 5,
+            },
+            ..envelope(5)
+        };
+
+        assert_eq!(
+            execute_transition(&handed_over_state, profile(), request),
             Err(TransitionError::QueryBudgetExhausted)
         );
     }
