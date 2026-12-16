@@ -577,7 +577,6 @@ mod tests {
     fn invalid_action_is_rejected_and_marks_tick_invalid() {
         let mut ledger = ThermodynamicLedger::new();
         ledger.record_action(-1.0, 0.5);
-        let balance = ledger.tick_balance();
         assert!(!ledger.inputs_valid());
         assert_eq!(
             ledger.try_record_action(1.0, 0.5).unwrap_err(),
