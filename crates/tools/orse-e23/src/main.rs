@@ -413,7 +413,10 @@ fn build_declared_test_basis() -> Vec<Query> {
     queries
 }
 
-fn compile_fixed_test_cache(state: &PredictiveState, basis: &[Query]) -> BTreeMap<Query, Prediction> {
+fn compile_fixed_test_cache(
+    state: &PredictiveState,
+    basis: &[Query],
+) -> BTreeMap<Query, Prediction> {
     basis
         .iter()
         .map(|query| (*query, predict_state(state, *query)))
@@ -429,8 +432,8 @@ fn encode_fixed_test_cache(cache: &BTreeMap<Query, Prediction>) -> Vec<u8> {
         bytes.push(query.horizon);
         bytes.extend_from_slice(&prediction.probability_true.to_le_bytes());
         bytes.push(u8::from(prediction.abstained));
-        let pointer_count =
-            u16::try_from(prediction.evidence_ids.len()).expect("fixed-cache pointer count fits u16");
+        let pointer_count = u16::try_from(prediction.evidence_ids.len())
+            .expect("fixed-cache pointer count fits u16");
         bytes.extend_from_slice(&pointer_count.to_le_bytes());
         for evidence_id in &prediction.evidence_ids {
             bytes.extend_from_slice(&evidence_id.to_le_bytes());
@@ -554,7 +557,10 @@ impl Model {
                 predict_state(&PredictiveState::from_history(events), query)
             }
             Self::SemanticMap(state) => predict_static_map(state, query),
-            Self::FixedTestCache(cache) => cache.get(&query).cloned().unwrap_or_else(Prediction::abstain),
+            Self::FixedTestCache(cache) => cache
+                .get(&query)
+                .cloned()
+                .unwrap_or_else(Prediction::abstain),
             Self::PredictiveState(state) => predict_state(state, query),
             Self::Oracle(state) => predict_oracle(state, query),
             Self::EvidenceFree(state) => {
