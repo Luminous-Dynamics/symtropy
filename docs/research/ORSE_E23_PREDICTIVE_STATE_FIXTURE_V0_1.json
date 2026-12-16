@@ -3,7 +3,7 @@
   "benchmark": "ORSE-Bench",
   "family": "E23",
   "title": "Decision-sufficient predictive-state compilation",
-  "status": "e23_v0_1_exact_head_validated; external_transfer_pending",
+  "status": "e23_v0_1_exact_head_validated; broader_workspace_ci_pending; external_transfer_pending",
   "seed_protocol": {
     "prng": "SplitMix64 wrapping u64",
     "master_seed_count": 32,
@@ -268,22 +268,23 @@
     "quantization_error"
   ],
   "validation": {
-    "workflow_run_id": 49720720776,
-    "workflow_run_url": "https://github.com/Luminous-Dynamics/symtropy/actions/runs/49720720776",
-    "pr_head_sha": "6bed9b738f4727fb84fbfdda8e2e3187a29756a7",
-    "workflow_checkout_sha": "6bed9b738f4727fb84fbfdda8e2e3187a29756a7",
+    "workflow_run_id": 49754018179,
+    "workflow_run_url": "https://github.com/Luminous-Dynamics/symtropy/actions/runs/49754018179",
+    "pr_head_sha": "81742e693b8c09fb51d3f96e2f3539080d0da284",
+    "workflow_checkout_sha": "69718659c56dbfbd4fbdebc8cc4681c4e4a17109",
     "rust_toolchain": "1.96.0",
     "format_check": "passed",
     "unit_tests": {
-      "passed": 16,
+      "passed": 17,
       "failed": 0,
       "ignored": 0
     },
     "release_fixture": "passed",
     "receipt_upload": "passed",
-    "artifact_id": 16962909004,
-    "artifact_sha256": "8593f509f97340662812642ed8eb9b8a8c73b2fdb3c1f0a484e0233cca7478e8",
-    "results_sha256": "d7efefeb28aa22bd69e469baf5b8c2d1d949086e86b6d7d211cd534be2b09899"
+    "artifact_id": 16978550040,
+    "artifact_name": "orse-e23-receipt-69718659c56dbfbd4fbdebc8cc4681c4e4a17109",
+    "artifact_archive_sha256": "353cd1cc971fa6ea00e5b9b06b5710acb3cb6d4f1b2f4079f5e3be5afce02b3e",
+    "results_sha256": "6137df8c84f5990c1781b756d728b38a6bfb86cdf18db8d3696946c27b8785da"
   },
   "reference_results": {
     "seed_count": 32,
