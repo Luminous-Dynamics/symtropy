@@ -121,7 +121,9 @@ pub enum MeshValidationError {
     },
     DisconnectedShell,
     InvalidDensity,
-    DensityMetadataMismatch { vertex: usize },
+    DensityMetadataMismatch {
+        vertex: usize,
+    },
     ZeroOrNonFiniteVolume,
     InvalidInertiaTensor,
     NonFiniteResult,
