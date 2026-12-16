@@ -1,6 +1,6 @@
 {
   "schema_version": "orse.fixture-manifest/0.1",
-  "status": "e01_fixture_validated_exact_head; broader_orse_qualification_pending",
+  "status": "predecessor_e01_fixture_validated; between_seed_interval_extension_pending_exact_head_ci",
   "benchmark": {
     "name": "ORSE-Bench",
     "family": "E01",
@@ -147,7 +147,13 @@
     "pairwise_residual_error_correlation_evaluator_only",
     "declared_source_lineage_status",
     "oracle_effective_sample_size_diagnostic",
-    "seed_and_step_manifest"
+    "seed_and_step_manifest",
+    "between_seed_sample_sd_for_mean_accuracy",
+    "between_seed_95_percent_t_interval_for_mean_accuracy",
+    "between_seed_sample_sd_for_ab_agreement",
+    "between_seed_95_percent_t_interval_for_ab_agreement",
+    "between_seed_sample_sd_for_ab_residual_correlation_evaluator_only",
+    "between_seed_95_percent_t_interval_for_ab_residual_correlation_evaluator_only"
   ],
   "evaluator_separation": {
     "latent_state_and_noise_streams": "evaluator_only",
@@ -162,6 +168,9 @@
     "Freeze the exact PRNG, stream derivation, integer thresholds, and serialization before claiming cross-platform replay.",
     "The staged standalone Rust reference crate is crates/tools/orse-e01; its default seeds, steps, stream tags, and integer sampling must remain identical to this manifest.",
     "Exact-head Rust 1.96.0 formatting, 7 tests, deterministic fixture execution, source/manifest digest, and reproducibility-receipt upload passed in workflow run https://github.com/Luminous-Dynamics/symtropy/actions/runs/49690357646 at commit 599e7c4ec5e856f68b455a7ceda25c5f37e8f3ea. This validates only E01, not the broader ORSE benchmark.",
-    "The initial E01 Rust fixture is a source generator and evaluator for observation accuracy/dependence; probabilistic prediction calibration and decision policies are later benchmark layers, not outputs of this minimal binary-observation fixture."
+    "The initial E01 Rust fixture is a source generator and evaluator for observation accuracy/dependence; probabilistic prediction calibration and decision policies are later benchmark layers, not outputs of this minimal binary-observation fixture.",
+    "The CI extension uses a two-sided Student-t critical value for 31 degrees of freedom because the frozen fixture has 32 master seeds. If the seed count changes, recompute the critical value.",
+    "Between-seed intervals describe variability over the fixed deterministic seed ensemble; they are not real-world sensor-performance intervals, and do not account for simulator/model misspecification.",
+    "The predecessor source version at PR head ccc6d78c9604251b741fb877a0cd52c9d7cda5b2 passed exact-head Rust 1.96.0 formatting, seven tests, fixture execution, and receipt upload in workflow run 49692309008. The between-seed interval code is a new unvalidated change until its own exact-head run succeeds."
   ]
 }
