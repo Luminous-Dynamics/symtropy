@@ -76,7 +76,9 @@ impl<'a> TraversalInputCursor<'a> {
         profile: &TraversalProfile,
         timeline: &'a InputTimeline,
     ) -> Result<Self, TraversalInputError> {
-        profile.verify().map_err(TraversalInputError::InvalidProfile)?;
+        profile
+            .verify()
+            .map_err(TraversalInputError::InvalidProfile)?;
         timeline
             .verify()
             .map_err(|error| TraversalInputError::InvalidTimeline(error.to_string()))?;
@@ -90,7 +92,12 @@ impl<'a> TraversalInputCursor<'a> {
             return Err(TraversalInputError::TimebaseMismatch);
         }
 
-        let held_buttons = timeline.initial_state.buttons_down.iter().copied().collect();
+        let held_buttons = timeline
+            .initial_state
+            .buttons_down
+            .iter()
+            .copied()
+            .collect();
         let axes = timeline
             .initial_state
             .axes
@@ -113,10 +120,7 @@ impl<'a> TraversalInputCursor<'a> {
     /// their canonical order inside the source tick, then the final held/axis
     /// state is presented to one controller update. No extra physics substep is
     /// implied by a sub-tick phase.
-    pub fn advance_tick(
-        &mut self,
-        tick: u64,
-    ) -> Result<TraversalInputFrame, TraversalInputError> {
+    pub fn advance_tick(&mut self, tick: u64) -> Result<TraversalInputFrame, TraversalInputError> {
         let expected = self.next_tick.ok_or(TraversalInputError::TickOverflow)?;
         if tick != expected {
             return Err(TraversalInputError::UnexpectedTick {
@@ -186,8 +190,14 @@ pub enum TraversalInputError {
     InvalidTimeline(String),
     InvalidTimebase(String),
     TimebaseMismatch,
-    UnexpectedTick { expected: u64, actual: u64 },
-    UnconsumedPastEvent { event_tick: u64, requested_tick: u64 },
+    UnexpectedTick {
+        expected: u64,
+        actual: u64,
+    },
+    UnconsumedPastEvent {
+        event_tick: u64,
+        requested_tick: u64,
+    },
     InvalidButtonTransition(u16),
     TickOverflow,
 }
@@ -202,9 +212,15 @@ impl std::fmt::Display for TraversalInputError {
                 formatter.write_str("input timeline and traversal profile tick rates differ")
             }
             Self::UnexpectedTick { expected, actual } => {
-                write!(formatter, "expected traversal tick {expected}, received {actual}")
+                write!(
+                    formatter,
+                    "expected traversal tick {expected}, received {actual}"
+                )
             }
-            Self::UnconsumedPastEvent { event_tick, requested_tick } => write!(
+            Self::UnconsumedPastEvent {
+                event_tick,
+                requested_tick,
+            } => write!(
                 formatter,
                 "input event at tick {event_tick} was not consumed before tick {requested_tick}"
             ),
@@ -228,7 +244,7 @@ impl std::error::Error for TraversalInputError {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{SubtickInputPolicy, TraversalProfile, TRAVERSAL_PROFILE_SCHEMA_VERSION};
+    use crate::{SubtickInputPolicy, TRAVERSAL_PROFILE_SCHEMA_VERSION, TraversalProfile};
     use symtropy_game_state::input_timeline::{InitialAxisValue, InitialInputState};
 
     fn profile() -> TraversalProfile {
@@ -268,10 +284,24 @@ mod tests {
             InitialInputState::default(),
         );
         timeline
-            .record_elapsed_ns(1, 1, InputChange::Button { code: 3, down: true })
+            .record_elapsed_ns(
+                1,
+                1,
+                InputChange::Button {
+                    code: 3,
+                    down: true,
+                },
+            )
             .unwrap();
         timeline
-            .record_elapsed_ns(2, 2, InputChange::Button { code: 3, down: false })
+            .record_elapsed_ns(
+                2,
+                2,
+                InputChange::Button {
+                    code: 3,
+                    down: false,
+                },
+            )
             .unwrap();
         timeline.canonicalize().unwrap();
 
@@ -282,7 +312,11 @@ mod tests {
         assert!(frame.was_released(3));
         assert!(!frame.is_held(3));
         assert_eq!(
-            frame.transitions.iter().map(|event| event.sequence).collect::<Vec<_>>(),
+            frame
+                .transitions
+                .iter()
+                .map(|event| event.sequence)
+                .collect::<Vec<_>>(),
             vec![1, 2]
         );
         assert!(frame.transitions[0].phase_numerator < frame.transitions[1].phase_numerator);
@@ -294,7 +328,10 @@ mod tests {
             RationalTickRate::new(120, 1).unwrap(),
             InitialInputState {
                 buttons_down: vec![3],
-                axes: vec![InitialAxisValue { code: 1, value: 12_000 }],
+                axes: vec![InitialAxisValue {
+                    code: 1,
+                    value: 12_000,
+                }],
             },
         );
         timeline.canonicalize().unwrap();
@@ -313,10 +350,24 @@ mod tests {
             InitialInputState::default(),
         );
         timeline
-            .record_elapsed_ns(1, 1, InputChange::Axis { code: 1, value: 100 })
+            .record_elapsed_ns(
+                1,
+                1,
+                InputChange::Axis {
+                    code: 1,
+                    value: 100,
+                },
+            )
             .unwrap();
         timeline
-            .record_elapsed_ns(2, 2, InputChange::Axis { code: 1, value: 200 })
+            .record_elapsed_ns(
+                2,
+                2,
+                InputChange::Axis {
+                    code: 1,
+                    value: 200,
+                },
+            )
             .unwrap();
         timeline.canonicalize().unwrap();
 
@@ -331,7 +382,14 @@ mod tests {
             InitialInputState::default(),
         );
         timeline
-            .record_elapsed_ns(9_000_000, 1, InputChange::Button { code: 3, down: true })
+            .record_elapsed_ns(
+                9_000_000,
+                1,
+                InputChange::Button {
+                    code: 3,
+                    down: true,
+                },
+            )
             .unwrap();
         timeline.canonicalize().unwrap();
 
@@ -351,12 +409,18 @@ mod tests {
         let mut cursor = TraversalInputCursor::new(&profile(), &timeline).unwrap();
         assert!(matches!(
             cursor.advance_tick(1),
-            Err(TraversalInputError::UnexpectedTick { expected: 0, actual: 1 })
+            Err(TraversalInputError::UnexpectedTick {
+                expected: 0,
+                actual: 1
+            })
         ));
         cursor.advance_tick(0).unwrap();
         assert!(matches!(
             cursor.advance_tick(0),
-            Err(TraversalInputError::UnexpectedTick { expected: 1, actual: 0 })
+            Err(TraversalInputError::UnexpectedTick {
+                expected: 1,
+                actual: 0
+            })
         ));
     }
 
@@ -378,7 +442,10 @@ mod tests {
             RationalTickRate::new(120, 1).unwrap(),
             InitialInputState {
                 buttons_down: Vec::new(),
-                axes: vec![InitialAxisValue { code: 1, value: i16::MIN }],
+                axes: vec![InitialAxisValue {
+                    code: 1,
+                    value: i16::MIN,
+                }],
             },
         );
         timeline.canonicalize().unwrap();
