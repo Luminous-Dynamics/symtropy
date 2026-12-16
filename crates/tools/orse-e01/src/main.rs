@@ -9,8 +9,7 @@
 mod inference;
 
 use inference::{
-    posterior_bounds_unknown_lineage, posterior_known_partition,
-    posterior_naive_independence,
+    posterior_bounds_unknown_lineage, posterior_known_partition, posterior_naive_independence,
 };
 
 const DEFAULT_SEEDS: u64 = 32;
@@ -481,10 +480,8 @@ fn run_inference_seed(kind: ConditionKind, seed: u64, steps: usize) -> Inference
             .collect()
     });
 
-    let group_error_probability =
-        GROUP_ERROR_NUMERATOR as f64 / GROUP_ERROR_DENOMINATOR as f64;
-    let local_error_probability =
-        LOCAL_ERROR_NUMERATOR as f64 / LOCAL_ERROR_DENOMINATOR as f64;
+    let group_error_probability = GROUP_ERROR_NUMERATOR as f64 / GROUP_ERROR_DENOMINATOR as f64;
+    let local_error_probability = LOCAL_ERROR_NUMERATOR as f64 / LOCAL_ERROR_DENOMINATOR as f64;
     let declared_source_groups = kind.declared_group_ids();
     let true_source_groups = kind.group_ids();
 
@@ -595,10 +592,9 @@ fn summarize_inference(rows: &[InferenceMetrics]) -> InferenceMetrics {
             .map(|row| row.naive_independence_log_loss)
             .sum::<f64>()
             / count,
-        declared_lineage_log_loss: mean_inference_optional(
-            rows,
-            |row| row.declared_lineage_log_loss,
-        ),
+        declared_lineage_log_loss: mean_inference_optional(rows, |row| {
+            row.declared_lineage_log_loss
+        }),
         true_lineage_log_loss_eval_oracle: rows
             .iter()
             .map(|row| row.true_lineage_log_loss_eval_oracle)
@@ -612,10 +608,7 @@ fn summarize_inference(rows: &[InferenceMetrics]) -> InferenceMetrics {
     }
 }
 
-fn estimate_inference_optional<F>(
-    rows: &[InferenceMetrics],
-    field: F,
-) -> Option<Estimate>
+fn estimate_inference_optional<F>(rows: &[InferenceMetrics], field: F) -> Option<Estimate>
 where
     F: Fn(&InferenceMetrics) -> Option<f64>,
 {
@@ -755,10 +748,10 @@ fn main() {
             .map(|row| row.naive_independence_brier)
             .collect();
         let naive_brier_estimate = format_estimate(estimate_values(&naive_brier_values));
-        let declared_brier_estimate = format_estimate(estimate_inference_optional(
-            &inference_rows,
-            |row| row.declared_lineage_brier,
-        ));
+        let declared_brier_estimate =
+            format_estimate(estimate_inference_optional(&inference_rows, |row| {
+                row.declared_lineage_brier
+            }));
         let oracle_brier_values: Vec<f64> = inference_rows
             .iter()
             .map(|row| row.true_lineage_brier_eval_oracle)
@@ -861,8 +854,7 @@ mod tests {
             "{summary:?}"
         );
         assert!(
-            (summary.naive_independence_log_loss - summary.true_lineage_log_loss_eval_oracle)
-                .abs()
+            (summary.naive_independence_log_loss - summary.true_lineage_log_loss_eval_oracle).abs()
                 < 1e-12,
             "{summary:?}"
         );
@@ -875,13 +867,11 @@ mod tests {
             .collect();
         let summary = summarize_inference(&rows);
         assert!(
-            summary.naive_independence_brier
-                > summary.true_lineage_brier_eval_oracle + 0.01,
+            summary.naive_independence_brier > summary.true_lineage_brier_eval_oracle + 0.01,
             "{summary:?}"
         );
         assert!(
-            summary.naive_independence_log_loss
-                > summary.true_lineage_log_loss_eval_oracle + 0.02,
+            summary.naive_independence_log_loss > summary.true_lineage_log_loss_eval_oracle + 0.02,
             "{summary:?}"
         );
         assert!(summary.unknown_partition_mean_width > 0.10, "{summary:?}");
