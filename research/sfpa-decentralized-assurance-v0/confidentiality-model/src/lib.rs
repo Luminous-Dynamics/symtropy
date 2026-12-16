@@ -992,7 +992,7 @@ mod tests {
             .expect("five domains fit the bounded search");
         assert_eq!(cuts.len(), 7);
         assert!(cuts.iter().any(|cut| cut.domains == vec![ControlDomainId(5)]));
-        assert!(cuts.iter().filter(|cut| cut.domains.len() == 2).count() == 6);
+        assert_eq!(cuts.iter().filter(|cut| cut.domains.len() == 2).count(), 6);
     }
 
     #[test]
