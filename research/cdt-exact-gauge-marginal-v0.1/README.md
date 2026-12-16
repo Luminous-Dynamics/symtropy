@@ -5,68 +5,34 @@
 
 ## Purpose
 
-This research lane defines a finite, rooted-labelled family of periodic two-dimensional causal triangulations and the exact compact U(1) and SU(2) gauge partition functions on their dual 2-complexes. Integrating the gauge variables analytically removes gauge-sampling noise from the geometry marginal. The result is an oracle for testing geometry samplers and their measure factors on a small, enumerable state space.
+This package defines a finite rooted-labelled family of periodic 2D causal triangulations and exact compact U(1)/SU(2) gauge partition functions on their dual 2-complexes. Gauge links are analytically integrated by character expansion, giving an exact geometry-marginal oracle.
 
-A second, exact strip-transfer formulation reduces the geometry sum from M^T explicit triangulations to a trace of an M×M transfer matrix, where M=binomial(2N,N) is the number of rooted strip words. At N=5,T=4 it represents 4,032,758,016 labelled triangulations with a 252×252 transfer matrix. At N=3,T=32 it stably represents approximately 4.295×10^41 triangulations with a 20×20 matrix.
+A strip-transfer formulation reduces the geometry sum from M^T explicit triangulations to Tr(K^T), with M=binomial(2N,N) strip states. At N=5,T=4 it represents 4,032,758,016 geometries with a 252x252 transfer matrix. At N=3,T=32 it stably represents about 4.295x10^41 geometries with a 20x20 matrix.
 
-This is intentionally narrower than a full CDT implementation. Candido et al. already implemented compact U(1)/SU(2) gauge fields on 2D CDT with heatbath and (2,2), (2,4), and (4,2) geometry moves; this lane does **not** claim to invent annealed gauge–geometry sampling.
+## Prior-art boundary
 
-## Finite geometry ensemble
+Candido et al. already implemented annealed compact U(1)/SU(2) gauge fields on 2D CDT, including heatbath and (2,2), (2,4), and (4,2) moves. This package does not claim to invent annealed gauge–geometry sampling or reproduce their complete algorithm. It supplies an exact oracle for a restricted rooted-labelled, fixed-profile subensemble with (2,2) strip swaps.
 
-Choose T≥2 and N≥3. There are T periodically identified spatial slices, each with N labelled vertices. Each strip is a rooted monotone E/N word of length 2N, with exactly N E steps and N N steps. E advances the lower slice; N advances the upper slice. Each step contributes one oriented triangle.
+## Gauge and geometry model
 
-The ensemble is uniform over rooted labelled strip-word tuples. It does not quotient by unrooted automorphisms. Only fixed spatial profiles are admitted; adjacent E/N interchange supplies the fixed-profile (2,2) move. The (2,4) and (4,2) moves and variable spatial-volume profiles are outside this reference.
+Each of T>=2 periodic slices has N>=3 labelled vertices. Each strip is a rooted E/N word of length 2N with N of each step. The ensemble is uniform over rooted-labelled strip tuples and does not divide by automorphisms. Torus checks include V=NT, E=3NT, F=2NT, Euler characteristic zero, opposite coorientation per edge, connected cyclic vertex links, and explicit identities for parallel time-like edges at T=2.
 
-The validation contract checks primal f-vector V=NT, E=3NT, F=2NT; Euler characteristic zero; two oppositely oriented incident triangles per primal edge; connected 2-regular vertex links; and explicit timelike edge identities that preserve parallel links in the T=2 case.
+The geometry-weighted Wilson action is S_g=beta sum_v (1-ReTr(U_v)/d_G)/n_v, with n_v the incident-triangle coordination. Character expansions use normalized Haar measure. See docs/CHARACTER_EXPANSION.md and docs/TRANSFER_MATRIX_METHOD.md.
 
-## Gauge action and exact marginals
+## Exact strip transfer
 
-For a primal vertex v, let n_v be its triangle coordination, equivalently the number of dual plaquette incidences. The normalized-Haar Wilson action is
+For incoming strip a and outgoing strip b, n_k(a,b)=arrivals_k(a)+departures_k(b). For character sector lambda, K_lambda(a,b)=product_k w_lambda(n_k(a,b)); periodicity gives Z_lambda(T,N)=Tr(K_lambda^T). Transfer-matrix insertions yield additive geometry observables.
 
-S_g = beta sum_v (1 - ReTr(U_v)/d_G) / n_v.
+## Gauge-induced geometry bias
 
-On a closed orientable torus, the U(1) and SU(2) character expansions are evaluated in log space. Their exact formulas, including normalized-Haar factors and torus representation multiplicities, are documented in the companion method note and implementation.
+At T=3,N=3, the exact transfer response over beta=0..8 shows a group-dependent shift in mean coordination variance: from 2.25 at beta=0 to about 2.1306 for U(1) and 2.0084 for SU(2) at beta=8. Mean coordination is fixed at six, so this reports local coordination heterogeneity, not physical curvature. It is a finite model result, not evidence for a continuum geometry or QCD-dark-energy mechanism. See INDUCED_GEOMETRY_BIAS.md.
 
-A separate finite-Z_M Fourier calculation checks the U(1) character expansion. The SU(2) coefficient formula is checked against direct numerical integration of normalized Haar class measure.
+## Verification
 
-## Exact geometry transfer
+The companion Python reference reports 42/42 passing tests, explicit-enumeration comparisons, exact finite-state row-sum/detailed-balance/stationarity audits, and transfer-matrix scaling tests. See LOCAL_RESULTS.md.
 
-For incoming strip a and outgoing strip b, the coordination of the shared slice is n_k(a,b)=arrivals_k(a)+departures_k(b). For each character sector lambda, define K_lambda(a,b)=product_k w_lambda(n_k(a,b)). Periodicity gives the sector partition Z_lambda(T,N)=Tr(K_lambda^T).
-
-This computes the exact gauge-integrated geometry partition without explicitly enumerating all M^T strip tuples. The derivative of the transfer trace also gives exact expectations of additive slice observables. See TRANSFER_MATRIX_METHOD.md, TRANSFER_MATRIX_N5_T4.md and TRANSFER_MATRIX_T32_N3.md.
-
-## Exact geometry-MH audit
-
-For either gauge group, the exact target on this fixed-profile ensemble is proportional to Z_G(T). We enumerate all geometries for small sizes, compute the exact target marginal, build the sparse transition matrix for a symmetric adjacent-swap proposal with an explicit lazy component, and check row normalization, detailed balance, stationarity, support connectivity and aperiodicity.
-
-This tests target-measure mathematics, not production sampler performance.
-
-## Local reproduction
-
-Python reference (standard library only):
-
-    cd reference
-    python3 -m unittest -v
-    python3 -m compileall -q .
-
-Standalone Rust reference (Rust 1.96):
-
-    cargo fmt --manifest-path rust/Cargo.toml -- --check
-    cargo test --offline --locked --manifest-path rust/Cargo.toml
-    cargo clippy --offline --locked --manifest-path rust/Cargo.toml --all-targets -- -D warnings
-
-The repository-level workflow is in ci/cdt-exact-gauge-marginal.yml. Rust qualification remains the remote pinned-toolchain gate.
-
-## Current finite reference sizes
-
-- T=2,N=3: 400 rooted-labelled geometries; complete U(1)/SU(2) transition matrix checked.
-- T=2,N=4: 4,900 geometries.
-- T=3,N=3: 8,000 geometries.
-- T=4,N=5: exact transfer over 4,032,758,016 explicit strip tuples through a 252×252 matrix.
-- T=32,N=3: exact transfer over 20^32≈4.295×10^41 tuples through a 20×20 matrix.
-
-See reports/exact_marginal_audit.json and the transfer benchmark report files.
+The standalone Rust port remains pending pinned Rust 1.96 formatting, compilation, tests and Clippy. The PR itself is documentation-only; executable source is in the companion archive.
 
 ## Claim ceiling
 
-This is a finite 2D CDT reference, with an explicit causal foliation. It does not derive causal structure or spacetime from a pre-geometric substrate. It does not establish equivalence to the full Candido et al. move schedule, topological-freezing improvement, continuum universality, 4D CDT, SU(3), dynamical fermions, emergent spacetime or QCD dark energy. It makes no claim of superiority to production lattice-QCD codes or enhanced-sampling methods.
+This uses a discrete causal foliation. It does not derive causal structure or spacetime from a pre-geometric quantum substrate. It is not full variable-profile CDT, not 4D CDT, not SU(3), has no dynamical fermions or continuum extrapolation, and makes no claim of superiority to production lattice-QCD or enhanced-sampling systems.
