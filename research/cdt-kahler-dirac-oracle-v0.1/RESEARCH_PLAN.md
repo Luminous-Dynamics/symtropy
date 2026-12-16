@@ -14,7 +14,7 @@ The opportunity is therefore not “invent Kähler–Dirac fermions on triangula
 
 ## Paradigm-shift hypotheses to test
 
-1. **Matter sees more than coordination histograms.** The exact 2D pure-gauge marginal can be coordination-histogram sufficient, while a fermionic Hodge–Dirac spectrum can depend on adjacency. Test pairs with identical coordination histograms but different adjacency, using identical rooted-measure conventions.
+1. **Matter sees more than coordination histograms.** This is now demonstrated at the exact combinatorial spectral level: two 4x4 periodic torus triangulations with the same `{6:16}` coordination histogram have the same `Tr(H^2)` and `Tr(H^3)` but different `Tr(H^4)` (93312 vs 93440). This establishes adjacency sensitivity of the unweighted Kähler–Dirac/Hodge spectrum, not yet of a physical fermion determinant. Next compute determinant/spectral functions with metric Hodge stars and, separately, gauge-covariant incidence.
 2. **Topology before metric.** Cohomology and the Kähler–Dirac zero-mode/index structure can be validated before assigning metric Hodge stars. This separates topological correctness from metric discretisation error.
 3. **Quenched-to-annealed bridge.** Compare the same fermion determinant on fixed geometry, then include its log determinant in the geometry marginal. This quantifies matter backreaction without conflating it with sampler dynamics.
 4. **Gauge and geometry covariance together.** Construct a covariant differential with explicit edge holonomies and test local gauge covariance, orientation reversal, and the appropriate modified identities before production sampling.
@@ -28,7 +28,7 @@ The opportunity is therefore not “invent Kähler–Dirac fermions on triangula
 | 1 | Hodge–Dirac algebra | skew/adjoint identity, chirality anticommutator, K²/Hodge Laplacian |
 | 2 | Topological index | Betti numbers, harmonic zero modes, Euler/index relation |
 | 3 | Pachner invariance | topological invariants preserved under legal moves |
-| 4 | Adjacency sensitivity | same coordination histogram, different fermion spectral/determinant observable |
+| 4 | Adjacency sensitivity | same coordination histogram, unequal exact Kähler–Dirac spectral moment (now passed); next: determinant and metric-weighted spectral response |
 | 5 | Metric discretisation | positive Hodge stars, convergence rates on controlled refinement families |
 | 6 | Background gauge field | local gauge covariance and orientation/path ordering |
 | 7 | Fermion determinant | direct small-matrix determinant vs independent factorisation; zero-mode handling |
