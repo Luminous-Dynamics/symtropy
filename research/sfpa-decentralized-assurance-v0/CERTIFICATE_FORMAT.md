@@ -209,7 +209,24 @@ Benchmark separately:
 
 Do not select BLS, a custom compact signature or a JSON shortcut before measurements show a material bottleneck.
 
-## 12. Implementation sequence
+## 12. Prototype status
+
+A dependency-free Rust prototype is now present in
+[`certificate-envelope-model/`](certificate-envelope-model/). It implements
+the fixed v1 17-field array, shortest unsigned integer encoding, fixed byte
+strings, strict parser and byte-for-byte canonical re-encoding check. It rejects
+unknown schema, wrong major types, indefinite-length arrays, non-preferred
+integers, incorrect field lengths, tags, floats, trailing bytes and tick
+rollback. A 345-byte synthetic envelope is pinned as a language-neutral test
+vector.
+
+**11 tests are authored but have not yet been compiled or executed.** The
+prototype deliberately does not implement SHA-256 digests, Ed25519, COSE,
+membership manifests, quorum verification, state replay or production BFT.
+The signature/container profile remains a specification and must be qualified
+separately; canonical encoding alone is not authentication.
+
+## 13. Implementation sequence
 
 1. Review and freeze v1 field order and canonical encoding subset.
 2. Publish language-neutral byte/digest test vectors.
