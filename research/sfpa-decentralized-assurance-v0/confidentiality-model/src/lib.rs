@@ -538,6 +538,20 @@ mod tests {
         }
     }
 
+    fn control_domain(id: u16, label: &str) -> ControlDomain {
+        ControlDomain {
+            id: ControlDomainId(id),
+            label: label.to_owned(),
+        }
+    }
+
+    fn binding(actor: ActorId, domain: u16) -> ActorControlBinding {
+        ActorControlBinding {
+            actor,
+            domain: ControlDomainId(domain),
+        }
+    }
+
     fn plaintext_replication() -> ExposureModel {
         let knowledge = [V1, V2, V3, V4, PLAYER]
             .into_iter()
@@ -776,6 +790,146 @@ mod tests {
         assert_eq!(
             model.evaluate(&[V1, V1]),
             Err(ModelError::DuplicateAdversaryActor(V1))
+        );
+    }
+
+    #[test]
+    fn independent_operator_domains_need_two_compromises_for_two_of_four_shares() {
+        let model = mpc_sharing()
+            .with_control_domains(
+                vec![
+                    control_domain(1, "operator-a"),
+                    control_domain(2, "operator-b"),
+                    control_domain(3, "operator-c"),
+                    control_domain(4, "operator-d"),
+                ],
+                [
+                    binding(V1, 1),
+                    binding(V2, 2),
+                    binding(V3, 3),
+                    binding(V4, 4),
+                ],
+            )
+            .expect("all validators have separate declared operator domains");
+
+        let cuts = model
+            .minimal_control_domain_compromise_sets(SECRET, 2)
+            .expect("four control domains fit the bounded search");
+        assert_eq!(cuts.len(), 6);
+        assert!(cuts.iter().all(|cut| cut.domains.len() == 2));
+        assert!(cuts.iter().any(|cut| {
+            cut.domains == vec![ControlDomainId(1), ControlDomainId(2)]
+        }));
+    }
+
+    #[test]
+    fn one_operator_compromising_two_validator_keys_reconstructs_two_of_four_shares() {
+        let model = mpc_sharing()
+            .with_control_domains(
+                vec![
+                    control_domain(1, "shared-operator-a-b"),
+                    control_domain(2, "operator-c"),
+                    control_domain(3, "operator-d"),
+                ],
+                [
+                    binding(V1, 1),
+                    binding(V2, 1),
+                    binding(V3, 2),
+                    binding(V4, 3),
+                ],
+            )
+            .expect("shared validator control is explicit");
+
+        let result = model
+            .evaluate(&[V1, V2])
+            .expect("the two validator identities exist");
+        assert!(result.share_reconstructed_secrets.contains(&SECRET));
+
+        let cuts = model
+            .minimal_control_domain_compromise_sets(SECRET, 2)
+            .expect("three control domains fit the bounded search");
+        assert_eq!(cuts.len(), 2);
+        assert!(cuts.iter().any(|cut| cut.domains == vec![ControlDomainId(1)]));
+        assert!(cuts.iter().any(|cut| {
+            cut.domains == vec![ControlDomainId(2), ControlDomainId(3)]
+        }));
+    }
+
+    #[test]
+    fn unresolved_shared_control_domain_is_grouped_as_one_compromise() {
+        let model = mpc_sharing()
+            .with_control_domains(
+                vec![
+                    control_domain(1, "unknown shared beneficial owner or signing service"),
+                    control_domain(2, "operator-c"),
+                    control_domain(3, "operator-d"),
+                ],
+                [
+                    binding(V1, 1),
+                    binding(V2, 1),
+                    binding(V3, 2),
+                    binding(V4, 3),
+                ],
+            )
+            .expect("unknown shared domain is conservatively represented");
+
+        let cuts = model
+            .minimal_control_domain_compromise_sets(SECRET, 1)
+            .expect("three control domains fit the bounded search");
+        assert_eq!(cuts.len(), 1);
+        assert_eq!(cuts[0].domains, vec![ControlDomainId(1)]);
+    }
+
+    #[test]
+    fn control_domain_bindings_reject_unknown_and_duplicate_relationships() {
+        let base = mpc_sharing();
+        assert_eq!(
+            base.clone().with_control_domains(
+                vec![control_domain(1, "operator-a")],
+                [binding(ActorId(999), 1)],
+            ),
+            Err(ModelError::UnknownActor(ActorId(999)))
+        );
+
+        assert_eq!(
+            base.clone().with_control_domains(
+                vec![control_domain(1, "operator-a")],
+                [binding(V1, 99)],
+            ),
+            Err(ModelError::UnknownControlDomain(ControlDomainId(99)))
+        );
+
+        assert_eq!(
+            base.with_control_domains(
+                vec![control_domain(1, "operator-a")],
+                [binding(V1, 1), binding(V1, 1)],
+            ),
+            Err(ModelError::DuplicateActorControlBinding(binding(V1, 1)))
+        );
+    }
+
+    #[test]
+    fn minimal_control_domain_search_is_bounded_to_twenty_domains() {
+        let model = mpc_sharing()
+            .with_control_domains(
+                (1..=21)
+                    .map(|id| control_domain(id, "declared-domain"))
+                    .collect(),
+                [
+                    binding(V1, 1),
+                    binding(V2, 2),
+                    binding(V3, 3),
+                    binding(V4, 4),
+                ],
+            )
+            .expect("the profile may declare 21 control domains");
+
+        assert_eq!(
+            model.minimal_control_domain_compromise_sets(SECRET, 2),
+            Err(ModelError::TooManyControlDomainsForEnumeration {
+                domains: 21,
+                maximum: 20
+            })
         );
     }
 
