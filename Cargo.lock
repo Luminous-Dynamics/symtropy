@@ -9238,10 +9238,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "symtropy-oceans"
-version = "0.1.0"
-
-[[package]]
 name = "symtropy-multiplayer-demo"
 version = "0.1.0"
 dependencies = [
@@ -9333,6 +9329,10 @@ dependencies = [
  "serde",
  "symtropy-math",
 ]
+
+[[package]]
+name = "symtropy-oceans"
+version = "0.1.0"
 
 [[package]]
 name = "symtropy-physics-gpu"
