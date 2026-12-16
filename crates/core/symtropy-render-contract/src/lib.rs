@@ -622,7 +622,7 @@ mod tests {
     #[test]
     fn mobile_profile_is_valid_without_desktop_only_features() {
         let plan = RenderProfile::mobile_balanced()
-            .plan(&backend_for(TargetPlatform::Desktop, [RenderFeature::RasterPbr]))
+            .plan(&backend_for(TargetPlatform::Mobile, [RenderFeature::RasterPbr]))
             .expect("mobile profile should be valid");
         assert_eq!(plan.status, RenderPlanStatus::Degraded);
         assert_eq!(plan.quality_target.target_fps, 30);
