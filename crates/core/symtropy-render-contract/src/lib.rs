@@ -765,10 +765,10 @@ mod tests {
             plan.performance_qualification,
             PerformanceQualification::NotMeasured
         );
-        assert_eq!(
-            plan.usable_gpu_memory_bytes,
-            Some(6_871_947_673)
-        );
+        assert_eq!(plan.usable_gpu_memory_bytes, Some(6_871_947_673));
+        assert_eq!(plan.backend_gpu_memory_budget_bytes, Some(8 * 1024 * 1024 * 1024));
+        assert_eq!(plan.backend_max_texture_dimension, Some(16_384));
+        assert!(plan.validate().is_ok());
     }
 
     #[test]
