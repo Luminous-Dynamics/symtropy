@@ -112,7 +112,7 @@ pub fn validate_support_graph(document: &Value) -> ValidationReport {
         }
 
         let criticality = string_at(component, "criticality").unwrap_or_default();
-        if !matches!(criticality, "security_critical" | "safety_critical") {
+        if !matches!(criticality, "security_critical" | "safety_critical" | "service_critical") {
             continue;
         }
         report.critical_component_count += 1;
@@ -124,6 +124,20 @@ pub fn validate_support_graph(document: &Value) -> ValidationReport {
         }
         if component.get("evidence_refs").and_then(Value::as_array).map_or(0, Vec::len) == 0 {
             report.reject(format!("critical component {id} has no support evidence reference"));
+        }
+        match string_at(component, "firmware_presence") {
+            Some("present") => {
+                if string_at(component, "firmware_identity").unwrap_or_default().is_empty()
+                    || !string_at(component, "firmware_digest").is_some_and(is_sha256) {
+                    report.reject(format!("critical component {id} has firmware but no bound identity/digest"));
+                }
+            }
+            Some("none") => {
+                if string_at(component, "no_firmware_basis_ref").unwrap_or_default().is_empty() {
+                    report.reject(format!("critical component {id} declares no firmware without evidence basis"));
+                }
+            }
+            _ => report.reject(format!("critical component {id} firmware presence is unknown")),
         }
         let end = string_at(component, "support_end").unwrap_or_default();
         if !is_iso_date(end) {
@@ -225,34 +239,89 @@ fn stratum_from_attempt(attempt: &Value) -> Option<RepairStratum> {
     })
 }
 
-/// Classify restoration without conflating functional repair with security.
-/// A frozen per-component obligation matrix defines valid not-required states.
-pub fn restoration_disposition(outcome: &Value) -> &'static str {
+/// Classify one repair attempt. The attempt must bind an externally approved
+/// per-configuration obligation matrix by reference and digest. This function
+/// checks the binding shape and applies its declared required-check set; it
+/// does not authenticate the matrix publisher or approval signature.
+pub fn restoration_disposition(attempt: &Value) -> &'static str {
+    let matrix_ref = string_at(attempt, "obligation_matrix_ref").unwrap_or_default();
+    let matrix_digest = string_at(attempt, "obligation_matrix_digest").unwrap_or_default();
+    if matrix_ref.is_empty() || !is_sha256(matrix_digest) {
+        return "INDETERMINATE";
+    }
+
+    let Some(required_values) = attempt.get("required_checks").and_then(Value::as_array) else {
+        return "INDETERMINATE";
+    };
+    let required: BTreeSet<String> = required_values
+        .iter()
+        .filter_map(Value::as_str)
+        .map(str::to_owned)
+        .collect();
+    const ALLOWED: [&str; 6] = [
+        "data_integrity", "boot_attestation", "identity_continuity",
+        "firmware_support", "ingress", "return_to_service",
+    ];
+    if required.len() != required_values.len()
+        || required.iter().any(|item| !ALLOWED.contains(&item.as_str()))
+        || !required.contains("firmware_support") {
+        return "INDETERMINATE";
+    }
+
+    let Some(outcome) = attempt.get("outcome") else {
+        return "INDETERMINATE";
+    };
     if string_at(outcome, "functional_state") != Some("restored")
         || outcome.get("induced_damage").and_then(Value::as_bool) == Some(true) {
         return "NOT_SECURELY_RESTORED";
     }
-    for key in ["data_integrity_state", "boot_attestation_state", "identity_continuity_state"] {
-        match string_at(outcome, key) {
-            Some("verified" | "not_required_by_frozen_matrix") => {}
-            Some("failed") => return "NOT_SECURELY_RESTORED",
+    if outcome.get("induced_damage").and_then(Value::as_bool).is_none() {
+        return "INDETERMINATE";
+    }
+
+    let check = |check_id: &str, field: &str, accepted: &[&str], allow_not_required: bool| -> &'static str {
+        let state = string_at(outcome, field).unwrap_or_default();
+        if accepted.contains(&state) {
+            return "PASS";
+        }
+        if !required.contains(check_id)
+            && allow_not_required
+            && matches!(state, "not_required_by_frozen_matrix" | "not_applicable") {
+            return "PASS";
+        }
+        if matches!(state, "failed" | "rejected" | "unsupported") {
+            return "FAIL";
+        }
+        "UNKNOWN"
+    };
+
+    for (check_id, field) in [
+        ("data_integrity", "data_integrity_state"),
+        ("boot_attestation", "boot_attestation_state"),
+        ("identity_continuity", "identity_continuity_state"),
+    ] {
+        match check(check_id, field, &["verified"], true) {
+            "PASS" => {}
+            "FAIL" => return "NOT_SECURELY_RESTORED",
             _ => return "INDETERMINATE",
         }
     }
+
     match string_at(outcome, "firmware_support_state") {
         Some("supported") => {}
         Some("degraded_mitigated") => return "DEGRADED_MITIGATED",
         Some("unsupported") => return "NOT_SECURELY_RESTORED",
         _ => return "INDETERMINATE",
     }
-    match string_at(outcome, "ingress_state") {
-        Some("requalified_for_declared_profile" | "not_applicable") => {}
-        Some("failed") => return "NOT_SECURELY_RESTORED",
+
+    match check("ingress", "ingress_state", &["requalified_for_declared_profile"], true) {
+        "PASS" => {}
+        "FAIL" => return "NOT_SECURELY_RESTORED",
         _ => return "INDETERMINATE",
     }
-    match string_at(outcome, "return_to_service_state") {
-        Some("approved_by_authorized_role" | "not_required_by_frozen_matrix") => "SECURELY_RESTORED",
-        Some("rejected") => "NOT_SECURELY_RESTORED",
+    match check("return_to_service", "return_to_service_state", &["approved_by_authorized_role"], true) {
+        "PASS" => "SECURELY_RESTORED",
+        "FAIL" => "NOT_SECURELY_RESTORED",
         _ => "INDETERMINATE",
     }
 }
@@ -296,7 +365,7 @@ pub fn validate_repair_ledger(
 
         let null = Value::Null;
         let outcome = attempt.get("outcome").unwrap_or(&null);
-        match restoration_disposition(outcome) {
+        match restoration_disposition(attempt) {
             "SECURELY_RESTORED" => { functional += 1; secure += 1; }
             "DEGRADED_MITIGATED" => { functional += 1; degraded += 1; }
             "NOT_SECURELY_RESTORED" => {
@@ -371,6 +440,7 @@ mod tests {
             "role":"power_management",
             "hardware_revision":"rev-a",
             "criticality":"security_critical",
+            "firmware_presence":"present",
             "firmware_identity":"fw-1.0",
             "firmware_digest":format!("sha256:{}", "a".repeat(64)),
             "support_state":"contracted",
@@ -404,6 +474,9 @@ mod tests {
     fn attempt(id: &str, outcome: Value) -> Value {
         json!({
             "attempt_id":id,
+            "obligation_matrix_ref":"synthetic:repair-matrix-v1",
+            "obligation_matrix_digest":format!("sha256:{}", "e".repeat(64)),
+            "required_checks":["data_integrity","boot_attestation","identity_continuity","firmware_support","ingress","return_to_service"],
             "stratum":{"failure_class":"battery","repair_actor_class":"owner","region":"ZA-GP","currency":"ZAR"},
             "outcome":outcome
         })
@@ -492,21 +565,21 @@ mod tests {
     fn service_unverified_ingress_is_indeterminate() {
         let mut outcome = valid_outcome();
         outcome["ingress_state"] = json!("service_unverified");
-        assert_eq!(restoration_disposition(&outcome), "INDETERMINATE");
+        assert_eq!(restoration_disposition(&attempt("r1", outcome)), "INDETERMINATE");
     }
 
     #[test]
     fn degraded_mitigation_is_not_full_support() {
         let mut outcome = valid_outcome();
         outcome["firmware_support_state"] = json!("degraded_mitigated");
-        assert_eq!(restoration_disposition(&outcome), "DEGRADED_MITIGATED");
+        assert_eq!(restoration_disposition(&attempt("r1", outcome)), "DEGRADED_MITIGATED");
     }
 
     #[test]
     fn failed_data_integrity_blocks_secure_restoration() {
         let mut outcome = valid_outcome();
         outcome["data_integrity_state"] = json!("failed");
-        assert_eq!(restoration_disposition(&outcome), "NOT_SECURELY_RESTORED");
+        assert_eq!(restoration_disposition(&attempt("r1", outcome)), "NOT_SECURELY_RESTORED");
     }
 
     #[test]
