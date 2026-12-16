@@ -35,6 +35,14 @@ The phase is exact relative to the nanosecond capture clock. No floating-point
 calculation or rounded fixed nanosecond timestep is involved, so fractional
 tick periods do not accumulate rounding drift.
 
+The original `SimulationClock` remains backward-compatible and stores an
+integer nanosecond step, so its `from_hz` constructor only accepts frequencies
+whose period divides one second exactly. For competitive rates such as 120 Hz,
+the additive `RationalSimulationClock` stores an integer tick plus a rational
+rate and reports elapsed time as an exact reduced rational number of
+nanoseconds. It is intended to share the same `RationalTickRate` with the
+input timeline; do not maintain independent clock rates for input and physics.
+
 Rates above one billion ticks per second are rejected because a nanosecond
 source timestamp cannot distinguish every tick. This is an explicit capture
 resolution limit, not a limitation on the physics engine's internal solver.
