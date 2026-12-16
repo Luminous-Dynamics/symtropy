@@ -22,7 +22,7 @@ Why choose Symtropy over traditional solutions?
 | Governance/voting | **Mycelix** DHT-backed proposals |
 
 ### 1. The Permissive Core (Track B)
-For game developers and industrial simulation, Symtropy provides a high-performance, N-dimensional rigid body engine on Bevy. Use it for standard games where you need deterministic replay, 4D physics, or custom per-body metrics (health, trust, wealth) without any copyleft obligations.
+For game developers and industrial simulation, Symtropy provides a high-performance, N-dimensional rigid body engine on Bevy. Use it for standard games where you need replayable physics with per-tick state/event divergence diagnostics, 4D physics, or custom per-body metrics (health, trust, wealth) without any copyleft obligations. Cross-platform bitwise determinism and complete rollback checkpoints are separate qualifications, not implied by the replay tools.
 - **Crates:** `symtropy-core`, `symtropy-physics`, `symtropy-bevy-core`.
 - **License:** Apache-2.0 OR MIT.
 
