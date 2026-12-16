@@ -306,6 +306,30 @@ not cryptographic security results. The model does not verify that an MPC
 protocol is actively secure, a ZK proof is sound/zero-knowledge, a commitment is
 hiding/binding, ciphertext is secure, or TEE hardware is trustworthy.
 
+## 11. Shared transition oracle
+
+The standalone [`transition-model/`](transition-model/) crate now provides an
+integer-only reference relation for the first hidden-state experiment: one
+shard, two players, one hidden entity, a bounded-radius scan/reveal action, and
+scanner/owner/spectator views.
+
+It validates match/shard/epoch/slot and prior-root binding, ruleset/execution/
+policy digests, scanner authorization, intent sequence, coordinate bounds,
+radius bounds and checked integer distance. The public spectator event is
+identical on scan hit and miss and does not reveal coordinates or a hit bit.
+The scanner receives coordinates only on a successful reveal; the owner
+retains its own coordinate view.
+
+The model has 18 authored tests. It is a deterministic reference oracle, not an
+MPC/ZK/TEE implementation. Its prior root is an opaque fixture value checked
+for equality, and `NextState::canonical_bytes()` is a stable fixture encoding,
+not a cryptographic commitment. Those properties must be established by the
+later cryptographic candidate and independent verifier.
+
+The 18 tests have not yet been included in the successful CI run #49755508522,
+which predates this crate. Do not count them as passing until a fresh run covers
+the current branch.
+
 ## 12. Claim ceiling
 
 A successful fixture establishes only the property tested for its exact program, protocol, adversary threshold, compiler, platform, inputs and output leakage function. It does not establish production anti-cheat, universal confidentiality, fairness, no side channels, physical truth, independent operator ownership, safe governance or production performance.
