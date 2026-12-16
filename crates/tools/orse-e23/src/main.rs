@@ -955,8 +955,22 @@ mod tests {
     #[test]
     fn unrelated_component_update_does_not_interfere_with_other_predictions() {
         let history = build_history(11).0;
-        let rate = update_interference(&history, &build_training_basis());
-        assert_eq!(rate, 0.0);
+        let before_state = PredictiveState::from_history(&history);
+        let before = Model::PredictiveState(before_state.clone());
+
+        let mut updated_history = history.clone();
+        updated_history.push(Event {
+            sequence: history.len() as u16,
+            component: 0,
+            value: !before_state.cells[0].value.unwrap_or(false),
+            version: before_state.cells[0].version.saturating_add(1),
+            salience: 255,
+            trusted: true,
+            evidence_id: 90_011,
+        });
+        let after = Model::PredictiveState(PredictiveState::from_history(&updated_history));
+
+        assert_eq!(model_update_interference(&before, &after), 0.0);
     }
 
     #[test]
