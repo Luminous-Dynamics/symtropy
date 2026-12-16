@@ -1,0 +1,12 @@
+[package]
+name = "qcd-de-closure"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.96"
+license = "MIT"
+description = "Independent equation and conservation-law oracle for the QCD-topological dark-energy background model"
+
+[lib]
+path = "src/lib.rs"
+
+[workspace]
