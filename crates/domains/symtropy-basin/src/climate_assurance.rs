@@ -465,8 +465,7 @@ fn is_positive_semidefinite(
         }
     }
 
-    converged
-        && (0..CORRELATION_DIMENSIONS).all(|index| matrix[index][index] >= -MATRIX_TOLERANCE)
+    converged && (0..CORRELATION_DIMENSIONS).all(|index| matrix[index][index] >= -MATRIX_TOLERANCE)
 }
 
 #[cfg(test)]
@@ -881,10 +880,7 @@ mod tests {
 
         assert_eq!(
             result,
-            Err(ClimateAccountingError::CorrelationOutOfRange {
-                row: 0,
-                column: 1
-            })
+            Err(ClimateAccountingError::CorrelationOutOfRange { row: 0, column: 1 })
         );
     }
 
