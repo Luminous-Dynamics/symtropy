@@ -59,14 +59,29 @@ Relevant prior art:
    - https://github.com/ggml-org/llama.cpp/blob/db1abdd89d154a3cdd3261c233529c86267b123e/common/sampling.cpp
    - https://github.com/ggml-org/llama.cpp/blob/db1abdd89d154a3cdd3261c233529c86267b123e/tools/server/server-context.cpp
 
-3. **vLLM speculative decoding.** Current documentation distinguishes standard rejection sampling, whose intended target-distribution guarantee is subject to numerical precision, from FLy, which deliberately relaxes verification and is not distribution-preserving. SIILC must bind claims to the exact algorithm selected.  
-   - https://docs.vllm.ai/en/latest/features/speculative_decoding/
+3. **vLLM speculative decoding.** Current documentation states that standard rejection sampling is theoretically lossless up to numerical precision and describes implementation validation through rejection-sampler convergence and greedy-sampling equality. FLy deliberately relaxes verification and is not distribution-preserving. SIILC must bind claims to the exact algorithm selected.  
+   - https://docs.vllm.ai/en/latest/features/speculative_decoding/  
+   - https://docs.vllm.ai/en/latest/features/speculative_decoding/fly/
 
 4. **NIST SP 800-90 series.** Entropy-source and DRBG construction remain the standards foundation. SIILC does not replace entropy assessment or cryptographic validation.  
    - https://csrc.nist.gov/projects/random-bit-generation/publications
 
 5. **OpenTelemetry GenAI semantic conventions.** Input/output content can be sensitive. Ordinary trace attributes must not become a side channel for prompts, raw seeds, random words or other protected stochastic state.  
    - https://opentelemetry.io/docs/specs/semconv/registry/attributes/gen-ai/
+
+## 2A. Industry baseline and differentiation
+
+Snapshot checked **2026-12-16**. This is a capability comparison, not a claim that the engines have been exhaustively benchmarked against one another.
+
+| System | Existing strength | SIILC gap it does not itself close |
+|---|---|---|
+| JAX PRNG | Threefry counter-based generation and functional key splitting provide a mature basis for parallel, reproducible random streams. | No inference-specific grant, sampler lifecycle, output commitment or engine adapter assurance is implied by the PRNG design. |
+| llama.cpp | Backend multi-output sampling has a temporary RNG stream and separate generated/committed counters. Standard speculative verification also uses a separate common-sampler RNG for acceptance and residual draws; sampler state is cloned and restored on relevant checkpoint rollback. | These are private implementation details; a read-only observer must qualify every stream and rollback boundary without changing draw order. A single counter pair cannot represent all stochastic operations in the full path. |
+| vLLM | Standard rejection sampling is documented as lossless up to numerical precision, with rejection-sampler convergence and greedy-equality validation. Its FLy verifier is explicitly lossy and does not preserve the target distribution. | Guarantees are algorithm/profile-specific; a claimed exact result must never be inherited by an approximate verifier or unknown sampler profile. |
+| TensorRT-LLM | Documents per-request RNG streams whose draws depend on request seed, prompt length and draws so far rather than batch position; fused sampling and standard/block speculative rejection paths are available. | The docs also warn that outputs can differ across batch sizes because the selected kernel/algorithm may change. Batch-shape invariance is therefore an empirical property of a pinned configuration, not a universal assumption. |
+| NIST SP 800-90 series | Provides established standards for DRBG mechanisms, entropy-source validation and RBG constructions; SP 800-90C is final. | These standards do not define inference semantic addresses, sampler operation authorization, speculation rollback or output-release evidence. |
+
+The differentiator is therefore not "better randomness" in the abstract. SIILC aims to connect **semantic event identity → pre-consumption authority → declared algorithm/probability contract → observed engine state → output digest/receipt → independent release decision**. Each link must be independently qualified. Where the engine cannot expose a stable observation, the result must be marked unsupported or limited; the adapter must not silently reconstruct certainty from incomplete counters.
 
 ## 3. Reference implementation boundary
 
