@@ -354,7 +354,7 @@ candidate must implement a hiding/binding intent commitment, prove the same
 integer transition, preserve the budget across authority handover, and bind
 prior and resulting state commitments in its separately specified statement.
 
-The original five crate suites passed 69/69 in [run #49755508522](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49755508522). The 29-test transition oracle then passed formatting, strict Clippy and tests in [run #49759978189](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49759978189). The ten-test query-leakage model is included in current exact-head CI run [#49761075596](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49761075596), which is queued; do not count those ten tests as verified yet.
+The original five crate suites passed 69/69 in [run #49755508522](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49755508522). The 29-test transition oracle then passed formatting, strict Clippy and tests in [run #49759978189](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49759978189). The ten-test query-leakage model passed formatting, strict Clippy and tests in [run #49761656005](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49761656005). All seven standalone research suites now pass **108/108 tests**.
 
 ## 12. Cumulative query-leakage measurement
 
