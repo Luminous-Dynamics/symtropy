@@ -110,6 +110,7 @@ pub enum ModelError {
     DuplicateControlDomain(ControlDomainId),
     UnknownControlDomain(ControlDomainId),
     DuplicateActorControlBinding(ActorControlBinding),
+    UnmappedValidatorControlDomain(ActorId),
     SecretShareWithoutThreshold(SecretId),
     InvalidShareThreshold(SecretId),
     ThresholdExceedsShareHolders {
@@ -250,6 +251,16 @@ impl ExposureModel {
                 .entry(binding.actor)
                 .or_default()
                 .insert(binding.domain);
+        }
+
+        for actor in self
+            .actors
+            .iter()
+            .filter(|actor| actor.kind == ActorKind::Validator)
+        {
+            if !actor_bindings.contains_key(&actor.id) {
+                return Err(ModelError::UnmappedValidatorControlDomain(actor.id));
+            }
         }
 
         domains.sort_by_key(|domain| domain.id);
@@ -878,6 +889,25 @@ mod tests {
             .expect("three control domains fit the bounded search");
         assert_eq!(cuts.len(), 1);
         assert_eq!(cuts[0].domains, vec![ControlDomainId(1)]);
+    }
+
+    #[test]
+    fn control_domain_profile_rejects_unmapped_validators() {
+        assert_eq!(
+            mpc_sharing().with_control_domains(
+                vec![
+                    control_domain(1, "operator-a"),
+                    control_domain(2, "operator-b"),
+                    control_domain(3, "operator-c"),
+                ],
+                [
+                    binding(V1, 1),
+                    binding(V2, 2),
+                    binding(V3, 3),
+                ],
+            ),
+            Err(ModelError::UnmappedValidatorControlDomain(V4))
+        );
     }
 
     #[test]
