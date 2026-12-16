@@ -1,0 +1,205 @@
+{
+  "schema_version": "orse.e23.fixture/0.1",
+  "benchmark": "ORSE-Bench",
+  "family": "E23",
+  "title": "Decision-sufficient predictive-state compilation",
+  "status": "protocol_staged; reference_implementation_pending",
+  "seed_protocol": {
+    "prng": "SplitMix64 wrapping u64",
+    "master_seed_count": 32,
+    "seed_start": 0,
+    "seed_end_exclusive": 32,
+    "history_events_per_world": 64,
+    "training_interactions_per_seed": 64,
+    "heldout_tasks_per_seed": 128,
+    "world_tag": "0x01",
+    "train_tag": "0x10",
+    "test_tag": "0x20",
+    "update_interference_tag": "0x30",
+    "drift_tag": "0x40"
+  },
+  "world_families": [
+    "independent_factors",
+    "xor_complementarity",
+    "action_conditioned_transition",
+    "delayed_outcomes",
+    "regime_drift",
+    "contradictory_versions",
+    "hidden_common_cause",
+    "selective_disclosure",
+    "unrelated_update_interference",
+    "multi_policy_shift"
+  ],
+  "query_contract": {
+    "actions_train": [
+      "observe",
+      "probe_a",
+      "probe_b"
+    ],
+    "actions_heldout": [
+      "observe",
+      "probe_a",
+      "probe_b",
+      "compose_ab",
+      "counterfactual_ba"
+    ],
+    "horizons": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "heldout_action_shift": true,
+    "evaluator_only_fields": [
+      "latent_state",
+      "future_outcome",
+      "counterfactual_transition_result",
+      "oracle_state"
+    ]
+  },
+  "compiler_inputs": {
+    "allowed": [
+      "observable_history",
+      "permitted_past_training_interactions",
+      "declared_query_contract",
+      "declared_schema"
+    ],
+    "forbidden": [
+      "heldout_query_labels",
+      "future_latent_state",
+      "evaluator_oracle_state",
+      "future_test_outcomes"
+    ]
+  },
+  "comparators": [
+    {
+      "name": "none",
+      "scope": "agent_policy"
+    },
+    {
+      "name": "full_history",
+      "scope": "storage_upper_bound_reference"
+    },
+    {
+      "name": "window_2",
+      "scope": "agent_policy_baseline"
+    },
+    {
+      "name": "window_4",
+      "scope": "agent_policy_baseline"
+    },
+    {
+      "name": "window_8",
+      "scope": "agent_policy_baseline"
+    },
+    {
+      "name": "window_16",
+      "scope": "agent_policy_baseline"
+    },
+    {
+      "name": "survival_value_top_k",
+      "scope": "agent_policy_incumbent_from_E04"
+    },
+    {
+      "name": "retrieval_only",
+      "scope": "agent_policy_baseline"
+    },
+    {
+      "name": "latest_value_semantic_map",
+      "scope": "agent_policy_baseline"
+    },
+    {
+      "name": "tabular_psr_basis",
+      "scope": "agent_policy_baseline_fixed_test_basis"
+    },
+    {
+      "name": "predictive_state_compiler",
+      "scope": "candidate_agent_policy"
+    },
+    {
+      "name": "evidence_linked_summary",
+      "scope": "candidate_agent_policy"
+    },
+    {
+      "name": "quantized_bitpacked_state",
+      "scope": "agent_policy_compression_baseline"
+    },
+    {
+      "name": "oracle_state",
+      "scope": "evaluator_only_upper_bound"
+    }
+  ],
+  "budgets": {
+    "actual_serialized_bytes": [
+      64,
+      128,
+      256,
+      512,
+      1024
+    ],
+    "report_full_history_bytes": true,
+    "count_source_pointer_and_index_overhead": true,
+    "separate_equal_compute_and_latency_comparisons": true
+  },
+  "metrics": [
+    "brier",
+    "log_loss",
+    "calibration_reliability",
+    "predictive_divergence_from_full_history",
+    "decision_regret",
+    "sufficiency_gap_by_family_action_horizon_regime",
+    "actual_serialized_bytes",
+    "compression_ratio",
+    "update_latency_or_compute",
+    "query_latency_or_compute",
+    "write_read_amplification",
+    "update_interference_unrelated_families",
+    "drift_recovery_steps",
+    "stale_prediction_loss_after_drift",
+    "evidence_pointer_coverage",
+    "replay_id_preservation",
+    "conflict_abstention",
+    "worst_group_performance"
+  ],
+  "non_compensatory_gates": [
+    "no_heldout_outcome_leakage",
+    "no_failed_safety_or_worst_group_gate_hidden_by_aggregate",
+    "no_silent_evidence_pointer_loss",
+    "no_unsupported_independence_claim_from_distinct_ids",
+    "no_unreported_deepest_horizon_failure"
+  ],
+  "external_benchmarks": [
+    "MemoryArena_ICML_2026",
+    "MemoryBench_ICML_2026",
+    "Memora_FAMA_ACL_Findings_2026",
+    "CL_Bench_NeurIPS_2026",
+    "MemContract_NeurIPS_2026",
+    "LongMINT",
+    "MemCoRe",
+    "MGMem",
+    "PreCoMem",
+    "EvoMemBench",
+    "GroupMemBench"
+  ],
+  "required_outputs": [
+    "policy_mean_brier_and_log_loss",
+    "policy_calibration",
+    "paired_predictive_divergence_vs_full_history",
+    "decision_regret_vs_full_history",
+    "task_family_action_horizon_regime_cuts",
+    "actual_serialized_bytes_and_compression_ratio",
+    "update_and_query_compute",
+    "update_interference",
+    "drift_recovery",
+    "evidence_pointer_coverage",
+    "worst_group_gate",
+    "oracle_scope"
+  ],
+  "non_goals": [
+    "No production memory engine in Symtropy",
+    "No transcript reconstruction objective",
+    "No assumption of universal task sufficiency",
+    "No assumption that synthetic oracle performance predicts external transfer",
+    "No claim that memory benchmarks establish algorithmic idealism or fundamental physics"
+  ]
+}
