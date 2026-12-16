@@ -49,3 +49,7 @@ python3 docs/research/quantum-matter/tools/validate_fixtures.py
 - tools/validate_graphene_manifest.py and tests/: schema and leakage negative controls.
 
 The first release remains a provenance audit until all source archives are downloaded, hashed, inventoried and mapped to independent device identities.
+
+
+- schemas/rhombohedral_split_manifest.schema.json and tools/validate_device_splits.py: executable checks that device, batch, paper and raw-file groups do not cross partitions.
+- tests/test_graphene_splits.py and split fixtures include device-alias, raw-file-alias, batch, paper, literature-only and hidden-label leakage negatives.

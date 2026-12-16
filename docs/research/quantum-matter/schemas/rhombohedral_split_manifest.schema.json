@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.github.io/symtropy/research/quantum-matter/schemas/rhombohedral_split_manifest.schema.json",
+  "title": "QMA Rhombohedral Graphene Grouped Split Manifest",
+  "description": "Discovery-facing split assignment. Evaluator phase labels and scoring metadata are prohibited.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "split_id", "strategy", "split_seed", "split_algorithm", "dataset_revision", "partitions"],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "split_id": {"type": "string", "minLength": 3},
+    "strategy": {"enum": ["device_holdout", "batch_holdout", "paper_holdout"]},
+    "split_seed": {"type": "integer", "minimum": 0},
+    "split_algorithm": {"type": "string", "minLength": 1},
+    "dataset_revision": {"type": "string", "minLength": 1},
+    "partitions": {
+      "type": "array", "minItems": 3, "maxItems": 3,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["name", "records"],
+        "properties": {
+          "name": {"enum": ["train", "validation", "test"]},
+          "records": {
+            "type": "array", "minItems": 1,
+            "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["sample_id", "device_id", "fabrication_batch_id", "paper_id", "contact_pair_id", "record_origin", "raw_file_sha256"],
+              "properties": {
+                "sample_id": {"type": "string", "minLength": 1},
+                "device_id": {"type": "string", "minLength": 1},
+                "fabrication_batch_id": {"type": ["string", "null"]},
+                "paper_id": {"type": "string", "minLength": 1},
+                "contact_pair_id": {"type": ["string", "null"]},
+                "record_origin": {"enum": ["published_raw_archive", "physical_measurement", "synthetic_control", "literature_digitization"]},
+                "raw_file_sha256": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

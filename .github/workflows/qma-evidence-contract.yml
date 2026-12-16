@@ -44,3 +44,7 @@ jobs:
         run: python docs/research/quantum-matter/tools/validate_graphene_manifest.py
       - name: Run graphene manifest adversarial tests
         run: python -m unittest discover -s docs/research/quantum-matter/tests -v
+      - name: Validate grouped device/batch/paper splits
+        run: python docs/research/quantum-matter/tools/validate_device_splits.py
+      - name: Run grouped split adversarial tests
+        run: python -m unittest discover -s docs/research/quantum-matter/tests -p 'test_*split*.py' -v

@@ -152,3 +152,16 @@ Proposed stretch targets, not achieved results:
 ## 7. Release gates
 
 A benchmark release requires a complete archive manifest, archive and inner-file hashes, device/contact map, label-separation audit, explicit device/batch/paper splits, reproducible baseline code, repeated isolated trials, and a report of unresolved source metadata. Until the dataset conflicts are reconciled and the archives are ingested, this remains a protocol and provenance audit—not an executable scientific leaderboard.
+
+
+## 8. Executable split-integrity contract
+
+The companion split manifest schema and validator enforce the grouping policy before training:
+
+- \`device_holdout\`: no device ID or raw-file SHA-256 may cross train/validation/test. Batch overlap is counted and reported, not silently hidden; use the stronger strategy when batch-level independence is required.
+- \`batch_holdout\`: no fabrication batch, device or raw-file digest may cross partitions.
+- \`paper_holdout\`: no paper, fabrication batch, device or raw-file digest may cross partitions.
+- Every discovery-facing record must be a published raw archive or a physical measurement. Synthetic controls and literature digitizations belong in the evaluator/control layer, not in discovery splits.
+- Split manifests reject undeclared fields, including evaluator phase labels.
+
+The audit prints per-partition sample, device, batch, paper and device/contact-pair counts. Counts of contact pairs do not inflate independent device counts. A syntactically valid split does not prove the dataset has enough independent devices for a statistically meaningful generalization claim.
