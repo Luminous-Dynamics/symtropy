@@ -1,5 +1,9 @@
 # FAS-CONF-02 cumulative query-leakage model
 
+## Status
+
+**Finite-grid benchmark oracle only — ten authored tests; exact-head CI pending.**
+
 A dependency-free Rust benchmark model for **information gained over a sequence
 of individually authorized hidden-state queries**.
 
