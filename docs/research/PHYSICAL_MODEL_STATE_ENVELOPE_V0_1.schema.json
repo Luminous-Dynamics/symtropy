@@ -9,6 +9,7 @@
     "record_type",
     "schema_version",
     "evidence_class",
+    "admission_class",
     "model",
     "execution",
     "input_data",
@@ -26,6 +27,12 @@
     },
     "evidence_class": {
       "const": "executed_model_run"
+    },
+    "admission_class": {
+      "enum": [
+        "test_only",
+        "candidate_for_physical_comparison"
+      ]
     },
     "model": {
       "type": "object",
@@ -405,6 +412,37 @@
       }
     }
   },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "input_data": {
+            "properties": {
+              "data_origin": {
+                "enum": [
+                  "synthetic_known_truth",
+                  "synthetic_scenario"
+                ]
+              }
+            },
+            "required": [
+              "data_origin"
+            ]
+          }
+        },
+        "required": [
+          "input_data"
+        ]
+      },
+      "then": {
+        "properties": {
+          "admission_class": {
+            "const": "test_only"
+          }
+        }
+      }
+    }
+  ],
   "$defs": {
     "sha1": {
       "type": "string",
