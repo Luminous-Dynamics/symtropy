@@ -120,13 +120,17 @@ impl Display for MeshValidationError {
                 physics_vertices,
             } => write!(
                 formatter,
-                "render vertex count {render_vertices} differs from physical geometry count \
-                 {physics_vertices}"
+                concat!(
+                    "render vertex count {render_vertices} differs from physical geometry ",
+                    "count {physics_vertices}"
+                )
             ),
             Self::PhysicsGeometryMismatch { vertex } => write!(
                 formatter,
-                "render vertex {vertex} does not match the f32 projection of its physical \
-                 source position"
+                concat!(
+                    "render vertex {vertex} does not match the f32 projection of its ",
+                    "physical source position"
+                )
             ),
             Self::NonFiniteVertexAttribute { vertex } => {
                 write!(formatter, "vertex {vertex} has a non-finite normal, UV, or material field")
