@@ -2,7 +2,7 @@
 
 This crate provides deterministic semantic checks for paired water-domain exchange receipts described by the v0.1 JSON Schema.
 
-It must be run after Draft 2020-12 structural JSON Schema validation. The Rust oracle checks cross-field semantics: producer/consumer signs and closure, constituent closure, integrated volume versus mean flux and interval, mass-density-volume consistency, boundary state, medium transitions, potable release references, evidence lineage, uncertainty availability, and duplicate exchange IDs within a submitted bundle.
+It must be run after Draft 2020-12 structural JSON Schema validation. The Rust oracle checks cross-field semantics: producer/consumer signs and closure, constituent closure and quantity-kind unit families, integrated volume versus mean flux and interval, producer/consumer temporal-support overlap, mass-density-volume consistency with tolerance propagation, boundary state, medium transitions, potable release references, evidence lineage, uncertainty availability, and duplicate exchange IDs within a submitted bundle.
 
 ## Run
 
