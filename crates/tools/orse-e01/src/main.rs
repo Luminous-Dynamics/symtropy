@@ -364,22 +364,25 @@ fn format_estimate(estimate: Option<Estimate>) -> [String; 3] {
     }
 }
 
+fn summarize_rows(rows: &[Metrics]) -> Metrics {
+    Metrics {
+        accuracy_a: mean(rows, |row| row.accuracy_a),
+        accuracy_b: mean(rows, |row| row.accuracy_b),
+        accuracy_c: mean(rows, |row| row.accuracy_c),
+        mean_accuracy: mean(rows, |row| row.mean_accuracy),
+        agreement_ab: mean(rows, |row| row.agreement_ab),
+        agreement_ac: mean(rows, |row| row.agreement_ac),
+        agreement_bc: mean(rows, |row| row.agreement_bc),
+        residual_corr_ab: mean_optional(rows, |row| row.residual_corr_ab),
+        residual_corr_ac: mean_optional(rows, |row| row.residual_corr_ac),
+        residual_corr_bc: mean_optional(rows, |row| row.residual_corr_bc),
+        oracle_effective_n: mean_optional(rows, |row| row.oracle_effective_n),
+    }
+}
+
 fn summarize(kind: ConditionKind, seeds: u64, steps: usize) -> Metrics {
     let rows: Vec<Metrics> = (0..seeds).map(|seed| run_seed(kind, seed, steps)).collect();
-
-    Metrics {
-        accuracy_a: mean(&rows, |row| row.accuracy_a),
-        accuracy_b: mean(&rows, |row| row.accuracy_b),
-        accuracy_c: mean(&rows, |row| row.accuracy_c),
-        mean_accuracy: mean(&rows, |row| row.mean_accuracy),
-        agreement_ab: mean(&rows, |row| row.agreement_ab),
-        agreement_ac: mean(&rows, |row| row.agreement_ac),
-        agreement_bc: mean(&rows, |row| row.agreement_bc),
-        residual_corr_ab: mean_optional(&rows, |row| row.residual_corr_ab),
-        residual_corr_ac: mean_optional(&rows, |row| row.residual_corr_ac),
-        residual_corr_bc: mean_optional(&rows, |row| row.residual_corr_bc),
-        oracle_effective_n: mean_optional(&rows, |row| row.oracle_effective_n),
-    }
+    summarize_rows(&rows)
 }
 
 fn main() {
@@ -395,7 +398,7 @@ fn main() {
         let rows: Vec<Metrics> = (0..DEFAULT_SEEDS)
             .map(|seed| run_seed(kind, seed, DEFAULT_STEPS))
             .collect();
-        let result = summarize(kind, DEFAULT_SEEDS, DEFAULT_STEPS);
+        let result = summarize_rows(&rows);
         let accuracy_estimate = format_estimate(estimate(&rows, |row| row.mean_accuracy));
         let agreement_estimate = format_estimate(estimate(&rows, |row| row.agreement_ab));
         let residual_estimate =
