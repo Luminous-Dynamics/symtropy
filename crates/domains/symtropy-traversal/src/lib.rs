@@ -10,6 +10,7 @@
 
 mod controller;
 mod input;
+mod manifest;
 mod physics;
 mod profile;
 
@@ -17,6 +18,10 @@ pub use controller::{
     TraversalCommand, TraversalController, TraversalControllerError, TraversalObservation,
 };
 pub use input::{AxisValue, TraversalInputCursor, TraversalInputError, TraversalInputFrame};
+pub use manifest::{
+    BuildIdentity, CheckpointReceipt, RunCategory, RunManifest, RunManifestError, RunStatus,
+    VerifierIdentity, RUN_MANIFEST_SCHEMA_VERSION,
+};
 pub use physics::{TraversalPhysicsError, apply_physics_command, observe_physics};
 pub use profile::{
     StepPolicy, SubtickInputPolicy, TRAVERSAL_PROFILE_SCHEMA_VERSION, TraversalProfile,
