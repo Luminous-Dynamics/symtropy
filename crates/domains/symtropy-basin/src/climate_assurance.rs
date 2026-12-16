@@ -23,6 +23,15 @@ const MATRIX_TOLERANCE: f64 = 1.0e-10;
 const VARIANCE_TOLERANCE: f64 = 1.0e-12;
 
 /// A mass of elemental carbon, in metric tonnes (tC).
+///
+/// The unit wrapper prevents accidental assignment to a CO2-equivalent value:
+///
+/// ```compile_fail
+/// use symtropy_basin::climate_assurance::{TonnesCarbon, TonnesCo2e};
+///
+/// let carbon = TonnesCarbon(1.0);
+/// let co2_equivalent: TonnesCo2e = carbon;
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
 pub struct TonnesCarbon(pub f64);
 
@@ -398,6 +407,7 @@ fn is_positive_semidefinite(
 ) -> bool {
     let max_iterations = CORRELATION_DIMENSIONS * CORRELATION_DIMENSIONS * 32;
 
+    let mut converged = false;
     for _ in 0..max_iterations {
         let mut pivot_row = 0;
         let mut pivot_column = 1;
@@ -415,6 +425,7 @@ fn is_positive_semidefinite(
         }
 
         if largest_off_diagonal <= 1.0e-13 {
+            converged = true;
             break;
         }
 
@@ -454,7 +465,8 @@ fn is_positive_semidefinite(
         }
     }
 
-    (0..CORRELATION_DIMENSIONS).all(|index| matrix[index][index] >= -MATRIX_TOLERANCE)
+    converged
+        && (0..CORRELATION_DIMENSIONS).all(|index| matrix[index][index] >= -MATRIX_TOLERANCE)
 }
 
 #[cfg(test)]
@@ -717,6 +729,31 @@ mod tests {
             result,
             Err(ClimateAccountingError::NegativeEmission(
                 "lifecycle emissions"
+            ))
+        );
+    }
+
+    #[test]
+    fn negative_direct_non_co2_emissions_are_rejected() {
+        let result = NetRemovalInputs::new(
+            CarbonStockChanges {
+                project_delta_t_c: TonnesCarbon(1.0),
+                counterfactual_delta_t_c: TonnesCarbon(0.0),
+            },
+            EmissionComponents {
+                site_non_co2_ghg_t_co2e: TonnesCo2e(-0.1),
+                lifecycle_t_co2e: TonnesCo2e(0.0),
+                leakage_t_co2e: TonnesCo2e(0.0),
+                displacement_t_co2e: TonnesCo2e(0.0),
+            },
+            default_uncertainties(),
+            CorrelationMatrix6::independent(),
+        );
+
+        assert_eq!(
+            result,
+            Err(ClimateAccountingError::NegativeEmission(
+                "direct non-CO2 GHG emissions"
             ))
         );
     }
