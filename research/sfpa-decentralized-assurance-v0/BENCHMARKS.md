@@ -179,7 +179,22 @@ No skipped, queued or unrun check counts as pass. A CI green check alone is not 
 Use the dedicated [HOLOCHAIN_FIT.md](HOLOCHAIN_FIT.md) plan. The DHT profile is asynchronous evidence replication, not game-tick finality. Test real multi-agent validation, certificate authenticity, stale epoch rejection, convergence after partition, data availability, zome validation cost, privacy and appeal provenance. A mock DHT or compiled zome does not qualify as multi-agent evidence.
 
 
-## 12. Economic efficiency and decentralization cost
+## 12. Executable model status
+
+Two standalone research harnesses have been authored under this programme:
+[`committee-model/`](committee-model/) for the FAS-003 4-validator / 1-fault
+committee slice and [`visibility-model/`](visibility-model/) for the FAS-005
+recipient-projection slice. Both are dependency-free, independently isolated
+Cargo workspaces with source and unit tests.
+
+They have **not** been compiled or executed in the current authoring
+environment because `cargo`, `rustc`, and `rustfmt` are unavailable. Their
+test fixtures are not passing evidence and must not be reported as such.
+Qualification requires `cargo test --offline` and `cargo fmt -- --check`
+inside each crate, followed by independent review and the later multi-process
+and live-network acceptance stages.
+
+## 13. Economic efficiency and decentralization cost
 
 Compare the same workload against the single-operator and client-distributed baselines. Security that is technically sound but economically impossible to operate is not a deployable result.
 
