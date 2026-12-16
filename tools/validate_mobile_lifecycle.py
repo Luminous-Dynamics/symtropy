@@ -165,7 +165,7 @@ def main() -> int:
     comparator_panel = load("MOBILE_INDUSTRY_COMPARATOR_PANEL_V0_1.json")
     comparator_records = comparator_panel.get("records", [])
     comparator_ids = [record.get("snapshot_id") for record in comparator_records]
-    if len(comparator_records) != 5 or len(set(comparator_ids)) != len(comparator_ids):
+    if len(comparator_records) != 7 or len(set(comparator_ids)) != len(comparator_ids):
         fail("industry comparator panel must contain five unique source records")
     for record in comparator_records:
         source_validator.validate(record)
@@ -175,6 +175,8 @@ def main() -> int:
         "IFIXIT-PIXEL10-20261216",
         "GOOGLE-PIXEL11-SPECS-20261216",
         "SAMSUNG-GALAXY-S26-SUPPORT-20261216",
+        "EPREL-2708774-20261216",
+        "ONEPLUS-NORD6-OEM-SUPPORT-20261216",
     }
     if set(comparator_ids) != required_comparator_ids:
         fail("industry comparator panel missing a required reference profile")
@@ -189,7 +191,13 @@ def main() -> int:
         score = next(field["value"] for field in item["field_records"] if field["field_id"] == "ifixit_repairability_score")
         if score != 10:
             fail("Fairphone independent teardown score snapshot changed")
-    print("PASS industry comparator panel: five distinct source classes/records")
+    oneplus = next(r for r in comparator_records if r["snapshot_id"] == "EPREL-2708774-20261216")
+    oneplus_fields = {field["field_id"]: field["value"] for field in oneplus["field_records"]}
+    if oneplus_fields.get("battery_cycles_to_80pct") != 1600 or oneplus_fields.get("repairability_index") != 5.0:
+        fail("OnePlus Nord 6 EPREL cycle/index reference changed")
+    if oneplus_fields.get("battery_user_replaceable") is not False or oneplus_fields.get("repeated_free_fall") != 164:
+        fail("OnePlus Nord 6 replaceability/drop trade-off missing")
+    print("PASS industry comparator panel: seven source records with OnePlus Nord 6 trade-off")
 
     obligation_validator = Draft202012Validator(obligation_matrix_schema, format_checker=checker)
     obligation_fixture = load("MOBILE_REPAIR_OBLIGATION_MATRIX_SYNTHETIC_FIXTURE_V0_1.json")
@@ -222,13 +230,13 @@ def main() -> int:
             fail("benchmark CSV header does not match the frozen field set")
         rows = list(reader)
     ids = [row["benchmark_id"] for row in rows]
-    if len(rows) != 20 or len(set(ids)) != len(ids) or any(not value for value in ids):
-        fail("benchmark CSV must contain 20 unique non-empty benchmark IDs")
+    if len(rows) != 21 or len(set(ids)) != len(ids) or any(not value for value in ids):
+        fail("benchmark CSV must contain 21 unique non-empty benchmark IDs")
     if any(None in row or any(value is None for value in row.values()) for row in rows):
         fail("benchmark CSV contains shifted or missing fields")
     if any(row["hard_gate"] not in {"yes", "no"} for row in rows):
         fail("hard_gate must be yes or no")
-    expected_ids = {f"MLR-{index:03d}" for index in range(1, 21)}
+    expected_ids = {f"MLR-{index:03d}" for index in range(1, 22)}
     if set(ids) != expected_ids:
         fail("benchmark IDs must cover MLR-001 through MLR-020 without gaps")
     print(f"PASS benchmark CSV: {len(rows)} rows, fixed columns, no shifted fields")
