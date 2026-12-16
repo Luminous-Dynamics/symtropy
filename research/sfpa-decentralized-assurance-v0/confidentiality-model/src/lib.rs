@@ -88,6 +88,7 @@ pub enum ModelError {
     UnknownSecret(SecretId),
     DuplicateKnowledgeEntry(KnowledgeEntry),
     SecretShareWithoutThreshold(SecretId),
+    InvalidShareThreshold(SecretId),
     ThresholdExceedsShareHolders {
         secret: SecretId,
         threshold: usize,
@@ -159,11 +160,7 @@ impl ExposureModel {
                 .unwrap_or(0);
             match secret.share_reconstruction_threshold {
                 Some(0) => {
-                    return Err(ModelError::ThresholdExceedsShareHolders {
-                        secret: secret.id,
-                        threshold: 0,
-                        share_holders: holders,
-                    });
+                    return Err(ModelError::InvalidShareThreshold(secret.id));
                 }
                 Some(threshold) if threshold > holders => {
                     return Err(ModelError::ThresholdExceedsShareHolders {
@@ -597,6 +594,31 @@ mod tests {
                 threshold: 2,
                 share_holders: 1,
             })
+        );
+    }
+
+    #[test]
+    fn player_retains_own_plaintext_without_exposing_it_to_a_single_validator() {
+        let model = mpc_sharing();
+        let player = model.evaluate(&[PLAYER]).expect("player exists");
+        assert!(player.direct_plaintext_secrets.contains(&SECRET));
+
+        let validator = model.evaluate(&[V1]).expect("validator exists");
+        assert!(!validator.exposes(SECRET));
+    }
+
+    #[test]
+    fn zero_share_threshold_is_rejected() {
+        assert_eq!(
+            ExposureModel::new(
+                actors(),
+                vec![secret(Some(0))],
+                [
+                    entry(V1, KnowledgeForm::SecretShare),
+                    entry(V2, KnowledgeForm::SecretShare),
+                ]
+            ),
+            Err(ModelError::InvalidShareThreshold(SECRET))
         );
     }
 
