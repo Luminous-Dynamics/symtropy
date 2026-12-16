@@ -291,7 +291,7 @@ fn shock_on_click(
     };
 
     let mut nearest: Option<(BodyHandle, f32)> = None;
-    for (_, &h) in grid_handles.map.iter() {
+    for &h in grid_handles.map.values() {
         if let Some(body) = physics.world.body(h) {
             let pos = body.position();
             let dx = pos[0] as f32 - world_pos.x;
