@@ -1,0 +1,285 @@
+# FAS-CONF-01 — Confidential Verification of Hidden-State Transitions
+
+**Status:** Research specification. No confidentiality protocol has been selected, implemented, or benchmarked for FAS. This is a follow-on to FAS-005, not a replacement for its disclosure model.
+
+## 1. Objective
+
+Move beyond **replicate the complete world state, then filter each recipient's output**.
+
+The research question is:
+
+> Can FAS validators verify and certify a hidden-information game transition without requiring every validator to receive the complete plaintext world state?
+
+This is a stronger property than recipient-specific output filtering. It aims to reduce what validators, operators, relays and other participants must know while preserving independently verifiable game-state finality.
+
+The target is not universal secrecy. Each architecture must define:
+- which data each role learns;
+- what corruption threshold it tolerates;
+- what information is deliberately disclosed;
+- what metadata and side channels remain;
+- whether it tolerates active malicious behavior or only passive observation;
+- what happens when a participant withholds, aborts, or becomes unavailable.
+
+## 2. Relationship to FAS-005 and the existing Rust fixture
+
+FAS-005 / [issue #8068](https://github.com/Luminous-Dynamics/symtropy/issues/8068) provides a deterministic recipient-specific projector. It prevents unauthorized fields from being included in the official projection under the modeled policy.
+
+The current [visibility-model crate](visibility-model/) takes a plaintext `WorldState` as input and recomputes the permitted recipient view. That is valuable as:
+- a correctness oracle for expected recipient outputs;
+- a known-leakage baseline showing which validator/test process has access to plaintext;
+- a frozen policy and field-classification fixture.
+
+It does **not** prove that a validator did not see or retain the underlying plaintext. The model explicitly cannot stop a Byzantine validator from leaking state out of band.
+
+FAS-CONF-01 must preserve the FAS-005 rules and fixture as a common oracle, then independently establish which plaintext, shares, proof witness, transcript, public commitments and outputs each confidential architecture exposes.
+
+## 3. Common transition statement
+
+Every candidate architecture must implement the same small, deterministic transition relation.
+
+A candidate transition is bound to:
+- match/session identifier;
+- shard and authority epoch;
+- monotonic slot/tick and player intent sequence;
+- prior state commitment/root;
+- ruleset digest;
+- deterministic execution-profile digest;
+- player authorization/intent reference;
+- private witness commitment or secret-share context;
+- resulting state commitment/root;
+- recipient-specific public output and disclosure manifest;
+- proof, MPC transcript or attestation evidence digest;
+- validator-set digest and FAS quorum certificate.
+
+Conceptually the verification relation is:
+
+```text
+VerifyTransition(
+    prior_state_commitment,
+    ruleset_digest,
+    execution_profile_digest,
+    authorized_intent,
+    private_witness,
+    next_state_commitment,
+    public_event,
+    recipient_disclosure_manifest
+) = accept | reject
+```
+
+The private witness may include hidden coordinates, cards, inventory, private resources, random state or other game-specific information. The proof or secure computation must establish that the action was legal and the state transition correct without exposing the witness beyond the explicitly authorized roles.
+
+FAS finality remains a separate layer:
+1. the candidate produces a valid transition proof or protocol result;
+2. validators verify the proof/transcript and all public bindings under the selected trust model;
+3. the FAS committee certifies the identical transition tuple using the chosen Byzantine fault rule;
+4. the resulting public event and each recipient's permitted view are published;
+5. the evidence receipt may later be distributed through Holochain.
+
+A ZK proof or MPC result is not itself a quorum certificate. A quorum certificate is not itself a proof of hidden-state confidentiality.
+
+## 4. Candidate architectures
+
+Do not combine these profiles into one undifferentiated "secure" design. Compare them independently first.
+
+### A. Plaintext replication plus FAS-005 projection
+
+**Mechanism:** Every validator receives the complete state; the application filters recipient output.
+
+**Value:** Simple correctness oracle and performance baseline.
+
+**Limitation:** Any validator/operator with plaintext access can leak it out of band. This is the known confidentiality failure case, not a target architecture.
+
+### B. Recipient-partitioned / compartmentalized state
+
+**Mechanism:** Divide state into explicitly scoped compartments. Only the player, team, shard or validator roles that need a compartment receive its plaintext or decryption capability. Cross-compartment operations use a narrow interface that returns only authorized facts.
+
+**Potential value:** Reduces plaintext exposure without requiring every ordinary state update to execute inside a general-purpose proof system.
+
+**Risks and questions:**
+- Does a spatial shard still need all hidden positions to compute visibility or collisions?
+- Can any one committee member see enough compartments to reconstruct the whole world?
+- How are shared state, collision resolution, line-of-sight and simultaneous interactions verified?
+- Does the partition create a new trusted owner or single point of authority?
+- What metadata leaks from access patterns, query timing and shard interaction?
+- How do transfers, ownership changes and shard handover preserve confidentiality?
+
+Partitioning must be based on actual knowledge requirements, not merely process boundaries. A group of nodes with access to all compartments is not a confidentiality improvement.
+
+### C. MPC / secret-shared transitions
+
+**Mechanism:** Validators or designated compute parties hold shares of private state and jointly evaluate a transition. No participant should learn the complete witness under the selected MPC scheme's corruption threshold.
+
+**Potential value:** The FAS committee can verify an action without any one participating validator holding the complete hidden state in plaintext.
+
+**Required choices and evidence:**
+- passive vs active security;
+- honest-majority vs dishonest-majority assumptions;
+- tolerated corruptions and whether they are counted by validator or independent control domain;
+- authenticated secret sharing / verifiable secret sharing;
+- preprocessing and online phases;
+- malicious input validation and output consistency;
+- selective abort, message withholding, restart and recovery behavior;
+- collusion between players and validator operators;
+- state refresh, re-sharing and membership changes.
+
+A Shamir sharing threshold alone is not a complete MPC protocol. The transition needs an actively secure computation, verifiable input/state commitments, and authenticated outputs under the chosen adversary model.
+
+A natural design hypothesis is to align the confidentiality corruption threshold with the FAS fault budget, but no exact MPC protocol or threshold is selected here. The adversary model must explicitly test at and beyond the stated threshold.
+
+### D. Zero-knowledge transition proofs / zkVM
+
+**Mechanism:** A prover demonstrates that a committed prior state and authorized intent produce a valid next-state commitment and permitted public outputs, without revealing the hidden witness to verifiers.
+
+**Potential value:** Validators can verify a proof rather than re-execute the private computation with plaintext state. This is particularly attractive for low-frequency, high-value actions such as captures, reveals, inventory transfers, objective resolution and ranked settlement.
+
+**Required choices and evidence:**
+- exact public inputs and outputs (anything public may leak);
+- hiding/binding commitment scheme and domain-separated canonical encoding;
+- circuit/guest correctness and soundness;
+- verifier key / setup assumptions;
+- witness and transcript leakage;
+- proof-generation and verification costs;
+- batching and recursive-proof latency;
+- state commitment continuity and replay/epoch fencing;
+- independent implementation and compiler/toolchain integrity.
+
+Do not put the entire Symtropy physics/game engine into a zkVM as the first experiment. Use one small integer/fixed-point state transition and benchmark proof cost per action.
+
+#### Jolt-specific qualification
+
+Jolt is a relevant Rust zkVM candidate, but its public repository describes the current target as RV64IMAC, and labels the project alpha/not production-ready. It does not currently provide the RISC-V floating-point F/D extensions in the target implemented by that repository. Symtropy's physics stack uses floating-point state, so a physics-heavy guest could require compiler/runtime lowering for floating-point operations. That cost and semantic equivalence must be measured; do not silently quantize production state or claim the guest matches the production physics engine.
+
+A 2026 empirical study, *Proving the Wrong Program: Miscompilations as a Threat to zkVM Guarantees*, tested a corpus of 88 known Rust/LLVM miscompilations: 48 reproduced as wrong outputs on SP1 and 46 on Jolt in the study's constructed cases. The authors also found that existing guest projects were rarely affected accidentally in their evaluated corpus. The correct lesson is not that Jolt is generally broken; it is that the exact compiler, toolchain, target and generated guest binary are in the assurance chain. Pin them, reproduce builds, and add differential/compiler negative controls.
+
+### E. TEE / SGX protected state
+
+**Mechanism:** Keep selected integrity-sensitive or secret state inside an enclave or trusted execution boundary; attest the code and platform, then verify output commitments.
+
+**Potential value:** May protect selected state from a hostile host OS or memory-tampering adversary with lower proof cost than general MPC or ZK for some workloads.
+
+**Risks:** Hardware/firmware and attestation trust, rollback, side channels, enclave memory limits, vendor concentration, provisioning and platform availability. A TEE is an explicit trusted computing base, not a cryptographic substitute for the FAS committee.
+
+Gangi (2025) is a useful comparator: it uses Intel Client SGX to protect integrity-sensitive game state and hash-based validation for state kept outside constrained enclave memory. Its claim is a TEE-assisted integrity design, not confidential state verification among Byzantine FAS validators.
+
+### F. Protected VM / Tirith-style endpoint isolation
+
+**Mechanism:** Execute the player game inside a protected VM and use a trusted virtualization monitor for selected host-side observations.
+
+**Potential value:** A privacy-conscious alternative to requiring an untrusted kernel-level anti-cheat driver on supported platforms.
+
+**Boundary:** This addresses the player endpoint and local administrator/host threat. It does not prevent FAS validators from seeing hidden state, replace distributed game-state finality, or solve cross-validator MPC. Treat it as a separate optional client-integrity profile.
+
+## 5. Research baselines and exact comparison boundaries
+
+### OpenConflict (IEEE Security & Privacy 2011)
+
+OpenConflict is important prior art for distributed hidden-state games. It uses an optimized oblivious set intersection / oblivious function evaluation construction to give each player only the information within its visibility set. Its evaluation analyses 1,000 high-action StarCraft II replays and reports approximately 22 ms per state synchronization on one CPU core at a typical game's peak.
+
+**Critical threat-model boundary:** the paper explicitly defines its privacy guarantee for passive / honest-but-curious participants who execute the protocol faithfully and inspect protocol flows. It separately discusses active attacks. That formal guarantee is not equivalent to maliciously secure MPC and does not establish confidentiality against active Byzantine FAS validators.
+
+**FAS comparison:** reproduce a small visibility workload, then extend it with active deviation, malformed inputs/proofs, selective abort, validator collusion and FAS quorum finality. Preserve its original number only with its original workload, hardware and semantics; do not compare it with an unrelated shooter benchmark.
+
+### ZheroTag
+
+ZheroTag is a public proof-of-concept for a two-player hidden-information grid game. It combines Diffie–Hellman PSI-style exchange and zero-knowledge proofs to validate moves and update player views without a trusted third party.
+
+It is useful for auditing a concrete small-game MPC/ZK implementation and for reusing the same style of visibility predicate in an independently authored fixture. It is not evidence of low-latency production MMO/FPS operation, multi-validator BFT safety, or production-grade malicious security. The public repository declares GPL-3.0; do not copy or port code into Symtropy without an explicit license-compatibility decision.
+
+### Gangi (Journal of Information Processing 2025)
+
+Gangi uses Intel SGX to protect integrity-sensitive state and reduce the memory burden of putting an entire game process inside an enclave. It is an integrity/TEE baseline, not validator-confidential MPC.
+
+### Tirith (ACM CCS 2026)
+
+Tirith explores protected-VM execution and a trusted virtualization monitor to avoid installing an untrusted kernel anti-cheat component. Its boundary is client-side isolation and endpoint protection, not hidden-state confidentiality across FAS validators. Hardware, hypervisor, monitor and platform support assumptions must be included in comparisons.
+
+## 6. First bounded vertical slice
+
+Do not start with full-world simulation.
+
+Use one frozen, deterministic fixture:
+- one shard;
+- two players;
+- one hidden entity or private coordinate;
+- two recipient roles;
+- one reveal/capture action;
+- one visibility predicate;
+- one monotonic authority epoch;
+- one public ruleset and execution-profile digest;
+- one prior-state commitment and one resulting-state commitment.
+
+The proof goal is:
+
+> Given a committed prior state and an authorized intent, establish that the transition obeyed the specified game rules and that each recipient receives only its permitted output, without revealing the private witness to unauthorized validators.
+
+Reuse the existing `visibility-model/` fixture as the public correctness oracle. Add one implementation per candidate profile and compare identical inputs, policy, outputs and adversary schedules.
+
+The plaintext FAS-005 implementation remains the known-leakage baseline. MPC/ZK/TEE implementations must record the exact data each role receives; matching outputs alone do not establish confidentiality.
+
+## 7. Required adversary model
+
+At minimum:
+- compromised player endpoint and untrusted local administrator;
+- malicious player creating malformed or strategically chosen inputs;
+- malicious proposer attempting to substitute an intent or state root;
+- up to f Byzantine FAS validators;
+- validators sharing operator, cloud, key-custody, build or other common control domains;
+- colluding players and validators;
+- validator attempting out-of-band exfiltration;
+- MPC party with selective abort, malformed share, inconsistent message or withheld response;
+- malicious proof prover, wrong witness, malformed proof or replayed proof;
+- malicious/buggy circuit, guest source, compiler, linker or toolchain;
+- TEE host/firmware/attestation/monitor failure;
+- network partitions, delayed messages and missing Holochain dependencies.
+
+For each profile classify every adversary as prevented, tolerated within a threshold, detected, causing safe abort, or outside the guarantee. A protocol that only proves passive privacy must not be described as Byzantine-confidential.
+
+## 8. Non-compensatory acceptance gates
+
+1. **Transition correctness:** zero invalid transitions accepted in frozen finite fixtures and adversarial schedules.
+2. **FAS safety:** zero conflicting quorum certificates for the same shard/epoch/slot under the declared f-fault model.
+3. **Witness confidentiality:** measure exactly which parties receive plaintext, shares, decryption keys, transcripts and proof witnesses.
+4. **Disclosure correctness:** zero unauthorized public fields or recipient/policy/epoch mismatches.
+5. **Active attack controls:** altered witness, malformed MPC message, bad share, inconsistent prover input, selective abort, invalid proof, wrong program digest and replay all reject or trigger documented safe abort.
+6. **MPC corruption threshold:** test at and beyond the chosen threshold, including collusion by shared control domain.
+7. **ZK correctness/toolchain:** pin the source, compiler, linker, target ISA, guest binary, circuit/program digest, verifier and build recipe; reproduce artifacts and compare native reference, guest and independent verification against frozen negative controls.
+8. **TEE/attestation:** stale measurement, rollback, revoked signer, wrong platform identity, invalid quote and disabled protection must not authorize trusted execution.
+9. **Availability:** measure abort/retry/recovery/rekey behavior and ensure no partial output is silently finalized.
+10. **Privacy leakage:** report access patterns, packet sizes, timing, number of candidates, proof metadata, and public output leakage separately from the hidden witness.
+11. **Independent verification:** a verifier that did not author the transition must validate the commitment/proof/certificate chain.
+12. **Claim discipline:** state exactly which implementation and adversary threshold was tested; no universal confidentiality or production anti-cheat claim.
+
+## 9. Performance and cost measurements
+
+For identical frozen traces, report separately:
+- p50/p95/p99 transition-to-finality latency;
+- proof generation, proof verification, MPC online-round and preprocessing costs;
+- bytes per transition and per participant;
+- proof and transcript size;
+- CPU time, peak RAM, enclave/VM memory and storage;
+- throughput by committee size (4/7/10/13) and fault budget;
+- sensitivity to RTT, loss, reordering, partitions and selective abort;
+- state recovery, data availability and proof regeneration latency;
+- cost per 1,000 certified actions and per player-hour;
+- results by event class (routine movement, reveal/capture, objective, inventory/economic settlement).
+
+Do not impose a universal target such as "every proof under 50 ms" before measuring an actual game workload. Keep rendering and presentation prediction independent of confidential proof finality. A successful first result may show that MPC/ZK is practical for low-frequency high-value actions but not every simulation tick.
+
+## 10. Implementation sequence
+
+- **C0 — Data-flow inventory:** identify which parties currently receive each plaintext state component and why.
+- **C1 — Frozen reference fixture:** state/action function, commitments, exact expected views, and adversary schedules.
+- **C2 — Known-leakage baseline:** current FAS-005 projection; record validators' full-state exposure.
+- **C3 — MPC pilot:** implement or independently adapt an actively secure construction for the one-action fixture; do not port GPL code without review.
+- **C4 — ZK pilot:** prove the same transition over committed state; use a small integer/fixed-point relation; pin the exact toolchain.
+- **C5 — TEE comparison:** measure a narrowly scoped protected-state design with its attestation and hardware assumptions.
+- **C6 — Endpoint comparison:** evaluate Tirith-style protected VM separately from validator confidentiality.
+- **C7 — Independent review:** inspect circuits/protocol, cryptographic assumptions, compiler/toolchain, leakage, aborts, state reconstruction and measured side channels.
+
+Holochain remains asynchronous: publish FAS-certified receipt and provenance references after the state transition. It is not in the per-action MPC/ZK critical path.
+
+## 11. Claim ceiling
+
+A successful fixture establishes only the property tested for its exact program, protocol, adversary threshold, compiler, platform, inputs and output leakage function. It does not establish production anti-cheat, universal confidentiality, fairness, no side channels, physical truth, independent operator ownership, safe governance or production performance.
+
+No SOTA advantage may be claimed until an independent matched benchmark is executed.
