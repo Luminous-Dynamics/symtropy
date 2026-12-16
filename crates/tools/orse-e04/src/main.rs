@@ -1126,6 +1126,8 @@ mod tests {
             .collect();
         let one_copy_prediction = predict(Query::Redundant { key: 4 }, &one_copy);
         assert_eq!(full.probability_true, one_copy_prediction.probability_true);
+        assert_eq!(full.evidence_ids.len(), 2);
+        assert_eq!(one_copy_prediction.evidence_ids.len(), 1);
         assert!(!one_copy_prediction.abstained);
     }
 
