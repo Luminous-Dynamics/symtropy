@@ -1075,7 +1075,16 @@ mod tests {
             .any(|cell| !cell.evidence_ids.is_empty()));
         assert!(stripped.cells.iter().all(|cell| cell.evidence_ids.is_empty()));
         assert_eq!(compiled.cells.map(|cell| cell.value), stripped.cells.map(|cell| cell.value));
-        assert_eq!(stripped.encode(), stripped.encode_without_evidence());
+        assert!(stripped.encode_without_evidence().len() < compiled.encode().len());
+        let evidence_free = Model::EvidenceFree(stripped);
+        assert_eq!(evidence_free.encoded_bytes(), evidence_free.encode().len());
+        let prediction = evidence_free.predict(Query {
+            mask: 1,
+            action: 0,
+            horizon: 1,
+        });
+        assert!(!prediction.abstained);
+        assert!(prediction.evidence_ids.is_empty());
     }
 
     #[test]
