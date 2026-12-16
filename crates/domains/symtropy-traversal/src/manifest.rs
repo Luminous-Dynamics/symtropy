@@ -10,7 +10,8 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
 use std::{error::Error, fmt};
-use symtropy_game_state::StableId;
+use crate::TraversalProfile;
+use symtropy_game_state::{StableId, input_timeline::InputTimeline};
 use symtropy_physics::{BodyType, replay::WorldSnapshot};
 
 /// Serialized run-manifest schema.
@@ -269,6 +270,90 @@ impl RunManifest {
         Ok(())
     }
 
+    /// Verifies that the declared profile, input timeline and initial snapshot
+    /// hashes match the exact source objects supplied by the caller.
+    pub fn verify_input_bindings(
+        &self,
+        profile: &TraversalProfile,
+        timeline: &InputTimeline,
+        initial_snapshot: &WorldSnapshot<3>,
+    ) -> Result<(), RunManifestError> {
+        self.verify()?;
+
+        let profile_digest = profile.digest().map_err(|error| {
+            RunManifestError::BindingSourceInvalid {
+                field: "traversal_profile",
+                reason: error.to_string(),
+            }
+        })?;
+        if profile_digest != self.traversal_profile_sha256 {
+            return Err(RunManifestError::BindingDigestMismatch(
+                "traversal_profile_sha256",
+            ));
+        }
+
+        let timeline_digest = timeline.digest().map_err(|error| {
+            RunManifestError::BindingSourceInvalid {
+                field: "input_timeline",
+                reason: error.to_string(),
+            }
+        })?;
+        if timeline_digest != self.input_timeline_sha256 {
+            return Err(RunManifestError::BindingDigestMismatch(
+                "input_timeline_sha256",
+            ));
+        }
+
+        let snapshot_digest = world_snapshot_sha256(initial_snapshot)?;
+        if snapshot_digest != self.initial_world_snapshot_sha256 {
+            return Err(RunManifestError::BindingDigestMismatch(
+                "initial_world_snapshot_sha256",
+            ));
+        }
+
+        Ok(())
+    }
+
+    /// Verifies every checkpoint receipt against its corresponding captured
+    /// physics snapshot. The supplied ID set must match the manifest exactly.
+    pub fn verify_checkpoint_snapshots(
+        &self,
+        snapshots: &[(&str, &WorldSnapshot<3>)],
+    ) -> Result<(), RunManifestError> {
+        self.verify()?;
+        if snapshots.len() != self.checkpoints.len() {
+            return Err(RunManifestError::CheckpointSnapshotCountMismatch);
+        }
+
+        let mut by_id = std::collections::BTreeMap::new();
+        for (checkpoint_id, snapshot) in snapshots {
+            if by_id.insert(*checkpoint_id, *snapshot).is_some() {
+                return Err(RunManifestError::DuplicateCheckpointSnapshot(
+                    (*checkpoint_id).to_owned(),
+                ));
+            }
+        }
+
+        for checkpoint in &self.checkpoints {
+            let snapshot = by_id
+                .get(checkpoint.checkpoint_id.as_str())
+                .copied()
+                .ok_or_else(|| {
+                    RunManifestError::MissingCheckpointSnapshot(
+                        checkpoint.checkpoint_id.clone(),
+                    )
+                })?;
+            let digest = world_snapshot_sha256(snapshot)?;
+            if digest != checkpoint.world_snapshot_sha256 {
+                return Err(RunManifestError::CheckpointSnapshotDigestMismatch(
+                    checkpoint.checkpoint_id.clone(),
+                ));
+            }
+        }
+
+        Ok(())
+    }
+
     /// SHA-256 digest of the validated canonical serde representation.
     ///
     /// Changing field semantics or serialization requires a schema-version bump.
@@ -322,6 +407,15 @@ pub enum RunManifestError {
     TooManyCheckpoints,
     SnapshotHandleOutOfRange,
     DuplicateSnapshotBody(u64),
+    BindingSourceInvalid {
+        field: &'static str,
+        reason: String,
+    },
+    BindingDigestMismatch(&'static str),
+    CheckpointSnapshotCountMismatch,
+    DuplicateCheckpointSnapshot(String),
+    MissingCheckpointSnapshot(String),
+    CheckpointSnapshotDigestMismatch(String),
     InvalidCheckpointOrdinal {
         expected: u32,
         actual: u32,
@@ -365,6 +459,24 @@ impl fmt::Display for RunManifestError {
                     formatter,
                     "duplicate physics body handle {handle} in snapshot"
                 )
+            }
+            Self::BindingSourceInvalid { field, reason } => {
+                write!(formatter, "invalid {field} binding source: {reason}")
+            }
+            Self::BindingDigestMismatch(field) => {
+                write!(formatter, "run manifest {field} does not match its source")
+            }
+            Self::CheckpointSnapshotCountMismatch => {
+                formatter.write_str("checkpoint snapshot count does not match run manifest")
+            }
+            Self::DuplicateCheckpointSnapshot(id) => {
+                write!(formatter, "duplicate supplied checkpoint snapshot {id}")
+            }
+            Self::MissingCheckpointSnapshot(id) => {
+                write!(formatter, "missing supplied checkpoint snapshot {id}")
+            }
+            Self::CheckpointSnapshotDigestMismatch(id) => {
+                write!(formatter, "checkpoint snapshot {id} does not match its receipt")
             }
             Self::InvalidCheckpointOrdinal { expected, actual } => write!(
                 formatter,
