@@ -133,7 +133,7 @@ impl EmpiricalTpm {
                 let mut on_count = 0u64;
                 for (to_idx, count) in self.counts[from_idx].iter().enumerate().take(num_states) {
                     if (to_idx >> node) & 1 == 1 {
-                        on_count += count;
+                        on_count += *count;
                     }
                 }
                 *cell = on_count as f64 / self.totals[from_idx] as f64;
