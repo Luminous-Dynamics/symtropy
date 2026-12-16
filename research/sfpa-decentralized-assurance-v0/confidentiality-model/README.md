@@ -6,7 +6,7 @@ TEE/pVM-style profiles.
 
 ## Status
 
-**Research model only — source and tests are authored but not test-verified (18 tests).**
+**Research model only — source and tests are authored but not test-verified (19 tests).**
 
 This crate does not implement:
 - cryptographic secret sharing, MPC, commitments, zero-knowledge proofs,
