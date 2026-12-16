@@ -3,20 +3,21 @@
   "benchmark": "ORSE-Bench",
   "family": "E23",
   "title": "Decision-sufficient predictive-state compilation",
-  "status": "protocol_staged; reference_implementation_pending",
+  "status": "reference_implementation_staged; exact_head_rust_validation_pending",
   "seed_protocol": {
     "prng": "SplitMix64 wrapping u64",
     "master_seed_count": 32,
     "seed_start": 0,
     "seed_end_exclusive": 32,
     "history_events_per_world": 64,
-    "training_interactions_per_seed": 64,
-    "heldout_tasks_per_seed": 128,
+    "training_query_basis_count": 12,
+    "heldout_forecast_queries_per_seed": 128,
+    "heldout_binary_decision_queries_per_seed": 64,
     "world_tag": "0x01",
     "train_tag": "0x10",
     "test_tag": "0x20",
-    "update_interference_tag": "0x30",
-    "drift_tag": "0x40"
+    "update_interference_tag": "paired_component_0_event",
+    "drift_tag": "not implemented in v0.1"
   },
   "world_families": [
     "independent_factors",
@@ -77,32 +78,18 @@
       "scope": "agent_policy"
     },
     {
-      "name": "full_history",
-      "scope": "storage_upper_bound_reference"
+      "name": "full_history_replay",
+      "scope": "storage_upper_bound_reference",
+      "qualification": "Replays all observations through the same frozen transition law; not an independent world model."
     },
     {
-      "name": "window_2",
+      "name": "sliding_window_budget_derived",
       "scope": "agent_policy_baseline"
     },
     {
-      "name": "window_4",
-      "scope": "agent_policy_baseline"
-    },
-    {
-      "name": "window_8",
-      "scope": "agent_policy_baseline"
-    },
-    {
-      "name": "window_16",
-      "scope": "agent_policy_baseline"
-    },
-    {
-      "name": "survival_value_top_k",
-      "scope": "agent_policy_incumbent_from_E04"
-    },
-    {
-      "name": "retrieval_only",
-      "scope": "agent_policy_baseline"
+      "name": "salience_only_top_k",
+      "scope": "agent_policy_baseline",
+      "qualification": "Not identical to E04 or Symthaea Episode::survival_value."
     },
     {
       "name": "latest_value_semantic_map",
@@ -110,36 +97,35 @@
     },
     {
       "name": "tabular_psr_basis",
-      "scope": "agent_policy_baseline_fixed_test_basis"
+      "scope": "agent_policy_fixed_training_query_basis"
     },
     {
       "name": "predictive_state_compiler",
       "scope": "candidate_agent_policy"
     },
     {
-      "name": "evidence_linked_summary",
-      "scope": "candidate_agent_policy"
-    },
-    {
-      "name": "quantized_bitpacked_state",
-      "scope": "agent_policy_compression_baseline"
+      "name": "evidence_free_summary",
+      "scope": "agent_policy_provenance_loss_control"
     },
     {
       "name": "oracle_state",
-      "scope": "evaluator_only_upper_bound"
+      "scope": "evaluator_only_upper_bound",
+      "qualification": "Five hidden Boolean state values, separate from compiler inputs."
     }
   ],
   "budgets": {
-    "actual_serialized_bytes": [
+    "actual_canonical_serialized_bytes": [
       64,
       128,
       256,
       512,
       1024
     ],
-    "report_full_history_bytes": true,
-    "count_source_pointer_and_index_overhead": true,
-    "separate_equal_compute_and_latency_comparisons": true
+    "count_source_pointer_metadata": true,
+    "count_psr_query_key_and_probability": true,
+    "count_evidence_pointer_ids": true,
+    "full_history_is_unbounded_reference": true,
+    "compiler_policy_payloads_must_fit_budget": true
   },
   "metrics": [
     "brier",
@@ -182,24 +168,63 @@
     "GroupMemBench"
   ],
   "required_outputs": [
-    "policy_mean_brier_and_log_loss",
-    "policy_calibration",
-    "paired_predictive_divergence_vs_full_history",
-    "decision_regret_vs_full_history",
-    "task_family_action_horizon_regime_cuts",
-    "actual_serialized_bytes_and_compression_ratio",
-    "update_and_query_compute",
-    "update_interference",
-    "drift_recovery",
-    "evidence_pointer_coverage",
-    "worst_group_gate",
-    "oracle_scope"
+    "mean_brier_log_loss_and_coverage",
+    "full_history_predictive_divergence",
+    "horizon_and_action_shift_brier",
+    "binary_decision_regret",
+    "actual_serialized_bytes_by_policy_and_budget",
+    "distinct_evidence_ids_and_pointer_coverage",
+    "per_policy_unrelated_update_interference",
+    "oracle_policy_scope"
   ],
   "non_goals": [
     "No production memory engine in Symtropy",
     "No transcript reconstruction objective",
     "No assumption of universal task sufficiency",
     "No assumption that synthetic oracle performance predicts external transfer",
-    "No claim that memory benchmarks establish algorithmic idealism or fundamental physics"
+    "No claim that memory benchmarks establish algorithmic idealism or fundamental physics",
+    "V0.1 salience-only top-k is not the E04 Episode::survival_value comparator.",
+    "Full-history replay reference uses the same explicit transition function as the predictive-state representation; this validates task-specific state sufficiency under the declared rule, not independent model discovery.",
+    "V0.1 does not yet validate hidden common-cause dependencies, selective disclosure, delayed observation recovery, or SOTA external benchmark transfer."
+  ],
+  "world_families_implemented": [
+    "independent_boolean_factors",
+    "xor_and_parity_complementarity",
+    "action_conditioned_transitions",
+    "horizon_shift_1_2_4_8",
+    "regime_dependent_transition",
+    "trusted_and_corrupted_untrusted_events",
+    "replay_duplicates_preserve_evidence_id",
+    "same_version_conflict_abstention_test",
+    "unrelated_component_update_interference"
+  ],
+  "world_families_deferred": [
+    "hidden_common_cause_evidence_dependency_dag",
+    "selective_disclosure_authorization_and_revocation",
+    "explicit_delayed_observation_with_recovery_time",
+    "distributional_drift_recovery_latency"
+  ],
+  "metrics_implemented_v0_1": [
+    "brier",
+    "log_loss",
+    "coverage",
+    "mean_absolute_predictive_divergence_vs_full_history_replay",
+    "brier_horizon_ge_4",
+    "brier_action_ge_2",
+    "binary_two_action_decision_regret",
+    "actual_serialized_bytes",
+    "distinct_evidence_ids_per_answer",
+    "evidence_pointer_coverage",
+    "per_policy_unrelated_update_interference"
+  ],
+  "metrics_deferred_v0_2": [
+    "ece_and_reliability_bins",
+    "per_family_action_horizon_regime_csv_cuts",
+    "explicit_drift_recovery_latency",
+    "hidden_common_cause_dependence_aware_provenance",
+    "selective_disclosure_and_revocation",
+    "update_query_latency_compute_energy",
+    "write_read_amplification",
+    "quantization_error"
   ]
 }
