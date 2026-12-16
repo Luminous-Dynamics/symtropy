@@ -120,3 +120,13 @@ Use the measured active-region stacking map as a device-level covariate and as a
 The Guo et al. Nature Physics paper's data-availability statement cites Zenodo DOI `10.5281/zenodo.21251475`. Aalto University's research portal lists a dataset with the same title and authors under DOI `10.5281/zenodo.21251474`. These identifiers conflict. This profile quarantines both identifiers pending authoritative Zenodo API/record verification and archive fingerprinting; neither is an approved ingestion source until reconciled.
 
 The Okounkova et al. anomalous-metal/superconductivity paper explicitly links raw data to Zenodo DOI `10.5281/zenodo.21844495`. The Kumar et al. dual-surface-carrier paper links raw data to DOI `10.5281/zenodo.19675446`; the indexed Zenodo record lists 145.4 MB across figure-level ZIP archives. These remain not downloaded or independently revalidated by this profile.
+
+
+## 5C. Updated source archive audit (16 December 2026)
+
+- Kumar et al. (Nature Physics, 5 June 2026): the paper cites Zenodo 10.5281/zenodo.19675446; the matching Zenodo record is verified, CC-BY 4.0, with 11 ZIP files (145.4 MB) and file-level MD5 checksums. No archive has yet been downloaded or locally SHA-256 checked.
+- Okounkova et al. (Nature, 23 September 2026): the paper and ORNL portal identify 10.5281/zenodo.21844495. OpenAlex separately indexes 10.5281/zenodo.21844494 with the same title/creator set. Keep the alternate ID quarantined until Zenodo record/version and archive checksums are compared.
+- Guo et al. (Nature Physics, 8 December 2026): the paper cites 10.5281/zenodo.21251475; Aalto's portal lists a matching title/creator set under 10.5281/zenodo.21251474. The relation remains unresolved. Keep both quarantined.
+- Campos et al. (Communications Materials, 14 December 2026): the article supports the stacking-yield covariate, but no public raw Raman/TERS mapping archive DOI has been verified.
+
+See RHOMBOHEDRAL_GRAPHENE_BENCHMARK_V0_1.md and the machine-readable data manifests. Published summary statistics remain literature evidence; they are not substitute training rows for raw device maps.

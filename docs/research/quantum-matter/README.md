@@ -39,3 +39,13 @@ A passing JSON/schema validator establishes only that an evidence envelope is st
 python3 -m pip install -r docs/research/quantum-matter/requirements.lock
 python3 docs/research/quantum-matter/tools/validate_fixtures.py
 ```
+
+
+## Rhombohedral graphene benchmark
+
+- RHOMBOHEDRAL_GRAPHENE_BENCHMARK_V0_1.md: device-held-out phase-discovery benchmark and data-ingestion gate.
+- schemas/rhombohedral_device_manifest.schema.json: device/stacking/measurement provenance manifest with no discovery-facing phase labels.
+- data/rhombohedral_dataset_manifest.csv and data/rhombohedral_dataset_files.csv: DOI/record conflict register and known file inventory.
+- tools/validate_graphene_manifest.py and tests/: schema and leakage negative controls.
+
+The first release remains a provenance audit until all source archives are downloaded, hashed, inventoried and mapped to independent device identities.

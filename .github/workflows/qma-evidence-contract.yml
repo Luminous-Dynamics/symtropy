@@ -38,5 +38,9 @@ jobs:
       - name: Install pinned validator dependencies
         run: python -m pip install --requirement docs/research/quantum-matter/requirements.lock
 
-      - name: Validate schema and known-answer fixtures
+      - name: Validate QMA evidence schema and known-answer fixtures
         run: python docs/research/quantum-matter/tools/validate_fixtures.py
+      - name: Validate rhombohedral graphene device manifests
+        run: python docs/research/quantum-matter/tools/validate_graphene_manifest.py
+      - name: Run graphene manifest adversarial tests
+        run: python -m unittest discover -s docs/research/quantum-matter/tests -v
