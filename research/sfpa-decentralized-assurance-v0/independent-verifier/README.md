@@ -19,6 +19,9 @@ The frozen 4-validator fixture uses fixed Ed25519 public keys and signatures
 generated independently with Python's OpenSSL-backed Ed25519 implementation.
 It includes exact manifest and transition digest vectors, the complete COSE
 `Sig_structure` for validator 1, and four signatures over the same transition.
+Both this verifier and the primary Ed25519-Dalek profile consume the same
+[language-neutral fixture](../fixtures/fas-v1-cross-implementation-vectors.txt),
+so they cannot silently exercise different inputs.
 The verifier must accept the 3-of-4 certificate and reject wrong roots,
 signers, epochs, key versions, replayed/altered envelopes and insufficient
 quorums.
@@ -59,5 +62,5 @@ cargo clippy --manifest-path Cargo.toml --all-targets -- -D warnings
 cargo test --manifest-path Cargo.toml
 ```
 
-The crate forbids unsafe code. Its source contains 18 authored tests, pending
+The crate forbids unsafe code. Its source contains 17 authored tests, pending
 exact-head CI.
