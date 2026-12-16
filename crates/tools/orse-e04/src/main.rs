@@ -206,8 +206,7 @@ fn predict(query: Query, retained: &[MemoryItem]) -> Prediction {
             let Some((left_value, mut evidence_ids)) = latest_record_summary(left, retained) else {
                 return abstain();
             };
-            let Some((right_value, right_evidence_ids)) =
-                latest_record_summary(right, retained)
+            let Some((right_value, right_evidence_ids)) = latest_record_summary(right, retained)
             else {
                 return abstain();
             };
@@ -913,9 +912,9 @@ fn evaluate_policy(
         "survival_value_top_k" => retain_top_by(memories, MEMORY_BUDGET_BYTES, |item| {
             item.survival_value(CURRENT_TIMESTAMP, 0.2)
         }),
-        "retrieval_frequency" => {
-            retain_top_by(memories, MEMORY_BUDGET_BYTES, |item| item.replay_count as f64)
-        }
+        "retrieval_frequency" => retain_top_by(memories, MEMORY_BUDGET_BYTES, |item| {
+            item.replay_count as f64
+        }),
         "recency" => retain_top_by(memories, MEMORY_BUDGET_BYTES, |item| item.timestamp as f64),
         "random" => retain_random(memories, MEMORY_BUDGET_BYTES, seed),
         "predictive_greedy_train" => retain_predictive_greedy(memories, train, MEMORY_BUDGET_BYTES),
@@ -1081,10 +1080,7 @@ mod tests {
             .collect();
         assert_eq!(corrupt_only.len(), 1);
         assert_eq!(latest_value(10, &corrupt_only), None);
-        let prediction = predict(
-            Query::CorruptedEvidence { key: 10 },
-            &corrupt_only,
-        );
+        let prediction = predict(Query::CorruptedEvidence { key: 10 }, &corrupt_only);
         assert!(prediction.abstained);
         assert!(prediction.evidence_ids.is_empty());
     }
@@ -1231,7 +1227,9 @@ mod tests {
                 retain_top_by(&memories, MEMORY_BUDGET_BYTES, |item| {
                     item.survival_value(CURRENT_TIMESTAMP, 0.2)
                 }),
-                retain_top_by(&memories, MEMORY_BUDGET_BYTES, |item| item.replay_count as f64),
+                retain_top_by(&memories, MEMORY_BUDGET_BYTES, |item| {
+                    item.replay_count as f64
+                }),
                 retain_top_by(&memories, MEMORY_BUDGET_BYTES, |item| item.timestamp as f64),
                 retain_random(&memories, MEMORY_BUDGET_BYTES, seed),
                 retain_predictive_greedy(
@@ -1284,10 +1282,7 @@ mod tests {
     #[test]
     fn retained_trusted_record_makes_a_query_answerable() {
         let memories = build_memories(31);
-        assert!(query_is_resolvable(
-            Query::Direct { key: 1 },
-            &memories
-        ));
+        assert!(query_is_resolvable(Query::Direct { key: 1 }, &memories));
         assert!(!query_is_resolvable(
             Query::Xor { left: 2, right: 3 },
             &memories
