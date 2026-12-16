@@ -53,7 +53,7 @@ The train task mixture and test task mixture differ. The selector receives memor
 - Joint/exhaustive predictive selection from training traces (privileged combinatorial search, but no test leakage).
 - Evaluator-only test-set oracle under the same budget.
 
-The survival-value baseline reproduces the formula from the current Symthaea implementation but uses budget-matched top-k selection. It is not identical to the production threshold-based `EpisodicMemory::prune` call. This distinction must remain visible in reporting.
+The survival-value baseline reproduces the formula from the current Symthaea implementation at blob `4ef37508e2c527bb23658f7bf4cd0478c794f76a` and has a closed-form numerical test, but uses budget-matched top-k selection. It is not identical to the production threshold-based `EpisodicMemory::prune` call. This distinction must remain visible in reporting.
 
 ## Metrics
 
