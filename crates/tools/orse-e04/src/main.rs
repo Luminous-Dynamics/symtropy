@@ -708,7 +708,7 @@ fn evaluate_policy(
         "predictive_greedy_train" => retain_predictive_greedy(memories, train, MEMORY_BUDGET_BYTES),
         "predictive_joint_train" => {
             retain_joint_train_optimal(memories, train, MEMORY_BUDGET_BYTES)
-        },
+        }
         "oracle_test" if oracle => retain_oracle_test_optimal(memories, test, MEMORY_BUDGET_BYTES),
         _ => panic!("unknown or non-authorized policy: {policy}"),
     };
