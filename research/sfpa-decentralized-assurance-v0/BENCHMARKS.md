@@ -240,9 +240,9 @@ workspaces with source and unit tests.
 Dedicated GitHub Actions run [#49755508522](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49755508522)
 completed successfully for the five isolated crates present at that commit:
 formatting, strict Clippy and offline unit tests passed (**69/69 unit tests**).
-The sixth `transition-model/` crate was added afterward and contains 18
-authored tests not yet verified by CI. Total authored coverage is 87 tests,
-with 69 CI-verified and 18 awaiting a run on the current head. These are bounded
+The sixth `transition-model/` crate was added afterward and now contains 22
+authored tests not yet verified by the five-crate CI result. Total authored
+coverage is 91 tests, with 69 CI-verified and 22 awaiting a run on the current head. These are bounded
 model tests only; they do not qualify cryptographic security, multi-process
 networking, production BFT or live-network behavior. Repeat checks on subsequent
 source changes; one green result does not automatically qualify later edits.
