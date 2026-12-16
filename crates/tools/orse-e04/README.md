@@ -1,0 +1,62 @@
+# ORSE E04 — Memory consolidation and predictive sufficiency
+
+A deterministic, dependency-free Rust benchmark for evaluating memory-retention policies by their effect on held-out future predictions.
+
+This is a **benchmark harness**, not a replacement for Symthaea's episodic memory subsystem. The incumbent retention score is copied from the current Symthaea `Episode::survival_value` contract for controlled comparison; production integration belongs to Symthaea issue [#14440](https://github.com/Luminous-Dynamics/symthaea/issues/14440).
+
+## Challenges represented
+
+- A low-salience memory that uniquely supports a future query.
+- High-salience distractors.
+- Redundant copies of the same fact.
+- Complementary memory whose joint value is visible only when two records are retained (XOR).
+- A high-salience obsolete record and a low-salience later correction.
+- A query family with no retained evidence, where abstention is correct.
+- A train/test shift in future query frequencies.
+
+## Policies compared
+
+- No persistent memory.
+- Full memory (upper-bound storage reference).
+- Symthaea-style `survival_value` top-k retention.
+- Recency-only top-k retention.
+- Random byte-matched retention.
+- Greedy train-trace predictive retention.
+- Joint/exhaustive train-trace predictive retention (uses training traces only; can overfit them).
+- Evaluator-only oracle subset chosen against the held-out test tasks (strict upper bound; never agent-accessible).
+
+All bounded policies are constrained by the same byte budget. The full-memory and evaluator-oracle rows are labeled separately and must not be represented as deployable memory systems.
+
+## Run
+
+From the Symtropy repository root:
+
+```bash
+cargo fmt --manifest-path crates/tools/orse-e04/Cargo.toml -- --check
+cargo test --manifest-path crates/tools/orse-e04/Cargo.toml
+cargo run --release --manifest-path crates/tools/orse-e04/Cargo.toml
+```
+
+The executable emits a CSV row per policy. It uses fixed master seeds and records between-seed variability for overall Brier score.
+
+## Scoring and limits
+
+- Predictions are evaluated with Brier and log loss.
+- Unknown/missing information produces a 0.5 prediction and an explicit abstention flag.
+- Redundant items are tested as substitutes; XOR items are tested as a complementary pair.
+- A correction uses a higher version and must supersede an obsolete lower-version record when retained.
+- The synthetic future-task distribution is known to the evaluator but not exposed to the retention selector. The selector receives prior training traces, not held-out test outcomes.
+- The exhaustive train-trace selector is privileged with respect to combinatorial search over the observed training traces. The test-set oracle is evaluator-only.
+- This small synthetic benchmark does not establish real-world memory quality or transfer. External transfer must be checked separately against MemoryBench, Memora/FAMA, CL-Bench, and held-out Symthaea tasks.
+
+## Reproducibility
+
+- SplitMix64 with explicit wrapping u64 arithmetic.
+- Master seed and independent stream tags are fixed in source.
+- 32 master seeds, 100 training queries and 100 held-out queries per seed.
+- No third-party dependencies.
+- The CI receipt must include Rust toolchain, commit, source/manifest hashes, output CSV, and CSV digest.
+
+## Validation status
+
+Source and tests are staged for review. Do not claim success until the dedicated workflow passes exact-head formatting, tests, release execution, and receipt upload. A queued, skipped, stale, or missing run is not a pass.
