@@ -127,6 +127,24 @@ pub struct RepresentationIntent {
     pub target: String,
 }
 
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum ReviewStatus {
+    Pending,
+    Approved,
+    Rejected,
+    NotApplicable,
+    Inconclusive,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct ReviewRecord {
+    pub rights: ReviewStatus,
+    pub art_direction: ReviewStatus,
+    pub technical: ReviewStatus,
+    pub physical: ReviewStatus,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct AssetManifest {
     pub schema: String,
@@ -137,6 +155,7 @@ pub struct AssetManifest {
     pub ai_provenance: AiProvenance,
     pub recipe: BuildRecipe,
     pub representations: Vec<RepresentationIntent>,
+    pub review: ReviewRecord,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -321,6 +340,46 @@ impl AssetManifest {
         Ok(())
     }
 
+    /// Check whether the manifest's declared review state is sufficient for release.
+    ///
+    /// This is only a policy-state check. It does not execute visual, topology,
+    /// physics, runtime, or rights-evidence verification; those require separate
+    /// qualification receipts.
+    pub fn validate_release_state(&self) -> Result<(), AssetManifestError> {
+        self.validate()?;
+        for (name, status) in [
+            ("rights", self.review.rights),
+            ("art_direction", self.review.art_direction),
+            ("technical", self.review.technical),
+        ] {
+            if status != ReviewStatus::Approved {
+                return Err(AssetManifestError::new(format!(
+                    "{name} review is not approved"
+                )));
+            }
+        }
+        let requires_physics = self
+            .representations
+            .iter()
+            .any(|representation| representation.kind == "mass-properties");
+        if requires_physics && self.review.physical != ReviewStatus::Approved {
+            return Err(AssetManifestError::new(
+                "physical review is not approved for a mass-properties representation",
+            ));
+        }
+        if !requires_physics
+            && !matches!(
+                self.review.physical,
+                ReviewStatus::Approved | ReviewStatus::NotApplicable
+            )
+        {
+            return Err(AssetManifestError::new(
+                "physical review must be approved or explicitly not_applicable",
+            ));
+        }
+        Ok(())
+    }
+
     /// Fingerprint the complete validated manifest.
     ///
     /// This is a versioned canonicalization contract: struct field order is
@@ -429,6 +488,12 @@ mod tests {
                     target: "closed-solid-uniform-density".to_owned(),
                 },
             ],
+            review: ReviewRecord {
+                rights: ReviewStatus::Approved,
+                art_direction: ReviewStatus::Pending,
+                technical: ReviewStatus::Pending,
+                physical: ReviewStatus::Pending,
+            },
         }
     }
 
