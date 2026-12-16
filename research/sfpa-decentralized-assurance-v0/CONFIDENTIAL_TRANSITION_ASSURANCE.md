@@ -446,14 +446,16 @@ Industry comparisons have two distinct dimensions:
 
 The standalone [`behaviour-evidence-model/`](behaviour-evidence-model/)
 crate now provides deterministic cohort metrics (Brier score, ten-bin ECE,
-precision, recall, false-positive rate and confusion counts) and a
-digest/freshness-bound decision policy. Missing telemetry, OOD output,
+precision, recall, false-positive rate, confusion counts and separate group
+reports) plus a digest/freshness-bound decision policy. Its synthetic cohort
+tests cover subgroup false-positive disparity and low-base-rate precision as
+well as known-answer Brier/ECE values. Missing telemetry, OOD output,
 stale/malformed windows, changed ruleset/schema/model/calibration digests and
 low-confidence outputs become `NotAssessable`. Its enum deliberately has no
 ban, kick, FAS-finality or game-state mutation variant: outputs are only
 `NoEscalation`, `SoftReview`, `HumanReview` and `NotAssessable`.
 
-This is a policy/calibration oracle, **not a classifier**. Its twelve authored
+This is a policy/calibration oracle, **not a classifier**. Its fifteen authored
 tests use synthetic known-answer cohorts; they are not live-match performance
 or anti-cheat accuracy. Exact-head CI has not yet qualified this eighth crate.
 
