@@ -12,13 +12,22 @@ use crate::resources::PhysicsWorldRes;
 use bevy::prelude::*;
 use std::collections::HashMap;
 use symtropy_render_bridge::{
-    LinkTelemetryGpu, NodeTelemetryGpu, PhysicsBody, TelemetryBufferResource, TunnelState,
+    LinkTelemetryGpu, NodeTelemetryGpu, PhysicsBody, TelemetryBufferResource, TelemetryExtension,
+    TelemetryMaterial, TelemetrySettings, TunnelState,
 };
+
+/// Stable entity-to-node mapping from the most recent telemetry hydration pass.
+#[derive(Resource, Default)]
+pub struct TelemetryNodeIndices {
+    /// Node array index for each entity represented in the current telemetry buffer.
+    pub by_entity: HashMap<Entity, u32>,
+}
 
 /// Hydrate Bevy's telemetry SSBO mirror with live physics, active inference, and system state metrics.
 pub fn hydrate_gpu_telemetry_system(
     physics: Res<PhysicsWorldRes>,
     mut telemetry: ResMut<TelemetryBufferResource>,
+    mut node_indices: ResMut<TelemetryNodeIndices>,
     time: Res<Time>,
     // Queries for nodes
     player_query: Query<
@@ -54,6 +63,7 @@ pub fn hydrate_gpu_telemetry_system(
     >,
 ) {
     telemetry.clear();
+    node_indices.by_entity.clear();
     let mut entity_to_index: HashMap<Entity, u32> = HashMap::new();
 
     // 1. Populate Player Node
@@ -276,6 +286,8 @@ pub fn hydrate_gpu_telemetry_system(
             });
         }
     }
+
+    node_indices.by_entity = entity_to_index;
 }
 
 use bevy::render::storage::ShaderBuffer;
@@ -299,6 +311,98 @@ pub fn setup_telemetry_gpu_buffer(
         bevy::asset::RenderAssetUsages::default(),
     ));
     commands.insert_resource(TelemetryGpuBuffer { nodes_buffer });
+}
+
+/// Bind the live telemetry node buffer to 3D rogue-drone materials.
+///
+/// The entity index map and node buffer are produced by the immediately preceding
+/// hydration/sync systems. Missing node data invalidates an existing material index
+/// instead of leaving it pointed at a potentially different entity's record.
+pub fn sync_telemetry_materials_system(
+    mut commands: Commands,
+    node_indices: Res<TelemetryNodeIndices>,
+    gpu_buffer: Option<Res<TelemetryGpuBuffer>>,
+    mut telemetry_materials: Option<ResMut<Assets<TelemetryMaterial>>>,
+    standard_materials: Option<Res<Assets<bevy::pbr::StandardMaterial>>>,
+    drones: Query<
+        (
+            Entity,
+            Option<&MeshMaterial3d<TelemetryMaterial>>,
+            Option<&MeshMaterial3d<bevy::pbr::StandardMaterial>>,
+        ),
+        (With<NullDrone>, With<Mesh3d>),
+    >,
+) {
+    let (Some(gpu_buffer), Some(mut telemetry_materials)) =
+        (gpu_buffer, telemetry_materials.take())
+    else {
+        return;
+    };
+
+    for (entity, current_material, standard_material) in &drones {
+        let node_index = node_indices.by_entity.get(&entity).copied();
+
+        if let Some(current) = current_material
+            && let Some(material) = telemetry_materials.get_mut(&current.0)
+        {
+            match node_index {
+                Some(index) => {
+                    if material.extension.settings.node_index != index
+                        || material.extension.nodes != gpu_buffer.nodes_buffer
+                    {
+                        material.extension.settings.node_index = index;
+                        material.extension.nodes = gpu_buffer.nodes_buffer.clone();
+                    }
+                }
+                None => {
+                    if material.extension.settings.node_index != u32::MAX {
+                        material.extension.settings.node_index = u32::MAX;
+                    }
+                }
+            }
+
+            if standard_material.is_some() {
+                commands
+                    .entity(entity)
+                    .remove::<MeshMaterial3d<bevy::pbr::StandardMaterial>>();
+            }
+            continue;
+        }
+
+        let Some(index) = node_index else {
+            continue;
+        };
+
+        let mut base = standard_material
+            .and_then(|handle| {
+                standard_materials
+                    .as_ref()
+                    .and_then(|assets| assets.get(&handle.0))
+            })
+            .cloned()
+            .unwrap_or_default();
+
+        // A neutral base lets the state tint communicate the categorical trust state
+        // instead of blending with the legacy red drone material.
+        base.base_color = Color::srgb(0.20, 0.22, 0.27);
+        base.emissive = LinearRgba::default();
+
+        let handle = telemetry_materials.add(bevy::pbr::ExtendedMaterial {
+            base,
+            extension: TelemetryExtension {
+                settings: TelemetrySettings {
+                    node_index: index,
+                    ..default()
+                },
+                nodes: gpu_buffer.nodes_buffer.clone(),
+            },
+        });
+
+        commands
+            .entity(entity)
+            .remove::<MeshMaterial3d<bevy::pbr::StandardMaterial>>()
+            .insert(MeshMaterial3d::<TelemetryMaterial>(handle));
+    }
 }
 
 /// Sync the CPU-side telemetry buffer to the GPU storage buffer asset.
