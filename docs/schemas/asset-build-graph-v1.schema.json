@@ -39,7 +39,6 @@
     },
     "digest_map": {
       "type": "object",
-      "minProperties": 1,
       "additionalProperties": {
         "$ref": "#/$defs/digest"
       }
