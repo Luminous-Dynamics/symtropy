@@ -1,6 +1,6 @@
 {
   "schema": "luminous.protective-robotics-admission-profile/0.1",
-  "status": "research_schema_not_runtime_implementation",
+  "status": "rust_module_staged_non_actuating",
   "decisions": [
     "ALLOW_BOUNDED",
     "DENY",
@@ -113,7 +113,7 @@
     "module_path": "crates/bridges/symtropy-robotics-bridge-core/src/actuation_admission.rs",
     "standalone_harness": "crates/tools/protective-robotics-admission/Cargo.toml",
     "validation_workflow": ".github/workflows/protective-robotics-admission.yml",
-    "status": "source_staged; exact_head_rustfmt_clippy_and_tests_not_yet_verified",
+    "status": "source_staged; prior_exact_head_clippy_failed_borrow_check; borrow_and_time_model_refactored; newer_exact_head_validation_pending",
     "behavior": "non_actuating_local_authority_and_context_admission_only",
     "lease_verification": "delegated_to_trusted_MissionLeaseVerifier_at_install_time_not_each_control_tick",
     "replay_state": "in_memory_single_process_only",
@@ -141,8 +141,11 @@
         "clock_uncertainty_at_verification_ns"
       ],
       "normalization": "trusted verifier/time adapter maps signed portable expiry and offline duration to conservative monotonic deadlines for the current boot",
-      "local_monotonic_deadlines_are_not_signed_lease_fields": true
-    }
+      "local_monotonic_deadlines_are_not_signed_lease_fields": true,
+      "local_lease_window_cannot_exceed_signed_lease_lifetime": true,
+      "local_offline_window_cannot_exceed_signed_offline_duration": true
+    },
+    "test_functions_authored": 23
   },
   "trusted_computing_base": [
     "MissionLeaseVerifier implementation and its canonical full-lease verification",
