@@ -1068,7 +1068,12 @@ mod tests {
     fn rejected_event_cannot_be_committed() {
         let event = address(scope("t", "p", "r", "g", 1), 0, 0);
         let mut ledger = EventLedger::default();
-        ledger.reserve(event.clone()).expect("reserve");
+        let authorization = AuthorizedEvent {
+            lease_id: 1,
+            address: event.clone(),
+            draw_consumed: false,
+        };
+        ledger.reserve(&authorization).expect("reserve");
         ledger.mark_derived(&event).expect("derive");
         ledger.propose(&event).expect("propose");
         ledger.reject(&event).expect("reject");
