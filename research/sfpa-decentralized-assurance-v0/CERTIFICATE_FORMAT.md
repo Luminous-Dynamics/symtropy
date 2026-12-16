@@ -89,7 +89,7 @@ This is ordinary Ed25519 over the COSE-defined message. It is **not Ed25519ph** 
 
 The verifier must reject malformed and non-canonical public keys/signatures, unsupported algorithms, weak keys, duplicate key IDs and key-version mismatch. The exact public-key encoding rules must have independent positive/negative vectors; do not assume a generic key parser alone establishes FAS membership or key authorization. Cryptography cannot repair weak identity or operator-independence assumptions.
 
-Do not invent a signing algorithm or implement elliptic-curve arithmetic in Symtropy. Use a reviewed library and pin exact versions/features after compatibility and supply-chain review. See [CRYPTO_LIBRARY_REVIEW.md](CRYPTO_LIBRARY_REVIEW.md) and [FAS-CRYPTO-01 / issue #8092](https://github.com/Luminous-Dynamics/symtropy/issues/8092).
+Do not invent a signing algorithm or implement elliptic-curve arithmetic in Symtropy. Use a reviewed library and pin exact versions/features after compatibility and supply-chain review. See [CRYPTO_LIBRARY_REVIEW.md](CRYPTO_LIBRARY_REVIEW.md) and [FAS-CRYPTO-01 / issue #8093](https://github.com/Luminous-Dynamics/symtropy/issues/8093).
 
 ## 5. Validator-set and membership manifests
 
