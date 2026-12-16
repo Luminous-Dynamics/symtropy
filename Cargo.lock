@@ -9429,6 +9429,7 @@ dependencies = [
  "serde_json",
  "sha2",
  "symtropy-game-state",
+ "symtropy-math",
  "symtropy-physics",
 ]
 
