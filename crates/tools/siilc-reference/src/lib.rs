@@ -906,6 +906,60 @@ mod tests {
     }
 
     #[test]
+    fn rejects_output_commitment_before_receipt_verification() {
+        let mut ledger = EventLedger::default();
+        let value = address();
+        ledger
+            .reserve_event(
+                value.clone(),
+                &grant(),
+                1,
+                limits(),
+                &StructuralGrantVerifier,
+            )
+            .expect("reservation");
+        ledger.mark_derived(&value).expect("derive");
+        ledger.propose(&value, DIGEST).expect("proposal");
+
+        assert_eq!(
+            ledger.commit_output(&value, "output-a".to_owned(), DIGEST, &AcceptOutput),
+            Err(ContractError::InvalidTransition)
+        );
+        assert_eq!(
+            ledger.event(&value).expect("event").state,
+            EventState::Proposed
+        );
+        assert!(ledger.verify_journal_projection().is_ok());
+    }
+
+    #[test]
+    fn enforces_generation_budget_independently_of_principal_budget() {
+        let mut tracker = BudgetTracker::default();
+        let authority = grant();
+        let bounded = BudgetLimits {
+            per_principal_events: 8,
+            per_principal_draws: 32,
+            per_generation_events: 8,
+            per_generation_draws: 3,
+        };
+
+        tracker
+            .reserve(&authority, &address(), 2, bounded)
+            .expect("first generation reservation");
+        assert_eq!(
+            tracker.reserve(&authority, &address(), 2, bounded),
+            Err(ContractError::GenerationBudgetExceeded)
+        );
+        assert_eq!(
+            tracker.principal_usage("principal-a"),
+            BudgetUsage {
+                events: 1,
+                draws: 2,
+            }
+        );
+    }
+
+    #[test]
     fn rejects_output_digest_mismatch() {
         let (mut ledger, value) = verified_ledger();
         assert_eq!(
