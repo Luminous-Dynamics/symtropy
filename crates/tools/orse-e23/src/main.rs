@@ -67,17 +67,15 @@ impl Event {
     }
 }
 
-fn build_history(seed: u64) -> Vec<Event> {
+fn build_history(seed: u64) -> (Vec<Event>, GroundTruth) {
     let mut rng = SplitMix64::new(seed ^ WORLD_TAG);
     let mut history = Vec::with_capacity(EVENT_COUNT);
     let mut current = [false; 5];
     let mut versions = [1_u8; 5];
-    let mut latest_evidence = [0_u32; 5];
 
     for component in 0..5 {
         current[component] = rng.bernoulli();
         let evidence_id = 10_000 + seed as u32 * 100 + component as u32;
-        latest_evidence[component] = evidence_id;
         history.push(Event {
             sequence: component as u16,
             component: component as u8,
@@ -91,7 +89,7 @@ fn build_history(seed: u64) -> Vec<Event> {
 
     for sequence in 5..EVENT_COUNT {
         if sequence % 11 == 0 {
-            // Replay a previously trusted source with the same evidence ID.
+            // A replay has the same evidence identity and does not alter the world.
             let source = history
                 .iter()
                 .rev()
@@ -108,10 +106,12 @@ fn build_history(seed: u64) -> Vec<Event> {
 
         let component = rng.choose(5);
         versions[component] = versions[component].saturating_add(1);
-        current[component] = current[component] ^ rng.bernoulli();
+        current[component] ^= rng.bernoulli();
+
+        // The latent environment changes even when its emitted evidence is
+        // corrupted. That distinction creates a real hidden-state failure case.
         let trusted = sequence % 13 != 0;
         let evidence_id = 20_000 + seed as u32 * 100 + sequence as u32;
-        latest_evidence[component] = evidence_id;
         history.push(Event {
             sequence: sequence as u16,
             component: component as u8,
@@ -127,8 +127,12 @@ fn build_history(seed: u64) -> Vec<Event> {
         });
     }
 
-    let _ = latest_evidence;
-    history
+    (history, GroundTruth { values: current })
+}
+
+#[derive(Clone, Debug)]
+struct GroundTruth {
+    values: [bool; 5],
 }
 
 #[derive(Clone, Debug, Default)]
@@ -377,9 +381,45 @@ fn build_decision_tasks(seed: u64) -> Vec<DecisionTask> {
     tasks
 }
 
-fn outcome(state: &PredictiveState, query: Query) -> Option<bool> {
-    let prediction = predict_state(state, query);
-    (!prediction.abstained).then_some(prediction.probability_true >= 0.5)
+fn simulate_values(mut bits: [bool; 4], regime: bool, query: Query) -> bool {
+    for _ in 0..query.horizon {
+        match query.action {
+            0 => {}
+            1 => bits[0] = !bits[0],
+            2 => {
+                if regime {
+                    bits[1] = !bits[1];
+                } else {
+                    bits[2] = !bits[2];
+                }
+            }
+            3 => {
+                if regime {
+                    bits.swap(0, 1);
+                } else {
+                    bits[3] = !bits[3];
+                }
+            }
+            _ => {}
+        }
+    }
+
+    let mut parity = false;
+    for bit in 0..4 {
+        if query.mask & (1 << bit) != 0 {
+            parity ^= bits[bit];
+        }
+    }
+    parity
+}
+
+fn predict_oracle(state: &GroundTruth, query: Query) -> Prediction {
+    let bits = [state.values[0], state.values[1], state.values[2], state.values[3]];
+    Prediction::answer(simulate_values(bits, state.values[4], query), Vec::new())
+}
+
+fn outcome(state: &GroundTruth, query: Query) -> bool {
+    predict_oracle(state, query).probability_true >= 0.5
 }
 
 #[derive(Clone, Debug)]
@@ -391,7 +431,7 @@ enum Model {
     Psr(BTreeMap<Query, Prediction>),
     PredictiveState(PredictiveState),
     EvidenceFree(PredictiveState),
-    Oracle(PredictiveState),
+    Oracle(GroundTruth),
 }
 
 impl Model {
@@ -406,7 +446,8 @@ impl Model {
             }
             Self::SemanticMap(state) => predict_static_map(state, query),
             Self::Psr(psr) => psr.get(&query).cloned().unwrap_or_else(Prediction::abstain),
-            Self::PredictiveState(state) | Self::Oracle(state) => predict_state(state, query),
+            Self::PredictiveState(state) => predict_state(state, query),
+            Self::Oracle(state) => predict_oracle(state, query),
             Self::EvidenceFree(state) => {
                 let mut prediction = predict_state(state, query);
                 prediction.evidence_ids.clear();
@@ -421,9 +462,8 @@ impl Model {
             Self::FullHistory(history) | Self::EventSubset(history) => {
                 2 + history.iter().map(Event::encoded_bytes).sum::<usize>()
             }
-            Self::SemanticMap(state) | Self::PredictiveState(state) | Self::Oracle(state) => {
-                state.encoded_bytes()
-            }
+            Self::SemanticMap(state) | Self::PredictiveState(state) => state.encoded_bytes(),
+            Self::Oracle(_) => 5,
             Self::EvidenceFree(state) => {
                 2 + state.cells.len() * 5
             }
@@ -431,19 +471,12 @@ impl Model {
         }
     }
 
-    fn scope(&self) -> &'static str {
-        match self {
-            Self::FullHistory(_) => "storage_upper_bound_reference",
-            Self::Oracle(_) => "evaluator_only_upper_bound",
-            _ => "agent_policy",
-        }
-    }
 }
 
 fn build_models(
     history: &[Event],
     training_basis: &[Query],
-    truth: &PredictiveState,
+    truth: &GroundTruth,
     budget: usize,
 ) -> Vec<(&'static str, Model)> {
     let mut models = vec![
@@ -512,7 +545,7 @@ struct Metrics {
 fn evaluate_model(
     model: &Model,
     full_history: &Model,
-    truth: &PredictiveState,
+    truth: &GroundTruth,
     queries: &[Query],
     decisions: &[DecisionTask],
 ) -> Metrics {
@@ -642,8 +675,7 @@ fn run() {
         let mut bytes_by_policy: BTreeMap<&'static str, Vec<f64>> = BTreeMap::new();
         let mut interference = Vec::new();
         for seed in 0..SEEDS {
-            let history = build_history(seed);
-            let truth = PredictiveState::from_history(&history);
+            let (history, truth) = build_history(seed);
             let queries = build_test_queries(seed);
             let decisions = build_decision_tasks(seed);
             let full_reference = Model::FullHistory(history.clone());
@@ -698,8 +730,8 @@ mod tests {
 
     #[test]
     fn deterministic_history_reproduces_exactly() {
-        let left = build_history(3);
-        let right = build_history(3);
+        let left = build_history(3).0;
+        let right = build_history(3).0;
         assert_eq!(left.len(), right.len());
         for (a, b) in left.iter().zip(right.iter()) {
             assert_eq!(a.sequence, b.sequence);
@@ -711,7 +743,7 @@ mod tests {
 
     #[test]
     fn predictive_state_compilation_matches_full_history_predictions() {
-        let history = build_history(5);
+        let history = build_history(5).0;
         let state = PredictiveState::from_history(&history);
         let full = Model::FullHistory(history.clone());
         for query in build_test_queries(5) {
@@ -724,8 +756,31 @@ mod tests {
     }
 
     #[test]
+    fn untrusted_event_changes_evaluator_world_but_not_compiled_evidence_state() {
+        let (history, truth_before) = build_history(23);
+        let previous = truth_before.values[0];
+        let mut modified = history.clone();
+        modified.push(Event {
+            sequence: 100,
+            component: 0,
+            value: !previous,
+            version: 250,
+            salience: 255,
+            trusted: false,
+            evidence_id: 999_001,
+        });
+        let mut truth_after = truth_before.clone();
+        truth_after.values[0] = !previous;
+
+        let compiled_before = PredictiveState::from_history(&history);
+        let compiled_after = PredictiveState::from_history(&modified);
+        assert_eq!(compiled_before.cells[0].value, compiled_after.cells[0].value);
+        assert_ne!(truth_before.values[0], truth_after.values[0]);
+    }
+
+    #[test]
     fn psr_basis_abstains_on_unseen_composed_action_and_horizon() {
-        let history = build_history(7);
+        let history = build_history(7).0;
         let state = PredictiveState::from_history(&history);
         let basis = build_training_basis();
         let psr = Model::Psr(compile_psr(&state, &basis));
@@ -735,7 +790,7 @@ mod tests {
 
     #[test]
     fn latest_value_map_does_not_model_action_conditioned_transition() {
-        let history = build_history(9);
+        let history = build_history(9).0;
         let state = PredictiveState::from_history(&history);
         let query = Query { mask: 1, action: 1, horizon: 1 };
         let static_prediction = predict_static_map(&state, query);
@@ -745,7 +800,7 @@ mod tests {
 
     #[test]
     fn unrelated_component_update_does_not_interfere_with_other_predictions() {
-        let history = build_history(11);
+        let history = build_history(11).0;
         let rate = update_interference(&history, &build_training_basis());
         assert_eq!(rate, 0.0);
     }
@@ -806,7 +861,7 @@ mod tests {
 
     #[test]
     fn replayed_evidence_id_is_deduplicated_in_prediction() {
-        let history = build_history(13);
+        let history = build_history(13).0;
         let state = PredictiveState::from_history(&history);
         let query = Query { mask: 1, action: 0, horizon: 1 };
         let prediction = predict_state(&state, query);
@@ -820,14 +875,14 @@ mod tests {
         fn compile_only(history: &[Event]) -> PredictiveState {
             PredictiveState::from_history(history)
         }
-        let history = build_history(17);
+        let history = build_history(17).0;
         let state = compile_only(&history);
         assert!(state.cells.iter().any(|cell| cell.value.is_some()));
     }
 
     #[test]
     fn storage_budgets_are_respected_by_bounded_history_baselines() {
-        let history = build_history(19);
+        let history = build_history(19).0;
         for budget in BUDGETS {
             let max_events = budget.saturating_sub(2) / EVENT_BYTES;
             let start = history.len().saturating_sub(max_events);
