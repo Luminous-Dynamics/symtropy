@@ -1,5 +1,7 @@
 # Symtropy Bevy Rendering Strategy v0.2
 
+> **Superseded 2026-12-16:** This v0.2 rendering strategy is retained as historical design context. Its Bevy 0.18.x baseline is stale; the public workspace currently pins Bevy 0.19. Use the v0.3 Foundry specification for the forward asset/compiler contract and evaluate Bevy 0.20 separately.
+
 **Status:** Draft v0.2  
 **Date:** 2026-06-15  
 **Engine:** Bevy-first, Rust-native  
