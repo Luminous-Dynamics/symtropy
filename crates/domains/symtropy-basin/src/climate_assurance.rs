@@ -73,9 +73,7 @@ impl CorrelationMatrix6 {
                 }
             }
             if (row[row_index] - 1.0).abs() > MATRIX_TOLERANCE {
-                return Err(ClimateAccountingError::CorrelationDiagonalNotOne {
-                    index: row_index,
-                });
+                return Err(ClimateAccountingError::CorrelationDiagonalNotOne { index: row_index });
             }
         }
 
@@ -101,9 +99,7 @@ impl CorrelationMatrix6 {
     }
 
     /// Borrow the validated correlation coefficients.
-    pub const fn as_array(
-        &self,
-    ) -> &[[f64; CORRELATION_DIMENSIONS]; CORRELATION_DIMENSIONS] {
+    pub const fn as_array(&self) -> &[[f64; CORRELATION_DIMENSIONS]; CORRELATION_DIMENSIONS] {
         &self.values
     }
 }
@@ -176,17 +172,26 @@ impl NetRemovalInputs {
         standard_uncertainties: StandardUncertainties,
         correlations: CorrelationMatrix6,
     ) -> Result<Self, ClimateAccountingError> {
-        validate_finite(stock_changes.project_delta_t_c.value(), "project stock change")?;
+        validate_finite(
+            stock_changes.project_delta_t_c.value(),
+            "project stock change",
+        )?;
         validate_finite(
             stock_changes.counterfactual_delta_t_c.value(),
             "counterfactual stock change",
         )?;
 
         for (name, value) in [
-            ("direct non-CO2 GHG emissions", emissions.site_non_co2_ghg_t_co2e.value()),
+            (
+                "direct non-CO2 GHG emissions",
+                emissions.site_non_co2_ghg_t_co2e.value(),
+            ),
             ("lifecycle emissions", emissions.lifecycle_t_co2e.value()),
             ("leakage emissions", emissions.leakage_t_co2e.value()),
-            ("displacement emissions", emissions.displacement_t_co2e.value()),
+            (
+                "displacement emissions",
+                emissions.displacement_t_co2e.value(),
+            ),
         ] {
             validate_finite(value, name)?;
             if value < 0.0 {
@@ -236,9 +241,7 @@ impl NetRemovalInputs {
 
     /// Compute a candidate net-removal estimate and propagated standard
     /// uncertainty. This method does not verify the underlying evidence.
-    pub fn assess_candidate(
-        &self,
-    ) -> Result<CandidateNetRemovalEstimate, ClimateAccountingError> {
+    pub fn assess_candidate(&self) -> Result<CandidateNetRemovalEstimate, ClimateAccountingError> {
         let additional_stock_t_c = self.stock_changes.project_delta_t_c.value()
             - self.stock_changes.counterfactual_delta_t_c.value();
         let gross_additional_co2e = additional_stock_t_c * CARBON_TO_CO2_MASS_RATIO;
@@ -348,16 +351,25 @@ impl fmt::Display for ClimateAccountingError {
             Self::NegativeEmission(name) => write!(formatter, "{name} cannot be negative"),
             Self::NegativeUncertainty(name) => write!(formatter, "{name} cannot be negative"),
             Self::CorrelationOutOfRange { row, column } => {
-                write!(formatter, "correlation [{row}, {column}] is outside [-1, 1]")
+                write!(
+                    formatter,
+                    "correlation [{row}, {column}] is outside [-1, 1]"
+                )
             }
             Self::CorrelationNotSymmetric { row, column } => {
-                write!(formatter, "correlation matrix is not symmetric at [{row}, {column}]")
+                write!(
+                    formatter,
+                    "correlation matrix is not symmetric at [{row}, {column}]"
+                )
             }
             Self::CorrelationDiagonalNotOne { index } => {
                 write!(formatter, "correlation diagonal at {index} must equal one")
             }
             Self::CorrelationNotPositiveSemidefinite => {
-                write!(formatter, "correlation matrix must be positive semidefinite")
+                write!(
+                    formatter,
+                    "correlation matrix must be positive semidefinite"
+                )
             }
             Self::InvalidPropagatedVariance => {
                 write!(formatter, "propagated variance is invalid")
@@ -442,8 +454,7 @@ fn is_positive_semidefinite(
         }
     }
 
-    (0..CORRELATION_DIMENSIONS)
-        .all(|index| matrix[index][index] >= -MATRIX_TOLERANCE)
+    (0..CORRELATION_DIMENSIONS).all(|index| matrix[index][index] >= -MATRIX_TOLERANCE)
 }
 
 #[cfg(test)]
@@ -515,10 +526,7 @@ mod tests {
         .assess_candidate()
         .expect("candidate calculation should succeed");
 
-        assert!(
-            (value.net_candidate_t_co2e.value() - (8.0 * 44.0 / 12.0 - 8.5)).abs()
-                < 1.0e-12
-        );
+        assert!((value.net_candidate_t_co2e.value() - (8.0 * 44.0 / 12.0 - 8.5)).abs() < 1.0e-12);
     }
 
     #[test]
@@ -595,7 +603,8 @@ mod tests {
         .expect("candidate calculation should succeed");
 
         let ratio = CARBON_TO_CO2_MASS_RATIO;
-        let expected_variance = ratio * ratio
+        let expected_variance = ratio
+            * ratio
             * (uncertainties.project_delta_t_c.value().powi(2)
                 + uncertainties.counterfactual_delta_t_c.value().powi(2))
             + uncertainties.site_non_co2_ghg_t_co2e.value().powi(2)
@@ -647,8 +656,7 @@ mod tests {
         let mut values = CorrelationMatrix6::independent().values;
         values[0][1] = 0.5;
         values[1][0] = 0.5;
-        let correlated_matrix =
-            CorrelationMatrix6::new(values).expect("matrix should be valid");
+        let correlated_matrix = CorrelationMatrix6::new(values).expect("matrix should be valid");
         let independent = inputs(
             CarbonStockChanges {
                 project_delta_t_c: TonnesCarbon(10.0),
@@ -682,7 +690,10 @@ mod tests {
         .assess_candidate()
         .expect("correlated calculation");
 
-        assert!(correlated.standard_uncertainty_t_co2e.value() < independent.standard_uncertainty_t_co2e.value());
+        assert!(
+            correlated.standard_uncertainty_t_co2e.value()
+                < independent.standard_uncertainty_t_co2e.value()
+        );
     }
 
     #[test]
@@ -704,7 +715,9 @@ mod tests {
 
         assert_eq!(
             result,
-            Err(ClimateAccountingError::NegativeEmission("lifecycle emissions"))
+            Err(ClimateAccountingError::NegativeEmission(
+                "lifecycle emissions"
+            ))
         );
     }
 
@@ -754,7 +767,9 @@ mod tests {
 
         assert_eq!(
             result,
-            Err(ClimateAccountingError::NonFiniteInput("project stock change"))
+            Err(ClimateAccountingError::NonFiniteInput(
+                "project stock change"
+            ))
         );
     }
 
@@ -766,10 +781,7 @@ mod tests {
 
         assert_eq!(
             result,
-            Err(ClimateAccountingError::CorrelationNotSymmetric {
-                row: 0,
-                column: 1
-            })
+            Err(ClimateAccountingError::CorrelationNotSymmetric { row: 0, column: 1 })
         );
     }
 
@@ -820,10 +832,7 @@ mod tests {
 
         assert_eq!(
             result,
-            Err(ClimateAccountingError::CorrelationOutOfRange {
-                row: 0,
-                column: 1
-            })
+            Err(ClimateAccountingError::CorrelationOutOfRange { row: 0, column: 1 })
         );
     }
 
