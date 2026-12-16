@@ -4,11 +4,12 @@
 //! Deterministic, unit-checked reference model for multimodal route trade-offs.
 //!
 //! This is a planning/research primitive, not an autonomous dispatch controller.
-//! It enumerates a bounded Pareto frontier for one demand at a time. Edge
-//! capacity is checked for each request, but simultaneous multi-demand capacity
-//! allocation, timetables, capital planning, stochastic scenarios, and live data
-//! integration are intentionally future work. Test costs are synthetic illustrations, not local
-//! tariffs or operational measurements.
+//! It combines bounded single-demand Pareto exploration, a bounded batch selector
+//! over caller-supplied route candidates, an independent static batch verifier,
+//! and separate schedule-aware and period-quota capacity validators. A later
+//! post-selection admission gate may compose these proofs, but does not make the
+//! optimizer resource-aware or authoritative. Test costs and capacity evidence
+//! are synthetic illustrations, not local tariffs or operational measurements.
 //!
 //! Every edge metric is non-negative and expressed per demand unit, except
 //! distance and elapsed time, which describe the route. Monetary fields use
@@ -18,8 +19,14 @@
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::fmt;
 
+mod batch_allocation;
+pub use batch_allocation::*;
+mod batch_verifier;
+pub use batch_verifier::*;
 mod capacity_window;
 pub use capacity_window::*;
+mod period_quota;
+pub use period_quota::*;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Mode {
