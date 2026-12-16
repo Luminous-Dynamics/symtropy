@@ -187,13 +187,15 @@ It is useful for auditing a concrete small-game MPC/ZK implementation and for re
 
 ### Cross-framework MPC benchmarking methodology (2026)
 
-Harth-Kitzerow et al., [*Benchmarking Secure Multiparty Computation Frameworks for Real-World Workloads in Diverse Network Settings*](https://doi.org/10.1016/j.jisa.2026.104571), *Journal of Information Security and Applications* 102 (November 2026), is a current methodology comparator. The authors analyze 65 MPC applications, derive six reference use cases, and implement them across HPMPC, MPyC, MP-SPDZ and MOTION. Their open-source harness sweeps security settings and network conditions including bandwidth constraints, latency, packet loss and input sizes. This is not a hidden-information game benchmark, but it provides a stronger experimental template than quoting unrelated headline throughput.
+Harth-Kitzerow et al., [*Benchmarking Secure Multiparty Computation Frameworks for Real-World Workloads in Diverse Network Settings*](https://doi.org/10.1016/j.jisa.2026.104571), *Journal of Information Security and Applications* 102 (November 2026), is a current methodology comparator. The authors analyze 65 MPC applications, derive six reference use cases covering over 70% of their collected cases, and implement them across HPMPC, MPyC, MP-SPDZ and MOTION. Their open-source harness sweeps security settings and network conditions including bandwidth constraints, latency, packet loss and input sizes.
 
-**FAS adaptation:** use the transition-model fixture as the single common workload. For each candidate framework, first verify that it supports the required active-security model, corruption threshold, authentication and recovery semantics. Record:
+**Important SOTA boundary:** their survey found most published real-world PoCs and deployments still used semi-honest adversaries, more often an honest-majority assumption, and most computation clusters involved two to four servers with three the most common. The paper explicitly leaves n-party benchmarks with more than five compute nodes for future work. Framework support is not interchangeable: HPMPC includes four-party malicious-security protocols, but its three-party paths are semi-honest; MOTION is described as semi-honest even in its dishonest-majority mode; MP-SPDZ offers protocol choices whose security and performance differ substantially. In the paper's tested settings, MP-SPDZ dishonest-majority protocols can be about an order of magnitude slower than honest-majority variants, while adding active security to an honest-majority protocol may add relatively little overhead. Packet loss can also collapse framework performance differences because TCP retransmission/congestion stalls MPC rounds. These observations make the paper a valuable experimental-design baseline, not a directly transferable game benchmark.
+
+**FAS adaptation:** use the transition-model fixture as the single common workload. The first apples-to-apples lane should be n=4/f=1; a 7-node lane is an explicit research extension beyond the paper's usual cluster sizes. For each candidate framework, verify it supports the required *active* security model, corruption threshold, authentication and recovery semantics. Record:
 - passive vs active security, honest-majority/dishonest-majority assumptions, party count and tolerated corruptions;
 - exact protocol, field/ring, authenticated-sharing mode, preprocessing and communication rounds;
 - offline preprocessing time/bytes separately from online action latency;
-- p50/p95/p99 online latency, bytes/party, proof/transcript size, CPU, peak RAM and abort/recovery rate;
+- p50/p95/p99 online latency, bytes/party, transcript size, CPU, peak RAM and abort/recovery rate;
 - sensitivity to RTT, jitter, bandwidth limits, packet loss, reordering, input size and selective abort;
 - cost per 1,000 certified actions and per player-hour on named hardware.
 
@@ -260,8 +262,9 @@ For each profile classify every adversary as prevented, tolerated within a thres
 8. **TEE/attestation:** stale measurement, rollback, revoked signer, wrong platform identity, invalid quote and disabled protection must not authorize trusted execution.
 9. **Availability:** measure abort/retry/recovery/rekey behavior and ensure no partial output is silently finalized.
 10. **Privacy leakage:** report access patterns, packet sizes, timing, number of candidates, proof metadata, and public output leakage separately from the hidden witness.
-11. **Independent verification:** a verifier that did not author the transition must validate the commitment/proof/certificate chain.
-12. **Claim discipline:** state exactly which implementation and adversary threshold was tested; no universal confidentiality or production anti-cheat claim.
+11. **Query-composition leakage:** replay repeated scan/reveal attempts (including hit/miss alternation, boundary probing, binary-search and triangulation traces). Every action must consume the committed per-epoch query budget or be rejected; budget reset/replenishment must require a separately authorized epoch/ruleset transition. Report residual position uncertainty / information gained by each recipient across the full transcript, not merely whether each individual response omitted a field.
+12. **Independent verification:** a verifier that did not author the transition must validate the commitment/proof/certificate chain.
+13. **Claim discipline:** state exactly which implementation and adversary threshold was tested; no universal confidentiality or production anti-cheat claim.
 
 ## 9. Performance and cost measurements
 
@@ -276,6 +279,7 @@ For identical frozen traces, report separately:
 - state recovery, data availability and proof regeneration latency;
 - cost per 1,000 certified actions and per player-hour;
 - results by event class (routine movement, reveal/capture, objective, inventory/economic settlement).
+- information gained over sequences of authorized queries, remaining query budget, rate/cooldown behavior and whether stale/replayed prior roots can restore consumed query budget.
 
 Do not impose a universal target such as "every proof under 50 ms" before measuring an actual game workload. Keep rendering and presentation prediction independent of confidential proof finality. A successful first result may show that MPC/ZK is practical for low-frequency high-value actions but not every simulation tick.
 
@@ -331,6 +335,7 @@ It validates match/shard/epoch/slot and prior-root binding, ruleset/execution/
 policy digests, scanner authorization, intent sequence, coordinate bounds,
 radius bounds and checked integer distance. The public spectator event is
 identical on scan hit and miss and does not reveal coordinates or a hit bit.
+The reference profile also starts with one visibility-query unit per epoch and consumes it on both hit and miss; the next-state encoding carries the remaining budget. This guards against repeated-query composition inside the fixture, but does not claim differential privacy or absence of other game-mechanic, timing or traffic leaks.
 The scanner receives coordinates only on a successful reveal; the owner
 retains its own coordinate view. The reference profile also has a one-scan
 query budget per epoch. Every scan consumes one unit on hit or miss, so repeated
