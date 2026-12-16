@@ -10,6 +10,7 @@
 //! It is deterministic planning logic, not a reservation or dispatch authority.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::fmt;
 
 use super::{
     CargoTransferCapacityEvidenceStatus, CargoTransferCapacityResourceKind, QuantityUnit,
@@ -105,6 +106,17 @@ pub enum PeriodCapacityError {
     CapacityArithmeticOverflow,
     UnreferencedQuota,
 }
+
+impl fmt::Display for PeriodCapacityError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{self:?}")
+    }
+}
+
+impl std::error::Error for PeriodCapacityError {}
+
+type PeriodResourceKey = (CargoTransferCapacityResourceKind, String);
+type PeriodEvidenceInterval = (u64, u64, String);
 
 fn nonempty(value: &str) -> bool {
     !value.trim().is_empty()
@@ -219,12 +231,9 @@ pub fn validate_period_capacity_plan(
 
     let mut quotas_by_id = BTreeMap::new();
     let mut quota_ids = BTreeSet::new();
-    let mut periods_by_resource: BTreeMap<
-        (CargoTransferCapacityResourceKind, String),
-        Vec<(u64, u64, String)>,
-    > = BTreeMap::new();
-    let mut units_by_resource: BTreeMap<(CargoTransferCapacityResourceKind, String), QuantityUnit> =
+    let mut periods_by_resource: BTreeMap<PeriodResourceKey, Vec<PeriodEvidenceInterval>> =
         BTreeMap::new();
+    let mut units_by_resource: BTreeMap<PeriodResourceKey, QuantityUnit> = BTreeMap::new();
 
     for quota in quotas {
         validate_period_quota(quota, evaluation_time_epoch_seconds, policy)?;
@@ -489,7 +498,7 @@ mod tests {
         assert_eq!(
             validate_period_capacity_plan(
                 &[use_of("a", "quota-a", 6), use_of("b", "quota-a", 5)],
-                &[q.clone()],
+                std::slice::from_ref(&q),
                 100,
                 &policy(),
             ),
@@ -575,14 +584,14 @@ mod tests {
         assert_eq!(
             validate_period_capacity_plan(
                 &[use_of("use-a", "missing", 1)],
-                &[q.clone()],
+                std::slice::from_ref(&q),
                 100,
                 &policy(),
             ),
             Err(PeriodCapacityError::UnknownQuota)
         );
         assert_eq!(
-            validate_period_capacity_plan(&[], &[q.clone()], 100, &policy()),
+            validate_period_capacity_plan(&[], std::slice::from_ref(&q), 100, &policy()),
             Err(PeriodCapacityError::UnreferencedQuota)
         );
         assert_eq!(
@@ -591,7 +600,7 @@ mod tests {
                     use_of("same-id", "quota-a", 1),
                     use_of("same-id", "quota-a", 1)
                 ],
-                &[q.clone()],
+                std::slice::from_ref(&q),
                 100,
                 &policy(),
             ),
