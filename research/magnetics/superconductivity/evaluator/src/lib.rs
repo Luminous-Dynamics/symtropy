@@ -50,7 +50,11 @@ pub struct Provenance {
 
 impl Provenance {
     pub fn complete_for_physical_measurement(self) -> bool {
-        self.method && self.instrument && self.calibration && self.raw_data_digest && self.uncertainty_record
+        self.method
+            && self.instrument
+            && self.calibration
+            && self.raw_data_digest
+            && self.uncertainty_record
     }
 }
 
@@ -177,7 +181,10 @@ pub fn validate_density(report: DensityReport<'_>, tolerance: f64) -> Result<(),
     if !tolerance.is_finite() || tolerance < 0.0 {
         return Err(Blocker::InvalidTolerance);
     }
-    if !positive(report.current_a) || !positive(report.area_mm2) || !positive(report.reported_a_per_mm2) {
+    if !positive(report.current_a)
+        || !positive(report.area_mm2)
+        || !positive(report.reported_a_per_mm2)
+    {
         return Err(Blocker::InvalidRecord);
     }
     let expected_basis = match report.metric {
@@ -188,10 +195,15 @@ pub fn validate_density(report: DensityReport<'_>, tolerance: f64) -> Result<(),
     if expected_basis != report.basis {
         return Err(Blocker::DensityMetricBasisMismatch);
     }
-    if report.metric == DensityMetric::Jet && report.source_definition_ref.is_none_or(str::is_empty) {
+    if report.metric == DensityMetric::Jet && report.source_definition_ref.is_none_or(str::is_empty)
+    {
         return Err(Blocker::MissingJetDefinition);
     }
-    if !relative_within(report.current_a / report.area_mm2, report.reported_a_per_mm2, tolerance) {
+    if !relative_within(
+        report.current_a / report.area_mm2,
+        report.reported_a_per_mm2,
+        tolerance,
+    ) {
         return Err(Blocker::DensityArithmeticMismatch);
     }
     Ok(())
@@ -212,11 +224,17 @@ pub fn compare_matched_transport(
     if a.evidence != b.evidence {
         blockers.push(Blocker::EvidenceClassMismatch);
     }
-    if matches!(a.evidence, EvidenceClass::Simulation | EvidenceClass::SyntheticFixture) {
+    if matches!(
+        a.evidence,
+        EvidenceClass::Simulation | EvidenceClass::SyntheticFixture
+    ) {
         blockers.push(Blocker::EvidenceClassNotRankable);
     }
-    if matches!(a.evidence, EvidenceClass::PhysicalMeasurement | EvidenceClass::ProductionRecord)
-        && (!a.provenance.complete_for_physical_measurement() || !b.provenance.complete_for_physical_measurement())
+    if matches!(
+        a.evidence,
+        EvidenceClass::PhysicalMeasurement | EvidenceClass::ProductionRecord
+    ) && (!a.provenance.complete_for_physical_measurement()
+        || !b.provenance.complete_for_physical_measurement())
     {
         blockers.push(Blocker::IncompleteMeasurementProvenance);
     }
@@ -250,7 +268,11 @@ pub fn compare_matched_transport(
     if angle_delta(a.field_angle_deg, b.field_angle_deg) > tolerance.field_angle_deg {
         blockers.push(Blocker::FieldAngleMismatch);
     }
-    if !within(a.axial_strain_percent, b.axial_strain_percent, tolerance.axial_strain_percent) {
+    if !within(
+        a.axial_strain_percent,
+        b.axial_strain_percent,
+        tolerance.axial_strain_percent,
+    ) {
         blockers.push(Blocker::AxialStrainMismatch);
     }
     if !relative_within(
@@ -260,7 +282,11 @@ pub fn compare_matched_transport(
     ) {
         blockers.push(Blocker::ElectricFieldCriterionMismatch);
     }
-    if !within(a.voltage_tap_length_cm, b.voltage_tap_length_cm, tolerance.voltage_tap_length_cm) {
+    if !within(
+        a.voltage_tap_length_cm,
+        b.voltage_tap_length_cm,
+        tolerance.voltage_tap_length_cm,
+    ) {
         blockers.push(Blocker::VoltageTapLengthMismatch);
     }
     for record in [a, b] {
@@ -335,28 +361,43 @@ mod tests {
 
     #[test]
     fn matched_records_are_comparable() {
-        assert_eq!(compare_matched_transport(record(), record(), MATCH).disposition, ComparisonDisposition::Comparable);
+        assert_eq!(
+            compare_matched_transport(record(), record(), MATCH).disposition,
+            ComparisonDisposition::Comparable
+        );
     }
 
     #[test]
     fn field_mismatch_is_not_comparable() {
         let mut other = record();
         other.field_t = 6.0;
-        assert!(compare_matched_transport(record(), other, MATCH).blockers.contains(&Blocker::FieldMismatch));
+        assert!(
+            compare_matched_transport(record(), other, MATCH)
+                .blockers
+                .contains(&Blocker::FieldMismatch)
+        );
     }
 
     #[test]
     fn temperature_mismatch_is_not_comparable() {
         let mut other = record();
         other.temperature_k = 20.0;
-        assert!(compare_matched_transport(record(), other, MATCH).blockers.contains(&Blocker::TemperatureMismatch));
+        assert!(
+            compare_matched_transport(record(), other, MATCH)
+                .blockers
+                .contains(&Blocker::TemperatureMismatch)
+        );
     }
 
     #[test]
     fn route_mismatch_is_not_comparable() {
         let mut other = record();
         other.route_id = "MgB2_PIT_in_situ";
-        assert!(compare_matched_transport(record(), other, MATCH).blockers.contains(&Blocker::RouteMismatch));
+        assert!(
+            compare_matched_transport(record(), other, MATCH)
+                .blockers
+                .contains(&Blocker::RouteMismatch)
+        );
     }
 
     #[test]
@@ -365,14 +406,20 @@ mod tests {
         let mut b = record();
         a.field_angle_deg = 359.9;
         b.field_angle_deg = 0.1;
-        assert_eq!(compare_matched_transport(a, b, MATCH).disposition, ComparisonDisposition::Comparable);
+        assert_eq!(
+            compare_matched_transport(a, b, MATCH).disposition,
+            ComparisonDisposition::Comparable
+        );
     }
 
     #[test]
     fn wrong_density_basis_fails() {
         let mut bad = record();
         bad.density.metric = DensityMetric::Jc;
-        assert_eq!(validate_density(bad.density, 1e-3), Err(Blocker::DensityMetricBasisMismatch));
+        assert_eq!(
+            validate_density(bad.density, 1e-3),
+            Err(Blocker::DensityMetricBasisMismatch)
+        );
     }
 
     #[test]
@@ -380,7 +427,11 @@ mod tests {
         let mut bad = record();
         bad.density.current_a = 95.0;
         bad.density.reported_a_per_mm2 = 95.0 / bad.density.area_mm2;
-        assert!(compare_matched_transport(bad, record(), MATCH).blockers.contains(&Blocker::CriticalCurrentMismatch));
+        assert!(
+            compare_matched_transport(bad, record(), MATCH)
+                .blockers
+                .contains(&Blocker::CriticalCurrentMismatch)
+        );
     }
 
     #[test]
@@ -388,7 +439,10 @@ mod tests {
         let mut bad = record();
         bad.density.metric = DensityMetric::Jet;
         bad.density.basis = DensityBasis::SourceDefinedThresholdEngineering;
-        assert_eq!(validate_density(bad.density, 1e-3), Err(Blocker::MissingJetDefinition));
+        assert_eq!(
+            validate_density(bad.density, 1e-3),
+            Err(Blocker::MissingJetDefinition)
+        );
     }
 
     #[test]
@@ -397,13 +451,21 @@ mod tests {
         let mut b = record();
         a.evidence = EvidenceClass::Simulation;
         b.evidence = EvidenceClass::Simulation;
-        assert!(compare_matched_transport(a, b, MATCH).blockers.contains(&Blocker::EvidenceClassNotRankable));
+        assert!(
+            compare_matched_transport(a, b, MATCH)
+                .blockers
+                .contains(&Blocker::EvidenceClassNotRankable)
+        );
     }
 
     #[test]
     fn missing_calibration_blocks_physical_comparison() {
         let mut a = record();
         a.provenance.calibration = false;
-        assert!(compare_matched_transport(a, record(), MATCH).blockers.contains(&Blocker::IncompleteMeasurementProvenance));
+        assert!(
+            compare_matched_transport(a, record(), MATCH)
+                .blockers
+                .contains(&Blocker::IncompleteMeasurementProvenance)
+        );
     }
 }
