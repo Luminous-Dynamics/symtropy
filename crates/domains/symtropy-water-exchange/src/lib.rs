@@ -153,10 +153,6 @@ fn close_enough(actual: f64, expected: f64, absolute_tolerance: f64) -> bool {
     (actual - expected).abs() <= absolute_tolerance + roundoff
 }
 
-fn floating_equal(actual: f64, expected: f64) -> bool {
-    close_enough(actual, expected, 0.0)
-}
-
 fn is_hex_digest(value: &str) -> bool {
     value.len() == 64 && value.bytes().all(|byte| byte.is_ascii_hexdigit())
 }
@@ -642,17 +638,39 @@ pub fn evaluate_receipt(receipt: &Value) -> ExchangeEvaluation {
         at_path(receipt, &["water_transfer", "density_kg_per_m3"]).and_then(Value::as_f64);
     let mass_basis = string_at(receipt, &["water_transfer", "mass_conversion_basis"]);
     match mass {
-        Some(mass) => match (density, volume) {
-            (Some(rho), Some(volume)) if rho > 0.0 && mass > 0.0 => {
-                if floating_equal(mass, rho * volume) {
-                    audit.passed("WATER_MASS_CONVERSION", "integrated water mass is consistent with declared density and volume");
+        Some(mass) => match (density, volume, tolerance) {
+            (Some(rho), Some(volume), Some(volume_tolerance))
+                if rho > 0.0 && mass > 0.0 && volume_tolerance >= 0.0 =>
+            {
+                let expected_mass = rho * volume;
+                let mass_tolerance = rho * volume_tolerance;
+                if expected_mass.is_finite()
+                    && mass_tolerance.is_finite()
+                    && close_enough(mass, expected_mass, mass_tolerance)
+                {
+                    audit.passed(
+                        "WATER_MASS_CONVERSION",
+                        "integrated water mass is consistent with density and volume within the density-scaled volume tolerance",
+                    );
                 } else {
-                    audit.failed("WATER_MASS_CONVERSION", "integrated water mass is inconsistent with density multiplied by integrated volume");
+                    audit.failed(
+                        "WATER_MASS_CONVERSION",
+                        "integrated water mass is inconsistent with density multiplied by integrated volume within the declared volume tolerance",
+                    );
                 }
-                if mass_basis.is_none() { audit.failed("WATER_MASS_BASIS", "mass conversion requires a non-empty declared basis"); }
-                else { audit.passed("WATER_MASS_BASIS", "mass conversion basis is declared"); }
+                if mass_basis.is_none() {
+                    audit.failed(
+                        "WATER_MASS_BASIS",
+                        "mass conversion requires a non-empty declared basis",
+                    );
+                } else {
+                    audit.passed("WATER_MASS_BASIS", "mass conversion basis is declared");
+                }
             }
-            _ => audit.failed("WATER_MASS_CONVERSION_INPUTS", "integrated mass requires positive density, positive mass and a valid integrated volume"),
+            _ => audit.failed(
+                "WATER_MASS_CONVERSION_INPUTS",
+                "integrated mass requires positive density, positive mass, a valid volume and a valid volume tolerance",
+            ),
         },
         None => match at_path(receipt, &["water_transfer", "integrated_mass_kg"]) {
             None | Some(Value::Null) => {
@@ -1258,9 +1276,16 @@ mod tests {
     }
 
     #[test]
+    fn rounded_mass_is_accepted_with_density_scaled_volume_tolerance() {
+        let mut v = fixture();
+        v["water_transfer"]["integrated_mass_kg"] = json!(100000.5);
+        assert_eq!(outcome(&v), Outcome::AssessableSynthetic);
+    }
+
+    #[test]
     fn mass_density_volume_inconsistency_is_invalid() {
         let mut v = fixture();
-        v["water_transfer"]["integrated_mass_kg"] = json!(99999.0);
+        v["water_transfer"]["integrated_mass_kg"] = json!(99998.0);
         assert_eq!(outcome(&v), Outcome::Invalid);
     }
     #[test]
