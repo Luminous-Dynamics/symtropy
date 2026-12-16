@@ -1,0 +1,190 @@
+{
+  "schema_version": "0.1.0",
+  "case_id": "MIMETIC-2D-NONUNIFORM-X-THROUGHFLOW-001",
+  "geometry": {
+    "kind": "cartesian_rectilinear",
+    "coordinate_units": "m",
+    "x_edges_m": [
+      0,
+      1,
+      3
+    ],
+    "y_edges_m": [
+      0,
+      0.5,
+      2
+    ],
+    "cell_ordering": "row_major_y_then_x"
+  },
+  "incidence_convention": {
+    "sign_plus_one": "positive oriented transport enters the incident cell",
+    "sign_minus_one": "positive oriented transport leaves the incident cell",
+    "interior_face": "exactly two distinct cells with opposite incidence signs",
+    "boundary_face": "exactly one incident cell"
+  },
+  "cell_areas_m2": [
+    0.5,
+    1,
+    1.5,
+    3
+  ],
+  "faces": [
+    {
+      "length_m": 0.5,
+      "incidences": [
+        {
+          "cell_index": 0,
+          "sign": -1
+        },
+        {
+          "cell_index": 1,
+          "sign": 1
+        }
+      ],
+      "transport_m2_per_s": 0.25
+    },
+    {
+      "length_m": 1.5,
+      "incidences": [
+        {
+          "cell_index": 2,
+          "sign": -1
+        },
+        {
+          "cell_index": 3,
+          "sign": 1
+        }
+      ],
+      "transport_m2_per_s": 0.25
+    },
+    {
+      "length_m": 1,
+      "incidences": [
+        {
+          "cell_index": 0,
+          "sign": -1
+        },
+        {
+          "cell_index": 2,
+          "sign": 1
+        }
+      ],
+      "transport_m2_per_s": 0
+    },
+    {
+      "length_m": 2,
+      "incidences": [
+        {
+          "cell_index": 1,
+          "sign": -1
+        },
+        {
+          "cell_index": 3,
+          "sign": 1
+        }
+      ],
+      "transport_m2_per_s": 0
+    },
+    {
+      "length_m": 0.5,
+      "incidences": [
+        {
+          "cell_index": 0,
+          "sign": 1
+        }
+      ],
+      "transport_m2_per_s": 0.25
+    },
+    {
+      "length_m": 1.5,
+      "incidences": [
+        {
+          "cell_index": 2,
+          "sign": 1
+        }
+      ],
+      "transport_m2_per_s": 0.25
+    },
+    {
+      "length_m": 0.5,
+      "incidences": [
+        {
+          "cell_index": 1,
+          "sign": -1
+        }
+      ],
+      "transport_m2_per_s": 0.25
+    },
+    {
+      "length_m": 1.5,
+      "incidences": [
+        {
+          "cell_index": 3,
+          "sign": -1
+        }
+      ],
+      "transport_m2_per_s": 0.25
+    },
+    {
+      "length_m": 1,
+      "incidences": [
+        {
+          "cell_index": 0,
+          "sign": 1
+        }
+      ],
+      "transport_m2_per_s": 0
+    },
+    {
+      "length_m": 2,
+      "incidences": [
+        {
+          "cell_index": 1,
+          "sign": 1
+        }
+      ],
+      "transport_m2_per_s": 0
+    },
+    {
+      "length_m": 1,
+      "incidences": [
+        {
+          "cell_index": 2,
+          "sign": -1
+        }
+      ],
+      "transport_m2_per_s": 0
+    },
+    {
+      "length_m": 2,
+      "incidences": [
+        {
+          "cell_index": 3,
+          "sign": -1
+        }
+      ],
+      "transport_m2_per_s": 0
+    }
+  ],
+  "water_depths_before_m": [
+    1.2,
+    1.2,
+    1.2,
+    1.2
+  ],
+  "dt_seconds": 0.5,
+  "expected": {
+    "water_depths_after_m": [
+      1.2,
+      1.2,
+      1.2,
+      1.2
+    ],
+    "boundary_exchange_m3": 0,
+    "inventory_before_m3": 7.2,
+    "inventory_after_m3": 7.2,
+    "closure_residual_m3": 0
+  },
+  "evidence_class": "synthetic_known_answer",
+  "claim_ceiling": "Discrete metric-divergence and exchange bookkeeping only; not a geometric mesh-validity proof or ocean-physics accuracy claim."
+}

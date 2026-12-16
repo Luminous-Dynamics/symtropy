@@ -9333,6 +9333,9 @@ dependencies = [
 [[package]]
 name = "symtropy-oceans"
 version = "0.1.0"
+dependencies = [
+ "serde_json",
+]
 
 [[package]]
 name = "symtropy-physics-gpu"

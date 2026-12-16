@@ -213,19 +213,51 @@ pub struct MimeticStepReport2d {
     pub closure_residual_m3: f64,
 }
 
-/// Advance depth-integrated water on an oriented 2-D cell complex.
+/// Compute cell-centred divergence for signed depth-integrated face transports.
 ///
-/// face_transport_m2_per_s is the signed vertically-integrated normal water
-/// transport per unit horizontal face length. The oriented face length converts
-/// it to volume flow rate (m3/s). The incidence signs then distribute that
-/// transfer conservatively to incident cells.
+/// Face transport has units m2/s; multiplying by face length yields m3/s.
+/// Incidence sign +1 denotes inflow to a cell and -1 denotes outflow.
+/// Divergence is therefore negative net inward transport divided by cell area,
+/// with units m/s. This is a metric divergence for the supplied cell complex,
+/// not a proof that the geometry is a valid polygonal tessellation.
+pub fn divergence_mimetic_2d(
+    mesh: &CellComplex2d,
+    face_transport_m2_per_s: &[f64],
+) -> Result<Vec<f64>, MimeticError> {
+    if face_transport_m2_per_s.len() != mesh.face_count() {
+        return Err(MimeticError::FaceTransportCountMismatch);
+    }
+    if face_transport_m2_per_s.iter().any(|value| !value.is_finite()) {
+        return Err(MimeticError::NonFiniteInput);
+    }
+
+    let mut outward_rates = vec![CompensatedSum::default(); mesh.cell_count()];
+    for (face, transport) in mesh.faces.iter().zip(face_transport_m2_per_s) {
+        let rate = transport * face.length_m;
+        if !rate.is_finite() {
+            return Err(MimeticError::NonFiniteResult);
+        }
+        for incidence in &face.incidences {
+            outward_rates[incidence.cell_index]
+                .add(-f64::from(incidence.sign) * rate);
+        }
+    }
+
+    let divergence: Vec<f64> = outward_rates
+        .iter()
+        .zip(&mesh.cell_areas_m2)
+        .map(|(rate, area)| rate.value() / area)
+        .collect();
+    if divergence.iter().any(|value| !value.is_finite()) {
+        return Err(MimeticError::NonFiniteResult);
+    }
+    Ok(divergence)
+}
+
+/// Advance depth-integrated water using h_after = h_before - dt * div(T).
 ///
-/// Positive transport contributes sign * transport * face_length * dt to a
-/// cell's volume. Internal faces have opposite signs and cancel globally.
-/// Boundary faces contribute to the reported net external exchange.
-///
-/// Negative updated depths are rejected, not clipped or redistributed. This
-/// operator provides no positivity-preserving flux limiter.
+/// Boundary exchange is positive into the modelled domain. Negative updated
+/// depths are rejected; no limiter or redistribution is applied.
 pub fn advance_mimetic_2d(
     mesh: &CellComplex2d,
     water_depths_m: &[f64],
@@ -241,18 +273,11 @@ pub fn advance_mimetic_2d(
     if water_depths_m.iter().any(|depth| *depth < 0.0) {
         return Err(MimeticError::NegativeWaterDepth);
     }
-    if face_transport_m2_per_s.len() != mesh.face_count() {
-        return Err(MimeticError::FaceTransportCountMismatch);
-    }
-    if face_transport_m2_per_s
-        .iter()
-        .any(|transport| !transport.is_finite())
-    {
-        return Err(MimeticError::NonFiniteInput);
-    }
     if !dt_seconds.is_finite() || dt_seconds <= 0.0 {
         return Err(MimeticError::InvalidTimeStep);
     }
+
+    let divergence = divergence_mimetic_2d(mesh, face_transport_m2_per_s)?;
 
     let mut before = CompensatedSum::default();
     for (depth, area) in water_depths_m.iter().zip(&mesh.cell_areas_m2) {
@@ -263,23 +288,16 @@ pub fn advance_mimetic_2d(
         return Err(MimeticError::NonFiniteResult);
     }
 
-    let mut cell_deltas = vec![CompensatedSum::default(); mesh.cell_count()];
     let mut boundary_exchange = CompensatedSum::default();
-
     for (face, transport) in mesh.faces.iter().zip(face_transport_m2_per_s) {
-        let transfer_m3 = transport * face.length_m * dt_seconds;
-        if !transfer_m3.is_finite() {
-            return Err(MimeticError::NonFiniteResult);
-        }
-
         if face.incidences.len() == 1 {
-            boundary_exchange.add(f64::from(face.incidences[0].sign) * transfer_m3);
-        }
-        for incidence in &face.incidences {
-            cell_deltas[incidence.cell_index].add(f64::from(incidence.sign) * transfer_m3);
+            let transfer = transport * face.length_m * dt_seconds;
+            if !transfer.is_finite() {
+                return Err(MimeticError::NonFiniteResult);
+            }
+            boundary_exchange.add(f64::from(face.incidences[0].sign) * transfer);
         }
     }
-
     let boundary_exchange_m3 = boundary_exchange.value();
     if !boundary_exchange_m3.is_finite() {
         return Err(MimeticError::NonFiniteResult);
@@ -288,20 +306,15 @@ pub fn advance_mimetic_2d(
     let mut updated_depths = Vec::with_capacity(mesh.cell_count());
     let mut after = CompensatedSum::default();
     for (index, area) in mesh.cell_areas_m2.iter().enumerate() {
-        let volume_before = water_depths_m[index] * area;
-        let volume_after = volume_before + cell_deltas[index].value();
-        if !volume_after.is_finite() {
+        let depth_after = water_depths_m[index] - dt_seconds * divergence[index];
+        if !depth_after.is_finite() {
             return Err(MimeticError::NonFiniteResult);
         }
-        if volume_after < 0.0 {
+        if depth_after < 0.0 {
             return Err(MimeticError::NegativeUpdatedWaterDepth);
         }
-        let depth_after = volume_after / area;
-        if !depth_after.is_finite() || depth_after < 0.0 {
-            return Err(MimeticError::NonFiniteResult);
-        }
         updated_depths.push(depth_after);
-        after.add(volume_after);
+        after.add(depth_after * area);
     }
 
     let inventory_after_m3 = after.value();
@@ -345,6 +358,209 @@ mod tests {
             ],
         )
         .unwrap()
+    }
+
+    fn nonuniform_rectangle() -> CellComplex2d {
+        CellComplex2d::new(
+            vec![0.5, 1.0, 1.5, 3.0],
+            vec![
+                OrientedFace2d::interior(0.5, 0, 1),
+                OrientedFace2d::interior(1.5, 2, 3),
+                OrientedFace2d::interior(1.0, 0, 2),
+                OrientedFace2d::interior(2.0, 1, 3),
+                OrientedFace2d::boundary(0.5, 0, 1),
+                OrientedFace2d::boundary(1.5, 2, 1),
+                OrientedFace2d::boundary(0.5, 1, -1),
+                OrientedFace2d::boundary(1.5, 3, -1),
+                OrientedFace2d::boundary(1.0, 0, 1),
+                OrientedFace2d::boundary(2.0, 1, 1),
+                OrientedFace2d::boundary(1.0, 2, -1),
+                OrientedFace2d::boundary(2.0, 3, -1),
+            ],
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn uniform_x_throughflow_has_zero_divergence_on_nonuniform_cells() {
+        let mesh = nonuniform_rectangle();
+        let fluxes = [
+            0.25, 0.25, 0.0, 0.0, 0.25, 0.25, 0.25, 0.25, 0.0, 0.0, 0.0, 0.0,
+        ];
+        let divergence = divergence_mimetic_2d(&mesh, &fluxes).unwrap();
+        for value in divergence {
+            close(value, 0.0, 1e-14);
+        }
+        let report = advance_mimetic_2d(&mesh, &[1.2; 4], &fluxes, 0.5).unwrap();
+        assert_eq!(report.water_depths_after_m, vec![1.2; 4]);
+        close(report.boundary_exchange_m3, 0.0, 1e-14);
+    }
+
+    #[test]
+    fn uniform_y_throughflow_has_zero_divergence_on_nonuniform_cells() {
+        let mesh = nonuniform_rectangle();
+        let fluxes = [
+            0.0, 0.0, 0.4, 0.4, 0.0, 0.0, 0.0, 0.0, 0.4, 0.4, 0.4, 0.4,
+        ];
+        let divergence = divergence_mimetic_2d(&mesh, &fluxes).unwrap();
+        for value in divergence {
+            close(value, 0.0, 1e-14);
+        }
+        let report = advance_mimetic_2d(&mesh, &[0.8; 4], &fluxes, 0.25).unwrap();
+        assert_eq!(report.water_depths_after_m, vec![0.8; 4]);
+    }
+
+    #[test]
+    fn streamfunction_manufactured_transport_is_discretely_divergence_free() {
+        let x = [0.0_f64, 1.0, 3.0];
+        let y = [0.0_f64, 0.5, 2.0];
+        let dx = [1.0_f64, 2.0];
+        let dy = [0.5_f64, 1.5];
+        let psi = |x: f64, y: f64| {
+            (std::f64::consts::PI * x / 3.0).sin()
+                * (std::f64::consts::PI * y / 2.0).sin()
+        };
+        let mut faces = Vec::with_capacity(12);
+        let mut transports = Vec::with_capacity(12);
+
+        for row in 0..2 {
+            let integrated = psi(x[1], y[row + 1]) - psi(x[1], y[row]);
+            faces.push(OrientedFace2d::interior(dy[row], row * 2, row * 2 + 1));
+            transports.push(integrated / dy[row]);
+        }
+        for column in 0..2 {
+            let integrated = psi(x[column], y[1]) - psi(x[column + 1], y[1]);
+            faces.push(OrientedFace2d::interior(dx[column], column, column + 2));
+            transports.push(integrated / dx[column]);
+        }
+        for row in 0..2 {
+            let integrated = psi(x[0], y[row + 1]) - psi(x[0], y[row]);
+            faces.push(OrientedFace2d::boundary(dy[row], row * 2, 1));
+            transports.push(integrated / dy[row]);
+
+            let integrated = psi(x[2], y[row + 1]) - psi(x[2], y[row]);
+            faces.push(OrientedFace2d::boundary(dy[row], row * 2 + 1, -1));
+            transports.push(integrated / dy[row]);
+        }
+        for column in 0..2 {
+            let integrated = psi(x[column], y[0]) - psi(x[column + 1], y[0]);
+            faces.push(OrientedFace2d::boundary(dx[column], column, 1));
+            transports.push(integrated / dx[column]);
+
+            let integrated = psi(x[column], y[2]) - psi(x[column + 1], y[2]);
+            faces.push(OrientedFace2d::boundary(dx[column], column + 2, -1));
+            transports.push(integrated / dx[column]);
+        }
+
+        let mesh = CellComplex2d::new(vec![0.5, 1.0, 1.5, 3.0], faces).unwrap();
+        let divergence = divergence_mimetic_2d(&mesh, &transports).unwrap();
+        for value in divergence {
+            close(value, 0.0, 2e-14);
+        }
+        let report = advance_mimetic_2d(&mesh, &[1.0; 4], &transports, 0.2).unwrap();
+        for depth in report.water_depths_after_m {
+            close(depth, 1.0, 2e-14);
+        }
+        close(report.closure_residual_m3, 0.0, 2e-14);
+    }
+
+    #[test]
+    fn linear_expansion_manufactured_field_has_constant_divergence() {
+        let mesh = nonuniform_rectangle();
+        let x = [0.0_f64, 1.0, 3.0];
+        let y = [0.0_f64, 0.5, 2.0];
+        let a = 0.02_f64;
+        let b = 0.03_f64;
+        let fluxes = [
+            a * x[1], a * x[1], b * y[1], b * y[1], a * x[0], a * x[0],
+            a * x[2], a * x[2], b * y[0], b * y[0], b * y[2], b * y[2],
+        ];
+        let divergence = divergence_mimetic_2d(&mesh, &fluxes).unwrap();
+        for value in divergence {
+            close(value, a + b, 2e-14);
+        }
+        let report = advance_mimetic_2d(&mesh, &[2.0; 4], &fluxes, 0.5).unwrap();
+        for depth in report.water_depths_after_m {
+            close(depth, 1.975, 2e-14);
+        }
+        close(report.closure_residual_m3, 0.0, 2e-14);
+    }
+
+    #[test]
+    fn discrete_divergence_theorem_matches_oriented_boundary_flux() {
+        let mesh = nonuniform_rectangle();
+        let fluxes = [
+            0.11, -0.17, 0.23, -0.29, 0.31, -0.37, 0.41, -0.43, 0.47, -0.53, 0.59, -0.61,
+        ];
+        let divergence = divergence_mimetic_2d(&mesh, &fluxes).unwrap();
+        let integrated_divergence: f64 = divergence
+            .iter()
+            .zip(mesh.cell_areas_m2())
+            .map(|(div, area)| div * area)
+            .sum();
+        let boundary_inflow_rate: f64 = mesh
+            .faces()
+            .iter()
+            .zip(&fluxes)
+            .filter(|(face, _)| face.incidences.len() == 1)
+            .map(|(face, transport)| {
+                f64::from(face.incidences[0].sign) * transport * face.length_m
+            })
+            .sum();
+        close(integrated_divergence, -boundary_inflow_rate, 2e-14);
+
+        let report = advance_mimetic_2d(&mesh, &[1.0; 4], &fluxes, 0.01).unwrap();
+        close(
+            report.inventory_after_m3 - report.inventory_before_m3,
+            report.boundary_exchange_m3,
+            2e-14,
+        );
+        close(report.closure_residual_m3, 0.0, 2e-14);
+    }
+
+    #[test]
+    fn manifest_fixture_matches_the_executable_oriented_mesh() {
+        let value: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../../docs/research/oceans/OCEANS_MIMETIC_2D_MANIFEST_V0_1.json"
+        ))
+        .expect("mesh/flux manifest must be valid JSON");
+        let areas: Vec<f64> = value["cell_areas_m2"]
+            .as_array()
+            .expect("cell areas are an array")
+            .iter()
+            .map(|v| v.as_f64().expect("cell area is numeric"))
+            .collect();
+        let entries = value["faces"].as_array().expect("faces are an array");
+        let mut faces = Vec::with_capacity(entries.len());
+        let mut transports = Vec::with_capacity(entries.len());
+        for entry in entries {
+            let incidences = entry["incidences"]
+                .as_array()
+                .expect("face incidences are an array")
+                .iter()
+                .map(|incidence| FaceIncidence2d {
+                    cell_index: incidence["cell_index"].as_u64().unwrap() as usize,
+                    sign: incidence["sign"].as_i64().unwrap() as i8,
+                })
+                .collect();
+            faces.push(OrientedFace2d {
+                length_m: entry["length_m"].as_f64().unwrap(),
+                incidences,
+            });
+            transports.push(entry["transport_m2_per_s"].as_f64().unwrap());
+        }
+        let mesh = CellComplex2d::new(areas, faces).unwrap();
+        let depths: Vec<f64> = value["water_depths_before_m"]
+            .as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
+        let dt = value["dt_seconds"].as_f64().unwrap();
+        let report = advance_mimetic_2d(&mesh, &depths, &transports, dt).unwrap();
+        let expected: Vec<f64> = value["expected"]["water_depths_after_m"]
+            .as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
+        assert_eq!(report.water_depths_after_m, expected);
+        close(report.inventory_before_m3, value["expected"]["inventory_before_m3"].as_f64().unwrap(), 1e-14);
+        close(report.inventory_after_m3, value["expected"]["inventory_after_m3"].as_f64().unwrap(), 1e-14);
+        close(report.boundary_exchange_m3, value["expected"]["boundary_exchange_m3"].as_f64().unwrap(), 1e-14);
+        close(report.closure_residual_m3, value["expected"]["closure_residual_m3"].as_f64().unwrap(), 1e-14);
     }
 
     #[test]
