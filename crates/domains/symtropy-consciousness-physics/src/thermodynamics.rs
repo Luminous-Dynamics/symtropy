@@ -33,9 +33,7 @@ impl core::fmt::Display for LandauerInputError {
             Self::InvalidEnergy => "energy must be finite and non-negative",
             Self::InvalidBitCount => "erased bit count must be finite and non-negative",
             Self::InvalidTemperature => "temperature must be finite and positive",
-            Self::NonFiniteResult => {
-                "Landauer reference calculation produced a non-finite result"
-            }
+            Self::NonFiniteResult => "Landauer reference calculation produced a non-finite result",
         };
         f.write_str(message)
     }
@@ -57,10 +55,7 @@ pub fn landauer_erasure_floor_joules(
     if !temperature_k.is_finite() || temperature_k <= 0.0 {
         return Err(LandauerInputError::InvalidTemperature);
     }
-    let floor = BOLTZMANN_CONSTANT_J_PER_K
-        * temperature_k
-        * core::f64::consts::LN_2
-        * bits_erased;
+    let floor = BOLTZMANN_CONSTANT_J_PER_K * temperature_k * core::f64::consts::LN_2 * bits_erased;
     if floor.is_finite() {
         Ok(floor)
     } else {
@@ -550,7 +545,10 @@ mod tests {
         ledger.record_action(-1.0, 0.5);
         let balance = ledger.tick_balance();
         assert!(!balance.inputs_valid);
-        assert_eq!(ledger.try_record_action(1.0, 0.5).unwrap_err(), LedgerInputError::InvalidState);
+        assert_eq!(
+            ledger.try_record_action(1.0, 0.5).unwrap_err(),
+            LedgerInputError::InvalidState
+        );
         assert_eq!(balance.energy_in, 0.0);
         assert_eq!(balance.channel_imbalance, 0.0);
     }
@@ -595,12 +593,14 @@ mod tests {
     #[test]
     fn erasure_comparison_is_temperature_aware() {
         let floor_310 = landauer_erasure_floor_joules(1.0, 310.0).unwrap();
-        assert!(ThermodynamicLedger::erasure_energy_meets_landauer_bound(
-            floor_310, 1.0, 310.0
-        ).unwrap());
-        assert!(!ThermodynamicLedger::erasure_energy_meets_landauer_bound(
-            floor_310, 1.0, 320.0
-        ).unwrap());
+        assert!(
+            ThermodynamicLedger::erasure_energy_meets_landauer_bound(floor_310, 1.0, 310.0)
+                .unwrap()
+        );
+        assert!(
+            !ThermodynamicLedger::erasure_energy_meets_landauer_bound(floor_310, 1.0, 320.0)
+                .unwrap()
+        );
     }
 
     #[test]
