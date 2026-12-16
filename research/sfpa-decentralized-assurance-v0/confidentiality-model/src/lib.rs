@@ -184,9 +184,7 @@ impl ExposureModel {
         }
 
         for secret in &secrets {
-            let holders = share_holders
-                .get(&secret.id)
-                .map_or(0, BTreeSet::len);
+            let holders = share_holders.get(&secret.id).map_or(0, BTreeSet::len);
             match secret.share_reconstruction_threshold {
                 Some(0) => {
                     return Err(ModelError::InvalidShareThreshold(secret.id));
@@ -296,8 +294,7 @@ impl ExposureModel {
         }
 
         let mut direct_plaintext_secrets = BTreeSet::new();
-        let mut compromised_shares: BTreeMap<SecretId, BTreeSet<ActorId>> =
-            BTreeMap::new();
+        let mut compromised_shares: BTreeMap<SecretId, BTreeSet<ActorId>> = BTreeMap::new();
 
         for entry in &self.knowledge {
             if !compromised_actors.contains(&entry.actor) {
@@ -377,13 +374,7 @@ impl ExposureModel {
         let max_size = maximum_size.min(validators.len());
         for size in 1..=max_size {
             let mut candidates = Vec::new();
-            collect_combinations(
-                &validators,
-                0,
-                size,
-                &mut Vec::new(),
-                &mut candidates,
-            );
+            collect_combinations(&validators, 0, size, &mut Vec::new(), &mut candidates);
 
             for candidate in candidates {
                 if minimal
@@ -432,13 +423,7 @@ impl ExposureModel {
 
         for size in 1..=max_size {
             let mut candidates = Vec::new();
-            collect_combinations(
-                &domain_ids,
-                0,
-                size,
-                &mut Vec::new(),
-                &mut candidates,
-            );
+            collect_combinations(&domain_ids, 0, size, &mut Vec::new(), &mut candidates);
 
             for candidate in candidates {
                 if minimal
@@ -459,9 +444,7 @@ impl ExposureModel {
                     .collect::<Vec<_>>();
                 let result = self.evaluate(&compromised)?;
                 if result.exposes(secret) {
-                    minimal.push(MinimalControlDomainCompromiseSet {
-                        domains: candidate,
-                    });
+                    minimal.push(MinimalControlDomainCompromiseSet { domains: candidate });
                 }
             }
         }
@@ -636,7 +619,10 @@ mod tests {
         let result = model.evaluate(&[V1]).expect("known validator");
 
         assert!(!result.exposes(SECRET));
-        assert_eq!(result.unreconstructed_secrets, [SECRET].into_iter().collect());
+        assert_eq!(
+            result.unreconstructed_secrets,
+            [SECRET].into_iter().collect()
+        );
         assert!(model
             .minimal_validator_compromise_sets(SECRET, 1)
             .expect("bounded search")
@@ -649,9 +635,7 @@ mod tests {
         let result = model.evaluate(&[V1, V2]).expect("known validators");
 
         assert!(!result.direct_plaintext_secrets.contains(&SECRET));
-        assert!(result
-            .share_reconstructed_secrets
-            .contains(&SECRET));
+        assert!(result.share_reconstructed_secrets.contains(&SECRET));
         let cuts = model
             .minimal_validator_compromise_sets(SECRET, 2)
             .expect("bounded search");
@@ -685,9 +669,7 @@ mod tests {
         let host = model.evaluate(&[HOST]).expect("host exists");
         assert!(!host.exposes(SECRET));
 
-        let validators = model
-            .evaluate(&[V1, V2, V3, V4])
-            .expect("validators exist");
+        let validators = model.evaluate(&[V1, V2, V3, V4]).expect("validators exist");
         assert!(!validators.exposes(SECRET));
 
         let enclave = model.evaluate(&[ENCLAVE]).expect("enclave exists");
@@ -710,11 +692,7 @@ mod tests {
     fn duplicate_and_unknown_knowledge_bindings_are_rejected() {
         let duplicate = entry(V1, KnowledgeForm::Plaintext);
         assert_eq!(
-            ExposureModel::new(
-                actors(),
-                vec![secret(None)],
-                [duplicate, duplicate]
-            ),
+            ExposureModel::new(actors(), vec![secret(None)], [duplicate, duplicate]),
             Err(ModelError::DuplicateKnowledgeEntry(duplicate))
         );
 
@@ -827,9 +805,9 @@ mod tests {
             .expect("four control domains fit the bounded search");
         assert_eq!(cuts.len(), 6);
         assert!(cuts.iter().all(|cut| cut.domains.len() == 2));
-        assert!(cuts.iter().any(|cut| {
-            cut.domains == vec![ControlDomainId(1), ControlDomainId(2)]
-        }));
+        assert!(cuts
+            .iter()
+            .any(|cut| { cut.domains == vec![ControlDomainId(1), ControlDomainId(2)] }));
     }
 
     #[test]
@@ -859,10 +837,12 @@ mod tests {
             .minimal_control_domain_compromise_sets(SECRET, 2)
             .expect("three control domains fit the bounded search");
         assert_eq!(cuts.len(), 2);
-        assert!(cuts.iter().any(|cut| cut.domains == vec![ControlDomainId(1)]));
-        assert!(cuts.iter().any(|cut| {
-            cut.domains == vec![ControlDomainId(2), ControlDomainId(3)]
-        }));
+        assert!(cuts
+            .iter()
+            .any(|cut| cut.domains == vec![ControlDomainId(1)]));
+        assert!(cuts
+            .iter()
+            .any(|cut| { cut.domains == vec![ControlDomainId(2), ControlDomainId(3)] }));
     }
 
     #[test]
@@ -899,11 +879,7 @@ mod tests {
                     control_domain(2, "operator-b"),
                     control_domain(3, "operator-c"),
                 ],
-                [
-                    binding(V1, 1),
-                    binding(V2, 2),
-                    binding(V3, 3),
-                ],
+                [binding(V1, 1), binding(V2, 2), binding(V3, 3),],
             ),
             Err(ModelError::UnmappedValidatorControlDomain(V4))
         );
@@ -921,10 +897,8 @@ mod tests {
         );
 
         assert_eq!(
-            base.clone().with_control_domains(
-                vec![control_domain(1, "operator-a")],
-                [binding(V1, 99)],
-            ),
+            base.clone()
+                .with_control_domains(vec![control_domain(1, "operator-a")], [binding(V1, 99)],),
             Err(ModelError::UnknownControlDomain(ControlDomainId(99)))
         );
 
@@ -990,7 +964,9 @@ mod tests {
             .minimal_control_domain_compromise_sets(SECRET, 2)
             .expect("five domains fit the bounded search");
         assert_eq!(cuts.len(), 7);
-        assert!(cuts.iter().any(|cut| cut.domains == vec![ControlDomainId(5)]));
+        assert!(cuts
+            .iter()
+            .any(|cut| cut.domains == vec![ControlDomainId(5)]));
         assert_eq!(cuts.iter().filter(|cut| cut.domains.len() == 2).count(), 6);
     }
 
