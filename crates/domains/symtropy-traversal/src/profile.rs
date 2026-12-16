@@ -5,7 +5,7 @@
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{error::Error, fmt};
-use symtropy_game_state::{input_timeline::RationalTickRate, StableId};
+use symtropy_game_state::{StableId, input_timeline::RationalTickRate};
 
 /// Serialized traversal-profile schema.
 pub const TRAVERSAL_PROFILE_SCHEMA_VERSION: u32 = 1;
@@ -72,7 +72,9 @@ impl TraversalProfile {
     /// Validates this profile before it is used to configure a run.
     pub fn verify(&self) -> Result<(), TraversalProfileError> {
         if self.schema_version != TRAVERSAL_PROFILE_SCHEMA_VERSION {
-            return Err(TraversalProfileError::UnsupportedSchema(self.schema_version));
+            return Err(TraversalProfileError::UnsupportedSchema(
+                self.schema_version,
+            ));
         }
         if self.controller_version == 0 {
             return Err(TraversalProfileError::InvalidField("controller_version"));
@@ -84,11 +86,9 @@ impl TraversalProfile {
         StableId::parse(self.collider_shape_id.clone())
             .map_err(|_| TraversalProfileError::InvalidField("collider_shape_id"))?;
 
-        let canonical_rate = RationalTickRate::new(
-            self.tick_rate.numerator_hz(),
-            self.tick_rate.denominator(),
-        )
-        .map_err(|_| TraversalProfileError::InvalidField("tick_rate"))?;
+        let canonical_rate =
+            RationalTickRate::new(self.tick_rate.numerator_hz(), self.tick_rate.denominator())
+                .map_err(|_| TraversalProfileError::InvalidField("tick_rate"))?;
         if canonical_rate != self.tick_rate {
             return Err(TraversalProfileError::InvalidField("tick_rate"));
         }
@@ -305,7 +305,9 @@ mod tests {
         invalid.jump_takeoff_speed_mps = f64::NAN;
         assert!(matches!(
             invalid.verify(),
-            Err(TraversalProfileError::NonFiniteField("jump_takeoff_speed_mps"))
+            Err(TraversalProfileError::NonFiniteField(
+                "jump_takeoff_speed_mps"
+            ))
         ));
     }
 
