@@ -100,3 +100,23 @@ The evaluator rejects or defers unsupported claims rather than forcing a phase l
 ## 7. Claim language
 
 A candidate superconducting region is not a confirmed discovery. A candidate mechanism is not causal proof. A literature extraction is not a replication. A synthetic fixture is only a software test. Novel-phase claims require expert review, appropriate independent witnesses, and replication or independent numerical verification appropriate to the claim.
+
+
+## 5A. Stacking-yield and device reproducibility covariates
+
+Campos et al., *Opportunities for enhancing rhombohedral stacking in exfoliated multilayer graphene* (Communications Materials, published 14 December 2026; DOI `10.1038/s43246-026-01456-8`) report Raman-mapped ABC coverage ranging from roughly 10–20% to averages around 40%, with local maxima up to 84%, depending on exfoliation and transfer conditions. They also report time-dependent evolution of stacking configurations over months.
+
+For rhombohedral graphene superconductivity studies, record:
+- full-flake Raman/TERS map, spatial resolution, reference spectra and segmentation thresholds;
+- ABC, ABA, short-range ABC and unresolved area fractions with uncertainty;
+- local stacking domain sizes, boundaries and spatial distribution in the active device region;
+- exfoliation/transfer method, substrate, encapsulation, time since exfoliation and time since transfer;
+- repeated stacking maps or stability checks when measurement campaigns span weeks/months.
+
+Use the measured active-region stacking map as a device-level covariate and as a preregistered stratification variable. Do not infer that a larger ABC fraction necessarily increases superconducting (T_c), (J_c), phase stiffness or device yield; the cited study establishes stacking controllability, not superconductivity improvement. Device-level and fabrication-batch holdouts remain mandatory.
+
+## 5B. Dataset identifier reconciliation
+
+The Guo et al. Nature Physics paper's data-availability statement cites Zenodo DOI `10.5281/zenodo.21251475`. Aalto University's research portal lists a dataset with the same title and authors under DOI `10.5281/zenodo.21251474`. These identifiers conflict. This profile quarantines both identifiers pending authoritative Zenodo API/record verification and archive fingerprinting; neither is an approved ingestion source until reconciled.
+
+The Okounkova et al. anomalous-metal/superconductivity paper explicitly links raw data to Zenodo DOI `10.5281/zenodo.21844495`. The Kumar et al. dual-surface-carrier paper links raw data to DOI `10.5281/zenodo.19675446`; the indexed Zenodo record lists 145.4 MB across figure-level ZIP archives. These remain not downloaded or independently revalidated by this profile.
