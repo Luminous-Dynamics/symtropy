@@ -147,10 +147,7 @@ impl BudgetTracker {
             draw_capacity,
         )?;
         let grant_next = checked_add_usage(
-            self.grant
-                .get(&grant.grant_id)
-                .copied()
-                .unwrap_or_default(),
+            self.grant.get(&grant.grant_id).copied().unwrap_or_default(),
             draw_capacity,
         )?;
 
@@ -230,8 +227,7 @@ impl GrantVerifier for StructuralGrantVerifier {
             && grant.generation_id == address.generation_id
             && grant.policy_digest == address.policy_digest
             && grant.process_epoch == address.process_epoch
-            && (grant.first_logical_step..=grant.last_logical_step)
-                .contains(&address.logical_step);
+            && (grant.first_logical_step..=grant.last_logical_step).contains(&address.logical_step);
 
         if !scope_matches {
             return Err(ContractError::GrantScopeMismatch);
@@ -385,8 +381,8 @@ impl EventLedger {
         if draw_capacity == 0 {
             return Err(ContractError::ZeroDrawReservation);
         }
-        let window_tail = u32::try_from(draw_capacity - 1)
-            .map_err(|_| ContractError::DrawWindowOverflow)?;
+        let window_tail =
+            u32::try_from(draw_capacity - 1).map_err(|_| ContractError::DrawWindowOverflow)?;
         address
             .draw_slot
             .checked_add(window_tail)
@@ -849,13 +845,7 @@ mod tests {
             )
             .expect("first reservation");
         assert_eq!(
-            ledger.reserve_event(
-                value,
-                &grant(),
-                1,
-                limits(),
-                &StructuralGrantVerifier
-            ),
+            ledger.reserve_event(value, &grant(), 1, limits(), &StructuralGrantVerifier),
             Err(ContractError::DuplicateEvent)
         );
     }
@@ -866,13 +856,7 @@ mod tests {
         let mut value = address();
         value.draw_slot = u32::MAX;
         assert_eq!(
-            ledger.reserve_event(
-                value,
-                &grant(),
-                2,
-                limits(),
-                &StructuralGrantVerifier
-            ),
+            ledger.reserve_event(value, &grant(), 2, limits(), &StructuralGrantVerifier),
             Err(ContractError::DrawWindowOverflow)
         );
     }
@@ -1008,12 +992,7 @@ mod tests {
             committed_draws: 9,
         };
         assert_eq!(
-            compare_counter_observations(
-                previous,
-                current,
-                1,
-                &DrawMapping::Unqualified
-            ),
+            compare_counter_observations(previous, current, 1, &DrawMapping::Unqualified),
             Err(ContractError::CounterRegression)
         );
     }
@@ -1031,12 +1010,7 @@ mod tests {
             committed_draws: 0,
         };
         assert_eq!(
-            compare_counter_observations(
-                previous,
-                current,
-                0,
-                &DrawMapping::Unqualified
-            ),
+            compare_counter_observations(previous, current, 0, &DrawMapping::Unqualified),
             Err(ContractError::CounterEpochMismatch)
         );
     }
@@ -1053,13 +1027,8 @@ mod tests {
             generated_draws: 14,
             committed_draws: 9,
         };
-        let delta = compare_counter_observations(
-            previous,
-            current,
-            100,
-            &DrawMapping::Unqualified,
-        )
-        .expect("unqualified mapping should not assert token correspondence");
+        let delta = compare_counter_observations(previous, current, 100, &DrawMapping::Unqualified)
+            .expect("unqualified mapping should not assert token correspondence");
         assert_eq!(delta.generated_draws, 4);
         assert_eq!(delta.committed_draws, 1);
         assert!(!delta.token_mapping_qualified);
