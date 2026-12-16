@@ -649,6 +649,10 @@ impl AdmissionGate {
             }
         };
 
+        // Record the observed monotonic clock high-water mark before taking
+        // a mutable borrow of the lease entry. This is updated for every
+        // observed proposal, including denied/unknown proposals, so a later
+        // call cannot move the process clock backwards after an invalid input.
         let Some(cached) = state.leases.get_mut(proposal.lease_id) else {
             return AdmissionResult::new(
                 AdmissionStatus::UnknownReconcile,
