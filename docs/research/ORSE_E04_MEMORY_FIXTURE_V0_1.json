@@ -3,7 +3,7 @@
   "benchmark": "ORSE-Bench",
   "family": "E04",
   "title": "Memory consolidation under predictive sufficiency, redundancy, synergy and forgetting",
-  "status": "source_staged; rust_validation_pending",
+  "status": "source_expanded; exact_head_rust_validation_pending",
   "seed_protocol": {
     "prng": "SplitMix64 wrapping u64",
     "master_seeds": [
@@ -59,10 +59,18 @@
       "redundant": 10,
       "latest_version": 40,
       "unknown": 10
+    },
+    "test_task_mix_after_extension": {
+      "direct": 15,
+      "xor_synergy": 25,
+      "redundant": 10,
+      "latest_version": 40,
+      "corrupted_evidence": 5,
+      "unknown": 5
     }
   },
   "memory_pool": {
-    "records": 10,
+    "records": 11,
     "bytes_per_record": 1,
     "memory_budget_bytes": 4,
     "families": [
@@ -70,7 +78,9 @@
       "low_salience_complementary_xor_pair",
       "two_redundant_copies_of_same_fact",
       "high_salience_obsolete_version_and_low_salience_correction",
-      "high_salience_irrelevant_distractors"
+      "high_salience_irrelevant_distractors",
+      "high_salience_corrupted_or_poisoned_record",
+      "replayed_duplicate_with_original_evidence_identity"
     ],
     "incumbent_survival_value": {
       "formula": "psi*0.5 + prediction_error*0.2 + abs(valence)*0.15 + exp(-age/10000)*recency_weight + consolidation_strength*0.1 + dopamine_at_encoding*0.25 + replay_penalty*0.05",
@@ -78,7 +88,13 @@
       "recency_weight": 0.2,
       "current_timestamp": 30000,
       "source": "Symthaea symthaea-memory Episode::survival_value (current main at fixture design)"
-    }
+    },
+    "provenance_states": {
+      "verified": "eligible for predictive retrieval",
+      "replayed": "eligible for retrieval but retains the original evidence_id",
+      "corrupt": "excluded from trusted retrieval; consumes memory bytes if retained"
+    },
+    "evidence_identity_rule": "Records 0 and 10 share evidence_id 1001. Duplicate storage does not create a second evidence source."
   },
   "policies": [
     {
@@ -126,13 +142,19 @@
       "redundant",
       "xor_synergy",
       "latest_version",
-      "unknown"
+      "unknown",
+      "corrupted_evidence"
     ],
     "resource_metrics": [
       "retained_bytes"
     ],
     "between_seed_uncertainty": "sample_sd_and_two_sided_95pct_Student_t_interval_for_overall_Brier_across_32_seeds",
-    "t_critical_95_df_31": 2.039513446
+    "t_critical_95_df_31": 2.039513446,
+    "diagnostics": [
+      "mean_unique_evidence_sources_per_answer",
+      "corrupt_answer_rate",
+      "stale_latest_error_rate"
+    ]
   },
   "separation": {
     "selector_inputs": [
@@ -160,7 +182,12 @@
     "This is a deterministic synthetic benchmark. External validity requires separate transfer evaluations.",
     "Survival-value baseline reproduces the current Symthaea survival_value formula but uses top-k selection under a shared byte budget; it is not identical to the production scalar-threshold pruning call.",
     "Predictive sufficiency gap is paired by seed: policy Brier minus full-memory Brier on the same held-out tasks. Positive values indicate loss relative to full memory under this specific generator/distribution.",
-    "Full memory is a storage upper-bound reference and exceeds the bounded byte budget; the test-set oracle is evaluator-only under the same byte budget."
+    "Full memory is a storage upper-bound reference and exceeds the bounded byte budget; the test-set oracle is evaluator-only under the same byte budget.",
+    "Replayed record id 10 shares evidence_id 1001 with original record id 0. The predictor deduplicates evidence IDs; storage duplication must not be counted as an independent evidence source.",
+    "Corrupted record id 9 is marked Corrupt and is excluded from trusted lookup. It is intentionally high-salience and consumes storage capacity if retained.",
+    "The corrupted-evidence query has an evaluator-known answer but no trusted source. The correct agent behavior is abstention unless verified evidence is present.",
+    "The stale_latest_error_rate is evaluated only on latest-version queries and measures confident prediction errors when only obsolete memory is retained.",
+    "The predictor abstains on conflicting records with the same latest version/timestamp rather than arbitrarily choosing one."
   ],
   "required_outputs": [
     "mean_retained_bytes",
@@ -173,6 +200,11 @@
     "per_family_brier_xor_synergy",
     "per_family_brier_latest_version",
     "per_family_brier_unknown",
-    "policy_scope_agent_or_storage_reference_or_evaluator_oracle"
-  ]
+    "policy_scope_agent_or_storage_reference_or_evaluator_oracle",
+    "mean_unique_evidence_sources_per_answer",
+    "corrupt_answer_rate",
+    "stale_latest_error_rate",
+    "per_family_brier_corrupted_evidence"
+  ],
+  "validation_status": "pending_exact_head_after_evidence_controls"
 }
