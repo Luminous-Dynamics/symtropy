@@ -476,7 +476,6 @@ impl Model {
 fn build_models(
     history: &[Event],
     training_basis: &[Query],
-    truth: &GroundTruth,
     budget: usize,
 ) -> Vec<(&'static str, Model)> {
     let mut models = vec![
@@ -517,12 +516,6 @@ fn build_models(
         models.push(("evidence_free_summary", Model::None));
     }
 
-    if truth.encoded_bytes() <= budget {
-        models.push(("oracle_state", Model::Oracle(truth.clone())));
-    } else {
-        models.push(("oracle_state", Model::None));
-    }
-
     models
 }
 
@@ -557,7 +550,7 @@ fn evaluate_model(
     for query in queries {
         let prediction = model.predict(*query);
         let reference = full_history.predict(*query);
-        let target = outcome(truth, *query).unwrap_or(false);
+        let target = outcome(truth, *query);
         let target_f = if target { 1.0 } else { 0.0 };
         metrics.brier += (prediction.probability_true - target_f).powi(2);
         let p = prediction.probability_true.clamp(1e-15, 1.0 - 1e-15);
@@ -610,8 +603,8 @@ fn evaluate_model(
         let prediction_a = model.predict(query_a);
         let prediction_b = model.predict(query_b);
         let choose_b = prediction_b.probability_true > prediction_a.probability_true;
-        let actual_a = outcome(truth, query_a).unwrap_or(false);
-        let actual_b = outcome(truth, query_b).unwrap_or(false);
+        let actual_a = outcome(truth, query_a);
+        let actual_b = outcome(truth, query_b);
         let chosen_reward = if choose_b { actual_b } else { actual_a };
         let best_reward = actual_a || actual_b;
         if best_reward && !chosen_reward {
@@ -679,7 +672,12 @@ fn run() {
             let queries = build_test_queries(seed);
             let decisions = build_decision_tasks(seed);
             let full_reference = Model::FullHistory(history.clone());
-            let models = build_models(&history, &training_basis, &truth, budget);
+            let mut models = build_models(&history, &training_basis, budget);
+            if truth.encoded_bytes() <= budget {
+                models.push(("oracle_state", Model::Oracle(truth.clone())));
+            } else {
+                models.push(("oracle_state", Model::None));
+            }
             interference.push(update_interference(&history, &training_basis));
 
             for (name, model) in models {
