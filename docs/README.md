@@ -8,6 +8,8 @@
 - [Mobile component support graph schema](./ops/MOBILE_COMPONENT_SUPPORT_GRAPH_SCHEMA_V0_1.json)
 - [Competitor source snapshot schema](./ops/MOBILE_COMPETITOR_SOURCE_SNAPSHOT_SCHEMA_V0_1.json)
 - [Dated FP5/FP6 EPREL reference snapshots](./ops/MOBILE_EPReL_REFERENCE_SNAPSHOTS_V0_1.json)
+- [Current industry comparator panel](./ops/MOBILE_INDUSTRY_COMPARATOR_PANEL_V0_1.json)
+- [Industry SOTA comparison and scoring boundaries](./ops/MOBILE_INDUSTRY_COMPARATOR_ANALYSIS_V0_1.md)
 - [EPREL source correction and baseline note](./ops/MOBILE_EPReL_SOURCE_CORRECTION_NOTE_V0_1.md)
 - [Mobile lifecycle adversarial fixtures](./ops/MOBILE_LIFECYCLE_ADVERSARIAL_FIXTURES_V0_1.json)
 - [Mobile lifecycle benchmark definitions](./ops/MOBILE_LIFECYCLE_BENCHMARKS_V0_1.csv)
