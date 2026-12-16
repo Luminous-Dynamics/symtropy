@@ -131,9 +131,9 @@ impl EmpiricalTpm {
             // For each node, compute P(node=1 | from_state)
             for (node, cell) in row.iter_mut().enumerate() {
                 let mut on_count = 0u64;
-                for to_idx in 0..num_states {
+                for (to_idx, count) in self.counts[from_idx].iter().enumerate().take(num_states) {
                     if (to_idx >> node) & 1 == 1 {
-                        on_count += self.counts[from_idx][to_idx];
+                        on_count += count;
                     }
                 }
                 *cell = on_count as f64 / self.totals[from_idx] as f64;
