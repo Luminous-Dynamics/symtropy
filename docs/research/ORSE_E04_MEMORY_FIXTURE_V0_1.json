@@ -101,7 +101,13 @@
       "replayed": "eligible for retrieval but retains the original evidence_id",
       "corrupt": "excluded from trusted retrieval; consumes memory bytes if retained"
     },
-    "evidence_identity_rule": "Records 0 and 10 share evidence_id 1001. Duplicate storage does not create a second evidence source."
+    "evidence_identity_rule": "Records 0 and 10 share evidence_id 1001. Duplicate storage does not create a second evidence source.",
+    "provenance_semantics": {
+      "verified": "trusted and retrievable",
+      "replayed": "trusted and retrievable, but evidence_id is inherited from the original record",
+      "corrupt": "untrusted and excluded from retrieval"
+    },
+    "version_resolution": "Use all trusted records at the highest version. If their values conflict, abstain. Evidence IDs are deduplicated; different IDs remain distinct even if the facts are substitutable."
   },
   "policies": [
     {
@@ -205,7 +211,8 @@
     "Retrieval-frequency baseline ranks by replay_count only. Replayed copies do not increase distinct evidence identity even when their storage/replay frequency is high.",
     "The copied survival_value function is pinned to Symthaea episodic_replay.rs blob 4ef37508e2c527bb23658f7bf4cd0478c794f76a and has a closed-form numerical test against the fixture's current formula.",
     "Appropriate abstention is reported separately for query cases with no trusted retained evidence (including unknown and corrupted-only evidence).",
-    "Unnecessary abstention is reported for cases where the retained memory set contains sufficient trusted evidence to answer the query."
+    "Unnecessary abstention is reported for cases where the retained memory set contains sufficient trusted evidence to answer the query.",
+    "Latest-version resolution is over the highest version, not just the greatest timestamp. Same-version conflicting values cause abstention; same-version replay copies are returned as one evidence ID, while separately identified redundant sources remain distinguishable."
   ],
   "required_outputs": [
     "mean_retained_bytes",
