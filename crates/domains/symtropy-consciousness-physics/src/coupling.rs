@@ -436,13 +436,11 @@ impl<const D: usize> ConsciousnessField<D> {
                 |bits| {
                     let prev = f64::from_bits(bits);
                     let next = prev + absorbed_energy;
-                    (prev.is_finite() && prev >= 0.0 && next.is_finite())
-                        .then_some(next.to_bits())
+                    (prev.is_finite() && prev >= 0.0 && next.is_finite()).then_some(next.to_bits())
                 },
             );
             if update.is_err() {
-                self.sanctuary_invalid_seen
-                    .store(true, Ordering::Relaxed);
+                self.sanctuary_invalid_seen.store(true, Ordering::Relaxed);
             }
         }
         dampened
@@ -1162,9 +1160,10 @@ mod tests {
     #[test]
     fn invalid_deferred_sanctuary_accumulator_invalidates_tick_ledger() {
         let mut field = ConsciousnessField::<3>::new();
-        field
-            .sanctuary_absorbed
-            .store(f64::INFINITY.to_bits(), std::sync::atomic::Ordering::Relaxed);
+        field.sanctuary_absorbed.store(
+            f64::INFINITY.to_bits(),
+            std::sync::atomic::Ordering::Relaxed,
+        );
         let report = field.tick_thermodynamics();
         assert!(!report.inputs_valid);
     }
