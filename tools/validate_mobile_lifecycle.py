@@ -22,10 +22,12 @@ def main() -> int:
     repair_schema = load("MOBILE_SERVICEABILITY_ATTEMPT_SCHEMA_V0_1.json")
     support_schema = load("MOBILE_COMPONENT_SUPPORT_GRAPH_SCHEMA_V0_1.json")
     source_snapshot_schema = load("MOBILE_COMPETITOR_SOURCE_SNAPSHOT_SCHEMA_V0_1.json")
+    obligation_matrix_schema = load("MOBILE_REPAIR_OBLIGATION_MATRIX_SCHEMA_V0_1.json")
     for name, schema in [
         ("serviceability", repair_schema),
         ("component-support", support_schema),
         ("competitor-source-snapshot", source_snapshot_schema),
+        ("repair-obligation-matrix", obligation_matrix_schema),
     ]:
         Draft202012Validator.check_schema(schema)
         print(f"PASS schema structure: {name}")
@@ -159,6 +161,15 @@ def main() -> int:
     if current_fp6["source"]["revision_state"] != "corrected" or current_fp6["source"]["last_corrected_date"] != "2026-07-15":
         fail("current FP6 record must preserve the supplier correction date")
     print("PASS dated competitor snapshots and correction lineage")
+
+    obligation_validator = Draft202012Validator(obligation_matrix_schema, format_checker=checker)
+    obligation_fixture = load("MOBILE_REPAIR_OBLIGATION_MATRIX_SYNTHETIC_FIXTURE_V0_1.json")
+    obligation_validator.validate(obligation_fixture)
+    invalid_obligation = json.loads(json.dumps(obligation_fixture))
+    invalid_obligation["required_checks"].remove("firmware_support")
+    if not list(obligation_validator.iter_errors(invalid_obligation)):
+        fail("repair obligation matrix accepted a profile without mandatory firmware support")
+    print("PASS repair obligation matrix schema and negative fixture")
 
     fixture = load("MOBILE_LIFECYCLE_ADVERSARIAL_FIXTURES_V0_1.json")
     cases = fixture.get("cases", [])
