@@ -171,9 +171,7 @@ fn latest_record_summary(key: u8, memories: &[MemoryItem]) -> Option<(bool, Vec<
     let latest: Vec<&MemoryItem> = memories
         .iter()
         .filter(|item| {
-            item.key == key
-                && item.provenance.is_trusted()
-                && item.version == latest_version
+            item.key == key && item.provenance.is_trusted() && item.version == latest_version
         })
         .collect();
 
