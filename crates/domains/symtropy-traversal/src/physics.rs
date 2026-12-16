@@ -21,7 +21,8 @@ pub fn observe_physics(
     profile: &TraversalProfile,
 ) -> Result<TraversalObservation, TraversalPhysicsError> {
     verify_world_and_player(world, player, profile)?;
-    let player_body = find_body(world, player).expect("verified player body exists");
+    let player_body =
+        find_body(world, player).ok_or(TraversalPhysicsError::MissingBody(player))?;
 
     let mut best: Option<(f64, [f64; 3], [f64; 3])> = None;
     for contact in &world.contacts {
@@ -289,7 +290,7 @@ mod tests {
     use crate::{StepPolicy, SubtickInputPolicy, TraversalCommand, TRAVERSAL_PROFILE_SCHEMA_VERSION};
     use nalgebra::SVector;
     use symtropy_game_state::input_timeline::RationalTickRate;
-    use symtropy_math::{Point, Sphere, Transform};
+    use symtropy_math::{HalfSpace, Point, Sphere, Transform};
     use symtropy_physics::{BodyType, ContactManifold};
 
     fn profile() -> TraversalProfile {
@@ -402,6 +403,42 @@ mod tests {
             observe_physics(&world, player, &margin_profile),
             Err(TraversalPhysicsError::UnsupportedCollisionMargin)
         ));
+    }
+
+    #[test]
+    fn contact_normal_is_oriented_when_player_is_body_b() {
+        let (mut world, player, support) = world();
+        world.contacts.push(ContactManifold::single(
+            support,
+            player,
+            SVector::from([0.0, 1.0, 0.0]),
+            SVector::zeros(),
+            0.0,
+        ));
+
+        let observation = observe_physics(&world, player, &profile()).unwrap();
+        assert_eq!(observation.support_normal, Some([0.0, 1.0, 0.0]));
+    }
+
+    #[test]
+    fn actual_physics_step_produces_a_ground_support_observation() {
+        let mut world = PhysicsWorld::<3>::new(SVector::from([0.0, -9.81, 0.0]));
+        world.add_body(RigidBody::static_body(
+            BodyHandle(0),
+            Point::origin(),
+            Box::new(HalfSpace::<3>::ground(1, 0.0)),
+        ));
+        let player = world.add_body(player_body());
+
+        for _ in 0..6 {
+            world.step(1.0 / 120.0);
+        }
+
+        let observation = observe_physics(&world, player, &profile()).unwrap();
+        let normal = observation
+            .support_normal
+            .expect("capsule resting on floor should have a support contact");
+        assert!(normal[1] > 0.99, "support normal = {normal:?}");
     }
 
     #[test]
