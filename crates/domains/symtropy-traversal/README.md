@@ -54,6 +54,11 @@ digest, input-timeline digest, ordered checkpoint snapshot receipts, completion
 tick/status, competitive category and verifier identity. Its canonical SHA-256
 digest identifies the declaration.
 
+The exported `world_snapshot_sha256` helper hashes the existing bitwise
+`WorldSnapshot<3>` using a versioned wire form, canonical body/event ordering,
+and the captured float bit patterns. It does not hash collider geometry or
+world settings; those are bound separately by course/profile/build identity.
+
 The manifest deliberately does **not** assert that the binary actually ran,
 that a human authored the inputs, or that replay reproduction succeeded. Those
 require independent runtime capture, provenance/signature and verifier receipts.
