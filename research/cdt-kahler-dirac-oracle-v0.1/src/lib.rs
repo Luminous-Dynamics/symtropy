@@ -447,22 +447,56 @@ impl OrientedSurface2D {
 
     /// Exact determinant of (m I + K) for a positive integer mass m.
     ///
-    /// K is the real skew-adjoint combinatorial Kähler-Dirac operator.
+    /// Uses the Hodge decomposition of the cochain complex. Nonzero singular
+    /// values of d_0 and d_1 give the two-by-two skew blocks of K; harmonic
+    /// forms contribute one factor of m each. This reduces the determinant
+    /// to the smaller positive-definite matrices m^2 I + B_1 B_1^T and
+    /// m^2 I + B_2^T B_2, avoiding large intermediate minors in a direct
+    /// determinant of the full K matrix.
+    ///
     /// This is an unweighted finite-complex determinant, not a metric DEC,
     /// gauge-covariant, or physical QCD fermion determinant.
     pub fn massive_kahler_dirac_determinant(&self, mass: i64) -> Result<i128, Error> {
         if mass <= 0 {
             return Err(Error::InvalidMass);
         }
-        let mut massive = self.kahler_dirac_operators()?.k;
-        for i in 0..massive.rows {
-            let diagonal = massive
+        let mass_squared = mass.checked_mul(mass).ok_or(Error::IntegerOverflow)?;
+        let betti = self.betti_numbers()?;
+
+        let mut h0 = self.boundary_1.checked_mul(&self.boundary_1.transpose())?;
+        for i in 0..h0.rows {
+            let diagonal = h0
                 .get(i, i)
-                .checked_add(mass)
+                .checked_add(mass_squared)
                 .ok_or(Error::IntegerOverflow)?;
-            massive.set(i, i, diagonal);
+            h0.set(i, i, diagonal);
         }
-        massive.determinant_bareiss_i128()
+
+        let mut h2 = self.boundary_2.transpose().checked_mul(&self.boundary_2)?;
+        for i in 0..h2.rows {
+            let diagonal = h2
+                .get(i, i)
+                .checked_add(mass_squared)
+                .ok_or(Error::IntegerOverflow)?;
+            h2.set(i, i, diagonal);
+        }
+
+        let det0 = h0.determinant_bareiss_i128()?;
+        let det2 = h2.determinant_bareiss_i128()?;
+        let mass_squared = i128::from(mass_squared);
+        let zero_mode_factor_0 = checked_pow_i128(mass_squared, betti.b0)?;
+        let zero_mode_factor_2 = checked_pow_i128(mass_squared, betti.b2)?;
+        if det0 % zero_mode_factor_0 != 0 || det2 % zero_mode_factor_2 != 0 {
+            return Err(Error::RationalOverflow);
+        }
+        let exact_0 = det0 / zero_mode_factor_0;
+        let exact_2 = det2 / zero_mode_factor_2;
+        let harmonic_factor =
+            checked_pow_i128(i128::from(mass), betti.total_zero_modes())?;
+        exact_0
+            .checked_mul(exact_2)
+            .and_then(|value| value.checked_mul(harmonic_factor))
+            .ok_or(Error::IntegerOverflow)
     }
 
     /// Reverse every 2-simplex orientation while retaining the same underlying complex.
@@ -573,6 +607,14 @@ impl Rat {
         let d = self.den.checked_mul(rhs.num).ok_or(Error::RationalOverflow)?;
         Self::new(n, d)
     }
+}
+
+fn checked_pow_i128(base: i128, exponent: usize) -> Result<i128, Error> {
+    let mut result = 1_i128;
+    for _ in 0..exponent {
+        result = result.checked_mul(base).ok_or(Error::IntegerOverflow)?;
+    }
+    Ok(result)
 }
 
 fn gcd_i128(mut a: i128, mut b: i128) -> i128 {
