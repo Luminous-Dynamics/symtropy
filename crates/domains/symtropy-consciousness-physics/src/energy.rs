@@ -171,6 +171,9 @@ impl EnergyBudget {
     /// delta_S = C * ln(T2/T1). It updates thermal telemetry only; it does not
     /// add heat to the separate usable-energy reserve.
     pub fn try_dissipate_heat(&mut self, energy: f64) -> Result<(), EnergyBudgetError> {
+        if self.invalid_input_seen {
+            return Err(EnergyBudgetError::InvalidState);
+        }
         if !energy.is_finite() || energy < 0.0 {
             return Err(EnergyBudgetError::InvalidAmount);
         }
@@ -259,7 +262,8 @@ impl EnergyBudget {
     }
 
     fn validate_reserve_state(&self) -> Result<(), EnergyBudgetError> {
-        if !self.max_energy.is_finite()
+        if self.invalid_input_seen
+            || !self.max_energy.is_finite()
             || self.max_energy < 0.0
             || !self.available.is_finite()
             || self.available < 0.0
@@ -324,8 +328,11 @@ mod tests {
         assert_eq!(budget.consumed_this_tick, 0.0);
         assert_eq!(budget.lifetime_consumed, 0.0);
         assert!(!budget.inputs_valid());
+        assert_eq!(budget.try_consume(1.0).unwrap_err(), EnergyBudgetError::InvalidState);
+        assert_eq!(budget.available, 100.0);
         budget.tick_reset();
         assert!(budget.inputs_valid());
+        assert_eq!(budget.try_consume(1.0).unwrap(), 1.0);
     }
 
     #[test]
