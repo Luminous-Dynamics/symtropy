@@ -1185,16 +1185,9 @@ mod tests {
         v["medium"]["transformation"] =
             json!("brackish-to-freshwater transformation under swapped model roles");
 
-        let producer_delta = v["water_transfer"]["producer_inventory_delta_m3"].clone();
-        v["water_transfer"]["producer_inventory_delta_m3"] =
-            v["water_transfer"]["consumer_inventory_delta_m3"].clone();
-        v["water_transfer"]["consumer_inventory_delta_m3"] = producer_delta;
-
-        let constituent_producer =
-            v["constituent_transfers"][0]["producer_inventory_delta"].clone();
-        v["constituent_transfers"][0]["producer_inventory_delta"] =
-            v["constituent_transfers"][0]["consumer_inventory_delta"].clone();
-        v["constituent_transfers"][0]["consumer_inventory_delta"] = constituent_producer;
+        // Inventory deltas remain negative for the newly named producer and
+        // positive for the newly named consumer. v0.1 has no separate global
+        // face-normal orientation, so this only tests role-label symmetry.
 
         assert_eq!(outcome(&v), Outcome::AssessableSynthetic);
     }
