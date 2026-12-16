@@ -622,6 +622,39 @@ mod tests {
     }
 
     #[test]
+    fn committee_rejects_more_byzantine_members_than_its_fault_budget() {
+        assert_eq!(
+            Committee::new(
+                SHARD,
+                EPOCH,
+                &[
+                    ValidatorId(1),
+                    ValidatorId(2),
+                    ValidatorId(3),
+                    ValidatorId(4)
+                ],
+                &[ValidatorId(3), ValidatorId(4)],
+                1
+            ),
+            Err(ModelError::TooManyByzantine {
+                actual: 2,
+                allowed: 1
+            })
+        );
+    }
+
+    #[test]
+    fn honest_validator_rejects_intent_that_was_not_admitted() {
+        let mut model = model();
+        let proposal = proposal(1);
+
+        assert_eq!(
+            model.cast_vote(ValidatorId(1), &proposal),
+            Err(ModelError::IntentNotAdmitted)
+        );
+    }
+
+    #[test]
     fn proposer_cannot_finalize_with_its_own_vote() {
         let mut model = model();
         let proposal = proposal(1);
