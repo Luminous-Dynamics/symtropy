@@ -100,7 +100,7 @@ impl TransitionEnvelopeV1 {
         }
 
         let message_kind = decoder.read_fixed_bytes::<14>()?;
-        if message_kind != *MESSAGE_KIND {
+        if message_kind.as_slice() != MESSAGE_KIND {
             return Err(EnvelopeError::WrongMessageKind);
         }
 
@@ -433,8 +433,8 @@ mod tests {
         );
 
         let mut bytes = fixture().encode_canonical().expect("valid fixture");
-        // tick_start=10 is encoded at offset 69; tick_end=12 is next.
-        bytes[70] = 9;
+        // tick_start=10 is at offset 71; tick_end=12 is at offset 72.
+        bytes[72] = 9;
         assert_eq!(
             TransitionEnvelopeV1::decode_canonical(&bytes),
             Err(EnvelopeError::InvalidTickRange { start: 10, end: 9 })
@@ -448,6 +448,29 @@ mod tests {
         assert_eq!(&bytes[3..17], MESSAGE_KIND);
         assert_eq!(bytes[17], 0x58);
         assert_eq!(bytes[18], 0x20);
+    }
+
+    #[test]
+    fn decoder_rejects_tag_and_float_major_types() {
+        let mut tagged = fixture().encode_canonical().expect("valid fixture");
+        tagged[0] = 0xc0;
+        assert_eq!(
+            TransitionEnvelopeV1::decode_canonical(&tagged),
+            Err(EnvelopeError::InvalidMajorType {
+                expected: 4,
+                actual: 6
+            })
+        );
+
+        let mut float = fixture().encode_canonical().expect("valid fixture");
+        float[0] = 0xf9;
+        assert_eq!(
+            TransitionEnvelopeV1::decode_canonical(&float),
+            Err(EnvelopeError::InvalidMajorType {
+                expected: 4,
+                actual: 7
+            })
+        );
     }
 
     #[test]
