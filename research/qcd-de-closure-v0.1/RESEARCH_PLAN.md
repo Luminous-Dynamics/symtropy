@@ -74,8 +74,10 @@ Explicitly track both rho_FLRW and rho_Minkowski, their counterterms and their r
 
 ### Gate E — topological-sector response on Symtropy complexes
 
+A first topological control is now implemented in this branch: a smooth unit-flux U(1) bundle on a closed triangulated 2-torus, with Chern number computed as the sum of principal plaquette phases divided by 2 pi. It passes charge quantization, local gauge invariance, orientation-reversal and trivial-sector tests. This is a geometric-free topological control, not yet a sampled topological susceptibility.
+
 Start with the exact 2D U(1) CDT oracle as a toy laboratory:
-- define an unambiguous integer topological charge for closed oriented 2D configurations;
+- extend the implemented integer first-Chern-number oracle from fixed flux fixtures to an ensemble of closed oriented 2D gauge configurations;
 - compute charge-sector weights and susceptibility with exact finite-volume normalisation;
 - compare fixed and fluctuating causal profiles;
 - test sensitivity to coordination histogram, adjacency and spectral geometry;
