@@ -252,8 +252,16 @@ impl AuthorityBroker {
 
         let principal_key = scope.principal_key(self.authority_epoch);
         let generation_key = scope.generation_key(self.authority_epoch);
-        let principal = self.principal_usage.get(&principal_key).copied().unwrap_or_default();
-        let generation = self.generation_usage.get(&generation_key).copied().unwrap_or_default();
+        let principal = self
+            .principal_usage
+            .get(&principal_key)
+            .copied()
+            .unwrap_or_default();
+        let generation = self
+            .generation_usage
+            .get(&generation_key)
+            .copied()
+            .unwrap_or_default();
 
         let next_principal = add_usage(principal, reserved_events, reserved_draws)?;
         let next_generation = add_usage(generation, reserved_events, reserved_draws)?;
@@ -267,10 +275,13 @@ impl AuthorityBroker {
         }
 
         let lease_id = self.next_lease_id;
-        let next_lease_id = lease_id.checked_add(1).ok_or(ContractError::CounterOverflow)?;
+        let next_lease_id = lease_id
+            .checked_add(1)
+            .ok_or(ContractError::CounterOverflow)?;
 
         self.principal_usage.insert(principal_key, next_principal);
-        self.generation_usage.insert(generation_key, next_generation);
+        self.generation_usage
+            .insert(generation_key, next_generation);
         self.next_lease_id = next_lease_id;
 
         Ok(SamplerPermit {
@@ -283,14 +294,16 @@ impl AuthorityBroker {
     }
 }
 
-fn add_usage(
-    current: Usage,
-    events: u64,
-    draws: u64,
-) -> Result<Usage, ContractError> {
+fn add_usage(current: Usage, events: u64, draws: u64) -> Result<Usage, ContractError> {
     Ok(Usage {
-        events: current.events.checked_add(events).ok_or(ContractError::CounterOverflow)?,
-        draws: current.draws.checked_add(draws).ok_or(ContractError::CounterOverflow)?,
+        events: current
+            .events
+            .checked_add(events)
+            .ok_or(ContractError::CounterOverflow)?,
+        draws: current
+            .draws
+            .checked_add(draws)
+            .ok_or(ContractError::CounterOverflow)?,
     })
 }
 
@@ -358,7 +371,9 @@ impl SamplerPermit {
 
         self.remaining_draws -= 1;
         event.draw_consumed = true;
-        source.draw(&event.address).map_err(|_| ContractError::DrawSourceFailure)
+        source
+            .draw(&event.address)
+            .map_err(|_| ContractError::DrawSourceFailure)
     }
 }
 
@@ -493,7 +508,8 @@ impl EventLedger {
 
         self.outputs.insert(address.clone(), output_id.clone());
         self.output_owners.insert(output_id, address.clone());
-        self.states.insert(address.clone(), LifecycleState::Committed);
+        self.states
+            .insert(address.clone(), LifecycleState::Committed);
         Ok(())
     }
 
@@ -595,10 +611,16 @@ impl AlgorithmProfile {
     pub fn validate(self) -> Result<(), ContractError> {
         let valid = matches!(
             (self.algorithm, self.claim),
-            (SamplingAlgorithm::StandardRejection, DistributionClaim::ExactTargetMarginal)
-                | (SamplingAlgorithm::Greedy, DistributionClaim::GreedyEquivalent)
-                | (SamplingAlgorithm::FlyRelaxed, DistributionClaim::Approximate)
-                | (SamplingAlgorithm::FlyRelaxed, DistributionClaim::NoClaim)
+            (
+                SamplingAlgorithm::StandardRejection,
+                DistributionClaim::ExactTargetMarginal
+            ) | (
+                SamplingAlgorithm::Greedy,
+                DistributionClaim::GreedyEquivalent
+            ) | (
+                SamplingAlgorithm::FlyRelaxed,
+                DistributionClaim::Approximate
+            ) | (SamplingAlgorithm::FlyRelaxed, DistributionClaim::NoClaim)
                 | (SamplingAlgorithm::Unknown, DistributionClaim::NoClaim)
         );
         if valid {
@@ -668,11 +690,7 @@ mod tests {
         )
     }
 
-    fn address(
-        scope: EventScope,
-        step: u64,
-        slot: u32,
-    ) -> EventAddress {
+    fn address(scope: EventScope, step: u64, slot: u32) -> EventAddress {
         EventAddress::new(
             scope,
             step,
@@ -776,8 +794,16 @@ mod tests {
     #[test]
     fn principal_event_budget_survives_request_generation_and_policy_rotation() {
         let mut broker = AuthorityBroker::new(policy(), 3);
-        assert!(broker.authorize(scope("t", "p", "r1", "g1", 1), 2, 4).is_ok());
-        assert!(broker.authorize(scope("t", "p", "r2", "g2", 2), 2, 4).is_ok());
+        assert!(
+            broker
+                .authorize(scope("t", "p", "r1", "g1", 1), 2, 4)
+                .is_ok()
+        );
+        assert!(
+            broker
+                .authorize(scope("t", "p", "r2", "g2", 2), 2, 4)
+                .is_ok()
+        );
         assert_eq!(
             broker.authorize(scope("t", "p", "r3", "g3", 3), 2, 1).err(),
             Some(ContractError::QuotaExceeded)
@@ -826,7 +852,10 @@ mod tests {
         let s = scope("t", "p", "r", "g", 1);
         let mut permit = broker.authorize(s.clone(), 2, 2).expect("grant");
         let wrong = address(scope("t", "p", "other", "g", 1), 0, 0);
-        assert_eq!(permit.reserve_event(wrong).err(), Some(ContractError::ScopeMismatch));
+        assert_eq!(
+            permit.reserve_event(wrong).err(),
+            Some(ContractError::ScopeMismatch)
+        );
 
         let event = address(s, 0, 0);
         assert!(permit.reserve_event(event.clone()).is_ok());
@@ -842,7 +871,10 @@ mod tests {
         let s = scope("t", "p", "r", "g", 1);
         let mut permit = broker.authorize(s.clone(), 1, 1).expect("grant");
         let mut event = permit.reserve_event(address(s, 0, 0)).expect("event");
-        let mut source = FixedSource { next: 0, fail: true };
+        let mut source = FixedSource {
+            next: 0,
+            fail: true,
+        };
 
         assert_eq!(
             permit.draw(&mut event, &mut source).err(),
@@ -863,7 +895,10 @@ mod tests {
         let mut permit = broker.authorize(s.clone(), 2, 1).expect("grant");
         let mut first = permit.reserve_event(address(s.clone(), 0, 0)).expect("first");
         let mut second = permit.reserve_event(address(s, 0, 1)).expect("second");
-        let mut source = FixedSource { next: 0, fail: false };
+        let mut source = FixedSource {
+            next: 0,
+            fail: false,
+        };
 
         permit.draw(&mut first, &mut source).expect("first draw");
         assert_eq!(
@@ -894,26 +929,36 @@ mod tests {
     #[test]
     fn counter_monitor_allows_generated_and_committed_counts_to_differ() {
         let mut monitor = DrawCounterMonitor::default();
-        assert!(monitor.observe(CounterSnapshot {
-            process_epoch: 7,
-            generated_draws: 5,
-            committed_draws: 2,
-        }).is_ok());
-        assert!(monitor.observe(CounterSnapshot {
-            process_epoch: 7,
-            generated_draws: 8,
-            committed_draws: 3,
-        }).is_ok());
+        assert!(
+            monitor
+                .observe(CounterSnapshot {
+                    process_epoch: 7,
+                    generated_draws: 5,
+                    committed_draws: 2,
+                })
+                .is_ok()
+        );
+        assert!(
+            monitor
+                .observe(CounterSnapshot {
+                    process_epoch: 7,
+                    generated_draws: 8,
+                    committed_draws: 3,
+                })
+                .is_ok()
+        );
     }
 
     #[test]
     fn counter_monitor_rejects_regression_and_epoch_change() {
         let mut monitor = DrawCounterMonitor::default();
-        monitor.observe(CounterSnapshot {
-            process_epoch: 7,
-            generated_draws: 5,
-            committed_draws: 2,
-        }).expect("first observation");
+        monitor
+            .observe(CounterSnapshot {
+                process_epoch: 7,
+                generated_draws: 5,
+                committed_draws: 2,
+            })
+            .expect("first observation");
 
         assert_eq!(
             monitor.observe(CounterSnapshot {
@@ -953,7 +998,10 @@ mod tests {
         ledger.reserve(event.clone()).expect("reserve");
         assert_eq!(ledger.verify(&event), Err(ContractError::InvalidTransition));
         ledger.mark_derived(&event).expect("derive");
-        assert_eq!(ledger.commit(&event, id("out-1")), Err(ContractError::InvalidTransition));
+        assert_eq!(
+            ledger.commit(&event, id("out-1")),
+            Err(ContractError::InvalidTransition)
+        );
     }
 
     #[test]
@@ -973,7 +1021,10 @@ mod tests {
         ledger.mark_derived(&event).expect("derive");
         ledger.propose(&event).expect("propose");
         ledger.reject(&event).expect("reject");
-        assert_eq!(ledger.commit(&event, id("out-1")), Err(ContractError::InvalidTransition));
+        assert_eq!(
+            ledger.commit(&event, id("out-1")),
+            Err(ContractError::InvalidTransition)
+        );
     }
 
     #[test]
@@ -984,7 +1035,9 @@ mod tests {
         let mut ledger = EventLedger::default();
         lifecycle(&mut ledger, &first);
         lifecycle(&mut ledger, &second);
-        ledger.commit(&first, id("same-output")).expect("first commit");
+        ledger
+            .commit(&first, id("same-output"))
+            .expect("first commit");
         assert_eq!(
             ledger.commit(&second, id("same-output")),
             Err(ContractError::DuplicateOutputCommitment)
@@ -1001,11 +1054,25 @@ mod tests {
         let mut gate = OutputReleaseGate::default();
         let payload = b"verified token";
         assert_eq!(
-            gate.release(&ledger, &event, &id("out-1"), payload, b"wrong", &EchoVerifier),
+            gate.release(
+                &ledger,
+                &event,
+                &id("out-1"),
+                payload,
+                b"wrong",
+                &EchoVerifier
+            ),
             Err(ContractError::ReceiptVerificationFailed)
         );
         assert_eq!(
-            gate.release(&ledger, &event, &id("out-1"), payload, payload, &EchoVerifier),
+            gate.release(
+                &ledger,
+                &event,
+                &id("out-1"),
+                payload,
+                payload,
+                &EchoVerifier
+            ),
             Ok(payload.as_slice())
         );
     }
@@ -1019,10 +1086,24 @@ mod tests {
 
         let mut gate = OutputReleaseGate::default();
         let payload = b"x";
-        gate.release(&ledger, &event, &id("out-1"), payload, payload, &EchoVerifier)
-            .expect("first release");
+        gate.release(
+            &ledger,
+            &event,
+            &id("out-1"),
+            payload,
+            payload,
+            &EchoVerifier,
+        )
+        .expect("first release");
         assert_eq!(
-            gate.release(&ledger, &event, &id("out-1"), payload, payload, &EchoVerifier),
+            gate.release(
+                &ledger,
+                &event,
+                &id("out-1"),
+                payload,
+                payload,
+                &EchoVerifier
+            ),
             Err(ContractError::OutputAlreadyReleased)
         );
     }
@@ -1035,7 +1116,14 @@ mod tests {
         let mut gate = OutputReleaseGate::default();
         let payload = b"x";
         assert_eq!(
-            gate.release(&ledger, &event, &id("out-1"), payload, payload, &EchoVerifier),
+            gate.release(
+                &ledger,
+                &event,
+                &id("out-1"),
+                payload,
+                payload,
+                &EchoVerifier
+            ),
             Err(ContractError::OutputNotCommitted)
         );
     }
@@ -1046,13 +1134,18 @@ mod tests {
             AlgorithmProfile {
                 algorithm: SamplingAlgorithm::FlyRelaxed,
                 claim: DistributionClaim::ExactTargetMarginal,
-            }.validate(),
+            }
+            .validate(),
             Err(ContractError::InvalidAssuranceClaim)
         );
-        assert!(AlgorithmProfile {
-            algorithm: SamplingAlgorithm::FlyRelaxed,
-            claim: DistributionClaim::Approximate,
-        }.validate().is_ok());
+        assert!(
+            AlgorithmProfile {
+                algorithm: SamplingAlgorithm::FlyRelaxed,
+                claim: DistributionClaim::Approximate,
+            }
+            .validate()
+            .is_ok()
+        );
     }
 
     #[test]
@@ -1061,20 +1154,29 @@ mod tests {
             AlgorithmProfile {
                 algorithm: SamplingAlgorithm::Unknown,
                 claim: DistributionClaim::ExactTargetMarginal,
-            }.validate(),
+            }
+            .validate(),
             Err(ContractError::InvalidAssuranceClaim)
         );
-        assert!(AlgorithmProfile {
-            algorithm: SamplingAlgorithm::Unknown,
-            claim: DistributionClaim::NoClaim,
-        }.validate().is_ok());
+        assert!(
+            AlgorithmProfile {
+                algorithm: SamplingAlgorithm::Unknown,
+                claim: DistributionClaim::NoClaim,
+            }
+            .validate()
+            .is_ok()
+        );
     }
 
     #[test]
     fn standard_rejection_profile_can_declare_target_marginal() {
-        assert!(AlgorithmProfile {
-            algorithm: SamplingAlgorithm::StandardRejection,
-            claim: DistributionClaim::ExactTargetMarginal,
-        }.validate().is_ok());
+        assert!(
+            AlgorithmProfile {
+                algorithm: SamplingAlgorithm::StandardRejection,
+                claim: DistributionClaim::ExactTargetMarginal,
+            }
+            .validate()
+            .is_ok()
+        );
     }
 }
