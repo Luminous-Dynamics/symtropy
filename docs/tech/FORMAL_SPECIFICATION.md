@@ -1,8 +1,8 @@
-# Consciousness as a Physical Force: Formal Mathematical Specification
+# State-Coupled Consciousness-Physics Model: Formal Specification
 
 ## Abstract
 
-We present a formal specification of the consciousness-physics coupling model implemented in the Symtropy engine. The model treats consciousness (Φ) as a thermodynamic quantity that modulates rigid body dynamics through five coupling channels. Under strict energy conservation with a Landauer-bounded floor, the model predicts that cooperative behavior is a thermodynamic necessity, not a design choice.
+This document specifies a configurable simulation model in which an integrated-information variable (Φ), harmony activations, energy reserves, and prediction-error state modulate rigid-body dynamics through five coupling channels. The equations define model behavior; they do not establish Φ as a physical force, a thermodynamic state variable, or a measure of subjective experience. Likewise, the present energy-reserve and ledger implementation is model-level bookkeeping, not a complete first-law system-boundary audit or empirical validation of thermodynamic closure. Claims about cooperation, governance, or energy efficiency are hypotheses about this parameterized model and require independently specified experiments and comparison baselines.
 
 ## 1. Definitions
 
@@ -60,7 +60,7 @@ where `c_move = 0.005 J/unit` and `κ_sprint ∈ {1.0, 2.5}`.
 ```
 dE_maint/dt = -c_maint × (1 + 0.5 × Φ_i)
 ```
-where `c_maint = 0.08 J/tick`. Higher consciousness costs more (thermodynamic necessity: maintaining integration requires entropy reduction).
+where `c_maint = 0.08 J/tick`. Higher model Φ incurs a larger configured maintenance cost. This is a simulation rule, not a derived thermodynamic necessity or evidence that Φ is a physical state variable.
 
 **Collision drain:**
 ```
@@ -137,7 +137,7 @@ dE_reson/dt = c_reson × max(R_ij - 0.5, 0) × 2     if R_ij > 0.5
 ```
 where `c_reson = 0.15 J/tick`.
 
-**Key property:** `c_reson > c_maint` when resonance is high, so cooperation is thermodynamically sustainable.
+**Model property:** under the current configured rates, a sufficiently strong resonance transfer can exceed the configured maintenance cost. This is a parameter relationship in the simulation, not a general thermodynamic result or proof that cooperation is physically necessary.
 
 ## 4. Collapse and Recovery
 
@@ -156,47 +156,69 @@ Recovery requires another conscious agent `j` with:
 
 On recovery: `E_i = 0.1 × E_max` (enough to regain consciousness, not full charge).
 
-## 5. Thermodynamic Closure
+## 5. Model Energy Accounting and Thermodynamic References
 
-### 5.1 Conservation Law
-Total energy is tracked by the `ThermodynamicLedger`:
-```
-E_total = Σ_i E_i + E_dissipated + E_wells_remaining
-```
+### 5.1 Scope of the current ledger
 
-Conservation error:
-```
-ε = |E_in - E_out| / E_in
-```
+The current `ThermodynamicLedger` records selected model channels:
 
-Must remain < 1% for a valid simulation.
+- `energy_in` accumulates action costs recorded by the coupling layer.
+- `energy_out` accumulates signed dissipation/transfer values. Some regeneration paths record negative values to represent modelled inflows.
+- `phi_energy_integral` accumulates action cost weighted by the current model Φ value.
+- `phi_change_total` accumulates absolute model Φ change.
 
-### 5.2 Joules-per-Phi (Novel Metric)
+The legacy report's `conservation_error` field is retained for API compatibility, but now reports a normalized mismatch between these selected channels:
 
 ```
-J/Φ = (Σ_i E_consumed_i × Φ_i) / (Σ_i |ΔΦ_i|)
+channel_imbalance = |energy_in - energy_out| / max(|energy_in|, |energy_out|)
 ```
 
-This measures the energy cost of consciousness. No prior publication of this metric exists.
+It is zero when both recorded channels are zero. It is not a physical conservation error, because the channels do not represent all stored-energy changes, work, heat, and boundary transfers. A value below a chosen tolerance is therefore not evidence of first-law closure.
 
-### 5.3 Landauer Bound
+A valid physical energy audit must define one system boundary and account for the change in stored energy and every relevant energy transfer over the same interval. The new `first_law` module provides arithmetic for an explicitly supplied boundary:
 
-Minimum energy per bit of information processing:
 ```
-E_min = k_B × T × ln(2) = 2.87 × 10⁻²¹ J/bit    (at T = 310K)
+ΔE_stored = W_in - W_out + Q_in - Q_out
 ```
 
-Per Landauer (1961). All energy consumption in the model exceeds this floor.
+The caller must still establish that the boundary and terms are complete, dimensionally consistent, and physically appropriate. Conservation is necessary but not sufficient for model validity.
 
-## 6. Testable Predictions
+### 5.2 Energy-weighted model-Φ diagnostic
 
-1. **Cooperation emergence**: Under strict energy conservation, agents must cluster and harmonize to survive. Isolated agents collapse within ~4 minutes.
+The current diagnostic is:
 
-2. **Governance emergence**: As population grows, collective decision-making (governance) becomes thermodynamically necessary to coordinate energy well access.
+```
+model_energy_per_phi_change =
+    Σ_i (recorded_action_cost_i × model_phi_i) / Σ_i |Δmodel_phi_i|
+```
 
-3. **Spatial integration**: The living dungeon topology (wall opening/closing based on collective Φ) should correlate with agent clustering — high integration = connected spaces.
+The API retains the legacy name `joules_per_phi`. It is a path- and parameter-dependent model diagnostic with units of joules per unit of the configured Φ scale. It does not establish a causal energy cost of consciousness, a universal substrate constant, or a physical metabolic quantity. Its value depends on the chosen normalization, model trajectory, sampling interval, and recording policy.
 
-4. **Joules-per-Phi stability**: The J/Φ metric should converge to a stable value characteristic of the substrate, analogous to metabolic rate in biological systems.
+### 5.3 Landauer bit-erasure reference
+
+For logically irreversible erasure of (b) bits at temperature (T), the Landauer reference is:
+
+```
+E_min = k_B × T × ln(2) × b
+```
+
+Using the exact SI Boltzmann constant, the one-bit reference at 310 K is approximately (2.96668 × 10^{-21}) J; at 300 K it is approximately (2.87098 × 10^{-21}) J.
+
+This reference applies to logically irreversible bit erasure under the assumptions of Landauer's principle. It is not a universal minimum energy for arbitrary computation, movement, collision, maintenance, or every modelled energy expenditure. The compatibility helper uses a fixed 310 K bit-erasure reference; the temperature-aware helper requires an explicit positive temperature. Neither helper establishes that arbitrary model operations erase a declared number of bits.
+
+## 6. Model Hypotheses and Evaluation Requirements
+
+The following are hypotheses about particular parameterized simulation configurations, not established physical predictions:
+
+1. **Cooperation emergence**: Under specified scarcity, movement-cost, regeneration, and interaction rules, cooperative agent configurations may persist longer than isolated configurations. The reported survival times must be remeasured with frozen seeds, parameter sensitivity analysis, and independent baseline policies.
+
+2. **Governance emergence**: As population and resource contention increase, governance mechanisms may improve allocation outcomes under some model assumptions. This requires matched non-governance, centralized, decentralized, and simple heuristic baselines; it is not a thermodynamic necessity.
+
+3. **Spatial integration**: Collective model Φ may correlate with procedural topology under the configured generation rules. Correlation is not evidence that integrated information physically causes spatial connectivity.
+
+4. **Energy-weighted Φ-change stability**: The model diagnostic may converge under selected parameterizations. Convergence alone does not establish a substrate characteristic, a biological metabolic analogue, or a physical constant.
+
+Any reported result should include the exact code revision, configuration, seed set, sample count, baseline, metric definition, uncertainty interval, and failure cases. Physical claims require independent measurements and an explicit validation domain.
 
 ## References
 
