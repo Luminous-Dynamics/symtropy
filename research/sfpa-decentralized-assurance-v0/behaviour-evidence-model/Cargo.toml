@@ -1,0 +1,16 @@
+[package]
+name = "symtropy-fas-behaviour-evidence-model"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT OR Apache-2.0"
+description = "Calibration metrics and non-authoritative escalation policy oracle for FAS behavioural evidence"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+
+[dev-dependencies]
+
+[workspace]

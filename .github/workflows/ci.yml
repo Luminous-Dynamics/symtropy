@@ -86,3 +86,112 @@ jobs:
 
     - name: Verify Workspace Build
       run: cargo check --workspace --all-targets
+
+  sfpa-research-models:
+    name: SFPA Standalone Research Models
+    runs-on: ubuntu-latest
+    if: ${{ !startsWith(github.head_ref, 'ci/living-world-') }}
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Rust
+      uses: dtolnay/rust-toolchain@stable
+      with:
+        toolchain: 1.96.0
+        components: clippy, rustfmt
+
+    - name: Check and test isolated SFPA models
+      shell: bash
+      run: |
+        set -euo pipefail
+        crates=(
+          research/sfpa-decentralized-assurance-v0/committee-model
+          research/sfpa-decentralized-assurance-v0/visibility-model
+          research/sfpa-decentralized-assurance-v0/control-domain-model
+          research/sfpa-decentralized-assurance-v0/confidentiality-model
+          research/sfpa-decentralized-assurance-v0/transition-model
+          research/sfpa-decentralized-assurance-v0/certificate-envelope-model
+          research/sfpa-decentralized-assurance-v0/query-leakage-model
+          research/sfpa-decentralized-assurance-v0/behaviour-evidence-model
+          research/sfpa-decentralized-assurance-v0/crypto-profile
+          research/sfpa-decentralized-assurance-v0/independent-verifier
+        )
+
+        format_failed=0
+        for crate in "${crates[@]}"; do
+          echo "::group::format ${crate}"
+          if ! cargo fmt --manifest-path "${crate}/Cargo.toml" -- --check; then
+            format_failed=1
+          fi
+          echo "::endgroup::"
+        done
+
+        if [[ "$format_failed" -ne 0 ]]; then
+          echo "One or more standalone models need rustfmt; lint/test stages remain unrun."
+          exit 1
+        fi
+
+        crypto_dir="research/sfpa-decentralized-assurance-v0/crypto-profile"
+        crypto_manifest="${crypto_dir}/Cargo.toml"
+        cargo generate-lockfile --manifest-path "$crypto_manifest"
+        cargo fetch --locked --manifest-path "$crypto_manifest"
+
+        curve_versions="$(cargo tree --locked --manifest-path "$crypto_manifest" --prefix none | awk '$1 == "curve25519-dalek" { print $2 }' | sort -u)"
+        if [[ "$curve_versions" != "v5.1.0" ]]; then
+          echo "Expected only curve25519-dalek v5.1.0, resolved: $curve_versions"
+          exit 1
+        fi
+
+        sha_versions="$(cargo tree --locked --manifest-path "$crypto_manifest" --prefix none | awk '$1 == "sha2" { print $2 }' | sort -u)"
+        if [[ "$sha_versions" != "v0.11.3" ]]; then
+          echo "Expected only sha2 v0.11.3, resolved: $sha_versions"
+          exit 1
+        fi
+
+        ed_versions="$(cargo tree --locked --manifest-path "$crypto_manifest" --prefix none | awk '$1 == "ed25519-dalek" { print $2 }' | sort -u)"
+        if [[ "$ed_versions" != "v3.0.0" ]]; then
+          echo "Expected only ed25519-dalek v3.0.0, resolved: $ed_versions"
+          exit 1
+        fi
+
+        cargo tree --locked --manifest-path "$crypto_manifest" -i curve25519-dalek
+        cargo tree --locked --manifest-path "$crypto_manifest" -d
+        cargo install cargo-audit --version 0.23.0 --locked
+        cargo audit --file "${crypto_dir}/Cargo.lock"
+
+        independent_dir="research/sfpa-decentralized-assurance-v0/independent-verifier"
+        independent_manifest="${independent_dir}/Cargo.toml"
+        cargo generate-lockfile --manifest-path "$independent_manifest"
+        cargo fetch --locked --manifest-path "$independent_manifest"
+
+        ring_versions="$(cargo tree --locked --manifest-path "$independent_manifest" --prefix none | awk '$1 == "ring" { print $2 }' | sort -u)"
+        if [[ "$ring_versions" != "v0.17.14" ]]; then
+          echo "Expected ring v0.17.14, resolved: $ring_versions"
+          exit 1
+        fi
+        cargo tree --locked --manifest-path "$independent_manifest" -i ring
+        cargo tree --locked --manifest-path "$independent_manifest" -d
+        cargo audit --file "${independent_dir}/Cargo.lock"
+
+        for crate in "${crates[@]}"; do
+          echo "::group::clippy and tests ${crate}"
+          cargo clippy --offline --manifest-path "${crate}/Cargo.toml" --all-targets -- -D warnings
+          cargo test --offline --manifest-path "${crate}/Cargo.toml"
+          echo "::endgroup::"
+        done
+    - name: Publish generated cryptographic lockfile for review
+      if: always() && hashFiles('research/sfpa-decentralized-assurance-v0/crypto-profile/Cargo.lock') != ''
+      uses: actions/upload-artifact@v4
+      with:
+        name: fas-crypto-profile-cargo-lock
+        path: research/sfpa-decentralized-assurance-v0/crypto-profile/Cargo.lock
+        if-no-files-found: error
+        retention-days: 14
+    - name: Publish generated independent-verifier lockfile for review
+      if: always() && hashFiles('research/sfpa-decentralized-assurance-v0/independent-verifier/Cargo.lock') != ''
+      uses: actions/upload-artifact@v4
+      with:
+        name: fas-independent-verifier-cargo-lock
+        path: research/sfpa-decentralized-assurance-v0/independent-verifier/Cargo.lock
+        if-no-files-found: error
+        retention-days: 14

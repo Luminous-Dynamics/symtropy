@@ -1,0 +1,16 @@
+[package]
+name = "symtropy-fas-transition-model"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT OR Apache-2.0"
+description = "Frozen integer-only hidden-state transition oracle for FAS confidentiality profiles"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+
+[dev-dependencies]
+
+[workspace]
