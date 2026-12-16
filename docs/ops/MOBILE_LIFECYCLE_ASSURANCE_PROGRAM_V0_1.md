@@ -124,7 +124,7 @@ Require exact sample/SKU, lot, firmware, method, calibration, raw-evidence refer
 
 These are research hypotheses, not achieved specifications or universal statutory thresholds.
 
-- Battery endurance: 1,500 cycles to at least 80% rated capacity; 1,800-cycle stretch under a named matched method. This is deliberately above the Fairphone FP5 EPREL reference of 1,300 cycles; it remains a hypothesis until the exact test method and physical samples are matched.
+- Battery endurance: 1,800 cycles to at least 80% rated capacity; 2,000-cycle stretch under a named matched method. This is deliberately above the OnePlus Nord 6 EPREL reference of 1,600 cycles and Fairphone FP5's 1,300 cycles; it remains a hypothesis until exact method and physical samples are matched.
 - Repeated drops: 300 minimum; 360 stretch under the exact applicable method.
 - Ingress: IP68 only if the selected enclosure and post-service procedure are independently qualified.
 - Repairability: target EU class A (index ≥ 4.00) under the applicable method, with ≥ 4.50 stretch; separately report owner/independent/authorized repair access.
