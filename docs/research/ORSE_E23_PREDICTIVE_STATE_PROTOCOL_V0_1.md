@@ -1,6 +1,6 @@
 # ORSE E23 — Decision-sufficient predictive-state compilation v0.1
 
-**Status:** v0.1 Rust evaluator and frozen synthetic fixture validated at exact head; external transfer and production integration pending.  
+**Status:** v0.1 Rust evaluator and frozen synthetic fixture validated at exact head; broader workspace CI and external transfer reported separately; production integration pending.  
 **Tracking:** [Symtropy #8078](https://github.com/Luminous-Dynamics/symtropy/issues/8078).  
 **Production ownership:** Symthaea owns any live predictive-state compiler; Symtropy owns the evaluator, frozen worlds, independent oracle and receipts.  
 **Related:** ORSE E04 [PR #8061](https://github.com/Luminous-Dynamics/symtropy/pull/8061), Symthaea production adapter [PR #14450](https://github.com/Luminous-Dynamics/symthaea/pull/14450), Mycelix evidence lineage [#6917](https://github.com/Luminous-Dynamics/mycelix/issues/6917).
@@ -218,9 +218,9 @@ The full-history replay reference reconstructs state using the same explicitly d
 
 ## 12. Exact-head v0.1 validation and result (2026-12-16)
 
-Dedicated workflow [49720720776](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49720720776) passed Rust 1.96.0 formatting, 16 unit tests, release execution, result digest and artifact upload at PR head `6bed9b738f4727fb84fbfdda8e2e3187a29756a7` (workflow checkout merge commit `6bed9b738f4727fb84fbfdda8e2e3187a29756a7`).
+Dedicated workflow [49754018179](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49754018179) passed Rust 1.96.0 formatting, 17 unit tests, release execution, result digest and artifact upload at PR head `81742e693b8c09fb51d3f96e2f3539080d0da284` (workflow checkout merge commit `69718659c56dbfbd4fbdebc8cc4681c4e4a17109`).
 
-Results CSV SHA256: `d7efefeb28aa22bd69e469baf5b8c2d1d949086e86b6d7d211cd534be2b09899`. Artifact SHA256: `d51f3d8ea720a8a0c1f42ba76896b50f3ba97a2cd23d85fa1bbb5833a376250f`.
+Results CSV SHA256: `6137df8c84f5990c1781b756d728b38a6bfb86cdf18db8d3696946c27b8785da`. Artifact archive SHA256: `353cd1cc971fa6ea00e5b9b06b5710acb3cb6d4f1b2f4079f5e3be5afce02b3e` (artifact ID `16978550040`).
 
 At 64 bytes, the predictive-state candidate uses 62 bytes and scores Brier 0.014931 with full coverage and 0.000488 binary decision regret. The 770-byte full-history replay reference yields the same score. The 32-byte evidence-free summary also matches the predictive score but has zero evidence-pointer coverage. This is the decisive v0.1 negative control: forecast accuracy can remain unchanged while lineage is removed, so evidence integrity cannot be a compensable term in a single aggregate score.
 
