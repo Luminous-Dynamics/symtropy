@@ -1,6 +1,6 @@
 {
   "schema_version": "orse.fixture-manifest/0.1",
-  "status": "predecessor_e01_fixture_validated; between_seed_interval_extension_pending_exact_head_ci",
+  "status": "predecessor_e01_fixture_validated; interval_and_pairwise_lineage_extensions_pending_exact_head_ci",
   "benchmark": {
     "name": "ORSE-Bench",
     "family": "E01",
@@ -153,7 +153,8 @@
     "between_seed_sample_sd_for_ab_agreement",
     "between_seed_95_percent_t_interval_for_ab_agreement",
     "between_seed_sample_sd_for_ab_residual_correlation_evaluator_only",
-    "between_seed_95_percent_t_interval_for_ab_residual_correlation_evaluator_only"
+    "between_seed_95_percent_t_interval_for_ab_residual_correlation_evaluator_only",
+    "pairwise_declared_lineage_ab_ac_bc"
   ],
   "evaluator_separation": {
     "latent_state_and_noise_streams": "evaluator_only",
@@ -171,6 +172,8 @@
     "The initial E01 Rust fixture is a source generator and evaluator for observation accuracy/dependence; probabilistic prediction calibration and decision policies are later benchmark layers, not outputs of this minimal binary-observation fixture.",
     "The CI extension uses a two-sided Student-t critical value for 31 degrees of freedom because the frozen fixture has 32 master seeds. If the seed count changes, recompute the critical value.",
     "Between-seed intervals describe variability over the fixed deterministic seed ensemble; they are not real-world sensor-performance intervals, and do not account for simulator/model misspecification.",
-    "The predecessor source version at PR head ccc6d78c9604251b741fb877a0cd52c9d7cda5b2 passed exact-head Rust 1.96.0 formatting, seven tests, fixture execution, and receipt upload in workflow run 49692309008. The between-seed interval code is a new unvalidated change until its own exact-head run succeeds."
+    "The predecessor source version at PR head ccc6d78c9604251b741fb877a0cd52c9d7cda5b2 passed exact-head Rust 1.96.0 formatting, seven tests, fixture execution, and receipt upload in workflow run 49692309008. The between-seed interval code is a new unvalidated change until its own exact-head run succeeds.",
+    "Pairwise lineage output is a declared metadata relation only: shared, distinct, or unknown. Distinct observer IDs and declared distinct group names do not establish authentic independence; provenance integrity and adversarial claims require separate Mycelix-side checks.",
+    "The current source adds explicit pairwise lineage labels and must be revalidated at its exact PR head before those outputs are considered qualified."
   ]
 }
