@@ -17,5 +17,6 @@
 | PMSE-013 | Input dataset digest differs from execution receipt binding | Reject | Provenance mismatch |
 | PMSE-014 | Time interval extends beyond declared input validity | Reject or indeterminate | Unsupported extrapolation |
 | PMSE-015 | Model profile has no executable/run receipt | Reject | Documentation-only profiles are not execution evidence |
+| PMSE-016 | Synthetic input origin marked candidate_for_physical_comparison | Reject | Synthetic execution may be test-only, never empirical comparison input |
 
-Schema-only validation catches structural controls. Cross-field temporal consistency, semantic unit compatibility, digest recomputation, catalogue closure and calibration admission require a separate Rust validator. The absence of that validator is recorded as not implemented, not silently treated as schema coverage.
+Schema-only validation catches structural controls. Cross-field temporal/range consistency, semantic unit compatibility, digest recomputation, catalogue closure and calibration admission require a separate Rust validator. The absence of that validator is recorded as not implemented, not silently treated as schema coverage.
