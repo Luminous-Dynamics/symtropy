@@ -115,3 +115,17 @@ A staged programme should start with manufactured problems, not an immediate glo
 This document is a repository architecture audit and integration proposal. It does not claim that an ocean model, catchment hydrology solver, pressure-network solver, SPH solver, GPU fluid pipeline, physical test cell or fully coupled water-cycle model is qualified.
 
 A passing synthetic exchange oracle will prove only that the declared discrete transfer contract was applied to the given fixtures. It will not prove real-world hydrological, oceanographic, hydraulic, water-quality, service or safety performance.
+
+
+## 8. Cross-repository evidence and site integration
+
+The water programme also depends on source and measurement owners outside Symtropy:
+
+- **Sol-Atlas #675 / #662:** South African conduit-hydropower / water-infrastructure opportunities and source-qualified site/resource evidence. The stated rule is to reuse the Water Research Commission South African Hydropower Atlas and existing Sol-Atlas GIS/resource/portfolio owners rather than create a second hydropower atlas.
+- **Sol-Atlas #293:** resource → converter → storage → network → useful-service portfolio accounting. It keeps generation and useful service distinct.
+- **Mycelix #6025:** purpose-specific admission for building/habitat instruments, including water quantity and quality.
+- **Mycelix #6029:** exact pressure, water-temperature and tank-level measurands; level is not volume without a verified geometry/calibration relation.
+- **Mycelix #6034 / #6057:** numerical instrument capability, calibration/sample evidence and proof that capability claims apply under observed field conditions.
+- **Mycelix #5431:** provenance-first Johannesburg water-service source/event ledger. Published interruption notices are not themselves operator telemetry or independently corroborated service outcomes.
+
+These are evidence, measurement and portfolio boundaries—not ocean or pipe-flow solvers. Their records should feed the exchange and observation contracts with exact source identity, rights, time/space coverage, units, calibration, uncertainty and lineage. Open issues and draft schemas do not mean the underlying physical observations have been acquired or qualified.
