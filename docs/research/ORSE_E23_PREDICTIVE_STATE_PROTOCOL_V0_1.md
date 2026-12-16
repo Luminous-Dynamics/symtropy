@@ -37,6 +37,21 @@ This introduces an explicit separation:
 
 No one scalar such as compression ratio, salience, embedding similarity, or state-quality score can substitute for external predictive validity.
 
+## 2.1 Relation to algorithmic idealism (and the boundary)
+
+Müller's published paper, [*Algorithmic Idealism: What Should You Believe to Experience Next?*](https://link.springer.com/article/10.1007/s10701-026-00913-1), starts from two postulates: a momentary observer is characterized by an abstract self-state, and the likelihood of its next self-state is determined by a universal method of induction. In the paper's bit-model formalization, the next state appends a bit and Solomonoff algorithmic probability supplies the next-bit likelihood. An apparently external, law-governed world is then an approximate predictive description that can emerge for an observer whose state contains sufficient regularity.
+
+The paper also explicitly identifies forgetting as an open formal problem: the bit model preserves the complete prefix and therefore does not forget; a more realistic formalization must mathematically show that enough memory survives for the observer to keep identifying a good explanatory world. This is unusually close to E04/E23's engineering question. E04 measures when admission or pruning destroys task-relevant information; E23 asks whether a bounded derived state preserves the predictions and decisions that remain relevant after compression.
+
+The connection is a research analogy, not a derivation:
+
+- The E23 candidate is a five-cell state over a known synthetic generator, not Müller's abstract self-state space.
+- The evaluator supplies an explicit transition law and hidden ground truth; E23 does not implement universal induction or Solomonoff priors.
+- The candidate and full-history reference share the same transition function; their parity verifies a finite task-specific state abstraction, not law discovery.
+- Nothing in E04/E23 tests or derives Bell-inequality violations, no-signalling, Wigner's-friend probabilities, BQP computation or other quantum phenomena.
+
+A useful finite-memory research question is therefore: *under which update, corruption and forgetting rules does a bounded observer state preserve the predictive regularities needed for specified future tests—and when does it lose them?* A successful answer would be a necessary engineering result for some computational observer models, not evidence that algorithmic idealism is true. The quantum-foundations programme remains separate and requires its own experimentally grounded, interventional predictions.
+
 ## 3. Frozen deterministic world families
 
 The v0.1 generator uses small latent-state environments for exact counterfactual evaluation. It must include the following families:
