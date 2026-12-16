@@ -1,6 +1,6 @@
 # ORSE E23 — Decision-sufficient predictive-state compilation v0.1
 
-**Status:** Protocol and frozen-generator design staged; reference implementation/validation pending.  
+**Status:** v0.1 Rust evaluator and frozen synthetic fixture validated at exact head; external transfer and production integration pending.  
 **Tracking:** [Symtropy #8078](https://github.com/Luminous-Dynamics/symtropy/issues/8078).  
 **Production ownership:** Symthaea owns any live predictive-state compiler; Symtropy owns the evaluator, frozen worlds, independent oracle and receipts.  
 **Related:** ORSE E04 [PR #8061](https://github.com/Luminous-Dynamics/symtropy/pull/8061), Symthaea production adapter [PR #14450](https://github.com/Luminous-Dynamics/symthaea/pull/14450), Mycelix evidence lineage [#6917](https://github.com/Luminous-Dynamics/mycelix/issues/6917).
@@ -66,13 +66,13 @@ All policies must be evaluated on the same histories, query/action tasks, horizo
 | Salience-only top-k | Simple salience comparator; not the production E04 survival-value formula |
 | Retrieval-only store | Search without compilation |
 | Latest-value semantic map | Atomic facts, versioned fields, provenance pointers |
-| Tabular PSR basis | Explicit predictions for a fixed set of tests/action sequences |
+| Fixed tabular test cache (PSR-inspired) | Explicit predictions for a fixed set of tests/action sequences |
 | Predictive-state compiler | Candidate compact state; evaluated, not presumed superior |
 | Evidence-linked summary | Compact sufficient-statistic-like state with reversible pointers |
 | Quantized/bit-packed state | Serialization-efficiency baseline; quantization error measured |
 | Evaluator-only task-optimal state | Upper bound at the same byte budget; never compiler-accessible |
 
-The PSR basis and predictive-state compiler must be separately defined. The former retains a fixed set of action-conditioned test predictions. The latter may learn or derive a compact state that composes to forecast test sequences not explicitly stored, but it must demonstrate that behavior on held-out action compositions.
+The fixed test cache and predictive-state compiler must be separately defined. The cache stores answers for only 16 predeclared tests (four single-component masks × actions 0/1 × horizons 1/2) and abstains outside that exact set. It is PSR-inspired, but is not a learned or general PSR. A formal PSR represents state through predictions of tests (action/observation sequences), with an update rule as new observations arrive. A genuine PSR comparator must learn or derive a predictive basis from past trajectories and demonstrate composition, state updates and generalization to held-out tests. The E23 predictive-state compiler is a different candidate: it derives five latest trusted component values plus version/conflict metadata and evidence pointers, then predicts with a declared transition law.
 
 ## 5. Paired experimental protocol
 
@@ -144,6 +144,29 @@ E23 should be paired with, not substituted for, external evaluations:
 
 The 2026 agent-memory landscape already shows why this evaluation matters. MemoryArena reports that systems performing near saturation on long-context memory benchmarks can still struggle in interdependent multi-session agent tasks. Anthropic's November 2026 engineering report describes a hierarchy of transcripts, notes, wikis and injected context, with offline "dreaming" to maintain representations; on its internal 25-question corpus evaluation, the wiki plus search combination improved graded criteria from 53% (search alone) to 61%, while wiki-only reached 48%. These are industry-reported results on a different task/corpus, not matched SOTA baselines for E23.
 
+## Formal PSR boundary
+
+The v0.1 `fixed_tabular_test_cache` is not a formal, learned PSR. It stores 16 predictions for a narrow predeclared test set and abstains for every unseen query tuple. The candidate predictive-state compiler is likewise not a learned universal state representation: it derives five latest trusted Boolean values (four factors and one regime bit) plus version/conflict metadata and evidence pointers, then uses the same explicit deterministic transition law as the full-history replay reference.
+
+The v0.1 parity result therefore answers a bounded question: *for this known finite generator and declared query family, does the compiled representation retain the information needed to reproduce the specified predictions and decisions?* It does not establish that the representation discovered the transition law, learned a PSR, generalizes to unknown dynamics, or approximates Müller's universal algorithmic prior.
+
+A formal PSR follow-on must learn/derive predictive tests from past trajectories, support updates after new observations, compose previously unseen action/observation sequences, and be tested against held-out transition laws. It must be independently compared with the full-history evaluator rather than sharing its transition implementation.
+
+### Additional 2026 external comparators and what they measure
+
+| Work | Evaluation contribution | What E23 should borrow |
+|---|---|---|
+| MemoryArena (ICML 2026) | Interdependent multi-session Memory-Agent-Environment tasks; navigation, planning, search and formal reasoning | Evaluate memory through later actions in stateful tasks, not fact recall alone. |
+| MemoryBench (ICML 2026) | Continual learning from accumulated feedback across domains, languages and task formats | Test memory updates from user feedback and transfer across domains. |
+| Memora / FAMA (ACL Findings 2026) | Remembering, reasoning and recommending over long periods; penalizes reliance on invalidated information | Explicit obsolete-memory and correction tests. |
+| CL-Bench (2026) | Stateful real-world task scenarios; finds dedicated memory can still lose to simple in-context baselines in some settings | Include current-context-only and no-persistent-memory controls. |
+| ConsolidationBench / The Epistemics of Agent Memory (2026 preprint) | Separates consolidation quality, governance and transfer; reports that synthetic quality does not reliably predict external transfer | Never treat the E23 oracle or a synthetic score as external validation. |
+| Agentic Memory Should Localize Compression (ICLR 2026) | Studies behavioural interference from updates and the overlap between updated and retrieved memory | Measure update interference by unrelated query family and task. |
+| MemContract (NeurIPS 2026) | Multi-session memory operations: store, retrieve, revise, deprecate, erase and prove origin | Make state lifecycle and evidence-origin operations explicit. |
+| Anthropic, *The components of agent memory* (6 Nov 2026) | Public engineering report on transcript, notes/wiki, search and offline consolidation; its internal corpus comparison reports wiki+search outperforming search-only | Treat hierarchical memory and offline consolidation as a practical systems comparator, but not as a standardized benchmark or a matched SOTA result. |
+
+These are not interchangeable leaderboards. E23 must map each benchmark's task and license before importing any corpus, and report each result separately. In particular, Anthropic's published percentages are vendor-reported internal results on a different corpus; they are not directly comparable with ORSE E23's synthetic Brier scores.
+
 ## 9. Roles across Luminous
 
 - **Symtropy:** frozen worlds, deterministic evaluator, action/horizon task generation, paired counterfactuals, serialized-byte/resource accounting, independent oracle and exact receipts.
@@ -169,11 +192,11 @@ The 2026 agent-memory landscape already shows why this evaluation matters. Memor
 
 The first Rust reference is in `crates/tools/orse-e23`. It implements 32 deterministic seeds, 64-event histories, 128 held-out forecast queries and 64 two-action decisions per seed over actual byte budgets 64, 128, 256, 512 and 1024.
 
-Implemented comparisons are: no memory, full-history replay reference, budget-derived sliding window, salience-only top-k, latest-value semantic map, fixed tabular PSR basis, action-conditioned predictive-state compiler, evidence-free summary, and an evaluator-only hidden-state oracle. The salience-only baseline is **not** a reproduction of the E04/Symthaea composite survival-value formula; that E04 comparator remains separately measured in E04.
+Implemented comparisons are: no memory, full-history replay reference, budget-derived sliding window, salience-only top-k, latest-value semantic map, fixed tabular test cache, action-conditioned predictive-state compiler, evidence-free summary, and an evaluator-only hidden-state oracle. The salience-only baseline is **not** a reproduction of the E04/Symthaea composite survival-value formula; that E04 comparator remains separately measured in E04.
 
 The world currently implements four Boolean factors plus a regime bit, XOR/parity tests, trusted and untrusted/corrupt events, duplicate/replay source IDs, action-dependent transitions, horizons 1/2/4/8, conflict abstention controls, and per-policy unrelated-update interference. A corrupt event can change hidden latent truth while its untrusted evidence is excluded from compiler input. This provides a concrete case where the evaluator knows the answer but a provenance-respecting compiler should abstain.
 
-Serialized-byte accounting in v0.1 uses explicit canonical Rust encoders rather than record-count estimates. Event, state, PSR and oracle encodings all expose byte vectors; bounded policies are gated against their actual encoded length. The full-history replay reference is intentionally unbounded and labeled as a storage upper reference.
+Serialized-byte accounting in v0.1 uses explicit canonical Rust encoders rather than record-count estimates. Event, state, fixed test-cache and oracle encodings all expose byte vectors; bounded policies are gated against their actual encoded length. The full-history replay reference is intentionally unbounded and labeled as a storage upper reference.
 
 Metrics implemented: Brier, log loss, coverage, full-history prediction divergence, horizon>=4 Brier, action>=2 Brier, binary action-choice regret, distinct evidence IDs, pointer coverage and per-policy update interference. Calibration/ECE, full per-family cuts, drift recovery latency, hidden-common-cause evidence dependencies, selective-disclosure authorization, quantized state, runtime profiling and external benchmark adapters are deferred. These gaps are explicitly recorded in the fixture manifest.
 
@@ -182,11 +205,11 @@ Important interpretation: the full-history replay reference and predictive-state
 
 ## v0.1 implementation boundary
 
-The v0.1 Rust fixture currently implements: no-memory, full-history replay reference, one budget-derived sliding window, salience-only top-k, latest-value semantic map, fixed tabular PSR basis, action-conditioned predictive-state compiler, evidence-free summary, and evaluator-only ground-truth oracle. The salience-only policy must not be described as a reproduction of E04 or Symthaea's composite `Episode::survival_value` formula.
+The v0.1 Rust fixture currently implements: no-memory, full-history replay reference, one budget-derived sliding window, salience-only top-k, latest-value semantic map, fixed tabular test cache, action-conditioned predictive-state compiler, evidence-free summary, and evaluator-only ground-truth oracle. The salience-only policy must not be described as a reproduction of E04 or Symthaea's composite `Episode::survival_value` formula.
 
 Its event, predictive-state, PSR, evidence-free, and oracle payloads use deterministic byte encoders. The encoders include evidence IDs and pointer counts where present; the benchmark gates each bounded representation against actual `Vec<u8>::len()`. The full event history is explicitly an unbounded reference.
 
-The generator's v0.1 actions are numeric: action 0 is no-op, action 1 toggles x0, action 2 toggles x1 or x2 according to the regime bit, and action 3 swaps x0/x1 in regime 1 or toggles x3 in regime 0. The PSR training basis contains 16 fixed queries (single-bit masks, actions 0/1, horizons 1/2); held-out evaluation uses 128 forecast queries and 64 binary two-action decision tasks per seed, with actions 0–3 and horizons 1/2/4/8.
+The generator's v0.1 actions are numeric: action 0 is no-op, action 1 toggles x0, action 2 toggles x1 or x2 according to the regime bit, and action 3 swaps x0/x1 in regime 1 or toggles x3 in regime 0. The fixed test-cache basis contains 16 fixed queries (single-bit masks, actions 0/1, horizons 1/2); held-out evaluation uses 128 forecast queries and 64 binary two-action decision tasks per seed, with actions 0–3 and horizons 1/2/4/8.
 
 Not yet implemented in v0.1: hidden common-cause evidence dependencies, selective-disclosure authorization/revocation, explicit delayed-observation recovery, drift recovery latency, calibration/ECE, per-family × action × horizon × regime tables, quantized state, external benchmark adapters, and runtime/energy/write-amplification profiling. Those are v0.2 or external-evaluation work, not passed v0.1 acceptance claims.
 
@@ -201,6 +224,6 @@ Results CSV SHA256: `d7efefeb28aa22bd69e469baf5b8c2d1d949086e86b6d7d211cd534be2b
 
 At 64 bytes, the predictive-state candidate uses 62 bytes and scores Brier 0.014931 with full coverage and 0.000488 binary decision regret. The 770-byte full-history replay reference yields the same score. The 32-byte evidence-free summary also matches the predictive score but has zero evidence-pointer coverage. This is the decisive v0.1 negative control: forecast accuracy can remain unchanged while lineage is removed, so evidence integrity cannot be a compensable term in a single aggregate score.
 
-The latest-value semantic map scores 0.083603 Brier; sliding window 0.159142; salience-only top-k 0.272383; the narrow tabular PSR basis 0.245795 at this budget; and no memory 0.25. The PSR basis includes 16 fixed training queries (4 single-bit masks × 2 actions × 2 horizons), while held-out tests shift to composed masks, actions 2/3 and horizons 4/8. Its low coverage measures this particular basis's limited scope, not the general quality of predictive-state representations.
+The latest-value semantic map scores 0.083603 Brier; sliding window 0.159142; salience-only top-k 0.272383; the narrow fixed tabular test cache 0.245795 at this budget; and no memory 0.25. The fixed test cache includes 16 predeclared queries (4 single-bit masks × 2 actions × 2 horizons), while held-out tests shift to composed masks, actions 2/3 and horizons 4/8. Its low coverage measures this particular fixed cache's limited scope, not the general quality of formal PSRs or predictive-state representations.
 
 All these numbers are synthetic and specific to the explicit v0.1 transition law. Full-history replay and compiled-state parity do not establish independent model discovery, general transfer, physical theory or metaphysical claims.
