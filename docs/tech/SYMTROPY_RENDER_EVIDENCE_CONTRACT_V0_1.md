@@ -163,3 +163,6 @@ Use explicit states: `NotRun \rightarrow Captured \rightarrow Measured \rightarr
 The full general-purpose renderer remains out of scope. Symtropy's defensible advantage should be the combination of semantic rendering, adaptive representation, task-aware quality, physical/scientific correctness and reproducible evidence.
 
 
+
+
+The Bevy adapter boundary and stronger capability-evidence taxonomy are specified in docs/tech/SYMTROPY_RENDER_BEVY_ADAPTER_V0_1.md.
