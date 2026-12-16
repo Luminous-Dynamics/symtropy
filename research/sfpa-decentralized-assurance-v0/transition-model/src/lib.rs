@@ -552,7 +552,8 @@ mod tests {
             origin: PointMm { x: -3, y: 4 },
             radius_mm: 5,
         };
-        let mut expected = Vec::with_capacity(24);
+        let mut expected = Vec::with_capacity(b"FAS-SCAN-INTENT-V1".len() + 24);
+        expected.extend_from_slice(b"FAS-SCAN-INTENT-V1");
         expected.extend_from_slice(&1_u32.to_le_bytes());
         expected.extend_from_slice(&8_u64.to_le_bytes());
         expected.extend_from_slice(&(-3_i32).to_le_bytes());
