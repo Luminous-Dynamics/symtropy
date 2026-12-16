@@ -35,15 +35,22 @@ The profile is grounded in these files inspected on 2026-12-16:
 | Repository path | Observed current contract | Integration implication |
 |---|---|---|
 | `crates/bridges/symtropy-robotics-bridge-core/src/agent.rs` | `RoboticAgent::can_act()` defaults to `true`; `tick_motor_commands_with` calls `tick` and `MotorPlanner::plan` without consulting `can_act`. | An advisory method is not an enforcement boundary. |
-| `crates/bridges/symtropy-robotics-bridge-core/src/safety.rs` | `JointSafetyAuthority` maps surprise values into `SafetyTier` and scales gains. | A gain mapper is not a safety-rated controller or an authenticated mission permission. |
+| `crates/bridges/symtropy-robotics-bridge-core/src/safety.rs` | `JointSafetyAuthority` maps supplied surprise values into `SafetyTier` and scales gains. It iterates only over supplied values, leaving omitted joint tiers unchanged; it has no per-joint freshness/validity status or explicit finite/non-negative validation. A negative infinity currently satisfies `< 1.0` and maps to Green. | A gain mapper is not a safety-rated controller or an authenticated mission permission; incomplete or malformed evidence needs explicit fail-closed semantics. |
 | `crates/bridges/symtropy-robotics-bridge-core/src/motor.rs` | `MotorPlanner` returns a vector of per-actuator commands; `UniformGainPlanner` is explicitly a trivial baseline, not a realistic controller. | A common admission interface can sit between planners and the downstream platform adapter. |
 | `crates/bridges/symtropy-robotics-bridge/src/agent.rs` | The Bevy simulation path applies `CognitiveBrain.motor_output` to simulated physics torque with a fixed gain. The inspected function does not show the core `can_act` or `JointSafetyAuthority` gate. | Add explicit simulation admission and tests. This is a simulation-code finding, not evidence of a physical hardware bypass. |
+| `crates/bridges/symtropy-robotics-bridge-core/src/haptic.rs` | `HapticAttestation` carries joint/platform IDs, a resistance value, signature bytes and a public key; `HapticOracle::sign_haptic_encounter` accepts only joint ID and resistance, and the trait has no verification method. The type does not bind sample time, boot epoch, monotonic sequence, calibration/procedure, raw-evidence digest or dependency lineage. | Treat this as a provisional observation payload. Extend its provenance contract and use independent verification before calling it a verified physical attestation. |
 | `crates/core/symtropy-net-core/src/authority.rs` | `SpatialAuthority` maps bodies to peer IDs and supports distance-based claims. | Peer/body ownership is not a signed, scoped, expiring mission capability. |
 | `crates/core/symtropy-net-core/src/state.rs` | `StateAuthority` separates Local, Replicated and Consensus state. | Useful classification vocabulary; it does not itself authenticate writers or define physical permissions. |
 
 The inspected source revisions are recorded in the research traceability file accompanying this specification. Re-check file SHAs before implementation because the main branch may advance.
 
-### 2.1 What this audit does not establish
+### 2.1 Additional observation-provenance gap
+
+The current `HapticAttestation` shape is a useful starting point for robot-sourced physical observations, but a public key plus opaque signature bytes does not by itself provide a verifiable attestation contract. The current type lacks sample-time/freshness semantics, a monotonic observation sequence, boot/session binding, calibration and measurement-procedure identity, raw-evidence reference/digest, declared common dependencies, signature-algorithm/profile identity, and an explicit verifier. The signer interface should bind these fields into a canonical, versioned transcript; the verifier should return scoped verification evidence rather than a Boolean that implies physical truth.
+
+Likewise, `JointSafetyAuthority::update_from_surprise` accepts a slice that may be shorter than the actuator count and leaves the remaining tier values unchanged. That may preserve a previous conservative tier, but the caller cannot distinguish a current observation from a stale retained tier. Invalid numeric values are not explicitly rejected; notably, negative infinity follows the `< 1.0` branch and maps to Green. A later implementation should represent per-joint observation validity/freshness explicitly and fail to a separately defined restrictive state when the input is missing, malformed, or stale. The exact restrictive response must be validated for each platform rather than assumed universally safe.
+
+### 2.2 What this audit does not establish
 
 It does not establish that Symtropy currently controls a real robot, that the Bevy torque path reaches a physical actuator, or that any hardware safety system is bypassed. It establishes that the visible software APIs need an explicit and testable boundary before any physical integration claim is made.
 
