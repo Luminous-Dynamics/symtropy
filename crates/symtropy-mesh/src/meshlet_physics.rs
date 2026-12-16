@@ -23,7 +23,7 @@ pub struct MultiPhysicsVertex {
     pub normal: [f32; 3],
     pub uv: [f32; 2],
     /// Nominal density in kg/m^3; not used as a per-vertex mass weight.
-    pub mass_density: f32,
+    pub mass_density: f64,
     /// Young's modulus in Pa.
     pub elastic_modulus: f32,
     /// Thermal conductivity in W/(m*K).
