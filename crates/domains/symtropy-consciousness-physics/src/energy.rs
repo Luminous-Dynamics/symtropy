@@ -64,6 +64,8 @@ pub struct EnergyBudget {
     pub lifetime_consumed: f64,
     /// Whether this entity has collapsed (energy depleted to zero).
     pub collapsed: bool,
+    /// Latches rejected legacy-wrapper inputs until the tick is finalized.
+    invalid_input_seen: bool,
 }
 
 impl EnergyBudget {
@@ -90,6 +92,7 @@ impl EnergyBudget {
             regenerated_this_tick: 0.0,
             lifetime_consumed: 0.0,
             collapsed: max_energy == 0.0,
+            invalid_input_seen: false,
         })
     }
 
@@ -97,6 +100,22 @@ impl EnergyBudget {
     pub fn tick_reset(&mut self) {
         self.consumed_this_tick = 0.0;
         self.regenerated_this_tick = 0.0;
+        self.invalid_input_seen = false;
+    }
+
+    /// Whether all legacy-wrapper inputs since the last reset were accepted.
+    pub fn inputs_valid(&self) -> bool {
+        !self.invalid_input_seen
+    }
+
+    /// Mark a rejected input when a containing subsystem handles a fallible error.
+    pub(crate) fn mark_invalid_input(&mut self) {
+        self.invalid_input_seen = true;
+    }
+
+    /// Clear the per-tick input latch after the containing subsystem records it.
+    pub(crate) fn clear_input_status(&mut self) {
+        self.invalid_input_seen = false;
     }
 
     /// Consume a finite, non-negative amount from the usable reserve.
@@ -137,7 +156,13 @@ impl EnergyBudget {
     /// exhausted or collapsed reserve.
     #[inline]
     pub fn consume(&mut self, amount: f64) -> f64 {
-        self.try_consume(amount).unwrap_or(0.0)
+        match self.try_consume(amount) {
+            Ok(consumed) => consumed,
+            Err(_) => {
+                self.invalid_input_seen = true;
+                0.0
+            }
+        }
     }
 
     /// Absorb heat using a constant-heat-capacity model.
@@ -182,7 +207,9 @@ impl EnergyBudget {
     /// Invalid heat inputs are rejected without mutating state. Use the
     /// fallible method when callers must observe rejection.
     pub fn dissipate_heat(&mut self, energy: f64) {
-        let _ = self.try_dissipate_heat(energy);
+        if self.try_dissipate_heat(energy).is_err() {
+            self.invalid_input_seen = true;
+        }
     }
 
     /// Legacy heuristic free-energy proxy, available - temperature * entropy.
@@ -226,7 +253,9 @@ impl EnergyBudget {
     /// accepted amount, not a request that exceeds reserve capacity.
     #[inline]
     pub fn regenerate(&mut self, amount: f64) {
-        let _ = self.try_regenerate(amount);
+        if self.try_regenerate(amount).is_err() {
+            self.invalid_input_seen = true;
+        }
     }
 
     fn validate_reserve_state(&self) -> Result<(), EnergyBudgetError> {
@@ -294,6 +323,9 @@ mod tests {
         assert_eq!(budget.available, 100.0);
         assert_eq!(budget.consumed_this_tick, 0.0);
         assert_eq!(budget.lifetime_consumed, 0.0);
+        assert!(!budget.inputs_valid());
+        budget.tick_reset();
+        assert!(budget.inputs_valid());
     }
 
     #[test]
@@ -424,7 +456,7 @@ mod tests {
         let mut budget = EnergyBudget::new(100.0);
         budget.consume(10.0);
         budget.regenerate(15.0);
-        assert!((budget.net_flow_this_tick() - 5.0).abs() < 1e-10); // +5 net
+        assert!((budget.net_flow_this_tick() - 0.0).abs() < 1e-10); // only 10J fit in the reserve
     }
 
     #[test]
