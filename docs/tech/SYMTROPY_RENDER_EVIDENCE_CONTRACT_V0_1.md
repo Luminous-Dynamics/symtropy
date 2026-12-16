@@ -30,7 +30,7 @@ The v1 JSON Schema is `docs/schemas/render-evidence-receipt-v1.schema.json`. It 
 
 | Record | What it binds |
 |---|---|
-| Scenario | Frozen scene, asset-manifest, camera-path and optional world-state digests |
+| Scenario | Frozen scenario-manifest, scene, asset-manifest, camera-path and optional world-state digests |
 | Intent | Profile ID plus the Render Profile and Render Plan fingerprints |
 | Build | Repository commit, dirty-tree state, Rust target/compiler, renderer version and shader-manifest digest |
 | Device | Platform, OS, CPU/GPU identity, graphics API, driver, display mode and memory budget |
@@ -92,7 +92,7 @@ Start with a small suite whose scenarios isolate different bottlenecks. Keep eac
 | TEMPORAL-REPLAY-01 | Are repeated camera paths and render inputs visually stable over time? | Frame sequence digests, temporal differences, flicker/ghosting metrics |
 | SCIENCE-SLICE-01 | Does 4D slicing preserve declared geometry, units, scale and uncertainty semantics? | Slice boundary fixtures, calibration error, uncertainty overlay captures, reference measurements |
 
-The first near-term implementation should extend ROOM-TWIN-01. It is already a topology-identifiability fixture, but its first version is a capture correctness test, not a GPU performance result. Add a machine-readable scenario manifest, explicit capture frame indices, per-frame pose digests, and a raw timing sidecar. Do not change the scene topology or camera path while comparing renderers.
+The first near-term implementation should extend ROOM-TWIN-01. Its machine-readable scenario definition is `benchmarks/rendering/scenarios/room-twin-01-v0.1.json`, tied to the source at `crates/apps/symtropy-render-benchmark/src/bin/room-twin.rs`. The actual capture plugin defaults to 1.5 s, 4.0 s and 7.0 s, then exits at 8.5 s. The first two points share the same corridor camera transform; the final point faces the far doorway after the camera rail crosses into the inner chamber. This remains a capture-correctness fixture, not a GPU performance result. Next add capture frame indices, per-frame pose digests and a raw timing sidecar. Do not change scene topology or camera path while comparing renderers.
 
 ## 5. Targets: proposed, not measured
 
@@ -161,4 +161,5 @@ Use explicit states: `NotRun \rightarrow Captured \rightarrow Measured \rightarr
 5. **Only then:** run matched Bevy PBR / mesh-shader / Solari / asset-optimized comparisons on named hardware.
 
 The full general-purpose renderer remains out of scope. Symtropy's defensible advantage should be the combination of semantic rendering, adaptive representation, task-aware quality, physical/scientific correctness and reproducible evidence.
+
 

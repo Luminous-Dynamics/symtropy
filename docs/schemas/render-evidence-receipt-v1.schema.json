@@ -52,13 +52,25 @@
       "$ref": "#/$defs/comparison"
     },
     "run_state": {
-      "enum": ["not_run", "completed", "failed", "aborted"]
+      "enum": [
+        "not_run",
+        "completed",
+        "failed",
+        "aborted"
+      ]
     },
     "measurement_state": {
-      "enum": ["not_measured", "measured"]
+      "enum": [
+        "not_measured",
+        "measured"
+      ]
     },
     "qualification_state": {
-      "enum": ["unqualified", "qualified", "rejected"]
+      "enum": [
+        "unqualified",
+        "qualified",
+        "rejected"
+      ]
     },
     "artifacts": {
       "type": "array",
@@ -81,20 +93,34 @@
     {
       "if": {
         "properties": {
-          "run_state": { "const": "completed" }
+          "run_state": {
+            "const": "completed"
+          }
         },
-        "required": ["run_state"]
+        "required": [
+          "run_state"
+        ]
       },
       "then": {
-        "required": ["device", "measurement", "metrics"],
+        "required": [
+          "device",
+          "measurement",
+          "metrics"
+        ],
         "properties": {
-          "measurement_state": { "const": "measured" },
+          "measurement_state": {
+            "const": "measured"
+          },
           "artifacts": {
             "contains": {
               "properties": {
-                "kind": { "const": "frame_samples" }
+                "kind": {
+                  "const": "frame_samples"
+                }
               },
-              "required": ["kind"]
+              "required": [
+                "kind"
+              ]
             }
           }
         }
@@ -103,50 +129,92 @@
     {
       "if": {
         "properties": {
-          "run_state": { "enum": ["not_run", "failed", "aborted"] }
+          "run_state": {
+            "enum": [
+              "not_run",
+              "failed",
+              "aborted"
+            ]
+          }
         },
-        "required": ["run_state"]
+        "required": [
+          "run_state"
+        ]
       },
       "then": {
         "properties": {
-          "qualification_state": { "enum": ["unqualified", "rejected"] }
+          "qualification_state": {
+            "enum": [
+              "unqualified",
+              "rejected"
+            ]
+          }
         }
       }
     },
     {
       "if": {
         "properties": {
-          "measurement_state": { "const": "measured" }
+          "measurement_state": {
+            "const": "measured"
+          }
         },
-        "required": ["measurement_state"]
+        "required": [
+          "measurement_state"
+        ]
       },
       "then": {
         "properties": {
-          "run_state": { "const": "completed" }
+          "run_state": {
+            "const": "completed"
+          }
         },
-        "required": ["measurement", "metrics", "device"]
+        "required": [
+          "measurement",
+          "metrics",
+          "device"
+        ]
       }
     },
     {
       "if": {
         "properties": {
-          "qualification_state": { "const": "qualified" }
+          "qualification_state": {
+            "const": "qualified"
+          }
         },
-        "required": ["qualification_state"]
+        "required": [
+          "qualification_state"
+        ]
       },
       "then": {
         "properties": {
-          "run_state": { "const": "completed" },
-          "measurement_state": { "const": "measured" },
+          "run_state": {
+            "const": "completed"
+          },
+          "measurement_state": {
+            "const": "measured"
+          },
           "validation": {
             "properties": {
-              "status": { "const": "validated" },
-              "attestation": { "$ref": "#/$defs/attestation" }
+              "status": {
+                "const": "validated"
+              },
+              "attestation": {
+                "$ref": "#/$defs/attestation"
+              }
             },
-            "required": ["status", "attestation"]
+            "required": [
+              "status",
+              "attestation"
+            ]
           }
         },
-        "required": ["device", "measurement", "metrics"]
+        "required": [
+          "device",
+          "measurement",
+          "metrics"
+        ]
       }
     }
   ],
@@ -154,10 +222,16 @@
     "digest": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["algorithm", "hex"],
+      "required": [
+        "algorithm",
+        "hex"
+      ],
       "properties": {
         "algorithm": {
-          "enum": ["blake3-256", "sha-256"]
+          "enum": [
+            "blake3-256",
+            "sha-256"
+          ]
         },
         "hex": {
           "type": "string",
@@ -169,6 +243,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "manifest_digest",
         "id",
         "version",
         "scene_digest",
@@ -176,23 +251,56 @@
         "camera_path_digest"
       ],
       "properties": {
-        "id": { "type": "string", "minLength": 1 },
-        "version": { "type": "string", "minLength": 1 },
-        "scene_digest": { "$ref": "#/$defs/digest" },
-        "asset_manifest_digest": { "$ref": "#/$defs/digest" },
-        "camera_path_digest": { "$ref": "#/$defs/digest" },
-        "world_state_digest": { "$ref": "#/$defs/digest" },
-        "seed": { "type": "integer", "minimum": 0 }
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scene_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "asset_manifest_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "camera_path_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "world_state_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "manifest_digest": {
+          "$ref": "#/$defs/digest"
+        }
       }
     },
     "intent": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["profile_id", "profile_fingerprint", "plan_fingerprint"],
+      "required": [
+        "profile_id",
+        "profile_fingerprint",
+        "plan_fingerprint"
+      ],
       "properties": {
-        "profile_id": { "type": "string", "minLength": 1 },
-        "profile_fingerprint": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
-        "plan_fingerprint": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+        "profile_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "profile_fingerprint": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "plan_fingerprint": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
       }
     },
     "build": {
@@ -210,18 +318,52 @@
         "shader_manifest_digest"
       ],
       "properties": {
-        "repository": { "type": "string", "minLength": 1 },
-        "commit": { "type": "string", "pattern": "^[a-f0-9]{40,64}$" },
-        "dirty_tree": { "type": "boolean" },
-        "source_tree_digest": { "$ref": "#/$defs/digest" },
-        "rustc_version": { "type": "string", "minLength": 1 },
-        "target_triple": { "type": "string", "minLength": 1 },
-        "optimization": { "enum": ["debug", "release", "custom"] },
-        "feature_set_digest": { "$ref": "#/$defs/digest" },
-        "renderer_name": { "type": "string", "minLength": 1 },
-        "renderer_version": { "type": "string", "minLength": 1 },
-        "renderer_revision": { "type": "string" },
-        "shader_manifest_digest": { "$ref": "#/$defs/digest" }
+        "repository": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40,64}$"
+        },
+        "dirty_tree": {
+          "type": "boolean"
+        },
+        "source_tree_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "rustc_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_triple": {
+          "type": "string",
+          "minLength": 1
+        },
+        "optimization": {
+          "enum": [
+            "debug",
+            "release",
+            "custom"
+          ]
+        },
+        "feature_set_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "renderer_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "renderer_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "renderer_revision": {
+          "type": "string"
+        },
+        "shader_manifest_digest": {
+          "$ref": "#/$defs/digest"
+        }
       }
     },
     "device": {
@@ -239,28 +381,90 @@
         "display"
       ],
       "properties": {
-        "platform": { "enum": ["web", "mobile", "desktop", "offline"] },
-        "os": { "type": "string", "minLength": 1 },
-        "architecture": { "type": "string", "minLength": 1 },
-        "cpu_model": { "type": "string", "minLength": 1 },
-        "gpu_model": { "type": "string", "minLength": 1 },
-        "graphics_api": {
-          "enum": ["vulkan", "metal", "direct3d12", "webgpu", "opengl", "software", "other"]
+        "platform": {
+          "enum": [
+            "web",
+            "mobile",
+            "desktop",
+            "offline"
+          ]
         },
-        "driver_version": { "type": "string", "minLength": 1 },
-        "device_id": { "type": "string", "minLength": 1 },
-        "ram_bytes": { "type": "integer", "minimum": 1 },
-        "gpu_memory_budget_bytes": { "type": "integer", "minimum": 1 },
+        "os": {
+          "type": "string",
+          "minLength": 1
+        },
+        "architecture": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cpu_model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gpu_model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "graphics_api": {
+          "enum": [
+            "vulkan",
+            "metal",
+            "direct3d12",
+            "webgpu",
+            "opengl",
+            "software",
+            "other"
+          ]
+        },
+        "driver_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "device_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ram_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "gpu_memory_budget_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
         "display": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["width_px", "height_px", "refresh_hz", "vsync"],
+          "required": [
+            "width_px",
+            "height_px",
+            "refresh_hz",
+            "vsync"
+          ],
           "properties": {
-            "width_px": { "type": "integer", "minimum": 1 },
-            "height_px": { "type": "integer", "minimum": 1 },
-            "refresh_hz": { "type": "number", "exclusiveMinimum": 0 },
-            "hdr": { "type": "boolean" },
-            "vsync": { "enum": ["on", "off", "adaptive", "unknown"] }
+            "width_px": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "height_px": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "refresh_hz": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "hdr": {
+              "type": "boolean"
+            },
+            "vsync": {
+              "enum": [
+                "on",
+                "off",
+                "adaptive",
+                "unknown"
+              ]
+            }
           }
         }
       }
@@ -281,23 +485,70 @@
         "background_load"
       ],
       "properties": {
-        "started_at_utc": { "type": "string", "format": "date-time" },
-        "ended_at_utc": { "type": "string", "format": "date-time" },
-        "warmup_frames": { "type": "integer", "minimum": 0 },
-        "measured_frames": { "type": "integer", "minimum": 1 },
-        "iteration_index": { "type": "integer", "minimum": 1 },
+        "started_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "ended_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "warmup_frames": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "measured_frames": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "iteration_index": {
+          "type": "integer",
+          "minimum": 1
+        },
         "sample_method": {
-          "enum": ["per_frame", "fixed_interval", "aggregated_only"]
+          "enum": [
+            "per_frame",
+            "fixed_interval",
+            "aggregated_only"
+          ]
         },
-        "percentile_method": { "const": "nearest_rank" },
-        "cpu_timer": { "type": "string", "minLength": 1 },
+        "percentile_method": {
+          "const": "nearest_rank"
+        },
+        "cpu_timer": {
+          "type": "string",
+          "minLength": 1
+        },
         "gpu_timer": {
-          "enum": ["timestamp_query", "vendor_profiler", "unavailable"]
+          "enum": [
+            "timestamp_query",
+            "vendor_profiler",
+            "unavailable"
+          ]
         },
-        "power_mode": { "type": "string", "minLength": 1 },
-        "thermal_state": { "enum": ["cool", "steady", "throttling", "unknown"] },
-        "background_load": { "enum": ["controlled", "uncontrolled", "unknown"] },
-        "notes": { "type": "string", "maxLength": 2000 }
+        "power_mode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "thermal_state": {
+          "enum": [
+            "cool",
+            "steady",
+            "throttling",
+            "unknown"
+          ]
+        },
+        "background_load": {
+          "enum": [
+            "controlled",
+            "uncontrolled",
+            "unknown"
+          ]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 2000
+        }
       }
     },
     "distribution": {
@@ -312,63 +563,171 @@
         "raw_samples_artifact_id"
       ],
       "properties": {
-        "sample_count": { "type": "integer", "minimum": 1 },
-        "p50": { "type": "number", "minimum": 0 },
-        "p95": { "type": "number", "minimum": 0 },
-        "p99": { "type": "number", "minimum": 0 },
-        "maximum": { "type": "number", "minimum": 0 },
-        "raw_samples_artifact_id": { "type": "string", "minLength": 1 }
+        "sample_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "p50": {
+          "type": "number",
+          "minimum": 0
+        },
+        "p95": {
+          "type": "number",
+          "minimum": 0
+        },
+        "p99": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maximum": {
+          "type": "number",
+          "minimum": 0
+        },
+        "raw_samples_artifact_id": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
     "metrics": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["cpu_frame_time_ms", "gpu_memory_peak_bytes"],
+      "required": [
+        "cpu_frame_time_ms",
+        "gpu_memory_peak_bytes"
+      ],
       "properties": {
-        "cpu_frame_time_ms": { "$ref": "#/$defs/distribution" },
-        "gpu_frame_time_ms": { "$ref": "#/$defs/distribution" },
-        "gpu_memory_peak_bytes": { "type": "integer", "minimum": 0 },
-        "cpu_memory_peak_bytes": { "type": "integer", "minimum": 0 },
-        "draw_calls": { "type": "integer", "minimum": 0 },
-        "submitted_triangles": { "type": "integer", "minimum": 0 },
-        "visible_triangles": { "type": "integer", "minimum": 0 },
-        "shader_compile_hitches": { "type": "integer", "minimum": 0 },
-        "cold_load_ms": { "type": "number", "minimum": 0 },
-        "warm_load_ms": { "type": "number", "minimum": 0 },
-        "streaming_stalls": { "type": "integer", "minimum": 0 }
+        "cpu_frame_time_ms": {
+          "$ref": "#/$defs/distribution"
+        },
+        "gpu_frame_time_ms": {
+          "$ref": "#/$defs/distribution"
+        },
+        "gpu_memory_peak_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cpu_memory_peak_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "draw_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "submitted_triangles": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "visible_triangles": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "shader_compile_hitches": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cold_load_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "warm_load_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "streaming_stalls": {
+          "type": "integer",
+          "minimum": 0
+        }
       }
     },
     "quality": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["reference_artifact_id", "method"],
+      "required": [
+        "reference_artifact_id",
+        "method"
+      ],
       "properties": {
-        "reference_artifact_id": { "type": "string", "minLength": 1 },
-        "method": { "type": "string", "minLength": 1 },
-        "ssim": { "type": "number", "minimum": 0, "maximum": 1 },
-        "psnr_db": { "type": "number", "minimum": 0 },
-        "edge_f1": { "type": "number", "minimum": 0, "maximum": 1 },
-        "temporal_flicker_index": { "type": "number", "minimum": 0 },
-        "expert_review_artifact_id": { "type": "string" }
+        "reference_artifact_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ssim": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "psnr_db": {
+          "type": "number",
+          "minimum": 0
+        },
+        "edge_f1": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "temporal_flicker_index": {
+          "type": "number",
+          "minimum": 0
+        },
+        "expert_review_artifact_id": {
+          "type": "string"
+        }
       }
     },
     "comparison": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["group_id", "lane_id", "pairing_key", "scheduled_order"],
+      "required": [
+        "group_id",
+        "lane_id",
+        "pairing_key",
+        "scheduled_order"
+      ],
       "properties": {
-        "group_id": { "type": "string", "minLength": 1 },
-        "lane_id": { "enum": ["baseline", "candidate", "control", "ablation"] },
-        "pairing_key": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
-        "scheduled_order": { "type": "integer", "minimum": 1 }
+        "group_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lane_id": {
+          "enum": [
+            "baseline",
+            "candidate",
+            "control",
+            "ablation"
+          ]
+        },
+        "pairing_key": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "scheduled_order": {
+          "type": "integer",
+          "minimum": 1
+        }
       }
     },
     "artifact": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "kind", "uri", "media_type", "size_bytes", "digest"],
+      "required": [
+        "id",
+        "kind",
+        "uri",
+        "media_type",
+        "size_bytes",
+        "digest"
+      ],
       "properties": {
-        "id": { "type": "string", "minLength": 1 },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
         "kind": {
           "enum": [
             "frame_capture",
@@ -386,36 +745,86 @@
           "minLength": 1,
           "description": "Relative path or content-addressed URI; absolute machine-local paths are not portable evidence."
         },
-        "media_type": { "type": "string", "minLength": 1 },
-        "size_bytes": { "type": "integer", "minimum": 0 },
-        "digest": { "$ref": "#/$defs/digest" },
-        "width_px": { "type": "integer", "minimum": 1 },
-        "height_px": { "type": "integer", "minimum": 1 },
-        "frame_index": { "type": "integer", "minimum": 0 }
+        "media_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "width_px": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height_px": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "frame_index": {
+          "type": "integer",
+          "minimum": 0
+        }
       }
     },
     "validation_check": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "status", "evidence_artifact_ids"],
+      "required": [
+        "id",
+        "status",
+        "evidence_artifact_ids"
+      ],
       "properties": {
-        "id": { "type": "string", "minLength": 1 },
-        "status": { "enum": ["pass", "fail", "inconclusive"] },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "pass",
+            "fail",
+            "inconclusive"
+          ]
+        },
         "evidence_artifact_ids": {
           "type": "array",
-          "items": { "type": "string", "minLength": 1 }
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         },
-        "note": { "type": "string", "maxLength": 2000 }
+        "note": {
+          "type": "string",
+          "maxLength": 2000
+        }
       }
     },
     "attestation": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["algorithm", "key_id", "signed_digest", "signature"],
+      "required": [
+        "algorithm",
+        "key_id",
+        "signed_digest",
+        "signature"
+      ],
       "properties": {
-        "algorithm": { "enum": ["ed25519"] },
-        "key_id": { "type": "string", "minLength": 1 },
-        "signed_digest": { "$ref": "#/$defs/digest" },
+        "algorithm": {
+          "enum": [
+            "ed25519"
+          ]
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "signed_digest": {
+          "$ref": "#/$defs/digest"
+        },
         "signature": {
           "type": "string",
           "minLength": 1,
@@ -426,16 +835,33 @@
     "validation": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["status", "checks"],
+      "required": [
+        "status",
+        "checks"
+      ],
       "properties": {
-        "status": { "enum": ["not_validated", "validated", "rejected"] },
-        "validator_id": { "type": "string" },
-        "validator_version": { "type": "string" },
+        "status": {
+          "enum": [
+            "not_validated",
+            "validated",
+            "rejected"
+          ]
+        },
+        "validator_id": {
+          "type": "string"
+        },
+        "validator_version": {
+          "type": "string"
+        },
         "checks": {
           "type": "array",
-          "items": { "$ref": "#/$defs/validation_check" }
+          "items": {
+            "$ref": "#/$defs/validation_check"
+          }
         },
-        "attestation": { "$ref": "#/$defs/attestation" }
+        "attestation": {
+          "$ref": "#/$defs/attestation"
+        }
       }
     }
   }
