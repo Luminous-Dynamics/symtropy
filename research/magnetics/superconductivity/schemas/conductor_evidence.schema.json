@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.github.io/symtropy/research/magnetics/superconductivity/schemas/conductor_evidence.schema.json",
+  "title": "Superconducting conductor evidence record",
+  "description": "Strict evidence envelope. Structural validity is not physical validation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "record_id", "record_kind", "specimen", "route", "geometry", "conditions", "transport", "provenance", "claim", "limitations"],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "record_id": {"type": "string", "minLength": 3},
+    "record_kind": {"enum": ["synthetic_fixture", "simulation", "literature_extraction", "physical_measurement", "production_record"]},
+    "specimen": {
+      "type": "object", "additionalProperties": false,
+      "required": ["material_family", "route_id", "source_lot_id", "independent_batch_id", "wire_lot_id", "specimen_id"],
+      "properties": {
+        "material_family": {"enum": ["MgB2", "REBCO", "NbTi", "Nb3Sn", "other"]},
+        "route_id": {"type": "string", "minLength": 1},
+        "source_lot_id": {"type": "string", "minLength": 1},
+        "independent_batch_id": {"type": "string", "minLength": 1},
+        "wire_lot_id": {"type": "string", "minLength": 1},
+        "specimen_id": {"type": "string", "minLength": 1}
+      }
+    },
+    "route": {
+      "type": "object", "additionalProperties": false,
+      "required": ["process_route", "precursor_route", "process_revision_digest"],
+      "properties": {
+        "process_route": {"enum": ["MgB2_PIT_in_situ", "MgB2_PIT_ex_situ", "MgB2_IMD", "MgB2_2G_IMD", "REBCO_tape", "NbTi_wire", "Nb3Sn_wire", "other"]},
+        "precursor_route": {"type": "string", "minLength": 1},
+        "process_revision_digest": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"}
+      }
+    },
+    "geometry": {
+      "type": "object", "additionalProperties": false,
+      "required": ["geometry_digest", "superconducting_area_mm2", "engineering_area_mm2", "fill_fraction", "geometry_class"],
+      "properties": {
+        "geometry_digest": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
+        "superconducting_area_mm2": {"type": "number", "exclusiveMinimum": 0},
+        "engineering_area_mm2": {"type": "number", "exclusiveMinimum": 0},
+        "fill_fraction": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+        "geometry_class": {"type": "string", "minLength": 1},
+        "filament_count": {"type": ["integer", "null"], "minimum": 1},
+        "effective_filament_diameter_um": {"type": ["number", "null"], "exclusiveMinimum": 0},
+        "twist_pitch_mm": {"type": ["number", "null"], "exclusiveMinimum": 0}
+      }
+    },
+    "conditions": {
+      "type": "object", "additionalProperties": false,
+      "required": ["temperature_k", "field_t", "field_angle_deg", "field_angle_reference", "axial_strain_percent", "electric_field_criterion_microvolt_per_cm", "voltage_tap_length_cm"],
+      "properties": {
+        "temperature_k": {"type": "number", "exclusiveMinimum": 0},
+        "field_t": {"type": "number", "minimum": 0},
+        "field_angle_deg": {"type": "number"},
+        "field_angle_reference": {"type": "string", "minLength": 1},
+        "axial_strain_percent": {"type": "number"},
+        "electric_field_criterion_microvolt_per_cm": {"type": "number", "exclusiveMinimum": 0},
+        "voltage_tap_length_cm": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "transport": {
+      "type": ["object", "null"], "additionalProperties": false,
+      "required": ["critical_current_a", "critical_current_standard_uncertainty_a", "current_density_reports"],
+      "properties": {
+        "critical_current_a": {"type": "number", "exclusiveMinimum": 0},
+        "critical_current_standard_uncertainty_a": {"type": "number", "minimum": 0},
+        "n_value": {"type": ["number", "null"], "exclusiveMinimum": 0},
+        "current_density_reports": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["metric", "basis", "current_a", "area_mm2", "reported_a_per_mm2"],
+            "properties": {
+              "metric": {"enum": ["Jc", "Je", "Jet"]},
+              "basis": {"enum": ["superconducting_cross_section", "engineering_cross_section", "source_defined_threshold_engineering"]},
+              "current_a": {"type": "number", "exclusiveMinimum": 0},
+              "area_mm2": {"type": "number", "exclusiveMinimum": 0},
+              "reported_a_per_mm2": {"type": "number", "exclusiveMinimum": 0},
+              "source_definition_ref": {"type": ["string", "null"]}
+            }
+          }
+        }
+      }
+    },
+    "ac_loss": {
+      "type": ["object", "null"], "additionalProperties": false,
+      "required": ["scope", "method", "measurement_boundary", "frequency_hz", "temperature_k", "delivered_current_a", "loss_w_per_m", "claimed_total_cable_loss"],
+      "properties": {
+        "scope": {"enum": ["strand", "cable", "coil", "declared_components"]},
+        "method": {"enum": ["total_calorimetry", "component_measurement", "analytical_estimate", "electromagnetic_simulation"]},
+        "measurement_boundary": {"enum": ["strand_only", "whole_cable", "whole_coil", "declared_components"]},
+        "frequency_hz": {"type": "number", "exclusiveMinimum": 0},
+        "temperature_k": {"type": "number", "exclusiveMinimum": 0},
+        "delivered_current_a": {"type": "number", "exclusiveMinimum": 0},
+        "loss_w_per_m": {"type": "number", "minimum": 0},
+        "claimed_total_cable_loss": {"type": "boolean"}
+      }
+    },
+    "provenance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source_uri", "source_digest", "method_id", "instrument_id", "calibration_record_id", "raw_data_uri", "raw_data_sha256", "uncertainty_record_id"],
+      "properties": {
+        "source_uri": {"type": "string", "minLength": 1},
+        "source_digest": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
+        "method_id": {"type": "string", "minLength": 1},
+        "instrument_id": {"type": ["string", "null"]},
+        "calibration_record_id": {"type": ["string", "null"]},
+        "raw_data_uri": {"type": ["string", "null"]},
+        "raw_data_sha256": {"type": ["string", "null"], "pattern": "^[a-fA-F0-9]{64}$"},
+        "uncertainty_record_id": {"type": ["string", "null"]}
+      }
+    },
+    "claim": {
+      "type": "object", "additionalProperties": false,
+      "required": ["disposition", "statement"],
+      "properties": {
+        "disposition": {"enum": ["CANDIDATE", "QUALIFIED_FOR_REVIEW", "REJECTED", "DEFER"]},
+        "statement": {"type": "string", "minLength": 1}
+      }
+    },
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "schema_version": "0.1.0", "record_id": "sc-invalid-synthetic-001", "record_kind": "synthetic_fixture",
+  "specimen": {"material_family": "MgB2", "route_id": "synthetic", "source_lot_id": "synthetic", "independent_batch_id": "synthetic", "wire_lot_id": "synthetic", "specimen_id": "synthetic"},
+  "route": {"process_route": "MgB2_IMD", "precursor_route": "synthetic", "process_revision_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+  "geometry": {"geometry_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "superconducting_area_mm2": 0.1, "engineering_area_mm2": 0.8, "fill_fraction": 0.125, "geometry_class": "synthetic", "filament_count": 1, "effective_filament_diameter_um": null, "twist_pitch_mm": null},
+  "conditions": {"temperature_k": 4.2, "field_t": 0.0, "field_angle_deg": 0.0, "field_angle_reference": "none", "axial_strain_percent": 0.0, "electric_field_criterion_microvolt_per_cm": 1.0, "voltage_tap_length_cm": 1.0},
+  "transport": null, "ac_loss": null,
+  "provenance": {"source_uri": "synthetic://invalid", "source_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "method_id": "synthetic", "instrument_id": null, "calibration_record_id": null, "raw_data_uri": null, "raw_data_sha256": null, "uncertainty_record_id": null},
+  "claim": {"disposition": "QUALIFIED_FOR_REVIEW", "statement": "Synthetic evidence cannot qualify physical claims."}, "limitations": ["Synthetic negative fixture."]
+}
