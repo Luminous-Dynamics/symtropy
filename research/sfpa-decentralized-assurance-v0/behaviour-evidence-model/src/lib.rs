@@ -3,9 +3,9 @@
 //! The crate consumes supplied scores/labels and frozen output records. It
 //! does not train a classifier or authorize a sanction or state transition.
 
-use std::collections::BTreeMap;
-
 #![forbid(unsafe_code)]
+
+use std::collections::BTreeMap;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct Digest(pub [u8; 32]);
