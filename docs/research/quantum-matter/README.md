@@ -1,0 +1,34 @@
+# Quantum Matter Assurance (QMA)
+
+QMA is a research programme for autonomous discovery, mechanism identification, and evidence-qualified study of exotic quantum phases: supersolids, superfluids, exciton condensates, topological phases, quantum crystals, and driven-dissipative states.
+
+This directory defines the **research/evidence interface** for QMA inside Symtropy. It does not add a quantum many-body solver to the rigid-body physics engine.
+
+## System boundary
+
+- **External physics solvers** remain responsible for their native numerical methods: exact diagonalization, DMRG/tensor networks, quantum Monte Carlo, path-integral Monte Carlo, mean-field approximations, neural quantum states, or experiment-specific reconstruction.
+- **QMA discovery methods** may propose parameter points, observables, interventions, phase descriptors, and candidate mechanisms. Their search traces must be auditable.
+- **Symtropy's research/evidence layer** validates run metadata, provenance, numerical checks, cost accounting, control coverage, and claim-to-evidence references. It must not silently reinterpret a solver result as physical truth.
+- **Independent evaluation** holds reference labels and oracle phase maps outside the discovery process. Labels are used only after the search trace is frozen.
+- **Experimental claims** require actual measurement provenance. Synthetic fixtures and literature-transcribed values remain explicitly identified as such.
+
+## Current contents
+
+- `QMA_DISCOVERY_ASSURANCE_PROTOCOL_V0_1.md`: benchmark design, baseline families, scoring, and qualification gates.
+- `schemas/qma_run_evidence.schema.json`: versioned JSON Schema for a solver/experiment result envelope.
+- `fixtures/`: valid and deliberately invalid known-answer fixtures.
+- `tools/validate_fixtures.py`: schema and semantic checks for the fixtures.
+- `.github/workflows/qma-evidence-contract.yml`: path-scoped validation workflow.
+
+## Evidence language
+
+The schema deliberately does not provide a `CONFIRMED_DISCOVERY` state. The strongest automated disposition is `QUALIFIED_FOR_REVIEW`. Independent reproduction and experimental validation remain distinct subsequent activities.
+
+A passing JSON/schema validator establishes only that an evidence envelope is structurally and semantically well-formed. It does not establish that the underlying physics is correct.
+
+## Run locally
+
+```bash
+python3 -m pip install -r docs/research/quantum-matter/requirements.lock
+python3 docs/research/quantum-matter/tools/validate_fixtures.py
+```
