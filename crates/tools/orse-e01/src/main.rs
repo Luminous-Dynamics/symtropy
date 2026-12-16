@@ -8,6 +8,9 @@
 
 const DEFAULT_SEEDS: u64 = 32;
 const DEFAULT_STEPS: usize = 4_096;
+// Two-sided 95% Student-t critical value for 31 degrees of freedom.
+// Update this constant if DEFAULT_SEEDS changes.
+const T_CRIT_95_DF_31: f64 = 2.039_513_446;
 
 const WORLD_TAG: u64 = 0x01;
 const GROUP_A_TAG: u64 = 0x10;
@@ -304,6 +307,63 @@ fn format_optional(value: Option<f64>) -> String {
     value.map_or_else(|| "NA".to_owned(), |value| format!("{value:.6}"))
 }
 
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Estimate {
+    mean: f64,
+    sample_sd: f64,
+    ci95_low: f64,
+    ci95_high: f64,
+}
+
+fn estimate_values(values: &[f64]) -> Option<Estimate> {
+    if values.len() < 2 {
+        return None;
+    }
+
+    let count = values.len() as f64;
+    let mean = values.iter().sum::<f64>() / count;
+    let squared_deviation = values
+        .iter()
+        .map(|value| (value - mean).powi(2))
+        .sum::<f64>();
+    let sample_sd = (squared_deviation / (count - 1.0)).sqrt();
+    let half_width = T_CRIT_95_DF_31 * sample_sd / count.sqrt();
+
+    Some(Estimate {
+        mean,
+        sample_sd,
+        ci95_low: mean - half_width,
+        ci95_high: mean + half_width,
+    })
+}
+
+fn estimate<F>(rows: &[Metrics], field: F) -> Option<Estimate>
+where
+    F: Fn(&Metrics) -> f64,
+{
+    let values: Vec<f64> = rows.iter().map(field).collect();
+    estimate_values(&values)
+}
+
+fn estimate_optional<F>(rows: &[Metrics], field: F) -> Option<Estimate>
+where
+    F: Fn(&Metrics) -> Option<f64>,
+{
+    let values: Option<Vec<f64>> = rows.iter().map(field).collect();
+    estimate_values(&values?)
+}
+
+fn format_estimate(estimate: Option<Estimate>) -> [String; 3] {
+    match estimate {
+        Some(value) => [
+            format!("{:.6}", value.sample_sd),
+            format!("{:.6}", value.ci95_low),
+            format!("{:.6}", value.ci95_high),
+        ],
+        None => ["NA".to_owned(), "NA".to_owned(), "NA".to_owned()],
+    }
+}
+
 fn summarize(kind: ConditionKind, seeds: u64, steps: usize) -> Metrics {
     let rows: Vec<Metrics> = (0..seeds).map(|seed| run_seed(kind, seed, steps)).collect();
 
@@ -324,7 +384,7 @@ fn summarize(kind: ConditionKind, seeds: u64, steps: usize) -> Metrics {
 
 fn main() {
     println!(
-        "condition,seeds,steps,accuracy_a,accuracy_b,accuracy_c,mean_accuracy,agreement_ab,agreement_ac,agreement_bc,residual_corr_ab,residual_corr_ac,residual_corr_bc,oracle_effective_n,declared_source_groups"
+        "condition,seeds,steps,accuracy_a,accuracy_b,accuracy_c,mean_accuracy,agreement_ab,agreement_ac,agreement_bc,residual_corr_ab,residual_corr_ac,residual_corr_bc,oracle_effective_n,declared_source_groups,mean_accuracy_seed_sd,mean_accuracy_ci95_low,mean_accuracy_ci95_high,agreement_ab_seed_sd,agreement_ab_ci95_low,agreement_ab_ci95_high,residual_corr_ab_seed_sd,residual_corr_ab_ci95_low,residual_corr_ab_ci95_high"
     );
 
     for kind in [
@@ -332,9 +392,16 @@ fn main() {
         ConditionKind::CommonModeDeclared,
         ConditionKind::CommonModeHidden,
     ] {
+        let rows: Vec<Metrics> = (0..DEFAULT_SEEDS)
+            .map(|seed| run_seed(kind, seed, DEFAULT_STEPS))
+            .collect();
         let result = summarize(kind, DEFAULT_SEEDS, DEFAULT_STEPS);
+        let accuracy_estimate = format_estimate(estimate(&rows, |row| row.mean_accuracy));
+        let agreement_estimate = format_estimate(estimate(&rows, |row| row.agreement_ab));
+        let residual_estimate =
+            format_estimate(estimate_optional(&rows, |row| row.residual_corr_ab));
         println!(
-            "{},{},{},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{},{},{},{},{}",
+            "{},{},{},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{},{},{},{},{},{},{},{},{},{},{},{},{}",
             kind.name(),
             DEFAULT_SEEDS,
             DEFAULT_STEPS,
@@ -350,6 +417,15 @@ fn main() {
             format_optional(result.residual_corr_bc),
             format_optional(result.oracle_effective_n),
             kind.declared_group_count(),
+            accuracy_estimate[0],
+            accuracy_estimate[1],
+            accuracy_estimate[2],
+            agreement_estimate[0],
+            agreement_estimate[1],
+            agreement_estimate[2],
+            residual_estimate[0],
+            residual_estimate[1],
+            residual_estimate[2],
         );
     }
 }
@@ -403,6 +479,33 @@ mod tests {
         assert_eq!(mean_optional(&rows, |row| row.residual_corr_ab), None);
         assert_eq!(mean_optional(&rows, |row| row.oracle_effective_n), None);
         assert_eq!(mean_optional(&rows, |row| row.residual_corr_ac), Some(0.0));
+    }
+
+    #[test]
+    fn seed_level_estimates_preserve_between_seed_variability() {
+        let estimate = estimate_values(&[0.1, 0.3, 0.5]).unwrap();
+        assert!((estimate.mean - 0.3).abs() < 1e-12);
+        assert!((estimate.sample_sd - 0.2).abs() < 1e-12);
+        assert!(estimate.ci95_low < estimate.mean);
+        assert!(estimate.ci95_high > estimate.mean);
+    }
+
+    #[test]
+    fn optional_seed_estimate_fails_closed_on_undefined_correlations() {
+        let rows = [
+            run_seed(ConditionKind::Independent, 1, DEFAULT_STEPS),
+            run_seed(ConditionKind::Independent, 2, DEFAULT_STEPS),
+        ];
+        let estimate = estimate_optional(&rows, |row| row.residual_corr_ab);
+        assert!(estimate.is_some());
+        let undefined = [
+            Metrics {
+                residual_corr_ab: None,
+                ..rows[0]
+            },
+            rows[1],
+        ];
+        assert!(estimate_optional(&undefined, |row| row.residual_corr_ab).is_none());
     }
 
     #[test]
