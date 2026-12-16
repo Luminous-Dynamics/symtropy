@@ -305,7 +305,7 @@ impl<const D: usize> PhysicsCallback<D> for SimpleCoupledField<D> {
         if absorbed > 1e-10 {
             use std::sync::atomic::Ordering;
             let absorbed_energy = absorbed * 0.5;
-            let _ = self.sanctuary_absorbed.fetch_update(
+            let _ = self.sanctuary_absorbed.try_update(
                 Ordering::Relaxed,
                 Ordering::Relaxed,
                 |bits| Some((f64::from_bits(bits) + absorbed_energy).to_bits()),
