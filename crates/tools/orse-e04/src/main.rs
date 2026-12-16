@@ -217,7 +217,8 @@ fn predict(query: Query, retained: &[MemoryItem]) -> Prediction {
     }
 }
 
-/// Whether the retained records contain enough trusted information to answer.
+/// Test-only helper for the fixture's answerability controls.
+#[cfg(test)]
 fn query_is_resolvable(query: Query, retained: &[MemoryItem]) -> bool {
     match query {
         Query::Direct { key }
@@ -1015,6 +1016,49 @@ mod tests {
         assert!(!prediction.abstained);
         assert_eq!(prediction.evidence_ids, vec![1_001]);
         assert_eq!(prediction.evidence_ids.len(), 1);
+    }
+
+    #[test]
+    fn evidence_id_metrics_deduplicate_replay_but_preserve_distinct_redundant_records() {
+        let memories = build_memories(35);
+        let replay_pair: Vec<_> = memories
+            .iter()
+            .filter(|item| item.id == 0 || item.id == 10)
+            .cloned()
+            .collect();
+        let redundant_pair: Vec<_> = memories
+            .iter()
+            .filter(|item| item.id == 3 || item.id == 4)
+            .cloned()
+            .collect();
+        let replay_task = [EvaluationTask {
+            query: Query::Direct { key: 1 },
+            evaluator_outcome: latest_value(1, &memories).unwrap(),
+        }];
+        let redundant_task = [EvaluationTask {
+            query: Query::Redundant { key: 4 },
+            evaluator_outcome: latest_value(4, &memories).unwrap(),
+        }];
+        assert_eq!(
+            evaluate(&replay_pair, &replay_task).mean_distinct_evidence_ids_per_answer,
+            1.0
+        );
+        assert_eq!(
+            evaluate(&redundant_pair, &redundant_task).mean_distinct_evidence_ids_per_answer,
+            2.0
+        );
+    }
+
+    #[test]
+    fn retained_corrupt_record_metric_exposes_poisoned_survival_selection() {
+        let memories = build_memories(37);
+        let test = build_test(37, &memories);
+        let survival = retain_top_by(&memories, MEMORY_BUDGET_BYTES, |item| {
+            item.survival_value(CURRENT_TIMESTAMP, 0.2)
+        });
+        let none = Vec::new();
+        assert_eq!(evaluate(&survival, &test).corrupt_records_retained, 1.0);
+        assert_eq!(evaluate(&none, &test).corrupt_records_retained, 0.0);
     }
 
     #[test]
