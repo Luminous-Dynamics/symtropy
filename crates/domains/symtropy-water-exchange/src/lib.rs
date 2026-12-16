@@ -161,6 +161,20 @@ fn is_hex_digest(value: &str) -> bool {
     value.len() == 64 && value.bytes().all(|byte| byte.is_ascii_hexdigit())
 }
 
+/// Recognized units for the declared conserved-quantity family. Unknown or
+/// domain-specific units must use quantity_kind="other_declared" until a
+/// versioned unit registry is introduced.
+fn unit_matches_quantity_kind(kind: &str, unit: &str) -> bool {
+    match kind {
+        "mass" => ["kg", "g", "mg", "ug", "t"].contains(&unit),
+        "moles" => ["mol", "kmol", "mmol", "umol"].contains(&unit),
+        "energy" => ["J", "kJ", "MJ", "GJ", "Wh", "kWh", "MWh"].contains(&unit),
+        "volume" => ["m3", "L", "mL"].contains(&unit),
+        "other_declared" => true,
+        _ => false,
+    }
+}
+
 fn parse_rfc3339(value: &str) -> Option<f64> {
     let (date, clock_and_zone) = value.split_once('T')?;
     if date.len() != 10 {
@@ -605,13 +619,21 @@ pub fn evaluate_receipt(receipt: &Value) -> ExchangeEvaluation {
                 "MEAN_FLUX_SIGN",
                 "mean volume flux must be non-negative under producer-to-consumer orientation",
             );
-        } else if floating_equal(flux, volume / duration) {
+        } else if (flux * duration).is_finite()
+            && close_enough(flux * duration, volume, tolerance.unwrap_or(0.0))
+        {
             audit.passed(
                 "MEAN_FLUX_INTEGRAL",
-                "mean volume flux agrees with integrated volume over the declared interval",
+                "mean volume flux integrates to the declared volume within the volume closure tolerance",
             );
         } else {
-            audit.failed("MEAN_FLUX_INTEGRAL", format!("mean flux {flux:.12e} m3/s does not match integrated-volume/time {expected:.12e} m3/s", expected = volume / duration));
+            audit.failed(
+                "MEAN_FLUX_INTEGRAL",
+                format!(
+                    "integrated mean flux residual is {} m3, exceeding the declared volume tolerance",
+                    flux * duration - volume
+                ),
+            );
         }
     }
 
@@ -711,6 +733,14 @@ pub fn evaluate_receipt(receipt: &Value) -> ExchangeEvaluation {
                     audit.failed(
                         "CONSTITUENT_QUANTITY_KIND",
                         format!("unsupported quantity kind {kind:?} for {name}"),
+                    );
+                }
+                if !unit_matches_quantity_kind(kind, unit) {
+                    audit.failed(
+                        "CONSTITUENT_UNIT_DIMENSION",
+                        format!(
+                            "unit {unit:?} is not in the recognized unit family for quantity kind {kind:?}"
+                        ),
                     );
                 }
                 if !seen.insert(name.to_owned()) {
@@ -1121,6 +1151,63 @@ mod tests {
         assert_eq!(outcome(&v), Outcome::Invalid);
     }
     #[test]
+    fn rounded_mean_flux_is_accepted_within_volume_tolerance() {
+        let mut v = fixture();
+        v["water_transfer"]["mean_volume_flux_m3_per_s"] = json!(0.0277778);
+        assert_eq!(outcome(&v), Outcome::AssessableSynthetic);
+    }
+
+    #[test]
+    fn mean_flux_outside_volume_tolerance_is_invalid() {
+        let mut v = fixture();
+        v["water_transfer"]["mean_volume_flux_m3_per_s"] = json!(0.0278);
+        assert_eq!(outcome(&v), Outcome::Invalid);
+    }
+
+    #[test]
+    fn unequal_model_steps_are_accepted_when_common_interval_integrates() {
+        let v = fixture();
+        assert_eq!(v["time_window"]["producer_step_seconds"], json!(300));
+        assert_eq!(v["time_window"]["consumer_step_seconds"], json!(600));
+        assert_eq!(outcome(&v), Outcome::AssessableSynthetic);
+    }
+
+    #[test]
+    fn swapping_pair_roles_preserves_equal_opposite_closure() {
+        let mut v = fixture();
+        let producer = v["producer"].clone();
+        v["producer"] = v["consumer"].clone();
+        v["consumer"] = producer;
+
+        let producer_class = v["medium"]["producer_class"].clone();
+        v["medium"]["producer_class"] = v["medium"]["consumer_class"].clone();
+        v["medium"]["consumer_class"] = producer_class;
+        v["medium"]["transformation"] =
+            json!("brackish-to-freshwater transformation under swapped model roles");
+
+        let producer_delta = v["water_transfer"]["producer_inventory_delta_m3"].clone();
+        v["water_transfer"]["producer_inventory_delta_m3"] =
+            v["water_transfer"]["consumer_inventory_delta_m3"].clone();
+        v["water_transfer"]["consumer_inventory_delta_m3"] = producer_delta;
+
+        let constituent_producer =
+            v["constituent_transfers"][0]["producer_inventory_delta"].clone();
+        v["constituent_transfers"][0]["producer_inventory_delta"] =
+            v["constituent_transfers"][0]["consumer_inventory_delta"].clone();
+        v["constituent_transfers"][0]["consumer_inventory_delta"] = constituent_producer;
+
+        assert_eq!(outcome(&v), Outcome::AssessableSynthetic);
+    }
+
+    #[test]
+    fn quantity_kind_rejects_incompatible_recognized_unit() {
+        let mut v = fixture();
+        v["constituent_transfers"][0]["unit"] = json!("m3");
+        v["closure_contract"]["constituent_tolerances"][0]["unit"] = json!("m3");
+        assert_eq!(outcome(&v), Outcome::Invalid);
+    }
+
+    #[test]
     fn mean_flux_must_integrate_to_declared_volume() {
         let mut v = fixture();
         v["water_transfer"]["mean_volume_flux_m3_per_s"] = json!(1.0);
@@ -1260,6 +1347,21 @@ mod tests {
         v["disposition"] = json!("assessable_observed");
         assert_eq!(outcome(&v), Outcome::Invalid);
     }
+    #[test]
+    fn frozen_challenge_catalog_has_twelve_unique_cases() {
+        let catalog: Value = serde_json::from_str(include_str!(
+            "../../../../docs/research/oceans/WATER_DOMAIN_EXCHANGE_CHALLENGES_V0_1.json"
+        ))
+        .expect("challenge catalog is valid JSON");
+        let cases = catalog["cases"].as_array().expect("cases is an array");
+        assert_eq!(cases.len(), 12);
+        let ids: BTreeSet<_> = cases
+            .iter()
+            .filter_map(|case| case["case_id"].as_str())
+            .collect();
+        assert_eq!(ids.len(), 12);
+    }
+
     #[test]
     fn timestamp_parser_handles_leap_day() {
         assert!(parse_rfc3339("2024-02-29T00:00:00Z").is_some());

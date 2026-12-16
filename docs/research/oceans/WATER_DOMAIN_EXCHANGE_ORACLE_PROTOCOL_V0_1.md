@@ -33,3 +33,12 @@ The unit suite exercises the synthetic known-answer receipt and controls for sig
 ## Limitations
 
 This is not a physical hydrodynamics solver and does not validate the supplied flux profile, constitutive laws, spatial geometry, mesh quality, turbulence, mixing, chemical reactions, equation of state, source authenticity, calibration, legal rights, or operational decisions. Paired closure can be exact while the underlying transfer is physically wrong. Real-data qualification requires independent, matched observations, frozen fixtures, uncertainty/covariance accounting, and external challenger models.
+
+
+## v0.1 implementation clarifications
+
+The mean-flux check evaluates the integrated residual: `abs(mean_flux * interval_duration - integrated_volume)` must remain within the receipt's declared absolute volume tolerance. This permits ordinary decimal rounding while keeping the volume budget as the governing tolerance.
+
+Recognized unit families are currently deliberately narrow: mass (`kg`, `g`, `mg`, `ug`, `t`), amount (`mol`, `kmol`, `mmol`, `umol`), energy (`J`, `kJ`, `MJ`, `GJ`, `Wh`, `kWh`, `MWh`) and volume (`m3`, `L`, `mL`). Other domain-specific quantities must use `other_declared` with an explicit basis until a versioned unit registry and conversion policy exist. Matching a tolerance string alone is not dimensional validation.
+
+The v0.1 interface uses a canonical sign convention positive from producer to consumer. The role-swap metamorphic test checks symmetric equal-and-opposite bookkeeping after swapping producer/consumer roles. It does not establish invariance under a geographic face-normal reversal, because v0.1 does not yet carry an independent oriented normal vector / signed global flux. A physical orientation-covariance test remains an explicit v0.2 extension, not a claimed pass.
