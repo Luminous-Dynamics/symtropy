@@ -44,7 +44,7 @@ cargo test --manifest-path crates/tools/orse-e04/Cargo.toml
 cargo run --release --manifest-path crates/tools/orse-e04/Cargo.toml
 ```
 
-The executable emits a CSV row per policy. It uses fixed master seeds and records between-seed variability for overall Brier score and the paired predictive-sufficiency gap versus full memory. It reports Brier scores by task family and explicit poison/replay/staleness diagnostics. Replayed records retain an evidence ID shared with the original observation; the predictor deduplicates those IDs. Corrupted records are excluded from trusted retrieval and therefore force abstention unless independent verified evidence is available.
+The executable emits a CSV row per policy. It uses fixed master seeds and records between-seed variability for overall Brier score and the paired predictive-sufficiency gap versus full memory. It reports Brier scores by task family and explicit poison/replay/staleness diagnostics. Replayed records retain an evidence ID shared with the original observation; the predictor deduplicates those IDs. Corrupted records are excluded from trusted retrieval and therefore force abstention unless independent verified evidence is available. All trusted records at the highest version are considered together; replay evidence IDs are deduplicated, distinct redundant-source IDs are retained, and conflicts at the same version force abstention.
 
 ## Scoring and limits
 
