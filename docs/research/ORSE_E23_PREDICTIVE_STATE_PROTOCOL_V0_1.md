@@ -63,7 +63,7 @@ All policies must be evaluated on the same histories, query/action tasks, horizo
 | Full event history | Predictive reference; uncompressed storage upper bound |
 | No memory/current observation only | Lower-bound control |
 | Fixed sliding windows (2, 4, 8, 16) | Recency baseline |
-| E04 survival-value top-k | Existing salience/consolidation comparator |
+| Salience-only top-k | Simple salience comparator; not the production E04 survival-value formula |
 | Retrieval-only store | Search without compilation |
 | Latest-value semantic map | Atomic facts, versioned fields, provenance pointers |
 | Tabular PSR basis | Explicit predictions for a fixed set of tests/action sequences |
@@ -178,3 +178,16 @@ Serialized-byte accounting in v0.1 uses explicit canonical Rust encoders rather 
 Metrics implemented: Brier, log loss, coverage, full-history prediction divergence, horizon>=4 Brier, action>=2 Brier, binary action-choice regret, distinct evidence IDs, pointer coverage and per-policy update interference. Calibration/ECE, full per-family cuts, drift recovery latency, hidden-common-cause evidence dependencies, selective-disclosure authorization, quantized state, runtime profiling and external benchmark adapters are deferred. These gaps are explicitly recorded in the fixture manifest.
 
 Important interpretation: the full-history replay reference and predictive-state compiler use the same explicit v0.1 transition law. Exact agreement verifies that the compiled state preserves that law's declared predictions; it is not an independent model-discovery result. The evaluator-only ground-truth oracle receives the hidden final state separately and does not enter `build_models` or any compiler API.
+
+
+## v0.1 implementation boundary
+
+The v0.1 Rust fixture currently implements: no-memory, full-history replay reference, one budget-derived sliding window, salience-only top-k, latest-value semantic map, fixed tabular PSR basis, action-conditioned predictive-state compiler, evidence-free summary, and evaluator-only ground-truth oracle. The salience-only policy must not be described as a reproduction of E04 or Symthaea's composite `Episode::survival_value` formula.
+
+Its event, predictive-state, PSR, evidence-free, and oracle payloads use deterministic byte encoders. The encoders include evidence IDs and pointer counts where present; the benchmark gates each bounded representation against actual `Vec<u8>::len()`. The full event history is explicitly an unbounded reference.
+
+The generator's v0.1 actions are numeric: action 0 is no-op, action 1 toggles x0, action 2 toggles x1 or x2 according to the regime bit, and action 3 swaps x0/x1 in regime 1 or toggles x3 in regime 0. The PSR training basis contains 12 fixed queries (single-bit masks, actions 0/1, horizons 1/2); held-out evaluation uses 128 forecast queries and 64 binary two-action decision tasks per seed, with actions 0–3 and horizons 1/2/4/8.
+
+Not yet implemented in v0.1: hidden common-cause evidence dependencies, selective-disclosure authorization/revocation, explicit delayed-observation recovery, drift recovery latency, calibration/ECE, per-family × action × horizon × regime tables, quantized state, external benchmark adapters, and runtime/energy/write-amplification profiling. Those are v0.2 or external-evaluation work, not passed v0.1 acceptance claims.
+
+The full-history replay reference reconstructs state using the same explicitly defined transition function as the compiled state. Agreement between those two checks task-specific sufficient-state parity for this frozen generator; it is not independent model discovery or validation of a physical theory.
