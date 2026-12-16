@@ -1,0 +1,30 @@
+name: CDT Kähler–Dirac incidence oracle
+
+on:
+  push:
+    paths:
+      - 'research/cdt-kahler-dirac-oracle-v0.1/**'
+      - '.github/workflows/cdt-kahler-dirac-oracle.yml'
+  pull_request:
+    paths:
+      - 'research/cdt-kahler-dirac-oracle-v0.1/**'
+      - '.github/workflows/cdt-kahler-dirac-oracle.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  exact-incidence-oracle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.96.0
+          components: clippy, rustfmt
+      - name: Check formatting
+        run: cargo fmt --manifest-path research/cdt-kahler-dirac-oracle-v0.1/Cargo.toml -- --check
+      - name: Run exact algebra tests
+        run: cargo test --locked --manifest-path research/cdt-kahler-dirac-oracle-v0.1/Cargo.toml
+      - name: Run Clippy
+        run: cargo clippy --locked --manifest-path research/cdt-kahler-dirac-oracle-v0.1/Cargo.toml --all-targets -- -D warnings
