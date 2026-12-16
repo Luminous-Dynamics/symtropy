@@ -1,7 +1,7 @@
 # symtropy-oceans
 
 A deterministic Rust reference crate for conservative finite-volume operators.
-The first vertical slice is intentionally one-dimensional and scalar:
+The base finite-volume operators are one-dimensional and scalar:
 conservative remapping of piecewise-constant cell averages and a finite-volume
 update driven by declared face fluxes and cell source rates.
 

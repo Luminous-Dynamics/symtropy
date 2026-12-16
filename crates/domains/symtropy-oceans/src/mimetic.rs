@@ -227,7 +227,10 @@ pub fn divergence_mimetic_2d(
     if face_transport_m2_per_s.len() != mesh.face_count() {
         return Err(MimeticError::FaceTransportCountMismatch);
     }
-    if face_transport_m2_per_s.iter().any(|value| !value.is_finite()) {
+    if face_transport_m2_per_s
+        .iter()
+        .any(|value| !value.is_finite())
+    {
         return Err(MimeticError::NonFiniteInput);
     }
 
@@ -238,8 +241,7 @@ pub fn divergence_mimetic_2d(
             return Err(MimeticError::NonFiniteResult);
         }
         for incidence in &face.incidences {
-            outward_rates[incidence.cell_index]
-                .add(-f64::from(incidence.sign) * rate);
+            outward_rates[incidence.cell_index].add(-f64::from(incidence.sign) * rate);
         }
     }
 
@@ -399,9 +401,7 @@ mod tests {
     #[test]
     fn uniform_y_throughflow_has_zero_divergence_on_nonuniform_cells() {
         let mesh = nonuniform_rectangle();
-        let fluxes = [
-            0.0, 0.0, 0.4, 0.4, 0.0, 0.0, 0.0, 0.0, 0.4, 0.4, 0.4, 0.4,
-        ];
+        let fluxes = [0.0, 0.0, 0.4, 0.4, 0.0, 0.0, 0.0, 0.0, 0.4, 0.4, 0.4, 0.4];
         let divergence = divergence_mimetic_2d(&mesh, &fluxes).unwrap();
         for value in divergence {
             close(value, 0.0, 1e-14);
@@ -417,8 +417,7 @@ mod tests {
         let dx = [1.0_f64, 2.0];
         let dy = [0.5_f64, 1.5];
         let psi = |x: f64, y: f64| {
-            (std::f64::consts::PI * x / 3.0).sin()
-                * (std::f64::consts::PI * y / 2.0).sin()
+            (std::f64::consts::PI * x / 3.0).sin() * (std::f64::consts::PI * y / 2.0).sin()
         };
         let mut faces = Vec::with_capacity(12);
         let mut transports = Vec::with_capacity(12);
@@ -524,8 +523,18 @@ mod tests {
         let a = 0.02_f64;
         let b = 0.03_f64;
         let fluxes = [
-            a * x[1], a * x[1], b * y[1], b * y[1], a * x[0], a * x[0],
-            a * x[2], a * x[2], b * y[0], b * y[0], b * y[2], b * y[2],
+            a * x[1],
+            a * x[1],
+            b * y[1],
+            b * y[1],
+            a * x[0],
+            a * x[0],
+            a * x[2],
+            a * x[2],
+            b * y[0],
+            b * y[0],
+            b * y[2],
+            b * y[2],
         ];
         let divergence = divergence_mimetic_2d(&mesh, &fluxes).unwrap();
         for value in divergence {
@@ -555,9 +564,7 @@ mod tests {
             .iter()
             .zip(&fluxes)
             .filter(|(face, _)| face.incidences.len() == 1)
-            .map(|(face, transport)| {
-                f64::from(face.incidences[0].sign) * transport * face.length_m
-            })
+            .map(|(face, transport)| f64::from(face.incidences[0].sign) * transport * face.length_m)
             .sum();
         close(integrated_divergence, -boundary_inflow_rate, 2e-14);
 
@@ -605,16 +612,40 @@ mod tests {
         }
         let mesh = CellComplex2d::new(areas, faces).unwrap();
         let depths: Vec<f64> = value["water_depths_before_m"]
-            .as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_f64().unwrap())
+            .collect();
         let dt = value["dt_seconds"].as_f64().unwrap();
         let report = advance_mimetic_2d(&mesh, &depths, &transports, dt).unwrap();
         let expected: Vec<f64> = value["expected"]["water_depths_after_m"]
-            .as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_f64().unwrap())
+            .collect();
         assert_eq!(report.water_depths_after_m, expected);
-        close(report.inventory_before_m3, value["expected"]["inventory_before_m3"].as_f64().unwrap(), 1e-14);
-        close(report.inventory_after_m3, value["expected"]["inventory_after_m3"].as_f64().unwrap(), 1e-14);
-        close(report.boundary_exchange_m3, value["expected"]["boundary_exchange_m3"].as_f64().unwrap(), 1e-14);
-        close(report.closure_residual_m3, value["expected"]["closure_residual_m3"].as_f64().unwrap(), 1e-14);
+        close(
+            report.inventory_before_m3,
+            value["expected"]["inventory_before_m3"].as_f64().unwrap(),
+            1e-14,
+        );
+        close(
+            report.inventory_after_m3,
+            value["expected"]["inventory_after_m3"].as_f64().unwrap(),
+            1e-14,
+        );
+        close(
+            report.boundary_exchange_m3,
+            value["expected"]["boundary_exchange_m3"].as_f64().unwrap(),
+            1e-14,
+        );
+        close(
+            report.closure_residual_m3,
+            value["expected"]["closure_residual_m3"].as_f64().unwrap(),
+            1e-14,
+        );
     }
 
     #[test]
