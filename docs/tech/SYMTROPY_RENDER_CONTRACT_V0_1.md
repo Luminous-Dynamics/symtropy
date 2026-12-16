@@ -51,7 +51,7 @@ Cinematic ray tracing and temporal denoising, and desktop mesh shaders, are opti
 
 ## 3. Capability negotiation
 
-A backend reports its actual capability set and hardware limits. A profile is compared against it using deterministic rules:
+A backend reports its actual target platform, capability set and hardware limits. A Web profile cannot silently bind to a Desktop backend merely because both report raster PBR. A profile is compared against it using deterministic rules:
 
 - READY: all required and optional capabilities are available; backend reports its basic limits.
 - DEGRADED: all required capabilities are available, but one or more optional features or backend facts are absent. Each omission is listed.
