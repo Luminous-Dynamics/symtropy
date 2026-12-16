@@ -20,14 +20,13 @@ The Render Contract describes *intent and capability negotiation*. This Evidence
 
 The core chain becomes:
 
-\`Scene + Assets + Camera + Profile \rightarrow Validated Plan \rightarrow Execution
-\rightarrow Captures + Raw Samples \rightarrow Independent Validation \rightarrow Receipt\`
+Scene + Assets + Camera + Profile → Validated Plan → Execution → Captures + Raw Samples → Independent Validation → Receipt
 
 A capability plan must never be upgraded to “measured” because a feature is available. A measured run must never be upgraded to “qualified” merely because its own process says it passed.
 
 ## 2. Receipt design
 
-The v1 JSON Schema is \`docs/schemas/render-evidence-receipt-v1.schema.json\`. It is deliberately engine-neutral and does not depend on Bevy, wgpu, Vulkan, or a windowing API.
+The v1 JSON Schema is `docs/schemas/render-evidence-receipt-v1.schema.json`. It is deliberately engine-neutral and does not depend on Bevy, wgpu, Vulkan, or a windowing API.
 
 | Record | What it binds |
 |---|---|
@@ -40,17 +39,17 @@ The v1 JSON Schema is \`docs/schemas/render-evidence-receipt-v1.schema.json\`. I
 | Artifacts | Content digests for raw samples, captures, traces, shader logs and reference frames |
 | Validation | Named checks, evidence references, validator version and optional detached attestation |
 
-Every artifact gets a stable ID, portable URI, byte length, media type and digest. A receipt must not rely on a local absolute path such as \`/home/runner/.../capture.png\`; those paths are not portable evidence.
+Every artifact gets a stable ID, portable URI, byte length, media type and digest. A receipt must not rely on a local absolute path such as `/home/runner/.../capture.png`; those paths are not portable evidence.
 
 The schema is structural. A validator MUST additionally enforce cross-record invariants that JSON Schema cannot express conveniently:
 
-- Every \`raw_samples_artifact_id\`, \`reference_artifact_id\`, and validation evidence ID resolves to exactly one artifact in the same receipt.
+- Every `raw_samples_artifact_id`, `reference_artifact_id`, and validation evidence ID resolves to exactly one artifact in the same receipt.
 - Artifact IDs are unique; a digest is verified against the downloaded bytes, not trusted because it appears in JSON.
-- A \`completed\` run has a non-zero measured-frame count and a CPU frame-time sample distribution.
+- A `completed` run has a non-zero measured-frame count and a CPU frame-time sample distribution.
 - Reported percentiles are recomputed from retained raw samples using the declared nearest-rank method. The sample count must match.
 - If GPU frame-time metrics are absent, the reason is explicit: unsupported query, unavailable profiler, or failed instrumentation. CPU submit time is not a substitute for GPU execution time.
 - A dirty source tree, unknown driver, uncontrolled background load, missing sample stream, or missing capture is a reproducibility limitation, never silently converted to a pass.
-- \`qualified\` requires a completed measured run, all required benchmark checks passing, artifact digests verified, and an independent validator attestation.
+- `qualified` requires a completed measured run, all required benchmark checks passing, artifact digests verified, and an independent validator attestation.
 - A failed, aborted, partial, or inconclusive run can be retained as evidence but cannot qualify.
 
 For portable signatures, canonicalize the JSON payload with RFC 8785 JCS before signing. The detached attestation signs the canonical receipt payload with the attestation field omitted. BLAKE3-256 is the preferred content digest for Symtropy artifacts; SHA-256 is accepted for interchange. JCS defines deterministic JSON serialization for cryptographic hashing and signing: https://www.rfc-editor.org/rfc/rfc8785.html.
@@ -151,13 +150,13 @@ Freeze inputs, hash assets and shaders, record build/device identity, retain raw
 
 ### E. A renderer qualification ladder
 
-Use explicit states: \`NotRun \rightarrow Captured \rightarrow Measured \rightarrow IndependentlyValidated \rightarrow Qualified\`. Each transition requires evidence. Missing device metadata, incomplete raw samples, unavailable GPU timing or an inconclusive image comparison must remain visible.
+Use explicit states: `NotRun \rightarrow Captured \rightarrow Measured \rightarrow IndependentlyValidated \rightarrow Qualified`. Each transition requires evidence. Missing device metadata, incomplete raw samples, unavailable GPU timing or an inconclusive image comparison must remain visible.
 
 ## 8. Implementation sequence
 
 1. **Now:** commit this schema and benchmark contract independently of Bevy. Validate the schema and synthetic not-run fixture in CI.
 2. **Next:** add a ROOM-TWIN scenario manifest and capture sidecar; no Bevy adapter required to define them.
-3. **After the Bevy 0.20.1 compile gate:** add \`symtropy-render-contract-bevy\` to discover real adapter/renderer/device data, negotiate a plan, and emit receipts.
+3. **After the Bevy 0.20.1 compile gate:** add `symtropy-render-contract-bevy` to discover real adapter/renderer/device data, negotiate a plan, and emit receipts.
 4. **After a renderer-capable lane exists:** add GPU timestamps, frame capture, trace collection, artifact hashing and a validation CLI.
 5. **Only then:** run matched Bevy PBR / mesh-shader / Solari / asset-optimized comparisons on named hardware.
 

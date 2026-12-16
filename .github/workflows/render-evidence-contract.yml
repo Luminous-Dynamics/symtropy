@@ -1,0 +1,38 @@
+name: Render Evidence Contract
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/render-evidence-contract.yml
+      - docs/schemas/render-evidence-receipt-v1.schema.json
+      - docs/tech/SYMTROPY_RENDER_EVIDENCE_CONTRACT_V0_1.md
+      - benchmarks/rendering/fixtures/room-twin-not-run.example.json
+      - tools/rendering/validate_render_evidence_contract.py
+  push:
+    branches:
+      - main
+      - research/render-evidence-contract-v0.1
+    paths:
+      - .github/workflows/render-evidence-contract.yml
+      - docs/schemas/render-evidence-receipt-v1.schema.json
+      - docs/tech/SYMTROPY_RENDER_EVIDENCE_CONTRACT_V0_1.md
+      - benchmarks/rendering/fixtures/room-twin-not-run.example.json
+      - tools/rendering/validate_render_evidence_contract.py
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate render evidence schema and negative controls
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned schema validator
+        run: python -m pip install --disable-pip-version-check "jsonschema==4.23.0"
+      - name: Validate schema, fixture and negative controls
+        run: python tools/rendering/validate_render_evidence_contract.py

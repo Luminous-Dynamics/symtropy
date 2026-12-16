@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://luminous-dynamics.org/schemas/symtropy/render-evidence-receipt-v1.schema.json",
+  "$id": "urn:symtropy:render-evidence-receipt:1",
   "title": "Symtropy Render Evidence Receipt v1",
   "description": "Engine-neutral record of a render execution, measurements, retained artifacts, and independent qualification state. A plan is not a measurement; a measurement is not independent validation.",
   "type": "object",
