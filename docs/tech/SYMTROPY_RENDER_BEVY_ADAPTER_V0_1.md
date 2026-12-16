@@ -25,21 +25,21 @@ Bevy's render settings documentation directs applications to the runtime RenderD
 
 - Bevy render module: https://docs.rs/bevy/0.20.1/bevy/render/
 - Bevy render settings: https://docs.rs/bevy/0.20.1/bevy/render/settings/
-- Bevy RenderAdapterInfo: https://docs.rs/bevy/0.20.0/bevy/render/renderer/struct.RenderAdapterInfo.html
+- Bevy RenderAdapterInfo: https://docs.rs/bevy/0.20.1/bevy/render/renderer/struct.RenderAdapterInfo.html
 - wgpu 30.0.1 AdapterInfo: https://docs.rs/wgpu/30.0.1/wgpu/struct.AdapterInfo.html
 
 | Runtime observation | Use in the contract | Limitation |
 |---|---|---|
 | RenderAdapterInfo / wgpu AdapterInfo | Adapter name, vendor/device IDs, device type, bus ID when available, driver name/info and graphics backend | Identity report, not a benchmark result |
 | RenderDevice features | Features enabled on the actual wgpu device | Not the complete superset of what the physical adapter might support |
-| RenderDevice limits | Limits available to the created device | These are device-requested limits; do not label them physical-adapter maxima |
+| RenderDevice limits | Limits exposed by the initialized wgpu device | These describe the created device's effective limits, not the adapter's complete physical maxima; retain adapter limits separately if they are queried |
 | Adapter-level feature/limit queries, if exposed through the exact Bevy 0.20.1 API | Potential adapter capability data, retained separately from enabled device data | Must be confirmed against the exact 0.20.1 source and never inferred from device features |
 | Target compilation / runtime platform | Web, mobile, desktop or offline target class | Graphics backend is not the same thing as deployment platform |
 | Platform-specific memory instrumentation | GPU memory budget, if actually reported | wgpu AdapterInfo does not contain total VRAM or a portable memory-budget field |
 
 The initial adapter should prefer missing information over guessed information. In particular, report gpu_memory_budget_bytes as absent until a supported platform-specific memory-budget source is implemented and identified. This should produce an explicit degraded reproducibility/budget state, not a synthetic VRAM estimate.
 
-Keep three different limit sets separate where available: reported adapter limits, requested device limits, and Symtropy profile limits. Never compare a profile against one and serialize another as though they were the same.
+Keep three different limit sets separate where available: reported adapter limits, effective limits on the created device, and Symtropy profile limits. Do not relabel created-device limits as adapter maxima. Never compare a profile against one and serialize another as though they were the same.
 
 ## 3. The capability evidence ladder
 
