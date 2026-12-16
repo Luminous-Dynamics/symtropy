@@ -1,0 +1,26 @@
+{
+  "schema": "symtropy.render-profile/1",
+  "profile_id": "desktop-high-refresh-1440p120",
+  "kind": "desktop_high_refresh",
+  "target": "desktop",
+  "quality": {
+    "resolution_px": [
+      2560,
+      1440
+    ],
+    "target_fps": 120,
+    "performance_mode": "realtime",
+    "p95_frame_budget_ms": 8.33,
+    "p99_frame_budget_ms": 10.42,
+    "reserve_gpu_memory_fraction": 0.2
+  },
+  "required_features": [
+    "raster_pbr"
+  ],
+  "optional_features": [
+    "mesh_shaders",
+    "screen_space_transmission",
+    "gpu_timestamp_queries"
+  ],
+  "allow_degraded": true
+}
