@@ -339,7 +339,7 @@ The reference profile has one visibility-query unit per **visibility-budget epoc
 
 The scanner receives coordinates only on a successful reveal; the owner retains its own coordinate view. This is a bounded query-composition control, not differential privacy. The fixture does not implement a budget-reset authorization action and does not establish the absence of other game-mechanic, timing or traffic side channels.
 
-The model has 28 authored tests. It is a deterministic reference oracle, not an
+The model has 29 authored tests. It is a deterministic reference oracle, not an
 MPC/ZK/TEE implementation. Its prior root and typed `IntentCommitment` are
 opaque fixture values; the model equality-checks the prior root and carries
 the intent commitment into the public statement without verifying its hash or
@@ -355,7 +355,7 @@ integer transition, preserve the budget across authority handover, and bind
 prior and resulting state commitments in its separately specified statement.
 
 The first five crate suites passed 69/69 in [CI run #49755508522](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49755508522).
-The transition oracle's 28 tests are included in the latest exact-head CI rerun;
+The transition oracle's 29 tests are included in the latest exact-head CI rerun;
 that run is still pending and those tests are not yet counted as verified.
 
 ## 12. Claim ceiling
