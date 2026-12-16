@@ -33,6 +33,7 @@ pub enum DomainKind {
     Bootstrap,
     EvidenceStore,
     Governance,
+    Unknown,
     Other,
 }
 
@@ -603,6 +604,36 @@ mod tests {
             .expect("the shared operator domain is explicit");
         assert_eq!(grouped.validator_count(), 4);
         assert_eq!(grouped.declared_operator_domain_count(), 3);
+    }
+
+    #[test]
+    fn unresolved_shared_dependency_can_be_grouped_conservatively() {
+        let base = fixture();
+        let unknown = DomainId(16);
+        let mut domains = base.domains().to_vec();
+        domains.push(domain(
+            unknown,
+            DomainKind::Unknown,
+            "unresolved-shared-signing-or-build-control",
+        ));
+
+        let mut validators = base.validators.clone();
+        validators[0].compromise_dependencies.insert(unknown);
+        validators[1].compromise_dependencies.insert(unknown);
+
+        let model = ControlDomainModel::new(
+            1,
+            domains,
+            validators,
+            base.services.clone(),
+        )
+        .expect("unknown dependency is explicitly represented");
+        let result = model
+            .evaluate_compromise(&[unknown])
+            .expect("declared unknown control domain");
+
+        assert_eq!(result.compromised_validators, set_validator_ids(&[V1, V2]));
+        assert!(!result.safety_assumption_maintained);
     }
 
     #[test]
