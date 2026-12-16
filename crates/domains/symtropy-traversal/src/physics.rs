@@ -159,6 +159,14 @@ fn verify_world_and_player(
     if world.gravity != expected_gravity {
         return Err(TraversalPhysicsError::GravityMismatch);
     }
+    if profile.controller_id != "vector.acceleration-controller"
+        || profile.controller_version != 1
+    {
+        return Err(TraversalPhysicsError::UnsupportedController);
+    }
+    if profile.collision_margin_m != 0.0 {
+        return Err(TraversalPhysicsError::UnsupportedCollisionMargin);
+    }
 
     let body = find_body(world, player).ok_or(TraversalPhysicsError::MissingBody(player))?;
     if !body.is_dynamic() {
@@ -212,6 +220,8 @@ pub enum TraversalPhysicsError {
     InvalidProfile(TraversalProfileError),
     MissingBody(BodyHandle),
     GravityMismatch,
+    UnsupportedController,
+    UnsupportedCollisionMargin,
     NonDynamicPlayer,
     InvalidPlayerMass,
     UnsupportedColliderShape,
@@ -229,6 +239,12 @@ impl std::fmt::Display for TraversalPhysicsError {
             Self::MissingBody(handle) => write!(formatter, "physics body {:?} does not exist", handle),
             Self::GravityMismatch => {
                 formatter.write_str("physics world gravity does not match traversal profile")
+            }
+            Self::UnsupportedController => {
+                formatter.write_str("physics adapter v1 does not support this controller ID/version")
+            }
+            Self::UnsupportedCollisionMargin => {
+                formatter.write_str("physics adapter v1 does not implement a collision margin")
             }
             Self::NonDynamicPlayer => {
                 formatter.write_str("traversal player body must be dynamic")
@@ -368,6 +384,24 @@ mod tests {
 
         assert_eq!(body.force_accumulator, SVector::from([240.0, 0.0, -320.0]));
         assert!((body.linear_velocity[1] - 7.5).abs() < 1e-12);
+    }
+
+    #[test]
+    fn refuses_unknown_controller_and_unsupported_collision_margin() {
+        let (world, player, _) = world();
+        let mut unknown_controller = profile();
+        unknown_controller.controller_id = "vector.future-controller".to_owned();
+        assert!(matches!(
+            observe_physics(&world, player, &unknown_controller),
+            Err(TraversalPhysicsError::UnsupportedController)
+        ));
+
+        let mut margin_profile = profile();
+        margin_profile.collision_margin_m = 0.01;
+        assert!(matches!(
+            observe_physics(&world, player, &margin_profile),
+            Err(TraversalPhysicsError::UnsupportedCollisionMargin)
+        ));
     }
 
     #[test]
