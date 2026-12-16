@@ -61,6 +61,10 @@ This is the unweighted combinatorial operator, not the metric-weighted DEC Hodge
 
 In four dimensions, Kähler–Dirac fermions have a continuum flavour/taste multiplicity that must be handled explicitly; this reference does not convert its zero-mode count into a physical one-flavour QCD index. Background-gauge coupling in the literature is also not automatically a dynamical gauge action or a nonperturbative QCD simulation.
 
+## Exact adjacency-response note
+
+The full frozen-pair comparison, exact determinant values, Hodge-decomposition factorisation, prior-art boundaries and interpretation limits are documented in [ADJACENCY_RESPONSE.md](ADJACENCY_RESPONSE.md). The key control is that both torus triangulations have coordination histogram `{6: 16}`, but `Tr(H^4)` and `det(I+K)` differ exactly.
+
 ## Run
 
     cargo +1.96.0 fmt --manifest-path research/cdt-kahler-dirac-oracle-v0.1/Cargo.toml -- --check
