@@ -21,11 +21,11 @@ impl DrawSource for FixtureSource {
     }
 }
 
-// Deliberately non-cryptographic test digest. Production adapters must inject
-// an established digest implementation and independently pinned signature verifier.
-struct FixtureDigest;
+// Deliberately non-cryptographic test verifier. Production adapters must
+// inject an established digest and independently pinned signature verifier.
+struct FixtureVerifier;
 
-impl PayloadDigest for FixtureDigest {
+impl PayloadDigest for FixtureVerifier {
     fn digest(&self, payload: &[u8]) -> [u8; 32] {
         let mut digest = [0u8; 32];
         for (index, byte) in payload.iter().enumerate() {
@@ -36,8 +36,6 @@ impl PayloadDigest for FixtureDigest {
     }
 }
 
-struct FixtureVerifier;
-
 impl ReceiptVerifier for FixtureVerifier {
     fn verify(
         &self,
@@ -47,7 +45,7 @@ impl ReceiptVerifier for FixtureVerifier {
         payload: &[u8],
         receipt: &[u8],
     ) -> bool {
-        *output_digest == FixtureDigest.digest(payload) && payload == receipt
+        *output_digest == FixtureVerifier.digest(payload) && payload == receipt
     }
 }
 
@@ -91,7 +89,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     ledger.commit(
         &address,
         Identifier::new("output-demo")?,
-        FixtureDigest.digest(payload),
+        FixtureVerifier.digest(payload),
     )?;
     let mut release_gate = OutputReleaseGate::default();
     let released = release_gate.release(
@@ -100,7 +98,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         &Identifier::new("output-demo")?,
         payload,
         payload,
-        &FixtureDigest,
         &FixtureVerifier,
     )?;
 
