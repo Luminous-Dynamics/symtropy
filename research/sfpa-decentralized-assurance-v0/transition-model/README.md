@@ -10,7 +10,7 @@ and three recipient views.
 standalone model crates passed strict Clippy and tests (69/69) in CI run
 [#49755508522](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49755508522).
 This crate is included in exact-head run [#49756568953](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49756568953),
-which is currently pending; do not count these 22 tests as passing yet. It contains no cryptographic
+which is currently pending; do not count these 26 tests as passing yet. It contains no cryptographic
 commitment, signature, MPC, secret-sharing, ZK, TEE, network, or finality
 implementation. It is deliberately small enough to port independently into
 MPC and ZK candidates.
