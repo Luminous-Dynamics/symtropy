@@ -216,9 +216,10 @@ committee slice, [`visibility-model/`](visibility-model/) for FAS-005
 recipient projections, [`control-domain-model/`](control-domain-model/) for
 FAS-DEC-01 common-mode compromise/outage cut sets, and
 [`confidentiality-model/`](confidentiality-model/) for FAS-CONF-01 declared
-plaintext/share/proof/TEE knowledge boundaries and validator compromise sets.
-All four are dependency-free, independently isolated Cargo workspaces with
-source and unit tests.
+plaintext/share/proof/TEE knowledge boundaries, validator-identity compromise
+sets and control-domain-correlated share reconstruction. All four are
+dependency-free, independently isolated Cargo workspaces with source and unit
+tests.
 
 They have **not** been compiled or executed in the current authoring environment
 because `cargo`, `rustc`, and `rustfmt` are unavailable. Their test fixtures
