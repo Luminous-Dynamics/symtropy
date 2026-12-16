@@ -101,7 +101,9 @@ impl<const D: usize> Bivector<D> {
     #[inline]
     pub fn is_finite(&self) -> bool {
         let n = Self::num_components();
-        self.components[..n].iter().all(|component| component.is_finite())
+        self.components[..n]
+            .iter()
+            .all(|component| component.is_finite())
     }
 
     /// Squared norm.
