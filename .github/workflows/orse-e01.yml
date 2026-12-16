@@ -6,7 +6,9 @@ on:
     paths:
       - ".github/workflows/orse-e01.yml"
       - "crates/tools/orse-e01/**"
+      - "crates/tools/orse-e01/README.md"
       - "docs/research/ORSE_E01_THREE_OBSERVER_FIXTURE_V0_2.json"
+      - "docs/research/ORSE_BENCHMARK_PROTOCOL_V0_1.md"
   push:
     branches: ["main"]
     paths:
