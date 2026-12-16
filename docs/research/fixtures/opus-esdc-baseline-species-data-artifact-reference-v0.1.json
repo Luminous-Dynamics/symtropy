@@ -1,0 +1,57 @@
+{
+  "record_type": "external_model_result_reference",
+  "schema_version": "0.1.0",
+  "reference_class": "repository_artifact",
+  "model": {
+    "family": "OPUS",
+    "name": "OPUS Python fork",
+    "version_or_release": "Git main snapshot c0363006e6fb3c013bae383f82a912b291e1d070"
+  },
+  "reference": {
+    "kind": "repository_artifact",
+    "repository_url": "https://github.com/blueriver212/OPUS",
+    "repository_commit": "c0363006e6fb3c013bae383f82a912b291e1d070",
+    "repository_license": "MIT",
+    "artifact_path": "ESDC_run/Baseline/species_data_Baseline.json",
+    "artifact_git_blob_sha1": "e28fd3bdded810b413b02f4839719cfa6962705d",
+    "artifact_size_bytes": 201308,
+    "artifact_role": "precomputed_output",
+    "retrieval_status": "bytes_retrieved_not_executed",
+    "observed_shape": {
+      "time_record_count": 30,
+      "values_per_record": 30,
+      "species_count": 7
+    }
+  },
+  "execution_claim": "not_claimed",
+  "input_configuration_binding": "not_found",
+  "output_description": {
+    "metric_names": [
+      "species_population_by_time_and_shell"
+    ],
+    "unit_status": "unknown",
+    "semantic_status": "partially_documented",
+    "observed_shape": {
+      "time_record_count": 30,
+      "values_per_record": 30,
+      "species_count": 7
+    },
+    "notes": [
+      "Seven species keys were observed in the static JSON artifact.",
+      "Each species contains 30 time records with 30 values per time record.",
+      "This is a precomputed repository result artifact, not an executed or independently reproduced model run.",
+      "The exact configuration, initial population, dependency lock and execution receipt are not included with this artifact."
+    ]
+  },
+  "claim_limits": {
+    "physical_truth_established": false,
+    "operational_use": "not_authorized",
+    "execution_receipt_included": false,
+    "limitations": [
+      "This record identifies a precomputed repository artifact only.",
+      "The artifact is not an independently reproduced model run.",
+      "The matching configuration and initial-population inputs were not identified in the inspected repository snapshot.",
+      "Artifact Git blob SHA-1 is a Git object identifier, not a SHA-256 digest of a reproduced execution."
+    ]
+  }
+}
