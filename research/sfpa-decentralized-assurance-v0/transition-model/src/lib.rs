@@ -44,7 +44,7 @@ pub struct GameState {
     pub slot: u64,
     pub state_root: StateRoot,
     pub last_scanner_sequence: u64,
-    /// Remaining visibility-query actions in this authority epoch.
+    /// Remaining visibility-query actions in this visibility-budget epoch.
     pub scans_remaining: u8,
     pub entity: HiddenEntity,
 }
@@ -60,7 +60,7 @@ pub struct RuleProfile {
     pub visibility_budget_epoch: u64,
     pub max_world_abs_mm: i32,
     pub max_scan_radius_mm: i32,
-    pub max_scans_per_epoch: u8,
+    pub max_scans_per_visibility_budget_epoch: u8,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -134,7 +134,7 @@ impl RuleProfile {
             || self.max_world_abs_mm > 1_000_000_000
             || self.max_scan_radius_mm <= 0
             || self.max_scan_radius_mm > 1_000_000_000
-            || self.max_scans_per_epoch == 0
+            || self.max_scans_per_visibility_budget_epoch == 0
         {
             return Err(TransitionError::InvalidRuleProfile);
         }
@@ -305,7 +305,7 @@ pub fn execute_transition(
     if state.scans_remaining == 0 {
         return Err(TransitionError::QueryBudgetExhausted);
     }
-    if state.scans_remaining > profile.max_scans_per_epoch {
+    if state.scans_remaining > profile.max_scans_per_visibility_budget_epoch {
         return Err(TransitionError::ScanBudgetExceedsProfile);
     }
     if envelope.intent.player != profile.scanner {
@@ -430,7 +430,7 @@ mod tests {
             visibility_budget_epoch: VISIBILITY_BUDGET_EPOCH,
             max_world_abs_mm: 1_000_000,
             max_scan_radius_mm: 100_000,
-            max_scans_per_epoch: 1,
+            max_scans_per_visibility_budget_epoch: 1,
         }
     }
 
@@ -894,7 +894,7 @@ mod tests {
     #[test]
     fn zero_query_budget_profile_is_invalid() {
         let mut rules = profile();
-        rules.max_scans_per_epoch = 0;
+        rules.max_scans_per_visibility_budget_epoch = 0;
         assert_eq!(
             execute_transition(&state(PointMm { x: 3, y: 4 }), rules, envelope(5)),
             Err(TransitionError::InvalidRuleProfile)
