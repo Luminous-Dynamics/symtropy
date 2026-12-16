@@ -89,8 +89,7 @@ pub fn assess_first_law(snapshot: FirstLawSnapshot) -> Result<FirstLawReport, Fi
         return Err(FirstLawError::NegativeEnergyMagnitude);
     }
 
-    let delta_stored_energy_j =
-        snapshot.stored_energy_after_j - snapshot.stored_energy_before_j;
+    let delta_stored_energy_j = snapshot.stored_energy_after_j - snapshot.stored_energy_before_j;
     let expected_delta_stored_energy_j =
         snapshot.work_in_j - snapshot.work_out_j + snapshot.heat_in_j - snapshot.heat_out_j;
     let residual_j = delta_stored_energy_j - expected_delta_stored_energy_j;
