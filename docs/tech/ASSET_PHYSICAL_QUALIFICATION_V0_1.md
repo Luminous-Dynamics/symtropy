@@ -22,7 +22,7 @@ A result is valid only for the represented solid, its coordinate frame, its unit
 - every undirected edge used by exactly two faces, with opposing directed orientation;
 - one finite, strictly positive uniform density in kg/m^3.
 
-The first version rejects open surfaces, non-manifold edges, disconnected shells, nested void shells, self-intersections, and spatially varying density. Rejection is preferable to silently returning a physically plausible but unsupported value.
+The initial Rust integrator rejects open surfaces, non-manifold edges, disconnected shells, and spatially varying density. It does not yet detect geometric self-intersections or resolve nested void shells. It therefore emits a mathematical integration result with self_intersection_check = NOT_RUN; that result is provisional and must not be represented as physically qualified until a separate, independent self-intersection check has passed. Rejection is preferable to silently returning a physically plausible but unsupported value.
 
 ## 3. Tetrahedral integration
 
@@ -60,7 +60,7 @@ All accumulation uses f64. Do not store only the three diagonal entries: preserv
 - Apply an explicitly documented scale-aware degeneracy threshold.
 - Use compensated summation or a stable accumulation strategy for large meshes when profiling demonstrates material error.
 - Translate coordinates near a local reference origin before integration to reduce cancellation; transform the final center of mass back to the declared frame.
-- Validate finite output, positive volume and mass, tensor symmetry, and positive semidefinite inertia within numerical tolerance.
+- Validate finite output, positive volume and mass, tensor symmetry, and positive semidefinite inertia within numerical tolerance. The current implementation checks finiteness and builds the tensor symmetrically; an independent positive-semidefinite/eigenvalue check remains a required follow-up gate.
 - Do not use a bounding box as an implicit substitute for mesh volume.
 - Do not derive mass by summing vertex densities.
 - Do not derive center of mass from vertex weights.
