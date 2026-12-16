@@ -8,6 +8,7 @@
     "schema",
     "profile_id",
     "profile_kind",
+    "allow_degraded",
     "target",
     "backend_target",
     "backend",
@@ -97,6 +98,9 @@
     },
     "performance_qualification": {
       "const": "not_measured"
+    },
+    "allow_degraded": {
+      "type": "boolean"
     }
   },
   "$defs": {
