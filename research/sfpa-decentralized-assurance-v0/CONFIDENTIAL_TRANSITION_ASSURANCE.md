@@ -430,7 +430,54 @@ The separate main workspace matrix in that run was fully green on Ubuntu;
 Windows and macOS legs were cancelled before completion and are not counted as
 passes. The optional airborne-energy oracle was skipped by its path guard.
 
-## 14. Claim ceiling
+## 14. Behavioural evidence, calibration and privacy
+
+Behavioural analysis is a **complementary evidence stream**, not a substitute
+for FAS transition certification. A player can produce a suspicious-looking
+but legal action; conversely, a protocol-invalid transition can be rejected
+without inferring intent. Model output may prioritize review but must not
+certify/reject a state transition, alter competitive state, or independently
+issue an irreversible sanction.
+
+Industry comparisons have two distinct dimensions:
+
+- The empirical [ISCC 2025 anti-cheat privacy study](https://doi.org/10.1109/ISCC65549.2025.11325807) instrumented specific BattlEye, FACEIT and Vanguard builds on Windows 10 Pro 22H2. It observed different startup/driver lifetimes and system-file, registry, process/memory, user-directory and network interactions. Its scope is a small observational sample with reported Vanguard capture limitations, not a comprehensive audit of current product versions or detection efficacy.
+- The October 2026 [Continuous Cheat Detection with Calibrated Decision Models](https://doi.org/10.5281/zenodo.23138396) is a position paper proposing per-window behavioural scores, game-specific calibration, session-level evidence accumulation, soft actions and human escalation. It is not implemented or evaluated; treat it as a design hypothesis.
+
+The standalone [`behaviour-evidence-model/`](behaviour-evidence-model/)
+crate now provides deterministic cohort metrics (Brier score, ten-bin ECE,
+precision, recall, false-positive rate and confusion counts) and a
+digest/freshness-bound decision policy. Missing telemetry, OOD output,
+stale/malformed windows, changed ruleset/schema/model/calibration digests and
+low-confidence outputs become `NotAssessable`. Its enum deliberately has no
+ban, kick, FAS-finality or game-state mutation variant: outputs are only
+`NoEscalation`, `SoftReview`, `HumanReview` and `NotAssessable`.
+
+This is a policy/calibration oracle, **not a classifier**. Its twelve authored
+tests use synthetic known-answer cohorts; they are not live-match performance
+or anti-cheat accuracy. Exact-head CI has not yet qualified this eighth crate.
+
+The separate [FAS-BEHAV-01 issue #8095](https://github.com/Luminous-Dynamics/symtropy/issues/8095)
+defines the real benchmark. Compare a preregistered conventional calibrated
+classifier with learned/sequence candidates on identical player/session/version
+splits. Report per-family precision/recall with confidence intervals, Brier,
+ECE, calibration drift, realistic-base-rate precision, false positives per
+match and player-hour, OOD abstention, accessibility/device subgroup errors,
+appeal overturn rate and full telemetry exposure/retention/egress cost.
+A proposed target is an upper 95% confidence bound below one false-positive
+match per 100,000 legitimate matches, but this is a target, not a measured
+result; the sample must be representative and independent.
+
+FAS's default design objective is no mandatory kernel driver, no broad user
+directory or unrelated-process scan, no raw user-file/screen-capture upload,
+and server-observed game events with minimal purpose-limited features. Any
+optional attestation or endpoint-isolation profile has a separate trust,
+privacy and false-rejection budget. Maintain an exposure ledger for every
+feature. No weighted score may trade an excessive false-positive rate,
+accessibility disparity, unappealable sanction or privacy-boundary violation
+for a higher aggregate detection score.
+
+## 15. Claim ceiling
 
 A successful fixture establishes only the property tested for its exact program, protocol, adversary threshold, compiler, platform, inputs and output leakage function. It does not establish production anti-cheat, universal confidentiality, fairness, no side channels, physical truth, independent operator ownership, safe governance or production performance.
 
