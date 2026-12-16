@@ -32,7 +32,10 @@ Do not compare unlike workloads or present an aggregate score that hides safety 
 
 These targets apply to the specified test space, not to all possible attacks in the real world.
 
-## 3. Distributed-systems benchmarks\n\nCommittee assignment must be tested against adversarial population share and correlated ownership, not only uniform random selection. For each committee size, estimate the probability that a randomly selected committee contains more than its tolerated f Byzantine members using the actual candidate pool and sampling policy. Repeat under Sybil identities, operator-level aggregation, geographic/cloud-provider concentration, stake/eligibility weights, and seed manipulation. Randomness without identity and operator diversity is not a Sybil defense.\n
+## 3. Distributed-systems benchmarks
+
+Committee assignment must be tested against adversarial population share and correlated ownership, not only uniform random selection. For each committee size, estimate the probability that a randomly selected committee contains more than its tolerated f Byzantine members using the actual candidate pool and sampling policy. Repeat under Sybil identities, operator-level aggregation, geographic/cloud-provider concentration, stake/eligibility weights, and seed manipulation. Randomness without identity and operator diversity is not a Sybil defense.
+
 
 Test committee sizes 4/7/10/13 and fault budgets 1/2/3/4. Vary:
 - honest and Byzantine proposer;
