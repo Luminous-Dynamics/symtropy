@@ -25,6 +25,8 @@ mod batch_allocation;
 pub use batch_allocation::*;
 mod batch_verifier;
 pub use batch_verifier::*;
+mod batch_resource_admission;
+pub use batch_resource_admission::*;
 mod capacity_window;
 pub use capacity_window::*;
 mod period_quota;
