@@ -898,7 +898,11 @@ mod tests {
             max_generation_draws: 6,
         };
         let mut broker = AuthorityBroker::new(limited, 3);
-        assert!(broker.authorize(scope("t", "p", "r1", "g1", 1), 2, 4).is_ok());
+        assert!(
+            broker
+                .authorize(scope("t", "p", "r1", "g1", 1), 2, 4)
+                .is_ok()
+        );
         assert_eq!(
             broker.authorize(scope("t", "p", "r2", "g2", 2), 1, 5).err(),
             Some(ContractError::QuotaExceeded)
@@ -972,7 +976,9 @@ mod tests {
         let mut broker = AuthorityBroker::new(policy(), 3);
         let s = scope("t", "p", "r", "g", 1);
         let mut permit = broker.authorize(s.clone(), 2, 1).expect("grant");
-        let mut first = permit.reserve_event(address(s.clone(), 0, 0)).expect("first");
+        let mut first = permit
+            .reserve_event(address(s.clone(), 0, 0))
+            .expect("first");
         let mut second = permit.reserve_event(address(s, 0, 1)).expect("second");
         let mut source = FixedSource {
             next: 0,
@@ -1093,7 +1099,10 @@ mod tests {
         let s = scope("t", "p", "r", "g", 1);
         let mut permit = broker.authorize(s.clone(), 1, 1).expect("grant");
         let mut event = permit.reserve_event(address(s, 0, 0)).expect("event");
-        let mut source = FixedSource { next: 0, fail: false };
+        let mut source = FixedSource {
+            next: 0,
+            fail: false,
+        };
 
         let draw = permit.draw(&mut event, &mut source).expect("draw");
         assert_eq!(draw.word, 1);
