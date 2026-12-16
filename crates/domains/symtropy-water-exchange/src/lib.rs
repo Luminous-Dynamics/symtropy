@@ -67,18 +67,34 @@ struct Audit {
 
 impl Audit {
     fn passed(&mut self, code: &str, detail: impl Into<String>) {
-        self.checks.push(Check { code: code.to_owned(), status: CheckStatus::Passed, detail: detail.into() });
+        self.checks.push(Check {
+            code: code.to_owned(),
+            status: CheckStatus::Passed,
+            detail: detail.into(),
+        });
     }
     fn failed(&mut self, code: &str, detail: impl Into<String>) {
         self.invalid = true;
-        self.checks.push(Check { code: code.to_owned(), status: CheckStatus::Failed, detail: detail.into() });
+        self.checks.push(Check {
+            code: code.to_owned(),
+            status: CheckStatus::Failed,
+            detail: detail.into(),
+        });
     }
     fn indeterminate(&mut self, code: &str, detail: impl Into<String>) {
         self.not_assessable = true;
-        self.checks.push(Check { code: code.to_owned(), status: CheckStatus::NotAssessable, detail: detail.into() });
+        self.checks.push(Check {
+            code: code.to_owned(),
+            status: CheckStatus::NotAssessable,
+            detail: detail.into(),
+        });
     }
     fn warning(&mut self, code: &str, detail: impl Into<String>) {
-        self.checks.push(Check { code: code.to_owned(), status: CheckStatus::Warning, detail: detail.into() });
+        self.checks.push(Check {
+            code: code.to_owned(),
+            status: CheckStatus::Warning,
+            detail: detail.into(),
+        });
     }
 }
 
@@ -87,8 +103,11 @@ fn at_path<'a>(root: &'a Value, path: &[&str]) -> Option<&'a Value> {
 }
 
 fn string_at(root: &Value, path: &[&str]) -> Option<String> {
-    at_path(root, path).and_then(Value::as_str).map(str::trim)
-        .filter(|value| !value.is_empty()).map(ToOwned::to_owned)
+    at_path(root, path)
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .map(ToOwned::to_owned)
 }
 
 fn number_at(root: &Value, path: &[&str]) -> Option<f64> {
@@ -99,7 +118,10 @@ fn required_string(root: &Value, path: &[&str], code: &str, audit: &mut Audit) -
     match string_at(root, path) {
         Some(value) => Some(value),
         None => {
-            audit.failed(code, format!("required non-empty string is missing at {}", path.join(".")));
+            audit.failed(
+                code,
+                format!("required non-empty string is missing at {}", path.join(".")),
+            );
             None
         }
     }
@@ -109,7 +131,10 @@ fn required_number(root: &Value, path: &[&str], code: &str, audit: &mut Audit) -
     match number_at(root, path) {
         Some(value) if value.is_finite() => Some(value),
         _ => {
-            audit.failed(code, format!("required finite number is missing at {}", path.join(".")));
+            audit.failed(
+                code,
+                format!("required finite number is missing at {}", path.join(".")),
+            );
             None
         }
     }
@@ -163,7 +188,8 @@ fn parse_rfc3339(value: &str) -> Option<f64> {
     let (clock, offset_seconds) = if let Some(clock) = clock_and_zone.strip_suffix('Z') {
         (clock, 0_i64)
     } else {
-        let zone_start = clock_and_zone.char_indices()
+        let zone_start = clock_and_zone
+            .char_indices()
             .find(|(index, character)| *index >= 8 && (*character == '+' || *character == '-'))
             .map(|(index, _)| index)?;
         let zone = &clock_and_zone[zone_start..];
@@ -174,15 +200,21 @@ fn parse_rfc3339(value: &str) -> Option<f64> {
         if parts.next().is_some() || hours > 23 || minutes > 59 {
             return None;
         }
-        (&clock_and_zone[..zone_start], sign * (hours * 3600 + minutes * 60))
+        (
+            &clock_and_zone[..zone_start],
+            sign * (hours * 3600 + minutes * 60),
+        )
     };
 
     let mut time_parts = clock.split(':');
     let hour: i64 = time_parts.next()?.parse().ok()?;
     let minute: i64 = time_parts.next()?.parse().ok()?;
     let second: f64 = time_parts.next()?.parse().ok()?;
-    if time_parts.next().is_some() || hour > 23 || minute > 59
-        || !second.is_finite() || !(0.0..61.0).contains(&second)
+    if time_parts.next().is_some()
+        || hour > 23
+        || minute > 59
+        || !second.is_finite()
+        || !(0.0..61.0).contains(&second)
     {
         return None;
     }
@@ -194,15 +226,27 @@ fn parse_rfc3339(value: &str) -> Option<f64> {
     let day_of_year = (153 * adjusted_month + 2) / 5 + day - 1;
     let day_of_era = year_of_era * 365 + year_of_era / 4 - year_of_era / 100 + day_of_year;
     let days_since_epoch = era * 146_097 + day_of_era - 719_468;
-    Some(days_since_epoch as f64 * 86_400.0 + (hour * 3600 + minute * 60) as f64 + second - offset_seconds as f64)
+    Some(
+        days_since_epoch as f64 * 86_400.0 + (hour * 3600 + minute * 60) as f64 + second
+            - offset_seconds as f64,
+    )
 }
 
-fn check_allowed_string(root: &Value, path: &[&str], allowed: &[&str], code: &str, audit: &mut Audit) -> Option<String> {
+fn check_allowed_string(
+    root: &Value,
+    path: &[&str],
+    allowed: &[&str],
+    code: &str,
+    audit: &mut Audit,
+) -> Option<String> {
     let value = required_string(root, path, code, audit)?;
     if allowed.contains(&value.as_str()) {
         audit.passed(code, format!("{} is an allowed value", path.join(".")));
     } else {
-        audit.failed(code, format!("{} has unsupported value {value:?}", path.join(".")));
+        audit.failed(
+            code,
+            format!("{} has unsupported value {value:?}", path.join(".")),
+        );
     }
     Some(value)
 }
@@ -218,17 +262,28 @@ pub fn evaluate_receipt(receipt: &Value) -> ExchangeEvaluation {
     let exchange_id = required_string(receipt, &["exchange_id"], "EXCHANGE_ID", &mut audit);
     if let Some(id) = &exchange_id {
         let valid = (3..=128).contains(&id.len())
-            && id.bytes().all(|byte| byte.is_ascii_uppercase() || byte.is_ascii_digit() || b"._:-".contains(&byte));
+            && id.bytes().all(|byte| {
+                byte.is_ascii_uppercase() || byte.is_ascii_digit() || b"._:-".contains(&byte)
+            });
         if valid {
-            audit.passed("EXCHANGE_ID_FORMAT", "exchange_id matches the v0.1 identifier grammar");
+            audit.passed(
+                "EXCHANGE_ID_FORMAT",
+                "exchange_id matches the v0.1 identifier grammar",
+            );
         } else {
-            audit.failed("EXCHANGE_ID_FORMAT", "exchange_id must be 3-128 uppercase ASCII letters, digits, or . _ : -");
+            audit.failed(
+                "EXCHANGE_ID_FORMAT",
+                "exchange_id must be 3-128 uppercase ASCII letters, digits, or . _ : -",
+            );
         }
     }
 
     match string_at(receipt, &["schema_version"]).as_deref() {
         Some("0.1.0") => audit.passed("SCHEMA_VERSION", "schema version 0.1.0 is supported"),
-        Some(version) => audit.failed("SCHEMA_VERSION", format!("unsupported schema version {version:?}")),
+        Some(version) => audit.failed(
+            "SCHEMA_VERSION",
+            format!("unsupported schema version {version:?}"),
+        ),
         None => audit.failed("SCHEMA_VERSION", "schema_version is missing or empty"),
     }
 
@@ -247,18 +302,38 @@ pub fn evaluate_receipt(receipt: &Value) -> ExchangeEvaluation {
         required_string(receipt, &["interface", field], code, &mut audit);
     }
     match string_at(receipt, &["interface", "orientation"]).as_deref() {
-        Some("positive_from_producer_to_consumer") => audit.passed("INTERFACE_ORIENTATION", "producer-to-consumer orientation is explicit"),
-        _ => audit.failed("INTERFACE_ORIENTATION", "orientation must be positive_from_producer_to_consumer"),
+        Some("positive_from_producer_to_consumer") => audit.passed(
+            "INTERFACE_ORIENTATION",
+            "producer-to-consumer orientation is explicit",
+        ),
+        _ => audit.failed(
+            "INTERFACE_ORIENTATION",
+            "orientation must be positive_from_producer_to_consumer",
+        ),
     }
     match string_at(receipt, &["interface", "geometry_digest"]) {
-        Some(digest) if is_hex_digest(&digest) => audit.passed("GEOMETRY_DIGEST", "interface geometry has a 64-character hexadecimal digest"),
-        _ => audit.failed("GEOMETRY_DIGEST", "interface geometry digest must be 64 hexadecimal characters"),
+        Some(digest) if is_hex_digest(&digest) => audit.passed(
+            "GEOMETRY_DIGEST",
+            "interface geometry has a 64-character hexadecimal digest",
+        ),
+        _ => audit.failed(
+            "GEOMETRY_DIGEST",
+            "interface geometry digest must be 64 hexadecimal characters",
+        ),
     }
 
-    let wet_dry = check_allowed_string(receipt, &["interface", "wet_dry_state"],
-        &["wet", "dry", "partially_wet", "not_applicable", "unknown"], "WET_DRY_STATE", &mut audit);
+    let wet_dry = check_allowed_string(
+        receipt,
+        &["interface", "wet_dry_state"],
+        &["wet", "dry", "partially_wet", "not_applicable", "unknown"],
+        "WET_DRY_STATE",
+        &mut audit,
+    );
     if wet_dry.as_deref() == Some("unknown") {
-        audit.indeterminate("BOUNDARY_STATE_KNOWN", "wet/dry boundary state is unknown; no zero-flow assumption is made");
+        audit.indeterminate(
+            "BOUNDARY_STATE_KNOWN",
+            "wet/dry boundary state is unknown; no zero-flow assumption is made",
+        );
     }
 
     let start_text = required_string(receipt, &["time_window", "start"], "TIME_START", &mut audit);
@@ -266,9 +341,15 @@ pub fn evaluate_receipt(receipt: &Value) -> ExchangeEvaluation {
     let start = start_text.as_deref().and_then(parse_rfc3339);
     let end = end_text.as_deref().and_then(parse_rfc3339);
     if start.is_some() && end.is_some() {
-        audit.passed("TIME_FORMAT", "time bounds are valid offset-aware RFC3339 timestamps");
+        audit.passed(
+            "TIME_FORMAT",
+            "time bounds are valid offset-aware RFC3339 timestamps",
+        );
     } else {
-        audit.failed("TIME_FORMAT", "time bounds must be valid offset-aware RFC3339 timestamps");
+        audit.failed(
+            "TIME_FORMAT",
+            "time bounds must be valid offset-aware RFC3339 timestamps",
+        );
     }
     let duration = match (start, end) {
         (Some(start), Some(end)) if end > start => {
@@ -276,108 +357,267 @@ pub fn evaluate_receipt(receipt: &Value) -> ExchangeEvaluation {
             Some(end - start)
         }
         (Some(_), Some(_)) => {
-            audit.failed("TIME_WINDOW_POSITIVE", "time window must have end strictly after start");
+            audit.failed(
+                "TIME_WINDOW_POSITIVE",
+                "time window must have end strictly after start",
+            );
             None
         }
         _ => None,
     };
-    check_allowed_string(receipt, &["time_window", "time_standard"],
-        &["UTC", "TAI", "GPS", "model_time", "other"], "TIME_STANDARD", &mut audit);
+    check_allowed_string(
+        receipt,
+        &["time_window", "time_standard"],
+        &["UTC", "TAI", "GPS", "model_time", "other"],
+        "TIME_STANDARD",
+        &mut audit,
+    );
     match string_at(receipt, &["time_window", "interval_convention"]).as_deref() {
-        Some("start_inclusive_end_exclusive") => audit.passed("INTERVAL_CONVENTION", "interval convention is explicit"),
-        _ => audit.failed("INTERVAL_CONVENTION", "interval convention must be start_inclusive_end_exclusive"),
+        Some("start_inclusive_end_exclusive") => {
+            audit.passed("INTERVAL_CONVENTION", "interval convention is explicit")
+        }
+        _ => audit.failed(
+            "INTERVAL_CONVENTION",
+            "interval convention must be start_inclusive_end_exclusive",
+        ),
     }
-    check_allowed_string(receipt, &["time_window", "integration_operator"],
-        &["direct_time_integral", "piecewise_constant_flux", "piecewise_linear_flux",
-          "model_native_conservative_accumulation", "other_declared"], "INTEGRATION_OPERATOR", &mut audit);
+    check_allowed_string(
+        receipt,
+        &["time_window", "integration_operator"],
+        &[
+            "direct_time_integral",
+            "piecewise_constant_flux",
+            "piecewise_linear_flux",
+            "model_native_conservative_accumulation",
+            "other_declared",
+        ],
+        "INTEGRATION_OPERATOR",
+        &mut audit,
+    );
     for step in ["producer_step_seconds", "consumer_step_seconds"] {
-        if let Some(value) = at_path(receipt, &["time_window", step]).filter(|value| !value.is_null()) {
+        if let Some(value) =
+            at_path(receipt, &["time_window", step]).filter(|value| !value.is_null())
+        {
             match value.as_f64() {
-                Some(seconds) if seconds.is_finite() && seconds > 0.0 =>
-                    audit.passed("MODEL_STEP_POSITIVE", format!("{step} is positive")),
-                _ => audit.failed("MODEL_STEP_POSITIVE", format!("{step} must be a positive finite number when supplied")),
+                Some(seconds) if seconds.is_finite() && seconds > 0.0 => {
+                    audit.passed("MODEL_STEP_POSITIVE", format!("{step} is positive"))
+                }
+                _ => audit.failed(
+                    "MODEL_STEP_POSITIVE",
+                    format!("{step} must be a positive finite number when supplied"),
+                ),
             }
         }
     }
 
-    let water_classes = ["seawater", "brackish_water", "freshwater", "stormwater", "wastewater",
-        "process_water", "reclaimed_water", "potable_water", "unknown"];
-    let producer_class = check_allowed_string(receipt, &["medium", "producer_class"], &water_classes, "PRODUCER_MEDIUM", &mut audit);
-    let consumer_class = check_allowed_string(receipt, &["medium", "consumer_class"], &water_classes, "CONSUMER_MEDIUM", &mut audit);
-    if producer_class.as_deref() == Some("unknown") || consumer_class.as_deref() == Some("unknown") {
-        audit.indeterminate("MEDIUM_KNOWN", "water medium is unknown; the evaluator will not infer medium identity");
+    let water_classes = [
+        "seawater",
+        "brackish_water",
+        "freshwater",
+        "stormwater",
+        "wastewater",
+        "process_water",
+        "reclaimed_water",
+        "potable_water",
+        "unknown",
+    ];
+    let producer_class = check_allowed_string(
+        receipt,
+        &["medium", "producer_class"],
+        &water_classes,
+        "PRODUCER_MEDIUM",
+        &mut audit,
+    );
+    let consumer_class = check_allowed_string(
+        receipt,
+        &["medium", "consumer_class"],
+        &water_classes,
+        "CONSUMER_MEDIUM",
+        &mut audit,
+    );
+    if producer_class.as_deref() == Some("unknown") || consumer_class.as_deref() == Some("unknown")
+    {
+        audit.indeterminate(
+            "MEDIUM_KNOWN",
+            "water medium is unknown; the evaluator will not infer medium identity",
+        );
     }
     match string_at(receipt, &["medium", "phase"]).as_deref() {
         Some("liquid" | "ice" | "mixed") => audit.passed("MEDIUM_PHASE", "water phase is declared"),
         Some("unknown") => audit.indeterminate("MEDIUM_PHASE", "water phase is unknown"),
         _ => audit.failed("MEDIUM_PHASE", "medium phase is missing or unsupported"),
     }
-    let transformation = required_string(receipt, &["medium", "transformation"], "MEDIUM_TRANSFORMATION", &mut audit);
+    let transformation = required_string(
+        receipt,
+        &["medium", "transformation"],
+        "MEDIUM_TRANSFORMATION",
+        &mut audit,
+    );
     if producer_class.is_some() && consumer_class.is_some() && producer_class != consumer_class {
         if transformation.as_deref().is_some_and(|value| {
             let normalized = value.to_ascii_lowercase();
-            normalized == "none" || normalized == "no transformation" || normalized == "not applicable"
+            normalized == "none"
+                || normalized == "no transformation"
+                || normalized == "not applicable"
         }) {
             audit.failed("MEDIUM_TRANSFORMATION_REQUIRED", "different producer/consumer water classes require an explicit transformation description");
         } else if transformation.is_some() {
-            audit.passed("MEDIUM_TRANSFORMATION_REQUIRED", "water-class change has an explicit transformation description");
+            audit.passed(
+                "MEDIUM_TRANSFORMATION_REQUIRED",
+                "water-class change has an explicit transformation description",
+            );
         }
     }
-    if producer_class.as_deref() == Some("potable_water") || consumer_class.as_deref() == Some("potable_water") {
-        required_string(receipt, &["medium", "quality_profile_id"], "POTABLE_PROFILE", &mut audit);
-        required_string(receipt, &["medium", "quality_release_ref"], "POTABLE_RELEASE", &mut audit);
+    if producer_class.as_deref() == Some("potable_water")
+        || consumer_class.as_deref() == Some("potable_water")
+    {
+        required_string(
+            receipt,
+            &["medium", "quality_profile_id"],
+            "POTABLE_PROFILE",
+            &mut audit,
+        );
+        required_string(
+            receipt,
+            &["medium", "quality_release_ref"],
+            "POTABLE_RELEASE",
+            &mut audit,
+        );
     }
 
-    let volume = required_number(receipt, &["water_transfer", "integrated_volume_m3"], "INTEGRATED_VOLUME", &mut audit);
-    let producer = required_number(receipt, &["water_transfer", "producer_inventory_delta_m3"], "PRODUCER_WATER_DELTA", &mut audit);
-    let consumer = required_number(receipt, &["water_transfer", "consumer_inventory_delta_m3"], "CONSUMER_WATER_DELTA", &mut audit);
-    let flux = required_number(receipt, &["water_transfer", "mean_volume_flux_m3_per_s"], "MEAN_VOLUME_FLUX", &mut audit);
-    let tolerance = required_number(receipt, &["closure_contract", "volume_absolute_tolerance_m3"], "VOLUME_TOLERANCE", &mut audit);
-    if let Some(value) = volume { check_nonnegative(value, "INTEGRATED_VOLUME_NONNEGATIVE", "integrated volume", &mut audit); }
-    if let Some(value) = tolerance { check_nonnegative(value, "VOLUME_TOLERANCE_NONNEGATIVE", "volume tolerance", &mut audit); }
+    let volume = required_number(
+        receipt,
+        &["water_transfer", "integrated_volume_m3"],
+        "INTEGRATED_VOLUME",
+        &mut audit,
+    );
+    let producer = required_number(
+        receipt,
+        &["water_transfer", "producer_inventory_delta_m3"],
+        "PRODUCER_WATER_DELTA",
+        &mut audit,
+    );
+    let consumer = required_number(
+        receipt,
+        &["water_transfer", "consumer_inventory_delta_m3"],
+        "CONSUMER_WATER_DELTA",
+        &mut audit,
+    );
+    let flux = required_number(
+        receipt,
+        &["water_transfer", "mean_volume_flux_m3_per_s"],
+        "MEAN_VOLUME_FLUX",
+        &mut audit,
+    );
+    let tolerance = required_number(
+        receipt,
+        &["closure_contract", "volume_absolute_tolerance_m3"],
+        "VOLUME_TOLERANCE",
+        &mut audit,
+    );
+    if let Some(value) = volume {
+        check_nonnegative(
+            value,
+            "INTEGRATED_VOLUME_NONNEGATIVE",
+            "integrated volume",
+            &mut audit,
+        );
+    }
+    if let Some(value) = tolerance {
+        check_nonnegative(
+            value,
+            "VOLUME_TOLERANCE_NONNEGATIVE",
+            "volume tolerance",
+            &mut audit,
+        );
+    }
     if let Some(value) = producer {
-        if value <= 0.0 { audit.passed("PRODUCER_WATER_SIGN", "producer inventory change is non-positive"); }
-        else { audit.failed("PRODUCER_WATER_SIGN", "producer inventory change must be non-positive under the declared orientation"); }
+        if value <= 0.0 {
+            audit.passed(
+                "PRODUCER_WATER_SIGN",
+                "producer inventory change is non-positive",
+            );
+        } else {
+            audit.failed(
+                "PRODUCER_WATER_SIGN",
+                "producer inventory change must be non-positive under the declared orientation",
+            );
+        }
     }
     if let Some(value) = consumer {
-        if value >= 0.0 { audit.passed("CONSUMER_WATER_SIGN", "consumer inventory change is non-negative"); }
-        else { audit.failed("CONSUMER_WATER_SIGN", "consumer inventory change must be non-negative under the declared orientation"); }
+        if value >= 0.0 {
+            audit.passed(
+                "CONSUMER_WATER_SIGN",
+                "consumer inventory change is non-negative",
+            );
+        } else {
+            audit.failed(
+                "CONSUMER_WATER_SIGN",
+                "consumer inventory change must be non-negative under the declared orientation",
+            );
+        }
     }
-    if let (Some(volume), Some(producer), Some(consumer), Some(tolerance)) = (volume, producer, consumer, tolerance) {
+    if let (Some(volume), Some(producer), Some(consumer), Some(tolerance)) =
+        (volume, producer, consumer, tolerance)
+    {
         let producer_residual = producer + volume;
         let consumer_residual = consumer - volume;
         let paired_residual = producer + consumer;
         if close_enough(producer, -volume, tolerance) {
-            audit.passed("PRODUCER_WATER_CLOSURE", format!("producer residual is {producer_residual:.12e} m3"));
+            audit.passed(
+                "PRODUCER_WATER_CLOSURE",
+                format!("producer residual is {producer_residual:.12e} m3"),
+            );
         } else {
             audit.failed("PRODUCER_WATER_CLOSURE", format!("producer delta does not equal -integrated volume; residual is {producer_residual:.12e} m3"));
         }
         if close_enough(consumer, volume, tolerance) {
-            audit.passed("CONSUMER_WATER_CLOSURE", format!("consumer residual is {consumer_residual:.12e} m3"));
+            audit.passed(
+                "CONSUMER_WATER_CLOSURE",
+                format!("consumer residual is {consumer_residual:.12e} m3"),
+            );
         } else {
             audit.failed("CONSUMER_WATER_CLOSURE", format!("consumer delta does not equal +integrated volume; residual is {consumer_residual:.12e} m3"));
         }
         if close_enough(producer + consumer, 0.0, tolerance) {
-            audit.passed("PAIRED_WATER_CLOSURE", format!("paired residual is {paired_residual:.12e} m3"));
+            audit.passed(
+                "PAIRED_WATER_CLOSURE",
+                format!("paired residual is {paired_residual:.12e} m3"),
+            );
         } else {
-            audit.failed("PAIRED_WATER_CLOSURE", format!("paired water inventories do not close; residual is {paired_residual:.12e} m3"));
+            audit.failed(
+                "PAIRED_WATER_CLOSURE",
+                format!(
+                    "paired water inventories do not close; residual is {paired_residual:.12e} m3"
+                ),
+            );
         }
         if wet_dry.as_deref() == Some("dry") && volume > tolerance {
-            audit.failed("DRY_BOUNDARY_TRANSFER", "a dry boundary cannot report a positive transfer above its closure tolerance");
+            audit.failed(
+                "DRY_BOUNDARY_TRANSFER",
+                "a dry boundary cannot report a positive transfer above its closure tolerance",
+            );
         }
     }
     if let (Some(volume), Some(flux), Some(duration)) = (volume, flux, duration) {
         if flux < 0.0 {
-            audit.failed("MEAN_FLUX_SIGN", "mean volume flux must be non-negative under producer-to-consumer orientation");
+            audit.failed(
+                "MEAN_FLUX_SIGN",
+                "mean volume flux must be non-negative under producer-to-consumer orientation",
+            );
         } else if floating_equal(flux, volume / duration) {
-            audit.passed("MEAN_FLUX_INTEGRAL", "mean volume flux agrees with integrated volume over the declared interval");
+            audit.passed(
+                "MEAN_FLUX_INTEGRAL",
+                "mean volume flux agrees with integrated volume over the declared interval",
+            );
         } else {
             audit.failed("MEAN_FLUX_INTEGRAL", format!("mean flux {flux:.12e} m3/s does not match integrated-volume/time {expected:.12e} m3/s", expected = volume / duration));
         }
     }
 
     let mass = at_path(receipt, &["water_transfer", "integrated_mass_kg"]).and_then(Value::as_f64);
-    let density = at_path(receipt, &["water_transfer", "density_kg_per_m3"]).and_then(Value::as_f64);
+    let density =
+        at_path(receipt, &["water_transfer", "density_kg_per_m3"]).and_then(Value::as_f64);
     let mass_basis = string_at(receipt, &["water_transfer", "mass_conversion_basis"]);
     match mass {
         Some(mass) => match (density, volume) {
@@ -402,13 +642,22 @@ pub fn evaluate_receipt(receipt: &Value) -> ExchangeEvaluation {
     }
 
     let constituents = at_path(receipt, &["constituent_transfers"]).and_then(Value::as_array);
-    let tolerances = at_path(receipt, &["closure_contract", "constituent_tolerances"]).and_then(Value::as_array);
+    let tolerances =
+        at_path(receipt, &["closure_contract", "constituent_tolerances"]).and_then(Value::as_array);
     match (constituents, tolerances) {
         (Some(items), Some(declared_tolerances)) => {
             let mut tolerance_map = BTreeMap::<String, (f64, String)>::new();
             for entry in declared_tolerances {
-                let name = entry.get("constituent").and_then(Value::as_str).map(str::trim).filter(|v| !v.is_empty());
-                let unit = entry.get("unit").and_then(Value::as_str).map(str::trim).filter(|v| !v.is_empty());
+                let name = entry
+                    .get("constituent")
+                    .and_then(Value::as_str)
+                    .map(str::trim)
+                    .filter(|v| !v.is_empty());
+                let unit = entry
+                    .get("unit")
+                    .and_then(Value::as_str)
+                    .map(str::trim)
+                    .filter(|v| !v.is_empty());
                 let declared = entry.get("tolerance").and_then(Value::as_f64);
                 match (name, unit, declared) {
                     (Some(name), Some(unit), Some(value)) if value.is_finite() && value >= 0.0 => {
@@ -421,130 +670,300 @@ pub fn evaluate_receipt(receipt: &Value) -> ExchangeEvaluation {
             }
             let mut seen = BTreeSet::new();
             for item in items {
-                let name = item.get("constituent").and_then(Value::as_str).map(str::trim).filter(|v| !v.is_empty());
-                let unit = item.get("unit").and_then(Value::as_str).map(str::trim).filter(|v| !v.is_empty());
+                let name = item
+                    .get("constituent")
+                    .and_then(Value::as_str)
+                    .map(str::trim)
+                    .filter(|v| !v.is_empty());
+                let unit = item
+                    .get("unit")
+                    .and_then(Value::as_str)
+                    .map(str::trim)
+                    .filter(|v| !v.is_empty());
                 let kind = item.get("quantity_kind").and_then(Value::as_str);
-                let basis = item.get("basis").and_then(Value::as_str).map(str::trim).filter(|v| !v.is_empty());
+                let basis = item
+                    .get("basis")
+                    .and_then(Value::as_str)
+                    .map(str::trim)
+                    .filter(|v| !v.is_empty());
                 let producer = item.get("producer_inventory_delta").and_then(Value::as_f64);
                 let consumer = item.get("consumer_inventory_delta").and_then(Value::as_f64);
-                let (Some(name), Some(unit), Some(kind), Some(basis), Some(producer), Some(consumer)) =
-                    (name, unit, kind, basis, producer, consumer) else {
+                let (
+                    Some(name),
+                    Some(unit),
+                    Some(kind),
+                    Some(basis),
+                    Some(producer),
+                    Some(consumer),
+                ) = (name, unit, kind, basis, producer, consumer)
+                else {
                     audit.failed("CONSTITUENT_RECORD_SHAPE", "constituent record is missing a name, unit, quantity kind, basis or finite inventory delta");
                     continue;
                 };
                 if !["mass", "moles", "energy", "volume", "other_declared"].contains(&kind) {
-                    audit.failed("CONSTITUENT_QUANTITY_KIND", format!("unsupported quantity kind {kind:?} for {name}"));
+                    audit.failed(
+                        "CONSTITUENT_QUANTITY_KIND",
+                        format!("unsupported quantity kind {kind:?} for {name}"),
+                    );
                 }
                 if !seen.insert(name.to_owned()) {
                     audit.failed("CONSTITUENT_UNIQUE", format!("constituent {name:?} appears more than once; use one unambiguous record per constituent"));
                 }
                 if producer > 0.0 || consumer < 0.0 {
-                    audit.failed("CONSTITUENT_SIGN", format!("{name} violates producer-loss / consumer-gain sign convention"));
+                    audit.failed(
+                        "CONSTITUENT_SIGN",
+                        format!("{name} violates producer-loss / consumer-gain sign convention"),
+                    );
                 } else {
-                    audit.passed("CONSTITUENT_SIGN", format!("{name} has producer-loss / consumer-gain signs"));
+                    audit.passed(
+                        "CONSTITUENT_SIGN",
+                        format!("{name} has producer-loss / consumer-gain signs"),
+                    );
                 }
                 match tolerance_map.get(name) {
                     Some((limit, tolerance_unit)) if tolerance_unit == unit => {
                         if close_enough(producer, -consumer, *limit) {
-                            audit.passed("CONSTITUENT_CLOSURE", format!("{name} paired residual is within {limit} {unit}"));
+                            audit.passed(
+                                "CONSTITUENT_CLOSURE",
+                                format!("{name} paired residual is within {limit} {unit}"),
+                            );
                         } else {
-                            audit.failed("CONSTITUENT_CLOSURE", format!("{name} paired residual {} exceeds {limit} {unit}", producer + consumer));
+                            audit.failed(
+                                "CONSTITUENT_CLOSURE",
+                                format!(
+                                    "{name} paired residual {} exceeds {limit} {unit}",
+                                    producer + consumer
+                                ),
+                            );
                         }
                     }
-                    Some((_, tolerance_unit)) => audit.failed("CONSTITUENT_TOLERANCE_UNIT", format!("{name} uses {unit} but its tolerance uses {tolerance_unit}")),
-                    None => audit.failed("CONSTITUENT_TOLERANCE_MISSING", format!("no closure tolerance is declared for constituent {name}")),
+                    Some((_, tolerance_unit)) => audit.failed(
+                        "CONSTITUENT_TOLERANCE_UNIT",
+                        format!("{name} uses {unit} but its tolerance uses {tolerance_unit}"),
+                    ),
+                    None => audit.failed(
+                        "CONSTITUENT_TOLERANCE_MISSING",
+                        format!("no closure tolerance is declared for constituent {name}"),
+                    ),
                 }
                 if basis.is_empty() {
-                    audit.failed("CONSTITUENT_BASIS", format!("{name} requires a non-empty quantity basis"));
+                    audit.failed(
+                        "CONSTITUENT_BASIS",
+                        format!("{name} requires a non-empty quantity basis"),
+                    );
                 }
             }
             for name in tolerance_map.keys() {
                 if !seen.contains(name) {
-                    audit.failed("CONSTITUENT_TOLERANCE_UNUSED", format!("a tolerance is declared for absent constituent {name}"));
+                    audit.failed(
+                        "CONSTITUENT_TOLERANCE_UNUSED",
+                        format!("a tolerance is declared for absent constituent {name}"),
+                    );
                 }
             }
         }
-        _ => audit.failed("CONSTITUENT_ARRAYS", "constituent_transfers and constituent_tolerances must both be arrays"),
+        _ => audit.failed(
+            "CONSTITUENT_ARRAYS",
+            "constituent_transfers and constituent_tolerances must both be arrays",
+        ),
     }
 
-    let evidence_class = check_allowed_string(receipt, &["evidence", "class"],
-        &["direct_observation", "derived_observation", "modelled_exchange", "reanalysis", "synthetic_fixture"], "EVIDENCE_CLASS", &mut audit);
-    let lineage = check_allowed_string(receipt, &["evidence", "lineage_state"],
-        &["known", "partial", "unknown"], "LINEAGE_STATE", &mut audit);
+    let evidence_class = check_allowed_string(
+        receipt,
+        &["evidence", "class"],
+        &[
+            "direct_observation",
+            "derived_observation",
+            "modelled_exchange",
+            "reanalysis",
+            "synthetic_fixture",
+        ],
+        "EVIDENCE_CLASS",
+        &mut audit,
+    );
+    let lineage = check_allowed_string(
+        receipt,
+        &["evidence", "lineage_state"],
+        &["known", "partial", "unknown"],
+        "LINEAGE_STATE",
+        &mut audit,
+    );
     if lineage.as_deref() == Some("known") {
         audit.passed("LINEAGE_COMPLETE", "evidence lineage is declared known");
     } else if lineage.is_some() {
-        audit.indeterminate("LINEAGE_COMPLETE", "partial or unknown lineage cannot qualify as complete evidence");
+        audit.indeterminate(
+            "LINEAGE_COMPLETE",
+            "partial or unknown lineage cannot qualify as complete evidence",
+        );
     }
 
     match at_path(receipt, &["evidence", "source_references"]).and_then(Value::as_array) {
         Some(refs) if !refs.is_empty() => {
             for reference in refs {
-                let source_id = reference.get("source_id").and_then(Value::as_str).map(str::trim).filter(|v| !v.is_empty());
-                let uri = reference.get("uri_or_record_ref").and_then(Value::as_str).map(str::trim).filter(|v| !v.is_empty());
+                let source_id = reference
+                    .get("source_id")
+                    .and_then(Value::as_str)
+                    .map(str::trim)
+                    .filter(|v| !v.is_empty());
+                let uri = reference
+                    .get("uri_or_record_ref")
+                    .and_then(Value::as_str)
+                    .map(str::trim)
+                    .filter(|v| !v.is_empty());
                 if source_id.is_none() || uri.is_none() {
                     audit.failed("SOURCE_REFERENCE_SHAPE", "each source reference requires a non-empty source_id and uri_or_record_ref");
                 }
                 if let Some(digest) = reference.get("digest").and_then(Value::as_str) {
                     if !is_hex_digest(digest) {
-                        audit.failed("SOURCE_DIGEST", "source digest must be 64 hexadecimal characters");
+                        audit.failed(
+                            "SOURCE_DIGEST",
+                            "source digest must be 64 hexadecimal characters",
+                        );
                     }
                 }
             }
-            audit.passed("SOURCE_REFERENCES_PRESENT", format!("{} source reference(s) supplied", refs.len()));
+            audit.passed(
+                "SOURCE_REFERENCES_PRESENT",
+                format!("{} source reference(s) supplied", refs.len()),
+            );
         }
-        Some(_) => audit.indeterminate("SOURCE_REFERENCES_PRESENT", "no source references are available to trace this exchange"),
-        None => audit.failed("SOURCE_REFERENCES_SHAPE", "source_references must be an array"),
+        Some(_) => audit.indeterminate(
+            "SOURCE_REFERENCES_PRESENT",
+            "no source references are available to trace this exchange",
+        ),
+        None => audit.failed(
+            "SOURCE_REFERENCES_SHAPE",
+            "source_references must be an array",
+        ),
     }
 
-    let assimilation = check_allowed_string(receipt, &["evidence", "assimilation_status"],
-        &["known_assimilated", "known_not_assimilated", "unknown", "not_applicable"], "ASSIMILATION_STATUS", &mut audit);
+    let assimilation = check_allowed_string(
+        receipt,
+        &["evidence", "assimilation_status"],
+        &[
+            "known_assimilated",
+            "known_not_assimilated",
+            "unknown",
+            "not_applicable",
+        ],
+        "ASSIMILATION_STATUS",
+        &mut audit,
+    );
     if assimilation.as_deref() == Some("unknown") {
         audit.warning("ASSIMILATION_UNRESOLVED", "observation/model assimilation overlap is unknown; do not claim an independent holdout");
     }
 
     match at_path(receipt, &["uncertainty", "volume_standard_uncertainty_m3"]) {
-        Some(value) if value.is_null() => audit.indeterminate("VOLUME_UNCERTAINTY", "volume standard uncertainty is explicitly unknown"),
+        Some(value) if value.is_null() => audit.indeterminate(
+            "VOLUME_UNCERTAINTY",
+            "volume standard uncertainty is explicitly unknown",
+        ),
         Some(value) => match value.as_f64() {
-            Some(number) if number.is_finite() && number >= 0.0 =>
-                audit.passed("VOLUME_UNCERTAINTY", "volume standard uncertainty is non-negative and declared"),
-            _ => audit.failed("VOLUME_UNCERTAINTY", "volume standard uncertainty must be non-negative or explicit null"),
+            Some(number) if number.is_finite() && number >= 0.0 => audit.passed(
+                "VOLUME_UNCERTAINTY",
+                "volume standard uncertainty is non-negative and declared",
+            ),
+            _ => audit.failed(
+                "VOLUME_UNCERTAINTY",
+                "volume standard uncertainty must be non-negative or explicit null",
+            ),
         },
-        None => audit.failed("VOLUME_UNCERTAINTY", "volume standard uncertainty field is missing"),
+        None => audit.failed(
+            "VOLUME_UNCERTAINTY",
+            "volume standard uncertainty field is missing",
+        ),
     }
     match at_path(receipt, &["uncertainty", "representativeness_error"]) {
-        Some(Value::String(value)) if !value.trim().is_empty() =>
-            audit.passed("REPRESENTATIVENESS_ERROR", "representativeness error is described"),
-        Some(Value::Null) => audit.indeterminate("REPRESENTATIVENESS_ERROR", "representativeness error is unknown"),
-        _ => audit.failed("REPRESENTATIVENESS_ERROR", "representativeness_error must be a non-empty string or null"),
+        Some(Value::String(value)) if !value.trim().is_empty() => audit.passed(
+            "REPRESENTATIVENESS_ERROR",
+            "representativeness error is described",
+        ),
+        Some(Value::Null) => audit.indeterminate(
+            "REPRESENTATIVENESS_ERROR",
+            "representativeness error is unknown",
+        ),
+        _ => audit.failed(
+            "REPRESENTATIVENESS_ERROR",
+            "representativeness_error must be a non-empty string or null",
+        ),
     }
-    let correlation = check_allowed_string(receipt, &["uncertainty", "correlation_state"],
-        &["independent_claim_supported", "known_correlated", "unknown", "not_applicable"], "CORRELATION_STATE", &mut audit);
-    if correlation.as_deref() == Some("known_correlated") && string_at(receipt, &["uncertainty", "covariance_reference"]).is_none() {
-        audit.indeterminate("COVARIANCE_REFERENCE", "known-correlated uncertainty requires a covariance reference");
+    let correlation = check_allowed_string(
+        receipt,
+        &["uncertainty", "correlation_state"],
+        &[
+            "independent_claim_supported",
+            "known_correlated",
+            "unknown",
+            "not_applicable",
+        ],
+        "CORRELATION_STATE",
+        &mut audit,
+    );
+    if correlation.as_deref() == Some("known_correlated")
+        && string_at(receipt, &["uncertainty", "covariance_reference"]).is_none()
+    {
+        audit.indeterminate(
+            "COVARIANCE_REFERENCE",
+            "known-correlated uncertainty requires a covariance reference",
+        );
     }
     if correlation.as_deref() == Some("unknown") {
-        audit.warning("CORRELATION_UNRESOLVED", "correlation is unknown; this evaluator does not assume independence");
+        audit.warning(
+            "CORRELATION_UNRESOLVED",
+            "correlation is unknown; this evaluator does not assume independence",
+        );
     }
     if correlation.as_deref() == Some("independent_claim_supported") {
         audit.warning("INDEPENDENCE_NOT_VERIFIED", "independence support is carried as a claim; source independence is not independently verified here");
     }
 
     match string_at(receipt, &["closure_contract", "expected_relation"]).as_deref() {
-        Some("equal_and_opposite_inventory_change") => audit.passed("EXPECTED_RELATION", "equal-and-opposite paired inventory closure is the declared relation"),
-        _ => audit.failed("EXPECTED_RELATION", "closure relation must be equal_and_opposite_inventory_change"),
+        Some("equal_and_opposite_inventory_change") => audit.passed(
+            "EXPECTED_RELATION",
+            "equal-and-opposite paired inventory closure is the declared relation",
+        ),
+        _ => audit.failed(
+            "EXPECTED_RELATION",
+            "closure relation must be equal_and_opposite_inventory_change",
+        ),
     }
 
-    let completeness = check_allowed_string(receipt, &["completeness"], &["complete", "partial", "unknown"], "COMPLETENESS", &mut audit);
+    let completeness = check_allowed_string(
+        receipt,
+        &["completeness"],
+        &["complete", "partial", "unknown"],
+        "COMPLETENESS",
+        &mut audit,
+    );
     if completeness.as_deref() != Some("complete") && completeness.is_some() {
-        audit.indeterminate("EVIDENCE_COMPLETENESS", "partial or unknown receipt completeness is not assessable");
+        audit.indeterminate(
+            "EVIDENCE_COMPLETENESS",
+            "partial or unknown receipt completeness is not assessable",
+        );
     }
-    let declared_disposition = check_allowed_string(receipt, &["disposition"],
-        &["assessable_synthetic", "assessable_observed", "assessable_modelled", "not_assessable", "invalid"], "DECLARED_DISPOSITION", &mut audit);
+    let declared_disposition = check_allowed_string(
+        receipt,
+        &["disposition"],
+        &[
+            "assessable_synthetic",
+            "assessable_observed",
+            "assessable_modelled",
+            "not_assessable",
+            "invalid",
+        ],
+        "DECLARED_DISPOSITION",
+        &mut audit,
+    );
     if declared_disposition.as_deref() == Some("invalid") {
-        audit.failed("DECLARED_INVALID", "producer declares this exchange invalid");
+        audit.failed(
+            "DECLARED_INVALID",
+            "producer declares this exchange invalid",
+        );
     } else if declared_disposition.as_deref() == Some("not_assessable") {
-        audit.indeterminate("DECLARED_NOT_ASSESSABLE", "producer declares this exchange not assessable; consumer must not upgrade it");
+        audit.indeterminate(
+            "DECLARED_NOT_ASSESSABLE",
+            "producer declares this exchange not assessable; consumer must not upgrade it",
+        );
     } else if completeness.as_deref() == Some("complete") && lineage.as_deref() == Some("known") {
         let expected = match evidence_class.as_deref() {
             Some("synthetic_fixture") => Some("assessable_synthetic"),
@@ -554,9 +973,15 @@ pub fn evaluate_receipt(receipt: &Value) -> ExchangeEvaluation {
         };
         if let Some(expected) = expected {
             if declared_disposition.as_deref() == Some(expected) {
-                audit.passed("DECLARED_DISPOSITION_MATCHES_EVIDENCE", "declared disposition matches evidence class");
+                audit.passed(
+                    "DECLARED_DISPOSITION_MATCHES_EVIDENCE",
+                    "declared disposition matches evidence class",
+                );
             } else {
-                audit.failed("DECLARED_DISPOSITION_MATCHES_EVIDENCE", format!("evidence class requires disposition {expected:?}"));
+                audit.failed(
+                    "DECLARED_DISPOSITION_MATCHES_EVIDENCE",
+                    format!("evidence class requires disposition {expected:?}"),
+                );
             }
         }
     }
@@ -584,8 +1009,17 @@ pub fn evaluate_receipt(receipt: &Value) -> ExchangeEvaluation {
     }
 }
 
-fn finish_evaluation(receipt: &Value, audit: Audit, exchange_id: Option<String>, evidence_class: Option<String>) -> ExchangeEvaluation {
-    let outcome = if audit.invalid { Outcome::Invalid } else { Outcome::NotAssessable };
+fn finish_evaluation(
+    receipt: &Value,
+    audit: Audit,
+    exchange_id: Option<String>,
+    evidence_class: Option<String>,
+) -> ExchangeEvaluation {
+    let outcome = if audit.invalid {
+        Outcome::Invalid
+    } else {
+        Outcome::NotAssessable
+    };
     ExchangeEvaluation {
         exchange_id: exchange_id.or_else(|| string_at(receipt, &["exchange_id"])),
         evidence_class,
@@ -600,11 +1034,17 @@ fn finish_evaluation(receipt: &Value, audit: Audit, exchange_id: Option<String>,
 pub fn evaluate_bundle(receipts: &[Value]) -> Vec<ExchangeEvaluation> {
     let mut reports: Vec<_> = receipts.iter().map(evaluate_receipt).collect();
     for index in 0..reports.len() {
-        let Some(id) = reports[index].exchange_id.clone() else { continue; };
-        let duplicate = reports.iter().enumerate()
-            .any(|(other_index, report)| other_index != index && report.exchange_id.as_deref() == Some(&id));
+        let Some(id) = reports[index].exchange_id.clone() else {
+            continue;
+        };
+        let duplicate = reports.iter().enumerate().any(|(other_index, report)| {
+            other_index != index && report.exchange_id.as_deref() == Some(&id)
+        });
         if duplicate {
-            reports[index].invalidate("EXCHANGE_ID_UNIQUE", "duplicate exchange_id appears in this bundle; every duplicate is invalidated");
+            reports[index].invalidate(
+                "EXCHANGE_ID_UNIQUE",
+                "duplicate exchange_id appears in this bundle; every duplicate is invalidated",
+            );
         }
     }
     reports
@@ -616,31 +1056,48 @@ mod tests {
     use serde_json::json;
 
     fn fixture() -> Value {
-        serde_json::from_str(include_str!("../../../../docs/research/oceans/WATER_DOMAIN_EXCHANGE_TEMPLATE_V0_1.json"))
-            .expect("checked-in water exchange template must be valid JSON")
+        serde_json::from_str(include_str!(
+            "../../../../docs/research/oceans/WATER_DOMAIN_EXCHANGE_TEMPLATE_V0_1.json"
+        ))
+        .expect("checked-in water exchange template must be valid JSON")
     }
-    fn outcome(value: &Value) -> Outcome { evaluate_receipt(value).outcome }
+    fn outcome(value: &Value) -> Outcome {
+        evaluate_receipt(value).outcome
+    }
 
     #[test]
     fn synthetic_known_answer_is_assessable_only_as_synthetic() {
         let report = evaluate_receipt(&fixture());
         assert_eq!(report.outcome, Outcome::AssessableSynthetic);
-        assert!(report.checks.iter().any(|c| c.code == "PAIRED_WATER_CLOSURE" && c.status == CheckStatus::Passed));
-        assert!(report.checks.iter().any(|c| c.code == "CONSTITUENT_CLOSURE" && c.status == CheckStatus::Passed));
+        assert!(
+            report
+                .checks
+                .iter()
+                .any(|c| c.code == "PAIRED_WATER_CLOSURE" && c.status == CheckStatus::Passed)
+        );
+        assert!(
+            report
+                .checks
+                .iter()
+                .any(|c| c.code == "CONSTITUENT_CLOSURE" && c.status == CheckStatus::Passed)
+        );
     }
     #[test]
     fn producer_sign_reversal_is_invalid() {
-        let mut v = fixture(); v["water_transfer"]["producer_inventory_delta_m3"] = json!(100.0);
+        let mut v = fixture();
+        v["water_transfer"]["producer_inventory_delta_m3"] = json!(100.0);
         assert_eq!(outcome(&v), Outcome::Invalid);
     }
     #[test]
     fn producer_inventory_mismatch_is_invalid() {
-        let mut v = fixture(); v["water_transfer"]["producer_inventory_delta_m3"] = json!(-99.0);
+        let mut v = fixture();
+        v["water_transfer"]["producer_inventory_delta_m3"] = json!(-99.0);
         assert_eq!(outcome(&v), Outcome::Invalid);
     }
     #[test]
     fn consumer_inventory_mismatch_is_invalid() {
-        let mut v = fixture(); v["water_transfer"]["consumer_inventory_delta_m3"] = json!(99.0);
+        let mut v = fixture();
+        v["water_transfer"]["consumer_inventory_delta_m3"] = json!(99.0);
         assert_eq!(outcome(&v), Outcome::Invalid);
     }
     #[test]
@@ -652,17 +1109,20 @@ mod tests {
     }
     #[test]
     fn out_of_tolerance_volume_is_invalid() {
-        let mut v = fixture(); v["water_transfer"]["consumer_inventory_delta_m3"] = json!(99.0);
+        let mut v = fixture();
+        v["water_transfer"]["consumer_inventory_delta_m3"] = json!(99.0);
         assert_eq!(outcome(&v), Outcome::Invalid);
     }
     #[test]
     fn mean_flux_must_integrate_to_declared_volume() {
-        let mut v = fixture(); v["water_transfer"]["mean_volume_flux_m3_per_s"] = json!(1.0);
+        let mut v = fixture();
+        v["water_transfer"]["mean_volume_flux_m3_per_s"] = json!(1.0);
         assert_eq!(outcome(&v), Outcome::Invalid);
     }
     #[test]
     fn reversed_time_window_is_invalid() {
-        let mut v = fixture(); v["time_window"]["end"] = json!("2025-12-31T23:00:00Z");
+        let mut v = fixture();
+        v["time_window"]["end"] = json!("2025-12-31T23:00:00Z");
         assert_eq!(outcome(&v), Outcome::Invalid);
     }
     #[test]
@@ -674,28 +1134,36 @@ mod tests {
     }
     #[test]
     fn malformed_time_is_invalid() {
-        let mut v = fixture(); v["time_window"]["start"] = json!("not-a-time");
+        let mut v = fixture();
+        v["time_window"]["start"] = json!("not-a-time");
         assert_eq!(outcome(&v), Outcome::Invalid);
     }
     #[test]
     fn constituent_imbalance_is_invalid_independently_of_water_closure() {
-        let mut v = fixture(); v["constituent_transfers"][0]["consumer_inventory_delta"] = json!(2.0);
+        let mut v = fixture();
+        v["constituent_transfers"][0]["consumer_inventory_delta"] = json!(2.0);
         assert_eq!(outcome(&v), Outcome::Invalid);
     }
     #[test]
     fn missing_constituent_tolerance_is_invalid() {
-        let mut v = fixture(); v["closure_contract"]["constituent_tolerances"] = json!([]);
+        let mut v = fixture();
+        v["closure_contract"]["constituent_tolerances"] = json!([]);
         assert_eq!(outcome(&v), Outcome::Invalid);
     }
     #[test]
     fn duplicate_constituent_rows_are_invalid() {
-        let mut v = fixture(); let duplicate = v["constituent_transfers"][0].clone();
-        v["constituent_transfers"].as_array_mut().unwrap().push(duplicate);
+        let mut v = fixture();
+        let duplicate = v["constituent_transfers"][0].clone();
+        v["constituent_transfers"]
+            .as_array_mut()
+            .unwrap()
+            .push(duplicate);
         assert_eq!(outcome(&v), Outcome::Invalid);
     }
     #[test]
     fn mass_density_volume_inconsistency_is_invalid() {
-        let mut v = fixture(); v["water_transfer"]["integrated_mass_kg"] = json!(99999.0);
+        let mut v = fixture();
+        v["water_transfer"]["integrated_mass_kg"] = json!(99999.0);
         assert_eq!(outcome(&v), Outcome::Invalid);
     }
     #[test]
@@ -708,12 +1176,14 @@ mod tests {
     }
     #[test]
     fn changed_medium_requires_a_real_transformation_description() {
-        let mut v = fixture(); v["medium"]["transformation"] = json!("none");
+        let mut v = fixture();
+        v["medium"]["transformation"] = json!("none");
         assert_eq!(outcome(&v), Outcome::Invalid);
     }
     #[test]
     fn unknown_boundary_state_is_not_assessable() {
-        let mut v = fixture(); v["interface"]["wet_dry_state"] = json!("unknown");
+        let mut v = fixture();
+        v["interface"]["wet_dry_state"] = json!("unknown");
         assert_eq!(outcome(&v), Outcome::NotAssessable);
     }
     #[test]
@@ -732,31 +1202,45 @@ mod tests {
     }
     #[test]
     fn unknown_volume_uncertainty_is_not_assessable() {
-        let mut v = fixture(); v["uncertainty"]["volume_standard_uncertainty_m3"] = Value::Null;
+        let mut v = fixture();
+        v["uncertainty"]["volume_standard_uncertainty_m3"] = Value::Null;
         assert_eq!(outcome(&v), Outcome::NotAssessable);
     }
     #[test]
     fn dry_boundary_cannot_carry_positive_transfer() {
-        let mut v = fixture(); v["interface"]["wet_dry_state"] = json!("dry");
+        let mut v = fixture();
+        v["interface"]["wet_dry_state"] = json!("dry");
         assert_eq!(outcome(&v), Outcome::Invalid);
     }
     #[test]
     fn unknown_correlation_is_preserved_as_warning_not_independence() {
-        let mut v = fixture(); v["uncertainty"]["correlation_state"] = json!("unknown");
+        let mut v = fixture();
+        v["uncertainty"]["correlation_state"] = json!("unknown");
         let report = evaluate_receipt(&v);
         assert_eq!(report.outcome, Outcome::AssessableSynthetic);
-        assert!(report.checks.iter().any(|c| c.code == "CORRELATION_UNRESOLVED" && c.status == CheckStatus::Warning));
+        assert!(
+            report
+                .checks
+                .iter()
+                .any(|c| c.code == "CORRELATION_UNRESOLVED" && c.status == CheckStatus::Warning)
+        );
     }
     #[test]
     fn duplicate_exchange_ids_in_bundle_invalidate_both_receipts() {
-        let v = fixture(); let reports = evaluate_bundle(&[v.clone(), v]);
+        let v = fixture();
+        let reports = evaluate_bundle(&[v.clone(), v]);
         assert_eq!(reports.len(), 2);
         assert!(reports.iter().all(|r| r.outcome == Outcome::Invalid));
-        assert!(reports.iter().all(|r| r.checks.iter().any(|c| c.code == "EXCHANGE_ID_UNIQUE")));
+        assert!(
+            reports
+                .iter()
+                .all(|r| r.checks.iter().any(|c| c.code == "EXCHANGE_ID_UNIQUE"))
+        );
     }
     #[test]
     fn an_assessable_disposition_cannot_be_relabelled_as_observed() {
-        let mut v = fixture(); v["disposition"] = json!("assessable_observed");
+        let mut v = fixture();
+        v["disposition"] = json!("assessable_observed");
         assert_eq!(outcome(&v), Outcome::Invalid);
     }
     #[test]
