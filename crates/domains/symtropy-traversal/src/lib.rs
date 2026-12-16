@@ -11,10 +11,8 @@
 mod input;
 mod profile;
 
-pub use input::{
-    AxisValue, TraversalInputCursor, TraversalInputError, TraversalInputFrame,
-};
+pub use input::{AxisValue, TraversalInputCursor, TraversalInputError, TraversalInputFrame};
 pub use profile::{
-    StepPolicy, SubtickInputPolicy, TraversalProfile, TraversalProfileError,
-    TRAVERSAL_PROFILE_SCHEMA_VERSION,
+    StepPolicy, SubtickInputPolicy, TRAVERSAL_PROFILE_SCHEMA_VERSION, TraversalProfile,
+    TraversalProfileError,
 };
