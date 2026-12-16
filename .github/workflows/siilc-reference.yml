@@ -1,0 +1,55 @@
+name: SIILC reference
+
+on:
+  pull_request:
+    paths:
+      - "crates/tools/siilc-reference/**"
+      - "docs/tech/SIILC_STOCHASTIC_EVENT_CONTRACT_V0_1.md"
+      - ".github/workflows/siilc-reference.yml"
+  push:
+    branches: [main]
+    paths:
+      - "crates/tools/siilc-reference/**"
+      - "docs/tech/SIILC_STOCHASTIC_EVENT_CONTRACT_V0_1.md"
+      - ".github/workflows/siilc-reference.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: siilc-reference-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  reference:
+    name: Rust reference gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - name: Formatting
+        run: cargo fmt --manifest-path crates/tools/siilc-reference/Cargo.toml -- --check
+
+      - name: Tests
+        run: cargo test --manifest-path crates/tools/siilc-reference/Cargo.toml --locked
+
+      - name: Clippy
+        run: cargo clippy --manifest-path crates/tools/siilc-reference/Cargo.toml --all-targets --locked -- -D warnings
+
+      - name: Conformance receipt
+        run: |
+          mkdir -p artifacts
+          cargo run --manifest-path crates/tools/siilc-reference/Cargo.toml --locked --bin siilc-conformance > artifacts/siilc-conformance.json
+
+      - name: Upload conformance receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: siilc-reference-${{ github.sha }}
+          path: artifacts/siilc-conformance.json
+          if-no-files-found: warn
