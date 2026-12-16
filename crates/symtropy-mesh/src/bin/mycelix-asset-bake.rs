@@ -17,7 +17,7 @@ use symtropy_mesh::meshlet_physics::{MultiPhysicsMeshletMesh, MultiPhysicsVertex
 
 #[derive(Debug, Deserialize)]
 struct MeshInput {
-    vertices: Vec<[f32; 3]>,
+    vertices: Vec<[f64; 3]>,
     normals: Vec<[f32; 3]>,
     uvs: Vec<[f32; 2]>,
     /// Required: no guessed/default density is permitted for mass properties.
@@ -41,15 +41,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let input_path = &args[1];
     let output_path = &args[2];
 
-    let (vertices, indices, density) = if input_path == "gen-mock-octahedron" {
-        let (vertices, indices) = generate_mock_octahedron();
-        (vertices, indices, 7800.0)
-    } else {
-        parse_json_geometry(input_path)?
-    };
+    let (vertices, indices, density, physics_positions_m) =
+        if input_path == "gen-mock-octahedron" {
+            let (vertices, indices) = generate_mock_octahedron();
+            let physics_positions_m = vertices
+                .iter()
+                .map(|vertex| vertex.position.map(f64::from))
+                .collect();
+            (vertices, indices, 7800.0, physics_positions_m)
+        } else {
+            parse_json_geometry(input_path)?
+        };
 
     let mesh = MultiPhysicsMeshletMesh::try_build(vertices, indices)?
-        .with_uniform_density_mass_properties(density)?;
+        .with_uniform_density_mass_properties_from_positions(&physics_positions_m, density)?;
 
     let cooked_bytes = mesh.cook_binary()?;
     let mut out_file = File::create(output_path)?;
@@ -104,13 +109,18 @@ fn convert_mesh_input(
     {
         return Err("material parameters must be finite".into());
     }
-    let vertices = input
-        .vertices
-        .into_iter()
+    let physics_positions_m = input.vertices;
+    let vertices = physics_positions_m
+        .iter()
+        .copied()
         .zip(input.normals)
         .zip(input.uvs)
         .map(|((position, normal), uv)| MultiPhysicsVertex {
-            position,
+            position: [
+                position[0] as f32,
+                position[1] as f32,
+                position[2] as f32,
+            ],
             normal,
             uv,
             mass_density: input.mass_density,
@@ -133,7 +143,7 @@ fn convert_mesh_input(
         })
         .collect::<Result<Vec<u32>, _>>()?;
 
-    Ok((vertices, indices, input.mass_density))
+    Ok((vertices, indices, input.mass_density, physics_positions_m))
 }
 
 fn generate_mock_octahedron() -> (Vec<MultiPhysicsVertex>, Vec<u32>) {
@@ -198,11 +208,11 @@ mod tests {
             "../../tests/fixtures/unit_cube.json"
         ))
         .expect("unit cube fixture must parse");
-        let (vertices, indices, density) =
+        let (vertices, indices, density, physics_positions_m) =
             convert_mesh_input(input).expect("unit cube fixture must convert");
         let mesh = MultiPhysicsMeshletMesh::try_build(vertices, indices)
             .expect("unit cube must pass geometric validation")
-            .with_uniform_density_mass_properties(density)
+            .with_uniform_density_mass_properties_from_positions(&physics_positions_m, density)
             .expect("closed unit cube must integrate");
 
         let properties = mesh.mass_properties.expect("mass properties must exist");
@@ -230,7 +240,8 @@ mod tests {
         let mut input = valid_input(300);
         input.indices = (0..300).map(u64::from).collect();
 
-        let (_, indices, _) = convert_mesh_input(input).expect("valid u32 indices should import");
+        let (_, indices, _, _) =
+            convert_mesh_input(input).expect("valid u32 indices should import");
         assert_eq!(&indices[256..259], &[256, 257, 258]);
     }
 
