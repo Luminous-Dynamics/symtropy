@@ -1,13 +1,17 @@
-import bevy_pbr::render::pbr_fragment::pbr_input_from_standard_material;
-import bevy_pbr::render::pbr_functions::alpha_discard;
+import bevy_pbr::render::{
+    pbr_fragment::pbr_input_from_standard_material,
+    pbr_functions::alpha_discard,
+};
 @if(PREPASS_PIPELINE)
-import bevy_pbr::prepass::io::{VertexOutput, FragmentOutput};
-@if(PREPASS_PIPELINE)
-import bevy_pbr::deferred::functions::deferred_output;
-@if(!PREPASS_PIPELINE)
-import bevy_pbr::render::forward_io::{VertexOutput, FragmentOutput};
-@if(!PREPASS_PIPELINE)
-import bevy_pbr::render::pbr_functions::{apply_pbr_lighting, main_pass_post_lighting_processing};
+import bevy_pbr::{
+    prepass::io::{VertexOutput, FragmentOutput},
+    deferred::functions::deferred_output,
+};
+@else
+import bevy_pbr::render::{
+    forward_io::{VertexOutput, FragmentOutput},
+    pbr_functions::{apply_pbr_lighting, main_pass_post_lighting_processing},
+};
 
 struct NdSlicingSettings {
     w_pos: f32,
@@ -15,9 +19,10 @@ struct NdSlicingSettings {
     slice_thickness: f32,
     edge_fade: f32,
     time: f32,
-    _padding: f32,
-    _padding2: f32,
-    _padding3: f32,
+    phi_global: f32,
+    surprise_global: f32,
+    harmony_global: f32,
+    energy_level: f32,
 };
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100)
@@ -46,10 +51,10 @@ fn fragment(
         pbr_input.material.base_color
     );
 
-    @if(PREPASS_PIPELINE)
-    let out = deferred_output(in, pbr_input);
-    @if(!PREPASS_PIPELINE) {
-        var out: FragmentOutput;
+    var out: FragmentOutput;
+    @if(PREPASS_PIPELINE) {
+        out = deferred_output(in, pbr_input);
+    } @else {
         out.color = apply_pbr_lighting(pbr_input);
         out.color = main_pass_post_lighting_processing(pbr_input, out.color);
     }
