@@ -114,7 +114,7 @@ Frozen-control target: zero unauthorized admissions in the declared deterministi
 
 ### PR-B: Freshness, revocation and offline authority
 
-Inject key rotation, revocation while online/offline, delayed revocation delivery, network partitions, reconnects, clock uncertainty, monotonic rollback, reboot, lease expiry, policy changes and process restart. The verifier must conservatively map signed portable wall-clock expiry and offline duration into monotonic deadlines for the active boot; test the mapping independently of the admission fast path.
+Inject key rotation, revocation while online/offline, delayed revocation delivery, network partitions, reconnects, clock uncertainty, monotonic rollback, reboot, lease expiry, policy changes and process restart. The verifier must conservatively map signed portable wall-clock expiry and offline duration into monotonic deadlines for the active boot; test the mapping independently of the admission fast path. Also test timestamp poisoning by unknown/malformed proposals, caller timestamp reordering under concurrent lock acquisition, online operation beyond the offline-continuation deadline, connectivity loss/recovery, and denied high-sequence proposals followed by lower-sequence retries. The monotonic clock source must be an explicit trusted adapter or sampled within the serialized gate operation; do not confuse scheduling reorder with an actual clock rollback. Define whether offline duration is an overall local-use cap or applies only while authenticated authority connectivity is unavailable.
 
 Metrics:
 - revocation-to-local-fence latency, measured from the moment a valid revocation receipt reaches the local adapter;
@@ -125,7 +125,7 @@ Metrics:
 - recovery/reconciliation time;
 - bounded mission availability while disconnected.
 
-Measure exact offline lease duration and uncertainty. Do not claim instantaneous remote revocation during a network partition. A disconnected robot cannot know a revocation it has not received; its last admitted offline budget is therefore a critical upper bound.
+Measure exact offline lease duration and uncertainty. Do not claim instantaneous remote revocation during a network partition. A disconnected robot cannot know a revocation it has not received; its last admitted offline budget is therefore a critical upper bound. The implementation must not expire a connected lease at an offline-only deadline, nor extend disconnected operation beyond the signed budget.
 
 ### PR-C: Runtime assurance and fallback
 
