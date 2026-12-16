@@ -124,7 +124,8 @@ Initial objectives:
 
 Provisional research goals (to be calibrated with real engine/game workloads):
 - less than 5% p95 server CPU overhead versus the same simulation without assurance, excluding consensus/network cost;
-- local-region certificate p95 below 150 ms for settlement-class events;
+- local-region certificate p95 at or below 150 ms for settlement-class events, with a stretch objective of at or below 100 ms;
+- for a 32-peer wide-area comparison, reproduce the IBM CoNEXT workload and report the same end-to-end event semantics, placement, fault assumptions and latency distribution before claiming an improvement over its reported under-150-ms result;
 - zero added client round trips for presentation-only prediction;
 - no hidden state sent to clients merely to simplify reconciliation.
 
@@ -176,3 +177,34 @@ No skipped, queued or unrun check counts as pass. A CI green check alone is not 
 ## 11. Holochain integration profile
 
 Use the dedicated [HOLOCHAIN_FIT.md](HOLOCHAIN_FIT.md) plan. The DHT profile is asynchronous evidence replication, not game-tick finality. Test real multi-agent validation, certificate authenticity, stale epoch rejection, convergence after partition, data availability, zome validation cost, privacy and appeal provenance. A mock DHT or compiled zome does not qualify as multi-agent evidence.
+
+
+## 12. Economic efficiency and decentralization cost
+
+Compare the same workload against the single-operator and client-distributed baselines. Security that is technically sound but economically impossible to operate is not a deployable result.
+
+Measure:
+- total infrastructure cost per concurrent-player-hour and per certified match-hour;
+- CPU time, memory, storage and network bytes per validator and per certified transition;
+- relay, bootstrap, discovery and evidence-retention costs;
+- operator compensation/incentive cost and concentration;
+- cost of independent geographic/provider diversity;
+- cost and recovery time of key rotation, failover and evidence replication;
+- cost under 32/64/128-player sessions and multiple committee sizes;
+- percentage of total cost controlled by the largest operator/provider and by the top three.
+
+Report the Pareto frontier across safety, latency, availability, privacy, and cost. A weighted aggregate must not let low cost compensate for conflicting finality, a hidden-state disclosure, or a violated fault assumption.
+
+Do not set a universal dollar target before a reproducible workload and real infrastructure prices exist. The first objective is transparent, reproducible cost per player-hour with a matched conventional baseline. Later targets should be grounded in actual deployment evidence.
+
+## 13. Control-domain resilience
+
+Use [DECENTRALIZATION_ASSURANCE.md](DECENTRALIZATION_ASSURANCE.md) as part of the benchmark suite. In addition to raw validator count, report:
+- effective independent control-domain count;
+- minimum control-domain cut set that halts quorum;
+- minimum cut set that can exceed the modeled Byzantine budget;
+- committee capture probability grouped by operator and shared dependency;
+- availability after one or more cloud, relay, identity, randomness, build, key-custody or storage domains are removed;
+- unknown ownership/dependency relationships and the conservative treatment applied.
+
+A deployment does not pass a decentralization claim merely because validators run in separate containers or have separate public keys.
