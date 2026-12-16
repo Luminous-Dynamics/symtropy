@@ -39,9 +39,9 @@ The v1 JSON Schema is `docs/schemas/render-evidence-receipt-v1.schema.json`. It 
 | Artifacts | Content digests for raw samples, captures, traces, shader logs and reference frames |
 | Validation | Named checks, evidence references, validator version and optional detached attestation |
 
-Every artifact gets a stable ID, portable URI, byte length, media type and digest. A receipt must not rely on a local absolute path such as `/home/runner/.../capture.png`; those paths are not portable evidence.
+Every artifact gets a stable ID, portable URI, byte length, media type and digest. A receipt must not rely on a local absolute path such as `/home/runner/.../capture.png`; those paths are not portable evidence. The bundle validator resolves relative artifact paths within a bundle root, rejects path traversal and symlinks, verifies byte length and SHA-256/BLAKE3-256, and recomputes per-frame p50/p95/p99/maximum from the raw samples using nearest-rank percentiles.
 
-The schema is structural. A validator MUST additionally enforce cross-record invariants that JSON Schema cannot express conveniently:
+The schema is structural. The executable validator also verifies a synthetic measurement bundle at `benchmarks/rendering/fixtures/synthetic-measured-receipt/`; this is arithmetic and integrity test data, not a Symtropy render result. A validator MUST additionally enforce cross-record invariants that JSON Schema cannot express conveniently:
 
 - Every `raw_samples_artifact_id`, `reference_artifact_id`, and validation evidence ID resolves to exactly one artifact in the same receipt.
 - Artifact IDs are unique; a digest is verified against the downloaded bytes, not trusted because it appears in JSON.
@@ -166,3 +166,5 @@ The full general-purpose renderer remains out of scope. Symtropy's defensible ad
 
 
 The Bevy adapter boundary and stronger capability-evidence taxonomy are specified in docs/tech/SYMTROPY_RENDER_BEVY_ADAPTER_V0_1.md.
+
+The bundle-validation reference implementation is `tools/rendering/validate_render_evidence_contract.py`. CI installs `jsonschema==4.23.0` and `blake3==1.0.12` to verify both accepted digest algorithms; these are validator dependencies only, not renderer dependencies.

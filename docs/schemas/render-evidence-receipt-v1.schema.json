@@ -482,7 +482,8 @@
         "gpu_timer",
         "power_mode",
         "thermal_state",
-        "background_load"
+        "background_load",
+        "percentile_method"
       ],
       "properties": {
         "started_at_utc": {

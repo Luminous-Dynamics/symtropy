@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Validate Symtropy render evidence and scenario contracts."""
+"""Validate Symtropy render evidence schemas, bundles, and negative controls."""
 
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
+import math
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 from jsonschema import Draft202012Validator, FormatChecker
@@ -19,6 +21,9 @@ RECEIPT_FIXTURE_PATH = (
 )
 SCENARIO_SCHEMA_PATH = ROOT / "docs/schemas/render-scenario-v1.schema.json"
 SCENARIO_PATH = ROOT / "benchmarks/rendering/scenarios/room-twin-01-v0.1.json"
+SYNTHETIC_BUNDLE_PATH = (
+    ROOT / "benchmarks/rendering/fixtures/synthetic-measured-receipt"
+)
 
 
 def load_json(path: Path) -> dict[str, Any]:
@@ -43,8 +48,16 @@ def receipt_semantic_errors(receipt: dict[str, Any]) -> list[str]:
         artifact_by_id[artifact_id] = artifact
 
         uri = artifact.get("uri", "")
-        if uri.startswith("/") or (len(uri) > 2 and uri[1:3] == ":/"):
-            errors.append(f"artifact URI must not be an absolute local path: {uri}")
+        if (
+            not isinstance(uri, str)
+            or not uri
+            or uri.startswith("/")
+            or "\\" in uri
+            or "://" in uri
+            or (len(uri) > 2 and uri[1:3] == ":/")
+            or ".." in PurePosixPath(uri).parts
+        ):
+            errors.append(f"artifact URI is not a portable relative path: {uri}")
 
     def require_artifact(artifact_id: str, expected_kind: str, field: str) -> None:
         artifact = artifact_by_id.get(artifact_id)
@@ -157,6 +170,167 @@ def scenario_semantic_errors(scenario: dict[str, Any]) -> list[str]:
     return errors
 
 
+def nearest_rank(values: list[float], percentile: float) -> float:
+    ordered = sorted(values)
+    rank = max(1, math.ceil(percentile * len(ordered)))
+    return ordered[rank - 1]
+
+
+def distribution_errors(
+    distribution: dict[str, Any],
+    samples: list[float],
+    measurement: dict[str, Any],
+    metric_name: str,
+) -> list[str]:
+    errors: list[str] = []
+    if measurement.get("percentile_method") != "nearest_rank":
+        errors.append(f"{metric_name} requires nearest_rank percentile_method")
+    if distribution.get("sample_count") != len(samples):
+        errors.append(f"{metric_name} sample_count differs from raw sample count")
+    if (
+        measurement.get("sample_method") == "per_frame"
+        and len(samples) != measurement.get("measured_frames")
+    ):
+        errors.append(f"{metric_name} per-frame samples differ from measured_frames")
+
+    expected = {
+        "p50": nearest_rank(samples, 0.50),
+        "p95": nearest_rank(samples, 0.95),
+        "p99": nearest_rank(samples, 0.99),
+        "maximum": max(samples),
+    }
+    for field, value in expected.items():
+        actual = distribution.get(field)
+        if not isinstance(actual, (int, float)) or isinstance(actual, bool):
+            errors.append(f"{metric_name}.{field} is not numeric")
+        elif not math.isclose(float(actual), value, rel_tol=1e-9, abs_tol=1e-9):
+            errors.append(
+                f"{metric_name}.{field}={actual} does not match raw-sample value {value}"
+            )
+    return errors
+
+
+def artifact_bytes(bundle_root: Path, artifact: dict[str, Any]) -> bytes:
+    uri = artifact["uri"]
+    relative = PurePosixPath(uri)
+    if (
+        relative.is_absolute()
+        or "\\" in uri
+        or "://" in uri
+        or any(part in ("", ".", "..") for part in relative.parts)
+    ):
+        raise ValueError(f"artifact URI is not a safe relative path: {uri}")
+
+    root = bundle_root.resolve(strict=True)
+    candidate = root.joinpath(*relative.parts)
+    if candidate.is_symlink():
+        raise ValueError(f"artifact path must not be a symlink: {uri}")
+    path = candidate.resolve(strict=True)
+    if not path.is_relative_to(root):
+        raise ValueError(f"artifact path escapes the bundle root: {uri}")
+    if not path.is_file():
+        raise ValueError(f"artifact path is not a regular file: {uri}")
+
+    raw = path.read_bytes()
+    if len(raw) != artifact.get("size_bytes"):
+        raise ValueError(f"artifact size mismatch for {uri}")
+
+    digest = artifact.get("digest", {})
+    algorithm = digest.get("algorithm")
+    expected = digest.get("hex")
+    if algorithm == "sha-256":
+        actual = hashlib.sha256(raw).hexdigest()
+    elif algorithm == "blake3-256":
+        try:
+            from blake3 import blake3
+        except ImportError as error:
+            raise RuntimeError(
+                "BLAKE3 artifact encountered but the pinned blake3 package is unavailable"
+            ) from error
+        actual = blake3(raw).hexdigest()
+    else:
+        raise ValueError(f"unsupported artifact digest algorithm: {algorithm}")
+    if actual != expected:
+        raise ValueError(f"artifact digest mismatch for {uri}")
+    return raw
+
+
+def bundle_errors(bundle_root: Path) -> list[str]:
+    errors: list[str] = []
+    try:
+        receipt = load_json(bundle_root / "receipt.json")
+        receipt_validator.validate(receipt)
+        errors.extend(receipt_semantic_errors(receipt))
+        if errors:
+            return errors
+
+        artifacts = {item["id"]: item for item in receipt.get("artifacts", [])}
+        artifact_content: dict[str, bytes] = {}
+        for artifact_id, artifact in artifacts.items():
+            try:
+                artifact_content[artifact_id] = artifact_bytes(bundle_root, artifact)
+            except (OSError, ValueError, RuntimeError) as error:
+                errors.append(str(error))
+
+        if errors:
+            return errors
+
+        measurement = receipt.get("measurement", {})
+        for metric_name, distribution in receipt.get("metrics", {}).items():
+            if not (
+                isinstance(distribution, dict)
+                and "raw_samples_artifact_id" in distribution
+            ):
+                continue
+            artifact_id = distribution["raw_samples_artifact_id"]
+            raw = artifact_content.get(artifact_id)
+            if raw is None:
+                errors.append(f"{metric_name} has no verified raw sample artifact")
+                continue
+            try:
+                sample_document = json.loads(raw)
+            except json.JSONDecodeError as error:
+                errors.append(f"{metric_name} sample artifact is not valid JSON: {error}")
+                continue
+            if not isinstance(sample_document, dict):
+                errors.append(f"{metric_name} sample artifact must be a JSON object")
+                continue
+            if sample_document.get("schema") != "symtropy.render-frame-samples/1":
+                errors.append(f"{metric_name} sample artifact schema is unsupported")
+                continue
+            if sample_document.get("unit") != "ms":
+                errors.append(f"{metric_name} sample artifact unit must be ms")
+                continue
+            if sample_document.get("method") != measurement.get("sample_method"):
+                errors.append(f"{metric_name} sample artifact method differs from receipt")
+                continue
+
+            raw_samples = sample_document.get("samples")
+            if not isinstance(raw_samples, list) or not raw_samples:
+                errors.append(f"{metric_name} sample artifact contains no samples")
+                continue
+            if any(
+                not isinstance(value, (int, float))
+                or isinstance(value, bool)
+                or not math.isfinite(float(value))
+                or value < 0
+                for value in raw_samples
+            ):
+                errors.append(f"{metric_name} samples must be finite non-negative numbers")
+                continue
+            errors.extend(
+                distribution_errors(
+                    distribution,
+                    [float(value) for value in raw_samples],
+                    measurement,
+                    metric_name,
+                )
+            )
+    except (OSError, ValueError, ValidationError) as error:
+        errors.append(str(error))
+    return errors
+
+
 def expect_schema_rejection(
     validator: Draft202012Validator, label: str, candidate: dict[str, Any]
 ) -> None:
@@ -178,6 +352,7 @@ def expect_semantic_rejection(
 def main() -> int:
     receipt_schema = load_json(RECEIPT_SCHEMA_PATH)
     Draft202012Validator.check_schema(receipt_schema)
+    global receipt_validator
     receipt_validator = Draft202012Validator(
         receipt_schema, format_checker=FormatChecker()
     )
@@ -203,6 +378,39 @@ def main() -> int:
             "ROOM-TWIN scenario failed semantic validation: "
             + "; ".join(scenario_errors)
         )
+
+    synthetic_bundle_errors = bundle_errors(SYNTHETIC_BUNDLE_PATH)
+    if synthetic_bundle_errors:
+        raise AssertionError(
+            "synthetic bundle failed validation: " + "; ".join(synthetic_bundle_errors)
+        )
+
+    synthetic_receipt = load_json(SYNTHETIC_BUNDLE_PATH / "receipt.json")
+    bad_distribution = copy.deepcopy(
+        synthetic_receipt["metrics"]["cpu_frame_time_ms"]
+    )
+    bad_distribution["p95"] += 1.0
+    raw_samples = json.loads(
+        (SYNTHETIC_BUNDLE_PATH / "artifacts/cpu-frame-samples.json").read_text(
+            encoding="utf-8"
+        )
+    )["samples"]
+    if not distribution_errors(
+        bad_distribution,
+        raw_samples,
+        synthetic_receipt["measurement"],
+        "cpu_frame_time_ms",
+    ):
+        raise AssertionError("negative control unexpectedly accepted a fabricated p95")
+
+    bad_path_artifact = copy.deepcopy(synthetic_receipt["artifacts"][0])
+    bad_path_artifact["uri"] = "../outside.json"
+    try:
+        artifact_bytes(SYNTHETIC_BUNDLE_PATH, bad_path_artifact)
+    except (OSError, ValueError):
+        pass
+    else:
+        raise AssertionError("negative control unexpectedly accepted path traversal")
 
     # Negative controls prove that schemas and semantic checks fail closed.
     completed_without_measurement = copy.deepcopy(receipt_fixture)
@@ -277,9 +485,9 @@ def main() -> int:
     )
 
     print(
-        "render evidence contract: both schemas valid; example receipt and ROOM-TWIN "
-        "manifest valid; 3 receipt schema controls, 2 receipt semantic controls, "
-        "and 2 scenario semantic controls rejected"
+        "render evidence contract: both schemas valid; not-run receipt and ROOM-TWIN "
+        "manifest valid; synthetic bundle byte/digest/sample/percentile checks valid; "
+        "4 schema controls and 6 semantic/bundle negative controls rejected"
     )
     return 0
 

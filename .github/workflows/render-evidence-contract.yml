@@ -39,6 +39,6 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install pinned schema validator
-        run: python -m pip install --disable-pip-version-check "jsonschema==4.23.0"
+        run: python -m pip install --disable-pip-version-check "jsonschema==4.23.0" "blake3==1.0.12"
       - name: Validate schemas, fixtures and negative controls
         run: python tools/rendering/validate_render_evidence_contract.py
