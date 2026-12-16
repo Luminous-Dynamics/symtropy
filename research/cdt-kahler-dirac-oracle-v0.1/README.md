@@ -59,7 +59,7 @@ For the tetrahedral sphere:
 
 ## Boundaries and non-claims
 
-The Kähler–Dirac determinant remains the unweighted combinatorial finite-complex determinant. A separate flat equilateral DEC scalar Laplacian now has metric Hodge-star weights and a Fourier convergence control, but the crate does not yet implement the full metric-weighted Hodge–Dirac operator or its determinant. The triangle-level background U(1) covariance/curvature control is not a full simplicial gauge-covariant Kähler–Dirac operator. Non-Abelian SU(3) fields, rooting/taste reduction, dynamical fermion backreaction and continuum extrapolation remain unimplemented. It is not a QCD Dirac operator validated against a physical index theorem on CDT ensembles.
+The Kähler–Dirac determinant remains the unweighted combinatorial finite-complex determinant. A separate flat equilateral DEC scalar Laplacian now has metric Hodge-star weights and a fourth-order specific-mode Fourier eigenvalue-error control, but the crate does not yet implement the full metric-weighted Hodge–Dirac operator or its determinant. The triangle-level background U(1) covariance/curvature control is not a full simplicial gauge-covariant Kähler–Dirac operator. Non-Abelian SU(3) fields, rooting/taste reduction, dynamical fermion backreaction and continuum extrapolation remain unimplemented. It is not a QCD Dirac operator validated against a physical index theorem on CDT ensembles.
 
 In four dimensions, Kähler–Dirac fermions have a continuum flavour/taste multiplicity that must be handled explicitly; this reference does not convert its zero-mode count into a physical one-flavour QCD index. Background-gauge coupling in the literature is also not automatically a dynamical gauge action or a nonperturbative QCD simulation.
 
@@ -71,7 +71,7 @@ A separate periodic equilateral triangular torus fixture provides positive circu
 - star1 = 1/sqrt(3) per edge (dual-edge/primal-edge ratio);
 - star2 = 4/sqrt(3) per face (inverse equilateral triangle area).
 
-The scalar DEC Laplacian is implemented as star0^{-1} B1 star1 B1^T. A Fourier mode with wave numbers (1,0) is checked against the exact discrete eigenvalue 8/3 * (1 - cos(2*pi/N)) and the continuum flat-torus eigenvalue 16*pi^2/(3*N^2) on refinements N = 6, 12, 24, 48. The eigenmode residual is checked independently, and the eigenvalue error must decrease at observed order greater than 1.8.
+The scalar DEC Laplacian is implemented as star0^{-1} B1 star1 B1^T. A Fourier mode with wave numbers (1,0) is checked against the exact discrete eigenvalue 8/3 * (1 - cos(2*pi/N)) and the continuum flat-torus eigenvalue 16*pi^2/(3*N^2) on refinements N = 6, 12, 24, 48. The eigenmode residual is checked independently, and the absolute eigenvalue error for this specific smooth periodic mode must decrease with observed order greater than 3.7 (the analytic ratios are approximately 3.96, 3.99 and 4.00 under successive mesh doublings).
 
 This is a flat Riemannian scalar-Laplacian control using a uniformly acute equilateral mesh. It is not yet a metric-weighted Hodge–Dirac convergence result on arbitrary curved triangulations, and it does not establish convergence on Lorentzian/fluctuating CDT.
 
