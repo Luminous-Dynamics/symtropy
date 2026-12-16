@@ -706,7 +706,7 @@ impl AssetBuildGraph {
                             dependent
                         ))
                     })?;
-                    *remaining = remaining.saturating_sub(1);
+                    *remaining = (*remaining).saturating_sub(1);
                     if *remaining == 0 {
                         ready.insert(dependent.clone());
                     }
@@ -822,13 +822,13 @@ mod tests {
     #[test]
     fn build_graph_rejects_missing_dependencies_and_cycles() {
         let mut missing = test_build_graph();
-        missing.nodes[0].dependencies.insert("missing.node".to_owned());
+        missing.nodes[0].dependencies.push("missing.node".to_owned());
         assert!(missing.plan().is_err());
 
         let mut cycle = test_build_graph();
         cycle.nodes[1]
             .dependencies
-            .insert("seedworks.normalized.pump".to_owned());
+            .push("seedworks.normalized.pump".to_owned());
         assert!(cycle.plan().is_err());
     }
 
