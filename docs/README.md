@@ -1,3 +1,16 @@
+## Smartphone Mobile Lifecycle Assurance (research v0.1)
+
+- [Mobile Lifecycle Assurance Programme](./ops/MOBILE_LIFECYCLE_ASSURANCE_PROGRAM_V0_1.md)
+- [Mobile serviceability attempt schema](./ops/MOBILE_SERVICEABILITY_ATTEMPT_SCHEMA_V0_1.json)
+- [Mobile component support graph schema](./ops/MOBILE_COMPONENT_SUPPORT_GRAPH_SCHEMA_V0_1.json)
+- [Mobile lifecycle adversarial fixtures](./ops/MOBILE_LIFECYCLE_ADVERSARIAL_FIXTURES_V0_1.json)
+- [Mobile lifecycle benchmark definitions](./ops/MOBILE_LIFECYCLE_BENCHMARKS_V0_1.csv)
+- [MOBILE-LIFECYCLE-001 tracking issue](https://github.com/Luminous-Dynamics/symtropy/issues/8086)
+
+This is a smartphone-specific research and benchmark profile. It composes the existing SOC-DSE compute/thermal work and Mycelix identity/provenance owners; it does not create a second optimizer, identity registry, evidence ledger or firmware-signing framework. All thresholds are research targets until matched physical and independent evidence exists.
+
+---
+
 ## v2.6 Firstlight First 40 Hours Playable Realization
 
 - [First 40 Hours Player Love and Retention Contract](./canon/FIRST_40_HOURS_PLAYER_LOVE_AND_RETENTION_CONTRACT_V0_1.md)
