@@ -14,7 +14,10 @@
     "attempt_state",
     "opened_at",
     "outcome",
-    "evidence_refs"
+    "evidence_refs",
+    "obligation_matrix_ref",
+    "obligation_matrix_digest",
+    "required_checks"
   ],
   "properties": {
     "schema_version": {
@@ -421,6 +424,28 @@
     },
     "notes": {
       "type": "string"
+    },
+    "obligation_matrix_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "obligation_matrix_digest": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "required_checks": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "data_integrity",
+          "boot_attestation",
+          "identity_continuity",
+          "firmware_support",
+          "ingress",
+          "return_to_service"
+        ]
+      }
     }
   }
 }
