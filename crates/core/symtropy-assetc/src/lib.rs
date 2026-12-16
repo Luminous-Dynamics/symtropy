@@ -196,10 +196,10 @@ impl AssetManifest {
             return Err(AssetManifestError::new("unsupported manifest schema"));
         }
         if !valid_asset_id(&self.asset_id) {
-            return Err(AssetManifestError::new(
-                "asset_id must be lowercase namespaced ASCII using letters, digits, '.', '-' or '_'",
-
-            ));
+            return Err(AssetManifestError::new(concat!(
+                "asset_id must be lowercase namespaced ASCII using letters, digits, '.', '-' ",
+                "or '_'"
+            )));
         }
         if self.display_name.trim().is_empty() {
             return Err(AssetManifestError::new("display_name must not be empty"));
@@ -224,10 +224,10 @@ impl AssetManifest {
                     || !self.rights.modification_allowed
                     || !self.rights.commercial_use_allowed
                 {
-                    return Err(AssetManifestError::new(
-                        "production rights must explicitly permit redistribution, modification, \
-                         and commercial use",
-                    ));
+                    return Err(AssetManifestError::new(concat!(
+                        "production rights must explicitly permit redistribution, modification, ",
+                        "and commercial use"
+                    )));
                 }
                 if self.rights.status == RightsStatus::ApprovedCc0
                     && self.rights.license_id != "CC0-1.0"
