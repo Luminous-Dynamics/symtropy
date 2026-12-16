@@ -17,7 +17,12 @@ pub struct ValidationReport {
 
 impl ValidationReport {
     fn new() -> Self {
-        Self { valid: true, errors: Vec::new(), support_horizon: None, critical_component_count: 0 }
+        Self {
+            valid: true,
+            errors: Vec::new(),
+            support_horizon: None,
+            critical_component_count: 0,
+        }
     }
     fn reject(&mut self, message: impl Into<String>) {
         self.valid = false;
@@ -32,19 +37,29 @@ fn string_at<'a>(value: &'a Value, key: &str) -> Option<&'a str> {
 fn is_sha256(value: &str) -> bool {
     value.len() == 71
         && value.starts_with("sha256:")
-        && value[7..].bytes().all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+        && value[7..]
+            .bytes()
+            .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
 }
 
 fn is_iso_date(value: &str) -> bool {
     let bytes = value.as_bytes();
-    if bytes.len() != 10 || bytes[4] != b'-' || bytes[7] != b'-'
-        || !bytes.iter().enumerate().all(|(i, b)| i == 4 || i == 7 || b.is_ascii_digit()) {
+    if bytes.len() != 10
+        || bytes[4] != b'-'
+        || bytes[7] != b'-'
+        || !bytes
+            .iter()
+            .enumerate()
+            .all(|(i, b)| i == 4 || i == 7 || b.is_ascii_digit())
+    {
         return false;
     }
     let year = value[0..4].parse::<u32>().ok();
     let month = value[5..7].parse::<u32>().ok();
     let day = value[8..10].parse::<u32>().ok();
-    let (Some(year), Some(month), Some(day)) = (year, month, day) else { return false; };
+    let (Some(year), Some(month), Some(day)) = (year, month, day) else {
+        return false;
+    };
     let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
     let max_day = match month {
         1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
@@ -65,7 +80,10 @@ pub fn validate_support_graph(document: &Value) -> ValidationReport {
     let mut report = ValidationReport::new();
     let as_of = match string_at(document, "as_of") {
         Some(value) if is_iso_date(value) => value.to_owned(),
-        _ => { report.reject("as_of must be a valid ISO-8601 calendar date"); String::new() }
+        _ => {
+            report.reject("as_of must be a valid ISO-8601 calendar date");
+            String::new()
+        }
     };
 
     if !string_at(document, "configuration_digest").is_some_and(is_sha256) {
@@ -81,10 +99,18 @@ pub fn validate_support_graph(document: &Value) -> ValidationReport {
         report.reject("inventory_freeze must bind source_ref, manifest_digest and frozen_at");
     }
 
-    let expected_items = document.get("expected_critical_component_ids").and_then(Value::as_array);
-    let expected_ids: BTreeSet<String> = expected_items.map(|items| {
-        items.iter().filter_map(Value::as_str).map(str::to_owned).collect()
-    }).unwrap_or_default();
+    let expected_items = document
+        .get("expected_critical_component_ids")
+        .and_then(Value::as_array);
+    let expected_ids: BTreeSet<String> = expected_items
+        .map(|items| {
+            items
+                .iter()
+                .filter_map(Value::as_str)
+                .map(str::to_owned)
+                .collect()
+        })
+        .unwrap_or_default();
     if expected_ids.is_empty() {
         report.reject("expected_critical_component_ids must be non-empty");
     }
@@ -92,7 +118,10 @@ pub fn validate_support_graph(document: &Value) -> ValidationReport {
         report.reject("expected_critical_component_ids contains duplicates or non-string values");
     }
 
-    let Some(components) = document.get("critical_component_inventory").and_then(Value::as_array) else {
+    let Some(components) = document
+        .get("critical_component_inventory")
+        .and_then(Value::as_array)
+    else {
         report.reject("critical_component_inventory must be an array");
         return report;
     };
@@ -112,7 +141,10 @@ pub fn validate_support_graph(document: &Value) -> ValidationReport {
         }
 
         let criticality = string_at(component, "criticality").unwrap_or_default();
-        if !matches!(criticality, "security_critical" | "safety_critical" | "service_critical") {
+        if !matches!(
+            criticality,
+            "security_critical" | "safety_critical" | "service_critical"
+        ) {
             continue;
         }
         report.critical_component_count += 1;
@@ -120,34 +152,60 @@ pub fn validate_support_graph(document: &Value) -> ValidationReport {
 
         let state = string_at(component, "support_state").unwrap_or("unknown");
         if !matches!(state, "contracted" | "public_commitment") {
-            report.reject(format!("critical component {id} lacks a contracted or public support commitment"));
+            report.reject(format!(
+                "critical component {id} lacks a contracted or public support commitment"
+            ));
         }
-        if component.get("evidence_refs").and_then(Value::as_array).map_or(0, Vec::len) == 0 {
-            report.reject(format!("critical component {id} has no support evidence reference"));
+        if component
+            .get("evidence_refs")
+            .and_then(Value::as_array)
+            .map_or(0, Vec::len)
+            == 0
+        {
+            report.reject(format!(
+                "critical component {id} has no support evidence reference"
+            ));
         }
         match string_at(component, "firmware_presence") {
             Some("present") => {
-                if string_at(component, "firmware_identity").unwrap_or_default().is_empty()
-                    || !string_at(component, "firmware_digest").is_some_and(is_sha256) {
-                    report.reject(format!("critical component {id} has firmware but no bound identity/digest"));
+                if string_at(component, "firmware_identity")
+                    .unwrap_or_default()
+                    .is_empty()
+                    || !string_at(component, "firmware_digest").is_some_and(is_sha256)
+                {
+                    report.reject(format!(
+                        "critical component {id} has firmware but no bound identity/digest"
+                    ));
                 }
             }
             Some("none") => {
-                if string_at(component, "no_firmware_basis_ref").unwrap_or_default().is_empty() {
-                    report.reject(format!("critical component {id} declares no firmware without evidence basis"));
+                if string_at(component, "no_firmware_basis_ref")
+                    .unwrap_or_default()
+                    .is_empty()
+                {
+                    report.reject(format!(
+                        "critical component {id} declares no firmware without evidence basis"
+                    ));
                 }
             }
-            _ => report.reject(format!("critical component {id} firmware presence is unknown")),
+            _ => report.reject(format!(
+                "critical component {id} firmware presence is unknown"
+            )),
         }
         let end = string_at(component, "support_end").unwrap_or_default();
         if !is_iso_date(end) {
             report.reject(format!("critical component {id} has no valid support_end"));
         } else if !as_of.is_empty() && end < as_of.as_str() {
-            report.reject(format!("critical component {id} support ended before as_of"));
+            report.reject(format!(
+                "critical component {id} support ended before as_of"
+            ));
         } else {
             support_dates.push(end.to_owned());
         }
-        if string_at(component, "supplier").unwrap_or_default().is_empty() {
+        if string_at(component, "supplier")
+            .unwrap_or_default()
+            .is_empty()
+        {
             report.reject(format!("critical component {id} has no supplier identity"));
         }
     }
@@ -155,20 +213,30 @@ pub fn validate_support_graph(document: &Value) -> ValidationReport {
     if critical_ids != expected_ids {
         report.reject(format!(
             "critical inventory does not match frozen expected IDs (expected {}, observed {})",
-            expected_ids.len(), critical_ids.len()
+            expected_ids.len(),
+            critical_ids.len()
         ));
     }
 
-    let dependencies = document.get("dependencies").and_then(Value::as_array).cloned().unwrap_or_default();
+    let dependencies = document
+        .get("dependencies")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
     let mut graph: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for dependency in dependencies {
         let from = string_at(&dependency, "from_component_id").unwrap_or_default();
         let to = string_at(&dependency, "depends_on_component_id").unwrap_or_default();
         if !ids.contains(from) || !ids.contains(to) {
-            report.reject(format!("dependency references unknown component: {from} -> {to}"));
+            report.reject(format!(
+                "dependency references unknown component: {from} -> {to}"
+            ));
             continue;
         }
-        graph.entry(from.to_owned()).or_default().push(to.to_owned());
+        graph
+            .entry(from.to_owned())
+            .or_default()
+            .push(to.to_owned());
     }
 
     if has_dependency_cycle(&ids, &graph) {
@@ -188,11 +256,17 @@ fn has_dependency_cycle(ids: &BTreeSet<String>, graph: &BTreeMap<String, Vec<Str
         temporary: &mut BTreeSet<String>,
         permanent: &mut BTreeSet<String>,
     ) -> bool {
-        if permanent.contains(node) { return false; }
-        if !temporary.insert(node.to_owned()) { return true; }
+        if permanent.contains(node) {
+            return false;
+        }
+        if !temporary.insert(node.to_owned()) {
+            return true;
+        }
         if let Some(children) = graph.get(node) {
             for child in children {
-                if visit(child, graph, temporary, permanent) { return true; }
+                if visit(child, graph, temporary, permanent) {
+                    return true;
+                }
             }
         }
         temporary.remove(node);
@@ -201,7 +275,8 @@ fn has_dependency_cycle(ids: &BTreeSet<String>, graph: &BTreeMap<String, Vec<Str
     }
     let mut temporary = BTreeSet::new();
     let mut permanent = BTreeSet::new();
-    ids.iter().any(|id| visit(id, graph, &mut temporary, &mut permanent))
+    ids.iter()
+        .any(|id| visit(id, graph, &mut temporary, &mut permanent))
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
@@ -259,12 +334,19 @@ pub fn restoration_disposition(attempt: &Value) -> &'static str {
         .map(str::to_owned)
         .collect();
     const ALLOWED: [&str; 6] = [
-        "data_integrity", "boot_attestation", "identity_continuity",
-        "firmware_support", "ingress", "return_to_service",
+        "data_integrity",
+        "boot_attestation",
+        "identity_continuity",
+        "firmware_support",
+        "ingress",
+        "return_to_service",
     ];
     if required.len() != required_values.len()
-        || required.iter().any(|item| !ALLOWED.contains(&item.as_str()))
-        || !required.contains("firmware_support") {
+        || required
+            .iter()
+            .any(|item| !ALLOWED.contains(&item.as_str()))
+        || !required.contains("firmware_support")
+    {
         return "INDETERMINATE";
     }
 
@@ -272,21 +354,31 @@ pub fn restoration_disposition(attempt: &Value) -> &'static str {
         return "INDETERMINATE";
     };
     if string_at(outcome, "functional_state") != Some("restored")
-        || outcome.get("induced_damage").and_then(Value::as_bool) == Some(true) {
+        || outcome.get("induced_damage").and_then(Value::as_bool) == Some(true)
+    {
         return "NOT_SECURELY_RESTORED";
     }
-    if outcome.get("induced_damage").and_then(Value::as_bool).is_none() {
+    if outcome
+        .get("induced_damage")
+        .and_then(Value::as_bool)
+        .is_none()
+    {
         return "INDETERMINATE";
     }
 
-    let check = |check_id: &str, field: &str, accepted: &[&str], allow_not_required: bool| -> &'static str {
+    let check = |check_id: &str,
+                 field: &str,
+                 accepted: &[&str],
+                 allow_not_required: bool|
+     -> &'static str {
         let state = string_at(outcome, field).unwrap_or_default();
         if accepted.contains(&state) {
             return "PASS";
         }
         if !required.contains(check_id)
             && allow_not_required
-            && matches!(state, "not_required_by_frozen_matrix" | "not_applicable") {
+            && matches!(state, "not_required_by_frozen_matrix" | "not_applicable")
+        {
             return "PASS";
         }
         if matches!(state, "failed" | "rejected" | "unsupported") {
@@ -314,12 +406,22 @@ pub fn restoration_disposition(attempt: &Value) -> &'static str {
         _ => return "INDETERMINATE",
     };
 
-    match check("ingress", "ingress_state", &["requalified_for_declared_profile"], true) {
+    match check(
+        "ingress",
+        "ingress_state",
+        &["requalified_for_declared_profile"],
+        true,
+    ) {
         "PASS" => {}
         "FAIL" => return "NOT_SECURELY_RESTORED",
         _ => return "INDETERMINATE",
     }
-    match check("return_to_service", "return_to_service_state", &["approved_by_authorized_role"], true) {
+    match check(
+        "return_to_service",
+        "return_to_service_state",
+        &["approved_by_authorized_role"],
+        true,
+    ) {
         "PASS" if degraded_firmware => "DEGRADED_MITIGATED",
         "PASS" => "SECURELY_RESTORED",
         "FAIL" => "NOT_SECURELY_RESTORED",
@@ -337,7 +439,10 @@ pub fn validate_repair_ledger(
     let mut errors = Vec::new();
     let mut expected_counts = BTreeMap::new();
     for item in expected {
-        if expected_counts.insert(item.stratum.clone(), item.expected_attempts).is_some() {
+        if expected_counts
+            .insert(item.stratum.clone(), item.expected_attempts)
+            .is_some()
+        {
             errors.push("duplicate expected repair stratum".to_owned());
         }
     }
@@ -360,21 +465,33 @@ pub fn validate_repair_ledger(
             continue;
         };
         if !expected_counts.contains_key(&stratum) {
-            errors.push(format!("attempt {id} is outside the frozen denominator plan"));
+            errors.push(format!(
+                "attempt {id} is outside the frozen denominator plan"
+            ));
         }
         *observed_counts.entry(stratum).or_default() += 1;
 
         let null = Value::Null;
         let outcome = attempt.get("outcome").unwrap_or(&null);
         match restoration_disposition(attempt) {
-            "SECURELY_RESTORED" => { functional += 1; secure += 1; }
-            "DEGRADED_MITIGATED" => { functional += 1; degraded += 1; }
+            "SECURELY_RESTORED" => {
+                functional += 1;
+                secure += 1;
+            }
+            "DEGRADED_MITIGATED" => {
+                functional += 1;
+                degraded += 1;
+            }
             "NOT_SECURELY_RESTORED" => {
-                if string_at(outcome, "functional_state") == Some("restored") { functional += 1; }
+                if string_at(outcome, "functional_state") == Some("restored") {
+                    functional += 1;
+                }
                 not_secure += 1;
             }
             _ => {
-                if string_at(outcome, "functional_state") == Some("restored") { functional += 1; }
+                if string_at(outcome, "functional_state") == Some("restored") {
+                    functional += 1;
+                }
                 indeterminate += 1;
             }
         }
@@ -389,9 +506,16 @@ pub fn validate_repair_ledger(
             ));
         }
     }
-    let unexpected = observed_counts.keys().filter(|s| !expected_counts.contains_key(*s)).count();
-    if unexpected > 0 { errors.push(format!("{unexpected} unexpected repair stratum(s)")); }
-    if !errors.is_empty() { return Err(errors); }
+    let unexpected = observed_counts
+        .keys()
+        .filter(|s| !expected_counts.contains_key(*s))
+        .count();
+    if unexpected > 0 {
+        errors.push(format!("{unexpected} unexpected repair stratum(s)"));
+    }
+    if !errors.is_empty() {
+        return Err(errors);
+    }
 
     Ok(RepairLedgerSummary {
         expected_attempts: expected_total,
@@ -485,11 +609,13 @@ mod tests {
 
     fn expected_three() -> Vec<ExpectedStratum> {
         vec![ExpectedStratum {
-            stratum:RepairStratum {
-                failure_class:"battery".into(), repair_actor_class:"owner".into(),
-                region:"ZA-GP".into(), currency:"ZAR".into()
+            stratum: RepairStratum {
+                failure_class: "battery".into(),
+                repair_actor_class: "owner".into(),
+                region: "ZA-GP".into(),
+                currency: "ZAR".into(),
             },
-            expected_attempts:3
+            expected_attempts: 3,
         }]
     }
 
@@ -504,7 +630,10 @@ mod tests {
     #[test]
     fn expected_inventory_detects_hidden_omissions() {
         let mut graph = valid_graph();
-        graph["critical_component_inventory"].as_array_mut().unwrap().pop();
+        graph["critical_component_inventory"]
+            .as_array_mut()
+            .unwrap()
+            .pop();
         let report = validate_support_graph(&graph);
         assert!(!report.valid);
         assert!(report.errors.iter().any(|e| e.contains("expected IDs")));
@@ -536,7 +665,9 @@ mod tests {
         let mut integrity_failure = valid_outcome();
         integrity_failure["data_integrity_state"] = json!("failed");
         let attempts = vec![
-            attempt("r1", valid_outcome()), attempt("r2", aborted), attempt("r3", integrity_failure)
+            attempt("r1", valid_outcome()),
+            attempt("r2", aborted),
+            attempt("r3", integrity_failure),
         ];
         let summary = validate_repair_ledger(&expected_three(), &attempts).unwrap();
         assert_eq!(summary.expected_attempts, 3);
@@ -548,7 +679,10 @@ mod tests {
 
     #[test]
     fn omitted_attempt_cannot_improve_restoration_rate() {
-        let attempts = vec![attempt("r1", valid_outcome()), attempt("r2", valid_outcome())];
+        let attempts = vec![
+            attempt("r1", valid_outcome()),
+            attempt("r2", valid_outcome()),
+        ];
         let errors = validate_repair_ledger(&expected_three(), &attempts).unwrap_err();
         assert!(errors.iter().any(|e| e.contains("denominator mismatch")));
     }
@@ -556,39 +690,55 @@ mod tests {
     #[test]
     fn duplicate_attempt_ids_are_rejected() {
         let attempts = vec![
-            attempt("same", valid_outcome()), attempt("same", valid_outcome()), attempt("r3", valid_outcome())
+            attempt("same", valid_outcome()),
+            attempt("same", valid_outcome()),
+            attempt("r3", valid_outcome()),
         ];
         let errors = validate_repair_ledger(&expected_three(), &attempts).unwrap_err();
-        assert!(errors.iter().any(|e| e.contains("duplicate repair attempt_id")));
+        assert!(
+            errors
+                .iter()
+                .any(|e| e.contains("duplicate repair attempt_id"))
+        );
     }
 
     #[test]
     fn service_unverified_ingress_is_indeterminate() {
         let mut outcome = valid_outcome();
         outcome["ingress_state"] = json!("service_unverified");
-        assert_eq!(restoration_disposition(&attempt("r1", outcome)), "INDETERMINATE");
+        assert_eq!(
+            restoration_disposition(&attempt("r1", outcome)),
+            "INDETERMINATE"
+        );
     }
 
     #[test]
     fn degraded_mitigation_is_not_full_support() {
         let mut outcome = valid_outcome();
         outcome["firmware_support_state"] = json!("degraded_mitigated");
-        assert_eq!(restoration_disposition(&attempt("r1", outcome)), "DEGRADED_MITIGATED");
+        assert_eq!(
+            restoration_disposition(&attempt("r1", outcome)),
+            "DEGRADED_MITIGATED"
+        );
     }
-
 
     #[test]
     fn degraded_firmware_cannot_mask_failed_ingress() {
         let mut outcome = valid_outcome();
         outcome["firmware_support_state"] = json!("degraded_mitigated");
         outcome["ingress_state"] = json!("failed");
-        assert_eq!(restoration_disposition(&attempt("r1", outcome)), "NOT_SECURELY_RESTORED");
+        assert_eq!(
+            restoration_disposition(&attempt("r1", outcome)),
+            "NOT_SECURELY_RESTORED"
+        );
     }
 
     #[test]
     fn missing_matrix_binding_cannot_authorize_not_required_state() {
         let mut row = attempt("r1", valid_outcome());
-        row.as_object_mut().unwrap().remove("obligation_matrix_digest");
+        row.as_object_mut()
+            .unwrap()
+            .remove("obligation_matrix_digest");
         row["outcome"]["ingress_state"] = json!("not_required_by_frozen_matrix");
         assert_eq!(restoration_disposition(&row), "INDETERMINATE");
     }
@@ -596,7 +746,10 @@ mod tests {
     fn failed_data_integrity_blocks_secure_restoration() {
         let mut outcome = valid_outcome();
         outcome["data_integrity_state"] = json!("failed");
-        assert_eq!(restoration_disposition(&attempt("r1", outcome)), "NOT_SECURELY_RESTORED");
+        assert_eq!(
+            restoration_disposition(&attempt("r1", outcome)),
+            "NOT_SECURELY_RESTORED"
+        );
     }
 
     #[test]
@@ -614,7 +767,10 @@ mod tests {
         assert_eq!(fixture["maturity"], "synthetic_only");
         let cases = fixture["cases"].as_array().unwrap();
         assert_eq!(cases.len(), 13);
-        let ids: BTreeSet<_> = cases.iter().filter_map(|case| case["case_id"].as_str()).collect();
+        let ids: BTreeSet<_> = cases
+            .iter()
+            .filter_map(|case| case["case_id"].as_str())
+            .collect();
         assert_eq!(ids.len(), cases.len());
     }
 }
