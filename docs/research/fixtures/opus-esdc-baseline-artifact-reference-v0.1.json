@@ -45,8 +45,7 @@
     "semantic_status": "partially_documented",
     "observed_shape": {
       "time_record_count": 30,
-      "values_per_record": 30,
-      "species_count": 7
+      "values_per_record": 30
     },
     "notes": [
       "Repository artifact content was fetched for static shape inspection; no OPUS execution occurred.",
