@@ -1,4 +1,4 @@
-# Space-economy integration slice v0.8.1
+# Space-economy integration slice v0.9.0
 
 This docs/schema tranche is a child of Symtropy #8116 and parent #1759. It is reviewed in [draft PR #8117](https://github.com/Luminous-Dynamics/symtropy/pull/8117); it does not modify the frozen benchmark corpus or claim Rust/physical validation.
 
@@ -24,3 +24,6 @@ Additional audit:
 
 - EXTERNAL_MODEL_RESULT_REFERENCE_NEGATIVE_CONTROLS_V0_1.md — negative-control contract for external references.
 - fixtures/opus-esdc-baseline-species-data-artifact-reference-v0.1.json — companion OPUS population-by-species artifact, separately identified from the metrics output.
+
+- fixtures/opus-econ-parameters-substitution-source-reference-v0.1.json and fixtures/opus-open-access-substitution-lookup-source-reference-v0.1.json — exact source references for the candidate misspelled substitution-parameter path in the inspected OPUS GitHub snapshot.
+- OPUS_PYTHON_REPRODUCIBILITY_AND_ARTIFACT_AUDIT_V0_1.md now records this as a candidate static defect, with a required behavioral parameter-effectiveness test. It does not claim the published Zenodo archive shares the defect.
