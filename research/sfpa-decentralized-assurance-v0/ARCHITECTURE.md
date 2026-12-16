@@ -220,3 +220,8 @@ The current lockstep design uses a deterministic round-robin leader over the kno
 3. Implement and validate a real multi-process transport.
 4. Integrate committee finality into one small game-state vertical slice.
 5. Only then use the full multiplayer demo for end-to-end anti-cheat evaluation.
+
+
+## 15. Holochain integration boundary
+
+The recommended design is to use Holochain as an optional asynchronous agent-identity, membership, provenance and evidence-distribution layer. It must not be used as the real-time simulation engine, global player-input ordering service, or FAS Byzantine quorum finality protocol. Holochain explicitly does not maintain one globally agreed state; it uses agent-owned source chains, DHT validation and distributed witnessing. See [HOLOCHAIN_FIT.md](HOLOCHAIN_FIT.md) for the detailed data model, privacy constraints, version/maturity audit and FAS-HC-01 integration benchmark.
