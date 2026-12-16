@@ -31,8 +31,12 @@ cargo test --manifest-path crates/tools/protective-robotics-admission/Cargo.toml
   issuer-signed portable lease.
 - The per-command admission path makes no I/O/network calls and does not verify
   signatures on every tick.
-- The sequence guard and monotonic high-water mark are process-local and
-  non-durable. They do not survive process loss or coordinate across processes.
+- The sequence guard, monotonic high-water mark and bounded revocation tombstones
+  are process-local and non-durable. They do not survive process loss or coordinate
+  across processes. The trusted runtime must change the bound runtime/boot epoch
+  and obtain a fresh authority lease after restarting the gate. When the tombstone
+  cache reaches its fixed capacity, the gate fails closed rather than evicting
+  revocations.
 - The module returns an unchanged command copy only for `AllowBounded`; it does
   not clip, plan, transmit or apply commands.
 - It is not a collision checker, runtime safety controller, CBF, Simplex
