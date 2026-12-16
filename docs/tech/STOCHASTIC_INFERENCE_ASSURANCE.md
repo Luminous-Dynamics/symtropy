@@ -39,11 +39,11 @@ Relevant prior art:
    - https://docs.jax.dev/en/latest/jep/263-prng.html
    - https://docs.jax.dev/en/latest/jax.random.html
 
-6. **TensorRT-LLM sampler.** Current documentation describes per-request random streams and also notes that selected sampling kernels can vary with batch shape. Its standard and block speculative rejection-sampling modes are described as lossless, while relaxed-acceptance configurations are distinct. This makes batch-size, scheduling and configuration perturbations important adapter tests; it also shows why an event-address contract cannot itself promise identical tokens across kernels.
+2. **TensorRT-LLM sampler.** Current documentation describes per-request random streams and also notes that selected sampling kernels can vary with batch shape. Its standard and block speculative rejection-sampling modes are described as lossless, while relaxed-acceptance configurations are distinct. This makes batch-size, scheduling and configuration perturbations important adapter tests; it also shows why an event-address contract cannot itself promise identical tokens across kernels.
    - https://nvidia.github.io/TensorRT-LLM/latest/features/sampling.html
    - https://nvidia.github.io/TensorRT-LLM/advanced/speculative-decoding.html
 
-2. **llama.cpp transactional backend sampling.** Re-inspected at upstream `master` commit `db1abdd89d154a3cdd3261c233529c86267b123e` (2026-12-16). The exact source blobs inspected were:
+3. **llama.cpp transactional backend sampling.** Re-inspected at upstream `master` commit `db1abdd89d154a3cdd3261c233529c86267b123e` (2026-12-16). The exact source blobs inspected were:
    - `src/llama-sampler.cpp`: `d8cd441a55838e9b5b53ecf23a0f2be901787504`
    - `common/sampling.cpp`: `078bfd984f424573199841633a7fb419ea5d5591`
    - `tools/server/server-context.cpp`: `63150cf2fa069954afe97bbd1339d829bcad7b2a`
@@ -59,14 +59,14 @@ Relevant prior art:
    - https://github.com/ggml-org/llama.cpp/blob/db1abdd89d154a3cdd3261c233529c86267b123e/common/sampling.cpp
    - https://github.com/ggml-org/llama.cpp/blob/db1abdd89d154a3cdd3261c233529c86267b123e/tools/server/server-context.cpp
 
-3. **vLLM speculative decoding.** Current documentation states that standard rejection sampling is theoretically lossless up to numerical precision and describes implementation validation through rejection-sampler convergence and greedy-sampling equality. FLy deliberately relaxes verification and is not distribution-preserving. SIILC must bind claims to the exact algorithm selected.  
+4. **vLLM speculative decoding.** Current documentation states that standard rejection sampling is theoretically lossless up to numerical precision and describes implementation validation through rejection-sampler convergence and greedy-sampling equality. FLy deliberately relaxes verification and is not distribution-preserving. SIILC must bind claims to the exact algorithm selected.  
    - https://docs.vllm.ai/en/latest/features/speculative_decoding/  
    - https://docs.vllm.ai/en/latest/features/speculative_decoding/fly/
 
-4. **NIST SP 800-90 series.** Entropy-source and DRBG construction remain the standards foundation. SIILC does not replace entropy assessment or cryptographic validation.  
+5. **NIST SP 800-90 series.** Entropy-source and DRBG construction remain the standards foundation. SIILC does not replace entropy assessment or cryptographic validation.  
    - https://csrc.nist.gov/projects/random-bit-generation/publications
 
-5. **OpenTelemetry GenAI semantic conventions.** Input/output content can be sensitive. Ordinary trace attributes must not become a side channel for prompts, raw seeds, random words or other protected stochastic state.  
+6. **OpenTelemetry GenAI semantic conventions.** Input/output content can be sensitive. Ordinary trace attributes must not become a side channel for prompts, raw seeds, random words or other protected stochastic state.  
    - https://opentelemetry.io/docs/specs/semconv/registry/attributes/gen-ai/
 
 ## 2A. Industry baseline and differentiation
@@ -92,7 +92,7 @@ It provides a testable contract model for:
 - bounded typed identifiers and event scopes;
 - closed operation/purpose pairings;
 - semantic event addresses containing an explicit sampler process epoch as well as tenant/request/generation/policy/logical-step/operation/purpose/draw-slot;
-- capability-like pre-consumption event/draw reservations;
+- broker-issued, non-cloneable sampler permits bound to the event's process epoch, with event/draw capacity reserved before source entry;
 - per-principal and per-generation event/draw quotas in one in-memory broker;
 - separate generated and committed draw counters;
 - lifecycle states: reserved, derived, proposed, verified, rejected and committed;
