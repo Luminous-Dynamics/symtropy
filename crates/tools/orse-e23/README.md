@@ -13,7 +13,7 @@ E04 asks which individual episodes should survive a bounded memory budget. E23 a
 - No-memory and full-history replay reference.
 - Budget-derived sliding window and salience-only top-k event retention. The latter is deliberately **not** the production E04 survival-value formula.
 - Latest-value semantic map that ignores action-conditioned transitions.
-- Fixed tabular PSR basis over a small training query contract; it abstains outside stored queries.
+- Fixed 16-entry predictive-test cache over a declared query contract. It is PSR-inspired, but it is not a learned or general predictive-state representation; it abstains outside cached queries.
 - Candidate action-conditioned predictive-state compiler.
 - Evidence-free summary as a provenance/pointer-loss control.
 - Evaluator-only hidden-state oracle, serialized separately and never passed into compilation.
@@ -21,14 +21,22 @@ E04 asks which individual episodes should survive a bounded memory budget. E23 a
 
 The synthetic world includes five state cells (four Boolean factors plus a regime bit), 64 history events, 32 seeds, 128 held-out forecast queries and 64 two-action decision queries per seed. It includes replayed evidence IDs, untrusted/corrupted events that can change latent truth, XOR/parity queries, action-dependent transitions, horizons 1/2/4/8, same-version conflict abstention, and a regime-dependent action whose output may depend on multiple source cells.
 
+## What the fixed test cache is—and is not
+
+The v0.1 `fixed_tabular_test_cache` comparator precomputes answers for 16 declared single-component queries (four masks × two actions × two horizons). It abstains for any query not represented in that table. This is a compact lookup baseline inspired by the idea of representing state through predictions, not a learned PSR, not an updateable general predictive-state representation, and not a result about the quality of PSR methods.
+
+A formal PSR represents state through predictions of tests (action/observation sequences) and updates those predictions as new observations arrive. A genuine comparison requires learning or deriving a predictive basis from past trajectories, then testing composition, state updates, and unseen tests under held-out dynamics. That is a separate v0.2 experiment.
+
+The v0.1 candidate compiler is also deliberately narrow: it derives five latest trusted Boolean component values (four factors plus one regime bit), version/conflict metadata and evidence pointers, then predicts with the explicit synthetic transition law. The full-history replay reference uses that same transition law. Their equality establishes finite task-sufficiency for this generator, not independent model discovery.
+
 ## Canonical byte accounting
 
 Every candidate is measured through a deterministic v0.1 byte encoder:
 - event records use a fixed 12-byte schema;
 - predictive state includes schema header, presence/value, version, sequence, conflict flag, pointer count and all evidence IDs;
-- PSR entries include query key, full f64 probability, abstention bit and evidence IDs;
+- Fixed test-cache entries include query key, full f64 probability, abstention bit and evidence IDs;
 - evidence-free state excludes evidence pointers;
-- history, state, PSR and oracle payloads use their actual encoded vector lengths.
+- history, state, fixed test-cache and oracle payloads use their actual encoded vector lengths.
 
 Every bounded policy must fit the declared budget. Full history is explicitly an unbounded storage upper reference. The evaluator-only oracle is separately labelled; it is not a deployable policy and cannot be selected by the compiler.
 
@@ -89,11 +97,11 @@ Means over 32 deterministic seeds:
 | Latest-value semantic map | 62 | 0.083603 | 1.000 | 0.069141 | 0.048340 | 1.000 |
 | Sliding window | 62 | 0.159142 | 0.364 | 0.305273 | 0.025391 | 1.000 |
 | Salience-only top-k | 62 | 0.272383 | 0.348 | 0.422227 | 0.042969 | 1.000 |
-| Tabular PSR basis | 56 | 0.245795 | 0.017 | 0.471914 | 0.048340 | 0.844 |
+| Fixed tabular test cache | 56 | 0.245795 | 0.017 | 0.471914 | 0.048340 | 0.844 |
 | No memory | 0 | 0.250000 | 0.000 | 0.480000 | 0.048340 | 0.000 |
 
 The predictive-state representation is about 12.4× smaller than the 770-byte full-history replay reference (62 versus 770 bytes) while preserving the same predictions on this explicit transition law. This exact parity is a task-sufficiency check, not independent model discovery: the full-history replay reference uses the same transition function.
 
 The most important negative control is the evidence-free summary: at 32 bytes it retains the same predictive score and coverage while its pointer coverage falls to zero. Proper predictive scores therefore cannot, by themselves, enforce evidence integrity. Any deployment acceptance rule must keep source lineage, dependency authority and pointer coverage as separate hard gates.
 
-The salience-only comparator scores worse than the no-memory baseline at 64 bytes, showing that selected high-salience events can be less useful than abstaining. The fixed PSR basis has very low held-out coverage because its 16 stored tests are narrow (single-bit masks, actions 0/1 and horizons 1/2) while evaluation includes composed masks, actions 2/3 and horizons through 8. This is a limitation of the deliberately narrow fixed basis, not a result about PSRs in general.
+The salience-only comparator scores worse than the no-memory baseline at 64 bytes, showing that selected high-salience events can be less useful than abstaining. The fixed test cache has very low held-out coverage because its 16 stored tests are narrow (single-bit masks, actions 0/1 and horizons 1/2) while evaluation includes composed masks, actions 2/3 and horizons through 8. This measures the scope of this predeclared answer cache, not formal predictive-state representations (PSRs) in general.
