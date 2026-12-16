@@ -18,6 +18,7 @@ The opportunity is therefore not “invent Kähler–Dirac fermions on triangula
 2. **Topology before metric.** Cohomology and the Kähler–Dirac zero-mode/index structure can be validated before assigning metric Hodge stars. This separates topological correctness from metric discretisation error. The current square-strip fixtures also pass a fixed-profile causal foliation audit, but do not yet sample variable spatial volume.
 3. **Quenched-to-annealed bridge.** Compare the same fermion determinant on fixed geometry, then include its log determinant in the geometry marginal. This quantifies matter backreaction without conflating it with sampler dynamics.
 4. **Gauge and geometry covariance together.** Construct a covariant differential with explicit edge holonomies and test local gauge covariance, orientation reversal, and the appropriate modified identities before production sampling.
+4. **Curvature is not a failed chain identity.** For a background U(1) triangle connection, the gauge-covariant differential is locally gauge-covariant but its square equals (plaquette holonomy − identity) acting on the vertex field. Only the flat-holonomy limit is nilpotent. The new triangle fixture tests this before any full gauge-covariant Kähler–Dirac operator is defined.
 5. **Continuum proof obligations.** DEC/FEEC convergence assumptions, shape regularity, dual Hodge-star positivity and mesh refinement must be established for the chosen CDT ensembles. A combinatorial identity is not a continuum-limit proof.
 
 ## Benchmark ladder
@@ -30,7 +31,7 @@ The opportunity is therefore not “invent Kähler–Dirac fermions on triangula
 | 3 | Pachner invariance | topological invariants preserved under legal moves |
 | 4 | Adjacency sensitivity | same coordination histogram, unequal exact Kähler–Dirac spectral moment and unit-mass combinatorial determinant (passed); next: metric-weighted, gauge-covariant determinant response |
 | 5 | Metric discretisation | positive Hodge stars, convergence rates on controlled refinement families |
-| 6 | Background gauge field | local gauge covariance and orientation/path ordering |
+| 6 | Background gauge field | triangle-level U(1) covariance and D_A²=holonomy−1 (now passed); next: full simplex transport, SU(3), orientation/path ordering |
 | 7 | Fermion determinant | direct small-matrix determinant vs independent factorisation; zero-mode handling |
 | 8 | 2D CDT backreaction | exact finite rooted ensemble plus determinant-weighted geometry marginal |
 | 9 | 4D CDT/physical QCD | original ensembles, SU(3), fermion-index cross-check, continuum line of constant physics |
