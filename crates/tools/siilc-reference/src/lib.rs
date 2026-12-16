@@ -811,12 +811,13 @@ mod tests {
     }
 
     fn lifecycle(ledger: &mut EventLedger, event: &EventAddress) {
-        let authorization = AuthorizedEvent {
+        let mut authorization = AuthorizedEvent {
             lease_id: 1,
             address: event.clone(),
-            draw_outcome: DrawOutcome::Succeeded,
+            draw_outcome: DrawOutcome::NotAttempted,
         };
         ledger.reserve(&authorization).expect("reserve");
+        authorization.draw_outcome = DrawOutcome::Succeeded;
         ledger.mark_derived(&authorization).expect("derive");
         ledger.propose(event).expect("propose");
         ledger.verify(event).expect("verify");
@@ -1169,13 +1170,14 @@ mod tests {
     fn lifecycle_rejects_skipped_and_reordered_transitions() {
         let event = address(scope("t", "p", "r", "g", 1), 0, 0);
         let mut ledger = EventLedger::default();
-        let authorization = AuthorizedEvent {
+        let mut authorization = AuthorizedEvent {
             lease_id: 1,
             address: event.clone(),
-            draw_outcome: DrawOutcome::Succeeded,
+            draw_outcome: DrawOutcome::NotAttempted,
         };
         ledger.reserve(&authorization).expect("reserve");
         assert_eq!(ledger.verify(&event), Err(ContractError::InvalidTransition));
+        authorization.draw_outcome = DrawOutcome::Succeeded;
         ledger.mark_derived(&authorization).expect("derive");
         assert_eq!(
             ledger.commit(&event, id("out-1")),
@@ -1196,12 +1198,13 @@ mod tests {
     fn rejected_event_cannot_be_committed() {
         let event = address(scope("t", "p", "r", "g", 1), 0, 0);
         let mut ledger = EventLedger::default();
-        let authorization = AuthorizedEvent {
+        let mut authorization = AuthorizedEvent {
             lease_id: 1,
             address: event.clone(),
-            draw_outcome: DrawOutcome::Succeeded,
+            draw_outcome: DrawOutcome::NotAttempted,
         };
         ledger.reserve(&authorization).expect("reserve");
+        authorization.draw_outcome = DrawOutcome::Succeeded;
         ledger.mark_derived(&authorization).expect("derive");
         ledger.propose(&event).expect("propose");
         ledger.reject(&event).expect("reject");
