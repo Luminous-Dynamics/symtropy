@@ -15,6 +15,6 @@ pub use input::{
     AxisValue, TraversalInputCursor, TraversalInputError, TraversalInputFrame,
 };
 pub use profile::{
-    SubtickInputPolicy, TraversalProfile, TraversalProfileError,
+    StepPolicy, SubtickInputPolicy, TraversalProfile, TraversalProfileError,
     TRAVERSAL_PROFILE_SCHEMA_VERSION,
 };
