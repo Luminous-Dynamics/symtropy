@@ -1,0 +1,722 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/main/docs/research/oceans/WATER_DOMAIN_EXCHANGE_SCHEMA_V0_1.json",
+  "title": "Symtropy Water Domain Exchange Receipt",
+  "description": "A paired, provenance-aware boundary exchange between two model domains. Structural validation does not itself verify conservation equality, authenticity or physical correctness.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "exchange_id",
+    "producer",
+    "consumer",
+    "interface",
+    "time_window",
+    "medium",
+    "water_transfer",
+    "constituent_transfers",
+    "evidence",
+    "uncertainty",
+    "closure_contract",
+    "completeness",
+    "disposition"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "exchange_id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9._:-]{2,127}$"
+    },
+    "producer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "domain",
+        "model_id",
+        "model_revision",
+        "run_id"
+      ],
+      "properties": {
+        "domain": {
+          "$ref": "#/$defs/domain"
+        },
+        "model_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "consumer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "domain",
+        "model_id",
+        "model_revision",
+        "run_id"
+      ],
+      "properties": {
+        "domain": {
+          "$ref": "#/$defs/domain"
+        },
+        "model_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "interface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "interface_id",
+        "orientation",
+        "coordinate_reference",
+        "support_kind",
+        "geometry_digest",
+        "topology_or_mesh_revision"
+      ],
+      "properties": {
+        "interface_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "orientation": {
+          "const": "positive_from_producer_to_consumer"
+        },
+        "coordinate_reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "vertical_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "support_kind": {
+          "enum": [
+            "ocean_boundary_face",
+            "river_cross_section",
+            "estuary_section",
+            "catchment_outlet",
+            "pipe_link",
+            "reservoir_port",
+            "treatment_inlet",
+            "treatment_outlet",
+            "outfall",
+            "polygon_boundary",
+            "other"
+          ]
+        },
+        "geometry_digest": {
+          "$ref": "#/$defs/sha256"
+        },
+        "topology_or_mesh_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "boundary_measure": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "value",
+            "unit"
+          ],
+          "properties": {
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "enum": [
+                "m",
+                "m2",
+                "m3"
+              ]
+            }
+          }
+        },
+        "wet_dry_state": {
+          "enum": [
+            "wet",
+            "dry",
+            "partially_wet",
+            "not_applicable",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "time_window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end",
+        "time_standard",
+        "interval_convention",
+        "integration_operator"
+      ],
+      "properties": {
+        "start": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "end": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "time_standard": {
+          "enum": [
+            "UTC",
+            "TAI",
+            "GPS",
+            "model_time",
+            "other"
+          ]
+        },
+        "interval_convention": {
+          "const": "start_inclusive_end_exclusive"
+        },
+        "integration_operator": {
+          "enum": [
+            "direct_time_integral",
+            "piecewise_constant_flux",
+            "piecewise_linear_flux",
+            "model_native_conservative_accumulation",
+            "other_declared"
+          ]
+        },
+        "producer_step_seconds": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "consumer_step_seconds": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "subcycling_or_interpolation_note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "medium": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "producer_class",
+        "consumer_class",
+        "phase",
+        "transformation"
+      ],
+      "properties": {
+        "producer_class": {
+          "$ref": "#/$defs/water_class"
+        },
+        "consumer_class": {
+          "$ref": "#/$defs/water_class"
+        },
+        "phase": {
+          "enum": [
+            "liquid",
+            "ice",
+            "mixed",
+            "unknown"
+          ]
+        },
+        "transformation": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quality_profile_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quality_release_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "water_transfer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "integrated_volume_m3",
+        "producer_inventory_delta_m3",
+        "consumer_inventory_delta_m3",
+        "mean_volume_flux_m3_per_s"
+      ],
+      "properties": {
+        "integrated_volume_m3": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "producer_inventory_delta_m3": {
+          "type": "number",
+          "maximum": 0
+        },
+        "consumer_inventory_delta_m3": {
+          "type": "number",
+          "minimum": 0
+        },
+        "mean_volume_flux_m3_per_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "density_kg_per_m3": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "integrated_mass_kg": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "mass_conversion_basis": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "constituent_transfers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "constituent",
+          "quantity_kind",
+          "unit",
+          "producer_inventory_delta",
+          "consumer_inventory_delta",
+          "basis"
+        ],
+        "properties": {
+          "constituent": {
+            "type": "string",
+            "minLength": 1
+          },
+          "quantity_kind": {
+            "enum": [
+              "mass",
+              "moles",
+              "energy",
+              "volume",
+              "other_declared"
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "producer_inventory_delta": {
+            "type": "number"
+          },
+          "consumer_inventory_delta": {
+            "type": "number"
+          },
+          "basis": {
+            "type": "string",
+            "minLength": 1
+          },
+          "transformation_or_reaction": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "class",
+        "lineage_state",
+        "source_references",
+        "assimilation_status"
+      ],
+      "properties": {
+        "class": {
+          "enum": [
+            "direct_observation",
+            "derived_observation",
+            "modelled_exchange",
+            "reanalysis",
+            "synthetic_fixture"
+          ]
+        },
+        "lineage_state": {
+          "enum": [
+            "known",
+            "partial",
+            "unknown"
+          ]
+        },
+        "source_references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source_id",
+              "uri_or_record_ref",
+              "revision_or_version"
+            ],
+            "properties": {
+              "source_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uri_or_record_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "revision_or_version": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "digest": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/sha256"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "licence_or_rights_state": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "assimilation_status": {
+          "enum": [
+            "known_assimilated",
+            "known_not_assimilated",
+            "unknown",
+            "not_applicable"
+          ]
+        },
+        "shared_dependencies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "calibration_or_observation_support_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "uncertainty": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "volume_standard_uncertainty_m3",
+        "correlation_state",
+        "representativeness_error"
+      ],
+      "properties": {
+        "volume_standard_uncertainty_m3": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "correlation_state": {
+          "enum": [
+            "independent_claim_supported",
+            "known_correlated",
+            "unknown",
+            "not_applicable"
+          ]
+        },
+        "covariance_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "representativeness_error": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "constituent_uncertainty_references": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "closure_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "volume_absolute_tolerance_m3",
+        "constituent_tolerances",
+        "expected_relation"
+      ],
+      "properties": {
+        "volume_absolute_tolerance_m3": {
+          "type": "number",
+          "minimum": 0
+        },
+        "constituent_tolerances": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "constituent",
+              "tolerance",
+              "unit"
+            ],
+            "properties": {
+              "constituent": {
+                "type": "string",
+                "minLength": 1
+              },
+              "tolerance": {
+                "type": "number",
+                "minimum": 0
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "expected_relation": {
+          "const": "equal_and_opposite_inventory_change"
+        }
+      }
+    },
+    "completeness": {
+      "enum": [
+        "complete",
+        "partial",
+        "unknown"
+      ]
+    },
+    "disposition": {
+      "enum": [
+        "assessable_synthetic",
+        "assessable_observed",
+        "assessable_modelled",
+        "not_assessable",
+        "invalid"
+      ]
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "domain": {
+      "enum": [
+        "ocean",
+        "coastal_ocean",
+        "estuary",
+        "catchment",
+        "basin_ecology",
+        "groundwater",
+        "pressurized_water_network",
+        "pump_system",
+        "water_treatment",
+        "wastewater_system",
+        "stormwater_system",
+        "storage",
+        "other"
+      ]
+    },
+    "water_class": {
+      "enum": [
+        "seawater",
+        "brackish_water",
+        "freshwater",
+        "stormwater",
+        "wastewater",
+        "process_water",
+        "reclaimed_water",
+        "potable_water",
+        "unknown"
+      ]
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[A-Fa-f0-9]{64}$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "completeness": {
+            "enum": [
+              "partial",
+              "unknown"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "disposition": {
+            "const": "not_assessable"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidence": {
+            "properties": {
+              "class": {
+                "const": "synthetic_fixture"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "disposition": {
+            "const": "assessable_synthetic"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "medium": {
+            "properties": {
+              "producer_class": {
+                "const": "potable_water"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "medium": {
+            "required": [
+              "quality_profile_id",
+              "quality_release_ref"
+            ],
+            "properties": {
+              "quality_profile_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "quality_release_ref": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "medium": {
+            "properties": {
+              "consumer_class": {
+                "const": "potable_water"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "medium": {
+            "required": [
+              "quality_profile_id",
+              "quality_release_ref"
+            ],
+            "properties": {
+              "quality_profile_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "quality_release_ref": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

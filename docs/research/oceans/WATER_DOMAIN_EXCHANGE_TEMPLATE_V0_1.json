@@ -1,0 +1,105 @@
+{
+  "schema_version": "0.1.0",
+  "exchange_id": "OCEAN-RIVER-EXCHANGE-001",
+  "producer": {
+    "domain": "catchment",
+    "model_id": "synthetic-catchment",
+    "model_revision": "fixture-0.1",
+    "run_id": "run-a"
+  },
+  "consumer": {
+    "domain": "estuary",
+    "model_id": "synthetic-estuary",
+    "model_revision": "fixture-0.1",
+    "run_id": "run-b"
+  },
+  "interface": {
+    "interface_id": "river-mouth-section-01",
+    "orientation": "positive_from_producer_to_consumer",
+    "coordinate_reference": "EPSG:4326",
+    "vertical_reference": "synthetic_local_datum",
+    "support_kind": "river_cross_section",
+    "geometry_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "topology_or_mesh_revision": "mesh-fixture-001",
+    "boundary_measure": {
+      "value": 25,
+      "unit": "m"
+    },
+    "wet_dry_state": "wet"
+  },
+  "time_window": {
+    "start": "2026-01-01T00:00:00Z",
+    "end": "2026-01-01T01:00:00Z",
+    "time_standard": "UTC",
+    "interval_convention": "start_inclusive_end_exclusive",
+    "integration_operator": "piecewise_constant_flux",
+    "producer_step_seconds": 300,
+    "consumer_step_seconds": 600,
+    "subcycling_or_interpolation_note": "Integrated transfer over the common UTC hour; consumer interval contains two producer intervals."
+  },
+  "medium": {
+    "producer_class": "freshwater",
+    "consumer_class": "brackish_water",
+    "phase": "liquid",
+    "transformation": "freshwater mixes into brackish estuary water; no chemistry reaction is implied."
+  },
+  "water_transfer": {
+    "integrated_volume_m3": 100,
+    "producer_inventory_delta_m3": -100,
+    "consumer_inventory_delta_m3": 100,
+    "mean_volume_flux_m3_per_s": 0.0277777777777778,
+    "density_kg_per_m3": 1000,
+    "integrated_mass_kg": 100000,
+    "mass_conversion_basis": "synthetic constant reference density for this fixture only"
+  },
+  "constituent_transfers": [
+    {
+      "constituent": "suspended_sediment",
+      "quantity_kind": "mass",
+      "unit": "kg",
+      "producer_inventory_delta": -2.5,
+      "consumer_inventory_delta": 2.5,
+      "basis": "synthetic suspended sediment mass integrated over the same time window",
+      "transformation_or_reaction": null
+    }
+  ],
+  "evidence": {
+    "class": "synthetic_fixture",
+    "lineage_state": "known",
+    "source_references": [
+      {
+        "source_id": "synthetic-known-answer",
+        "uri_or_record_ref": "fixture://ocean-river-exchange-001",
+        "revision_or_version": "0.1",
+        "digest": null,
+        "licence_or_rights_state": "synthetic-original"
+      }
+    ],
+    "assimilation_status": "not_applicable",
+    "shared_dependencies": [],
+    "calibration_or_observation_support_ref": null
+  },
+  "uncertainty": {
+    "volume_standard_uncertainty_m3": 0.01,
+    "correlation_state": "not_applicable",
+    "covariance_reference": null,
+    "representativeness_error": "Synthetic fixture; not a physical measurement.",
+    "constituent_uncertainty_references": []
+  },
+  "closure_contract": {
+    "volume_absolute_tolerance_m3": 0.001,
+    "constituent_tolerances": [
+      {
+        "constituent": "suspended_sediment",
+        "tolerance": 0.0001,
+        "unit": "kg"
+      }
+    ],
+    "expected_relation": "equal_and_opposite_inventory_change"
+  },
+  "completeness": "complete",
+  "disposition": "assessable_synthetic",
+  "notes": [
+    "Known-answer example only; not observed river or ocean data."
+  ]
+}
