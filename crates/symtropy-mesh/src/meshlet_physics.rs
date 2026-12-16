@@ -94,6 +94,7 @@ pub enum MeshValidationError {
     NonManifoldVertex { vertex: usize },
     DisconnectedShell,
     InvalidDensity,
+    DensityMetadataMismatch { vertex: usize },
     ZeroOrNonFiniteVolume,
     InvalidInertiaTensor,
     NonFiniteResult,
@@ -153,6 +154,10 @@ impl Display for MeshValidationError {
             Self::InvalidDensity => {
                 write!(formatter, "density must be finite and strictly positive")
             }
+            Self::DensityMetadataMismatch { vertex } => write!(
+                formatter,
+                "vertex {vertex} density metadata does not match the requested uniform density"
+            ),
             Self::ZeroOrNonFiniteVolume => {
                 write!(formatter, "mesh has zero or non-finite signed volume")
             }
@@ -260,6 +265,9 @@ impl MultiPhysicsMeshletMesh {
                 physics_vertices: positions_m.len(),
             });
         }
+        if !density_kg_m3.is_finite() || density_kg_m3 <= 0.0 {
+            return Err(MeshValidationError::InvalidDensity);
+        }
         for (vertex_index, (render_vertex, physical_position)) in
             self.vertices.iter().zip(positions_m).enumerate()
         {
@@ -270,6 +278,11 @@ impl MultiPhysicsMeshletMesh {
             ];
             if projected != render_vertex.position {
                 return Err(MeshValidationError::PhysicsGeometryMismatch {
+                    vertex: vertex_index,
+                });
+            }
+            if render_vertex.mass_density.to_bits() != density_kg_m3.to_bits() {
+                return Err(MeshValidationError::DensityMetadataMismatch {
                     vertex: vertex_index,
                 });
             }
