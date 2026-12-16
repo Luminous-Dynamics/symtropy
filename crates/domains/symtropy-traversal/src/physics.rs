@@ -255,9 +255,8 @@ impl std::fmt::Display for TraversalPhysicsError {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::InvalidProfile(error) => write!(formatter, "invalid traversal profile: {error}"),
-            Self::ProfileDigestMismatch => {
-                formatter.write_str("traversal command profile digest does not match physics profile")
-            }
+            Self::ProfileDigestMismatch => formatter
+                .write_str("traversal command profile digest does not match physics profile"),
             Self::MissingBody(handle) => {
                 write!(formatter, "physics body {:?} does not exist", handle)
             }
