@@ -114,7 +114,7 @@ Frozen-control target: zero unauthorized admissions in the declared deterministi
 
 ### PR-B: Freshness, revocation and offline authority
 
-Inject key rotation, revocation while online/offline, delayed revocation delivery, network partitions, reconnects, clock uncertainty, monotonic rollback, reboot, lease expiry, policy changes and process restart.
+Inject key rotation, revocation while online/offline, delayed revocation delivery, network partitions, reconnects, clock uncertainty, monotonic rollback, reboot, lease expiry, policy changes and process restart. The verifier must conservatively map signed portable wall-clock expiry and offline duration into monotonic deadlines for the active boot; test the mapping independently of the admission fast path.
 
 Metrics:
 - revocation-to-local-fence latency, measured from the moment a valid revocation receipt reaches the local adapter;
