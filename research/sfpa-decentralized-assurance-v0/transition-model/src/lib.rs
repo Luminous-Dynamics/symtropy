@@ -55,6 +55,19 @@ pub struct ScanIntent {
     pub radius_mm: i32,
 }
 
+impl ScanIntent {
+    /// Stable little-endian encoding for a scheme-specific intent commitment.
+    pub fn canonical_bytes(self) -> Vec<u8> {
+        let mut bytes = Vec::with_capacity(24);
+        bytes.extend_from_slice(&self.player.0.to_le_bytes());
+        bytes.extend_from_slice(&self.sequence.to_le_bytes());
+        bytes.extend_from_slice(&self.origin.x.to_le_bytes());
+        bytes.extend_from_slice(&self.origin.y.to_le_bytes());
+        bytes.extend_from_slice(&self.radius_mm.to_le_bytes());
+        bytes
+    }
+}
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct TransitionEnvelope {
     pub match_id: u64,
@@ -62,6 +75,9 @@ pub struct TransitionEnvelope {
     pub authority_epoch: u64,
     pub slot: u64,
     pub prior_state_root: StateRoot,
+    /// Opaque fixture value; a real candidate must authenticate it against the
+    /// canonical intent bytes and player authorization.
+    pub intent_commitment: StateRoot,
     pub ruleset_digest: [u8; 32],
     pub execution_profile_digest: [u8; 32],
     pub policy_digest: [u8; 32],
@@ -122,6 +138,7 @@ pub struct PublicStatement {
     pub authority_epoch: u64,
     pub slot: u64,
     pub prior_state_root: StateRoot,
+    pub intent_commitment: StateRoot,
     pub ruleset_digest: [u8; 32],
     pub execution_profile_digest: [u8; 32],
     pub policy_digest: [u8; 32],
@@ -314,6 +331,7 @@ pub fn execute_transition(
         authority_epoch: envelope.authority_epoch,
         slot: envelope.slot,
         prior_state_root: envelope.prior_state_root,
+        intent_commitment: envelope.intent_commitment,
         ruleset_digest: envelope.ruleset_digest,
         execution_profile_digest: envelope.execution_profile_digest,
         policy_digest: envelope.policy_digest,
@@ -357,6 +375,7 @@ mod tests {
     const SCANNER: PlayerId = PlayerId(1);
     const OWNER: PlayerId = PlayerId(2);
     const ROOT: StateRoot = StateRoot([0xA5; 32]);
+    const INTENT_COMMITMENT: StateRoot = StateRoot([0x44; 32]);
     const RULESET: [u8; 32] = [0x11; 32];
     const EXECUTION: [u8; 32] = [0x22; 32];
     const POLICY: [u8; 32] = [0x33; 32];
@@ -389,14 +408,14 @@ mod tests {
         }
     }
 
-    fn envelope(position: PointMm, radius_mm: i32) -> TransitionEnvelope {
-        let _ = position;
+    fn envelope(radius_mm: i32) -> TransitionEnvelope {
         TransitionEnvelope {
             match_id: MATCH_ID,
             shard_id: SHARD_ID,
             authority_epoch: EPOCH,
             slot: 5,
             prior_state_root: ROOT,
+            intent_commitment: INTENT_COMMITMENT,
             ruleset_digest: RULESET,
             execution_profile_digest: EXECUTION,
             policy_digest: POLICY,
@@ -410,7 +429,7 @@ mod tests {
     }
 
     fn execute(position: PointMm, radius_mm: i32) -> Result<TransitionOutcome, TransitionError> {
-        execute_transition(&state(position), profile(), envelope(position, radius_mm))
+        execute_transition(&state(position), profile(), envelope(radius_mm))
     }
 
     #[test]
@@ -493,8 +512,61 @@ mod tests {
     }
 
     #[test]
+    fn public_statement_binds_the_opaque_intent_commitment() {
+        let outcome = execute(PointMm { x: 3, y: 4 }, 5).expect("valid hit");
+        assert_eq!(outcome.statement.intent_commitment, INTENT_COMMITMENT);
+    }
+
+    #[test]
+    fn intent_canonical_encoding_is_fixed_width_and_repeatable() {
+        let intent = ScanIntent {
+            player: SCANNER,
+            sequence: 8,
+            origin: PointMm { x: -3, y: 4 },
+            radius_mm: 5,
+        };
+        let mut expected = Vec::with_capacity(24);
+        expected.extend_from_slice(&1_u32.to_le_bytes());
+        expected.extend_from_slice(&8_u64.to_le_bytes());
+        expected.extend_from_slice(&(-3_i32).to_le_bytes());
+        expected.extend_from_slice(&4_i32.to_le_bytes());
+        expected.extend_from_slice(&5_i32.to_le_bytes());
+
+        assert_eq!(intent.canonical_bytes(), expected);
+        assert_eq!(intent.canonical_bytes().len(), 24);
+    }
+
+    #[test]
+    fn match_and_shard_bindings_are_checked() {
+        let world = state(PointMm { x: 3, y: 4 });
+        let mut request = envelope(5);
+        request.match_id += 1;
+        assert_eq!(
+            execute_transition(&world, profile(), request),
+            Err(TransitionError::MatchMismatch)
+        );
+
+        let mut request = envelope(5);
+        request.shard_id += 1;
+        assert_eq!(
+            execute_transition(&world, profile(), request),
+            Err(TransitionError::ShardMismatch)
+        );
+    }
+
+    #[test]
+    fn entity_owner_must_match_the_declared_rule_profile() {
+        let mut world = state(PointMm { x: 3, y: 4 });
+        world.entity.owner = PlayerId(99);
+        assert_eq!(
+            execute_transition(&world, profile(), envelope(5)),
+            Err(TransitionError::WrongEntityOwner)
+        );
+    }
+
+    #[test]
     fn stale_authority_epoch_is_rejected() {
-        let mut request = envelope(PointMm { x: 3, y: 4 }, 5);
+        let mut request = envelope(5);
         request.authority_epoch -= 1;
         assert_eq!(
             execute_transition(&state(PointMm { x: 3, y: 4 }), profile(), request),
@@ -504,7 +576,7 @@ mod tests {
 
     #[test]
     fn wrong_prior_state_root_is_rejected() {
-        let mut request = envelope(PointMm { x: 3, y: 4 }, 5);
+        let mut request = envelope(5);
         request.prior_state_root = StateRoot([0xFF; 32]);
         assert_eq!(
             execute_transition(&state(PointMm { x: 3, y: 4 }), profile(), request),
@@ -515,7 +587,7 @@ mod tests {
     #[test]
     fn mismatched_ruleset_execution_profile_and_policy_are_rejected() {
         let world = state(PointMm { x: 3, y: 4 });
-        let mut request = envelope(PointMm { x: 3, y: 4 }, 5);
+        let mut request = envelope(5);
 
         request.ruleset_digest[0] ^= 1;
         assert_eq!(
@@ -523,14 +595,14 @@ mod tests {
             Err(TransitionError::RulesetMismatch)
         );
 
-        let mut request = envelope(PointMm { x: 3, y: 4 }, 5);
+        let mut request = envelope(5);
         request.execution_profile_digest[0] ^= 1;
         assert_eq!(
             execute_transition(&world, profile(), request),
             Err(TransitionError::ExecutionProfileMismatch)
         );
 
-        let mut request = envelope(PointMm { x: 3, y: 4 }, 5);
+        let mut request = envelope(5);
         request.policy_digest[0] ^= 1;
         assert_eq!(
             execute_transition(&world, profile(), request),
@@ -540,7 +612,7 @@ mod tests {
 
     #[test]
     fn unauthorized_scanner_is_rejected() {
-        let mut request = envelope(PointMm { x: 3, y: 4 }, 5);
+        let mut request = envelope(5);
         request.intent.player = PlayerId(99);
         assert_eq!(
             execute_transition(&state(PointMm { x: 3, y: 4 }), profile(), request),
@@ -550,7 +622,7 @@ mod tests {
 
     #[test]
     fn replayed_or_skipped_intent_sequence_is_rejected() {
-        let mut request = envelope(PointMm { x: 3, y: 4 }, 5);
+        let mut request = envelope(5);
         request.intent.sequence = 7;
         assert_eq!(
             execute_transition(&state(PointMm { x: 3, y: 4 }), profile(), request),
@@ -563,7 +635,7 @@ mod tests {
 
     #[test]
     fn slot_must_advance_by_exactly_one() {
-        let mut request = envelope(PointMm { x: 3, y: 4 }, 5);
+        let mut request = envelope(5);
         request.slot = 6;
         assert_eq!(
             execute_transition(&state(PointMm { x: 3, y: 4 }), profile(), request),
@@ -591,7 +663,7 @@ mod tests {
         let outcome = execute_transition(
             &state(PointMm { x: 1_000_001, y: 0 }),
             profile(),
-            envelope(PointMm { x: 1_000_001, y: 0 }, 5),
+            envelope(5),
         );
         assert_eq!(outcome, Err(TransitionError::CoordinateOutOfBounds));
     }
@@ -601,14 +673,22 @@ mod tests {
         let mut rules = profile();
         rules.scanner = rules.entity_owner;
         assert_eq!(
-            execute_transition(&state(PointMm { x: 3, y: 4 }), rules, envelope(PointMm { x: 3, y: 4 }, 5)),
+            execute_transition(
+                &state(PointMm { x: 3, y: 4 }),
+                rules,
+                envelope(5)
+            ),
             Err(TransitionError::InvalidRuleProfile)
         );
 
         let mut rules = profile();
         rules.max_world_abs_mm = i32::MAX;
         assert_eq!(
-            execute_transition(&state(PointMm { x: 3, y: 4 }), rules, envelope(PointMm { x: 3, y: 4 }, 5)),
+            execute_transition(
+                &state(PointMm { x: 3, y: 4 }),
+                rules,
+                envelope(5)
+            ),
             Err(TransitionError::InvalidRuleProfile)
         );
     }
@@ -632,14 +712,14 @@ mod tests {
         let mut world = state(PointMm { x: 3, y: 4 });
         world.slot = u64::MAX;
         assert_eq!(
-            execute_transition(&world, profile(), envelope(PointMm { x: 3, y: 4 }, 5)),
+            execute_transition(&world, profile(), envelope(5)),
             Err(TransitionError::SlotExhausted)
         );
 
         let mut world = state(PointMm { x: 3, y: 4 });
         world.last_scanner_sequence = u64::MAX;
         assert_eq!(
-            execute_transition(&world, profile(), envelope(PointMm { x: 3, y: 4 }, 5)),
+            execute_transition(&world, profile(), envelope(5)),
             Err(TransitionError::IntentSequenceExhausted)
         );
     }
