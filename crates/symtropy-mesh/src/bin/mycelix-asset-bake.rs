@@ -41,17 +41,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let input_path = &args[1];
     let output_path = &args[2];
 
-    let (vertices, indices, density, physics_positions_m) =
-        if input_path == "gen-mock-octahedron" {
-            let (vertices, indices) = generate_mock_octahedron();
-            let physics_positions_m = vertices
-                .iter()
-                .map(|vertex| vertex.position.map(f64::from))
-                .collect();
-            (vertices, indices, 7800.0, physics_positions_m)
-        } else {
-            parse_json_geometry(input_path)?
-        };
+    let (vertices, indices, density, physics_positions_m) = if input_path == "gen-mock-octahedron" {
+        let (vertices, indices) = generate_mock_octahedron();
+        let physics_positions_m = vertices
+            .iter()
+            .map(|vertex| vertex.position.map(f64::from))
+            .collect();
+        (vertices, indices, 7800.0, physics_positions_m)
+    } else {
+        parse_json_geometry(input_path)?
+    };
 
     let mesh = MultiPhysicsMeshletMesh::try_build(vertices, indices)?
         .with_uniform_density_mass_properties_from_positions(&physics_positions_m, density)?;
@@ -63,7 +62,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("Bake completed: geometry payload serialized.");
     println!("Output: {output_path}");
     println!("Cooked bytes: {}", cooked_bytes.len());
-    println!("Preview clusters: {} (single-cluster prototype)", mesh.meshlets.len());
+    println!(
+        "Preview clusters: {} (single-cluster prototype)",
+        mesh.meshlets.len()
+    );
 
     if let Some(properties) = &mesh.mass_properties {
         println!("Volume: {:.12} m^3", properties.volume_m3);
@@ -84,10 +86,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 fn parse_json_geometry(
     path: &str,
-) -> Result<
-    (Vec<MultiPhysicsVertex>, Vec<u32>, f64, Vec<[f64; 3]>),
-    Box<dyn std::error::Error>,
-> {
+) -> Result<(Vec<MultiPhysicsVertex>, Vec<u32>, f64, Vec<[f64; 3]>), Box<dyn std::error::Error>> {
     let file = File::open(path)?;
     let reader = io::BufReader::new(file);
     let input: MeshInput = serde_json::from_reader(reader)?;
@@ -96,10 +95,7 @@ fn parse_json_geometry(
 
 fn convert_mesh_input(
     input: MeshInput,
-) -> Result<
-    (Vec<MultiPhysicsVertex>, Vec<u32>, f64, Vec<[f64; 3]>),
-    Box<dyn std::error::Error>,
-> {
+) -> Result<(Vec<MultiPhysicsVertex>, Vec<u32>, f64, Vec<[f64; 3]>), Box<dyn std::error::Error>> {
     if input.vertices.is_empty()
         || input.normals.len() != input.vertices.len()
         || input.uvs.len() != input.vertices.len()
@@ -122,11 +118,7 @@ fn convert_mesh_input(
         .zip(input.normals)
         .zip(input.uvs)
         .map(|((position, normal), uv)| MultiPhysicsVertex {
-            position: [
-                position[0] as f32,
-                position[1] as f32,
-                position[2] as f32,
-            ],
+            position: [position[0] as f32, position[1] as f32, position[2] as f32],
             normal,
             uv,
             mass_density: input.mass_density,
@@ -164,10 +156,9 @@ fn generate_mock_octahedron() -> (Vec<MultiPhysicsVertex>, Vec<u32>) {
     let vertices = positions
         .into_iter()
         .map(|position| {
-            let length = (position[0] * position[0]
-                + position[1] * position[1]
-                + position[2] * position[2])
-                .sqrt();
+            let length =
+                (position[0] * position[0] + position[1] * position[1] + position[2] * position[2])
+                    .sqrt();
             MultiPhysicsVertex {
                 position,
                 normal: [
@@ -210,10 +201,8 @@ mod tests {
 
     #[test]
     fn unit_cube_import_matches_analytic_mass_properties() {
-        let input: MeshInput = serde_json::from_str(include_str!(
-            "../../tests/fixtures/unit_cube.json"
-        ))
-        .expect("unit cube fixture must parse");
+        let input: MeshInput =
+            serde_json::from_str(include_str!("../../tests/fixtures/unit_cube.json")).expect("unit cube fixture must parse");
         let (vertices, indices, density, physics_positions_m) =
             convert_mesh_input(input).expect("unit cube fixture must convert");
         let mesh = MultiPhysicsMeshletMesh::try_build(vertices, indices)
@@ -243,10 +232,8 @@ mod tests {
 
     #[test]
     fn importer_preserves_f64_density_and_physical_positions() {
-        let mut input: MeshInput = serde_json::from_str(include_str!(
-            "../../tests/fixtures/unit_cube.json"
-        ))
-        .expect("unit cube fixture must parse");
+        let mut input: MeshInput =
+            serde_json::from_str(include_str!("../../tests/fixtures/unit_cube.json")).expect("unit cube fixture must parse");
         input.mass_density = 1000.000_000_1;
 
         let (vertices, indices, density, physics_positions_m) =
@@ -297,10 +284,7 @@ mod tests {
             .expect("render projection should validate");
 
         assert_eq!(
-            mesh.with_uniform_density_mass_properties_from_positions(
-                &physics_positions_m,
-                density
-            ),
+            mesh.with_uniform_density_mass_properties_from_positions(&physics_positions_m, density),
             Err(MeshValidationError::PhysicsGeometryMismatch { vertex: 0 })
         );
     }
