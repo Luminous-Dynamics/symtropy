@@ -50,6 +50,7 @@ impl Plugin for SymtropyPlugin {
             .init_resource::<systems::consciousness_aura::ResonanceWaveTimer>()
             .init_resource::<systems::dimensional_leakage::LeakageTimer>()
             .init_resource::<symtropy_render_bridge::TelemetryBufferResource>()
+            .init_resource::<systems::telemetry::TelemetryNodeIndices>()
             .add_plugins(symtropy_render_bridge::TelemetryMaterialPlugin)
             .add_plugins(symtropy_render_bridge::NdSlicingPlugin)
             .add_message::<components::NpcActionEvent>()
@@ -115,6 +116,7 @@ impl Plugin for SymtropyPlugin {
             .add_systems(Update, (
                 systems::telemetry::hydrate_gpu_telemetry_system,
                 systems::telemetry::sync_telemetry_to_gpu_system,
+                systems::telemetry::sync_telemetry_materials_system,
             ).chain().run_if(in_playing_or_3d))
             .add_systems(Update, (
                 systems::psychology::psychology_tick_system,
