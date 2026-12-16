@@ -195,6 +195,7 @@ impl AssetManifest {
         if !valid_asset_id(&self.asset_id) {
             return Err(AssetManifestError::new(
                 "asset_id must be lowercase namespaced ASCII using letters, digits, '.', '-' or '_'",
+
             ));
         }
         if self.display_name.trim().is_empty() {
@@ -229,7 +230,11 @@ impl AssetManifest {
                     ));
                 }
                 if self.rights.status == RightsStatus::ApprovedAttribution
-                    && self.rights.attribution.as_deref().is_none_or(|value| value.trim().is_empty())
+                    && self
+                        .rights
+                        .attribution
+                        .as_deref()
+                        .is_none_or(|value| value.trim().is_empty())
                 {
                     return Err(AssetManifestError::new(
                         "approved attribution license requires attribution text",
@@ -394,8 +399,9 @@ impl AssetManifest {
     /// context/schema version rather than silently changing existing keys.
     pub fn manifest_fingerprint(&self) -> Result<Digest, AssetManifestError> {
         self.validate()?;
-        let bytes = serde_json::to_vec(self)
-            .map_err(|error| AssetManifestError::new(format!("manifest serialization failed: {error}")))?;
+        let bytes = serde_json::to_vec(self).map_err(|error| {
+            AssetManifestError::new(format!("manifest serialization failed: {error}"))
+        })?;
         let mut hasher = blake3::Hasher::new_derive_key(MANIFEST_HASH_CONTEXT);
         hasher.update(&bytes);
         Ok(Digest(hasher.finalize().to_hex().to_string()))
@@ -404,8 +410,9 @@ impl AssetManifest {
     /// Fingerprint only build-relevant inputs and parameters.
     pub fn recipe_fingerprint(&self) -> Result<Digest, AssetManifestError> {
         self.validate()?;
-        let bytes = serde_json::to_vec(&self.recipe)
-            .map_err(|error| AssetManifestError::new(format!("recipe serialization failed: {error}")))?;
+        let bytes = serde_json::to_vec(&self.recipe).map_err(|error| {
+            AssetManifestError::new(format!("recipe serialization failed: {error}"))
+        })?;
         let mut hasher = blake3::Hasher::new_derive_key(RECIPE_HASH_CONTEXT);
         hasher.update(&bytes);
         Ok(Digest(hasher.finalize().to_hex().to_string()))
