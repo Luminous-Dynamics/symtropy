@@ -231,6 +231,9 @@ impl ThermodynamicLedger {
         energy_cost: f64,
         phi: f64,
     ) -> Result<(), LedgerInputError> {
+        if self.invalid_input_seen {
+            return Err(LedgerInputError::InvalidState);
+        }
         if !energy_cost.is_finite() || energy_cost < 0.0 {
             return Err(LedgerInputError::InvalidEnergy);
         }
@@ -260,6 +263,9 @@ impl ThermodynamicLedger {
     /// Negative values are retained for compatibility with existing coupling
     /// paths that encode modelled regeneration as a negative outflow.
     pub fn try_record_dissipation(&mut self, energy: f64) -> Result<(), LedgerInputError> {
+        if self.invalid_input_seen {
+            return Err(LedgerInputError::InvalidState);
+        }
         if !energy.is_finite() {
             return Err(LedgerInputError::InvalidEnergy);
         }
@@ -280,6 +286,9 @@ impl ThermodynamicLedger {
 
     /// Fallibly record a finite change in model Phi.
     pub fn try_record_phi_change(&mut self, delta_phi: f64) -> Result<(), LedgerInputError> {
+        if self.invalid_input_seen {
+            return Err(LedgerInputError::InvalidState);
+        }
         if !delta_phi.is_finite() {
             return Err(LedgerInputError::InvalidPhi);
         }
@@ -300,6 +309,11 @@ impl ThermodynamicLedger {
     /// Mark the current tick invalid when a containing subsystem rejects an input.
     pub(crate) fn mark_invalid_input(&mut self) {
         self.invalid_input_seen = true;
+    }
+
+    /// Whether recorded inputs remain eligible for this tick's report.
+    pub fn inputs_valid(&self) -> bool {
+        !self.invalid_input_seen
     }
 
     /// Finalize the selected model channels and report their normalized mismatch.
@@ -427,6 +441,7 @@ pub struct TickBalance {
 pub enum LedgerInputError {
     InvalidEnergy,
     InvalidPhi,
+    InvalidState,
     NonFiniteAccumulation,
 }
 
@@ -437,6 +452,7 @@ impl core::fmt::Display for LedgerInputError {
             Self::InvalidPhi => {
                 "Phi values and changes must be finite; action Phi must lie in [0, 1]"
             }
+            Self::InvalidState => "ledger input rejected until the current tick is finalized",
             Self::NonFiniteAccumulation => "ledger accumulation produced a non-finite value",
         };
         f.write_str(message)
@@ -534,6 +550,7 @@ mod tests {
         ledger.record_action(-1.0, 0.5);
         let balance = ledger.tick_balance();
         assert!(!balance.inputs_valid);
+        assert_eq!(ledger.try_record_action(1.0, 0.5).unwrap_err(), LedgerInputError::InvalidState);
         assert_eq!(balance.energy_in, 0.0);
         assert_eq!(balance.channel_imbalance, 0.0);
     }
