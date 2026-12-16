@@ -215,10 +215,7 @@ pub enum ProjectionError {
 
 impl TransitionOutcome {
     /// Project only the output authorized for this recipient role.
-    pub fn project_for(
-        &self,
-        role: RecipientRole,
-    ) -> Result<RecipientProjection, ProjectionError> {
+    pub fn project_for(&self, role: RecipientRole) -> Result<RecipientProjection, ProjectionError> {
         match role {
             RecipientRole::Scanner(player) if player == self.statement.scanner => {
                 Ok(RecipientProjection::Scanner(self.scanner_result))
@@ -229,9 +226,7 @@ impl TransitionOutcome {
                     position: self.next_state.entity.position,
                 })
             }
-            RecipientRole::Spectator => {
-                Ok(RecipientProjection::Spectator(self.statement.event))
-            }
+            RecipientRole::Spectator => Ok(RecipientProjection::Spectator(self.statement.event)),
             _ => Err(ProjectionError::UnauthorizedRecipient),
         }
     }
@@ -474,7 +469,9 @@ mod tests {
         let outcome = execute(PointMm { x: 3, y: 4 }, 5).expect("valid boundary scan");
         assert!(matches!(
             outcome.project_for(RecipientRole::Scanner(SCANNER)),
-            Ok(RecipientProjection::Scanner(ScanResult::ContactFound { .. }))
+            Ok(RecipientProjection::Scanner(
+                ScanResult::ContactFound { .. }
+            ))
         ));
     }
 
@@ -495,8 +492,7 @@ mod tests {
             prior_state_root: miss_world.state_root,
             ..envelope(5)
         };
-        let miss = execute_transition(&miss_world, profile(), miss_envelope)
-            .expect("valid miss");
+        let miss = execute_transition(&miss_world, profile(), miss_envelope).expect("valid miss");
 
         assert_eq!(hit.statement.event, miss.statement.event);
         assert_eq!(
@@ -564,7 +560,10 @@ mod tests {
         expected.extend_from_slice(&5_i32.to_le_bytes());
 
         assert_eq!(intent.canonical_bytes(), expected);
-        assert_eq!(intent.canonical_bytes().len(), b"FAS-SCAN-INTENT-V1".len() + 24);
+        assert_eq!(
+            intent.canonical_bytes().len(),
+            b"FAS-SCAN-INTENT-V1".len() + 24
+        );
     }
 
     #[test]
@@ -704,11 +703,7 @@ mod tests {
         let mut rules = profile();
         rules.scanner = rules.entity_owner;
         assert_eq!(
-            execute_transition(
-                &state(PointMm { x: 3, y: 4 }),
-                rules,
-                envelope(5)
-            ),
+            execute_transition(&state(PointMm { x: 3, y: 4 }), rules, envelope(5)),
             Err(TransitionError::InvalidRuleProfile)
         );
 
