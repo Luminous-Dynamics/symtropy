@@ -22,7 +22,7 @@ fn run() -> Result<(), String> {
     if args.len() != 3 || args[1] != "validate" {
         return Err(
             concat!(
-                "usage: symtropy-assetc validate <manifest.json>\\n",
+                "usage: symtropy-assetc validate <manifest.json>\n",
                 "this initial slice validates manifests and fingerprints; ",
                 "it does not yet run Blender or export assets"
             )
