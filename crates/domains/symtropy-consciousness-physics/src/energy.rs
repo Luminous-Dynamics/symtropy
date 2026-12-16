@@ -29,7 +29,9 @@ impl fmt::Display for EnergyBudgetError {
             Self::InvalidMaximum => "maximum energy must be finite and non-negative",
             Self::InvalidAmount => "energy amount must be finite and non-negative",
             Self::InvalidState => "energy budget state is outside its declared bounds",
-            Self::InvalidThermalState => "temperature and heat capacity must be finite and positive",
+            Self::InvalidThermalState => {
+                "temperature and heat capacity must be finite and positive"
+            }
             Self::NonFiniteResult => "energy budget update produced a non-finite result",
         };
         f.write_str(message)
@@ -74,7 +76,8 @@ impl EnergyBudget {
     /// Panics when max_energy is negative or non-finite. Use try_new for
     /// values that originate outside trusted model configuration.
     pub fn new(max_energy: f64) -> Self {
-        Self::try_new(max_energy).expect("EnergyBudget::new requires finite, non-negative max_energy")
+        Self::try_new(max_energy)
+            .expect("EnergyBudget::new requires finite, non-negative max_energy")
     }
 
     /// Fallible constructor for external or untrusted configuration.
@@ -193,8 +196,7 @@ impl EnergyBudget {
         if !temperature_after.is_finite() || temperature_after <= 0.0 {
             return Err(EnergyBudgetError::NonFiniteResult);
         }
-        let entropy_change =
-            self.heat_capacity * (temperature_after.ln() - self.temperature.ln());
+        let entropy_change = self.heat_capacity * (temperature_after.ln() - self.temperature.ln());
         let entropy_after = self.entropy + entropy_change;
         if !entropy_change.is_finite() || !entropy_after.is_finite() {
             return Err(EnergyBudgetError::NonFiniteResult);
@@ -313,22 +315,40 @@ mod tests {
 
     #[test]
     fn fallible_constructor_rejects_negative_and_non_finite_maxima() {
-        assert_eq!(EnergyBudget::try_new(-1.0).unwrap_err(), EnergyBudgetError::InvalidMaximum);
-        assert_eq!(EnergyBudget::try_new(f64::NAN).unwrap_err(), EnergyBudgetError::InvalidMaximum);
-        assert_eq!(EnergyBudget::try_new(f64::INFINITY).unwrap_err(), EnergyBudgetError::InvalidMaximum);
+        assert_eq!(
+            EnergyBudget::try_new(-1.0).unwrap_err(),
+            EnergyBudgetError::InvalidMaximum
+        );
+        assert_eq!(
+            EnergyBudget::try_new(f64::NAN).unwrap_err(),
+            EnergyBudgetError::InvalidMaximum
+        );
+        assert_eq!(
+            EnergyBudget::try_new(f64::INFINITY).unwrap_err(),
+            EnergyBudgetError::InvalidMaximum
+        );
     }
 
     #[test]
     fn negative_and_nan_consumption_do_not_mutate_reserve() {
         let mut budget = EnergyBudget::new(100.0);
-        assert_eq!(budget.try_consume(-1.0).unwrap_err(), EnergyBudgetError::InvalidAmount);
-        assert_eq!(budget.try_consume(f64::NAN).unwrap_err(), EnergyBudgetError::InvalidAmount);
+        assert_eq!(
+            budget.try_consume(-1.0).unwrap_err(),
+            EnergyBudgetError::InvalidAmount
+        );
+        assert_eq!(
+            budget.try_consume(f64::NAN).unwrap_err(),
+            EnergyBudgetError::InvalidAmount
+        );
         assert_eq!(budget.consume(-1.0), 0.0);
         assert_eq!(budget.available, 100.0);
         assert_eq!(budget.consumed_this_tick, 0.0);
         assert_eq!(budget.lifetime_consumed, 0.0);
         assert!(!budget.inputs_valid());
-        assert_eq!(budget.try_consume(1.0).unwrap_err(), EnergyBudgetError::InvalidState);
+        assert_eq!(
+            budget.try_consume(1.0).unwrap_err(),
+            EnergyBudgetError::InvalidState
+        );
         assert_eq!(budget.available, 100.0);
         budget.tick_reset();
         assert!(budget.inputs_valid());
@@ -349,8 +369,14 @@ mod tests {
     #[test]
     fn negative_and_non_finite_regeneration_are_rejected() {
         let mut budget = EnergyBudget::new(100.0);
-        assert_eq!(budget.try_regenerate(-1.0).unwrap_err(), EnergyBudgetError::InvalidAmount);
-        assert_eq!(budget.try_regenerate(f64::INFINITY).unwrap_err(), EnergyBudgetError::InvalidAmount);
+        assert_eq!(
+            budget.try_regenerate(-1.0).unwrap_err(),
+            EnergyBudgetError::InvalidAmount
+        );
+        assert_eq!(
+            budget.try_regenerate(f64::INFINITY).unwrap_err(),
+            EnergyBudgetError::InvalidAmount
+        );
         assert_eq!(budget.available, 100.0);
         assert_eq!(budget.regenerated_this_tick, 0.0);
     }
@@ -380,7 +406,10 @@ mod tests {
     #[test]
     fn invalid_heat_does_not_poison_thermal_state() {
         let mut budget = EnergyBudget::new(100.0);
-        assert_eq!(budget.try_dissipate_heat(f64::NAN).unwrap_err(), EnergyBudgetError::InvalidAmount);
+        assert_eq!(
+            budget.try_dissipate_heat(f64::NAN).unwrap_err(),
+            EnergyBudgetError::InvalidAmount
+        );
         assert!(budget.temperature.is_finite());
         assert!(budget.entropy.is_finite());
         assert_eq!(budget.temperature, 310.0);
