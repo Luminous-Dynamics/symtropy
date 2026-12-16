@@ -2,9 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //! Fixed-step intent resolution for the first Y-up humanoid embodiment.
 
-use crate::{
-    StepPolicy, TraversalInputFrame, TraversalProfile, TraversalProfileError,
-};
+use crate::{StepPolicy, TraversalInputFrame, TraversalProfile, TraversalProfileError};
 
 /// Physics observation supplied before one controller update.
 #[derive(Debug, Clone, PartialEq)]
@@ -54,7 +52,9 @@ impl TraversalController {
     /// disabled automatic step-up. Bounded auto-step is rejected until a
     /// grounded-only shape-cast implementation exists.
     pub fn new(profile: TraversalProfile) -> Result<Self, TraversalControllerError> {
-        profile.verify().map_err(TraversalControllerError::InvalidProfile)?;
+        profile
+            .verify()
+            .map_err(TraversalControllerError::InvalidProfile)?;
         if profile.controller_id != "vector.acceleration-controller"
             || profile.controller_version != 1
         {
@@ -95,7 +95,9 @@ impl TraversalController {
         input: &TraversalInputFrame,
         observation: &TraversalObservation,
     ) -> Result<TraversalCommand, TraversalControllerError> {
-        let expected_tick = self.next_tick.ok_or(TraversalControllerError::TickOverflow)?;
+        let expected_tick = self
+            .next_tick
+            .ok_or(TraversalControllerError::TickOverflow)?;
         if input.tick != expected_tick {
             return Err(TraversalControllerError::UnexpectedTick {
                 expected: expected_tick,
@@ -118,7 +120,8 @@ impl TraversalController {
             None => None,
         };
 
-        let grounded = support_normal.is_some_and(|normal| normal[1] >= self.profile.max_slope_cosine);
+        let grounded =
+            support_normal.is_some_and(|normal| normal[1] >= self.profile.max_slope_cosine);
         let tick = input.tick;
 
         // Work out the buffered jump transition without mutating controller state.
@@ -190,7 +193,9 @@ impl TraversalController {
             validate_vector(velocity_error, "velocity_error_mps")?;
             let error_magnitude = magnitude(velocity_error);
             if !error_magnitude.is_finite() {
-                return Err(TraversalControllerError::InvalidVector("velocity_error_mps"));
+                return Err(TraversalControllerError::InvalidVector(
+                    "velocity_error_mps",
+                ));
             }
             if error_magnitude <= 1e-12 {
                 [0.0; 3]
@@ -274,7 +279,10 @@ impl std::fmt::Display for TraversalControllerError {
                 "expected controller tick {expected}, received {actual}"
             ),
             Self::InvalidVector(name) => {
-                write!(formatter, "physics observation vector {name} must be finite")
+                write!(
+                    formatter,
+                    "physics observation vector {name} must be finite"
+                )
             }
             Self::InvalidSupportNormal => {
                 formatter.write_str("support normal must have a finite non-zero magnitude")
@@ -324,9 +332,7 @@ fn axis_unit(value: i16) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{
-        AxisValue, SubtickInputPolicy, TraversalInputFrame, TRAVERSAL_PROFILE_SCHEMA_VERSION,
-    };
+    use crate::{AxisValue, SubtickInputPolicy, TRAVERSAL_PROFILE_SCHEMA_VERSION, TraversalInputFrame};
     use symtropy_game_state::input_timeline::RationalTickRate;
 
     fn profile() -> TraversalProfile {
@@ -383,7 +389,14 @@ mod tests {
         let mut controller = TraversalController::new(profile()).unwrap();
         let command = controller
             .advance(
-                &frame(0, vec![AxisValue { code: 1, value: i16::MAX }], Vec::new()),
+                &frame(
+                    0,
+                    vec![AxisValue {
+                        code: 1,
+                        value: i16::MAX,
+                    }],
+                    Vec::new(),
+                ),
                 &ground(),
             )
             .unwrap();
@@ -422,7 +435,14 @@ mod tests {
         let mut controller = TraversalController::new(profile()).unwrap();
         let command = controller
             .advance(
-                &frame(0, vec![AxisValue { code: 1, value: i16::MAX }], Vec::new()),
+                &frame(
+                    0,
+                    vec![AxisValue {
+                        code: 1,
+                        value: i16::MAX,
+                    }],
+                    Vec::new(),
+                ),
                 &TraversalObservation::airborne([0.0; 3]),
             )
             .unwrap();
@@ -550,7 +570,9 @@ mod tests {
         invalid.linear_velocity_mps[0] = f64::NAN;
         assert!(matches!(
             controller.advance(&frame(0, Vec::new(), Vec::new()), &invalid),
-            Err(TraversalControllerError::InvalidVector("linear_velocity_mps"))
+            Err(TraversalControllerError::InvalidVector(
+                "linear_velocity_mps"
+            ))
         ));
 
         assert!(matches!(
