@@ -19,7 +19,9 @@
     "blocking_reasons",
     "degraded_reasons",
     "execution",
-    "performance_qualification"
+    "performance_qualification",
+    "backend_max_texture_dimension",
+    "backend_gpu_memory_budget_bytes"
   ],
   "properties": {
     "schema": {
@@ -101,6 +103,20 @@
     },
     "allow_degraded": {
       "type": "boolean"
+    },
+    "backend_max_texture_dimension": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "backend_gpu_memory_budget_bytes": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
     }
   },
   "$defs": {
