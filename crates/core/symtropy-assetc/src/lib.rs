@@ -446,9 +446,379 @@ fn valid_id_segment(value: &str) -> bool {
         })
 }
 
+const BUILD_GRAPH_SCHEMA_V1: &str = "symtropy.asset-build-graph/1";
+const BUILD_NODE_HASH_CONTEXT: &str = "symtropy.asset.build-node.v1";
+const BUILD_PLAN_HASH_CONTEXT: &str = "symtropy.asset.build-plan.v1";
+
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum ReproducibilityClass {
+    ByteDeterministic,
+    SemanticDeterministic,
+    PerceptualDeterministic,
+    NonDeterministic,
+}
+
+/// One transformation in the asset build DAG.
+///
+/// A node only describes a transformation. It does not run the tool. All
+/// external inputs are content digests, tool versions are explicit, and
+/// dependencies refer to other node IDs in the same graph.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct BuildNode {
+    pub node_id: String,
+    pub transform: String,
+    pub profile: String,
+    pub source_inputs: BTreeMap<String, Digest>,
+    pub dependencies: BTreeSet<String>,
+    pub parameters: BTreeMap<String, String>,
+    pub tools: BTreeMap<String, String>,
+    pub reproducibility: ReproducibilityClass,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct AssetBuildGraph {
+    pub schema: String,
+    pub nodes: Vec<BuildNode>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct PlannedBuildNode {
+    pub node_id: String,
+    pub dependencies: Vec<String>,
+    pub fingerprint: Digest,
+    /// False for nondeterministic nodes and every descendant of such a node.
+    pub cacheable: bool,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct AssetBuildPlan {
+    pub schema: String,
+    /// Deterministic topological order; ties are broken by node ID.
+    pub nodes: Vec<PlannedBuildNode>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AssetBuildGraphError {
+    message: String,
+}
+
+impl AssetBuildGraphError {
+    fn new(message: impl Into<String>) -> Self {
+        Self {
+            message: message.into(),
+        }
+    }
+}
+
+impl Display for AssetBuildGraphError {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str(&self.message)
+    }
+}
+
+impl Error for AssetBuildGraphError {}
+
+#[derive(Serialize)]
+struct BuildNodeFingerprintPayload<'a> {
+    schema: &'static str,
+    node_id: &'a str,
+    transform: &'a str,
+    profile: &'a str,
+    source_inputs: &'a BTreeMap<String, Digest>,
+    dependency_fingerprints: BTreeMap<String, Digest>,
+    parameters: &'a BTreeMap<String, String>,
+    tools: &'a BTreeMap<String, String>,
+    reproducibility: ReproducibilityClass,
+}
+
+impl AssetBuildGraph {
+    /// Validate the graph and return its deterministic topological plan.
+    ///
+    /// This function performs no IO and executes no transformations. It rejects
+    /// missing dependencies, duplicate IDs, invalid digests and dependency
+    /// cycles. A nondeterministic node makes all descendants non-cacheable.
+    pub fn plan(&self) -> Result<AssetBuildPlan, AssetBuildGraphError> {
+        if self.schema != BUILD_GRAPH_SCHEMA_V1 {
+            return Err(AssetBuildGraphError::new(
+                "unsupported asset build graph schema",
+            ));
+        }
+        if self.nodes.is_empty() {
+            return Err(AssetBuildGraphError::new(
+                "asset build graph must contain at least one node",
+            ));
+        }
+
+        let mut nodes_by_id = BTreeMap::<String, &BuildNode>::new();
+        for node in &self.nodes {
+            if !valid_asset_id(&node.node_id) {
+                return Err(AssetBuildGraphError::new(format!(
+                    "invalid build node ID: {}",
+                    node.node_id
+                )));
+            }
+            if node.transform.trim().is_empty() || node.profile.trim().is_empty() {
+                return Err(AssetBuildGraphError::new(format!(
+                    "build node {} requires a transform and profile",
+                    node.node_id
+                )));
+            }
+            if node.source_inputs.is_empty() && node.dependencies.is_empty() {
+                return Err(AssetBuildGraphError::new(format!(
+                    "build node {} has no source inputs or dependencies",
+                    node.node_id
+                )));
+            }
+            if node.source_inputs.iter().any(|(name, digest)| {
+                name.trim().is_empty() || !digest.is_valid()
+            }) {
+                return Err(AssetBuildGraphError::new(format!(
+                    "build node {} has an invalid source input",
+                    node.node_id
+                )));
+            }
+            if node.tools.is_empty()
+                || node
+                    .tools
+                    .iter()
+                    .any(|(name, version)| name.trim().is_empty() || version.trim().is_empty())
+            {
+                return Err(AssetBuildGraphError::new(format!(
+                    "build node {} requires pinned tool identities",
+                    node.node_id
+                )));
+            }
+            if nodes_by_id.insert(node.node_id.clone(), node).is_some() {
+                return Err(AssetBuildGraphError::new(format!(
+                    "duplicate build node ID: {}",
+                    node.node_id
+                )));
+            }
+        }
+
+        let mut indegree = BTreeMap::<String, usize>::new();
+        let mut children = BTreeMap::<String, BTreeSet<String>>::new();
+        for node in &self.nodes {
+            indegree.insert(node.node_id.clone(), node.dependencies.len());
+            for dependency in &node.dependencies {
+                if dependency == &node.node_id {
+                    return Err(AssetBuildGraphError::new(format!(
+                        "build node {} depends on itself",
+                        node.node_id
+                    )));
+                }
+                if !nodes_by_id.contains_key(dependency) {
+                    return Err(AssetBuildGraphError::new(format!(
+                        "build node {} references missing dependency {}",
+                        node.node_id, dependency
+                    )));
+                }
+                children
+                    .entry(dependency.clone())
+                    .or_default()
+                    .insert(node.node_id.clone());
+            }
+        }
+
+        let mut ready: BTreeSet<String> = indegree
+            .iter()
+            .filter_map(|(node_id, degree)| {
+                (*degree == 0).then(|| node_id.clone())
+            })
+            .collect();
+        let mut fingerprints = BTreeMap::<String, Digest>::new();
+        let mut cacheable_by_node = BTreeMap::<String, bool>::new();
+        let mut planned = Vec::with_capacity(self.nodes.len());
+
+        while let Some(node_id) = ready.pop_first() {
+            let node = nodes_by_id.get(&node_id).copied().ok_or_else(|| {
+                AssetBuildGraphError::new(format!(
+                    "internal planner error: node {} disappeared",
+                    node_id
+                ))
+            })?;
+
+            let mut dependency_fingerprints = BTreeMap::new();
+            let mut dependencies_cacheable = true;
+            for dependency in &node.dependencies {
+                let fingerprint = fingerprints.get(dependency).cloned().ok_or_else(|| {
+                    AssetBuildGraphError::new(format!(
+                        "internal planner error: dependency {} was not planned",
+                        dependency
+                    ))
+                })?;
+                dependency_fingerprints.insert(dependency.clone(), fingerprint);
+                dependencies_cacheable &= cacheable_by_node
+                    .get(dependency)
+                    .copied()
+                    .unwrap_or(false);
+            }
+
+            let payload = BuildNodeFingerprintPayload {
+                schema: BUILD_GRAPH_SCHEMA_V1,
+                node_id: &node.node_id,
+                transform: &node.transform,
+                profile: &node.profile,
+                source_inputs: &node.source_inputs,
+                dependency_fingerprints,
+                parameters: &node.parameters,
+                tools: &node.tools,
+                reproducibility: node.reproducibility,
+            };
+            let bytes = serde_json::to_vec(&payload).map_err(|error| {
+                AssetBuildGraphError::new(format!(
+                    "build node serialization failed: {error}"
+                ))
+            })?;
+            let mut hasher = blake3::Hasher::new_derive_key(BUILD_NODE_HASH_CONTEXT);
+            hasher.update(&bytes);
+            let fingerprint = Digest(hasher.finalize().to_hex().to_string());
+            let cacheable = node.reproducibility != ReproducibilityClass::NonDeterministic
+                && dependencies_cacheable;
+
+            fingerprints.insert(node_id.clone(), fingerprint.clone());
+            cacheable_by_node.insert(node_id.clone(), cacheable);
+            planned.push(PlannedBuildNode {
+                node_id: node_id.clone(),
+                dependencies: node.dependencies.iter().cloned().collect(),
+                fingerprint,
+                cacheable,
+            });
+
+            if let Some(dependents) = children.get(&node_id) {
+                for dependent in dependents {
+                    let remaining = indegree.get_mut(dependent).ok_or_else(|| {
+                        AssetBuildGraphError::new(format!(
+                            "internal planner error: missing indegree for {}",
+                            dependent
+                        ))
+                    })?;
+                    *remaining = remaining.saturating_sub(1);
+                    if *remaining == 0 {
+                        ready.insert(dependent.clone());
+                    }
+                }
+            }
+        }
+
+        if planned.len() != self.nodes.len() {
+            return Err(AssetBuildGraphError::new(
+                "asset build graph contains a dependency cycle",
+            ));
+        }
+
+        Ok(AssetBuildPlan {
+            schema: BUILD_GRAPH_SCHEMA_V1.to_owned(),
+            nodes: planned,
+        })
+    }
+}
+
+impl AssetBuildPlan {
+    /// Fingerprint the complete ordered plan, excluding wall-clock data.
+    pub fn fingerprint(&self) -> Result<Digest, AssetBuildGraphError> {
+        let bytes = serde_json::to_vec(self).map_err(|error| {
+            AssetBuildGraphError::new(format!("build plan serialization failed: {error}"))
+        })?;
+        let mut hasher = blake3::Hasher::new_derive_key(BUILD_PLAN_HASH_CONTEXT);
+        hasher.update(&bytes);
+        Ok(Digest(hasher.finalize().to_hex().to_string()))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn build_node(
+        node_id: &str,
+        source_digest: Option<Digest>,
+        dependencies: &[&str],
+    ) -> BuildNode {
+        let mut source_inputs = BTreeMap::new();
+        if let Some(digest) = source_digest {
+            source_inputs.insert("source".to_owned(), digest);
+        }
+        let mut tools = BTreeMap::new();
+        tools.insert("symtropy-assetc".to_owned(), "0.1.0".to_owned());
+
+        BuildNode {
+            node_id: node_id.to_owned(),
+            transform: "normalize-mesh".to_owned(),
+            profile: "desktop-simulation".to_owned(),
+            source_inputs,
+            dependencies: dependencies.iter().map(|value| (*value).to_owned()).collect(),
+            parameters: BTreeMap::new(),
+            tools,
+            reproducibility: ReproducibilityClass::ByteDeterministic,
+        }
+    }
+
+    fn test_build_graph() -> AssetBuildGraph {
+        let root = build_node(
+            "seedworks.source.pump",
+            Some(source_digest(b"source mesh")),
+            &[],
+        );
+        let mut derived = build_node("seedworks.normalized.pump", None, &["seedworks.source.pump"]);
+        derived.transform = "normalize-and-triangulate".to_owned();
+
+        AssetBuildGraph {
+            schema: BUILD_GRAPH_SCHEMA_V1.to_owned(),
+            nodes: vec![derived, root],
+        }
+    }
+
+    #[test]
+    fn build_graph_plan_is_order_independent_and_topological() {
+        let graph = test_build_graph();
+        let first = graph.plan().expect("valid graph must plan");
+        let mut shuffled = graph.clone();
+        shuffled.nodes.reverse();
+        let second = shuffled.plan().expect("shuffled graph must plan");
+
+        assert_eq!(first, second);
+        assert_eq!(first.nodes[0].node_id, "seedworks.source.pump");
+        assert_eq!(first.nodes[1].node_id, "seedworks.normalized.pump");
+        assert_eq!(first.fingerprint().unwrap(), second.fingerprint().unwrap());
+    }
+
+    #[test]
+    fn build_graph_fingerprint_propagates_tool_changes() {
+        let graph = test_build_graph();
+        let before = graph.plan().unwrap();
+        let mut changed = graph;
+        changed.nodes[1]
+            .tools
+            .insert("symtropy-assetc".to_owned(), "0.1.1".to_owned());
+        let after = changed.plan().unwrap();
+
+        assert_ne!(before.nodes[0].fingerprint, after.nodes[0].fingerprint);
+        assert_ne!(before.nodes[1].fingerprint, after.nodes[1].fingerprint);
+    }
+
+    #[test]
+    fn nondeterministic_nodes_disable_descendant_caching() {
+        let mut graph = test_build_graph();
+        graph.nodes[1].reproducibility = ReproducibilityClass::NonDeterministic;
+        let plan = graph.plan().unwrap();
+
+        assert!(plan.nodes.iter().all(|node| !node.cacheable));
+    }
+
+    #[test]
+    fn build_graph_rejects_missing_dependencies_and_cycles() {
+        let mut missing = test_build_graph();
+        missing.nodes[0].dependencies.insert("missing.node".to_owned());
+        assert!(missing.plan().is_err());
+
+        let mut cycle = test_build_graph();
+        cycle.nodes[1]
+            .dependencies
+            .insert("seedworks.normalized.pump".to_owned());
+        assert!(cycle.plan().is_err());
+    }
 
     fn test_manifest() -> AssetManifest {
         let source_digest = source_digest(b"fixture source");
