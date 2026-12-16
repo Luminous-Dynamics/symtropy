@@ -264,11 +264,7 @@ impl FinalityLedger {
         &mut self,
         genesis: GenesisCheckpoint,
     ) -> Result<(), RejectReason> {
-        validate_committee(
-            genesis.committee_size,
-            genesis.fault_budget,
-            0,
-        )?;
+        validate_committee_shape(genesis.committee_size, genesis.fault_budget)?;
         if self.streams.contains_key(&genesis.stream) {
             return Err(RejectReason::InvalidHandover);
         }
@@ -503,10 +499,9 @@ fn committee_minimum(fault_budget: usize) -> usize {
     fault_budget.saturating_mul(3).saturating_add(1)
 }
 
-fn validate_committee(
+fn validate_committee_shape(
     committee_size: usize,
     fault_budget: usize,
-    signer_count: usize,
 ) -> Result<(), RejectReason> {
     let minimum = committee_minimum(fault_budget);
     if committee_size < minimum {
@@ -516,6 +511,15 @@ fn validate_committee(
             minimum_size: minimum,
         });
     }
+    Ok(())
+}
+
+fn validate_committee(
+    committee_size: usize,
+    fault_budget: usize,
+    signer_count: usize,
+) -> Result<(), RejectReason> {
+    validate_committee_shape(committee_size, fault_budget)?;
     if signer_count > committee_size {
         return Err(RejectReason::TooManySigners {
             committee_size,
@@ -665,6 +669,29 @@ mod tests {
                 successor_manifest_digest: MANIFEST_V2,
             },
         }
+    }
+
+    #[test]
+    fn genesis_validates_committee_shape_without_requiring_a_vote_certificate() {
+        let mut ledger = FinalityLedger::new();
+        assert_eq!(ledger.register_genesis(genesis()), Ok(()));
+        assert_eq!(ledger.snapshot(STREAM).expect("genesis").height, 0);
+    }
+
+    #[test]
+    fn genesis_rejects_a_committee_below_three_f_plus_one() {
+        let mut ledger = FinalityLedger::new();
+        let mut value = genesis();
+        value.committee_size = 3;
+        assert_eq!(
+            ledger.register_genesis(value),
+            Err(RejectReason::InvalidCommitteeConfiguration {
+                committee_size: 3,
+                fault_budget: 1,
+                minimum_size: 4
+            })
+        );
+        assert_eq!(ledger.snapshot(STREAM), None);
     }
 
     #[test]
