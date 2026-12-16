@@ -147,9 +147,9 @@ Do not put the entire Symtropy physics/game engine into a zkVM as the first expe
 
 #### Jolt-specific qualification
 
-Jolt is a relevant Rust zkVM candidate, but its public repository describes the current target as RV64IMAC, and labels the project alpha/not production-ready. It does not currently provide the RISC-V floating-point F/D extensions in the target implemented by that repository. Symtropy's physics stack uses floating-point state, so a physics-heavy guest could require compiler/runtime lowering for floating-point operations. That cost and semantic equivalence must be measured; do not silently quantize production state or claim the guest matches the production physics engine.
+[Jolt](https://github.com/a16z/jolt) is a relevant Rust zkVM candidate, but its public repository describes the current target as RV64IMAC and labels the project alpha/not production-ready. The maintainers' [64-bit proving update](https://a16zcrypto.com/posts/article/64-bit-proving-jolt) reports more than 500,000 cycles/second on a MacBook and over 1,500,000 cycles/second on a 32-core CPU for the published benchmark. Those are guest-cycle throughput figures, not game-action proof latency. It does not currently provide the RISC-V floating-point F/D extensions in the target implemented by that repository. Symtropy's physics stack uses floating-point state, so a physics-heavy guest could require compiler/runtime lowering for floating-point operations. That cost and semantic equivalence must be measured; do not silently quantize production state or claim the guest matches the production physics engine.
 
-A 2026 empirical study, *Proving the Wrong Program: Miscompilations as a Threat to zkVM Guarantees*, tested a corpus of 88 known Rust/LLVM miscompilations: 48 reproduced as wrong outputs on SP1 and 46 on Jolt in the study's constructed cases. The authors also found that existing guest projects were rarely affected accidentally in their evaluated corpus. The correct lesson is not that Jolt is generally broken; it is that the exact compiler, toolchain, target and generated guest binary are in the assurance chain. Pin them, reproduce builds, and add differential/compiler negative controls.
+A 2026 empirical study, [*Proving the Wrong Program: Miscompilations as a Threat to zkVM Guarantees](https://arxiv.org/abs/2611.04701), tested a corpus of 88 known Rust/LLVM miscompilations: 48 reproduced as wrong outputs on SP1 and 46 on Jolt in the study's constructed cases. The authors also found that existing guest projects were rarely affected accidentally in their evaluated corpus. The correct lesson is not that Jolt is generally broken; it is that the exact compiler, toolchain, target and generated guest binary are in the assurance chain. Pin them, reproduce builds, and add differential/compiler negative controls.
 
 ### E. TEE / SGX protected state
 
@@ -171,7 +171,7 @@ Gangi (2025) is a useful comparator: it uses Intel Client SGX to protect integri
 
 ## 5. Research baselines and exact comparison boundaries
 
-### OpenConflict (IEEE Security & Privacy 2011)
+### [OpenConflict (IEEE Security & Privacy 2011)](https://www.ieee-security.org/TC/SP2011/PAPERS/2011/paper032.pdf) · [Stanford publication abstract](https://cs.stanford.edu/people/dabo/pubs/abstracts/onlinegames.html)
 
 OpenConflict is important prior art for distributed hidden-state games. It uses an optimized oblivious set intersection / oblivious function evaluation construction to give each player only the information within its visibility set. Its evaluation analyses 1,000 high-action StarCraft II replays and reports approximately 22 ms per state synchronization on one CPU core at a typical game's peak.
 
@@ -179,17 +179,17 @@ OpenConflict is important prior art for distributed hidden-state games. It uses 
 
 **FAS comparison:** reproduce a small visibility workload, then extend it with active deviation, malformed inputs/proofs, selective abort, validator collusion and FAS quorum finality. Preserve its original number only with its original workload, hardware and semantics; do not compare it with an unrelated shooter benchmark.
 
-### ZheroTag
+### [ZheroTag](https://github.com/kilyig/ZheroTag)
 
 ZheroTag is a public proof-of-concept for a two-player hidden-information grid game. It combines Diffie–Hellman PSI-style exchange and zero-knowledge proofs to validate moves and update player views without a trusted third party.
 
 It is useful for auditing a concrete small-game MPC/ZK implementation and for reusing the same style of visibility predicate in an independently authored fixture. It is not evidence of low-latency production MMO/FPS operation, multi-validator BFT safety, or production-grade malicious security. The public repository declares GPL-3.0; do not copy or port code into Symtropy without an explicit license-compatibility decision.
 
-### Gangi (Journal of Information Processing 2025)
+### [Gangi (Journal of Information Processing 2025)](https://www.jstage.jst.go.jp/article/ipsjjip/33/0/33_901/_article/-char/en)
 
 Gangi uses Intel SGX to protect integrity-sensitive state and reduce the memory burden of putting an entire game process inside an enclave. It is an integrity/TEE baseline, not validator-confidential MPC.
 
-### Tirith (ACM CCS 2026)
+### [Tirith (ACM CCS 2026)](https://www.microsoft.com/en-us/research/publication/you-shall-not-pass-into-ring-0-a-user-privacy-friendly-anti-cheat-architecture-for-personal-computers/)
 
 Tirith explores protected-VM execution and a trusted virtualization monitor to avoid installing an untrusted kernel anti-cheat component. Its boundary is client-side isolation and endpoint protection, not hidden-state confidentiality across FAS validators. Hardware, hypervisor, monitor and platform support assumptions must be included in comparisons.
 
