@@ -47,6 +47,16 @@ impl TransitionDigest {
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct ValidatorManifestContext {
+    pub network_id: [u8; 32],
+    pub shard_id: u32,
+    pub authority_epoch: u64,
+    pub activation_height: u64,
+    pub previous_manifest_digest: [u8; 32],
+    pub trust_anchor_digest: [u8; 32],
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct ValidatorKeyEntry {
     pub validator_id: ValidatorId,
     pub key_version: KeyVersion,
@@ -75,12 +85,7 @@ pub struct ValidatorManifest {
 
 impl ValidatorManifest {
     pub fn new(
-        network_id: [u8; 32],
-        shard_id: u32,
-        authority_epoch: u64,
-        activation_height: u64,
-        previous_manifest_digest: [u8; 32],
-        trust_anchor_digest: [u8; 32],
+        context: ValidatorManifestContext,
         mut validators: Vec<ValidatorKeyEntry>,
     ) -> Result<Self, ManifestError> {
         if validators.is_empty() {
@@ -105,12 +110,12 @@ impl ValidatorManifest {
         }
 
         Ok(Self {
-            network_id,
-            shard_id,
-            authority_epoch,
-            activation_height,
-            previous_manifest_digest,
-            trust_anchor_digest,
+            network_id: context.network_id,
+            shard_id: context.shard_id,
+            authority_epoch: context.authority_epoch,
+            activation_height: context.activation_height,
+            previous_manifest_digest: context.previous_manifest_digest,
+            trust_anchor_digest: context.trust_anchor_digest,
             validators,
         })
     }
@@ -482,17 +487,20 @@ mod tests {
             .collect()
     }
 
+    fn manifest_context() -> ValidatorManifestContext {
+        ValidatorManifestContext {
+            network_id: NETWORK,
+            shard_id: 7,
+            authority_epoch: 11,
+            activation_height: 1,
+            previous_manifest_digest: PREVIOUS_MANIFEST,
+            trust_anchor_digest: TRUST_ANCHOR,
+        }
+    }
+
     fn fixture() -> (Vec<SigningKey>, ValidatorManifest, TransitionEnvelopeV1) {
         let keys = signing_keys();
-        let manifest = ValidatorManifest::new(
-            NETWORK,
-            7,
-            11,
-            1,
-            PREVIOUS_MANIFEST,
-            TRUST_ANCHOR,
-            entries(&keys),
-        )
+        let manifest = ValidatorManifest::new(manifest_context(), entries(&keys))
         .expect("fixture manifest is valid");
         let envelope = TransitionEnvelopeV1 {
             network_id: NETWORK,
@@ -576,25 +584,9 @@ mod tests {
     fn manifest_is_canonical_and_digest_is_independent_of_input_order() {
         let keys = signing_keys();
         let entries = entries(&keys);
-        let forward = ValidatorManifest::new(
-            NETWORK,
-            7,
-            11,
-            1,
-            PREVIOUS_MANIFEST,
-            TRUST_ANCHOR,
-            entries.clone(),
-        )
+        let forward = ValidatorManifest::new(manifest_context(), entries.clone())
         .expect("forward manifest");
-        let reverse = ValidatorManifest::new(
-            NETWORK,
-            7,
-            11,
-            1,
-            PREVIOUS_MANIFEST,
-            TRUST_ANCHOR,
-            entries.into_iter().rev().collect(),
-        )
+        let reverse = ValidatorManifest::new(manifest_context(), entries.into_iter().rev().collect())
         .expect("reverse manifest");
 
         assert_eq!(forward.encode_canonical(), reverse.encode_canonical());
@@ -762,15 +754,7 @@ mod tests {
         let mut values = entries(&keys);
         values[1].validator_id = values[0].validator_id;
         assert_eq!(
-            ValidatorManifest::new(
-                NETWORK,
-                7,
-                11,
-                1,
-                PREVIOUS_MANIFEST,
-                TRUST_ANCHOR,
-                values
-            ),
+            ValidatorManifest::new(manifest_context(), values),
             Err(ManifestError::DuplicateValidatorId(ValidatorId(1)))
         );
     }
@@ -781,15 +765,7 @@ mod tests {
         let mut values = entries(&keys);
         values[1].public_key = values[0].public_key;
         assert_eq!(
-            ValidatorManifest::new(
-                NETWORK,
-                7,
-                11,
-                1,
-                PREVIOUS_MANIFEST,
-                TRUST_ANCHOR,
-                values
-            ),
+            ValidatorManifest::new(manifest_context(), values),
             Err(ManifestError::DuplicatePublicKey)
         );
     }
@@ -803,15 +779,7 @@ mod tests {
         values[0].public_key = weak_identity;
 
         assert_eq!(
-            ValidatorManifest::new(
-                NETWORK,
-                7,
-                11,
-                1,
-                PREVIOUS_MANIFEST,
-                TRUST_ANCHOR,
-                values
-            ),
+            ValidatorManifest::new(manifest_context(), values),
             Err(ManifestError::WeakPublicKey(ValidatorId(1)))
         );
     }
@@ -823,15 +791,7 @@ mod tests {
         values[0].public_key = [0xff; 32];
 
         assert_eq!(
-            ValidatorManifest::new(
-                NETWORK,
-                7,
-                11,
-                1,
-                PREVIOUS_MANIFEST,
-                TRUST_ANCHOR,
-                values
-            ),
+            ValidatorManifest::new(manifest_context(), values),
             Err(ManifestError::InvalidPublicKey(ValidatorId(1)))
         );
     }
@@ -851,15 +811,7 @@ mod tests {
     #[test]
     fn committee_below_three_f_plus_one_is_rejected() {
         let keys = signing_keys();
-        let manifest = ValidatorManifest::new(
-            NETWORK,
-            7,
-            11,
-            1,
-            PREVIOUS_MANIFEST,
-            TRUST_ANCHOR,
-            entries(&keys[..2]),
-        )
+        let manifest = ValidatorManifest::new(manifest_context(), entries(&keys[..2]))
         .expect("two-member manifest");
         let (_, _, mut envelope) = fixture();
         envelope.validator_set_digest = manifest.digest();
@@ -907,15 +859,7 @@ mod tests {
     #[test]
     fn empty_manifest_is_rejected() {
         assert_eq!(
-            ValidatorManifest::new(
-                NETWORK,
-                7,
-                11,
-                1,
-                PREVIOUS_MANIFEST,
-                TRUST_ANCHOR,
-                Vec::new()
-            ),
+            ValidatorManifest::new(manifest_context(), Vec::new()),
             Err(ManifestError::EmptyMembership)
         );
     }
