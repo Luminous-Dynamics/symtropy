@@ -114,6 +114,7 @@ jobs:
           research/sfpa-decentralized-assurance-v0/query-leakage-model
           research/sfpa-decentralized-assurance-v0/behaviour-evidence-model
           research/sfpa-decentralized-assurance-v0/crypto-profile
+          research/sfpa-decentralized-assurance-v0/independent-verifier
         )
 
         format_failed=0
@@ -158,6 +159,20 @@ jobs:
         cargo install cargo-audit --version 0.23.0 --locked
         cargo audit --file "${crypto_dir}/Cargo.lock"
 
+        independent_dir="research/sfpa-decentralized-assurance-v0/independent-verifier"
+        independent_manifest="${independent_dir}/Cargo.toml"
+        cargo generate-lockfile --manifest-path "$independent_manifest"
+        cargo fetch --locked --manifest-path "$independent_manifest"
+
+        ring_versions="$(cargo tree --locked --manifest-path "$independent_manifest" --prefix none | awk '$1 == "ring" { print $2 }' | sort -u)"
+        if [[ "$ring_versions" != "v0.17.14" ]]; then
+          echo "Expected ring v0.17.14, resolved: $ring_versions"
+          exit 1
+        fi
+        cargo tree --locked --manifest-path "$independent_manifest" -i ring
+        cargo tree --locked --manifest-path "$independent_manifest" -d
+        cargo audit --file "${independent_dir}/Cargo.lock"
+
         for crate in "${crates[@]}"; do
           echo "::group::clippy and tests ${crate}"
           cargo clippy --offline --manifest-path "${crate}/Cargo.toml" --all-targets -- -D warnings
@@ -170,5 +185,13 @@ jobs:
       with:
         name: fas-crypto-profile-cargo-lock
         path: research/sfpa-decentralized-assurance-v0/crypto-profile/Cargo.lock
+        if-no-files-found: error
+        retention-days: 14
+    - name: Publish generated independent-verifier lockfile for review
+      if: always() && hashFiles('research/sfpa-decentralized-assurance-v0/independent-verifier/Cargo.lock') != ''
+      uses: actions/upload-artifact@v4
+      with:
+        name: fas-independent-verifier-cargo-lock
+        path: research/sfpa-decentralized-assurance-v0/independent-verifier/Cargo.lock
         if-no-files-found: error
         retention-days: 14
