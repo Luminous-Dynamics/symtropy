@@ -49,13 +49,22 @@ runtime assurance/safety-control design remain necessary.
 ## Current source and validation status
 
 The core module currently contains 26 Rust test functions and is checked against 45 frozen negative-control scenarios. Exact-head targeted workflow 49704877513 completed successfully on
-commit `0fccd683a602b9cf5cb9a4f4e895fa7b2c316282` with pinned Rust 1.96.0:
+qualified source commit `0fccd683a602b9cf5cb9a4f4e895fa7b2c316282` with pinned
+Rust 1.96.0:
 - `cargo fmt -- --check`: passed
 - strict `cargo clippy --all-targets -- -D warnings`: passed
 - `cargo test`: 26 passed, 0 failed
 
 This qualifies the standalone no-dependency harness and the shared admission
-module imported from the permissively licensed core. It does not qualify the
-whole Symtropy workspace on every platform, the Bevy/production adapter, the
-cryptographic verifier adapter, persistent multi-process replay, hardware, or
-physical safety certification.
+module imported by the permissively licensed core. Later branch commits added
+research documentation; the qualified Rust source file remains unchanged.
+The broader PR matrix is distinct: macOS and Windows completed successfully,
+while Ubuntu was cancelled when a newer documentation head superseded the run.
+This does not qualify the entire Symtropy workspace across all platforms, the
+Bevy/production adapter, the cryptographic verifier adapter, persistent
+multi-process replay, hardware, or physical safety certification.
+
+Research has since expanded to
+`docs/research/PROTECTIVE_ROBOTICS_BENCHMARK_PROTOCOL_V0_3.md`, which adds
+evidence-aware, consentful human supervision and information acquisition while
+preserving CommHG and degraded-communication MRTA as external baselines.
