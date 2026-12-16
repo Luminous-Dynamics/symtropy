@@ -564,7 +564,7 @@ fn summarize(kind: ConditionKind, seeds: u64, steps: usize) -> Metrics {
 
 fn main() {
     println!(
-        "condition,seeds,steps,accuracy_a,accuracy_b,accuracy_c,mean_accuracy,agreement_ab,agreement_ac,agreement_bc,residual_corr_ab,residual_corr_ac,residual_corr_bc,oracle_effective_n,lineage_ab,lineage_ac,lineage_bc,declared_source_groups,mean_accuracy_seed_sd,mean_accuracy_ci95_low,mean_accuracy_ci95_high,agreement_ab_seed_sd,agreement_ab_ci95_low,agreement_ab_ci95_high,residual_corr_ab_seed_sd,residual_corr_ab_ci95_low,residual_corr_ab_ci95_high"
+        "condition,seeds,steps,accuracy_a,accuracy_b,accuracy_c,mean_accuracy,agreement_ab,agreement_ac,agreement_bc,residual_corr_ab,residual_corr_ac,residual_corr_bc,oracle_effective_n,lineage_ab,lineage_ac,lineage_bc,declared_source_groups,mean_accuracy_seed_sd,mean_accuracy_ci95_low,mean_accuracy_ci95_high,agreement_ab_seed_sd,agreement_ab_ci95_low,agreement_ab_ci95_high,residual_corr_ab_seed_sd,residual_corr_ab_ci95_low,residual_corr_ab_ci95_high,naive_independence_brier,oracle_true_lineage_brier,naive_independence_log_loss,oracle_true_lineage_log_loss,unknown_lineage_posterior_interval_mean_width,naive_brier_seed_sd,naive_brier_ci95_low,naive_brier_ci95_high,oracle_brier_seed_sd,oracle_brier_ci95_low,oracle_brier_ci95_high"
     );
 
     for kind in [
@@ -575,47 +575,109 @@ fn main() {
         let rows: Vec<Metrics> = (0..DEFAULT_SEEDS)
             .map(|seed| run_seed(kind, seed, DEFAULT_STEPS))
             .collect();
+        let inference_rows: Vec<InferenceMetrics> = (0..DEFAULT_SEEDS)
+            .map(|seed| run_inference_seed(kind, seed, DEFAULT_STEPS))
+            .collect();
+
         let result = summarize_rows(&rows);
+        let inference = summarize_inference(&inference_rows);
+
         let accuracy_estimate = format_estimate(estimate(&rows, |row| row.mean_accuracy));
         let agreement_estimate = format_estimate(estimate(&rows, |row| row.agreement_ab));
         let residual_estimate =
             format_estimate(estimate_optional(&rows, |row| row.residual_corr_ab));
-        println!(
-            "{},{},{},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
-            kind.name(),
-            DEFAULT_SEEDS,
-            DEFAULT_STEPS,
-            result.accuracy_a,
-            result.accuracy_b,
-            result.accuracy_c,
-            result.mean_accuracy,
-            result.agreement_ab,
-            result.agreement_ac,
-            result.agreement_bc,
+        let naive_brier_estimate = format_estimate(estimate_values(
+            &inference_rows.iter().map(|row| row.naive_independence_brier).collect::<Vec<_>>(),
+        ));
+        let oracle_brier_estimate = format_estimate(estimate_values(
+            &inference_rows.iter().map(|row| row.true_lineage_brier_eval_oracle).collect::<Vec<_>>(),
+        ));
+
+        let fields = vec![
+            kind.name().to_owned(),
+            DEFAULT_SEEDS.to_string(),
+            DEFAULT_STEPS.to_string(),
+            format!("{:.6}", result.accuracy_a),
+            format!("{:.6}", result.accuracy_b),
+            format!("{:.6}", result.accuracy_c),
+            format!("{:.6}", result.mean_accuracy),
+            format!("{:.6}", result.agreement_ab),
+            format!("{:.6}", result.agreement_ac),
+            format!("{:.6}", result.agreement_bc),
             format_optional(result.residual_corr_ab),
             format_optional(result.residual_corr_ac),
             format_optional(result.residual_corr_bc),
             format_optional(result.oracle_effective_n),
-            pairwise_source_relation(kind, 0, 1).as_str(),
-            pairwise_source_relation(kind, 0, 2).as_str(),
-            pairwise_source_relation(kind, 1, 2).as_str(),
-            kind.declared_group_count(),
-            accuracy_estimate[0],
-            accuracy_estimate[1],
-            accuracy_estimate[2],
-            agreement_estimate[0],
-            agreement_estimate[1],
-            agreement_estimate[2],
-            residual_estimate[0],
-            residual_estimate[1],
-            residual_estimate[2],
-        );
+            pairwise_source_relation(kind, 0, 1).as_str().to_owned(),
+            pairwise_source_relation(kind, 0, 2).as_str().to_owned(),
+            pairwise_source_relation(kind, 1, 2).as_str().to_owned(),
+            kind.declared_group_count().to_owned(),
+            accuracy_estimate[0].clone(),
+            accuracy_estimate[1].clone(),
+            accuracy_estimate[2].clone(),
+            agreement_estimate[0].clone(),
+            agreement_estimate[1].clone(),
+            agreement_estimate[2].clone(),
+            residual_estimate[0].clone(),
+            residual_estimate[1].clone(),
+            residual_estimate[2].clone(),
+            format!("{:.6}", inference.naive_independence_brier),
+            format!("{:.6}", inference.true_lineage_brier_eval_oracle),
+            format!("{:.6}", inference.naive_independence_log_loss),
+            format!("{:.6}", inference.true_lineage_log_loss_eval_oracle),
+            format!("{:.6}", inference.unknown_partition_mean_width),
+            naive_brier_estimate[0].clone(),
+            naive_brier_estimate[1].clone(),
+            naive_brier_estimate[2].clone(),
+            oracle_brier_estimate[0].clone(),
+            oracle_brier_estimate[1].clone(),
+            oracle_brier_estimate[2].clone(),
+        ];
+        println!("{}", fields.join(","));
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn independent_naive_bayes_and_true_lineage_baselines_match() {
+        let rows: Vec<InferenceMetrics> = (0..DEFAULT_SEEDS)
+            .map(|seed| run_inference_seed(ConditionKind::Independent, seed, DEFAULT_STEPS))
+            .collect();
+        let summary = summarize_inference(&rows);
+        assert!(
+            (summary.naive_independence_brier - summary.true_lineage_brier_eval_oracle).abs()
+                < 1e-12,
+            "{summary:?}"
+        );
+        assert!(
+            (summary.naive_independence_log_loss - summary.true_lineage_log_loss_eval_oracle)
+                .abs()
+                < 1e-12,
+            "{summary:?}"
+        );
+    }
+
+    #[test]
+    fn naive_independence_is_overconfident_under_shared_sensor_errors() {
+        let rows: Vec<InferenceMetrics> = (0..DEFAULT_SEEDS)
+            .map(|seed| run_inference_seed(ConditionKind::CommonModeDeclared, seed, DEFAULT_STEPS))
+            .collect();
+        let summary = summarize_inference(&rows);
+        assert!(
+            summary.naive_independence_brier
+                > summary.true_lineage_brier_eval_oracle + 0.01,
+            "{summary:?}"
+        );
+        assert!(
+            summary.naive_independence_log_loss
+                > summary.true_lineage_log_loss_eval_oracle + 0.02,
+            "{summary:?}"
+        );
+        assert!(summary.unknown_partition_mean_width > 0.10, "{summary:?}");
+    }
 
     #[test]
     fn declared_lineage_distinguishes_shared_and_distinct_sources() {
