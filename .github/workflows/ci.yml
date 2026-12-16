@@ -86,3 +86,35 @@ jobs:
 
     - name: Verify Workspace Build
       run: cargo check --workspace --all-targets
+
+  sfpa-research-models:
+    name: SFPA Standalone Research Models
+    runs-on: ubuntu-latest
+    if: ${{ !startsWith(github.head_ref, 'ci/living-world-') }}
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Rust
+      uses: dtolnay/rust-toolchain@stable
+      with:
+        toolchain: 1.96.0
+        components: clippy, rustfmt
+
+    - name: Check and test isolated SFPA models
+      shell: bash
+      run: |
+        set -euo pipefail
+        crates=(
+          research/sfpa-decentralized-assurance-v0/committee-model
+          research/sfpa-decentralized-assurance-v0/visibility-model
+          research/sfpa-decentralized-assurance-v0/control-domain-model
+          research/sfpa-decentralized-assurance-v0/confidentiality-model
+        )
+
+        for crate in "${crates[@]}"; do
+          echo "::group::${crate}"
+          cargo fmt --manifest-path "${crate}/Cargo.toml" -- --check
+          cargo clippy --offline --manifest-path "${crate}/Cargo.toml" --all-targets -- -D warnings
+          cargo test --offline --manifest-path "${crate}/Cargo.toml"
+          echo "::endgroup::"
+        done
