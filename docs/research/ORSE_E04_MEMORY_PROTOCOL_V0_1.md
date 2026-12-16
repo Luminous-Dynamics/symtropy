@@ -46,6 +46,7 @@ The train task mixture and test task mixture differ. The selector receives memor
 - No persistent memory.
 - Full-memory storage upper-bound reference.
 - Symthaea `Episode::survival_value` ranking under a byte-matched top-k policy.
+- Retrieval-frequency/replay-count only.
 - Recency-only.
 - Random byte-matched.
 - Greedy predictive selection from training traces.
