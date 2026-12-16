@@ -17,6 +17,37 @@ Required checks:
 
 Benchmark encode/decode, canonical re-encode, digest, per-signature and q-of-n verification cost, certificate bytes, manifest lookup and missing-dependency recovery. Keep Holochain EntryHash, FAS state root, certificate digest and validator-set digest as distinct types.
 
+## 2. Anti-cheat paradigm and industry comparison
+
+See [ANTI_CHEAT_PARADIGMS.md](ANTI_CHEAT_PARADIGMS.md) for the full
+prevention-first research synthesis and cited industry/research comparisons.
+
+The design shift is from reactive endpoint inspection to a layered assurance
+system:
+- **Prevent:** never disclose hidden state a client does not need; bind every
+  competitive mutation to an authorized, reproducible transition.
+- **Constrain:** no single peer/operator can finalize; require independent
+  verification and quorum evidence.
+- **Limit composition:** account for cumulative information revealed by
+  individually valid queries over a match and across authority handovers.
+- **Measure control:** model real operator/build/key-custody dependencies,
+  not just validator key counts.
+- **Calibrate residual signals:** report precision at real base rates, subgroup
+  false-positive rates, calibration drift and abstention; behavioural scores
+  cannot issue automatic irreversible sanctions.
+- **Separate clocks:** local presentation prediction remains speculative;
+  ranked damage, captures, rewards and other consequential actions receive
+  the appropriate checkpoint finality.
+
+The benchmark compares centralized authoritative servers, decentralized
+authority, peer hidden-information protocols, MPC/ZK, protected-VM endpoint
+defenses and BFT families only on matched workloads and threat models. It
+measures hidden-state exposure, cumulative posterior information, invalid
+transition acceptance, conflicting certificates, control-domain cut sets,
+false-positive confidence bounds, checkpoint p50/p95/p99 latency, recovery
+and cost. A faster system that leaks state or violates safety is not a better
+anti-cheat.
+
 ## 3. Comparison baselines
 
 Every evaluation should include, where technically and ethically feasible:
@@ -30,7 +61,7 @@ Every evaluation should include, where technically and ethically feasible:
 
 Do not compare unlike workloads or present an aggregate score that hides safety failures.
 
-## 3. Security gates (non-compensatory)
+## 4. Security gates (non-compensatory)
 
 | ID | Benchmark | Proposed acceptance target |
 |---|---|---|
@@ -47,7 +78,7 @@ Do not compare unlike workloads or present an aggregate score that hides safety 
 
 These targets apply to the specified test space, not to all possible attacks in the real world.
 
-## 4. Distributed-systems benchmarks
+## 5. Distributed-systems benchmarks
 
 Committee assignment must be tested against adversarial population share and correlated ownership, not only uniform random selection. For each committee size, estimate the probability that a randomly selected committee contains more than its tolerated f Byzantine members using the actual candidate pool and sampling policy. Repeat under Sybil identities, operator-level aggregation, geographic/cloud-provider concentration, stake/eligibility weights, and seed manipulation. Randomness without identity and operator diversity is not a Sybil defense.
 
@@ -72,7 +103,7 @@ Measure:
 - committee concentration and capture probability;
 - data loss and replay-recovery cost.
 
-## 5. Gameplay and physics invariants
+## 6. Gameplay and physics invariants
 
 Create a game-independent conformance suite and then game-specific profiles.
 
@@ -88,7 +119,7 @@ Test invalid transitions involving:
 
 The client may predict these states, but only valid certified transitions affect competitive state.
 
-## 6. Information-flow and causal evidence
+## 7. Information-flow and causal evidence
 
 Build positive and negative fixtures for:
 - visible versus occluded entities;
@@ -101,7 +132,7 @@ Build positive and negative fixtures for:
 
 Target: zero unauthorized game-state fields in protocol-visible data fixtures. Report timing and traffic side channels separately. A player may obtain information outside the protocol; absence of disclosure evidence is not proof that the player lacked knowledge.
 
-## 7. Behavioural detection evaluation
+## 8. Behavioural detection evaluation
 
 Evaluate independently by attack family rather than one pooled accuracy number:
 - aim assistance;
@@ -126,7 +157,7 @@ A long-term research target is an upper 95% confidence bound of less than 1 fals
 
 A held-out attack-family recall target of at least 95% may be explored after the baseline and data validity are established. Never trade severe false positives for recall.
 
-## 8. Performance targets
+## 9. Performance targets
 
 Do not set one global latency target for all game types. Measure local committee RTT and game tick budget.
 
@@ -149,7 +180,7 @@ Provisional research goals (to be calibrated with real engine/game workloads):
 
 These are stretch goals and do not imply that each frame of a high-speed shooter can receive globally distributed finality within 150 ms.
 
-## 9. Confidential transition verification
+## 10. Confidential transition verification
 
 Use [CONFIDENTIAL_TRANSITION_ASSURANCE.md](CONFIDENTIAL_TRANSITION_ASSURANCE.md) and [FAS-CONF-01 / issue #8079](https://github.com/Luminous-Dynamics/symtropy/issues/8079). This profile is distinct from FAS-005 recipient projection: the goal is to reduce which validators learn plaintext hidden state.
 
@@ -191,7 +222,7 @@ Measure:
 
 Hardware attestation is a trust signal with a bounded scope, not proof that gameplay is honest. Missing attestation must not automatically imply cheating.
 
-## 11. Evidence quality and adjudication
+## 12. Evidence quality and adjudication
 
 Require:
 - source, gateway and trust-root provenance;
@@ -205,7 +236,7 @@ Require:
 
 Track erroneous sanctions as a first-class failure. Measure appeal overturn rate, time to resolution, evidence completeness and reproducibility.
 
-## 12. Release gates
+## 13. Release gates
 
 - **R0 — Specification:** threat model and protocol invariants reviewed.
 - **R1 — Model:** bounded model checking / property tests for quorum safety, handover, epochs and partitions.
@@ -218,36 +249,46 @@ Track erroneous sanctions as a first-class failure. Measure appeal overturn rate
 No skipped, queued or unrun check counts as pass. A CI green check alone is not security qualification.
 
 
-## 13. Holochain integration profile
+## 14. Holochain integration profile
 
 Use the dedicated [HOLOCHAIN_FIT.md](HOLOCHAIN_FIT.md) plan. The DHT profile is asynchronous evidence replication, not game-tick finality. Test real multi-agent validation, certificate authenticity, stale epoch rejection, convergence after partition, data availability, zome validation cost, privacy and appeal provenance. A mock DHT or compiled zome does not qualify as multi-agent evidence.
 
 
-## 14. Executable model status
+## 15. Executable model status
 
-Six standalone research harnesses have been authored under this programme:
-[`committee-model/`](committee-model/) for FAS-003 committee safety,
-[`visibility-model/`](visibility-model/) for FAS-005 recipient projections,
-[`control-domain-model/`](control-domain-model/) for FAS-DEC-01 control-domain
-cut sets, [`confidentiality-model/`](confidentiality-model/) for FAS-CONF-01
-plaintext/share/proof/TEE exposure and control-domain reconstruction,
-[`certificate-envelope-model/`](certificate-envelope-model/) for FAS-002
-restricted deterministic-CBOR transition encoding, and [`transition-model/`](transition-model/)
-for the integer-only hidden-state scan/reveal relation and exact recipient
-projection oracle. All six are dependency-free, independently isolated Cargo
-workspaces with source and unit tests.
+Nine standalone research harnesses are now present:
+[`committee-model/`](committee-model/),
+[`visibility-model/`](visibility-model/),
+[`control-domain-model/`](control-domain-model/),
+[`confidentiality-model/`](confidentiality-model/),
+[`certificate-envelope-model/`](certificate-envelope-model/),
+[`transition-model/`](transition-model/),
+[`query-leakage-model/`](query-leakage-model/),
+[`behaviour-evidence-model/`](behaviour-evidence-model/) and
+[`crypto-profile/`](crypto-profile/). The first eight are dependency-free,
+isolated Cargo workspaces. The ninth is also isolated from the production
+workspace but uses pinned RustCrypto dependencies and a local dependency on
+the certificate-envelope model.
 
-Dedicated GitHub Actions run [#49755508522](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49755508522)
-completed successfully for the five isolated crates present at that commit:
-formatting, strict Clippy and offline unit tests passed (**69/69 unit tests**).
-The sixth `transition-model/` crate was added afterward and now contains 22
-authored tests not yet verified by the five-crate CI result. Total authored
-coverage is 91 tests, with 69 CI-verified and 22 awaiting a run on the current head. These are bounded
-model tests only; they do not qualify cryptographic security, multi-process
-networking, production BFT or live-network behavior. Repeat checks on subsequent
-source changes; one green result does not automatically qualify later edits.
+The first seven crates passed formatting, strict Clippy and **108/108 tests**
+in [CI run #49761656005](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49761656005).
+Run [#49764711353](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49764711353)
+then stopped at rustfmt in the behavioural-evidence crate; its exact diffs
+have since been applied, but those 15 tests have not yet been qualified.
+The cryptographic profile has 23 authored tests. Its new CI lane generates a
+temporary Cargo.lock, asserts exact resolved versions, audits the dependency
+tree with cargo-audit, runs strict Clippy/tests and uploads the lockfile
+artifact for review. It has not yet passed.
 
-## 15. Economic efficiency and decentralization cost
+Total authored suite: **146 tests** (108 CI-verified; 38 pending exact-head
+CI). Queued, skipped, cancelled or unrun tests do not count as passes. A green
+run for an earlier commit does not validate subsequent source changes. These
+are bounded models only: no production BFT, key custody, manifest trust-chain
+authority, full COSE_Sign parser, MPC/ZK/TEE confidentiality, or live
+multi-process transport is established.
+
+
+## 16. Economic efficiency and decentralization cost
 
 Compare the same workload against the single-operator and client-distributed baselines. Security that is technically sound but economically impossible to operate is not a deployable result.
 
@@ -265,7 +306,7 @@ Report the Pareto frontier across safety, latency, availability, privacy, and co
 
 Do not set a universal dollar target before a reproducible workload and real infrastructure prices exist. The first objective is transparent, reproducible cost per player-hour with a matched conventional baseline. Later targets should be grounded in actual deployment evidence.
 
-## 15. Control-domain resilience
+## 17. Control-domain resilience
 
 Use [DECENTRALIZATION_ASSURANCE.md](DECENTRALIZATION_ASSURANCE.md) as part of the benchmark suite. In addition to raw validator count, report:
 - effective independent control-domain count;
