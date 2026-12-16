@@ -1,13 +1,14 @@
 import bevy_pbr::render::pbr_fragment::pbr_input_from_standard_material;
 import bevy_pbr::render::pbr_functions::alpha_discard;
+import bevy_pbr::render::mesh_view_bindings::view;
 @if(PREPASS_PIPELINE)
 import bevy_pbr::prepass::io::{VertexOutput, FragmentOutput};
+@if(PREPASS_PIPELINE)
 import bevy_pbr::deferred::functions::deferred_output;
-@else
+@if(!PREPASS_PIPELINE)
 import bevy_pbr::render::forward_io::{VertexOutput, FragmentOutput};
+@if(!PREPASS_PIPELINE)
 import bevy_pbr::render::pbr_functions::{apply_pbr_lighting, main_pass_post_lighting_processing};
-import bevy_pbr::render::mesh_view_bindings::view;
-@endif
 
 struct HolographicSettings {
     fresnel_color: vec4<f32>,
@@ -68,11 +69,11 @@ fn fragment(
 
     @if(PREPASS_PIPELINE)
     let out = deferred_output(in, pbr_input);
-    @else
-    var out: FragmentOutput;
-    out.color = apply_pbr_lighting(pbr_input);
-    out.color = main_pass_post_lighting_processing(pbr_input, out.color);
-    @endif
+    @if(!PREPASS_PIPELINE) {
+        var out: FragmentOutput;
+        out.color = apply_pbr_lighting(pbr_input);
+        out.color = main_pass_post_lighting_processing(pbr_input, out.color);
+    }
 
     return out;
 }
