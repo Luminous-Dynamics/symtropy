@@ -271,7 +271,7 @@ The environment dynamics must be defined independently of Phi, IIT, or conscious
 
 ### Mycelix
 
-Owns evidence relationships and coordination: observer identity/authority references, source lineage, observation provenance, claims, model versions, verification records, disagreements, abstentions, retractions, and supersession.
+Owns evidence relationships and coordination: observer identity/authority references, a typed dependency graph over instruments, calibration, operators, datasets, preprocessing, model/training lineage, and derived records; observation provenance; claims; model versions; verification; disagreement; abstention; retraction; and supersession. Missing or unverifiable lineage remains unknown. Distinct identities or signatures do not prove independence, and evidence must not be multiplied as conditionally independent without a scoped justification.
 
 Mycelix must not convert signatures, reputation, voting, or consensus into truth.
 
@@ -582,3 +582,22 @@ ORSE must demonstrate incremental scientific value relative to existing evaluati
 - Require ORSE to show a measurable incremental advantage on its added dimensions; do not claim general superiority from reusing another benchmark's tasks.
 
 No physical or live-lab experiment is implied by this protocol section.
+
+
+## 20. Typed evidence dependencies and conservative aggregation
+
+Mycelix should represent evidence lineage as a typed dependency graph, not a flat list of source IDs. Nodes may include observers, instruments, calibration artifacts, collection sessions, operators, upstream datasets, preprocessing pipelines, software builds, model checkpoints, training corpora, transformations, derived observations, evidence objects, and claims.
+
+Typed edges may include `measured_by`, `calibrated_with`, `collected_by`, `derived_from`, `copied_from`, `transformed_by`, `trained_on`, `shares_upstream_source`, and `replayed_from`. Every edge needs an issuer, provenance, validity scope, verification state, and uncertainty.
+
+The protocol distinguishes three layers:
+
+1. **Declared lineage:** what a source or observer claims about dependencies.
+2. **Authenticated provenance:** who made the assertion and whether the record has been altered.
+3. **Empirical dependence:** statistical or causal dependence observed in measurements.
+
+None substitutes for the others. A signature authenticates an assertion, not its empirical truth. Low residual correlation does not prove independence. Distinct observer IDs do not prove independent measurement.
+
+Evidence aggregation must preserve a tri-state outcome: dependent, independently supported under stated/verified assumptions, or unknown. Missing lineage is unknown, not independent. Avoid multiplying likelihood ratios or combining evidence as conditionally independent unless the assumption is explicit, justified, and scoped; otherwise report conservative bounds or abstain.
+
+Related Mycelix implementation: [#6917 — Typed evidence-dependency graph and conservative aggregation semantics](https://github.com/Luminous-Dynamics/mycelix/issues/6917).
