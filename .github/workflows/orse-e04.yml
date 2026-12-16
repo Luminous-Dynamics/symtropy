@@ -7,6 +7,7 @@ on:
       - ".github/workflows/orse-e04.yml"
       - "crates/tools/orse-e04/**"
       - "docs/research/ORSE_E04_MEMORY_FIXTURE_V0_1.json"
+      - "docs/research/ORSE_E04_MEMORY_PROTOCOL_V0_1.md"
   push:
     branches: ["main"]
     paths:
@@ -55,6 +56,8 @@ jobs:
             sha256sum crates/tools/orse-e04/README.md
             sha256sum crates/tools/orse-e04/src/main.rs
             sha256sum docs/research/ORSE_E04_MEMORY_FIXTURE_V0_1.json
+            sha256sum docs/research/ORSE_E04_MEMORY_PROTOCOL_V0_1.md
+            sha256sum .github/workflows/orse-e04.yml
           } | tee target/orse-e04-receipt/source-manifest.txt
 
       - name: Check formatting
