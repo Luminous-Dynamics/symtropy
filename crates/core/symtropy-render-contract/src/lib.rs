@@ -444,6 +444,7 @@ impl RenderProfile {
             schema: RENDER_PLAN_SCHEMA_V1.to_owned(),
             profile_id: self.profile_id.clone(),
             profile_kind: self.kind,
+            allow_degraded: self.allow_degraded,
             target: self.target,
             backend_target: backend.target,
             backend: backend.identity.clone(),
@@ -590,6 +591,7 @@ pub struct RenderPlan {
     pub schema: String,
     pub profile_id: String,
     pub profile_kind: RenderProfileKind,
+    pub allow_degraded: bool,
     pub target: TargetPlatform,
     pub backend_target: TargetPlatform,
     pub backend: BackendIdentity,
@@ -613,6 +615,37 @@ impl RenderPlan {
         }
         self.backend.validate()?;
         self.quality_target.validate()?;
+        let mut seen_features = BTreeSet::new();
+        let mut missing_required = false;
+        let mut missing_optional = false;
+        for decision in &self.feature_decisions {
+            if !seen_features.insert(decision.feature) {
+                return Err(RenderContractError::new(
+                    "render plan contains duplicate feature decisions",
+                ));
+            }
+            if decision.state == FeatureDecisionState::Unavailable {
+                match decision.importance {
+                    FeatureImportance::Required => missing_required = true,
+                    FeatureImportance::Optional => missing_optional = true,
+                }
+            }
+        }
+        if missing_required && self.status != RenderPlanStatus::Blocked {
+            return Err(RenderContractError::new(
+                "missing required render features must block the plan",
+            ));
+        }
+        if missing_optional && !self.allow_degraded && self.status != RenderPlanStatus::Blocked {
+            return Err(RenderContractError::new(
+                "missing optional features must block when degradation is forbidden",
+            ));
+        }
+        if missing_optional && self.allow_degraded && self.status == RenderPlanStatus::Ready {
+            return Err(RenderContractError::new(
+                "a plan with unavailable optional features cannot be ready",
+            ));
+        }
         if self.target != self.backend_target && self.status != RenderPlanStatus::Blocked {
             return Err(RenderContractError::new(
                 "a target-mismatched render plan must be blocked",
@@ -796,6 +829,24 @@ mod tests {
             plan.usable_gpu_memory_bytes,
             Some(6_871_947_673)
         );
+    }
+
+    #[test]
+    fn render_plan_validation_rejects_ready_status_with_missing_features() {
+        let profile = RenderProfile::desktop_balanced();
+        let mut plan = profile
+            .plan(&backend_for(
+                TargetPlatform::Desktop,
+                [
+                    RenderFeature::RasterPbr,
+                    RenderFeature::ScreenSpaceTransmission,
+                    RenderFeature::GpuTimestampQueries,
+                    RenderFeature::ComputeShaders,
+                ],
+            ))
+            .unwrap();
+        plan.feature_decisions[0].state = FeatureDecisionState::Unavailable;
+        assert!(plan.validate().is_err());
     }
 
     #[test]
