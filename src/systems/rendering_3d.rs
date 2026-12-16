@@ -415,8 +415,8 @@ pub fn setup_world_3d(
         ViewModeHud,
     ));
 
-    // No AmbientLight entity here: in Bevy 0.18 it participates in the
-    // camera/view component requirements and creates a raw Camera warning.
+    // No AmbientLight entity here: this level's greybox materials are intentionally unlit.
+    // Scene illumination is configured explicitly by the active render profile.
     // The Old Waterworks greybox materials are intentionally unlit.
 
     // Directional light representing overhead facility grids
