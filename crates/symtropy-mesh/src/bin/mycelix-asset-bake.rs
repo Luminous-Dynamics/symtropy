@@ -202,10 +202,8 @@ mod tests {
     #[test]
     fn unit_cube_import_matches_analytic_mass_properties() {
         let input: MeshInput =
-            serde_json::from_str(include_str!(
-                "../../tests/fixtures/unit_cube.json"
-            ))
-            .expect("unit cube fixture must parse");
+            serde_json::from_str(include_str!("../../tests/fixtures/unit_cube.json"))
+                .expect("unit cube fixture must parse");
         let (vertices, indices, density, physics_positions_m) =
             convert_mesh_input(input).expect("unit cube fixture must convert");
         let mesh = MultiPhysicsMeshletMesh::try_build(vertices, indices)
@@ -236,10 +234,8 @@ mod tests {
     #[test]
     fn importer_preserves_f64_density_and_physical_positions() {
         let mut input: MeshInput =
-            serde_json::from_str(include_str!(
-                "../../tests/fixtures/unit_cube.json"
-            ))
-            .expect("unit cube fixture must parse");
+            serde_json::from_str(include_str!("../../tests/fixtures/unit_cube.json"))
+                .expect("unit cube fixture must parse");
         input.mass_density = 1000.000_000_1;
 
         let (vertices, indices, density, physics_positions_m) =
