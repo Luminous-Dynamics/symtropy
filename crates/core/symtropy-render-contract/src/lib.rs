@@ -109,15 +109,16 @@ pub struct QualityBudget {
 impl QualityBudget {
     pub fn validate(&self) -> Result<(), RenderContractError> {
         if self.resolution_px[0] == 0 || self.resolution_px[1] == 0 {
-            return Err(RenderContractError::new("render resolution must be non-zero"));
+            return Err(RenderContractError::new(
+                "render resolution must be non-zero",
+            ));
         }
         if self.target_fps == 0 {
             return Err(RenderContractError::new("target_fps must be non-zero"));
         }
         match self.performance_mode {
             PerformanceMode::Realtime => {
-                let (Some(p95), Some(p99)) =
-                    (self.p95_frame_budget_ms, self.p99_frame_budget_ms)
+                let (Some(p95), Some(p99)) = (self.p95_frame_budget_ms, self.p99_frame_budget_ms)
                 else {
                     return Err(RenderContractError::new(
                         "realtime profiles require both p95 and p99 frame budgets",
@@ -177,7 +178,9 @@ impl RenderProfile {
 
     pub fn validate(&self) -> Result<(), RenderContractError> {
         if self.schema != RENDER_PROFILE_SCHEMA_V1 {
-            return Err(RenderContractError::new("unsupported render profile schema"));
+            return Err(RenderContractError::new(
+                "unsupported render profile schema",
+            ));
         }
         if self.profile_id.trim().is_empty() {
             return Err(RenderContractError::new("profile_id must not be empty"));
@@ -318,7 +321,10 @@ impl RenderProfile {
                 RenderFeature::UnitsAndScaleOverlay,
                 RenderFeature::UncertaintyVisualization,
             ],
-            [RenderFeature::GpuTimestampQueries, RenderFeature::OffscreenCapture],
+            [
+                RenderFeature::GpuTimestampQueries,
+                RenderFeature::OffscreenCapture,
+            ],
             true,
         )
     }
@@ -360,10 +366,7 @@ impl RenderProfile {
     ///
     /// This is capability negotiation, not a performance measurement. The plan
     /// does not claim that its frame-time or memory budgets have been met.
-    pub fn plan(
-        &self,
-        backend: &BackendCapabilities,
-    ) -> Result<RenderPlan, RenderContractError> {
+    pub fn plan(&self, backend: &BackendCapabilities) -> Result<RenderPlan, RenderContractError> {
         self.validate()?;
         backend.validate()?;
 
@@ -439,9 +442,7 @@ impl RenderProfile {
                 ));
             }
         } else {
-            degraded_reasons.push(
-                "backend did not report a maximum texture dimension".to_owned(),
-            );
+            degraded_reasons.push("backend did not report a maximum texture dimension".to_owned());
         }
 
         let usable_gpu_memory_bytes = backend.gpu_memory_budget_bytes.map(|total| {
@@ -530,7 +531,11 @@ impl BackendIdentity {
                 "backend identity requires backend, renderer, version and device identifiers",
             ));
         }
-        if self.driver_version.as_deref().is_some_and(|value| value.trim().is_empty()) {
+        if self
+            .driver_version
+            .as_deref()
+            .is_some_and(|value| value.trim().is_empty())
+        {
             return Err(RenderContractError::new(
                 "driver_version must be non-empty when present",
             ));
@@ -665,9 +670,8 @@ impl RenderPlan {
                 "usable GPU memory does not match the declared total and reserve fraction",
             ));
         }
-        let resolution_exceeds_backend = self
-            .backend_max_texture_dimension
-            .is_some_and(|maximum| {
+        let resolution_exceeds_backend =
+            self.backend_max_texture_dimension.is_some_and(|maximum| {
                 self.quality_target.resolution_px[0] > maximum
                     || self.quality_target.resolution_px[1] > maximum
             });
@@ -691,9 +695,7 @@ impl RenderPlan {
             .next()
             .is_some()
         {
-            return Err(RenderContractError::new(
-                "render plan feature sets overlap",
-            ));
+            return Err(RenderContractError::new("render plan feature sets overlap"));
         }
         let expected_features: BTreeSet<RenderFeature> = self
             .required_features
@@ -897,7 +899,10 @@ mod tests {
     fn portable_profile_passes_on_minimum_raster_backend() {
         let profile = RenderProfile::portable();
         let plan = profile
-            .plan(&backend_for(TargetPlatform::Web, [RenderFeature::RasterPbr]))
+            .plan(&backend_for(
+                TargetPlatform::Web,
+                [RenderFeature::RasterPbr],
+            ))
             .expect("valid profile and backend must produce a plan");
 
         assert_eq!(plan.status, RenderPlanStatus::Ready);
@@ -907,7 +912,10 @@ mod tests {
             PerformanceQualification::NotMeasured
         );
         assert_eq!(plan.usable_gpu_memory_bytes, Some(6_871_947_673));
-        assert_eq!(plan.backend_gpu_memory_budget_bytes, Some(8 * 1024 * 1024 * 1024));
+        assert_eq!(
+            plan.backend_gpu_memory_budget_bytes,
+            Some(8 * 1024 * 1024 * 1024)
+        );
         assert_eq!(plan.backend_max_texture_dimension, Some(16_384));
         assert!(plan.validate().is_ok());
     }
@@ -916,7 +924,10 @@ mod tests {
     fn missing_optional_mesh_shaders_are_explicitly_degraded() {
         let profile = RenderProfile::desktop_high_refresh();
         let plan = profile
-            .plan(&backend_for(TargetPlatform::Desktop, [RenderFeature::RasterPbr]))
+            .plan(&backend_for(
+                TargetPlatform::Desktop,
+                [RenderFeature::RasterPbr],
+            ))
             .expect("backend should produce a capability plan");
 
         assert_eq!(plan.status, RenderPlanStatus::Degraded);
@@ -933,7 +944,10 @@ mod tests {
     #[test]
     fn mobile_profile_is_valid_without_desktop_only_features() {
         let plan = RenderProfile::mobile_balanced()
-            .plan(&backend_for(TargetPlatform::Mobile, [RenderFeature::RasterPbr]))
+            .plan(&backend_for(
+                TargetPlatform::Mobile,
+                [RenderFeature::RasterPbr],
+            ))
             .expect("mobile profile should be valid");
         assert_eq!(plan.status, RenderPlanStatus::Degraded);
         assert_eq!(plan.quality_target.target_fps, 30);
@@ -944,7 +958,10 @@ mod tests {
         let mut profile = RenderProfile::desktop_balanced();
         profile.allow_degraded = false;
         let plan = profile
-            .plan(&backend_for(TargetPlatform::Desktop, [RenderFeature::RasterPbr]))
+            .plan(&backend_for(
+                TargetPlatform::Desktop,
+                [RenderFeature::RasterPbr],
+            ))
             .expect("valid profile should produce a blocked plan");
         assert_eq!(plan.status, RenderPlanStatus::Blocked);
         assert!(!plan.blocking_reasons.is_empty());
@@ -954,18 +971,28 @@ mod tests {
     fn mismatched_target_platform_blocks_profile() {
         let profile = RenderProfile::portable();
         let plan = profile
-            .plan(&backend_for(TargetPlatform::Desktop, [RenderFeature::RasterPbr]))
+            .plan(&backend_for(
+                TargetPlatform::Desktop,
+                [RenderFeature::RasterPbr],
+            ))
             .expect("target mismatch should produce a blocked plan");
 
         assert_eq!(plan.status, RenderPlanStatus::Blocked);
-        assert!(plan.blocking_reasons.iter().any(|reason| reason.contains("does not match")));
+        assert!(
+            plan.blocking_reasons
+                .iter()
+                .any(|reason| reason.contains("does not match"))
+        );
     }
 
     #[test]
     fn missing_scientific_semantics_block_instead_of_downgrade() {
         let profile = RenderProfile::scientific_inspection();
         let plan = profile
-            .plan(&backend_for(TargetPlatform::Desktop, [RenderFeature::RasterPbr]))
+            .plan(&backend_for(
+                TargetPlatform::Desktop,
+                [RenderFeature::RasterPbr],
+            ))
             .expect("valid profile should produce a blocked plan");
 
         assert_eq!(plan.status, RenderPlanStatus::Blocked);
@@ -983,20 +1010,26 @@ mod tests {
                 [RenderFeature::RasterPbr, RenderFeature::OffscreenCapture],
             )
         };
-        let plan = profile.plan(&backend).expect("plan calculation should succeed");
+        let plan = profile
+            .plan(&backend)
+            .expect("plan calculation should succeed");
 
         assert_eq!(plan.status, RenderPlanStatus::Blocked);
-        assert!(plan
-            .blocking_reasons
-            .iter()
-            .any(|reason| reason.contains("maximum texture dimension")));
+        assert!(
+            plan.blocking_reasons
+                .iter()
+                .any(|reason| reason.contains("maximum texture dimension"))
+        );
     }
 
     #[test]
     fn memory_reserve_is_applied_before_budget_is_exposed() {
         let profile = RenderProfile::desktop_balanced();
         let plan = profile
-            .plan(&backend_for(TargetPlatform::Desktop, [RenderFeature::RasterPbr]))
+            .plan(&backend_for(
+                TargetPlatform::Desktop,
+                [RenderFeature::RasterPbr],
+            ))
             .expect("plan should resolve");
 
         assert_eq!(
@@ -1027,13 +1060,20 @@ mod tests {
     fn render_plan_rejects_fabricated_or_omitted_degradation_reasons() {
         let profile = RenderProfile::desktop_balanced();
         let mut plan = profile
-            .plan(&backend_for(TargetPlatform::Desktop, [RenderFeature::RasterPbr]))
+            .plan(&backend_for(
+                TargetPlatform::Desktop,
+                [RenderFeature::RasterPbr],
+            ))
             .unwrap();
-        plan.degraded_reasons.push("made-up optimization fallback".to_owned());
+        plan.degraded_reasons
+            .push("made-up optimization fallback".to_owned());
         assert!(plan.validate().is_err());
 
         let mut missing = profile
-            .plan(&backend_for(TargetPlatform::Desktop, [RenderFeature::RasterPbr]))
+            .plan(&backend_for(
+                TargetPlatform::Desktop,
+                [RenderFeature::RasterPbr],
+            ))
             .unwrap();
         missing.degraded_reasons.pop();
         assert!(missing.validate().is_err());
@@ -1052,7 +1092,8 @@ mod tests {
                 ],
             ))
             .unwrap();
-        plan.backend_supported_features.remove(&RenderFeature::RasterPbr);
+        plan.backend_supported_features
+            .remove(&RenderFeature::RasterPbr);
         assert!(plan.validate().is_err());
     }
 
@@ -1095,7 +1136,10 @@ mod tests {
         assert!(plan.validate().is_err());
 
         let mut extra = profile
-            .plan(&backend_for(TargetPlatform::Desktop, [RenderFeature::RasterPbr]))
+            .plan(&backend_for(
+                TargetPlatform::Desktop,
+                [RenderFeature::RasterPbr],
+            ))
             .unwrap();
         extra.feature_decisions.push(FeatureDecision {
             feature: RenderFeature::RayTracing,
@@ -1134,10 +1178,11 @@ mod tests {
         let plan = profile.plan(&backend).unwrap();
 
         assert_eq!(plan.status, RenderPlanStatus::Degraded);
-        assert!(plan
-            .degraded_reasons
-            .iter()
-            .any(|reason| reason.contains("driver version")));
+        assert!(
+            plan.degraded_reasons
+                .iter()
+                .any(|reason| reason.contains("driver version"))
+        );
         assert_eq!(plan.backend.device_id, "test-device-001");
     }
 
@@ -1170,9 +1215,7 @@ mod tests {
     #[test]
     fn duplicate_required_and_optional_features_are_rejected() {
         let mut profile = RenderProfile::desktop_balanced();
-        profile
-            .required_features
-            .insert(RenderFeature::MeshShaders);
+        profile.required_features.insert(RenderFeature::MeshShaders);
         assert!(profile.validate().is_err());
     }
 
@@ -1194,9 +1237,13 @@ mod tests {
             include_str!("../../../../benchmarks/rendering/profiles/portable-720p60.json"),
             include_str!("../../../../benchmarks/rendering/profiles/mobile-balanced-720p30.json"),
             include_str!("../../../../benchmarks/rendering/profiles/desktop-balanced-1080p60.json"),
-            include_str!("../../../../benchmarks/rendering/profiles/desktop-high-refresh-1440p120.json"),
+            include_str!(
+                "../../../../benchmarks/rendering/profiles/desktop-high-refresh-1440p120.json"
+            ),
             include_str!("../../../../benchmarks/rendering/profiles/cinematic-offline-4k24.json"),
-            include_str!("../../../../benchmarks/rendering/profiles/scientific-inspection-1440p60.json"),
+            include_str!(
+                "../../../../benchmarks/rendering/profiles/scientific-inspection-1440p60.json"
+            ),
         ];
 
         let mut profile_ids = BTreeSet::new();
