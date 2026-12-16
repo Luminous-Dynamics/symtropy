@@ -50,7 +50,7 @@ Each device manifest must preserve:
 - layer count, stacking sequence, substrate, encapsulation, hBN alignment and contact geometry;
 - exfoliation/transfer dates, time since exfoliation, and fabrication method where available;
 - mapped ABC, ABA, short-range ABC and unresolved fractions with uncertainty;
-- mapping method, spatial resolution, segmentation version, raw map URI and SHA-256;
+- mapping method, spatial resolution, segmentation version, raw map URI and SHA-256; active-area overlap fractions separately from whole-flake coverage;
 - active device-area overlap with each stacking domain;
 - top/bottom gate voltages, calibration, carrier-density and displacement-field sign conventions;
 - top-/bottom-surface capacitance or compressibility observations separately;
