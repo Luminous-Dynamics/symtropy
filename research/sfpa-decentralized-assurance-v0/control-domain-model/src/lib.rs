@@ -145,10 +145,7 @@ impl ControlDomainModel {
         mut validators: Vec<ValidatorProfile>,
         mut services: Vec<CriticalService>,
     ) -> Result<Self, ModelError> {
-        let expected_validators = fault_budget
-            .checked_mul(3)
-            .and_then(|value| value.checked_add(1))
-            .unwrap_or(usize::MAX);
+        let expected_validators = fault_budget.saturating_mul(3).saturating_add(1);
         if validators.len() != expected_validators {
             return Err(ModelError::InvalidCommitteeShape {
                 validators: validators.len(),
