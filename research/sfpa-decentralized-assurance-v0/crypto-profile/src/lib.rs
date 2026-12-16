@@ -856,6 +856,37 @@ mod tests {
         assert_ne!(first, other_version);
     }
 
+    fn shared_vector(name: &str) -> &'static str {
+        let prefix = format!("{name}=");
+        include_str!("../../fixtures/fas-v1-cross-implementation-vectors.txt")
+            .lines()
+            .find_map(|line| line.strip_prefix(&prefix))
+            .expect("shared cross-implementation vector exists")
+    }
+
+    #[test]
+    fn shared_cross_implementation_fixture_matches_all_primary_bytes() {
+        let (keys, manifest, envelope) = fixture();
+        let encoded_envelope = envelope.encode_canonical().expect("canonical envelope");
+        assert_eq!(hex(&encoded_envelope), shared_vector("envelope_bytes"));
+        assert_eq!(hex(&manifest.encode_canonical()), shared_vector("manifest_bytes"));
+        assert_eq!(hex(&manifest.digest()), shared_vector("manifest_digest"));
+
+        let digest = TransitionDigest::from_envelope(&envelope).expect("transition digest");
+        assert_eq!(hex(digest.as_bytes()), shared_vector("transition_digest"));
+        assert_eq!(hex(&body_protected_headers()), shared_vector("body_protected"));
+        assert_eq!(
+            hex(&signer_protected_headers(ValidatorId(1), KeyVersion(1))),
+            shared_vector("signer_1_key_version_1_protected")
+        );
+        assert_eq!(
+            hex(&build_signature_structure(digest, ValidatorId(1), KeyVersion(1))),
+            shared_vector("signature_structure_1_key_version_1")
+        );
+        let signed = vote(&keys, &manifest, &envelope, 0);
+        assert_eq!(hex(&signed.signature), shared_vector("validator_1_signature"));
+    }
+
     #[test]
     fn empty_manifest_is_rejected() {
         assert_eq!(
