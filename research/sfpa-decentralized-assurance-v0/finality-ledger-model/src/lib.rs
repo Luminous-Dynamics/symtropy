@@ -1108,6 +1108,142 @@ mod tests {
         assert_eq!(ledger.snapshot(STREAM), before);
     }
 
+    fn digest_from_counter(value: u64) -> Digest32 {
+        let mut bytes = [0u8; 32];
+        bytes[..8].copy_from_slice(&value.to_be_bytes());
+        Digest32(bytes)
+    }
+
+    #[test]
+    fn invalid_conflicting_certificate_does_not_freeze_stream() {
+        let mut ledger = ledger_with_genesis();
+        let accepted = first_checkpoint();
+        ledger.submit(accepted.clone());
+
+        let mut invalid_conflict = submission(
+            checkpoint(
+                1,
+                1,
+                10,
+                GENESIS_CERT,
+                GENESIS_ROOT,
+                Digest32([0x99; 32]),
+                Digest32([0xaa; 32]),
+                1,
+                MANIFEST_V1,
+            ),
+            Digest32([0xaa; 32]),
+        );
+        invalid_conflict.verification =
+            VerificationOutcome::Invalid(InvalidCertificateReason::InvalidSignature);
+
+        assert_eq!(
+            ledger.submit(invalid_conflict),
+            SubmitDecision::Rejected(RejectReason::InvalidCertificate(
+                InvalidCertificateReason::InvalidSignature
+            ))
+        );
+        assert!(!ledger.snapshot(STREAM).expect("stream").frozen);
+        assert!(matches!(
+            ledger.submit(accepted),
+            SubmitDecision::AlreadyAccepted { height: 1, .. }
+        ));
+    }
+
+    #[test]
+    fn unactivated_future_epoch_certificate_cannot_advance_history() {
+        let mut ledger = ledger_with_genesis();
+        let future = submission(
+            checkpoint(
+                1,
+                1,
+                10,
+                GENESIS_CERT,
+                GENESIS_ROOT,
+                Digest32([0x77; 32]),
+                Digest32([0x88; 32]),
+                2,
+                MANIFEST_V1,
+            ),
+            Digest32([0x88; 32]),
+        );
+        assert_eq!(
+            ledger.submit(future),
+            SubmitDecision::Rejected(RejectReason::UnactivatedEpoch {
+                active_epoch: 1,
+                received_epoch: 2
+            })
+        );
+        assert_eq!(ledger.snapshot(STREAM).expect("stream").height, 0);
+    }
+
+    #[test]
+    fn long_checkpoint_sequence_preserves_tip_and_old_replays_are_idempotent() {
+        let mut ledger = ledger_with_genesis();
+        let mut previous_certificate = GENESIS_CERT;
+        let mut previous_root = GENESIS_ROOT;
+        let mut previous_tick = 0u64;
+        let mut first = None;
+
+        for height in 1..=128u64 {
+            let next_certificate = digest_from_counter(10_000 + height);
+            let next_root = digest_from_counter(20_000 + height);
+            let value = submission(
+                checkpoint(
+                    height,
+                    previous_tick + 1,
+                    previous_tick + 5,
+                    previous_certificate,
+                    previous_root,
+                    next_root,
+                    next_certificate,
+                    1,
+                    MANIFEST_V1,
+                ),
+                next_certificate,
+            );
+
+            if height == 1 {
+                first = Some(value.clone());
+            }
+            assert_eq!(
+                ledger.submit(value),
+                SubmitDecision::Accepted {
+                    height,
+                    certificate_digest: next_certificate
+                }
+            );
+
+            previous_certificate = next_certificate;
+            previous_root = next_root;
+            previous_tick += 5;
+        }
+
+        let snapshot = ledger.snapshot(STREAM).expect("long stream remains");
+        assert_eq!(snapshot.height, 128);
+        assert_eq!(snapshot.tick_end, 640);
+        assert_eq!(snapshot.certificate_digest, previous_certificate);
+        assert_eq!(snapshot.state_root, previous_root);
+        assert!(matches!(
+            ledger.submit(first.expect("first checkpoint retained")),
+            SubmitDecision::AlreadyAccepted { height: 1, .. }
+        ));
+        assert_eq!(ledger.snapshot(STREAM).expect("tip").height, 128);
+    }
+
+    #[test]
+    fn handover_missing_old_manifest_remains_indeterminate() {
+        let mut ledger = ledger_with_genesis();
+        let mut handover = valid_handover(&ledger);
+        handover.old_committee_verification =
+            VerificationOutcome::Indeterminate(MissingDependency::ValidatorManifest);
+        assert_eq!(
+            ledger.apply_handover(handover),
+            HandoverDecision::Indeterminate(MissingDependency::ValidatorManifest)
+        );
+        assert_eq!(ledger.snapshot(STREAM).expect("stream").authority_epoch, 1);
+    }
+
     #[test]
     fn cross_match_and_shard_histories_are_independent() {
         let mut ledger = ledger_with_genesis();
