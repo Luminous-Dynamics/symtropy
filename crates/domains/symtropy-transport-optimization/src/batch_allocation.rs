@@ -430,12 +430,11 @@ pub fn select_shared_capacity_batch(
         }
         if let CandidatePoolCompleteness::ExhaustiveWithinDeclaredSearch { search_domain_id } =
             &candidate_set.completeness
+            && search_domain_id.trim().is_empty()
         {
-            if search_domain_id.trim().is_empty() {
-                return Err(BatchAllocationError::InvalidCandidateSearchDomain {
-                    demand_id: candidate_set.demand.id.clone(),
-                });
-            }
+            return Err(BatchAllocationError::InvalidCandidateSearchDomain {
+                demand_id: candidate_set.demand.id.clone(),
+            });
         }
 
         candidate_set.routes.sort_by(|left, right| {
@@ -1208,25 +1207,22 @@ mod tests {
         })
     }
 
-    // Deliberately straightforward reference enumerator used only for small test
-    // fixtures. It independently enumerates route combinations and checks shared
-    // edge-capacity use rather than invoking the production search implementation.
-    fn reference_best_batch(
-        network: &Network,
-        candidate_sets: &[DemandRouteCandidates],
+    struct ReferenceOracle<'a> {
+        network: &'a Network,
+        candidates: &'a [DemandRouteCandidates],
         objective: BatchObjective,
-    ) -> Option<(u64, Vec<Vec<String>>)> {
+    }
+
+    impl ReferenceOracle<'_> {
         fn visit(
-            network: &Network,
-            candidates: &[DemandRouteCandidates],
-            objective: BatchObjective,
+            &self,
             index: usize,
             used: &mut std::collections::BTreeMap<String, u64>,
             score: u64,
             signature: &mut Vec<Vec<String>>,
             best: &mut Option<(u64, Vec<Vec<String>>)>,
         ) {
-            if index == candidates.len() {
+            if index == self.candidates.len() {
                 let candidate = (score, signature.clone());
                 let replace = match best.as_ref() {
                     None => true,
@@ -1241,12 +1237,13 @@ mod tests {
                 return;
             }
 
-            let demand = &candidates[index].demand;
-            for route in &candidates[index].routes {
+            let demand = &self.candidates[index].demand;
+            for route in &self.candidates[index].routes {
                 let mut fits = true;
                 let mut previous_values = Vec::with_capacity(route.edge_ids.len());
                 for edge_id in &route.edge_ids {
-                    let Some(edge) = network
+                    let Some(edge) = self
+                        .network
                         .edges
                         .iter()
                         .find(|edge| edge.id.as_str() == edge_id.as_str())
@@ -1278,23 +1275,14 @@ mod tests {
                 }
 
                 let route_score =
-                    reference_route_objective(network, route, demand.quantity, objective)
+                    reference_route_objective(self.network, route, demand.quantity, self.objective)
                         .expect("small oracle fixtures must not overflow edge objective totals");
                 let next_score = score
                     .checked_add(route_score)
                     .expect("small oracle fixtures must not overflow objective totals");
 
                 signature.push(route.edge_ids.clone());
-                visit(
-                    network,
-                    candidates,
-                    objective,
-                    index + 1,
-                    used,
-                    next_score,
-                    signature,
-                    best,
-                );
+                self.visit(index + 1, used, next_score, signature, best);
                 signature.pop();
 
                 for (edge_id, previous) in previous_values.into_iter().rev() {
@@ -1309,14 +1297,25 @@ mod tests {
                 }
             }
         }
+    }
 
+    // Deliberately straightforward reference enumerator used only for small test
+    // fixtures. It independently enumerates route combinations and checks shared
+    // edge-capacity use rather than invoking the production search implementation.
+    fn reference_best_batch(
+        network: &Network,
+        candidate_sets: &[DemandRouteCandidates],
+        objective: BatchObjective,
+    ) -> Option<(u64, Vec<Vec<String>>)> {
         let mut candidates = candidate_sets.to_vec();
         candidates.sort_by(|left, right| left.demand.id.cmp(&right.demand.id));
-        let mut best = None;
-        visit(
+        let oracle = ReferenceOracle {
             network,
-            &candidates,
+            candidates: &candidates,
             objective,
+        };
+        let mut best = None;
+        oracle.visit(
             0,
             &mut std::collections::BTreeMap::new(),
             0,
