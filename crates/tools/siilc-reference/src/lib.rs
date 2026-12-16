@@ -339,7 +339,7 @@ pub enum ContractError {
     GenerationBudgetExceeded,
     BudgetOverflow,
     ZeroDrawReservation,
-    DrawSlotOutsideReservation,
+    DrawWindowOverflow,
     DuplicateEvent,
     EventNotFound,
     InvalidTransition,
@@ -382,9 +382,15 @@ impl EventLedger {
     ) -> Result<(), ContractError> {
         address.validate()?;
 
-        if u64::from(address.draw_slot) >= draw_capacity {
-            return Err(ContractError::DrawSlotOutsideReservation);
+        if draw_capacity == 0 {
+            return Err(ContractError::ZeroDrawReservation);
         }
+        let window_tail = u32::try_from(draw_capacity - 1)
+            .map_err(|_| ContractError::DrawWindowOverflow)?;
+        address
+            .draw_slot
+            .checked_add(window_tail)
+            .ok_or(ContractError::DrawWindowOverflow)?;
 
         if self.events.contains_key(&address) {
             return Err(ContractError::DuplicateEvent);
@@ -855,10 +861,10 @@ mod tests {
     }
 
     #[test]
-    fn rejects_draw_slot_outside_reservation() {
+    fn rejects_draw_window_overflow() {
         let mut ledger = EventLedger::default();
         let mut value = address();
-        value.draw_slot = 2;
+        value.draw_slot = u32::MAX;
         assert_eq!(
             ledger.reserve_event(
                 value,
@@ -867,7 +873,7 @@ mod tests {
                 limits(),
                 &StructuralGrantVerifier
             ),
-            Err(ContractError::DrawSlotOutsideReservation)
+            Err(ContractError::DrawWindowOverflow)
         );
     }
 
