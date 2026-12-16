@@ -313,6 +313,23 @@ pub fn setup_telemetry_gpu_buffer(
     commands.insert_resource(TelemetryGpuBuffer { nodes_buffer });
 }
 
+fn make_telemetry_material(
+    base: bevy::pbr::StandardMaterial,
+    node_index: u32,
+    nodes: Handle<bevy::render::storage::ShaderBuffer>,
+) -> TelemetryMaterial {
+    bevy::pbr::ExtendedMaterial {
+        base,
+        extension: TelemetryExtension {
+            settings: TelemetrySettings {
+                node_index,
+                ..default()
+            },
+            nodes,
+        },
+    }
+}
+
 /// Bind the live telemetry node buffer to 3D rogue-drone materials.
 ///
 /// The entity index map and node buffer are produced by the immediately preceding
@@ -387,16 +404,11 @@ pub fn sync_telemetry_materials_system(
         base.base_color = Color::srgb(0.20, 0.22, 0.27);
         base.emissive = LinearRgba::default();
 
-        let handle = telemetry_materials.add(bevy::pbr::ExtendedMaterial {
+        let handle = telemetry_materials.add(make_telemetry_material(
             base,
-            extension: TelemetryExtension {
-                settings: TelemetrySettings {
-                    node_index: index,
-                    ..default()
-                },
-                nodes: gpu_buffer.nodes_buffer.clone(),
-            },
-        });
+            index,
+            gpu_buffer.nodes_buffer.clone(),
+        ));
 
         commands
             .entity(entity)
@@ -417,5 +429,23 @@ pub fn sync_telemetry_to_gpu_system(
     if let Some(mut buffer) = storage_buffers.get_mut(&gpu_buffer.nodes_buffer) {
         buffer.clear();
         buffer.extend_from_slice(&telemetry.nodes);
+    }
+}
+
+
+#[cfg(test)]
+mod telemetry_material_tests {
+    use super::*;
+    use bevy::render::storage::ShaderBuffer;
+
+    #[test]
+    fn telemetry_material_binds_the_requested_node_and_storage_buffer() {
+        let nodes = Handle::<ShaderBuffer>::default();
+        let material =
+            make_telemetry_material(bevy::pbr::StandardMaterial::default(), 7, nodes.clone());
+
+        assert_eq!(material.extension.settings.node_index, 7);
+        assert_eq!(material.extension.nodes, nodes);
+        assert_eq!(material.extension.settings.deformation_scale, 0.65);
     }
 }
