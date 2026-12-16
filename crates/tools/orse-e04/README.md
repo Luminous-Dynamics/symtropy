@@ -21,6 +21,7 @@ This is a **benchmark harness**, not a replacement for Symthaea's episodic memor
 - No persistent memory.
 - Full memory (upper-bound storage reference).
 - Symthaea-style `survival_value_top_k` retention, using the production survival-value formula with a matched byte budget.
+- Retrieval-frequency/replay-count top-k retention.
 - Recency-only top-k retention.
 - Random byte-matched retention.
 - Greedy train-trace predictive retention.
