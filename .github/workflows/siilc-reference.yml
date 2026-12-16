@@ -1,0 +1,52 @@
+name: SIILC Reference Contract
+
+on:
+  push:
+    branches:
+      - main
+      - "research/**"
+    paths:
+      - "crates/tools/siilc-reference/**"
+      - "docs/tech/STOCHASTIC_INFERENCE_ASSURANCE.md"
+      - ".github/workflows/siilc-reference.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "crates/tools/siilc-reference/**"
+      - "docs/tech/STOCHASTIC_INFERENCE_ASSURANCE.md"
+      - ".github/workflows/siilc-reference.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: siilc-reference-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  reference-contract:
+    name: SIILC Reference Contract (Ubuntu)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.96.0
+          components: clippy, rustfmt
+
+      - name: Check formatting
+        run: cargo fmt --manifest-path crates/tools/siilc-reference/Cargo.toml -- --check
+
+      - name: Test reference contract
+        run: cargo test --manifest-path crates/tools/siilc-reference/Cargo.toml --locked
+
+      - name: Strict Clippy
+        run: cargo clippy --manifest-path crates/tools/siilc-reference/Cargo.toml --all-targets --locked -- -D warnings
+
+      - name: Run machine-readable smoke fixture
+        run: cargo run --manifest-path crates/tools/siilc-reference/Cargo.toml --example contract_smoke --locked
