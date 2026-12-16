@@ -964,6 +964,82 @@ mod tests {
     }
 
     #[test]
+    fn shared_build_domain_compromises_every_validator_share_holder() {
+        let model = mpc_sharing()
+            .with_control_domains(
+                vec![
+                    control_domain(1, "operator-a"),
+                    control_domain(2, "operator-b"),
+                    control_domain(3, "operator-c"),
+                    control_domain(4, "operator-d"),
+                    control_domain(5, "shared-build-release"),
+                ],
+                [
+                    binding(V1, 1),
+                    binding(V1, 5),
+                    binding(V2, 2),
+                    binding(V2, 5),
+                    binding(V3, 3),
+                    binding(V3, 5),
+                    binding(V4, 4),
+                    binding(V4, 5),
+                ],
+            )
+            .expect("operator and shared build dependencies are declared");
+
+        let cuts = model
+            .minimal_control_domain_compromise_sets(SECRET, 2)
+            .expect("five domains fit the bounded search");
+        assert_eq!(cuts.len(), 7);
+        assert!(cuts.iter().any(|cut| cut.domains == vec![ControlDomainId(5)]));
+        assert!(cuts.iter().filter(|cut| cut.domains.len() == 2).count() == 6);
+    }
+
+    #[test]
+    fn duplicate_control_domain_ids_are_rejected() {
+        let model = mpc_sharing();
+        assert_eq!(
+            model.with_control_domains(
+                vec![
+                    control_domain(1, "operator-a"),
+                    control_domain(1, "duplicate-operator-id"),
+                ],
+                [
+                    binding(V1, 1),
+                    binding(V2, 1),
+                    binding(V3, 1),
+                    binding(V4, 1),
+                ],
+            ),
+            Err(ModelError::DuplicateControlDomain(ControlDomainId(1)))
+        );
+    }
+
+    #[test]
+    fn minimal_control_domain_search_is_bounded_to_twenty_domains() {
+        let model = mpc_sharing()
+            .with_control_domains(
+                (1..=21)
+                    .map(|id| control_domain(id, "declared-domain"))
+                    .collect(),
+                [
+                    binding(V1, 1),
+                    binding(V2, 2),
+                    binding(V3, 3),
+                    binding(V4, 4),
+                ],
+            )
+            .expect("the profile may declare 21 domains");
+        assert_eq!(
+            model.minimal_control_domain_compromise_sets(SECRET, 2),
+            Err(ModelError::TooManyControlDomainsForEnumeration {
+                domains: 21,
+                maximum: 20
+            })
+        );
+    }
+
+    #[test]
     fn minimal_validator_compromise_search_is_bounded_to_twenty_actors() {
         let mut actors = actors();
         for id in 20..=36 {
