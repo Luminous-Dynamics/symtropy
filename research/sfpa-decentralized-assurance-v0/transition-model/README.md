@@ -6,7 +6,7 @@ and three recipient views.
 
 ## Status
 
-**Deterministic reference oracle only — 22 tests authored.** The first five
+**Deterministic reference oracle only — 26 tests authored.** The first five
 standalone model crates passed strict Clippy and tests (69/69) in CI run
 [#49755508522](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49755508522).
 This crate is included in exact-head run [#49756568953](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49756568953),
@@ -29,6 +29,21 @@ The game rule is integer-only:
 The boundary is inclusive. Checked integer arithmetic is used; floating-point
 rounding is not part of this oracle.
 
+## Query-composition limit
+
+The single-scan profile has a one-action query budget per authority epoch. This
+is a deliberately bounded fixture, not a universal game mechanic. It captures
+an important leakage distinction: one response may be policy-authorized, while
+repeated hit/miss queries can compose into triangulation or binary-search style
+location inference. The oracle prevents unlimited probes within this profile
+by decrementing budget on every result. Future profiles may define a different
+budget, cooldown, coarse-graining or reveal policy, but those controls must be
+part of the committed ruleset and proven in the same transition relation.
+
+This budget does not guarantee zero information leakage and is not differential
+privacy. It limits the number of information-bearing queries under this exact
+fixture; public outputs and other game mechanics may still disclose information.
+
 ## Recipient outputs
 
 - **Scanner:** receives `ContactFound(entity_id, position)` only when the
@@ -46,7 +61,8 @@ explicit and testable.
 
 `ScanIntent::canonical_bytes()` and `NextState::canonical_bytes()` return
 stable, explicit little-endian encodings with separate domain/version tags.
-They are **not cryptographic commitments or signatures**. The transition
+They include the consumed query budget in the next-state encoding. They are
+**not cryptographic commitments or signatures**. The transition
 statement carries an opaque intent-commitment fixture value, but this oracle
 does not compute or verify it. MPC/ZK candidates must cryptographically bind
 the canonical intent bytes, prior state commitment and resulting state bytes
