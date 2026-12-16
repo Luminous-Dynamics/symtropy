@@ -1223,7 +1223,12 @@ mod tests {
     #[test]
     fn duplicate_required_and_optional_features_are_rejected() {
         let mut profile = RenderProfile::desktop_balanced();
-        profile.required_features.insert(RenderFeature::MeshShaders);
+        let optional_feature = *profile
+            .optional_features
+            .iter()
+            .next()
+            .expect("desktop-balanced profile must declare an optional feature");
+        profile.required_features.insert(optional_feature);
         assert!(profile.validate().is_err());
     }
 
