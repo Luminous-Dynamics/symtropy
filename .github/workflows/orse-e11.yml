@@ -1,0 +1,58 @@
+name: ORSE E11 Optimizer Exploit Fixture
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "crates/tools/orse-e11/**"
+      - ".github/workflows/orse-e11.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "crates/tools/orse-e11/**"
+      - ".github/workflows/orse-e11.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce-e11:
+    name: Reproduce deterministic E11 optimizer-exploit fixture
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Install pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@1.96.0
+        with:
+          components: rustfmt
+
+      - name: Record toolchain and source identity
+        run: |
+          mkdir -p target/orse-e11-receipt
+          rustc -Vv | tee target/orse-e11-receipt/rustc.txt
+          cargo -V | tee target/orse-e11-receipt/cargo.txt
+          sha256sum crates/tools/orse-e11/Cargo.toml crates/tools/orse-e11/Cargo.lock crates/tools/orse-e11/README.md crates/tools/orse-e11/src/main.rs docs/research/ORSE_E11_OPTIMIZER_EXPLOIT_FIXTURE_V0_1.json | tee target/orse-e11-receipt/source-manifest.txt
+
+      - name: Check formatting
+        run: cargo fmt --manifest-path crates/tools/orse-e11/Cargo.toml -- --check
+
+      - name: Run unit tests
+        run: cargo test --manifest-path crates/tools/orse-e11/Cargo.toml --locked
+
+      - name: Run deterministic fixture
+        run: cargo run --release --manifest-path crates/tools/orse-e11/Cargo.toml --locked > target/orse-e11-receipt/results.csv
+
+      - name: Digest reproducibility receipt
+        run: |
+          sha256sum target/orse-e11-receipt/results.csv | tee target/orse-e11-receipt/results.sha256
+          cat target/orse-e11-receipt/source-manifest.txt
+
+      - name: Upload reproducibility receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: orse-e11-receipt-${{ github.sha }}
+          path: target/orse-e11-receipt/
+          retention-days: 90
