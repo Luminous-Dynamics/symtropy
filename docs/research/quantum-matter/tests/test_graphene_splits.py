@@ -53,6 +53,10 @@ class RhombohedralSplitTests(unittest.TestCase):
         bad = module.load(ROOT / "fixtures" / "invalid_split_phase_label_leakage.json")
         self.assertTrue(any("Additional properties" in error for error in module.validate(bad, self.validator)))
 
+    def test_device_holdout_reports_batch_overlap_separately(self):
+        summary = module.split_summary(self.valid)
+        self.assertEqual(summary["_audit"]["batch_ids_crossing_partitions"], 1)
+
     def test_summary_counts_devices_not_contact_pair_rows(self):
         summary = module.split_summary(self.valid)
         self.assertEqual(summary["train"]["samples"], 3)

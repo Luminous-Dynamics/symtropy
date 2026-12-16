@@ -80,6 +80,13 @@ def split_summary(record: dict[str, Any]) -> dict[str, dict[str, int]]:
             "papers": len({row["paper_id"] for row in rows}),
             "contact_pairs": len({(row["device_id"], row["contact_pair_id"]) for row in rows if row["contact_pair_id"]}),
         }
+    batch_partitions: dict[str, set[str]] = defaultdict(set)
+    for partition, row in flatten(record):
+        if row["fabrication_batch_id"]:
+            batch_partitions[row["fabrication_batch_id"]].add(partition["name"] if isinstance(partition, dict) else partition)
+    summary["_audit"] = {
+        "batch_ids_crossing_partitions": sum(1 for assigned in batch_partitions.values() if len(assigned) > 1)
+    }
     return summary
 
 
