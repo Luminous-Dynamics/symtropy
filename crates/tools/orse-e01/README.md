@@ -51,6 +51,10 @@ The effective-sample-size diagnostic is not a general estimator for arbitrary so
 
 The hidden-lineage condition intentionally has no agent-visible reference source. The system must report the independence relation as unknown rather than infer that the sources are independent.
 
+## Statistical reporting
+
+The executable reports the mean, between-seed sample standard deviation, and a two-sided 95% Student-t interval for mean accuracy, A/B agreement, and evaluator-only A/B residual correlation across the fixed 32-seed ensemble (31 degrees of freedom). The interval describes variability across this deterministic seed set under the frozen generator; it is not a confidence interval for real-world sensor performance, unknown source dependence, or the scientific validity of the simulator. Undefined seed correlations cause the corresponding optional estimate to be reported as `NA`; seeds are never silently dropped.
+
 ## Automated validation
 
 The dedicated workflow `.github/workflows/orse-e01.yml` runs on relevant pull requests and pushes using Rust 1.96.0. It performs:
@@ -59,4 +63,8 @@ The dedicated workflow `.github/workflows/orse-e01.yml` runs on relevant pull re
 2. `cargo test --manifest-path crates/tools/orse-e01/Cargo.toml`
 3. `cargo run --release --manifest-path crates/tools/orse-e01/Cargo.toml`
 
-It uploads the CSV output, toolchain/source manifest, and result digest as a 90-day Actions artifact. Exact-head validation is recorded for commit `599e7c4ec5e856f68b455a7ceda25c5f37e8f3ea`: [workflow run 49690357646](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49690357646). Rust 1.96.0 formatting, all 7 E01 tests, deterministic fixture execution, source/manifest digest generation, and reproducibility receipt upload passed. This qualifies only this synthetic E01 fixture. It does not qualify the broader ORSE benchmark, a deployed source-independence detector, or physical measurements. A skipped, queued, missing, or stale run is never counted as a pass.
+It uploads the CSV output, toolchain/source manifest, and result digest as a 90-day Actions artifact.
+
+A predecessor E01 source version was validated at PR head `ccc6d78c9604251b741fb877a0cd52c9d7cda5b2` by [workflow run 49692309008](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49692309008): Rust 1.96.0 formatting passed, all 7 unit tests passed, the deterministic fixture executed, and the reproducibility receipt uploaded. The latest source additions that report between-seed uncertainty are newer and remain pending exact-head validation until the dedicated workflow runs successfully on their commit.
+
+This qualifies only the synthetic E01 fixture version actually run. It does not qualify the broader ORSE benchmark, a deployed source-independence detector, or physical measurements. A skipped, queued, missing, or stale run is never counted as a pass.
