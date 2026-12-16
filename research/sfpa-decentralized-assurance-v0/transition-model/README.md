@@ -6,13 +6,8 @@ and three recipient views.
 
 ## Status
 
-**Deterministic reference oracle only — 29 tests authored.** The first five
-standalone model crates passed strict Clippy and tests (69/69) in CI run
-[#49755508522](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49755508522).
-This crate is included in the latest exact-head CI rerun; its 29 tests are not yet counted as verified. It contains no cryptographic
-commitment, signature, MPC, secret-sharing, ZK, TEE, network, or finality
-implementation. It is deliberately small enough to port independently into
-MPC and ZK candidates.
+**Deterministic reference oracle only — 29 tests authored and CI-verified.**
+The first five crates passed 69/69 in [run #49755508522](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49755508522), and this transition model passed formatting, strict Clippy and 29/29 tests in [run #49759978189](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49759978189). It contains no cryptographic commitment, signature, MPC, secret-sharing, ZK, TEE, network or finality implementation. It is deliberately small enough to port independently into MPC and ZK candidates.
 
 ## Frozen transition
 
