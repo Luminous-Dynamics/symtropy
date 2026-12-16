@@ -763,6 +763,65 @@ mod tests {
     }
 
     #[test]
+    fn rejects_duplicate_binding_for_a_selected_route_leg() {
+        let f = fixture();
+        let mut bindings = two_bindings((200, 300), (300, 400), 3, None);
+        bindings.push(bindings[0].clone());
+        let evidence = vec![evidence("schedule-evidence", "physical-rail-section-7", 10)];
+        assert_eq!(
+            validate_batch_physical_resource_plan(input(&f, &bindings, &evidence, &[], None)),
+            Err(BatchPhysicalResourceAdmissionError::DuplicateBinding {
+                demand_id: "d1".to_owned(),
+                graph_edge_id: "edge-a".to_owned(),
+            })
+        );
+    }
+
+    #[test]
+    fn rejects_quantity_or_unit_reinterpretation_at_the_resource_boundary() {
+        let f = fixture();
+        let mut bindings = two_bindings((200, 300), (300, 400), 3, None);
+        bindings[0].scheduled_assignment.capacity_units = 4;
+        let evidence = vec![evidence("schedule-evidence", "physical-rail-section-7", 10)];
+        assert_eq!(
+            validate_batch_physical_resource_plan(input(&f, &bindings, &evidence, &[], None)),
+            Err(BatchPhysicalResourceAdmissionError::QuantityOrUnitMismatch {
+                demand_id: "d1".to_owned(),
+                graph_edge_id: "edge-a".to_owned(),
+            })
+        );
+        bindings[0].scheduled_assignment.capacity_units = 3;
+        bindings[0].scheduled_assignment.capacity_unit = QuantityUnit::Passengers;
+        assert_eq!(
+            validate_batch_physical_resource_plan(input(&f, &bindings, &evidence, &[], None)),
+            Err(BatchPhysicalResourceAdmissionError::QuantityOrUnitMismatch {
+                demand_id: "d1".to_owned(),
+                graph_edge_id: "edge-a".to_owned(),
+            })
+        );
+    }
+
+    #[test]
+    fn rejects_period_quota_not_referenced_by_any_selected_leg() {
+        let f = fixture();
+        let bindings = two_bindings((200, 300), (300, 400), 3, None);
+        let schedule_evidence = vec![evidence("schedule-evidence", "physical-rail-section-7", 10)];
+        let quotas = vec![quota("unused-quota", "physical-rail-section-7", 20)];
+        assert_eq!(
+            validate_batch_physical_resource_plan(input(
+                &f,
+                &bindings,
+                &schedule_evidence,
+                &quotas,
+                None,
+            )),
+            Err(BatchPhysicalResourceAdmissionError::UnreferencedPeriodQuota(
+                "unused-quota".to_owned()
+            ))
+        );
+    }
+
+    #[test]
     fn output_is_deterministic_under_binding_and_evidence_order_permutation() {
         let f = fixture();
         let mut bindings = two_bindings((200, 300), (300, 400), 3, Some("daily-rail-quota"));
