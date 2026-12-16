@@ -253,10 +253,9 @@ mod tests {
 
     #[test]
     fn high_precision_physical_geometry_survives_f32_render_projection() {
-        let mut input: MeshInput = serde_json::from_str(include_str!(
-            "../../tests/fixtures/unit_cube.json"
-        ))
-        .expect("unit cube fixture must parse");
+        let mut input: MeshInput =
+            serde_json::from_str(include_str!("../../tests/fixtures/unit_cube.json"))
+                .expect("unit cube fixture must parse");
         input.vertices[1][0] = 1.000_000_01;
 
         let (vertices, indices, density, physics_positions_m) =
@@ -275,10 +274,9 @@ mod tests {
 
     #[test]
     fn physical_geometry_must_match_render_vertex_projection() {
-        let input: MeshInput = serde_json::from_str(include_str!(
-            "../../tests/fixtures/unit_cube.json"
-        ))
-        .expect("unit cube fixture must parse");
+        let input: MeshInput =
+            serde_json::from_str(include_str!("../../tests/fixtures/unit_cube.json"))
+                .expect("unit cube fixture must parse");
         let (vertices, indices, density, mut physics_positions_m) =
             convert_mesh_input(input).expect("unit cube should import");
         physics_positions_m[0][0] = 0.125;
@@ -294,7 +292,7 @@ mod tests {
     #[test]
     fn importer_preserves_u32_indices_above_u8_range() {
         let mut input = valid_input(300);
-        input.indices = (0..300).map(u64::from).collect();
+        input.indices = (0_u32..300).map(u64::from).collect();
 
         let (_, indices, _, _) =
             convert_mesh_input(input).expect("valid u32 indices should import");
@@ -319,10 +317,9 @@ mod tests {
 
     #[test]
     fn importer_rejects_density_metadata_that_disagrees_with_uniform_input() {
-        let input: MeshInput = serde_json::from_str(include_str!(
-            "../../tests/fixtures/unit_cube.json"
-        ))
-        .expect("unit cube fixture must parse");
+        let input: MeshInput =
+            serde_json::from_str(include_str!("../../tests/fixtures/unit_cube.json"))
+                .expect("unit cube fixture must parse");
         let (mut vertices, indices, density, physics_positions_m) =
             convert_mesh_input(input).expect("unit cube should import");
         vertices[0].mass_density = 900.0;
