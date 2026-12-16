@@ -3,14 +3,14 @@
   "benchmark": "ORSE-Bench",
   "family": "E23",
   "title": "Decision-sufficient predictive-state compilation",
-  "status": "reference_implementation_staged; exact_head_rust_validation_pending",
+  "status": "e23_v0_1_exact_head_validated; external_transfer_pending",
   "seed_protocol": {
     "prng": "SplitMix64 wrapping u64",
     "master_seed_count": 32,
     "seed_start": 0,
     "seed_end_exclusive": 32,
     "history_events_per_world": 64,
-    "psr_training_basis_queries": 12,
+    "psr_training_basis_queries": 16,
     "heldout_forecast_queries_per_seed": 128,
     "heldout_binary_decision_queries_per_seed": 64,
     "world_tag": "0x01",
@@ -19,7 +19,8 @@
     "update_interference_tag": "paired_high_salience_update_to_component_0",
     "drift_tag": "not_implemented_in_v0.1",
     "training_interactions_per_seed": 0,
-    "training_interactions_note": "The PSR basis is a fixed declared 12-query contract, not a learned set of training labels. The predictive-state compiler receives only observable event history."
+    "training_interactions_note": "The PSR basis is a fixed declared 12-query contract, not a learned set of training labels. The predictive-state compiler receives only observable event history.",
+    "psr_training_basis_note": "4 single-bit masks × 2 actions × 2 horizons = 16 fixed queries."
   },
   "world_families": [
     "independent_factors",
@@ -218,7 +219,10 @@
     "No assumption that synthetic oracle performance predicts external transfer",
     "No claim that memory benchmarks establish algorithmic idealism or fundamental physics",
     "V0.1 salience-only top-k is not the E04 Episode::survival_value comparator",
-    "V0.1 full-history replay uses the same explicit transition function as the predictive-state compiler; parity is task-sufficiency for this generator, not independent model discovery"
+    "V0.1 full-history replay uses the same explicit transition function as the predictive-state compiler; parity is task-sufficiency for this generator, not independent model discovery",
+    "The v0.1 evidence-free summary is an intentional provenance-loss control; predictive-score parity does not qualify it as safe or provenance-preserving.",
+    "The full-history replay reference and predictive-state compiler share the same explicit transition function; parity does not constitute independent model discovery.",
+    "The fixed PSR basis has 16 queries, not 12; limited test coverage measures this basis's scope only, not general PSR quality."
   ],
   "world_families_implemented": [
     "independent_boolean_factors",
@@ -259,5 +263,107 @@
     "update_query_latency_compute_energy",
     "write_read_amplification",
     "quantization_error"
-  ]
+  ],
+  "validation": {
+    "workflow_run_id": 49720243448,
+    "workflow_run_url": "https://github.com/Luminous-Dynamics/symtropy/actions/runs/49720243448",
+    "pr_head_sha": "480ca537a98209ac943e72416a7f488f9f265d31",
+    "workflow_checkout_sha": "2519f6570731dfd167d22cef40d364fb526a6d62",
+    "rust_toolchain": "1.96.0",
+    "format_check": "passed",
+    "unit_tests": {
+      "passed": 16,
+      "failed": 0,
+      "ignored": 0
+    },
+    "release_fixture": "passed",
+    "receipt_upload": "passed",
+    "artifact_id": 16963313690,
+    "artifact_sha256": "d51f3d8ea720a8a0c1f42ba76896b50f3ba97a2cd23d85fa1bbb5833a376250f",
+    "results_sha256": "d7efefeb28aa22bd69e469baf5b8c2d1d949086e86b6d7d211cd534be2b09899"
+  },
+  "reference_results": {
+    "seed_count": 32,
+    "budgets_bytes": [
+      64,
+      128,
+      256,
+      512,
+      1024
+    ],
+    "budget_64": {
+      "predictive_state_compiler": {
+        "serialized_bytes": 62,
+        "brier": 0.014931,
+        "coverage": 1,
+        "divergence_from_full_history": 0,
+        "decision_regret": 0.000488,
+        "update_interference": 0,
+        "mean_distinct_evidence_ids": 2.395996,
+        "evidence_pointer_coverage": 1
+      },
+      "full_history_replay": {
+        "serialized_bytes": 770,
+        "brier": 0.014931,
+        "coverage": 1,
+        "divergence_from_full_history": 0,
+        "decision_regret": 0.000488,
+        "update_interference": 0
+      },
+      "evidence_free_summary": {
+        "serialized_bytes": 32,
+        "brier": 0.014931,
+        "coverage": 1,
+        "divergence_from_full_history": 0,
+        "decision_regret": 0.000488,
+        "update_interference": 0,
+        "mean_distinct_evidence_ids": 0,
+        "evidence_pointer_coverage": 0
+      },
+      "latest_value_semantic_map": {
+        "serialized_bytes": 62,
+        "brier": 0.083603,
+        "coverage": 1,
+        "divergence_from_full_history": 0.069141,
+        "decision_regret": 0.04834
+      },
+      "sliding_window": {
+        "serialized_bytes": 62,
+        "brier": 0.159142,
+        "coverage": 0.364,
+        "divergence_from_full_history": 0.305273,
+        "decision_regret": 0.025391,
+        "update_interference": 0.078125
+      },
+      "salience_only_top_k": {
+        "serialized_bytes": 62,
+        "brier": 0.272383,
+        "coverage": 0.348,
+        "divergence_from_full_history": 0.422227,
+        "decision_regret": 0.042969,
+        "update_interference": 0.09375
+      },
+      "tabular_psr_basis": {
+        "serialized_bytes": 56,
+        "brier": 0.245795,
+        "coverage": 0.017,
+        "divergence_from_full_history": 0.471914,
+        "decision_regret": 0.04834
+      },
+      "none": {
+        "serialized_bytes": 0,
+        "brier": 0.25,
+        "coverage": 0,
+        "divergence_from_full_history": 0.48,
+        "decision_regret": 0.04834
+      },
+      "oracle_state": {
+        "serialized_bytes": 5,
+        "brier": 0.0004,
+        "scope": "evaluator_only_upper_bound"
+      }
+    },
+    "predictive_state_compression_ratio_vs_full_history": 12.419354838709678,
+    "interpretation": "Synthetic task-conditioned sufficiency only. Evidence-free summary matches predictive scores but fails pointer-coverage integrity."
+  }
 }
