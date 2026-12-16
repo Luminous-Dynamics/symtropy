@@ -1,0 +1,15 @@
+[package]
+name = "symtropy-render-contract"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0 OR MIT"
+description = "Engine-neutral render intent, capability negotiation and quality budgets for Symtropy."
+repository = "https://github.com/luminous-dynamics/symtropy"
+keywords = ["rendering", "graphics", "quality", "capabilities", "bevy"]
+categories = ["game-development", "graphics"]
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+
+[dev-dependencies]
+serde_json = "1.0"
