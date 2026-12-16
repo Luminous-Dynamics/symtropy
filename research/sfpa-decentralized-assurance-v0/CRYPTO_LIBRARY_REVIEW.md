@@ -128,7 +128,7 @@ An isolated `crypto-profile/` crate has now been authored and now shares its exa
 domain-separated SHA-256 transition digests, deterministic COSE protected
 headers, RFC 9052 `Signature` `Sig_structure` construction, Ed25519 signing,
 strict verification, manifest key binding and distinct-signer q=2f+1 quorum
-checks. It currently has 24 authored tests, including RFC 8032 and frozen
+checks. It currently has 35 authored tests, including RFC 8032 and frozen
 Sig_structure vectors.
 
 The crate does not yet have a committed generated Cargo.lock. Its dedicated
@@ -138,9 +138,7 @@ cargo-audit and publishes the generated lockfile artifact. This is a
 qualification step, not a substitute for reviewing and committing a release
 lockfile before production integration.
 
-The implementation does not serialize a full COSE_Sign object, verify the
-manifest trust-anchor authority chain, implement key custody/rotation/HSM, or
-provide a consensus protocol. No production signature/finality claim is made.
+The implementation now encodes and parses a constrained COSE_Sign object with exact protected headers, attached transition-digest payload and empty unprotected maps. It still does not verify the manifest trust-anchor authority chain, implement key custody/rotation/HSM, or provide a consensus protocol. The COSE_Sign profile is a narrow FAS subset, not a general-purpose COSE parser. No production signature/finality claim is made.
 
 ## 8. Independent verifier comparison
 
