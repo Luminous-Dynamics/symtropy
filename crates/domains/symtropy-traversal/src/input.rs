@@ -22,16 +22,46 @@ pub struct AxisValue {
 /// so a press and release in the same tick are both observable.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TraversalInputFrame {
-    pub tick: u64,
-    pub held_buttons: Vec<u16>,
-    pub pressed_buttons: Vec<u16>,
-    pub released_buttons: Vec<u16>,
+    pub(crate) tick: u64,
+    pub(crate) held_buttons: Vec<u16>,
+    pub(crate) pressed_buttons: Vec<u16>,
+    pub(crate) released_buttons: Vec<u16>,
     /// Original ordered transitions for this tick, including exact phase and sequence.
-    pub transitions: Vec<TimedInputChange>,
-    pub axes: Vec<AxisValue>,
+    pub(crate) transitions: Vec<TimedInputChange>,
+    pub(crate) axes: Vec<AxisValue>,
 }
 
 impl TraversalInputFrame {
+    /// Authoritative simulation tick for this immutable input frame.
+    pub fn tick(&self) -> u64 {
+        self.tick
+    }
+
+    /// Sorted button codes held after applying this tick's transitions.
+    pub fn held_buttons(&self) -> &[u16] {
+        &self.held_buttons
+    }
+
+    /// Sorted press edges observed during this tick.
+    pub fn pressed_buttons(&self) -> &[u16] {
+        &self.pressed_buttons
+    }
+
+    /// Sorted release edges observed during this tick.
+    pub fn released_buttons(&self) -> &[u16] {
+        &self.released_buttons
+    }
+
+    /// Original ordered transitions, preserving phase and capture sequence.
+    pub fn transitions(&self) -> &[TimedInputChange] {
+        &self.transitions
+    }
+
+    /// Sorted analog-axis samples after applying this tick's transitions.
+    pub fn axes(&self) -> &[AxisValue] {
+        &self.axes
+    }
+
     pub fn is_held(&self, code: u16) -> bool {
         self.held_buttons.binary_search(&code).is_ok()
     }
