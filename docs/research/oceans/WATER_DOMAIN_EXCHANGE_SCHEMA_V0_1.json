@@ -256,10 +256,8 @@
           ]
         },
         "transformation": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string",
+          "minLength": 1
         },
         "quality_profile_id": {
           "type": [
@@ -287,7 +285,7 @@
       "properties": {
         "integrated_volume_m3": {
           "type": "number",
-          "exclusiveMinimum": 0
+          "minimum": 0
         },
         "producer_inventory_delta_m3": {
           "type": "number",
@@ -321,7 +319,35 @@
             "null"
           ]
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "integrated_mass_kg": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "density_kg_per_m3",
+              "mass_conversion_basis"
+            ],
+            "properties": {
+              "density_kg_per_m3": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "mass_conversion_basis": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
     },
     "constituent_transfers": {
       "type": "array",
@@ -355,10 +381,12 @@
             "minLength": 1
           },
           "producer_inventory_delta": {
-            "type": "number"
+            "type": "number",
+            "maximum": 0
           },
           "consumer_inventory_delta": {
-            "type": "number"
+            "type": "number",
+            "minimum": 0
           },
           "basis": {
             "type": "string",
@@ -634,15 +662,26 @@
     },
     {
       "if": {
-        "properties": {
-          "evidence": {
+        "allOf": [
+          {
             "properties": {
-              "class": {
-                "const": "synthetic_fixture"
+              "completeness": {
+                "const": "complete"
+              }
+            }
+          },
+          {
+            "properties": {
+              "evidence": {
+                "properties": {
+                  "class": {
+                    "const": "synthetic_fixture"
+                  }
+                }
               }
             }
           }
-        }
+        ]
       },
       "then": {
         "properties": {
@@ -712,6 +751,58 @@
               "quality_release_ref": {
                 "type": "string",
                 "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidence": {
+            "properties": {
+              "lineage_state": {
+                "enum": [
+                  "partial",
+                  "unknown"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "disposition": {
+            "const": "not_assessable"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidence": {
+            "properties": {
+              "class": {
+                "enum": [
+                  "direct_observation",
+                  "derived_observation",
+                  "modelled_exchange",
+                  "reanalysis"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "evidence": {
+            "properties": {
+              "source_references": {
+                "minItems": 1
               }
             }
           }
