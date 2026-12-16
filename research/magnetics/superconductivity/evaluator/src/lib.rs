@@ -127,6 +127,7 @@ pub enum Blocker {
     DensityArithmeticMismatch,
     DensityMetricBasisMismatch,
     MissingJetDefinition,
+    JetDefinitionMismatch,
     CriticalCurrentMismatch,
 }
 
@@ -258,6 +259,11 @@ pub fn compare_matched_transport(
     }
     if a.density.metric != b.density.metric || a.density.basis != b.density.basis {
         blockers.push(Blocker::DensityMetricMismatch);
+    }
+    if a.density.metric == DensityMetric::Jet
+        && a.density.source_definition_ref != b.density.source_definition_ref
+    {
+        blockers.push(Blocker::JetDefinitionMismatch);
     }
     if !within(a.temperature_k, b.temperature_k, tolerance.temperature_k) {
         blockers.push(Blocker::TemperatureMismatch);
@@ -442,6 +448,24 @@ mod tests {
         assert_eq!(
             validate_density(bad.density, 1e-3),
             Err(Blocker::MissingJetDefinition)
+        );
+    }
+
+    #[test]
+    fn different_jet_definitions_are_not_comparable() {
+        let mut a = record();
+        let mut b = record();
+        a.density.metric = DensityMetric::Jet;
+        a.density.basis = DensityBasis::SourceDefinedThresholdEngineering;
+        a.density.source_definition_ref = Some("paper-A:section-3");
+        b.density.metric = DensityMetric::Jet;
+        b.density.basis = DensityBasis::SourceDefinedThresholdEngineering;
+        b.density.source_definition_ref = Some("paper-B:section-2");
+        let result = compare_matched_transport(a, b, MATCH);
+        assert!(
+            result
+                .blockers
+                .contains(&Blocker::JetDefinitionMismatch)
         );
     }
 
