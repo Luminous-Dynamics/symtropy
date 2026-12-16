@@ -776,6 +776,42 @@ mod tests {
     }
 
     #[test]
+    fn bareiss_determinant_handles_row_pivots_and_singular_matrices() {
+        let mut pivoted = IntMatrix::zeros(3, 3);
+        pivoted.set(0, 1, 1);
+        pivoted.set(1, 0, 1);
+        pivoted.set(2, 2, 2);
+        assert_eq!(pivoted.determinant_bareiss_i128().unwrap(), -2);
+
+        let mut singular = IntMatrix::zeros(2, 2);
+        singular.set(0, 0, 1);
+        singular.set(0, 1, 2);
+        singular.set(1, 0, 2);
+        singular.set(1, 1, 4);
+        assert_eq!(singular.determinant_bareiss_i128().unwrap(), 0);
+    }
+
+    #[test]
+    fn hodge_factorised_determinant_matches_direct_small_complex() {
+        let surface = OrientedSurface2D::tetrahedral_sphere().unwrap();
+        let k = surface.kahler_dirac_operators().unwrap().k;
+        for mass in [1_i64, 2_i64] {
+            let mut direct = k.clone();
+            for i in 0..direct.rows {
+                direct.set(
+                    i,
+                    i,
+                    direct.get(i, i).checked_add(mass).unwrap(),
+                );
+            }
+            assert_eq!(
+                surface.massive_kahler_dirac_determinant(mass).unwrap(),
+                direct.determinant_bareiss_i128().unwrap()
+            );
+        }
+    }
+
+    #[test]
     fn non_positive_fermion_mass_fails_closed() {
         let surface = OrientedSurface2D::periodic_torus(4).unwrap();
         assert_eq!(
