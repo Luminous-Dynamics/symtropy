@@ -630,7 +630,11 @@ mod tests {
         );
         let report = ledger.tick_balance();
         assert!(!report.inputs_valid);
-        assert!(report.joules_per_phi.is_some_and(|value| !value.is_finite()));
+        assert!(
+            report
+                .joules_per_phi
+                .is_some_and(|value| !value.is_finite())
+        );
     }
 
     #[test]
