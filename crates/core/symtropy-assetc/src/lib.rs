@@ -9,7 +9,7 @@
 //! is allowed to mutate or publish artifacts.
 
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::error::Error;
 use std::fmt::{Display, Formatter};
 
@@ -470,7 +470,7 @@ pub struct BuildNode {
     pub transform: String,
     pub profile: String,
     pub source_inputs: BTreeMap<String, Digest>,
-    pub dependencies: BTreeSet<String>,
+    pub dependencies: Vec<String>,
     pub parameters: BTreeMap<String, String>,
     pub tools: BTreeMap<String, String>,
     pub reproducibility: ReproducibilityClass,
@@ -570,6 +570,13 @@ impl AssetBuildGraph {
                     node.node_id
                 )));
             }
+            let unique_dependencies: BTreeSet<&String> = node.dependencies.iter().collect();
+            if unique_dependencies.len() != node.dependencies.len() {
+                return Err(AssetBuildGraphError::new(format!(
+                    "build node {} contains duplicate dependencies",
+                    node.node_id
+                )));
+            }
             if node.source_inputs.iter().any(|(name, digest)| {
                 name.trim().is_empty() || !digest.is_valid()
             }) {
@@ -623,9 +630,8 @@ impl AssetBuildGraph {
 
         let mut ready: BTreeSet<String> = indegree
             .iter()
-            .filter_map(|(node_id, degree)| {
-                (*degree == 0).then(|| node_id.clone())
-            })
+            .filter(|(_, degree)| **degree == 0)
+            .map(|(node_id, _)| node_id.clone())
             .collect();
         let mut fingerprints = BTreeMap::<String, Digest>::new();
         let mut cacheable_by_node = BTreeMap::<String, bool>::new();
@@ -681,7 +687,13 @@ impl AssetBuildGraph {
             cacheable_by_node.insert(node_id.clone(), cacheable);
             planned.push(PlannedBuildNode {
                 node_id: node_id.clone(),
-                dependencies: node.dependencies.iter().cloned().collect(),
+                dependencies: node
+                    .dependencies
+                    .iter()
+                    .cloned()
+                    .collect::<BTreeSet<_>>()
+                    .into_iter()
+                    .collect(),
                 fingerprint,
                 cacheable,
             });
