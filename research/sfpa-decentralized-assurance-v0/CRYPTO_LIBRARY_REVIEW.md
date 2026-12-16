@@ -142,6 +142,24 @@ The implementation does not serialize a full COSE_Sign object, verify the
 manifest trust-anchor authority chain, implement key custody/rotation/HSM, or
 provide a consensus protocol. No production signature/finality claim is made.
 
+## 8. Independent verifier comparison
+
+A second, deliberately separate verifier now exists in
+[`independent-verifier/`](independent-verifier/). It uses `ring 0.17.14`
+rather than Ed25519-Dalek and independently encodes the manifest digest,
+COSE protected headers and RFC 9052 `Signature` `Sig_structure`. A fixed
+four-validator fixture was generated independently with Python's
+OpenSSL-backed Ed25519 implementation. It checks the exact public keys,
+manifest digest, transition digest, COSE structure bytes and all four
+signatures; it accepts a 3-of-4 certificate and rejects tampering, replay,
+wrong epoch/network/key version, duplicate signers and insufficient quorum.
+
+This improves interoperability confidence but is not formal verification and
+does not fully parse a serialized COSE_Sign object. The common envelope bytes
+still come from the separately tested canonical-envelope crate, and the
+validator trust-anchor authority chain remains external. The `ring` verifier
+adds its own pinned dependency and generated lockfile/audit lane.
+
 ## 9. Decision
 
 **Preferred candidate:** Ed25519-Dalek 3.0.0 + SHA-2 0.11.x, with `curve25519-dalek >= 5.1.0`, default `fast` + `zeroize`, `signature` only if required for trait APIs, strict verification, and no unsafe/legacy feature flags.
