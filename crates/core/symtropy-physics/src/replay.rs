@@ -177,15 +177,33 @@ impl<const D: usize> CollisionEventSnapshot<D> {
     }
 }
 
-/// Bitwise projection of selected world state (body projection + collision events).
+/// Snapshot of a sensor overlap event.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SensorEventSnapshot {
+    pub sensor: BodyHandle,
+    pub other: BodyHandle,
+}
+
+impl SensorEventSnapshot {
+    pub fn from_event(event: &crate::contact::SensorEvent) -> Self {
+        Self {
+            sensor: event.sensor,
+            other: event.other,
+        }
+    }
+}
+
+/// Projection of selected world state and ordered event output.
 ///
-/// This is not a complete restartable world checkpoint. In particular it omits
-/// sensor events, contact manifolds, warm-start caches, constraints, world
-/// configuration, stable-ID maps, and external callback/plugin state.
+/// Body entries are sorted by stable body handle. Collision and sensor event
+/// sequences retain the order emitted by the world; reordering observable
+/// events therefore changes this projection. This remains a comparison
+/// projection, not a complete restartable world checkpoint.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct WorldSnapshot<const D: usize> {
     pub bodies: Vec<BodySnapshot<D>>,
     pub collision_events: Vec<CollisionEventSnapshot<D>>,
+    pub sensor_events: Vec<SensorEventSnapshot>,
 }
 
 impl<const D: usize> WorldSnapshot<D> {
@@ -193,16 +211,83 @@ impl<const D: usize> WorldSnapshot<D> {
         let mut bodies: Vec<_> = world.bodies.iter().map(BodySnapshot::from_body).collect();
         bodies.sort_by_key(|b| b.handle);
 
-        let mut collision_events: Vec<_> = world
+        let collision_events: Vec<_> = world
             .collision_events
             .iter()
             .map(CollisionEventSnapshot::from_event)
             .collect();
-        collision_events.sort_by_key(|e| (e.body_a, e.body_b, e.impulse, e.depth));
+        let sensor_events: Vec<_> = world
+            .sensor_events
+            .iter()
+            .map(SensorEventSnapshot::from_event)
+            .collect();
 
         Self {
             bodies,
             collision_events,
+            sensor_events,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::contact::{CollisionEvent, SensorEvent};
+
+    fn collision_event(body_a: usize, body_b: usize, impulse: f64) -> CollisionEvent<3> {
+        CollisionEvent {
+            body_a: BodyHandle(body_a),
+            body_b: BodyHandle(body_b),
+            impulse,
+            normal: SVector::from([0.0, 1.0, 0.0]),
+            depth: 0.1,
+        }
+    }
+
+    #[test]
+    fn snapshot_preserves_collision_event_order() {
+        let mut world = PhysicsWorld::<3>::default();
+        world.collision_events = vec![
+            collision_event(1, 2, 3.0),
+            collision_event(3, 4, 5.0),
+        ];
+        let forward = WorldSnapshot::capture(&world);
+
+        world.collision_events.reverse();
+        let reversed = WorldSnapshot::capture(&world);
+
+        assert_ne!(forward.collision_events, reversed.collision_events);
+        assert_ne!(forward, reversed);
+    }
+
+    #[test]
+    fn snapshot_includes_sensor_events_in_emitted_order() {
+        let mut world = PhysicsWorld::<3>::default();
+        world.sensor_events = vec![
+            SensorEvent {
+                sensor: BodyHandle(7),
+                other: BodyHandle(2),
+            },
+            SensorEvent {
+                sensor: BodyHandle(8),
+                other: BodyHandle(3),
+            },
+        ];
+
+        let snapshot = WorldSnapshot::capture(&world);
+        assert_eq!(
+            snapshot.sensor_events,
+            vec![
+                SensorEventSnapshot {
+                    sensor: BodyHandle(7),
+                    other: BodyHandle(2),
+                },
+                SensorEventSnapshot {
+                    sensor: BodyHandle(8),
+                    other: BodyHandle(3),
+                },
+            ]
+        );
     }
 }
