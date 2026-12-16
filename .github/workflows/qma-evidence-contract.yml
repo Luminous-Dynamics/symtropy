@@ -1,0 +1,42 @@
+name: QMA Evidence Contract
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/qma-evidence-contract.yml"
+      - "docs/research/quantum-matter/**"
+  push:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/qma-evidence-contract.yml"
+      - "docs/research/quantum-matter/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qma-evidence-contract-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate QMA evidence envelope
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: docs/research/quantum-matter/requirements.lock
+
+      - name: Install pinned validator dependencies
+        run: python -m pip install --requirement docs/research/quantum-matter/requirements.lock
+
+      - name: Validate schema and known-answer fixtures
+        run: python docs/research/quantum-matter/tools/validate_fixtures.py
