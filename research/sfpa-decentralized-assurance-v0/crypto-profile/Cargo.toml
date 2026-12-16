@@ -1,0 +1,20 @@
+[package]
+name = "symtropy-fas-crypto-profile"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT OR Apache-2.0"
+description = "FAS transition digest, Ed25519 COSE Sig_structure and quorum verification profile"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+ed25519-dalek = { version = "=3.0.0", features = ["signature"] }
+sha2 = "=0.11.3"
+curve25519-dalek = { version = "=5.1.0", default-features = false }
+symtropy-fas-certificate-envelope = { path = "../certificate-envelope-model" }
+
+[dev-dependencies]
+
+[workspace]
