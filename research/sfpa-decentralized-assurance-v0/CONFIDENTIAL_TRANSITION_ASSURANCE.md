@@ -332,9 +332,13 @@ policy digests, scanner authorization, intent sequence, coordinate bounds,
 radius bounds and checked integer distance. The public spectator event is
 identical on scan hit and miss and does not reveal coordinates or a hit bit.
 The scanner receives coordinates only on a successful reveal; the owner
-retains its own coordinate view.
+retains its own coordinate view. The reference profile also has a one-scan
+query budget per epoch. Every scan consumes one unit on hit or miss, so repeated
+probes after budget exhaustion reject. This is a bounded query-composition
+control, not differential privacy and not a proof that all gameplay side
+channels are absent.
 
-The model has 22 authored tests. It is a deterministic reference oracle, not an
+The model has 26 authored tests. It is a deterministic reference oracle, not an
 MPC/ZK/TEE implementation. Its prior root and intent commitment are opaque
 fixture values; the model equality-checks the prior root and carries the intent
 commitment into the public statement without verifying its hash or signature.
