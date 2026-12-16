@@ -4,7 +4,7 @@ These results refer to the companion local archive, not to a run performed by Gi
 
 ## Executed checks
 
-- Python standard-library unit tests: **40/40 passed** (29 exact-marginal tests plus 11 transfer-matrix tests).
+- Python standard-library unit tests: **41/41 passed** (29 exact-marginal tests plus 12 transfer-matrix tests).
 - Python source compilation: passed.
 - Exact geometry state counts:
   - (T=2,N=3): 400 rooted-labelled states.
@@ -21,6 +21,7 @@ These results refer to the companion local archive, not to a run performed by Gi
 - At N=5,T=4, the transfer calculation represents 4,032,758,016 explicit rooted-labelled triangulations with a 252x252 transfer matrix. At beta=2:
   - U(1): log joint partition 15.632763178619483; mean coordination variance 2.7521084546906964; 9 character sectors; 12.64 seconds.
   - SU(2): log joint partition 15.298185980843304; mean coordination variance 2.7313931386343366; 9 character sectors; 12.52 seconds.
+- At N=3,T=32, a 20x20 transfer matrix represents 20^32≈4.295e41 explicit rooted-labelled triangulations. Both group results remain finite and complete in about 0.12 seconds per group. This is a fixed-width numerical-stability test, not a physical large-volume result.
 - The beta-zero limit is checked analytically: only the trivial character contributes and the geometry partition is M^T.
 
 ## What these results establish
@@ -29,7 +30,7 @@ They establish internal consistency of this finite rooted-labelled fixed-profile
 
 ## Pending
 
-- Rust 1.96 compilation, tests, formatting and Clippy.
+- Rust 1.96 compilation, tests, formatting and Clippy for the companion standalone port.
 - Independent implementation review of all combinatorial and character-expansion conventions.
 - Faithful reproduction of the full 2021 2D CDT update schedule and measure, including (2,4)/(4,2) moves.
 - Acquisition and reproduction of the 2026 four-dimensional fixed-CDT SU(N) ensembles.
