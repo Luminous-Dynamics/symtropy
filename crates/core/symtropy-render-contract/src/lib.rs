@@ -87,7 +87,7 @@ pub struct QualityBudget {
     /// Present only for realtime profiles; None for offline rendering.
     pub p99_frame_budget_ms: Option<f32>,
     /// Fraction of reported GPU memory reserved for OS, driver, engine and transient work.
-    pub reserve_gpu_memory_fraction: f32,
+    pub reserve_gpu_memory_fraction: f64,
 }
 
 impl QualityBudget {
@@ -424,8 +424,7 @@ impl RenderProfile {
         }
 
         let usable_gpu_memory_bytes = backend.gpu_memory_budget_bytes.map(|total| {
-            ((total as f64) * (1.0 - self.quality.reserve_gpu_memory_fraction as f64))
-                .floor() as u64
+            ((total as f64) * (1.0 - self.quality.reserve_gpu_memory_fraction)).floor() as u64
         });
         if backend.gpu_memory_budget_bytes.is_none() {
             degraded_reasons.push("backend did not report a GPU memory budget".to_owned());
@@ -630,6 +629,9 @@ impl RenderPlan {
             RenderPlanStatus::Degraded if !self.blocking_reasons.is_empty() => Err(
                 RenderContractError::new("degraded plan cannot contain blocking reasons"),
             ),
+            RenderPlanStatus::Degraded if self.degraded_reasons.is_empty() => Err(
+                RenderContractError::new("degraded plan must explain at least one degradation"),
+            ),
             RenderPlanStatus::Blocked if self.blocking_reasons.is_empty() => Err(
                 RenderContractError::new("blocked plan must contain at least one blocking reason"),
             ),
@@ -809,6 +811,14 @@ mod tests {
             .iter()
             .any(|reason| reason.contains("driver version")));
         assert_eq!(plan.backend.device_id, "test-device-001");
+    }
+
+    #[test]
+    fn offline_profile_rejects_realtime_frame_budgets() {
+        let mut profile = RenderProfile::cinematic();
+        profile.quality.p95_frame_budget_ms = Some(40.0);
+        profile.quality.p99_frame_budget_ms = Some(50.0);
+        assert!(profile.validate().is_err());
     }
 
     #[test]
