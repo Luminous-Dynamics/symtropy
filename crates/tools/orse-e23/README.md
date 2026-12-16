@@ -62,3 +62,38 @@ The crate has an isolated Cargo workspace so it can run without pulling the main
 - External MemoryArena, MemoryBench, Memora/FAMA, CL-Bench, MemContract, and held-out Symthaea task comparisons.
 
 No SOTA, real-world transfer, universal sufficiency or algorithmic-idealism claim follows from this synthetic evaluator.
+
+
+## Exact-head validation and v0.1 results (2026-12-16)
+
+Dedicated Rust 1.96.0 workflow [49720243448](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49720243448) passed at PR head `480ca537a98209ac943e72416a7f488f9f265d31`:
+
+- Formatting: passed.
+- Unit tests: **16 passed, 0 failed**.
+- Release benchmark execution: passed.
+- Results digest and receipt upload: passed.
+- Artifact: `orse-e23-receipt-2519f6570731dfd167d22cef40d364fb526a6d62`.
+- Artifact SHA256: `d51f3d8ea720a8a0c1f42ba76896b50f3ba97a2cd23d85fa1bbb5833a376250f`.
+- Results CSV SHA256: `d7efefeb28aa22bd69e469baf5b8c2d1d949086e86b6d7d211cd534be2b09899`.
+- Workflow checkout merge commit: `2519f6570731dfd167d22cef40d364fb526a6d62`, containing the stated PR head plus base.
+
+### 64-byte budget reference results
+
+Means over 32 deterministic seeds:
+
+| Policy | Serialized bytes | Brier | Coverage | Full-history divergence | Decision regret | Pointer coverage |
+|---|---:|---:|---:|---:|---:|---:|
+| Predictive-state compiler | 62 | 0.014931 | 1.000 | 0.000000 | 0.000488 | 1.000 |
+| Full-history replay | 770 | 0.014931 | 1.000 | 0.000000 | 0.000488 | 1.000 |
+| Evidence-free summary | 32 | 0.014931 | 1.000 | 0.000000 | 0.000488 | 0.000 |
+| Latest-value semantic map | 62 | 0.083603 | 1.000 | 0.069141 | 0.048340 | 1.000 |
+| Sliding window | 62 | 0.159142 | 0.364 | 0.305273 | 0.025391 | 1.000 |
+| Salience-only top-k | 62 | 0.272383 | 0.348 | 0.422227 | 0.042969 | 1.000 |
+| Tabular PSR basis | 56 | 0.245795 | 0.017 | 0.471914 | 0.048340 | 0.844 |
+| No memory | 0 | 0.250000 | 0.000 | 0.480000 | 0.048340 | 0.000 |
+
+The predictive-state representation is about 12.4× smaller than the 770-byte full-history replay reference (62 versus 770 bytes) while preserving the same predictions on this explicit transition law. This exact parity is a task-sufficiency check, not independent model discovery: the full-history replay reference uses the same transition function.
+
+The most important negative control is the evidence-free summary: at 32 bytes it retains the same predictive score and coverage while its pointer coverage falls to zero. Proper predictive scores therefore cannot, by themselves, enforce evidence integrity. Any deployment acceptance rule must keep source lineage, dependency authority and pointer coverage as separate hard gates.
+
+The salience-only comparator scores worse than the no-memory baseline at 64 bytes, showing that selected high-salience events can be less useful than abstaining. The fixed PSR basis has very low held-out coverage because its 16 stored tests are narrow (single-bit masks, actions 0/1 and horizons 1/2) while evaluation includes composed masks, actions 2/3 and horizons through 8. This is a limitation of the deliberately narrow fixed basis, not a result about PSRs in general.
