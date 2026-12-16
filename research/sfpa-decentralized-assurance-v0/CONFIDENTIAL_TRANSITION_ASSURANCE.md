@@ -326,7 +326,7 @@ for equality, and `NextState::canonical_bytes()` is a stable fixture encoding,
 not a cryptographic commitment. Those properties must be established by the
 later cryptographic candidate and independent verifier.
 
-The 18 tests have not yet been included in the successful CI run #49755508522,
+The 22 tests have not yet been included in the successful CI run #49755508522,
 which predates this crate. Do not count them as passing until a fresh run covers
 the current branch.
 
