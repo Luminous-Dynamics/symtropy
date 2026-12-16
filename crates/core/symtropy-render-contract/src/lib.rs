@@ -446,8 +446,11 @@ impl RenderProfile {
             profile_kind: self.kind,
             allow_degraded: self.allow_degraded,
             target: self.target,
+            required_features: self.required_features.clone(),
+            optional_features: self.optional_features.clone(),
             backend_target: backend.target,
             backend: backend.identity.clone(),
+            backend_supported_features: backend.supported_features.clone(),
             backend_max_texture_dimension: backend.max_texture_dimension,
             backend_gpu_memory_budget_bytes: backend.gpu_memory_budget_bytes,
             status,
@@ -595,8 +598,11 @@ pub struct RenderPlan {
     pub profile_kind: RenderProfileKind,
     pub allow_degraded: bool,
     pub target: TargetPlatform,
+    pub required_features: BTreeSet<RenderFeature>,
+    pub optional_features: BTreeSet<RenderFeature>,
     pub backend_target: TargetPlatform,
     pub backend: BackendIdentity,
+    pub backend_supported_features: BTreeSet<RenderFeature>,
     pub backend_max_texture_dimension: Option<u32>,
     pub backend_gpu_memory_budget_bytes: Option<u64>,
     pub status: RenderPlanStatus,
@@ -648,10 +654,55 @@ impl RenderPlan {
                 "ready plan requires reported driver, texture dimension and GPU memory information",
             ));
         }
+        if !self
+            .required_features
+            .intersection(&self.optional_features)
+            .next()
+            .is_none()
+        {
+            return Err(RenderContractError::new(
+                "render plan feature sets overlap",
+            ));
+        }
+        let expected_features: BTreeSet<RenderFeature> = self
+            .required_features
+            .union(&self.optional_features)
+            .copied()
+            .collect();
+        if self.feature_decisions.len() != expected_features.len() {
+            return Err(RenderContractError::new(
+                "render plan feature decisions do not cover the declared profile feature sets",
+            ));
+        }
         let mut seen_features = BTreeSet::new();
         let mut missing_required = false;
         let mut missing_optional = false;
         for decision in &self.feature_decisions {
+            if !expected_features.contains(&decision.feature) {
+                return Err(RenderContractError::new(
+                    "render plan contains a feature not declared by its profile",
+                ));
+            }
+            let expected_importance = if self.required_features.contains(&decision.feature) {
+                FeatureImportance::Required
+            } else {
+                FeatureImportance::Optional
+            };
+            if decision.importance != expected_importance {
+                return Err(RenderContractError::new(
+                    "render plan feature importance does not match the declared profile",
+                ));
+            }
+            let expected_state = if self.backend_supported_features.contains(&decision.feature) {
+                FeatureDecisionState::Enabled
+            } else {
+                FeatureDecisionState::Unavailable
+            };
+            if decision.state != expected_state {
+                return Err(RenderContractError::new(
+                    "render plan feature state does not match backend capability evidence",
+                ));
+            }
             if !seen_features.insert(decision.feature) {
                 return Err(RenderContractError::new(
                     "render plan contains duplicate feature decisions",
@@ -682,6 +733,15 @@ impl RenderPlan {
         if self.target != self.backend_target && self.status != RenderPlanStatus::Blocked {
             return Err(RenderContractError::new(
                 "a target-mismatched render plan must be blocked",
+            ));
+        }
+        let expected_blocked = missing_required
+            || (missing_optional && !self.allow_degraded)
+            || self.target != self.backend_target
+            || resolution_exceeds_backend;
+        if (self.status == RenderPlanStatus::Blocked) != expected_blocked {
+            return Err(RenderContractError::new(
+                "render plan status is inconsistent with declared profile and backend evidence",
             ));
         }
         match self.status {
@@ -862,6 +922,76 @@ mod tests {
             plan.usable_gpu_memory_bytes,
             Some(6_871_947_673)
         );
+    }
+
+    #[test]
+    fn render_plan_is_self_contained_for_feature_negotiation() {
+        let profile = RenderProfile::desktop_balanced();
+        let plan = profile
+            .plan(&backend_for(
+                TargetPlatform::Desktop,
+                [
+                    RenderFeature::RasterPbr,
+                    RenderFeature::GpuTimestampQueries,
+                    RenderFeature::ComputeShaders,
+                ],
+            ))
+            .unwrap();
+        assert_eq!(plan.required_features, profile.required_features);
+        assert_eq!(plan.optional_features, profile.optional_features);
+        assert!(plan.validate().is_ok());
+    }
+
+    #[test]
+    fn render_plan_rejects_feature_state_tampering() {
+        let profile = RenderProfile::desktop_balanced();
+        let mut plan = profile
+            .plan(&backend_for(
+                TargetPlatform::Desktop,
+                [
+                    RenderFeature::RasterPbr,
+                    RenderFeature::GpuTimestampQueries,
+                    RenderFeature::ComputeShaders,
+                ],
+            ))
+            .unwrap();
+        let decision = plan
+            .feature_decisions
+            .iter_mut()
+            .find(|item| item.feature == RenderFeature::ComputeShaders)
+            .unwrap();
+        decision.state = FeatureDecisionState::Unavailable;
+        assert!(plan.validate().is_err());
+    }
+
+    #[test]
+    fn render_plan_rejects_omitted_or_undeclared_feature_decisions() {
+        let profile = RenderProfile::desktop_balanced();
+        let mut plan = profile
+            .plan(&backend_for(
+                TargetPlatform::Desktop,
+                [
+                    RenderFeature::RasterPbr,
+                    RenderFeature::GpuTimestampQueries,
+                    RenderFeature::ComputeShaders,
+                ],
+            ))
+            .unwrap();
+        plan.feature_decisions.pop();
+        assert!(plan.validate().is_err());
+
+        let mut extra = profile
+            .plan(&backend_for(TargetPlatform::Desktop, [RenderFeature::RasterPbr]))
+            .unwrap();
+        extra.feature_decisions.push(FeatureDecision {
+            feature: RenderFeature::RayTracing,
+            importance: FeatureImportance::Optional,
+            state: FeatureDecisionState::Unavailable,
+            explanation: "untrusted injected feature".to_owned(),
+        });
+        extra.degraded_reasons.push("injected reason".to_owned());
+        extra.status = RenderPlanStatus::Degraded;
+        assert!(extra.validate().is_err());
     }
 
     #[test]
