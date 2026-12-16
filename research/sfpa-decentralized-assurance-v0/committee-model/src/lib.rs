@@ -251,6 +251,9 @@ pub enum ModelError {
     WrongExecutionProfile,
     StaleState,
     InvalidIntentSequence { expected: u64, actual: u64 },
+    IntentNotAdmitted,
+    IntentMismatch,
+    AlreadyAdmitted,
     InvalidTransition,
     EquivocationPrevented(ValidatorId),
     EmptyCertificate,
@@ -269,6 +272,7 @@ pub struct Model {
     ruleset_digest: [u8; 32],
     execution_profile_digest: [u8; 32],
     last_intent_sequence: BTreeMap<PlayerId, u64>,
+    admitted_intents: BTreeMap<(PlayerId, u64), Intent>,
     honest_votes: BTreeMap<Slot, Proposal>,
     finalized: BTreeMap<Slot, Proposal>,
 }
@@ -285,6 +289,7 @@ impl Model {
             ruleset_digest,
             execution_profile_digest,
             last_intent_sequence: BTreeMap::new(),
+            admitted_intents: BTreeMap::new(),
             honest_votes: BTreeMap::new(),
             finalized: BTreeMap::new(),
         }
@@ -300,6 +305,40 @@ impl Model {
 
     pub fn finalized_count(&self) -> usize {
         self.finalized.len()
+    }
+
+    /// Record intent at the model's input boundary. This models prior
+    /// authentication/admission as a fixture; it does not verify a client
+    /// signature. A proposer cannot substitute another command for the same
+    /// player/sequence after this intent has been admitted.
+    pub fn admit_intent(&mut self, intent: Intent) -> Result<(), ModelError> {
+        let last_sequence = self
+            .last_intent_sequence
+            .get(&intent.player)
+            .copied()
+            .unwrap_or(0);
+        let expected_sequence = last_sequence
+            .checked_add(1)
+            .ok_or(ModelError::InvalidIntentSequence {
+                expected: u64::MAX,
+                actual: intent.sequence,
+            })?;
+        if intent.sequence != expected_sequence {
+            return Err(ModelError::InvalidIntentSequence {
+                expected: expected_sequence,
+                actual: intent.sequence,
+            });
+        }
+
+        let key = (intent.player, intent.sequence);
+        match self.admitted_intents.get(&key) {
+            Some(existing) if existing == &intent => Err(ModelError::AlreadyAdmitted),
+            Some(_) => Err(ModelError::IntentMismatch),
+            None => {
+                self.admitted_intents.insert(key, intent);
+                Ok(())
+            }
+        }
     }
 
     /// Model one validator's vote.
@@ -382,6 +421,8 @@ impl Model {
         self.state = proposal.resulting_state;
         self.last_intent_sequence
             .insert(proposal.intent.player, proposal.intent.sequence);
+        self.admitted_intents
+            .remove(&(proposal.intent.player, proposal.intent.sequence));
         self.finalized.insert(proposal.slot, proposal);
         Ok(())
     }
@@ -447,6 +488,17 @@ impl Model {
             });
         }
 
+        match self
+            .admitted_intents
+            .get(&(proposal.intent.player, proposal.intent.sequence))
+        {
+            None => return Err(ModelError::IntentNotAdmitted),
+            Some(admitted) if admitted != &proposal.intent => {
+                return Err(ModelError::IntentMismatch);
+            }
+            Some(_) => {}
+        }
+
         let Command::AddScore(delta) = proposal.intent.command;
         if !(-MAX_SCORE_DELTA_PER_INTENT..=MAX_SCORE_DELTA_PER_INTENT).contains(&delta) {
             return Err(ModelError::InvalidTransition);
@@ -505,18 +557,28 @@ mod tests {
     }
 
     fn proposal(delta: i64) -> Proposal {
+        proposal_for_player(99, delta)
+    }
+
+    fn proposal_for_player(player: PlayerId, delta: i64) -> Proposal {
         Proposal::score_update(
             ValidatorId(1),
             SHARD,
             EPOCH,
             GameState::default(),
-            99,
+            player,
             1,
             delta,
             RULESET,
             EXECUTION,
         )
         .expect("test score update must not overflow")
+    }
+
+    fn admit(model: &mut Model, proposal: &Proposal) {
+        model
+            .admit_intent(proposal.intent)
+            .expect("test fixture intent should be admitted once");
     }
 
     fn votes_from(
@@ -563,6 +625,7 @@ mod tests {
     fn proposer_cannot_finalize_with_its_own_vote() {
         let mut model = model();
         let proposal = proposal(1);
+        admit(&mut model, &proposal);
         let vote = model
             .cast_vote(ValidatorId(1), &proposal)
             .expect("proposer is a valid committee member");
@@ -584,6 +647,7 @@ mod tests {
     fn minority_partition_cannot_finalize() {
         let mut model = model();
         let proposal = proposal(1);
+        admit(&mut model, &proposal);
         let votes = votes_from(
             &mut model,
             &proposal,
@@ -604,6 +668,7 @@ mod tests {
     fn duplicate_signer_does_not_count_twice() {
         let mut model = model();
         let proposal = proposal(1);
+        admit(&mut model, &proposal);
         let vote = model
             .cast_vote(ValidatorId(1), &proposal)
             .expect("first vote should be allowed");
@@ -618,6 +683,7 @@ mod tests {
     fn honest_validators_reject_invalid_transition_and_finalizer_reexecutes() {
         let mut model = model();
         let mut invalid = proposal(1);
+        admit(&mut model, &invalid);
         invalid.resulting_state.score = 900;
 
         for signer in HONEST {
@@ -648,10 +714,29 @@ mod tests {
     }
 
     #[test]
+    fn proposer_cannot_substitute_a_different_command_for_an_admitted_intent() {
+        let mut model = model();
+        let admitted = proposal(1);
+        admit(&mut model, &admitted);
+
+        let substituted = proposal(2);
+        assert_eq!(
+            model.cast_vote(ValidatorId(1), &substituted),
+            Err(ModelError::IntentMismatch)
+        );
+        assert_eq!(
+            model.admit_intent(substituted.intent),
+            Err(ModelError::IntentMismatch)
+        );
+    }
+
+    #[test]
     fn honest_validator_will_not_equivocate_but_byzantine_validator_can() {
         let mut model = model();
         let first = proposal(1);
-        let conflicting = proposal(2);
+        let conflicting = proposal_for_player(100, 2);
+        admit(&mut model, &first);
+        admit(&mut model, &conflicting);
 
         model
             .cast_vote(ValidatorId(1), &first)
@@ -674,7 +759,9 @@ mod tests {
             for second_pair in HONEST_PAIRS {
                 let mut model = model();
                 let first = proposal(1);
-                let conflicting = proposal(2);
+                let conflicting = proposal_for_player(100, 2);
+                admit(&mut model, &first);
+                admit(&mut model, &conflicting);
 
                 let mut first_votes = votes_from(&mut model, &first, &first_pair);
                 first_votes.push(
@@ -742,6 +829,7 @@ mod tests {
     fn replayed_player_intent_sequence_is_rejected_after_finality() {
         let mut model = model();
         let first = proposal(1);
+        admit(&mut model, &first);
         let mut votes = votes_from(
             &mut model,
             &first,
@@ -782,6 +870,7 @@ mod tests {
     fn valid_quorum_finalizes_and_identical_certificate_is_idempotently_detected() {
         let mut model = model();
         let proposal = proposal(3);
+        admit(&mut model, &proposal);
         let mut votes = votes_from(
             &mut model,
             &proposal,
