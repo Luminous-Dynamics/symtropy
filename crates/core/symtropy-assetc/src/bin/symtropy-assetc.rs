@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Tristan Stoltz / Luminous Dynamics
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+
 use std::env;
 use std::fs;
 use std::process::ExitCode;
