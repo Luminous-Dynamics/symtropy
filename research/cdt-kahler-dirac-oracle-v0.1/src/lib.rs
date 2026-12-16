@@ -512,15 +512,34 @@ impl OrientedSurface2D {
         }
 
         let edge_set: BTreeSet<Edge> = self.edges.iter().copied().collect();
+        let mut expected_spatial_edges = BTreeSet::new();
         for time in 0..time_slices {
             for space in 0..spatial_size {
                 let next_space = (space + 1) % spatial_size;
                 let a = time * spatial_size + space;
                 let b = time * spatial_size + next_space;
-                if !edge_set.contains(&canonical_edge(a, b)) {
+                let edge = canonical_edge(a, b);
+                if !edge_set.contains(&edge) {
                     return Err(Error::InvalidCdtFoliation);
                 }
+                expected_spatial_edges.insert(edge);
             }
+        }
+
+        let mut actual_spatial_edges = BTreeSet::new();
+        for (a, b) in &self.edges {
+            let time_a = *a / spatial_size;
+            let time_b = *b / spatial_size;
+            if time_a == time_b {
+                actual_spatial_edges.insert((*a, *b));
+            } else if (time_a + 1) % time_slices != time_b
+                && (time_b + 1) % time_slices != time_a
+            {
+                return Err(Error::InvalidCdtFoliation);
+            }
+        }
+        if actual_spatial_edges != expected_spatial_edges {
+            return Err(Error::InvalidCdtFoliation);
         }
 
         let mut strip_triangle_counts = vec![0_usize; time_slices];
