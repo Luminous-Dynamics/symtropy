@@ -435,6 +435,12 @@ impl SamplerPermit {
         event.draw_outcome = DrawOutcome::IndeterminateFailure;
         match source.draw(&event.address) {
             Ok(record) => {
+                if record.counters.process_epoch != event.address.process_epoch {
+                    return Err(ContractError::ProcessEpochChanged);
+                }
+                if record.counters.committed_draws > record.counters.generated_draws {
+                    return Err(ContractError::CommittedExceedsGenerated);
+                }
                 event.draw_outcome = DrawOutcome::Succeeded;
                 Ok(record)
             }
@@ -1103,6 +1109,36 @@ mod tests {
             permit.reserve_event(event).err(),
             Some(ContractError::DuplicateEventAddress)
         );
+    }
+
+    struct EpochMismatchSource;
+
+    impl DrawSource for EpochMismatchSource {
+        fn draw(&mut self, _address: &EventAddress) -> Result<DrawRecord, DrawSourceError> {
+            Ok(DrawRecord {
+                word: 99,
+                counters: CounterSnapshot {
+                    process_epoch: 8,
+                    generated_draws: 1,
+                    committed_draws: 0,
+                },
+            })
+        }
+    }
+
+    #[test]
+    fn draw_rejects_counter_snapshot_from_wrong_process_epoch() {
+        let mut broker = AuthorityBroker::new(policy(), 3);
+        let s = scope("t", "p", "r", "g", 1);
+        let mut permit = broker.authorize(s.clone(), 1, 1).expect("grant");
+        let mut event = permit.reserve_event(address(s, 0, 0)).expect("event");
+
+        assert_eq!(
+            permit.draw(&mut event, &mut EpochMismatchSource),
+            Err(ContractError::ProcessEpochChanged)
+        );
+        assert_eq!(event.draw_outcome(), DrawOutcome::IndeterminateFailure);
+        assert!(event.draw_consumed());
     }
 
     #[test]
