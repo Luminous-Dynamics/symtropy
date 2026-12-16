@@ -905,11 +905,11 @@ mod tests {
             permit.draw(&mut second, &mut source).err(),
             Some(ContractError::DrawBudgetExhausted)
         );
-        assert_eq!(permit.reserve_event(address(
-            scope("t", "p", "r", "g", 1),
-            1,
-            0
-        )).err(), Some(ContractError::EventBudgetExhausted));
+        let exhausted_event = address(scope("t", "p", "r", "g", 1), 1, 0);
+        assert_eq!(
+            permit.reserve_event(exhausted_event).err(),
+            Some(ContractError::EventBudgetExhausted)
+        );
     }
 
     #[test]
