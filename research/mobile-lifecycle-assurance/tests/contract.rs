@@ -15,8 +15,9 @@ fn valid_outcome() -> Value {
 fn component(id: &str, end: &str) -> Value {
     json!({
         "component_id":id,"role":"power_management","hardware_revision":"rev-a",
-        "criticality":"security_critical","firmware_identity":"fw-1.0",
-        "firmware_digest":format!("sha256:{}", "a".repeat(64)),"support_state":"contracted",
+        "criticality":"security_critical","firmware_presence":"present",
+        "firmware_identity":"fw-1.0","firmware_digest":format!("sha256:{}", "a".repeat(64)),
+        "support_state":"contracted",
         "support_start":"2026-01-01","support_end":end,"supplier":"synthetic supplier",
         "upstream_party":"synthetic upstream","update_channel":"signed update channel",
         "vulnerability_contact":"security@example.invalid","evidence_refs":["synthetic:contract"]
@@ -34,8 +35,12 @@ fn graph() -> Value {
     })
 }
 fn attempt(id: &str, outcome: Value) -> Value {
-    json!({"attempt_id":id,"stratum":{"failure_class":"battery","repair_actor_class":"owner",
-        "region":"ZA-GP","currency":"ZAR"},"outcome":outcome})
+    json!({"attempt_id":id,
+        "obligation_matrix_ref":"synthetic:repair-matrix-v1",
+        "obligation_matrix_digest":format!("sha256:{}", "e".repeat(64)),
+        "required_checks":["data_integrity","boot_attestation","identity_continuity","firmware_support","ingress","return_to_service"],
+        "stratum":{"failure_class":"battery","repair_actor_class":"owner","region":"ZA-GP","currency":"ZAR"},
+        "outcome":outcome})
 }
 fn expected_three() -> Vec<ExpectedStratum> {
     vec![ExpectedStratum { stratum:RepairStratum {
@@ -92,17 +97,17 @@ fn duplicate_attempt_id_is_rejected() {
 #[test]
 fn service_unverified_ingress_is_indeterminate() {
     let mut out=valid_outcome(); out["ingress_state"]=json!("service_unverified");
-    assert_eq!(restoration_disposition(&out),"INDETERMINATE");
+    assert_eq!(restoration_disposition(&attempt("r1",out)),"INDETERMINATE");
 }
 #[test]
 fn degraded_mitigation_remains_distinct() {
     let mut out=valid_outcome(); out["firmware_support_state"]=json!("degraded_mitigated");
-    assert_eq!(restoration_disposition(&out),"DEGRADED_MITIGATED");
+    assert_eq!(restoration_disposition(&attempt("r1",out)),"DEGRADED_MITIGATED");
 }
 #[test]
 fn failed_data_integrity_blocks_secure_restoration() {
     let mut out=valid_outcome(); out["data_integrity_state"]=json!("failed");
-    assert_eq!(restoration_disposition(&out),"NOT_SECURELY_RESTORED");
+    assert_eq!(restoration_disposition(&attempt("r1",out)),"NOT_SECURELY_RESTORED");
 }
 #[test]
 fn ai_energy_counts_failed_attempts() {
