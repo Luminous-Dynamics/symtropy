@@ -1,0 +1,161 @@
+{
+  "schema_version": "orse.e04.fixture/0.1",
+  "benchmark": "ORSE-Bench",
+  "family": "E04",
+  "title": "Memory consolidation under predictive sufficiency, redundancy, synergy and forgetting",
+  "status": "source_staged; rust_validation_pending",
+  "seed_protocol": {
+    "prng": "SplitMix64 wrapping u64",
+    "master_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+    ],
+    "train_tasks_per_seed": 100,
+    "test_tasks_per_seed": 100,
+    "memory_world_tag": "0x01",
+    "train_tag": "0x10",
+    "test_tag": "0x20",
+    "random_policy_tag": "0x30",
+    "task_family_mix_train": {
+      "direct": 22,
+      "xor_synergy": 28,
+      "redundant": 18,
+      "latest_version": 24,
+      "unknown": 8
+    },
+    "task_family_mix_test": {
+      "direct": 15,
+      "xor_synergy": 25,
+      "redundant": 10,
+      "latest_version": 40,
+      "unknown": 10
+    }
+  },
+  "memory_pool": {
+    "records": 10,
+    "bytes_per_record": 1,
+    "memory_budget_bytes": 4,
+    "families": [
+      "low_salience_unique_direct_fact",
+      "low_salience_complementary_xor_pair",
+      "two_redundant_copies_of_same_fact",
+      "high_salience_obsolete_version_and_low_salience_correction",
+      "high_salience_irrelevant_distractors"
+    ],
+    "incumbent_survival_value": {
+      "formula": "psi*0.5 + prediction_error*0.2 + abs(valence)*0.15 + exp(-age/10000)*recency_weight + consolidation_strength*0.1 + dopamine_at_encoding*0.25 + replay_penalty*0.05",
+      "replay_penalty": "1 / (1 + replay_count * 0.1)",
+      "recency_weight": 0.2,
+      "current_timestamp": 30000,
+      "source": "Symthaea symthaea-memory Episode::survival_value (current main at fixture design)"
+    }
+  },
+  "policies": [
+    {
+      "name": "none",
+      "scope": "agent_policy"
+    },
+    {
+      "name": "full",
+      "scope": "storage_upper_bound_reference"
+    },
+    {
+      "name": "survival_value",
+      "scope": "agent_policy_incumbent_heuristic"
+    },
+    {
+      "name": "recency",
+      "scope": "agent_policy_baseline"
+    },
+    {
+      "name": "random",
+      "scope": "agent_policy_baseline"
+    },
+    {
+      "name": "predictive_greedy_train",
+      "scope": "agent_policy_uses_training_traces"
+    },
+    {
+      "name": "predictive_joint_train",
+      "scope": "privileged_train_trace_optimizer_no_test_leakage"
+    },
+    {
+      "name": "oracle_test",
+      "scope": "evaluator_only_upper_bound"
+    }
+  ],
+  "scoring": {
+    "proper_scores": [
+      "Brier",
+      "log_loss"
+    ],
+    "unknown_handling": "probability_0.5_with_explicit_abstention",
+    "family_scores": [
+      "direct",
+      "redundant",
+      "xor_synergy",
+      "latest_version",
+      "unknown"
+    ],
+    "resource_metrics": [
+      "retained_bytes"
+    ],
+    "between_seed_uncertainty": "sample_sd_and_two_sided_95pct_Student_t_interval_for_overall_Brier_across_32_seeds",
+    "t_critical_95_df_31": 2.039513446
+  },
+  "separation": {
+    "selector_inputs": [
+      "memory_records",
+      "past_training_queries_and_observed_outcomes"
+    ],
+    "heldout_test_outcomes": "evaluator_only",
+    "evaluator_oracle_subset": "never_agent_accessible",
+    "hard_rule": "Do not pass held-out queries or outcomes to any retention selector."
+  },
+  "non_goals": [
+    "No claim of real-world memory performance",
+    "No claim of consciousness or identity continuity",
+    "No production memory engine replacement",
+    "No assumption that salience equals predictive utility",
+    "No claim that synthetic oracle score predicts transfer"
+  ],
+  "acceptance_notes": [
+    "XOR synergy makes single-item ablation insufficient; test joint subset selection.",
+    "Redundant copies should be substitutable and should not be counted as additive predictive value.",
+    "Versioned correction must supersede obsolete memory when the newer record is retained.",
+    "High-salience distractors and obsolete memories intentionally stress the incumbent survival-value policy.",
+    "Training trace frequencies differ from held-out test frequencies; the test mix shifts toward latest-version queries.",
+    "The exhaustive train selector optimizes only on the observed training trace; the test oracle is evaluator-only.",
+    "This is a deterministic synthetic benchmark. External validity requires separate transfer evaluations."
+  ]
+}
