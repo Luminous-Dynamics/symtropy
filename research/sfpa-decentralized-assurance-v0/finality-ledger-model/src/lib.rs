@@ -602,7 +602,7 @@ mod tests {
         parent: Digest32,
         prior_root: Digest32,
         resulting_root: Digest32,
-        digest: Digest32,
+        _certificate_digest: Digest32,
         epoch: u64,
         manifest: Digest32,
     ) -> Checkpoint {
