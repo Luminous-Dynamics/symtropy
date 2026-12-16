@@ -48,6 +48,7 @@ These are foundations, not proof of an adversarially secure decentralized anti-c
 - [crypto-profile/](crypto-profile/) — isolated Ed25519/COSE Sig_structure implementation and strict FAS quorum verification (**23 tests authored; CI pending**).
 - [CONFIDENTIAL_TRANSITION_ASSURANCE.md](CONFIDENTIAL_TRANSITION_ASSURANCE.md) — separate research on proving hidden-state transitions without plaintext-wide validators; profiles for compartmentalization, MPC, ZK, TEE and protected VMs.
 - [ANTI_CHEAT_PARADIGMS.md](ANTI_CHEAT_PARADIGMS.md) — prevention-first anti-cheat paradigms, cumulative information leakage, independent verification, calibrated behavioural evidence, industry comparisons and matched benchmark targets.
+- [INDUSTRY_COMPARISON.md](INDUSTRY_COMPARISON.md) — public threat-boundary comparison of Vanguard, VAC, FACEIT, EAC and Tirith, with matched endpoint/protocol/adjudication benchmarks.
 
 **FAS-002 / issue #8091** tracks the byte-exact transition and certificate contract. The protocol profile is a specification only; cryptographic implementation and language-neutral vectors remain unqualified.
 
