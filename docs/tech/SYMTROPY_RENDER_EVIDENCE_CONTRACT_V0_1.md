@@ -39,7 +39,7 @@ The v1 JSON Schema is `docs/schemas/render-evidence-receipt-v1.schema.json`. It 
 | Artifacts | Content digests for raw samples, captures, traces, shader logs and reference frames |
 | Validation | Named checks, evidence references, validator version and optional detached attestation |
 
-Every artifact gets a stable ID, portable URI, byte length, media type and digest. A receipt must not rely on a local absolute path such as `/home/runner/.../capture.png`; those paths are not portable evidence. The bundle validator resolves relative artifact paths within a bundle root, rejects path traversal and symlinks, verifies byte length and SHA-256/BLAKE3-256, and recomputes per-frame p50/p95/p99/maximum from the raw samples using nearest-rank percentiles.
+Every artifact gets a stable ID, portable URI, byte length, media type and digest. A receipt must not rely on a local absolute path such as `/home/runner/.../capture.png`; those paths are not portable evidence. The bundle validator resolves relative artifact paths within a bundle root, rejects path traversal and symlinks, verifies byte length and SHA-256/BLAKE3-256, and recomputes per-frame p50/p95/p99/maximum from the raw samples using nearest-rank percentiles. The current validator deliberately rejects any receipt marked `qualification_state: qualified`: it does not yet verify detached Ed25519 signatures against a trusted key registry. Structural attestation fields alone are not proof of authenticity. Until that verifier and its trust policy exist, a receipt may be marked measured and bundle-validated, but not independently qualified by this tool.
 
 The schema is structural. The executable validator also verifies a synthetic measurement bundle at `benchmarks/rendering/fixtures/synthetic-measured-receipt/`; this is arithmetic and integrity test data, not a Symtropy render result. A validator MUST additionally enforce cross-record invariants that JSON Schema cannot express conveniently:
 
@@ -269,3 +269,6 @@ A native-resolution baseline remains mandatory. Vendor-generated or temporally r
 
 
 The frame provenance schema and executable fixture are `docs/schemas/render-frame-provenance-v1.schema.json` and `benchmarks/rendering/fixtures/render-frame-provenance-v1.example.json`. A completed frame-generation receipt without a matching provenance sidecar is rejected.
+
+
+**Qualification status limitation:** Ed25519 key verification, trusted-key rotation/revocation, and validator identity policy are not yet implemented. The current bundle validator rejects `qualification_state: qualified`, even when an attestation-shaped object is present. This is intentional fail-closed behavior, not an omission to be silently bypassed.

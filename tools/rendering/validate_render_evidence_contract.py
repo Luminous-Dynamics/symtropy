@@ -40,6 +40,11 @@ def load_json(path: Path) -> dict[str, Any]:
 
 def receipt_semantic_errors(receipt: dict[str, Any]) -> list[str]:
     errors: list[str] = []
+    if receipt.get("qualification_state") == "qualified":
+        errors.append(
+            "qualified state is not accepted: this validator does not yet verify "
+            "detached signatures against a trusted attestation key registry"
+        )
     artifacts = receipt.get("artifacts", [])
     artifact_by_id: dict[str, dict[str, Any]] = {}
 
@@ -564,6 +569,23 @@ def main() -> int:
         raise AssertionError(
             "frame provenance schema accepted a generated frame claiming a new tick"
         )
+
+    forged_qualification = copy.deepcopy(synthetic_receipt)
+    forged_qualification["qualification_state"] = "qualified"
+    forged_qualification["validation"]["status"] = "validated"
+    forged_qualification["validation"]["validator_id"] = "synthetic-untrusted-validator"
+    forged_qualification["validation"]["validator_version"] = "0.0.0"
+    forged_qualification["validation"]["attestation"] = {
+        "algorithm": "ed25519",
+        "key_id": "untrusted-example-key",
+        "signed_digest": {"algorithm": "sha-256", "hex": "a" * 64},
+        "signature": "synthetic-signature-not-cryptographically-verified",
+    }
+    expect_semantic_rejection(
+        "qualified claim without trusted signature verification",
+        forged_qualification,
+        receipt_semantic_errors,
+    )
 
     # Negative controls prove that schemas and semantic checks fail closed.
     completed_without_measurement = copy.deepcopy(receipt_fixture)
