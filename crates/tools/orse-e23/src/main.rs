@@ -135,6 +135,12 @@ struct GroundTruth {
     values: [bool; 5],
 }
 
+impl GroundTruth {
+    fn encoded_bytes(&self) -> usize {
+        5
+    }
+}
+
 #[derive(Clone, Debug, Default)]
 struct Cell {
     value: Option<bool>,
