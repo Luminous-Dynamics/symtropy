@@ -5,6 +5,8 @@
 //! dependencies. Its purpose is to make the four-validator / one-fault safety
 //! assumptions executable and reviewable.
 
+#![forbid(unsafe_code)]
+
 use std::collections::{BTreeMap, BTreeSet};
 
 pub type ShardId = u32;
