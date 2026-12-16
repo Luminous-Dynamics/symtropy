@@ -478,6 +478,8 @@ pub struct BuildNode {
     pub dependencies: Vec<String>,
     pub parameters: BTreeMap<String, String>,
     pub tools: BTreeMap<String, String>,
+    /// Explicit target/platform/render environment that can affect output.
+    pub execution_environment: BTreeMap<String, String>,
     pub reproducibility: ReproducibilityClass,
 }
 
@@ -535,6 +537,7 @@ struct BuildNodeFingerprintPayload<'a> {
     dependency_fingerprints: BTreeMap<String, Digest>,
     parameters: &'a BTreeMap<String, String>,
     tools: &'a BTreeMap<String, String>,
+    execution_environment: &'a BTreeMap<String, String>,
     reproducibility: ReproducibilityClass,
 }
 
@@ -599,6 +602,16 @@ impl AssetBuildGraph {
             {
                 return Err(AssetBuildGraphError::new(format!(
                     "build node {} requires pinned tool identities",
+                    node.node_id
+                )));
+            }
+            if !node.execution_environment.contains_key("target")
+                || node.execution_environment.iter().any(|(name, value)| {
+                    name.trim().is_empty() || value.trim().is_empty()
+                })
+            {
+                return Err(AssetBuildGraphError::new(format!(
+                    "build node {} requires explicit non-empty execution environment values including target",
                     node.node_id
                 )));
             }
@@ -676,6 +689,7 @@ impl AssetBuildGraph {
                 dependency_fingerprints,
                 parameters: &node.parameters,
                 tools: &node.tools,
+                execution_environment: &node.execution_environment,
                 reproducibility: node.reproducibility,
             };
             let bytes = serde_json::to_vec(&payload).map_err(|error| {
@@ -769,6 +783,10 @@ mod tests {
             dependencies: dependencies.iter().map(|value| (*value).to_owned()).collect(),
             parameters: BTreeMap::new(),
             tools,
+            execution_environment: BTreeMap::from([
+                ("target".to_owned(), "x86_64-unknown-linux-gnu".to_owned()),
+                ("renderer".to_owned(), "bevy-0.19".to_owned()),
+            ]),
             reproducibility: ReproducibilityClass::ByteDeterministic,
         }
     }
@@ -810,6 +828,20 @@ mod tests {
         changed.nodes[1]
             .tools
             .insert("symtropy-assetc".to_owned(), "0.1.1".to_owned());
+        let after = changed.plan().unwrap();
+
+        assert_ne!(before.nodes[0].fingerprint, after.nodes[0].fingerprint);
+        assert_ne!(before.nodes[1].fingerprint, after.nodes[1].fingerprint);
+    }
+
+    #[test]
+    fn build_graph_fingerprint_propagates_environment_changes() {
+        let graph = test_build_graph();
+        let before = graph.plan().unwrap();
+        let mut changed = graph;
+        changed.nodes[1]
+            .execution_environment
+            .insert("renderer".to_owned(), "bevy-0.20.1".to_owned());
         let after = changed.plan().unwrap();
 
         assert_ne!(before.nodes[0].fingerprint, after.nodes[0].fingerprint);
@@ -915,7 +947,7 @@ mod tests {
 
     #[test]
     fn manifest_fingerprint_is_independent_of_representation_order() {
-        let mut left = test_manifest();
+        let left = test_manifest();
         let mut right = test_manifest();
         right.representations.reverse();
         assert_eq!(
