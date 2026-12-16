@@ -95,9 +95,15 @@ pub fn apply_physics_command(
     world: &mut PhysicsWorld<3>,
     player: BodyHandle,
     profile: &TraversalProfile,
-    command: &TraversalCommand,
+    command: TraversalCommand,
 ) -> Result<(), TraversalPhysicsError> {
     verify_world_and_player(world, player, profile)?;
+    let expected_profile_digest = profile
+        .digest()
+        .map_err(TraversalPhysicsError::InvalidProfile)?;
+    if command.profile_digest != expected_profile_digest {
+        return Err(TraversalPhysicsError::ProfileDigestMismatch);
+    }
     if !command
         .horizontal_acceleration_mps2
         .iter()
@@ -230,6 +236,7 @@ fn near(left: f64, right: f64) -> bool {
 #[derive(Debug)]
 pub enum TraversalPhysicsError {
     InvalidProfile(TraversalProfileError),
+    ProfileDigestMismatch,
     MissingBody(BodyHandle),
     GravityMismatch,
     UnsupportedController,
@@ -248,6 +255,9 @@ impl std::fmt::Display for TraversalPhysicsError {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::InvalidProfile(error) => write!(formatter, "invalid traversal profile: {error}"),
+            Self::ProfileDigestMismatch => {
+                formatter.write_str("traversal command profile digest does not match physics profile")
+            }
             Self::MissingBody(handle) => {
                 write!(formatter, "physics body {:?} does not exist", handle)
             }
@@ -385,12 +395,13 @@ mod tests {
         world.body_mut(player).unwrap().linear_velocity[1] = 2.0;
         let command = TraversalCommand {
             tick: 0,
+            profile_digest: profile().digest().unwrap(),
             horizontal_acceleration_mps2: [3.0, 0.0, -4.0],
             jump_vertical_velocity_mps: Some(7.5),
             grounded: true,
         };
 
-        apply_physics_command(&mut world, player, &profile(), &command).unwrap();
+        apply_physics_command(&mut world, player, &profile(), command).unwrap();
         let body = world
             .bodies
             .iter()
@@ -399,6 +410,30 @@ mod tests {
 
         assert_eq!(body.force_accumulator, SVector::from([240.0, 0.0, -320.0]));
         assert!((body.linear_velocity[1] - 7.5).abs() < 1e-12);
+    }
+
+    #[test]
+    fn command_cannot_be_applied_under_a_different_profile() {
+        let (mut world, player, _) = world();
+        let source_profile = profile();
+        let command = TraversalCommand {
+            tick: 0,
+            profile_digest: source_profile.digest().unwrap(),
+            horizontal_acceleration_mps2: [3.0, 0.0, 0.0],
+            jump_vertical_velocity_mps: None,
+            grounded: true,
+        };
+        let mut mismatched_profile = source_profile;
+        mismatched_profile.max_ground_speed_mps += 0.5;
+
+        assert!(matches!(
+            apply_physics_command(&mut world, player, &mismatched_profile, command),
+            Err(TraversalPhysicsError::ProfileDigestMismatch)
+        ));
+        assert_eq!(
+            world.body_mut(player).unwrap().force_accumulator,
+            SVector::zeros()
+        );
     }
 
     #[test]
