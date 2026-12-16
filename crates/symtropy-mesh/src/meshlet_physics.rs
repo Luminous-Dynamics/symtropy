@@ -83,6 +83,8 @@ pub enum MeshValidationError {
     IndexCountNotTriangleList,
     IndexOutOfBounds { index: u32, vertex_count: usize },
     NonFinitePosition { vertex: usize },
+    PhysicsGeometryVertexCountMismatch { render_vertices: usize, physics_vertices: usize },
+    PhysicsGeometryMismatch { vertex: usize },
     NonFiniteVertexAttribute { vertex: usize },
     RepeatedTriangleIndex { triangle: usize },
     DegenerateTriangle { triangle: usize },
@@ -112,6 +114,17 @@ impl Display for MeshValidationError {
             Self::NonFinitePosition { vertex } => {
                 write!(formatter, "vertex {vertex} has a non-finite position")
             }
+            Self::PhysicsGeometryVertexCountMismatch {
+                render_vertices,
+                physics_vertices,
+            } => write!(
+                formatter,
+                "render vertex count {render_vertices} differs from physical geometry count {physics_vertices}"
+            ),
+            Self::PhysicsGeometryMismatch { vertex } => write!(
+                formatter,
+                "render vertex {vertex} does not match the f32 projection of its physical source position"
+            ),
             Self::NonFiniteVertexAttribute { vertex } => {
                 write!(formatter, "vertex {vertex} has a non-finite normal, UV, or material field")
             }
@@ -224,12 +237,45 @@ impl MultiPhysicsMeshletMesh {
     /// Self-intersection testing is not performed here and remains a separate
     /// qualification gate. Variable-density composites are deliberately rejected.
     pub fn with_uniform_density_mass_properties(
-        mut self,
+        self,
         density_kg_m3: f64,
     ) -> Result<Self, MeshValidationError> {
         let positions = positions_f64(&self.vertices);
+        self.with_uniform_density_mass_properties_from_positions(&positions, density_kg_m3)
+    }
+
+    /// Attach whole-solid mass properties using a separate high-precision
+    /// physical source geometry. The `positions_m` array must use the same
+    /// vertex ordering and its f32 projection must match the render payload.
+    /// This prevents render quantization from silently changing the physical
+    /// source. High-precision positions are not stored in the runtime payload.
+    pub fn with_uniform_density_mass_properties_from_positions(
+        mut self,
+        positions_m: &[[f64; 3]],
+        density_kg_m3: f64,
+    ) -> Result<Self, MeshValidationError> {
+        if positions_m.len() != self.vertices.len() {
+            return Err(MeshValidationError::PhysicsGeometryVertexCountMismatch {
+                render_vertices: self.vertices.len(),
+                physics_vertices: positions_m.len(),
+            });
+        }
+        for (vertex_index, (render_vertex, physical_position)) in
+            self.vertices.iter().zip(positions_m).enumerate()
+        {
+            let projected = [
+                physical_position[0] as f32,
+                physical_position[1] as f32,
+                physical_position[2] as f32,
+            ];
+            if projected != render_vertex.position {
+                return Err(MeshValidationError::PhysicsGeometryMismatch {
+                    vertex: vertex_index,
+                });
+            }
+        }
         self.mass_properties = Some(integrate_closed_shell_uniform_density(
-            &positions,
+            positions_m,
             &self.indices,
             density_kg_m3,
         )?);
