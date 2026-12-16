@@ -887,14 +887,6 @@ impl Fnv1a64 {
         }
     }
 
-    fn update_u8(&mut self, v: u8) {
-        self.update(&[v]);
-    }
-
-    fn update_u32(&mut self, v: u32) {
-        self.update(&v.to_le_bytes());
-    }
-
     fn update_u64(&mut self, v: u64) {
         self.update(&v.to_le_bytes());
     }
