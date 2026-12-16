@@ -699,7 +699,9 @@ impl AdmissionGate {
     /// verified the corresponding revocation event/receipt.
     ///
     /// This method does not authenticate a remote revocation message. Call it
-    /// only from a trusted local revocation adapter.
+    /// only from a trusted local revocation adapter. Revocations for unknown
+    /// lease IDs are retained as tombstones so later installs cannot resurrect
+    /// them. If the bounded tombstone cache fills, all admission fails closed.
     pub fn revoke_lease(&self, lease_id: &str) -> Result<bool, LeaseInstallError> {
         if lease_id.trim().is_empty() {
             return Err(LeaseInstallError::MalformedRevocationId);
@@ -759,7 +761,7 @@ impl AdmissionGate {
         if state.revocation_cache_full {
             return AdmissionResult::new(
                 AdmissionStatus::UnknownReconcile,
-                AdmissionReason::GateStateUnavailable,
+                AdmissionReason::RevocationCacheFull,
             );
         }
         let GateState {
@@ -1030,7 +1032,7 @@ impl AdmissionGate {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::Arc;
+    use std::sync::{Arc, Barrier};
     use std::thread;
 
     struct StubVerifier {
@@ -1231,6 +1233,81 @@ mod tests {
             gate.admit(&context(1_000_000_000), &proposal(&commands, 1))
                 .status(),
             AdmissionStatus::Deny
+        );
+    }
+
+    #[test]
+    fn revocation_tombstone_prevents_later_lease_install() {
+        let gate = AdmissionGate::new(profile());
+        assert_eq!(gate.revoke_lease("lease-01"), Ok(false));
+        assert_eq!(
+            gate.install_lease(lease(), &verifier()),
+            Err(LeaseInstallError::LeaseAlreadyRevoked)
+        );
+    }
+
+    #[test]
+    fn revocation_arriving_during_verification_prevents_lease_install() {
+        struct BlockingVerifier {
+            entered: Arc<Barrier>,
+            release: Arc<Barrier>,
+        }
+
+        impl MissionLeaseVerifier for BlockingVerifier {
+            fn verify_lease(&self, lease: &MissionLease) -> LeaseVerification {
+                self.entered.wait();
+                self.release.wait();
+                LeaseVerification::Verified {
+                    receipt_digest: "receipt-sha256".to_owned(),
+                    policy_digest: lease.policy_digest.clone(),
+                    verified_at_monotonic_ns: 100_000_000,
+                    expires_at_monotonic_ns: 10_000_000_000,
+                    offline_budget_deadline_monotonic_ns: 8_000_000_000,
+                    clock_uncertainty_at_verification_ns: 100_000,
+                }
+            }
+        }
+
+        let gate = Arc::new(AdmissionGate::new(profile()));
+        let entered = Arc::new(Barrier::new(2));
+        let release = Arc::new(Barrier::new(2));
+        let worker_gate = Arc::clone(&gate);
+        let worker_entered = Arc::clone(&entered);
+        let worker_release = Arc::clone(&release);
+        let worker = thread::spawn(move || {
+            let verifier = BlockingVerifier {
+                entered: worker_entered,
+                release: worker_release,
+            };
+            worker_gate.install_lease(lease(), &verifier)
+        });
+
+        entered.wait();
+        assert_eq!(gate.revoke_lease("lease-01"), Ok(false));
+        release.wait();
+        assert_eq!(
+            worker.join().expect("installer thread completed"),
+            Err(LeaseInstallError::LeaseAlreadyRevoked)
+        );
+    }
+
+    #[test]
+    fn revocation_cache_saturation_fails_closed() {
+        let gate = installed_gate();
+        for index in 0..MAX_REVOKED_LEASE_IDS {
+            let lease_id = format!("revoked-{index}");
+            assert_eq!(gate.revoke_lease(&lease_id), Ok(false));
+        }
+        assert_eq!(
+            gate.revoke_lease("revocation-overflow"),
+            Err(LeaseInstallError::RevocationCacheFull)
+        );
+        let result = gate.admit(&context(1_000_000_000), &proposal(&[0.0, 0.0], 1));
+        assert_eq!(result.status(), AdmissionStatus::UnknownReconcile);
+        assert_eq!(result.reason(), AdmissionReason::RevocationCacheFull);
+        assert_eq!(
+            gate.install_lease(lease(), &verifier()),
+            Err(LeaseInstallError::RevocationCacheFull)
         );
     }
 
