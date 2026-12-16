@@ -1,5 +1,7 @@
 # Symtropy Public Asset Automation Foundry v0.2
 
+> **Superseded 2026-12-16:** This v0.2 document is retained as historical design context. Its Bevy 0.18.x baseline is stale for the current public workspace, whose root Cargo.toml pins Bevy 0.19. Use [SYMTROPY_ASSET_FOUNDRY_V0_3.md](SYMTROPY_ASSET_FOUNDRY_V0_3.md) for the forward architecture, staged implementation scope, and version policy.
+
 **Research and implementation strategy**  
 **Project:** Symtropy / Luminous Dynamics  
 **Engine target:** Bevy 0.18.x stable baseline  
