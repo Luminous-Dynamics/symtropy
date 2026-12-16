@@ -16,6 +16,7 @@ pub type Triangle = [usize; 3];
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Error {
     InvalidSide,
+    InvalidDiagonalMask,
     InvalidVertexCount,
     InvalidTriangle,
     DuplicateTriangle,
@@ -35,6 +36,7 @@ impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::InvalidSide => write!(f, "periodic torus side must be at least four"),
+            Self::InvalidDiagonalMask => write!(f, "diagonal mask length must equal side squared"),
             Self::InvalidVertexCount => write!(f, "invalid vertex count"),
             Self::InvalidTriangle => write!(f, "triangle contains an invalid or repeated vertex"),
             Self::DuplicateTriangle => write!(f, "duplicate triangle"),
@@ -190,6 +192,7 @@ pub struct SpectralMoments {
     pub dimension: usize,
     pub trace_h2: i64,
     pub trace_h3: i64,
+    pub trace_h4: i64,
     pub coordination_histogram: BTreeMap<usize, usize>,
 }
 
@@ -203,22 +206,47 @@ pub struct OrientedSurface2D {
 }
 
 impl OrientedSurface2D {
-    /// A periodic square torus with each square divided along its ascending diagonal.
+    /// A periodic square torus with every square split along its ascending diagonal.
     pub fn periodic_torus(side: usize) -> Result<Self, Error> {
-        if side < 4 { return Err(Error::InvalidSide); }
+        let cell_count = side.checked_mul(side).ok_or(Error::IntegerOverflow)?;
+        Self::periodic_torus_with_diagonals(side, &vec![false; cell_count])
+    }
+
+    /// Build a periodic square torus with an explicit diagonal choice per square.
+    ///
+    /// descending_diagonals[x * side + y] == true selects the (x+1,y)-(x,y+1)
+    /// diagonal; false selects the (x,y)-(x+1,y+1) diagonal. Each square is
+    /// triangulated counter-clockwise, so the result has a consistent orientation.
+    pub fn periodic_torus_with_diagonals(
+        side: usize,
+        descending_diagonals: &[bool],
+    ) -> Result<Self, Error> {
+        if side < 4 {
+            return Err(Error::InvalidSide);
+        }
+        let cell_count = side.checked_mul(side).ok_or(Error::IntegerOverflow)?;
+        if descending_diagonals.len() != cell_count {
+            return Err(Error::InvalidDiagonalMask);
+        }
+        let face_capacity = cell_count.checked_mul(2).ok_or(Error::IntegerOverflow)?;
         let vertex = |x: usize, y: usize| (x % side) * side + (y % side);
-        let mut faces = Vec::with_capacity(2 * side * side);
+        let mut faces = Vec::with_capacity(face_capacity);
         for x in 0..side {
             for y in 0..side {
                 let a = vertex(x, y);
                 let b = vertex(x + 1, y);
                 let c = vertex(x + 1, y + 1);
                 let d = vertex(x, y + 1);
-                faces.push([a, b, c]);
-                faces.push([a, c, d]);
+                if descending_diagonals[x * side + y] {
+                    faces.push([a, b, d]);
+                    faces.push([b, c, d]);
+                } else {
+                    faces.push([a, b, c]);
+                    faces.push([a, c, d]);
+                }
             }
         }
-        Self::from_oriented_triangles(side * side, faces)
+        Self::from_oriented_triangles(cell_count, faces)
     }
 
     /// Boundary of the oriented tetrahedron, a minimal triangulation of S^2.
@@ -357,10 +385,12 @@ impl OrientedSurface2D {
         let operators = self.kahler_dirac_operators()?;
         let h2 = operators.hodge.checked_mul(&operators.hodge)?;
         let h3 = h2.checked_mul(&operators.hodge)?;
+        let h4 = h2.checked_mul(&h2)?;
         Ok(SpectralMoments {
             dimension: operators.hodge.rows(),
             trace_h2: h2.trace()?,
             trace_h3: h3.trace()?,
+            trace_h4: h4.trace()?,
             coordination_histogram: self.coordination_histogram(),
         })
     }
@@ -577,6 +607,47 @@ mod tests {
         assert_eq!(surface.betti_numbers().unwrap(), relabelled.betti_numbers().unwrap());
         assert_eq!(surface.spectral_moments().unwrap().trace_h2, relabelled.spectral_moments().unwrap().trace_h2);
         assert_eq!(surface.spectral_moments().unwrap().trace_h3, relabelled.spectral_moments().unwrap().trace_h3);
+    }
+
+    #[test]
+    fn coordination_histogram_does_not_determine_kahler_dirac_spectrum() {
+        // Both triangulations have six incident triangles at every vertex.
+        // The stripe fixture chooses descending diagonals in the first row.
+        let all_ascending = OrientedSurface2D::periodic_torus(4).unwrap();
+        let mut striped_mask = vec![false; 16];
+        striped_mask[..4].fill(true);
+        let striped =
+            OrientedSurface2D::periodic_torus_with_diagonals(4, &striped_mask).unwrap();
+
+        assert_eq!(all_ascending.f_vector(), striped.f_vector());
+        assert_eq!(
+            all_ascending.coordination_histogram(),
+            BTreeMap::from([(6, 16)])
+        );
+        assert_eq!(
+            all_ascending.coordination_histogram(),
+            striped.coordination_histogram()
+        );
+
+        let ascending_spectrum = all_ascending.spectral_moments().unwrap();
+        let striped_spectrum = striped.spectral_moments().unwrap();
+        // The second and third moments agree; the fourth distinguishes
+        // the adjacency arrangements exactly.
+        assert_eq!(ascending_spectrum.trace_h2, 2112);
+        assert_eq!(striped_spectrum.trace_h2, 2112);
+        assert_eq!(ascending_spectrum.trace_h3, 13440);
+        assert_eq!(striped_spectrum.trace_h3, 13440);
+        assert_eq!(ascending_spectrum.trace_h4, 93312);
+        assert_eq!(striped_spectrum.trace_h4, 93440);
+        assert_ne!(ascending_spectrum.trace_h4, striped_spectrum.trace_h4);
+    }
+
+    #[test]
+    fn invalid_diagonal_mask_fails_closed() {
+        assert_eq!(
+            OrientedSurface2D::periodic_torus_with_diagonals(4, &[false; 15]).unwrap_err(),
+            Error::InvalidDiagonalMask
+        );
     }
 
     #[test]
