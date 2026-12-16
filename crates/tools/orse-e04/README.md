@@ -18,7 +18,7 @@ This is a **benchmark harness**, not a replacement for Symthaea's episodic memor
 
 - No persistent memory.
 - Full memory (upper-bound storage reference).
-- Symthaea-style `survival_value` top-k retention.
+- Symthaea-style `survival_value_top_k` retention, using the production survival-value formula with a matched byte budget.
 - Recency-only top-k retention.
 - Random byte-matched retention.
 - Greedy train-trace predictive retention.
@@ -26,6 +26,10 @@ This is a **benchmark harness**, not a replacement for Symthaea's episodic memor
 - Evaluator-only oracle subset chosen against the held-out test tasks (strict upper bound; never agent-accessible).
 
 All bounded policies are constrained by the same byte budget. The full-memory and evaluator-oracle rows are labeled separately and must not be represented as deployable memory systems. Survival-value ranking uses the incumbent Symthaea formula but selects top-k under a matched byte budget; it is not identical to the production threshold-based prune call.
+
+## Protocol
+
+See [ORSE E04 Memory Protocol v0.1](../../../docs/research/ORSE_E04_MEMORY_PROTOCOL_V0_1.md) and the frozen [fixture manifest](../../../docs/research/ORSE_E04_MEMORY_FIXTURE_V0_1.json).
 
 ## Run
 
