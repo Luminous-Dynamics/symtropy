@@ -335,27 +335,27 @@ It validates match/shard/epoch/slot and prior-root binding, ruleset/execution/
 policy digests, scanner authorization, intent sequence, coordinate bounds,
 radius bounds and checked integer distance. The public spectator event is
 identical on scan hit and miss and does not reveal coordinates or a hit bit.
-The reference profile also starts with one visibility-query unit per epoch and consumes it on both hit and miss; the next-state encoding carries the remaining budget. This guards against repeated-query composition inside the fixture, but does not claim differential privacy or absence of other game-mechanic, timing or traffic leaks.
-The scanner receives coordinates only on a successful reveal; the owner
-retains its own coordinate view. The reference profile also has a one-scan
-query budget per epoch. Every scan consumes one unit on hit or miss, so repeated
-probes after budget exhaustion reject. This is a bounded query-composition
-control, not differential privacy and not a proof that all gameplay side
-channels are absent.
+The reference profile has one visibility-query unit per **visibility-budget epoch**, distinct from the FAS authority epoch. Every scan consumes one unit on hit or miss. The remaining count and budget epoch are committed in the next-state encoding. An FAS authority handover must preserve both; changing the validator committee or authority epoch alone cannot replenish the query budget. A future reset must be an explicit visibility-policy transition authorized under the policy/epoch chain, not a mutable or implicit reset.
 
-The model has 26 authored tests. It is a deterministic reference oracle, not an
-MPC/ZK/TEE implementation. Its prior root and intent commitment are opaque
-fixture values; the model equality-checks the prior root and carries the intent
-commitment into the public statement without verifying its hash or signature.
-`ScanIntent::canonical_bytes()` and `NextState::canonical_bytes()` use explicit
-domain/version tags and stable little-endian field encodings, but are not
-cryptographic commitments. A candidate must verify the intent commitment
-against the canonical bytes, prove the same integer transition, and bind both
-prior and resulting state commitments in its separately specified
-cryptographic statement.
+The scanner receives coordinates only on a successful reveal; the owner retains its own coordinate view. This is a bounded query-composition control, not differential privacy. The fixture does not implement a budget-reset authorization action and does not establish the absence of other game-mechanic, timing or traffic side channels.
+
+The model has 28 authored tests. It is a deterministic reference oracle, not an
+MPC/ZK/TEE implementation. Its prior root and typed `IntentCommitment` are
+opaque fixture values; the model equality-checks the prior root and carries
+the intent commitment into the public statement without verifying its hash or
+signature. The wrapper is deliberately distinct from `StateRoot`, but it does
+not itself provide hiding. A production commitment must hide low-entropy
+intent fields (such as coordinates and radius); a public unsalted hash is
+dictionary-guessable. `ScanIntent::canonical_bytes()` and
+`NextState::canonical_bytes()` use explicit domain/version tags and stable
+little-endian field encodings, but are not cryptographic commitments. The next
+state includes the separate visibility-budget epoch and remaining count. A
+candidate must implement a hiding/binding intent commitment, prove the same
+integer transition, preserve the budget across authority handover, and bind
+prior and resulting state commitments in its separately specified statement.
 
 The first five crate suites passed 69/69 in [CI run #49755508522](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49755508522).
-The transition oracle's 26 tests are included in the latest exact-head CI rerun;
+The transition oracle's 28 tests are included in the latest exact-head CI rerun;
 that run is still pending and those tests are not yet counted as verified.
 
 ## 12. Claim ceiling
