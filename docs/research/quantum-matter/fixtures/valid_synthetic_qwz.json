@@ -73,8 +73,8 @@
       "estimator": "fukui_hatsugai_suzuki_discrete_berry_flux",
       "uncertainty": {
         "kind": "systematic_bound",
-        "lower": 1,
-        "upper": 1,
+        "lower": -1,
+        "upper": -1,
         "method": "integer_invariant_on_gapped_grid"
       },
       "status": "PASS",
