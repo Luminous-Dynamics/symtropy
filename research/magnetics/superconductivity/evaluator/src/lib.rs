@@ -462,11 +462,7 @@ mod tests {
         b.density.basis = DensityBasis::SourceDefinedThresholdEngineering;
         b.density.source_definition_ref = Some("paper-B:section-2");
         let result = compare_matched_transport(a, b, MATCH);
-        assert!(
-            result
-                .blockers
-                .contains(&Blocker::JetDefinitionMismatch)
-        );
+        assert!(result.blockers.contains(&Blocker::JetDefinitionMismatch));
     }
 
     #[test]
