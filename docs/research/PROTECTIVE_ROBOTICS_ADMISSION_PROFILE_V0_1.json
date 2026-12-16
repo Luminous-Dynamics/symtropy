@@ -39,11 +39,12 @@
     "dependency_profile_digest",
     "revocation_epoch",
     "issuer_authority_receipt",
-    "issued_at_receipt_time",
     "max_clock_uncertainty",
-    "expiry",
-    "offline_budget",
-    "verifier_profile"
+    "verifier_profile",
+    "signed_issued_at_unix_ns",
+    "signed_expires_at_unix_ns",
+    "signed_offline_budget_duration_ns",
+    "max_clock_uncertainty_ns"
   ],
   "command_context_bindings": [
     "mission_id",
@@ -74,7 +75,10 @@
     "all_commands_finite",
     "per_actuator_bounds_and_rate_limits",
     "sequence_monotonic_and_nonreplayed",
-    "resource_budget_remaining"
+    "resource_budget_remaining",
+    "trusted_verifier_normalizes_signed_expiry_to_boot_local_monotonic_deadline",
+    "local_offline_deadline_is_no_later_than_lease_expiry",
+    "monotonic_deadlines_are_not_serialized_as_portable_signed_lease_fields"
   ],
   "non_goals": [
     "not a safety-rated controller",
@@ -123,7 +127,22 @@
       "actuator_IO_or_command_transmission",
       "hardware_interlocks_or_safety_PLC",
       "hardware_in_the_loop_or_certification"
-    ]
+    ],
+    "time_model": {
+      "signed_portable_fields": [
+        "issued_at_unix_ns",
+        "expires_at_unix_ns",
+        "offline_budget_ns"
+      ],
+      "verifier_outputs": [
+        "verified_at_monotonic_ns",
+        "expires_at_monotonic_ns",
+        "offline_budget_deadline_monotonic_ns",
+        "clock_uncertainty_at_verification_ns"
+      ],
+      "normalization": "trusted verifier/time adapter maps signed portable expiry and offline duration to conservative monotonic deadlines for the current boot",
+      "local_monotonic_deadlines_are_not_signed_lease_fields": true
+    }
   },
   "trusted_computing_base": [
     "MissionLeaseVerifier implementation and its canonical full-lease verification",
