@@ -42,8 +42,8 @@ impl TonnesCo2e {
     }
 }
 
-/// Correlations among project stock change, counterfactual stock change,
-/// lifecycle emissions, leakage emissions, and displacement emissions.
+/// Correlations among project and counterfactual stock changes, direct non-CO2
+/// GHG emissions, lifecycle emissions, leakage emissions, and displacement emissions.
 ///
 /// The matrix is accepted only when it is finite, symmetric, has a unit
 /// diagonal, has entries in [-1, 1], and is positive semidefinite.
@@ -130,9 +130,9 @@ pub struct EmissionComponents {
     pub displacement_t_co2e: TonnesCo2e,
 }
 
-/// Standard uncertainties for the five accounting inputs.
+/// Standard uncertainties for the six accounting inputs.
 ///
-/// The first two entries are in tC; the last three are in tCO2e.
+/// The first two entries are in tC; the last four are in tCO2e.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct StandardUncertainties {
     pub project_delta_t_c: TonnesCarbon,
@@ -561,11 +561,6 @@ mod tests {
                 lifecycle_t_co2e: TonnesCo2e(0.0),
                 leakage_t_co2e: TonnesCo2e(0.0),
                 displacement_t_co2e: TonnesCo2e(0.0),
-                project_delta_t_c: TonnesCarbon(0.0),
-                counterfactual_delta_t_c: TonnesCarbon(0.0),
-                lifecycle_t_co2e: TonnesCo2e(0.0),
-                leakage_t_co2e: TonnesCo2e(0.0),
-                displacement_t_co2e: TonnesCo2e(0.0),
             },
             CorrelationMatrix6::independent(),
         )
@@ -619,6 +614,7 @@ mod tests {
         let uncertainties = StandardUncertainties {
             project_delta_t_c: TonnesCarbon(1.0),
             counterfactual_delta_t_c: TonnesCarbon(1.0),
+            site_non_co2_ghg_t_co2e: TonnesCo2e(0.0),
             lifecycle_t_co2e: TonnesCo2e(0.0),
             leakage_t_co2e: TonnesCo2e(0.0),
             displacement_t_co2e: TonnesCo2e(0.0),
