@@ -263,6 +263,28 @@ mod tests {
     }
 
     #[test]
+    fn high_precision_physical_geometry_survives_f32_render_projection() {
+        let mut input: MeshInput = serde_json::from_str(include_str!(
+            "../../tests/fixtures/unit_cube.json"
+        ))
+        .expect("unit cube fixture must parse");
+        input.vertices[1][0] = 1.000_000_01;
+
+        let (vertices, indices, density, physics_positions_m) =
+            convert_mesh_input(input).expect("precision fixture should import");
+        assert_eq!(vertices[1].position[0], 1.0_f32);
+        assert_eq!(physics_positions_m[1][0], 1.000_000_01);
+
+        let mesh = MultiPhysicsMeshletMesh::try_build(vertices, indices)
+            .expect("render projection should remain a valid cube")
+            .with_uniform_density_mass_properties_from_positions(&physics_positions_m, density)
+            .expect("high-precision source geometry should integrate");
+        let volume = mesh.mass_properties.unwrap().volume_m3;
+        assert!(volume > 1.000_000_001);
+        assert!(volume < 1.000_000_01);
+    }
+
+    #[test]
     fn physical_geometry_must_match_render_vertex_projection() {
         let input: MeshInput = serde_json::from_str(include_str!(
             "../../tests/fixtures/unit_cube.json"
@@ -307,6 +329,24 @@ mod tests {
         input.normals.pop();
 
         assert!(convert_mesh_input(input).is_err());
+    }
+
+    #[test]
+    fn importer_rejects_density_metadata_that_disagrees_with_uniform_input() {
+        let input: MeshInput = serde_json::from_str(include_str!(
+            "../../tests/fixtures/unit_cube.json"
+        ))
+        .expect("unit cube fixture must parse");
+        let (mut vertices, indices, density, physics_positions_m) =
+            convert_mesh_input(input).expect("unit cube should import");
+        vertices[0].mass_density = 900.0;
+        let mesh = MultiPhysicsMeshletMesh::try_build(vertices, indices)
+            .expect("geometry should remain valid");
+
+        assert_eq!(
+            mesh.with_uniform_density_mass_properties_from_positions(&physics_positions_m, density),
+            Err(MeshValidationError::DensityMetadataMismatch { vertex: 0 })
+        );
     }
 
     #[test]
