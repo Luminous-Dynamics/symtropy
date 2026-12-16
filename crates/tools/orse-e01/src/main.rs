@@ -6,6 +6,13 @@
 //! common-mode error stream. It does not infer consciousness or metaphysical
 //! conclusions.
 
+mod inference;
+
+use inference::{
+    posterior_bounds_unknown_lineage, posterior_known_partition,
+    posterior_naive_independence,
+};
+
 const DEFAULT_SEEDS: u64 = 32;
 const DEFAULT_STEPS: usize = 4_096;
 // Two-sided 95% Student-t critical value for 31 degrees of freedom.
@@ -326,6 +333,129 @@ fn run_seed(kind: ConditionKind, seed: u64, steps: usize) -> Metrics {
         residual_corr_ac,
         residual_corr_bc,
         oracle_effective_n,
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+struct InferenceMetrics {
+    naive_independence_brier: f64,
+    true_lineage_brier_eval_oracle: f64,
+    naive_independence_log_loss: f64,
+    true_lineage_log_loss_eval_oracle: f64,
+    unknown_partition_mean_width: f64,
+    naive_posterior_outside_unknown_interval_rate: f64,
+}
+
+fn bernoulli_brier(probability: f64, outcome: bool) -> f64 {
+    let target = if outcome { 1.0 } else { 0.0 };
+    (probability - target).powi(2)
+}
+
+fn bernoulli_log_loss(probability: f64, outcome: bool) -> f64 {
+    let bounded = probability.clamp(1e-15, 1.0 - 1e-15);
+    if outcome {
+        -bounded.ln()
+    } else {
+        -(1.0 - bounded).ln()
+    }
+}
+
+/// Per-tick single-observation fusion baselines under the exact E01 sensor
+/// channel. This intentionally does not use temporal filtering: it isolates
+/// the effect of source dependence on combining simultaneous observations.
+fn run_inference_seed(kind: ConditionKind, seed: u64, steps: usize) -> InferenceMetrics {
+    let truth = latent_truth(seed, steps);
+    let group_tags = kind.group_tags();
+    let group_noise: [Vec<bool>; 3] = [
+        bool_stream(seed, group_tags[0], steps, GROUP_ERROR_NUMERATOR, GROUP_ERROR_DENOMINATOR),
+        bool_stream(seed, group_tags[1], steps, GROUP_ERROR_NUMERATOR, GROUP_ERROR_DENOMINATOR),
+        bool_stream(seed, group_tags[2], steps, GROUP_ERROR_NUMERATOR, GROUP_ERROR_DENOMINATOR),
+    ];
+    let local_tags = [LOCAL_A_TAG, LOCAL_B_TAG, LOCAL_C_TAG];
+    let local_noise: [Vec<bool>; 3] = [
+        bool_stream(seed, local_tags[0], steps, LOCAL_ERROR_NUMERATOR, LOCAL_ERROR_DENOMINATOR),
+        bool_stream(seed, local_tags[1], steps, LOCAL_ERROR_NUMERATOR, LOCAL_ERROR_DENOMINATOR),
+        bool_stream(seed, local_tags[2], steps, LOCAL_ERROR_NUMERATOR, LOCAL_ERROR_DENOMINATOR),
+    ];
+    let observations: [Vec<bool>; 3] = std::array::from_fn(|observer| {
+        (0..steps)
+            .map(|tick| truth[tick] ^ group_noise[observer][tick] ^ local_noise[observer][tick])
+            .collect()
+    });
+
+    let group_error_probability =
+        GROUP_ERROR_NUMERATOR as f64 / GROUP_ERROR_DENOMINATOR as f64;
+    let local_error_probability =
+        LOCAL_ERROR_NUMERATOR as f64 / LOCAL_ERROR_DENOMINATOR as f64;
+    let source_groups = kind.group_ids();
+
+    let mut result = InferenceMetrics::default();
+    for tick in 0..steps {
+        let simultaneous = [
+            observations[0][tick],
+            observations[1][tick],
+            observations[2][tick],
+        ];
+        let outcome = truth[tick];
+
+        // This is the deliberately misspecified baseline: it assumes distinct
+        // observer IDs imply conditionally independent sensor errors.
+        let naive = posterior_naive_independence(
+            simultaneous,
+            group_error_probability,
+            local_error_probability,
+        );
+
+        // For declared conditions this corresponds to disclosed lineage.
+        // For hidden lineage it is evaluator-only upper-bound information.
+        let true_lineage = posterior_known_partition(
+            simultaneous,
+            source_groups,
+            group_error_probability,
+            local_error_probability,
+        );
+
+        // No prior over possible source partitions is imposed. This is a
+        // sensitivity/identification interval, not a Bayesian posterior.
+        let (lower, upper) = posterior_bounds_unknown_lineage(
+            simultaneous,
+            group_error_probability,
+            local_error_probability,
+        );
+
+        result.naive_independence_brier += bernoulli_brier(naive, outcome);
+        result.true_lineage_brier_eval_oracle += bernoulli_brier(true_lineage, outcome);
+        result.naive_independence_log_loss += bernoulli_log_loss(naive, outcome);
+        result.true_lineage_log_loss_eval_oracle +=
+            bernoulli_log_loss(true_lineage, outcome);
+        result.unknown_partition_mean_width += upper - lower;
+        if naive < lower || naive > upper {
+            result.naive_posterior_outside_unknown_interval_rate += 1.0;
+        }
+    }
+
+    let denominator = steps as f64;
+    result.naive_independence_brier /= denominator;
+    result.true_lineage_brier_eval_oracle /= denominator;
+    result.naive_independence_log_loss /= denominator;
+    result.true_lineage_log_loss_eval_oracle /= denominator;
+    result.unknown_partition_mean_width /= denominator;
+    result.naive_posterior_outside_unknown_interval_rate /= denominator;
+    result
+}
+
+fn summarize_inference(rows: &[InferenceMetrics]) -> InferenceMetrics {
+    if rows.is_empty() {
+        return InferenceMetrics::default();
+    }
+    let count = rows.len() as f64;
+    InferenceMetrics {
+        naive_independence_brier: rows.iter().map(|row| row.naive_independence_brier).sum::<f64>() / count,
+        true_lineage_brier_eval_oracle: rows.iter().map(|row| row.true_lineage_brier_eval_oracle).sum::<f64>() / count,
+        naive_independence_log_loss: rows.iter().map(|row| row.naive_independence_log_loss).sum::<f64>() / count,
+        true_lineage_log_loss_eval_oracle: rows.iter().map(|row| row.true_lineage_log_loss_eval_oracle).sum::<f64>() / count,
+        unknown_partition_mean_width: rows.iter().map(|row| row.unknown_partition_mean_width).sum::<f64>() / count,
+        naive_posterior_outside_unknown_interval_rate: rows.iter().map(|row| row.naive_posterior_outside_unknown_interval_rate).sum::<f64>() / count,
     }
 }
 
