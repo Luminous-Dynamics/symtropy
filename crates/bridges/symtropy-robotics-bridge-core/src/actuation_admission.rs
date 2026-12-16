@@ -423,6 +423,8 @@ pub enum AdmissionReason {
     LeaseNotInstalled,
     /// Gate mutex was poisoned or unavailable.
     GateStateUnavailable,
+    /// Revocation tombstone capacity was exhausted; the gate is fail-closed.
+    RevocationCacheFull,
     /// Emergency-stop/interlock state is unknown.
     InterlockUnknown,
     /// Emergency stop is active.
@@ -1060,6 +1062,10 @@ mod tests {
             outcome: LeaseVerification::Verified {
                 receipt_digest: "unused".to_owned(),
                 policy_digest: "unused".to_owned(),
+                verified_at_monotonic_ns: 100_000_000,
+                expires_at_monotonic_ns: 10_000_000_000,
+                offline_budget_deadline_monotonic_ns: 8_000_000_000,
+                clock_uncertainty_at_verification_ns: 100_000,
             },
         }
     }
