@@ -11,9 +11,105 @@ use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
 use std::{error::Error, fmt};
 use symtropy_game_state::StableId;
+use symtropy_physics::{BodyType, replay::WorldSnapshot};
 
 /// Serialized run-manifest schema.
 pub const RUN_MANIFEST_SCHEMA_VERSION: u32 = 1;
+
+/// Canonical SHA-256 of an existing bitwise Symtropy WorldSnapshot.
+///
+/// The v1 wire form sorts bodies by handle and collision events by their full
+/// bitwise key. It includes only state captured by WorldSnapshot; collider
+/// geometry, world settings and external assets must be bound separately by
+/// the course/profile/build digests.
+pub fn world_snapshot_sha256(
+    snapshot: &WorldSnapshot<3>,
+) -> Result<String, RunManifestError> {
+    let mut bodies = snapshot
+        .bodies
+        .iter()
+        .map(|body| {
+            Ok(BodySnapshotV1 {
+                handle: u64::try_from(body.handle.0)
+                    .map_err(|_| RunManifestError::SnapshotHandleOutOfRange)?,
+                body_type: match body.body_type {
+                    BodyType::Static => 0,
+                    BodyType::Kinematic => 1,
+                    BodyType::Dynamic => 2,
+                },
+                translation: body.translation,
+                rotation: body.rotation,
+                linear_velocity: body.linear_velocity,
+                angular_velocity: body.angular_velocity,
+                sleeping: body.sleeping,
+                sleep_counter: body.sleep_counter,
+            })
+        })
+        .collect::<Result<Vec<_>, RunManifestError>>()?;
+    bodies.sort_by_key(|body| body.handle);
+
+    let mut collision_events = snapshot
+        .collision_events
+        .iter()
+        .map(|event| {
+            Ok(CollisionEventSnapshotV1 {
+                body_a: u64::try_from(event.body_a.0)
+                    .map_err(|_| RunManifestError::SnapshotHandleOutOfRange)?,
+                body_b: u64::try_from(event.body_b.0)
+                    .map_err(|_| RunManifestError::SnapshotHandleOutOfRange)?,
+                impulse: event.impulse,
+                normal: event.normal,
+                depth: event.depth,
+            })
+        })
+        .collect::<Result<Vec<_>, RunManifestError>>()?;
+    collision_events.sort_by_key(|event| {
+        (
+            event.body_a,
+            event.body_b,
+            event.impulse,
+            event.depth,
+            event.normal,
+        )
+    });
+
+    let wire = WorldSnapshotV1 {
+        domain: "symtropy.world-snapshot.v1",
+        bodies,
+        collision_events,
+    };
+    let bytes = serde_json::to_vec(&wire).map_err(RunManifestError::Serialization)?;
+    let digest = Sha256::digest(bytes);
+    Ok(digest.iter().map(|byte| format!("{byte:02x}")).collect())
+}
+
+#[derive(Serialize)]
+struct WorldSnapshotV1 {
+    domain: &'static str,
+    bodies: Vec<BodySnapshotV1>,
+    collision_events: Vec<CollisionEventSnapshotV1>,
+}
+
+#[derive(Serialize)]
+struct BodySnapshotV1 {
+    handle: u64,
+    body_type: u8,
+    translation: [u64; 3],
+    rotation: [[u64; 3]; 3],
+    linear_velocity: [u64; 3],
+    angular_velocity: [[u64; 3]; 3],
+    sleeping: bool,
+    sleep_counter: u32,
+}
+
+#[derive(Serialize)]
+struct CollisionEventSnapshotV1 {
+    body_a: u64,
+    body_b: u64,
+    impulse: u64,
+    normal: [u64; 3],
+    depth: u64,
+}
 
 /// Competitive/practice category. Categories must never be silently merged.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -223,6 +319,7 @@ pub enum RunManifestError {
     InvalidVerifierVersion,
     DuplicateCheckpoint(String),
     TooManyCheckpoints,
+    SnapshotHandleOutOfRange,
     InvalidCheckpointOrdinal { expected: u32, actual: u32 },
     NonMonotonicCheckpointTick { previous: u64, actual: u64 },
     FinishedWithoutTick,
@@ -247,6 +344,9 @@ impl fmt::Display for RunManifestError {
                 write!(formatter, "duplicate checkpoint ID {id}")
             }
             Self::TooManyCheckpoints => formatter.write_str("too many checkpoint receipts"),
+            Self::SnapshotHandleOutOfRange => {
+                formatter.write_str("physics body handle cannot be represented as u64")
+            }
             Self::InvalidCheckpointOrdinal { expected, actual } => write!(
                 formatter,
                 "checkpoint ordinal {actual} does not match expected ordinal {expected}"
