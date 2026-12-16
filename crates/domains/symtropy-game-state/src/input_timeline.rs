@@ -199,17 +199,28 @@ impl RationalSimulationClock {
 }
 
 /// Exact elapsed simulation time in reduced rational nanoseconds.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub struct RationalSimulationTime {
-    /// Numerator of elapsed nanoseconds.
-    pub nanoseconds_numerator: u128,
-    /// Positive denominator of elapsed nanoseconds.
-    pub nanoseconds_denominator: u32,
+    nanoseconds_numerator: u128,
+    nanoseconds_denominator: u32,
 }
 
 impl RationalSimulationTime {
-    /// Returns the integer nanoseconds remaining after flooring.
-    pub fn sub_nanosecond_numerator(self) -> u32 {
+    /// Returns the reduced numerator of elapsed nanoseconds.
+    pub const fn numerator(self) -> u128 {
+        self.nanoseconds_numerator
+    }
+
+    /// Returns the positive denominator of elapsed nanoseconds.
+    pub const fn denominator(self) -> u32 {
+        self.nanoseconds_denominator
+    }
+
+    /// Returns the numerator of the fractional-nanosecond remainder.
+    ///
+    /// The represented sub-nanosecond remainder is this value divided by
+    /// denominator() nanoseconds.
+    pub fn fractional_nanosecond_numerator(self) -> u32 {
         (self.nanoseconds_numerator % u128::from(self.nanoseconds_denominator)) as u32
     }
 
@@ -581,10 +592,10 @@ mod tests {
         clock.advance().expect("one tick");
 
         let elapsed = clock.elapsed_time().expect("exact time");
-        assert_eq!(elapsed.nanoseconds_numerator, 25_000_000);
-        assert_eq!(elapsed.nanoseconds_denominator, 3);
+        assert_eq!(elapsed.numerator(), 25_000_000);
+        assert_eq!(elapsed.denominator(), 3);
         assert_eq!(elapsed.floor_nanoseconds(), 8_333_333);
-        assert_eq!(elapsed.sub_nanosecond_numerator(), 1);
+        assert_eq!(elapsed.fractional_nanosecond_numerator(), 1);
     }
 
     #[test]
@@ -594,8 +605,8 @@ mod tests {
         clock.advance_by(120).expect("120 ticks");
 
         let elapsed = clock.elapsed_time().expect("exact time");
-        assert_eq!(elapsed.nanoseconds_numerator, 1_000_000_000);
-        assert_eq!(elapsed.nanoseconds_denominator, 1);
+        assert_eq!(elapsed.numerator(), 1_000_000_000);
+        assert_eq!(elapsed.denominator(), 1);
     }
 
     #[test]
@@ -605,8 +616,8 @@ mod tests {
         clock.advance_by(60_000).expect("60,000 ticks");
 
         let elapsed = clock.elapsed_time().expect("exact time");
-        assert_eq!(elapsed.nanoseconds_numerator, 1_001_000_000_000);
-        assert_eq!(elapsed.nanoseconds_denominator, 1);
+        assert_eq!(elapsed.numerator(), 1_001_000_000_000);
+        assert_eq!(elapsed.denominator(), 1);
     }
 
     #[test]
