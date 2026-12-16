@@ -107,6 +107,17 @@
         "algorithm": "sha-256",
         "hex": "01b93025dd4e7cd3ebbd8495d91b8975d3d5b063f4c61192bec69a6d8bea9192"
       }
+    },
+    {
+      "id": "blake3-empty-file-self-test",
+      "kind": "other",
+      "uri": "artifacts/blake3-empty.bin",
+      "media_type": "application/octet-stream",
+      "size_bytes": 0,
+      "digest": {
+        "algorithm": "blake3-256",
+        "hex": "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
+      }
     }
   ],
   "validation": {

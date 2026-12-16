@@ -167,4 +167,4 @@ The full general-purpose renderer remains out of scope. Symtropy's defensible ad
 
 The Bevy adapter boundary and stronger capability-evidence taxonomy are specified in docs/tech/SYMTROPY_RENDER_BEVY_ADAPTER_V0_1.md.
 
-The bundle-validation reference implementation is `tools/rendering/validate_render_evidence_contract.py`. CI installs `jsonschema==4.23.0` and `blake3==1.0.12` to verify both accepted digest algorithms; these are validator dependencies only, not renderer dependencies.
+The bundle-validation reference implementation is `tools/rendering/validate_render_evidence_contract.py`. CI installs `jsonschema==4.23.0` and `blake3==1.0.12` to verify both accepted digest algorithms; these are validator dependencies only, not renderer dependencies. The synthetic bundle includes an empty-file BLAKE3 known-vector artifact and a SHA-256 frame-sample artifact, exercising both digest-verification code paths.

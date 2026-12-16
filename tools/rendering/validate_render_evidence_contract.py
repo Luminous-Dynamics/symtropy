@@ -222,9 +222,11 @@ def artifact_bytes(bundle_root: Path, artifact: dict[str, Any]) -> bytes:
         raise ValueError(f"artifact URI is not a safe relative path: {uri}")
 
     root = bundle_root.resolve(strict=True)
-    candidate = root.joinpath(*relative.parts)
-    if candidate.is_symlink():
-        raise ValueError(f"artifact path must not be a symlink: {uri}")
+    candidate = root
+    for part in relative.parts:
+        candidate = candidate / part
+        if candidate.is_symlink():
+            raise ValueError(f"artifact path must not traverse a symlink: {uri}")
     path = candidate.resolve(strict=True)
     if not path.is_relative_to(root):
         raise ValueError(f"artifact path escapes the bundle root: {uri}")
@@ -487,7 +489,7 @@ def main() -> int:
     print(
         "render evidence contract: both schemas valid; not-run receipt and ROOM-TWIN "
         "manifest valid; synthetic bundle byte/digest/sample/percentile checks valid; "
-        "4 schema controls and 6 semantic/bundle negative controls rejected"
+        "3 schema controls and 6 semantic/bundle negative controls rejected; SHA-256 and BLAKE3 artifact digests verified"
     )
     return 0
 
