@@ -6,7 +6,8 @@ for the 17-field FAS transition-envelope v1 profile.
 ## Status
 
 **Research model.** It implements restricted deterministic-CBOR serialization
-and strict parsing with fixed test vectors. It does not implement SHA-256
+and strict parsing with fixed test vectors. It passed rustfmt, strict Clippy and
+11/11 unit tests in [CI run #49755508522](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49755508522). It does not implement SHA-256
 certificate digests, Ed25519, COSE, membership manifests, quorum verification,
 BFT consensus, replay storage or production state-transition verification.
 
