@@ -1,9 +1,7 @@
 // Copyright (C) 2024-2026 Tristan Stoltz / Luminous Dynamics
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
-use symtropy_oceans::{
-    OceanError, advance_conservative_1d, conservative_remap, inventory,
-};
+use symtropy_oceans::{OceanError, advance_conservative_1d, conservative_remap, inventory};
 
 fn close(actual: f64, expected: f64, tolerance: f64) {
     assert!(
@@ -27,13 +25,7 @@ fn remap_non_aligned_partition_conserves_integral() {
     let source_edges = [0.0, 1.0, 2.0];
     let source_values = [2.0, 4.0];
     let target_edges = [0.0, 0.5, 1.0, 1.5, 2.0];
-    let report = conservative_remap(
-        &source_edges,
-        &source_values,
-        &target_edges,
-        0.0,
-    )
-    .unwrap();
+    let report = conservative_remap(&source_edges, &source_values, &target_edges, 0.0).unwrap();
     assert_eq!(report.values, vec![2.0, 2.0, 4.0, 4.0]);
     close(report.absolute_residual, 0.0, 1e-14);
 }
@@ -43,13 +35,7 @@ fn remap_coarsening_uses_overlap_weighted_average() {
     let source_edges = [0.0, 0.25, 1.0, 2.0];
     let source_values = [4.0, 2.0, 8.0];
     let target_edges = [0.0, 1.0, 2.0];
-    let report = conservative_remap(
-        &source_edges,
-        &source_values,
-        &target_edges,
-        0.0,
-    )
-    .unwrap();
+    let report = conservative_remap(&source_edges, &source_values, &target_edges, 0.0).unwrap();
     close(report.values[0], 2.5, 1e-14);
     close(report.values[1], 8.0, 1e-14);
     close(report.absolute_residual, 0.0, 1e-14);
@@ -87,13 +73,8 @@ fn deterministic_randomized_partitions_conserve_inventory() {
         let source_values: Vec<f64> = (0..source_cells)
             .map(|index| ((index as f64 * 0.37) + case as f64 * 0.13).sin() * 3.0)
             .collect();
-        let report = conservative_remap(
-            &source_edges,
-            &source_values,
-            &target_edges,
-            1e-12,
-        )
-        .unwrap();
+        let report =
+            conservative_remap(&source_edges, &source_values, &target_edges, 1e-12).unwrap();
         assert!(
             report.absolute_residual <= 2e-12,
             "case={case}, residual={}",
@@ -107,20 +88,13 @@ fn remap_canonicalizes_outer_endpoints_within_tolerance() {
     let source_edges = [0.0, 0.5, 1.0];
     let source_values = [1.0, 3.0];
     let target_edges = [-1e-12, 0.25, 0.75, 1.0 + 1e-12];
-    let report = conservative_remap(
-        &source_edges,
-        &source_values,
-        &target_edges,
-        2e-12,
-    )
-    .unwrap();
+    let report = conservative_remap(&source_edges, &source_values, &target_edges, 2e-12).unwrap();
     close(report.absolute_residual, 0.0, 1e-14);
 }
 
 #[test]
 fn remap_rejects_domain_mismatch() {
-    let error =
-        conservative_remap(&[0.0, 1.0], &[1.0], &[0.0, 1.1], 1e-12).unwrap_err();
+    let error = conservative_remap(&[0.0, 1.0], &[1.0], &[0.0, 1.1], 1e-12).unwrap_err();
     assert_eq!(error, OceanError::DomainMismatch);
 }
 
@@ -134,10 +108,7 @@ fn remap_rejects_invalid_edges_and_value_counts() {
         conservative_remap(&[0.0, 1.0, 2.0], &[1.0], &[0.0, 2.0], 0.0).unwrap_err(),
         OceanError::CellCountMismatch
     );
-    assert_eq!(
-        inventory(&[0.0], &[]).unwrap_err(),
-        OceanError::TooFewEdges
-    );
+    assert_eq!(inventory(&[0.0], &[]).unwrap_err(), OceanError::TooFewEdges);
 }
 
 #[test]
@@ -157,8 +128,7 @@ fn internal_fluxes_telescope() {
     let edges = [0.0, 1.0, 2.0];
     let values = [1.0, 0.0];
     let fluxes = [0.0, 1.0, 0.0];
-    let report =
-        advance_conservative_1d(&edges, &values, &fluxes, None, 0.5).unwrap();
+    let report = advance_conservative_1d(&edges, &values, &fluxes, None, 0.5).unwrap();
     assert_eq!(report.values, vec![0.5, 0.5]);
     close(report.inventory_before, report.inventory_after, 1e-14);
     close(report.boundary_exchange, 0.0, 1e-14);
@@ -167,17 +137,14 @@ fn internal_fluxes_telescope() {
 
 #[test]
 fn open_boundary_exchange_is_accounted() {
-    let report = advance_conservative_1d(
-        &[0.0, 1.0],
-        &[2.0],
-        &[0.0, 3.0],
-        None,
-        0.25,
-    )
-    .unwrap();
+    let report = advance_conservative_1d(&[0.0, 1.0], &[2.0], &[0.0, 3.0], None, 0.25).unwrap();
     close(report.values[0], 1.25, 1e-14);
     close(report.boundary_exchange, -0.75, 1e-14);
-    close(report.inventory_after - report.inventory_before, -0.75, 1e-14);
+    close(
+        report.inventory_after - report.inventory_before,
+        -0.75,
+        1e-14,
+    );
     close(report.closure_residual, 0.0, 1e-14);
 }
 
@@ -216,14 +183,7 @@ fn rejects_missing_fluxes_invalid_steps_and_incomplete_sources() {
         OceanError::FaceFluxCountMismatch
     );
     assert_eq!(
-        advance_conservative_1d(
-            &[0.0, 1.0],
-            &[1.0],
-            &[0.0, f64::INFINITY],
-            None,
-            0.1
-        )
-        .unwrap_err(),
+        advance_conservative_1d(&[0.0, 1.0], &[1.0], &[0.0, f64::INFINITY], None, 0.1).unwrap_err(),
         OceanError::NonFiniteInput
     );
     assert_eq!(
@@ -231,14 +191,7 @@ fn rejects_missing_fluxes_invalid_steps_and_incomplete_sources() {
         OceanError::InvalidTimeStep
     );
     assert_eq!(
-        advance_conservative_1d(
-            &[0.0, 1.0],
-            &[1.0],
-            &[0.0, 0.0],
-            Some(&[]),
-            0.1
-        )
-        .unwrap_err(),
+        advance_conservative_1d(&[0.0, 1.0], &[1.0], &[0.0, 0.0], Some(&[]), 0.1).unwrap_err(),
         OceanError::SourceCountMismatch
     );
 }
