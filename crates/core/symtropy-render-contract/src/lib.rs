@@ -298,7 +298,7 @@ impl RenderProfile {
                 RenderFeature::UncertaintyVisualization,
             ],
             [RenderFeature::GpuTimestampQueries, RenderFeature::OffscreenCapture],
-            false,
+            true,
         )
     }
 
@@ -763,7 +763,7 @@ mod tests {
 
         assert_eq!(plan.status, RenderPlanStatus::Blocked);
         assert!(plan.blocking_reasons.len() >= 3);
-        assert_eq!(plan.degraded_reasons.len(), 0);
+        assert!(!plan.degraded_reasons.is_empty());
     }
 
     #[test]
