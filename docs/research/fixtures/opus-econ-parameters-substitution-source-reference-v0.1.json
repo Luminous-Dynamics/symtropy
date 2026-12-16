@@ -1,0 +1,43 @@
+{
+  "record_type": "external_model_result_reference",
+  "schema_version": "0.1.0",
+  "reference_class": "repository_artifact",
+  "model": {
+    "family": "OPUS",
+    "name": "OPUS Python EconParameters source",
+    "version_or_release": "Commit c0363006e6fb3c013bae383f82a912b291e1d070"
+  },
+  "reference": {
+    "kind": "repository_artifact",
+    "repository_url": "https://github.com/blueriver212/OPUS",
+    "repository_commit": "c0363006e6fb3c013bae383f82a912b291e1d070",
+    "repository_license": "MIT",
+    "artifact_path": "OPUS/utils/EconParameters.py",
+    "artifact_git_blob_sha1": "e32ad2f743e178404ff26c95462fbb5ff0c31c11",
+    "artifact_role": "source_code",
+    "retrieval_status": "bytes_retrieved_not_executed"
+  },
+  "execution_claim": "not_claimed",
+  "input_configuration_binding": "partial",
+  "output_description": {
+    "metric_names": [
+      "competitors attribute binding",
+      "substitution rate attribute assignment"
+    ],
+    "unit_status": "unknown",
+    "semantic_status": "documented",
+    "notes": [
+      "Static source inspection only; no OPUS execution.",
+      "The constructor assigns the value to self.substiution_rate, a misspelled attribute."
+    ]
+  },
+  "claim_limits": {
+    "physical_truth_established": false,
+    "operational_use": "not_authorized",
+    "execution_receipt_included": false,
+    "limitations": [
+      "Source artifact reference only; no model execution.",
+      "This fixture records a candidate code defect for the inspected GitHub snapshot only."
+    ]
+  }
+}
