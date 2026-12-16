@@ -28,7 +28,7 @@ The code constructs a periodic 4x4 triangulated 2-torus and the boundary of an o
 - invariance under global orientation reversal and vertex relabelling;
 - topological invariance under a legal 2-2 Pachner flip, alongside a change in nonzero spectral moments;
 - a strict same-coordination-histogram comparison: two distinct 4x4 torus diagonal patterns both have coordination histogram `{6: 16}`, and identical second/third Hodge spectral moments, but different fourth moments (`93312` versus `93440`);
-- exact unit-mass combinatorial Kähler–Dirac determinants for the same pair (`det(I+K) = 2885878837362896208160400390625` versus `2861439477163147315864617890625`), evaluated by fraction-free Bareiss elimination.
+- exact unit-mass combinatorial Kähler–Dirac determinants for the same pair (`det(I+K) = 2885878837362896208160400390625` versus `2861439477163147315864617890625`), evaluated by Hodge-decomposition factorisation and fraction-free Bareiss elimination on smaller blocks.
 
 The exact rank routine uses rational arithmetic over i128; matrix construction, spectral moments and the unit-mass determinant use checked integer arithmetic and fail closed on overflow. The diagonal-mask torus constructor checks mask length and side-squared allocation arithmetic.
 
@@ -57,7 +57,7 @@ For the tetrahedral sphere:
 
 ## Boundaries and non-claims
 
-This is the unweighted combinatorial operator, not the metric-weighted DEC Hodge–Dirac operator. It does not yet implement a dual-cell Hodge star, edge-parallel transport, background/dynamical gauge fields, SU(3), a fermion determinant, rooting/taste reduction, dynamical fermion backreaction, or a continuum extrapolation. It is not a QCD Dirac operator validated against a physical index theorem on CDT ensembles.
+This is the unweighted combinatorial operator, not the metric-weighted DEC Hodge–Dirac operator. It implements an exact determinant only for the finite toy operator mI+K; it does not yet implement a physical metric-weighted or gauge-covariant fermion determinant, edge-parallel transport, background/dynamical SU(3) fields, rooting/taste reduction, dynamical fermion backreaction, or a continuum extrapolation. It is not a QCD Dirac operator validated against a physical index theorem on CDT ensembles.
 
 In four dimensions, Kähler–Dirac fermions have a continuum flavour/taste multiplicity that must be handled explicitly; this reference does not convert its zero-mode count into a physical one-flavour QCD index. Background-gauge coupling in the literature is also not automatically a dynamical gauge action or a nonperturbative QCD simulation.
 
