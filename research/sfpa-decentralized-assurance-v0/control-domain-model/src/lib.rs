@@ -6,7 +6,7 @@
 
 #![forbid(unsafe_code)]
 
-use std::collections::{BTreeSet, HashSet};
+use std::collections::BTreeSet;
 
 pub type DomainLabel = String;
 
@@ -811,6 +811,34 @@ mod tests {
                 services,
             ),
             Err(ModelError::DuplicateServiceRole(ServiceRole::Finality))
+        );
+    }
+
+    #[test]
+    fn exhaustive_cut_search_refuses_more_than_twenty_domains() {
+        let base = fixture();
+        let mut domains = base.domains().to_vec();
+        for id in 17..=22 {
+            domains.push(domain(
+                DomainId(id),
+                DomainKind::Other,
+                "unreferenced-extra-domain",
+            ));
+        }
+        let model = ControlDomainModel::new(
+            1,
+            domains,
+            base.validators.clone(),
+            base.services.clone(),
+        )
+        .expect("model with 21 explicit domains is valid");
+
+        assert_eq!(
+            model.minimal_cut_sets(CutTarget::LoseQuorum, 2),
+            Err(ModelError::TooManyDomainsForExhaustiveCutSets {
+                domains: 21,
+                maximum: 20
+            })
         );
     }
 
