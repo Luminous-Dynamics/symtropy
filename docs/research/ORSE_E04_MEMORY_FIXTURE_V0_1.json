@@ -3,7 +3,7 @@
   "benchmark": "ORSE-Bench",
   "family": "E04",
   "title": "Memory consolidation under predictive sufficiency, redundancy, synergy and forgetting",
-  "status": "source_expanded; exact_head_rust_validation_pending",
+  "status": "source_and_metrics_expanded; exact_head_validation_pending",
   "seed_protocol": {
     "prng": "SplitMix64 wrapping u64",
     "master_seeds": [
@@ -169,11 +169,11 @@
     "between_seed_uncertainty": "sample_sd_and_two_sided_95pct_Student_t_interval_for_overall_Brier_across_32_seeds",
     "t_critical_95_df_31": 2.039513446,
     "diagnostics": [
-      "mean_unique_evidence_sources_per_answer",
       "corrupt_answer_rate",
       "stale_latest_error_rate",
-      "appropriate_abstention_rate_on_unanswerable_queries",
-      "unnecessary_abstention_rate_when_trusted_retained_evidence_is_sufficient"
+      "mean_distinct_evidence_ids_per_answer",
+      "corrupt_records_retained",
+      "stale_latest_error_rate"
     ]
   },
   "separation": {
@@ -212,7 +212,10 @@
     "The copied survival_value function is pinned to Symthaea episodic_replay.rs blob 4ef37508e2c527bb23658f7bf4cd0478c794f76a and has a closed-form numerical test against the fixture's current formula.",
     "Appropriate abstention is reported separately for query cases with no trusted retained evidence (including unknown and corrupted-only evidence).",
     "Unnecessary abstention is reported for cases where the retained memory set contains sufficient trusted evidence to answer the query.",
-    "Latest-version resolution is over the highest version, not just the greatest timestamp. Same-version conflicting values cause abstention; same-version replay copies are returned as one evidence ID, while separately identified redundant sources remain distinguishable."
+    "Latest-version resolution is over the highest version, not just the greatest timestamp. Same-version conflicting values cause abstention; same-version replay copies are returned as one evidence ID, while separately identified redundant sources remain distinguishable.",
+    "Distinct evidence IDs are not proof of independent sources. The CSV labels them as IDs; verified upstream dependency and independence claims require Mycelix lineage checks.",
+    "The earlier appropriate/unnecessary abstention rate outputs were removed because the reference predictor and answerability helper used the same exact resolver, making those rates tautological (always perfect) in this fixture.",
+    "The corrupt_records_retained metric reports whether each retention policy preserves the high-salience corrupted record. The direct negative-control test separately asserts that a corrupt-only query is not used as trusted evidence."
   ],
   "required_outputs": [
     "mean_retained_bytes",
@@ -226,12 +229,11 @@
     "per_family_brier_latest_version",
     "per_family_brier_unknown",
     "policy_scope_agent_or_storage_reference_or_evaluator_oracle",
-    "mean_unique_evidence_sources_per_answer",
-    "corrupt_answer_rate",
     "stale_latest_error_rate",
     "per_family_brier_corrupted_evidence",
-    "appropriate_abstention_rate",
-    "unnecessary_abstention_rate"
+    "mean_distinct_evidence_ids_per_answer",
+    "corrupt_records_retained",
+    "stale_latest_error_rate"
   ],
   "validation_status": "pending_exact_head_after_evidence_controls"
 }
