@@ -70,3 +70,18 @@ It uploads the CSV output, toolchain/source manifest, and result digest as a 90-
 A predecessor E01 source version was validated at PR head `ccc6d78c9604251b741fb877a0cd52c9d7cda5b2` by [workflow run 49692309008](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49692309008): Rust 1.96.0 formatting passed, all 7 unit tests passed, the deterministic fixture executed, and the reproducibility receipt uploaded. The latest source additions that report between-seed uncertainty are newer and remain pending exact-head validation until the dedicated workflow runs successfully on their commit.
 
 This qualifies only the synthetic E01 fixture version actually run. It does not qualify the broader ORSE benchmark, a deployed source-independence detector, or physical measurements. A skipped, queued, missing, or stale run is never counted as a pass.
+
+
+## Bayesian aggregation baselines
+
+The fixture now adds a deliberately narrow single-tick inference experiment. The latent binary Markov process starts from a Bernoulli(0.5) state and is symmetric, so its marginal prior remains 0.5 at every tick.
+
+For each simultaneous three-observer measurement, it compares:
+
+1. **Naive independent Bayes:** collapses group and local noise into the marginal sensor error rate and treats all observer channels as conditionally independent.
+2. **Known-lineage Bayes:** sums over the common group-flip variable for each disclosed source group and integrates independent per-observer local noise. Under hidden lineage, this is evaluator-only oracle knowledge, not an agent baseline.
+3. **Unknown-lineage posterior envelope:** computes the minimum and maximum posterior over all five set partitions of three observers. No prior over partitions is imposed, so this is a sensitivity/identification interval, not a Bayesian posterior over source structures.
+
+The executable reports Brier score and log loss for the naive and evaluator true-lineage posteriors, plus mean width of the unknown-lineage posterior envelope. The single-tick inference deliberately does not use temporal filtering or history; a future E04/PSR experiment should add that separately.
+
+These are synthetic model-based scores, not evidence of a general-purpose Bayesian sensor-fusion system. They depend on the known E01 noise parameters and correctly specified error model.
