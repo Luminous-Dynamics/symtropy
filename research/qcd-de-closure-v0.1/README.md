@@ -69,6 +69,21 @@ The Rust tests cover:
 - sensitivity of inferred c_H to the chosen QCD scale;
 - fail-closed validation of invalid parameters and redshifts.
 
+## Geometry-agnostic 2D U(1) topological-charge control
+
+The separate topology module builds a periodic triangulated 2-torus and a smooth unit-flux compact U(1) link configuration. It computes the first Chern number directly from principal plaquette holonomies:
+
+    Q = sum_faces Arg(U_face) / (2 pi)
+
+The fixture has Q=1. Tests verify:
+- integer charge quantization on a closed oriented complex;
+- invariance under arbitrary finite vertex gauge phases;
+- sign reversal under global orientation reversal;
+- zero charge for the trivial connection;
+- fail-closed rejection of open or inconsistently oriented complexes.
+
+This uses only orientation, incidence and U(1) link phases. It does not require a metric, coordinates in the charge definition, or a spacetime interpretation. It is a finite 2D topological gauge control, not a 4D SU(3) topological susceptibility or a QCD vacuum-energy calculation.
+
 ## Critical boundaries
 
 This code starts **after** the central QCD hypothesis has been assumed. In particular, it takes the phenomenological term rho_DE ~ c_H Lambda_QCD^3 H and the switch beta(z) as inputs. It cannot validate the central claim that a topological QCD vacuum contribution on a realistic cosmological geometry is linear in H.
@@ -81,7 +96,7 @@ The following remain unimplemented and unproven:
 - a resolution of the Minkowski-vacuum subtraction / gravitational-renormalisation question;
 - perturbation, growth, lensing, CMB, BAO and supernova likelihoods;
 - comparison of posterior predictive performance on held-out observables;
-- a non-spacetime-first or relational derivation.
+- a non-spacetime-first or relational derivation of the cosmological response.
 
 ## Prior art and source papers
 
