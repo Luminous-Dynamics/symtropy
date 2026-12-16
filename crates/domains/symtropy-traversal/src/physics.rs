@@ -19,8 +19,7 @@ pub fn observe_physics(
     profile: &TraversalProfile,
 ) -> Result<TraversalObservation, TraversalPhysicsError> {
     verify_world_and_player(world, player, profile)?;
-    let player_body =
-        find_body(world, player).ok_or(TraversalPhysicsError::MissingBody(player))?;
+    let player_body = find_body(world, player).ok_or(TraversalPhysicsError::MissingBody(player))?;
 
     let mut best: Option<(f64, [f64; 3], [f64; 3])> = None;
     for contact in &world.contacts {
