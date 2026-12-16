@@ -225,7 +225,8 @@ impl AssetManifest {
                     || !self.rights.commercial_use_allowed
                 {
                     return Err(AssetManifestError::new(
-                        "production rights must explicitly permit redistribution, modification, and commercial use",
+                        "production rights must explicitly permit redistribution, modification, \
+                         and commercial use",
                     ));
                 }
                 if self.rights.status == RightsStatus::ApprovedCc0
