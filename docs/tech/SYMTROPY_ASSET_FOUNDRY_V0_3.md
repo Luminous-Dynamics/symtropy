@@ -229,12 +229,14 @@ The planner requires an explicit `target` environment value and fingerprints eve
 
 A node is cacheable only when every dependency is known. A missing dependency, mutable URL, floating tool version, or unknown environment variable makes the node non-cacheable or blocks release.
 
-The compiler must support:
+The target compiler command model is:
 - plan: print the DAG and predicted outputs without mutation;
 - validate: validate manifest and source evidence;
 - build: execute declared nodes;
 - verify: recompute digests and check receipt correspondence;
 - explain: report why a node was rebuilt or blocked.
+
+**Implemented CLI subset:** `validate <manifest.json>` checks typed manifest structure and declared metadata, while `plan <build-graph.json>` validates and fingerprints a graph. Neither command reads source assets, executes transformations, checks source bytes against digests, or qualifies release. The illustrative [Seedworks graph](../../benchmarks/assets/fixtures/seedworks-build-graph.example.json) uses an all-zero placeholder content digest and placeholder tool identity; replace these with real content/tool identities before treating a plan as evidence.
 
 Build planning and verification must work without network access. Network acquisition is a distinct, auditable command.
 
