@@ -657,10 +657,7 @@ impl AdmissionGate {
         };
 
         if cached.revoked {
-            return AdmissionResult::new(
-                AdmissionStatus::Revoked,
-                AdmissionReason::LeaseRevoked,
-            );
+            return AdmissionResult::new(AdmissionStatus::Revoked, AdmissionReason::LeaseRevoked);
         }
 
         let lease = &cached.lease;
@@ -711,48 +708,30 @@ impl AdmissionGate {
             );
         }
         if context.key_epoch != lease.key_epoch {
-            return AdmissionResult::new(
-                AdmissionStatus::Deny,
-                AdmissionReason::KeyEpochMismatch,
-            );
+            return AdmissionResult::new(AdmissionStatus::Deny, AdmissionReason::KeyEpochMismatch);
         }
         if context.boot_epoch != lease.boot_epoch {
-            return AdmissionResult::new(
-                AdmissionStatus::Deny,
-                AdmissionReason::BootEpochMismatch,
-            );
+            return AdmissionResult::new(AdmissionStatus::Deny, AdmissionReason::BootEpochMismatch);
         }
         if proposal.mission_id != lease.mission_id {
-            return AdmissionResult::new(
-                AdmissionStatus::Deny,
-                AdmissionReason::MissionMismatch,
-            );
+            return AdmissionResult::new(AdmissionStatus::Deny, AdmissionReason::MissionMismatch);
         }
         if !lease.task_scope.iter().any(|item| item == proposal.task_id) {
-            return AdmissionResult::new(
-                AdmissionStatus::Deny,
-                AdmissionReason::TaskOutOfScope,
-            );
+            return AdmissionResult::new(AdmissionStatus::Deny, AdmissionReason::TaskOutOfScope);
         }
         if !lease
             .workspace_scope
             .iter()
             .any(|item| item == proposal.workspace_id)
         {
-            return AdmissionResult::new(
-                AdmissionStatus::Deny,
-                AdmissionReason::WorkspaceOutOfScope,
-            );
+            return AdmissionResult::new(AdmissionStatus::Deny, AdmissionReason::WorkspaceOutOfScope);
         }
         if !lease
             .operating_modes
             .iter()
             .any(|item| item == proposal.operating_mode)
         {
-            return AdmissionResult::new(
-                AdmissionStatus::Deny,
-                AdmissionReason::OperatingModeOutOfScope,
-            );
+            return AdmissionResult::new(AdmissionStatus::Deny, AdmissionReason::OperatingModeOutOfScope);
         }
 
         if let Some(previous_time) = state.last_monotonic_ns {
@@ -766,10 +745,7 @@ impl AdmissionGate {
         state.last_monotonic_ns = Some(context.now_monotonic_ns);
 
         if context.now_monotonic_ns >= lease.expires_at_monotonic_ns {
-            return AdmissionResult::new(
-                AdmissionStatus::Expired,
-                AdmissionReason::LeaseExpired,
-            );
+            return AdmissionResult::new(AdmissionStatus::Expired, AdmissionReason::LeaseExpired);
         }
         if context.now_monotonic_ns >= lease.offline_budget_deadline_monotonic_ns {
             return AdmissionResult::new(
@@ -788,10 +764,7 @@ impl AdmissionGate {
             }
         };
         if revocation_epoch > lease.revocation_epoch {
-            return AdmissionResult::new(
-                AdmissionStatus::Revoked,
-                AdmissionReason::LeaseRevoked,
-            );
+            return AdmissionResult::new(AdmissionStatus::Revoked, AdmissionReason::LeaseRevoked);
         }
         if revocation_epoch < lease.revocation_epoch {
             return AdmissionResult::new(
@@ -841,10 +814,7 @@ impl AdmissionGate {
             ),
         ] {
             if current.is_empty() || current != bound {
-                return AdmissionResult::new(
-                    AdmissionStatus::UnknownReconcile,
-                    reason,
-                );
+                return AdmissionResult::new(AdmissionStatus::UnknownReconcile, reason);
             }
         }
 
@@ -1066,8 +1036,14 @@ mod tests {
     #[test]
     fn unknown_invalid_and_unsupported_authority_never_install() {
         for (outcome, expected) in [
-            (LeaseVerification::Unknown, LeaseInstallError::AuthorityUnknown),
-            (LeaseVerification::Invalid, LeaseInstallError::AuthorityRejected),
+            (
+                LeaseVerification::Unknown,
+                LeaseInstallError::AuthorityUnknown,
+            ),
+            (
+                LeaseVerification::Invalid,
+                LeaseInstallError::AuthorityRejected,
+            ),
             (
                 LeaseVerification::Unsupported,
                 LeaseInstallError::AuthorityUnsupported,
@@ -1333,7 +1309,13 @@ mod tests {
 
     #[test]
     fn malformed_or_excessive_localization_never_allows() {
-        for value in [None, Some(f64::NAN), Some(f64::INFINITY), Some(-0.1), Some(0.5)] {
+        for value in [
+            None,
+            Some(f64::NAN),
+            Some(f64::INFINITY),
+            Some(-0.1),
+            Some(0.5),
+        ] {
             let gate = installed_gate();
             let mut ctx = context(1_000_000_000);
             ctx.localization_uncertainty_m = value;
