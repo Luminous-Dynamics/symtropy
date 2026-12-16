@@ -226,18 +226,22 @@ impl ThermodynamicLedger {
         energy_cost: f64,
         phi: f64,
     ) -> Result<(), LedgerInputError> {
-        if self.invalid_input_seen {
+        if !self.inputs_valid() {
+            self.invalid_input_seen = true;
             return Err(LedgerInputError::InvalidState);
         }
         if !energy_cost.is_finite() || energy_cost < 0.0 {
+            self.invalid_input_seen = true;
             return Err(LedgerInputError::InvalidEnergy);
         }
         if !phi.is_finite() || !(0.0..=1.0).contains(&phi) {
+            self.invalid_input_seen = true;
             return Err(LedgerInputError::InvalidPhi);
         }
         let next_energy = self.energy_in + energy_cost;
         let next_phi_integral = self.phi_energy_integral + energy_cost * phi;
         if !next_energy.is_finite() || !next_phi_integral.is_finite() {
+            self.invalid_input_seen = true;
             return Err(LedgerInputError::NonFiniteAccumulation);
         }
         self.energy_in = next_energy;
@@ -258,14 +262,17 @@ impl ThermodynamicLedger {
     /// Negative values are retained for compatibility with existing coupling
     /// paths that encode modelled regeneration as a negative outflow.
     pub fn try_record_dissipation(&mut self, energy: f64) -> Result<(), LedgerInputError> {
-        if self.invalid_input_seen {
+        if !self.inputs_valid() {
+            self.invalid_input_seen = true;
             return Err(LedgerInputError::InvalidState);
         }
         if !energy.is_finite() {
+            self.invalid_input_seen = true;
             return Err(LedgerInputError::InvalidEnergy);
         }
         let next_energy = self.energy_out + energy;
         if !next_energy.is_finite() {
+            self.invalid_input_seen = true;
             return Err(LedgerInputError::NonFiniteAccumulation);
         }
         self.energy_out = next_energy;
@@ -281,14 +288,17 @@ impl ThermodynamicLedger {
 
     /// Fallibly record a finite change in model Phi.
     pub fn try_record_phi_change(&mut self, delta_phi: f64) -> Result<(), LedgerInputError> {
-        if self.invalid_input_seen {
+        if !self.inputs_valid() {
+            self.invalid_input_seen = true;
             return Err(LedgerInputError::InvalidState);
         }
         if !delta_phi.is_finite() {
+            self.invalid_input_seen = true;
             return Err(LedgerInputError::InvalidPhi);
         }
         let next_total = self.phi_change_total + delta_phi.abs();
         if !next_total.is_finite() {
+            self.invalid_input_seen = true;
             return Err(LedgerInputError::NonFiniteAccumulation);
         }
         self.phi_change_total = next_total;
@@ -306,9 +316,24 @@ impl ThermodynamicLedger {
         self.invalid_input_seen = true;
     }
 
-    /// Whether recorded inputs remain eligible for this tick's report.
+    /// Whether every public accumulator remains finite and within its
+    /// declared sign constraints, and no rejected input has been observed.
     pub fn inputs_valid(&self) -> bool {
         !self.invalid_input_seen
+            && self.energy_in.is_finite()
+            && self.energy_in >= 0.0
+            && self.energy_out.is_finite()
+            && self.phi_energy_integral.is_finite()
+            && self.phi_energy_integral >= 0.0
+            && self.phi_change_total.is_finite()
+            && self.phi_change_total >= 0.0
+            && self.lifetime_energy.is_finite()
+            && self.lifetime_energy >= 0.0
+            && self.lifetime_error.is_finite()
+            && self.lifetime_error >= 0.0
+            && self.lifetime_scale_energy.is_finite()
+            && self.lifetime_scale_energy >= 0.0
+            && self.joules_per_phi().is_none_or(f64::is_finite)
     }
 
     /// Finalize the selected model channels and report their normalized mismatch.
@@ -321,7 +346,7 @@ impl ThermodynamicLedger {
         let error = balance.abs();
         let scale = self.energy_in.abs() + self.energy_out.abs();
         let channel_imbalance = if scale > 1e-15 { error / scale } else { 0.0 };
-        let mut inputs_valid = !self.invalid_input_seen
+        let mut inputs_valid = self.inputs_valid()
             && balance.is_finite()
             && scale.is_finite()
             && channel_imbalance.is_finite();
@@ -339,7 +364,16 @@ impl ThermodynamicLedger {
         } else {
             inputs_valid = false;
         }
-        self.tick_count += 1;
+        if let Some(next_tick_count) = self.tick_count.checked_add(1) {
+            self.tick_count = next_tick_count;
+        } else {
+            inputs_valid = false;
+        }
+
+        let joules_per_phi = self.joules_per_phi();
+        if joules_per_phi.is_some_and(|value| !value.is_finite()) {
+            inputs_valid = false;
+        }
 
         let result = TickBalance {
             energy_in: self.energy_in,
@@ -348,7 +382,7 @@ impl ThermodynamicLedger {
             conservation_error: channel_imbalance,
             channel_imbalance,
             inputs_valid,
-            joules_per_phi: self.joules_per_phi(),
+            joules_per_phi,
         };
 
         self.energy_in = 0.0;
@@ -544,11 +578,13 @@ mod tests {
         let mut ledger = ThermodynamicLedger::new();
         ledger.record_action(-1.0, 0.5);
         let balance = ledger.tick_balance();
-        assert!(!balance.inputs_valid);
+        assert!(!ledger.inputs_valid());
         assert_eq!(
             ledger.try_record_action(1.0, 0.5).unwrap_err(),
             LedgerInputError::InvalidState
         );
+        let balance = ledger.tick_balance();
+        assert!(!balance.inputs_valid);
         assert_eq!(balance.energy_in, 0.0);
         assert_eq!(balance.channel_imbalance, 0.0);
     }
@@ -560,9 +596,41 @@ mod tests {
         ledger.record_action(2.0, 0.5);
         let balance = ledger.tick_balance();
         assert!(!balance.inputs_valid);
-        assert_eq!(balance.energy_in, 2.0);
+        assert_eq!(balance.energy_in, 0.0);
         assert_eq!(balance.energy_out, 0.0);
         assert!(balance.balance.is_finite());
+    }
+
+    #[test]
+    fn fallible_rejection_latches_until_tick_finalization() {
+        let mut ledger = ThermodynamicLedger::new();
+        assert_eq!(
+            ledger.try_record_action(-1.0, 0.5).unwrap_err(),
+            LedgerInputError::InvalidEnergy
+        );
+        assert!(!ledger.inputs_valid());
+        assert_eq!(
+            ledger.try_record_dissipation(1.0).unwrap_err(),
+            LedgerInputError::InvalidState
+        );
+        let report = ledger.tick_balance();
+        assert!(!report.inputs_valid);
+        assert!(ledger.inputs_valid());
+    }
+
+    #[test]
+    fn direct_non_finite_phi_metric_state_blocks_recording_and_promotion() {
+        let mut ledger = ThermodynamicLedger::new();
+        ledger.phi_change_total = 1.0;
+        ledger.phi_energy_integral = f64::INFINITY;
+        assert!(!ledger.inputs_valid());
+        assert_eq!(
+            ledger.try_record_action(1.0, 0.5).unwrap_err(),
+            LedgerInputError::InvalidState
+        );
+        let report = ledger.tick_balance();
+        assert!(!report.inputs_valid);
+        assert!(report.joules_per_phi.is_some_and(|value| !value.is_finite()));
     }
 
     #[test]
