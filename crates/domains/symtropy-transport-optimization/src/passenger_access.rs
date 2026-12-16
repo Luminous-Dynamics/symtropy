@@ -1015,11 +1015,12 @@ mod tests {
             Some(PassengerAccessUnservedReason::OutsideDeclaredAccessThreshold)
         );
 
-        // In this second control, stop-b is reachable within the 250-second
-        // threshold but is not selected under the one-stop budget.
+        // In this second control, stop-b is reachable within the 100-second
+        // threshold but is not selected under the one-stop budget; stop-a is
+        // outside that threshold.
         let mut input = base_input();
         input.limits.max_selected_stops = 1;
-        input.demands[1].max_walk_seconds = 250;
+        input.demands[1].max_walk_seconds = 100;
         let report = plan_passenger_access(input).unwrap();
         let stop_a_plan = report
             .pareto_plans
