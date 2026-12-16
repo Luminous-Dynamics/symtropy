@@ -229,8 +229,9 @@ impl RenderProfile {
             TargetPlatform::Desktop,
             [1920, 1080],
             60,
-            16.67,
-            20.83,
+            PerformanceMode::Realtime,
+            Some(16.67),
+            Some(20.83),
             [RenderFeature::RasterPbr],
             [
                 RenderFeature::ScreenSpaceTransmission,
