@@ -12,7 +12,7 @@ const TEST_COUNT: usize = 128;
 const DECISION_COUNT: usize = 64;
 const EVENT_BYTES: usize = 12;
 const EPSILON: f64 = 0.02;
-const BUDGETS: [usize; 4] = [64, 128, 256, 512];
+const BUDGETS: [usize; 5] = [64, 128, 256, 512, 1024];
 const TEST_TAG: u64 = 0x20;
 const WORLD_TAG: u64 = 0x01;
 const TRAIN_TAG: u64 = 0x10;
@@ -1079,7 +1079,7 @@ mod tests {
             let max_events = budget.saturating_sub(2) / EVENT_BYTES;
             let start = history.len().saturating_sub(max_events);
             let window = Model::EventSubset(history[start..].to_vec());
-            assert!(window.encoded_bytes() <= budget + 2);
+            assert!(window.encoded_bytes() <= budget);
         }
     }
 }
