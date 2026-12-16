@@ -971,8 +971,7 @@ mod tests {
 
     impl CouplingPlanAuthority for AllowPlan {
         fn is_preapproved(&self, _scope: &EventScope, plan: &CouplingPlanRef) -> bool {
-            plan.plan_id() == &self.approved_id
-                && plan.plan_digest() == &self.approved_digest
+            plan.plan_id() == &self.approved_id && plan.plan_digest() == &self.approved_digest
         }
     }
 
