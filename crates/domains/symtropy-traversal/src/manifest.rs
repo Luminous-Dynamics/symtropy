@@ -22,9 +22,7 @@ pub const RUN_MANIFEST_SCHEMA_VERSION: u32 = 1;
 /// bitwise key. It includes only state captured by WorldSnapshot; collider
 /// geometry, world settings and external assets must be bound separately by
 /// the course/profile/build digests.
-pub fn world_snapshot_sha256(
-    snapshot: &WorldSnapshot<3>,
-) -> Result<String, RunManifestError> {
+pub fn world_snapshot_sha256(snapshot: &WorldSnapshot<3>) -> Result<String, RunManifestError> {
     let mut bodies = snapshot
         .bodies
         .iter()
@@ -208,10 +206,7 @@ impl RunManifest {
         verify_digest("course_sha256", &self.course_sha256)?;
         verify_id("ruleset_id", &self.ruleset_id)?;
         verify_digest("ruleset_sha256", &self.ruleset_sha256)?;
-        verify_digest(
-            "traversal_profile_sha256",
-            &self.traversal_profile_sha256,
-        )?;
+        verify_digest("traversal_profile_sha256", &self.traversal_profile_sha256)?;
         verify_digest(
             "initial_world_snapshot_sha256",
             &self.initial_world_snapshot_sha256,
@@ -237,8 +232,8 @@ impl RunManifest {
                 ));
             }
 
-            let expected_ordinal = u32::try_from(index)
-                .map_err(|_| RunManifestError::TooManyCheckpoints)?;
+            let expected_ordinal =
+                u32::try_from(index).map_err(|_| RunManifestError::TooManyCheckpoints)?;
             if checkpoint.ordinal != expected_ordinal {
                 return Err(RunManifestError::InvalidCheckpointOrdinal {
                     expected: expected_ordinal,
@@ -327,11 +322,20 @@ pub enum RunManifestError {
     TooManyCheckpoints,
     SnapshotHandleOutOfRange,
     DuplicateSnapshotBody(u64),
-    InvalidCheckpointOrdinal { expected: u32, actual: u32 },
-    NonMonotonicCheckpointTick { previous: u64, actual: u64 },
+    InvalidCheckpointOrdinal {
+        expected: u32,
+        actual: u32,
+    },
+    NonMonotonicCheckpointTick {
+        previous: u64,
+        actual: u64,
+    },
     FinishedWithoutTick,
     UnexpectedFinishTick,
-    CheckpointAfterFinish { checkpoint_tick: u64, finish_tick: u64 },
+    CheckpointAfterFinish {
+        checkpoint_tick: u64,
+        finish_tick: u64,
+    },
     Serialization(serde_json::Error),
 }
 
@@ -346,7 +350,9 @@ impl fmt::Display for RunManifestError {
             Self::InvalidSourceRevision => {
                 formatter.write_str("source revision must be 40 or 64 lowercase hex characters")
             }
-            Self::InvalidVerifierVersion => formatter.write_str("verifier version must be positive"),
+            Self::InvalidVerifierVersion => {
+                formatter.write_str("verifier version must be positive")
+            }
             Self::DuplicateCheckpoint(id) => {
                 write!(formatter, "duplicate checkpoint ID {id}")
             }
@@ -355,7 +361,10 @@ impl fmt::Display for RunManifestError {
                 formatter.write_str("physics body handle cannot be represented as u64")
             }
             Self::DuplicateSnapshotBody(handle) => {
-                write!(formatter, "duplicate physics body handle {handle} in snapshot")
+                write!(
+                    formatter,
+                    "duplicate physics body handle {handle} in snapshot"
+                )
             }
             Self::InvalidCheckpointOrdinal { expected, actual } => write!(
                 formatter,
