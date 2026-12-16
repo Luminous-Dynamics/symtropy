@@ -33,7 +33,9 @@ impl core::fmt::Display for LandauerInputError {
             Self::InvalidEnergy => "energy must be finite and non-negative",
             Self::InvalidBitCount => "erased bit count must be finite and non-negative",
             Self::InvalidTemperature => "temperature must be finite and positive",
-            Self::NonFiniteResult => "Landauer reference calculation produced a non-finite result",
+            Self::NonFiniteResult => {
+                "Landauer reference calculation produced a non-finite result"
+            }
         };
         f.write_str(message)
     }
@@ -65,6 +67,7 @@ pub fn landauer_erasure_floor_joules(
         Err(LandauerInputError::NonFiniteResult)
     }
 }
+
 /// Body (baseline) temperature for consciousness clarity calculations.
 /// At or below this temperature, no penalty applies.
 pub const BODY_TEMPERATURE_K: f64 = 310.0;
@@ -296,16 +299,17 @@ impl ThermodynamicLedger {
     }
     /// Finalize the selected model channels and report their normalized mismatch.
     ///
-    /// The ratio is |in - out| / max(|in|, |out|). It is model-accounting
+    /// The ratio is |in - out| / (|in| + |out|). It is model-accounting
     /// telemetry, not a first-law conservation audit. A physical audit requires
     /// a complete declared system boundary and all work/heat/storage terms.
     pub fn tick_balance(&mut self) -> TickBalance {
         let balance = self.energy_in - self.energy_out;
         let error = balance.abs();
-        let scale = self.energy_in.abs().max(self.energy_out.abs());
+        let scale = self.energy_in.abs() + self.energy_out.abs();
         let channel_imbalance = if scale > 1e-15 { error / scale } else { 0.0 };
         let mut inputs_valid = !self.invalid_input_seen
             && balance.is_finite()
+            && scale.is_finite()
             && channel_imbalance.is_finite();
 
         let lifetime_energy = self.lifetime_energy + self.energy_in;
@@ -341,10 +345,11 @@ impl ThermodynamicLedger {
 
         result
     }
-    /// Novel metric: Joules per unit Phi.
+
+    /// Energy-weighted model Phi-change diagnostic (legacy API name retained).
     ///
-    /// How much energy does it cost to maintain consciousness?
-    /// Returns None if no Phi change this tick.
+    /// This is path- and parameter-dependent model telemetry, not a physical
+    /// energy cost of consciousness. Returns None if no Phi change this tick.
     pub fn joules_per_phi(&self) -> Option<f64> {
         if self.phi_change_total < 1e-15 {
             return None;
@@ -424,7 +429,9 @@ impl core::fmt::Display for LedgerInputError {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         let message = match self {
             Self::InvalidEnergy => "energy input must be finite and action costs non-negative",
-            Self::InvalidPhi => "Phi values and changes must be finite; action Phi must lie in [0, 1]",
+            Self::InvalidPhi => {
+                "Phi values and changes must be finite; action Phi must lie in [0, 1]"
+            }
             Self::NonFiniteAccumulation => "ledger accumulation produced a non-finite value",
         };
         f.write_str(message)
@@ -432,6 +439,7 @@ impl core::fmt::Display for LedgerInputError {
 }
 
 impl std::error::Error for LedgerInputError {}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -463,7 +471,7 @@ mod tests {
         ledger.record_dissipation(80.0); // 20% lost
         let balance = ledger.tick_balance();
         assert!(
-            (balance.conservation_error - 0.2).abs() < 1e-10,
+            (balance.conservation_error - (1.0 / 9.0)).abs() < 1e-10,
             "error = {}",
             balance.conservation_error
         );
@@ -607,7 +615,7 @@ mod tests {
         ledger.tick_balance();
 
         let rate = ledger.lifetime_error_rate();
-        assert!((rate - 0.1).abs() < 1e-10, "error rate = {}", rate);
+        assert!((rate - (1.0 / 19.0)).abs() < 1e-10, "error rate = {}", rate);
     }
 
     #[test]
