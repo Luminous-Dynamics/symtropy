@@ -70,7 +70,7 @@ Required adversarial coverage:
 - replayed exchange IDs within a bundle;
 - unknown uncertainty/correlation without silent independence assumptions.
 
-**Target:** zero false acceptance on the frozen negative controls; all complete known-answer positives assessable; every unknown/partial state either not-assessable or invalid; no unknown silently converted to zero. The current v0.1 suite contains 36 authored Rust tests and a 12-case frozen challenge catalogue; only the exact-head CI run can qualify those tests.
+**Target:** zero false acceptance on the frozen negative controls; all complete known-answer positives assessable; every unknown/partial state either not-assessable or invalid; no unknown silently converted to zero. The current v0.1 suite contains 39 authored Rust tests and a typed 12-case challenge catalogue. Eleven cases execute against the Rust receipt/bundle oracle; WEX-012 is explicitly deferred to #8048 because v0.1 does not carry an independently oriented face normal and global signed flux. Exact-head CI is required to qualify each revision.
 
 ### Gate B — discrete numerical verification
 
@@ -100,7 +100,7 @@ Use the published barotropic verification suite as the external reference target
 
 For each case, freeze analytic/reference solutions, domain, bathymetry, boundary conditions, grid family, time integrator, CFL policy and norm definitions. Report L1/L2/L-infinity error, phase/speed error, mass/volume closure, stability limit and spatial/time convergence independently. Do not treat a globally closed budget as proof of local velocity or pressure accuracy.
 
-The current Symtropy Oceans crate is only 1-D scalar finite-volume reference machinery. The next meaningful advance is the 2-D oriented cell-complex/C-grid work in #8048, not extending the 1-D scalar core with unverified ocean physics.
+The current Symtropy Oceans crate is only 1-D scalar finite-volume reference machinery. The water-domain exchange oracle now adds a paired-domain semantic gate, but it still does not prove local flux accuracy or geometry covariance. The next meaningful advance is the 2-D oriented cell-complex/C-grid work in #8048, not extending the 1-D scalar core with unverified ocean physics.
 
 ### Gate D — catchment and river hydrology
 
@@ -158,7 +158,7 @@ A high detection score cannot compensate for a false potable-water release, unve
 
 ## 5. Release sequence
 
-- **T0 — executable exchange contract:** finish exact-head CI; externally validate Draft 2020-12 schema; freeze the synthetic challenge corpus and oracle output format.
+- **T0 — executable exchange contract:** freeze the Draft 2020-12 schema and synthetic template; run structural validation separately from the Rust semantic oracle; execute all in-scope challenge cases by ID; require every deferred case to name its owner and missing representation; qualify the exact head across CI.
 - **T1 — 2-D mimetic interface:** implement oriented face geometry, signed integrated flux, discrete divergence theorem, remap/divergence compatibility, and orientation covariance in #8048.
 - **T2 — independent solver verification:** add the shallow-water benchmark subset and compare relevant operators with established references; do not claim MOM6 parity from a few manufactured tests.
 - **T3 — catchment-to-estuary:** construct one bounded catchment/river/estuary case with explicit producer/consumer support windows, a known-answer manufactured transfer, then independent observation comparison.
