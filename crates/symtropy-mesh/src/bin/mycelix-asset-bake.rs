@@ -41,13 +41,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let input_path = &args[1];
     let output_path = &args[2];
 
-    let (vertices, indices) = if input_path == "gen-mock-octahedron" {
-        generate_mock_octahedron()
+    let (vertices, indices, density) = if input_path == "gen-mock-octahedron" {
+        let (vertices, indices) = generate_mock_octahedron();
+        (vertices, indices, 7800.0)
     } else {
         parse_json_geometry(input_path)?
     };
 
-    let density = uniform_density(&vertices)?;
     let mesh = MultiPhysicsMeshletMesh::try_build(vertices, indices)?
         .with_uniform_density_mass_properties(density)?;
 
@@ -79,7 +79,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 fn parse_json_geometry(
     path: &str,
-) -> Result<(Vec<MultiPhysicsVertex>, Vec<u32>), Box<dyn std::error::Error>> {
+) -> Result<(Vec<MultiPhysicsVertex>, Vec<u32>, f64), Box<dyn std::error::Error>> {
     let file = File::open(path)?;
     let reader = io::BufReader::new(file);
     let input: MeshInput = serde_json::from_reader(reader)?;
@@ -88,7 +88,7 @@ fn parse_json_geometry(
 
 fn convert_mesh_input(
     input: MeshInput,
-) -> Result<(Vec<MultiPhysicsVertex>, Vec<u32>), Box<dyn std::error::Error>> {
+) -> Result<(Vec<MultiPhysicsVertex>, Vec<u32>, f64), Box<dyn std::error::Error>> {
     if input.vertices.is_empty()
         || input.normals.len() != input.vertices.len()
         || input.uvs.len() != input.vertices.len()
@@ -138,24 +138,7 @@ fn convert_mesh_input(
         })
         .collect::<Result<Vec<u32>, _>>()?;
 
-    Ok((vertices, indices))
-}
-
-fn uniform_density(vertices: &[MultiPhysicsVertex]) -> Result<f64, io::Error> {
-    let first = vertices
-        .first()
-        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "mesh has no vertices"))?
-        .mass_density;
-    if vertices
-        .iter()
-        .any(|vertex| vertex.mass_density.to_bits() != first.to_bits())
-    {
-        return Err(io::Error::new(
-            io::ErrorKind::InvalidData,
-            "variable-density composites are not supported by this integration path",
-        ));
-    }
-    Ok(first as f64)
+    Ok((vertices, indices, input.mass_density))
 }
 
 fn generate_mock_octahedron() -> (Vec<MultiPhysicsVertex>, Vec<u32>) {
@@ -219,9 +202,8 @@ mod tests {
             "../../tests/fixtures/unit_cube.json"
         ))
         .expect("unit cube fixture must parse");
-        let (vertices, indices) =
+        let (vertices, indices, density) =
             convert_mesh_input(input).expect("unit cube fixture must convert");
-        let density = uniform_density(&vertices).expect("density must be uniform");
         let mesh = MultiPhysicsMeshletMesh::try_build(vertices, indices)
             .expect("unit cube must pass geometric validation")
             .with_uniform_density_mass_properties(density)
@@ -252,7 +234,7 @@ mod tests {
         let mut input = valid_input(300);
         input.indices = (0..300).map(u64::from).collect();
 
-        let (_, indices) = convert_mesh_input(input).expect("valid u32 indices should import");
+        let (_, indices, _) = convert_mesh_input(input).expect("valid u32 indices should import");
         assert_eq!(&indices[256..259], &[256, 257, 258]);
     }
 
