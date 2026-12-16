@@ -328,7 +328,7 @@ mod tests {
     #[test]
     fn normalization_is_exact_at_the_de_sitter_boundary() {
         let model = fiducial();
-        assert!((model.beta_for(model.parameters, model.a_q, -1.0).unwrap() - 1.0).abs() < 1.0e-14);
+        assert!((QcdDarkEnergyModel::beta_for(model.parameters, model.a_q, -1.0).unwrap() - 1.0).abs() < 1.0e-14);
     }
 
     #[test]
