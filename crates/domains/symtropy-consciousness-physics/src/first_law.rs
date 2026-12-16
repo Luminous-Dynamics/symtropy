@@ -38,7 +38,7 @@ pub struct FirstLawReport {
     pub expected_delta_stored_energy_j: f64,
     /// Observed minus expected change. Zero is exact arithmetic closure.
     pub residual_j: f64,
-    /// Absolute residual divided by the largest declared energy scale.
+    /// Absolute residual divided by the sum of absolute interval-scale terms.
     pub normalized_residual: f64,
 }
 
@@ -94,7 +94,12 @@ pub fn assess_first_law(snapshot: FirstLawSnapshot) -> Result<FirstLawReport, Fi
     let expected_delta_stored_energy_j =
         snapshot.work_in_j - snapshot.work_out_j + snapshot.heat_in_j - snapshot.heat_out_j;
     let residual_j = delta_stored_energy_j - expected_delta_stored_energy_j;
-    let scale = values.iter().copied().fold(0.0_f64, f64::max);
+    let scale = delta_stored_energy_j.abs()
+        + expected_delta_stored_energy_j.abs()
+        + snapshot.work_in_j
+        + snapshot.work_out_j
+        + snapshot.heat_in_j
+        + snapshot.heat_out_j;
     let normalized_residual = if scale > 0.0 {
         residual_j.abs() / scale
     } else {
@@ -104,6 +109,7 @@ pub fn assess_first_law(snapshot: FirstLawSnapshot) -> Result<FirstLawReport, Fi
     if !delta_stored_energy_j.is_finite()
         || !expected_delta_stored_energy_j.is_finite()
         || !residual_j.is_finite()
+        || !scale.is_finite()
         || !normalized_residual.is_finite()
     {
         return Err(FirstLawError::NonFiniteDerivedValue);
@@ -159,7 +165,7 @@ mod tests {
     fn omitted_boundary_flow_appears_as_residual() {
         let report = assess_first_law(snapshot(100.0, 90.0, 0.0, 0.0, 0.0, 0.0)).unwrap();
         assert_eq!(report.residual_j, -10.0);
-        assert_eq!(report.normalized_residual, 0.1);
+        assert_eq!(report.normalized_residual, 1.0);
     }
 
     #[test]
