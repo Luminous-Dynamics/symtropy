@@ -2,7 +2,7 @@
 
 ## Status
 
-**Finite-grid benchmark oracle only — ten authored tests; exact-head CI pending.**
+**Finite-grid benchmark oracle only — ten tests passed in exact-head CI run [#49761656005](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49761656005), with formatting and strict Clippy.**
 
 A dependency-free Rust benchmark model for **information gained over a sequence
 of individually authorized hidden-state queries**.
