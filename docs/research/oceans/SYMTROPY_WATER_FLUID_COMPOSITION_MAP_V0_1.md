@@ -129,3 +129,33 @@ The water programme also depends on source and measurement owners outside Symtro
 - **Mycelix #5431:** provenance-first Johannesburg water-service source/event ledger. Published interruption notices are not themselves operator telemetry or independently corroborated service outcomes.
 
 These are evidence, measurement and portfolio boundaries—not ocean or pipe-flow solvers. Their records should feed the exchange and observation contracts with exact source identity, rights, time/space coverage, units, calibration, uncertainty and lineage. Open issues and draft schemas do not mean the underlying physical observations have been acquired or qualified.
+
+## 9. Mycelix Water hApp: community water evidence and stewardship
+
+A further important cross-repository owner exists in [Luminous-Dynamics/mycelix](https://github.com/Luminous-Dynamics/mycelix), under `mycelix-workspace/mycelix-water`. This is a dedicated Holochain water hApp with six zome roles: FLOW, PURITY, CAPTURE, STEWARD, WISDOM and BRIDGE. It should be treated as a community evidence, allocation, stewardship and knowledge layer—not as a physical hydrodynamic solver.
+
+| Mycelix zome | Existing records / functions | Appropriate composition boundary |
+|---|---|---|
+| FLOW | Water sources (municipal, well, spring, rainwater, aquifer, river, lake, recycled, desalinated), status, allocations/shares in litres per period, H2O credits, usage records | Source and allocation claims, usage ledger and demand/service context. A credit or allocation is not a measured flow. A `meter_reference` string is not by itself instrument/calibration/raw-data evidence. |
+| PURITY | Sample readings for temperature, turbidity, pH, TDS, dissolved oxygen, nitrate, arsenic, lead, coliform, E. coli and chlorine; alerts and remediation records | Candidate water-quality evidence and contamination/remediation history. The current `QualityReading` stores caller-provided potability score and WHO/EPA booleans; the integrity validator bounds the score and binds sampler to author, but does not establish laboratory accreditation, complete analyte coverage, calibration validity or a regulatory release. |
+| CAPTURE | Harvest systems, catchment area, storage tanks with litre capacity/current level, harvest records and aquifer recharge project records | Rainwater/fog/dew/snowmelt capture, stored-volume history and recharge project context. Tank-level/volume and catchment yield still need measured geometry, calibration, weather and hydrological model evidence. |
+| STEWARD | Watershed polygons, area, stewardship model, water rights, transfers and disputes | Rights, watershed governance, stewardship and consent boundaries. A watershed polygon is not a hydraulic mesh or a validated catchment boundary condition. The dedicated zome's own comment states that water-right creation currently lacks a watershed-authority check; the integrity validator only binds holder to the committing agent. |
+| WISDOM | Traditional practices, conservation methods, climate-water patterns and access tiers | Community-held practice and knowledge with explicit authorship and access/rights. Do not silently turn qualitative knowledge into numeric flux observations or publish restricted knowledge. |
+| BRIDGE | Cross-hApp queries/events and property-rights/steward-identity checks | Cross-system discovery and evidence references. It does not turn a referenced claim into an independently verified physical observation. |
+
+### Maturity and integration limits
+
+The Mycelix repository README explicitly describes the ecosystem as pre-alpha and says most clusters have not been verified with real multi-agent integration tests; Commons' multi-agent test status is listed as not verified. The dedicated Mycelix Water Sweettest file contains five `#[tokio::test]` tests, all marked `#[ignore]`, and documents a prerequisite to build/pack the DNA before running them. The integration tests therefore exist as test source but have not been demonstrated as executed by this audit. The repo also states that most hApps have no deployed UI and are not deployment-ready.
+
+One concrete issue to qualify before consuming PURITY output: `check_potability` selects the last record after sorting by DHT action timestamp, then returns the entry's reported sample timestamp, score and two standards booleans. A delayed-upload sample can therefore be newer in DHT commit order than another sample while having an older sample time. A future evidence adapter must compare event/sample time, freshness, actual measurand coverage and Mycelix metrology applicability, and retain the original report fields; it must not interpret the booleans or scalar score as an independent quality release.
+
+FLOW's `record_usage` creates a usage ledger record with a caller-provided litre value, system time, use category and optional free-text meter reference. It does not itself validate a meter trace, calibration, physical measurement boundary or raw-record digest. This is a useful stewardship/accounting record, not proof of metered physical delivery.
+
+### Correct system composition
+
+- **Symtropy** owns physical model execution, conservative numerical operators, hydraulic/flow calculations and solver qualification.
+- **Mycelix Water** owns community water-source, allocation, capture, quality-claim, watershed-rights, stewardship and knowledge records under Holochain provenance/integrity rules.
+- **Mycelix metrology** (#6025, #6029, #6034, #6057) owns instrument identities, measurands, calibration/capability and condition applicability. PURITY and FLOW should consume those contracts rather than create a duplicate instrument registry.
+- **Sol-Atlas** owns source-qualified site/resource evidence, geographic context, rights and portfolio-to-useful-service comparison; reuse SAHA and existing GIS/portfolio owners.
+
+The shared seam is the #8065 typed exchange / evidence reference: a Mycelix action hash can identify the allocation, sample, harvest, rights or remediation record associated with a model boundary, but only a qualified observation or model exchange with matching time, geometry, units, uncertainty and metrology scope can become physical input evidence.
