@@ -6,7 +6,7 @@ and three recipient views.
 
 ## Status
 
-**Deterministic reference oracle only.** It contains no cryptographic
+**Deterministic reference oracle only — 18 tests authored, not yet CI-verified.** It contains no cryptographic
 commitment, signature, MPC, secret-sharing, ZK, TEE, network, or finality
 implementation. It is deliberately small enough to port independently into
 MPC and ZK candidates.
