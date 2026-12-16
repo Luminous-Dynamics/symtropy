@@ -1034,7 +1034,7 @@ mod tests {
     }
 
     #[test]
-    fn equilateral_dec_laplacian_has_second_order_fourier_convergence() {
+    fn equilateral_dec_laplacian_has_fourth_order_mode_eigenvalue_error() {
         let mut errors = Vec::new();
         for side in [6_usize, 12, 24, 48] {
             let (surface, stars) =
@@ -1072,7 +1072,7 @@ mod tests {
         for pair in errors.windows(2) {
             assert!(pair[0] > pair[1], "errors must decrease: {errors:?}");
             let observed_order = (pair[0] / pair[1]).log2();
-            assert!(observed_order > 1.8, "observed order {observed_order}, errors={errors:?}");
+            assert!(observed_order > 3.7, "observed order {observed_order}, errors={errors:?}");
         }
     }
 
