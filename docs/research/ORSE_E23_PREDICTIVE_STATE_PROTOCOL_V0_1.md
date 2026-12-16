@@ -163,3 +163,18 @@ The 2026 agent-memory landscape already shows why this evaluation matters. Memor
 - Oracle remains evaluator-only.
 - No production engine replacement and no SOTA claim without matched external benchmarks and reproducible receipts.
 - E04 subset-retention results and E23 state-compilation results remain separately reportable.
+
+
+## 11. v0.1 reference implementation scope and limitations
+
+The first Rust reference is in `crates/tools/orse-e23`. It implements 32 deterministic seeds, 64-event histories, 128 held-out forecast queries and 64 two-action decisions per seed over actual byte budgets 64, 128, 256, 512 and 1024.
+
+Implemented comparisons are: no memory, full-history replay reference, budget-derived sliding window, salience-only top-k, latest-value semantic map, fixed tabular PSR basis, action-conditioned predictive-state compiler, evidence-free summary, and an evaluator-only hidden-state oracle. The salience-only baseline is **not** a reproduction of the E04/Symthaea composite survival-value formula; that E04 comparator remains separately measured in E04.
+
+The world currently implements four Boolean factors plus a regime bit, XOR/parity tests, trusted and untrusted/corrupt events, duplicate/replay source IDs, action-dependent transitions, horizons 1/2/4/8, conflict abstention controls, and per-policy unrelated-update interference. A corrupt event can change hidden latent truth while its untrusted evidence is excluded from compiler input. This provides a concrete case where the evaluator knows the answer but a provenance-respecting compiler should abstain.
+
+Serialized-byte accounting in v0.1 uses explicit canonical Rust encoders rather than record-count estimates. Event, state, PSR and oracle encodings all expose byte vectors; bounded policies are gated against their actual encoded length. The full-history replay reference is intentionally unbounded and labeled as a storage upper reference.
+
+Metrics implemented: Brier, log loss, coverage, full-history prediction divergence, horizon>=4 Brier, action>=2 Brier, binary action-choice regret, distinct evidence IDs, pointer coverage and per-policy update interference. Calibration/ECE, full per-family cuts, drift recovery latency, hidden-common-cause evidence dependencies, selective-disclosure authorization, quantized state, runtime profiling and external benchmark adapters are deferred. These gaps are explicitly recorded in the fixture manifest.
+
+Important interpretation: the full-history replay reference and predictive-state compiler use the same explicit v0.1 transition law. Exact agreement verifies that the compiled state preserves that law's declared predictions; it is not an independent model-discovery result. The evaluator-only ground-truth oracle receives the hidden final state separately and does not enter `build_models` or any compiler API.
