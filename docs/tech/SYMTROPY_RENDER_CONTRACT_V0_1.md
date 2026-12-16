@@ -13,7 +13,7 @@ The contract owns:
 - frame-time and GPU-memory budgets;
 - required versus optional rendering capabilities;
 - explicit capability negotiation and degradation reasons;
-- a machine-readable plan with an unambiguous NOT_RUN execution state and NOT_MEASURED performance state.
+- a self-contained machine-readable plan that records profile kind, requested target, actual backend target and backend identity, with an unambiguous NOT_RUN execution state and NOT_MEASURED performance state.
 
 It does not own the GPU device, render graph, shader compiler, mesh upload, material system or draw calls.
 
