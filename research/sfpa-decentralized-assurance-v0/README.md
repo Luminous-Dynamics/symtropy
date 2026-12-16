@@ -43,7 +43,10 @@ These are foundations, not proof of an adversarially secure decentralized anti-c
 - [INFORMATION_FLOW_ASSURANCE.md](INFORMATION_FLOW_ASSURANCE.md) — visibility-bounded disclosure and confidentiality limits.
 - [DECENTRALIZATION_ASSURANCE.md](DECENTRALIZATION_ASSURANCE.md) — operator/control-domain independence.
 - [CONSENSUS_SELECTION.md](CONSENSUS_SELECTION.md) — established BFT family evaluation.
+- [CERTIFICATE_FORMAT.md](CERTIFICATE_FORMAT.md) — FAS-002 deterministic 17-field transition envelope, domain-separated digest, membership manifest and q-of-n COSE/Ed25519 certificate profile.
 - [CONFIDENTIAL_TRANSITION_ASSURANCE.md](CONFIDENTIAL_TRANSITION_ASSURANCE.md) — separate research on proving hidden-state transitions without plaintext-wide validators; profiles for compartmentalization, MPC, ZK, TEE and protected VMs.
+
+**FAS-002 / issue #8091** tracks the byte-exact transition and certificate contract. The protocol profile is a specification only; cryptographic implementation and language-neutral vectors remain unqualified.
 
 ## Proposed logical architecture
 
