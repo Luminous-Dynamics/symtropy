@@ -67,7 +67,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     ledger.reserve(&authorized)?;
     let draw = permit.draw(&mut authorized, &mut FixtureSource)?;
 
-    ledger.mark_derived(&address)?;
+    ledger.mark_derived(&authorized)?;
     ledger.propose(&address)?;
     ledger.verify(&address)?;
     ledger.commit(&address, Identifier::new("output-demo")?)?;
