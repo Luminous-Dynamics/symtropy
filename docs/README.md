@@ -1,6 +1,7 @@
 ## Smartphone Mobile Lifecycle Assurance (research v0.1)
 
 - [Mobile Lifecycle Assurance Programme](./ops/MOBILE_LIFECYCLE_ASSURANCE_PROGRAM_V0_1.md)
+- [Battery-hatch and serviceability experiment plan](./ops/MOBILE_SERVICEABILITY_EXPERIMENT_PLAN_V0_1.md)
 - [Mobile serviceability attempt schema](./ops/MOBILE_SERVICEABILITY_ATTEMPT_SCHEMA_V0_1.json)
 - [Mobile repair obligation matrix schema](./ops/MOBILE_REPAIR_OBLIGATION_MATRIX_SCHEMA_V0_1.json)
 - [Synthetic repair obligation matrix fixture](./ops/MOBILE_REPAIR_OBLIGATION_MATRIX_SYNTHETIC_FIXTURE_V0_1.json)
