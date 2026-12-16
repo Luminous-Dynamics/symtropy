@@ -215,6 +215,27 @@ mod tests {
     }
 
     #[test]
+    fn partition_labels_are_names_not_semantics() {
+        let observations = [true, true, false];
+        let first = posterior_known_partition(observations, [0, 0, 1], PG, PL);
+        let relabeled = posterior_known_partition(observations, [7, 7, 3], PG, PL);
+        assert!((first - relabeled).abs() < 1e-12);
+    }
+
+    #[test]
+    fn observer_permutation_preserves_the_mapped_posterior() {
+        let observations = [true, false, true];
+        let first = posterior_known_partition(observations, [0, 0, 1], PG, PL);
+        let permuted = posterior_known_partition(
+            [false, true, true],
+            [0, 1, 1],
+            PG,
+            PL,
+        );
+        assert!((first - permuted).abs() < 1e-12);
+    }
+
+    #[test]
     fn complementing_all_observations_complements_the_posterior() {
         for pattern in 0_u8..8 {
             let observations = [
