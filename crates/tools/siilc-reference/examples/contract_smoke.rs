@@ -1,10 +1,9 @@
 // Copyright (C) 2024-2026 Tristan Stoltz / Luminous Dynamics
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 use siilc_reference::{
-    AlgorithmProfile, AuthorityBroker, CounterSnapshot, DistributionClaim, DrawRecord,
-    DrawSource, DrawSourceError, EventAddress, EventLedger, EventScope, Identifier,
-    LifecycleState, Operation, OutputReleaseGate, Purpose, QuotaPolicy, ReceiptVerifier,
-    SamplingAlgorithm,
+    AlgorithmProfile, AuthorityBroker, CounterSnapshot, DistributionClaim, DrawRecord, DrawSource,
+    DrawSourceError, EventAddress, EventLedger, EventScope, Identifier, LifecycleState, Operation,
+    OutputReleaseGate, Purpose, QuotaPolicy, ReceiptVerifier, SamplingAlgorithm,
 };
 
 struct FixtureSource;
