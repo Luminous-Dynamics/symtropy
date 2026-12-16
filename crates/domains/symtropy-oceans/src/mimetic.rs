@@ -465,6 +465,58 @@ mod tests {
     }
 
     #[test]
+    fn quadratic_streamfunction_manufactures_solid_body_rotation_without_divergence() {
+        let x = [0.0_f64, 1.0, 3.0];
+        let y = [0.0_f64, 0.5, 2.0];
+        let dx = [1.0_f64, 2.0];
+        let dy = [0.5_f64, 1.5];
+        let omega = 0.12_f64;
+        let psi = |x: f64, y: f64| 0.5 * omega * (x * x + y * y);
+        let mut faces = Vec::with_capacity(12);
+        let mut transports = Vec::with_capacity(12);
+
+        for row in 0..2 {
+            let integrated = psi(x[1], y[row + 1]) - psi(x[1], y[row]);
+            faces.push(OrientedFace2d::interior(dy[row], row * 2, row * 2 + 1));
+            transports.push(integrated / dy[row]);
+        }
+        for column in 0..2 {
+            let integrated = psi(x[column], y[1]) - psi(x[column + 1], y[1]);
+            faces.push(OrientedFace2d::interior(dx[column], column, column + 2));
+            transports.push(integrated / dx[column]);
+        }
+        for row in 0..2 {
+            let integrated = psi(x[0], y[row + 1]) - psi(x[0], y[row]);
+            faces.push(OrientedFace2d::boundary(dy[row], row * 2, 1));
+            transports.push(integrated / dy[row]);
+
+            let integrated = psi(x[2], y[row + 1]) - psi(x[2], y[row]);
+            faces.push(OrientedFace2d::boundary(dy[row], row * 2 + 1, -1));
+            transports.push(integrated / dy[row]);
+        }
+        for column in 0..2 {
+            let integrated = psi(x[column], y[0]) - psi(x[column + 1], y[0]);
+            faces.push(OrientedFace2d::boundary(dx[column], column, 1));
+            transports.push(integrated / dx[column]);
+
+            let integrated = psi(x[column], y[2]) - psi(x[column + 1], y[2]);
+            faces.push(OrientedFace2d::boundary(dx[column], column + 2, -1));
+            transports.push(integrated / dx[column]);
+        }
+
+        let mesh = CellComplex2d::new(vec![0.5, 1.0, 1.5, 3.0], faces).unwrap();
+        let divergence = divergence_mimetic_2d(&mesh, &transports).unwrap();
+        for value in divergence {
+            close(value, 0.0, 2e-14);
+        }
+        let report = advance_mimetic_2d(&mesh, &[1.3; 4], &transports, 0.25).unwrap();
+        for depth in report.water_depths_after_m {
+            close(depth, 1.3, 2e-14);
+        }
+        close(report.closure_residual_m3, 0.0, 2e-14);
+    }
+
+    #[test]
     fn linear_expansion_manufactured_field_has_constant_divergence() {
         let mesh = nonuniform_rectangle();
         let x = [0.0_f64, 1.0, 3.0];
@@ -539,8 +591,10 @@ mod tests {
                 .expect("face incidences are an array")
                 .iter()
                 .map(|incidence| FaceIncidence2d {
-                    cell_index: incidence["cell_index"].as_u64().unwrap() as usize,
-                    sign: incidence["sign"].as_i64().unwrap() as i8,
+                    cell_index: usize::try_from(incidence["cell_index"].as_u64().unwrap())
+                        .expect("cell index fits usize"),
+                    sign: i8::try_from(incidence["sign"].as_i64().unwrap())
+                        .expect("incidence sign fits i8"),
                 })
                 .collect();
             faces.push(OrientedFace2d {

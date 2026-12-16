@@ -11,10 +11,13 @@ whose invariants can be tested before adding spherical geometry, full C-grid
 momentum, stratification, wetting/drying, turbulence closures, or observations.
 
 A separate `mimetic` module adds a first 2-D oriented cell-complex operator for
-depth-integrated water transport. It uses cell areas, face lengths and signed
-cell-face incidence to verify the discrete inventory/boundary-exchange identity.
-It is a topology/metric conservation kernel, not a full C-grid momentum scheme
-or a geometric mesh validator.
+depth-integrated water transport. It exposes a cell-centred metric divergence
+and advances water depth with the same area/face-length/incidence operator.
+Manufactured cases cover uniform x/y throughflow on a nonuniform rectangular
+mesh, sinusoidal and quadratic streamfunction flows, and constant-divergence
+linear expansion. A frozen machine-readable mesh/flux fixture is checked by a
+Rust test. It remains a topology/metric conservation kernel, not a full C-grid
+momentum scheme or a geometric mesh validator.
 
 ## Scope and conventions
 
@@ -58,8 +61,11 @@ physics, stability, accuracy, and observation agreement require separate tests.
 Tests include non-aligned remap partitions, deterministic randomized partition
 pairs, domain mismatch and invalid-input controls, telescoping internal fluxes,
 open-boundary exchange, source accounting, nonuniform-cell cases, 2-D internal
-face cancellation, discrete boundary exchange, constant-state periodic flow,
-orientation and permutation invariance, and invalid/non-manifold topology.
+face cancellation, cell-centred divergence, manufactured streamfunction and
+linear-expansion fields, discrete divergence theorem, nonuniform metric use,
+discrete boundary exchange, constant-state periodic flow, orientation and
+permutation invariance, a frozen mesh/flux manifest, and invalid/non-manifold
+topology.
 These tests verify discrete identities; they do not establish real-ocean
 accuracy.
 
