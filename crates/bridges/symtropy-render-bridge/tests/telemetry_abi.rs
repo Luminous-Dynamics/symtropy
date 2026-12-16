@@ -48,3 +48,10 @@ fn telemetry_settings_matches_the_16_byte_uniform_layout() {
     assert_eq!(offset_of!(TelemetrySettings, deformation_scale), 8);
     assert_eq!(offset_of!(TelemetrySettings, noise_frequency), 12);
 }
+
+#[test]
+fn default_telemetry_settings_enable_a_visible_but_bounded_overlay() {
+    let settings = TelemetrySettings::default();
+    assert_eq!(settings.node_index, 0);
+    assert_eq!(settings.deformation_scale, 0.65);
+}

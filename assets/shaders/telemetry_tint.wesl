@@ -77,15 +77,9 @@ fn fragment(
     if (settings.node_index < node_count) {
         let node = nodes[settings.node_index];
         let strength = clamp(finite_or_zero(settings.deformation_scale), 0.0, 1.0);
-        let completeness = clamp(finite_or_zero(node.dht_holding_completeness), 0.0, 1.0);
         let state_tint = tunnel_state_tint(node.tunnel_state);
-        let confidence_tint = mix(
-            vec3<f32>(0.42, 0.44, 0.48),
-            state_tint,
-            completeness
-        );
         pbr_input.material.base_color = vec4<f32>(
-            mix(pbr_input.material.base_color.rgb, confidence_tint, strength),
+            mix(pbr_input.material.base_color.rgb, state_tint, strength),
             pbr_input.material.base_color.a
         );
     }

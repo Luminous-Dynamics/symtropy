@@ -80,12 +80,23 @@ pub struct TelemetryExtension {
 }
 
 #[repr(C, align(16))]
-#[derive(Default, Debug, Clone, Copy, Reflect, ShaderType)]
+#[derive(Debug, Clone, Copy, Reflect, ShaderType)]
 pub struct TelemetrySettings {
     pub node_index: u32,
     pub time: f32,
     pub deformation_scale: f32,
     pub noise_frequency: f32,
+}
+
+impl Default for TelemetrySettings {
+    fn default() -> Self {
+        Self {
+            node_index: 0,
+            time: 0.0,
+            deformation_scale: 0.65,
+            noise_frequency: 0.0,
+        }
+    }
 }
 
 impl MaterialExtension for TelemetryExtension {
