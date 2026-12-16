@@ -25,6 +25,11 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Mutex;
 
+/// Maximum number of lease revocation identifiers retained in this process.
+/// Reaching this bound makes the gate fail closed until it is reconstructed
+/// from an authoritative revocation snapshot.
+const MAX_REVOKED_LEASE_IDS: usize = 4096;
+
 /// Per-actuator admissible numeric interval in platform-native units.
 ///
 /// These bounds must come from a separately validated platform profile.
@@ -288,6 +293,12 @@ pub enum LeaseInstallError {
     InvalidLocalTimeNormalization,
     /// Lease identifier is already installed; use a fresh identifier.
     DuplicateLeaseId,
+    /// The lease identifier is present in the locally verified revocation set.
+    LeaseAlreadyRevoked,
+    /// A revocation identifier is empty or malformed.
+    MalformedRevocationId,
+    /// The bounded revocation tombstone cache is full; admission fails closed.
+    RevocationCacheFull,
     /// Internal gate state is unavailable.
     GateStateUnavailable,
 }
@@ -542,6 +553,8 @@ struct CachedLease {
 #[derive(Default)]
 struct GateState {
     leases: HashMap<String, CachedLease>,
+    revoked_lease_ids: HashSet<String>,
+    revocation_cache_full: bool,
     last_monotonic_ns: Option<u64>,
 }
 
@@ -591,6 +604,12 @@ impl AdmissionGate {
                 .map_err(|_| LeaseInstallError::GateStateUnavailable)?;
             if state.leases.contains_key(&lease.lease_id) {
                 return Err(LeaseInstallError::DuplicateLeaseId);
+            }
+            if state.revocation_cache_full {
+                return Err(LeaseInstallError::RevocationCacheFull);
+            }
+            if state.revoked_lease_ids.contains(&lease.lease_id) {
+                return Err(LeaseInstallError::LeaseAlreadyRevoked);
             }
         }
 
@@ -653,6 +672,14 @@ impl AdmissionGate {
         if state.leases.contains_key(&lease.lease_id) {
             return Err(LeaseInstallError::DuplicateLeaseId);
         }
+        if state.revocation_cache_full {
+            return Err(LeaseInstallError::RevocationCacheFull);
+        }
+        // Recheck after the slow verifier call to close the race where a
+        // verified revocation arrives while the lease is being installed.
+        if state.revoked_lease_ids.contains(&lease.lease_id) {
+            return Err(LeaseInstallError::LeaseAlreadyRevoked);
+        }
         state.leases.insert(
             lease.lease_id.clone(),
             CachedLease {
@@ -674,11 +701,23 @@ impl AdmissionGate {
     /// This method does not authenticate a remote revocation message. Call it
     /// only from a trusted local revocation adapter.
     pub fn revoke_lease(&self, lease_id: &str) -> Result<bool, LeaseInstallError> {
+        if lease_id.trim().is_empty() {
+            return Err(LeaseInstallError::MalformedRevocationId);
+        }
         let mut state = self
             .state
             .lock()
             .map_err(|_| LeaseInstallError::GateStateUnavailable)?;
+        if !state.revoked_lease_ids.contains(lease_id)
+            && state.revoked_lease_ids.len() >= MAX_REVOKED_LEASE_IDS
+        {
+            state.revocation_cache_full = true;
+            return Err(LeaseInstallError::RevocationCacheFull);
+        }
+        state.revoked_lease_ids.insert(lease_id.to_owned());
         let Some(cached) = state.leases.get_mut(lease_id) else {
+            // Retain an unknown-lease tombstone so a concurrent or later
+            // install cannot resurrect a lease already revoked upstream.
             return Ok(false);
         };
         cached.revoked = true;
@@ -717,9 +756,16 @@ impl AdmissionGate {
         // high-water mark can be checked/updated before the lease map is
         // mutably borrowed. The mark advances for every proposal observed
         // while the local gate is available, including denied proposals.
+        if state.revocation_cache_full {
+            return AdmissionResult::new(
+                AdmissionStatus::UnknownReconcile,
+                AdmissionReason::GateStateUnavailable,
+            );
+        }
         let GateState {
             leases,
             last_monotonic_ns,
+            ..
         } = &mut *state;
         if let Some(previous_time) = *last_monotonic_ns {
             if context.now_monotonic_ns < previous_time {
