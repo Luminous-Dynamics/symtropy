@@ -65,7 +65,7 @@ impl CorrelationMatrix6 {
                         column: column_index,
                     });
                 }
-                if (value - values[column_index][row_index]).abs() > MATRIX_TOLERANCE {
+                if (*value - values[column_index][row_index]).abs() > MATRIX_TOLERANCE {
                     return Err(ClimateAccountingError::CorrelationNotSymmetric {
                         row: row_index,
                         column: column_index,
@@ -118,6 +118,9 @@ pub struct CarbonStockChanges {
 }
 
 /// Emission deductions, each in metric tonnes of CO2-equivalent.
+///
+/// All tCO2e values in one input must use the same GWP assessment and horizon.
+/// This type records the quantity unit, not the GWP convention metadata.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct EmissionComponents {
     /// Incremental direct non-CO2 project GHG emissions (e.g. methane and N2O), in tCO2e.
