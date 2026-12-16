@@ -120,7 +120,7 @@
     "module_path": "crates/bridges/symtropy-robotics-bridge-core/src/actuation_admission.rs",
     "standalone_harness": "crates/tools/protective-robotics-admission/Cargo.toml",
     "validation_workflow": ".github/workflows/protective-robotics-admission.yml",
-    "status": "source_staged; previous_exact_head_clippy_found_compile_errors_E0599_E0063; corresponding_variant_and_fixture_fixes_committed; new_exact_head_validation_pending",
+    "status": "exact_head_targeted_workflow_passed",
     "behavior": "non_actuating_local_authority_and_context_admission_only",
     "lease_verification": "delegated_to_trusted_MissionLeaseVerifier_at_install_time_not_each_control_tick",
     "replay_state": "process_local_only; trusted runtime must advance boot/runtime epoch and reissue lease after gate restart",
@@ -154,7 +154,24 @@
     },
     "test_functions_authored": 26,
     "revocation_state": "bounded_process_local_tombstones; records revocations before/during installation; capacity exhaustion blocks all admission and installation without eviction",
-    "negative_control_rows": 45
+    "negative_control_rows": 45,
+    "last_verified_commit": "0fccd683a602b9cf5cb9a4f4e895fa7b2c316282",
+    "last_verified_workflow_run": 49704877513,
+    "validation": {
+      "rust_toolchain": "1.96.0",
+      "cargo_fmt": "passed",
+      "strict_clippy": "passed (-D warnings)",
+      "cargo_test": "26 passed; 0 failed",
+      "scope": "standalone no-dependency harness compiling the exact module imported by symtropy-robotics-bridge-core",
+      "does_not_qualify": [
+        "whole Symtropy workspace across all platforms",
+        "Bevy/production integration",
+        "cryptographic verifier adapter",
+        "durable/multi-process replay",
+        "hardware-in-the-loop",
+        "physical safety certification"
+      ]
+    }
   },
   "trusted_computing_base": [
     "MissionLeaseVerifier implementation and its canonical full-lease verification",
