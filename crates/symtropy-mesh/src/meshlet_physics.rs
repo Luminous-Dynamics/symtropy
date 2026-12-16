@@ -187,9 +187,11 @@ impl MultiPhysicsMeshletMesh {
         let mut min = [f32::INFINITY; 3];
         let mut max = [f32::NEG_INFINITY; 3];
         for vertex in &vertices {
-            for axis in 0..3 {
-                min[axis] = min[axis].min(vertex.position[axis]);
-                max[axis] = max[axis].max(vertex.position[axis]);
+            for ((minimum, maximum), position) in
+                min.iter_mut().zip(max.iter_mut()).zip(vertex.position)
+            {
+                *minimum = minimum.min(position);
+                *maximum = maximum.max(position);
             }
         }
 
@@ -260,9 +262,11 @@ pub fn integrate_closed_shell_uniform_density(
     let mut bounds_min = [f64::INFINITY; 3];
     let mut bounds_max = [f64::NEG_INFINITY; 3];
     for point in positions_m {
-        for axis in 0..3 {
-            bounds_min[axis] = bounds_min[axis].min(point[axis]);
-            bounds_max[axis] = bounds_max[axis].max(point[axis]);
+        for ((minimum, maximum), coordinate) in
+            bounds_min.iter_mut().zip(bounds_max.iter_mut()).zip(point.iter().copied())
+        {
+            *minimum = minimum.min(coordinate);
+            *maximum = maximum.max(coordinate);
         }
     }
     let reference = [
@@ -284,8 +288,8 @@ pub fn integrate_closed_shell_uniform_density(
         let sum = add(add(a, b), c);
 
         volume.add(tetra_volume);
-        for axis in 0..3 {
-            first_moment[axis].add(tetra_volume * sum[axis] / 4.0);
+        for (moment, coordinate) in first_moment.iter_mut().zip(sum) {
+            moment.add(tetra_volume * coordinate / 4.0);
         }
 
         let q = [
@@ -337,12 +341,12 @@ pub fn integrate_closed_shell_uniform_density(
 
     let center_squared = dot(local_center, local_center);
     let mut inertia_tensor_com_kg_m2 = inertia_origin;
-    for row in 0..3 {
-        for column in 0..3 {
+    for (row, inertia_row) in inertia_tensor_com_kg_m2.iter_mut().enumerate() {
+        for (column, entry) in inertia_row.iter_mut().enumerate() {
             let parallel_axis = mass_kg
                 * (if row == column { center_squared } else { 0.0 }
                     - local_center[row] * local_center[column]);
-            inertia_tensor_com_kg_m2[row][column] -= parallel_axis;
+            *entry -= parallel_axis;
         }
     }
 
