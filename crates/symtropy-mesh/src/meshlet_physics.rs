@@ -378,7 +378,7 @@ fn validate_triangle_mesh(
     if indices.is_empty() {
         return Err(MeshValidationError::EmptyIndices);
     }
-    if indices.len() % 3 != 0 {
+    if !indices.len().is_multiple_of(3) {
         return Err(MeshValidationError::IndexCountNotTriangleList);
     }
 
@@ -710,13 +710,21 @@ mod tests {
 
     #[test]
     fn 32_bit_indices_preserve_vertices_above_u8_range() {
-        let mut vertices = vec![test_vertex([0.0, 0.0, 0.0]); 300];
-        vertices[256] = test_vertex([0.0, 0.0, 0.0]);
-        vertices[257] = test_vertex([1.0, 0.0, 0.0]);
-        vertices[258] = test_vertex([0.0, 1.0, 0.0]);
-        let mesh = MultiPhysicsMeshletMesh::try_build(vertices, vec![256, 257, 258])
+        let vertices: Vec<MultiPhysicsVertex> = (0..300)
+            .map(|index| {
+                let triangle = (index / 3) as f32 * 2.0;
+                let position = match index % 3 {
+                    0 => [triangle, 0.0, 0.0],
+                    1 => [triangle + 1.0, 0.0, 0.0],
+                    _ => [triangle, 1.0, 0.0],
+                };
+                test_vertex(position)
+            })
+            .collect();
+        let indices: Vec<u32> = (0..300).collect();
+        let mesh = MultiPhysicsMeshletMesh::try_build(vertices, indices)
             .expect("u32 indices above 255 must remain valid");
-        assert_eq!(mesh.indices, vec![256, 257, 258]);
+        assert_eq!(&mesh.indices[256..259], &[256, 257, 258]);
     }
 
     #[test]
