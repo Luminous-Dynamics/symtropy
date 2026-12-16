@@ -16,7 +16,7 @@ An event is addressed by:
 
 (tenant, request, generation, policy_digest, process_epoch, logical_step, operation, purpose, draw_slot)
 
-The address excludes worker IDs, thread IDs, batch positions, wall-clock time, and execution order. It identifies a logical stochastic operation; it does not promise that model logits or the selected token remain unchanged when other inputs change.
+The draw_slot is the first slot in the event's reserved draw window; draw_capacity reserves that many consecutive slots. The reference rejects zero-sized or overflowing windows. The address excludes worker IDs, thread IDs, batch positions, wall-clock time, and execution order. It identifies a logical stochastic operation; it does not promise that model logits or the selected token remain unchanged when other inputs change.
 
 The operation-purpose registry is closed in v0.1:
 
@@ -75,11 +75,11 @@ The event contract does not prove that a sampler implements its declared probabi
 
 ## Prior art and comparison
 
-- JAX's Threefry and splittable PRNG design already addresses parallel, reproducible random generation. SIILC does not claim to invent addressable randomness.
-- Established speculative rejection-sampling work already provides target distribution-preservation results. SIILC's task is to qualify the adapter's declared algorithm and actual implementation, not claim the theorem.
-- Current llama.cpp source includes transactional backend RNG paths with generated/committed accounting. The next stage must pin a commit and measure that behavior through a read-only adapter.
-- vLLM documents algorithm-specific speculative-decoding guarantees and distinguishes standard rejection sampling from methods that intentionally relax verification. Profiles must be algorithm-specific.
-- NIST SP 800-90A/B/C remain the relevant foundation for DRBG and entropy-source construction. SIILC does not replace these standards or certify an entropy source.
+- JAX's Threefry and splittable PRNG design already addresses parallel, reproducible random generation: https://docs.jax.dev/en/latest/jep/263-prng.html. SIILC does not claim to invent addressable randomness.
+- Established speculative rejection-sampling work already provides target distribution-preservation results: https://proceedings.mlr.press/v202/leviathan23a.html. SIILC's task is to qualify the adapter's declared algorithm and actual implementation, not claim the theorem.
+- Current llama.cpp source includes transactional backend RNG paths with generated/committed accounting: https://github.com/ggml-org/llama.cpp/blob/master/src/llama-sampler.cpp. The next stage must pin a commit and measure that behavior through a read-only adapter.
+- vLLM documents algorithm-specific speculative-decoding guarantees and distinguishes standard rejection sampling from methods that intentionally relax verification: https://docs.vllm.ai/en/latest/features/speculative_decoding/index.html. Profiles must be algorithm-specific.
+- NIST SP 800-90A/B/C remain the relevant foundation for DRBG and entropy-source construction: https://csrc.nist.gov/projects/random-bit-generation. SIILC does not replace these standards or certify an entropy source.
 
 ## Non-compensatory benchmark dimensions
 
