@@ -387,9 +387,54 @@ impl Error for RunManifestError {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use symtropy_physics::{
+        BodyHandle,
+        replay::{BodySnapshot, CollisionEventSnapshot, WorldSnapshot},
+    };
 
     fn digest(byte: char) -> String {
         std::iter::repeat_n(byte, 64).collect()
+    }
+
+    fn sample_snapshot() -> WorldSnapshot<3> {
+        let first = BodySnapshot {
+            handle: BodyHandle(1),
+            body_type: BodyType::Static,
+            translation: [0, 0, 0],
+            rotation: [[0; 3]; 3],
+            linear_velocity: [0; 3],
+            angular_velocity: [[0; 3]; 3],
+            sleeping: true,
+            sleep_counter: 4,
+        };
+        let second = BodySnapshot {
+            handle: BodyHandle(2),
+            body_type: BodyType::Dynamic,
+            translation: [1, 2, 3],
+            rotation: [[4; 3]; 3],
+            linear_velocity: [5, 6, 7],
+            angular_velocity: [[8; 3]; 3],
+            sleeping: false,
+            sleep_counter: 0,
+        };
+        let first_event = CollisionEventSnapshot {
+            body_a: BodyHandle(1),
+            body_b: BodyHandle(2),
+            impulse: 11,
+            normal: [12, 13, 14],
+            depth: 15,
+        };
+        let second_event = CollisionEventSnapshot {
+            body_a: BodyHandle(2),
+            body_b: BodyHandle(3),
+            impulse: 21,
+            normal: [22, 23, 24],
+            depth: 25,
+        };
+        WorldSnapshot {
+            bodies: vec![second, first],
+            collision_events: vec![second_event, first_event],
+        }
     }
 
     fn manifest() -> RunManifest {
@@ -432,6 +477,21 @@ mod tests {
                 binary_sha256: digest('3'),
             },
         }
+    }
+
+    #[test]
+    fn world_snapshot_digest_is_order_independent_and_state_sensitive() {
+        let original = sample_snapshot();
+        let original_digest = world_snapshot_sha256(&original).unwrap();
+
+        let mut reordered = original.clone();
+        reordered.bodies.reverse();
+        reordered.collision_events.reverse();
+        assert_eq!(original_digest, world_snapshot_sha256(&reordered).unwrap());
+
+        let mut changed = original;
+        changed.bodies[0].linear_velocity[0] ^= 1;
+        assert_ne!(original_digest, world_snapshot_sha256(&changed).unwrap());
     }
 
     #[test]
