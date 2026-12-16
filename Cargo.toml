@@ -166,6 +166,7 @@ members = [
     # Firstlight product spine (patches 113-122, 2026-07-21) — re-rooted from
     # the archive's own assumed top-level workspace into this one's
     # crates/{apps,domains}/ convention. See symtropy/crates/apps/symtropy-firstlight/README.md.
+    "crates/apps/symtropy-render-benchmark",
     "crates/apps/symtropy-firstlight",
     "crates/domains/symtropy-game-state",
     "crates/domains/symtropy-iris",
