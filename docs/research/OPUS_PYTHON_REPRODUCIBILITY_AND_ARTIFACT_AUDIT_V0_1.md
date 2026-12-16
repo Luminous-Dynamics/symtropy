@@ -82,7 +82,26 @@ The currently checked-in JSON configurations under `OPUS/configuration/` declare
 
 No checked-in configuration declares 30 shells. The output array shape therefore cannot be reconciled to a currently checked-in configuration without an omitted/historical configuration or a separate output-generation process. The 30 output time indices also exceed the 20-year duration of the default example. This is an observed metadata mismatch; it is not safe to infer the missing configuration.
 
-## 4. Precomputed numerical summaries: do not over-interpret
+
+
+## 4. Candidate substitution-parameter defect in this GitHub snapshot
+
+Static inspection found a likely parameter-name mismatch affecting the species-competition/substitution term:
+
+- `OPUS/utils/EconParameters.py` assigns `self.substiution_rate = params.get("substitution_rate", 1.0)` (the attribute name is misspelled).
+- `OPUS/utils/MultiSpeciesOpenAccessSolver.py` later reads `getattr(opus_species.econ_params, 'substitution_rate', 0)` (correctly spelled, defaulting to zero).
+- The checked-in `OPUS/configuration/bonded_species.json` and `bonded_species_new.json` use the misspelled key `"substituion_rate"` in their example competition configurations.
+- Repository-wide GitHub code search at the inspected commit found these two source occurrences and no compatibility alias or setter for `substitution_rate`.
+
+A minimal Python reproduction of the two attribute operations gives: configured `substiution_rate=0.7`; stored attribute `substiution_rate`; solver lookup `getattr(..., "substitution_rate", 0)` returns `0`. This reproduces Python attribute semantics, not the OPUS simulation.
+
+**Interpretation:** in the inspected GitHub snapshot, the competitor populations are summed but multiplied by `gamma=0` under this code path, so the configured substitution-rate parameter appears ineffective. This is a candidate static defect in this repository snapshot. It is not established that the published Zenodo archive or the code version used for the paper contains the same mismatch. The archived paper reports substitution sensitivity, and its code/data archive must be checked before making any claim about the published results.
+
+A reproduction harness must include a parameter-effectiveness test: vary the configured substitution rate from 0 to a non-zero value while holding all other inputs constant, and verify that the modeled effective market supply or equilibrium changes in the expected direction. If it does not, stop the reproduction and record the defect; do not silently patch the code and call the result a reproduction. A corrected fork can be a separate sensitivity experiment with a patch digest and explicit divergence from the archived publication code.
+
+Source artifacts are separately recorded in `docs/research/fixtures/opus-econ-parameters-substitution-source-reference-v0.1.json` and `docs/research/fixtures/opus-open-access-substitution-lookup-source-reference-v0.1.json`. They are source references, not execution receipts.
+
+## 5. Precomputed numerical summaries: do not over-interpret
 
 The `other_results_*.json` artifacts expose fields named `umpy`, `launch_rate`, `collision_probability_all_species`, `ror` and `excess_returns`. A static parser can read and summarize those arrays, but the checked-in result snapshot does not by itself establish:
 - the exact physical meaning/units of every array and index;
@@ -94,7 +113,7 @@ The `other_results_*.json` artifacts expose fields named `umpy`, `launch_rate`, 
 
 Consequently, sums or arithmetic means over these vectors must not be represented as calibrated total UMPY, aggregate collision probability, welfare, or physical environmental outcomes without a metric-definition and configuration audit. No cross-scenario policy ranking is asserted in this document.
 
-## 5. Runtime and dependency state in this work environment
+## 6. Runtime and dependency state in this work environment
 
 Observed local tool availability at audit time:
 - Python 3.13.5: present;
@@ -105,7 +124,7 @@ Observed local tool availability at audit time:
 
 The OPUS README documents Python >=3.9 and Docker Python 3.10-slim. The pinned `pyssem==0.1.dev294` dependency is the likely next installation target, but installation and compatibility have not been tested here. Do not infer Python 3.13 support from the README's lower bound; its tested environment may be Python 3.10.
 
-## 6. MOCAT-pySSEM dependency audit
+## 7. MOCAT-pySSEM dependency audit
 
 Public repository: https://github.com/ARCLab-MIT/pyssem  
 Inspected main commit: `21763efaafcd191942e2ae84db9ec86ae3b392e6`  
@@ -114,7 +133,7 @@ License: MIT.
 
 The current repository describes an aggregate species/altitude-shell source–sink model. It is suitable for long-horizon population evolution and policy sensitivity in its declared domain, but not individual-object conjunction geometry or CDM/Pc computations. The OPUS environment pins the package version `0.1.dev294`; the current repository main commit must not be assumed identical to that installed package version. Compare package metadata and source before reproducing an OPUS figure.
 
-## 7. Correct reproduction sequence
+## 8. Correct reproduction sequence
 
 1. Retrieve the paper's Zenodo archive (DOI `10.5281/zenodo.20506352`) and record the actual archive, file hashes, licenses, source revision, and configuration files. No archive bytes were downloaded in this audit.
 2. Compare the archived source with `blueriver212/OPUS` commit `c0363006e6fb3c013bae383f82a912b291e1d070`. Do not assume equivalence.
@@ -124,7 +143,7 @@ The current repository describes an aggregate species/altitude-shell source–si
 6. Execute the smallest reference case, capture stdout/stderr and all output digests, and compare with published reference output under declared tolerances.
 7. Only then add operator heterogeneity, financing, insurance, stochastic disposal failures, servicing uptake and adaptive information policies. Maintain matched exogenous conditions and separate model-form uncertainty.
 
-## 8. Status and claim ceiling
+## 9. Status and claim ceiling
 
 This audit is based on public GitHub source inspection and static JSON shape inspection. It is **not** an OPUS reproduction, MOCAT-pySSEM execution, validation of the published paper, or verification of the physical correctness of precomputed outputs.
 
