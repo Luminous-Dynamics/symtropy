@@ -116,6 +116,148 @@ pub struct TickPhase {
     pub phase_denominator: u64,
 }
 
+/// Authoritative fixed-step simulation clock for rational tick rates.
+///
+/// This is additive to the legacy `SimulationClock`, whose serialized
+/// integer-nanosecond step remains unchanged. Use the same `RationalTickRate`
+/// for input capture and simulation so input-to-tick assignment has one
+/// declared timebase.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RationalSimulationClock {
+    tick: u64,
+    tick_rate: RationalTickRate,
+}
+
+impl RationalSimulationClock {
+    /// Creates a zeroed clock at a validated rational frequency.
+    pub fn new(tick_rate: RationalTickRate) -> Result<Self, RationalClockError> {
+        tick_rate.validate().map_err(RationalClockError::InvalidRate)?;
+        Ok(Self { tick: 0, tick_rate })
+    }
+
+    /// Returns the current authoritative simulation tick.
+    pub const fn tick(self) -> u64 {
+        self.tick
+    }
+
+    /// Returns the declared rational tick rate.
+    pub const fn tick_rate(self) -> RationalTickRate {
+        self.tick_rate
+    }
+
+    /// Advances exactly one simulation tick.
+    pub fn advance(&mut self) -> Result<u64, RationalClockError> {
+        self.advance_by(1)
+    }
+
+    /// Advances a bounded number of simulation ticks.
+    pub fn advance_by(&mut self, ticks: u64) -> Result<u64, RationalClockError> {
+        self.tick_rate
+            .validate()
+            .map_err(RationalClockError::InvalidRate)?;
+        self.tick = self
+            .tick
+            .checked_add(ticks)
+            .ok_or(RationalClockError::TickOverflow)?;
+        Ok(self.tick)
+    }
+
+    /// Returns exact elapsed simulation time as a reduced rational nanosecond value.
+    pub fn elapsed_time(self) -> Result<RationalSimulationTime, RationalClockError> {
+        self.tick_rate
+            .validate()
+            .map_err(RationalClockError::InvalidRate)?;
+
+        let numerator = u128::from(self.tick)
+            .checked_mul(NANOS_PER_SECOND)
+            .and_then(|value| value.checked_mul(u128::from(self.tick_rate.denominator())))
+            .ok_or(RationalClockError::TimeOverflow)?;
+        let denominator = u128::from(self.tick_rate.numerator_hz());
+        let divisor = gcd_u128(numerator, denominator);
+
+        Ok(RationalSimulationTime {
+            nanoseconds_numerator: numerator / divisor,
+            nanoseconds_denominator: (denominator / divisor) as u32,
+        })
+    }
+
+    /// Returns the floor of elapsed simulation time in nanoseconds.
+    ///
+    /// This is suitable for diagnostics and display. Do not use the floored
+    /// value to advance the simulation; retain the rational tick counter.
+    pub fn elapsed_nanoseconds_floor(self) -> Result<u128, RationalClockError> {
+        let time = self.elapsed_time()?;
+        Ok(time.nanoseconds_numerator / u128::from(time.nanoseconds_denominator))
+    }
+
+    /// Validates the clock, including rates deserialized from untrusted data.
+    pub fn verify(self) -> Result<(), RationalClockError> {
+        self.tick_rate
+            .validate()
+            .map_err(RationalClockError::InvalidRate)
+    }
+}
+
+/// Exact elapsed simulation time in reduced rational nanoseconds.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RationalSimulationTime {
+    /// Numerator of elapsed nanoseconds.
+    pub nanoseconds_numerator: u128,
+    /// Positive denominator of elapsed nanoseconds.
+    pub nanoseconds_denominator: u32,
+}
+
+impl RationalSimulationTime {
+    /// Returns the integer nanoseconds remaining after flooring.
+    pub fn sub_nanosecond_numerator(self) -> u32 {
+        (self.nanoseconds_numerator % u128::from(self.nanoseconds_denominator)) as u32
+    }
+
+    /// Returns elapsed nanoseconds rounded down.
+    pub fn floor_nanoseconds(self) -> u128 {
+        self.nanoseconds_numerator / u128::from(self.nanoseconds_denominator)
+    }
+}
+
+/// Errors from the rational simulation clock.
+#[derive(Debug)]
+pub enum RationalClockError {
+    /// The embedded tick rate is invalid or non-canonical.
+    InvalidRate(InputTimelineError),
+    /// The tick counter exceeded u64.
+    TickOverflow,
+    /// Exact elapsed time exceeded u128.
+    TimeOverflow,
+}
+
+impl fmt::Display for RationalClockError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::InvalidRate(error) => write!(formatter, "invalid rational simulation rate: {error}"),
+            Self::TickOverflow => formatter.write_str("rational simulation tick overflow"),
+            Self::TimeOverflow => formatter.write_str("rational simulation time overflow"),
+        }
+    }
+}
+
+impl Error for RationalClockError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        match self {
+            Self::InvalidRate(error) => Some(error),
+            _ => None,
+        }
+    }
+}
+
+fn gcd_u128(mut a: u128, mut b: u128) -> u128 {
+    while b != 0 {
+        let remainder = a % b;
+        a = b;
+        b = remainder;
+    }
+    a
+}
+
 /// A button or analog-axis change captured from an input device.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum InputChange {
@@ -430,6 +572,79 @@ mod tests {
             RationalTickRate::new(120, 1).expect("valid 120 Hz rate"),
             InitialInputState::default(),
         )
+    }
+
+    #[test]
+    fn rational_clock_preserves_fractional_120_hz_tick_duration() {
+        let rate = RationalTickRate::new(120, 1).expect("valid rate");
+        let mut clock = RationalSimulationClock::new(rate).expect("clock");
+        clock.advance().expect("one tick");
+
+        let elapsed = clock.elapsed_time().expect("exact time");
+        assert_eq!(elapsed.nanoseconds_numerator, 25_000_000);
+        assert_eq!(elapsed.nanoseconds_denominator, 3);
+        assert_eq!(elapsed.floor_nanoseconds(), 8_333_333);
+        assert_eq!(elapsed.sub_nanosecond_numerator(), 1);
+    }
+
+    #[test]
+    fn rational_clock_reaches_one_second_at_120_ticks() {
+        let rate = RationalTickRate::new(120, 1).expect("valid rate");
+        let mut clock = RationalSimulationClock::new(rate).expect("clock");
+        clock.advance_by(120).expect("120 ticks");
+
+        let elapsed = clock.elapsed_time().expect("exact time");
+        assert_eq!(elapsed.nanoseconds_numerator, 1_000_000_000);
+        assert_eq!(elapsed.nanoseconds_denominator, 1);
+    }
+
+    #[test]
+    fn rational_clock_reaches_exact_1001_seconds_at_60000_over_1001_ticks() {
+        let rate = RationalTickRate::new(60_000, 1_001).expect("valid rate");
+        let mut clock = RationalSimulationClock::new(rate).expect("clock");
+        clock.advance_by(60_000).expect("60,000 ticks");
+
+        let elapsed = clock.elapsed_time().expect("exact time");
+        assert_eq!(elapsed.nanoseconds_numerator, 1_001_000_000_000);
+        assert_eq!(elapsed.nanoseconds_denominator, 1);
+    }
+
+    #[test]
+    fn rational_clock_and_input_timeline_share_tick_boundaries() {
+        let rate = RationalTickRate::new(60_000, 1_001).expect("valid rate");
+        let mut clock = RationalSimulationClock::new(rate).expect("clock");
+        clock.advance_by(60_000).expect("60,000 ticks");
+
+        let elapsed = clock.elapsed_time().expect("exact time");
+        let phase = rate
+            .locate(elapsed.floor_nanoseconds() as u64)
+            .expect("map exact integral boundary");
+        assert_eq!(phase.tick, clock.tick());
+        assert_eq!(phase.phase_numerator, 0);
+    }
+
+    #[test]
+    fn rational_clock_rejects_tick_overflow() {
+        let rate = RationalTickRate::new(120, 1).expect("valid rate");
+        let mut clock = RationalSimulationClock::new(rate).expect("clock");
+        clock.tick = u64::MAX;
+        assert!(matches!(
+            clock.advance(),
+            Err(RationalClockError::TickOverflow)
+        ));
+    }
+
+    #[test]
+    fn rational_clock_rejects_noncanonical_deserialized_rate() {
+        let serialized = r#"{"tick":0,"tick_rate":{"numerator_hz":240,"denominator":2}}"#;
+        let clock: RationalSimulationClock =
+            serde_json::from_str(serialized).expect("deserialize clock");
+        assert!(matches!(
+            clock.verify(),
+            Err(RationalClockError::InvalidRate(
+                InputTimelineError::NonCanonicalTickRate
+            ))
+        ));
     }
 
     #[test]
