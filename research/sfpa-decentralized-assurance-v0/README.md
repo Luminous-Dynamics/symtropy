@@ -126,7 +126,7 @@ Do not put every movement input on a global ledger. Do not allow control-plane g
 
 ## Executable research artifacts
 
-Nine standalone Rust research crates are now present; eight are dependency-free and the ninth is a separately pinned cryptographic profile:
+Ten standalone Rust research crates are now present; eight are dependency-free and two are separate cryptographic verification profiles:
 
 - [FAS-003 committee model](committee-model/) — 4 validators, 1 modeled Byzantine fault, 3-vote quorum, admitted-intent binding, honest vote locking, Byzantine equivocation, replay/stale-epoch checks and bounded quorum-intersection fixtures (**13 tests**).
 - [FAS-005 visibility model](visibility-model/) — public/team/recipient/conditional/secret field rules, default-deny projection, deterministic ordering and independent projection verification (**9 tests**).
@@ -137,6 +137,7 @@ Nine standalone Rust research crates are now present; eight are dependency-free 
 - [FAS-CONF-02 cumulative query-leakage model](query-leakage-model/) — finite-grid posterior filtering, exact triangulation known-answer trace (81 candidates to 3), information-gain metrics, and policy-scoped budgets that survive authority handover (**10 tests**).
 - [FAS-BEHAV-01 behavioural evidence model](behaviour-evidence-model/) — deterministic Brier/ECE/precision/recall/FPR metrics, grouped calibration/FPR, rare-base-rate precision controls, digest/freshness-bound output admission, OOD/low-confidence abstention, and a policy with no sanction or game-state mutation outcome (**15 tests authored; CI pending**).
 - [FAS-CRYPTO-01 cryptographic vote profile](crypto-profile/) — domain-separated SHA-256 transition digest, deterministic COSE protected headers, RFC 9052 Sig_structure, strict Ed25519 vote verification and 2f+1 quorum checks (**23 tests authored; exact-head CI pending**).
+- [FAS-VERIFY-01 independent verifier](independent-verifier/) — a separately implemented manifest digest and COSE Sig_structure encoder, Ed25519 verification through `ring`, and externally generated 3-of-4 signature vectors (**16 tests authored; CI pending**).
 
 **Verification status:** the first seven crates passed formatting, strict Clippy and **108/108 tests** in [run #49761656005](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49761656005); the cumulative query-leakage model's frozen trace reduced 81 candidates to 3 under the declared four-query fixture. The eighth behavioural-evidence model has **15 authored tests**; run [#49764711353](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49764711353) stopped at rustfmt before Clippy/tests, and its exact formatting diffs have now been applied. The ninth `crypto-profile/` crate has **23 authored tests** and pinned cryptographic dependencies; it awaits its first CI run. Total authored suite: **146 tests** (108 CI-verified, 38 awaiting exact-head CI). The first eight crates are dependency-free isolated workspaces; the crypto profile is isolated with exact direct versions and a local path dependency to the certificate-envelope model. All nine use `#![forbid(unsafe_code)]`.
 
