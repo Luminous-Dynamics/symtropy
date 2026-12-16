@@ -27,15 +27,18 @@ semantics.
 
 The Y-up humanoid controller is acceleration-limited and fixed-tick. It supports
 ground acceleration and braking, air steering, momentum preservation in neutral
-air, jump buffering, coyote time, slope-qualified support normals, and moving
-platform velocity inheritance. It emits a command that the physics adapter
-converts into a mass-scaled force and centre-of-mass jump impulse.
+air, jump buffering, coyote time, slope-qualified support normals, and
+translational support-velocity inheritance. It emits a command that the
+physics adapter converts into a mass-scaled force and centre-of-mass jump
+impulse.
 
 The physics adapter binds the profile to the live world: gravity must match
 exactly, and the player collider must be the declared Y-aligned capsule with
-matching dimensions and orientation. The first controller rejects automatic
-step-up until grounded-only shape casts exist. It does not claim general
-character shape casting, rotational locking, moving-platform carry correction,
+matching dimensions and orientation. V1 also requires a zero collision margin:
+the current physics adapter does not implement per-shape margins. The first
+controller rejects automatic step-up until grounded-only shape casts exist.
+It does not claim general character shape casting, rotational locking,
+angular support-point velocity, continuous moving-platform carry correction,
 or cross-platform deterministic simulation.
 
 ## Evidence ceiling
