@@ -17,6 +17,7 @@ pub type Triangle = [usize; 3];
 pub enum Error {
     InvalidSide,
     InvalidDiagonalMask,
+    InvalidMass,
     InvalidVertexCount,
     InvalidTriangle,
     DuplicateTriangle,
@@ -37,6 +38,7 @@ impl fmt::Display for Error {
         match self {
             Self::InvalidSide => write!(f, "periodic torus side must be at least four"),
             Self::InvalidDiagonalMask => write!(f, "diagonal mask length must equal side squared"),
+            Self::InvalidMass => write!(f, "fermion mass must be positive"),
             Self::InvalidVertexCount => write!(f, "invalid vertex count"),
             Self::InvalidTriangle => write!(f, "triangle contains an invalid or repeated vertex"),
             Self::DuplicateTriangle => write!(f, "duplicate triangle"),
@@ -144,6 +146,54 @@ impl IntMatrix {
             total = total.checked_add(self.get(i, i)).ok_or(Error::IntegerOverflow)?;
         }
         Ok(total)
+    }
+
+    /// Exact fraction-free Bareiss determinant for a square integer matrix.
+    pub fn determinant_bareiss_i128(&self) -> Result<i128, Error> {
+        if self.rows != self.cols {
+            return Err(Error::MatrixShape);
+        }
+        let n = self.rows;
+        if n == 0 {
+            return Ok(1);
+        }
+        let mut a: Vec<Vec<i128>> = (0..n)
+            .map(|i| (0..n).map(|j| i128::from(self.get(i, j))).collect())
+            .collect();
+        if n == 1 {
+            return Ok(a[0][0]);
+        }
+
+        let mut sign = 1_i128;
+        let mut previous_pivot = 1_i128;
+        for k in 0..(n - 1) {
+            if a[k][k] == 0 {
+                let Some(pivot_row) = ((k + 1)..n).find(|row| a[*row][k] != 0) else {
+                    return Ok(0);
+                };
+                a.swap(k, pivot_row);
+                sign = sign.checked_neg().ok_or(Error::IntegerOverflow)?;
+            }
+
+            let pivot = a[k][k];
+            for i in (k + 1)..n {
+                for j in (k + 1)..n {
+                    let left = a[i][j].checked_mul(pivot).ok_or(Error::IntegerOverflow)?;
+                    let right = a[i][k]
+                        .checked_mul(a[k][j])
+                        .ok_or(Error::IntegerOverflow)?;
+                    let numerator = left.checked_sub(right).ok_or(Error::IntegerOverflow)?;
+                    if numerator % previous_pivot != 0 {
+                        return Err(Error::RationalOverflow);
+                    }
+                    a[i][j] = numerator / previous_pivot;
+                }
+                a[i][k] = 0;
+            }
+            previous_pivot = pivot;
+        }
+
+        sign.checked_mul(a[n - 1][n - 1]).ok_or(Error::IntegerOverflow)
     }
 
     pub fn is_zero(&self) -> bool { self.data.iter().all(|x| *x == 0) }
@@ -395,6 +445,26 @@ impl OrientedSurface2D {
         })
     }
 
+    /// Exact determinant of (m I + K) for a positive integer mass m.
+    ///
+    /// K is the real skew-adjoint combinatorial Kähler-Dirac operator.
+    /// This is an unweighted finite-complex determinant, not a metric DEC,
+    /// gauge-covariant, or physical QCD fermion determinant.
+    pub fn massive_kahler_dirac_determinant(&self, mass: i64) -> Result<i128, Error> {
+        if mass <= 0 {
+            return Err(Error::InvalidMass);
+        }
+        let mut massive = self.kahler_dirac_operators()?.k;
+        for i in 0..massive.rows {
+            let diagonal = massive
+                .get(i, i)
+                .checked_add(mass)
+                .ok_or(Error::IntegerOverflow)?;
+            massive.set(i, i, diagonal);
+        }
+        massive.determinant_bareiss_i128()
+    }
+
     /// Reverse every 2-simplex orientation while retaining the same underlying complex.
     pub fn reversed_orientation(&self) -> Result<Self, Error> {
         let faces = self.faces.iter().map(|face| [face[0], face[2], face[1]]).collect();
@@ -640,6 +710,19 @@ mod tests {
         assert_eq!(ascending_spectrum.trace_h4, 93312);
         assert_eq!(striped_spectrum.trace_h4, 93440);
         assert_ne!(ascending_spectrum.trace_h4, striped_spectrum.trace_h4);
+
+        assert_eq!(
+            all_ascending.massive_kahler_dirac_determinant(1).unwrap(),
+            2_885_878_837_362_896_208_160_400_390_625_i128
+        );
+        assert_eq!(
+            striped.massive_kahler_dirac_determinant(1).unwrap(),
+            2_861_439_477_163_147_315_864_617_890_625_i128
+        );
+        assert_ne!(
+            all_ascending.massive_kahler_dirac_determinant(1).unwrap(),
+            striped.massive_kahler_dirac_determinant(1).unwrap()
+        );
     }
 
     #[test]
@@ -647,6 +730,15 @@ mod tests {
         assert_eq!(
             OrientedSurface2D::periodic_torus_with_diagonals(4, &[false; 15]).unwrap_err(),
             Error::InvalidDiagonalMask
+        );
+    }
+
+    #[test]
+    fn non_positive_fermion_mass_fails_closed() {
+        let surface = OrientedSurface2D::periodic_torus(4).unwrap();
+        assert_eq!(
+            surface.massive_kahler_dirac_determinant(0).unwrap_err(),
+            Error::InvalidMass
         );
     }
 
