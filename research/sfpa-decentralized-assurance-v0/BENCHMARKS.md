@@ -236,12 +236,13 @@ restricted deterministic-CBOR transition encoding and strict decoding. All
 five are dependency-free, independently isolated Cargo workspaces with source
 and unit tests.
 
-They have **not** been compiled or executed in the current authoring environment
-because `cargo`, `rustc`, and `rustfmt` are unavailable. Their test fixtures
-are not passing evidence and must not be reported as such. Qualification requires
-`cargo test --offline` and `cargo fmt -- --check` inside all five crates,
-followed by independent review and the later multi-process and live-network
-acceptance stages.
+Dedicated GitHub Actions run [#49755508522](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49755508522)
+has completed successfully for all five isolated crates: formatting, strict
+Clippy and offline unit tests all passed (**69/69 unit tests**). This qualifies
+the bounded research models only. It does not qualify cryptographic security,
+multi-process networking, production BFT, or the later live-network acceptance
+stages. Repeat these checks on subsequent source changes; a green result on one
+commit does not automatically qualify later edits.
 
 ## 15. Economic efficiency and decentralization cost
 
