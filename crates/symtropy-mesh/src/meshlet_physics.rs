@@ -720,6 +720,76 @@ mod tests {
     }
 
     #[test]
+    fn rotated_geometry_transforms_center_and_inertia_tensor() {
+        let (positions, indices) = unit_tetrahedron();
+        let baseline =
+            integrate_closed_shell_uniform_density(&positions, &indices, 1000.0).unwrap();
+
+        // +90 degrees around Z: (x, y, z) -> (-y, x, z).
+        let rotated: Vec<[f64; 3]> = positions
+            .iter()
+            .map(|point| [-point[1], point[0], point[2]])
+            .collect();
+        let result =
+            integrate_closed_shell_uniform_density(&rotated, &indices, 1000.0).unwrap();
+
+        assert!((result.volume_m3 - baseline.volume_m3).abs() < 1.0e-12);
+        assert!((result.mass_kg - baseline.mass_kg).abs() < 1.0e-10);
+        let expected_center = [-0.25, 0.25, 0.25];
+        for (actual, expected) in result.center_of_mass_m.iter().zip(expected_center) {
+            assert!((actual - expected).abs() < 1.0e-12);
+        }
+        // R I R^T for a +90-degree Z rotation.
+        let expected_inertia = [
+            [
+                baseline.inertia_tensor_com_kg_m2[1][1],
+                -baseline.inertia_tensor_com_kg_m2[1][0],
+                -baseline.inertia_tensor_com_kg_m2[1][2],
+            ],
+            [
+                -baseline.inertia_tensor_com_kg_m2[0][1],
+                baseline.inertia_tensor_com_kg_m2[0][0],
+                baseline.inertia_tensor_com_kg_m2[0][2],
+            ],
+            [
+                -baseline.inertia_tensor_com_kg_m2[2][1],
+                baseline.inertia_tensor_com_kg_m2[2][0],
+                baseline.inertia_tensor_com_kg_m2[2][2],
+            ],
+        ];
+        for (actual_row, expected_row) in result
+            .inertia_tensor_com_kg_m2
+            .iter()
+            .zip(expected_inertia)
+        {
+            for (actual, expected) in actual_row.iter().zip(expected_row) {
+                assert!((actual - expected).abs() < 1.0e-10);
+            }
+        }
+    }
+
+    #[test]
+    fn mass_and_inertia_scale_linearly_with_uniform_density() {
+        let (positions, indices) = unit_tetrahedron();
+        let baseline =
+            integrate_closed_shell_uniform_density(&positions, &indices, 1000.0).unwrap();
+        let doubled =
+            integrate_closed_shell_uniform_density(&positions, &indices, 2000.0).unwrap();
+
+        assert!((doubled.volume_m3 - baseline.volume_m3).abs() < 1.0e-12);
+        assert!((doubled.mass_kg - 2.0 * baseline.mass_kg).abs() < 1.0e-10);
+        for (doubled_row, baseline_row) in doubled
+            .inertia_tensor_com_kg_m2
+            .iter()
+            .zip(baseline.inertia_tensor_com_kg_m2)
+        {
+            for (doubled_value, baseline_value) in doubled_row.iter().zip(baseline_row) {
+                assert!((doubled_value - 2.0 * baseline_value).abs() < 1.0e-10);
+            }
+        }
+    }
+
+    #[test]
     fn globally_reversed_winding_preserves_integrals() {
         let (positions, mut indices) = unit_tetrahedron();
         let baseline =
@@ -790,6 +860,26 @@ mod tests {
         let mesh = MultiPhysicsMeshletMesh::try_build(vertices, indices)
             .expect("u32 indices above 255 must remain valid");
         assert_eq!(&mesh.indices[256..259], &[256, 257, 258]);
+    }
+
+    #[test]
+    fn non_finite_positions_and_degenerate_triangles_are_rejected() {
+        let (mut positions, indices) = unit_tetrahedron();
+        positions[0][0] = f64::NAN;
+        assert_eq!(
+            validate_triangle_mesh(&positions, &indices),
+            Err(MeshValidationError::NonFinitePosition { vertex: 0 })
+        );
+
+        let positions = vec![
+            [0.0, 0.0, 0.0],
+            [1.0, 0.0, 0.0],
+            [2.0, 0.0, 0.0],
+        ];
+        assert_eq!(
+            validate_triangle_mesh(&positions, &[0, 1, 2]),
+            Err(MeshValidationError::DegenerateTriangle { triangle: 0 })
+        );
     }
 
     #[test]
