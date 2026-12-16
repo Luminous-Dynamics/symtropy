@@ -51,7 +51,7 @@ Cinematic ray tracing and temporal denoising, and desktop mesh shaders, are opti
 
 ## 3. Capability negotiation
 
-A backend reports its actual target platform, capability set and hardware limits. A Web profile cannot silently bind to a Desktop backend merely because both report raster PBR. A profile is compared against it using deterministic rules:
+A backend reports its actual target platform, renderer name/version, graphics API, device identity, driver version, capability set and hardware limits. A missing driver version degrades reproducibility status; it is not synthesized. A Web profile cannot silently bind to a Desktop backend merely because both report raster PBR. A profile is compared against it using deterministic rules:
 
 - READY: all required and optional capabilities are available; backend reports its basic limits.
 - DEGRADED: all required capabilities are available, but one or more optional features or backend facts are absent. Each omission is listed.
@@ -77,6 +77,7 @@ The engine-neutral package is symtropy-render-contract. It has no Bevy or wgpu d
 
 Core types:
 - RenderProfile: versioned scene intent and quality budget;
+- BackendIdentity: renderer, graphics API, device and driver identity;
 - BackendCapabilities: capabilities reported by an adapter/device;
 - RenderPlan: explicit result and reasons;
 - RenderFeature: supported capability vocabulary;
