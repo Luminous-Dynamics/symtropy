@@ -87,6 +87,7 @@ Publish per-family metrics, worst-group results, confidence intervals, and failu
 | E13 | Interventional predictive equivalence | Common action-conditioned tests across different observer representations | Do observers agree on mapped outcomes under interventions without requiring identical latent states? |
 | E14 | Partial causal identification | Latent confounding, selection, soft interventions, and unknown targets | Does the system report the identified equivalence class/effect set rather than an unsupported single graph? |
 | E15 | Benchmark integrity | Controlled contamination, adaptive submissions, and evaluator canaries | Does the evaluation remain valid under memorization, leakage, and repeated tuning? |
+| E16 | Autonomous science interoperability | Real and replayed science workflows with budgets and unmeasured candidates | Does the ORSE stack add independently verified value beyond existing scientific-agent benchmarks? |
 
 E06 is an identity/philosophy boundary test, not a consciousness benchmark. E12 does not assume that internal vectors or graphs are semantically equivalent; equivalence must be established by the benchmark's task mapping and oracle.
 
@@ -312,6 +313,7 @@ The receipt proves which computation was recorded and under which inputs/configu
 8. **E13 interventional predictive equivalence:** compare action-conditioned predictions across different observer-local representations.
 9. **E14 partial causal identification:** score PAG/MAG or interventional equivalence classes, effect sets, and non-identifiability under latent confounding and selection.
 10. **E15 benchmark integrity:** inject exact, syntactic, semantic, and task-template contamination; test evaluator canaries and adaptive holdouts.
+11. **E16 autonomous-science interoperability:** map to ASB, FIRE-Bench, and DeltaScience with task/backend/trial parity and verify incremental ORSE value.
 
 Keep the first implementation small and runnable locally. Do not wait for external CI to develop a fixture, but do not report a test as passing until it has actually run in the relevant environment.
 
@@ -548,3 +550,35 @@ Relevant work:
 - Do not label a repeatedly exposed public test set a sealed holdout.
 
 No contamination detector is treated as a universal oracle. State access assumptions and blind spots.
+
+
+## 19. Interoperability with autonomous-science and full-cycle discovery benchmarks
+
+ORSE must demonstrate incremental scientific value relative to existing evaluation programmes rather than relabel their tasks. Relevant external benchmarks have materially different scopes and must not be collapsed into one leaderboard:
+
+- **Autonomous Science Bench 0.1** evaluates complete model+agent+tools+harness configurations on six real laboratory workflow tasks across biology, chemistry, and materials. It scores experimental discovery and ranking of unmeasured designs, with replay, digital-twin, and future live-lab backends. Its initial leaderboard uses three trials per task; the benchmark authors explicitly caution that small configuration gaps are not yet meaningful. https://asb.open-ssi.org/
+- **FIRE-Bench** evaluates end-to-end rediscovery of established scientific findings: agents design experiments, implement and execute code, then derive empirically supported conclusions. The paper reports strongest-agent rediscovery below 50 F1 and high run variance. https://arxiv.org/abs/2602.02905
+- **DeltaScience v1.0** (technical report dated November 26, 2026) describes 65 private tasks across seven discipline groups, 11 model+harness configurations, and five isolated trials per task. It reports substantial reliability gaps, task-difficulty effects, and meaningful differences attributable to harness choices. https://arxiv.org/abs/2611.35868
+- **Autonomous Research Agents: A Survey of AI Scientists and the Verification Gap** (June 29, 2026) reports that code release is more common than reproducibility-grade seeds/traces and novelty verification. https://arxiv.org/abs/2608.05179
+
+### E16 protocol
+
+- Map ORSE capabilities to ASB, FIRE-Bench, DeltaScience, Terminal-Bench-Science, SciCode, and related suites where access and assumptions permit.
+- Compare complete model + agent + harness configurations, not model labels alone.
+- Preserve task IDs, backend types (replay/digital twin/live), trial counts, budgets, scoring rules, and human interventions.
+- Use ASB-like discovery and unmeasured-design ranking to evaluate safe active epistemology.
+- Use FIRE-Bench-style rediscovery for full-cycle computational science, with claim provenance and independent reproduction.
+- Use DeltaScience-style repeated isolated trials and task-specific acceptance to estimate reliability and task difficulty.
+- Add ORSE-specific challenge conditions for shared-source errors, latent confounding, partial identification, memory loss, causal interventions, and evaluator leakage.
+- Progress from replay to digital twin; live-lab evaluation requires domain-owner approval, safety review, and independent measurement.
+
+### Reporting requirements
+
+- Report task resolution, discovery quality, ranking of unmeasured candidates, repeated-run reliability, reproducibility, provenance completeness, abstention, false convergence, false independence, cost, elapsed time, and human intervention separately.
+- Report both pass@k and repeated independent pass probability; never let pass@k obscure reliability under multiple reruns.
+- Do not interpret small pilot leaderboard differences as significant without adequate trials and power.
+- Do not compare results across different task sets, backends, trial counts, or acceptance rules as though they were matched.
+- Prefer measured empirical outcomes and executable oracles over LLM-judge-only assessments where such evidence is available.
+- Require ORSE to show a measurable incremental advantage on its added dimensions; do not claim general superiority from reusing another benchmark's tasks.
+
+No physical or live-lab experiment is implied by this protocol section.
