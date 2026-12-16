@@ -534,7 +534,7 @@ pub trait ReceiptVerifier {
 
 /// One-shot output gate. It releases only bytes that match a committed ledger
 /// output and pass an externally supplied receipt verifier.
-#[Default]
+#[derive(Default)]
 pub struct OutputReleaseGate {
     released: BTreeSet<Identifier>,
 }
@@ -635,6 +635,14 @@ pub enum ContractError {
     ReceiptVerificationFailed,
     InvalidAssuranceClaim,
 }
+
+impl std::fmt::Display for ContractError {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(formatter, "{self:?}")
+    }
+}
+
+impl std::error::Error for ContractError {}
 
 #[cfg(test)]
 mod tests {
