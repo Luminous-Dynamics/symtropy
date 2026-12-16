@@ -11,4 +11,5 @@ serde_json = "1.0"
 sha2 = "0.10"
 symtropy-game-state = { path = "../symtropy-game-state" }
 symtropy-physics = { path = "../../core/symtropy-physics" }
+symtropy-math = { path = "../../core/symtropy-math" }
 nalgebra = "0.34"
