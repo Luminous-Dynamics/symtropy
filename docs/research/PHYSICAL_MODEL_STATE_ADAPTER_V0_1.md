@@ -32,11 +32,13 @@ Relevant public references:
 
 Only a completed, digest-bound model execution receipt can be considered as an input to a physical-to-behavior adapter. Even then, the receipt is not physical truth and does not prove that the model is complete or calibrated.
 
-The JSON Schema deliberately defines only `space_physical_model_run_receipt`. A documentation-only model profile, paper-reported number, synthetic test fixture or unexecuted run cannot validate as this record type. Synthetic fixtures should use a separate fixture schema and must never be promoted to empirical model-state inputs.
+The JSON Schema deliberately defines only `space_physical_model_run_receipt`. A documentation-only model profile, paper-reported number or unexecuted run cannot validate as this record type. A genuinely executed run on synthetic inputs may validate its execution shape, but the conditional schema rule requires `admission_class=test_only`; it cannot be admitted as an empirical physical-state input. Runs based on public catalogues or assimilated measurements may be marked `candidate_for_physical_comparison`, but that status is only a candidate for independent calibration and review—not a claim of physical truth or decision readiness.
 
 ## Required provenance
 
-Every accepted run receipt binds:
+Every receipt binds an explicit `admission_class`: `test_only` for synthetic input origins, or `candidate_for_physical_comparison` for public-catalogue/measurement-assimilated origins. There is no operational-use admission class.
+
+Every receipt binds:
 
 1. Model family, name, version, source commit, build digest and configuration digest.
 2. Run ID, completion state, start/end timestamps, toolchain, seed protocol and receipt digest.
@@ -60,7 +62,8 @@ The eventual Rust validator must reject:
 - probabilities represented as expected counts, or vice versa;
 - uncertainty sources silently omitted;
 - a physical-truth or operational-authorization claim;
-- stale data or unsupported extrapolation outside declared time, altitude, size or object-class scope.
+- stale data or unsupported extrapolation outside declared time, altitude, size or object-class scope;
+- synthetic input origins marked candidate for physical comparison.
 
 The validator cannot decide from schema alone whether a physical model is empirically good. That requires external calibration receipts and held-out observations.
 
