@@ -611,7 +611,7 @@ impl AssetBuildGraph {
                 })
             {
                 return Err(AssetBuildGraphError::new(format!(
-                    "build node {} requires explicit non-empty execution environment values including target",
+                    "build node {} requires an explicit execution environment including target",
                     node.node_id
                 )));
             }
@@ -797,7 +797,11 @@ mod tests {
             Some(source_digest(b"source mesh")),
             &[],
         );
-        let mut derived = build_node("seedworks.normalized.pump", None, &["seedworks.source.pump"]);
+        let mut derived = build_node(
+            "seedworks.normalized.pump",
+            None,
+            &["seedworks.source.pump"],
+        );
         derived.transform = "normalize-and-triangulate".to_owned();
 
         AssetBuildGraph {
@@ -880,7 +884,7 @@ mod tests {
         parameters.insert("meters_per_unit".to_owned(), "1".to_owned());
 
         let mut tools = BTreeMap::new();
-        tools.insert("blender".to_owned(), "5.2.5".to_owned());
+        tools.insert("blender".to_owned(), "5.2.6".to_owned());
         tools.insert("symtropy-assetc".to_owned(), "0.1.0".to_owned());
 
         AssetManifest {
