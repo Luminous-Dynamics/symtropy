@@ -120,7 +120,7 @@
     "module_path": "crates/bridges/symtropy-robotics-bridge-core/src/actuation_admission.rs",
     "standalone_harness": "crates/tools/protective-robotics-admission/Cargo.toml",
     "validation_workflow": ".github/workflows/protective-robotics-admission.yml",
-    "status": "exact_head_targeted_workflow_passed",
+    "status": "qualified_exact_source_revision",
     "behavior": "non_actuating_local_authority_and_context_admission_only",
     "lease_verification": "delegated_to_trusted_MissionLeaseVerifier_at_install_time_not_each_control_tick",
     "replay_state": "process_local_only; trusted runtime must advance boot/runtime epoch and reissue lease after gate restart",
@@ -154,24 +154,27 @@
     },
     "test_functions_authored": 26,
     "revocation_state": "bounded_process_local_tombstones; records revocations before/during installation; capacity exhaustion blocks all admission and installation without eviction",
-    "negative_control_rows": 45,
+    "negative_control_rows": 46,
     "last_verified_commit": "0fccd683a602b9cf5cb9a4f4e895fa7b2c316282",
     "last_verified_workflow_run": 49704877513,
     "validation": {
-      "rust_toolchain": "1.96.0",
-      "cargo_fmt": "passed",
-      "strict_clippy": "passed (-D warnings)",
-      "cargo_test": "26 passed; 0 failed",
-      "scope": "standalone no-dependency harness compiling the exact module imported by symtropy-robotics-bridge-core",
-      "does_not_qualify": [
-        "whole Symtropy workspace across all platforms",
-        "Bevy/production integration",
-        "cryptographic verifier adapter",
-        "durable/multi-process replay",
-        "hardware-in-the-loop",
-        "physical safety certification"
+      "toolchain": "Rust 1.96.0",
+      "rustfmt": "passed",
+      "clippy": "passed with -D warnings",
+      "unit_tests": "26 passed; 0 failed",
+      "harness": "standalone dependency-free Cargo harness imports this exact module source",
+      "limits": [
+        "not whole workspace cross-platform qualification",
+        "not cryptographic verifier implementation",
+        "not durable or multi-process replay",
+        "not Bevy/production adapter qualification",
+        "not hardware-in-the-loop",
+        "not physical safety certification"
       ]
-    }
+    },
+    "qualified_source_commit": "0fccd683a602b9cf5cb9a4f4e895fa7b2c316282",
+    "qualified_source_file_blob_sha": "365f4d75cc359687de5027e3992d2e2da361847d",
+    "qualified_workflow_run": 49704877513
   },
   "trusted_computing_base": [
     "MissionLeaseVerifier implementation and its canonical full-lease verification",
@@ -185,5 +188,7 @@
     "non_allow_never_returns_commands": true,
     "no_clipping_or_transformation": true,
     "no_network_or_IO_in_admit_path": true
-  }
+  },
+  "benchmark_protocol_v0_3": "docs/research/PROTECTIVE_ROBOTICS_BENCHMARK_PROTOCOL_V0_3.md",
+  "human_supervision_issue": 8067
 }
