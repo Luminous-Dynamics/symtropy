@@ -79,11 +79,12 @@ Core types:
 - RenderProfile: versioned scene intent and quality budget;
 - BackendIdentity: renderer, graphics API, device and driver identity;
 - BackendCapabilities: capabilities reported by an adapter/device;
-- RenderPlan: explicit result and reasons;
+- RenderPlan: explicit result, profile kind, both target platforms, backend identity and reasons;
 - RenderFeature: supported capability vocabulary;
-- RenderPlanStatus: Ready, Degraded, Blocked.
+- RenderPlanStatus: Ready, Degraded, Blocked;
+- PerformanceMode: realtime or offline, with p95/p99 deadlines only for realtime profiles.
 
-The initial implementation provides profile constructors for portable, mobile, desktop-balanced, desktop-high-refresh, cinematic and scientific-inspection targets.
+The initial implementation provides profile constructors for portable, mobile, desktop-balanced, desktop-high-refresh, cinematic and scientific-inspection targets. The machine-readable contracts are published in [render-profile-v1.schema.json](../schemas/render-profile-v1.schema.json), [render-backend-capabilities-v1.schema.json](../schemas/render-backend-capabilities-v1.schema.json) and [render-plan-v1.schema.json](../schemas/render-plan-v1.schema.json).
 
 ## 6. Adapter boundaries
 
