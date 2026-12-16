@@ -66,16 +66,16 @@ No SOTA, real-world transfer, universal sufficiency or algorithmic-idealism clai
 
 ## Exact-head validation and v0.1 results (2026-12-16)
 
-Dedicated Rust 1.96.0 workflow [49720243448](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49720243448) passed at PR head `480ca537a98209ac943e72416a7f488f9f265d31`:
+Dedicated Rust 1.96.0 workflow [49720720776](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49720720776) passed at PR head `6bed9b738f4727fb84fbfdda8e2e3187a29756a7`:
 
 - Formatting: passed.
 - Unit tests: **16 passed, 0 failed**.
 - Release benchmark execution: passed.
 - Results digest and receipt upload: passed.
-- Artifact: `orse-e23-receipt-2519f6570731dfd167d22cef40d364fb526a6d62`.
+- Artifact: `orse-e23-receipt-6bed9b738f4727fb84fbfdda8e2e3187a29756a7`.
 - Artifact SHA256: `d51f3d8ea720a8a0c1f42ba76896b50f3ba97a2cd23d85fa1bbb5833a376250f`.
 - Results CSV SHA256: `d7efefeb28aa22bd69e469baf5b8c2d1d949086e86b6d7d211cd534be2b09899`.
-- Workflow checkout merge commit: `2519f6570731dfd167d22cef40d364fb526a6d62`, containing the stated PR head plus base.
+- Workflow checkout merge commit: `6bed9b738f4727fb84fbfdda8e2e3187a29756a7`, containing the stated PR head plus base.
 
 ### 64-byte budget reference results
 
