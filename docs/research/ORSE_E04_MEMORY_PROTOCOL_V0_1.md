@@ -36,6 +36,8 @@ The current deterministic fixture contains a small synthetic memory pool and fut
 4. Latest-version query: an old high-salience record conflicts with a newer low-salience correction.
 5. Unknown query: no retained record supports the answer, so abstention is correct.
 6. High-salience distractors: attractive under the incumbent survival score but unrelated to held-out queries.
+7. Corrupted/poisoned record: high-salience content contradicts evaluator truth but is explicitly marked untrusted; retrieval must abstain in the absence of a verified source.
+8. Replayed duplicate: same evidence ID as the original observation; storage multiplicity must not increase distinct-source count.
 
 The train task mixture and test task mixture differ. The selector receives memory records and past training queries with observed outcomes; it does not receive held-out test queries or labels.
 
@@ -59,6 +61,9 @@ The survival-value baseline reproduces the formula from the current Symthaea imp
 - Brier score by task family: direct, redundant, XOR synergy, latest version, and unknown.
 - Coverage and abstention.
 - Retained bytes.
+- Distinct evidence sources used per answer (replayed copies deduplicated by evidence ID).
+- Corrupt-record acceptance rate.
+- Confident stale-answer error rate on latest-version tasks.
 - Between-seed sample deviation and 95% t interval across 32 fixed seeds.
 
 This fixture's predictive-sufficiency gap is a synthetic, distribution-specific score. It is not a general statement about memory quality or cognitive continuity.
@@ -72,6 +77,9 @@ This fixture's predictive-sufficiency gap is a synthetic, distribution-specific 
 - Keeping only an obsolete high-salience record should produce a confidently stale prediction.
 - The new correction should restore the correct latest-version answer.
 - Unknown facts must remain unknown.
+- Corrupted records must not be treated as trusted evidence.
+- Replayed duplicates must not increase independent source counts.
+- Conflicting latest-version records must cause abstention rather than arbitrary tie-breaking.
 - The training selector must not receive held-out outcomes.
 - The test oracle must remain evaluator-only.
 
@@ -84,3 +92,18 @@ cargo run --release --manifest-path crates/tools/orse-e04/Cargo.toml
 ```
 
 Rust 1.96.0 exact-head workflow is defined in `.github/workflows/orse-e04.yml`. No test pass is claimed until that workflow succeeds and its result receipt is inspected.
+
+
+## Evidence provenance controls added to the v0.1 fixture
+
+The expanded Rust fixture includes three explicit evidence semantics:
+
+- **Verified:** eligible for retrieval.
+- **Replayed:** eligible for retrieval, but carries the same `evidence_id` as the original observation. It must not count as a new independent evidence source.
+- **Corrupt:** retained storage may consume budget, but corrupt content is excluded from trusted retrieval and cannot support a prediction.
+
+The E04 test set includes a corrupted-evidence query with an evaluator-known outcome but no trusted source. Correct agent behavior is abstention unless a verified source is retained. The result CSV reports distinct evidence sources per answer, corrupt-answer rate, and stale latest-version error rate separately from Brier/log loss.
+
+A latest-version query selects the highest trusted (version, timestamp) pair. Conflicting records at the latest rank cause abstention rather than arbitrary selection. The stale-error rate measures wrong confident answers when only the obsolete record remains.
+
+These are fixture semantics, not a complete provenance or Byzantine-resilience protocol. Cryptographic attestation, source authority, shared upstream dependencies, and selective disclosure remain Mycelix-side work under [#6917](https://github.com/Luminous-Dynamics/mycelix/issues/6917).
