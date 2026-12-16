@@ -1,0 +1,64 @@
+# CDT Kähler–Dirac incidence oracle v0.1
+
+A small, dependency-free Rust reference for the **combinatorial** Kähler–Dirac operator on closed oriented triangulated surfaces. It is a companion research lane to Symtropy PR [#8094](https://github.com/Luminous-Dynamics/symtropy/pull/8094), which defines exact finite-volume 2D CDT gauge marginals and relational graph-scalar controls.
+
+## Why this lane exists
+
+The exact gauge oracle in #8094 establishes an important limitation: the pure 2D gauge marginal is a function of the primal coordination histogram, whereas graph-scalar determinants can distinguish dual adjacency. A fermionic operator is the next physically relevant matter control, but it must be derived from a valid simplicial complex rather than guessed from a graph Laplacian.
+
+Kähler–Dirac fermions are established prior art on random triangulations. Catterall, Laiho and Unmuth-Yockey studied them on Euclidean dynamical triangulations in 2018, including the quenched approximation and fourfold continuum degeneracy in four dimensions. Berenstein and Catterall (2026) formulate Kähler–Dirac operators on arbitrary triangulations using signed simplex-incidence matrices, with the square giving the discrete Hodge Laplacian and the chirality index tied to the Euler characteristic. This crate does **not** claim to invent that construction.
+
+## Implemented contract
+
+For an oriented simplicial complex, let D be the direct-sum cochain differential assembled from the transposed boundary-incidence matrices. This reference uses the unit combinatorial cochain inner product and defines
+
+    K = D - D^T
+    H = D^T D + D D^T = K^T K = -K^2
+    Gamma|C^p = (-1)^p
+
+The code constructs a periodic 4x4 triangulated 2-torus and the boundary of an oriented tetrahedron (S^2). It checks:
+
+- exact boundary-of-boundary: ∂1 ∂2 = 0;
+- closed oriented 2-manifold edge incidence and connected circular vertex links;
+- skew-adjointness of K;
+- K^T K = -K^2 = H;
+- anticommutation {Gamma,K}=0;
+- exact rational ranks and Betti numbers;
+- harmonic zero-mode count sum_p b_p and chiral index b0 - b1 + b2 = χ;
+- invariance under global orientation reversal and vertex relabelling;
+- topological invariance under a legal 2-2 Pachner flip, alongside a change in nonzero spectral moments.
+
+The exact rank routine uses rational arithmetic over i128; matrix construction and spectral moments use checked integer arithmetic and fail closed on overflow.
+
+## Executed reference fixture values
+
+For the 4x4 periodic torus:
+
+- f-vector (V,E,F) = (16,48,32);
+- Betti numbers (b0,b1,b2) = (1,2,1);
+- Euler/Kähler–Dirac chiral index 0;
+- total harmonic zero modes 4;
+- Tr(H^2)=2112, Tr(H^3)=13440.
+
+After the legal flip across edge (0,4), the f-vector, Betti numbers and index remain unchanged, while Tr(H^2)=2120 and Tr(H^3)=13608. This is an exact finite combinatorial spectral response to the changed triangulation. The coordination histogram also changes in this one-flip fixture, so this test does **not** isolate adjacency at fixed coordination histogram; that stricter test remains an explicit next benchmark.
+
+For the tetrahedral sphere:
+
+- f-vector (4,6,4);
+- Betti numbers (1,0,1);
+- Euler/Kähler–Dirac chiral index 2;
+- total harmonic zero modes 2.
+
+## Boundaries and non-claims
+
+This is the unweighted combinatorial operator, not the metric-weighted DEC Hodge–Dirac operator. It does not yet implement a dual-cell Hodge star, edge-parallel transport, background/dynamical gauge fields, SU(3), a fermion determinant, rooting/taste reduction, dynamical fermion backreaction, or a continuum extrapolation. It is not a QCD Dirac operator validated against a physical index theorem on CDT ensembles.
+
+In four dimensions, Kähler–Dirac fermions have a continuum flavour/taste multiplicity that must be handled explicitly; this reference does not convert its zero-mode count into a physical one-flavour QCD index. Background-gauge coupling in the literature is also not automatically a dynamical gauge action or a nonperturbative QCD simulation.
+
+## Run
+
+    cargo +1.96.0 fmt --manifest-path research/cdt-kahler-dirac-oracle-v0.1/Cargo.toml -- --check
+    cargo +1.96.0 test --locked --manifest-path research/cdt-kahler-dirac-oracle-v0.1/Cargo.toml
+    cargo +1.96.0 clippy --locked --manifest-path research/cdt-kahler-dirac-oracle-v0.1/Cargo.toml --all-targets -- -D warnings
+
+The package is an isolated Cargo workspace and has no third-party dependencies.
