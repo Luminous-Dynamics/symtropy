@@ -37,3 +37,6 @@ PR-01-012,Same command sequence concurrent submission,DENY,At most one concurren
 PR-03-004,Monotonic clock rollback,UNKNOWN_RECONCILE,Time rollback cannot renew a lease
 PR-04-005,Verified local revocation event,REVOKED,Local fence immediately denies cached lease
 PR-06-003,Gate state lock unavailable or poisoned,UNKNOWN_RECONCILE,Internal state failure never allows
+PR-01-013,Verifier returns local validity window longer than signed lease lifetime,INSTALL_REJECTED,Verifier cannot extend portable signed validity
+PR-01-014,Verifier returns offline deadline longer than signed offline duration,INSTALL_REJECTED,Verifier cannot enlarge disconnected authority
+PR-01-015,Verifier returns deadline earlier than verified-at or inverted local time bounds,INSTALL_REJECTED,Malformed monotonic normalization cannot install
