@@ -20,6 +20,17 @@ pub enum SubtickInputPolicy {
     ApplyAllEventsAtTickBoundary,
 }
 
+/// Declared traversal step-up capability. The controller must implement the
+/// selected rule or reject the profile; it must never silently approximate it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum StepPolicy {
+    /// No automatic step-up is permitted.
+    Disabled,
+    /// Permit only steps within the profile's explicit height and width bounds.
+    BoundedAutoStep,
+}
+
 /// A complete identity for one controller/ruleset/body/timebase combination.
 ///
 /// Profile digests identify declared configuration. They do not prove that a
@@ -30,7 +41,10 @@ pub struct TraversalProfile {
     pub profile_id: String,
     pub controller_id: String,
     pub controller_version: u32,
+    pub collider_shape_id: String,
     pub tick_rate: RationalTickRate,
+    /// World-space gravity used by this profile, in metres per second squared.
+    pub gravity_mps2: [f64; 3],
     pub subtick_input_policy: SubtickInputPolicy,
     pub forward_axis_code: u16,
     pub strafe_axis_code: u16,
@@ -47,6 +61,9 @@ pub struct TraversalProfile {
     /// Minimum acceptable upward component of a support normal.
     /// 1.0 is a flat floor only; 0.0 accepts vertical surfaces.
     pub max_slope_cosine: f64,
+    pub step_policy: StepPolicy,
+    pub max_step_height_m: f64,
+    pub max_step_width_m: f64,
     pub coyote_time_ticks: u16,
     pub jump_buffer_ticks: u16,
 }
@@ -64,6 +81,8 @@ impl TraversalProfile {
             .map_err(|_| TraversalProfileError::InvalidField("profile_id"))?;
         StableId::parse(self.controller_id.clone())
             .map_err(|_| TraversalProfileError::InvalidField("controller_id"))?;
+        StableId::parse(self.collider_shape_id.clone())
+            .map_err(|_| TraversalProfileError::InvalidField("collider_shape_id"))?;
 
         let canonical_rate = RationalTickRate::new(
             self.tick_rate.numerator_hz(),
@@ -72,6 +91,10 @@ impl TraversalProfile {
         .map_err(|_| TraversalProfileError::InvalidField("tick_rate"))?;
         if canonical_rate != self.tick_rate {
             return Err(TraversalProfileError::InvalidField("tick_rate"));
+        }
+
+        if self.gravity_mps2.iter().any(|value| !value.is_finite()) {
+            return Err(TraversalProfileError::NonFiniteField("gravity_mps2"));
         }
 
         for (name, value) in [
@@ -84,6 +107,8 @@ impl TraversalProfile {
             ("body_half_height_m", self.body_half_height_m),
             ("collision_margin_m", self.collision_margin_m),
             ("max_slope_cosine", self.max_slope_cosine),
+            ("max_step_height_m", self.max_step_height_m),
+            ("max_step_width_m", self.max_step_width_m),
         ] {
             if !value.is_finite() {
                 return Err(TraversalProfileError::NonFiniteField(name));
@@ -111,6 +136,22 @@ impl TraversalProfile {
         }
         if !(0.0..=1.0).contains(&self.max_slope_cosine) {
             return Err(TraversalProfileError::InvalidField("max_slope_cosine"));
+        }
+        if self.max_step_height_m < 0.0 || self.max_step_width_m < 0.0 {
+            return Err(TraversalProfileError::InvalidField("step_bounds"));
+        }
+        match self.step_policy {
+            StepPolicy::Disabled
+                if self.max_step_height_m != 0.0 || self.max_step_width_m != 0.0 =>
+            {
+                return Err(TraversalProfileError::InvalidField("step_bounds"));
+            }
+            StepPolicy::BoundedAutoStep
+                if self.max_step_height_m <= 0.0 || self.max_step_width_m <= 0.0 =>
+            {
+                return Err(TraversalProfileError::InvalidField("step_bounds"));
+            }
+            _ => {}
         }
         if self.forward_axis_code == self.strafe_axis_code {
             return Err(TraversalProfileError::AliasedMovementAxes);
@@ -183,7 +224,9 @@ mod tests {
             profile_id: "vector.humanoid.standard.v1".to_owned(),
             controller_id: "vector.acceleration-controller".to_owned(),
             controller_version: 1,
+            collider_shape_id: "capsule.y_up".to_owned(),
             tick_rate: RationalTickRate::new(120, 1).unwrap(),
+            gravity_mps2: [0.0, -9.81, 0.0],
             subtick_input_policy: SubtickInputPolicy::ApplyAllEventsAtTickBoundary,
             forward_axis_code: 1,
             strafe_axis_code: 2,
@@ -197,6 +240,9 @@ mod tests {
             body_half_height_m: 0.9,
             collision_margin_m: 0.02,
             max_slope_cosine: 0.7071067811865476,
+            step_policy: StepPolicy::Disabled,
+            max_step_height_m: 0.0,
+            max_step_width_m: 0.0,
             coyote_time_ticks: 6,
             jump_buffer_ticks: 8,
         }
