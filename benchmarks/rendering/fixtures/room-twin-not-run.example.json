@@ -51,5 +51,12 @@
   "notes": [
     "Synthetic schema example only. No renderer was executed and no performance result is asserted.",
     "All-zero digests are placeholders for schema demonstration and must never be accepted as measured evidence."
-  ]
+  ],
+  "render_mode": "native",
+  "frame_clock": {
+    "simulation_ticks": 0,
+    "native_rendered_frames": 0,
+    "displayed_frames": 0,
+    "generated_presentation_frames": 0
+  }
 }

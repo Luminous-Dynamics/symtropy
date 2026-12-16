@@ -1,0 +1,23 @@
+{
+  "schema": "symtropy.render-frame-provenance/1",
+  "frames": [
+    {
+      "frame_index": 0,
+      "role": "native_render",
+      "simulation_tick_id": "tick-0001"
+    },
+    {
+      "frame_index": 1,
+      "role": "generated_presentation_frame",
+      "source_simulation_tick_ids": [
+        "tick-0001",
+        "tick-0002"
+      ]
+    },
+    {
+      "frame_index": 2,
+      "role": "upscaled_native_render",
+      "simulation_tick_id": "tick-0002"
+    }
+  ]
+}

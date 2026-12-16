@@ -15,7 +15,9 @@
     "measurement_state",
     "qualification_state",
     "artifacts",
-    "validation"
+    "validation",
+    "render_mode",
+    "frame_clock"
   ],
   "properties": {
     "schema": {
@@ -87,6 +89,18 @@
         "type": "string",
         "maxLength": 2000
       }
+    },
+    "render_mode": {
+      "enum": [
+        "native",
+        "temporal_upscaling",
+        "neural_upscaling",
+        "frame_generation",
+        "geometry_virtualisation"
+      ]
+    },
+    "frame_clock": {
+      "$ref": "#/$defs/frame_clock"
     }
   },
   "allOf": [
@@ -215,6 +229,133 @@
           "measurement",
           "metrics"
         ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "frame_clock": {
+            "properties": {
+              "generated_presentation_frames": {
+                "minimum": 1
+              }
+            },
+            "required": [
+              "generated_presentation_frames"
+            ]
+          }
+        },
+        "required": [
+          "frame_clock"
+        ]
+      },
+      "then": {
+        "properties": {
+          "run_state": {
+            "const": "completed"
+          },
+          "render_mode": {
+            "const": "frame_generation"
+          },
+          "artifacts": {
+            "contains": {
+              "properties": {
+                "kind": {
+                  "const": "frame_provenance"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            }
+          }
+        },
+        "required": [
+          "run_state",
+          "render_mode",
+          "artifacts"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "run_state": {
+            "const": "completed"
+          },
+          "render_mode": {
+            "const": "frame_generation"
+          }
+        },
+        "required": [
+          "run_state",
+          "render_mode"
+        ]
+      },
+      "then": {
+        "properties": {
+          "frame_clock": {
+            "properties": {
+              "generated_presentation_frames": {
+                "minimum": 1
+              }
+            },
+            "required": [
+              "generated_presentation_frames"
+            ]
+          },
+          "artifacts": {
+            "contains": {
+              "properties": {
+                "kind": {
+                  "const": "frame_provenance"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            }
+          }
+        },
+        "required": [
+          "frame_clock",
+          "artifacts"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "run_state": {
+            "const": "completed"
+          },
+          "render_mode": {
+            "enum": [
+              "native",
+              "temporal_upscaling",
+              "neural_upscaling",
+              "geometry_virtualisation"
+            ]
+          }
+        },
+        "required": [
+          "run_state",
+          "render_mode"
+        ]
+      },
+      "then": {
+        "properties": {
+          "frame_clock": {
+            "properties": {
+              "generated_presentation_frames": {
+                "const": 0
+              }
+            },
+            "required": [
+              "generated_presentation_frames"
+            ]
+          }
+        }
       }
     }
   ],
@@ -738,7 +879,8 @@
             "cpu_trace",
             "memory_samples",
             "shader_log",
-            "other"
+            "other",
+            "frame_provenance"
           ]
         },
         "uri": {
@@ -862,6 +1004,37 @@
         },
         "attestation": {
           "$ref": "#/$defs/attestation"
+        }
+      }
+    },
+    "frame_clock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "simulation_ticks",
+        "native_rendered_frames",
+        "displayed_frames",
+        "generated_presentation_frames"
+      ],
+      "properties": {
+        "simulation_ticks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "native_rendered_frames": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "displayed_frames": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "generated_presentation_frames": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "input_to_photon_latency_ms": {
+          "$ref": "#/$defs/distribution"
         }
       }
     }

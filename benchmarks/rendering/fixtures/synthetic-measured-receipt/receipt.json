@@ -128,5 +128,12 @@
     "SYNTHETIC VALIDATOR FIXTURE ONLY. No Bevy renderer, GPU, or Symtropy scene was executed.",
     "The sample values are generated test data and must never be reported as benchmark results.",
     "This fixture tests artifact resolution, byte length, SHA-256 integrity, sample-count integrity, and nearest-rank percentile recomputation."
-  ]
+  ],
+  "render_mode": "native",
+  "frame_clock": {
+    "simulation_ticks": 100,
+    "native_rendered_frames": 100,
+    "displayed_frames": 100,
+    "generated_presentation_frames": 0
+  }
 }
