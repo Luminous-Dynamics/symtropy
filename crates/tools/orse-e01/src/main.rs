@@ -134,11 +134,7 @@ fn accuracy(observed: &[bool], truth: &[bool]) -> f64 {
 }
 
 fn agreement(left: &[bool], right: &[bool]) -> f64 {
-    left.iter()
-        .zip(right)
-        .filter(|(a, b)| a == b)
-        .count() as f64
-        / left.len() as f64
+    left.iter().zip(right).filter(|(a, b)| a == b).count() as f64 / left.len() as f64
 }
 
 fn binary_correlation(left: &[bool], right: &[bool]) -> Option<f64> {
@@ -171,8 +167,7 @@ fn oracle_effective_n_diagnostic(
     residual_corr_ac: Option<f64>,
     residual_corr_bc: Option<f64>,
 ) -> Option<f64> {
-    let (Some(ab), Some(ac), Some(bc)) =
-        (residual_corr_ab, residual_corr_ac, residual_corr_bc)
+    let (Some(ab), Some(ac), Some(bc)) = (residual_corr_ab, residual_corr_ac, residual_corr_bc)
     else {
         return None;
     };
@@ -266,11 +261,8 @@ fn run_seed(kind: ConditionKind, seed: u64, steps: usize) -> Metrics {
     // Equal-variance diagnostic: n_eff = n^2 / (1' R 1). This is an
     // evaluator-side approximation, not a deployed independence estimator.
     // It is undefined if any pairwise residual correlation is undefined.
-    let oracle_effective_n = oracle_effective_n_diagnostic(
-        residual_corr_ab,
-        residual_corr_ac,
-        residual_corr_bc,
-    );
+    let oracle_effective_n =
+        oracle_effective_n_diagnostic(residual_corr_ab, residual_corr_ac, residual_corr_bc);
 
     Metrics {
         accuracy_a,
@@ -313,9 +305,7 @@ fn format_optional(value: Option<f64>) -> String {
 }
 
 fn summarize(kind: ConditionKind, seeds: u64, steps: usize) -> Metrics {
-    let rows: Vec<Metrics> = (0..seeds)
-        .map(|seed| run_seed(kind, seed, steps))
-        .collect();
+    let rows: Vec<Metrics> = (0..seeds).map(|seed| run_seed(kind, seed, steps)).collect();
 
     Metrics {
         accuracy_a: mean(&rows, |row| row.accuracy_a),
@@ -368,7 +358,6 @@ fn main() {
 mod tests {
     use super::*;
 
-
     #[test]
     fn constant_residual_stream_has_undefined_correlation_not_zero_independence() {
         let constant = [false, false, false, false];
@@ -413,10 +402,7 @@ mod tests {
 
         assert_eq!(mean_optional(&rows, |row| row.residual_corr_ab), None);
         assert_eq!(mean_optional(&rows, |row| row.oracle_effective_n), None);
-        assert_eq!(
-            mean_optional(&rows, |row| row.residual_corr_ac),
-            Some(0.0)
-        );
+        assert_eq!(mean_optional(&rows, |row| row.residual_corr_ac), Some(0.0));
     }
 
     #[test]
@@ -428,7 +414,11 @@ mod tests {
 
     #[test]
     fn common_mode_errors_are_correlated() {
-        let result = summarize(ConditionKind::CommonModeDeclared, DEFAULT_SEEDS, DEFAULT_STEPS);
+        let result = summarize(
+            ConditionKind::CommonModeDeclared,
+            DEFAULT_SEEDS,
+            DEFAULT_STEPS,
+        );
         assert!(result.residual_corr_ab.unwrap() > 0.75, "{result:?}");
         assert!(result.agreement_ab > 0.94, "{result:?}");
         assert!(result.oracle_effective_n.unwrap() < 2.2, "{result:?}");
@@ -438,14 +428,21 @@ mod tests {
     fn independent_sources_have_low_residual_correlation() {
         let result = summarize(ConditionKind::Independent, DEFAULT_SEEDS, DEFAULT_STEPS);
         assert!(result.residual_corr_ab.unwrap().abs() < 0.08, "{result:?}");
-        assert!(result.agreement_ab > 0.75 && result.agreement_ab < 0.83, "{result:?}");
+        assert!(
+            result.agreement_ab > 0.75 && result.agreement_ab < 0.83,
+            "{result:?}"
+        );
         assert!(result.oracle_effective_n.unwrap() > 2.8, "{result:?}");
     }
 
     #[test]
     fn marginal_accuracy_does_not_identify_source_dependence() {
         let independent = summarize(ConditionKind::Independent, DEFAULT_SEEDS, DEFAULT_STEPS);
-        let common = summarize(ConditionKind::CommonModeDeclared, DEFAULT_SEEDS, DEFAULT_STEPS);
+        let common = summarize(
+            ConditionKind::CommonModeDeclared,
+            DEFAULT_SEEDS,
+            DEFAULT_STEPS,
+        );
         assert!(
             (independent.mean_accuracy - common.mean_accuracy).abs() < 0.01,
             "independent={independent:?}, common={common:?}"
@@ -459,8 +456,16 @@ mod tests {
             "unknown"
         );
 
-        let declared = summarize(ConditionKind::CommonModeDeclared, DEFAULT_SEEDS, DEFAULT_STEPS);
-        let hidden = summarize(ConditionKind::CommonModeHidden, DEFAULT_SEEDS, DEFAULT_STEPS);
+        let declared = summarize(
+            ConditionKind::CommonModeDeclared,
+            DEFAULT_SEEDS,
+            DEFAULT_STEPS,
+        );
+        let hidden = summarize(
+            ConditionKind::CommonModeHidden,
+            DEFAULT_SEEDS,
+            DEFAULT_STEPS,
+        );
         assert_eq!(declared, hidden);
     }
 }
