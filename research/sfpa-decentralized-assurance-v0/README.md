@@ -121,16 +121,17 @@ Do not put every movement input on a global ledger. Do not allow control-plane g
 
 ## Executable research artifacts
 
-Four standalone, dependency-free Rust research crates are now present:
+Five standalone, dependency-free Rust research crates are now present:
 
-- [FAS-003 committee model](committee-model/) — 4 validators, 1 modeled Byzantine fault, 3-vote quorum, admitted-intent binding, honest vote locking, Byzantine equivocation, transition re-execution, replay/stale-epoch checks, and bounded quorum-intersection fixtures (**13 tests authored**).
-- [FAS-005 visibility model](visibility-model/) — field-level public/team/recipient/conditional/secret rules, default-deny projection, deterministic field ordering, and independent recomputation that rejects extra, missing, or altered payload fields and mismatched disclosure headers (**9 tests authored**).
-- [FAS-DEC-01 control-domain model](control-domain-model/) — declared operator/key-custody/build dependencies, common cloud/provider outage, required relay/membership/evidence services, unknown shared-dependency grouping, and minimal cut-set enumeration for safety, quorum, epoch and evidence availability (**15 tests authored**).
-- [FAS-CONF-01 confidentiality exposure model](confidentiality-model/) — declared plaintext/share/proof/commitment/TEE knowledge boundaries, validator and control-domain compromise sets, 2-of-4 share-reconstruction analysis, and common build/operator cut sets (**21 tests authored**).
+- [FAS-003 committee model](committee-model/) — 4 validators, 1 modeled Byzantine fault, 3-vote quorum, admitted-intent binding, honest vote locking, Byzantine equivocation, transition re-execution, replay/stale-epoch checks and bounded quorum-intersection fixtures (**13 tests authored**).
+- [FAS-005 visibility model](visibility-model/) — field-level public/team/recipient/conditional/secret rules, default-deny projection, deterministic field ordering and independent projection verification (**9 tests authored**).
+- [FAS-DEC-01 control-domain model](control-domain-model/) — declared operator/key-custody/build dependencies, common cloud/provider outage, relay/membership/evidence services, unknown shared-dependency grouping and minimal cut-set enumeration (**15 tests authored**).
+- [FAS-CONF-01 confidentiality exposure model](confidentiality-model/) — declared plaintext/share/proof/commitment/TEE knowledge boundaries, validator and control-domain compromise sets, 2-of-4 share reconstruction, and common operator/build cuts (**21 unique tests authored**).
+- [FAS-002 certificate-envelope model](certificate-envelope-model/) — restricted deterministic-CBOR 17-field encoder/decoder, canonicality rejection, frozen byte vector, malformed-input and tick-range controls (**11 tests authored**).
 
-**Verification status:** all four crates contain authored source and tests, but none has been compiled or executed in this environment because `cargo`, `rustc`, and `rustfmt` are unavailable. Do not count the **58 unique authored tests** as passing evidence. All four crates are outside the production workspace, have standalone Cargo workspace boundaries, contain `#![forbid(unsafe_code)]`, and have no third-party dependencies.
+**Verification status:** the four earlier crates have passed the dedicated CI job's formatting, strict Clippy and offline unit tests: **58/58 passed**. The certificate-envelope model is newly authored and has **11 tests not yet run**; it has not yet been included in a successful CI run. Do not count those 11 as passing. All five crates are outside the production workspace, each has a standalone Cargo workspace, no third-party dependencies and `#![forbid(unsafe_code)]`.
 
-These models deliberately do not claim cryptographic signatures, real player authentication, cryptographic MPC/ZK/TEE security, Byzantine confidentiality, verified real-world operator independence, liveness, committee reconfiguration, cross-shard atomicity, live transport, or production BFT. See each crate README for its exact boundary and local commands.
+These models do not claim cryptographic signatures, real player authentication, cryptographic MPC/ZK/TEE security, verified real-world operator independence, liveness, committee reconfiguration, cross-shard atomicity, live transport or production BFT. The certificate model implements canonical bytes only, not SHA-256 or Ed25519. See each crate README for its boundaries.
 
 ## Non-goals
 
