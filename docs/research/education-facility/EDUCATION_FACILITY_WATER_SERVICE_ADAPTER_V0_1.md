@@ -150,6 +150,21 @@ A future measured corpus must not be split randomly by adjacent time rows. Hold 
 - **Bentley OpenFlows WaterSight** documents integration of SCADA/telemetry and GIS, real-time hydraulic models, energy assessment, emergency scenarios and leakage geolocation. It is an integrated-industry comparator, not a result we have independently reproduced. [Official product page](https://www.bentley.com/en/products/openflows-watersight/).
 - **WHO's 2026 Guidelines for Drinking-water Quality** emphasize health-based targets, proactive water safety planning and independent surveillance. A software quality score cannot substitute for this risk-management and surveillance structure. [WHO 2026 edition](https://www.who.int/publications/i/item/9789240121225).
 
+### Public school-WASH data versus engineering data
+
+The WHO/UNICEF Joint Monitoring Programme (JMP) is a useful external population/context benchmark. Its school-WASH database contains national datasets and harmonized estimates; the 2026 progress update reports the 2015–2025 series and separates basic, limited and no service for drinking water, sanitation and hygiene. These are valuable for defining comparable school service categories, contextual strata and system-level coverage—not for calibrating a school's tank inventory, pressure, outlet flow, outage duration or within-day service trajectory.
+
+Use these populations in distinct evidence lanes:
+
+- **JMP/national monitoring lane:** country and regional school-WASH coverage, service-ladder distributions, trend and inequality context; preserve source year, definition, coverage and estimation method.
+- **School facility survey lane:** school-level facility/source/availability/condition observations from EMIS, census or facility survey sources where accessible and rights-cleared; preserve survey design, sampling frame, missingness and observation date.
+- **Engineering telemetry lane:** site-specific tank-level, source/outlet flow, pressure, pump power, outage, sample and restoration observations with Mycelix metrology and provenance admission. This requires a properly reviewed and safeguarded instrumented pilot; it is not inferred from the JMP.
+- **Synthetic/model lane:** EPANET/WNTR and deterministic fixtures for challenge coverage, separated from measured observations and never pooled as real performance.
+
+JMP guidance describes EMIS and periodic school facility surveys as primary data sources, and publishes core/expanded data-collection guidance. This offers a principled acquisition path: first establish what school-facility observations already exist and their data rights; then supplement only the missing engineering variables through an appropriately authorized pilot. Do not build a parallel student-level surveillance dataset.
+
+Sources: [UNICEF DATA — WASH in schools](https://data.unicef.org/topic/water-and-sanitation/wash-in-schools/); [JMP school data explorer](https://washdata.org/data/info/school); [JMP school data collection and analysis resources](https://washdata.org/index.php/topics/wash-schools/resources-wash-schools-data-collection-and-analysis); [JMP 2026 progress update](https://data.unicef.org/resources/jmp-wash-in-schools-2026/).
+
 ### Matched benchmark arms
 
 A. Conventional manual demand/storage spreadsheet using the same declared profile and service floors.
