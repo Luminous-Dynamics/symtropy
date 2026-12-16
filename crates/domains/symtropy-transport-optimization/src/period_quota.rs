@@ -181,7 +181,6 @@ fn validate_period_quota(
         return Err(PeriodCapacityError::TimestampInFuture);
     }
     if evaluation_time_epoch_seconds.saturating_sub(observed) > policy.max_observation_age_seconds {
-
         return Err(PeriodCapacityError::ObservationTooOld);
     }
     if observed
