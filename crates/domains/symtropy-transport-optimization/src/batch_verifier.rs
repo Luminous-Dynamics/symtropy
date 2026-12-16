@@ -10,10 +10,10 @@
 //! search-domain definition and an independent optimization/reference solver.
 
 use super::{
-    AggregateMetrics, BatchAllocationLimits, BatchOptimalityScope, BatchObjective,
-    CandidatePoolCompleteness, Demand, DemandCandidateCompleteness, DemandRouteCandidates,
-    Edge, EdgeMetrics, EdgeOperation, ModelError, Mode, Network, QuantityUnit, Route,
-    RouteMetrics, SharedCapacityBatchReport, SharedEdgeCapacityUse,
+    AggregateMetrics, BatchAllocationLimits, BatchObjective, BatchOptimalityScope,
+    CandidatePoolCompleteness, Demand, DemandCandidateCompleteness, DemandRouteCandidates, Edge,
+    EdgeMetrics, EdgeOperation, Mode, ModelError, Network, QuantityUnit, Route, RouteMetrics,
+    SharedCapacityBatchReport, SharedEdgeCapacityUse,
 };
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
@@ -122,9 +122,9 @@ pub fn verify_shared_capacity_batch_report(
             ));
         }
         match &candidate_set.completeness {
-            CandidatePoolCompleteness::ExhaustiveWithinDeclaredSearch {
-                search_domain_id,
-            } if search_domain_id.trim().is_empty() => {
+            CandidatePoolCompleteness::ExhaustiveWithinDeclaredSearch { search_domain_id }
+                if search_domain_id.trim().is_empty() =>
+            {
                 return Err(BatchReportVerificationError::InvalidInput(
                     "an exhaustive candidate claim lacks a search-domain ID",
                 ));
@@ -134,15 +134,12 @@ pub fn verify_shared_capacity_batch_report(
 
         let mut route_signatures = BTreeSet::new();
         for route in &candidate_set.routes {
-            verify_route_independently(
-                &candidate_set.demand,
-                route,
-                &edges_by_id,
-            )
-            .map_err(|reason| BatchReportVerificationError::InvalidCandidateRoute {
-                demand_id: candidate_set.demand.id.clone(),
-                reason,
-            })?;
+            verify_route_independently(&candidate_set.demand, route, &edges_by_id).map_err(
+                |reason| BatchReportVerificationError::InvalidCandidateRoute {
+                    demand_id: candidate_set.demand.id.clone(),
+                    reason,
+                },
+            )?;
             if !route_signatures.insert(route.edge_ids.clone()) {
                 return Err(BatchReportVerificationError::InvalidInput(
                     "a demand repeats a candidate route signature",
@@ -209,10 +206,8 @@ pub fn verify_shared_capacity_batch_report(
         }
 
         // Recompute route totals and edge usage independently from the report.
-        let route_totals = calculate_route_totals(
-            &assignment.route,
-            candidate_set.demand.quantity,
-        )?;
+        let route_totals =
+            calculate_route_totals(&assignment.route, candidate_set.demand.quantity)?;
         add_totals(&mut total_metrics, &route_totals)?;
 
         for edge_id in &assignment.route.edge_ids {
@@ -236,8 +231,7 @@ pub fn verify_shared_capacity_batch_report(
                     "shared edge usage combines incompatible capacity units",
                 ));
             }
-            entry.quantity_used =
-                checked_add(entry.quantity_used, candidate_set.demand.quantity)?;
+            entry.quantity_used = checked_add(entry.quantity_used, candidate_set.demand.quantity)?;
             entry.demand_ids.push(candidate_set.demand.id.clone());
         }
     }
@@ -466,25 +460,30 @@ fn add_totals(
 ) -> Result<(), BatchReportVerificationError> {
     left.distance_metres = checked_add(left.distance_metres, right.distance_metres)?;
     left.elapsed_seconds = checked_add(left.elapsed_seconds, right.elapsed_seconds)?;
-    left.operator_cost_minor_units =
-        checked_add(left.operator_cost_minor_units, right.operator_cost_minor_units)?;
-    left.user_cash_cost_minor_units =
-        checked_add(left.user_cash_cost_minor_units, right.user_cash_cost_minor_units)?;
-    left.external_cost_minor_units =
-        checked_add(left.external_cost_minor_units, right.external_cost_minor_units)?;
+    left.operator_cost_minor_units = checked_add(
+        left.operator_cost_minor_units,
+        right.operator_cost_minor_units,
+    )?;
+    left.user_cash_cost_minor_units = checked_add(
+        left.user_cash_cost_minor_units,
+        right.user_cash_cost_minor_units,
+    )?;
+    left.external_cost_minor_units = checked_add(
+        left.external_cost_minor_units,
+        right.external_cost_minor_units,
+    )?;
     left.energy_wh = checked_add(left.energy_wh, right.energy_wh)?;
     left.ghg_grams_co2e = checked_add(left.ghg_grams_co2e, right.ghg_grams_co2e)?;
     left.safety_risk_micro_units =
         checked_add(left.safety_risk_micro_units, right.safety_risk_micro_units)?;
-    left.disruption_risk_micro_units =
-        checked_add(left.disruption_risk_micro_units, right.disruption_risk_micro_units)?;
+    left.disruption_risk_micro_units = checked_add(
+        left.disruption_risk_micro_units,
+        right.disruption_risk_micro_units,
+    )?;
     Ok(())
 }
 
-fn checked_add(
-    left: u64,
-    right: u64,
-) -> Result<u64, BatchReportVerificationError> {
+fn checked_add(left: u64, right: u64) -> Result<u64, BatchReportVerificationError> {
     left.checked_add(right)
         .ok_or(BatchReportVerificationError::ArithmeticOverflow)
 }
@@ -504,7 +503,7 @@ fn objective_value(objective: BatchObjective, totals: &AggregateMetrics) -> u64 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{select_shared_capacity_batch, EdgeMetrics as NetworkEdgeMetrics};
+    use crate::{EdgeMetrics as NetworkEdgeMetrics, select_shared_capacity_batch};
 
     fn metrics(cost: u64) -> NetworkEdgeMetrics {
         NetworkEdgeMetrics {
@@ -695,11 +694,7 @@ mod tests {
     #[test]
     fn rejects_route_not_present_in_declared_candidate_pool() {
         let (network, _, limits, _) = plan();
-        let candidates = vec![candidate(
-            "d1",
-            1,
-            vec![route(&network, &["shared"])],
-        )];
+        let candidates = vec![candidate("d1", 1, vec![route(&network, &["shared"])])];
         let mut report = select_shared_capacity_batch(
             &network,
             &candidates,
