@@ -1,0 +1,38 @@
+# Protective Robotics Admission — Rust Reference Harness
+
+This standalone Cargo package compiles and tests the exact source module imported by
+`symtropy-robotics-bridge-core`. It has no external dependencies and is kept outside
+the main Symtropy workspace so tests do not pull in Bevy or the physics stack.
+
+## Run
+
+From the Symtropy repository root:
+
+```bash
+cargo fmt --manifest-path crates/tools/protective-robotics-admission/Cargo.toml -- --check
+cargo clippy --manifest-path crates/tools/protective-robotics-admission/Cargo.toml --all-targets -- -D warnings
+cargo test --manifest-path crates/tools/protective-robotics-admission/Cargo.toml
+```
+
+## Boundary
+
+- The module verifies mission scope, cached lease receipt/policy binding, identity,
+  key/boot epoch, revocation freshness, monotonic deadlines, context digests,
+  sensor freshness, localization uncertainty, interlock/watchdog states, command
+  dimensions, finite numeric values, actuator-profile bounds and replay sequence.
+- Cryptographic verification is delegated to `MissionLeaseVerifier` at lease
+  installation. The verifier adapter is part of the trusted computing base and
+  must verify the complete canonical lease; the module does not implement a
+  signature algorithm or PKI.
+- The per-command admission path makes no I/O/network calls and does not verify
+  signatures on every tick.
+- The sequence guard and monotonic high-water mark are process-local and
+  non-durable. They do not survive process loss or coordinate across processes.
+- The module returns an unchanged command copy only for `AllowBounded`; it does
+  not clip, plan, transmit or apply commands.
+- It is not a collision checker, runtime safety controller, CBF, Simplex
+  reversionary controller, emergency-stop implementation, safety PLC or
+  certification artifact.
+
+A platform-specific validated hardware safety system and a separately validated
+runtime assurance/safety-control design remain necessary.
