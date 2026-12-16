@@ -295,14 +295,14 @@ The first seven dependency-free crates passed formatting, strict Clippy and
 **108/108 tests** in [CI run #49761656005](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49761656005).
 The behavioural-evidence model has 15 authored tests; its previous exact-head
 run stopped at rustfmt and the reported diffs have since been applied. The
-primary Ed25519-Dalek crypto profile has 35 authored tests. The independent
+primary Ed25519-Dalek crypto profile has 37 authored tests. The independent
 `ring 0.17.14` verifier has 16 tests, including externally generated
 signatures and exact manifest/digest/COSE Sig_structure vectors. Neither crypto
 profile nor the behavioural model has a successful exact-head CI result yet.
 
-Both crypto implementations now consume the same language-neutral fixture for the envelope, manifest, transition digest, protected COSE headers, Sig_structure and four Ed25519 signatures. This guards against each verifier accidentally testing a different message.
+Both crypto implementations now consume the same language-neutral fixture for the envelope, manifest, transition digest, protected COSE headers, Sig_structure and four Ed25519 signatures. The primary COSE_Sign encoder sorts signers by validator ID and the decoder rejects reordered/noncanonical signer arrays by full-object re-encoding. This guards against each verifier accidentally testing a different message and removes signer-order malleability from the FAS container profile.
 
-Total authored suite: **175 tests** (108 verified; 67 pending exact-head CI).
+Total authored suite: **177 tests** (108 verified; 67 pending exact-head CI).
 The CI job generates separate lockfiles for both crypto profiles, checks their
 resolved versions, runs RustSec audits, and uploads the lockfiles for review.
 No generated lockfile is yet approved for production. Queued, skipped,
