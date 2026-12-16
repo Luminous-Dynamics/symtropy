@@ -1,0 +1,165 @@
+# ORSE E23 — Decision-sufficient predictive-state compilation v0.1
+
+**Status:** Protocol and frozen-generator design staged; reference implementation/validation pending.  
+**Tracking:** [Symtropy #8078](https://github.com/Luminous-Dynamics/symtropy/issues/8078).  
+**Production ownership:** Symthaea owns any live predictive-state compiler; Symtropy owns the evaluator, frozen worlds, independent oracle and receipts.  
+**Related:** ORSE E04 [PR #8061](https://github.com/Luminous-Dynamics/symtropy/pull/8061), Symthaea production adapter [PR #14450](https://github.com/Luminous-Dynamics/symthaea/pull/14450), Mycelix evidence lineage [#6917](https://github.com/Luminous-Dynamics/mycelix/issues/6917).
+
+## 1. Research question
+
+Can a compact state compiled from a long episode history preserve the conditional predictions and decision quantities needed for future tasks, while retaining traceable evidence pointers and limiting interference from subsequent updates?
+
+For history H_t, candidate action/test a, horizon h, and future observation/outcome Y, the target is:
+
+P(Y_{t+1:t+h} | H_t, do(a)).
+
+A representation Z_t=f(H_t) is task-sufficient only relative to a declared test family T, action set A, horizon set H, environment regimes R, and loss L. It need not reconstruct the full history. It must preserve the quantities needed for the declared forecast and decision tasks:
+
+- **Filtering sufficiency:** enough information to estimate the current task-relevant latent state.
+- **Action-conditioned predictive sufficiency:** enough information to forecast outcomes under candidate actions, including action sequences and delayed effects.
+- **Decision sufficiency:** enough information to compare expected utility, costs, risk, constraints and abstention.
+
+This is an engineering construct inspired by observer-relative prediction. It does not validate algorithmic idealism or make a metaphysical claim.
+
+## 2. Paradigm shift
+
+E04 treats memory as a bounded subset-selection problem: which individual episodes should survive? E23 asks a different question: what is the smallest state that preserves the future-observation distribution and the decisions that depend on it?
+
+The object being compressed is not the transcript itself. It is the predictive information carried by the transcript for a declared family of future experiments.
+
+This introduces an explicit separation:
+
+1. **History:** immutable event/episode log.
+2. **Compiled state:** derived predictive representation with schema/version.
+3. **Evidence pointers:** exact source IDs and dependencies supporting state fields.
+4. **Query/action contract:** which forecasts and decisions the state promises to preserve.
+5. **Independent evaluator:** computes held-out outcomes and task regret without exposing them to the compiler.
+
+No one scalar such as compression ratio, salience, embedding similarity, or state-quality score can substitute for external predictive validity.
+
+## 3. Frozen deterministic world families
+
+The v0.1 generator uses small latent-state environments for exact counterfactual evaluation. It must include the following families:
+
+1. **Independent factors:** distinct observations update separate latent components; updating one component must not alter unrelated forecasts.
+2. **XOR/complementarity:** two records jointly determine a test, while either alone is insufficient.
+3. **Action-conditioned transitions:** a candidate action changes the latent state before the future observation.
+4. **Delayed outcomes:** the useful information may not affect a short horizon but becomes decisive at horizons 2, 4 or 8.
+5. **Regime drift:** the transition/observation rule changes; stale compiled state must be invalidated or revised.
+6. **Contradictory versions:** a valid higher-authority correction supersedes an old record; same-version conflict must defer/abstain.
+7. **Hidden common cause:** apparently separate observations share an upstream dependency; evidence-count inflation must not masquerade as independent support.
+8. **Selective disclosure/missing evidence:** state may have a prediction only when the required evidence pointers remain available and authorized.
+9. **Update-interference controls:** an update to one factor must not corrupt forecasts for unrelated factors.
+10. **Multi-policy shift:** test-time actions and action compositions differ from the action traces available during compilation.
+
+The generator must expose exact latent state and future outcomes only to the evaluator. The compiler receives observable history and past training interactions, not held-out labels or evaluator-only state.
+
+## 4. Comparator conditions
+
+All policies must be evaluated on the same histories, query/action tasks, horizons, seeds and serialized-byte budgets where feasible.
+
+| Condition | Purpose |
+|---|---|
+| Full event history | Predictive reference; uncompressed storage upper bound |
+| No memory/current observation only | Lower-bound control |
+| Fixed sliding windows (2, 4, 8, 16) | Recency baseline |
+| E04 survival-value top-k | Existing salience/consolidation comparator |
+| Retrieval-only store | Search without compilation |
+| Latest-value semantic map | Atomic facts, versioned fields, provenance pointers |
+| Tabular PSR basis | Explicit predictions for a fixed set of tests/action sequences |
+| Predictive-state compiler | Candidate compact state; evaluated, not presumed superior |
+| Evidence-linked summary | Compact sufficient-statistic-like state with reversible pointers |
+| Quantized/bit-packed state | Serialization-efficiency baseline; quantization error measured |
+| Evaluator-only task-optimal state | Upper bound at the same byte budget; never compiler-accessible |
+
+The PSR basis and predictive-state compiler must be separately defined. The former retains a fixed set of action-conditioned test predictions. The latter may learn or derive a compact state that composes to forecast test sequences not explicitly stored, but it must demonstrate that behavior on held-out action compositions.
+
+## 5. Paired experimental protocol
+
+- Use at least 32 deterministic master seeds for v0.1.
+- Freeze generator, PRNG, split tags, task distributions, action sets, horizons and schema in the JSON manifest.
+- Build the history first; split past training interactions from held-out future tasks.
+- Compile from history + permitted training traces only.
+- Evaluate every policy against the same future worlds and tasks.
+- Repeat each state update in paired worlds: one world receives a new event; its control does not. Compare the change in predictions for the event's relevant task family and unrelated families.
+- Run drift at a known change point. Report recovery latency and stale prediction duration.
+- Run a longest-horizon gate: a short-horizon parity result cannot qualify a state that fails the deepest declared horizon.
+- Keep evaluator oracle output separate and unmistakably labelled.
+
+## 6. Metrics
+
+### Forecast quality
+- Brier and log loss.
+- Calibration/reliability bins and ECE/MCE where sample counts support them.
+- Predictive divergence from full-history reference on paired held-out tasks.
+- Sufficiency gap by task family, action, action composition, horizon and regime.
+
+### Decision quality
+- Expected utility / Bayes risk under declared losses.
+- Regret relative to full-history decision and evaluator-only oracle.
+- Constraint and safety subgroup violations reported as non-compensatory gates.
+- Correct abstention under absent/conflicting/unauthorized evidence.
+
+### Compression and runtime
+- Actual canonical serialized bytes, not record count or theoretical bit count.
+- Compression ratio against full-history serialized bytes.
+- Update latency/compute, query latency/compute, and write/read amplification.
+- Storage, pointer metadata and index overhead included in the byte budget.
+
+### State integrity
+- Evidence-pointer coverage: proportion of predictive claims/state components whose supporting evidence IDs remain traceable.
+- Duplicate/replay ID preservation.
+- Contradiction and temporal-validity preservation.
+- Reversibility or explicit information-loss record for every lossy update.
+
+### Dynamics
+- Update interference: prediction change in unrelated task families.
+- Drift recovery steps and cumulative stale-answer loss.
+- Worst-group performance and task-family failure counts.
+- Missing-lineage/abstention quality.
+
+## 7. Hard negative controls
+
+- XOR pair must remain useful jointly; independent singleton ablations are insufficient.
+- Redundant observations may be merged, but evidence identity/dependency must survive.
+- Replayed IDs do not become independent new sources.
+- Hidden common cause must not be counted as two independent confirmations.
+- Higher-authority correction must supersede stale content only under valid temporal/authority rules.
+- Conflicting current records must yield an explicit dispute or abstention.
+- Unrelated predictions must remain invariant under unrelated updates, within declared tolerance.
+- Test labels, future latent state and oracle state never enter the compiler.
+- Compression improvements do not offset a failed subgroup, safety or evidence-integrity gate.
+- No silent deletion: either preserve reversible source pointers or record what information was lost and which tasks become unsupported.
+
+## 8. External validity and industry comparisons
+
+E23 should be paired with, not substituted for, external evaluations:
+
+- **MemoryArena (ICML 2026):** interdependent multi-session Memory-Agent-Environment tasks; measures whether memory improves later actions, not just recall. Candidate tasks include navigation, preference-constrained planning, progressive search and sequential formal reasoning.
+- **MemoryBench (ICML 2026):** learning from accumulated user feedback across domains/languages.
+- **Memora/FAMA (ACL Findings 2026):** long-term remembering, reasoning and recommending with obsolete/invalidated memories.
+- **CL-Bench (NeurIPS 2026):** multi-domain continual learning and transfer.
+- **MemContract (NeurIPS 2026):** store/retrieve/revise/deprecate/erase/prove-origin contracts.
+- **LongMINT, MemCoRe, MGMem, PreCoMem, EvoMemBench and GroupMemBench:** candidate comparisons after individual task definitions, licenses and implementations are inspected.
+
+The 2026 agent-memory landscape already shows why this evaluation matters. MemoryArena reports that systems performing near saturation on long-context memory benchmarks can still struggle in interdependent multi-session agent tasks. Anthropic's November 2026 engineering report describes a hierarchy of transcripts, notes, wikis and injected context, with offline "dreaming" to maintain representations; on its internal 25-question corpus evaluation, the wiki plus search combination improved graded criteria from 53% (search alone) to 61%, while wiki-only reached 48%. These are industry-reported results on a different task/corpus, not matched SOTA baselines for E23.
+
+## 9. Roles across Luminous
+
+- **Symtropy:** frozen worlds, deterministic evaluator, action/horizon task generation, paired counterfactuals, serialized-byte/resource accounting, independent oracle and exact receipts.
+- **Symthaea:** production history ingestion, replay, EpisodicMemory, predictive-state compiler, any online state update and query API.
+- **Mycelix:** source authority, evidence-dependency DAG, lineage, revocation/deprecation, conflict adjudication and auditable provenance.
+- **Sol-Atlas:** only where spatial/task geometry materially defines the world or observation map; not the generic memory compiler.
+- **Symthaea statistics:** reuse established Brier/log-loss/ECE/MCE and reliability tooling instead of cloning production statistics.
+
+## 10. Acceptance
+
+- The compiler never receives held-out labels/oracle latent state.
+- Each claim is scoped to task family, action set, action composition, horizon, regime and budget.
+- The state is compared at equal actual serialized bytes and separately at equal compute/latency.
+- The longest horizon and worst groups are explicit gates.
+- Evidence pointers survive compilation and replay; their dependencies are not assumed independent.
+- Drift and unrelated-update interference are measured.
+- Oracle remains evaluator-only.
+- No production engine replacement and no SOTA claim without matched external benchmarks and reproducible receipts.
+- E04 subset-retention results and E23 state-compilation results remain separately reportable.
