@@ -526,7 +526,7 @@ fn evaluate_policy(
     let retained = match policy {
         "none" => Vec::new(),
         "full" => memories.to_vec(),
-        "survival_value" => retain_top_by(memories, MEMORY_BUDGET_BYTES, |item| {
+        "survival_value_top_k" => retain_top_by(memories, MEMORY_BUDGET_BYTES, |item| {
             item.survival_value(CURRENT_TIMESTAMP, 0.2)
         }),
         "recency" => retain_top_by(memories, MEMORY_BUDGET_BYTES, |item| {
@@ -549,7 +549,7 @@ fn run(seed: u64) -> Vec<(String, u32, Metrics)> {
     let policies = [
         "none",
         "full",
-        "survival_value",
+        "survival_value_top_k",
         "recency",
         "random",
         "predictive_greedy_train",
@@ -576,7 +576,7 @@ fn main() {
     let policies = [
         "none",
         "full",
-        "survival_value",
+        "survival_value_top_k",
         "recency",
         "random",
         "predictive_greedy_train",
