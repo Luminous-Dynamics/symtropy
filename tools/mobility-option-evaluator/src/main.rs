@@ -506,7 +506,8 @@ fn evaluate(root: &Value) -> Result<Value, Vec<String>> {
     for &i in &rankable {
         for &j in &rankable {
             if i != j && dominates(&evaluated[j].metrics, &evaluated[i].metrics, &defs) {
-                evaluated[i].dominated_by.push(evaluated[j].id.clone());
+                let dominated_by_id = evaluated[j].id.clone();
+                evaluated[i].dominated_by.push(dominated_by_id);
             }
         }
         evaluated[i].dominated_by.sort();
