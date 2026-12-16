@@ -5,8 +5,8 @@ Project Vector's headless traversal-domain foundation.
 This crate currently owns two things:
 
 - A validated, content-addressed TraversalProfile that binds controller
-  version, rational simulation rate, input policy, movement parameters and
-  collider dimensions.
+  version, rational simulation rate, input policy, movement parameters, collider dimensions, world gravity, slope limits and
+  an explicit step-up policy.
 - TraversalInputCursor, which verifies an InputTimeline and reduces its
   ordered transitions into immutable per-tick input frames.
 
