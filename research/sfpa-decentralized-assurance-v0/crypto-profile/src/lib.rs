@@ -265,6 +265,7 @@ pub enum CryptoError {
     CoseBodyProtectedHeadersMismatch,
     CoseSignerProtectedHeadersMismatch,
     CosePayloadMismatch,
+    NonCanonicalCoseSign,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -391,18 +392,32 @@ pub fn encode_cose_sign(
     }
 
     let digest = TransitionDigest::from_envelope(envelope)?;
+    encode_cose_sign_parts(digest.as_bytes(), votes)
+}
+
+fn encode_cose_sign_parts(
+    payload: &[u8; 32],
+    votes: &[SignedVote],
+) -> Result<Vec<u8>, CryptoError> {
+    if votes.len() > MAX_COSE_SIGNERS {
+        return Err(CryptoError::TooManyCoseSigners(votes.len()));
+    }
+
+    let mut ordered_votes = votes.to_vec();
+    ordered_votes.sort_by_key(|vote| vote.validator_id);
+
     let body_protected = body_protected_headers();
     let mut output = Vec::with_capacity(
-        64 + body_protected.len() + votes.len().saturating_mul(96),
+        64 + body_protected.len() + ordered_votes.len().saturating_mul(96),
     );
 
     write_head(&mut output, 4, 4);
     write_bstr(&mut output, &body_protected);
     write_head(&mut output, 5, 0);
-    write_bstr(&mut output, digest.as_bytes());
-    write_head(&mut output, 4, votes.len() as u64);
+    write_bstr(&mut output, payload);
+    write_head(&mut output, 4, ordered_votes.len() as u64);
 
-    for vote in votes {
+    for vote in &ordered_votes {
         let signer_protected =
             signer_protected_headers(vote.validator_id, vote.key_version);
         write_head(&mut output, 4, 3);
@@ -462,6 +477,11 @@ pub fn decode_cose_sign(input: &[u8]) -> Result<CoseSignV1, CryptoError> {
 
     if decoder.remaining() != 0 {
         return Err(CryptoError::MalformedCoseSign);
+    }
+
+    let canonical = encode_cose_sign_parts(&payload, &votes)?;
+    if canonical != input {
+        return Err(CryptoError::NonCanonicalCoseSign);
     }
 
     Ok(CoseSignV1 { payload, votes })
@@ -1135,6 +1155,57 @@ mod tests {
             verify_cose_sign(&envelope, &manifest, &encoded, 1).expect("3-of-4 COSE quorum");
         assert_eq!(verified.quorum, 3);
         assert_eq!(verified.signer_ids, vec![ValidatorId(1), ValidatorId(2), ValidatorId(3)]);
+    }
+
+    #[test]
+    fn cose_sign_encoder_sorts_signers_by_validator_identity() {
+        let (keys, manifest, envelope) = fixture();
+        let votes = vec![
+            vote(&keys, &manifest, &envelope, 2),
+            vote(&keys, &manifest, &envelope, 0),
+            vote(&keys, &manifest, &envelope, 1),
+        ];
+        let canonical = encode_cose_sign(&envelope, &votes).expect("canonical COSE");
+        let decoded = decode_cose_sign(&canonical).expect("canonical order");
+        assert_eq!(
+            decoded.votes.iter().map(|vote| vote.validator_id).collect::<Vec<_>>(),
+            vec![ValidatorId(1), ValidatorId(2), ValidatorId(3)]
+        );
+    }
+
+    #[test]
+    fn cose_sign_decoder_rejects_noncanonical_signer_order() {
+        let (keys, manifest, envelope) = fixture();
+        let votes = (0..3)
+            .map(|index| vote(&keys, &manifest, &envelope, index))
+            .collect::<Vec<_>>();
+        let canonical = encode_cose_sign(&envelope, &votes).expect("canonical COSE");
+
+        // Parse the canonical object, reverse the signer array, and build the
+        // same semantic certificate using the raw profile encoder order.
+        let parsed = decode_cose_sign(&canonical).expect("canonical source");
+        let mut reversed = parsed.votes;
+        reversed.reverse();
+
+        let mut raw = Vec::new();
+        let body = body_protected_headers();
+        write_head(&mut raw, 4, 4);
+        write_bstr(&mut raw, &body);
+        write_head(&mut raw, 5, 0);
+        write_bstr(&mut raw, &parsed.payload);
+        write_head(&mut raw, 4, reversed.len() as u64);
+        for vote in &reversed {
+            let protected = signer_protected_headers(vote.validator_id, vote.key_version);
+            write_head(&mut raw, 4, 3);
+            write_bstr(&mut raw, &protected);
+            write_head(&mut raw, 5, 0);
+            write_bstr(&mut raw, &vote.signature);
+        }
+
+        assert_eq!(
+            decode_cose_sign(&raw),
+            Err(CryptoError::NonCanonicalCoseSign)
+        );
     }
 
     #[test]
