@@ -569,7 +569,7 @@ mod tests {
         let digest = TransitionDigest([0x11; 32]);
         let structure =
             build_signature_structure(digest, ValidatorId(7), KeyVersion(2));
-        assert_eq!(hex(&structure), "VECTOR_TO_FILL");
+        assert_eq!(hex(&structure), "85695369676e61747572655833a103782f6170706c69636174696f6e2f766e642e6c756d696e6f75732e6661732d7472616e736974696f6e2d76312b63626f724da20127044800000007000000024058201111111111111111111111111111111111111111111111111111111111111111");
     }
 
     #[test]
@@ -792,6 +792,116 @@ mod tests {
             ),
             Err(ManifestError::DuplicatePublicKey)
         );
+    }
+
+    #[test]
+    fn manifest_rejects_a_weak_low_order_public_key() {
+        let keys = signing_keys();
+        let mut values = entries(&keys);
+        let mut weak_identity = [0u8; 32];
+        weak_identity[0] = 1;
+        values[0].public_key = weak_identity;
+
+        assert_eq!(
+            ValidatorManifest::new(
+                NETWORK,
+                7,
+                11,
+                1,
+                PREVIOUS_MANIFEST,
+                TRUST_ANCHOR,
+                values
+            ),
+            Err(ManifestError::WeakPublicKey(ValidatorId(1)))
+        );
+    }
+
+    #[test]
+    fn manifest_rejects_an_invalid_non_canonical_public_key() {
+        let keys = signing_keys();
+        let mut values = entries(&keys);
+        values[0].public_key = [0xff; 32];
+
+        assert_eq!(
+            ValidatorManifest::new(
+                NETWORK,
+                7,
+                11,
+                1,
+                PREVIOUS_MANIFEST,
+                TRUST_ANCHOR,
+                values
+            ),
+            Err(ManifestError::InvalidPublicKey(ValidatorId(1)))
+        );
+    }
+
+    #[test]
+    fn envelope_must_commit_to_the_exact_validator_manifest() {
+        let (keys, manifest, mut envelope) = fixture();
+        let signed = vote(&keys, &manifest, &envelope, 0);
+        envelope.validator_set_digest[0] ^= 1;
+
+        assert_eq!(
+            verify_vote(&envelope, &manifest, &signed),
+            Err(CryptoError::ValidatorSetDigestMismatch)
+        );
+    }
+
+    #[test]
+    fn committee_below_three_f_plus_one_is_rejected() {
+        let keys = signing_keys();
+        let manifest = ValidatorManifest::new(
+            NETWORK,
+            7,
+            11,
+            1,
+            PREVIOUS_MANIFEST,
+            TRUST_ANCHOR,
+            entries(&keys[..2]),
+        )
+        .expect("two-member manifest");
+        let (_, _, mut envelope) = fixture();
+        envelope.validator_set_digest = manifest.digest();
+
+        assert_eq!(
+            verify_quorum(&envelope, &manifest, &[], 1),
+            Err(CryptoError::CommitteeTooSmall {
+                validators: 2,
+                required: 4
+            })
+        );
+    }
+
+    #[test]
+    fn transition_digest_changes_when_a_bound_envelope_field_changes() {
+        let (_, _, envelope) = fixture();
+        let first = TransitionDigest::from_envelope(&envelope).expect("canonical envelope");
+        let mut changed = envelope;
+        changed.ruleset_digest[0] ^= 1;
+        let second = TransitionDigest::from_envelope(&changed).expect("canonical envelope");
+        assert_ne!(first, second);
+    }
+
+    #[test]
+    fn signer_identity_and_key_version_change_the_cose_signature_input() {
+        let first = build_signature_structure(
+            TransitionDigest([0x11; 32]),
+            ValidatorId(1),
+            KeyVersion(1),
+        );
+        let other_validator = build_signature_structure(
+            TransitionDigest([0x11; 32]),
+            ValidatorId(2),
+            KeyVersion(1),
+        );
+        let other_version = build_signature_structure(
+            TransitionDigest([0x11; 32]),
+            ValidatorId(1),
+            KeyVersion(2),
+        );
+        assert_ne!(first, other_validator);
+        assert_ne!(first, other_version);
     }
 
     #[test]
