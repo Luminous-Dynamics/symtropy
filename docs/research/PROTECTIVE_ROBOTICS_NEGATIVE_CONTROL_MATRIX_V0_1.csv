@@ -30,3 +30,10 @@ PR-05-005,Duplicate haptic observation sequence,DENY,Observation replay rejected
 PR-05-006,Unknown sensor dependency lineage,UNKNOWN_RECONCILE,Unknown is not independent
 PR-02-007,Negative infinity surprise value,DENY,Malformed safety input cannot map to permissive tier
 PR-02-008,Missing joint surprise sample,UNKNOWN_RECONCILE,Stale retained tier is not current evidence
+PR-01-009,Unsupported lease verifier profile,UNKNOWN_RECONCILE,Unsupported authority profile never allows
+PR-01-010,Verification receipt policy digest mismatch,UNKNOWN_RECONCILE,Receipt must bind exact verified policy
+PR-01-011,Duplicate lease identifier reinstallation,DENY,Reinstall cannot reset sequence state
+PR-01-012,Same command sequence concurrent submission,DENY,At most one concurrent admission
+PR-03-004,Monotonic clock rollback,UNKNOWN_RECONCILE,Time rollback cannot renew a lease
+PR-04-005,Verified local revocation event,REVOKED,Local fence immediately denies cached lease
+PR-06-003,Gate state lock unavailable or poisoned,UNKNOWN_RECONCILE,Internal state failure never allows
