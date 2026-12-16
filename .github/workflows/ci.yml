@@ -112,6 +112,7 @@ jobs:
           research/sfpa-decentralized-assurance-v0/transition-model
           research/sfpa-decentralized-assurance-v0/certificate-envelope-model
           research/sfpa-decentralized-assurance-v0/query-leakage-model
+          research/sfpa-decentralized-assurance-v0/behaviour-evidence-model
         )
 
         format_failed=0
