@@ -30,7 +30,7 @@ The first target ladder was not sufficiently ambitious: 1,200–1,500 battery cy
 The revised research hypotheses are:
 - **Battery:** 1,500 full-equivalent cycles to at least 80% rated capacity; 1,800 stretch.
 - **Drops:** 360 standardized drops without defect; 450 stretch.
-- **Repairability:** EU Class A, index at least 4.00, with 4.50 stretch; separately report iFixit-style teardown observations only if an independent evaluator uses an explicitly versioned rubric.
+- **Repairability:** EU Class A with the maximum 5.00/5 EPREL index; separately report iFixit-style teardown observations only if an independent evaluator uses an explicitly versioned rubric. The 5.00/5 index is not evidence of every repair succeeding securely.
 - **Ingress:** IP68 only under the exact declared test conditions, and separately requalify each serviced unit under the defined procedure.
 - **Software/security:** ten-year device support strategy only when the complete critical component/firmware graph is support-evidenced. Four Android version upgrades plus six years of security updates for OnePlus Nord 6, seven-year OS/security commitments from Google and Samsung, and eight-year Fairphone commitments are useful product baselines but are not component-complete firmware guarantees.
 - **Restorability:** improve the fraction of initiated repairs that return a unit to securely verified service, not simply the count of replaceable modules.
