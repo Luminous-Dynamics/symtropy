@@ -1,0 +1,22 @@
+{
+  "schema": "symtropy.render-profile/1",
+  "profile_id": "portable-720p60",
+  "kind": "portable",
+  "target": "web",
+  "quality": {
+    "resolution_px": [
+      1280,
+      720
+    ],
+    "target_fps": 60,
+    "performance_mode": "realtime",
+    "p95_frame_budget_ms": 16.67,
+    "p99_frame_budget_ms": 20.83,
+    "reserve_gpu_memory_fraction": 0.2
+  },
+  "required_features": [
+    "raster_pbr"
+  ],
+  "optional_features": [],
+  "allow_degraded": true
+}
