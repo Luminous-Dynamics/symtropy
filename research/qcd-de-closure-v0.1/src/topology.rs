@@ -361,11 +361,15 @@ impl U1LinkField2D {
 /// For F equal-weight faces, the uniform-flux sector Q has the quadratic
 /// action S(Q) = 2 pi^2 beta Q^2 / F. The finite-sector partition function is
 ///
-///     Z(theta) = sum_{Q=-Qmax}^{Qmax} exp[-S(Q)] exp[i theta Q].
+/// ```text
+/// Z(theta) = sum_{Q=-Qmax}^{Qmax} exp[-S(Q)] exp[i theta Q].
+/// ```
 ///
 /// Its dimensionless topological susceptibility per face is
 ///
-///     chi_t = <Q^2> / F = -1/F * d^2 ln Z / d theta^2 at theta=0.
+/// ```text
+/// chi_t = <Q^2> / F = -1/F * d^2 ln Z / d theta^2 at theta=0.
+/// ```
 ///
 /// This is an explicit finite-volume heat-kernel/Villain-like toy measure.
 /// It is not the Wilson-action transfer function in PR #8094 and is not 4D
