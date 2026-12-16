@@ -166,9 +166,7 @@ pub fn conservative_remap(
         let right = target_pair[1];
         let width = right - left;
 
-        while source_index + 1 < source_edges.len()
-            && source_edges[source_index + 1] <= left
-        {
+        while source_index + 1 < source_edges.len() && source_edges[source_index + 1] <= left {
             source_index += 1;
         }
 
@@ -250,8 +248,7 @@ pub fn advance_conservative_1d(
     for index in 0..cells {
         let width = edges[index + 1] - edges[index];
         let source = source_rates.map_or(0.0, |sources| sources[index]);
-        let next = values[index]
-            - dt * (face_fluxes[index + 1] - face_fluxes[index]) / width
+        let next = values[index] - dt * (face_fluxes[index + 1] - face_fluxes[index]) / width
             + dt * source;
         if !next.is_finite() {
             return Err(OceanError::NonFiniteResult);
