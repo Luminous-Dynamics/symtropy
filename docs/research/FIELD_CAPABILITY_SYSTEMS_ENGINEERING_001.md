@@ -278,3 +278,11 @@ The first tangible research articles are separately scoped:
 - [APPAREL-THERMAL-001](APPAREL_THERMAL_001.md) — reproduce and durability-test passive moisture-responsive ventilation panels; human testing blocked pending ethics and safety approval. Parent issue: https://github.com/Luminous-Dynamics/symtropy/issues/8084
 
 These workstreams share FIELD-CAPABILITY-001's system boundary, evidence classes, non-compensatory gates and benchmark rules. They do not create duplicate physics, materials, repair, lifecycle, provenance or experiment-selection infrastructure.
+
+
+## 13. Shared control and reproducibility artefacts
+
+- [FIELD-CONTROLS-001](FIELD_CONTROL_REGISTER_001.md) records initial exact-product screening controls and source discrepancies. It is a desk-research register only; acquired specimens must be revision/lot frozen and independently inspected.
+- [FIELD-EXPERIMENT-RECEIPT-001](FIELD_EXPERIMENT_RECEIPT_TEMPLATE_001.md) is the reusable run/decision receipt template. It binds methods, instruments, calibration, observations, uncertainty, failures/skips, decision and reproduction data without creating a new evidence ledger.
+
+These artefacts are shared across the shelter and apparel workstreams. They do not replace the relevant Mycelix evidence-custody or Symtropy measurement/experiment owners.
