@@ -10,14 +10,16 @@
     "seed_start": 0,
     "seed_end_exclusive": 32,
     "history_events_per_world": 64,
-    "training_query_basis_count": 12,
+    "psr_training_basis_queries": 12,
     "heldout_forecast_queries_per_seed": 128,
     "heldout_binary_decision_queries_per_seed": 64,
     "world_tag": "0x01",
     "train_tag": "0x10",
     "test_tag": "0x20",
-    "update_interference_tag": "paired_component_0_event",
-    "drift_tag": "not implemented in v0.1"
+    "update_interference_tag": "paired_high_salience_update_to_component_0",
+    "drift_tag": "not_implemented_in_v0.1",
+    "training_interactions_per_seed": 0,
+    "training_interactions_note": "The PSR basis is a fixed declared 12-query contract, not a learned set of training labels. The predictive-state compiler receives only observable event history."
   },
   "world_families": [
     "independent_factors",
@@ -32,19 +34,48 @@
     "multi_policy_shift"
   ],
   "query_contract": {
-    "actions_train": [
-      "observe",
-      "probe_a",
-      "probe_b"
+    "component_masks": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      12,
+      15
     ],
-    "actions_heldout": [
-      "observe",
-      "probe_a",
-      "probe_b",
-      "compose_ab",
-      "counterfactual_ba"
+    "action_semantics": {
+      "0": "no_op",
+      "1": "toggle_x0",
+      "2": "toggle_x1_if_regime_1_else_x2",
+      "3": "swap_x0_x1_if_regime_1_else_toggle_x3"
+    },
+    "psr_training_basis": {
+      "component_masks": [
+        1,
+        2,
+        4,
+        8
+      ],
+      "actions": [
+        0,
+        1
+      ],
+      "horizons": [
+        1,
+        2
+      ]
+    },
+    "heldout_actions": [
+      0,
+      1,
+      2,
+      3
     ],
-    "horizons": [
+    "heldout_horizons": [
       1,
       2,
       4,
@@ -52,7 +83,7 @@
     ],
     "heldout_action_shift": true,
     "evaluator_only_fields": [
-      "latent_state",
+      "final_latent_state",
       "future_outcome",
       "counterfactual_transition_result",
       "oracle_state"
@@ -80,7 +111,7 @@
     {
       "name": "full_history_replay",
       "scope": "storage_upper_bound_reference",
-      "qualification": "Replays all observations through the same frozen transition law; not an independent world model."
+      "qualification": "Replays all events through the same explicit v0.1 transition law; not an independent learned model."
     },
     {
       "name": "sliding_window_budget_derived",
@@ -89,7 +120,7 @@
     {
       "name": "salience_only_top_k",
       "scope": "agent_policy_baseline",
-      "qualification": "Not identical to E04 or Symthaea Episode::survival_value."
+      "qualification": "Does not reproduce E04 or Symthaea Episode::survival_value."
     },
     {
       "name": "latest_value_semantic_map",
@@ -97,7 +128,7 @@
     },
     {
       "name": "tabular_psr_basis",
-      "scope": "agent_policy_fixed_training_query_basis"
+      "scope": "agent_policy_fixed_query_basis"
     },
     {
       "name": "predictive_state_compiler",
@@ -110,7 +141,7 @@
     {
       "name": "oracle_state",
       "scope": "evaluator_only_upper_bound",
-      "qualification": "Five hidden Boolean state values, separate from compiler inputs."
+      "qualification": "Five hidden Boolean state values; no evidence pointers; never available to compiler."
     }
   ],
   "budgets": {
@@ -121,11 +152,14 @@
       512,
       1024
     ],
+    "event_schema_bytes": 12,
+    "predictive_state_encoding": "2-byte schema; each cell stores presence, value, version, sequence, conflict, u16 pointer count, and u32 evidence IDs",
+    "psr_encoding": "2-byte schema; query tuple, f64 probability, abstention flag, u16 pointer count, and u32 evidence IDs",
     "count_source_pointer_metadata": true,
     "count_psr_query_key_and_probability": true,
     "count_evidence_pointer_ids": true,
     "full_history_is_unbounded_reference": true,
-    "compiler_policy_payloads_must_fit_budget": true
+    "bounded_policy_payloads_must_fit_budget": true
   },
   "metrics": [
     "brier",
@@ -168,10 +202,10 @@
     "GroupMemBench"
   ],
   "required_outputs": [
-    "mean_brier_log_loss_and_coverage",
+    "policy_mean_brier_log_loss_coverage",
     "full_history_predictive_divergence",
-    "horizon_and_action_shift_brier",
-    "binary_decision_regret",
+    "horizon_ge_4_and_action_ge_2_brier",
+    "binary_two_action_decision_regret",
     "actual_serialized_bytes_by_policy_and_budget",
     "distinct_evidence_ids_and_pointer_coverage",
     "per_policy_unrelated_update_interference",
@@ -183,25 +217,24 @@
     "No assumption of universal task sufficiency",
     "No assumption that synthetic oracle performance predicts external transfer",
     "No claim that memory benchmarks establish algorithmic idealism or fundamental physics",
-    "V0.1 salience-only top-k is not the E04 Episode::survival_value comparator.",
-    "Full-history replay reference uses the same explicit transition function as the predictive-state representation; this validates task-specific state sufficiency under the declared rule, not independent model discovery.",
-    "V0.1 does not yet validate hidden common-cause dependencies, selective disclosure, delayed observation recovery, or SOTA external benchmark transfer."
+    "V0.1 salience-only top-k is not the E04 Episode::survival_value comparator",
+    "V0.1 full-history replay uses the same explicit transition function as the predictive-state compiler; parity is task-sufficiency for this generator, not independent model discovery"
   ],
   "world_families_implemented": [
     "independent_boolean_factors",
     "xor_and_parity_complementarity",
     "action_conditioned_transitions",
-    "horizon_shift_1_2_4_8",
+    "horizons_1_2_4_8",
     "regime_dependent_transition",
-    "trusted_and_corrupted_untrusted_events",
+    "trusted_and_untrusted_corrupt_events",
     "replay_duplicates_preserve_evidence_id",
-    "same_version_conflict_abstention_test",
-    "unrelated_component_update_interference"
+    "same_version_conflict_abstention_unit_test",
+    "paired_unrelated_update_interference"
   ],
   "world_families_deferred": [
-    "hidden_common_cause_evidence_dependency_dag",
+    "hidden_common_cause_evidence_dependencies",
     "selective_disclosure_authorization_and_revocation",
-    "explicit_delayed_observation_with_recovery_time",
+    "explicit_delayed_observation_recovery",
     "distributional_drift_recovery_latency"
   ],
   "metrics_implemented_v0_1": [
@@ -218,8 +251,8 @@
     "per_policy_unrelated_update_interference"
   ],
   "metrics_deferred_v0_2": [
-    "ece_and_reliability_bins",
-    "per_family_action_horizon_regime_csv_cuts",
+    "ece_and_calibration_reliability",
+    "per_family_action_horizon_regime_cuts",
     "explicit_drift_recovery_latency",
     "hidden_common_cause_dependence_aware_provenance",
     "selective_disclosure_and_revocation",
