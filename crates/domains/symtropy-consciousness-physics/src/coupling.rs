@@ -277,6 +277,8 @@ pub struct ConsciousnessField<const D: usize> {
     /// Accumulated sanctuary absorption (deferred from &self → &mut self).
     /// Uses AtomicU64 storing f64 bits for thread safety (Bevy requires Sync).
     sanctuary_absorbed: std::sync::atomic::AtomicU64,
+    /// Latches invalid/non-finite deferred sanctuary accounting from shared callbacks.
+    sanctuary_invalid_seen: std::sync::atomic::AtomicBool,
 }
 
 impl<const D: usize> ConsciousnessField<D> {
@@ -292,16 +294,23 @@ impl<const D: usize> ConsciousnessField<D> {
             ledger: ThermodynamicLedger::new(),
             constants: ThermodynamicConstants::default(),
             sanctuary_absorbed: std::sync::atomic::AtomicU64::new(0u64.to_le()),
+            sanctuary_invalid_seen: std::sync::atomic::AtomicBool::new(false),
         }
     }
 
     /// Drain accumulated sanctuary absorption into ledger.
     fn drain_sanctuary_absorption(&mut self) {
-        let bits = self
-            .sanctuary_absorbed
-            .swap(0, std::sync::atomic::Ordering::Relaxed);
+        use std::sync::atomic::Ordering;
+
+        if self.sanctuary_invalid_seen.swap(false, Ordering::Relaxed) {
+            self.ledger.mark_invalid_input();
+        }
+
+        let bits = self.sanctuary_absorbed.swap(0, Ordering::Relaxed);
         let absorbed = f64::from_bits(bits);
-        if absorbed > 1e-15 {
+        if !absorbed.is_finite() || absorbed < 0.0 {
+            self.ledger.mark_invalid_input();
+        } else if absorbed > 1e-15 {
             self.ledger.record_dissipation(absorbed);
         }
     }
@@ -415,17 +424,26 @@ impl<const D: usize> ConsciousnessField<D> {
         let absorbed = impulse - dampened;
         // Track absorbed impulse energy for deferred ledger recording (Fix 2).
         // KE equivalent ≈ absorbed * 0.5 (simplified impulse-to-energy conversion).
-        if absorbed > 1e-10 {
+        if !impulse.is_finite() || !dampened.is_finite() || !absorbed.is_finite() {
+            self.sanctuary_invalid_seen
+                .store(true, std::sync::atomic::Ordering::Relaxed);
+        } else if absorbed > 1e-10 {
             use std::sync::atomic::Ordering;
             let absorbed_energy = absorbed * 0.5;
-            let _ = self.sanctuary_absorbed.fetch_update(
+            let update = self.sanctuary_absorbed.fetch_update(
                 Ordering::Relaxed,
                 Ordering::Relaxed,
                 |bits| {
                     let prev = f64::from_bits(bits);
-                    Some((prev + absorbed_energy).to_bits())
+                    let next = prev + absorbed_energy;
+                    (prev.is_finite() && prev >= 0.0 && next.is_finite())
+                        .then_some(next.to_bits())
                 },
             );
+            if update.is_err() {
+                self.sanctuary_invalid_seen
+                    .store(true, Ordering::Relaxed);
+            }
         }
         dampened
     }
@@ -1130,6 +1148,25 @@ mod tests {
         let report = field.tick_thermodynamics();
         assert!(!report.inputs_valid);
         assert!(field.entities.get(&handle).unwrap().energy.inputs_valid());
+    }
+
+    #[test]
+    fn non_finite_sanctuary_impulse_invalidates_tick_ledger() {
+        let mut field = ConsciousnessField::<3>::new();
+        let result = field.modulate_impulse(f64::NAN, &SVector::zeros());
+        assert!(result.is_nan());
+        let report = field.tick_thermodynamics();
+        assert!(!report.inputs_valid);
+    }
+
+    #[test]
+    fn invalid_deferred_sanctuary_accumulator_invalidates_tick_ledger() {
+        let mut field = ConsciousnessField::<3>::new();
+        field
+            .sanctuary_absorbed
+            .store(f64::INFINITY.to_bits(), std::sync::atomic::Ordering::Relaxed);
+        let report = field.tick_thermodynamics();
+        assert!(!report.inputs_valid);
     }
 
     #[test]
