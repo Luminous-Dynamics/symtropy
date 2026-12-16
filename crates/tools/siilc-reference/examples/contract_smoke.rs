@@ -3,7 +3,7 @@
 use siilc_reference::{
     AlgorithmProfile, AuthorityBroker, CounterSnapshot, DistributionClaim, DrawRecord, DrawSource,
     DrawSourceError, EventAddress, EventLedger, EventScope, Identifier, LifecycleState, Operation,
-    OutputReleaseGate, Purpose, QuotaPolicy, ReceiptVerifier, SamplingAlgorithm,
+    OutputReleaseGate, PayloadDigest, Purpose, QuotaPolicy, ReceiptVerifier, SamplingAlgorithm,
 };
 
 struct FixtureSource;
@@ -21,6 +21,21 @@ impl DrawSource for FixtureSource {
     }
 }
 
+// Deliberately non-cryptographic test digest. Production adapters must inject
+// an established digest implementation and independently pinned signature verifier.
+struct FixtureDigest;
+
+impl PayloadDigest for FixtureDigest {
+    fn digest(&self, payload: &[u8]) -> [u8; 32] {
+        let mut digest = [0u8; 32];
+        for (index, byte) in payload.iter().enumerate() {
+            let slot = index % digest.len();
+            digest[slot] = digest[slot].wrapping_add(*byte).rotate_left(1);
+        }
+        digest
+    }
+}
+
 struct FixtureVerifier;
 
 impl ReceiptVerifier for FixtureVerifier {
@@ -28,10 +43,11 @@ impl ReceiptVerifier for FixtureVerifier {
         &self,
         _address: &EventAddress,
         _output_id: &Identifier,
+        output_digest: &[u8; 32],
         payload: &[u8],
         receipt: &[u8],
     ) -> bool {
-        payload == receipt
+        *output_digest == FixtureDigest.digest(payload) && payload == receipt
     }
 }
 
@@ -70,9 +86,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     ledger.mark_derived(&authorized)?;
     ledger.propose(&address)?;
     ledger.verify(&address)?;
-    ledger.commit(&address, Identifier::new("output-demo")?)?;
 
     let payload = b"reference-only token";
+    ledger.commit(
+        &address,
+        Identifier::new("output-demo")?,
+        FixtureDigest.digest(payload),
+    )?;
     let mut release_gate = OutputReleaseGate::default();
     let released = release_gate.release(
         &ledger,
@@ -80,6 +100,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         &Identifier::new("output-demo")?,
         payload,
         payload,
+        &FixtureDigest,
         &FixtureVerifier,
     )?;
 
