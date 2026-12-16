@@ -1,0 +1,127 @@
+{
+  "schema_version": "0.1.0",
+  "run_id": "qma-qwz-known-answer-m-minus-1",
+  "record_kind": "synthetic_fixture",
+  "study": {
+    "benchmark_id": "QMA-KA-QWZ-001",
+    "program": "QMA known-answer topology and evidence-envelope fixture",
+    "evidence_scope": "model_validation",
+    "equilibrium_class": "equilibrium_ground_state"
+  },
+  "model": {
+    "name": "Qi-Wu-Zhang two-band lattice model",
+    "family": "two_band_topological_insulator",
+    "hamiltonian_ref": "d(k)=(sin(kx),sin(ky),m+cos(kx)+cos(ky)); m=-1",
+    "spatial_dimension": 2,
+    "boundary_conditions": "periodic_brillouin_zone",
+    "parameter_point": [
+      {"name": "m", "value": -1.0, "units": "dimensionless"}
+    ]
+  },
+  "solver": {
+    "name": "qma-qwz-reference",
+    "version": "0.1.0",
+    "method": "two_band_eigensystem_plus_fukui_hatsugai_suzuki_grid",
+    "precision": "float64",
+    "independent_challengers": ["analytic_dirac_mass_sign_check"]
+  },
+  "sampling": {
+    "system_sizes": [41, 81, 161],
+    "temperatures": [0.0],
+    "disorder_strengths": [0.0],
+    "seeds": [20261216],
+    "shots": 0
+  },
+  "observations": [
+    {
+      "observation_id": "minimum_gap",
+      "observable": "minimum_direct_band_gap",
+      "value": 2.0,
+      "units": "dimensionless_energy",
+      "estimator": "minimum_over_declared_momentum_grid",
+      "uncertainty": {"kind": "systematic_bound", "lower": 1.99, "upper": 2.01, "method": "grid_refinement_fixture_bound"},
+      "status": "PASS",
+      "evidence_origin": "synthetic_fixture",
+      "independence_group": "band_spectrum"
+    },
+    {
+      "observation_id": "chern_fhs",
+      "observable": "lower_band_chern_number",
+      "value": 1,
+      "units": "integer",
+      "estimator": "fukui_hatsugai_suzuki_discrete_berry_flux",
+      "uncertainty": {"kind": "systematic_bound", "lower": 1.0, "upper": 1.0, "method": "integer_invariant_on_gapped_grid"},
+      "status": "PASS",
+      "evidence_origin": "synthetic_fixture",
+      "independence_group": "berry_flux"
+    },
+    {
+      "observation_id": "chern_refinement",
+      "observable": "chern_grid_stability",
+      "value": 0,
+      "units": "difference_in_integer_chern_number",
+      "estimator": "comparison_of_41_81_161_momentum_grids",
+      "status": "PASS",
+      "evidence_origin": "synthetic_fixture",
+      "independence_group": "grid_convergence"
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "candidate_topological_sector",
+      "statement": "The synthetic QWZ fixture lies in a nontrivial lower-band Chern sector at m=-1.",
+      "decision": "CANDIDATE",
+      "required_observation_ids": ["minimum_gap", "chern_fhs", "chern_refinement"],
+      "required_independence_groups": ["band_spectrum", "berry_flux", "grid_convergence"],
+      "rationale": "Known-answer software fixture only; this is not a material measurement or a new physical discovery."
+    }
+  ],
+  "numerical_checks": [
+    {
+      "check_id": "grid_stability",
+      "check_kind": "momentum_mesh",
+      "status": "PASS",
+      "description": "The integer-valued Chern result is unchanged over the declared grid refinements.",
+      "observed_value": 0.0,
+      "tolerance": 0.0
+    },
+    {
+      "check_id": "gap_positive",
+      "check_kind": "normalization",
+      "status": "PASS",
+      "description": "The sampled direct gap is positive on the declared mesh.",
+      "observed_value": 2.0,
+      "tolerance": 0.01
+    }
+  ],
+  "cost_accounting": {
+    "completeness": "complete",
+    "solver_evaluations": 3,
+    "cpu_core_seconds": 0.02,
+    "gpu_seconds": 0.0,
+    "wall_seconds": 0.04,
+    "experimental_shots": 0,
+    "human_interventions": 0,
+    "notes": "Deterministic synthetic known-answer fixture; costs are illustrative fixture counts, not a performance benchmark."
+  },
+  "blindness": {
+    "ground_truth_hidden_during_search": true,
+    "oracle_labels_used_for_selection": [],
+    "scoring_labels_accessed_after_freeze": true
+  },
+  "provenance": {
+    "source_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "model_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "input_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "output_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "commit": "known-answer-fixture",
+    "command": "python validate_fixtures.py",
+    "environment": "Python 3.12; jsonschema 4.26.0; deterministic fixture",
+    "recorded_at": "2026-12-16T00:00:00Z"
+  },
+  "limitations": [
+    "Synthetic QWZ known-answer fixture only.",
+    "Does not validate an experimental material or thermodynamic many-body phase.",
+    "A positive finite-grid gap is not a substitute for a continuum gap proof without a mesh/error bound."
+  ]
+}
