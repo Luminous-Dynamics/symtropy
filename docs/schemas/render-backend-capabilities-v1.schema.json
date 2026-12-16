@@ -8,16 +8,21 @@
     "schema",
     "identity",
     "target",
-    "supported_features",
-    "max_texture_dimension",
-    "gpu_memory_budget_bytes"
+    "supported_features"
   ],
   "properties": {
     "schema": {
       "const": "symtropy.render-backend-capabilities/1"
     },
     "identity": {
-      "$ref": "#/$defs/identity"
+      "$ref": "#/$defs/identity",
+      "required": [
+        "backend_id",
+        "renderer_name",
+        "renderer_version",
+        "graphics_api",
+        "device_id"
+      ]
     },
     "target": {
       "enum": [
