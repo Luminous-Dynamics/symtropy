@@ -1,4 +1,4 @@
-# Space-economy integration slice v0.7.3
+# Space-economy integration slice v0.8.0
 
 This docs/schema tranche is a child of Symtropy #8116 and parent #1759. It is reviewed in [draft PR #8117](https://github.com/Luminous-Dynamics/symtropy/pull/8117); it does not modify the frozen benchmark corpus or claim Rust/physical validation.
 
@@ -16,3 +16,8 @@ Claim ceiling: schema validation establishes record shape/admission-class constr
 
 Additional audit:
 - `OPUS_PYTHON_REPRODUCIBILITY_AND_ARTIFACT_AUDIT_V0_1.md` — static source and output-artifact audit of the public OPUS Python fork and MOCAT-pySSEM. It records the run-entrypoint discrepancy, checked-in output/configuration shape mismatch, local dependency/runtime blockers, exact Git blob IDs for inspected artifacts, and a cautious reproduction sequence. It expressly does not claim an OPUS/MOCAT execution or validate the paper's physical results.
+
+- EXTERNAL_MODEL_RESULT_REFERENCE_V0_1.schema.json — a weaker, explicit reference type for external repository artifacts and publication claims; it cannot claim execution or physical truth.
+- fixtures/opus-esdc-baseline-artifact-reference-v0.1.json — OPUS precomputed GitHub output snapshot with exact repo commit/blob identity and declared missing configuration provenance.
+- fixtures/opus-pmd-paper-zenodo-claim-reference-v0.1.json — records the paper's Zenodo availability statement without claiming the archive was retrieved or run.
+- scripts/validate_external_model_result_reference.py — positive and negative controls to keep citations/precomputed artifacts distinct from model execution receipts.
