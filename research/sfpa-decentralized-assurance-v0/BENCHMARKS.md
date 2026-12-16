@@ -225,24 +225,27 @@ Use the dedicated [HOLOCHAIN_FIT.md](HOLOCHAIN_FIT.md) plan. The DHT profile is 
 
 ## 14. Executable model status
 
-Five standalone research harnesses have been authored under this programme:
-[`committee-model/`](committee-model/) for the FAS-003 committee slice,
+Six standalone research harnesses have been authored under this programme:
+[`committee-model/`](committee-model/) for FAS-003 committee safety,
 [`visibility-model/`](visibility-model/) for FAS-005 recipient projections,
 [`control-domain-model/`](control-domain-model/) for FAS-DEC-01 control-domain
 cut sets, [`confidentiality-model/`](confidentiality-model/) for FAS-CONF-01
-plaintext/share/proof/TEE exposure and control-domain reconstruction, and
+plaintext/share/proof/TEE exposure and control-domain reconstruction,
 [`certificate-envelope-model/`](certificate-envelope-model/) for FAS-002
-restricted deterministic-CBOR transition encoding and strict decoding. All
-five are dependency-free, independently isolated Cargo workspaces with source
-and unit tests.
+restricted deterministic-CBOR transition encoding, and [`transition-model/`](transition-model/)
+for the integer-only hidden-state scan/reveal relation and exact recipient
+projection oracle. All six are dependency-free, independently isolated Cargo
+workspaces with source and unit tests.
 
 Dedicated GitHub Actions run [#49755508522](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49755508522)
-has completed successfully for all five isolated crates: formatting, strict
-Clippy and offline unit tests all passed (**69/69 unit tests**). This qualifies
-the bounded research models only. It does not qualify cryptographic security,
-multi-process networking, production BFT, or the later live-network acceptance
-stages. Repeat these checks on subsequent source changes; a green result on one
-commit does not automatically qualify later edits.
+completed successfully for the five isolated crates present at that commit:
+formatting, strict Clippy and offline unit tests passed (**69/69 unit tests**).
+The sixth `transition-model/` crate was added afterward and contains 18
+authored tests not yet verified by CI. Total authored coverage is 87 tests,
+with 69 CI-verified and 18 awaiting a run on the current head. These are bounded
+model tests only; they do not qualify cryptographic security, multi-process
+networking, production BFT or live-network behavior. Repeat checks on subsequent
+source changes; one green result does not automatically qualify later edits.
 
 ## 15. Economic efficiency and decentralization cost
 
