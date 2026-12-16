@@ -17,6 +17,22 @@ pub const RENDER_PROFILE_SCHEMA_V1: &str = "symtropy.render-profile/1";
 pub const BACKEND_CAPABILITIES_SCHEMA_V1: &str = "symtropy.render-backend-capabilities/1";
 pub const RENDER_PLAN_SCHEMA_V1: &str = "symtropy.render-plan/1";
 
+const RENDER_PROFILE_HASH_CONTEXT: &str = "symtropy.render.profile.v1";
+const RENDER_BACKEND_HASH_CONTEXT: &str = "symtropy.render.backend.v1";
+const RENDER_PLAN_HASH_CONTEXT: &str = "symtropy.render.plan.v1";
+
+fn fingerprint_serializable<T: Serialize>(
+    value: &T,
+    context: &'static str,
+) -> Result<String, RenderContractError> {
+    let bytes = serde_json::to_vec(value).map_err(|error| {
+        RenderContractError::new(format!("render contract serialization failed: {error}"))
+    })?;
+    let mut hasher = blake3::Hasher::new_derive_key(context);
+    hasher.update(&bytes);
+    Ok(hasher.finalize().to_hex().to_string())
+}
+
 /// Intended class of rendered work.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
 #[serde(rename_all = "snake_case")]
@@ -154,6 +170,11 @@ pub struct RenderProfile {
 }
 
 impl RenderProfile {
+    pub fn fingerprint(&self) -> Result<String, RenderContractError> {
+        self.validate()?;
+        fingerprint_serializable(self, RENDER_PROFILE_HASH_CONTEXT)
+    }
+
     pub fn validate(&self) -> Result<(), RenderContractError> {
         if self.schema != RENDER_PROFILE_SCHEMA_V1 {
             return Err(RenderContractError::new("unsupported render profile schema"));
@@ -532,6 +553,11 @@ pub struct BackendCapabilities {
 }
 
 impl BackendCapabilities {
+    pub fn fingerprint(&self) -> Result<String, RenderContractError> {
+        self.validate()?;
+        fingerprint_serializable(self, RENDER_BACKEND_HASH_CONTEXT)
+    }
+
     pub fn validate(&self) -> Result<(), RenderContractError> {
         if self.schema != BACKEND_CAPABILITIES_SCHEMA_V1 {
             return Err(RenderContractError::new(
@@ -616,6 +642,11 @@ pub struct RenderPlan {
 }
 
 impl RenderPlan {
+    pub fn fingerprint(&self) -> Result<String, RenderContractError> {
+        self.validate()?;
+        fingerprint_serializable(self, RENDER_PLAN_HASH_CONTEXT)
+    }
+
     pub fn validate(&self) -> Result<(), RenderContractError> {
         if self.schema != RENDER_PLAN_SCHEMA_V1 {
             return Err(RenderContractError::new("unsupported render plan schema"));
@@ -1156,6 +1187,47 @@ mod tests {
         let plan = profile.plan(&backend).unwrap();
         assert_eq!(plan.status, RenderPlanStatus::Degraded);
         assert_eq!(plan.usable_gpu_memory_bytes, None);
+    }
+
+    #[test]
+    fn fingerprints_are_deterministic_and_domain_separated() {
+        let profile = RenderProfile::desktop_balanced();
+        let backend = backend_for(
+            TargetPlatform::Desktop,
+            [
+                RenderFeature::RasterPbr,
+                RenderFeature::ScreenSpaceTransmission,
+                RenderFeature::GpuTimestampQueries,
+                RenderFeature::ComputeShaders,
+            ],
+        );
+        let plan = profile.plan(&backend).unwrap();
+
+        let profile_hash = profile.fingerprint().unwrap();
+        let backend_hash = backend.fingerprint().unwrap();
+        let plan_hash = plan.fingerprint().unwrap();
+        assert_eq!(profile_hash, profile.fingerprint().unwrap());
+        assert_eq!(backend_hash, backend.fingerprint().unwrap());
+        assert_eq!(plan_hash, plan.fingerprint().unwrap());
+        assert_ne!(profile_hash, backend_hash);
+        assert_ne!(backend_hash, plan_hash);
+        assert_ne!(profile_hash, plan_hash);
+
+        let mut changed = profile.clone();
+        changed.quality.target_fps = 55;
+        assert_ne!(profile_hash, changed.fingerprint().unwrap());
+    }
+
+    #[test]
+    fn render_plan_fingerprint_binds_device_and_driver_identity() {
+        let profile = RenderProfile::desktop_balanced();
+        let first_backend = backend_for(TargetPlatform::Desktop, [RenderFeature::RasterPbr]);
+        let mut second_backend = first_backend.clone();
+        second_backend.identity.device_id = "different-device".to_owned();
+
+        let first = profile.plan(&first_backend).unwrap();
+        let second = profile.plan(&second_backend).unwrap();
+        assert_ne!(first.fingerprint().unwrap(), second.fingerprint().unwrap());
     }
 
     #[test]
