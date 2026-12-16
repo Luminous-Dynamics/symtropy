@@ -39,6 +39,10 @@ Relevant prior art:
    - https://docs.jax.dev/en/latest/jep/263-prng.html
    - https://docs.jax.dev/en/latest/jax.random.html
 
+6. **TensorRT-LLM sampler.** Current documentation describes per-request random streams and also notes that selected sampling kernels can vary with batch shape. Its standard and block speculative rejection-sampling modes are described as lossless, while relaxed-acceptance configurations are distinct. This makes batch-size, scheduling and configuration perturbations important adapter tests; it also shows why an event-address contract cannot itself promise identical tokens across kernels.
+   - https://nvidia.github.io/TensorRT-LLM/latest/features/sampling.html
+   - https://nvidia.github.io/TensorRT-LLM/advanced/speculative-decoding.html
+
 2. **llama.cpp transactional backend sampling.** Re-inspected at upstream `master` commit `db1abdd89d154a3cdd3261c233529c86267b123e` (2026-12-16). The exact source blobs inspected were:
    - `src/llama-sampler.cpp`: `d8cd441a55838e9b5b53ecf23a0f2be901787504`
    - `common/sampling.cpp`: `078bfd984f424573199841633a7fb419ea5d5591`
@@ -72,7 +76,7 @@ It provides a testable contract model for:
 
 - bounded typed identifiers and event scopes;
 - closed operation/purpose pairings;
-- semantic event addresses;
+- semantic event addresses containing an explicit sampler process epoch as well as tenant/request/generation/policy/logical-step/operation/purpose/draw-slot;
 - capability-like pre-consumption event/draw reservations;
 - per-principal and per-generation event/draw quotas in one in-memory broker;
 - separate generated and committed draw counters;
@@ -86,7 +90,7 @@ It provides a testable contract model for:
 
 The reference broker, ledger and release gate are in-memory only. They do not survive process restart, coordinate multiple hosts, authenticate callers, protect against malicious code in the same process, or establish production authorization.
 
-The draw-source and receipt-verifier traits are interfaces. The crate contains no PRNG, DRBG, QRNG, entropy assessment, hash, signature or COSE implementation. Test verifiers are not cryptographic.
+The draw-source, payload-digest and receipt-verifier traits are interfaces. The crate contains no PRNG, DRBG, QRNG, entropy assessment, hash, signature or COSE implementation. The release gate requires one composite verifier object to provide both payload digesting and receipt verification, then compares the recomputed payload digest with the digest bound at commitment. Test digests/verifiers are intentionally non-cryptographic.
 
 An event address gives an operation a stable identity; it does not imply that different models, logits, kernels or samplers will emit the same token.
 
@@ -123,16 +127,19 @@ Report each dimension separately. Do not create a compensatory aggregate score.
 
 These are proposed acceptance targets, not measured results:
 
-- 100% of declared invalid operation/purpose and lifecycle fixtures rejected.
-- Zero unauthorized accepted draws in the declared negative-control suite.
-- Zero release of uncommitted, unverifiable or mismatched output.
-- Zero quota overrun in deterministic concurrent-authority tests.
-- Zero raw random words or production seeds in ordinary telemetry.
-- Exact target-law qualification only for algorithms whose mathematical contract claims it; report statistical uncertainty and numeric tolerance.
-- Initial p95 added-overhead objective of no more than 5%, measured only after the integrity gates pass.
-- At least two pinned inference-engine adapters before any cross-engine assurance claim.
+- **Semantic contract:** 100% of declared valid operation/purpose combinations accepted and all undeclared combinations rejected; every event identity includes an explicit process epoch.
+- **Authorization-before-consumption:** zero source-callback invocations for unauthorized, expired, wrong-scope or over-budget requests. Assert this with an independent callback counter, not only a returned error.
+- **Quota isolation:** zero event/draw overrun across principal and generation limits; test policy rotation, authority-epoch rollover, concurrent requests, integer overflow and source failure after reservation.
+- **Counters:** zero accepted snapshots with committed draws greater than generated draws, counter regression within an epoch, or a process epoch inconsistent with the event address. Generated draws and committed draws remain separate; token mapping stays unqualified until the adapter proves it.
+- **Lifecycle/output:** zero skipped transitions, duplicate output commitments, release-before-verification, digest mismatch, receipt mismatch or repeated release.
+- **Probability law:** for each algorithm claiming exact target-marginal preservation, use independent fixed-logit oracles over vocabulary sizes 2, 3, 17, 257 and selected full-vocabulary cases. Include ties, near-zero probabilities, top-k/top-p/grammar masks, temperature transforms, draft-distribution support edge cases, acceptance and residual branches. Report total-variation distance, maximum absolute probability error, confidence intervals, sample counts and multiplicity correction. Derive sample size from a predeclared detectable deviation and power target; do not set a pass threshold after seeing results.
+- **Coupling:** demonstrate that shared uniforms are used only under an exact pre-approved plan identifier/digest; negative controls with an unapproved digest must fail before draw-source entry. For independent domains, test for unintended correlations and cross-event stream reuse.
+- **Noninterference:** perturb, cancel, reorder and batch request A while holding request B's address and inputs fixed. Require B's addressed draw sequence and state to remain unchanged under the declared engine/adapter profile; report any engine-specific limits rather than claiming universal identity.
+- **Information flow:** zero raw random words, production seeds, key material or protected prompt/output content in ordinary telemetry. Add explicit canary tests and state the observer/threat model.
+- **Performance:** initial objective is p95 added overhead <=5% and throughput regression <=2% versus the identical engine build with the observer disabled; measure CPU and GPU paths separately at batch sizes 1, 4, 16 and 64 under low/medium/high load. Report p50/p95/p99 latency, tokens/s, memory, CPU/GPU utilization, observer event rate, and dropped/late evidence. These are proposed engineering targets, not results.
+- **Engine coverage:** at least two pinned, independently instrumented engines before any cross-engine assurance claim. One llama.cpp adapter is not enough.
 
-Use confidence intervals and disclose sample sizes. A zero-failure finite test suite is not proof of zero risk. Do not convert a skipped, unsupported or unavailable test into a pass.
+Use confidence intervals and disclose sample sizes. A zero-failure finite test suite is not proof of zero risk. For categorical output laws use a goodness-of-fit test plus effect-size bounds; do not interpret a non-significant p-value as proof of exactness. Correct for multiple tested distributions and retain held-out fixtures. Do not convert a skipped, unsupported or unavailable test into a pass.
 
 ## 7. Immediate engine experiment
 
@@ -141,16 +148,18 @@ The first adapter target is the pinned llama.cpp sampler source identified above
 The read-only adapter should:
 
 1. Pin the exact upstream commit and build configuration.
-2. Identify the sampler path and whether backend transactional mode is enabled.
+2. Bind the SIILC event process epoch to the sampler instance/process lifetime; a restart must start a new epoch and invalidate cross-epoch deltas.
+3. Identify the sampler path and whether backend transactional mode is enabled.
 3. Observe the RNG-generated and committed counters separately.
 4. Observe accept/reject, reset, clone/copy and backend-begin boundaries.
 5. Observe the separate `common_sampler` RNG operations used by standard rejection sampling: target selection, acceptance uniform, residual sampling and fallback sampling. Do not infer these from the backend `llama_sampler_dist` counters.
 6. Observe speculative sampler clone/copy and checkpoint rollback, including the restored state boundary.
-7. Add only a read-only diagnostic observer for private counters; compare observer-enabled and observer-disabled runs to prove no draw consumption, ordering or output changes.
-8. Record only metadata and digests in normal telemetry; never log raw production random words.
-9. Test fixed logits and deterministic fixture variates separately from production RNG.
-10. Vary candidate count, rejection count, rollback, clone/copy and backend mode.
-11. Verify that the adapter's token/draw mapping is declared rather than assumed.
+8. Add only a read-only diagnostic observer for private counters; compare observer-enabled and observer-disabled runs to prove no draw consumption, ordering or output changes.
+9. Record only metadata and digests in normal telemetry; never log raw production random words.
+10. Test fixed logits and deterministic fixture variates separately from production RNG.
+11. Vary candidate count, rejection count, rollback, clone/copy, batch size, worker count and backend mode.
+12. Verify that the adapter's token/draw mapping is declared rather than assumed.
+13. Run request-interleaving and schedule-permutation tests to determine whether a semantic event address can be mapped to a stream independent of batch/order on this engine; report a negative result as a real limitation, not a hidden normalization.
 
 Only after that should a vLLM challenger be added. Standard rejection sampling and relaxed methods such as FLy must be separate profiles, not averaged together.
 
