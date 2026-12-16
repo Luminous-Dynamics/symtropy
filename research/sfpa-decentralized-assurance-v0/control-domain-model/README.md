@@ -87,7 +87,7 @@ This model does not establish that real validators are independent. An operator
 or control-domain claim must be evidenced and audited. It also does not model
 adaptive corruption over time, collusion beyond the declared domain graph,
 message-level partition topologies, quorum cryptography, governance capture,
-or economics.
+or economics. The cut-set search refuses graphs with more than 20 declared domains.
 
 The next stage should add evidence-bearing domain attestations, sensitivity
 analysis for uncertain ownership/dependency relationships, network-graph cut
