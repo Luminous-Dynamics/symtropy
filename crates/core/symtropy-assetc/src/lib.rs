@@ -180,8 +180,11 @@ impl Display for AssetManifestError {
 impl Error for AssetManifestError {}
 
 impl AssetManifest {
-    /// Validate the source, rights, AI-provenance, recipe and output contract.
-    /// Any unknown or unapproved state fails closed.
+    /// Validate manifest structure, rights eligibility, AI provenance and recipe.
+    ///
+    /// Pending art/technical reviews are valid for planning. Call
+    /// validate_release_state before release; external qualification receipts
+    /// remain required even when that policy-state check succeeds.
     pub fn validate(&self) -> Result<(), AssetManifestError> {
         if self.schema != MANIFEST_SCHEMA_V1 {
             return Err(AssetManifestError::new("unsupported manifest schema"));
@@ -495,6 +498,21 @@ mod tests {
                 physical: ReviewStatus::Pending,
             },
         }
+    }
+
+    #[test]
+    fn release_state_requires_each_relevant_review() {
+        let mut manifest = test_manifest();
+        assert!(manifest.validate().is_ok());
+        assert!(manifest.validate_release_state().is_err());
+
+        manifest.review.art_direction = ReviewStatus::Approved;
+        manifest.review.technical = ReviewStatus::Approved;
+        manifest.review.physical = ReviewStatus::Approved;
+        assert!(manifest.validate_release_state().is_ok());
+
+        manifest.review.physical = ReviewStatus::NotApplicable;
+        assert!(manifest.validate_release_state().is_err());
     }
 
     #[test]
