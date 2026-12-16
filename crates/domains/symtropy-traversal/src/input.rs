@@ -4,7 +4,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use symtropy_game_state::input_timeline::{
-    InputChange, InputTimeline, RationalTickRate,
+    InputChange, InputTimeline, RationalTickRate, TimedInputChange,
 };
 
 use crate::{TraversalProfile, TraversalProfileError};
@@ -26,6 +26,8 @@ pub struct TraversalInputFrame {
     pub held_buttons: Vec<u16>,
     pub pressed_buttons: Vec<u16>,
     pub released_buttons: Vec<u16>,
+    /// Original ordered transitions for this tick, including exact phase and sequence.
+    pub transitions: Vec<TimedInputChange>,
     pub axes: Vec<AxisValue>,
 }
 
@@ -125,6 +127,7 @@ impl<'a> TraversalInputCursor<'a> {
 
         let mut pressed_buttons = BTreeSet::new();
         let mut released_buttons = BTreeSet::new();
+        let mut transitions = Vec::new();
 
         while let Some(event) = self.timeline.events.get(self.next_event) {
             if event.tick < tick {
@@ -137,6 +140,7 @@ impl<'a> TraversalInputCursor<'a> {
                 break;
             }
 
+            transitions.push(*event);
             match event.change {
                 InputChange::Button { code, down: true } => {
                     if !self.held_buttons.insert(code) {
@@ -162,6 +166,7 @@ impl<'a> TraversalInputCursor<'a> {
             held_buttons: self.held_buttons.iter().copied().collect(),
             pressed_buttons: pressed_buttons.into_iter().collect(),
             released_buttons: released_buttons.into_iter().collect(),
+            transitions,
             axes: self
                 .axes
                 .iter()
@@ -276,6 +281,11 @@ mod tests {
         assert!(frame.was_pressed(3));
         assert!(frame.was_released(3));
         assert!(!frame.is_held(3));
+        assert_eq!(
+            frame.transitions.iter().map(|event| event.sequence).collect::<Vec<_>>(),
+            vec![1, 2]
+        );
+        assert!(frame.transitions[0].phase_numerator < frame.transitions[1].phase_numerator);
     }
 
     #[test]
