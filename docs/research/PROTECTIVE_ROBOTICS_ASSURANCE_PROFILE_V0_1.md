@@ -254,6 +254,7 @@ For research comparisons, preserve published benchmark configurations. The 2026 
 | ISO 13849-1:2023 | Methodology for safety-related parts of control systems, including software aspects. | Does not itself specify every safety function or required PLr; no cybersecurity guarantee. |
 | ISO 10218-1/-2:2025 | Industrial robot and application/integration safety where the deployment falls within scope. | ISO 10218-1 excludes, among other cases, underwater, airborne/space, medical/healthcare, public-access service, consumer and certain mobile-platform uses. It is not a default basis for rescue drones, underwater robots or public-access service robots; check the exact application scope. |
 | ISO 21423:2026 | Industrial mobile robot communication/interoperability vocabulary and interfaces for restricted-access industrial workplaces. | It excludes consumer, military, medical and public-road applications and is explicitly not safety-related; navigation is out of scope. Do not generalize it to every rescue/public-service robot. |
+| ISO 3691-4:2023 / ISO/DIS 3691-4 Ed. 3 (2026 draft) | Safety requirements and verification for driverless industrial trucks and their systems, including AGVs/AMRs in the defined scope. | The 2026 third edition is still a Draft International Standard in the enquiry process as of Dec 2026 and is intended to replace the 2023 edition. It excludes some use cases such as military applications and remotely controlled trucks; verify the current edition and application scope before selecting it. |
 | NIST response-robot test methods / ASTM response-robot standards | Repeatable physical capability and mission-profile testing. | Performance tests are not safety certification. |
 | ROS 2 / Nav2 documentation | Software integration, navigation and supplemental collision monitoring. | Software collision monitors are not automatically safety-rated controllers. |
 
@@ -272,16 +273,41 @@ These are hypotheses to test, not claims of novelty or superiority:
 
 The strongest potential contribution is the combination of split-rate assurance, explicit offline authority limits, observer-dependency-aware evidence, and reproducible local command-admission benchmarks. Each piece has prior art; novelty must be established by literature review and matched experiments.
 
+### 10.1 Relationship to existing runtime-assurance and VLA safety work
+
+The admission module is **not a new runtime-assurance architecture**. Runtime assurance (RTA), including Simplex, already separates a high-performance/advanced controller from a trusted reversionary controller and uses a runtime monitor to transfer control when a safety property is threatened. NASA's RTA verification work describes this structure and its assumptions about monitor sampling, reaction time and the trusted controller. Control-barrier functions (CBFs) are also established safety-filter methods; recent reviews identify uncertainty handling, feasibility and infeasible safety-filter optimization as practical deployment challenges.
+
+The Luminous local admission module addresses a different contract: whether a proposed action is authorized by a verified mission capability and current identity, scope, boot, revocation, context and resource envelope. It does **not** establish that the motion is collision-free or physically safe. The correct comparison is therefore compositional:
+
+1. **Mission/authority admission:** Luminous lease, provenance and revocation checks.
+2. **Runtime safety assurance:** matched Simplex/RTA supervisor or CBF safety filter.
+3. **Independent physical safety:** the platform's validated hardware safety functions and protective devices.
+
+The benchmark must report which layer rejected a proposal and why. A CBF filter's infeasibility or fallback behavior must not be hidden by the authority gate; conversely, an authorized command is not assumed to be physically safe.
+
+SafeVLA-Bench is now a directly relevant policy-level benchmark. Its 2026 evaluation reports 27 policy–benchmark entries, 22,500 episodes and eight safety specifications across LIBERO and RoboCasa-365. It reports native success rate (SR), Safety (episodes satisfying every applicable specification), Success-But-Unsafe (SBU), and Violation Severity Index (VSI). Its authors report that the fifteen LIBERO policies above 90% mean task success still have 18–28% unsafe-episode rates, while 38–56% of successful RoboCasa-365 rollouts violate at least one active safety clause. These results show why success-only reporting is inadequate; they do not benchmark mission-authority correctness or validate any Luminous gate.
+
+**Required Luminous comparison:** retain SafeVLA's SR/Safety/SBU/VSI definitions for comparable VLA tasks, then add separate authority-layer metrics (unauthorized admission rate, false-refusal rate, unknown classification, revocation propagation and bounded-offline violations). Do not combine these into a single score.
+
+References:
+- NASA, [A Verification Framework for Runtime Assurance of Autonomous UAS](https://ntrs.nasa.gov/citations/20240007986).
+- Garg et al., [Advances in the Theory of Control Barrier Functions](https://doi.org/10.1016/j.arcontrol.2024.100945).
+- Zhao et al., [A Comprehensive Review on Control Barrier Functions: Uncertainty Handling, Design Optimization, and Feasibility Analysis](https://doi.org/10.1109/TCYB.2025.3633800).
+- Fan et al., [SafeVLA-Bench](https://arxiv.org/abs/2606.00773) and [official leaderboard](https://safevla.org/leaderboard.html).
+- NIST, [Performance of Emergency Response Robots](https://www.nist.gov/programs-projects/performance-emergency-response-robots).
+
 ## 11. Implementation sequence
 
 1. Freeze this contract and its threat-model vocabulary.
 2. Add a pure, non-actuating reference model with typed decisions and adversarial fixtures.
 3. Map lease/receipt types to Mycelix's existing authority infrastructure.
 4. Define Xenia control-plane session binding and payload separation; do not add another crypto stack.
-5. Add a Rust admission module in the permissively licensed robotics core only after reviewing dependency and license boundaries.
-6. Integrate a **simulation-only** gate and verify all planner paths consult it; retain independent physical safety control for any later hardware integration.
-7. Build hardware-in-the-loop fixtures for one named platform.
-8. Perform independent safety engineering review and standards applicability assessment before physical deployment.
+5. Add the Rust admission module in the permissively licensed robotics core; keep its standalone test harness dependency-free and avoid new crypto dependencies.
+6. Integrate a **simulation-only** gate and verify every planner-to-platform path consults it; retain independent physical safety control for any later hardware integration.
+7. Compare a matched Simplex/RTA supervisor and at least one CBF filter; record fallback/feasibility behavior separately from authority decisions.
+8. Replay SafeVLA-Bench-compatible task specifications and use applicable NIST/ASTM response-robot test methods for physical capability evaluation.
+9. Build hardware-in-the-loop fixtures for one named platform.
+10. Perform independent safety engineering review and standards applicability assessment before physical deployment.
 
 ## 12. Acceptance and evidence discipline
 
@@ -298,4 +324,4 @@ A result receipt must bind:
 
 A unit-test pass is not a multi-agent pass. A simulated pass is not a hardware pass. A hardware pass is not certification. A signature proves a key signed an object under the verification assumptions; it does not prove the physical observation or the safety of the outcome.
 
-**Current status:** this document is a proposed research profile. No Rust implementation, CI pass, hardware-in-the-loop test, safety certification or SOTA advantage is claimed.
+**Current status (2026-12-16):** a first Rust local-admission module and dependency-free standalone Cargo test harness are now staged on the ROB-001 draft branch. The first targeted workflow stopped at rustfmt; formatting corrections have been committed, but no exact-head Clippy/test pass has yet been verified. The module is non-actuating, delegates cryptographic verification to a trusted adapter at lease installation, and keeps replay state in-process only. No integration into the Bevy/planner actuation path, hardware-in-the-loop test, safety certification or SOTA advantage is claimed.
