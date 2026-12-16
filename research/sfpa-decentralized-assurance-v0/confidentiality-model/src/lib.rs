@@ -16,6 +16,9 @@ pub struct ActorId(pub u16);
 pub struct SecretId(pub u16);
 
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
+pub struct ControlDomainId(pub u16);
+
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
 pub enum ActorKind {
     Validator,
     Player,
@@ -40,6 +43,23 @@ pub struct SecretDefinition {
     /// Number of distinct secret shares required to reconstruct this secret.
     /// None means this profile does not declare a share-reconstruction group.
     pub share_reconstruction_threshold: Option<usize>,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ControlDomain {
+    pub id: ControlDomainId,
+    pub label: String,
+}
+
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
+pub struct ActorControlBinding {
+    pub actor: ActorId,
+    pub domain: ControlDomainId,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct MinimalControlDomainCompromiseSet {
+    pub domains: Vec<ControlDomainId>,
 }
 
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
@@ -87,6 +107,9 @@ pub enum ModelError {
     UnknownActor(ActorId),
     UnknownSecret(SecretId),
     DuplicateKnowledgeEntry(KnowledgeEntry),
+    DuplicateControlDomain(ControlDomainId),
+    UnknownControlDomain(ControlDomainId),
+    DuplicateActorControlBinding(ActorControlBinding),
     SecretShareWithoutThreshold(SecretId),
     InvalidShareThreshold(SecretId),
     ThresholdExceedsShareHolders {
@@ -99,6 +122,10 @@ pub enum ModelError {
         validators: usize,
         maximum: usize,
     },
+    TooManyControlDomainsForEnumeration {
+        domains: usize,
+        maximum: usize,
+    },
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -108,6 +135,8 @@ pub struct ExposureModel {
     knowledge: BTreeSet<KnowledgeEntry>,
     actor_ids: BTreeSet<ActorId>,
     secret_ids: BTreeSet<SecretId>,
+    control_domains: Vec<ControlDomain>,
+    control_domain_bindings: BTreeMap<ActorId, BTreeSet<ControlDomainId>>,
 }
 
 impl ExposureModel {
@@ -185,7 +214,48 @@ impl ExposureModel {
             knowledge: knowledge_set,
             actor_ids,
             secret_ids,
+            control_domains: Vec::new(),
+            control_domain_bindings: BTreeMap::new(),
         })
+    }
+
+    /// Attach explicit operator/build/key-custody/unknown control-domain
+    /// relationships. These are declared assumptions, not verified beneficial
+    /// ownership. One actor may belong to several compromise domains.
+    pub fn with_control_domains(
+        mut self,
+        mut domains: Vec<ControlDomain>,
+        bindings: impl IntoIterator<Item = ActorControlBinding>,
+    ) -> Result<Self, ModelError> {
+        let mut domain_ids = BTreeSet::new();
+        for domain in &domains {
+            if !domain_ids.insert(domain.id) {
+                return Err(ModelError::DuplicateControlDomain(domain.id));
+            }
+        }
+
+        let mut actor_bindings = BTreeMap::<ActorId, BTreeSet<ControlDomainId>>::new();
+        let mut seen_bindings = BTreeSet::new();
+        for binding in bindings {
+            if !self.actor_ids.contains(&binding.actor) {
+                return Err(ModelError::UnknownActor(binding.actor));
+            }
+            if !domain_ids.contains(&binding.domain) {
+                return Err(ModelError::UnknownControlDomain(binding.domain));
+            }
+            if !seen_bindings.insert(binding) {
+                return Err(ModelError::DuplicateActorControlBinding(binding));
+            }
+            actor_bindings
+                .entry(binding.actor)
+                .or_default()
+                .insert(binding.domain);
+        }
+
+        domains.sort_by_key(|domain| domain.id);
+        self.control_domains = domains;
+        self.control_domain_bindings = actor_bindings;
+        Ok(self)
     }
 
     pub fn actors(&self) -> &[Actor] {
@@ -316,6 +386,72 @@ impl ExposureModel {
                 let result = self.evaluate(&candidate)?;
                 if result.exposes(secret) {
                     minimal.push(MinimalCompromiseSet { actors: candidate });
+                }
+            }
+        }
+
+        Ok(minimal)
+    }
+
+    /// Find inclusion-minimal sets of declared control domains whose
+    /// compromise causes the selected secret to be reconstructed. Shared
+    /// ownership/build/key-custody domains can therefore compromise multiple
+    /// validator shares at once.
+    pub fn minimal_control_domain_compromise_sets(
+        &self,
+        secret: SecretId,
+        maximum_size: usize,
+    ) -> Result<Vec<MinimalControlDomainCompromiseSet>, ModelError> {
+        if !self.secret_ids.contains(&secret) {
+            return Err(ModelError::UnknownSecret(secret));
+        }
+        if self.control_domains.len() > Self::MAX_VALIDATORS_FOR_ENUMERATION {
+            return Err(ModelError::TooManyControlDomainsForEnumeration {
+                domains: self.control_domains.len(),
+                maximum: Self::MAX_VALIDATORS_FOR_ENUMERATION,
+            });
+        }
+
+        let domain_ids = self
+            .control_domains
+            .iter()
+            .map(|domain| domain.id)
+            .collect::<Vec<_>>();
+        let max_size = maximum_size.min(domain_ids.len());
+        let mut minimal = Vec::<MinimalControlDomainCompromiseSet>::new();
+
+        for size in 1..=max_size {
+            let mut candidates = Vec::new();
+            collect_combinations(
+                &domain_ids,
+                0,
+                size,
+                &mut Vec::new(),
+                &mut candidates,
+            );
+
+            for candidate in candidates {
+                if minimal
+                    .iter()
+                    .any(|known| is_subset(&known.domains, &candidate))
+                {
+                    continue;
+                }
+
+                let selected = candidate.iter().copied().collect::<BTreeSet<_>>();
+                let compromised = self
+                    .control_domain_bindings
+                    .iter()
+                    .filter(|(_, actor_domains)| {
+                        actor_domains.iter().any(|domain| selected.contains(domain))
+                    })
+                    .map(|(actor, _)| *actor)
+                    .collect::<Vec<_>>();
+                let result = self.evaluate(&compromised)?;
+                if result.exposes(secret) {
+                    minimal.push(MinimalControlDomainCompromiseSet {
+                        domains: candidate,
+                    });
                 }
             }
         }
