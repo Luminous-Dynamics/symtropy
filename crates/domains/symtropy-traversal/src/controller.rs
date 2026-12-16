@@ -102,7 +102,7 @@ impl TraversalController {
             Some(normal) => {
                 validate_vector(normal, "support_normal")?;
                 let norm = magnitude(normal);
-                if norm <= 1e-12 {
+                if !norm.is_finite() || norm <= 1e-12 {
                     return Err(TraversalControllerError::InvalidSupportNormal);
                 }
                 Some(scale(normal, 1.0 / norm))
@@ -166,6 +166,7 @@ impl TraversalController {
             [0.0; 3]
         };
         let relative_velocity = subtract(current_horizontal, support_horizontal);
+        validate_vector(relative_velocity, "relative_velocity_mps")?;
         let has_direction = magnitude(desired_direction) > 1e-12;
 
         let mut target_relative_velocity = [0.0; 3];
@@ -178,7 +179,11 @@ impl TraversalController {
             [0.0; 3]
         } else {
             let velocity_error = subtract(target_relative_velocity, relative_velocity);
+            validate_vector(velocity_error, "velocity_error_mps")?;
             let error_magnitude = magnitude(velocity_error);
+            if !error_magnitude.is_finite() {
+                return Err(TraversalControllerError::InvalidVector("velocity_error_mps"));
+            }
             if error_magnitude <= 1e-12 {
                 [0.0; 3]
             } else {
@@ -195,7 +200,13 @@ impl TraversalController {
                 let dt = f64::from(self.profile.tick_rate.denominator())
                     / f64::from(self.profile.tick_rate.numerator_hz());
                 let desired_acceleration = scale(velocity_error, 1.0 / dt);
-                let desired_magnitude = error_magnitude / dt;
+                validate_vector(desired_acceleration, "desired_acceleration_mps2")?;
+                let desired_magnitude = magnitude(desired_acceleration);
+                if !desired_magnitude.is_finite() {
+                    return Err(TraversalControllerError::InvalidVector(
+                        "desired_acceleration_mps2",
+                    ));
+                }
                 if desired_magnitude > acceleration_limit {
                     scale(desired_acceleration, acceleration_limit / desired_magnitude)
                 } else {
@@ -275,7 +286,7 @@ fn validate_vector(vector: [f64; 3], name: &'static str) -> Result<(), Traversal
 }
 
 fn magnitude(vector: [f64; 3]) -> f64 {
-    (vector[0] * vector[0] + vector[1] * vector[1] + vector[2] * vector[2]).sqrt()
+    vector[0].hypot(vector[1]).hypot(vector[2])
 }
 
 fn scale(vector: [f64; 3], scalar: f64) -> [f64; 3] {
