@@ -261,20 +261,34 @@ fn collect_evidence(state: &PredictiveState, mask: u8, need_regime: bool) -> Opt
 
 fn predict_state(state: &PredictiveState, query: Query) -> Prediction {
     let need_regime = matches!(query.action, 2 | 3);
-    let Some(evidence_ids) = collect_evidence(state, query.mask, need_regime) else {
+    let regime = if need_regime {
+        let cell = &state.cells[4];
+        if cell.value.is_none() || cell.conflict {
+            return Prediction::abstain();
+        }
+        cell.value.unwrap_or(false)
+    } else {
+        false
+    };
+
+    // A regime-true action-3 swap makes either x0 or x1 depend on both.
+    let mut dependency_mask = query.mask;
+    if query.action == 3 && regime && query.mask & 0b0011 != 0 {
+        dependency_mask |= 0b0011;
+    }
+    let Some(evidence_ids) = collect_evidence(state, dependency_mask, need_regime) else {
         return Prediction::abstain();
     };
 
     let mut bits = [false; 4];
     for bit in 0..4 {
-        if query.mask & (1 << bit) != 0 {
+        if dependency_mask & (1 << bit) != 0 {
             let Some(value) = state.cells[bit].value else {
                 return Prediction::abstain();
             };
             bits[bit] = value;
         }
     }
-    let regime = state.cells[4].value.unwrap_or(false);
 
     for _ in 0..query.horizon {
         match query.action {
@@ -809,6 +823,37 @@ mod tests {
         let psr = Model::Psr(compile_psr(&state, &basis));
         let unseen = Query { mask: 3, action: 3, horizon: 8 };
         assert!(psr.predict(unseen).abstained);
+    }
+
+    #[test]
+    fn regime_dependent_swap_requires_both_source_pointers() {
+        let mut state = PredictiveState::empty();
+        for (component, value) in [(0, true), (1, false), (2, false), (3, false), (4, true)] {
+            state.apply(&Event {
+                sequence: component as u16,
+                component,
+                value,
+                version: 1,
+                salience: 1,
+                trusted: true,
+                evidence_id: 500 + component as u32,
+            });
+        }
+
+        let prediction = predict_state(
+            &state,
+            Query { mask: 1, action: 3, horizon: 1 },
+        );
+        assert!(!prediction.abstained);
+        assert!(prediction.evidence_ids.contains(&500));
+        assert!(prediction.evidence_ids.contains(&501));
+
+        state.cells[1].value = None;
+        let missing_dependency = predict_state(
+            &state,
+            Query { mask: 1, action: 3, horizon: 1 },
+        );
+        assert!(missing_dependency.abstained);
     }
 
     #[test]
