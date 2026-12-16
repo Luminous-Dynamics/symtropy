@@ -861,6 +861,29 @@ mod tests {
     }
 
     #[test]
+    fn disclosed_lineage_matches_evaluator_partition_without_oracle_privilege() {
+        for condition in [
+            ConditionKind::Independent,
+            ConditionKind::CommonModeDeclared,
+        ] {
+            let rows: Vec<InferenceMetrics> = (0..DEFAULT_SEEDS)
+                .map(|seed| run_inference_seed(condition, seed, DEFAULT_STEPS))
+                .collect();
+            let summary = summarize_inference(&rows);
+            let declared_brier = summary.declared_lineage_brier.unwrap();
+            let declared_log_loss = summary.declared_lineage_log_loss.unwrap();
+            assert!(
+                (declared_brier - summary.true_lineage_brier_eval_oracle).abs() < 1e-12,
+                "{condition:?}: {summary:?}"
+            );
+            assert!(
+                (declared_log_loss - summary.true_lineage_log_loss_eval_oracle).abs() < 1e-12,
+                "{condition:?}: {summary:?}"
+            );
+        }
+    }
+
+    #[test]
     fn naive_independence_is_overconfident_under_shared_sensor_errors() {
         let rows: Vec<InferenceMetrics> = (0..DEFAULT_SEEDS)
             .map(|seed| run_inference_seed(ConditionKind::CommonModeDeclared, seed, DEFAULT_STEPS))
