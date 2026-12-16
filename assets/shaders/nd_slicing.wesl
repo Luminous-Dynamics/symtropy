@@ -39,7 +39,7 @@ fn fragment(
     }
 
     var alpha_mult = 1.0;
-    if (settings.edge_fade > 0.001) {
+    if (settings.edge_fade > 0.001 && settings.slice_thickness > 0.001) {
         alpha_mult = clamp(1.0 - (dist / settings.slice_thickness), 0.0, 1.0);
     }
 
