@@ -106,15 +106,6 @@ impl Query {
         }
     }
 
-    fn family_name(self) -> &'static str {
-        match self {
-            Self::Direct { .. } => "direct",
-            Self::Redundant { .. } => "redundant",
-            Self::Xor { .. } => "xor_synergy",
-            Self::LatestVersion { .. } => "latest_version",
-            Self::Unknown { .. } => "unknown",
-        }
-    }
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -579,7 +570,7 @@ fn run(seed: u64) -> Vec<(String, u32, Metrics)> {
 
 fn main() {
     println!(
-        "policy,seeds,memory_budget_bytes,mean_retained_bytes,mean_brier,brier_seed_sd,brier_ci95_low,brier_ci95_high,mean_log_loss,mean_coverage,direct_brier,redundant_brier,xor_brier,latest_version_brier,unknown_brier,policy_scope"
+        "policy,seeds,memory_budget_bytes,mean_retained_bytes,mean_brier,brier_seed_sd,brier_ci95_low,brier_ci95_high,sufficiency_gap_vs_full,sufficiency_gap_seed_sd,sufficiency_gap_ci95_low,sufficiency_gap_ci95_high,mean_log_loss,mean_coverage,direct_brier,redundant_brier,xor_brier,latest_version_brier,unknown_brier,policy_scope"
     );
 
     let policies = [
@@ -592,24 +583,47 @@ fn main() {
         "predictive_joint_train",
         "oracle_test",
     ];
+    let all_runs: Vec<Vec<(String, u32, Metrics)>> = (0..DEFAULT_SEEDS).map(run).collect();
 
     for policy in policies {
-        let rows: Vec<_> = (0..DEFAULT_SEEDS)
-            .map(|seed| run(seed).into_iter().find(|row| row.0 == policy).unwrap())
+        let rows: Vec<_> = all_runs
+            .iter()
+            .map(|seed_rows| seed_rows.iter().find(|row| row.0 == policy).unwrap())
             .collect();
         let metrics: Vec<Metrics> = rows.iter().map(|row| row.2).collect();
+        let full_brier: Vec<f64> = all_runs
+            .iter()
+            .map(|seed_rows| {
+                seed_rows
+                    .iter()
+                    .find(|row| row.0 == "full")
+                    .unwrap()
+                    .2
+                    .overall_brier
+            })
+            .collect();
+        let policy_brier: Vec<f64> = rows.iter().map(|row| row.2.overall_brier).collect();
+        let sufficiency_gaps: Vec<f64> = policy_brier
+            .iter()
+            .zip(full_brier.iter())
+            .map(|(policy_loss, full_loss)| policy_loss - full_loss)
+            .collect();
+
         let (brier_estimate, log_estimate, coverage_estimate, family_brier) =
             summarize(&metrics);
+        let gap_estimate = estimate(&sufficiency_gaps);
         let mean_bytes = rows.iter().map(|row| row.1 as f64).sum::<f64>()
             / rows.len() as f64;
         let scope = if policy == "oracle_test" {
             "evaluator_only_upper_bound"
+        } else if policy == "full" {
+            "storage_upper_bound_reference"
         } else {
             "agent_policy"
         };
 
         println!(
-            "{},{},{},{:.3},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{}",
+            "{},{},{},{:.3},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{}",
             policy,
             DEFAULT_SEEDS,
             MEMORY_BUDGET_BYTES,
@@ -618,6 +632,10 @@ fn main() {
             brier_estimate.sample_sd,
             brier_estimate.ci95_low,
             brier_estimate.ci95_high,
+            gap_estimate.mean,
+            gap_estimate.sample_sd,
+            gap_estimate.ci95_low,
+            gap_estimate.ci95_high,
             log_estimate.mean,
             coverage_estimate.mean,
             family_brier[0],
