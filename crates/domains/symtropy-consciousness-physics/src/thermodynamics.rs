@@ -297,6 +297,11 @@ impl ThermodynamicLedger {
             self.invalid_input_seen = true;
         }
     }
+    /// Mark the current tick invalid when a containing subsystem rejects an input.
+    pub(crate) fn mark_invalid_input(&mut self) {
+        self.invalid_input_seen = true;
+    }
+
     /// Finalize the selected model channels and report their normalized mismatch.
     ///
     /// The ratio is |in - out| / (|in| + |out|). It is model-accounting
@@ -468,7 +473,7 @@ mod tests {
     fn unbalanced_energy_nonzero_error() {
         let mut ledger = ThermodynamicLedger::new();
         ledger.record_action(100.0, 0.5);
-        ledger.record_dissipation(80.0); // 20% lost
+        ledger.record_dissipation(80.0); // 20 J channel difference
         let balance = ledger.tick_balance();
         assert!(
             (balance.conservation_error - (1.0 / 9.0)).abs() < 1e-10,
@@ -501,9 +506,9 @@ mod tests {
         let floor = ThermodynamicLedger::landauer_floor(1.0);
         assert!((floor - LANDAUER_BOUND_310K).abs() < 1e-30);
 
-        // 1 billion bits
+        // One billion logically erased bits at 310 K.
         let floor_1g = ThermodynamicLedger::landauer_floor(1e9);
-        assert!(floor_1g > 1e-12); // ~2.87e-12 J for 1 Gbit
+        assert!(floor_1g > 2.96e-12 && floor_1g < 2.98e-12);
     }
 
     #[test]
@@ -580,6 +585,7 @@ mod tests {
             floor_310, 1.0, 320.0
         ).unwrap());
     }
+
     #[test]
     fn lifetime_accumulates() {
         let mut ledger = ThermodynamicLedger::new();
@@ -611,7 +617,7 @@ mod tests {
     fn lifetime_error_rate() {
         let mut ledger = ThermodynamicLedger::new();
         ledger.record_action(100.0, 0.5);
-        ledger.record_dissipation(90.0); // 10% error
+        ledger.record_dissipation(90.0); // 10 J channel difference
         ledger.tick_balance();
 
         let rate = ledger.lifetime_error_rate();
