@@ -75,13 +75,21 @@ The prefix is part of the signed domain. Different FAS object kinds must never s
 
 SHA-256 is a proposed v1 baseline partly because Symtropy already uses it in its event journal. That does not make the existing EventChain digest interchangeable with this transition digest. Exact implementations, test vectors and migration rules must be pinned before production use.
 
-### Ed25519 candidate
+### Ed25519 candidate and COSE signature input
 
-Evaluate Ed25519 under [RFC 8032](https://www.rfc-editor.org/rfc/rfc8032.html) for per-validator votes. The initial candidate is a standard Ed25519 signature over the 32-byte `transition_digest`. Pick and freeze one precise message form in the test vectors.
+Evaluate Ed25519 under [RFC 8032](https://www.rfc-editor.org/rfc/rfc8032.html) for per-validator votes. The proposed COSE profile is:
 
-The verifier must use strict signature verification where available, reject malformed/non-canonical public keys and signatures, and bind each key to exactly one authorized validator identity within the active manifest. Cryptography cannot repair weak identity or operator-independence assumptions.
+1. The FAS `transition_digest` is the exact 32-byte COSE_Sign payload.
+2. The FAS external AAD is a fixed empty byte string in v1.
+3. Each signer's protected headers bind `alg = -8` (EdDSA), FAS profile/schema version, validator key ID and key version. Any FAS-specific critical header must be understood by every verifier.
+4. The Ed25519 signature is over the RFC-defined COSE `Sig_structure` bytes (including body-protected headers, signer-protected headers, external AAD and the transition-digest payload).
+5. The verifier reconstructs that exact `Sig_structure` and uses a strict verification API, such as Ed25519-Dalek's `VerifyingKey::verify_strict`.
 
-Do not invent a signing algorithm or implement elliptic-curve arithmetic in Symtropy. Use a reviewed library and pin exact versions/features after compatibility and supply-chain review.
+This is ordinary Ed25519 over the COSE-defined message. It is **not Ed25519ph** and must not be implemented by enabling a prehash feature and passing SHA-256 through it. Do not support both "sign the raw transition digest" and "sign a COSE Sig_structure" under the same profile/version. A non-COSE signing mode would require a separate profile/version and vectors.
+
+The verifier must reject malformed and non-canonical public keys/signatures, unsupported algorithms, weak keys, duplicate key IDs and key-version mismatch. The exact public-key encoding rules must have independent positive/negative vectors; do not assume a generic key parser alone establishes FAS membership or key authorization. Cryptography cannot repair weak identity or operator-independence assumptions.
+
+Do not invent a signing algorithm or implement elliptic-curve arithmetic in Symtropy. Use a reviewed library and pin exact versions/features after compatibility and supply-chain review. See [CRYPTO_LIBRARY_REVIEW.md](CRYPTO_LIBRARY_REVIEW.md) and [FAS-CRYPTO-01 / issue #8092](https://github.com/Luminous-Dynamics/symtropy/issues/8092).
 
 ## 5. Validator-set and membership manifests
 
