@@ -11,7 +11,8 @@ A result is valid only for the represented solid, its coordinate frame, its unit
 
 ## 2. Input contract
 
-- finite 3D vertex positions in metres;
+- finite 3D physical-source vertex positions in metres, retained as f64 through integration;
+- a runtime/render projection may store positions as f32, but its ordered vertices must match the f32 projection of the physical-source geometry exactly;
 - triangle index buffer using unsigned 32-bit indices;
 - index count divisible by three;
 - each index within the vertex array;
@@ -21,7 +22,7 @@ A result is valid only for the represented solid, its coordinate frame, its unit
 - one connected closed shell;
 - every undirected edge used by exactly two faces, with opposing directed orientation;
 - each vertex has one connected cyclic face-link (rejecting a pinched vertex with disconnected face fans);
-- one finite, strictly positive uniform density in kg/m^3.
+- one finite, strictly positive uniform density in kg/m^3, matching the asset's declared density metadata exactly;
 
 The initial Rust integrator rejects open surfaces, non-manifold edges, inconsistent orientation, non-manifold vertex links, disconnected shells, and spatially varying density. It does not yet detect geometric self-intersections or resolve nested void shells. It therefore emits a mathematical integration result with self_intersection_check = NOT_RUN; that result is provisional and must not be represented as physically qualified until a separate, independent self-intersection check has passed. Rejection is preferable to silently returning a physically plausible but unsupported value.
 
