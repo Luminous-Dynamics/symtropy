@@ -110,6 +110,8 @@ Do not put every movement input on a global ledger. Do not allow control-plane g
 4. **FAS-004 — Client intent and game-rule invariants.** Separate player input vocabulary from direct state mutation; test the invariant boundary.
 5. **FAS-005 — Information-flow and visibility controls.** See [INFORMATION_FLOW_ASSURANCE.md](INFORMATION_FLOW_ASSURANCE.md); build a deterministic recipient projection, disclosure receipts, negative fixtures, and leakage measurement.
 6. **FAS-006 — Evidence and behavioural assurance.** Reuse observation-integrity principles; calibrate per attack family, preserve uncertainty, and require independent corroboration.
+  
+**Independent confidentiality follow-on — [FAS-CONF-01 / issue #8079](https://github.com/Luminous-Dynamics/symtropy/issues/8079).** FAS-005 prevents accidental disclosure through recipient projections, but cannot stop a Byzantine validator from leaking plaintext hidden state it already receives. FAS-CONF-01 separately evaluates recipient-partitioned state, MPC, zero-knowledge transition proofs, SGX/TEE and protected-VM approaches against that stronger threat. It is not a renumbering of the existing FAS-006–008 phases, and no candidate is selected or benchmarked yet.
 7. **FAS-007 — Platform integrity profiles.** Evaluate optional TPM/Measured Boot/TEE/Protected VM claims as one evidence source, not a prerequisite for all players.
 8. **FAS-008 — Independent verification SDK.** Produce small, portable verifier APIs and a public reproducibility suite.
 
