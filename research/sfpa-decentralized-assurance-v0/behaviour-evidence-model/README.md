@@ -31,7 +31,8 @@ For a supplied cohort, the evaluator reports:
 - equal-width expected calibration error (ECE);
 - precision and recall at an explicitly declared threshold;
 - false-positive rate;
-- raw confusion counts and denominators.
+- raw confusion counts and denominators;
+- separate per-group metrics using opaque fixture group IDs, without inferring sensitive traits.
 
 The sample cohort's prevalence is reported. Metrics must not be transferred
 between a balanced synthetic cohort and a production game's base rate.
@@ -45,6 +46,11 @@ the model's declared confidence is below policy.
 
 A moderate score produces only a reversible review signal. A high score
 escalates to human review. The policy never creates a ban decision.
+
+The 15 authored tests cover known-answer calibration arithmetic, confusion
+metrics, subgroup false-positive disparity, rare-base-rate precision, stale and
+out-of-distribution abstention, digest mismatch, malformed windows and the
+absence of any sanction/finality decision variant.
 
 ## Run
 
