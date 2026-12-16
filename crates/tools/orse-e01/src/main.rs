@@ -60,6 +60,13 @@ impl ConditionKind {
             }
         }
     }
+
+    fn group_ids(self) -> [u8; 3] {
+        match self {
+            Self::Independent => [0, 1, 2],
+            Self::CommonModeDeclared | Self::CommonModeHidden => [0, 0, 1],
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -136,7 +143,10 @@ fn bool_stream(seed: u64, tag: u64, steps: usize, numerator: u64, denominator: u
 
 fn latent_truth(seed: u64, steps: usize) -> Vec<bool> {
     let mut rng = SplitMix64::new(seed ^ WORLD_TAG);
-    let mut state = false;
+    // A Bernoulli(0.5) initial state makes the symmetric binary Markov
+    // process stationary, so the single-tick Bayesian baseline has a
+    // correctly specified 0.5 prior.
+    let mut state = rng.bernoulli(1, 2);
     let mut truth = Vec::with_capacity(steps);
 
     for tick in 0..steps {
