@@ -67,9 +67,21 @@ The dedicated workflow `.github/workflows/orse-e01.yml` runs on relevant pull re
 
 It uploads the CSV output, toolchain/source manifest, and result digest as a 90-day Actions artifact.
 
-A predecessor E01 source version was validated at PR head `ccc6d78c9604251b741fb877a0cd52c9d7cda5b2` by [workflow run 49692309008](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49692309008): Rust 1.96.0 formatting passed, all 7 unit tests passed, the deterministic fixture executed, and the reproducibility receipt uploaded. The latest source additions that report between-seed uncertainty are newer and remain pending exact-head validation until the dedicated workflow runs successfully on their commit.
+### Exact-head validation
 
-This qualifies only the synthetic E01 fixture version actually run. It does not qualify the broader ORSE benchmark, a deployed source-independence detector, or physical measurements. A skipped, queued, missing, or stale run is never counted as a pass.
+The expanded E01 v0.2 Rust source passed [dedicated workflow run 49696272385](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49696272385) at PR head `aa73ed972dfb6f70d98188d23e81727982566982` (merge checkout `3c7dceacdf53eb223351e0f86ee29eaf2ff6fba6`):
+
+- Rust 1.96.0 formatting: passed.
+- Unit tests: **22 passed, 0 failed**.
+- Release fixture execution: passed.
+- Result digest and artifact upload: passed.
+- Reproducibility artifact: [run 49696272385](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49696272385), artifact `orse-e01-receipt-3c7dceacdf53eb223351e0f86ee29eaf2ff6fba6`.
+
+The CSV reports, for independent vs shared A/B noise respectively: A/B agreement 0.792831 vs 0.960754; evaluator residual-error correlation -0.009244 vs 0.808974; naive independent-Bayes Brier 0.032769 vs 0.083218; correct disclosed-lineage Brier 0.032769 vs 0.061055. The corresponding naive vs lineage-aware log loss under common-mode error is 0.279160 vs 0.199868. The hidden-lineage agent score is `NA`, while the evaluator-only oracle is reported separately. These results are limited to the frozen synthetic E01 model.
+
+A subsequent workflow-only update adds PR head/base SHAs and hashes for the full input set to the receipt. That metadata-only workflow change is pending its own exact-head run; it does not change the already validated Rust source. The full Symtropy three-OS CI matrix is tracked separately.
+
+This qualifies only the synthetic E01 v0.2 source and its frozen model assumptions. It does not qualify the broader ORSE benchmark, a deployed source-independence detector, real sensor networks, or physical measurements. A skipped, queued, missing, or stale run is never counted as a pass.
 
 
 ## Bayesian aggregation baselines
@@ -82,7 +94,7 @@ For each simultaneous three-observer measurement, it compares:
 2. **Known-lineage Bayes:** sums over the common group-flip variable for each disclosed source group and integrates independent per-observer local noise. Under hidden lineage, this is evaluator-only oracle knowledge, not an agent baseline.
 3. **Unknown-lineage posterior envelope:** computes the minimum and maximum posterior over all five set partitions of three observers. No prior over partitions is imposed, so this is a sensitivity/identification interval, not a Bayesian posterior over source structures.
 
-The executable reports Brier score and log loss for the naive posterior, the declared-lineage posterior when lineage is disclosed, and the evaluator true-lineage oracle posterior. The declared-lineage columns are NA when lineage is hidden. It also reports mean width of the unknown-lineage posterior envelope. It also reports between-seed standard deviations and 95% t intervals for the two Brier scores. The stationary-initial-state and Bayesian aggregation changes are fixture v0.2; the earlier fixed-initial-state generator is preserved in the v0.1 manifest. The single-tick inference deliberately does not use temporal filtering or history; a future E04/PSR experiment should add that separately.
+The executable reports Brier score and log loss for the naive posterior, the declared-lineage posterior when lineage is disclosed, and the evaluator true-lineage oracle posterior. The declared-lineage columns are NA when lineage is hidden. It also reports mean width of the unknown-lineage posterior envelope and between-seed standard deviations and 95% t intervals for selected scores. The stationary-initial-state and Bayesian aggregation changes are fixture v0.2; the earlier fixed-initial-state generator is preserved in the v0.1 manifest. The single-tick inference deliberately does not use temporal filtering or history; a future E04/PSR experiment should add that separately.
 
 These are synthetic model-based scores, not evidence of a general-purpose Bayesian sensor-fusion system. They depend on the known E01 noise parameters and correctly specified error model.
 
