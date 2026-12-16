@@ -31,8 +31,11 @@ air, jump buffering, coyote time, and slope-qualified support normals. The suppo
 linear velocity is used for relative horizontal ground control; its vertical
 component is included in jump takeoff. Horizontal platform carry remains the
 physics contact solver's responsibility and is not yet explicitly corrected
-or qualified. The controller emits a command that the physics adapter
-converts into a mass-scaled force and centre-of-mass jump impulse.
+or qualified. The controller emits a single-use command bound to the exact traversal-profile
+digest. Input frames can only be created by the verified timeline cursor, and
+the adapter rejects commands whose profile digest does not match the live
+physics profile before applying a mass-scaled force or centre-of-mass jump
+impulse.
 
 The physics adapter binds the profile to the live world: gravity must match
 exactly, and the player collider must be the declared Y-aligned capsule with
