@@ -1,0 +1,812 @@
+//! FAS-002 cryptographic vote profile.
+//!
+//! This crate signs an exact canonical transition digest inside the RFC 9052
+//! COSE "Signature" Sig_structure. It does not implement a full COSE_Sign
+//! container, manifest authority chain, key custody, or a consensus protocol.
+
+#![forbid(unsafe_code)]
+
+use std::collections::BTreeSet;
+
+use ed25519_dalek::{Signature, Signer, SigningKey, VerifyingKey};
+use sha2::{Digest as ShaDigest, Sha256};
+use symtropy_fas_certificate_envelope::{EnvelopeError, TransitionEnvelopeV1};
+
+const TRANSITION_DOMAIN: &[u8] = b"LUMINOUS-SYMTROPY-FAS-TRANSITION-V1\0";
+const VALIDATOR_SET_DOMAIN: &[u8] = b"LUMINOUS-SYMTROPY-FAS-VALIDATORS-V1\0";
+const FAS_CONTENT_TYPE: &str = "application/vnd.luminous.fas-transition-v1+cbor";
+const COSE_ALGORITHM_EDDSA: i64 = -8;
+const MANIFEST_SCHEMA_VERSION: u64 = 1;
+
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
+pub struct ValidatorId(pub u32);
+
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
+pub struct KeyVersion(pub u32);
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct TransitionDigest([u8; 32]);
+
+impl TransitionDigest {
+    pub fn from_envelope(envelope: &TransitionEnvelopeV1) -> Result<Self, CryptoError> {
+        let canonical_bytes = envelope
+            .encode_canonical()
+            .map_err(CryptoError::EnvelopeEncoding)?;
+        let mut preimage = Vec::with_capacity(TRANSITION_DOMAIN.len() + canonical_bytes.len());
+        preimage.extend_from_slice(TRANSITION_DOMAIN);
+        preimage.extend_from_slice(&canonical_bytes);
+        let digest = Sha256::digest(&preimage);
+        let mut output = [0u8; 32];
+        output.copy_from_slice(&digest);
+        Ok(Self(output))
+    }
+
+    pub fn as_bytes(&self) -> &[u8; 32] {
+        &self.0
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct ValidatorKeyEntry {
+    pub validator_id: ValidatorId,
+    pub key_version: KeyVersion,
+    pub public_key: [u8; 32],
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum ManifestError {
+    EmptyMembership,
+    DuplicateValidatorId(ValidatorId),
+    DuplicatePublicKey,
+    InvalidPublicKey(ValidatorId),
+    WeakPublicKey(ValidatorId),
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ValidatorManifest {
+    network_id: [u8; 32],
+    shard_id: u32,
+    authority_epoch: u64,
+    activation_height: u64,
+    previous_manifest_digest: [u8; 32],
+    trust_anchor_digest: [u8; 32],
+    validators: Vec<ValidatorKeyEntry>,
+}
+
+impl ValidatorManifest {
+    pub fn new(
+        network_id: [u8; 32],
+        shard_id: u32,
+        authority_epoch: u64,
+        activation_height: u64,
+        previous_manifest_digest: [u8; 32],
+        trust_anchor_digest: [u8; 32],
+        mut validators: Vec<ValidatorKeyEntry>,
+    ) -> Result<Self, ManifestError> {
+        if validators.is_empty() {
+            return Err(ManifestError::EmptyMembership);
+        }
+        validators.sort_by_key(|entry| entry.validator_id);
+
+        let mut seen_ids = BTreeSet::new();
+        let mut seen_keys = BTreeSet::new();
+        for entry in &validators {
+            if !seen_ids.insert(entry.validator_id) {
+                return Err(ManifestError::DuplicateValidatorId(entry.validator_id));
+            }
+            if !seen_keys.insert(entry.public_key) {
+                return Err(ManifestError::DuplicatePublicKey);
+            }
+            let key = VerifyingKey::from_bytes(&entry.public_key)
+                .map_err(|_| ManifestError::InvalidPublicKey(entry.validator_id))?;
+            if key.is_weak() {
+                return Err(ManifestError::WeakPublicKey(entry.validator_id));
+            }
+        }
+
+        Ok(Self {
+            network_id,
+            shard_id,
+            authority_epoch,
+            activation_height,
+            previous_manifest_digest,
+            trust_anchor_digest,
+            validators,
+        })
+    }
+
+    pub fn validators(&self) -> &[ValidatorKeyEntry] {
+        &self.validators
+    }
+
+    pub fn authority_epoch(&self) -> u64 {
+        self.authority_epoch
+    }
+
+    /// Canonical, fixed-order manifest bytes. These bytes commit to the
+    /// predecessor and trust-anchor digests, but this crate does not verify
+    /// either authority chain.
+    pub fn encode_canonical(&self) -> Vec<u8> {
+        let mut output = Vec::with_capacity(128 + self.validators.len() * 48);
+        write_head(&mut output, 4, 8);
+        write_uint(&mut output, MANIFEST_SCHEMA_VERSION);
+        write_bstr(&mut output, &self.network_id);
+        write_uint(&mut output, u64::from(self.shard_id));
+        write_uint(&mut output, self.authority_epoch);
+        write_uint(&mut output, self.activation_height);
+        write_bstr(&mut output, &self.previous_manifest_digest);
+        write_bstr(&mut output, &self.trust_anchor_digest);
+        write_head(&mut output, 4, self.validators.len() as u64);
+        for entry in &self.validators {
+            write_head(&mut output, 4, 3);
+            write_uint(&mut output, u64::from(entry.validator_id.0));
+            write_uint(&mut output, u64::from(entry.key_version.0));
+            write_bstr(&mut output, &entry.public_key);
+        }
+        output
+    }
+
+    pub fn digest(&self) -> [u8; 32] {
+        let bytes = self.encode_canonical();
+        let mut preimage = Vec::with_capacity(VALIDATOR_SET_DOMAIN.len() + bytes.len());
+        preimage.extend_from_slice(VALIDATOR_SET_DOMAIN);
+        preimage.extend_from_slice(&bytes);
+        let digest = Sha256::digest(&preimage);
+        let mut output = [0u8; 32];
+        output.copy_from_slice(&digest);
+        output
+    }
+
+    fn key_entry(
+        &self,
+        validator_id: ValidatorId,
+        key_version: KeyVersion,
+    ) -> Result<&ValidatorKeyEntry, CryptoError> {
+        let entry = self
+            .validators
+            .iter()
+            .find(|entry| entry.validator_id == validator_id)
+            .ok_or(CryptoError::UnknownValidator(validator_id))?;
+        if entry.key_version != key_version {
+            return Err(CryptoError::KeyVersionMismatch {
+                validator_id,
+                expected: entry.key_version,
+                actual: key_version,
+            });
+        }
+        Ok(entry)
+    }
+
+    fn validate_envelope(&self, envelope: &TransitionEnvelopeV1) -> Result<(), CryptoError> {
+        if envelope.network_id != self.network_id {
+            return Err(CryptoError::NetworkMismatch);
+        }
+        if envelope.shard_id != self.shard_id {
+            return Err(CryptoError::ShardMismatch);
+        }
+        if envelope.authority_epoch != self.authority_epoch {
+            return Err(CryptoError::EpochMismatch {
+                expected: self.authority_epoch,
+                actual: envelope.authority_epoch,
+            });
+        }
+        if envelope.height < self.activation_height {
+            return Err(CryptoError::ManifestNotActive {
+                activation_height: self.activation_height,
+                envelope_height: envelope.height,
+            });
+        }
+        if envelope.validator_set_digest != self.digest() {
+            return Err(CryptoError::ValidatorSetDigestMismatch);
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct SignedVote {
+    pub validator_id: ValidatorId,
+    pub key_version: KeyVersion,
+    pub signature: [u8; 64],
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum CryptoError {
+    EnvelopeEncoding(EnvelopeError),
+    NetworkMismatch,
+    ShardMismatch,
+    EpochMismatch {
+        expected: u64,
+        actual: u64,
+    },
+    ManifestNotActive {
+        activation_height: u64,
+        envelope_height: u64,
+    },
+    ValidatorSetDigestMismatch,
+    UnknownValidator(ValidatorId),
+    KeyVersionMismatch {
+        validator_id: ValidatorId,
+        expected: KeyVersion,
+        actual: KeyVersion,
+    },
+    SigningKeyMismatch(ValidatorId),
+    InvalidPublicKey(ValidatorId),
+    WeakPublicKey(ValidatorId),
+    InvalidSignature(ValidatorId),
+    InvalidFaultBudget,
+    CommitteeTooSmall {
+        validators: usize,
+        required: usize,
+    },
+    TooManyVotes {
+        validators: usize,
+        votes: usize,
+    },
+    DuplicateSigner(ValidatorId),
+    InsufficientQuorum {
+        required: usize,
+        actual: usize,
+    },
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct VerifiedQuorum {
+    pub validator_count: usize,
+    pub fault_budget: usize,
+    pub quorum: usize,
+    pub signer_ids: Vec<ValidatorId>,
+}
+
+/// Sign the exact FAS transition digest as the COSE_Signature Sig_structure.
+///
+/// Validator identity and key version are encoded inside the protected COSE
+/// `kid` header; changing either invalidates the signature.
+pub fn sign_vote(
+    envelope: &TransitionEnvelopeV1,
+    manifest: &ValidatorManifest,
+    validator_id: ValidatorId,
+    key_version: KeyVersion,
+    signing_key: &SigningKey,
+) -> Result<SignedVote, CryptoError> {
+    manifest.validate_envelope(envelope)?;
+    let entry = manifest.key_entry(validator_id, key_version)?;
+    if signing_key.verifying_key().to_bytes() != entry.public_key {
+        return Err(CryptoError::SigningKeyMismatch(validator_id));
+    }
+    let digest = TransitionDigest::from_envelope(envelope)?;
+    let structure = build_signature_structure(digest, validator_id, key_version);
+    let signature = signing_key.sign(&structure);
+    Ok(SignedVote {
+        validator_id,
+        key_version,
+        signature: signature.to_bytes(),
+    })
+}
+
+/// Verify one vote against the exact active validator manifest.
+pub fn verify_vote(
+    envelope: &TransitionEnvelopeV1,
+    manifest: &ValidatorManifest,
+    vote: &SignedVote,
+) -> Result<(), CryptoError> {
+    manifest.validate_envelope(envelope)?;
+    let entry = manifest.key_entry(vote.validator_id, vote.key_version)?;
+    let key = VerifyingKey::from_bytes(&entry.public_key)
+        .map_err(|_| CryptoError::InvalidPublicKey(vote.validator_id))?;
+    if key.is_weak() {
+        return Err(CryptoError::WeakPublicKey(vote.validator_id));
+    }
+
+    let digest = TransitionDigest::from_envelope(envelope)?;
+    let structure = build_signature_structure(digest, vote.validator_id, vote.key_version);
+    let signature = Signature::from_bytes(&vote.signature);
+    key.verify_strict(&structure, &signature)
+        .map_err(|_| CryptoError::InvalidSignature(vote.validator_id))
+}
+
+/// Verify distinct authorized votes over the same envelope and enforce the
+/// reference n >= 3f+1, q = 2f+1 committee rule.
+pub fn verify_quorum(
+    envelope: &TransitionEnvelopeV1,
+    manifest: &ValidatorManifest,
+    votes: &[SignedVote],
+    fault_budget: usize,
+) -> Result<VerifiedQuorum, CryptoError> {
+    manifest.validate_envelope(envelope)?;
+    let validator_count = manifest.validators.len();
+    let minimum_committee = fault_budget
+        .checked_mul(3)
+        .and_then(|value| value.checked_add(1))
+        .ok_or(CryptoError::InvalidFaultBudget)?;
+    if validator_count < minimum_committee {
+        return Err(CryptoError::CommitteeTooSmall {
+            validators: validator_count,
+            required: minimum_committee,
+        });
+    }
+
+    let quorum = fault_budget
+        .checked_mul(2)
+        .and_then(|value| value.checked_add(1))
+        .ok_or(CryptoError::InvalidFaultBudget)?;
+    if votes.len() > validator_count {
+        return Err(CryptoError::TooManyVotes {
+            validators: validator_count,
+            votes: votes.len(),
+        });
+    }
+
+    let mut signers = BTreeSet::new();
+    for vote in votes {
+        if !signers.insert(vote.validator_id) {
+            return Err(CryptoError::DuplicateSigner(vote.validator_id));
+        }
+        verify_vote(envelope, manifest, vote)?;
+    }
+    if signers.len() < quorum {
+        return Err(CryptoError::InsufficientQuorum {
+            required: quorum,
+            actual: signers.len(),
+        });
+    }
+
+    Ok(VerifiedQuorum {
+        validator_count,
+        fault_budget,
+        quorum,
+        signer_ids: signers.into_iter().collect(),
+    })
+}
+
+/// Return deterministic protected-header bytes for the FAS v1 body.
+///
+/// COSE header label 3 is Content Type. The profile-specific media type binds
+/// the payload family and version. The returned bytes are placed in the COSE
+/// body's `protected` bstr.
+pub fn body_protected_headers() -> Vec<u8> {
+    let mut output = Vec::new();
+    write_head(&mut output, 5, 1);
+    write_uint(&mut output, 3);
+    write_text(&mut output, FAS_CONTENT_TYPE);
+    output
+}
+
+/// Return deterministic protected-header bytes for one FAS EdDSA signer.
+///
+/// COSE label 1 is algorithm (-8 / EdDSA); label 4 is kid. The 8-byte kid is
+/// validator_id || key_version, each big-endian u32. Both are protected by the
+/// COSE Sig_structure.
+pub fn signer_protected_headers(
+    validator_id: ValidatorId,
+    key_version: KeyVersion,
+) -> Vec<u8> {
+    let mut key_id = [0u8; 8];
+    key_id[..4].copy_from_slice(&validator_id.0.to_be_bytes());
+    key_id[4..].copy_from_slice(&key_version.0.to_be_bytes());
+
+    let mut output = Vec::new();
+    write_head(&mut output, 5, 2);
+    write_uint(&mut output, 1);
+    write_head(&mut output, 1, (-1 - COSE_ALGORITHM_EDDSA) as u64);
+    write_uint(&mut output, 4);
+    write_bstr(&mut output, &key_id);
+    output
+}
+
+/// Construct RFC 9052's COSE `Signature` Sig_structure:
+/// [context, body_protected, signer_protected, external_aad, payload].
+///
+/// The external AAD is the empty byte string in FAS v1 and the payload is the
+/// 32-byte domain-separated FAS transition digest.
+pub fn build_signature_structure(
+    digest: TransitionDigest,
+    validator_id: ValidatorId,
+    key_version: KeyVersion,
+) -> Vec<u8> {
+    let body_protected = body_protected_headers();
+    let signer_protected = signer_protected_headers(validator_id, key_version);
+
+    let mut output = Vec::with_capacity(128 + body_protected.len() + signer_protected.len());
+    write_head(&mut output, 4, 5);
+    write_text(&mut output, "Signature");
+    write_bstr(&mut output, &body_protected);
+    write_bstr(&mut output, &signer_protected);
+    write_bstr(&mut output, &[]);
+    write_bstr(&mut output, digest.as_bytes());
+    output
+}
+
+fn write_uint(output: &mut Vec<u8>, value: u64) {
+    write_head(output, 0, value);
+}
+
+fn write_bstr(output: &mut Vec<u8>, value: &[u8]) {
+    write_head(output, 2, value.len() as u64);
+    output.extend_from_slice(value);
+}
+
+fn write_text(output: &mut Vec<u8>, value: &str) {
+    write_head(output, 3, value.len() as u64);
+    output.extend_from_slice(value.as_bytes());
+}
+
+fn write_head(output: &mut Vec<u8>, major: u8, value: u64) {
+    let major_bits = major << 5;
+    match value {
+        0..=23 => output.push(major_bits | value as u8),
+        24..=0xff => {
+            output.push(major_bits | 24);
+            output.push(value as u8);
+        }
+        0x100..=0xffff => {
+            output.push(major_bits | 25);
+            output.extend_from_slice(&(value as u16).to_be_bytes());
+        }
+        0x1_0000..=0xffff_ffff => {
+            output.push(major_bits | 26);
+            output.extend_from_slice(&(value as u32).to_be_bytes());
+        }
+        _ => {
+            output.push(major_bits | 27);
+            output.extend_from_slice(&value.to_be_bytes());
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const NETWORK: [u8; 32] = [0x11; 32];
+    const PREVIOUS_MANIFEST: [u8; 32] = [0x22; 32];
+    const TRUST_ANCHOR: [u8; 32] = [0x33; 32];
+
+    fn signing_keys() -> Vec<SigningKey> {
+        vec![
+            SigningKey::from_bytes(&[1; 32]),
+            SigningKey::from_bytes(&[2; 32]),
+            SigningKey::from_bytes(&[3; 32]),
+            SigningKey::from_bytes(&[4; 32]),
+        ]
+    }
+
+    fn entries(keys: &[SigningKey]) -> Vec<ValidatorKeyEntry> {
+        keys.iter()
+            .enumerate()
+            .map(|(index, key)| ValidatorKeyEntry {
+                validator_id: ValidatorId(index as u32 + 1),
+                key_version: KeyVersion(1),
+                public_key: key.verifying_key().to_bytes(),
+            })
+            .collect()
+    }
+
+    fn fixture() -> (Vec<SigningKey>, ValidatorManifest, TransitionEnvelopeV1) {
+        let keys = signing_keys();
+        let manifest = ValidatorManifest::new(
+            NETWORK,
+            7,
+            11,
+            1,
+            PREVIOUS_MANIFEST,
+            TRUST_ANCHOR,
+            entries(&keys),
+        )
+        .expect("fixture manifest is valid");
+        let envelope = TransitionEnvelopeV1 {
+            network_id: NETWORK,
+            match_id: [0x44; 16],
+            shard_id: 7,
+            authority_epoch: 11,
+            height: 1,
+            tick_start: 10,
+            tick_end: 12,
+            prior_certificate_digest: [0x55; 32],
+            prior_state_root: [0x66; 32],
+            input_batch_digest: [0x77; 32],
+            ruleset_digest: [0x88; 32],
+            execution_profile_digest: [0x99; 32],
+            resulting_state_root: [0xaa; 32],
+            disclosure_manifest_digest: [0xbb; 32],
+            validator_set_digest: manifest.digest(),
+        };
+        (keys, manifest, envelope)
+    }
+
+    fn vote(
+        keys: &[SigningKey],
+        manifest: &ValidatorManifest,
+        envelope: &TransitionEnvelopeV1,
+        index: usize,
+    ) -> SignedVote {
+        sign_vote(
+            envelope,
+            manifest,
+            ValidatorId(index as u32 + 1),
+            KeyVersion(1),
+            &keys[index],
+        )
+        .expect("known fixture signer")
+    }
+
+    fn hex(bytes: &[u8]) -> String {
+        let mut output = String::with_capacity(bytes.len() * 2);
+        for byte in bytes {
+            use std::fmt::Write as _;
+            write!(&mut output, "{byte:02x}").expect("writing to String cannot fail");
+        }
+        output
+    }
+
+    #[test]
+    fn rfc8032_test_vector_one_matches_exact_signature() {
+        let seed: [u8; 32] = [
+            0x9d, 0x61, 0xb1, 0x9d, 0xef, 0xfd, 0x5a, 0x60, 0xba, 0x84, 0x4a, 0xf4, 0x92, 0xec,
+            0x2c, 0xc4, 0x44, 0x49, 0xc5, 0x69, 0x7b, 0x32, 0x69, 0x19, 0x70, 0x3b, 0xac, 0x03,
+            0x1c, 0xae, 0x7f, 0x60,
+        ];
+        let expected_public_key = "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a";
+        let expected_signature = concat!(
+            "e5564300c360ac729086e2cc806e828a",
+            "84877f1eb8e5d974d873e06522490155",
+            "5fb8821590a33bacc61e39701cf9b46b",
+            "d25bf5f0595bbe24655141438e7a100b"
+        );
+
+        let signing_key = SigningKey::from_bytes(&seed);
+        let signature = signing_key.sign(&[]);
+        assert_eq!(hex(&signing_key.verifying_key().to_bytes()), expected_public_key);
+        assert_eq!(hex(&signature.to_bytes()), expected_signature);
+        signing_key
+            .verifying_key()
+            .verify_strict(&[], &signature)
+            .expect("RFC 8032 known-answer signature verifies");
+    }
+
+    #[test]
+    fn cose_signature_structure_matches_frozen_byte_vector() {
+        let digest = TransitionDigest([0x11; 32]);
+        let structure =
+            build_signature_structure(digest, ValidatorId(7), KeyVersion(2));
+        assert_eq!(hex(&structure), "VECTOR_TO_FILL");
+    }
+
+    #[test]
+    fn manifest_is_canonical_and_digest_is_independent_of_input_order() {
+        let keys = signing_keys();
+        let entries = entries(&keys);
+        let forward = ValidatorManifest::new(
+            NETWORK,
+            7,
+            11,
+            1,
+            PREVIOUS_MANIFEST,
+            TRUST_ANCHOR,
+            entries.clone(),
+        )
+        .expect("forward manifest");
+        let reverse = ValidatorManifest::new(
+            NETWORK,
+            7,
+            11,
+            1,
+            PREVIOUS_MANIFEST,
+            TRUST_ANCHOR,
+            entries.into_iter().rev().collect(),
+        )
+        .expect("reverse manifest");
+
+        assert_eq!(forward.encode_canonical(), reverse.encode_canonical());
+        assert_eq!(forward.digest(), reverse.digest());
+    }
+
+    #[test]
+    fn valid_vote_binds_validator_identity_and_key_version() {
+        let (keys, manifest, envelope) = fixture();
+        let signed = vote(&keys, &manifest, &envelope, 0);
+        verify_vote(&envelope, &manifest, &signed).expect("valid vote");
+        assert_eq!(signed.validator_id, ValidatorId(1));
+        assert_eq!(signed.key_version, KeyVersion(1));
+    }
+
+    #[test]
+    fn three_of_four_distinct_votes_certify_the_same_transition() {
+        let (keys, manifest, envelope) = fixture();
+        let votes = (0..3)
+            .map(|index| vote(&keys, &manifest, &envelope, index))
+            .collect::<Vec<_>>();
+        let verified = verify_quorum(&envelope, &manifest, &votes, 1).expect("3-of-4 quorum");
+
+        assert_eq!(verified.validator_count, 4);
+        assert_eq!(verified.fault_budget, 1);
+        assert_eq!(verified.quorum, 3);
+        assert_eq!(
+            verified.signer_ids,
+            vec![ValidatorId(1), ValidatorId(2), ValidatorId(3)]
+        );
+    }
+
+    #[test]
+    fn two_of_four_votes_do_not_meet_the_quorum_threshold() {
+        let (keys, manifest, envelope) = fixture();
+        let votes = (0..2)
+            .map(|index| vote(&keys, &manifest, &envelope, index))
+            .collect::<Vec<_>>();
+
+        assert_eq!(
+            verify_quorum(&envelope, &manifest, &votes, 1),
+            Err(CryptoError::InsufficientQuorum {
+                required: 3,
+                actual: 2
+            })
+        );
+    }
+
+    #[test]
+    fn duplicate_validator_identity_cannot_count_twice() {
+        let (keys, manifest, envelope) = fixture();
+        let first = vote(&keys, &manifest, &envelope, 0);
+        assert_eq!(
+            verify_quorum(&envelope, &manifest, &[first, first], 0),
+            Err(CryptoError::DuplicateSigner(ValidatorId(1)))
+        );
+    }
+
+    #[test]
+    fn signature_from_one_transition_cannot_certify_another() {
+        let (keys, manifest, envelope) = fixture();
+        let signed = vote(&keys, &manifest, &envelope, 0);
+        let mut other = envelope;
+        other.tick_end += 1;
+
+        assert_eq!(
+            verify_vote(&other, &manifest, &signed),
+            Err(CryptoError::InvalidSignature(ValidatorId(1)))
+        );
+    }
+
+    #[test]
+    fn signature_from_wrong_network_is_rejected_before_verification() {
+        let (keys, manifest, envelope) = fixture();
+        let signed = vote(&keys, &manifest, &envelope, 0);
+        let mut wrong_network = envelope;
+        wrong_network.network_id[0] ^= 1;
+
+        assert_eq!(
+            verify_vote(&wrong_network, &manifest, &signed),
+            Err(CryptoError::NetworkMismatch)
+        );
+    }
+
+    #[test]
+    fn signature_from_wrong_epoch_is_rejected_before_verification() {
+        let (keys, manifest, envelope) = fixture();
+        let signed = vote(&keys, &manifest, &envelope, 0);
+        let mut wrong_epoch = envelope;
+        wrong_epoch.authority_epoch += 1;
+
+        assert_eq!(
+            verify_vote(&wrong_epoch, &manifest, &signed),
+            Err(CryptoError::EpochMismatch {
+                expected: 11,
+                actual: 12
+            })
+        );
+    }
+
+    #[test]
+    fn old_manifest_is_not_active_before_its_activation_height() {
+        let (keys, manifest, mut envelope) = fixture();
+        envelope.height = 0;
+        assert_eq!(
+            sign_vote(
+                &envelope,
+                &manifest,
+                ValidatorId(1),
+                KeyVersion(1),
+                &keys[0]
+            ),
+            Err(CryptoError::ManifestNotActive {
+                activation_height: 1,
+                envelope_height: 0
+            })
+        );
+    }
+
+    #[test]
+    fn key_version_is_part_of_the_protected_signer_identity() {
+        let (keys, manifest, envelope) = fixture();
+        let mut signed = vote(&keys, &manifest, &envelope, 0);
+        signed.key_version = KeyVersion(2);
+
+        assert_eq!(
+            verify_vote(&envelope, &manifest, &signed),
+            Err(CryptoError::KeyVersionMismatch {
+                validator_id: ValidatorId(1),
+                expected: KeyVersion(1),
+                actual: KeyVersion(2)
+            })
+        );
+    }
+
+    #[test]
+    fn a_private_key_not_bound_to_the_manifest_cannot_vote() {
+        let (keys, manifest, envelope) = fixture();
+        assert_eq!(
+            sign_vote(
+                &envelope,
+                &manifest,
+                ValidatorId(1),
+                KeyVersion(1),
+                &keys[1]
+            ),
+            Err(CryptoError::SigningKeyMismatch(ValidatorId(1)))
+        );
+    }
+
+    #[test]
+    fn altered_signature_bytes_are_rejected() {
+        let (keys, manifest, envelope) = fixture();
+        let mut signed = vote(&keys, &manifest, &envelope, 0);
+        signed.signature[0] ^= 1;
+        assert_eq!(
+            verify_vote(&envelope, &manifest, &signed),
+            Err(CryptoError::InvalidSignature(ValidatorId(1)))
+        );
+    }
+
+    #[test]
+    fn manifest_rejects_duplicate_validator_ids() {
+        let keys = signing_keys();
+        let mut values = entries(&keys);
+        values[1].validator_id = values[0].validator_id;
+        assert_eq!(
+            ValidatorManifest::new(
+                NETWORK,
+                7,
+                11,
+                1,
+                PREVIOUS_MANIFEST,
+                TRUST_ANCHOR,
+                values
+            ),
+            Err(ManifestError::DuplicateValidatorId(ValidatorId(1)))
+        );
+    }
+
+    #[test]
+    fn manifest_rejects_duplicate_public_keys() {
+        let keys = signing_keys();
+        let mut values = entries(&keys);
+        values[1].public_key = values[0].public_key;
+        assert_eq!(
+            ValidatorManifest::new(
+                NETWORK,
+                7,
+                11,
+                1,
+                PREVIOUS_MANIFEST,
+                TRUST_ANCHOR,
+                values
+            ),
+            Err(ManifestError::DuplicatePublicKey)
+        );
+    }
+
+    #[test]
+    fn empty_manifest_is_rejected() {
+        assert_eq!(
+            ValidatorManifest::new(
+                NETWORK,
+                7,
+                11,
+                1,
+                PREVIOUS_MANIFEST,
+                TRUST_ANCHOR,
+                Vec::new()
+            ),
+            Err(ManifestError::EmptyMembership)
+        );
+    }
+}
