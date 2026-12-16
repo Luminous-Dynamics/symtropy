@@ -1104,7 +1104,11 @@ mod tests {
     #[test]
     fn generation_draw_budget_survives_policy_rotation() {
         let mut broker = AuthorityBroker::new(policy(), 3);
-        assert!(broker.authorize(scope("t", "p", "r", "g", 1), 7, 2, 4).is_ok());
+        assert!(
+            broker
+                .authorize(scope("t", "p", "r", "g", 1), 7, 2, 4)
+                .is_ok()
+        );
         assert_eq!(
             broker
                 .authorize(scope("t", "p", "r", "g", 9), 7, 1, 3)
