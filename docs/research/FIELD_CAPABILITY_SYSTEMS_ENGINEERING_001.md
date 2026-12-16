@@ -286,3 +286,11 @@ These workstreams share FIELD-CAPABILITY-001's system boundary, evidence classes
 - [FIELD-EXPERIMENT-RECEIPT-001](FIELD_EXPERIMENT_RECEIPT_TEMPLATE_001.md) is the reusable run/decision receipt template. It binds methods, instruments, calibration, observations, uncertainty, failures/skips, decision and reproduction data without creating a new evidence ledger.
 
 These artefacts are shared across the shelter and apparel workstreams. They do not replace the relevant Mycelix evidence-custody or Symtropy measurement/experiment owners.
+
+
+## 14. External optimizer benchmark workstream
+
+- [FIELD-OPT-BENCH-001](FIELD_OPT_BENCH_001.md) defines the matched BOCoDe, ASB, exact/MILP, DOE, constrained-BO and field-specific optimization comparison. It consumes Symthaea SE-OPT #3686, ORSE-14 #14429 and Symtropy ORSE-17 #8055 rather than duplicating them.
+- Parent issue: https://github.com/Luminous-Dynamics/symtropy/issues/8085
+
+External benchmark execution is pending. Paper and current-registry snapshots must remain separate; synthetic adapter tests are not benchmark results.
