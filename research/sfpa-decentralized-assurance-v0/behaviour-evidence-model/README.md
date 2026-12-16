@@ -1,5 +1,9 @@
 # FAS-BEHAV-01 behavioural evidence model
 
+## Status
+
+**Deterministic metrics/decision-policy oracle only — 12 tests authored; exact-head CI pending.**
+
 A dependency-free Rust reference model for calibration reporting and a
 non-authoritative escalation policy.
 
