@@ -459,6 +459,20 @@ impl<const D: usize> ConsciousnessField<D> {
     /// Finalize this tick's energy balance. Returns the balance report.
     pub fn tick_thermodynamics(&mut self) -> crate::thermodynamics::TickBalance {
         self.drain_sanctuary_absorption();
+
+        // Compatibility EnergyBudget methods latch rejected inputs. Transfer
+        // that status to the ledger before clearing each per-entity latch.
+        let invalid_energy_input = self
+            .entities
+            .values()
+            .any(|entity| !entity.energy.inputs_valid());
+        for entity in self.entities.values_mut() {
+            entity.energy.clear_input_status();
+        }
+        if invalid_energy_input {
+            self.ledger.mark_invalid_input();
+        }
+
         self.ledger.tick_balance()
     }
 
@@ -591,8 +605,10 @@ impl<const D: usize> ConsciousnessField<D> {
             let effect = leakage.total_effect_at(pos);
             if let Some(entity) = self.entities.get_mut(handle) {
                 if effect > 0.0 {
-                    entity.energy.regenerate(effect);
-                    self.ledger.record_dissipation(-effect); // Energy enters 3D
+                    match entity.energy.try_regenerate(effect) {
+                        Ok(accepted) => self.ledger.record_dissipation(-accepted),
+                        Err(_) => entity.energy.mark_invalid_input(),
+                    }
                 } else if effect < 0.0 {
                     let consumed = entity.energy.consume(effect.abs());
                     self.ledger.record_dissipation(consumed); // Energy exits 3D
@@ -758,12 +774,13 @@ impl<const D: usize> PhysicsCallback<D> for ConsciousnessField<D> {
                 // Some motor inefficiency becomes heat
                 entity.energy.dissipate_heat(actual_consumed * 0.1);
             } else {
-                // Motor is recovering energy (regenerative braking)
+                // Motor is recovering energy (regenerative braking). Count only
+                // the amount actually accepted by the finite entity reserve.
                 let recovered = work_joules.abs() * 0.4; // 40% efficiency for v0 recovery
-                entity.energy.regenerate(recovered);
-
-                // Track in ledger as negative action (energy returned)
-                self.ledger.lifetime_energy -= recovered;
+                match entity.energy.try_regenerate(recovered) {
+                    Ok(accepted) => self.ledger.record_dissipation(-accepted),
+                    Err(_) => entity.energy.mark_invalid_input(),
+                }
             }
         }
     }
