@@ -168,3 +168,30 @@ The full general-purpose renderer remains out of scope. Symtropy's defensible ad
 The Bevy adapter boundary and stronger capability-evidence taxonomy are specified in docs/tech/SYMTROPY_RENDER_BEVY_ADAPTER_V0_1.md.
 
 The bundle-validation reference implementation is `tools/rendering/validate_render_evidence_contract.py`. CI installs `jsonschema==4.23.0` and `blake3==1.0.12` to verify both accepted digest algorithms; these are validator dependencies only, not renderer dependencies. The synthetic bundle includes an empty-file BLAKE3 known-vector artifact and a SHA-256 frame-sample artifact, exercising both digest-verification code paths.
+
+## 9. Paired-run statistical comparison
+
+Per-frame samples estimate each run's latency distribution; frames within the same run are not independent hardware/thermal repetitions. Do not treat thousands of frames as thousands of independent trials.
+
+The executable paired-run analyzer is `tools/rendering/analyze_paired_comparison.py`. Its input is a normalized comparison record that references independently validated receipt IDs and binds every run to the same scenario, profile and device fingerprints.
+
+For each pair (j), compute the candidate-to-baseline ratio of that run's p95 and p99:
+
+`r_j = candidate_j / baseline_j`
+
+Aggregate ratios in log space:
+
+`R = exp(mean(log(r_j)))`
+
+Then bootstrap the *paired runs* with replacement to produce a deterministic confidence interval. Store the bootstrap seed and number of resamples. The analyzer uses 10,000 resamples in its synthetic CI fixture and a fixed seed; real benchmark plans should preregister both values.
+
+Interpretation:
+- The upper 95% confidence bound below 1.0 supports a speed improvement for that metric.
+- An upper bound below 0.95 supports a materially faster result under the default 5% practical margin.
+- An interval overlapping 1.0 is inconclusive; do not turn a directional point estimate into a win.
+- A p95 win with a p99 regression is a mixed result, not a general performance victory.
+- Visual quality failure or a candidate exceeding the declared usable GPU-memory budget rejects the comparison regardless of speed.
+
+At least five paired repetitions are required to run the initial analyzer. Five is a minimum for exploratory engineering, not an automatic scientific sample-size guarantee. Increase pair count when interval width, variance, thermal drift or effect size requires it. A report must preserve pair-level ratios and the raw receipts so independent analysis remains possible.
+
+The checked-in synthetic comparison fixture exercises this arithmetic only. It is not a Bevy, GPU, or Symtropy benchmark result.

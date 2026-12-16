@@ -1,0 +1,197 @@
+{
+  "schema": "symtropy.render-comparison/1",
+  "comparison_id": "synthetic-paired-room-twin-example",
+  "baseline_lane_id": "bevy-standard-pbr",
+  "candidate_lane_id": "symtropy-candidate-render-path",
+  "scenario_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "profile_fingerprint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "device_fingerprint": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "minimum_pairs": 5,
+  "bootstrap_resamples": 10000,
+  "bootstrap_seed": 20261216,
+  "confidence_level": 0.95,
+  "material_improvement_fraction": 0.05,
+  "usable_gpu_memory_budget_bytes": 3221225472,
+  "pairs": [
+    {
+      "pairing_key": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc1",
+      "scheduled_order": "baseline_first",
+      "baseline": {
+        "receipt_id": "synthetic-baseline-01",
+        "evidence_status": "validated",
+        "scenario_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "profile_fingerprint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "device_fingerprint": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "visual_quality_status": "passed",
+        "metrics": {
+          "p95_frame_time_ms": 16,
+          "p99_frame_time_ms": 19.5,
+          "gpu_memory_peak_bytes": 1200000000
+        }
+      },
+      "candidate": {
+        "receipt_id": "synthetic-candidate-01",
+        "evidence_status": "validated",
+        "scenario_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "profile_fingerprint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "device_fingerprint": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "visual_quality_status": "passed",
+        "metrics": {
+          "p95_frame_time_ms": 14.72,
+          "p99_frame_time_ms": 18.33,
+          "gpu_memory_peak_bytes": 1300000000
+        }
+      }
+    },
+    {
+      "pairing_key": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc2",
+      "scheduled_order": "candidate_first",
+      "baseline": {
+        "receipt_id": "synthetic-baseline-02",
+        "evidence_status": "validated",
+        "scenario_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "profile_fingerprint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "device_fingerprint": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "visual_quality_status": "passed",
+        "metrics": {
+          "p95_frame_time_ms": 16.2,
+          "p99_frame_time_ms": 19.8,
+          "gpu_memory_peak_bytes": 1210000000
+        }
+      },
+      "candidate": {
+        "receipt_id": "synthetic-candidate-02",
+        "evidence_status": "validated",
+        "scenario_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "profile_fingerprint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "device_fingerprint": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "visual_quality_status": "passed",
+        "metrics": {
+          "p95_frame_time_ms": 15.228,
+          "p99_frame_time_ms": 18.81,
+          "gpu_memory_peak_bytes": 1310000000
+        }
+      }
+    },
+    {
+      "pairing_key": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc3",
+      "scheduled_order": "baseline_first",
+      "baseline": {
+        "receipt_id": "synthetic-baseline-03",
+        "evidence_status": "validated",
+        "scenario_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "profile_fingerprint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "device_fingerprint": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "visual_quality_status": "passed",
+        "metrics": {
+          "p95_frame_time_ms": 16.1,
+          "p99_frame_time_ms": 19.7,
+          "gpu_memory_peak_bytes": 1220000000
+        }
+      },
+      "candidate": {
+        "receipt_id": "synthetic-candidate-03",
+        "evidence_status": "validated",
+        "scenario_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "profile_fingerprint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "device_fingerprint": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "visual_quality_status": "passed",
+        "metrics": {
+          "p95_frame_time_ms": 14.973,
+          "p99_frame_time_ms": 18.518,
+          "gpu_memory_peak_bytes": 1320000000
+        }
+      }
+    },
+    {
+      "pairing_key": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4",
+      "scheduled_order": "candidate_first",
+      "baseline": {
+        "receipt_id": "synthetic-baseline-04",
+        "evidence_status": "validated",
+        "scenario_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "profile_fingerprint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "device_fingerprint": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "visual_quality_status": "passed",
+        "metrics": {
+          "p95_frame_time_ms": 16.4,
+          "p99_frame_time_ms": 20,
+          "gpu_memory_peak_bytes": 1230000000
+        }
+      },
+      "candidate": {
+        "receipt_id": "synthetic-candidate-04",
+        "evidence_status": "validated",
+        "scenario_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "profile_fingerprint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "device_fingerprint": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "visual_quality_status": "passed",
+        "metrics": {
+          "p95_frame_time_ms": 14.924,
+          "p99_frame_time_ms": 19.2,
+          "gpu_memory_peak_bytes": 1330000000
+        }
+      }
+    },
+    {
+      "pairing_key": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc5",
+      "scheduled_order": "baseline_first",
+      "baseline": {
+        "receipt_id": "synthetic-baseline-05",
+        "evidence_status": "validated",
+        "scenario_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "profile_fingerprint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "device_fingerprint": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "visual_quality_status": "passed",
+        "metrics": {
+          "p95_frame_time_ms": 16.3,
+          "p99_frame_time_ms": 19.9,
+          "gpu_memory_peak_bytes": 1240000000
+        }
+      },
+      "candidate": {
+        "receipt_id": "synthetic-candidate-05",
+        "evidence_status": "validated",
+        "scenario_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "profile_fingerprint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "device_fingerprint": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "visual_quality_status": "passed",
+        "metrics": {
+          "p95_frame_time_ms": 15.485,
+          "p99_frame_time_ms": 18.905,
+          "gpu_memory_peak_bytes": 1340000000
+        }
+      }
+    },
+    {
+      "pairing_key": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc6",
+      "scheduled_order": "candidate_first",
+      "baseline": {
+        "receipt_id": "synthetic-baseline-06",
+        "evidence_status": "validated",
+        "scenario_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "profile_fingerprint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "device_fingerprint": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "visual_quality_status": "passed",
+        "metrics": {
+          "p95_frame_time_ms": 16.1,
+          "p99_frame_time_ms": 19.6,
+          "gpu_memory_peak_bytes": 1250000000
+        }
+      },
+      "candidate": {
+        "receipt_id": "synthetic-candidate-06",
+        "evidence_status": "validated",
+        "scenario_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "profile_fingerprint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "device_fingerprint": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "visual_quality_status": "passed",
+        "metrics": {
+          "p95_frame_time_ms": 14.973,
+          "p99_frame_time_ms": 18.424,
+          "gpu_memory_peak_bytes": 1350000000
+        }
+      }
+    }
+  ]
+}
