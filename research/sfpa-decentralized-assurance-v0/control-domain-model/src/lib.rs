@@ -779,6 +779,42 @@ mod tests {
     }
 
     #[test]
+    fn operator_must_be_in_each_validators_compromise_dependencies() {
+        let base = fixture();
+        let mut validators = base.validators.clone();
+        validators[0].compromise_dependencies.remove(&OP1);
+
+        assert_eq!(
+            ControlDomainModel::new(
+                1,
+                base.domains().to_vec(),
+                validators,
+                base.services.clone(),
+            ),
+            Err(ModelError::OperatorNotCompromiseDependency(V1))
+        );
+    }
+
+    #[test]
+    fn duplicate_critical_service_roles_are_rejected() {
+        let base = fixture();
+        let mut services = base.services.clone();
+        let mut duplicate = services[0].clone();
+        duplicate.id = ServiceId(99);
+        services.push(duplicate);
+
+        assert_eq!(
+            ControlDomainModel::new(
+                1,
+                base.domains().to_vec(),
+                base.validators.clone(),
+                services,
+            ),
+            Err(ModelError::DuplicateServiceRole(ServiceRole::Finality))
+        );
+    }
+
+    #[test]
     fn unknown_dependencies_are_rejected_at_model_construction() {
         let domains = vec![domain(OP1, DomainKind::Operator, "operator-a")];
         let validators = vec![
