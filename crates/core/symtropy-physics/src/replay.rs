@@ -6,10 +6,14 @@
 //! This module is intentionally minimal: it provides
 //! - a small `WorldCommand` vocabulary for driving a `PhysicsWorld`
 //! - a `ReplayTape` of per-tick frames (dt + commands)
-//! - `WorldSnapshot`/`BodySnapshot` that capture simulation state as raw `f64` bits
+//! - `WorldSnapshot`/`BodySnapshot` that capture a selected state projection as raw
+//!   `f64` bits for per-tick comparison.
 //!
-//! The goal is to make it easy to build a replay harness that asserts
-//! **bitwise-equal state per tick** across record/replay passes.
+//! These snapshots are replay-comparison projections, not complete serialized
+//! world checkpoints. They omit solver caches, constraints, sensor output,
+//! collider state, many body parameters, world configuration, and callback-owned
+//! state. Equal snapshots therefore do not prove that two worlds are fully
+//! equivalent or that a captured world can be restored and continued bitwise.
 
 use nalgebra::SVector;
 use symtropy_math::Bivector;
@@ -108,7 +112,11 @@ pub fn apply_commands<const D: usize>(
     Ok(())
 }
 
-/// Bitwise snapshot of a rigid body.
+/// Bitwise projection of selected rigid-body state for replay comparison.
+///
+/// This is not a complete body checkpoint: mass/inertia, material and damping
+/// properties, force/torque accumulators, collider data, filters, sensor flags,
+/// and other persistent state are intentionally not represented yet.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct BodySnapshot<const D: usize> {
     pub handle: BodyHandle,
@@ -169,7 +177,11 @@ impl<const D: usize> CollisionEventSnapshot<D> {
     }
 }
 
-/// Bitwise snapshot of a physics world (bodies + last-step collision events).
+/// Bitwise projection of selected world state (body projection + collision events).
+///
+/// This is not a complete restartable world checkpoint. In particular it omits
+/// sensor events, contact manifolds, warm-start caches, constraints, world
+/// configuration, stable-ID maps, and external callback/plugin state.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct WorldSnapshot<const D: usize> {
     pub bodies: Vec<BodySnapshot<D>>,
