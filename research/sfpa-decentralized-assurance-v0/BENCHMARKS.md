@@ -48,7 +48,30 @@ false-positive confidence bounds, checkpoint p50/p95/p99 latency, recovery
 and cost. A faster system that leaks state or violates safety is not a better
 anti-cheat.
 
-## 3. Comparison baselines
+## 3. Public industry anti-cheat comparison
+
+Use [INDUSTRY_COMPARISON.md](INDUSTRY_COMPARISON.md) for the publicly
+documented boundaries of Riot Vanguard, Valve VAC, FACEIT Anti-Cheat, Easy
+Anti-Cheat and Tirith. The document deliberately avoids claims about
+proprietary internals or undisclosed detection rates.
+
+Benchmark separate planes:
+- endpoint integrity / driver observation;
+- measured boot and runtime driver attestation;
+- game/session admission and server telemetry;
+- game-state transition correctness;
+- independent distributed finality;
+- hidden-state disclosure and cumulative query leakage;
+- evidence reproducibility, abstention, appeal and sanction process.
+
+Run identical game traces and attack scripts through unprotected, user-mode,
+kernel-driver, attestation and protected-VM endpoint profiles, then through
+centralized-server, current Symtropy, FAS projection, compartmentalized and
+MPC/ZK protocol profiles. Report each property's threat model and false
+positive/false block bounds. Endpoint attestation does not prove an action was
+legitimate; a transition certificate does not prove a human generated an input.
+
+## 4. Comparison baselines
 
 Every evaluation should include, where technically and ethically feasible:
 
@@ -61,7 +84,7 @@ Every evaluation should include, where technically and ethically feasible:
 
 Do not compare unlike workloads or present an aggregate score that hides safety failures.
 
-## 4. Security gates (non-compensatory)
+## 5. Security gates (non-compensatory)
 
 | ID | Benchmark | Proposed acceptance target |
 |---|---|---|
@@ -78,7 +101,7 @@ Do not compare unlike workloads or present an aggregate score that hides safety 
 
 These targets apply to the specified test space, not to all possible attacks in the real world.
 
-## 5. Distributed-systems benchmarks
+## 6. Distributed-systems benchmarks
 
 Committee assignment must be tested against adversarial population share and correlated ownership, not only uniform random selection. For each committee size, estimate the probability that a randomly selected committee contains more than its tolerated f Byzantine members using the actual candidate pool and sampling policy. Repeat under Sybil identities, operator-level aggregation, geographic/cloud-provider concentration, stake/eligibility weights, and seed manipulation. Randomness without identity and operator diversity is not a Sybil defense.
 
@@ -103,7 +126,7 @@ Measure:
 - committee concentration and capture probability;
 - data loss and replay-recovery cost.
 
-## 6. Gameplay and physics invariants
+## 7. Gameplay and physics invariants
 
 Create a game-independent conformance suite and then game-specific profiles.
 
@@ -119,7 +142,7 @@ Test invalid transitions involving:
 
 The client may predict these states, but only valid certified transitions affect competitive state.
 
-## 7. Information-flow and causal evidence
+## 8. Information-flow and causal evidence
 
 Build positive and negative fixtures for:
 - visible versus occluded entities;
@@ -132,7 +155,7 @@ Build positive and negative fixtures for:
 
 Target: zero unauthorized game-state fields in protocol-visible data fixtures. Report timing and traffic side channels separately. A player may obtain information outside the protocol; absence of disclosure evidence is not proof that the player lacked knowledge.
 
-## 8. Behavioural detection evaluation
+## 9. Behavioural detection evaluation
 
 Evaluate independently by attack family rather than one pooled accuracy number:
 - aim assistance;
@@ -157,7 +180,7 @@ A long-term research target is an upper 95% confidence bound of less than 1 fals
 
 A held-out attack-family recall target of at least 95% may be explored after the baseline and data validity are established. Never trade severe false positives for recall.
 
-## 9. Performance targets
+## 10. Performance targets
 
 Do not set one global latency target for all game types. Measure local committee RTT and game tick budget.
 
@@ -180,7 +203,7 @@ Provisional research goals (to be calibrated with real engine/game workloads):
 
 These are stretch goals and do not imply that each frame of a high-speed shooter can receive globally distributed finality within 150 ms.
 
-## 10. Confidential transition verification
+## 11. Confidential transition verification
 
 Use [CONFIDENTIAL_TRANSITION_ASSURANCE.md](CONFIDENTIAL_TRANSITION_ASSURANCE.md) and [FAS-CONF-01 / issue #8079](https://github.com/Luminous-Dynamics/symtropy/issues/8079). This profile is distinct from FAS-005 recipient projection: the goal is to reduce which validators learn plaintext hidden state.
 
@@ -206,7 +229,7 @@ Measure p50/p95/p99 MPC round and proof generation/verification time separately 
 
 Do not treat a ZK proof or MPC result as a quorum certificate. Do not treat Holochain DHT validation as confidential computation. No profile may claim Byzantine confidentiality without an explicit corruption threshold and active-adversary evaluation.
 
-## 11. Client integrity and privacy
+## 12. Client integrity and privacy
 
 Compare baseline, TPM/Measured Boot, IOMMU/VBS, and Protected VM profiles where supported.
 
@@ -222,7 +245,7 @@ Measure:
 
 Hardware attestation is a trust signal with a bounded scope, not proof that gameplay is honest. Missing attestation must not automatically imply cheating.
 
-## 12. Evidence quality and adjudication
+## 13. Evidence quality and adjudication
 
 Require:
 - source, gateway and trust-root provenance;
@@ -236,7 +259,7 @@ Require:
 
 Track erroneous sanctions as a first-class failure. Measure appeal overturn rate, time to resolution, evidence completeness and reproducibility.
 
-## 13. Release gates
+## 14. Release gates
 
 - **R0 — Specification:** threat model and protocol invariants reviewed.
 - **R1 — Model:** bounded model checking / property tests for quorum safety, handover, epochs and partitions.
@@ -249,12 +272,12 @@ Track erroneous sanctions as a first-class failure. Measure appeal overturn rate
 No skipped, queued or unrun check counts as pass. A CI green check alone is not security qualification.
 
 
-## 14. Holochain integration profile
+## 15. Holochain integration profile
 
 Use the dedicated [HOLOCHAIN_FIT.md](HOLOCHAIN_FIT.md) plan. The DHT profile is asynchronous evidence replication, not game-tick finality. Test real multi-agent validation, certificate authenticity, stale epoch rejection, convergence after partition, data availability, zome validation cost, privacy and appeal provenance. A mock DHT or compiled zome does not qualify as multi-agent evidence.
 
 
-## 15. Executable model status
+## 16. Executable model status
 
 Ten standalone research harnesses are present:
 [`committee-model/`](committee-model/),
@@ -286,7 +309,7 @@ No generated lockfile is yet approved for production. Queued, skipped,
 cancelled or unrun tests do not count as passes.
 
 
-## 16. Economic efficiency and decentralization cost
+## 17. Economic efficiency and decentralization cost
 
 Compare the same workload against the single-operator and client-distributed baselines. Security that is technically sound but economically impossible to operate is not a deployable result.
 
@@ -304,7 +327,7 @@ Report the Pareto frontier across safety, latency, availability, privacy, and co
 
 Do not set a universal dollar target before a reproducible workload and real infrastructure prices exist. The first objective is transparent, reproducible cost per player-hour with a matched conventional baseline. Later targets should be grounded in actual deployment evidence.
 
-## 17. Control-domain resilience
+## 18. Control-domain resilience
 
 Use [DECENTRALIZATION_ASSURANCE.md](DECENTRALIZATION_ASSURANCE.md) as part of the benchmark suite. In addition to raw validator count, report:
 - effective independent control-domain count;
