@@ -165,7 +165,7 @@ impl RenderProfile {
             16.67,
             20.83,
             [RenderFeature::RasterPbr],
-            [RenderFeature::ComputeShaders, RenderFeature::GpuTimestampQueries],
+            [],
             true,
         )
     }
@@ -368,6 +368,13 @@ impl RenderProfile {
             ));
         }
 
+        if backend.identity.driver_version.is_none() {
+            degraded_reasons.push(
+                "backend did not report a driver version; renderer reproducibility is incomplete"
+                    .to_owned(),
+            );
+        }
+
         if let Some(max_dimension) = backend.max_texture_dimension {
             if self.quality.resolution_px[0] > max_dimension
                 || self.quality.resolution_px[1] > max_dimension
@@ -404,7 +411,7 @@ impl RenderProfile {
         Ok(RenderPlan {
             schema: RENDER_PLAN_SCHEMA_V1.to_owned(),
             profile_id: self.profile_id.clone(),
-            backend_id: backend.backend_id.clone(),
+            backend: backend.identity.clone(),
             status,
             quality_target: self.quality.clone(),
             feature_decisions,
@@ -423,12 +430,59 @@ impl Default for RenderProfile {
     }
 }
 
+/// Graphics API reported by a concrete renderer/device adapter.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(rename_all = "snake_case")]
+pub enum GraphicsApi {
+    Vulkan,
+    Metal,
+    Direct3d12,
+    WebGpu,
+    OpenGl,
+    SoftwareRasterizer,
+    Cpu,
+    Other,
+}
+
+/// Identity of the renderer and the device/driver used for reproducible qualification.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct BackendIdentity {
+    pub backend_id: String,
+    pub renderer_name: String,
+    pub renderer_version: String,
+    pub graphics_api: GraphicsApi,
+    pub device_id: String,
+    /// Absent driver version is permitted for capability planning but degrades reproducibility.
+    pub driver_version: Option<String>,
+}
+
+impl BackendIdentity {
+    fn validate(&self) -> Result<(), RenderContractError> {
+        if self.backend_id.trim().is_empty()
+            || self.renderer_name.trim().is_empty()
+            || self.renderer_version.trim().is_empty()
+            || self.device_id.trim().is_empty()
+        {
+            return Err(RenderContractError::new(
+                "backend identity requires backend, renderer, version and device identifiers",
+            ));
+        }
+        if self.driver_version.as_deref().is_some_and(|value| value.trim().is_empty()) {
+            return Err(RenderContractError::new(
+                "driver_version must be non-empty when present",
+            ));
+        }
+        Ok(())
+    }
+}
+
 /// Declared capabilities for one concrete renderer/backend/device configuration.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct BackendCapabilities {
     pub schema: String,
-    pub backend_id: String,
+    pub identity: BackendIdentity,
     pub target: TargetPlatform,
     pub supported_features: BTreeSet<RenderFeature>,
     pub max_texture_dimension: Option<u32>,
@@ -443,9 +497,7 @@ impl BackendCapabilities {
                 "unsupported backend capabilities schema",
             ));
         }
-        if self.backend_id.trim().is_empty() {
-            return Err(RenderContractError::new("backend_id must not be empty"));
-        }
+        self.identity.validate()?;
         if self.max_texture_dimension == Some(0) {
             return Err(RenderContractError::new(
                 "max_texture_dimension must be non-zero when present",
@@ -502,7 +554,7 @@ pub enum PerformanceQualification {
 pub struct RenderPlan {
     pub schema: String,
     pub profile_id: String,
-    pub backend_id: String,
+    pub backend: BackendIdentity,
     pub status: RenderPlanStatus,
     pub quality_target: QualityBudget,
     pub feature_decisions: Vec<FeatureDecision>,
@@ -518,11 +570,10 @@ impl RenderPlan {
         if self.schema != RENDER_PLAN_SCHEMA_V1 {
             return Err(RenderContractError::new("unsupported render plan schema"));
         }
-        if self.profile_id.trim().is_empty() || self.backend_id.trim().is_empty() {
-            return Err(RenderContractError::new(
-                "render plan requires profile_id and backend_id",
-            ));
+        if self.profile_id.trim().is_empty() {
+            return Err(RenderContractError::new("render plan requires profile_id"));
         }
+        self.backend.validate()?;
         self.quality_target.validate()?;
         match self.status {
             RenderPlanStatus::Ready
@@ -574,7 +625,14 @@ mod tests {
     ) -> BackendCapabilities {
         BackendCapabilities {
             schema: BACKEND_CAPABILITIES_SCHEMA_V1.to_owned(),
-            backend_id: format!("test-adapter-{target:?}"),
+            identity: BackendIdentity {
+                backend_id: format!("test-adapter-{target:?}"),
+                renderer_name: "test-renderer".to_owned(),
+                renderer_version: "0.1.0".to_owned(),
+                graphics_api: GraphicsApi::Vulkan,
+                device_id: "test-device-001".to_owned(),
+                driver_version: Some("test-driver-1".to_owned()),
+            },
             target,
             supported_features: supported_features.into_iter().collect(),
             max_texture_dimension: Some(16_384),
@@ -692,6 +750,21 @@ mod tests {
             plan.usable_gpu_memory_bytes,
             Some(6_871_947_673)
         );
+    }
+
+    #[test]
+    fn missing_driver_version_degrades_renderer_reproducibility() {
+        let profile = RenderProfile::desktop_balanced();
+        let mut backend = backend_for(TargetPlatform::Desktop, [RenderFeature::RasterPbr]);
+        backend.identity.driver_version = None;
+        let plan = profile.plan(&backend).unwrap();
+
+        assert_eq!(plan.status, RenderPlanStatus::Degraded);
+        assert!(plan
+            .degraded_reasons
+            .iter()
+            .any(|reason| reason.contains("driver version")));
+        assert_eq!(plan.backend.device_id, "test-device-001");
     }
 
     #[test]
