@@ -37,7 +37,10 @@ pub struct GameState {
 
 impl Default for GameState {
     fn default() -> Self {
-        Self { height: 0, score: 0 }
+        Self {
+            height: 0,
+            score: 0,
+        }
     }
 }
 
@@ -85,7 +88,11 @@ impl Proposal {
         let score = prior_state.score.checked_add(delta)?;
         Some(Self {
             proposer,
-            slot: Slot { shard, epoch, height },
+            slot: Slot {
+                shard,
+                epoch,
+                height,
+            },
             intent: Intent {
                 player,
                 sequence: intent_sequence,
@@ -319,12 +326,13 @@ impl Model {
             .get(&intent.player)
             .copied()
             .unwrap_or(0);
-        let expected_sequence = last_sequence
-            .checked_add(1)
-            .ok_or(ModelError::InvalidIntentSequence {
-                expected: u64::MAX,
-                actual: intent.sequence,
-            })?;
+        let expected_sequence =
+            last_sequence
+                .checked_add(1)
+                .ok_or(ModelError::InvalidIntentSequence {
+                    expected: u64::MAX,
+                    actual: intent.sequence,
+                })?;
         if intent.sequence != expected_sequence {
             return Err(ModelError::InvalidIntentSequence {
                 expected: expected_sequence,
@@ -366,8 +374,7 @@ impl Model {
                 }
                 Some(_) => {}
                 None => {
-                    self.honest_votes
-                        .insert(proposal.slot, proposal.clone());
+                    self.honest_votes.insert(proposal.slot, proposal.clone());
                 }
             }
         }
@@ -477,12 +484,13 @@ impl Model {
             .get(&proposal.intent.player)
             .copied()
             .unwrap_or(0);
-        let expected_sequence = last_sequence
-            .checked_add(1)
-            .ok_or(ModelError::InvalidIntentSequence {
-                expected: u64::MAX,
-                actual: proposal.intent.sequence,
-            })?;
+        let expected_sequence =
+            last_sequence
+                .checked_add(1)
+                .ok_or(ModelError::InvalidIntentSequence {
+                    expected: u64::MAX,
+                    actual: proposal.intent.sequence,
+                })?;
         if proposal.intent.sequence != expected_sequence {
             return Err(ModelError::InvalidIntentSequence {
                 expected: expected_sequence,
@@ -542,12 +550,7 @@ mod tests {
         Committee::new(
             SHARD,
             EPOCH,
-            &[
-                ValidatorId(1),
-                ValidatorId(2),
-                ValidatorId(3),
-                BYZANTINE,
-            ],
+            &[ValidatorId(1), ValidatorId(2), ValidatorId(3), BYZANTINE],
             &[BYZANTINE],
             1,
         )
@@ -583,11 +586,7 @@ mod tests {
             .expect("test fixture intent should be admitted once");
     }
 
-    fn votes_from(
-        model: &mut Model,
-        proposal: &Proposal,
-        signers: &[ValidatorId],
-    ) -> Vec<Vote> {
+    fn votes_from(model: &mut Model, proposal: &Proposal, signers: &[ValidatorId]) -> Vec<Vote> {
         signers
             .iter()
             .map(|signer| {
@@ -683,11 +682,7 @@ mod tests {
         let mut model = model();
         let proposal = proposal(1);
         admit(&mut model, &proposal);
-        let votes = votes_from(
-            &mut model,
-            &proposal,
-            &[ValidatorId(1), ValidatorId(2)],
-        );
+        let votes = votes_from(&mut model, &proposal, &[ValidatorId(1), ValidatorId(2)]);
 
         assert_eq!(
             model.finalize(Certificate::from_votes(votes)),
@@ -809,8 +804,7 @@ mod tests {
                 for signer in second_pair {
                     match model.cast_vote(signer, &conflicting) {
                         Ok(vote) => second_votes.push(vote),
-                        Err(ModelError::EquivocationPrevented(rejected))
-                            if rejected == signer => {}
+                        Err(ModelError::EquivocationPrevented(rejected)) if rejected == signer => {}
                         other => panic!("unexpected vote result: {other:?}"),
                     }
                 }
@@ -835,7 +829,13 @@ mod tests {
                 model
                     .finalize(Certificate::from_votes(first_votes))
                     .expect("the first valid quorum must finalize");
-                assert_eq!(model.state(), GameState { height: 1, score: 1 });
+                assert_eq!(
+                    model.state(),
+                    GameState {
+                        height: 1,
+                        score: 1
+                    }
+                );
                 assert_eq!(model.finalized_count(), 1);
             }
         }
@@ -867,11 +867,7 @@ mod tests {
         let mut model = model();
         let first = proposal(1);
         admit(&mut model, &first);
-        let mut votes = votes_from(
-            &mut model,
-            &first,
-            &[ValidatorId(1), ValidatorId(2)],
-        );
+        let mut votes = votes_from(&mut model, &first, &[ValidatorId(1), ValidatorId(2)]);
         votes.push(
             model
                 .cast_vote(BYZANTINE, &first)
@@ -908,11 +904,7 @@ mod tests {
         let mut model = model();
         let proposal = proposal(3);
         admit(&mut model, &proposal);
-        let mut votes = votes_from(
-            &mut model,
-            &proposal,
-            &[ValidatorId(1), ValidatorId(2)],
-        );
+        let mut votes = votes_from(&mut model, &proposal, &[ValidatorId(1), ValidatorId(2)]);
         votes.push(
             model
                 .cast_vote(BYZANTINE, &proposal)
@@ -921,7 +913,13 @@ mod tests {
         let certificate = Certificate::from_votes(votes);
 
         assert_eq!(model.finalize(certificate.clone()), Ok(()));
-        assert_eq!(model.state(), GameState { height: 1, score: 3 });
+        assert_eq!(
+            model.state(),
+            GameState {
+                height: 1,
+                score: 3
+            }
+        );
         assert_eq!(
             model.finalize(certificate),
             Err(ModelError::AlreadyFinalized)
