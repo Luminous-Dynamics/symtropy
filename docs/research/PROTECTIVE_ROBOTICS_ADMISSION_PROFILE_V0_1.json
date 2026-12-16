@@ -82,5 +82,27 @@
     "not a proof that sensor observations are true",
     "not a production cryptographic protocol",
     "not a deployed robotic actuator interface"
-  ]
+  ],
+  "observation_evidence_bindings": [
+    "observer_identity_and_key_epoch",
+    "sensor_or_joint_id",
+    "robot_id_and_boot_epoch",
+    "sample_monotonic_timestamp",
+    "monotonic_observation_sequence",
+    "measurement_procedure_id",
+    "calibration_profile_digest",
+    "firmware_and_sensor_profile_digest",
+    "raw_evidence_reference_and_digest",
+    "signature_algorithm_and_profile",
+    "declared_source_dependency_lineage",
+    "measurement_units_and_uncertainty",
+    "mission_and_workspace_context"
+  ],
+  "evidence_rules": {
+    "haptic_signature_must_be_verified_by_pinned_verifier": true,
+    "missing_calibration_or_time_binding_never_counts_as_verified": true,
+    "duplicate_observation_sequence_is_rejected": true,
+    "signature_authenticates_record_origin_not_physical_truth": true,
+    "unknown_dependency_lineage_does_not_count_as_independence": true
+  }
 }
