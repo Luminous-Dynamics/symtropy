@@ -461,15 +461,16 @@ A vertical slice is complete only when:
 The first public implementation slice in the v0.3 engineering branch covers only the correctness foundation:
 
 **Implemented in source:**
-- `symtropy-assetc` typed manifest parsing, fail-closed rights/AI-provenance states, CC0 identifier consistency, build recipe fingerprints, manifest fingerprints, and declared review-state checks.
-- `symtropy-assetc validate` manifest validation CLI. It explicitly reports release qualification and transformation execution as `NOT_RUN`.
+- `symtropy-assetc` typed manifest parsing, strict unknown-field rejection, fail-closed rights/AI-provenance states, CC0 identifier consistency, standard BLAKE3 source digests, canonical manifest fingerprints, recipe fingerprints, and declared review-state checks.
+- `symtropy-assetc` deterministic build-DAG planning: validates dependencies/cycles, topologically orders nodes, creates transitive fingerprints and marks nondeterministic descendants non-cacheable. The graph contract is published as `docs/schemas/asset-build-graph-v1.schema.json`.
+- `symtropy-assetc validate` and `symtropy-assetc plan` CLI commands. Both explicitly report transformation execution and release qualification as `NOT_RUN`.
 - `symtropy-mesh` checked 32-bit indices, finite attribute and triangle validation, single preview-cluster bounds, and whole-shell uniform-density tetrahedral integration for volume, center of mass, and the full central inertia tensor.
 - Scale-relative positive-semidefinite checks for the resulting inertia tensor.
 - Analytical tetrahedron and unit-cube oracle tests, translation invariance, global winding reversal, open-shell rejection, density rejection, and importer index-width tests.
 - A dedicated CI test step for `symtropy-assetc` and `symtropy-mesh`.
 
 **Explicitly not implemented by this slice:**
-- Blender, OpenUSD, glTF, MaterialX, texture, animation, or audio transformation adapters.
+- Blender, OpenUSD, glTF, MaterialX, texture, animation, or audio transformation adapters. The build graph is a planner only; no tool execution or artifact cache exists yet.
 - Verification that a source file's bytes match its manifest digest; the digest primitive exists, but source-vault acquisition and verification do not.
 - Immutable source storage, append-only provenance events, a rights evidence snapshot service, or signed release receipts.
 - Production meshlet partitioning, virtual geometry, LOD generation, mesh optimization, collision decomposition, or Bevy asset-registry loading.
