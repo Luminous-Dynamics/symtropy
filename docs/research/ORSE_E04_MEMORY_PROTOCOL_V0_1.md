@@ -113,7 +113,7 @@ These are fixture semantics, not a complete provenance or Byzantine-resilience p
 
 ## Exact-head E04 v0.1 result (2026-12-16)
 
-Dedicated Rust 1.96.0 workflow [49710086520](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49710086520) passed at PR head `1416df690aa9e57c21e478c3ef76acd0a530c7cf`: formatting, 20 unit tests, release execution, output digest, and receipt upload.
+Dedicated Rust 1.96.0 workflow [49710560319](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49710560319) passed at PR head `c57ed7e8b36f4b4ad01d4d6aa68a5dc14268497c`: formatting, 20 unit tests, release execution, output digest, and receipt upload.
 
 The frozen 32-seed synthetic result produced these mean Brier scores under the 4-byte budget:
 
@@ -133,4 +133,4 @@ The survival-value top-k score is worse than the no-memory baseline because it c
 
 The deterministic policies' between-seed SD is zero for this fixture because task-family counts and binary correctness structure are fixed across seeds; the random policy has Brier SD 0.15488. These intervals are seed-ensemble variability diagnostics, not real-world population confidence intervals.
 
-Artifact SHA256: `05d218342dd789ef36a72c1648fc7baa0eafa6bd16750bd4880b0dee08138232`. Results SHA256: `7366d6bfbe2789b21836bc97b55700fdc848222803ae9bdcdf6b37a14e1b6650`. Full Symtropy CI remains separate and pending at the point this receipt was captured.
+Artifact SHA256: `6aac1be786238347166946fa197d0adaf0a15a146a07f6f14900916b6c1df9a8`. Results SHA256: `7366d6bfbe2789b21836bc97b55700fdc848222803ae9bdcdf6b37a14e1b6650`. Full Symtropy CI remains separate and was still running at the point this receipt was captured.
