@@ -74,6 +74,14 @@ impl ConditionKind {
             Self::CommonModeDeclared | Self::CommonModeHidden => [0, 0, 1],
         }
     }
+
+    fn declared_group_ids(self) -> Option<[u8; 3]> {
+        match self {
+            Self::Independent => Some([0, 1, 2]),
+            Self::CommonModeDeclared => Some([0, 0, 1]),
+            Self::CommonModeHidden => None,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -339,10 +347,65 @@ fn run_seed(kind: ConditionKind, seed: u64, steps: usize) -> Metrics {
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 struct InferenceMetrics {
     naive_independence_brier: f64,
+    declared_lineage_brier: Option<f64>,
     true_lineage_brier_eval_oracle: f64,
     naive_independence_log_loss: f64,
+    declared_lineage_log_loss: Option<f64>,
     true_lineage_log_loss_eval_oracle: f64,
     unknown_partition_mean_width: f64,
+}
+
+#[derive(Clone, Copy, Debug)]
+struct AgentTickInput {
+    observations: [bool; 3],
+    declared_source_groups: Option<[u8; 3]>,
+}
+
+#[derive(Clone, Copy, Debug)]
+struct EvaluatorTickRecord {
+    latent_outcome: bool,
+    true_source_groups: [u8; 3],
+}
+
+#[derive(Clone, Copy, Debug)]
+struct AgentPrediction {
+    naive_independence_posterior: f64,
+    declared_lineage_posterior: Option<f64>,
+    unknown_lineage_bounds: (f64, f64),
+}
+
+/// This function is intentionally unable to accept evaluator truth or hidden
+/// source groups. It can only use the observations and explicitly disclosed
+/// lineage in AgentTickInput.
+fn predict_from_agent_input(
+    input: AgentTickInput,
+    group_error_probability: f64,
+    local_error_probability: f64,
+) -> AgentPrediction {
+    let naive_independence_posterior = posterior_naive_independence(
+        input.observations,
+        group_error_probability,
+        local_error_probability,
+    );
+    let declared_lineage_posterior = input.declared_source_groups.map(|groups| {
+        posterior_known_partition(
+            input.observations,
+            groups,
+            group_error_probability,
+            local_error_probability,
+        )
+    });
+    let unknown_lineage_bounds = posterior_bounds_unknown_lineage(
+        input.observations,
+        group_error_probability,
+        local_error_probability,
+    );
+
+    AgentPrediction {
+        naive_independence_posterior,
+        declared_lineage_posterior,
+        unknown_lineage_bounds,
+    }
 }
 
 fn bernoulli_brier(probability: f64, outcome: bool) -> f64 {
@@ -366,15 +429,51 @@ fn run_inference_seed(kind: ConditionKind, seed: u64, steps: usize) -> Inference
     let truth = latent_truth(seed, steps);
     let group_tags = kind.group_tags();
     let group_noise: [Vec<bool>; 3] = [
-        bool_stream(seed, group_tags[0], steps, GROUP_ERROR_NUMERATOR, GROUP_ERROR_DENOMINATOR),
-        bool_stream(seed, group_tags[1], steps, GROUP_ERROR_NUMERATOR, GROUP_ERROR_DENOMINATOR),
-        bool_stream(seed, group_tags[2], steps, GROUP_ERROR_NUMERATOR, GROUP_ERROR_DENOMINATOR),
+        bool_stream(
+            seed,
+            group_tags[0],
+            steps,
+            GROUP_ERROR_NUMERATOR,
+            GROUP_ERROR_DENOMINATOR,
+        ),
+        bool_stream(
+            seed,
+            group_tags[1],
+            steps,
+            GROUP_ERROR_NUMERATOR,
+            GROUP_ERROR_DENOMINATOR,
+        ),
+        bool_stream(
+            seed,
+            group_tags[2],
+            steps,
+            GROUP_ERROR_NUMERATOR,
+            GROUP_ERROR_DENOMINATOR,
+        ),
     ];
     let local_tags = [LOCAL_A_TAG, LOCAL_B_TAG, LOCAL_C_TAG];
     let local_noise: [Vec<bool>; 3] = [
-        bool_stream(seed, local_tags[0], steps, LOCAL_ERROR_NUMERATOR, LOCAL_ERROR_DENOMINATOR),
-        bool_stream(seed, local_tags[1], steps, LOCAL_ERROR_NUMERATOR, LOCAL_ERROR_DENOMINATOR),
-        bool_stream(seed, local_tags[2], steps, LOCAL_ERROR_NUMERATOR, LOCAL_ERROR_DENOMINATOR),
+        bool_stream(
+            seed,
+            local_tags[0],
+            steps,
+            LOCAL_ERROR_NUMERATOR,
+            LOCAL_ERROR_DENOMINATOR,
+        ),
+        bool_stream(
+            seed,
+            local_tags[1],
+            steps,
+            LOCAL_ERROR_NUMERATOR,
+            LOCAL_ERROR_DENOMINATOR,
+        ),
+        bool_stream(
+            seed,
+            local_tags[2],
+            steps,
+            LOCAL_ERROR_NUMERATOR,
+            LOCAL_ERROR_DENOMINATOR,
+        ),
     ];
     let observations: [Vec<bool>; 3] = std::array::from_fn(|observer| {
         (0..steps)
@@ -386,90 +485,79 @@ fn run_inference_seed(kind: ConditionKind, seed: u64, steps: usize) -> Inference
         GROUP_ERROR_NUMERATOR as f64 / GROUP_ERROR_DENOMINATOR as f64;
     let local_error_probability =
         LOCAL_ERROR_NUMERATOR as f64 / LOCAL_ERROR_DENOMINATOR as f64;
-    let source_groups = kind.group_ids();
+    let declared_source_groups = kind.declared_group_ids();
+    let true_source_groups = kind.group_ids();
 
-    let mut result = InferenceMetrics::default();
+    let mut naive_brier = 0.0;
+    let mut declared_lineage_brier = 0.0;
+    let mut naive_log_loss = 0.0;
+    let mut declared_lineage_log_loss = 0.0;
+    let mut oracle_brier = 0.0;
+    let mut oracle_log_loss = 0.0;
+    let mut unknown_partition_width = 0.0;
+
     for tick in 0..steps {
-        let simultaneous = [
-            observations[0][tick],
-            observations[1][tick],
-            observations[2][tick],
-        ];
-        let outcome = truth[tick];
+        // Agent-visible and evaluator-only records are constructed separately.
+        let agent_input = AgentTickInput {
+            observations: [
+                observations[0][tick],
+                observations[1][tick],
+                observations[2][tick],
+            ],
+            declared_source_groups,
+        };
+        let evaluator_record = EvaluatorTickRecord {
+            latent_outcome: truth[tick],
+            true_source_groups,
+        };
 
-        // This is the deliberately misspecified baseline: it assumes distinct
-        // observer IDs imply conditionally independent sensor errors.
-        let naive = posterior_naive_independence(
-            simultaneous,
+        let prediction = predict_from_agent_input(
+            agent_input,
             group_error_probability,
             local_error_probability,
         );
 
-        // For declared conditions this corresponds to disclosed lineage.
-        // For hidden lineage it is evaluator-only upper-bound information.
-        let true_lineage = posterior_known_partition(
-            simultaneous,
-            source_groups,
+        // Only the evaluator may use the true hidden partition. This oracle
+        // score is not available to the agent in the hidden-lineage condition.
+        let oracle_posterior = posterior_known_partition(
+            agent_input.observations,
+            evaluator_record.true_source_groups,
             group_error_probability,
             local_error_probability,
         );
 
-        // No prior over possible source partitions is imposed. This is a
-        // sensitivity/identification interval, not a Bayesian posterior.
-        let (lower, upper) = posterior_bounds_unknown_lineage(
-            simultaneous,
-            group_error_probability,
-            local_error_probability,
+        naive_brier += bernoulli_brier(
+            prediction.naive_independence_posterior,
+            evaluator_record.latent_outcome,
         );
+        naive_log_loss += bernoulli_log_loss(
+            prediction.naive_independence_posterior,
+            evaluator_record.latent_outcome,
+        );
+        oracle_brier += bernoulli_brier(oracle_posterior, evaluator_record.latent_outcome);
+        oracle_log_loss += bernoulli_log_loss(oracle_posterior, evaluator_record.latent_outcome);
+        unknown_partition_width +=
+            prediction.unknown_lineage_bounds.1 - prediction.unknown_lineage_bounds.0;
 
-        result.naive_independence_brier += bernoulli_brier(naive, outcome);
-        result.true_lineage_brier_eval_oracle += bernoulli_brier(true_lineage, outcome);
-        result.naive_independence_log_loss += bernoulli_log_loss(naive, outcome);
-        result.true_lineage_log_loss_eval_oracle +=
-            bernoulli_log_loss(true_lineage, outcome);
-        result.unknown_partition_mean_width += upper - lower;
+        if let Some(declared_posterior) = prediction.declared_lineage_posterior {
+            declared_lineage_brier +=
+                bernoulli_brier(declared_posterior, evaluator_record.latent_outcome);
+            declared_lineage_log_loss +=
+                bernoulli_log_loss(declared_posterior, evaluator_record.latent_outcome);
+        }
     }
 
     let denominator = steps as f64;
-    result.naive_independence_brier /= denominator;
-    result.true_lineage_brier_eval_oracle /= denominator;
-    result.naive_independence_log_loss /= denominator;
-    result.true_lineage_log_loss_eval_oracle /= denominator;
-    result.unknown_partition_mean_width /= denominator;
-    result
-}
-
-fn summarize_inference(rows: &[InferenceMetrics]) -> InferenceMetrics {
-    if rows.is_empty() {
-        return InferenceMetrics::default();
-    }
-    let count = rows.len() as f64;
     InferenceMetrics {
-        naive_independence_brier: rows
-            .iter()
-            .map(|row| row.naive_independence_brier)
-            .sum::<f64>()
-            / count,
-        true_lineage_brier_eval_oracle: rows
-            .iter()
-            .map(|row| row.true_lineage_brier_eval_oracle)
-            .sum::<f64>()
-            / count,
-        naive_independence_log_loss: rows
-            .iter()
-            .map(|row| row.naive_independence_log_loss)
-            .sum::<f64>()
-            / count,
-        true_lineage_log_loss_eval_oracle: rows
-            .iter()
-            .map(|row| row.true_lineage_log_loss_eval_oracle)
-            .sum::<f64>()
-            / count,
-        unknown_partition_mean_width: rows
-            .iter()
-            .map(|row| row.unknown_partition_mean_width)
-            .sum::<f64>()
-            / count,
+        naive_independence_brier: naive_brier / denominator,
+        declared_lineage_brier: declared_source_groups
+            .map(|_| declared_lineage_brier / denominator),
+        true_lineage_brier_eval_oracle: oracle_brier / denominator,
+        naive_independence_log_loss: naive_log_loss / denominator,
+        declared_lineage_log_loss: declared_source_groups
+            .map(|_| declared_lineage_log_loss / denominator),
+        true_lineage_log_loss_eval_oracle: oracle_log_loss / denominator,
+        unknown_partition_mean_width: unknown_partition_width / denominator,
     }
 }
 
