@@ -355,8 +355,7 @@ prior and resulting state commitments in its separately specified
 cryptographic statement.
 
 The first five crate suites passed 69/69 in [CI run #49755508522](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49755508522).
-The transition oracle's 22 tests are included in current exact-head run
-[#49756568953](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49756568953);
+The transition oracle's 26 tests are included in the latest exact-head CI rerun;
 that run is still pending and those tests are not yet counted as verified.
 
 ## 12. Claim ceiling
