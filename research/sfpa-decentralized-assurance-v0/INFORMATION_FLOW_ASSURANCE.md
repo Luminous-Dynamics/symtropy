@@ -177,7 +177,22 @@ Mycelix can govern who may act in a role and preserve credential/policy provenan
 - [Trust-Verify Game Protocol (2024)](https://doi.org/10.3390/s24144737): complementary sensor/referee evidence model; behavioural detection must remain separate from protocol prevention and must be evaluated per attack class.
 - [IBM CoNEXT 2018 peer-consensus game-state work](https://research.ibm.com/publications/blockchain-based-real-time-cheat-prevention-and-robustness-for-multi-player-online-games): prior art for decentralized peer agreement; FAS must show improvements beyond merely adding peer votes.
 
-## 11. Acceptance and exit criteria
+## 11. Prototype status
+
+A narrow deterministic Rust projection model has now been authored in
+[`visibility-model/`](visibility-model/). It exercises field-level
+public/team/recipient/conditional/secret rules, default-deny behavior,
+recipient projection, exact recomputation, and header/payload mismatch
+rejection.
+
+The current model does **not** implement geometric visibility, authenticated
+headers, cryptographic payload commitments, live transport, replay/export
+coverage, or confidentiality from a Byzantine validator that already knows
+plaintext state. Its source and tests are committed but have not been compiled
+or executed in the current environment; see the crate README for the exact
+verification status and limits.
+
+## 12. Acceptance and exit criteria
 
 The first vertical slice is a narrow, deterministic visibility scenario (one hidden entity, two recipient roles, one reveal rule, one shard). It is ready for implementation only when:
 
