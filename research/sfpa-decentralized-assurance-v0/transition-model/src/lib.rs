@@ -33,6 +33,8 @@ pub struct GameState {
     pub slot: u64,
     pub state_root: StateRoot,
     pub last_scanner_sequence: u64,
+    /// Remaining visibility-query actions in this authority epoch.
+    pub scans_remaining: u8,
     pub entity: HiddenEntity,
 }
 
@@ -45,6 +47,7 @@ pub struct RuleProfile {
     pub policy_digest: [u8; 32],
     pub max_world_abs_mm: i32,
     pub max_scan_radius_mm: i32,
+    pub max_scans_per_epoch: u8,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -102,6 +105,8 @@ pub enum TransitionError {
     UnauthorizedScanner,
     IntentSequenceMismatch { expected: u64, actual: u64 },
     IntentSequenceExhausted,
+    QueryBudgetExhausted,
+    ScanBudgetExceedsProfile,
     NegativeRadius,
     RadiusExceedsProfile,
     CoordinateOutOfBounds,
@@ -115,6 +120,7 @@ impl RuleProfile {
             || self.max_world_abs_mm > 1_000_000_000
             || self.max_scan_radius_mm <= 0
             || self.max_scan_radius_mm > 1_000_000_000
+            || self.max_scans_per_epoch == 0
         {
             return Err(TransitionError::InvalidRuleProfile);
         }
@@ -156,6 +162,7 @@ pub struct NextState {
     pub authority_epoch: u64,
     pub slot: u64,
     pub last_scanner_sequence: u64,
+    pub scans_remaining: u8,
     pub entity: HiddenEntity,
 }
 
@@ -163,13 +170,14 @@ impl NextState {
     /// Stable little-endian fixture encoding; not a cryptographic commitment.
     pub fn canonical_bytes(self) -> Vec<u8> {
         const DOMAIN: &[u8] = b"FAS-NEXT-STATE-V1";
-        let mut bytes = Vec::with_capacity(DOMAIN.len() + 52);
+        let mut bytes = Vec::with_capacity(DOMAIN.len() + 53);
         bytes.extend_from_slice(DOMAIN);
         bytes.extend_from_slice(&self.match_id.to_le_bytes());
         bytes.extend_from_slice(&self.shard_id.to_le_bytes());
         bytes.extend_from_slice(&self.authority_epoch.to_le_bytes());
         bytes.extend_from_slice(&self.slot.to_le_bytes());
         bytes.extend_from_slice(&self.last_scanner_sequence.to_le_bytes());
+        bytes.push(self.scans_remaining);
         bytes.extend_from_slice(&self.entity.entity_id.to_le_bytes());
         bytes.extend_from_slice(&self.entity.owner.0.to_le_bytes());
         bytes.extend_from_slice(&self.entity.position.x.to_le_bytes());
@@ -276,6 +284,12 @@ pub fn execute_transition(
     if state.entity.owner != profile.entity_owner {
         return Err(TransitionError::WrongEntityOwner);
     }
+    if state.scans_remaining == 0 {
+        return Err(TransitionError::QueryBudgetExhausted);
+    }
+    if state.scans_remaining > profile.max_scans_per_epoch {
+        return Err(TransitionError::ScanBudgetExceedsProfile);
+    }
     if envelope.intent.player != profile.scanner {
         return Err(TransitionError::UnauthorizedScanner);
     }
@@ -349,6 +363,7 @@ pub fn execute_transition(
         authority_epoch: state.authority_epoch,
         slot: envelope.slot,
         last_scanner_sequence: envelope.intent.sequence,
+        scans_remaining: state.scans_remaining - 1,
         entity: state.entity,
     };
 
@@ -393,6 +408,7 @@ mod tests {
             policy_digest: POLICY,
             max_world_abs_mm: 1_000_000,
             max_scan_radius_mm: 100_000,
+            max_scans_per_epoch: 1,
         }
     }
 
@@ -408,6 +424,7 @@ mod tests {
             slot: 4,
             state_root,
             last_scanner_sequence: 7,
+            scans_remaining: 1,
             entity: HiddenEntity {
                 entity_id: 77,
                 owner: OWNER,
@@ -718,7 +735,84 @@ mod tests {
 
         let rebuilt = execute(PointMm { x: 3, y: 4 }, 5).expect("repeat fixture");
         assert_eq!(hit_bytes, rebuilt.next_state.canonical_bytes());
-        assert_eq!(hit_bytes.len(), b"FAS-NEXT-STATE-V1".len() + 52);
+        assert_eq!(hit_bytes.len(), b"FAS-NEXT-STATE-V1".len() + 53);
+    }
+
+    #[test]
+    fn each_scan_consumes_the_query_budget_on_hit_and_miss() {
+        let hit = execute(PointMm { x: 3, y: 4 }, 5).expect("valid hit");
+        let miss_world = state_with_root(PointMm { x: 30, y: 40 }, StateRoot([0xB6; 32]));
+        let miss = execute_transition(
+            &miss_world,
+            profile(),
+            TransitionEnvelope {
+                prior_state_root: miss_world.state_root,
+                ..envelope(5)
+            },
+        )
+        .expect("valid miss");
+
+        assert_eq!(hit.next_state.scans_remaining, 0);
+        assert_eq!(miss.next_state.scans_remaining, 0);
+    }
+
+    #[test]
+    fn second_probe_in_same_epoch_is_rejected_after_budget_is_spent() {
+        let first = execute(PointMm { x: 3, y: 4 }, 5).expect("first authorized scan");
+        let next_root = StateRoot([0xB6; 32]);
+        let next_state = GameState {
+            match_id: first.next_state.match_id,
+            shard_id: first.next_state.shard_id,
+            authority_epoch: first.next_state.authority_epoch,
+            slot: first.next_state.slot,
+            state_root: next_root,
+            last_scanner_sequence: first.next_state.last_scanner_sequence,
+            scans_remaining: first.next_state.scans_remaining,
+            entity: first.next_state.entity,
+        };
+        let next_intent = ScanIntent {
+            player: SCANNER,
+            sequence: 9,
+            origin: PointMm { x: 1, y: 1 },
+            radius_mm: 5,
+        };
+        let request = TransitionEnvelope {
+            match_id: next_state.match_id,
+            shard_id: next_state.shard_id,
+            authority_epoch: next_state.authority_epoch,
+            slot: next_state.slot + 1,
+            prior_state_root: next_root,
+            intent_commitment: StateRoot([0x55; 32]),
+            ruleset_digest: RULESET,
+            execution_profile_digest: EXECUTION,
+            policy_digest: POLICY,
+            intent: next_intent,
+        };
+
+        assert_eq!(
+            execute_transition(&next_state, profile(), request),
+            Err(TransitionError::QueryBudgetExhausted)
+        );
+    }
+
+    #[test]
+    fn state_with_budget_above_profile_limit_is_rejected() {
+        let mut world = state(PointMm { x: 3, y: 4 });
+        world.scans_remaining = 2;
+        assert_eq!(
+            execute_transition(&world, profile(), envelope(5)),
+            Err(TransitionError::ScanBudgetExceedsProfile)
+        );
+    }
+
+    #[test]
+    fn zero_query_budget_profile_is_invalid() {
+        let mut rules = profile();
+        rules.max_scans_per_epoch = 0;
+        assert_eq!(
+            execute_transition(&state(PointMm { x: 3, y: 4 }), rules, envelope(5)),
+            Err(TransitionError::InvalidRuleProfile)
+        );
     }
 
     #[test]
