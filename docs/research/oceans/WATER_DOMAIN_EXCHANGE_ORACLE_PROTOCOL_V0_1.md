@@ -6,10 +6,11 @@
 
 ## Two-stage validation
 
-1. Validate input against `WATER_DOMAIN_EXCHANGE_SCHEMA_V0_1.json` using a Draft 2020-12 JSON Schema validator.
-2. Run `cargo run --locked -p symtropy-water-exchange -- receipt.json`.
+1. Validate the schema, template and structural negative controls with `python3 tools/validate_water_domain_exchange_schema.py`. This uses the pinned Draft 2020-12 validator dependency `jsonschema==4.26.0`.
+2. Validate an individual receipt against `WATER_DOMAIN_EXCHANGE_SCHEMA_V0_1.json` using a Draft 2020-12 validator.
+3. Run `cargo run --locked -p symtropy-water-exchange -- receipt.json`.
 
-The Rust evaluator focuses on cross-field semantics. It is not a replacement for full JSON Schema validation and does not authenticate external references or check source permissions.
+The Rust evaluator focuses on cross-field semantics. The standalone script checks the checked-in schema/template and structural negative controls; consumers must still apply the schema to each incoming receipt. Neither layer authenticates external references or checks source permissions.
 
 ## Deterministic checks
 
