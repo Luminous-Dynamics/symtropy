@@ -92,7 +92,7 @@ This implementation is not vertex deformation. The historical deformation path r
 - Holographic coherence is a domain metric, not independently calibrated physical truth.
 - thermal_gradient is documented as a Kelvin delta, but producer code assigns values around 288–310 K and adds impulse-derived offsets. Reconcile whether the field represents absolute temperature or a temperature difference before using a scientific label.
 - Missing node data falls back to unchanged material appearance. A future UI must visually distinguish missing telemetry from a secure state; this first material only uses the categorical code when a node record exists.
-- The TelemetryMaterial is registered as a plugin type, but an application-level material instance with the correct nodes buffer handle has not yet been demonstrated in a GPU capture.
+- The launcher now assigns TelemetryMaterial instances to 3D NullDrone entities using the entity-to-node map built during the same telemetry hydration pass and the live nodes-buffer handle. Missing node data sets the material index to an out-of-range sentinel instead of retaining a stale index. This closes host-side component/material assignment; actual material extraction, shader pipeline creation, GPU drawing and rendered output remain unqualified.
 
 ## 6. Qualification ladder
 
@@ -102,7 +102,7 @@ This implementation is not vertex deformation. The historical deformation path r
 | WESL syntax | Parser test for telemetry_tint.wesl | Implemented; CI pending on current Bevy migration head |
 | WESL import resolution | Resolve Bevy 0.20.1 PBR imports and conditional branches | Not qualified |
 | Bevy pipeline | Compile forward and deferred/prepass variants | Not qualified |
-| Material integration | Instantiate TelemetryMaterial with the live node-buffer handle | Not demonstrated |
+| Material integration | Assign TelemetryMaterial to 3D NullDrone entities with same-frame node index and live buffer handle | Host-side assignment implemented; GPU extraction not qualified |
 | GPU execution | Render on a named adapter/device and retain captures | Not qualified |
 | Semantic correctness | Known-value state fixtures, out-of-range/empty buffer and missing-data tests | Host state codes tested; GPU output not qualified |
 | Performance | Paired-run receipts with raw CPU/GPU timing samples | Not measured |
