@@ -663,6 +663,58 @@ mod tests {
     }
 
     #[test]
+    fn input_timeline_json_round_trip_preserves_canonical_digest() {
+        let mut tape = timeline();
+        tape.record_elapsed_ns(
+            1_000,
+            1,
+            InputChange::Button {
+                code: 9,
+                down: true,
+            },
+        )
+        .expect("press");
+        tape.record_elapsed_ns(
+            2_000,
+            2,
+            InputChange::Axis {
+                code: 0,
+                value: i16::MIN,
+            },
+        )
+        .expect("axis sample");
+        tape.canonicalize().expect("canonicalize");
+
+        let digest_before = tape.digest().expect("digest before serialization");
+        let encoded = serde_json::to_vec(&tape).expect("serialize timeline");
+        let decoded: InputTimeline =
+            serde_json::from_slice(&encoded).expect("deserialize timeline");
+
+        decoded.verify().expect("decoded timeline verifies");
+        assert_eq!(
+            decoded.digest().expect("digest after serialization"),
+            digest_before
+        );
+    }
+
+    #[test]
+    fn rational_clock_json_round_trip_preserves_exact_time() {
+        let rate = RationalTickRate::new(60_000, 1_001).expect("valid rate");
+        let mut clock = RationalSimulationClock::new(rate).expect("clock");
+        clock.advance_by(60_000).expect("advance");
+
+        let expected = clock.elapsed_time().expect("exact elapsed time");
+        let encoded = serde_json::to_vec(&clock).expect("serialize rational clock");
+        let decoded: RationalSimulationClock =
+            serde_json::from_slice(&encoded).expect("deserialize rational clock");
+
+        decoded.verify().expect("decoded clock verifies");
+        assert_eq!(decoded.tick(), clock.tick());
+        assert_eq!(decoded.tick_rate(), rate);
+        assert_eq!(decoded.elapsed_time().expect("decoded elapsed"), expected);
+    }
+
+    #[test]
     fn rational_120_hz_boundary_does_not_accumulate_nanosecond_rounding() {
         let rate = RationalTickRate::new(120, 1).expect("valid rate");
         let before = rate.locate(8_333_333).expect("timestamp before boundary");
