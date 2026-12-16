@@ -365,9 +365,7 @@ pub enum StateError {
         actual: String,
     },
     /// An event declared itself as a causal parent.
-    SelfCausalParent {
-        event_id: StableId,
-    },
+    SelfCausalParent { event_id: StableId },
     /// An event declared the same causal parent more than once.
     DuplicateCausalParent {
         event_id: StableId,
@@ -422,13 +420,22 @@ impl fmt::Display for StateError {
                 "event {event_id} hash mismatch: expected {expected}, got {actual}"
             ),
             Self::SelfCausalParent { event_id } => {
-                write!(formatter, "event {event_id} declares itself as a causal parent")
+                write!(
+                    formatter,
+                    "event {event_id} declares itself as a causal parent"
+                )
             }
-            Self::DuplicateCausalParent { event_id, parent_id } => write!(
+            Self::DuplicateCausalParent {
+                event_id,
+                parent_id,
+            } => write!(
                 formatter,
                 "event {event_id} declares causal parent {parent_id} more than once"
             ),
-            Self::UnresolvedCausalParent { event_id, parent_id } => write!(
+            Self::UnresolvedCausalParent {
+                event_id,
+                parent_id,
+            } => write!(
                 formatter,
                 "event {event_id} has missing or forward causal parent {parent_id}"
             ),
@@ -610,14 +617,7 @@ mod tests {
     fn imported_chain_rejects_forward_parent_even_when_hashes_match() {
         let mut chain = EventChain::new("firstlight", 104);
         chain
-            .append(
-                1,
-                "first",
-                None,
-                None,
-                Vec::new(),
-                TestPayload { value: 1 },
-            )
+            .append(1, "first", None, None, Vec::new(), TestPayload { value: 1 })
             .expect("append first");
         chain
             .append(
@@ -648,14 +648,7 @@ mod tests {
     fn imported_chain_rejects_duplicate_parent() {
         let mut chain = EventChain::new("firstlight", 105);
         let parent = chain
-            .append(
-                1,
-                "first",
-                None,
-                None,
-                Vec::new(),
-                TestPayload { value: 1 },
-            )
+            .append(1, "first", None, None, Vec::new(), TestPayload { value: 1 })
             .expect("append first");
         chain
             .append(
