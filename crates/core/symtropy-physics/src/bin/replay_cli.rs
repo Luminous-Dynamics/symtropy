@@ -1,8 +1,10 @@
 // Copyright (C) 2024-2026 Tristan Stoltz / Luminous Dynamics
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // Commercial licensing: see COMMERCIAL_LICENSE.md at repository root
-//! Replay CLI: write/read a versioned tape and print per-tick state hashes.
+//! Replay CLI: write/read a versioned tape and print per-tick state fingerprints.
 //!
+//! Per-tick fingerprints use the versioned WorldSnapshot FNV-1a-64 projection.
+//! They are diagnostic divergence fingerprints, not cryptographic evidence digests.
 //! This is a proof-of-concept for cross-machine determinism auditing.
 //! It does **not** guarantee bitwise-equal results across different CPUs/OSes,
 //! but it makes divergence measurable and debuggable.
@@ -583,7 +585,7 @@ fn hash_tape<const D: usize>(
         world.step(f64::from_bits(frame.dt_bits));
 
         let snapshot = WorldSnapshot::capture(&world);
-        let hash = snapshot_hash::<D>(&snapshot);
+        let hash = snapshot.fingerprint64();
 
         final_hasher.update_u64(hash);
         if !summary_only && (tick as u32).is_multiple_of(every) {
@@ -900,51 +902,6 @@ impl Fnv1a64 {
     fn finish(self) -> u64 {
         self.state
     }
-}
-
-fn snapshot_hash<const D: usize>(snapshot: &WorldSnapshot<D>) -> u64 {
-    let mut h = Fnv1a64::new();
-
-    h.update_u32(snapshot.bodies.len() as u32);
-    for b in &snapshot.bodies {
-        h.update_u64(b.handle.0 as u64);
-        h.update_u8(match b.body_type {
-            BodyType::Dynamic => 0,
-            BodyType::Static => 1,
-            BodyType::Kinematic => 2,
-        });
-        for v in b.translation {
-            h.update_u64(v);
-        }
-        for row in b.rotation {
-            for v in row {
-                h.update_u64(v);
-            }
-        }
-        for v in b.linear_velocity {
-            h.update_u64(v);
-        }
-        for row in b.angular_velocity {
-            for v in row {
-                h.update_u64(v);
-            }
-        }
-        h.update_u8(if b.sleeping { 1 } else { 0 });
-        h.update_u32(b.sleep_counter);
-    }
-
-    h.update_u32(snapshot.collision_events.len() as u32);
-    for e in &snapshot.collision_events {
-        h.update_u64(e.body_a.0 as u64);
-        h.update_u64(e.body_b.0 as u64);
-        h.update_u64(e.impulse);
-        for v in e.normal {
-            h.update_u64(v);
-        }
-        h.update_u64(e.depth);
-    }
-
-    h.finish()
 }
 
 fn read_u8(r: &mut impl Read) -> io::Result<u8> {
