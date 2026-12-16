@@ -37,6 +37,12 @@ def main() -> int:
     repair_attempt = {
         "schema_version": "0.1",
         "attempt_id": "synthetic-repair-001",
+        "obligation_matrix_ref": "synthetic:repair-matrix-v1",
+        "obligation_matrix_digest": "sha256:" + "e" * 64,
+        "required_checks": [
+            "data_integrity", "boot_attestation", "identity_continuity",
+            "firmware_support", "ingress", "return_to_service",
+        ],
         "device": {
             "manufacturer": "Synthetic",
             "model": "Lifecycle Fixture",
@@ -97,6 +103,7 @@ def main() -> int:
                 "role": role,
                 "hardware_revision": "rev-a",
                 "criticality": "security_critical",
+                "firmware_presence": "present",
                 "firmware_identity": "fw-1.0",
                 "firmware_digest": "sha256:" + "d" * 64,
                 "support_state": "contracted",
@@ -159,7 +166,7 @@ def main() -> int:
     if fixture.get("maturity") != "synthetic_only":
         fail("adversarial fixtures must remain synthetic_only")
     if len(cases) != 13 or len(set(case_ids)) != len(case_ids) or None in case_ids:
-        fail("adversarial fixture IDs must be 12 unique non-empty values")
+        fail("adversarial fixture IDs must be 13 unique non-empty values")
     if not all(str(case_id).startswith("MLR-NEG-") for case_id in case_ids):
         fail("unexpected adversarial fixture ID namespace")
     print(f"PASS adversarial fixtures: {len(cases)} unique synthetic cases")
@@ -176,7 +183,7 @@ def main() -> int:
         rows = list(reader)
     ids = [row["benchmark_id"] for row in rows]
     if len(rows) != 20 or len(set(ids)) != len(ids) or any(not value for value in ids):
-        fail("benchmark CSV must contain 18 unique non-empty benchmark IDs")
+        fail("benchmark CSV must contain 20 unique non-empty benchmark IDs")
     if any(None in row or any(value is None for value in row.values()) for row in rows):
         fail("benchmark CSV contains shifted or missing fields")
     if any(row["hard_gate"] not in {"yes", "no"} for row in rows):
