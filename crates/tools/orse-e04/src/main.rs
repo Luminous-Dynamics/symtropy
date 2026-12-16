@@ -1098,6 +1098,28 @@ mod tests {
     }
 
     #[test]
+    fn survival_value_matches_the_frozen_symthaea_formula() {
+        let mut item = build_memories(27)[0].clone();
+        item.timestamp = 20_000;
+        item.psi = 0.4;
+        item.prediction_error = Some(0.5);
+        item.valence = Some(-0.2);
+        item.consolidation_strength = 0.3;
+        item.dopamine_at_encoding = Some(0.4);
+        item.replay_count = 2;
+
+        let expected = 0.4 * 0.5
+            + 0.5 * 0.2
+            + 0.2 * 0.15
+            + (-1.0_f64).exp() * 0.2
+            + 0.3 * 0.1
+            + 0.4 * 0.25
+            + (1.0 / (1.0 + 2.0 * 0.1)) * 0.05;
+        let actual = item.survival_value(CURRENT_TIMESTAMP, 0.2);
+        assert!((actual - expected).abs() < 1e-12);
+    }
+
+    #[test]
     fn survival_value_prefers_salient_distractor_over_low_salience_unique_fact() {
         let memories = build_memories(4);
         let direct = memories.iter().find(|item| item.id == 0).unwrap();
