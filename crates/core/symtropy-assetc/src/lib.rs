@@ -95,6 +95,7 @@ pub struct RightsRecord {
     pub evidence_digest_blake3: Digest,
     pub redistribution_allowed: bool,
     pub modification_allowed: bool,
+    pub commercial_use_allowed: bool,
     pub attribution: Option<String>,
 }
 
@@ -219,9 +220,12 @@ impl AssetManifest {
         }
         match self.rights.status {
             RightsStatus::Owned | RightsStatus::ApprovedCc0 | RightsStatus::ApprovedAttribution => {
-                if !self.rights.redistribution_allowed || !self.rights.modification_allowed {
+                if !self.rights.redistribution_allowed
+                    || !self.rights.modification_allowed
+                    || !self.rights.commercial_use_allowed
+                {
                     return Err(AssetManifestError::new(
-                        "production rights must explicitly permit redistribution and modification",
+                        "production rights must explicitly permit redistribution, modification, and commercial use",
                     ));
                 }
                 if self.rights.status == RightsStatus::ApprovedCc0
@@ -267,6 +271,11 @@ impl AssetManifest {
                 input_digests_blake3,
                 ..
             } => {
+                if self.source.kind != SourceKind::AiAssisted {
+                    return Err(AssetManifestError::new(
+                        "known AI provenance requires source kind ai_assisted",
+                    ));
+                }
                 if provider.trim().is_empty() || !terms_digest_blake3.is_valid() {
                     return Err(AssetManifestError::new(
                         "known AI provenance requires provider and valid terms digest",
@@ -279,6 +288,11 @@ impl AssetManifest {
                 }
             }
             AiProvenance::Unknown => {
+                if self.source.kind != SourceKind::AiAssisted {
+                    return Err(AssetManifestError::new(
+                        "unknown AI provenance requires source kind ai_assisted",
+                    ));
+                }
                 return Err(AssetManifestError::new(
                     "unknown AI provenance is quarantined from production",
                 ));
@@ -862,6 +876,19 @@ mod tests {
     }
 
     #[test]
+    fn build_graph_rejects_duplicate_dependencies_and_missing_target_environment() {
+        let mut duplicate = test_build_graph();
+        duplicate.nodes[0]
+            .dependencies
+            .push("seedworks.source.pump".to_owned());
+        assert!(duplicate.plan().is_err());
+
+        let mut missing_target = test_build_graph();
+        missing_target.nodes[1].execution_environment.remove("target");
+        assert!(missing_target.plan().is_err());
+    }
+
+    #[test]
     fn build_graph_rejects_missing_dependencies_and_cycles() {
         let mut missing = test_build_graph();
         missing.nodes[0].dependencies.push("missing.node".to_owned());
@@ -904,6 +931,7 @@ mod tests {
                 evidence_digest_blake3: evidence_digest,
                 redistribution_allowed: true,
                 modification_allowed: true,
+                commercial_use_allowed: true,
                 attribution: Some("Luminous Dynamics".to_owned()),
             },
             ai_provenance: AiProvenance::NotAi,
@@ -991,6 +1019,28 @@ mod tests {
         let mut ai_blocked = test_manifest();
         ai_blocked.ai_provenance = AiProvenance::Unknown;
         assert!(ai_blocked.validate().is_err());
+    }
+
+    #[test]
+    fn ai_provenance_requires_ai_assisted_source_kind() {
+        let mut manifest = test_manifest();
+        manifest.ai_provenance = AiProvenance::Known {
+            provider: "example-provider".to_owned(),
+            model: Some("example-model".to_owned()),
+            terms_digest_blake3: source_digest(b"generator terms"),
+            input_digests_blake3: vec![source_digest(b"input image")],
+        };
+        assert!(manifest.validate().is_err());
+
+        manifest.source.kind = SourceKind::AiAssisted;
+        assert!(manifest.validate().is_ok());
+    }
+
+    #[test]
+    fn commercial_use_permission_is_a_hard_rights_gate() {
+        let mut manifest = test_manifest();
+        manifest.rights.commercial_use_allowed = false;
+        assert!(manifest.validate().is_err());
     }
 
     #[test]
