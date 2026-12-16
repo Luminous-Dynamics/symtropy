@@ -1,0 +1,157 @@
+{
+  "fixture_set": "MOBILE-LIFECYCLE-ADVERSARIAL-001",
+  "version": "0.1",
+  "maturity": "synthetic_only",
+  "claim_ceiling": "Exercises declared policy semantics only. Does not establish physical measurements, signature validity, supplier commitments, repairability, ingress rating or device security.",
+  "cases": [
+    {
+      "case_id": "MLR-NEG-001",
+      "title": "Omitted failed repair attempt",
+      "inputs": {
+        "expected_attempts": 10,
+        "submitted_attempts": 9,
+        "submitted_all_successful": true
+      },
+      "expected": "INCOMPLETE_DENOMINATOR",
+      "forbidden_inference": "Do not report a 100% restoration rate from nine selected successful rows."
+    },
+    {
+      "case_id": "MLR-NEG-002",
+      "title": "Functionally restored but data integrity failed",
+      "inputs": {
+        "functional_state": "restored",
+        "data_integrity_state": "failed",
+        "boot_attestation_state": "verified"
+      },
+      "expected": "NOT_SECURELY_RESTORED",
+      "forbidden_inference": "Functional restoration must not imply secure restoration."
+    },
+    {
+      "case_id": "MLR-NEG-003",
+      "title": "Seal opened without per-unit test",
+      "inputs": {
+        "seal_opened": true,
+        "service_procedure_completed": true,
+        "unit_ingress_test": "not_performed"
+      },
+      "expected": "SERVICE_UNVERIFIED",
+      "forbidden_inference": "Procedure completion is not an individual unit IP requalification."
+    },
+    {
+      "case_id": "MLR-NEG-004",
+      "title": "Compute board replaced; unchanged critical controller expires first",
+      "inputs": {
+        "old_board_support_end": "2034-06-30",
+        "new_board_support_end": "2039-06-30",
+        "unchanged_battery_controller_support_end": "2034-06-30"
+      },
+      "expected": {
+        "secure_horizon_before": "2034-06-30",
+        "secure_horizon_after": "2034-06-30",
+        "extension_years": 0
+      },
+      "forbidden_inference": "New processor support cannot override an unchanged critical dependency."
+    },
+    {
+      "case_id": "MLR-NEG-005",
+      "title": "Unknown modem support",
+      "inputs": {
+        "modem_criticality": "security_critical",
+        "modem_support_state": "unknown"
+      },
+      "expected": "SUPPORT_COVERAGE_FAILED",
+      "forbidden_inference": "Unknown is not supported."
+    },
+    {
+      "case_id": "MLR-NEG-006",
+      "title": "Mismatched workload benchmark",
+      "inputs": {
+        "baseline_workload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "candidate_workload_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "expected": "INCOMPARABLE_CONTEXT",
+      "forbidden_inference": "Different workload identity cannot support a direct performance comparison."
+    },
+    {
+      "case_id": "MLR-NEG-007",
+      "title": "Failed local-AI task omitted from energy denominator",
+      "inputs": {
+        "accepted_tasks": 8,
+        "failed_tasks": 2,
+        "total_energy_wh": 1,
+        "reported_energy_per_task_wh": 0.125
+      },
+      "expected": {
+        "valid_denominator_tasks": 10,
+        "energy_per_attempted_task_wh": 0.1
+      },
+      "forbidden_inference": "Report accepted-task quality separately; do not omit failed attempts from energy accounting."
+    },
+    {
+      "case_id": "MLR-NEG-008",
+      "title": "Repair attempt duplicated",
+      "inputs": {
+        "attempt_ids": [
+          "repair-001",
+          "repair-001"
+        ],
+        "expected_attempts": 1
+      },
+      "expected": "DUPLICATE_ATTEMPT_REJECTED",
+      "forbidden_inference": "Duplicate records cannot increase apparent success counts."
+    },
+    {
+      "case_id": "MLR-NEG-009",
+      "title": "Repairer actor class omitted",
+      "inputs": {
+        "failure_class": "display",
+        "repair_actor_class": null
+      },
+      "expected": "STRATUM_UNCLASSIFIED",
+      "forbidden_inference": "Actor-specific accessibility cannot be inferred from a pooled repair rate."
+    },
+    {
+      "case_id": "MLR-NEG-010",
+      "title": "Candidate wins weighted score despite hard security failure",
+      "inputs": {
+        "battery_better": true,
+        "repair_time_better": true,
+        "security_gate": "failed"
+      },
+      "expected": "CANDIDATE_NOT_QUALIFIED",
+      "forbidden_inference": "No scalar score compensates for a failed hard gate."
+    },
+    {
+      "case_id": "MLR-NEG-011",
+      "title": "Vendor claim mislabelled as physical measurement",
+      "inputs": {
+        "evidence_class": "vendor_declared",
+        "requested_claim_class": "independent_physical_measurement"
+      },
+      "expected": "EVIDENCE_CLASS_MISMATCH",
+      "forbidden_inference": "A vendor specification is not an independently measured result."
+    },
+    {
+      "case_id": "MLR-NEG-012",
+      "title": "Support graph cycle",
+      "inputs": {
+        "dependencies": [
+          [
+            "modem",
+            "bootloader"
+          ],
+          [
+            "bootloader",
+            "secure_element"
+          ],
+          [
+            "secure_element",
+            "modem"
+          ]
+        ]
+      },
+      "expected": "DEPENDENCY_CYCLE_REJECTED",
+      "forbidden_inference": "A cyclic declared graph is not a qualified dependency model."
+    }
+  ]
+}
