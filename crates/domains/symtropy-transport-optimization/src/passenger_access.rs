@@ -40,13 +40,10 @@ pub enum PassengerAccessEvidence {
 impl PassengerAccessEvidence {
     fn supports(self, requirement: PassengerAccessRequirement) -> bool {
         match requirement {
-            PassengerAccessRequirement::GeneralWalking => matches!(
-                self,
-                Self::VerifiedGeneralAccess | Self::VerifiedStepFree
-            ),
-            PassengerAccessRequirement::StepFree => {
-                self == Self::VerifiedStepFree
+            PassengerAccessRequirement::GeneralWalking => {
+                matches!(self, Self::VerifiedGeneralAccess | Self::VerifiedStepFree)
             }
+            PassengerAccessRequirement::StepFree => self == Self::VerifiedStepFree,
         }
     }
 }
@@ -194,29 +191,55 @@ pub enum PassengerAccessError {
     InvalidCurrencyCode,
     EmptyDemandSet,
     InvalidSearchLimits,
-    SearchBudgetAboveHardLimit { requested: usize, maximum: usize },
-    TooManyCandidateStops { limit: usize },
+    SearchBudgetAboveHardLimit {
+        requested: usize,
+        maximum: usize,
+    },
+    TooManyCandidateStops {
+        limit: usize,
+    },
     InvalidIdentity(&'static str),
-    DuplicateIdentity { kind: &'static str, id: String },
-    UnknownNode { kind: &'static str, id: String },
-    InvalidAccessEdge { edge_id: String, reason: &'static str },
-    InvalidDemand { demand_id: String, reason: &'static str },
-    SearchBudgetExceeded { limit: usize },
+    DuplicateIdentity {
+        kind: &'static str,
+        id: String,
+    },
+    UnknownNode {
+        kind: &'static str,
+        id: String,
+    },
+    InvalidAccessEdge {
+        edge_id: String,
+        reason: &'static str,
+    },
+    InvalidDemand {
+        demand_id: String,
+        reason: &'static str,
+    },
+    SearchBudgetExceeded {
+        limit: usize,
+    },
     ArithmeticOverflow,
 }
 
 impl fmt::Display for PassengerAccessError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::InvalidCurrencyCode => f.write_str("currency code must be three uppercase ASCII letters"),
+            Self::InvalidCurrencyCode => {
+                f.write_str("currency code must be three uppercase ASCII letters")
+            }
             Self::EmptyDemandSet => f.write_str("passenger access demand set is empty"),
-            Self::InvalidSearchLimits => f.write_str("passenger access search limits must be positive"),
+            Self::InvalidSearchLimits => {
+                f.write_str("passenger access search limits must be positive")
+            }
             Self::SearchBudgetAboveHardLimit { requested, maximum } => write!(
                 f,
                 "requested exact subset budget {requested} exceeds hard maximum {maximum}"
             ),
             Self::TooManyCandidateStops { limit } => {
-                write!(f, "pickup-stop candidate count exceeds the {limit}-stop reference limit")
+                write!(
+                    f,
+                    "pickup-stop candidate count exceeds the {limit}-stop reference limit"
+                )
             }
             Self::InvalidIdentity(field) => write!(f, "{field} is empty"),
             Self::DuplicateIdentity { kind, id } => {
@@ -229,10 +252,16 @@ impl fmt::Display for PassengerAccessError {
                 write!(f, "pedestrian access edge {edge_id} is invalid: {reason}")
             }
             Self::InvalidDemand { demand_id, reason } => {
-                write!(f, "passenger access demand {demand_id} is invalid: {reason}")
+                write!(
+                    f,
+                    "passenger access demand {demand_id} is invalid: {reason}"
+                )
             }
             Self::SearchBudgetExceeded { limit } => {
-                write!(f, "exact stop-set enumeration exceeded its {limit}-subset budget")
+                write!(
+                    f,
+                    "exact stop-set enumeration exceeded its {limit}-subset budget"
+                )
             }
             Self::ArithmeticOverflow => f.write_str("passenger access arithmetic overflowed"),
         }
@@ -253,7 +282,10 @@ type AreaKey = (String, PassengerAccessRequirement);
 
 fn validate_input(input: &PassengerAccessPlanInput) -> Result<(), PassengerAccessError> {
     if input.currency_code.len() != 3
-        || !input.currency_code.bytes().all(|byte| byte.is_ascii_uppercase())
+        || !input
+            .currency_code
+            .bytes()
+            .all(|byte| byte.is_ascii_uppercase())
     {
         return Err(PassengerAccessError::InvalidCurrencyCode);
     }
@@ -435,10 +467,12 @@ fn shortest_access_paths(
                 .ok_or(PassengerAccessError::ArithmeticOverflow)?;
             let mut next_ids = edge_ids.clone();
             next_ids.push(edge.edge_id.clone());
-            let replace = best.get(&edge.to_node_id).is_none_or(|previous: &AccessPath| {
-                next_seconds < previous.walk_seconds
-                    || (next_seconds == previous.walk_seconds && next_ids < previous.edge_ids)
-            });
+            let replace = best
+                .get(&edge.to_node_id)
+                .is_none_or(|previous: &AccessPath| {
+                    next_seconds < previous.walk_seconds
+                        || (next_seconds == previous.walk_seconds && next_ids < previous.edge_ids)
+                });
             if replace {
                 best.insert(
                     edge.to_node_id.clone(),
@@ -466,11 +500,7 @@ fn precompute_demand_paths(
 ) -> Result<DemandPathIndex, PassengerAccessError> {
     let mut result = BTreeMap::new();
     for demand in demands {
-        let paths = shortest_access_paths(
-            network,
-            &demand.origin_node_id,
-            demand.requirement,
-        )?;
+        let paths = shortest_access_paths(network, &demand.origin_node_id, demand.requirement)?;
         result.insert(demand.demand_id.clone(), paths);
     }
     Ok(result)
@@ -744,10 +774,17 @@ pub fn plan_passenger_access(
     mut input: PassengerAccessPlanInput,
 ) -> Result<PassengerAccessReport, PassengerAccessError> {
     validate_input(&input)?;
-    input.demands.sort_by(|left, right| left.demand_id.cmp(&right.demand_id));
-    input.candidate_stops.sort_by(|left, right| left.stop_id.cmp(&right.stop_id));
+    input
+        .demands
+        .sort_by(|left, right| left.demand_id.cmp(&right.demand_id));
+    input
+        .candidate_stops
+        .sort_by(|left, right| left.stop_id.cmp(&right.stop_id));
     input.network.node_ids.sort();
-    input.network.edges.sort_by(|left, right| left.edge_id.cmp(&right.edge_id));
+    input
+        .network
+        .edges
+        .sort_by(|left, right| left.edge_id.cmp(&right.edge_id));
 
     let demands = input.demands;
     let stops = input.candidate_stops;
@@ -848,8 +885,22 @@ mod tests {
                 ],
             },
             demands: vec![
-                demand("north-demand", "north-zone", "north", 10, PassengerAccessRequirement::StepFree, 60),
-                demand("south-demand", "south-zone", "south", 20, PassengerAccessRequirement::GeneralWalking, 60),
+                demand(
+                    "north-demand",
+                    "north-zone",
+                    "north",
+                    10,
+                    PassengerAccessRequirement::StepFree,
+                    60,
+                ),
+                demand(
+                    "south-demand",
+                    "south-zone",
+                    "south",
+                    20,
+                    PassengerAccessRequirement::GeneralWalking,
+                    60,
+                ),
             ],
             candidate_stops: vec![stop("stop-a", "stop-a", 40), stop("stop-b", "stop-b", 50)],
             limits: PassengerAccessSearchLimits {
@@ -950,7 +1001,11 @@ mod tests {
         let stop_a_plan = report
             .pareto_plans
             .iter()
-            .find(|plan| plan.selected_stops.iter().any(|stop| stop.stop_id == "stop-a"))
+            .find(|plan| {
+                plan.selected_stops
+                    .iter()
+                    .any(|stop| stop.stop_id == "stop-a")
+            })
             .unwrap();
         assert_eq!(
             stop_a_plan.assignments[1].unserved_reason,
@@ -961,7 +1016,11 @@ mod tests {
         let stop_a_plan = report
             .pareto_plans
             .iter()
-            .find(|plan| plan.selected_stops.iter().any(|stop| stop.stop_id == "stop-a"))
+            .find(|plan| {
+                plan.selected_stops
+                    .iter()
+                    .any(|stop| stop.stop_id == "stop-a")
+            })
             .unwrap();
         assert_eq!(
             stop_a_plan.assignments[1].unserved_reason,
@@ -1012,23 +1071,16 @@ mod tests {
     #[test]
     fn route_based_shortest_access_matches_independent_path_enumeration() {
         let network = PedestrianAccessNetwork {
-            node_ids: vec![
-                "origin".to_owned(),
-                "mid".to_owned(),
-                "pickup".to_owned(),
-            ],
+            node_ids: vec!["origin".to_owned(), "mid".to_owned(), "pickup".to_owned()],
             edges: vec![
                 edge("z-direct", "origin", "pickup", 30),
                 edge("a-first", "origin", "mid", 8),
                 edge("b-second", "mid", "pickup", 5),
             ],
         };
-        let actual = shortest_access_paths(
-            &network,
-            "origin",
-            PassengerAccessRequirement::StepFree,
-        )
-        .unwrap();
+        let actual =
+            shortest_access_paths(&network, "origin", PassengerAccessRequirement::StepFree)
+                .unwrap();
         let pickup = actual.get("pickup").unwrap();
         // Independent hand-enumeration of the two simple paths:
         // z-direct = 30 seconds; a-first + b-second = 13 seconds.
@@ -1059,7 +1111,10 @@ mod tests {
         input.candidate_stops.push(input.candidate_stops[0].clone());
         assert!(matches!(
             plan_passenger_access(input),
-            Err(PassengerAccessError::DuplicateIdentity { kind: "pickup stop", .. })
+            Err(PassengerAccessError::DuplicateIdentity {
+                kind: "pickup stop",
+                ..
+            })
         ));
     }
 }
