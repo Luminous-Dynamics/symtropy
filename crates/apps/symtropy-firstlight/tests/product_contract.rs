@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use symtropy_crawler_core::{CrawlerProfile, RouteClass};
-use symtropy_firstlight::{FirstlightSession, OpeningPhase, canonical_service_span, run_reference_sequence};
+use symtropy_firstlight::{
+    FirstlightSession, OpeningPhase, canonical_service_span, run_reference_sequence,
+};
 use symtropy_game_state::StableId;
 use symtropy_firstlight_bent_feeder::OperationOutcome;
 use symtropy_firstlight_catastrophe::CatastrophePhase;
@@ -48,7 +50,6 @@ fn identical_seed_produces_identical_serialized_world() {
     let second_json = serde_json::to_vec(&second.world).expect("serialize second world");
     assert_eq!(first_json, second_json);
 }
-
 
 #[test]
 fn bent_feeder_assessment_does_not_grant_resident_consent() {
