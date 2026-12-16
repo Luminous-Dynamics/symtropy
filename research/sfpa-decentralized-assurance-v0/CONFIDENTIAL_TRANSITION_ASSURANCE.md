@@ -354,9 +354,30 @@ candidate must implement a hiding/binding intent commitment, prove the same
 integer transition, preserve the budget across authority handover, and bind
 prior and resulting state commitments in its separately specified statement.
 
-The first five crate suites passed 69/69 in [CI run #49755508522](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49755508522).
-The transition oracle's 29 tests are included in the latest exact-head CI rerun;
-that run is still pending and those tests are not yet counted as verified.
+The original five crate suites passed 69/69 in [CI run #49755508522](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49755508522). The 29 transition-oracle tests and ten query-leakage-model tests are included in the latest exact-head CI rerun; they are not counted as verified until formatting, strict Clippy and tests complete.
+
+## 12. Cumulative query-leakage measurement
+
+The standalone [`query-leakage-model/`](query-leakage-model/) crate complements
+the transition oracle by measuring the posterior candidate set after a full
+hit/miss transcript. Its frozen 9×9-grid trace narrows 81 possible positions
+to 49, 19, 7, then 3 candidates after four circular queries. Under a uniform
+prior, this is `log2(27) ≈ 4.755` bits of information gain. The trace spans two
+visibility-budget epochs, demonstrating that a later policy reset does not
+erase information already learned by a recipient.
+
+The model assumes a finite uniform prior, exact observations and that the
+observer knows their own query origin/radius. It is not a real game prior,
+differential privacy proof, attacker-optimal strategy search or side-channel
+benchmark. Its ten tests include invalid-radius handling, inconsistent
+transcripts, policy-budget reset authorization and authority-handover
+persistence. Use the posterior counts as exact known-answer fixtures, then
+extend with non-uniform priors, adaptive query search, moving targets, noisy
+observations, recipient-specific roles and traffic/timing leakage.
+
+The seven research crates together contain 108 authored tests: the original
+five suites passed 69/69 in CI run #49755508522; 29 transition-oracle tests
+and ten query-leakage tests await their current-head standalone CI run.
 
 ## 12. Claim ceiling
 
