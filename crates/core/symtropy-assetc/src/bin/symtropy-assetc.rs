@@ -41,10 +41,9 @@ fn usage() -> String {
 }
 
 fn validate_manifest(path: &str) -> Result<(), String> {
-    let input = fs::read_to_string(path)
-        .map_err(|error| format!("cannot read {path}: {error}"))?;
-    let manifest: AssetManifest = serde_json::from_str(&input)
-        .map_err(|error| format!("invalid manifest JSON: {error}"))?;
+    let input = fs::read_to_string(path).map_err(|error| format!("cannot read {path}: {error}"))?;
+    let manifest: AssetManifest =
+        serde_json::from_str(&input).map_err(|error| format!("invalid manifest JSON: {error}"))?;
     manifest
         .validate()
         .map_err(|error| format!("manifest blocked: {error}"))?;
@@ -58,9 +57,15 @@ fn validate_manifest(path: &str) -> Result<(), String> {
 
     println!("manifest_validation=PASS");
     println!("asset_id={}", manifest.asset_id);
-    println!("manifest_fingerprint_blake3={}", manifest_fingerprint.as_str());
+    println!(
+        "manifest_fingerprint_blake3={}",
+        manifest_fingerprint.as_str()
+    );
     println!("recipe_fingerprint_blake3={}", recipe_fingerprint.as_str());
-    println!("declared_representations={}", manifest.representations.len());
+    println!(
+        "declared_representations={}",
+        manifest.representations.len()
+    );
     println!("release_qualification=NOT_RUN");
     println!("execution=NOT_RUN");
     println!("reason=manifest validation only; transformation adapters are not implemented");
@@ -68,8 +73,7 @@ fn validate_manifest(path: &str) -> Result<(), String> {
 }
 
 fn plan_build_graph(path: &str) -> Result<(), String> {
-    let input = fs::read_to_string(path)
-        .map_err(|error| format!("cannot read {path}: {error}"))?;
+    let input = fs::read_to_string(path).map_err(|error| format!("cannot read {path}: {error}"))?;
     let graph: AssetBuildGraph = serde_json::from_str(&input)
         .map_err(|error| format!("invalid build graph JSON: {error}"))?;
     let plan = graph
