@@ -152,6 +152,24 @@
       },
       "expected": "DEPENDENCY_CYCLE_REJECTED",
       "forbidden_inference": "A cyclic declared graph is not a qualified dependency model."
+    },
+    {
+      "case_id": "MLR-NEG-013",
+      "title": "Historical supplier product sheet conflicts with corrected EPREL record",
+      "inputs": {
+        "product": "Fairphone FP6",
+        "historical_supplier_sheet": {
+          "snapshot_id": "FP6-PIS-2025-06",
+          "repairability_index": 4.77
+        },
+        "corrected_eprel": {
+          "snapshot_id": "EPREL-2372958-20261216",
+          "repairability_index": 4.16,
+          "correction_date": "2026-07-15"
+        }
+      },
+      "expected": "USE_CORRECTED_EPReL_RECORD_AND_RETAIN_HISTORICAL_SNAPSHOT",
+      "forbidden_inference": "Do not use the superseded/historical 4.77 sheet as the current FP6 comparator or erase the source correction history."
     }
   ]
 }
