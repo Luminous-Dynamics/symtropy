@@ -632,11 +632,18 @@ pub fn evaluate_receipt(receipt: &Value) -> ExchangeEvaluation {
             }
             _ => audit.failed("WATER_MASS_CONVERSION_INPUTS", "integrated mass requires positive density, positive mass and a valid integrated volume"),
         },
-        None => {
-            if at_path(receipt, &["water_transfer", "integrated_mass_kg"]).is_some_and(Value::is_null) {
-                audit.passed("WATER_MASS_OPTIONAL", "water mass is not asserted; volume remains a separate quantity");
-            } else {
-                audit.failed("WATER_MASS_VALUE", "integrated_mass_kg must be a number or explicit null");
+        None => match at_path(receipt, &["water_transfer", "integrated_mass_kg"]) {
+            None | Some(Value::Null) => {
+                audit.passed(
+                    "WATER_MASS_OPTIONAL",
+                    "water mass is not asserted; volume remains a separate quantity",
+                );
+            }
+            Some(_) => {
+                audit.failed(
+                    "WATER_MASS_VALUE",
+                    "integrated_mass_kg must be a number or explicit null",
+                );
             }
         }
     }
@@ -1160,6 +1167,16 @@ mod tests {
             .push(duplicate);
         assert_eq!(outcome(&v), Outcome::Invalid);
     }
+    #[test]
+    fn omitted_optional_mass_is_not_a_failure() {
+        let mut v = fixture();
+        v["water_transfer"]
+            .as_object_mut()
+            .expect("water_transfer is an object")
+            .remove("integrated_mass_kg");
+        assert_eq!(outcome(&v), Outcome::AssessableSynthetic);
+    }
+
     #[test]
     fn mass_density_volume_inconsistency_is_invalid() {
         let mut v = fixture();
