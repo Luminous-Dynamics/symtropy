@@ -62,10 +62,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
     let mut permit = broker.authorize(scope, 1, 1)?;
     let mut authorized = permit.reserve_event(address.clone())?;
-    let draw = permit.draw(&mut authorized, &mut FixtureSource)?;
 
     let mut ledger = EventLedger::default();
-    ledger.reserve(address.clone())?;
+    ledger.reserve(&authorized)?;
+    let draw = permit.draw(&mut authorized, &mut FixtureSource)?;
+
     ledger.mark_derived(&address)?;
     ledger.propose(&address)?;
     ledger.verify(&address)?;
