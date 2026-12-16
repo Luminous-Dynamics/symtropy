@@ -302,6 +302,8 @@ impl<const D: usize> WorldSnapshot<D> {
     pub fn fingerprint64(&self) -> u64 {
         let mut hasher = SnapshotFnv1a64::new();
         hasher.update(b"SYMTROPY-WORLD-PROJECTION-V2");
+        // Include the const-generic dimension in the domain-separated byte stream.
+        hasher.update_u64(D as u64);
 
         for value in self.world_config.gravity_bits {
             hasher.update_u64(value);
@@ -445,6 +447,17 @@ mod tests {
             normal: SVector::from([0.0, 1.0, 0.0]),
             depth: 0.1,
         }
+    }
+
+    #[test]
+    fn fingerprint_domain_separates_world_dimensions() {
+        let world_2d = PhysicsWorld::<2>::default();
+        let world_3d = PhysicsWorld::<3>::default();
+
+        assert_ne!(
+            WorldSnapshot::capture(&world_2d).fingerprint64(),
+            WorldSnapshot::capture(&world_3d).fingerprint64()
+        );
     }
 
     #[test]
