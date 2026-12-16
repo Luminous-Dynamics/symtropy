@@ -3,7 +3,7 @@
 
 use std::mem::{align_of, offset_of, size_of};
 
-use symtropy_render_bridge::{LinkTelemetryGpu, NodeTelemetryGpu, TelemetrySettings};
+use symtropy_render_bridge::{LinkTelemetryGpu, NodeTelemetryGpu, TelemetrySettings, TunnelState};
 
 #[test]
 fn node_telemetry_matches_the_64_byte_shader_storage_layout() {
