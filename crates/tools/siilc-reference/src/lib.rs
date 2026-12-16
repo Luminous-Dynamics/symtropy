@@ -111,6 +111,7 @@ pub enum Purpose {
 #[derive(Clone, Debug, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub struct EventAddress {
     scope: EventScope,
+    process_epoch: u64,
     logical_step: u64,
     operation: Operation,
     purpose: Purpose,
@@ -120,6 +121,7 @@ pub struct EventAddress {
 impl EventAddress {
     pub fn new(
         scope: EventScope,
+        process_epoch: u64,
         logical_step: u64,
         operation: Operation,
         purpose: Purpose,
@@ -138,6 +140,7 @@ impl EventAddress {
         }
         Ok(Self {
             scope,
+            process_epoch,
             logical_step,
             operation,
             purpose,
@@ -147,6 +150,10 @@ impl EventAddress {
 
     pub fn scope(&self) -> &EventScope {
         &self.scope
+    }
+
+    pub fn process_epoch(&self) -> u64 {
+        self.process_epoch
     }
 
     pub fn logical_step(&self) -> u64 {
@@ -862,6 +869,7 @@ mod tests {
     fn address(scope: EventScope, step: u64, slot: u32) -> EventAddress {
         EventAddress::new(
             scope,
+            7,
             step,
             Operation::NativeSampling,
             Purpose::MainToken,
@@ -953,6 +961,7 @@ mod tests {
     fn event_address_rejects_wrong_operation_purpose_pair() {
         let result = EventAddress::new(
             scope("t", "p", "r", "g", 1),
+            7,
             0,
             Operation::AcceptanceDecision,
             Purpose::MainToken,
@@ -962,8 +971,9 @@ mod tests {
     }
 
     #[test]
-    fn event_address_accepts_declared_native_sampling_pair() {
+    fn event_address_contains_explicit_sampler_process_epoch() {
         let event = address(scope("t", "p", "r", "g", 1), 5, 0);
+        assert_eq!(event.process_epoch(), 7);
         assert_eq!(event.logical_step(), 5);
     }
 
