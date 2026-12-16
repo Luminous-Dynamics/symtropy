@@ -453,3 +453,27 @@ A vertical slice is complete only when:
 9. no skipped, queued, or unrun check is represented as a pass.
 
 **Current maturity:** this document is a specification. The separate Rust crate and mesh-physics changes are initial implementation work, not a completed production Foundry.
+
+
+## 14. Current implementation inventory
+
+The first public implementation slice in the v0.3 engineering branch covers only the correctness foundation:
+
+**Implemented in source:**
+- `symtropy-assetc` typed manifest parsing, fail-closed rights/AI-provenance states, CC0 identifier consistency, build recipe fingerprints, manifest fingerprints, and declared review-state checks.
+- `symtropy-assetc validate` manifest validation CLI. It explicitly reports release qualification and transformation execution as `NOT_RUN`.
+- `symtropy-mesh` checked 32-bit indices, finite attribute and triangle validation, single preview-cluster bounds, and whole-shell uniform-density tetrahedral integration for volume, center of mass, and the full central inertia tensor.
+- Scale-relative positive-semidefinite checks for the resulting inertia tensor.
+- Analytical tetrahedron and unit-cube oracle tests, translation invariance, global winding reversal, open-shell rejection, density rejection, and importer index-width tests.
+- A dedicated CI test step for `symtropy-assetc` and `symtropy-mesh`.
+
+**Explicitly not implemented by this slice:**
+- Blender, OpenUSD, glTF, MaterialX, texture, animation, or audio transformation adapters.
+- Verification that a source file's bytes match its manifest digest; the digest primitive exists, but source-vault acquisition and verification do not.
+- Immutable source storage, append-only provenance events, a rights evidence snapshot service, or signed release receipts.
+- Production meshlet partitioning, virtual geometry, LOD generation, mesh optimization, collision decomposition, or Bevy asset-registry loading.
+- Geometric self-intersection detection. Mass-property output currently records `self_intersection_check = NOT_RUN` and is therefore provisional rather than release-qualified.
+- Nested cavities, multiple disconnected shells, variable-density composites, structural/FEM, thermal, electrical, acoustic, or kinematic qualification.
+- Visual art-direction review, runtime profiling, renderer integration, cinematic rendering, or measured performance claims.
+
+A passing manifest validation is not a passing asset build. A computed mass-property integral is not a full physical qualification. A compile or test result must be tied to its exact commit and environment before it can be used as release evidence.
