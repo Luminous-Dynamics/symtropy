@@ -74,7 +74,7 @@ This qualifies only the synthetic E01 fixture version actually run. It does not 
 
 ## Bayesian aggregation baselines
 
-The fixture now adds a deliberately narrow single-tick inference experiment. The latent binary Markov process starts from a Bernoulli(0.5) state and is symmetric, so its marginal prior remains 0.5 at every tick.
+The fixture now adds a deliberately narrow single-tick inference experiment. The latent binary Markov process initializes with Bernoulli(0.5), then flips with probability 0.1 per tick. Its symmetric transition makes the marginal prior stationary at 0.5.
 
 For each simultaneous three-observer measurement, it compares:
 
@@ -82,6 +82,6 @@ For each simultaneous three-observer measurement, it compares:
 2. **Known-lineage Bayes:** sums over the common group-flip variable for each disclosed source group and integrates independent per-observer local noise. Under hidden lineage, this is evaluator-only oracle knowledge, not an agent baseline.
 3. **Unknown-lineage posterior envelope:** computes the minimum and maximum posterior over all five set partitions of three observers. No prior over partitions is imposed, so this is a sensitivity/identification interval, not a Bayesian posterior over source structures.
 
-The executable reports Brier score and log loss for the naive and evaluator true-lineage posteriors, plus mean width of the unknown-lineage posterior envelope. The single-tick inference deliberately does not use temporal filtering or history; a future E04/PSR experiment should add that separately.
+The executable reports Brier score and log loss for the naive and evaluator true-lineage posteriors, plus mean width of the unknown-lineage posterior envelope. It also reports between-seed standard deviations and 95% t intervals for the two Brier scores. The single-tick inference deliberately does not use temporal filtering or history; a future E04/PSR experiment should add that separately.
 
 These are synthetic model-based scores, not evidence of a general-purpose Bayesian sensor-fusion system. They depend on the known E01 noise parameters and correctly specified error model.
