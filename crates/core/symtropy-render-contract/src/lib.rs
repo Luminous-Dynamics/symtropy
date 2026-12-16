@@ -448,6 +448,8 @@ impl RenderProfile {
             target: self.target,
             backend_target: backend.target,
             backend: backend.identity.clone(),
+            backend_max_texture_dimension: backend.max_texture_dimension,
+            backend_gpu_memory_budget_bytes: backend.gpu_memory_budget_bytes,
             status,
             quality_target: self.quality.clone(),
             feature_decisions,
@@ -595,6 +597,8 @@ pub struct RenderPlan {
     pub target: TargetPlatform,
     pub backend_target: TargetPlatform,
     pub backend: BackendIdentity,
+    pub backend_max_texture_dimension: Option<u32>,
+    pub backend_gpu_memory_budget_bytes: Option<u64>,
     pub status: RenderPlanStatus,
     pub quality_target: QualityBudget,
     pub feature_decisions: Vec<FeatureDecision>,
@@ -615,6 +619,35 @@ impl RenderPlan {
         }
         self.backend.validate()?;
         self.quality_target.validate()?;
+        let expected_usable_memory = self.backend_gpu_memory_budget_bytes.map(|total| {
+            ((total as f64) * (1.0 - self.quality_target.reserve_gpu_memory_fraction)).floor()
+                as u64
+        });
+        if self.usable_gpu_memory_bytes != expected_usable_memory {
+            return Err(RenderContractError::new(
+                "usable GPU memory does not match the declared total and reserve fraction",
+            ));
+        }
+        let resolution_exceeds_backend = self
+            .backend_max_texture_dimension
+            .is_some_and(|maximum| {
+                self.quality_target.resolution_px[0] > maximum
+                    || self.quality_target.resolution_px[1] > maximum
+            });
+        if resolution_exceeds_backend && self.status != RenderPlanStatus::Blocked {
+            return Err(RenderContractError::new(
+                "resolution above the backend texture limit must block the plan",
+            ));
+        }
+        if self.status == RenderPlanStatus::Ready
+            && (self.backend.driver_version.is_none()
+                || self.backend_max_texture_dimension.is_none()
+                || self.backend_gpu_memory_budget_bytes.is_none())
+        {
+            return Err(RenderContractError::new(
+                "ready plan requires reported driver, texture dimension and GPU memory information",
+            ));
+        }
         let mut seen_features = BTreeSet::new();
         let mut missing_required = false;
         let mut missing_optional = false;
