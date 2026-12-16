@@ -14,6 +14,7 @@ const HBAR_GEV_SECONDS: f64 = 6.582_119_569e-25;
 const REDUCED_PLANCK_GEV: f64 = 2.435_000_0e18;
 
 pub mod topology;
+pub mod wilson_u1;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Parameters {
