@@ -20,7 +20,7 @@ pub use controller::{
 pub use input::{AxisValue, TraversalInputCursor, TraversalInputError, TraversalInputFrame};
 pub use manifest::{
     BuildIdentity, CheckpointReceipt, RunCategory, RunManifest, RunManifestError, RunStatus,
-    VerifierIdentity, RUN_MANIFEST_SCHEMA_VERSION,
+    VerifierIdentity, RUN_MANIFEST_SCHEMA_VERSION, world_snapshot_sha256,
 };
 pub use physics::{TraversalPhysicsError, apply_physics_command, observe_physics};
 pub use profile::{
