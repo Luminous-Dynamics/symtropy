@@ -595,7 +595,10 @@ fn summarize_inference(rows: &[InferenceMetrics]) -> InferenceMetrics {
             .map(|row| row.naive_independence_log_loss)
             .sum::<f64>()
             / count,
-        declared_lineage_log_loss: mean_inference_optional(rows, |row| row.declared_lineage_log_loss),
+        declared_lineage_log_loss: mean_inference_optional(
+            rows,
+            |row| row.declared_lineage_log_loss,
+        ),
         true_lineage_log_loss_eval_oracle: rows
             .iter()
             .map(|row| row.true_lineage_log_loss_eval_oracle)
@@ -822,6 +825,17 @@ mod tests {
             ConditionKind::CommonModeDeclared.declared_group_ids(),
             Some([0, 0, 1])
         );
+
+        let prediction = predict_from_agent_input(
+            AgentTickInput {
+                observations: [true, true, false],
+                declared_source_groups: None,
+            },
+            0.10,
+            0.02,
+        );
+        assert_eq!(prediction.declared_lineage_posterior, None);
+        assert!(prediction.unknown_lineage_bounds.0 <= prediction.unknown_lineage_bounds.1);
     }
 
     #[test]
