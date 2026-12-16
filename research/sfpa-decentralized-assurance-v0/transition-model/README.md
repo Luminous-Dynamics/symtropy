@@ -6,7 +6,7 @@ and three recipient views.
 
 ## Status
 
-**Deterministic reference oracle only — 26 tests authored.** The first five
+**Deterministic reference oracle only — 28 tests authored.** The first five
 standalone model crates passed strict Clippy and tests (69/69) in CI run
 [#49755508522](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49755508522).
 This crate is included in exact-head run [#49756568953](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49756568953),
@@ -18,9 +18,14 @@ MPC and ZK candidates.
 ## Frozen transition
 
 A scanner submits a bounded-radius scan in a monotonic authority epoch. The
-reference transition validates the match/shard/epoch/slot, prior-state-root
-binding, opaque intent-commitment binding, ruleset/profile/policy digests, scanner identity, intent sequence,
-coordinate bounds, and scan radius.
+reference transition validates match/shard/authority-epoch/slot and prior-root
+binding, opaque typed intent commitment, ruleset/profile/policy digests,
+scanner identity, sequence, coordinate bounds and scan radius. It also
+enforces a bounded visibility-query budget with a separate budget epoch.
+Each scan consumes one unit whether it hits or misses. FAS authority handover
+must preserve the budget epoch and remaining units; a committee change cannot
+replenish the query budget. A future reset requires an explicit authorized
+policy transition and is not implemented here.
 
 The game rule is integer-only:
 
@@ -31,14 +36,17 @@ rounding is not part of this oracle.
 
 ## Query-composition limit
 
-The single-scan profile has a one-action query budget per authority epoch. This
-is a deliberately bounded fixture, not a universal game mechanic. It captures
-an important leakage distinction: one response may be policy-authorized, while
-repeated hit/miss queries can compose into triangulation or binary-search style
-location inference. The oracle prevents unlimited probes within this profile
-by decrementing budget on every result. Future profiles may define a different
-budget, cooldown, coarse-graining or reveal policy, but those controls must be
-part of the committed ruleset and proven in the same transition relation.
+The single-scan profile has a one-action query budget per visibility-budget
+epoch, distinct from the FAS authority epoch. This is a deliberately bounded
+fixture, not a universal game mechanic. It captures an important leakage
+distinction: one response may be policy-authorized, while repeated hit/miss
+queries can compose into triangulation or binary-search location inference.
+The budget is committed in the next state and persists across authority
+handovers. A reset/replenishment requires a separately authorized visibility
+policy transition; changing the committee or authority epoch alone does not
+reset it. Future profiles may define a different budget, cooldown,
+coarse-graining or reveal policy, but those controls must be part of the
+committed ruleset and proven in the same transition relation.
 
 This budget does not guarantee zero information leakage and is not differential
 privacy. It limits the number of information-bearing queries under this exact
@@ -61,18 +69,20 @@ explicit and testable.
 
 `ScanIntent::canonical_bytes()` and `NextState::canonical_bytes()` return
 stable, explicit little-endian encodings with separate domain/version tags.
-They include the consumed query budget in the next-state encoding. They are
-**not cryptographic commitments or signatures**. The transition
-statement carries an opaque intent-commitment fixture value, but this oracle
-does not compute or verify it. MPC/ZK candidates must cryptographically bind
-the canonical intent bytes, prior state commitment and resulting state bytes
-under a separately specified scheme, then prove the same byte-level semantics.
+The next-state encoding includes the remaining query budget and separate
+visibility-budget epoch. They are **not cryptographic commitments or signatures**.
+The public statement carries an opaque typed IntentCommitment fixture value,
+but this oracle does not compute or verify it. A production commitment must
+hide low-entropy fields such as coordinates and radius; a public unsalted hash
+can be dictionary-guessed. MPC/ZK candidates must use a separately specified
+hiding/binding commitment, bind canonical intent bytes and prior/resulting
+state commitments, and prove the same byte-level semantics.
 
-The prior `StateRoot` and intent commitment are opaque 32-byte fixture values.
-The prior root is equality-checked and the intent commitment is carried into
-the public statement; neither is computed, signed or authenticated here. The reference oracle does
-not claim state-root soundness, proof soundness, validator quorum safety, or
-confidentiality.
+The prior `StateRoot` and typed `IntentCommitment` are opaque 32-byte fixture
+values. The prior root is equality-checked and the intent commitment is carried
+into the public statement; neither is computed, signed or authenticated here.
+The fixture has no budget-reset authorization transition and does not claim
+state-root soundness, proof soundness, validator quorum safety or confidentiality.
 
 ## Why this matters
 
