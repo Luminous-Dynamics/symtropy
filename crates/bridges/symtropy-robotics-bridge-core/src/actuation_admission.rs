@@ -724,14 +724,20 @@ impl AdmissionGate {
             .iter()
             .any(|item| item == proposal.workspace_id)
         {
-            return AdmissionResult::new(AdmissionStatus::Deny, AdmissionReason::WorkspaceOutOfScope);
+            return AdmissionResult::new(
+                AdmissionStatus::Deny,
+                AdmissionReason::WorkspaceOutOfScope,
+            );
         }
         if !lease
             .operating_modes
             .iter()
             .any(|item| item == proposal.operating_mode)
         {
-            return AdmissionResult::new(AdmissionStatus::Deny, AdmissionReason::OperatingModeOutOfScope);
+            return AdmissionResult::new(
+                AdmissionStatus::Deny,
+                AdmissionReason::OperatingModeOutOfScope,
+            );
         }
 
         if let Some(previous_time) = state.last_monotonic_ns {
