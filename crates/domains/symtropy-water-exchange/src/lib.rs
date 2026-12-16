@@ -820,13 +820,13 @@ pub fn evaluate_receipt(receipt: &Value) -> ExchangeEvaluation {
                 if source_id.is_none() || uri.is_none() {
                     audit.failed("SOURCE_REFERENCE_SHAPE", "each source reference requires a non-empty source_id and uri_or_record_ref");
                 }
-                if let Some(digest) = reference.get("digest").and_then(Value::as_str) {
-                    if !is_hex_digest(digest) {
-                        audit.failed(
-                            "SOURCE_DIGEST",
-                            "source digest must be 64 hexadecimal characters",
-                        );
-                    }
+                if let Some(digest) = reference.get("digest").and_then(Value::as_str)
+                    && !is_hex_digest(digest)
+                {
+                    audit.failed(
+                        "SOURCE_DIGEST",
+                        "source digest must be 64 hexadecimal characters",
+                    );
                 }
             }
             audit.passed(
