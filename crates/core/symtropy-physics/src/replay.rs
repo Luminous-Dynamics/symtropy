@@ -293,6 +293,143 @@ impl<const D: usize> WorldSnapshot<D> {
             sensor_events,
         }
     }
+
+    /// Return a fast, versioned FNV-1a-64 fingerprint of every field in this
+    /// replay-comparison projection.
+    ///
+    /// This detects accidental divergence; it is not collision-resistant and
+    /// must not be used as a cryptographic evidence digest or content address.
+    pub fn fingerprint64(&self) -> u64 {
+        let mut hasher = SnapshotFnv1a64::new();
+        hasher.update(b"SYMTROPY-WORLD-PROJECTION-V2");
+
+        for value in self.world_config.gravity_bits {
+            hasher.update_u64(value);
+        }
+        hasher.update_u64(self.world_config.solver_iterations as u64);
+        hasher.update_u64(self.world_config.sleep_threshold_bits);
+        hasher.update_u32(self.world_config.sleep_ticks);
+        hasher.update_u64(self.world_config.slop_bits);
+        hasher.update_u64(self.world_config.baumgarte_bits);
+        hasher.update_u64(self.world_config.compliance_bits);
+
+        hasher.update_u64(self.bodies.len() as u64);
+        for body in &self.bodies {
+            hasher.update_u64(body.handle.0 as u64);
+            match body.net_id {
+                Some(net_id) => {
+                    hasher.update_u8(1);
+                    hasher.update_u64(net_id);
+                }
+                None => hasher.update_u8(0),
+            }
+            hasher.update_u8(match body.body_type {
+                BodyType::Dynamic => 0,
+                BodyType::Static => 1,
+                BodyType::Kinematic => 2,
+            });
+            for value in body.translation {
+                hasher.update_u64(value);
+            }
+            for row in body.rotation {
+                for value in row {
+                    hasher.update_u64(value);
+                }
+            }
+            for value in body.linear_velocity {
+                hasher.update_u64(value);
+            }
+            for row in body.angular_velocity {
+                for value in row {
+                    hasher.update_u64(value);
+                }
+            }
+            hasher.update_u64(body.mass_bits);
+            hasher.update_u64(body.inv_mass_bits);
+            for value in body.inertia_bits {
+                hasher.update_u64(value);
+            }
+            for value in body.inv_inertia_bits {
+                hasher.update_u64(value);
+            }
+            hasher.update_u64(body.friction_bits);
+            hasher.update_u64(body.restitution_bits);
+            hasher.update_u64(body.linear_damping_bits);
+            hasher.update_u64(body.angular_damping_bits);
+            for value in body.force_accumulator {
+                hasher.update_u64(value);
+            }
+            for row in body.torque_accumulator {
+                for value in row {
+                    hasher.update_u64(value);
+                }
+            }
+            hasher.update_u8(u8::from(body.sleeping));
+            hasher.update_u32(body.sleep_timer_bits);
+            hasher.update_u32(body.sleep_counter);
+            hasher.update_u8(u8::from(body.is_sensor));
+            hasher.update_u32(body.collision_group);
+            hasher.update_u32(body.collision_mask);
+        }
+
+        hasher.update_u64(self.collision_events.len() as u64);
+        for event in &self.collision_events {
+            hasher.update_u64(event.body_a.0 as u64);
+            hasher.update_u64(event.body_b.0 as u64);
+            hasher.update_u64(event.impulse);
+            for value in event.normal {
+                hasher.update_u64(value);
+            }
+            hasher.update_u64(event.depth);
+        }
+
+        hasher.update_u64(self.sensor_events.len() as u64);
+        for event in &self.sensor_events {
+            hasher.update_u64(event.sensor.0 as u64);
+            hasher.update_u64(event.other.0 as u64);
+        }
+
+        hasher.finish()
+    }
+}
+
+#[derive(Clone, Copy)]
+struct SnapshotFnv1a64 {
+    state: u64,
+}
+
+impl SnapshotFnv1a64 {
+    const OFFSET_BASIS: u64 = 0xcbf29ce484222325;
+    const PRIME: u64 = 0x100000001b3;
+
+    fn new() -> Self {
+        Self {
+            state: Self::OFFSET_BASIS,
+        }
+    }
+
+    fn update(&mut self, bytes: &[u8]) {
+        for byte in bytes {
+            self.state ^= u64::from(*byte);
+            self.state = self.state.wrapping_mul(Self::PRIME);
+        }
+    }
+
+    fn update_u8(&mut self, value: u8) {
+        self.update(&[value]);
+    }
+
+    fn update_u32(&mut self, value: u32) {
+        self.update(&value.to_le_bytes());
+    }
+
+    fn update_u64(&mut self, value: u64) {
+        self.update(&value.to_le_bytes());
+    }
+
+    fn finish(self) -> u64 {
+        self.state
+    }
 }
 
 #[cfg(test)]
@@ -353,6 +490,30 @@ mod tests {
         assert!(changed.bodies[0].is_sensor);
         assert_eq!(changed.bodies[0].collision_group, 0x0004);
         assert_eq!(changed.bodies[0].collision_mask, 0x00f0);
+    }
+
+    #[test]
+    fn fingerprint_covers_world_configuration_body_state_and_sensor_events() {
+        let mut world = PhysicsWorld::<3>::default();
+        let handle = world.add_sphere(symtropy_math::Point::origin(), 0.5, 1.0);
+        let baseline = WorldSnapshot::capture(&world);
+        let baseline_fingerprint = baseline.fingerprint64();
+
+        world.gravity[1] = -9.81;
+        let config_changed = WorldSnapshot::capture(&world);
+        assert_ne!(baseline_fingerprint, config_changed.fingerprint64());
+
+        world.gravity[1] = 0.0;
+        world.body_mut(handle).unwrap().friction = 0.75;
+        let body_changed = WorldSnapshot::capture(&world);
+        assert_ne!(baseline_fingerprint, body_changed.fingerprint64());
+
+        world.sensor_events.push(crate::contact::SensorEvent {
+            sensor: handle,
+            other: BodyHandle(99),
+        });
+        let sensor_changed = WorldSnapshot::capture(&world);
+        assert_ne!(baseline_fingerprint, sensor_changed.fingerprint64());
     }
 
     #[test]
