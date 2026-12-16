@@ -39,6 +39,14 @@ pub enum TargetPlatform {
     Offline,
 }
 
+/// Whether the output is expected to meet a real-time frame deadline or is rendered offline.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(rename_all = "snake_case")]
+pub enum PerformanceMode {
+    Realtime,
+    Offline,
+}
+
 /// Renderer features are capabilities, not promises that a particular backend implements them.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
 #[serde(rename_all = "snake_case")]
@@ -71,9 +79,13 @@ pub enum FeatureImportance {
 #[serde(deny_unknown_fields)]
 pub struct QualityBudget {
     pub resolution_px: [u32; 2],
+    /// Output cadence. For offline profiles this does not imply a realtime render deadline.
     pub target_fps: u32,
-    pub p95_frame_budget_ms: f32,
-    pub p99_frame_budget_ms: f32,
+    pub performance_mode: PerformanceMode,
+    /// Present only for realtime profiles; None for offline rendering.
+    pub p95_frame_budget_ms: Option<f32>,
+    /// Present only for realtime profiles; None for offline rendering.
+    pub p99_frame_budget_ms: Option<f32>,
     /// Fraction of reported GPU memory reserved for OS, driver, engine and transient work.
     pub reserve_gpu_memory_fraction: f32,
 }
@@ -86,26 +98,40 @@ impl QualityBudget {
         if self.target_fps == 0 {
             return Err(RenderContractError::new("target_fps must be non-zero"));
         }
-        if !self.p95_frame_budget_ms.is_finite()
-            || !self.p99_frame_budget_ms.is_finite()
-            || self.p95_frame_budget_ms <= 0.0
-            || self.p99_frame_budget_ms < self.p95_frame_budget_ms
-        {
-            return Err(RenderContractError::new(
-                "frame budgets must be finite, positive, and p99 must be >= p95",
-            ));
+        match self.performance_mode {
+            PerformanceMode::Realtime => {
+                let (Some(p95), Some(p99)) =
+                    (self.p95_frame_budget_ms, self.p99_frame_budget_ms)
+                else {
+                    return Err(RenderContractError::new(
+                        "realtime profiles require both p95 and p99 frame budgets",
+                    ));
+                };
+                if !p95.is_finite() || !p99.is_finite() || p95 <= 0.0 || p99 < p95 {
+                    return Err(RenderContractError::new(
+                        "realtime frame budgets must be finite, positive, and p99 must be >= p95",
+                    ));
+                }
+                let frame_period_ms = 1000.0 / self.target_fps as f32;
+                if p95 > frame_period_ms * 1.001 {
+                    return Err(RenderContractError::new(
+                        "p95 frame budget exceeds the target frame period",
+                    ));
+                }
+            }
+            PerformanceMode::Offline => {
+                if self.p95_frame_budget_ms.is_some() || self.p99_frame_budget_ms.is_some() {
+                    return Err(RenderContractError::new(
+                        "offline profiles must not claim realtime p95/p99 frame budgets",
+                    ));
+                }
+            }
         }
         if !self.reserve_gpu_memory_fraction.is_finite()
             || !(0.0..1.0).contains(&self.reserve_gpu_memory_fraction)
         {
             return Err(RenderContractError::new(
                 "GPU memory reserve fraction must be finite and in [0, 1)",
-            ));
-        }
-        let frame_period_ms = 1000.0 / self.target_fps as f32;
-        if self.p95_frame_budget_ms > frame_period_ms * 1.001 {
-            return Err(RenderContractError::new(
-                "p95 frame budget exceeds the target frame period",
             ));
         }
         Ok(())
@@ -162,8 +188,9 @@ impl RenderProfile {
             TargetPlatform::Web,
             [1280, 720],
             60,
-            16.67,
-            20.83,
+            PerformanceMode::Realtime,
+            Some(16.67),
+            Some(20.83),
             [RenderFeature::RasterPbr],
             [],
             true,
@@ -198,8 +225,9 @@ impl RenderProfile {
             TargetPlatform::Desktop,
             [2560, 1440],
             120,
-            8.33,
-            10.42,
+            PerformanceMode::Realtime,
+            Some(8.33),
+            Some(10.42),
             [RenderFeature::RasterPbr],
             [
                 RenderFeature::MeshShaders,
@@ -218,8 +246,9 @@ impl RenderProfile {
             TargetPlatform::Mobile,
             [1280, 720],
             30,
-            33.33,
-            41.67,
+            PerformanceMode::Realtime,
+            Some(33.33),
+            Some(41.67),
             [RenderFeature::RasterPbr],
             [
                 RenderFeature::ComputeShaders,
@@ -238,8 +267,9 @@ impl RenderProfile {
             TargetPlatform::Offline,
             [3840, 2160],
             24,
-            41.67,
-            50.0,
+            PerformanceMode::Offline,
+            None,
+            None,
             [RenderFeature::RasterPbr, RenderFeature::OffscreenCapture],
             [
                 RenderFeature::RayTracing,
@@ -258,8 +288,9 @@ impl RenderProfile {
             TargetPlatform::Desktop,
             [2560, 1440],
             60,
-            16.67,
-            20.83,
+            PerformanceMode::Realtime,
+            Some(16.67),
+            Some(20.83),
             [
                 RenderFeature::RasterPbr,
                 RenderFeature::CalibratedColorOutput,
@@ -278,8 +309,9 @@ impl RenderProfile {
         target: TargetPlatform,
         resolution_px: [u32; 2],
         target_fps: u32,
-        p95_frame_budget_ms: f32,
-        p99_frame_budget_ms: f32,
+        performance_mode: PerformanceMode,
+        p95_frame_budget_ms: Option<f32>,
+        p99_frame_budget_ms: Option<f32>,
         required: [RenderFeature; REQUIRED],
         optional: [RenderFeature; OPTIONAL],
         allow_degraded: bool,
@@ -292,6 +324,7 @@ impl RenderProfile {
             quality: QualityBudget {
                 resolution_px,
                 target_fps,
+                performance_mode,
                 p95_frame_budget_ms,
                 p99_frame_budget_ms,
                 reserve_gpu_memory_fraction: 0.20,
@@ -779,10 +812,20 @@ mod tests {
     }
 
     #[test]
+    fn offline_profile_has_output_cadence_but_no_realtime_deadline() {
+        let profile = RenderProfile::cinematic();
+        assert_eq!(profile.quality.performance_mode, PerformanceMode::Offline);
+        assert_eq!(profile.quality.target_fps, 24);
+        assert_eq!(profile.quality.p95_frame_budget_ms, None);
+        assert_eq!(profile.quality.p99_frame_budget_ms, None);
+        assert!(profile.validate().is_ok());
+    }
+
+    #[test]
     fn invalid_frame_budget_order_is_rejected() {
         let mut profile = RenderProfile::desktop_balanced();
-        profile.quality.p95_frame_budget_ms = 20.0;
-        profile.quality.p99_frame_budget_ms = 10.0;
+        profile.quality.p95_frame_budget_ms = Some(20.0);
+        profile.quality.p99_frame_budget_ms = Some(10.0);
         assert!(profile.validate().is_err());
     }
 
