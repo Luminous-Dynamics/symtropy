@@ -98,7 +98,7 @@ impl Proposal {
 }
 
 /// Immutable membership and fault-budget snapshot for one shard and epoch.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Committee {
     shard: ShardId,
     epoch: Epoch,
