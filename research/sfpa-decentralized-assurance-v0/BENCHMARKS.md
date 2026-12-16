@@ -212,7 +212,7 @@ Report the Pareto frontier across safety, latency, availability, privacy, and co
 
 Do not set a universal dollar target before a reproducible workload and real infrastructure prices exist. The first objective is transparent, reproducible cost per player-hour with a matched conventional baseline. Later targets should be grounded in actual deployment evidence.
 
-## 13. Control-domain resilience
+## 14. Control-domain resilience
 
 Use [DECENTRALIZATION_ASSURANCE.md](DECENTRALIZATION_ASSURANCE.md) as part of the benchmark suite. In addition to raw validator count, report:
 - effective independent control-domain count;
