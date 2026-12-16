@@ -104,7 +104,7 @@ The current primary and independent crypto crates do not yet verify the external
 
 ## 7. Current Rust model
 
-[`finality-ledger-model/`](finality-ledger-model/) is a dependency-free Rust model with 25 authored tests. It covers:
+[`finality-ledger-model/`](finality-ledger-model/) is a dependency-free Rust model with 29 authored tests. It covers:
 - genesis committee shape;
 - valid checkpoint append and exact chain links;
 - invalid/indeterminate/non-quorum receipts;
