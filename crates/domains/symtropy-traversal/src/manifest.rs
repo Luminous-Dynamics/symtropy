@@ -47,6 +47,11 @@ pub fn world_snapshot_sha256(
         })
         .collect::<Result<Vec<_>, RunManifestError>>()?;
     bodies.sort_by_key(|body| body.handle);
+    for pair in bodies.windows(2) {
+        if pair[0].handle == pair[1].handle {
+            return Err(RunManifestError::DuplicateSnapshotBody(pair[0].handle));
+        }
+    }
 
     let mut collision_events = snapshot
         .collision_events
@@ -240,29 +245,30 @@ impl RunManifest {
                     actual: checkpoint.ordinal,
                 });
             }
-            if previous_tick.is_some_and(|previous| checkpoint.tick < previous) {
-                return Err(RunManifestError::NonMonotonicCheckpointTick {
-                    previous: previous_tick.expect("checked as some"),
-                    actual: checkpoint.tick,
-                });
+            if let Some(previous) = previous_tick {
+                if checkpoint.tick < previous {
+                    return Err(RunManifestError::NonMonotonicCheckpointTick {
+                        previous,
+                        actual: checkpoint.tick,
+                    });
+                }
             }
             previous_tick = Some(checkpoint.tick);
         }
 
-        match (self.status, self.finish_tick) {
-            (RunStatus::Finished, None) => return Err(RunManifestError::FinishedWithoutTick),
-            (RunStatus::InProgress | RunStatus::Abandoned | RunStatus::Invalidated, Some(_)) => {
-                return Err(RunManifestError::UnexpectedFinishTick);
-            }
-            (_, Some(finish_tick))
-                if previous_tick.is_some_and(|checkpoint_tick| checkpoint_tick > finish_tick) =>
-            {
+        if self.status == RunStatus::Finished && self.finish_tick.is_none() {
+            return Err(RunManifestError::FinishedWithoutTick);
+        }
+        if self.status != RunStatus::Finished && self.finish_tick.is_some() {
+            return Err(RunManifestError::UnexpectedFinishTick);
+        }
+        if let (Some(finish_tick), Some(checkpoint_tick)) = (self.finish_tick, previous_tick) {
+            if checkpoint_tick > finish_tick {
                 return Err(RunManifestError::CheckpointAfterFinish {
-                    checkpoint_tick: previous_tick.expect("checked as some"),
+                    checkpoint_tick,
                     finish_tick,
                 });
             }
-            _ => {}
         }
 
         Ok(())
@@ -320,6 +326,7 @@ pub enum RunManifestError {
     DuplicateCheckpoint(String),
     TooManyCheckpoints,
     SnapshotHandleOutOfRange,
+    DuplicateSnapshotBody(u64),
     InvalidCheckpointOrdinal { expected: u32, actual: u32 },
     NonMonotonicCheckpointTick { previous: u64, actual: u64 },
     FinishedWithoutTick,
@@ -346,6 +353,9 @@ impl fmt::Display for RunManifestError {
             Self::TooManyCheckpoints => formatter.write_str("too many checkpoint receipts"),
             Self::SnapshotHandleOutOfRange => {
                 formatter.write_str("physics body handle cannot be represented as u64")
+            }
+            Self::DuplicateSnapshotBody(handle) => {
+                write!(formatter, "duplicate physics body handle {handle} in snapshot")
             }
             Self::InvalidCheckpointOrdinal { expected, actual } => write!(
                 formatter,
