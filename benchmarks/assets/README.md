@@ -65,6 +65,7 @@ Each fixture records vertices, triangle indices, density, expected volume, cente
 - open shell;
 - boundary edge;
 - non-manifold edge;
+- vertex with disconnected face fans;
 - inconsistent winding;
 - repeated triangle index;
 - zero-area triangle;
@@ -174,4 +175,19 @@ For representative metal, dielectric, layered, translucent and emissive material
 
 ### Engine-level challengers
 Use Blender/Geometry Nodes for authored procedural baselines, meshoptimizer/gltfpack for runtime geometry optimization, Bevy 0.19 and 0.20.1 for the Rust runtime lane, and Unreal Nanite for a high-detail engine-renderer reference. Comparisons are valid only with equivalent source assets, cameras, output resolution, lighting, hardware class and quality constraints. Treat the output as a profile comparison, not a single universal engine leaderboard.
+
+
+## Proposed frame-time and memory profiles
+
+These are engineering budgets for controlled benchmark scenes, not measured Symtropy results. CPU and GPU frame time should be reported separately as well as end-to-end frame pacing. Assets must pass at their declared quality tier.
+
+| Profile | Resolution / target | p95 frame budget | p99 frame budget |
+|---|---|---:|---:|
+| Desktop balanced | 1080p / 60 FPS | <= 16.67 ms | <= 20.83 ms |
+| Desktop high refresh | 1440p / 120 FPS | <= 8.33 ms | <= 10.42 ms |
+| Mobile balanced | declared device / 30 FPS | <= 33.33 ms | <= 41.67 ms |
+| Mobile smooth | declared device / 60 FPS | <= 16.67 ms | <= 20.83 ms |
+| Cinematic offline | fixed output / declared samples | per-frame render-time distribution | no missing or divergent frames |
+
+For memory, report peak CPU RAM, GPU VRAM, transient upload buffers, texture residency and streaming high-water marks. The target is a **declared fraction of the actual device budget**, not an absolute universal number; reserve at least 20% for the engine, OS, driver, and transient allocations in the standard runtime profiles. Report memory pressure and eviction/reload churn during camera traversal.
 
