@@ -150,3 +150,28 @@ Each run should publish:
 - No averaging away a rights, topology, physical, or determinism failure.
 - No performance claim without equivalent quality and same workload.
 - No CI green claim when a required job was skipped, cancelled, or never scheduled.
+
+
+## Additional SOTA comparison tracks
+
+### Captured / Gaussian-splat representations
+For a frozen capture dataset, report:
+- alignment and registration residuals against surveyed control points;
+- coverage and holes by view sector;
+- image-space reconstruction error from held-out camera paths;
+- temporal stability for moving captures, where applicable;
+- source-to-derived conversion time, bytes and measured fidelity loss;
+- memory and render-time profiles for the target renderer.
+
+Do not compare a Gaussian-splat scene with a triangle mesh solely by triangle count. Use a matched camera path, image-quality target, coverage and memory budget.
+
+### Material semantics
+For representative metal, dielectric, layered, translucent and emissive materials:
+- compare declared physical parameters and color-space interpretation;
+- compare MaterialX reference renders with the Blender/Bevy target under fixed lighting and exposure;
+- report per-channel image error and expert review;
+- reject silently dropped nodes or approximations outside the declared tolerance.
+
+### Engine-level challengers
+Use Blender/Geometry Nodes for authored procedural baselines, meshoptimizer/gltfpack for runtime geometry optimization, Bevy 0.19 and 0.20.1 for the Rust runtime lane, and Unreal Nanite for a high-detail engine-renderer reference. Comparisons are valid only with equivalent source assets, cameras, output resolution, lighting, hardware class and quality constraints. Treat the output as a profile comparison, not a single universal engine leaderboard.
+
