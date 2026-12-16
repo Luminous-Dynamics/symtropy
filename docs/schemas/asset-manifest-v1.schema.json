@@ -16,24 +16,50 @@
     "review"
   ],
   "properties": {
-    "schema": { "const": "symtropy.asset-manifest/1" },
+    "schema": {
+      "const": "symtropy.asset-manifest/1"
+    },
     "asset_id": {
       "type": "string",
       "minLength": 1,
       "pattern": "^[a-z0-9_-]+(\\.[a-z0-9_-]+)*$"
     },
-    "display_name": { "type": "string", "minLength": 1 },
+    "display_name": {
+      "type": "string",
+      "minLength": 1
+    },
     "source": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["kind", "media_type", "digest_blake3", "origin"],
+      "required": [
+        "kind",
+        "media_type",
+        "digest_blake3",
+        "origin"
+      ],
       "properties": {
         "kind": {
-          "enum": ["authored", "procedural", "photogrammetry", "scan", "licensed", "ai_assisted", "composite"]
+          "enum": [
+            "authored",
+            "procedural",
+            "photogrammetry",
+            "scan",
+            "licensed",
+            "ai_assisted",
+            "composite"
+          ]
         },
-        "media_type": { "type": "string", "minLength": 1 },
-        "digest_blake3": { "$ref": "#/$defs/digest" },
-        "origin": { "type": "string", "minLength": 1 }
+        "media_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest_blake3": {
+          "$ref": "#/$defs/digest"
+        },
+        "origin": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
     "rights": {
@@ -42,22 +68,45 @@
       "required": [
         "status",
         "license_id",
-        "license_url",
         "evidence_digest_blake3",
         "redistribution_allowed",
-        "modification_allowed",
-        "attribution"
+        "modification_allowed"
       ],
       "properties": {
         "status": {
-          "enum": ["owned", "approved_cc0", "approved_attribution", "quarantine_review", "rejected"]
+          "enum": [
+            "owned",
+            "approved_cc0",
+            "approved_attribution",
+            "quarantine_review",
+            "rejected"
+          ]
         },
-        "license_id": { "type": "string", "minLength": 1 },
-        "license_url": { "type": ["string", "null"] },
-        "evidence_digest_blake3": { "$ref": "#/$defs/digest" },
-        "redistribution_allowed": { "type": "boolean" },
-        "modification_allowed": { "type": "boolean" },
-        "attribution": { "type": ["string", "null"] }
+        "license_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "license_url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_digest_blake3": {
+          "$ref": "#/$defs/digest"
+        },
+        "redistribution_allowed": {
+          "type": "boolean"
+        },
+        "modification_allowed": {
+          "type": "boolean"
+        },
+        "attribution": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
       }
     },
     "ai_provenance": {
@@ -65,53 +114,109 @@
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["state"],
-          "properties": { "state": { "const": "not_ai" } }
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["state", "provider", "model", "terms_digest_blake3", "input_digests_blake3"],
+          "required": [
+            "state"
+          ],
           "properties": {
-            "state": { "const": "known" },
-            "provider": { "type": "string", "minLength": 1 },
-            "model": { "type": ["string", "null"] },
-            "terms_digest_blake3": { "$ref": "#/$defs/digest" },
-            "input_digests_blake3": {
-              "type": "array",
-              "items": { "$ref": "#/$defs/digest" }
+            "state": {
+              "const": "not_ai"
             }
           }
         },
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["state"],
-          "properties": { "state": { "const": "unknown" } }
+          "required": [
+            "state",
+            "provider",
+            "terms_digest_blake3",
+            "input_digests_blake3"
+          ],
+          "properties": {
+            "state": {
+              "const": "known"
+            },
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "model": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "terms_digest_blake3": {
+              "$ref": "#/$defs/digest"
+            },
+            "input_digests_blake3": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/digest"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "const": "unknown"
+            }
+          }
         }
       ]
     },
     "recipe": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["compiler", "profile", "seed", "inputs", "parameters", "tools"],
+      "required": [
+        "compiler",
+        "profile",
+        "inputs",
+        "parameters",
+        "tools"
+      ],
       "properties": {
-        "compiler": { "type": "string", "minLength": 1 },
-        "profile": { "type": "string", "minLength": 1 },
-        "seed": { "type": ["integer", "null"], "minimum": 0 },
+        "compiler": {
+          "type": "string",
+          "minLength": 1
+        },
+        "profile": {
+          "type": "string",
+          "minLength": 1
+        },
+        "seed": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
         "inputs": {
           "type": "object",
           "minProperties": 1,
-          "additionalProperties": { "$ref": "#/$defs/digest" }
+          "additionalProperties": {
+            "$ref": "#/$defs/digest"
+          }
         },
         "parameters": {
           "type": "object",
-          "additionalProperties": { "type": "string" }
+          "additionalProperties": {
+            "type": "string"
+          }
         },
         "tools": {
           "type": "object",
           "minProperties": 1,
-          "additionalProperties": { "type": "string", "minLength": 1 }
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       }
     },
@@ -121,22 +226,44 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["kind", "target"],
+        "required": [
+          "kind",
+          "target"
+        ],
         "properties": {
-          "kind": { "type": "string", "minLength": 1 },
-          "target": { "type": "string", "minLength": 1 }
+          "kind": {
+            "type": "string",
+            "minLength": 1
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       }
     },
     "review": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["rights", "art_direction", "technical", "physical"],
+      "required": [
+        "rights",
+        "art_direction",
+        "technical",
+        "physical"
+      ],
       "properties": {
-        "rights": { "$ref": "#/$defs/review_status" },
-        "art_direction": { "$ref": "#/$defs/review_status" },
-        "technical": { "$ref": "#/$defs/review_status" },
-        "physical": { "$ref": "#/$defs/review_status" }
+        "rights": {
+          "$ref": "#/$defs/review_status"
+        },
+        "art_direction": {
+          "$ref": "#/$defs/review_status"
+        },
+        "technical": {
+          "$ref": "#/$defs/review_status"
+        },
+        "physical": {
+          "$ref": "#/$defs/review_status"
+        }
       }
     }
   },
@@ -147,7 +274,13 @@
       "description": "Lowercase 256-bit BLAKE3 digest."
     },
     "review_status": {
-      "enum": ["pending", "approved", "rejected", "not_applicable", "inconclusive"]
+      "enum": [
+        "pending",
+        "approved",
+        "rejected",
+        "not_applicable",
+        "inconclusive"
+      ]
     }
   }
 }
