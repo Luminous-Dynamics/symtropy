@@ -1147,9 +1147,7 @@ mod tests {
                 retain_top_by(&memories, MEMORY_BUDGET_BYTES, |item| {
                     item.survival_value(CURRENT_TIMESTAMP, 0.2)
                 }),
-                retain_top_by(&memories, MEMORY_BUDGET_BYTES, |item| {
-                    item.timestamp as f64
-                }),
+                retain_top_by(&memories, MEMORY_BUDGET_BYTES, |item| item.timestamp as f64),
                 retain_random(&memories, MEMORY_BUDGET_BYTES, seed),
                 retain_predictive_greedy(
                     &memories,
