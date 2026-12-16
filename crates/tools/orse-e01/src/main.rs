@@ -343,7 +343,6 @@ struct InferenceMetrics {
     naive_independence_log_loss: f64,
     true_lineage_log_loss_eval_oracle: f64,
     unknown_partition_mean_width: f64,
-    naive_posterior_outside_unknown_interval_rate: f64,
 }
 
 fn bernoulli_brier(probability: f64, outcome: bool) -> f64 {
@@ -429,9 +428,6 @@ fn run_inference_seed(kind: ConditionKind, seed: u64, steps: usize) -> Inference
         result.true_lineage_log_loss_eval_oracle +=
             bernoulli_log_loss(true_lineage, outcome);
         result.unknown_partition_mean_width += upper - lower;
-        if naive < lower || naive > upper {
-            result.naive_posterior_outside_unknown_interval_rate += 1.0;
-        }
     }
 
     let denominator = steps as f64;
@@ -440,7 +436,6 @@ fn run_inference_seed(kind: ConditionKind, seed: u64, steps: usize) -> Inference
     result.naive_independence_log_loss /= denominator;
     result.true_lineage_log_loss_eval_oracle /= denominator;
     result.unknown_partition_mean_width /= denominator;
-    result.naive_posterior_outside_unknown_interval_rate /= denominator;
     result
 }
 
@@ -455,7 +450,6 @@ fn summarize_inference(rows: &[InferenceMetrics]) -> InferenceMetrics {
         naive_independence_log_loss: rows.iter().map(|row| row.naive_independence_log_loss).sum::<f64>() / count,
         true_lineage_log_loss_eval_oracle: rows.iter().map(|row| row.true_lineage_log_loss_eval_oracle).sum::<f64>() / count,
         unknown_partition_mean_width: rows.iter().map(|row| row.unknown_partition_mean_width).sum::<f64>() / count,
-        naive_posterior_outside_unknown_interval_rate: rows.iter().map(|row| row.naive_posterior_outside_unknown_interval_rate).sum::<f64>() / count,
     }
 }
 
@@ -564,7 +558,7 @@ fn summarize(kind: ConditionKind, seeds: u64, steps: usize) -> Metrics {
 
 fn main() {
     println!(
-        "condition,seeds,steps,accuracy_a,accuracy_b,accuracy_c,mean_accuracy,agreement_ab,agreement_ac,agreement_bc,residual_corr_ab,residual_corr_ac,residual_corr_bc,oracle_effective_n,lineage_ab,lineage_ac,lineage_bc,declared_source_groups,mean_accuracy_seed_sd,mean_accuracy_ci95_low,mean_accuracy_ci95_high,agreement_ab_seed_sd,agreement_ab_ci95_low,agreement_ab_ci95_high,residual_corr_ab_seed_sd,residual_corr_ab_ci95_low,residual_corr_ab_ci95_high,naive_independence_brier,oracle_true_lineage_brier,naive_independence_log_loss,oracle_true_lineage_log_loss,unknown_lineage_posterior_interval_mean_width,naive_posterior_outside_unknown_interval_rate,naive_brier_seed_sd,naive_brier_ci95_low,naive_brier_ci95_high,oracle_brier_seed_sd,oracle_brier_ci95_low,oracle_brier_ci95_high"
+        "condition,seeds,steps,accuracy_a,accuracy_b,accuracy_c,mean_accuracy,agreement_ab,agreement_ac,agreement_bc,residual_corr_ab,residual_corr_ac,residual_corr_bc,oracle_effective_n,lineage_ab,lineage_ac,lineage_bc,declared_source_groups,mean_accuracy_seed_sd,mean_accuracy_ci95_low,mean_accuracy_ci95_high,agreement_ab_seed_sd,agreement_ab_ci95_low,agreement_ab_ci95_high,residual_corr_ab_seed_sd,residual_corr_ab_ci95_low,residual_corr_ab_ci95_high,naive_independence_brier,oracle_true_lineage_brier,naive_independence_log_loss,oracle_true_lineage_log_loss,unknown_lineage_posterior_interval_mean_width,naive_brier_seed_sd,naive_brier_ci95_low,naive_brier_ci95_high,oracle_brier_seed_sd,oracle_brier_ci95_low,oracle_brier_ci95_high"
     );
 
     for kind in [
@@ -626,7 +620,6 @@ fn main() {
             format!("{:.6}", inference.naive_independence_log_loss),
             format!("{:.6}", inference.true_lineage_log_loss_eval_oracle),
             format!("{:.6}", inference.unknown_partition_mean_width),
-            format!("{:.6}", inference.naive_posterior_outside_unknown_interval_rate),
             naive_brier_estimate[0].clone(),
             naive_brier_estimate[1].clone(),
             naive_brier_estimate[2].clone(),
