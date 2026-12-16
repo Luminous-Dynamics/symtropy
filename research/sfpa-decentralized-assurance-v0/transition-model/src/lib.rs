@@ -9,6 +9,15 @@
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct StateRoot(pub [u8; 32]);
 
+/// Hiding/binding commitment to a player intent.
+///
+/// This is deliberately distinct from a state root. A production commitment
+/// must hide low-entropy intent fields (such as coordinates and radius) from
+/// public dictionary guessing and bind the exact canonical intent bytes.
+/// A plain unsalted hash is not a hiding commitment.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct IntentCommitment(pub [u8; 32]);
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct PlayerId(pub u32);
 
@@ -30,6 +39,8 @@ pub struct GameState {
     pub match_id: u64,
     pub shard_id: u32,
     pub authority_epoch: u64,
+    /// Visibility-budget epoch persists across FAS authority handovers.
+    pub visibility_budget_epoch: u64,
     pub slot: u64,
     pub state_root: StateRoot,
     pub last_scanner_sequence: u64,
@@ -45,6 +56,8 @@ pub struct RuleProfile {
     pub ruleset_digest: [u8; 32],
     pub execution_profile_digest: [u8; 32],
     pub policy_digest: [u8; 32],
+    /// Independent of authority_epoch; only policy-authorized budget reset changes it.
+    pub visibility_budget_epoch: u64,
     pub max_world_abs_mm: i32,
     pub max_scan_radius_mm: i32,
     pub max_scans_per_epoch: u8,
@@ -80,9 +93,9 @@ pub struct TransitionEnvelope {
     pub authority_epoch: u64,
     pub slot: u64,
     pub prior_state_root: StateRoot,
-    /// Opaque fixture value; a real candidate must authenticate it against the
-    /// canonical intent bytes and player authorization.
-    pub intent_commitment: StateRoot,
+    /// Opaque fixture commitment. A production value must hide low-entropy
+    /// intent fields; a public unsalted hash is not sufficient.
+    pub intent_commitment: IntentCommitment,
     pub ruleset_digest: [u8; 32],
     pub execution_profile_digest: [u8; 32],
     pub policy_digest: [u8; 32],
@@ -95,6 +108,7 @@ pub enum TransitionError {
     MatchMismatch,
     ShardMismatch,
     WrongEpoch,
+    WrongVisibilityBudgetEpoch { expected: u64, actual: u64 },
     WrongSlot { expected: u64, actual: u64 },
     SlotExhausted,
     PriorStateRootMismatch,
@@ -146,7 +160,8 @@ pub struct PublicStatement {
     pub authority_epoch: u64,
     pub slot: u64,
     pub prior_state_root: StateRoot,
-    pub intent_commitment: StateRoot,
+    pub intent_commitment: IntentCommitment,
+    pub visibility_budget_epoch: u64,
     pub ruleset_digest: [u8; 32],
     pub execution_profile_digest: [u8; 32],
     pub policy_digest: [u8; 32],
@@ -160,6 +175,7 @@ pub struct NextState {
     pub match_id: u64,
     pub shard_id: u32,
     pub authority_epoch: u64,
+    pub visibility_budget_epoch: u64,
     pub slot: u64,
     pub last_scanner_sequence: u64,
     pub scans_remaining: u8,
@@ -169,12 +185,13 @@ pub struct NextState {
 impl NextState {
     /// Stable little-endian fixture encoding; not a cryptographic commitment.
     pub fn canonical_bytes(self) -> Vec<u8> {
-        const DOMAIN: &[u8] = b"FAS-NEXT-STATE-V1";
-        let mut bytes = Vec::with_capacity(DOMAIN.len() + 53);
+        const DOMAIN: &[u8] = b"FAS-NEXT-STATE-V2";
+        let mut bytes = Vec::with_capacity(DOMAIN.len() + 61);
         bytes.extend_from_slice(DOMAIN);
         bytes.extend_from_slice(&self.match_id.to_le_bytes());
         bytes.extend_from_slice(&self.shard_id.to_le_bytes());
         bytes.extend_from_slice(&self.authority_epoch.to_le_bytes());
+        bytes.extend_from_slice(&self.visibility_budget_epoch.to_le_bytes());
         bytes.extend_from_slice(&self.slot.to_le_bytes());
         bytes.extend_from_slice(&self.last_scanner_sequence.to_le_bytes());
         bytes.push(self.scans_remaining);
@@ -253,6 +270,12 @@ pub fn execute_transition(
     }
     if envelope.authority_epoch != state.authority_epoch {
         return Err(TransitionError::WrongEpoch);
+    }
+    if state.visibility_budget_epoch != profile.visibility_budget_epoch {
+        return Err(TransitionError::WrongVisibilityBudgetEpoch {
+            expected: profile.visibility_budget_epoch,
+            actual: state.visibility_budget_epoch,
+        });
     }
     let expected_slot = state
         .slot
@@ -345,6 +368,7 @@ pub fn execute_transition(
         slot: envelope.slot,
         prior_state_root: envelope.prior_state_root,
         intent_commitment: envelope.intent_commitment,
+        visibility_budget_epoch: state.visibility_budget_epoch,
         ruleset_digest: envelope.ruleset_digest,
         execution_profile_digest: envelope.execution_profile_digest,
         policy_digest: envelope.policy_digest,
@@ -356,6 +380,7 @@ pub fn execute_transition(
         match_id: state.match_id,
         shard_id: state.shard_id,
         authority_epoch: state.authority_epoch,
+        visibility_budget_epoch: state.visibility_budget_epoch,
         slot: envelope.slot,
         last_scanner_sequence: envelope.intent.sequence,
         scans_remaining: state.scans_remaining - 1,
@@ -389,7 +414,8 @@ mod tests {
     const SCANNER: PlayerId = PlayerId(1);
     const OWNER: PlayerId = PlayerId(2);
     const ROOT: StateRoot = StateRoot([0xA5; 32]);
-    const INTENT_COMMITMENT: StateRoot = StateRoot([0x44; 32]);
+    const INTENT_COMMITMENT: IntentCommitment = IntentCommitment([0x44; 32]);
+    const VISIBILITY_BUDGET_EPOCH: u64 = 3;
     const RULESET: [u8; 32] = [0x11; 32];
     const EXECUTION: [u8; 32] = [0x22; 32];
     const POLICY: [u8; 32] = [0x33; 32];
@@ -401,6 +427,7 @@ mod tests {
             ruleset_digest: RULESET,
             execution_profile_digest: EXECUTION,
             policy_digest: POLICY,
+            visibility_budget_epoch: VISIBILITY_BUDGET_EPOCH,
             max_world_abs_mm: 1_000_000,
             max_scan_radius_mm: 100_000,
             max_scans_per_epoch: 1,
@@ -416,6 +443,7 @@ mod tests {
             match_id: MATCH_ID,
             shard_id: SHARD_ID,
             authority_epoch: EPOCH,
+            visibility_budget_epoch: VISIBILITY_BUDGET_EPOCH,
             slot: 4,
             state_root,
             last_scanner_sequence: 7,
@@ -727,7 +755,7 @@ mod tests {
 
         let rebuilt = execute(PointMm { x: 3, y: 4 }, 5).expect("repeat fixture");
         assert_eq!(hit_bytes, rebuilt.next_state.canonical_bytes());
-        assert_eq!(hit_bytes.len(), b"FAS-NEXT-STATE-V1".len() + 53);
+        assert_eq!(hit_bytes.len(), b"FAS-NEXT-STATE-V2".len() + 61);
     }
 
     #[test]
@@ -756,6 +784,7 @@ mod tests {
             match_id: first.next_state.match_id,
             shard_id: first.next_state.shard_id,
             authority_epoch: first.next_state.authority_epoch,
+            visibility_budget_epoch: first.next_state.visibility_budget_epoch,
             slot: first.next_state.slot,
             state_root: next_root,
             last_scanner_sequence: first.next_state.last_scanner_sequence,
