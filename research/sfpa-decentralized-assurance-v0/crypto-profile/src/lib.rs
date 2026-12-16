@@ -17,6 +17,7 @@ const VALIDATOR_SET_DOMAIN: &[u8] = b"LUMINOUS-SYMTROPY-FAS-VALIDATORS-V1\0";
 const FAS_CONTENT_TYPE: &str = "application/vnd.luminous.fas-transition-v1+cbor";
 const COSE_ALGORITHM_EDDSA: i64 = -8;
 const MANIFEST_SCHEMA_VERSION: u64 = 1;
+const MAX_COSE_SIGNERS: usize = 64;
 
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
 pub struct ValidatorId(pub u32);
@@ -216,6 +217,12 @@ pub struct SignedVote {
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
+pub struct CoseSignV1 {
+    pub payload: [u8; 32],
+    pub votes: Vec<SignedVote>,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub enum CryptoError {
     EnvelopeEncoding(EnvelopeError),
     NetworkMismatch,
@@ -253,6 +260,11 @@ pub enum CryptoError {
         required: usize,
         actual: usize,
     },
+    TooManyCoseSigners(usize),
+    MalformedCoseSign,
+    CoseBodyProtectedHeadersMismatch,
+    CoseSignerProtectedHeadersMismatch,
+    CosePayloadMismatch,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -362,6 +374,252 @@ pub fn verify_quorum(
         quorum,
         signer_ids: signers.into_iter().collect(),
     })
+}
+
+/// Encode a constrained COSE_Sign object:
+/// [body_protected, {}, payload, [[signer_protected, {}, signature], ...]].
+///
+/// FAS v1 uses only protected security-sensitive headers, an attached 32-byte
+/// transition-digest payload, and empty unprotected maps. This is a deliberately
+/// strict profile, not a general-purpose COSE implementation.
+pub fn encode_cose_sign(
+    envelope: &TransitionEnvelopeV1,
+    votes: &[SignedVote],
+) -> Result<Vec<u8>, CryptoError> {
+    if votes.len() > MAX_COSE_SIGNERS {
+        return Err(CryptoError::TooManyCoseSigners(votes.len()));
+    }
+
+    let digest = TransitionDigest::from_envelope(envelope)?;
+    let body_protected = body_protected_headers();
+    let mut output = Vec::with_capacity(
+        64 + body_protected.len() + votes.len().saturating_mul(96),
+    );
+
+    write_head(&mut output, 4, 4);
+    write_bstr(&mut output, &body_protected);
+    write_head(&mut output, 5, 0);
+    write_bstr(&mut output, digest.as_bytes());
+    write_head(&mut output, 4, votes.len() as u64);
+
+    for vote in votes {
+        let signer_protected =
+            signer_protected_headers(vote.validator_id, vote.key_version);
+        write_head(&mut output, 4, 3);
+        write_bstr(&mut output, &signer_protected);
+        write_head(&mut output, 5, 0);
+        write_bstr(&mut output, &vote.signature);
+    }
+
+    Ok(output)
+}
+
+/// Parse only the FAS v1 COSE_Sign profile. Reject any unprotected headers,
+/// unexpected protected headers, non-preferred CBOR encodings or trailing data.
+pub fn decode_cose_sign(input: &[u8]) -> Result<CoseSignV1, CryptoError> {
+    let mut decoder = CborDecoder::new(input);
+    if decoder.read_length(4)? != 4 {
+        return Err(CryptoError::MalformedCoseSign);
+    }
+
+    let body_protected = decoder.read_bstr(128)?;
+    if body_protected != body_protected_headers() {
+        return Err(CryptoError::CoseBodyProtectedHeadersMismatch);
+    }
+    if decoder.read_length(5)? != 0 {
+        return Err(CryptoError::MalformedCoseSign);
+    }
+
+    let payload = decoder.read_fixed_bstr::<32>()?;
+    let signature_count = decoder.read_length(4)? as usize;
+    if signature_count > MAX_COSE_SIGNERS {
+        return Err(CryptoError::TooManyCoseSigners(signature_count));
+    }
+
+    let mut votes = Vec::with_capacity(signature_count);
+    for _ in 0..signature_count {
+        if decoder.read_length(4)? != 3 {
+            return Err(CryptoError::MalformedCoseSign);
+        }
+
+        let signer_protected = decoder.read_bstr(64)?;
+        let (validator_id, key_version) =
+            parse_signer_protected_headers(&signer_protected)?;
+        if signer_protected != signer_protected_headers(validator_id, key_version) {
+            return Err(CryptoError::CoseSignerProtectedHeadersMismatch);
+        }
+        if decoder.read_length(5)? != 0 {
+            return Err(CryptoError::MalformedCoseSign);
+        }
+
+        let signature = decoder.read_fixed_bstr::<64>()?;
+        votes.push(SignedVote {
+            validator_id,
+            key_version,
+            signature,
+        });
+    }
+
+    if decoder.remaining() != 0 {
+        return Err(CryptoError::MalformedCoseSign);
+    }
+
+    Ok(CoseSignV1 { payload, votes })
+}
+
+/// Verify a serialized FAS v1 COSE_Sign object, including its exact payload,
+/// protected headers, member signatures and distinct-signer quorum.
+pub fn verify_cose_sign(
+    envelope: &TransitionEnvelopeV1,
+    manifest: &ValidatorManifest,
+    encoded: &[u8],
+    fault_budget: usize,
+) -> Result<VerifiedQuorum, CryptoError> {
+    let cose = decode_cose_sign(encoded)?;
+    let expected_digest = TransitionDigest::from_envelope(envelope)?;
+    if cose.payload != *expected_digest.as_bytes() {
+        return Err(CryptoError::CosePayloadMismatch);
+    }
+    verify_quorum(envelope, manifest, &cose.votes, fault_budget)
+}
+
+fn parse_signer_protected_headers(
+    encoded: &[u8],
+) -> Result<(ValidatorId, KeyVersion), CryptoError> {
+    let mut decoder = CborDecoder::new(encoded);
+    if decoder.read_length(5)? != 2 {
+        return Err(CryptoError::CoseSignerProtectedHeadersMismatch);
+    }
+    if decoder.read_uint()? != 1 || decoder.read_length(1)? != 7 {
+        return Err(CryptoError::CoseSignerProtectedHeadersMismatch);
+    }
+    if decoder.read_uint()? != 4 {
+        return Err(CryptoError::CoseSignerProtectedHeadersMismatch);
+    }
+    let key_id = decoder.read_fixed_bstr::<8>()?;
+    if decoder.remaining() != 0 {
+        return Err(CryptoError::CoseSignerProtectedHeadersMismatch);
+    }
+
+    let validator_id = u32::from_be_bytes(
+        key_id[..4]
+            .try_into()
+            .map_err(|_| CryptoError::CoseSignerProtectedHeadersMismatch)?,
+    );
+    let key_version = u32::from_be_bytes(
+        key_id[4..]
+            .try_into()
+            .map_err(|_| CryptoError::CoseSignerProtectedHeadersMismatch)?,
+    );
+    Ok((ValidatorId(validator_id), KeyVersion(key_version)))
+}
+
+struct CborDecoder<'a> {
+    input: &'a [u8],
+    cursor: usize,
+}
+
+impl<'a> CborDecoder<'a> {
+    fn new(input: &'a [u8]) -> Self {
+        Self { input, cursor: 0 }
+    }
+
+    fn remaining(&self) -> usize {
+        self.input.len().saturating_sub(self.cursor)
+    }
+
+    fn take(&mut self, count: usize) -> Result<&'a [u8], CryptoError> {
+        let end = self
+            .cursor
+            .checked_add(count)
+            .ok_or(CryptoError::MalformedCoseSign)?;
+        let value = self
+            .input
+            .get(self.cursor..end)
+            .ok_or(CryptoError::MalformedCoseSign)?;
+        self.cursor = end;
+        Ok(value)
+    }
+
+    fn read_head(&mut self, expected_major: u8) -> Result<u64, CryptoError> {
+        let initial = self.take(1)?[0];
+        let actual_major = initial >> 5;
+        if actual_major != expected_major {
+            return Err(CryptoError::MalformedCoseSign);
+        }
+        let additional = initial & 0x1f;
+        match additional {
+            0..=23 => Ok(u64::from(additional)),
+            24 => {
+                let value = u64::from(self.take(1)?[0]);
+                if value < 24 {
+                    return Err(CryptoError::MalformedCoseSign);
+                }
+                Ok(value)
+            }
+            25 => {
+                let bytes: [u8; 2] = self
+                    .take(2)?
+                    .try_into()
+                    .map_err(|_| CryptoError::MalformedCoseSign)?;
+                let value = u64::from(u16::from_be_bytes(bytes));
+                if value <= 0xff {
+                    return Err(CryptoError::MalformedCoseSign);
+                }
+                Ok(value)
+            }
+            26 => {
+                let bytes: [u8; 4] = self
+                    .take(4)?
+                    .try_into()
+                    .map_err(|_| CryptoError::MalformedCoseSign)?;
+                let value = u64::from(u32::from_be_bytes(bytes));
+                if value <= 0xffff {
+                    return Err(CryptoError::MalformedCoseSign);
+                }
+                Ok(value)
+            }
+            27 => {
+                let bytes: [u8; 8] = self
+                    .take(8)?
+                    .try_into()
+                    .map_err(|_| CryptoError::MalformedCoseSign)?;
+                let value = u64::from_be_bytes(bytes);
+                if value <= 0xffff_ffff {
+                    return Err(CryptoError::MalformedCoseSign);
+                }
+                Ok(value)
+            }
+            _ => Err(CryptoError::MalformedCoseSign),
+        }
+    }
+
+    fn read_uint(&mut self) -> Result<u64, CryptoError> {
+        self.read_head(0)
+    }
+
+    fn read_length(&mut self, major: u8) -> Result<u64, CryptoError> {
+        self.read_head(major)
+    }
+
+    fn read_bstr(&mut self, maximum: usize) -> Result<Vec<u8>, CryptoError> {
+        let length = usize::try_from(self.read_length(2)?)
+            .map_err(|_| CryptoError::MalformedCoseSign)?;
+        if length > maximum {
+            return Err(CryptoError::MalformedCoseSign);
+        }
+        Ok(self.take(length)?.to_vec())
+    }
+
+    fn read_fixed_bstr<const N: usize>(&mut self) -> Result<[u8; N], CryptoError> {
+        let length = self.read_length(2)?;
+        if length != N as u64 {
+            return Err(CryptoError::MalformedCoseSign);
+        }
+        self.take(N)?
+            .try_into()
+            .map_err(|_| CryptoError::MalformedCoseSign)
+    }
 }
 
 /// Return deterministic protected-header bytes for the FAS v1 body.
