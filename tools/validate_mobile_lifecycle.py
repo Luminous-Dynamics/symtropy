@@ -213,8 +213,8 @@ def main() -> int:
     case_ids = [item.get("case_id") for item in cases]
     if fixture.get("maturity") != "synthetic_only":
         fail("adversarial fixtures must remain synthetic_only")
-    if len(cases) != 13 or len(set(case_ids)) != len(case_ids) or None in case_ids:
-        fail("adversarial fixture IDs must be 13 unique non-empty values")
+    if len(cases) != 14 or len(set(case_ids)) != len(case_ids) or None in case_ids:
+        fail("adversarial fixture IDs must be 14 unique non-empty values")
     if not all(str(case_id).startswith("MLR-NEG-") for case_id in case_ids):
         fail("unexpected adversarial fixture ID namespace")
     print(f"PASS adversarial fixtures: {len(cases)} unique synthetic cases")
