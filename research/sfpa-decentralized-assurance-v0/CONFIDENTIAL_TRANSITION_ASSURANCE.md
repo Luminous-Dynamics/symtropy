@@ -237,6 +237,25 @@ Gangi uses Intel SGX to protect integrity-sensitive state and reduce the memory 
 
 Tirith explores protected-VM execution and a trusted virtualization monitor to avoid installing an untrusted kernel anti-cheat component. Its boundary is client-side isolation and endpoint protection, not hidden-state confidentiality across FAS validators. Hardware, hypervisor, monitor and platform support assumptions must be included in comparisons.
 
+### Empirical industry privacy audit: kernel anti-cheat observability (IEEE ISCC 2025)
+
+Viescinski et al., [*How Risky Is It? A Closer Look at Game Anti-Cheat Software*](https://doi.org/10.1109/ISCC65549.2025.11325807), is a useful industry-operation comparator because it instrumented BattlEye, FACEIT and Vanguard rather than relying only on vendor descriptions.
+
+The study monitored registry access, process/thread behavior, DLLs, file/directory operations, drivers and network traffic using Process Monitor and Process Explorer on a Windows 10 Pro 22H2 system. Its three captures per solution found different execution patterns: BattlEye launched with its game in the tested configuration, while FACEIT and Vanguard used drivers that started with Windows; it also observed access to user/system directories, memory/process-inspection components and network communications. The authors recommend less intrusive strategies, including game-rule validation on servers.
+
+**Scope caveat:** the measurements concern the specific software/game versions and Windows test configuration stated in the paper. The authors had capture limitations with Vanguard and adjusted startup ordering to observe its behavior. This is an observational privacy/security study, not a complete audit of every current version, nor an evaluation of cheat-detection accuracy. Do not extrapolate its file-access observations to every deployment.
+
+**FAS comparison dimensions:** record the privilege level, driver/service lifetime outside the game, memory/process inspection, directory and registry access, raw telemetry categories, local retention, egress destinations/bytes, data recipients, consent/opt-out and removal behavior. For Luminous, the baseline profile should require no kernel driver, no broad user-directory scan and no off-device upload of raw client files. Any optional integrity/attestation lane must state its exact trust boundary, data collection and failure modes.
+
+### Behavioural detection as a complementary, calibrated evidence stream (2026 position paper)
+
+Howren's [*Continuous Cheat Detection with Calibrated Decision Models*](https://doi.org/10.5281/zenodo.23138396) argues that server-observed behavior can complement endpoint-integrity measures against off-host assistance such as DMA devices or screen-capture/hardware-input automation. Its proposed flow scores windows of play, calibrates scores on each game's data, accumulates session-level evidence and escalates uncertain/high-risk cases to slower review or a human. The paper proposes cost-derived thresholds, soft actions for intermediate suspicion and human confirmation of bans by default.
+
+**Status caveat:** this is an October 2026 position paper, not an implemented or evaluated anti-cheat system. It notes that early independent tests of decision models are mixed and proposes first comparing against a calibrated conventional classifier. Treat it as a research direction, not current SOTA performance.
+
+**FAS rule:** behavioural evidence is an investigative signal and may trigger bounded, reversible review workflows; it never substitutes for a cryptographically valid FAS state-transition certificate and must not independently mutate competitive state or impose an irreversible sanction. A suspicious but legal action remains a different claim from an invalid transition.
+
+
 ## 6. First bounded vertical slice
 
 Do not start with full-world simulation.
@@ -346,13 +365,14 @@ under the profile's stated zero-knowledge assumption), and a TEE profile (the
 enclave remains the plaintext trust boundary). The player retains their own
 plaintext in the MPC fixture.
 
-**21 tests are authored but have not been compiled or executed** in the current
-environment; see the crate README. These results are architecture-model outputs,
-not cryptographic security results. The model does not verify that an MPC
-protocol is actively secure, a ZK proof is sound/zero-knowledge, a commitment is
-hiding/binding, ciphertext is secure, or TEE hardware is trustworthy.
+The model's **21 tests passed** with strict Clippy and formatting in
+[standalone-model CI run #49755508522](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49755508522).
+These are architecture-model outputs, not cryptographic security results. The
+model does not verify that an MPC protocol is actively secure, a ZK proof is
+sound/zero-knowledge, a commitment is hiding/binding, ciphertext is secure, or
+TEE hardware is trustworthy.
 
-## 11. Shared transition oracle
+## 12. Shared transition oracle
 
 The standalone [`transition-model/`](transition-model/) crate now provides an
 integer-only reference relation for the first hidden-state experiment: one
@@ -384,7 +404,7 @@ prior and resulting state commitments in its separately specified statement.
 
 The original five crate suites passed 69/69 in [run #49755508522](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49755508522). The 29-test transition oracle then passed formatting, strict Clippy and tests in [run #49759978189](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49759978189). The ten-test query-leakage model passed formatting, strict Clippy and tests in [run #49761656005](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49761656005). All seven standalone research suites now pass **108/108 tests**.
 
-## 12. Cumulative query-leakage measurement
+## 13. Cumulative query-leakage measurement
 
 The standalone [`query-leakage-model/`](query-leakage-model/) crate complements
 the transition oracle by measuring the posterior candidate set after a full
@@ -403,11 +423,14 @@ persistence. Use the posterior counts as exact known-answer fixtures, then
 extend with non-uniform priors, adaptive query search, moving targets, noisy
 observations, recipient-specific roles and traffic/timing leakage.
 
-The seven research crates together contain 108 authored tests: the original
-five suites passed 69/69 in CI run #49755508522; 29 transition-oracle tests
-and ten query-leakage tests await their current-head standalone CI run.
+The seven research crates contain **108 authored tests**, and all 108
+passed formatting, strict Clippy and unit tests in exact-head standalone CI
+run [#49761656005](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49761656005).
+The separate main workspace matrix in that run was fully green on Ubuntu;
+Windows and macOS legs were cancelled before completion and are not counted as
+passes. The optional airborne-energy oracle was skipped by its path guard.
 
-## 12. Claim ceiling
+## 14. Claim ceiling
 
 A successful fixture establishes only the property tested for its exact program, protocol, adversary threshold, compiler, platform, inputs and output leakage function. It does not establish production anti-cheat, universal confidentiality, fairness, no side channels, physical truth, independent operator ownership, safe governance or production performance.
 
