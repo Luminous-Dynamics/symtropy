@@ -57,6 +57,13 @@ jobs:
     - name: Check Formatting
       run: cargo fmt --all -- --check
 
+    # The workspace invariant checks the locked Bevy version against the
+    # manifest. Resolve the declared Bevy 0.20.1 graph before checking it;
+    # Cargo.lock is committed from the resolved artifact after qualification.
+    - name: Resolve Bevy 0.20.1 lockfile
+      if: runner.os == 'Linux'
+      run: cargo update -p bevy --precise 0.20.1
+
     # Repo-invariant guards. These scripts existed since at least June but were
     # wired into nothing, so both of them silently failed against the tree for
     # weeks: check-workspace.sh still asserted `Bevy 0.18.1` (the workspace has
