@@ -220,6 +220,21 @@ fn predict(query: Query, retained: &[MemoryItem]) -> Prediction {
     }
 }
 
+/// Whether the retained records contain enough trusted information to answer.
+fn query_is_resolvable(query: Query, retained: &[MemoryItem]) -> bool {
+    match query {
+        Query::Direct { key }
+        | Query::Redundant { key }
+        | Query::LatestVersion { key }
+        | Query::CorruptedEvidence { key } => latest_record_summary(key, retained).is_some(),
+        Query::Xor { left, right } => {
+            latest_record_summary(left, retained).is_some()
+                && latest_record_summary(right, retained).is_some()
+        }
+        Query::Unknown { .. } => false,
+    }
+}
+
 fn brier(probability_true: f64, outcome: bool) -> f64 {
     let target = if outcome { 1.0 } else { 0.0 };
     (probability_true - target).powi(2)
@@ -702,6 +717,8 @@ struct Metrics {
     mean_unique_evidence_sources_per_answer: f64,
     corrupt_answer_rate: f64,
     stale_latest_error_rate: f64,
+    appropriate_abstention_rate: f64,
+    unnecessary_abstention_rate: f64,
 }
 
 fn evaluate(retained: &[MemoryItem], tasks: &[EvaluationTask]) -> Metrics {
@@ -716,8 +733,13 @@ fn evaluate(retained: &[MemoryItem], tasks: &[EvaluationTask]) -> Metrics {
     let mut corrupted_answers = 0_u32;
     let mut latest_tasks = 0_u32;
     let mut stale_latest_errors = 0_u32;
+    let mut answerable_tasks = 0_u32;
+    let mut unnecessary_abstentions = 0_u32;
+    let mut unanswerable_tasks = 0_u32;
+    let mut appropriate_abstentions = 0_u32;
 
     for task in tasks {
+        let resolvable = query_is_resolvable(task.query, retained);
         let prediction = predict(task.query, retained);
         let index = task.query.family_index();
         let score = brier(prediction.probability_true, task.evaluator_outcome);
@@ -725,6 +747,17 @@ fn evaluate(retained: &[MemoryItem], tasks: &[EvaluationTask]) -> Metrics {
         result.overall_log_loss += log_loss(prediction.probability_true, task.evaluator_outcome);
         result.family_brier[index] += score;
         result.family_counts[index] += 1;
+        if resolvable {
+            answerable_tasks += 1;
+            if prediction.abstained {
+                unnecessary_abstentions += 1;
+            }
+        } else {
+            unanswerable_tasks += 1;
+            if prediction.abstained {
+                appropriate_abstentions += 1;
+            }
+        }
         if prediction.abstained {
             abstentions += 1;
         } else {
@@ -762,6 +795,16 @@ fn evaluate(retained: &[MemoryItem], tasks: &[EvaluationTask]) -> Metrics {
     };
     result.stale_latest_error_rate = if latest_tasks > 0 {
         stale_latest_errors as f64 / latest_tasks as f64
+    } else {
+        0.0
+    };
+    result.appropriate_abstention_rate = if unanswerable_tasks > 0 {
+        appropriate_abstentions as f64 / unanswerable_tasks as f64
+    } else {
+        0.0
+    };
+    result.unnecessary_abstention_rate = if answerable_tasks > 0 {
+        unnecessary_abstentions as f64 / answerable_tasks as f64
     } else {
         0.0
     };
@@ -807,6 +850,8 @@ struct Summary {
     mean_unique_evidence_sources_per_answer: f64,
     corrupt_answer_rate: f64,
     stale_latest_error_rate: f64,
+    appropriate_abstention_rate: f64,
+    unnecessary_abstention_rate: f64,
 }
 
 fn summarize(values: &[Metrics]) -> Summary {
@@ -839,6 +884,16 @@ fn summarize(values: &[Metrics]) -> Summary {
         stale_latest_error_rate: values
             .iter()
             .map(|value| value.stale_latest_error_rate)
+            .sum::<f64>()
+            / count,
+        appropriate_abstention_rate: values
+            .iter()
+            .map(|value| value.appropriate_abstention_rate)
+            .sum::<f64>()
+            / count,
+        unnecessary_abstention_rate: values
+            .iter()
+            .map(|value| value.unnecessary_abstention_rate)
             .sum::<f64>()
             / count,
     }
@@ -903,7 +958,7 @@ fn run(seed: u64) -> Vec<(String, u32, Metrics)> {
 
 fn main() {
     println!(
-        "policy,seeds,memory_budget_bytes,mean_retained_bytes,mean_brier,brier_seed_sd,brier_ci95_low,brier_ci95_high,sufficiency_gap_vs_full,sufficiency_gap_seed_sd,sufficiency_gap_ci95_low,sufficiency_gap_ci95_high,mean_log_loss,mean_coverage,direct_brier,redundant_brier,xor_brier,latest_version_brier,unknown_brier,corrupted_evidence_brier,mean_unique_evidence_sources_per_answer,corrupt_answer_rate,stale_latest_error_rate,policy_scope"
+        "policy,seeds,memory_budget_bytes,mean_retained_bytes,mean_brier,brier_seed_sd,brier_ci95_low,brier_ci95_high,sufficiency_gap_vs_full,sufficiency_gap_seed_sd,sufficiency_gap_ci95_low,sufficiency_gap_ci95_high,mean_log_loss,mean_coverage,direct_brier,redundant_brier,xor_brier,latest_version_brier,unknown_brier,corrupted_evidence_brier,mean_unique_evidence_sources_per_answer,corrupt_answer_rate,stale_latest_error_rate,appropriate_abstention_rate,unnecessary_abstention_rate,policy_scope"
     );
 
     let policies = [
@@ -955,7 +1010,7 @@ fn main() {
         };
 
         println!(
-            "{},{},{},{:.3},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{}",
+            "{},{},{},{:.3},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{}",
             policy,
             DEFAULT_SEEDS,
             MEMORY_BUDGET_BYTES,
@@ -979,6 +1034,8 @@ fn main() {
             summary.mean_unique_evidence_sources_per_answer,
             summary.corrupt_answer_rate,
             summary.stale_latest_error_rate,
+            summary.appropriate_abstention_rate,
+            summary.unnecessary_abstention_rate,
             scope
         );
     }
@@ -1207,6 +1264,38 @@ mod tests {
             second.iter().map(|item| item.id).collect::<Vec<_>>()
         );
         assert!(bytes_used(&first) <= MEMORY_BUDGET_BYTES);
+    }
+
+    #[test]
+    fn corrupted_and_unknown_queries_are_marked_unanswerable_without_trusted_evidence() {
+        let memories = build_memories(29);
+        let corrupt_only: Vec<_> = memories
+            .iter()
+            .filter(|item| item.provenance == ProvenanceStatus::Corrupt)
+            .cloned()
+            .collect();
+        assert!(!query_is_resolvable(
+            Query::CorruptedEvidence { key: 10 },
+            &corrupt_only
+        ));
+        assert!(!query_is_resolvable(Query::Unknown { key: 77 }, &memories));
+    }
+
+    #[test]
+    fn retained_trusted_record_makes_a_query_answerable() {
+        let memories = build_memories(31);
+        assert!(query_is_resolvable(
+            Query::Direct { key: 1 },
+            &memories
+        ));
+        assert!(!query_is_resolvable(
+            Query::Xor { left: 2, right: 3 },
+            &memories
+                .iter()
+                .filter(|item| item.key == 2)
+                .cloned()
+                .collect::<Vec<_>>()
+        ));
     }
 
     #[test]
