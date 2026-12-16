@@ -527,6 +527,7 @@ mod tests {
 
         assert_ne!(forward.collision_events, reversed.collision_events);
         assert_ne!(forward, reversed);
+        assert_ne!(forward.fingerprint64(), reversed.fingerprint64());
     }
 
     #[test]
@@ -557,5 +558,9 @@ mod tests {
                 },
             ]
         );
+
+        world.sensor_events.reverse();
+        let reversed = WorldSnapshot::capture(&world);
+        assert_ne!(snapshot.fingerprint64(), reversed.fingerprint64());
     }
 }
