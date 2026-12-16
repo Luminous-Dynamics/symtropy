@@ -380,6 +380,9 @@ impl SamplerPermit {
         if address.scope != self.scope {
             return Err(ContractError::ScopeMismatch);
         }
+        if address.process_epoch != self.process_epoch {
+            return Err(ContractError::ProcessEpochChanged);
+        }
         if !authority.is_preapproved(&self.scope, &plan) {
             return Err(ContractError::CouplingPlanNotApproved);
         }
@@ -1036,7 +1039,7 @@ mod tests {
             broker.authorize(s.clone(), 7, 2, 4).err(),
             Some(ContractError::QuotaExceeded)
         );
-        assert!(broker.authorize(s, 1, 2).is_ok());
+        assert!(broker.authorize(s, 7, 1, 2).is_ok());
     }
 
     #[test]
@@ -1081,7 +1084,7 @@ mod tests {
     #[test]
     fn generation_event_budget_survives_policy_rotation() {
         let mut broker = AuthorityBroker::new(policy(), 3);
-        assert!(broker.authorize(scope("t", "p", "r", "g", 1), 2, 4).is_ok());
+        assert!(broker.authorize(scope("t", "p", "r", "g", 1), 7, 2, 4).is_ok());
         assert_eq!(
             broker.authorize(scope("t", "p", "r", "g", 9), 7, 2, 1).err(),
             Some(ContractError::QuotaExceeded)
@@ -1091,7 +1094,7 @@ mod tests {
     #[test]
     fn generation_draw_budget_survives_policy_rotation() {
         let mut broker = AuthorityBroker::new(policy(), 3);
-        assert!(broker.authorize(scope("t", "p", "r", "g", 1), 2, 4).is_ok());
+        assert!(broker.authorize(scope("t", "p", "r", "g", 1), 7, 2, 4).is_ok());
         assert_eq!(
             broker.authorize(scope("t", "p", "r", "g", 9), 7, 1, 3).err(),
             Some(ContractError::QuotaExceeded)
@@ -1224,7 +1227,7 @@ mod tests {
         let mut broker = AuthorityBroker::new(policy(), 3);
         let scope = scope("t", "p", "r", "g", 1);
         let event_address = address(scope.clone(), 0, 0);
-        let mut permit = broker.authorize(scope, 1, 1).expect("grant");
+        let mut permit = broker.authorize(scope, 7, 1, 1).expect("grant");
         let mut authorization = permit
             .reserve_event(event_address)
             .expect("authorized event");
@@ -1250,7 +1253,7 @@ mod tests {
         let mut broker = AuthorityBroker::new(policy(), 3);
         let scope = scope("t", "p", "r", "g", 1);
         let address = address(scope.clone(), 0, 0);
-        let mut permit = broker.authorize(scope, 1, 1).expect("grant");
+        let mut permit = broker.authorize(scope, 7, 1, 1).expect("grant");
         let mut authorization = permit
             .reserve_event(address.clone())
             .expect("authorized event");
@@ -1283,7 +1286,7 @@ mod tests {
         let mut broker = AuthorityBroker::new(policy(), 3);
         let scope = scope("t", "p", "r", "g", 1);
         let address = address(scope.clone(), 0, 0);
-        let mut permit = broker.authorize(scope, 1, 1).expect("grant");
+        let mut permit = broker.authorize(scope, 7, 1, 1).expect("grant");
         let mut authorization = permit
             .reserve_event(address.clone())
             .expect("authorized event");
