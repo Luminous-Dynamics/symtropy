@@ -1585,10 +1585,7 @@ mod tests {
     #[test]
     fn local_command_time_before_lease_normalization_is_unknown() {
         let gate = installed_gate();
-        let result = gate.admit(
-            &context(99_000_000),
-            &proposal(&[0.0, 0.0], 1),
-        );
+        let result = gate.admit(&context(99_000_000), &proposal(&[0.0, 0.0], 1));
         assert_eq!(result.status(), AdmissionStatus::UnknownReconcile);
         assert_eq!(result.reason(), AdmissionReason::MonotonicClockRollback);
     }
