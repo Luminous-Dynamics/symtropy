@@ -248,10 +248,7 @@ mod tests {
     #[test]
     fn snapshot_preserves_collision_event_order() {
         let mut world = PhysicsWorld::<3>::default();
-        world.collision_events = vec![
-            collision_event(1, 2, 3.0),
-            collision_event(3, 4, 5.0),
-        ];
+        world.collision_events = vec![collision_event(1, 2, 3.0), collision_event(3, 4, 5.0)];
         let forward = WorldSnapshot::capture(&world);
 
         world.collision_events.reverse();
