@@ -44,4 +44,4 @@ The crate is outside the production workspace and has its own Cargo workspace bo
 
 ## Fixed tests
 
-The tests include RFC 8032's first Ed25519 known-answer vector, a frozen COSE Sig_structure byte vector, manifest-order canonicalization, 3-of-4 quorum acceptance, insufficient quorum, duplicate signer, wrong epoch/network/key version, altered transition, key mismatch, malformed/weak key and manifest binding controls.
+The 23 tests include RFC 8032's first Ed25519 known-answer vector, a frozen COSE Sig_structure byte vector, manifest-order canonicalization, 3-of-4 quorum acceptance, insufficient quorum, duplicate signer, wrong epoch/network/key version, altered transition, key mismatch, weak/non-canonical public keys and manifest binding controls.
