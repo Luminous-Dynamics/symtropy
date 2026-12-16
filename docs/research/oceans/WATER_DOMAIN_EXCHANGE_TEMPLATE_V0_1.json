@@ -41,7 +41,7 @@
     "producer_class": "freshwater",
     "consumer_class": "brackish_water",
     "phase": "liquid",
-    "transformation": "freshwater mixes into brackish estuary water; no chemistry reaction is implied."
+    "transformation": "freshwater-to-brackish-estuary mixing at the declared interface; no chemical reaction is asserted."
   },
   "water_transfer": {
     "integrated_volume_m3": 100,
