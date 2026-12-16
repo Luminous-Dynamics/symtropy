@@ -159,13 +159,13 @@ fn abstain() -> Prediction {
     }
 }
 
-/// Return a value only when the latest trusted version is internally consistent.
+/// Return a value only when all trusted records at the highest version agree.
 /// Replayed records remain retrievable but keep their original evidence identity.
 fn latest_record_summary(key: u8, memories: &[MemoryItem]) -> Option<(bool, Vec<u64>)> {
-    let latest_rank = memories
+    let latest_version = memories
         .iter()
         .filter(|item| item.key == key && item.provenance.is_trusted())
-        .map(|item| (item.version, item.timestamp))
+        .map(|item| item.version)
         .max()?;
 
     let latest: Vec<&MemoryItem> = memories
@@ -173,7 +173,7 @@ fn latest_record_summary(key: u8, memories: &[MemoryItem]) -> Option<(bool, Vec<
         .filter(|item| {
             item.key == key
                 && item.provenance.is_trusted()
-                && (item.version, item.timestamp) == latest_rank
+                && item.version == latest_version
         })
         .collect();
 
