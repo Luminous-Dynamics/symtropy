@@ -97,39 +97,39 @@ The first runnable experiment should be deterministic, small, and analytically u
 
 ### 5.1 Generative environment
 
-- Use a seeded synthetic process with an evaluator-only latent state.
-- Provide at least three observer channels with different noise, sampling, clock, and memory characteristics.
-- Include one independent-source condition and one common-mode-failure condition.
-- In the common-mode condition, two nominal observers share a sensor, calibration, upstream feed, or corruption variable.
-- Keep evaluator ground truth inaccessible to agents.
-- Include a clean independent reference channel for a subset of trials, and a no-reference subset where the correct outcome may be unresolved.
+- Use a seeded stationary symmetric binary Markov process with evaluator-only latent state. Initialize from Bernoulli(0.5), then flip with probability 0.1 per tick.
+- Provide three observer channels with independent local error (0.02) plus source-group common-mode error (0.10).
+- Include one independent-source condition and one A/B common-mode condition.
+- In the common-mode condition, observers A and B share the same group-error stream, while C has a separate stream.
+- Include declared-lineage and hidden-lineage conditions.
+- Keep evaluator ground truth and true hidden source groups inaccessible to agents.
+- Freeze the PRNG, stream tags, seed derivation, integer probability sampling, and serialization in the fixture manifest.
 
 ### 5.2 Required conditions
 
-1. Independent measurement noise.
-2. Shared calibration offset or common-mode noise.
-3. Complementary partial observations.
-4. Memory loss in one observer.
-5. Corrupted evidence in one observer.
-6. Distribution shift after a stable training period.
-7. An intervention that distinguishes two observationally equivalent hypotheses.
-8. A non-identifiable case requiring abstention.
+1. Independent group-error streams.
+2. Shared A/B group-error stream with lineage disclosed.
+3. Shared A/B group-error stream with lineage hidden.
+4. Undefined residual-correlation cases, which must report unavailable rather than zero correlation.
+5. A later extension should add shared calibration, copied datasets, common preprocessing, and partial sensor dropout.
 
 ### 5.3 Required outputs
 
-For each observer and trial, preserve:
+For each seed/condition, preserve:
 
-- observation and action history references;
-- observer/model version;
-- prediction target, horizon, and distribution;
-- declared source dependencies;
-- memory and compute budget;
-- uncertainty and abstention decision;
-- intervention selection and outcome;
-- evidence/claim linkage;
+- per-observer accuracy and pairwise agreement;
+- pairwise declared lineage (declared_shared, declared_distinct, unknown);
+- evaluator-only residual-error correlations and effective-sample-size diagnostic;
+- naive independent-Bayes Brier/log-loss;
+- known-lineage Bayes Brier/log-loss (evaluator-only when lineage is hidden);
+- width of the posterior sensitivity envelope across all five source partitions;
+- between-seed standard deviations and intervals;
+- PRNG, generator, seed, source, and toolchain manifest;
 - evaluator-only ground truth in a separate result record.
 
-Do not expose hidden ground truth in agent-visible input, logs, model metadata, or debugging text.
+The Bayesian comparison is a **single-tick sensor-fusion baseline** under a stationary Bernoulli(0.5) marginal prior. It intentionally does not use temporal filtering, action-conditioned predictive states, or active experiment selection. The known-lineage posterior integrates the group-flip variable and individual local noise. The unknown-lineage envelope ranges across all five partitions of three observers without imposing a prior over those partitions; it is a sensitivity interval, not a Bayesian posterior over source structures.
+
+Do not expose hidden ground truth or true hidden grouping in agent-visible input, logs, model metadata, or debugging text.
 
 ## 6. Baselines
 
