@@ -42,6 +42,14 @@ These are proposed acceptance targets for tightly controlled reference fixtures.
 
 ## Fixture tiers
 
+The current analytical input fixture for the importer is
+[`unit_cube.json`](../../crates/symtropy-mesh/tests/fixtures/unit_cube.json).
+It represents a one-metre cube at 1000 kg/m^3, with expected volume 1 m^3,
+mass 1000 kg, centre of mass (0.5, 0.5, 0.5) m and central principal moments
+1000/6 kg*m^2. The Rust tests also exercise an analytical unit tetrahedron.
+These are initial oracle fixtures, not a complete benchmark corpus.
+
+
 ### Tier A — Analytical geometry
 - unit tetrahedron;
 - axis-aligned box;
