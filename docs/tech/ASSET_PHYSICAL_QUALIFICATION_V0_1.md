@@ -60,7 +60,7 @@ All accumulation uses f64. Do not store only the three diagonal entries: preserv
 - Apply an explicitly documented scale-aware degeneracy threshold.
 - Use compensated summation or a stable accumulation strategy for large meshes when profiling demonstrates material error.
 - Translate coordinates near a local reference origin before integration to reduce cancellation; transform the final center of mass back to the declared frame.
-- Validate finite output, positive volume and mass, tensor symmetry, and positive semidefinite inertia within numerical tolerance. The current implementation checks finiteness and builds the tensor symmetrically; an independent positive-semidefinite/eigenvalue check remains a required follow-up gate.
+- Validate finite output, positive volume and mass, tensor symmetry, and positive semidefinite inertia within numerical tolerance. The current Rust implementation checks finiteness, constructs the tensor symmetrically, and checks its principal minors against scale-relative tolerances. Independent oracle tests and a separate self-intersection check remain required qualification evidence.
 - Do not use a bounding box as an implicit substitute for mesh volume.
 - Do not derive mass by summing vertex densities.
 - Do not derive center of mass from vertex weights.
