@@ -18,10 +18,13 @@ This crate deliberately does not implement:
 The toy transition machine is a bounded score-update oracle used only to exercise
 proposal validity, voting, quorum checks, and conflicting-certificate safety.
 
-The model represents signatures as unforgeable in-memory `Vote` values produced
-by the model API. That is a test abstraction, **not cryptographic authentication**.
-The Byzantine set is injected by the test harness, not discovered by a real
-identity or operator-independence system.
+The model represents signatures as in-memory `Vote` values produced by the
+model API. That is a test abstraction, **not cryptographic authentication**.
+Player intent admission is also an explicit fixture: the model checks that a
+proposal preserves the admitted player/sequence/command tuple, but it does not
+verify a client's signature or establish human origin. The Byzantine set is
+injected by the test harness, not discovered by a real identity or
+operator-independence system.
 
 ## Run
 
@@ -43,8 +46,11 @@ No third-party crates are required.
 - A validator may vote only once per slot if it is modeled honest.
 - A Byzantine validator may equivocate and vote for both proposals.
 - Every finalizer independently re-executes the toy transition invariants.
-- Proposals bind shard, epoch, height, prior/resulting state, player intent
-  sequence, ruleset digest, and execution-profile digest.
+- Player intents are admitted at a modeled input boundary before proposal voting.
+- Proposals bind the admitted player/sequence/command, shard, epoch, height,
+  prior/resulting state, ruleset digest, and execution-profile digest.
+- A proposer cannot replace an already admitted command for the same
+  player/sequence in the model.
 - A minority partition cannot finalize.
 - Old/future epochs are rejected by the active committee profile.
 
