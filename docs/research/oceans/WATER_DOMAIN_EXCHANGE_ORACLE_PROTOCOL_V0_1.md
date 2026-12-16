@@ -6,7 +6,7 @@
 
 ## Two-stage validation
 
-1. Validate the schema, template and structural negative controls with `python3 tools/validate_water_domain_exchange_schema.py`. This uses the pinned Draft 2020-12 validator dependency `jsonschema==4.26.0`.
+1. Validate the schema, template and structural negative controls with `python3 tools/validate_water_domain_exchange_schema.py`. This uses the pinned Draft 2020-12 validator dependency `jsonschema[format]==4.26.0 (including an RFC3339 date-time format implementation)`.
 2. Validate an individual receipt against `WATER_DOMAIN_EXCHANGE_SCHEMA_V0_1.json` using a Draft 2020-12 validator.
 3. Run `cargo run --locked -p symtropy-water-exchange -- receipt.json`.
 
@@ -50,3 +50,5 @@ The optional water-mass cross-check uses the declared absolute volume tolerance 
 ## Model temporal-support windows
 
 Each receipt now carries separate producer and consumer support windows in addition to the common integrated exchange interval. The oracle requires each support window to have positive duration, requires an actual overlap, and requires the declared exchange interval to be contained in that overlap. Unequal model step sizes remain valid when the common integrated interval is supported by both runs. This checks declared temporal coverage; it does not authenticate the model outputs or prove that the producer used a conservative integration operator.
+
+The validator explicitly self-tests that the RFC3339 date-time format checker rejects an impossible calendar date before validating the fixtures. JSON Schema implementations may treat `format` as annotation only or omit optional format checkers; this stage fails closed instead of silently accepting an unchecked `date-time` format.

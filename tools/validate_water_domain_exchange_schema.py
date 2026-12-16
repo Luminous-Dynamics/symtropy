@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Callable
 
 from jsonschema import Draft202012Validator, FormatChecker
+from jsonschema.exceptions import FormatError
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -61,7 +62,18 @@ def main() -> int:
     challenge = load_json(CHALLENGE_PATH)
 
     Draft202012Validator.check_schema(schema)
-    validator = Draft202012Validator(schema, format_checker=FormatChecker())
+    format_checker = FormatChecker()
+    # jsonschema treats formats as annotations unless a checker is installed.
+    # Fail closed if the optional RFC3339 implementation is unavailable.
+    try:
+        format_checker.check("2026-13-40T00:00:00Z", "date-time")
+    except FormatError:
+        pass
+    else:
+        raise AssertionError(
+            "RFC3339 date-time format checker is unavailable; install jsonschema[format]"
+        )
+    validator = Draft202012Validator(schema, format_checker=format_checker)
 
     error = first_error(validator, template)
     if error is not None:

@@ -86,7 +86,7 @@ jobs:
     - name: Validate Water Domain Exchange JSON Schema
       if: runner.os == 'Linux'
       run: |
-        python3 -m pip install --user --disable-pip-version-check jsonschema==4.26.0
+        python3 -m pip install --user --disable-pip-version-check 'jsonschema[format]==4.26.0'
         python3 tools/validate_water_domain_exchange_schema.py
 
     - name: Test Airborne Energy Observability Oracle
