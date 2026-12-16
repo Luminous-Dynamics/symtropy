@@ -396,7 +396,7 @@ fn predict_static_map(state: &PredictiveState, query: Query) -> Prediction {
 }
 
 /// A deliberately narrow, predeclared cache of predictive test answers.
-/// It is PSR-inspired, but is not a learned or general predictive-state representation.
+/// It is PSR-inspired only in the broad sense of predicting tests; this is a fixed answer cache, but is not a learned or general predictive-state representation.
 fn build_declared_test_basis() -> Vec<Query> {
     let mut queries = Vec::new();
     for mask in [1_u8, 2, 4, 8] {
@@ -420,17 +420,17 @@ fn compile_fixed_test_cache(state: &PredictiveState, basis: &[Query]) -> BTreeMa
         .collect()
 }
 
-fn encode_fixed_test_cache(psr: &BTreeMap<Query, Prediction>) -> Vec<u8> {
+fn encode_fixed_test_cache(cache: &BTreeMap<Query, Prediction>) -> Vec<u8> {
     let mut bytes = Vec::new();
     bytes.extend_from_slice(&1_u16.to_le_bytes());
-    for (query, prediction) in psr {
+    for (query, prediction) in cache {
         bytes.push(query.mask);
         bytes.push(query.action);
         bytes.push(query.horizon);
         bytes.extend_from_slice(&prediction.probability_true.to_le_bytes());
         bytes.push(u8::from(prediction.abstained));
         let pointer_count =
-            u16::try_from(prediction.evidence_ids.len()).expect("PSR pointer count fits u16");
+            u16::try_from(prediction.evidence_ids.len()).expect("fixed-cache pointer count fits u16");
         bytes.extend_from_slice(&pointer_count.to_le_bytes());
         for evidence_id in &prediction.evidence_ids {
             bytes.extend_from_slice(&evidence_id.to_le_bytes());
@@ -439,8 +439,8 @@ fn encode_fixed_test_cache(psr: &BTreeMap<Query, Prediction>) -> Vec<u8> {
     bytes
 }
 
-fn fixed_test_cache_bytes(psr: &BTreeMap<Query, Prediction>) -> usize {
-    encode_fixed_test_cache(psr).len()
+fn fixed_test_cache_bytes(cache: &BTreeMap<Query, Prediction>) -> usize {
+    encode_fixed_test_cache(cache).len()
 }
 
 fn build_test_queries(seed: u64) -> Vec<Query> {
@@ -554,7 +554,7 @@ impl Model {
                 predict_state(&PredictiveState::from_history(events), query)
             }
             Self::SemanticMap(state) => predict_static_map(state, query),
-            Self::FixedTestCache(psr) => psr.get(&query).cloned().unwrap_or_else(Prediction::abstain),
+            Self::FixedTestCache(cache) => cache.get(&query).cloned().unwrap_or_else(Prediction::abstain),
             Self::PredictiveState(state) => predict_state(state, query),
             Self::Oracle(state) => predict_oracle(state, query),
             Self::EvidenceFree(state) => {
@@ -578,7 +578,7 @@ impl Model {
                 bytes
             }
             Self::SemanticMap(state) | Self::PredictiveState(state) => state.encode(),
-            Self::FixedTestCache(psr) => encode_fixed_test_cache(psr),
+            Self::FixedTestCache(cache) => encode_fixed_test_cache(cache),
             Self::EvidenceFree(state) => state.encode_without_evidence(),
             Self::Oracle(state) => state.encode(),
         }
@@ -625,14 +625,14 @@ fn build_models(
         models.push(("latest_value_semantic_map", Model::None));
     }
 
-    let mut psr = compile_fixed_test_cache(&compiled, training_basis);
-    while fixed_test_cache_bytes(&psr) > budget {
-        let Some(last_key) = psr.keys().next_back().copied() else {
+    let mut cache = compile_fixed_test_cache(&compiled, training_basis);
+    while fixed_test_cache_bytes(&cache) > budget {
+        let Some(last_key) = cache.keys().next_back().copied() else {
             break;
         };
-        psr.remove(&last_key);
+        cache.remove(&last_key);
     }
-    models.push(("fixed_tabular_test_cache", Model::FixedTestCache(psr)));
+    models.push(("fixed_tabular_test_cache", Model::FixedTestCache(cache)));
 
     let predictive_state = Model::PredictiveState(compiled.clone());
     if predictive_state.encoded_bytes() <= budget {
@@ -976,13 +976,13 @@ mod tests {
         let history = build_history(7).0;
         let state = PredictiveState::from_history(&history);
         let basis = build_declared_test_basis();
-        let psr = Model::FixedTestCache(compile_fixed_test_cache(&state, &basis));
+        let cache = Model::FixedTestCache(compile_fixed_test_cache(&state, &basis));
         let unseen = Query {
             mask: 3,
             action: 3,
             horizon: 8,
         };
-        assert!(psr.predict(unseen).abstained);
+        assert!(cache.predict(unseen).abstained);
     }
 
     #[test]
