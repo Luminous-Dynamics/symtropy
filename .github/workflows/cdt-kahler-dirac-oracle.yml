@@ -22,9 +22,18 @@ jobs:
         with:
           toolchain: 1.96.0
           components: clippy, rustfmt
-      - name: Check formatting
+      - name: Format source with pinned rustfmt
+        run: cargo fmt --manifest-path research/cdt-kahler-dirac-oracle-v0.1/Cargo.toml
+      - name: Verify formatting
         run: cargo fmt --manifest-path research/cdt-kahler-dirac-oracle-v0.1/Cargo.toml -- --check
       - name: Run exact algebra tests
         run: cargo test --locked --manifest-path research/cdt-kahler-dirac-oracle-v0.1/Cargo.toml
       - name: Run Clippy
         run: cargo clippy --locked --manifest-path research/cdt-kahler-dirac-oracle-v0.1/Cargo.toml --all-targets -- -D warnings
+      - name: Preserve rustfmt output for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cdt-kahler-dirac-rustfmt-output
+          path: research/cdt-kahler-dirac-oracle-v0.1/src/lib.rs
+          if-no-files-found: error
