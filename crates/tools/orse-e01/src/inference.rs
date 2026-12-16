@@ -93,11 +93,9 @@ pub fn posterior_known_partition(
         );
 
         likelihood_x0 *=
-            (1.0 - group_error_probability) * no_flip_x0
-                + group_error_probability * flip_x0;
+            (1.0 - group_error_probability) * no_flip_x0 + group_error_probability * flip_x0;
         likelihood_x1 *=
-            (1.0 - group_error_probability) * no_flip_x1
-                + group_error_probability * flip_x1;
+            (1.0 - group_error_probability) * no_flip_x1 + group_error_probability * flip_x1;
     }
 
     let denominator = likelihood_x0 + likelihood_x1;
@@ -120,16 +118,10 @@ pub fn posterior_naive_independence(
     group_error_probability: f64,
     local_error_probability: f64,
 ) -> f64 {
-    let marginal_error = group_error_probability
-        + local_error_probability
+    let marginal_error = group_error_probability + local_error_probability
         - 2.0 * group_error_probability * local_error_probability;
     let groups = [0, 1, 2];
-    posterior_known_partition(
-        observations,
-        groups,
-        0.0,
-        marginal_error,
-    )
+    posterior_known_partition(observations, groups, 0.0, marginal_error)
 }
 
 /// Identified set of posteriors when the three-source partition is unknown.
@@ -169,14 +161,13 @@ mod tests {
     #[test]
     fn independent_naive_bayes_matches_known_independent_partition() {
         for pattern in 0_u8..8 {
-            let observations = [
-                pattern & 1 != 0,
-                pattern & 2 != 0,
-                pattern & 4 != 0,
-            ];
+            let observations = [pattern & 1 != 0, pattern & 2 != 0, pattern & 4 != 0];
             let naive = posterior_naive_independence(observations, PG, PL);
             let grouped = posterior_known_partition(observations, [0, 1, 2], PG, PL);
-            assert!((naive - grouped).abs() < 1e-12, "{pattern}: {naive} != {grouped}");
+            assert!(
+                (naive - grouped).abs() < 1e-12,
+                "{pattern}: {naive} != {grouped}"
+            );
         }
     }
 
@@ -186,8 +177,7 @@ mod tests {
         // A and B as two independent confirmations.
         let observations = [true, true, false];
         let naive = posterior_naive_independence(observations, PG, PL);
-        let lineage_aware =
-            posterior_known_partition(observations, [0, 0, 1], PG, PL);
+        let lineage_aware = posterior_known_partition(observations, [0, 0, 1], PG, PL);
 
         assert!((naive - 0.5).abs() > (lineage_aware - 0.5).abs());
     }
@@ -195,19 +185,13 @@ mod tests {
     #[test]
     fn unknown_lineage_envelope_contains_each_candidate_partition() {
         for pattern in 0_u8..8 {
-            let observations = [
-                pattern & 1 != 0,
-                pattern & 2 != 0,
-                pattern & 4 != 0,
-            ];
-            let (lower, upper) =
-                posterior_bounds_unknown_lineage(observations, PG, PL);
+            let observations = [pattern & 1 != 0, pattern & 2 != 0, pattern & 4 != 0];
+            let (lower, upper) = posterior_bounds_unknown_lineage(observations, PG, PL);
             assert!(lower.is_finite() && upper.is_finite());
             assert!(lower <= upper);
 
             for partition in PARTITIONS {
-                let posterior =
-                    posterior_known_partition(observations, partition, PG, PL);
+                let posterior = posterior_known_partition(observations, partition, PG, PL);
                 assert!(posterior >= lower - 1e-12);
                 assert!(posterior <= upper + 1e-12);
             }
@@ -226,27 +210,17 @@ mod tests {
     fn observer_permutation_preserves_the_mapped_posterior() {
         let observations = [true, false, true];
         let first = posterior_known_partition(observations, [0, 0, 1], PG, PL);
-        let permuted = posterior_known_partition(
-            [false, true, true],
-            [0, 1, 1],
-            PG,
-            PL,
-        );
+        let permuted = posterior_known_partition([false, true, true], [0, 1, 1], PG, PL);
         assert!((first - permuted).abs() < 1e-12);
     }
 
     #[test]
     fn complementing_all_observations_complements_the_posterior() {
         for pattern in 0_u8..8 {
-            let observations = [
-                pattern & 1 != 0,
-                pattern & 2 != 0,
-                pattern & 4 != 0,
-            ];
+            let observations = [pattern & 1 != 0, pattern & 2 != 0, pattern & 4 != 0];
             let complement = observations.map(|value| !value);
             let posterior = posterior_known_partition(observations, [0, 0, 1], PG, PL);
-            let complement_posterior =
-                posterior_known_partition(complement, [0, 0, 1], PG, PL);
+            let complement_posterior = posterior_known_partition(complement, [0, 0, 1], PG, PL);
             assert!((posterior + complement_posterior - 1.0).abs() < 1e-12);
         }
     }
