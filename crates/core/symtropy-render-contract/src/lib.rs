@@ -1032,10 +1032,7 @@ mod tests {
             ))
             .expect("plan should resolve");
 
-        assert_eq!(
-            plan.usable_gpu_memory_bytes,
-            Some(6_871_947_673)
-        );
+        assert_eq!(plan.usable_gpu_memory_bytes, Some(6_871_947_673));
     }
 
     #[test]
