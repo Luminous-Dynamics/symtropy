@@ -604,11 +604,11 @@ impl AdmissionGate {
                 .state
                 .lock()
                 .map_err(|_| LeaseInstallError::GateStateUnavailable)?;
-            if state.leases.contains_key(&lease.lease_id) {
-                return Err(LeaseInstallError::DuplicateLeaseId);
-            }
             if state.revocation_cache_full {
                 return Err(LeaseInstallError::RevocationCacheFull);
+            }
+            if state.leases.contains_key(&lease.lease_id) {
+                return Err(LeaseInstallError::DuplicateLeaseId);
             }
             if state.revoked_lease_ids.contains(&lease.lease_id) {
                 return Err(LeaseInstallError::LeaseAlreadyRevoked);
@@ -671,11 +671,11 @@ impl AdmissionGate {
             .state
             .lock()
             .map_err(|_| LeaseInstallError::GateStateUnavailable)?;
-        if state.leases.contains_key(&lease.lease_id) {
-            return Err(LeaseInstallError::DuplicateLeaseId);
-        }
         if state.revocation_cache_full {
             return Err(LeaseInstallError::RevocationCacheFull);
+        }
+        if state.leases.contains_key(&lease.lease_id) {
+            return Err(LeaseInstallError::DuplicateLeaseId);
         }
         // Recheck after the slow verifier call to close the race where a
         // verified revocation arrives while the lease is being installed.
