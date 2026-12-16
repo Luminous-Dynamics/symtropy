@@ -381,9 +381,7 @@ impl ControlDomainModel {
             CutTarget::DisableEpochTransition => {
                 Ok(!self.evaluate_outage(candidate)?.epoch_transition_available)
             }
-            CutTarget::DisableEvidence => {
-                Ok(!self.evaluate_outage(candidate)?.evidence_available)
-            }
+            CutTarget::DisableEvidence => Ok(!self.evaluate_outage(candidate)?.evidence_available),
         }
     }
 
