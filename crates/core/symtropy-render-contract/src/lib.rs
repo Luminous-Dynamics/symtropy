@@ -1190,6 +1190,33 @@ mod tests {
     }
 
     #[test]
+    fn canonical_profile_fixtures_parse_and_validate() {
+        let fixtures = [
+            include_str!("../../../../benchmarks/rendering/profiles/portable-720p60.json"),
+            include_str!("../../../../benchmarks/rendering/profiles/mobile-balanced-720p30.json"),
+            include_str!("../../../../benchmarks/rendering/profiles/desktop-balanced-1080p60.json"),
+            include_str!("../../../../benchmarks/rendering/profiles/desktop-high-refresh-1440p120.json"),
+            include_str!("../../../../benchmarks/rendering/profiles/cinematic-offline-4k24.json"),
+            include_str!("../../../../benchmarks/rendering/profiles/scientific-inspection-1440p60.json"),
+        ];
+
+        let mut profile_ids = BTreeSet::new();
+        for fixture in fixtures {
+            let profile: RenderProfile =
+                serde_json::from_str(fixture).expect("profile fixture JSON must parse");
+            profile.validate().expect("profile fixture must validate");
+            assert!(
+                profile_ids.insert(profile.profile_id.clone()),
+                "profile IDs in canonical fixtures must be unique"
+            );
+            assert_eq!(profile.fingerprint().unwrap().len(), 64);
+        }
+        let cinematic: RenderProfile = serde_json::from_str(fixtures[4]).unwrap();
+        assert_eq!(cinematic.quality.performance_mode, PerformanceMode::Offline);
+        assert_eq!(cinematic.quality.p95_frame_budget_ms, None);
+    }
+
+    #[test]
     fn fingerprints_are_deterministic_and_domain_separated() {
         let profile = RenderProfile::desktop_balanced();
         let backend = backend_for(
