@@ -67,6 +67,33 @@ The executable emits a CSV row per policy. It uses fixed master seeds and record
 - No third-party dependencies.
 - The CI receipt must include Rust toolchain, commit, source/manifest hashes, output CSV, and CSV digest.
 
-## Validation status
+## Exact-head validation (2026-12-16)
 
-Source and tests are staged for review. Do not claim success until the dedicated workflow passes exact-head formatting, tests, release execution, and receipt upload. A queued, skipped, stale, or missing run is not a pass.
+The current E04 fixture source passed dedicated workflow [run 49710086520](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49710086520) at PR head `1416df690aa9e57c21e478c3ef76acd0a530c7cf`:
+
+- Rust 1.96.0 formatting: passed.
+- Unit tests: **20 passed, 0 failed**.
+- Release fixture execution: passed.
+- CSV digest and reproducibility receipt upload: passed.
+- Artifact: `orse-e04-receipt-ee50a406a032df7c8f37dddaf614c91ea6be6726`, artifact SHA256 `05d218342dd789ef36a72c1648fc7baa0eafa6bd16750bd4880b0dee08138232`.
+- Results CSV SHA256: `7366d6bfbe2789b21836bc97b55700fdc848222803ae9bdcdf6b37a14e1b6650`.
+
+### Synthetic E04 result
+
+| Policy | Mean Brier | Mean log loss | Coverage | Stale-version error | Corrupt records retained |
+|---|---:|---:|---:|---:|---:|
+| No memory | 0.25000 | 0.69315 | 0.00 | 0.00 | 0 |
+| Full-memory reference | 0.02536 | 0.08750 | 0.90 | 0.00 | 1 |
+| Survival-value top-k | 0.53416 | 1.98070 | 0.40 | 1.00 | 1 |
+| Retrieval frequency | 0.18760 | 0.52491 | 0.25 | 0.00 | 0 |
+| Recency | 0.15016 | 0.42397 | 0.40 | 0.00 | 1 |
+| Random | 0.24187 | 0.80159 | 0.417 | 0.25 | 0.281 mean |
+| Predictive greedy (training traces) | 0.08776 | 0.25573 | 0.65 | 0.00 | 0 |
+| Predictive joint (training traces) | 0.05032 | 0.15479 | 0.80 | 0.00 | 0 |
+| Test-set oracle (evaluator only) | 0.05032 | 0.15479 | 0.80 | 0.00 | 0 |
+
+This particular synthetic fixture shows a sharp negative result for the survival-value ranking under the fixed 4-byte budget and shifted query mix: it preserves a high-salience obsolete record and a poisoned record, giving a Brier score of 0.53416—worse than the no-memory abstention baseline (0.25). The train-trace joint selector matches the test oracle's aggregate score on this small fixture. Neither result establishes a general memory algorithm or real transfer advantage.
+
+Between-seed SD is zero for several deterministic policies because this fixture deliberately fixes task-family counts and correctness structure across seeds; it is not evidence of zero real-world uncertainty. Random retention exhibits nonzero seed variation (Brier SD 0.15488). Treat the intervals as variability across this specific deterministic generator, not external confidence intervals.
+
+The full Symtropy three-OS CI matrix at the same PR head is still running separately; do not conflate that with the dedicated E04 fixture qualification. The broader benchmark and external transfer comparisons remain research-stage.
