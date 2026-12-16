@@ -145,7 +145,7 @@ fn uniform_density(vertices: &[MultiPhysicsVertex]) -> Result<f64, io::Error> {
         .mass_density;
     if vertices
         .iter()
-        .any(|vertex| (vertex.mass_density - first).abs() > f32::EPSILON * first.abs().max(1.0))
+        .any(|vertex| vertex.mass_density.to_bits() != first.to_bits())
     {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
