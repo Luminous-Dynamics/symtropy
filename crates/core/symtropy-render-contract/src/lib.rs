@@ -654,11 +654,11 @@ impl RenderPlan {
                 "ready plan requires reported driver, texture dimension and GPU memory information",
             ));
         }
-        if !self
+        if self
             .required_features
             .intersection(&self.optional_features)
             .next()
-            .is_none()
+            .is_some()
         {
             return Err(RenderContractError::new(
                 "render plan feature sets overlap",
@@ -669,6 +669,11 @@ impl RenderPlan {
             .union(&self.optional_features)
             .copied()
             .collect();
+        if expected_features.is_empty() {
+            return Err(RenderContractError::new(
+                "render plan must declare at least one capability",
+            ));
+        }
         if self.feature_decisions.len() != expected_features.len() {
             return Err(RenderContractError::new(
                 "render plan feature decisions do not cover the declared profile feature sets",
@@ -692,11 +697,13 @@ impl RenderPlan {
                 expected_blocking_reasons.push(reason.clone());
                 reason
             };
-            if decision.state != if supported {
+            let expected_state = if supported {
                 FeatureDecisionState::Enabled
             } else {
                 FeatureDecisionState::Unavailable
-            } || decision.importance != FeatureImportance::Required
+            };
+            if decision.state != expected_state
+                || decision.importance != FeatureImportance::Required
                 || decision.explanation != expected_explanation
             {
                 return Err(RenderContractError::new(
@@ -723,11 +730,13 @@ impl RenderPlan {
                 }
                 reason
             };
-            if decision.state != if supported {
+            let expected_state = if supported {
                 FeatureDecisionState::Enabled
             } else {
                 FeatureDecisionState::Unavailable
-            } || decision.importance != FeatureImportance::Optional
+            };
+            if decision.state != expected_state
+                || decision.importance != FeatureImportance::Optional
                 || decision.explanation != expected_explanation
             {
                 return Err(RenderContractError::new(
