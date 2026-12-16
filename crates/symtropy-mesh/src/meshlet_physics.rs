@@ -190,8 +190,8 @@ impl MultiPhysicsMeshletMesh {
             for ((minimum, maximum), position) in
                 min.iter_mut().zip(max.iter_mut()).zip(vertex.position)
             {
-                *minimum = minimum.min(position);
-                *maximum = maximum.max(position);
+                *minimum = (*minimum).min(position);
+                *maximum = (*maximum).max(position);
             }
         }
 
@@ -392,9 +392,11 @@ fn validate_triangle_mesh(
         if !point.iter().all(|coordinate| coordinate.is_finite()) {
             return Err(MeshValidationError::NonFinitePosition { vertex });
         }
-        for axis in 0..3 {
-            bounds_min[axis] = bounds_min[axis].min(point[axis]);
-            bounds_max[axis] = bounds_max[axis].max(point[axis]);
+        for ((minimum, maximum), coordinate) in
+            bounds_min.iter_mut().zip(bounds_max.iter_mut()).zip(point.iter().copied())
+        {
+            *minimum = (*minimum).min(coordinate);
+            *maximum = (*maximum).max(coordinate);
         }
     }
     let extent = subtract(bounds_max, bounds_min);
@@ -622,26 +624,17 @@ mod tests {
 
         let expected_diagonal = 1000.0 / 80.0;
         let expected_off_diagonal = 1000.0 / 480.0;
-        for axis in 0..3 {
-            assert!(
-                (result.inertia_tensor_com_kg_m2[axis][axis] - expected_diagonal).abs()
-                    < 1.0e-10
-            );
+        for (axis, row) in result.inertia_tensor_com_kg_m2.iter().enumerate() {
+            assert!((row[axis] - expected_diagonal).abs() < 1.0e-10);
         }
-        for row in 0..3 {
-            for column in 0..3 {
+        for (row_index, row) in result.inertia_tensor_com_kg_m2.iter().enumerate() {
+            for (column_index, value) in row.iter().enumerate() {
                 assert!(
-                    (result.inertia_tensor_com_kg_m2[row][column]
-                        - result.inertia_tensor_com_kg_m2[column][row])
-                        .abs()
+                    (value - result.inertia_tensor_com_kg_m2[column_index][row_index]).abs()
                         < 1.0e-12
                 );
-                if row != column {
-                    assert!(
-                        (result.inertia_tensor_com_kg_m2[row][column] - expected_off_diagonal)
-                            .abs()
-                            < 1.0e-10
-                    );
+                if row_index != column_index {
+                    assert!((*value - expected_off_diagonal).abs() < 1.0e-10);
                 }
             }
         }
@@ -660,22 +653,23 @@ mod tests {
             integrate_closed_shell_uniform_density(&translated, &indices, 1000.0).unwrap();
 
         assert!((moved.volume_m3 - baseline.volume_m3).abs() < 1.0e-12);
-        for axis in 0..3 {
+        for ((moved_coordinate, baseline_coordinate), offset_coordinate) in moved
+            .center_of_mass_m
+            .iter()
+            .zip(baseline.center_of_mass_m)
+            .zip(offset)
+        {
             assert!(
-                (moved.center_of_mass_m[axis]
-                    - (baseline.center_of_mass_m[axis] + offset[axis]))
-                    .abs()
-                    < 1.0e-9
+                (moved_coordinate - (baseline_coordinate + offset_coordinate)).abs() < 1.0e-9
             );
         }
-        for row in 0..3 {
-            for column in 0..3 {
-                assert!(
-                    (moved.inertia_tensor_com_kg_m2[row][column]
-                        - baseline.inertia_tensor_com_kg_m2[row][column])
-                        .abs()
-                        < 1.0e-8
-                );
+        for (moved_row, baseline_row) in moved
+            .inertia_tensor_com_kg_m2
+            .iter()
+            .zip(baseline.inertia_tensor_com_kg_m2)
+        {
+            for (moved_value, baseline_value) in moved_row.iter().zip(baseline_row) {
+                assert!((moved_value - baseline_value).abs() < 1.0e-8);
             }
         }
     }
