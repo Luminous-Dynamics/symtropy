@@ -96,6 +96,12 @@ Passive observational equivalence must be included deliberately. Mechanisms must
 
 Equilibrium thermal states, driven-dissipative steady states, and trajectory ensembles are distinct model classes. They must not share a single undifferentiated 'superfluid fraction' or phase certificate.
 
+## 3A. Superconductivity-specific phase profile
+
+Use the companion [QMA Superconductivity Phase Profile v0.1](SUPERCONDUCTIVITY_PHASE_PROFILE_V0_1.md) for superconducting phases, anomalous metals and rhombohedral graphene. It defines distinct transport, magnetic-screening, phase-stiffness, critical-surface and symmetry-breaking witnesses; requires device/batch-level holdouts; and prevents finite-resistance anomalous-metal regions from being collapsed into zero-resistance superconductivity.
+
+The profile reuses the existing evidence envelope and adds no automatic confirmation state. Zero-resistance thresholds, magnetic background, phase-stiffness interpretation, device identity, gate conventions and raw-data provenance must be explicit.
+
 ## 4. Blindness and evaluator separation
 
 The evaluator owns:

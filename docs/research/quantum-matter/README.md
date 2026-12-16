@@ -20,6 +20,13 @@ This directory defines the **research/evidence interface** for QMA inside Symtro
 - `tools/validate_fixtures.py`: schema and semantic checks for the fixtures.
 - `.github/workflows/qma-evidence-contract.yml`: path-scoped validation workflow.
 
+
+
+## Superconductivity phase profile
+
+- `SUPERCONDUCTIVITY_PHASE_PROFILE_V0_1.md`: distinct superconductivity witnesses, anomalous-metal separation, device-level holdouts, and rhombohedral-graphene data requirements.
+- The profile reuses this QMA evidence envelope. It adds no automatic discovery state and does not convert resistance-only observations into a superconductivity claim.
+
 ## Evidence language
 
 The schema deliberately does not provide a `CONFIRMED_DISCOVERY` state. The strongest automated disposition is `QUALIFIED_FOR_REVIEW`. Independent reproduction and experimental validation remain distinct subsequent activities.
