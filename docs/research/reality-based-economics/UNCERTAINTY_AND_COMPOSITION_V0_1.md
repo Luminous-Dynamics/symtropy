@@ -50,6 +50,8 @@ Every uncertainty artifact should preserve:
 
 The RBE reference implementation also has a paired-sample allocation interface. It accepts parent-total draws and simplex-share draws aligned by row, preserves that pairing during allocation, and reports covariance between the aggregate and each share/child allocation. It does not estimate dependence. The upstream sampler or assumption must provide the joint draws and an explicit dependence ID; independently reordering either input destroys the joint relationship. A synthetic fixture tests the contract but is not an empirical relationship.
 
+Source inspection of the current public `maxent_disagg` wrapper shows the aggregate and share samples are generated in separate calls and multiplied row-wise; the wrapper documentation describes them as sampled independently. This is appropriate when independence is intended. RBE's paired interface is an extension point for preserving an explicitly supplied joint relationship, not a replacement for the upstream package's more complete generalized/hybrid Dirichlet share methods.
+
 ## Benchmark gates
 
 1. Reproduce published standard-Dirichlet reference values.
