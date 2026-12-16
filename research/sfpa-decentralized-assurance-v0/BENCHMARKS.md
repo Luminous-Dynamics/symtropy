@@ -256,7 +256,7 @@ Use the dedicated [HOLOCHAIN_FIT.md](HOLOCHAIN_FIT.md) plan. The DHT profile is 
 
 ## 15. Executable model status
 
-Nine standalone research harnesses are now present:
+Ten standalone research harnesses are present:
 [`committee-model/`](committee-model/),
 [`visibility-model/`](visibility-model/),
 [`control-domain-model/`](control-domain-model/),
@@ -264,28 +264,24 @@ Nine standalone research harnesses are now present:
 [`certificate-envelope-model/`](certificate-envelope-model/),
 [`transition-model/`](transition-model/),
 [`query-leakage-model/`](query-leakage-model/),
-[`behaviour-evidence-model/`](behaviour-evidence-model/) and
-[`crypto-profile/`](crypto-profile/). The first eight are dependency-free,
-isolated Cargo workspaces. The ninth is also isolated from the production
-workspace but uses pinned RustCrypto dependencies and a local dependency on
-the certificate-envelope model.
+[`behaviour-evidence-model/`](behaviour-evidence-model/),
+[`crypto-profile/`](crypto-profile/) and
+[`independent-verifier/`](independent-verifier/).
 
-The first seven crates passed formatting, strict Clippy and **108/108 tests**
-in [CI run #49761656005](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49761656005).
-Run [#49764711353](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49764711353)
-then stopped at rustfmt in the behavioural-evidence crate; its exact diffs
-have since been applied, but those 15 tests have not yet been qualified.
-The cryptographic profile has 23 authored tests. Its new CI lane generates a
-temporary Cargo.lock, asserts exact resolved versions, audits the dependency
-tree with cargo-audit, runs strict Clippy/tests and uploads the lockfile
-artifact for review. It has not yet passed.
+The first seven dependency-free crates passed formatting, strict Clippy and
+**108/108 tests** in [CI run #49761656005](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49761656005).
+The behavioural-evidence model has 15 authored tests; its previous exact-head
+run stopped at rustfmt and the reported diffs have since been applied. The
+primary Ed25519-Dalek crypto profile has 23 authored tests. The independent
+`ring 0.17.14` verifier has 16 tests, including externally generated
+signatures and exact manifest/digest/COSE Sig_structure vectors. Neither crypto
+profile nor the behavioural model has a successful exact-head CI result yet.
 
-Total authored suite: **146 tests** (108 CI-verified; 38 pending exact-head
-CI). Queued, skipped, cancelled or unrun tests do not count as passes. A green
-run for an earlier commit does not validate subsequent source changes. These
-are bounded models only: no production BFT, key custody, manifest trust-chain
-authority, full COSE_Sign parser, MPC/ZK/TEE confidentiality, or live
-multi-process transport is established.
+Total authored suite: **162 tests** (108 verified; 54 pending exact-head CI).
+The CI job generates separate lockfiles for both crypto profiles, checks their
+resolved versions, runs RustSec audits, and uploads the lockfiles for review.
+No generated lockfile is yet approved for production. Queued, skipped,
+cancelled or unrun tests do not count as passes.
 
 
 ## 16. Economic efficiency and decentralization cost
