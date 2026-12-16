@@ -121,9 +121,9 @@ def main() -> int:
     }
     support_validator.validate(support_graph)
     malformed_support = json.loads(json.dumps(support_graph))
-    malformed_support["expected_critical_component_ids"].append("hidden-modem")
+    malformed_support["expected_critical_component_ids"].append("ap")
     if not list(support_validator.iter_errors(malformed_support)):
-        fail("support graph schema accepted invalid expected inventory shape")
+        fail("support graph schema accepted duplicate expected inventory IDs")
     print("PASS support graph schema positive and negative fixtures")
 
     fixture = load("MOBILE_LIFECYCLE_ADVERSARIAL_FIXTURES_V0_1.json")
