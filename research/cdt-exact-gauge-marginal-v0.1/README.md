@@ -7,7 +7,7 @@
 
 This research lane defines a finite, rooted-labelled family of periodic two-dimensional causal triangulations and the exact compact U(1) and SU(2) gauge partition functions on their dual 2-complexes. Integrating the gauge variables analytically removes gauge-sampling noise from the geometry marginal. The result is an oracle for testing geometry samplers and their measure factors on a small, enumerable state space.
 
-A second, exact strip-transfer formulation reduces the geometry sum from M^T explicit triangulations to a trace of an M×M transfer matrix, where M=binomial(2N,N) is the number of rooted strip words. At N=5,T=4 this represents 4,032,758,016 labelled triangulations with a 252×252 matrix.
+A second, exact strip-transfer formulation reduces the geometry sum from M^T explicit triangulations to a trace of an M×M transfer matrix, where M=binomial(2N,N) is the number of rooted strip words. At N=5,T=4 it represents 4,032,758,016 labelled triangulations with a 252×252 transfer matrix. At N=3,T=32 it stably represents approximately 4.295×10^41 triangulations with a 20×20 matrix.
 
 This is intentionally narrower than a full CDT implementation. Candido et al. already implemented compact U(1)/SU(2) gauge fields on 2D CDT with heatbath and (2,2), (2,4), and (4,2) geometry moves; this lane does **not** claim to invent annealed gauge–geometry sampling.
 
@@ -17,12 +17,7 @@ Choose T≥2 and N≥3. There are T periodically identified spatial slices, each
 
 The ensemble is uniform over rooted labelled strip-word tuples. It does not quotient by unrooted automorphisms. Only fixed spatial profiles are admitted; adjacent E/N interchange supplies the fixed-profile (2,2) move. The (2,4) and (4,2) moves and variable spatial-volume profiles are outside this reference.
 
-The validation contract checks:
-- primal f-vector V=NT, E=3NT, F=2NT;
-- Euler characteristic zero;
-- exactly two oppositely oriented incident triangles per primal edge;
-- each vertex link is one connected 2-regular cycle;
-- explicit timelike edge identities preserve parallel links in the T=2 case.
+The validation contract checks primal f-vector V=NT, E=3NT, F=2NT; Euler characteristic zero; two oppositely oriented incident triangles per primal edge; connected 2-regular vertex links; and explicit timelike edge identities that preserve parallel links in the T=2 case.
 
 ## Gauge action and exact marginals
 
@@ -36,9 +31,9 @@ A separate finite-Z_M Fourier calculation checks the U(1) character expansion. T
 
 ## Exact geometry transfer
 
-For incoming strip a and outgoing strip b, the coordination of the shared slice is n_k(a,b)=arrivals_k(a)+departures_k(b). For each character sector λ, define K_λ(a,b)=product_k w_λ(n_k(a,b)). Periodicity gives the sector partition Z_λ(T,N)=Tr(K_λ^T).
+For incoming strip a and outgoing strip b, the coordination of the shared slice is n_k(a,b)=arrivals_k(a)+departures_k(b). For each character sector lambda, define K_lambda(a,b)=product_k w_lambda(n_k(a,b)). Periodicity gives the sector partition Z_lambda(T,N)=Tr(K_lambda^T).
 
-This computes the exact gauge-integrated geometry partition without explicitly enumerating all M^T strip tuples. The derivative of the transfer trace also gives exact expectations of additive slice observables. See TRANSFER_MATRIX_METHOD.md and TRANSFER_MATRIX_N5_T4.md.
+This computes the exact gauge-integrated geometry partition without explicitly enumerating all M^T strip tuples. The derivative of the transfer trace also gives exact expectations of additive slice observables. See TRANSFER_MATRIX_METHOD.md, TRANSFER_MATRIX_N5_T4.md and TRANSFER_MATRIX_T32_N3.md.
 
 ## Exact geometry-MH audit
 
@@ -68,15 +63,10 @@ The repository-level workflow is in ci/cdt-exact-gauge-marginal.yml. Rust qualif
 - T=2,N=4: 4,900 geometries.
 - T=3,N=3: 8,000 geometries.
 - T=4,N=5: exact transfer over 4,032,758,016 explicit strip tuples through a 252×252 matrix.
+- T=32,N=3: exact transfer over 20^32≈4.295×10^41 tuples through a 20×20 matrix.
 
-See reports/exact_marginal_audit.json and reports/TRANSFER_MATRIX_N5_T4.json.
+See reports/exact_marginal_audit.json and the transfer benchmark report files.
 
 ## Claim ceiling
 
 This is a finite 2D CDT reference, with an explicit causal foliation. It does not derive causal structure or spacetime from a pre-geometric substrate. It does not establish equivalence to the full Candido et al. move schedule, topological-freezing improvement, continuum universality, 4D CDT, SU(3), dynamical fermions, emergent spacetime or QCD dark energy. It makes no claim of superiority to production lattice-QCD codes or enhanced-sampling methods.
-
-## Primary references
-
-- A. Candido, G. Clemente, M. D'Elia, F. Rottoli, “Compact gauge fields on Causal Dynamical Triangulations: a 2D case study,” JHEP 04 (2021) 184, DOI: 10.1007/JHEP04(2021)184.
-- G. Clemente, M. D'Elia, D. Németh, G. Simonetti, “Yang-Mills topology on four-dimensional triangulations,” Phys. Rev. D 113, 034511 (2026), DOI: 10.1103/ljx7-qpqp.
-- C. Bonanno et al., “Scaling flow-based approaches for topology sampling in SU(3) gauge theory,” JHEP 04 (2026) 051, DOI: 10.1007/JHEP04(2026)051.
