@@ -441,7 +441,7 @@ fn main() {
         let residual_estimate =
             format_estimate(estimate_optional(&rows, |row| row.residual_corr_ab));
         println!(
-            "{},{},{},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
+            "{},{},{},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
             kind.name(),
             DEFAULT_SEEDS,
             DEFAULT_STEPS,
