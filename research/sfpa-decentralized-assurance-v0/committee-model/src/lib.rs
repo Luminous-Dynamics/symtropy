@@ -29,19 +29,10 @@ pub struct Slot {
 }
 
 /// The intentionally tiny deterministic state machine used as an oracle.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct GameState {
     pub height: u64,
     pub score: i64,
-}
-
-impl Default for GameState {
-    fn default() -> Self {
-        Self {
-            height: 0,
-            score: 0,
-        }
-    }
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -55,6 +46,20 @@ pub struct Intent {
     pub player: PlayerId,
     pub sequence: u64,
     pub command: Command,
+}
+
+/// Context fields bound into the toy proposal. Production wire encoding and
+/// cryptographic authentication remain separate requirements.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct ProposalContext {
+    pub proposer: ValidatorId,
+    pub shard: ShardId,
+    pub epoch: Epoch,
+    pub prior_state: GameState,
+    pub player: PlayerId,
+    pub intent_sequence: u64,
+    pub ruleset_digest: [u8; 32],
+    pub execution_profile_digest: [u8; 32],
 }
 
 /// Every field is bound by equality in this model. A production wire format
@@ -73,35 +78,25 @@ pub struct Proposal {
 
 impl Proposal {
     /// Construct a valid toy score transition from a prior state.
-    pub fn score_update(
-        proposer: ValidatorId,
-        shard: ShardId,
-        epoch: Epoch,
-        prior_state: GameState,
-        player: PlayerId,
-        intent_sequence: u64,
-        delta: i64,
-        ruleset_digest: [u8; 32],
-        execution_profile_digest: [u8; 32],
-    ) -> Option<Self> {
-        let height = prior_state.height.checked_add(1)?;
-        let score = prior_state.score.checked_add(delta)?;
+    pub fn score_update(context: ProposalContext, delta: i64) -> Option<Self> {
+        let height = context.prior_state.height.checked_add(1)?;
+        let score = context.prior_state.score.checked_add(delta)?;
         Some(Self {
-            proposer,
+            proposer: context.proposer,
             slot: Slot {
-                shard,
-                epoch,
+                shard: context.shard,
+                epoch: context.epoch,
                 height,
             },
             intent: Intent {
-                player,
-                sequence: intent_sequence,
+                player: context.player,
+                sequence: context.intent_sequence,
                 command: Command::AddScore(delta),
             },
-            prior_state,
+            prior_state: context.prior_state,
             resulting_state: GameState { height, score },
-            ruleset_digest,
-            execution_profile_digest,
+            ruleset_digest: context.ruleset_digest,
+            execution_profile_digest: context.execution_profile_digest,
         })
     }
 }
@@ -567,15 +562,17 @@ mod tests {
 
     fn proposal_for_player(player: PlayerId, delta: i64) -> Proposal {
         Proposal::score_update(
-            ValidatorId(1),
-            SHARD,
-            EPOCH,
-            GameState::default(),
-            player,
-            1,
+            ProposalContext {
+                proposer: ValidatorId(1),
+                shard: SHARD,
+                epoch: EPOCH,
+                prior_state: GameState::default(),
+                player,
+                intent_sequence: 1,
+                ruleset_digest: RULESET,
+                execution_profile_digest: EXECUTION,
+            },
             delta,
-            RULESET,
-            EXECUTION,
         )
         .expect("test score update must not overflow")
     }
@@ -878,15 +875,17 @@ mod tests {
             .expect("valid first transition");
 
         let replay = Proposal::score_update(
-            ValidatorId(1),
-            SHARD,
-            EPOCH,
-            model.state(),
-            99,
-            1, // replay: the next required sequence is 2
+            ProposalContext {
+                proposer: ValidatorId(1),
+                shard: SHARD,
+                epoch: EPOCH,
+                prior_state: model.state(),
+                player: 99,
+                intent_sequence: 1, // replay: the next required sequence is 2
+                ruleset_digest: RULESET,
+                execution_profile_digest: EXECUTION,
+            },
             1,
-            RULESET,
-            EXECUTION,
         )
         .expect("second transition must not overflow");
 
