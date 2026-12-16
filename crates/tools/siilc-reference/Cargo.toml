@@ -1,0 +1,16 @@
+[package]
+name = "siilc-reference"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "AGPL-3.0-or-later"
+description = "Dependency-free reference model for stochastic inference event contracts"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "siilc-conformance"
+path = "src/bin/conformance.rs"
+
+[workspace]
