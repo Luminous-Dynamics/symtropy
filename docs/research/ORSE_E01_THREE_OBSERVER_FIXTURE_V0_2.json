@@ -192,7 +192,9 @@
     "The unknown-lineage posterior interval spans all five possible partitions of three observers without a prior over partitions. It is an identified sensitivity range, not a probability distribution over source structures.",
     "The stationary initial-state draw and Bayesian source-dependence code are new relative to predecessor E01 exact-head validation; they remain unqualified until the dedicated workflow passes on the current exact PR head.",
     "This v0.2 manifest supersedes the frozen v0.1 generator: the initial latent state is now sampled Bernoulli(0.5), making the symmetric Markov process stationary and justifying the single-tick 0.5 predictive prior.",
-    "The original v0.1 manifest is preserved as an immutable historical fixture corresponding to the earlier validated source and receipt."
+    "The original v0.1 manifest is preserved as an immutable historical fixture corresponding to the earlier validated source and receipt.",
+    "Agent/evaluator separation is represented by distinct Rust types: AgentTickInput contains only observations and optional declared lineage; EvaluatorTickRecord contains latent outcome and true source groups. The agent predictor accepts only AgentTickInput.",
+    "This in-process Rust type boundary is not a security sandbox. Future submitted-agent evaluation must enforce process isolation and audit logs/artifacts for evaluator leakage."
   ],
   "fixture_version": "0.2.0"
 }
