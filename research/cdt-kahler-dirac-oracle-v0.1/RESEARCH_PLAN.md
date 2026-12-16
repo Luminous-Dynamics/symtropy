@@ -1,0 +1,46 @@
+# Research plan: from incidence algebra to a CDT fermion measure
+
+## Current role
+
+The exact combinatorial oracle is a prerequisite test layer, not a complete fermion discretisation. It ensures that the simplicial incidence data used by a future Kähler–Dirac implementation are oriented, chain-consistent and topologically faithful.
+
+## Prior art and gap
+
+- Catterall, Laiho and Unmuth-Yockey (2018) already studied Kähler–Dirac fermions on Euclidean dynamical triangulations in the quenched approximation and discussed fourfold continuum degeneracy in 4D.
+- Berenstein and Catterall (2026) give a Hamiltonian Kähler–Dirac construction on arbitrary curved triangulations and describe a background-gauge coupling. They explicitly note that this construction does not produce a gauge-field kinetic term, so it is not a dynamical-QCD algorithm.
+- Dabetić and Hiptmair (2026) prove convergence for a DEC Hodge–Dirac discretisation under their finite-element/mesh hypotheses. That result is a mathematical comparator; its hypotheses must be checked rather than assumed for CDT ensembles.
+
+The opportunity is therefore not “invent Kähler–Dirac fermions on triangulations.” It is to build a reproducible bridge between (i) the exact rooted-CDT gauge marginal in #8094, (ii) an orientation- and topology-correct Kähler–Dirac operator, (iii) gauge-covariant fermion determinants and index observables on the *same* 2D/4D triangulations, and (iv) the backreaction of those determinants on geometry.
+
+## Paradigm-shift hypotheses to test
+
+1. **Matter sees more than coordination histograms.** The exact 2D pure-gauge marginal can be coordination-histogram sufficient, while a fermionic Hodge–Dirac spectrum can depend on adjacency. Test pairs with identical coordination histograms but different adjacency, using identical rooted-measure conventions.
+2. **Topology before metric.** Cohomology and the Kähler–Dirac zero-mode/index structure can be validated before assigning metric Hodge stars. This separates topological correctness from metric discretisation error.
+3. **Quenched-to-annealed bridge.** Compare the same fermion determinant on fixed geometry, then include its log determinant in the geometry marginal. This quantifies matter backreaction without conflating it with sampler dynamics.
+4. **Gauge and geometry covariance together.** Construct a covariant differential with explicit edge holonomies and test local gauge covariance, orientation reversal, and the appropriate modified identities before production sampling.
+5. **Continuum proof obligations.** DEC/FEEC convergence assumptions, shape regularity, dual Hodge-star positivity and mesh refinement must be established for the chosen CDT ensembles. A combinatorial identity is not a continuum-limit proof.
+
+## Benchmark ladder
+
+| Gate | Benchmark | Required evidence |
+|---|---|---|
+| 0 | Incidence integrity | ∂²=0, orientability, vertex links, exact f-vector |
+| 1 | Hodge–Dirac algebra | skew/adjoint identity, chirality anticommutator, K²/Hodge Laplacian |
+| 2 | Topological index | Betti numbers, harmonic zero modes, Euler/index relation |
+| 3 | Pachner invariance | topological invariants preserved under legal moves |
+| 4 | Adjacency sensitivity | same coordination histogram, different fermion spectral/determinant observable |
+| 5 | Metric discretisation | positive Hodge stars, convergence rates on controlled refinement families |
+| 6 | Background gauge field | local gauge covariance and orientation/path ordering |
+| 7 | Fermion determinant | direct small-matrix determinant vs independent factorisation; zero-mode handling |
+| 8 | 2D CDT backreaction | exact finite rooted ensemble plus determinant-weighted geometry marginal |
+| 9 | 4D CDT/physical QCD | original ensembles, SU(3), fermion-index cross-check, continuum line of constant physics |
+
+## SOTA comparison
+
+Do not compare this oracle's runtime with production lattice codes. Its success metric is correctness and independent agreement. Once a gauge-covariant determinant exists, compare matched observables, exact small-volume references, determinant cost, spectral conditioning, and effective independent geometry/gauge samples per CPU/GPU-hour against the 2D CDT references and established lattice-fermion methods.
+
+Proposed future performance target: at least 2x effective independent samples of the geometry-sensitive fermion observable per compute-hour at identical target measure, on three volumes and two held-out geometry families, without degrading determinant or index correctness. This is an aspiration, not a result.
+
+## QCD-dark-energy claim ceiling
+
+No result in this crate implies a QCD dark-energy mechanism. A physical response requires a correctly normalised fermion and gauge path integral, continuum control, renormalised stress-energy, quark-mass dependence, cosmological equation-of-state constraints and independent observational inference.
