@@ -151,7 +151,8 @@
         "quality",
         "lineage",
         "observation_operator",
-        "split"
+        "split",
+        "uncertainty"
       ],
       "properties": {
         "record_id": {
@@ -465,10 +466,7 @@
           }
         },
         "uncertainty": {
-          "type": [
-            "object",
-            "null"
-          ],
+          "type": "object",
           "additionalProperties": false,
           "properties": {
             "representation": {
@@ -507,7 +505,10 @@
                 "null"
               ]
             }
-          }
+          },
+          "required": [
+            "representation"
+          ]
         },
         "lineage": {
           "type": "object",
@@ -516,7 +517,9 @@
             "ancestors",
             "assimilation_status",
             "training_overlap",
-            "independence_classification"
+            "independence_classification",
+            "independence_rationale",
+            "known_shared_dependencies"
           ],
           "properties": {
             "ancestors": {
@@ -602,7 +605,8 @@
             "spatial_operator",
             "temporal_operator",
             "vertical_operator",
-            "unit_conversion"
+            "unit_conversion",
+            "representativeness_treatment"
           ],
           "properties": {
             "spatial_operator": {
@@ -676,7 +680,18 @@
           "then": {
             "required": [
               "derivation"
-            ]
+            ],
+            "properties": {
+              "derivation": {
+                "type": "object",
+                "required": [
+                  "method",
+                  "parameters",
+                  "assumptions",
+                  "sensitivity_cases"
+                ]
+              }
+            }
           }
         },
         {
