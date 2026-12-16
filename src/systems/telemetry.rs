@@ -432,7 +432,6 @@ pub fn sync_telemetry_to_gpu_system(
     }
 }
 
-
 #[cfg(test)]
 mod telemetry_material_tests {
     use super::*;
