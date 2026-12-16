@@ -64,7 +64,9 @@ If COSE's exact profile cannot be made interoperable across implementations, def
 
 **Security advisory: RUSTSEC-2026-0620.** The advisory reports an AVX-512 IFMA backend arithmetic bug affecting curve25519-dalek versions 1.1.0 through 5.0.0 when that backend is used. Under the affected path, point multiplication can return an invalid result; the documented impact includes valid signatures under attacker-chosen public keys being rejected. This is not a claim that Ed25519 signatures can generally be forged.
 
-The advisory identifies the serial, Fiat and AVX2 SIMD backends as unaffected. Curve25519-Dalek 5.1.0, released 2026-11-29, fixes the AVX-512 IFMA issue.
+The advisory identifies the serial, Fiat and AVX2 SIMD backends as unaffected. Curve25519-Dalek 5.1.0, released 2026-11-29, fixes the AVX-512 IFMA issue. This vulnerability is conditional on selecting the affected x86-64 AVX-512 IFMA backend; it is not a claim that every Curve25519-Dalek build is affected. Release builds must not force `target-cpu=native` or AVX-512 target features. [RustSec RUSTSEC-2026-0620](https://rustsec.org/advisories/RUSTSEC-2026-0620).
+
+A second relevant historical advisory, [RUSTSEC-2024-0344](https://rustsec.org/advisories/RUSTSEC-2024-0344.html), described timing variability in `Scalar29::sub`/`Scalar52::sub` before Curve25519-Dalek 4.1.3. The proposed 5.1.0 floor is newer than that fix. Both issues reinforce why resolved dependency versions and compiler/backend choices must be audited rather than inferred from top-level Cargo.toml constraints.
 
 Ed25519-Dalek 3.0.0 declares `curve25519-dalek = "5.0.0"`. That is a Cargo caret requirement and permits 5.1.0, but a stale lockfile can retain 5.0.0. Therefore:
 
@@ -120,7 +122,27 @@ Build a standalone `crypto-profile/` crate only after this review is accepted. I
 
 Do not add the dependency to the production workspace until this isolated crate passes review. Once qualified, keep the crypto crate independent and expose typed digest/signature/manifest interfaces to the FAS verifier.
 
-## 8. Decision
+## 8. Implementation status in the research branch
+
+An isolated `crypto-profile/` crate has now been authored. It implements
+domain-separated SHA-256 transition digests, deterministic COSE protected
+headers, RFC 9052 `Signature` `Sig_structure` construction, Ed25519 signing,
+strict verification, manifest key binding and distinct-signer q=2f+1 quorum
+checks. It currently has 23 authored tests, including RFC 8032 and frozen
+Sig_structure vectors.
+
+The crate does not yet have a committed generated Cargo.lock. Its dedicated
+CI job generates a lockfile, asserts exact resolved versions (Ed25519-Dalek
+3.0.0, SHA-2 0.11.3, Curve25519-Dalek 5.1.0), prints the dependency tree, runs
+cargo-audit and publishes the generated lockfile artifact. This is a
+qualification step, not a substitute for reviewing and committing a release
+lockfile before production integration.
+
+The implementation does not serialize a full COSE_Sign object, verify the
+manifest trust-anchor authority chain, implement key custody/rotation/HSM, or
+provide a consensus protocol. No production signature/finality claim is made.
+
+## 9. Decision
 
 **Preferred candidate:** Ed25519-Dalek 3.0.0 + SHA-2 0.11.x, with `curve25519-dalek >= 5.1.0`, default `fast` + `zeroize`, `signature` only if required for trait APIs, strict verification, and no unsafe/legacy feature flags.
 
