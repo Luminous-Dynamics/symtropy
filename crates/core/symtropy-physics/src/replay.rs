@@ -114,19 +114,34 @@ pub fn apply_commands<const D: usize>(
 
 /// Bitwise projection of selected rigid-body state for replay comparison.
 ///
-/// This is not a complete body checkpoint: mass/inertia, material and damping
-/// properties, force/torque accumulators, collider data, filters, sensor flags,
-/// and other persistent state are intentionally not represented yet.
+/// This remains a body-state projection, not a complete body checkpoint:
+/// collider geometry, shape-specific parameters, external plugin state, and
+/// world/solver state are not represented.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct BodySnapshot<const D: usize> {
     pub handle: BodyHandle,
+    pub net_id: Option<u64>,
     pub body_type: BodyType,
     pub translation: [u64; D],
     pub rotation: [[u64; D]; D],
     pub linear_velocity: [u64; D],
     pub angular_velocity: [[u64; D]; D],
+    pub mass_bits: u64,
+    pub inv_mass_bits: u64,
+    pub inertia_bits: [u64; D],
+    pub inv_inertia_bits: [u64; D],
+    pub friction_bits: u64,
+    pub restitution_bits: u64,
+    pub linear_damping_bits: u64,
+    pub angular_damping_bits: u64,
+    pub force_accumulator: [u64; D],
+    pub torque_accumulator: [[u64; D]; D],
     pub sleeping: bool,
+    pub sleep_timer_bits: u32,
     pub sleep_counter: u32,
+    pub is_sensor: bool,
+    pub collision_group: u32,
+    pub collision_mask: u32,
 }
 
 impl<const D: usize> BodySnapshot<D> {
@@ -141,16 +156,36 @@ impl<const D: usize> BodySnapshot<D> {
         let ang = body.angular_velocity.to_matrix();
         let angular_velocity =
             std::array::from_fn(|r| std::array::from_fn(|c| ang[(r, c)].to_bits()));
+        let force_accumulator =
+            std::array::from_fn(|i| body.force_accumulator[i].to_bits());
+        let torque_matrix = body.torque_accumulator.to_matrix();
+        let torque_accumulator =
+            std::array::from_fn(|r| std::array::from_fn(|c| torque_matrix[(r, c)].to_bits()));
 
         Self {
             handle: body.handle,
+            net_id: body.net_id.map(|id| id.0),
             body_type: body.body_type,
             translation,
             rotation,
             linear_velocity,
             angular_velocity,
+            mass_bits: body.mass.to_bits(),
+            inv_mass_bits: body.inv_mass.to_bits(),
+            inertia_bits: std::array::from_fn(|i| body.inertia[i].to_bits()),
+            inv_inertia_bits: std::array::from_fn(|i| body.inv_inertia[i].to_bits()),
+            friction_bits: body.friction.to_bits(),
+            restitution_bits: body.restitution.to_bits(),
+            linear_damping_bits: body.linear_damping.to_bits(),
+            angular_damping_bits: body.angular_damping.to_bits(),
+            force_accumulator,
+            torque_accumulator,
             sleeping: body.sleeping,
+            sleep_timer_bits: body.sleep_timer.to_bits(),
             sleep_counter: body.sleep_counter,
+            is_sensor: body.is_sensor,
+            collision_group: body.collision_group,
+            collision_mask: body.collision_mask,
         }
     }
 }
@@ -243,6 +278,29 @@ mod tests {
             normal: SVector::from([0.0, 1.0, 0.0]),
             depth: 0.1,
         }
+    }
+
+    #[test]
+    fn body_snapshot_captures_physical_parameters_and_filters() {
+        let mut world = PhysicsWorld::<3>::default();
+        let handle = world.add_sphere(symtropy_math::Point::origin(), 0.5, 1.0);
+        let initial = WorldSnapshot::capture(&world);
+
+        let body = world.body_mut(handle).unwrap();
+        body.friction = 0.9;
+        body.restitution = 0.8;
+        body.linear_damping = 0.1;
+        body.collision_group = 0x0004;
+        body.collision_mask = 0x00f0;
+        body.is_sensor = true;
+        body.net_id = Some(crate::body::NetId(42));
+
+        let changed = WorldSnapshot::capture(&world);
+        assert_ne!(initial, changed);
+        assert_eq!(changed.bodies[0].net_id, Some(42));
+        assert!(changed.bodies[0].is_sensor);
+        assert_eq!(changed.bodies[0].collision_group, 0x0004);
+        assert_eq!(changed.bodies[0].collision_mask, 0x00f0);
     }
 
     #[test]
