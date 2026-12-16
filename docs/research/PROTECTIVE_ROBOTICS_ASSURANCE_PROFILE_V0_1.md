@@ -246,12 +246,12 @@ For research comparisons, preserve published benchmark configurations. The 2026 
 | Reference | How it informs the work | Boundary |
 |---|---|---|
 | ISO 13849-1:2023 | Methodology for safety-related parts of control systems, including software aspects. | Does not itself specify every safety function or required PLr; no cybersecurity guarantee. |
-| ISO 10218-1/-2:2025 | Industrial robot and application/integration safety where the deployment falls within scope. | Not a universal standard for rescue, service, medical, public-road or every mobile robot. Applicability must be checked. |
-| ISO 21423:2026 | Industrial mobile robot communication/interoperability vocabulary and interfaces. | It is not a safety or navigation standard. |
+| ISO 10218-1/-2:2025 | Industrial robot and application/integration safety where the deployment falls within scope. | ISO 10218-1 excludes, among other cases, underwater, airborne/space, medical/healthcare, public-access service, consumer and certain mobile-platform uses. It is not a default basis for rescue drones, underwater robots or public-access service robots; check the exact application scope. |
+| ISO 21423:2026 | Industrial mobile robot communication/interoperability vocabulary and interfaces for restricted-access industrial workplaces. | It excludes consumer, military, medical and public-road applications and is explicitly not safety-related; navigation is out of scope. Do not generalize it to every rescue/public-service robot. |
 | NIST response-robot test methods / ASTM response-robot standards | Repeatable physical capability and mission-profile testing. | Performance tests are not safety certification. |
 | ROS 2 / Nav2 documentation | Software integration, navigation and supplemental collision monitoring. | Software collision monitors are not automatically safety-rated controllers. |
 
-Create a deployment-specific standards applicability matrix with the hazard analysis and system integrator. Do not claim blanket compliance from protocol integration.
+Create a deployment-specific standards applicability matrix with the hazard analysis and system integrator. ISO 13849-1:2023 describes a methodology for safety-related parts of control systems in high-demand/continuous modes, but it does not itself choose the application-specific safety functions or required PLr. ISO 10218-1/-2:2025 is limited to its industrial-robot scope; ISO 21423:2026 is a communications/interoperability standard for a defined industrial environment, not a safety standard. NIST's response-robot programme provides test methods for ground, aerial and aquatic platforms, with more than 50 developed methods and more than 20 standardized; performance tests do not certify a robot. ROS 2/Nav2 Collision Monitor is a useful software baseline, but the Nav2 documentation explicitly states it runs at CPU level and does not provide hard-real-time safety certification. Create a deployment-specific standards applicability matrix with the hazard analysis and system integrator. Do not claim blanket compliance from protocol integration.
 
 ## 10. Research hypotheses and potential differentiators
 
