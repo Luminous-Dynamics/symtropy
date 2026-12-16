@@ -15,12 +15,14 @@ pub type Edge = (usize, usize);
 pub type Triangle = [usize; 3];
 
 /// Minimal complex scalar used by the exact-shape U(1) gauge-covariance fixture.
+#[cfg(test)]
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Complex64 {
     re: f64,
     im: f64,
 }
 
+#[cfg(test)]
 impl Complex64 {
     fn one() -> Self {
         Self { re: 1.0, im: 0.0 }
@@ -70,8 +72,10 @@ impl Complex64 {
 /// Edge parallel transports are oriented a->b, b->c, c->a.
 /// Vertex fields transform at their vertex; edge cochains transform at
 /// the tail vertex of their chosen oriented edge.
+#[cfg(test)]
 type U1TriangleLinks = [Complex64; 3];
 
+#[cfg(test)]
 fn covariant_d0_triangle(
     links: U1TriangleLinks,
     vertex_field: [Complex64; 3],
@@ -83,6 +87,7 @@ fn covariant_d0_triangle(
     ]
 }
 
+#[cfg(test)]
 fn covariant_d1_triangle(
     links: U1TriangleLinks,
     edge_field: [Complex64; 3],
@@ -92,10 +97,12 @@ fn covariant_d1_triangle(
         .add(links[0].mul(links[1]).mul(edge_field[2]))
 }
 
+#[cfg(test)]
 fn triangle_holonomy(links: U1TriangleLinks) -> Complex64 {
     links[0].mul(links[1]).mul(links[2])
 }
 
+#[cfg(test)]
 fn gauge_transform_triangle(
     links: U1TriangleLinks,
     vertex_field: [Complex64; 3],
