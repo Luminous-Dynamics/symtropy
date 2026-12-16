@@ -37,6 +37,21 @@ Holochain countersigning supports agreement between participating agents on a sh
 
 **Rule:** FAS produces competitive finality. Holochain can witness and distribute the resulting evidence; it does not create that finality.
 
+## 2.1 Two independent validation domains
+
+Keep these two validation domains separate in protocol types, telemetry and security claims:
+
+| Domain | What it validates | What its acceptance does not establish |
+|---|---|---|
+| **FAS transition certification** | A configured FAS validator committee signed the exact domain-separated transition tuple and met its epoch's quorum/fault rule. | That the committee is independent in beneficial control, that the execution code is bug-free, or that the input originated from a human. Those require separate controls and evidence. |
+| **Holochain DHT integrity validation** | The published entry/action conforms to the DNA's deterministic rules; required DHT dependencies, signatures, schemas and policy references validate. | That a gameplay transition actually happened, that it is physically true, or that Holochain has re-executed and independently endorsed the game simulation. |
+
+The Holochain source-chain action signature proves that the publishing agent authored that Holochain action under its key. It is not a FAS validator vote. Holochain DHT validation authorities are not FAS committee members by virtue of storing or validating a receipt, and their keys must never be added to the FAS quorum count. Conversely, a FAS certificate does not prove that its copy has propagated to every Holochain peer.
+
+Some operators may run both roles, but the control-domain map must record that overlap. Independence claims must not double-count one operator, key custodian, cloud account, build pipeline or governance authority as two independent witnesses merely because it runs both a FAS validator and a Holochain conductor.
+
+A valid Holochain record is therefore a **validated provenance envelope around a separately verifiable FAS certificate**. It is not another layer of gameplay finality and must not silently promote speculative or uncertified state.
+
 ## 3. Recommended responsibility split
 
 | Component | Responsibility | Must not be trusted to do |
@@ -90,7 +105,7 @@ The first profile should define the following immutable records:
 
 - `MatchCheckpointReceipt`: the signed/checkpoint tuple, `certificate_entry_hash` (a Holochain `EntryHash`), the FAS canonical-certificate digest, schema version, DNA/profile version, and any required artifact references.
 - `FasCommitCertificate`: canonical certificate bytes or a typed representation that can be re-encoded under one versioned canonical encoding; it contains the exact tuple, unique signer identities, signature algorithm/key identifiers, and signature bytes.
-- `ValidatorSetManifest`: validator identities, key material or verifiable credential references, fault bound/quorum rule, authority epoch, validity interval, and a content-derived manifest digest.
+- `ValidatorSetManifest`: validator identities, key material or verifiable credential references, fault bound/quorum rule, authority epoch, validity interval, previous-manifest digest, activation/cutover rule, and a content-derived manifest digest. Its signature/transition must chain to an explicit genesis policy or versioned governance/authority trust anchor; a validator may not self-publish its own membership.
 - `RulesetExecutionManifest`: ruleset digest, execution-profile digest, serialization version, and protocol parameters needed to identify the transition being certified.
 - `MembershipSnapshot`: issuer, credential subject, scope, key binding, authority/policy epoch and validity interval. This is a historical, signed snapshot for the relevant epoch, not an unqualified query for current membership.
 
@@ -100,7 +115,7 @@ The integrity `validate` callback should:
 2. Resolve the certificate and any validator-set / ruleset dependencies by deterministic DHT addresses (for example, `must_get_entry`). Do not use HTTP, IPFS gateways, mutable link collections or time-dependent external lookups inside validation.
 3. Recompute the FAS certificate digest from the exact canonical bytes and compare it with the receipt field. Keep this digest distinct from the Holochain `EntryHash`: Holochain's `EntryHash` address is its Blake2b-256 content-address; the FAS digest is the protocol's separately specified SHA-256 cryptographic commitment.
 4. Reconstruct the domain-separated FAS signing message from the exact protocol version, match, shard, epoch, tick interval, prior root, input-batch digest, result root, ruleset digest, execution-profile digest and validator-set digest. The receipt fields and certificate fields must match byte-for-byte after canonical encoding.
-5. Verify each signature against the key bound to the referenced validator-set snapshot, reject duplicate signers and unknown/expired-for-this-epoch keys, and enforce the quorum rule recorded in that manifest. Do not infer operator independence from distinct public keys.
+5. Verify the validator-set manifest's authorization chain back to the declared trust anchor. Then verify each FAS signature against the key bound to that snapshot, reject duplicate signers and unknown/expired-for-this-epoch keys, and enforce the quorum rule recorded in that manifest. Do not infer operator independence from distinct public keys.
 6. Check epoch and prior-root continuity using immutable, addressable authority/checkpoint dependencies. Any revocation or membership change that affects a future epoch must be represented by a new signed snapshot/epoch transition, not by a mutable `latest` lookup.
 7. Return invalid for malformed, mismatched, unauthorized or cryptographically invalid data. Return indeterminate when a required DHT dependency is not yet available; missing replication is not evidence that the receipt is invalid or that the match never occurred.
 
