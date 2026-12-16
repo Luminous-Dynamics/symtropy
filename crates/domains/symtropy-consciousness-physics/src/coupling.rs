@@ -1089,6 +1089,36 @@ mod tests {
     }
 
     #[test]
+    fn regenerative_braking_records_only_accepted_energy_and_preserves_lifetime_consumption() {
+        let mut field = ConsciousnessField::<3>::new();
+        let handle = BodyHandle(0);
+        field.register(handle, 100.0, 10.0);
+        field.entities.get_mut(&handle).unwrap().energy.available = 99.0;
+
+        field.record_work(handle, -10.0);
+
+        let energy = &field.entities.get(&handle).unwrap().energy;
+        assert_eq!(energy.available, 100.0);
+        assert_eq!(energy.regenerated_this_tick, 1.0);
+        assert_eq!(field.ledger.energy_out, -1.0);
+        assert_eq!(field.ledger.lifetime_energy, 0.0);
+    }
+
+    #[test]
+    fn rejected_energy_wrapper_input_invalidates_tick_report() {
+        let mut field = ConsciousnessField::<3>::new();
+        let handle = BodyHandle(0);
+        field.register(handle, 100.0, 10.0);
+
+        let rejected = field.entities.get_mut(&handle).unwrap().energy.consume(-5.0);
+        assert_eq!(rejected, 0.0);
+
+        let report = field.tick_thermodynamics();
+        assert!(!report.inputs_valid);
+        assert!(field.entities.get(&handle).unwrap().energy.inputs_valid());
+    }
+
+    #[test]
     fn dimensional_leakage_disabled_no_effect() {
         use crate::dimensional_leakage::{DimensionalLeakage, LeakagePoint};
 
