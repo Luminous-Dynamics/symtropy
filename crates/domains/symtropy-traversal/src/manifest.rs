@@ -1,0 +1,451 @@
+// Copyright (C) 2026 Tristan Stoltz / Luminous Dynamics
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//! Content-addressed run declarations for Project Vector.
+//!
+//! A manifest binds the declared inputs and checkpoints for a run. It is not a
+//! signature, a trusted timestamp, proof of human authorship, or evidence that
+//! a verifier actually reproduced the run.
+
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use std::collections::BTreeSet;
+use std::{error::Error, fmt};
+use symtropy_game_state::StableId;
+
+/// Serialized run-manifest schema.
+pub const RUN_MANIFEST_SCHEMA_VERSION: u32 = 1;
+
+/// Competitive/practice category. Categories must never be silently merged.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RunCategory {
+    StandardHuman,
+    ToolAssisted,
+    Practice,
+    Unrestricted,
+}
+
+/// Declared lifecycle state of a run.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RunStatus {
+    InProgress,
+    Finished,
+    Abandoned,
+    Invalidated,
+}
+
+/// Identity for the exact application build claimed to have executed the run.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BuildIdentity {
+    pub build_id: String,
+    /// Source-control revision: 40-character or 64-character lowercase hex.
+    pub source_revision: String,
+    /// SHA-256 digest of the executable build artifact.
+    pub binary_sha256: String,
+}
+
+/// Identity for the verifier declared by the manifest.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct VerifierIdentity {
+    pub verifier_id: String,
+    pub verifier_version: u32,
+    /// SHA-256 digest of the verifier executable.
+    pub binary_sha256: String,
+}
+
+/// Ordered checkpoint receipt carrying the physics snapshot digest at a tick.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CheckpointReceipt {
+    pub checkpoint_id: String,
+    /// Zero-based order in which this run crossed its recorded checkpoints.
+    pub ordinal: u32,
+    pub tick: u64,
+    /// SHA-256 of the canonical bitwise WorldSnapshot for this checkpoint.
+    pub world_snapshot_sha256: String,
+}
+
+/// Content-addressed declaration of one Vector run.
+///
+/// This record links existing inputs and snapshots; it does not introduce a
+/// second replay tape or claim that replay reproduction has been performed.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RunManifest {
+    pub schema_version: u32,
+    pub run_id: String,
+    pub build: BuildIdentity,
+    pub course_id: String,
+    pub course_epoch: u64,
+    pub course_sha256: String,
+    pub ruleset_id: String,
+    pub ruleset_sha256: String,
+    /// Must match the TraversalProfile digest used by the controller.
+    pub traversal_profile_sha256: String,
+    /// SHA-256 of the canonical initial WorldSnapshot.
+    pub initial_world_snapshot_sha256: String,
+    /// Must match the verified InputTimeline digest.
+    pub input_timeline_sha256: String,
+    pub checkpoints: Vec<CheckpointReceipt>,
+    pub status: RunStatus,
+    pub finish_tick: Option<u64>,
+    pub category: RunCategory,
+    pub verifier: VerifierIdentity,
+}
+
+impl RunManifest {
+    /// Validates all identities, digest encodings, checkpoint order and status.
+    pub fn verify(&self) -> Result<(), RunManifestError> {
+        if self.schema_version != RUN_MANIFEST_SCHEMA_VERSION {
+            return Err(RunManifestError::UnsupportedSchema(self.schema_version));
+        }
+
+        verify_id("run_id", &self.run_id)?;
+        verify_id("build_id", &self.build.build_id)?;
+        verify_revision(&self.build.source_revision)?;
+        verify_digest("build.binary_sha256", &self.build.binary_sha256)?;
+        verify_id("course_id", &self.course_id)?;
+        verify_digest("course_sha256", &self.course_sha256)?;
+        verify_id("ruleset_id", &self.ruleset_id)?;
+        verify_digest("ruleset_sha256", &self.ruleset_sha256)?;
+        verify_digest(
+            "traversal_profile_sha256",
+            &self.traversal_profile_sha256,
+        )?;
+        verify_digest(
+            "initial_world_snapshot_sha256",
+            &self.initial_world_snapshot_sha256,
+        )?;
+        verify_digest("input_timeline_sha256", &self.input_timeline_sha256)?;
+        verify_id("verifier_id", &self.verifier.verifier_id)?;
+        if self.verifier.verifier_version == 0 {
+            return Err(RunManifestError::InvalidVerifierVersion);
+        }
+        verify_digest("verifier.binary_sha256", &self.verifier.binary_sha256)?;
+
+        let mut checkpoint_ids = BTreeSet::new();
+        let mut previous_tick = None;
+        for (index, checkpoint) in self.checkpoints.iter().enumerate() {
+            verify_id("checkpoint_id", &checkpoint.checkpoint_id)?;
+            verify_digest(
+                "checkpoint.world_snapshot_sha256",
+                &checkpoint.world_snapshot_sha256,
+            )?;
+            if !checkpoint_ids.insert(checkpoint.checkpoint_id.as_str()) {
+                return Err(RunManifestError::DuplicateCheckpoint(
+                    checkpoint.checkpoint_id.clone(),
+                ));
+            }
+
+            let expected_ordinal = u32::try_from(index)
+                .map_err(|_| RunManifestError::TooManyCheckpoints)?;
+            if checkpoint.ordinal != expected_ordinal {
+                return Err(RunManifestError::InvalidCheckpointOrdinal {
+                    expected: expected_ordinal,
+                    actual: checkpoint.ordinal,
+                });
+            }
+            if previous_tick.is_some_and(|previous| checkpoint.tick < previous) {
+                return Err(RunManifestError::NonMonotonicCheckpointTick {
+                    previous: previous_tick.expect("checked as some"),
+                    actual: checkpoint.tick,
+                });
+            }
+            previous_tick = Some(checkpoint.tick);
+        }
+
+        match (self.status, self.finish_tick) {
+            (RunStatus::Finished, None) => return Err(RunManifestError::FinishedWithoutTick),
+            (RunStatus::InProgress | RunStatus::Abandoned | RunStatus::Invalidated, Some(_)) => {
+                return Err(RunManifestError::UnexpectedFinishTick);
+            }
+            (_, Some(finish_tick))
+                if previous_tick.is_some_and(|checkpoint_tick| checkpoint_tick > finish_tick) =>
+            {
+                return Err(RunManifestError::CheckpointAfterFinish {
+                    checkpoint_tick: previous_tick.expect("checked as some"),
+                    finish_tick,
+                });
+            }
+            _ => {}
+        }
+
+        Ok(())
+    }
+
+    /// SHA-256 digest of the validated canonical serde representation.
+    ///
+    /// Changing field semantics or serialization requires a schema-version bump.
+    pub fn digest(&self) -> Result<String, RunManifestError> {
+        self.verify()?;
+        let bytes = serde_json::to_vec(self).map_err(RunManifestError::Serialization)?;
+        let digest = Sha256::digest(bytes);
+        Ok(digest.iter().map(|byte| format!("{byte:02x}")).collect())
+    }
+}
+
+fn verify_id(field: &'static str, value: &str) -> Result<(), RunManifestError> {
+    StableId::parse(value.to_owned())
+        .map(|_| ())
+        .map_err(|_| RunManifestError::InvalidIdentity(field))
+}
+
+fn verify_digest(field: &'static str, value: &str) -> Result<(), RunManifestError> {
+    if value.len() == 64
+        && value
+            .bytes()
+            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+    {
+        Ok(())
+    } else {
+        Err(RunManifestError::InvalidDigest(field))
+    }
+}
+
+fn verify_revision(value: &str) -> Result<(), RunManifestError> {
+    let valid_length = value.len() == 40 || value.len() == 64;
+    let valid_hex = value
+        .bytes()
+        .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte));
+    if valid_length && valid_hex {
+        Ok(())
+    } else {
+        Err(RunManifestError::InvalidSourceRevision)
+    }
+}
+
+/// Fail-closed errors for run declarations.
+#[derive(Debug)]
+pub enum RunManifestError {
+    UnsupportedSchema(u32),
+    InvalidIdentity(&'static str),
+    InvalidDigest(&'static str),
+    InvalidSourceRevision,
+    InvalidVerifierVersion,
+    DuplicateCheckpoint(String),
+    TooManyCheckpoints,
+    InvalidCheckpointOrdinal { expected: u32, actual: u32 },
+    NonMonotonicCheckpointTick { previous: u64, actual: u64 },
+    FinishedWithoutTick,
+    UnexpectedFinishTick,
+    CheckpointAfterFinish { checkpoint_tick: u64, finish_tick: u64 },
+    Serialization(serde_json::Error),
+}
+
+impl fmt::Display for RunManifestError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::UnsupportedSchema(version) => {
+                write!(formatter, "unsupported run manifest schema {version}")
+            }
+            Self::InvalidIdentity(field) => write!(formatter, "invalid run identity field {field}"),
+            Self::InvalidDigest(field) => write!(formatter, "invalid SHA-256 field {field}"),
+            Self::InvalidSourceRevision => {
+                formatter.write_str("source revision must be 40 or 64 lowercase hex characters")
+            }
+            Self::InvalidVerifierVersion => formatter.write_str("verifier version must be positive"),
+            Self::DuplicateCheckpoint(id) => {
+                write!(formatter, "duplicate checkpoint ID {id}")
+            }
+            Self::TooManyCheckpoints => formatter.write_str("too many checkpoint receipts"),
+            Self::InvalidCheckpointOrdinal { expected, actual } => write!(
+                formatter,
+                "checkpoint ordinal {actual} does not match expected ordinal {expected}"
+            ),
+            Self::NonMonotonicCheckpointTick { previous, actual } => write!(
+                formatter,
+                "checkpoint tick {actual} precedes prior checkpoint tick {previous}"
+            ),
+            Self::FinishedWithoutTick => {
+                formatter.write_str("finished run must include a finish tick")
+            }
+            Self::UnexpectedFinishTick => {
+                formatter.write_str("non-finished run cannot include a finish tick")
+            }
+            Self::CheckpointAfterFinish {
+                checkpoint_tick,
+                finish_tick,
+            } => write!(
+                formatter,
+                "checkpoint at tick {checkpoint_tick} occurs after finish tick {finish_tick}"
+            ),
+            Self::Serialization(error) => {
+                write!(formatter, "could not serialize run manifest: {error}")
+            }
+        }
+    }
+}
+
+impl Error for RunManifestError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        match self {
+            Self::Serialization(error) => Some(error),
+            _ => None,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn digest(byte: char) -> String {
+        std::iter::repeat_n(byte, 64).collect()
+    }
+
+    fn manifest() -> RunManifest {
+        RunManifest {
+            schema_version: RUN_MANIFEST_SCHEMA_VERSION,
+            run_id: "vector.run.0001".to_owned(),
+            build: BuildIdentity {
+                build_id: "symtropy.release.2026.12.16".to_owned(),
+                source_revision: "0123456789abcdef0123456789abcdef01234567".to_owned(),
+                binary_sha256: digest('a'),
+            },
+            course_id: "vector.test-course".to_owned(),
+            course_epoch: 1,
+            course_sha256: digest('b'),
+            ruleset_id: "vector.standard.v1".to_owned(),
+            ruleset_sha256: digest('c'),
+            traversal_profile_sha256: digest('d'),
+            initial_world_snapshot_sha256: digest('e'),
+            input_timeline_sha256: digest('f'),
+            checkpoints: vec![
+                CheckpointReceipt {
+                    checkpoint_id: "vector.checkpoint.start".to_owned(),
+                    ordinal: 0,
+                    tick: 0,
+                    world_snapshot_sha256: digest('1'),
+                },
+                CheckpointReceipt {
+                    checkpoint_id: "vector.checkpoint.mid".to_owned(),
+                    ordinal: 1,
+                    tick: 120,
+                    world_snapshot_sha256: digest('2'),
+                },
+            ],
+            status: RunStatus::Finished,
+            finish_tick: Some(240),
+            category: RunCategory::StandardHuman,
+            verifier: VerifierIdentity {
+                verifier_id: "vector.verifier.physics-replay".to_owned(),
+                verifier_version: 1,
+                binary_sha256: digest('3'),
+            },
+        }
+    }
+
+    #[test]
+    fn valid_manifest_has_a_stable_digest() {
+        let value = manifest();
+        assert!(value.verify().is_ok());
+        assert_eq!(value.digest().unwrap(), value.digest().unwrap());
+        assert_eq!(value.digest().unwrap().len(), 64);
+    }
+
+    #[test]
+    fn manifest_round_trip_preserves_digest() {
+        let original = manifest();
+        let encoded = serde_json::to_vec(&original).unwrap();
+        let decoded: RunManifest = serde_json::from_slice(&encoded).unwrap();
+        assert_eq!(original, decoded);
+        assert_eq!(original.digest().unwrap(), decoded.digest().unwrap());
+    }
+
+    #[test]
+    fn category_and_checkpoint_state_are_bound_by_digest() {
+        let original = manifest();
+        let original_digest = original.digest().unwrap();
+
+        let mut category_changed = original.clone();
+        category_changed.category = RunCategory::ToolAssisted;
+        assert_ne!(original_digest, category_changed.digest().unwrap());
+
+        let mut checkpoint_changed = original;
+        checkpoint_changed.checkpoints[1].world_snapshot_sha256 = digest('4');
+        assert_ne!(original_digest, checkpoint_changed.digest().unwrap());
+    }
+
+    #[test]
+    fn rejects_invalid_digest_and_source_revision() {
+        let mut invalid = manifest();
+        invalid.input_timeline_sha256 = "not-a-digest".to_owned();
+        assert!(matches!(
+            invalid.verify(),
+            Err(RunManifestError::InvalidDigest("input_timeline_sha256"))
+        ));
+
+        let mut invalid = manifest();
+        invalid.build.source_revision = "xyz".to_owned();
+        assert!(matches!(
+            invalid.verify(),
+            Err(RunManifestError::InvalidSourceRevision)
+        ));
+    }
+
+    #[test]
+    fn rejects_duplicate_or_out_of_order_checkpoints() {
+        let mut duplicate = manifest();
+        duplicate.checkpoints[1].checkpoint_id = duplicate.checkpoints[0].checkpoint_id.clone();
+        assert!(matches!(
+            duplicate.verify(),
+            Err(RunManifestError::DuplicateCheckpoint(_))
+        ));
+
+        let mut out_of_order = manifest();
+        out_of_order.checkpoints[1].ordinal = 2;
+        assert!(matches!(
+            out_of_order.verify(),
+            Err(RunManifestError::InvalidCheckpointOrdinal {
+                expected: 1,
+                actual: 2
+            })
+        ));
+
+        let mut time_reversed = manifest();
+        time_reversed.checkpoints[1].tick = 0;
+        assert!(matches!(
+            time_reversed.verify(),
+            Err(RunManifestError::NonMonotonicCheckpointTick {
+                previous: 0,
+                actual: 0
+            })
+        ));
+    }
+
+    #[test]
+    fn finished_state_requires_finish_tick_and_checkpoint_precedes_finish() {
+        let mut no_finish = manifest();
+        no_finish.finish_tick = None;
+        assert!(matches!(
+            no_finish.verify(),
+            Err(RunManifestError::FinishedWithoutTick)
+        ));
+
+        let mut early_finish = manifest();
+        early_finish.finish_tick = Some(100);
+        assert!(matches!(
+            early_finish.verify(),
+            Err(RunManifestError::CheckpointAfterFinish {
+                checkpoint_tick: 120,
+                finish_tick: 100
+            })
+        ));
+
+        let mut unfinished = manifest();
+        unfinished.status = RunStatus::InProgress;
+        assert!(matches!(
+            unfinished.verify(),
+            Err(RunManifestError::UnexpectedFinishTick)
+        ));
+    }
+
+    #[test]
+    fn verifier_identity_is_mandatory() {
+        let mut invalid = manifest();
+        invalid.verifier.verifier_version = 0;
+        assert!(matches!(
+            invalid.verify(),
+            Err(RunManifestError::InvalidVerifierVersion)
+        ));
+    }
+}
