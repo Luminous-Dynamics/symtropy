@@ -361,6 +361,13 @@ impl RenderProfile {
             }
         }
 
+        if self.target != backend.target {
+            blocking_reasons.push(format!(
+                "profile target {:?} does not match backend target {:?}",
+                self.target, backend.target
+            ));
+        }
+
         if let Some(max_dimension) = backend.max_texture_dimension {
             if self.quality.resolution_px[0] > max_dimension
                 || self.quality.resolution_px[1] > max_dimension
@@ -422,6 +429,7 @@ impl Default for RenderProfile {
 pub struct BackendCapabilities {
     pub schema: String,
     pub backend_id: String,
+    pub target: TargetPlatform,
     pub supported_features: BTreeSet<RenderFeature>,
     pub max_texture_dimension: Option<u32>,
     /// Total GPU memory budget reported by the backend/device, not the currently free bytes.
@@ -560,10 +568,14 @@ impl Error for RenderContractError {}
 mod tests {
     use super::*;
 
-    fn backend(supported_features: impl IntoIterator<Item = RenderFeature>) -> BackendCapabilities {
+    fn backend_for(
+        target: TargetPlatform,
+        supported_features: impl IntoIterator<Item = RenderFeature>,
+    ) -> BackendCapabilities {
         BackendCapabilities {
             schema: BACKEND_CAPABILITIES_SCHEMA_V1.to_owned(),
-            backend_id: "test-vulkan-adapter".to_owned(),
+            backend_id: format!("test-adapter-{target:?}"),
+            target,
             supported_features: supported_features.into_iter().collect(),
             max_texture_dimension: Some(16_384),
             gpu_memory_budget_bytes: Some(8 * 1024 * 1024 * 1024),
@@ -574,7 +586,7 @@ mod tests {
     fn portable_profile_passes_on_minimum_raster_backend() {
         let profile = RenderProfile::portable();
         let plan = profile
-            .plan(&backend([RenderFeature::RasterPbr]))
+            .plan(&backend_for(TargetPlatform::Web, [RenderFeature::RasterPbr]))
             .expect("valid profile and backend must produce a plan");
 
         assert_eq!(plan.status, RenderPlanStatus::Ready);
@@ -593,7 +605,7 @@ mod tests {
     fn missing_optional_mesh_shaders_are_explicitly_degraded() {
         let profile = RenderProfile::desktop_high_refresh();
         let plan = profile
-            .plan(&backend([RenderFeature::RasterPbr]))
+            .plan(&backend_for(TargetPlatform::Desktop, [RenderFeature::RasterPbr]))
             .expect("backend should produce a capability plan");
 
         assert_eq!(plan.status, RenderPlanStatus::Degraded);
@@ -610,7 +622,7 @@ mod tests {
     #[test]
     fn mobile_profile_is_valid_without_desktop_only_features() {
         let plan = RenderProfile::mobile_balanced()
-            .plan(&backend([RenderFeature::RasterPbr]))
+            .plan(&backend_for(TargetPlatform::Desktop, [RenderFeature::RasterPbr]))
             .expect("mobile profile should be valid");
         assert_eq!(plan.status, RenderPlanStatus::Degraded);
         assert_eq!(plan.quality_target.target_fps, 30);
@@ -621,17 +633,28 @@ mod tests {
         let mut profile = RenderProfile::desktop_balanced();
         profile.allow_degraded = false;
         let plan = profile
-            .plan(&backend([RenderFeature::RasterPbr]))
+            .plan(&backend_for(TargetPlatform::Desktop, [RenderFeature::RasterPbr]))
             .expect("valid profile should produce a blocked plan");
         assert_eq!(plan.status, RenderPlanStatus::Blocked);
         assert!(!plan.blocking_reasons.is_empty());
     }
 
     #[test]
+    fn mismatched_target_platform_blocks_profile() {
+        let profile = RenderProfile::portable();
+        let plan = profile
+            .plan(&backend_for(TargetPlatform::Desktop, [RenderFeature::RasterPbr]))
+            .expect("target mismatch should produce a blocked plan");
+
+        assert_eq!(plan.status, RenderPlanStatus::Blocked);
+        assert!(plan.blocking_reasons.iter().any(|reason| reason.contains("does not match")));
+    }
+
+    #[test]
     fn missing_scientific_semantics_block_instead_of_downgrade() {
         let profile = RenderProfile::scientific_inspection();
         let plan = profile
-            .plan(&backend([RenderFeature::RasterPbr]))
+            .plan(&backend_for(TargetPlatform::Desktop, [RenderFeature::RasterPbr]))
             .expect("valid profile should produce a blocked plan");
 
         assert_eq!(plan.status, RenderPlanStatus::Blocked);
@@ -644,10 +667,10 @@ mod tests {
         let profile = RenderProfile::cinematic();
         let backend = BackendCapabilities {
             max_texture_dimension: Some(2048),
-            ..backend([
-                RenderFeature::RasterPbr,
-                RenderFeature::OffscreenCapture,
-            ])
+            ..backend_for(
+                TargetPlatform::Offline,
+                [RenderFeature::RasterPbr, RenderFeature::OffscreenCapture],
+            )
         };
         let plan = profile.plan(&backend).expect("plan calculation should succeed");
 
@@ -662,7 +685,7 @@ mod tests {
     fn memory_reserve_is_applied_before_budget_is_exposed() {
         let profile = RenderProfile::desktop_balanced();
         let plan = profile
-            .plan(&backend([RenderFeature::RasterPbr]))
+            .plan(&backend_for(TargetPlatform::Desktop, [RenderFeature::RasterPbr]))
             .expect("plan should resolve");
 
         assert_eq!(
@@ -693,7 +716,7 @@ mod tests {
         let profile = RenderProfile::desktop_balanced();
         let backend = BackendCapabilities {
             gpu_memory_budget_bytes: None,
-            ..backend([RenderFeature::RasterPbr])
+            ..backend_for(TargetPlatform::Desktop, [RenderFeature::RasterPbr])
         };
         let plan = profile.plan(&backend).unwrap();
         assert_eq!(plan.status, RenderPlanStatus::Degraded);
@@ -708,12 +731,15 @@ mod tests {
         assert_eq!(profile, decoded);
 
         let plan = profile
-            .plan(&backend([
-                RenderFeature::RasterPbr,
-                RenderFeature::ScreenSpaceTransmission,
-                RenderFeature::GpuTimestampQueries,
-                RenderFeature::ComputeShaders,
-            ]))
+            .plan(&backend_for(
+                TargetPlatform::Desktop,
+                [
+                    RenderFeature::RasterPbr,
+                    RenderFeature::ScreenSpaceTransmission,
+                    RenderFeature::GpuTimestampQueries,
+                    RenderFeature::ComputeShaders,
+                ],
+            ))
             .unwrap();
         let encoded = serde_json::to_vec(&plan).unwrap();
         let decoded: RenderPlan = serde_json::from_slice(&encoded).unwrap();
