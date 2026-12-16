@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/schemas/symtropy.render-plan-1.json",
+  "title": "Symtropy Render Plan v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "profile_id", "profile_kind", "target", "backend_target", "backend",
+    "status", "quality_target", "feature_decisions", "usable_gpu_memory_bytes",
+    "blocking_reasons", "degraded_reasons", "execution", "performance_qualification"
+  ],
+  "properties": {
+    "schema": { "const": "symtropy.render-plan/1" },
+    "profile_id": { "type": "string", "minLength": 1 },
+    "profile_kind": { "enum": ["portable", "desktop_balanced", "desktop_high_refresh", "mobile_balanced", "cinematic", "scientific_inspection"] },
+    "target": { "enum": ["web", "mobile", "desktop", "offline"] },
+    "backend_target": { "enum": ["web", "mobile", "desktop", "offline"] },
+    "backend": { "$ref": "#/$defs/backend_identity" },
+    "status": { "enum": ["ready", "degraded", "blocked"] },
+    "quality_target": { "$ref": "#/$defs/quality" },
+    "feature_decisions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/feature_decision" }
+    },
+    "usable_gpu_memory_bytes": { "type": ["integer", "null"], "minimum": 0 },
+    "blocking_reasons": { "type": "array", "items": { "type": "string" } },
+    "degraded_reasons": { "type": "array", "items": { "type": "string" } },
+    "execution": { "const": "not_run" },
+    "performance_qualification": { "const": "not_measured" }
+  },
+  "$defs": {
+    "feature": {
+      "enum": ["raster_pbr", "screen_space_transmission", "mesh_shaders", "ray_tracing", "temporal_denoising", "calibrated_color_output", "units_and_scale_overlay", "uncertainty_visualization", "gpu_timestamp_queries", "offscreen_capture", "compute_shaders"]
+    },
+    "backend_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["backend_id", "renderer_name", "renderer_version", "graphics_api", "device_id"],
+      "properties": {
+        "backend_id": { "type": "string", "minLength": 1 },
+        "renderer_name": { "type": "string", "minLength": 1 },
+        "renderer_version": { "type": "string", "minLength": 1 },
+        "graphics_api": { "enum": ["vulkan", "metal", "direct3d12", "web_gpu", "open_gl", "software_rasterizer", "cpu", "other"] },
+        "device_id": { "type": "string", "minLength": 1 },
+        "driver_version": { "type": ["string", "null"], "minLength": 1 }
+      }
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resolution_px", "target_fps", "performance_mode", "p95_frame_budget_ms", "p99_frame_budget_ms", "reserve_gpu_memory_fraction"],
+      "properties": {
+        "resolution_px": {
+          "type": "array", "minItems": 2, "maxItems": 2,
+          "items": { "type": "integer", "minimum": 1 }
+        },
+        "target_fps": { "type": "integer", "minimum": 1 },
+        "performance_mode": { "enum": ["realtime", "offline"] },
+        "p95_frame_budget_ms": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+        "p99_frame_budget_ms": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+        "reserve_gpu_memory_fraction": { "type": "number", "minimum": 0, "exclusiveMaximum": 1 }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "performance_mode": { "const": "realtime" } }, "required": ["performance_mode"] },
+          "then": { "properties": { "p95_frame_budget_ms": { "type": "number", "exclusiveMinimum": 0 }, "p99_frame_budget_ms": { "type": "number", "exclusiveMinimum": 0 } } }
+        },
+        {
+          "if": { "properties": { "performance_mode": { "const": "offline" } }, "required": ["performance_mode"] },
+          "then": { "properties": { "p95_frame_budget_ms": { "const": null }, "p99_frame_budget_ms": { "const": null } } }
+        }
+      ]
+    },
+    "feature_decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["feature", "importance", "state", "explanation"],
+      "properties": {
+        "feature": { "$ref": "#/$defs/feature" },
+        "importance": { "enum": ["required", "optional"] },
+        "state": { "enum": ["enabled", "unavailable"] },
+        "explanation": { "type": "string" }
+      }
+    }
+  }
+}
