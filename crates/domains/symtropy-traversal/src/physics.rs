@@ -50,6 +50,9 @@ pub fn observe_physics(
         let normal = [support_normal[0], support_normal[1], support_normal[2]];
         let score = normal[1];
         if best.as_ref().is_none_or(|(best_score, _, _)| score > *best_score) {
+            if !support.linear_velocity.iter().all(|component| component.is_finite()) {
+                return Err(TraversalPhysicsError::InvalidSupportVelocity);
+            }
             let velocity = [
                 support.linear_velocity[0],
                 support.linear_velocity[1],
@@ -57,6 +60,10 @@ pub fn observe_physics(
             ];
             best = Some((score, normal, velocity));
         }
+    }
+
+    if !player_body.linear_velocity.iter().all(|component| component.is_finite()) {
+        return Err(TraversalPhysicsError::InvalidPlayerVelocity);
     }
 
     Ok(TraversalObservation {
@@ -104,13 +111,31 @@ pub fn apply_physics_command(
         return Err(TraversalPhysicsError::InvalidPlayerMass);
     }
 
-    let acceleration =
-        SVector::<f64, 3>::from(command.horizontal_acceleration_mps2);
-    body.apply_force(acceleration * body.mass);
+    if !body.linear_velocity.iter().all(|component| component.is_finite()) {
+        return Err(TraversalPhysicsError::InvalidPlayerVelocity);
+    }
+    let acceleration = SVector::<f64, 3>::from(command.horizontal_acceleration_mps2);
+    let force = acceleration * body.mass;
+    if !force.iter().all(|component| component.is_finite()) {
+        return Err(TraversalPhysicsError::InvalidCommand);
+    }
 
-    if let Some(target_vertical_velocity) = command.jump_vertical_velocity_mps {
-        let delta_velocity = target_vertical_velocity - body.linear_velocity[1];
-        let impulse = SVector::<f64, 3>::new(0.0, body.mass * delta_velocity, 0.0);
+    let jump_impulse = command.jump_vertical_velocity_mps.map(|target_velocity| {
+        SVector::<f64, 3>::new(
+            0.0,
+            body.mass * (target_velocity - body.linear_velocity[1]),
+            0.0,
+        )
+    });
+    if jump_impulse
+        .as_ref()
+        .is_some_and(|impulse| !impulse.iter().all(|component| component.is_finite()))
+    {
+        return Err(TraversalPhysicsError::InvalidCommand);
+    }
+
+    body.apply_force(force);
+    if let Some(impulse) = jump_impulse {
         body.wake();
         symtropy_physics::integrator::apply_impulse(body, &impulse);
     }
@@ -163,9 +188,10 @@ fn verify_world_and_player(
         .transform
         .rotation
         .rotate_vector(&SVector::<f64, 3>::new(0.0, 1.0, 0.0));
-    if (body_up[0]).abs() > 1e-8
+    if !body_up.iter().all(|component| component.is_finite())
+        || body_up[0].abs() > 1e-8
         || (body_up[1] - 1.0).abs() > 1e-8
-        || (body_up[2]).abs() > 1e-8
+        || body_up[2].abs() > 1e-8
     {
         return Err(TraversalPhysicsError::PlayerColliderMismatch);
     }
@@ -191,6 +217,8 @@ pub enum TraversalPhysicsError {
     UnsupportedColliderShape,
     PlayerColliderMismatch,
     InvalidContactNormal,
+    InvalidPlayerVelocity,
+    InvalidSupportVelocity,
     InvalidCommand,
 }
 
@@ -216,6 +244,12 @@ impl std::fmt::Display for TraversalPhysicsError {
             }
             Self::InvalidContactNormal => {
                 formatter.write_str("physics contact has an invalid support normal")
+            }
+            Self::InvalidPlayerVelocity => {
+                formatter.write_str("physics player velocity must be finite")
+            }
+            Self::InvalidSupportVelocity => {
+                formatter.write_str("physics support velocity must be finite")
             }
             Self::InvalidCommand => {
                 formatter.write_str("traversal command contains invalid acceleration or jump velocity")
