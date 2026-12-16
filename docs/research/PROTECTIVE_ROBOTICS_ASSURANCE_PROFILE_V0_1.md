@@ -74,8 +74,9 @@ A mission capability (lease) should bind at least:
 - speed, force, energy, duty-cycle, time and other dimensioned resource ceilings, where appropriate;
 - policy, catalog, calibration and dependency-profile digests;
 - revocation epoch and issuer authority snapshot;
-- issue/receipt time, maximum clock uncertainty, and expiry;
-- maximum offline continuation budget and required reconciliation conditions;
+- signed issue/receipt time, maximum clock uncertainty, portable expiry and offline-duration budget;
+- a verifier-issued local monotonic validity deadline and offline deadline, derived for the current robot boot from the signed time bounds and clock-uncertainty estimate (these local monotonic coordinates are cached outputs, not issuer-signed portable fields);
+- required reconciliation conditions;
 - evidence/receipt references and the verifier profile used.
 
 The exact physical bounds belong to a validated, platform-specific profile. This document does not invent universal speed, force, braking, or stopping-distance values.
@@ -115,7 +116,7 @@ When a coordinator or network is unavailable:
 
 - no new mission scope is granted;
 - no region, capability, speed, force, energy or duration bound is widened;
-- local continuation may occur only inside an explicitly admitted offline budget;
+- local continuation may occur only inside an explicitly admitted offline duration, normalized to a local monotonic deadline;
 - expiration is measured conservatively using a monotonic clock anchored to a verified receipt-time/clock-uncertainty interval;
 - reboot changes the boot epoch and invalidates non-portable cached capabilities unless an explicit recovery protocol re-establishes them;
 - stale revocation state beyond the offline policy yields `UNKNOWN/RECONCILE` or an appropriate deny/degrade decision;
@@ -324,4 +325,4 @@ A result receipt must bind:
 
 A unit-test pass is not a multi-agent pass. A simulated pass is not a hardware pass. A hardware pass is not certification. A signature proves a key signed an object under the verification assumptions; it does not prove the physical observation or the safety of the outcome.
 
-**Current status (2026-12-16):** a first Rust local-admission module and dependency-free standalone Cargo test harness are now staged on the ROB-001 draft branch. The first targeted workflow stopped at rustfmt; formatting corrections have been committed, but no exact-head Clippy/test pass has yet been verified. The module is non-actuating, delegates cryptographic verification to a trusted adapter at lease installation, and keeps replay state in-process only. No integration into the Bevy/planner actuation path, hardware-in-the-loop test, safety certification or SOTA advantage is claimed.
+**Current status (2026-12-16):** a first Rust local-admission module and dependency-free standalone Cargo test harness are staged on the ROB-001 draft branch. The latest targeted workflow passed formatting but failed strict Clippy at a Rust borrow-checker error in the first version; that ownership issue has been corrected, and the module has since been refactored so portable signed wall-clock expiry is normalized by the trusted verifier into local monotonic deadlines for the current boot. No exact-head Clippy/test pass has yet been verified. The module is non-actuating, delegates cryptographic verification to a trusted adapter at lease installation, and keeps replay state in-process only. No integration into the Bevy/planner actuation path, hardware-in-the-loop test, safety certification or SOTA advantage is claimed.
