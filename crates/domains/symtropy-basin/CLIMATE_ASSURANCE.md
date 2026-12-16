@@ -30,7 +30,7 @@ The propagated variance is evaluated as \(a^T \Sigma a\), where the covariance m
 
 ## Important accounting contract
 
-All stock changes must use the same spatial boundary, carbon pools, depth convention, time window, and measurement basis. All three emission terms must be incremental to the same counterfactual and must not double-count one another.
+All stock changes must use the same spatial boundary, carbon pools, depth convention, time window, and measurement basis. All four emission terms must be incremental to the same counterfactual and must not double-count one another.
 
 The project-versus-counterfactual subtraction is explicit. The module does not infer additionality or decide whether the counterfactual is credible.
 
