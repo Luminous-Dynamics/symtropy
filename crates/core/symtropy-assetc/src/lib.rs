@@ -213,7 +213,9 @@ impl AssetManifest {
             return Err(AssetManifestError::new("source digest is malformed"));
         }
         if !self.rights.evidence_digest_blake3.is_valid() {
-            return Err(AssetManifestError::new("rights evidence digest is malformed"));
+            return Err(AssetManifestError::new(
+                "rights evidence digest is malformed",
+            ));
         }
         if self.rights.license_id.trim().is_empty() {
             return Err(AssetManifestError::new("license_id must not be empty"));
@@ -323,12 +325,7 @@ impl AssetManifest {
                 ));
             }
         }
-        if self
-            .recipe
-            .inputs
-            .values()
-            .any(|digest| !digest.is_valid())
-        {
+        if self.recipe.inputs.values().any(|digest| !digest.is_valid()) {
             return Err(AssetManifestError::new(
                 "recipe contains a malformed input digest",
             ));
@@ -458,10 +455,7 @@ fn valid_asset_id(value: &str) -> bool {
 fn valid_id_segment(value: &str) -> bool {
     !value.is_empty()
         && value.bytes().all(|byte| {
-            byte.is_ascii_lowercase()
-                || byte.is_ascii_digit()
-                || byte == b'-'
-                || byte == b'_'
+            byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-' || byte == b'_'
         })
 }
 
@@ -601,9 +595,11 @@ impl AssetBuildGraph {
                     node.node_id
                 )));
             }
-            if node.source_inputs.iter().any(|(name, digest)| {
-                name.trim().is_empty() || !digest.is_valid()
-            }) {
+            if node
+                .source_inputs
+                .iter()
+                .any(|(name, digest)| name.trim().is_empty() || !digest.is_valid())
+            {
                 return Err(AssetBuildGraphError::new(format!(
                     "build node {} has an invalid source input",
                     node.node_id
@@ -621,9 +617,10 @@ impl AssetBuildGraph {
                 )));
             }
             if !node.execution_environment.contains_key("target")
-                || node.execution_environment.iter().any(|(name, value)| {
-                    name.trim().is_empty() || value.trim().is_empty()
-                })
+                || node
+                    .execution_environment
+                    .iter()
+                    .any(|(name, value)| name.trim().is_empty() || value.trim().is_empty())
             {
                 return Err(AssetBuildGraphError::new(format!(
                     "build node {} requires an explicit execution environment including target",
@@ -689,10 +686,8 @@ impl AssetBuildGraph {
                     ))
                 })?;
                 dependency_fingerprints.insert(dependency.clone(), fingerprint);
-                dependencies_cacheable &= cacheable_by_node
-                    .get(dependency)
-                    .copied()
-                    .unwrap_or(false);
+                dependencies_cacheable &=
+                    cacheable_by_node.get(dependency).copied().unwrap_or(false);
             }
 
             let payload = BuildNodeFingerprintPayload {
@@ -708,9 +703,7 @@ impl AssetBuildGraph {
                 reproducibility: node.reproducibility,
             };
             let bytes = serde_json::to_vec(&payload).map_err(|error| {
-                AssetBuildGraphError::new(format!(
-                    "build node serialization failed: {error}"
-                ))
+                AssetBuildGraphError::new(format!("build node serialization failed: {error}"))
             })?;
             let mut hasher = blake3::Hasher::new_derive_key(BUILD_NODE_HASH_CONTEXT);
             hasher.update(&bytes);
@@ -795,7 +788,10 @@ mod tests {
             transform: "normalize-mesh".to_owned(),
             profile: "desktop-simulation".to_owned(),
             source_inputs,
-            dependencies: dependencies.iter().map(|value| (*value).to_owned()).collect(),
+            dependencies: dependencies
+                .iter()
+                .map(|value| (*value).to_owned())
+                .collect(),
             parameters: BTreeMap::new(),
             tools,
             execution_environment: BTreeMap::from([
@@ -885,14 +881,18 @@ mod tests {
         assert!(duplicate.plan().is_err());
 
         let mut missing_target = test_build_graph();
-        missing_target.nodes[1].execution_environment.remove("target");
+        missing_target.nodes[1]
+            .execution_environment
+            .remove("target");
         assert!(missing_target.plan().is_err());
     }
 
     #[test]
     fn build_graph_rejects_missing_dependencies_and_cycles() {
         let mut missing = test_build_graph();
-        missing.nodes[0].dependencies.push("missing.node".to_owned());
+        missing.nodes[0]
+            .dependencies
+            .push("missing.node".to_owned());
         assert!(missing.plan().is_err());
 
         let mut cycle = test_build_graph();
@@ -1004,10 +1004,10 @@ mod tests {
     #[test]
     fn recipe_source_digest_mismatch_blocks() {
         let mut manifest = test_manifest();
-        manifest.recipe.inputs.insert(
-            "source".to_owned(),
-            source_digest(b"different source"),
-        );
+        manifest
+            .recipe
+            .inputs
+            .insert("source".to_owned(), source_digest(b"different source"));
         assert!(manifest.validate().is_err());
     }
 
