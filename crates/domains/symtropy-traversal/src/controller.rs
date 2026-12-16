@@ -504,7 +504,7 @@ mod tests {
     }
 
     #[test]
-    fn moving_platform_velocity_is_inherited_on_jump() {
+    fn vertical_support_velocity_is_included_in_jump_takeoff() {
         let mut controller = TraversalController::new(profile()).unwrap();
         let mut observation = ground();
         observation.support_velocity_mps = [2.0, 1.5, 0.0];
