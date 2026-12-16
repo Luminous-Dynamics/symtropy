@@ -26,3 +26,9 @@ Passing these checks establishes record validity, not physical correctness. Rust
 ## 2026 evidence additions
 
 The registry includes the October 2026 IMD review (10.1016/j.revmat.2026.100325), June 2026 PIT/IMD review (10.1016/j.jma.2026.101996), Cu-activation study (10.1016/j.jma.2026.102157), sheath/barrier review (10.1088/1402-4896/ae4e5f) and rhombohedral stacking reproducibility study (10.1038/s43246-026-01456-8). Secondary reviews are context only. The Cu-activation record is deliberately not rankable until the reported best Jc's field and temperature are recovered.
+
+
+## Active research plans
+
+- `IMD_19FILAMENT_REPRODUCTION_PLAN_V0_1.md`: source-locked reproduction of transport, thermal-history, strain and coil-transfer endpoints.
+- `GRAPHENE_CU_REACTION_FRONT_DESIGN_V0_1.md`: staged Cu-activation and graphene chemical-fate experiments with batch holdouts and falsifiable mechanisms.

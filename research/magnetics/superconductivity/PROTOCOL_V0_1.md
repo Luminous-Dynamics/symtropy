@@ -95,3 +95,12 @@ Treat the following as separate causal links rather than one "graphene doping" t
 - **Rhombohedral graphene device yield:** the Dec 14 2026 stacking study (DOI 10.1038/s43246-026-01456-8) reports ABC coverage varying with exfoliation/transfer and evolving over months. Treat mapped ABC coverage, domain distribution, active-area uniformity and device age as device-level covariates, not as a claimed superconductivity improvement.
 
 A proposed mechanism is qualified only by discriminating controls or interventions and held-out validation. A complete characterization record is necessary but does not by itself prove causation.
+
+
+## 12. Source-locked reference reproduction plan
+
+See [19-Filament IMD MgB2 Reference Reproduction Plan v0.1](IMD_19FILAMENT_REPRODUCTION_PLAN_V0_1.md). The source-reported 1 µV cm−1 criterion, 70 mm current samples, 640 °C / 30 min critical-current optimum, 655 °C / 30 min (T_{c,on}) condition, strain/stress limits and 85% / 62% coil-transfer figures are separate endpoints. Missing field orientation and voltage-tap details stay unknown until sourced.
+
+## 13. Graphene/Cu reaction-front design
+
+See [Graphene/Cu Reaction-Front Study Design v0.1](GRAPHENE_CU_REACTION_FRONT_DESIGN_V0_1.md). Cu activation and graphene chemical fate are deliberately separated into staged experiments; a combined mechanism claim requires independent controls, post-reaction characterization and held-out batch prediction.
