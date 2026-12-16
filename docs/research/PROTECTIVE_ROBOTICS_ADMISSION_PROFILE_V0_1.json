@@ -19,7 +19,8 @@
     "command_values_must_be_within_platform_profile": true,
     "mission_authority_does_not_replace_hardware_safety": true,
     "high_rate_gate_must_not_require_network_round_trip": true,
-    "offline_operation_must_not_expand_capability": true
+    "offline_operation_must_not_expand_capability": true,
+    "revocation_tombstones_never_evicted": true
   },
   "capability_bindings": [
     "mission_id",
@@ -78,7 +79,10 @@
     "resource_budget_remaining",
     "trusted_verifier_normalizes_signed_expiry_to_boot_local_monotonic_deadline",
     "local_offline_deadline_is_no_later_than_lease_expiry",
-    "monotonic_deadlines_are_not_serialized_as_portable_signed_lease_fields"
+    "monotonic_deadlines_are_not_serialized_as_portable_signed_lease_fields",
+    "revocation_tombstone_is_recorded_even_when_lease_not_yet_installed",
+    "gate_restart_advances_trusted_runtime_boot_epoch",
+    "revocation_tombstone_cache_saturation_fails_closed_without_eviction"
   ],
   "non_goals": [
     "not a safety-rated controller",
@@ -116,7 +120,7 @@
     "status": "source_staged; prior_exact_head_clippy_failed_borrow_check; borrow_and_time_model_refactored; newer_exact_head_validation_pending",
     "behavior": "non_actuating_local_authority_and_context_admission_only",
     "lease_verification": "delegated_to_trusted_MissionLeaseVerifier_at_install_time_not_each_control_tick",
-    "replay_state": "in_memory_single_process_only",
+    "replay_state": "process_local_only; trusted runtime must advance boot/runtime epoch and reissue lease after gate restart",
     "does_not_implement": [
       "cryptographic_signature_or_PKI_verification",
       "durable_or_distributed_replay_protection",
@@ -145,7 +149,8 @@
       "local_lease_window_cannot_exceed_signed_lease_lifetime": true,
       "local_offline_window_cannot_exceed_signed_offline_duration": true
     },
-    "test_functions_authored": 23
+    "test_functions_authored": 23,
+    "revocation_state": "bounded_process_local_tombstones; capacity exhaustion blocks admission and installation"
   },
   "trusted_computing_base": [
     "MissionLeaseVerifier implementation and its canonical full-lease verification",
