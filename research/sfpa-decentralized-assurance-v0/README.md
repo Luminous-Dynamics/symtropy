@@ -35,7 +35,14 @@ The current repository already contains relevant pieces:
 - `symtropy-lightyear` and `symtropy-multiplayer-demo` provide an integration surface to investigate; current source inspection shows the Iroh transport is a stub and the demo input path does not enforce per-player ownership. See [ARCHITECTURE.md](ARCHITECTURE.md#14-current-repository-integration-constraints).
 - `research/civdyn-observation-integrity` already implements provenance-aware evidence admission, dependency checks, and abstaining dispositions that can inform anti-cheat evidence handling.
 
-These are foundations, not proof of an adversarially secure decentralized anti-cheat. See [ARCHITECTURE.md](ARCHITECTURE.md) for the code-level gap assessment, [COMMITTEE_SELECTION.md](COMMITTEE_SELECTION.md) for an initial capture-risk calculation, and [HOLOCHAIN_FIT.md](HOLOCHAIN_FIT.md) for the Holochain integration decision, and [INFORMATION_FLOW_ASSURANCE.md](INFORMATION_FLOW_ASSURANCE.md) for the new visibility-bounded disclosure design and its explicit confidentiality limits, and [DECENTRALIZATION_ASSURANCE.md](DECENTRALIZATION_ASSURANCE.md) for control-domain independence and common-mode failure analysis, plus [CONSENSUS_SELECTION.md](CONSENSUS_SELECTION.md) for the game-specific evaluation of established BFT protocol families.
+These are foundations, not proof of an adversarially secure decentralized anti-cheat. The research documents describe the proposed architecture, current integration gaps, committee selection, Holochain boundary, information-flow controls, control-domain independence, and consensus-family evaluation.
+
+- [ARCHITECTURE.md](ARCHITECTURE.md) — architecture and repository integration constraints.
+- [COMMITTEE_SELECTION.md](COMMITTEE_SELECTION.md) — committee capture-risk calculations.
+- [HOLOCHAIN_FIT.md](HOLOCHAIN_FIT.md) — Holochain scope and maturity.
+- [INFORMATION_FLOW_ASSURANCE.md](INFORMATION_FLOW_ASSURANCE.md) — visibility-bounded disclosure and confidentiality limits.
+- [DECENTRALIZATION_ASSURANCE.md](DECENTRALIZATION_ASSURANCE.md) — operator/control-domain independence.
+- [CONSENSUS_SELECTION.md](CONSENSUS_SELECTION.md) — established BFT family evaluation.
 
 ## Proposed logical architecture
 
@@ -106,6 +113,19 @@ Do not put every movement input on a global ledger. Do not allow control-plane g
 7. **FAS-007 — Platform integrity profiles.** Evaluate optional TPM/Measured Boot/TEE/Protected VM claims as one evidence source, not a prerequisite for all players.
 8. **FAS-008 — Independent verification SDK.** Produce small, portable verifier APIs and a public reproducibility suite.
 
+## Executable research artifact
+
+The standalone, dependency-free [FAS-003 committee model](committee-model/) now contains:
+- a four-validator / one-Byzantine-fault committee with a three-vote quorum;
+- explicit admission of player intents so a proposer cannot substitute a different command for an already admitted player/sequence;
+- honest-validator vote locking and a Byzantine-equivocation test fixture;
+- independent transition checks, stale epoch/intent rejection, duplicate-signer rejection, and minority-partition tests;
+- exhaustive enumeration of every pair of two-honest-validator subsets for the three-honest-node committee.
+
+**Verification status:** source and tests are authored and committed. They have not been compiled or executed in this environment because `cargo`, `rustc`, and `rustfmt` are unavailable. Do not count these tests as passing. The crate is outside the production workspace and has no third-party dependencies.
+
+The model deliberately does not claim cryptographic signatures, real player authentication, liveness, committee reconfiguration, cross-shard atomicity, or production BFT. See the crate README for the exact boundary and local commands.
+
 ## Non-goals
 
 - Claiming that any system makes a player device impossible to compromise.
@@ -132,4 +152,4 @@ No gate is a measured result yet. The proposed benchmarks in [BENCHMARKS.md](BEN
 
 ## Status discipline
 
-**This branch contains research specifications only.** No distributed consensus, quorum-certificate implementation, anti-cheat detector, production network transport, client attestation, or benchmark result is being claimed as implemented by this work.
+**This branch contains research specifications and a bounded, unverified Rust model.** No production consensus, cryptographic quorum-certificate implementation, anti-cheat detector, production network transport, client attestation, or benchmark result is being claimed as implemented by this work.
