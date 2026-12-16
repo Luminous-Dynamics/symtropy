@@ -12,7 +12,7 @@ use crate::resources::PhysicsWorldRes;
 use bevy::prelude::*;
 use std::collections::HashMap;
 use symtropy_render_bridge::{
-    LinkTelemetryGpu, NodeTelemetryGpu, PhysicsBody, TelemetryBufferResource,
+    LinkTelemetryGpu, NodeTelemetryGpu, PhysicsBody, TelemetryBufferResource, TunnelState,
 };
 
 /// Hydrate Bevy's telemetry SSBO mirror with live physics, active inference, and system state metrics.
@@ -78,7 +78,7 @@ pub fn hydrate_gpu_telemetry_system(
             variational_free_energy: prediction_error,
             bandwidth_bps: 10.0e6, // Stable high bandwidth
             latency_ms: 5.0,
-            tunnel_state: 1, // Sovereign ML-KEM Secure
+            tunnel_state: TunnelState::SovereignSecure as u32,
             dht_holding_completeness: 1.0,
             gossip_frequency_hz: 12.0,
             validation_failure_count: 0,
@@ -119,7 +119,7 @@ pub fn hydrate_gpu_telemetry_system(
             variational_free_energy: prediction_error,
             bandwidth_bps: 5.0e6,
             latency_ms: 12.0,
-            tunnel_state: 1, // Sovereign ML-KEM Secure
+            tunnel_state: TunnelState::SovereignSecure as u32,
             dht_holding_completeness: 0.95,
             gossip_frequency_hz: 10.0,
             validation_failure_count: 0,
@@ -151,7 +151,7 @@ pub fn hydrate_gpu_telemetry_system(
             variational_free_energy: 0.85, // High cognitive noise / surprise
             bandwidth_bps: 100.0,          // Scraping telemetry
             latency_ms: 180.0,             // Unstable link
-            tunnel_state: 3,               // Unvetted / Untrusted
+            tunnel_state: TunnelState::UnvettedOrUntrusted as u32,
             dht_holding_completeness: 0.0,
             gossip_frequency_hz: 1.5,
             validation_failure_count: 4, // High validation failures
@@ -181,7 +181,11 @@ pub fn hydrate_gpu_telemetry_system(
             variational_free_energy: if is_sabotaged { 0.9 } else { 0.05 },
             bandwidth_bps: 2.0e6,
             latency_ms: 15.0,
-            tunnel_state: if is_sabotaged { 2 } else { 1 }, // Fallback secure if compromised
+            tunnel_state: if is_sabotaged {
+                TunnelState::FallbackSecure as u32
+            } else {
+                TunnelState::SovereignSecure as u32
+            },
             dht_holding_completeness: 0.9,
             gossip_frequency_hz: 5.0,
             validation_failure_count: if is_sabotaged { 2 } else { 0 },
@@ -208,7 +212,11 @@ pub fn hydrate_gpu_telemetry_system(
             variational_free_energy: if is_damaged { 0.8 } else { 0.1 },
             bandwidth_bps: 4.0e6,
             latency_ms: 10.0,
-            tunnel_state: if is_damaged { 2 } else { 1 },
+            tunnel_state: if is_damaged {
+                TunnelState::FallbackSecure as u32
+            } else {
+                TunnelState::SovereignSecure as u32
+            },
             dht_holding_completeness: 0.95,
             gossip_frequency_hz: 6.0,
             validation_failure_count: if is_damaged { 1 } else { 0 },

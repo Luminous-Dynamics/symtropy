@@ -1,96 +1,110 @@
 # Telemetry Material ABI and Qualification Contract v0.1
 
-**Status:** ABI specification and host-layout tests; shader asset and render-path implementation remain blocked. This document does not claim that telemetry deformation is currently renderable.
+**Status:** host-side ABI tests and WESL source parser coverage are implemented. Actual Bevy pipeline compilation, material instantiation, GPU execution, screenshots, and semantic visual qualification are still pending. The original vertex-deformation shader was absent from repository history and has not been reconstructed.
 
-## 1. Current bindings
+## 1. Material bindings
 
-The authoritative Rust declarations are:
+The Rust declarations are authoritative:
 
-- \`crates/bridges/symtropy-render-bridge/src/material.rs\`
-- \`crates/bridges/symtropy-render-bridge/src/telemetry_ssbo.rs\`
+- crates/bridges/symtropy-render-bridge/src/material.rs
+- crates/bridges/symtropy-render-bridge/src/telemetry_ssbo.rs
 
-The current \`TelemetryExtension\` declares:
+The TelemetryExtension declares:
 
 | Binding | Resource | Access |
 |---:|---|---|
-| 100 | \`TelemetrySettings\` | Uniform |
-| 101 | \`NodeTelemetryGpu[]\` | Read-only storage buffer |
+| 100 | TelemetrySettings | Uniform |
+| 101 | NodeTelemetryGpu array | Read-only storage buffer |
 
-The expected settings layout is 16 bytes:
+The current registered shader, assets/shaders/telemetry_tint.wesl, is fragment-only. The material uses Bevy's default vertex path, so the shader does not currently displace mesh vertices.
+
+## 2. Host-to-shader layouts
+
+TelemetrySettings is 16 bytes and 16-byte aligned:
 
 | Offset | Field | Type |
 |---:|---|---|
-| 0 | \`node_index\` | u32 |
-| 4 | \`time\` | f32 |
-| 8 | \`deformation_scale\` | f32 |
-| 12 | \`noise_frequency\` | f32 |
+| 0 | node_index | u32 |
+| 4 | time | f32 |
+| 8 | deformation_scale | f32, currently used as bounded tint strength |
+| 12 | noise_frequency | f32, reserved by the current tint shader |
 
-The expected node layout is 64 bytes, with 16-byte structure alignment:
+NodeTelemetryGpu is 64 bytes and 16-byte aligned:
 
-| Offset | Field | Type / semantic |
+| Offset | Field | Type / semantics |
 |---:|---|---|
-| 0 | \`position\` | vec3<f32> |
-| 12 | \`variational_free_energy\` | f32 |
-| 16 | \`bandwidth_bps\` | f32, bits/s |
-| 20 | \`latency_ms\` | f32, ms |
-| 24 | \`tunnel_state\` | u32 categorical state |
-| 28 | \`dht_holding_completeness\` | f32, nominally [0,1] |
-| 32 | \`gossip_frequency_hz\` | f32, Hz |
-| 36 | \`validation_failure_count\` | u32 |
-| 40 | \`wasm_memory_fraction\` | f32, nominally [0,1] |
-| 44 | \`last_hot_reload_time\` | f32, relative seconds |
-| 48 | \`holographic_coherence\` | f32, domain metric |
-| 52 | \`thermal_gradient\` | f32, semantic definition unresolved |
-| 56 | \`circuit_load\` | f32, nominally [0,1] |
-| 60 | \`_padding\` | f32 padding |
+| 0 | position | vec3<f32> |
+| 12 | variational_free_energy | f32 |
+| 16 | bandwidth_bps | f32, bits/s |
+| 20 | latency_ms | f32, ms |
+| 24 | tunnel_state | u32 categorical code |
+| 28 | dht_holding_completeness | f32 |
+| 32 | gossip_frequency_hz | f32, Hz |
+| 36 | validation_failure_count | u32 |
+| 40 | wasm_memory_fraction | f32 |
+| 44 | last_hot_reload_time | f32, relative seconds |
+| 48 | holographic_coherence | f32 domain metric |
+| 52 | thermal_gradient | f32; producer currently supplies absolute-like Kelvin values, so the field comment's "Kelvin delta" definition remains unresolved |
+| 56 | circuit_load | f32 |
+| 60 | padding | f32 |
 
-The separately declared \`LinkTelemetryGpu\` layout is 32 bytes, 16-byte aligned: source index at 0, target index at 4, thickness at 8, particle velocity at 12, and RGBA color at 16.
+LinkTelemetryGpu is 32 bytes and 16-byte aligned: source index at 0, target index at 4, thickness at 8, velocity at 12, and RGBA color at 16. The CPU-side link vector is populated by the launcher telemetry producer, but binding 101 currently carries only the node array. Link geometry is not implemented by this material path.
 
-The link layout exists on the CPU side, but the current \`TelemetryExtension\` binds only the node array. Link geometry and the link buffer are not yet connected by this material path.
+The host ABI tests assert struct sizes, alignments, and field offsets. They do not prove that a GPU pipeline uses the same layout; that still requires WESL resolution and an actual Bevy pipeline compile.
 
-## 2. Source and asset status
+## 3. Stable tunnel-state semantics
 
-The material currently references \`shaders/telemetry_deform.wgsl\` from both its vertex and fragment shader hooks. That file is absent from the current repository asset tree, and GitHub's path history contains no commits for that path. We therefore cannot recover a previous canonical implementation.
+The host defines TunnelState as a repr(u32) enum. The shader and producers share this numeric contract:
 
-The root launcher telemetry system and the render bridge storage-buffer code now use the Bevy 0.20 \`ShaderBuffer::new(Vec<T>, ...)\`, \`clear()\`, and \`extend_from_slice()\` APIs. This only establishes that host-side data can be packaged; it does not establish a working shader or draw path.
+| Value | Rust variant | Meaning | Tint class |
+|---:|---|---|---|
+| 0 | Disconnected | No active authenticated tunnel | Neutral gray |
+| 1 | SovereignSecure | Sovereign hybrid post-quantum tunnel established | Blue |
+| 2 | FallbackSecure | Fallback-secure tunnel | Amber |
+| 3 | UnvettedOrUntrusted | Unvetted, untrusted, or malicious peer | Red |
 
-## 3. Semantic concerns to settle before authoring a shader
+The current producers emit state 1 for the player and crew, state 3 for rogue Null Drones, and state 2 for sabotaged infrastructure. The tint for state 3 is independent of DHT completeness: zero or missing DHT data must not visually suppress the untrusted warning.
 
-- \`tunnel_state\` is categorical. It must use discrete branches, never interpolate between state numbers.
-- \`bandwidth_bps\` spans orders of magnitude in the current producers; direct linear color or geometry scaling would saturate. Any transform must declare a reference range and logarithmic or piecewise mapping.
-- \`variational_free_energy\` is not globally normalized by the current producers. A shader must handle out-of-range and non-finite values explicitly.
-- \`holographic_coherence\` is a domain metric, not an independently calibrated physical quantity.
-- The \`thermal_gradient\` field comment says Kelvin delta, while current producer code assigns values around 288–310 K. The semantic meaning must be reconciled before labeling the visualization as a gradient.
-- Empty node arrays and an out-of-range \`node_index\` must take a deterministic fallback path, without out-of-bounds storage reads or NaN/Inf propagation.
-- Missing/unknown telemetry must remain visibly unknown. It must not be encoded as zero confidence, zero temperature, zero latency, or a secure state.
+These categories describe the application's current telemetry enum. They are not a cryptographic verification of the tunnel itself; the display faithfully visualizes the host-supplied categorical value.
 
-## 4. Telemetry tint behavior and future deformation contract
+## 4. Current telemetry tint shader
 
-The new tint shader applies a discrete material tint by `tunnel_state`: 0 disconnected/unknown, 1 secure, 2 fallback-secure, and 3 unvetted/untrusted. The categorical trust-state tint is independent of DHT completeness so missing/incomplete DHT data cannot visually suppress an untrusted state. It bounds-checks `node_index` against `arrayLength(&nodes)`; an empty/out-of-range buffer leaves the StandardMaterial color unchanged. The public `deformation_scale` setting is temporarily treated as tint strength (default 0.65, clamped to [0,1]); its name is historical and misleading, and it does not deform vertices. Non-finite or implausibly large scalar inputs are neutralized before use. The shader leaves alpha/silhouette unchanged and runs Bevy PBR processing through the forward/deferred fragment branches.
+The old material referenced shaders/telemetry_deform.wgsl from both vertex and fragment hooks. The file is absent from the repository asset tree and has no path history, so no historical implementation can be recovered.
 
-The former geometry-deformation goal remains a distinct future implementation. It must not be enabled until matching main, prepass, shadow and deferred geometry paths have been qualified.
+A new shaders/telemetry_tint.wesl implementation has been authored. Its bounded scope is:
 
-A new shader may be authored as a new implementation, not as a reconstruction of a nonexistent historical file. It must:
+1. Read one NodeTelemetryGpu entry by node_index, but only after checking node_index against arrayLength(&nodes).
+2. Apply categorical tunnel-state color to the StandardMaterial base color.
+3. Use deformation_scale as a clamped overlay strength in [0,1]; its name is historical and does not currently imply geometry displacement.
+4. Leave base alpha and surface silhouette unchanged.
+5. Preserve Bevy's standard vertex path and route fragment output through the Bevy forward/deferred branches.
+6. Leave the original StandardMaterial color unchanged if the node array is empty or node_index is out of range.
+7. Sanitize non-finite or implausibly large overlay strength values before use.
 
-1. Compile as Bevy 0.20.1 WESL against the exact 0.20.1 package imports.
-2. Preserve Bevy's forward and prepass interfaces, including motion-vector outputs where enabled, or explicitly declare and gate unsupported combinations.
-3. Validate \`node_index < arrayLength(&nodes)\` before reading the node array.
-4. Keep deformation bounded by the declared profile and avoid invalid normalization or divisions.
-5. Define units, reference ranges, clipping, categorical treatment, missing-value rendering, and color-space behavior.
-6. Preserve standard PBR alpha-discard, deferred/forward behavior and post-lighting processing where those pipelines are enabled.
-7. Be exercised by known-value CPU fixtures, WESL parsing and resolution, pipeline compilation, and a GPU capture scenario.
-8. Include negative controls for empty buffers, out-of-range indices, NaN/Inf values, maximum values, missing data, and categorical state transitions.
+The default overlay strength is 0.65. The tint path intentionally does not use DHT completeness to attenuate the categorical trust warning.
 
-## 5. Qualification ladder
+This implementation is not vertex deformation. The historical deformation path remains out of scope until matching main, prepass, shadow, deferred, and forward geometry paths can be defined and independently qualified.
 
-| Stage | Evidence | State |
+## 5. Semantic issues still open
+
+- Variational free energy is not globally normalized by the current producers. Do not map it directly to color or geometry until a reference range and transform are declared.
+- Bandwidth spans orders of magnitude. Any future encoding needs a declared logarithmic/piecewise transform and saturation semantics.
+- Holographic coherence is a domain metric, not independently calibrated physical truth.
+- thermal_gradient is documented as a Kelvin delta, but producer code assigns values around 288–310 K and adds impulse-derived offsets. Reconcile whether the field represents absolute temperature or a temperature difference before using a scientific label.
+- Missing node data falls back to unchanged material appearance. A future UI must visually distinguish missing telemetry from a secure state; this first material only uses the categorical code when a node record exists.
+- The TelemetryMaterial is registered as a plugin type, but an application-level material instance with the correct nodes buffer handle has not yet been demonstrated in a GPU capture.
+
+## 6. Qualification ladder
+
+| Stage | Required evidence | Current state |
 |---|---|---|
-| Host ABI | Rust size/alignment/field-offset tests | CI test required |
-| WESL syntax | Parser test for nd slicing, holographic, CRT and telemetry tint assets | CI test required |
-| WESL resolution | Bevy-compatible import resolution | Not done |
-| Pipeline | Actual Bevy 0.20.1 telemetry-tint pipeline compile for forward and deferred/prepass variants | Not done |
-| GPU execution | Capture on a named renderer/device | Not done |
-| Semantic correctness | Known-value, boundary, missing-value and categorical fixtures | Not done |
-| Performance | Paired-run receipts with raw GPU/CPU timings | Not done |
+| Host ABI | Rust size/alignment/offset tests | Implemented; CI pending on current Bevy migration head |
+| WESL syntax | Parser test for telemetry_tint.wesl | Implemented; CI pending on current Bevy migration head |
+| WESL import resolution | Resolve Bevy 0.20.1 PBR imports and conditional branches | Not qualified |
+| Bevy pipeline | Compile forward and deferred/prepass variants | Not qualified |
+| Material integration | Instantiate TelemetryMaterial with the live node-buffer handle | Not demonstrated |
+| GPU execution | Render on a named adapter/device and retain captures | Not qualified |
+| Semantic correctness | Known-value state fixtures, out-of-range/empty buffer and missing-data tests | Host state codes tested; GPU output not qualified |
+| Performance | Paired-run receipts with raw CPU/GPU timing samples | Not measured |
 
-A syntax or ABI pass cannot be reported as a shader-pipeline pass. A compiled pipeline cannot be reported as a semantically qualified visualization. A screenshot cannot be reported as a GPU performance benchmark.
+A parser pass is not an import-resolution pass. A pipeline compile is not a semantic pass. A screenshot is not a performance benchmark. No telemetry rendering feature should be labelled production-qualified until each required rung has its own evidence.

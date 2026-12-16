@@ -11,6 +11,20 @@ use bevy::prelude::*;
 use bevy::render::render_resource::ShaderType;
 use bytemuck::{Pod, Zeroable};
 
+/// Stable categorical state for a node's cryptographic transport tunnel.
+#[repr(u32)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Reflect)]
+pub enum TunnelState {
+    /// No active authenticated tunnel.
+    Disconnected = 0,
+    /// Sovereign hybrid post-quantum tunnel is established.
+    SovereignSecure = 1,
+    /// A fallback-secure tunnel is active.
+    FallbackSecure = 2,
+    /// Peer is unvetted, untrusted, or known malicious.
+    UnvettedOrUntrusted = 3,
+}
+
 /// Shared telemetry layout representing a single network node in the multi-scale observability matrix.
 ///
 /// Designed to map directly into a WebGPU Storage Buffer (SSBO) in Bevy, allowing compute shaders

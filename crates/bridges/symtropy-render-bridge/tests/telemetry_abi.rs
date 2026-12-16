@@ -55,3 +55,11 @@ fn default_telemetry_settings_enable_a_visible_but_bounded_overlay() {
     assert_eq!(settings.node_index, 0);
     assert_eq!(settings.deformation_scale, 0.65);
 }
+
+#[test]
+fn tunnel_state_values_match_the_shader_categorical_abi() {
+    assert_eq!(TunnelState::Disconnected as u32, 0);
+    assert_eq!(TunnelState::SovereignSecure as u32, 1);
+    assert_eq!(TunnelState::FallbackSecure as u32, 2);
+    assert_eq!(TunnelState::UnvettedOrUntrusted as u32, 3);
+}
