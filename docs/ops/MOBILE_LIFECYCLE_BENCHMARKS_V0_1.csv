@@ -11,9 +11,9 @@ MLR-009,firmware,critical_support_horizon,date,later,yes,component_complete_comm
 MLR-010,compute,accepted_task_energy,Wh_per_accepted_task,lower,no,matched_quality_and_workload,physical_measurement,Failures and abstentions reported separately and included in attempted-task energy
 MLR-011,compute,sustained_throughput_retention,ratio,higher,no,report_after_30min,physical_measurement,Freeze ambient and thermal starting state
 MLR-012,privacy,undeclared_network_egress,count,lower,yes,zero_in_frozen_suite,network_capture,All declared interfaces/radios and OS services documented
-MLR-013,battery,capacity_retention,ratio,higher,yes,0.80_at_1200_cycles,reproducible_test,Preserve rated/typical/measured capacity basis
-MLR-014,mechanical,drop_survival,count,higher,no,300_minimum,standardized_test,Use exact applicable regulatory method and sample identity
+MLR-013,battery,capacity_retention,ratio,higher,yes,0.80_at_1500_cycles,reproducible_test,Above Fairphone FP5 EPREL 1300-cycle reference; preserve rated/typical/measured basis and exact method
+MLR-014,mechanical,drop_survival,count,higher,yes,360_minimum,standardized_test,Above Fairphone FP5 and FP6 300-drop EPREL references; use exact method and sample identity
 MLR-015,economics,whole_life_owner_cost,currency_per_secure_service_year,lower,no,report_sensitivity,measured_plus_declared,Separate secure service years from physical useful life
 MLR-016,environment,lifecycle_emissions,kgCO2e_per_1000_supported_device_hours,lower,no,declared_boundary,independent_LCA,No avoided-emissions credit without counterfactual
 MLR-017,comparison,matched_method_coverage,ratio,higher,yes,1.0,protocol_receipt,"Method, units, workload, configuration and environment must match"
-MLR-018,comparison,hard_gate_compensation,count,lower,yes,zero,decision_record,Hard failures remain non-compensatory
+MLR-018,comparison,hard_gate_compensation,count,lower,yes,zero,decision_record,Hard failures remain non-compensatory\nMLR-019,comparison,source_snapshot_traceability,ratio,higher,yes,1.0,source_record,Every competitor field binds exact product identity source revision and retrieval date\nMLR-020,comparison,source_correction_detection,count,higher,yes,detect_all_known_corrections,source_record,Detect superseded model sheets and corrected EPREL values
