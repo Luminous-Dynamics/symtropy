@@ -53,7 +53,9 @@ The hidden-lineage condition intentionally has no agent-visible reference source
 
 ## Statistical reporting
 
-The executable reports the mean, between-seed sample standard deviation, and a two-sided 95% Student-t interval for mean accuracy, A/B agreement, and evaluator-only A/B residual correlation across the fixed 32-seed ensemble (31 degrees of freedom). The interval describes variability across this deterministic seed set under the frozen generator; it is not a confidence interval for real-world sensor performance, unknown source dependence, or the scientific validity of the simulator. Undefined seed correlations cause the corresponding optional estimate to be reported as `NA`; seeds are never silently dropped.
+The executable reports explicit A/B, A/C, and B/C declared-lineage states (`declared_shared`, `declared_distinct`, or `unknown`) as well as the declared group count. These are provenance declarations, not proof of independence or honesty.
+
+The executable also reports the mean, between-seed sample standard deviation, and a two-sided 95% Student-t interval for mean accuracy, A/B agreement, and evaluator-only A/B residual correlation across the fixed 32-seed ensemble (31 degrees of freedom). The interval describes variability across this deterministic seed set under the frozen generator; it is not a confidence interval for real-world sensor performance, unknown source dependence, or the scientific validity of the simulator. Undefined seed correlations cause the corresponding optional estimate to be reported as `NA`; seeds are never silently dropped.
 
 ## Automated validation
 
