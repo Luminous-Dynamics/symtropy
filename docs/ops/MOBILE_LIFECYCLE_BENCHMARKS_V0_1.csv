@@ -16,4 +16,6 @@ MLR-014,mechanical,drop_survival,count,higher,yes,360_minimum,standardized_test,
 MLR-015,economics,whole_life_owner_cost,currency_per_secure_service_year,lower,no,report_sensitivity,measured_plus_declared,Separate secure service years from physical useful life
 MLR-016,environment,lifecycle_emissions,kgCO2e_per_1000_supported_device_hours,lower,no,declared_boundary,independent_LCA,No avoided-emissions credit without counterfactual
 MLR-017,comparison,matched_method_coverage,ratio,higher,yes,1.0,protocol_receipt,"Method, units, workload, configuration and environment must match"
-MLR-018,comparison,hard_gate_compensation,count,lower,yes,zero,decision_record,Hard failures remain non-compensatory\nMLR-019,comparison,source_snapshot_traceability,ratio,higher,yes,1.0,source_record,Every competitor field binds exact product identity source revision and retrieval date\nMLR-020,comparison,source_correction_detection,count,higher,yes,detect_all_known_corrections,source_record,Detect superseded model sheets and corrected EPREL values
+MLR-018,comparison,hard_gate_compensation,count,lower,yes,zero,decision_record,Hard failures remain non-compensatory
+MLR-019,comparison,source_snapshot_traceability,ratio,higher,yes,1.0,source_record,Every competitor field binds exact product identity source revision and retrieval date
+MLR-020,comparison,source_correction_detection,count,higher,yes,detect_all_known_corrections,source_record,Detect superseded model sheets and corrected EPREL values
