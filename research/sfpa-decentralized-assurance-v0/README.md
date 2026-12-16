@@ -35,7 +35,7 @@ The current repository already contains relevant pieces:
 - `symtropy-lightyear` and `symtropy-multiplayer-demo` provide an integration surface to investigate; current source inspection shows the Iroh transport is a stub and the demo input path does not enforce per-player ownership. See [ARCHITECTURE.md](ARCHITECTURE.md#14-current-repository-integration-constraints).
 - `research/civdyn-observation-integrity` already implements provenance-aware evidence admission, dependency checks, and abstaining dispositions that can inform anti-cheat evidence handling.
 
-These are foundations, not proof of an adversarially secure decentralized anti-cheat. See [ARCHITECTURE.md](ARCHITECTURE.md) for the code-level gap assessment, [COMMITTEE_SELECTION.md](COMMITTEE_SELECTION.md) for an initial capture-risk calculation, and [HOLOCHAIN_FIT.md](HOLOCHAIN_FIT.md) for the Holochain integration decision.
+These are foundations, not proof of an adversarially secure decentralized anti-cheat. See [ARCHITECTURE.md](ARCHITECTURE.md) for the code-level gap assessment, [COMMITTEE_SELECTION.md](COMMITTEE_SELECTION.md) for an initial capture-risk calculation, and [HOLOCHAIN_FIT.md](HOLOCHAIN_FIT.md) for the Holochain integration decision, and [INFORMATION_FLOW_ASSURANCE.md](INFORMATION_FLOW_ASSURANCE.md) for the new visibility-bounded disclosure design and its explicit confidentiality limits.
 
 ## Proposed logical architecture
 
@@ -101,7 +101,7 @@ Do not put every movement input on a global ledger. Do not allow control-plane g
 2. **FAS-002 — Certificate and event format.** Specify canonical transition digests, validator identities, quorum certificates, authority epochs, and replay protection.
 3. **FAS-003 — Adversarial committee simulator.** Test malicious proposer, equivocation, Byzantine votes, partitions, churn, leader rotation, and shard handover.
 4. **FAS-004 — Client intent and game-rule invariants.** Separate player input vocabulary from direct state mutation; test the invariant boundary.
-5. **FAS-005 — Information-flow and visibility controls.** Build disclosure policies, negative fixtures, and leakage measurement.
+5. **FAS-005 — Information-flow and visibility controls.** See [INFORMATION_FLOW_ASSURANCE.md](INFORMATION_FLOW_ASSURANCE.md); build a deterministic recipient projection, disclosure receipts, negative fixtures, and leakage measurement.
 6. **FAS-006 — Evidence and behavioural assurance.** Reuse observation-integrity principles; calibrate per attack family, preserve uncertainty, and require independent corroboration.
 7. **FAS-007 — Platform integrity profiles.** Evaluate optional TPM/Measured Boot/TEE/Protected VM claims as one evidence source, not a prerequisite for all players.
 8. **FAS-008 — Independent verification SDK.** Produce small, portable verifier APIs and a public reproducibility suite.
