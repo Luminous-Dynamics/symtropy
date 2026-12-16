@@ -23,11 +23,25 @@
         "market": "international product family",
         "identity_resolution": "exact_sku"
       },
-      "related_snapshot_ids": ["EPREL-2378858-20261216"],
+      "related_snapshot_ids": [
+        "EPREL-2378858-20261216"
+      ],
       "evidence_class": "independent_teardown_assessment",
       "field_records": [
-        { "field_id": "ifixit_repairability_score", "value": 10, "unit": "out_of_10", "definition": "iFixit published repairability assessment; use only with its scorecard version and do not compare numerically with the EU repairability index.", "source_locator": "iFixit Fairphone 5 scorecard v1.6; Fairphone device listing" },
-        { "field_id": "battery_service_observation", "value": "end_user_replaceable in seconds; basic tools and OEM DIY manual", "unit": "qualitative", "definition": "Published teardown/repairability observation, not a controlled service-time benchmark.", "source_locator": "iFixit Smartphone Repairability Scores; Fairphone 5" }
+        {
+          "field_id": "ifixit_repairability_score",
+          "value": 10,
+          "unit": "out_of_10",
+          "definition": "iFixit published repairability assessment; use only with its scorecard version and do not compare numerically with the EU repairability index.",
+          "source_locator": "iFixit Fairphone 5 scorecard v1.6; Fairphone device listing"
+        },
+        {
+          "field_id": "battery_service_observation",
+          "value": "end_user_replaceable in seconds; basic tools and OEM DIY manual",
+          "unit": "qualitative",
+          "definition": "Published teardown/repairability observation, not a controlled service-time benchmark.",
+          "source_locator": "iFixit Smartphone Repairability Scores; Fairphone 5"
+        }
       ],
       "claim_ceiling": "Independent repairability publisher assessment. The 10/10 score is iFixit's own rubric, not an EU repairability index, a restoration probability or an independent lab certification."
     },
@@ -52,11 +66,25 @@
         "gtin": "8718819372578",
         "identity_resolution": "exact_sku"
       },
-      "related_snapshot_ids": ["EPREL-2372958-20261216"],
+      "related_snapshot_ids": [
+        "EPREL-2372958-20261216"
+      ],
       "evidence_class": "independent_teardown_assessment",
       "field_records": [
-        { "field_id": "ifixit_repairability_score", "value": 10, "unit": "out_of_10", "definition": "iFixit published repairability assessment; scorecard v2.1 is not comparable numerically with the EU repairability index or older iFixit scorecards without rubric reconciliation.", "source_locator": "iFixit Smartphone Repairability Scores; Fairphone 6 scorecard v2.1" },
-        { "field_id": "battery_and_screen_service_observation", "value": "battery and screen repairs are adhesive-free and take a few minutes", "unit": "qualitative", "definition": "Published teardown assessment, not a controlled p90 service-time measurement.", "source_locator": "iFixit Smartphone Repairability Scores; Fairphone 6 pros" }
+        {
+          "field_id": "ifixit_repairability_score",
+          "value": 10,
+          "unit": "out_of_10",
+          "definition": "iFixit published repairability assessment; scorecard v2.1 is not comparable numerically with the EU repairability index or older iFixit scorecards without rubric reconciliation.",
+          "source_locator": "iFixit Smartphone Repairability Scores; Fairphone 6 scorecard v2.1"
+        },
+        {
+          "field_id": "battery_and_screen_service_observation",
+          "value": "battery and screen repairs are adhesive-free and take a few minutes",
+          "unit": "qualitative",
+          "definition": "Published teardown assessment, not a controlled p90 service-time measurement.",
+          "source_locator": "iFixit Smartphone Repairability Scores; Fairphone 6 pros"
+        }
       ],
       "claim_ceiling": "Independent repairability publisher assessment. A 10/10 score does not establish every repair path, parts availability in every region, secure restoration or long-term reliability."
     },
@@ -82,8 +110,20 @@
       },
       "evidence_class": "independent_teardown_assessment",
       "field_records": [
-        { "field_id": "screen_repair_observation", "value": "screen repair prioritized; other parts are accessed under rear glass without heat", "unit": "qualitative", "definition": "Published repairability observation, not a quantified repair-time comparison.", "source_locator": "iFixit Smartphone Repairability Scores; Google Pixel 10 pros" },
-        { "field_id": "battery_and_charge_port_observation", "value": "battery and charge port repairs easier than previous Pixel generations", "unit": "qualitative", "definition": "Published repairability observation; adhesives still secure many components.", "source_locator": "iFixit Smartphone Repairability Scores; Google Pixel 10 pros/cons" }
+        {
+          "field_id": "screen_repair_observation",
+          "value": "screen repair prioritized; other parts are accessed under rear glass without heat",
+          "unit": "qualitative",
+          "definition": "Published repairability observation, not a quantified repair-time comparison.",
+          "source_locator": "iFixit Smartphone Repairability Scores; Google Pixel 10 pros"
+        },
+        {
+          "field_id": "battery_and_charge_port_observation",
+          "value": "battery and charge port repairs easier than previous Pixel generations",
+          "unit": "qualitative",
+          "definition": "Published repairability observation; adhesives still secure many components.",
+          "source_locator": "iFixit Smartphone Repairability Scores; Google Pixel 10 pros/cons"
+        }
       ],
       "claim_ceiling": "Qualitative third-party teardown observation. Exact regional SKU, measured repair time, component parts availability and secure restoration have not been established by this snapshot."
     },
@@ -109,8 +149,20 @@
       },
       "evidence_class": "manufacturer_declared",
       "field_records": [
-        { "field_id": "os_security_feature_update_duration", "value": 7, "unit": "years", "definition": "Manufacturer-published duration for OS, security and Pixel Drop updates; not a component-complete firmware support commitment.", "source_locator": "Google Store Pixel 11 specifications: Security and OS updates" },
-        { "field_id": "ingress_rating", "value": "IP68", "unit": "IP code", "definition": "Manufacturer product specification; test conditions and post-service status are not provided in this record.", "source_locator": "Google Store Pixel 11 specifications: Materials and durability" }
+        {
+          "field_id": "os_security_feature_update_duration",
+          "value": 7,
+          "unit": "years",
+          "definition": "Manufacturer-published duration for OS, security and Pixel Drop updates; not a component-complete firmware support commitment.",
+          "source_locator": "Google Store Pixel 11 specifications: Security and OS updates"
+        },
+        {
+          "field_id": "ingress_rating",
+          "value": "IP68",
+          "unit": "IP code",
+          "definition": "Manufacturer product specification; test conditions and post-service status are not provided in this record.",
+          "source_locator": "Google Store Pixel 11 specifications: Materials and durability"
+        }
       ],
       "claim_ceiling": "Manufacturer specification for a model family. It is not a post-repair ingress qualification or an independent test of security support for every hardware dependency."
     },
@@ -136,10 +188,152 @@
       },
       "evidence_class": "manufacturer_declared",
       "field_records": [
-        { "field_id": "os_upgrade_generations", "value": 7, "unit": "generations", "definition": "Manufacturer-published OS upgrade commitment for the Galaxy S26 series.", "source_locator": "Samsung Newsroom S26 Series launch announcement, support footnote" },
-        { "field_id": "security_update_duration", "value": 7, "unit": "years", "definition": "Manufacturer-published security update duration from global launch date; exact carrier and regional implementation should be resolved per SKU.", "source_locator": "Samsung Newsroom S26 Series launch announcement, support footnote" }
+        {
+          "field_id": "os_upgrade_generations",
+          "value": 7,
+          "unit": "generations",
+          "definition": "Manufacturer-published OS upgrade commitment for the Galaxy S26 series.",
+          "source_locator": "Samsung Newsroom S26 Series launch announcement, support footnote"
+        },
+        {
+          "field_id": "security_update_duration",
+          "value": 7,
+          "unit": "years",
+          "definition": "Manufacturer-published security update duration from global launch date; exact carrier and regional implementation should be resolved per SKU.",
+          "source_locator": "Samsung Newsroom S26 Series launch announcement, support footnote"
+        }
       ],
       "claim_ceiling": "Manufacturer launch commitment. It does not establish component-level firmware maintenance, update delivery latency, or independent verification across all hardware suppliers."
+    },
+    {
+      "schema_version": "0.1",
+      "snapshot_id": "EPREL-2708774-20261216",
+      "retrieval_date": "2026-12-16",
+      "source": {
+        "source_kind": "eprel_registry",
+        "publisher": "European Product Registry for Energy Labelling",
+        "record_id": "2708774",
+        "url": "https://eprel.ec.europa.eu/screen/product/smartphonestable20231669/2708774",
+        "revision_state": "current",
+        "submitted_by": "authorized_representative",
+        "archive_state": "live_reference_only"
+      },
+      "product": {
+        "manufacturer": "OnePlus",
+        "model": "OnePlus Nord 6",
+        "sku_or_model_id": "OnePlus Nord 6",
+        "market": "EU",
+        "identity_resolution": "exact_sku"
+      },
+      "evidence_class": "regulatory_registry_entry",
+      "field_records": [
+        {
+          "field_id": "battery_cycles_to_80pct",
+          "value": 1600,
+          "unit": "cycles",
+          "definition": "EPREL battery endurance in cycles under default settings; verify applicable test method before cross-model comparison.",
+          "source_locator": "EPREL field 9: Battery endurance in cycles - default settings"
+        },
+        {
+          "field_id": "battery_rated_capacity",
+          "value": 7500,
+          "unit": "mAh",
+          "definition": "Rated battery capacity, not interchangeable with typical or measured capacity.",
+          "source_locator": "EPREL field 10: Rated battery capacity"
+        },
+        {
+          "field_id": "battery_user_replaceable",
+          "value": false,
+          "unit": "boolean",
+          "definition": "EPREL supplier declaration for end-user battery replacement.",
+          "source_locator": "EPREL field 7: Battery user-replaceable"
+        },
+        {
+          "field_id": "repeated_free_fall",
+          "value": 164,
+          "unit": "falls",
+          "definition": "Repeated free-fall test falls without defect; EPREL reliability class C.",
+          "source_locator": "EPREL fields 12-14: Repeated free fall reliability test"
+        },
+        {
+          "field_id": "ingress_rating",
+          "value": "IP68",
+          "unit": "IP code",
+          "definition": "EPREL-listed ingress rating. The specific IPx8 immersion depth declared in this record is 15 m; it is not a universal real-world promise.",
+          "source_locator": "EPREL fields 15-16: Ingress protection rating and specified immersion depth"
+        },
+        {
+          "field_id": "specified_ipx8_immersion_depth",
+          "value": 15,
+          "unit": "m",
+          "definition": "Supplier-declared IPx8 immersion depth in product information sheet; test duration/conditions remain part of the applicable method.",
+          "source_locator": "EPREL field 16: Specified immersion depth in water"
+        },
+        {
+          "field_id": "os_update_duration",
+          "value": 6,
+          "unit": "years",
+          "definition": "EPREL minimum guaranteed availability of operating-system security, corrective and functionality updates from end of placement on the market.",
+          "source_locator": "EPREL repairability field 19"
+        },
+        {
+          "field_id": "repairability_class",
+          "value": "A",
+          "unit": "class",
+          "definition": "EU repairability class based on the EPREL repairability index.",
+          "source_locator": "EPREL repairability field 20"
+        },
+        {
+          "field_id": "repairability_index",
+          "value": 5,
+          "unit": "index_out_of_5",
+          "definition": "EPREL repairability index; current maximum value in the captured comparator panel. Six sub-scores are each reported as 5.00.",
+          "source_locator": "EPREL repairability fields 21 and 21a-21f"
+        }
+      ],
+      "claim_ceiling": "Current EPREL supplier/authorized-representative registry record. It is not an independent lab test, and its 15 m IPx8 specification must not be generalized to other phones or service states."
+    },
+    {
+      "schema_version": "0.1",
+      "snapshot_id": "ONEPLUS-NORD6-OEM-SUPPORT-20261216",
+      "retrieval_date": "2026-12-16",
+      "source": {
+        "source_kind": "manufacturer_specification",
+        "publisher": "OnePlus",
+        "record_id": "OnePlus Nord 6 global product/support page",
+        "url": "https://www.oneplus.com/global/nord-6",
+        "revision_state": "current",
+        "submitted_by": "manufacturer",
+        "archive_state": "live_reference_only"
+      },
+      "product": {
+        "manufacturer": "OnePlus",
+        "model": "OnePlus Nord 6",
+        "sku_or_model_id": "Nord 6 family; exact regional SKU unresolved in this page",
+        "market": "Global product page (regional offer and software policy must be checked per SKU)",
+        "identity_resolution": "model_family_only"
+      },
+      "related_snapshot_ids": [
+        "EPREL-2708774-20261216"
+      ],
+      "evidence_class": "manufacturer_declared",
+      "field_records": [
+        {
+          "field_id": "android_major_os_updates",
+          "value": 4,
+          "unit": "upgrades",
+          "definition": "Manufacturer page states four Android OS updates; distinct from the broader EPREL update-availability duration.",
+          "source_locator": "OnePlus Nord 6 product page support footnote"
+        },
+        {
+          "field_id": "security_update_duration",
+          "value": 6,
+          "unit": "years",
+          "definition": "Manufacturer page states six years of security updates; regional/model conditions should be checked before contract claims.",
+          "source_locator": "OnePlus Nord 6 product page support footnote"
+        }
+      ],
+      "claim_ceiling": "Manufacturer product-page commitment. It describes Android version upgrades and security updates separately; it is not a component-complete firmware maintenance guarantee."
     }
   ]
 }
