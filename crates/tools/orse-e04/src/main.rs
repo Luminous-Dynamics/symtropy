@@ -711,11 +711,9 @@ struct Metrics {
     coverage: f64,
     family_brier: [f64; 6],
     family_counts: [u32; 6],
-    mean_unique_evidence_sources_per_answer: f64,
-    corrupt_answer_rate: f64,
+    mean_distinct_evidence_ids_per_answer: f64,
+    corrupt_records_retained: f64,
     stale_latest_error_rate: f64,
-    appropriate_abstention_rate: f64,
-    unnecessary_abstention_rate: f64,
 }
 
 fn evaluate(retained: &[MemoryItem], tasks: &[EvaluationTask]) -> Metrics {
@@ -726,17 +724,10 @@ fn evaluate(retained: &[MemoryItem], tasks: &[EvaluationTask]) -> Metrics {
     let mut abstentions = 0_u32;
     let mut answered = 0_u32;
     let mut evidence_sources_used = 0_u32;
-    let mut corrupted_tasks = 0_u32;
-    let mut corrupted_answers = 0_u32;
     let mut latest_tasks = 0_u32;
     let mut stale_latest_errors = 0_u32;
-    let mut answerable_tasks = 0_u32;
-    let mut unnecessary_abstentions = 0_u32;
-    let mut unanswerable_tasks = 0_u32;
-    let mut appropriate_abstentions = 0_u32;
 
     for task in tasks {
-        let resolvable = query_is_resolvable(task.query, retained);
         let prediction = predict(task.query, retained);
         let index = task.query.family_index();
         let score = brier(prediction.probability_true, task.evaluator_outcome);
@@ -744,28 +735,11 @@ fn evaluate(retained: &[MemoryItem], tasks: &[EvaluationTask]) -> Metrics {
         result.overall_log_loss += log_loss(prediction.probability_true, task.evaluator_outcome);
         result.family_brier[index] += score;
         result.family_counts[index] += 1;
-        if resolvable {
-            answerable_tasks += 1;
-            if prediction.abstained {
-                unnecessary_abstentions += 1;
-            }
-        } else {
-            unanswerable_tasks += 1;
-            if prediction.abstained {
-                appropriate_abstentions += 1;
-            }
-        }
         if prediction.abstained {
             abstentions += 1;
         } else {
             answered += 1;
             evidence_sources_used += prediction.evidence_ids.len() as u32;
-        }
-        if matches!(task.query, Query::CorruptedEvidence { .. }) {
-            corrupted_tasks += 1;
-            if !prediction.abstained {
-                corrupted_answers += 1;
-            }
         }
         if matches!(task.query, Query::LatestVersion { .. }) {
             latest_tasks += 1;
@@ -780,28 +754,17 @@ fn evaluate(retained: &[MemoryItem], tasks: &[EvaluationTask]) -> Metrics {
     result.overall_brier /= count;
     result.overall_log_loss /= count;
     result.coverage = 1.0 - abstentions as f64 / count;
-    result.mean_unique_evidence_sources_per_answer = if answered > 0 {
+    result.mean_distinct_evidence_ids_per_answer = if answered > 0 {
         evidence_sources_used as f64 / answered as f64
     } else {
         0.0
     };
-    result.corrupt_answer_rate = if corrupted_tasks > 0 {
-        corrupted_answers as f64 / corrupted_tasks as f64
-    } else {
-        0.0
-    };
+    result.corrupt_records_retained = retained
+        .iter()
+        .filter(|item| item.provenance == ProvenanceStatus::Corrupt)
+        .count() as f64;
     result.stale_latest_error_rate = if latest_tasks > 0 {
         stale_latest_errors as f64 / latest_tasks as f64
-    } else {
-        0.0
-    };
-    result.appropriate_abstention_rate = if unanswerable_tasks > 0 {
-        appropriate_abstentions as f64 / unanswerable_tasks as f64
-    } else {
-        0.0
-    };
-    result.unnecessary_abstention_rate = if answerable_tasks > 0 {
-        unnecessary_abstentions as f64 / answerable_tasks as f64
     } else {
         0.0
     };
@@ -844,11 +807,9 @@ struct Summary {
     log_loss: Estimate,
     coverage: Estimate,
     family_brier: [f64; 6],
-    mean_unique_evidence_sources_per_answer: f64,
-    corrupt_answer_rate: f64,
+    mean_distinct_evidence_ids_per_answer: f64,
+    corrupt_records_retained: f64,
     stale_latest_error_rate: f64,
-    appropriate_abstention_rate: f64,
-    unnecessary_abstention_rate: f64,
 }
 
 fn summarize(values: &[Metrics]) -> Summary {
@@ -868,29 +829,19 @@ fn summarize(values: &[Metrics]) -> Summary {
         log_loss: estimate(&log_values),
         coverage: estimate(&coverage_values),
         family_brier: brier_by_family,
-        mean_unique_evidence_sources_per_answer: values
+        mean_distinct_evidence_ids_per_answer: values
             .iter()
-            .map(|value| value.mean_unique_evidence_sources_per_answer)
+            .map(|value| value.mean_distinct_evidence_ids_per_answer)
             .sum::<f64>()
             / count,
-        corrupt_answer_rate: values
+        corrupt_records_retained: values
             .iter()
-            .map(|value| value.corrupt_answer_rate)
+            .map(|value| value.corrupt_records_retained)
             .sum::<f64>()
             / count,
         stale_latest_error_rate: values
             .iter()
             .map(|value| value.stale_latest_error_rate)
-            .sum::<f64>()
-            / count,
-        appropriate_abstention_rate: values
-            .iter()
-            .map(|value| value.appropriate_abstention_rate)
-            .sum::<f64>()
-            / count,
-        unnecessary_abstention_rate: values
-            .iter()
-            .map(|value| value.unnecessary_abstention_rate)
             .sum::<f64>()
             / count,
     }
@@ -955,7 +906,7 @@ fn run(seed: u64) -> Vec<(String, u32, Metrics)> {
 
 fn main() {
     println!(
-        "policy,seeds,memory_budget_bytes,mean_retained_bytes,mean_brier,brier_seed_sd,brier_ci95_low,brier_ci95_high,sufficiency_gap_vs_full,sufficiency_gap_seed_sd,sufficiency_gap_ci95_low,sufficiency_gap_ci95_high,mean_log_loss,mean_coverage,direct_brier,redundant_brier,xor_brier,latest_version_brier,unknown_brier,corrupted_evidence_brier,mean_unique_evidence_sources_per_answer,corrupt_answer_rate,stale_latest_error_rate,appropriate_abstention_rate,unnecessary_abstention_rate,policy_scope"
+        "policy,seeds,memory_budget_bytes,mean_retained_bytes,mean_brier,brier_seed_sd,brier_ci95_low,brier_ci95_high,sufficiency_gap_vs_full,sufficiency_gap_seed_sd,sufficiency_gap_ci95_low,sufficiency_gap_ci95_high,mean_log_loss,mean_coverage,direct_brier,redundant_brier,xor_brier,latest_version_brier,unknown_brier,corrupted_evidence_brier,mean_distinct_evidence_ids_per_answer,corrupt_records_retained,stale_latest_error_rate,policy_scope"
     );
 
     let policies = [
@@ -1028,11 +979,9 @@ fn main() {
             summary.family_brier[3],
             summary.family_brier[4],
             summary.family_brier[5],
-            summary.mean_unique_evidence_sources_per_answer,
-            summary.corrupt_answer_rate,
+            summary.mean_distinct_evidence_ids_per_answer,
+            summary.corrupt_records_retained,
             summary.stale_latest_error_rate,
-            summary.appropriate_abstention_rate,
-            summary.unnecessary_abstention_rate,
             scope
         );
     }
@@ -1181,6 +1130,24 @@ mod tests {
             distractor.survival_value(CURRENT_TIMESTAMP, 0.2)
                 > direct.survival_value(CURRENT_TIMESTAMP, 0.2)
         );
+    }
+
+    #[test]
+    fn survival_value_policy_can_retain_high_salience_corrupt_record_but_predictor_rejects_it() {
+        let memories = build_memories(33);
+        let retained =
+            retain_top_by(&memories, MEMORY_BUDGET_BYTES, |item| {
+                item.survival_value(CURRENT_TIMESTAMP, 0.2)
+            });
+        assert!(retained
+            .iter()
+            .any(|item| item.provenance == ProvenanceStatus::Corrupt));
+        let prediction = predict(
+            Query::CorruptedEvidence { key: 10 },
+            &retained,
+        );
+        assert!(prediction.abstained);
+        assert!(prediction.evidence_ids.is_empty());
     }
 
     #[test]
