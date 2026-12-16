@@ -1,6 +1,6 @@
 {
   "schema_version": "orse.fixture-manifest/0.1",
-  "status": "e01_bayesian_source_dependence_extension_staged; exact_head_validation_pending",
+  "status": "e01_fixture_validated_exact_head; broader_orse_qualification_pending",
   "benchmark": {
     "name": "ORSE-Bench",
     "family": "E01",
@@ -19,14 +19,7 @@
       0,
       1
     ],
-    "initial_state": {
-      "distribution": "bernoulli",
-      "probability_of_one": {
-        "numerator": 1,
-        "denominator": 2
-      },
-      "rationale": "stationary marginal prior for the symmetric binary Markov transition"
-    },
+    "initial_state": 0,
     "transition": {
       "operation": "xor_flip",
       "probability": {
@@ -79,7 +72,7 @@
       "arithmetic": "wrapping_u64",
       "seed_derivation": "master_seed XOR stream_tag",
       "streams": {
-        "world": "0x01; first SplitMix64 draw initializes X[0] using Bernoulli(1/2); subsequent draws flip state with probability 1/10",
+        "world": "0x01",
         "independent_group_a": "0x10",
         "independent_group_b": "0x11",
         "group_c": "0x12",
@@ -151,16 +144,10 @@
     "per_observer_accuracy",
     "mean_observer_accuracy",
     "pairwise_observation_agreement",
-    "pairwise_declared_lineage_ab_ac_bc",
     "pairwise_residual_error_correlation_evaluator_only",
+    "declared_source_lineage_status",
     "oracle_effective_sample_size_diagnostic",
-    "seed_and_step_manifest",
-    "naive_independence_brier",
-    "evaluator_true_lineage_brier",
-    "naive_independence_log_loss",
-    "evaluator_true_lineage_log_loss",
-    "unknown_lineage_posterior_sensitivity_interval_mean_width",
-    "between_seed_uncertainty_for_brier_scores"
+    "seed_and_step_manifest"
   ],
   "evaluator_separation": {
     "latent_state_and_noise_streams": "evaluator_only",
@@ -175,21 +162,6 @@
     "Freeze the exact PRNG, stream derivation, integer thresholds, and serialization before claiming cross-platform replay.",
     "The staged standalone Rust reference crate is crates/tools/orse-e01; its default seeds, steps, stream tags, and integer sampling must remain identical to this manifest.",
     "Exact-head Rust 1.96.0 formatting, 7 tests, deterministic fixture execution, source/manifest digest, and reproducibility-receipt upload passed in workflow run https://github.com/Luminous-Dynamics/symtropy/actions/runs/49690357646 at commit 599e7c4ec5e856f68b455a7ceda25c5f37e8f3ea. This validates only E01, not the broader ORSE benchmark.",
-    "The initial E01 Rust fixture is a source generator and evaluator for observation accuracy/dependence; probabilistic prediction calibration and decision policies are later benchmark layers, not outputs of this minimal binary-observation fixture.",
-    "The CI extension uses a two-sided Student-t critical value for 31 degrees of freedom because the frozen fixture has 32 master seeds. If the seed count changes, recompute the critical value.",
-    "Between-seed intervals describe variability over the fixed deterministic seed ensemble; they are not real-world sensor-performance intervals, and do not account for simulator/model misspecification.",
-    "The predecessor source version at PR head ccc6d78c9604251b741fb877a0cd52c9d7cda5b2 passed exact-head Rust 1.96.0 formatting, seven tests, fixture execution, and receipt upload in workflow run 49692309008. The between-seed interval code is a new unvalidated change until its own exact-head run succeeds.",
-    "Pairwise lineage output is a declared metadata relation only: shared, distinct, or unknown. Distinct observer IDs and declared distinct group names do not establish authentic independence; provenance integrity and adversarial claims require separate Mycelix-side checks.",
-    "The current source adds explicit pairwise lineage labels and must be revalidated at its exact PR head before those outputs are considered qualified.",
-    "The Bayesian extension uses a single-tick marginal prior P(X_t=1)=0.5 from a stationary symmetric binary Markov chain. It does not use temporal filtering or action-conditioned PSR state.",
-    "The naive independent posterior is a deliberately misspecified baseline under common-mode sensor errors.",
-    "The known-lineage posterior uses the declared source partition in visible-lineage conditions; in the hidden-lineage condition it is evaluator-only oracle knowledge and must not be exposed to an agent.",
-    "The unknown-lineage posterior envelope ranges over all five set partitions of three observers and imposes no prior over partitions; it is a sensitivity/identification interval, not a Bayesian posterior over dependency structures.",
-    "This Bayesian aggregation code and stationary-initial-state change are new source changes; they require exact-head Rust formatting, tests, and run validation.",
-    "The Bayesian aggregation module is a single-tick model with stationary prior 0.5; it does not perform temporal filtering or PSR state updates.",
-    "Naive Bayes treats each observer as independent using marginal error p_group + p_local - 2*p_group*p_local.",
-    "Known-lineage Bayes integrates a group-common flip and each observer's local error. In hidden-lineage conditions the true grouping is evaluator-only and may be used only as an oracle upper-bound comparison.",
-    "The unknown-lineage posterior interval spans all five possible partitions of three observers without a prior over partitions. It is an identified sensitivity range, not a probability distribution over source structures.",
-    "The stationary initial-state draw and Bayesian source-dependence code are new relative to predecessor E01 exact-head validation; they remain unqualified until the dedicated workflow passes on the current exact PR head."
+    "The initial E01 Rust fixture is a source generator and evaluator for observation accuracy/dependence; probabilistic prediction calibration and decision policies are later benchmark layers, not outputs of this minimal binary-observation fixture."
   ]
 }
