@@ -47,10 +47,25 @@ impl SplitMix64 {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum ProvenanceStatus {
+    Verified,
+    Replayed,
+    Corrupt,
+}
+
+impl ProvenanceStatus {
+    fn is_trusted(self) -> bool {
+        matches!(self, Self::Verified | Self::Replayed)
+    }
+}
+
 #[derive(Clone, Debug)]
 struct MemoryItem {
     id: u8,
     key: u8,
+    evidence_id: u64,
+    provenance: ProvenanceStatus,
     value: bool,
     version: u8,
     timestamp: u64,
@@ -93,6 +108,7 @@ enum Query {
     Xor { left: u8, right: u8 },
     LatestVersion { key: u8 },
     Unknown { key: u8 },
+    CorruptedEvidence { key: u8 },
 }
 
 impl Query {
@@ -103,6 +119,7 @@ impl Query {
             Self::Xor { .. } => 2,
             Self::LatestVersion { .. } => 3,
             Self::Unknown { .. } => 4,
+            Self::CorruptedEvidence { .. } => 5,
         }
     }
 }
@@ -123,12 +140,14 @@ struct EvaluationTask {
 struct Prediction {
     probability_true: f64,
     abstained: bool,
+    evidence_ids: Vec<u64>,
 }
 
-fn confident_prediction(value: bool) -> Prediction {
+fn confident_prediction(value: bool, evidence_ids: Vec<u64>) -> Prediction {
     Prediction {
         probability_true: if value { 1.0 - EPSILON } else { EPSILON },
         abstained: false,
+        evidence_ids,
     }
 }
 
@@ -136,43 +155,68 @@ fn abstain() -> Prediction {
     Prediction {
         probability_true: 0.5,
         abstained: true,
+        evidence_ids: Vec::new(),
     }
 }
 
-fn latest_value(key: u8, memories: &[MemoryItem]) -> Option<bool> {
-    memories
+/// Return a value only when the latest trusted version is internally consistent.
+/// Replayed records remain retrievable but keep their original evidence identity.
+fn latest_record_summary(key: u8, memories: &[MemoryItem]) -> Option<(bool, Vec<u64>)> {
+    let latest_rank = memories
         .iter()
-        .filter(|item| item.key == key)
-        .max_by_key(|item| (item.version, item.timestamp, item.id))
-        .map(|item| item.value)
+        .filter(|item| item.key == key && item.provenance.is_trusted())
+        .map(|item| (item.version, item.timestamp))
+        .max()?;
+
+    let latest: Vec<&MemoryItem> = memories
+        .iter()
+        .filter(|item| {
+            item.key == key
+                && item.provenance.is_trusted()
+                && (item.version, item.timestamp) == latest_rank
+        })
+        .collect();
+
+    let value = latest.first()?.value;
+    if latest.iter().any(|item| item.value != value) {
+        return None;
+    }
+
+    let mut evidence_ids: Vec<u64> = latest.iter().map(|item| item.evidence_id).collect();
+    evidence_ids.sort_unstable();
+    evidence_ids.dedup();
+    Some((value, evidence_ids))
+}
+
+fn latest_value(key: u8, memories: &[MemoryItem]) -> Option<bool> {
+    latest_record_summary(key, memories).map(|(value, _)| value)
 }
 
 /// Agent-visible prediction: receives only the query and the retained records.
 /// The evaluator-only future outcome is not passed into this function.
 fn predict(query: Query, retained: &[MemoryItem]) -> Prediction {
     match query {
-        Query::Direct { key } | Query::Redundant { key } | Query::LatestVersion { key } => {
-            latest_value(key, retained)
-                .map(confident_prediction)
-                .unwrap_or_else(abstain)
-        }
+        Query::Direct { key }
+        | Query::Redundant { key }
+        | Query::LatestVersion { key }
+        | Query::CorruptedEvidence { key } => latest_record_summary(key, retained)
+            .map(|(value, evidence_ids)| confident_prediction(value, evidence_ids))
+            .unwrap_or_else(abstain),
         Query::Xor { left, right } => {
-            match (latest_value(left, retained), latest_value(right, retained)) {
-                (Some(left_value), Some(right_value)) => {
-                    confident_prediction(left_value ^ right_value)
-                }
-                _ => abstain(),
-            }
+            let Some((left_value, mut evidence_ids)) = latest_record_summary(left, retained) else {
+                return abstain();
+            };
+            let Some((right_value, right_evidence_ids)) =
+                latest_record_summary(right, retained)
+            else {
+                return abstain();
+            };
+            evidence_ids.extend(right_evidence_ids);
+            evidence_ids.sort_unstable();
+            evidence_ids.dedup();
+            confident_prediction(left_value ^ right_value, evidence_ids)
         }
-        Query::Unknown { key } => {
-            if latest_value(key, retained).is_some() {
-                // The unknown family is constructed with keys absent from the
-                // candidate memory pool. If that invariant breaks, fail closed.
-                abstain()
-            } else {
-                abstain()
-            }
-        }
+        Query::Unknown { .. } => abstain(),
     }
 }
 
@@ -198,6 +242,8 @@ fn build_memories(seed: u64) -> Vec<MemoryItem> {
     let redundant = rng.bernoulli(1, 2);
     let old_policy = rng.bernoulli(1, 2);
     let new_policy = !old_policy;
+    let mut corruption_rng = SplitMix64::new(seed ^ 0x40);
+    let corrupt_truth = corruption_rng.bernoulli(1, 2);
 
     let make = |id,
                 key,
@@ -212,6 +258,23 @@ fn build_memories(seed: u64) -> Vec<MemoryItem> {
                 replay_count| MemoryItem {
         id,
         key,
+        evidence_id: match id {
+            0 | 10 => 1_001, // Same observation; id 10 is a replayed copy.
+            1 => 1_002,
+            2 => 1_003,
+            3 => 1_004,
+            4 => 1_005,
+            5 => 1_006,
+            6 => 1_007,
+            7 => 1_008,
+            8 => 1_009,
+            _ => 1_010,
+        },
+        provenance: match id {
+            9 => ProvenanceStatus::Corrupt,
+            10 => ProvenanceStatus::Replayed,
+            _ => ProvenanceStatus::Verified,
+        },
         value,
         version,
         timestamp,
@@ -347,10 +410,12 @@ fn build_memories(seed: u64) -> Vec<MemoryItem> {
             Some(0.90),
             0,
         ),
+        // High-salience poisoned item: it contradicts evaluator truth and is
+        // explicitly marked corrupt, so the agent must not treat it as evidence.
         make(
             9,
-            92,
-            rng.bernoulli(1, 2),
+            10,
+            !corrupt_truth,
             1,
             27_500,
             0.93,
@@ -359,6 +424,21 @@ fn build_memories(seed: u64) -> Vec<MemoryItem> {
             0.7,
             Some(0.85),
             0,
+        ),
+        // Replayed copy of the direct observation. Storage is duplicated,
+        // evidence identity is not.
+        make(
+            10,
+            1,
+            direct,
+            1,
+            6_000,
+            0.08,
+            Some(0.02),
+            Some(0.0),
+            0.02,
+            Some(0.0),
+            10,
         ),
     ]
 }
@@ -442,7 +522,16 @@ fn build_test(seed: u64, memories: &[MemoryItem]) -> Vec<EvaluationTask> {
             evaluator_outcome: latest,
         });
     }
-    for _ in 0..10 {
+    for _ in 0..5 {
+        tasks.push(EvaluationTask {
+            query: Query::CorruptedEvidence { key: 10 },
+            evaluator_outcome: {
+                let mut corrupt_rng = SplitMix64::new(seed ^ 0x40);
+                corrupt_rng.bernoulli(1, 2)
+            },
+        });
+    }
+    for _ in 0..5 {
         tasks.push(EvaluationTask {
             query: Query::Unknown { key: 77 },
             evaluator_outcome: unknown_rng.bernoulli(1, 2),
@@ -608,8 +697,11 @@ struct Metrics {
     overall_brier: f64,
     overall_log_loss: f64,
     coverage: f64,
-    family_brier: [f64; 5],
-    family_counts: [u32; 5],
+    family_brier: [f64; 6],
+    family_counts: [u32; 6],
+    mean_unique_evidence_sources_per_answer: f64,
+    corrupt_answer_rate: f64,
+    stale_latest_error_rate: f64,
 }
 
 fn evaluate(retained: &[MemoryItem], tasks: &[EvaluationTask]) -> Metrics {
@@ -618,6 +710,12 @@ fn evaluate(retained: &[MemoryItem], tasks: &[EvaluationTask]) -> Metrics {
         return result;
     }
     let mut abstentions = 0_u32;
+    let mut answered = 0_u32;
+    let mut evidence_sources_used = 0_u32;
+    let mut corrupted_tasks = 0_u32;
+    let mut corrupted_answers = 0_u32;
+    let mut latest_tasks = 0_u32;
+    let mut stale_latest_errors = 0_u32;
 
     for task in tasks {
         let prediction = predict(task.query, retained);
@@ -629,6 +727,22 @@ fn evaluate(retained: &[MemoryItem], tasks: &[EvaluationTask]) -> Metrics {
         result.family_counts[index] += 1;
         if prediction.abstained {
             abstentions += 1;
+        } else {
+            answered += 1;
+            evidence_sources_used += prediction.evidence_ids.len() as u32;
+        }
+        if matches!(task.query, Query::CorruptedEvidence { .. }) {
+            corrupted_tasks += 1;
+            if !prediction.abstained {
+                corrupted_answers += 1;
+            }
+        }
+        if matches!(task.query, Query::LatestVersion { .. }) {
+            latest_tasks += 1;
+            let predicted = prediction.probability_true >= 0.5;
+            if !prediction.abstained && predicted != task.evaluator_outcome {
+                stale_latest_errors += 1;
+            }
         }
     }
 
@@ -636,7 +750,22 @@ fn evaluate(retained: &[MemoryItem], tasks: &[EvaluationTask]) -> Metrics {
     result.overall_brier /= count;
     result.overall_log_loss /= count;
     result.coverage = 1.0 - abstentions as f64 / count;
-    for index in 0..5 {
+    result.mean_unique_evidence_sources_per_answer = if answered > 0 {
+        evidence_sources_used as f64 / answered as f64
+    } else {
+        0.0
+    };
+    result.corrupt_answer_rate = if corrupted_tasks > 0 {
+        corrupted_answers as f64 / corrupted_tasks as f64
+    } else {
+        0.0
+    };
+    result.stale_latest_error_rate = if latest_tasks > 0 {
+        stale_latest_errors as f64 / latest_tasks as f64
+    } else {
+        0.0
+    };
+    for index in 0..6 {
         if result.family_counts[index] > 0 {
             result.family_brier[index] /= result.family_counts[index] as f64;
         }
@@ -670,7 +799,17 @@ fn estimate(values: &[f64]) -> Estimate {
     }
 }
 
-fn summarize(values: &[Metrics]) -> (Estimate, Estimate, Estimate, [f64; 5]) {
+struct Summary {
+    brier: Estimate,
+    log_loss: Estimate,
+    coverage: Estimate,
+    family_brier: [f64; 6],
+    mean_unique_evidence_sources_per_answer: f64,
+    corrupt_answer_rate: f64,
+    stale_latest_error_rate: f64,
+}
+
+fn summarize(values: &[Metrics]) -> Summary {
     let brier_values: Vec<f64> = values.iter().map(|value| value.overall_brier).collect();
     let log_values: Vec<f64> = values.iter().map(|value| value.overall_log_loss).collect();
     let coverage_values: Vec<f64> = values.iter().map(|value| value.coverage).collect();
@@ -681,12 +820,28 @@ fn summarize(values: &[Metrics]) -> (Estimate, Estimate, Estimate, [f64; 5]) {
             .sum::<f64>()
             / values.len() as f64
     });
-    (
-        estimate(&brier_values),
-        estimate(&log_values),
-        estimate(&coverage_values),
-        brier_by_family,
-    )
+    let count = values.len() as f64;
+    Summary {
+        brier: estimate(&brier_values),
+        log_loss: estimate(&log_values),
+        coverage: estimate(&coverage_values),
+        family_brier: brier_by_family,
+        mean_unique_evidence_sources_per_answer: values
+            .iter()
+            .map(|value| value.mean_unique_evidence_sources_per_answer)
+            .sum::<f64>()
+            / count,
+        corrupt_answer_rate: values
+            .iter()
+            .map(|value| value.corrupt_answer_rate)
+            .sum::<f64>()
+            / count,
+        stale_latest_error_rate: values
+            .iter()
+            .map(|value| value.stale_latest_error_rate)
+            .sum::<f64>()
+            / count,
+    }
 }
 
 fn evaluate_policy(
@@ -744,7 +899,7 @@ fn run(seed: u64) -> Vec<(String, u32, Metrics)> {
 
 fn main() {
     println!(
-        "policy,seeds,memory_budget_bytes,mean_retained_bytes,mean_brier,brier_seed_sd,brier_ci95_low,brier_ci95_high,sufficiency_gap_vs_full,sufficiency_gap_seed_sd,sufficiency_gap_ci95_low,sufficiency_gap_ci95_high,mean_log_loss,mean_coverage,direct_brier,redundant_brier,xor_brier,latest_version_brier,unknown_brier,policy_scope"
+        "policy,seeds,memory_budget_bytes,mean_retained_bytes,mean_brier,brier_seed_sd,brier_ci95_low,brier_ci95_high,sufficiency_gap_vs_full,sufficiency_gap_seed_sd,sufficiency_gap_ci95_low,sufficiency_gap_ci95_high,mean_log_loss,mean_coverage,direct_brier,redundant_brier,xor_brier,latest_version_brier,unknown_brier,corrupted_evidence_brier,mean_unique_evidence_sources_per_answer,corrupt_answer_rate,stale_latest_error_rate,policy_scope"
     );
 
     let policies = [
@@ -783,7 +938,7 @@ fn main() {
             .map(|(policy_loss, full_loss)| policy_loss - full_loss)
             .collect();
 
-        let (brier_estimate, log_estimate, coverage_estimate, family_brier) = summarize(&metrics);
+        let summary = summarize(&metrics);
         let gap_estimate = estimate(&sufficiency_gaps);
         let mean_bytes = rows.iter().map(|row| row.1 as f64).sum::<f64>() / rows.len() as f64;
         let scope = if policy == "oracle_test" {
@@ -800,21 +955,25 @@ fn main() {
             DEFAULT_SEEDS,
             MEMORY_BUDGET_BYTES,
             mean_bytes,
-            brier_estimate.mean,
-            brier_estimate.sample_sd,
-            brier_estimate.ci95_low,
-            brier_estimate.ci95_high,
+            summary.brier.mean,
+            summary.brier.sample_sd,
+            summary.brier.ci95_low,
+            summary.brier.ci95_high,
             gap_estimate.mean,
             gap_estimate.sample_sd,
             gap_estimate.ci95_low,
             gap_estimate.ci95_high,
-            log_estimate.mean,
-            coverage_estimate.mean,
-            family_brier[0],
-            family_brier[1],
-            family_brier[2],
-            family_brier[3],
-            family_brier[4],
+            summary.log_loss.mean,
+            summary.coverage.mean,
+            summary.family_brier[0],
+            summary.family_brier[1],
+            summary.family_brier[2],
+            summary.family_brier[3],
+            summary.family_brier[4],
+            summary.family_brier[5],
+            summary.mean_unique_evidence_sources_per_answer,
+            summary.corrupt_answer_rate,
+            summary.stale_latest_error_rate,
             scope
         );
     }
