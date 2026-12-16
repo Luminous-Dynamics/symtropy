@@ -210,6 +210,26 @@ impl RenderProfile {
         )
     }
 
+    /// Mobile/handheld profile. Compute-based effects are optional and may be omitted explicitly.
+    pub fn mobile_balanced() -> Self {
+        Self::new(
+            "mobile-balanced-720p30",
+            RenderProfileKind::MobileBalanced,
+            TargetPlatform::Mobile,
+            [1280, 720],
+            30,
+            33.33,
+            41.67,
+            [RenderFeature::RasterPbr],
+            [
+                RenderFeature::ComputeShaders,
+                RenderFeature::ScreenSpaceTransmission,
+                RenderFeature::GpuTimestampQueries,
+            ],
+            true,
+        )
+    }
+
     /// Offline/cinematic output profile. Ray tracing and temporal denoising are optional experiments.
     pub fn cinematic() -> Self {
         Self::new(
@@ -585,6 +605,26 @@ mod tests {
         assert_eq!(mesh_shader.importance, FeatureImportance::Optional);
         assert_eq!(mesh_shader.state, FeatureDecisionState::Unavailable);
         assert!(mesh_shader.explanation.contains("unavailable"));
+    }
+
+    #[test]
+    fn mobile_profile_is_valid_without_desktop_only_features() {
+        let plan = RenderProfile::mobile_balanced()
+            .plan(&backend([RenderFeature::RasterPbr]))
+            .expect("mobile profile should be valid");
+        assert_eq!(plan.status, RenderPlanStatus::Degraded);
+        assert_eq!(plan.quality_target.target_fps, 30);
+    }
+
+    #[test]
+    fn profile_can_forbid_all_optional_fallbacks() {
+        let mut profile = RenderProfile::desktop_balanced();
+        profile.allow_degraded = false;
+        let plan = profile
+            .plan(&backend([RenderFeature::RasterPbr]))
+            .expect("valid profile should produce a blocked plan");
+        assert_eq!(plan.status, RenderPlanStatus::Blocked);
+        assert!(!plan.blocking_reasons.is_empty());
     }
 
     #[test]
