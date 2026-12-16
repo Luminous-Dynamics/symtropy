@@ -1694,7 +1694,8 @@ mod tests {
             };
 
             assert_eq!(
-                actual, expected,
+                actual,
+                expected,
                 "{case_id} ({}) produced unexpected oracle disposition",
                 case["name"].as_str().unwrap_or("unnamed case")
             );
