@@ -102,8 +102,7 @@ pub fn evaluate_cohort(
 
     let sample_count = predictions.len();
     let mut ece = 0.0_f64;
-    for index in 0..ECE_BINS {
-        let count = bin_count[index];
+    for (index, count) in bin_count.iter().copied().enumerate() {
         if count == 0 {
             continue;
         }
@@ -116,11 +115,11 @@ pub fn evaluate_cohort(
 
     let predicted_positive_count = true_positive + false_positive;
     let precision = (predicted_positive_count > 0)
-        .then(|| true_positive as f64 / predicted_positive_count as f64);
+        .then_some(true_positive as f64 / predicted_positive_count as f64);
     let recall = (positive_count > 0)
-        .then(|| true_positive as f64 / positive_count as f64);
+        .then_some(true_positive as f64 / positive_count as f64);
     let false_positive_rate = (negative_count > 0)
-        .then(|| false_positive as f64 / negative_count as f64);
+        .then_some(false_positive as f64 / negative_count as f64);
 
     Ok(CalibrationReport {
         samples: sample_count,
