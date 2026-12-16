@@ -442,6 +442,8 @@ mod tests {
         candidates: Vec<DemandRouteCandidates>,
         report: SharedCapacityBatchReport,
         limits: BatchAllocationLimits,
+        schedule_policy: ScheduledCapacityPolicyV1,
+        period_policy: PeriodCapacityPolicyV1,
     }
 
     fn fixture() -> Fixture {
@@ -498,7 +500,14 @@ mod tests {
             limits,
         )
         .unwrap();
-        Fixture { network, candidates, report, limits }
+        Fixture {
+            network,
+            candidates,
+            report,
+            limits,
+            schedule_policy: schedule_policy(),
+            period_policy: period_policy(),
+        }
     }
 
     fn schedule_policy() -> ScheduledCapacityPolicyV1 {
@@ -545,36 +554,38 @@ mod tests {
         }
     }
 
-    fn binding(
-        demand_id: &str,
-        edge_id: &str,
-        assignment_id: &str,
-        evidence_id: &str,
-        resource: &str,
+    struct BindingSpec<'a> {
+        demand_id: &'a str,
+        edge_id: &'a str,
+        assignment_id: &'a str,
+        evidence_id: &'a str,
+        resource: &'a str,
         units: u64,
         start: u64,
         end: u64,
-        period_quota_id: Option<&str>,
-    ) -> BatchPhysicalResourceBindingV1 {
+        period_quota_id: Option<&'a str>,
+    }
+
+    fn binding(spec: BindingSpec<'_>) -> BatchPhysicalResourceBindingV1 {
         BatchPhysicalResourceBindingV1 {
-            demand_id: demand_id.to_owned(),
-            graph_edge_id: edge_id.to_owned(),
+            demand_id: spec.demand_id.to_owned(),
+            graph_edge_id: spec.edge_id.to_owned(),
             scheduled_assignment: ScheduledCapacityAssignmentV1 {
-                assignment_id: assignment_id.to_owned(),
-                evidence_id: evidence_id.to_owned(),
+                assignment_id: spec.assignment_id.to_owned(),
+                evidence_id: spec.evidence_id.to_owned(),
                 resource_kind: crate::CargoTransferCapacityResourceKind::TransferEdge,
-                resource_id: resource.to_owned(),
+                resource_id: spec.resource.to_owned(),
                 capacity_scope_id: "schedule-scope-alpha".to_owned(),
-                capacity_units: units,
+                capacity_units: spec.units,
                 capacity_unit: QuantityUnit::Tonnes,
                 terminal_id: None,
                 window: super::super::OperationWindowV1 {
                     time_profile_id: TIME_PROFILE.to_owned(),
-                    planned_start_epoch_seconds: start,
-                    planned_end_epoch_seconds: end,
+                    planned_start_epoch_seconds: spec.start,
+                    planned_end_epoch_seconds: spec.end,
                 },
             },
-            period_quota_id: period_quota_id.map(str::to_owned),
+            period_quota_id: spec.period_quota_id.map(str::to_owned),
         }
     }
 
@@ -602,7 +613,7 @@ mod tests {
             bindings,
             schedule_evidence,
             evaluation_time_epoch_seconds: 120,
-            schedule_policy: &schedule_policy(),
+            schedule_policy: &f.schedule_policy,
             period_quotas,
             period_policy,
         }
@@ -615,28 +626,28 @@ mod tests {
         period_quota_id: Option<&str>,
     ) -> Vec<BatchPhysicalResourceBindingV1> {
         vec![
-            binding(
-                "d1",
-                "edge-a",
-                "assignment-a",
-                "schedule-evidence",
-                "physical-rail-section-7",
+            binding(BindingSpec {
+                demand_id: "d1",
+                edge_id: "edge-a",
+                assignment_id: "assignment-a",
+                evidence_id: "schedule-evidence",
+                resource: "physical-rail-section-7",
                 units,
-                first_window.0,
-                first_window.1,
+                start: first_window.0,
+                end: first_window.1,
                 period_quota_id,
-            ),
-            binding(
-                "d2",
-                "edge-b",
-                "assignment-b",
-                "schedule-evidence",
-                "physical-rail-section-7",
+            }),
+            binding(BindingSpec {
+                demand_id: "d2",
+                edge_id: "edge-b",
+                assignment_id: "assignment-b",
+                evidence_id: "schedule-evidence",
+                resource: "physical-rail-section-7",
                 units,
-                second_window.0,
-                second_window.1,
+                start: second_window.0,
+                end: second_window.1,
                 period_quota_id,
-            ),
+            }),
         ]
     }
 
@@ -685,7 +696,7 @@ mod tests {
                 &bindings,
                 &schedule_evidence,
                 &quotas,
-                Some(&period_policy()),
+                Some(&f.period_policy),
             )),
             Err(BatchPhysicalResourceAdmissionError::PeriodCapacity(
                 PeriodCapacityError::CapacityExceeded
@@ -696,10 +707,17 @@ mod tests {
     #[test]
     fn rejects_missing_selected_edge_binding() {
         let f = fixture();
-        let bindings = vec![binding(
-            "d1", "edge-a", "assignment-a", "schedule-evidence",
-            "physical-rail-section-7", 3, 200, 300, None,
-        )];
+        let bindings = vec![binding(BindingSpec {
+            demand_id: "d1",
+            edge_id: "edge-a",
+            assignment_id: "assignment-a",
+            evidence_id: "schedule-evidence",
+            resource: "physical-rail-section-7",
+            units: 3,
+            start: 200,
+            end: 300,
+            period_quota_id: None,
+        })];
         let evidence = vec![evidence("schedule-evidence", "physical-rail-section-7", 5)];
         assert_eq!(
             validate_batch_physical_resource_plan(input(&f, &bindings, &evidence, &[], None)),
@@ -718,7 +736,7 @@ mod tests {
         let quotas = vec![quota("daily-rail-quota", "different-resource", 10)];
         assert_eq!(
             validate_batch_physical_resource_plan(input(
-                &f, &bindings, &schedule_evidence, &quotas, Some(&period_policy())
+                &f, &bindings, &schedule_evidence, &quotas, Some(&f.period_policy)
             )),
             Err(BatchPhysicalResourceAdmissionError::PeriodQuotaResourceMismatch(
                 "daily-rail-quota".to_owned()
@@ -736,7 +754,7 @@ mod tests {
         let quotas = vec![q];
         assert_eq!(
             validate_batch_physical_resource_plan(input(
-                &f, &bindings, &schedule_evidence, &quotas, Some(&period_policy())
+                &f, &bindings, &schedule_evidence, &quotas, Some(&f.period_policy)
             )),
             Err(BatchPhysicalResourceAdmissionError::PeriodQuotaWindowNotCovered(
                 "daily-rail-quota".to_owned()
@@ -751,14 +769,14 @@ mod tests {
         let mut schedule_evidence = vec![evidence("schedule-evidence", "physical-rail-section-7", 10)];
         let mut quotas = vec![quota("daily-rail-quota", "physical-rail-section-7", 10)];
         let expected = validate_batch_physical_resource_plan(input(
-            &f, &bindings, &schedule_evidence, &quotas, Some(&period_policy())
+            &f, &bindings, &schedule_evidence, &quotas, Some(&f.period_policy)
         ))
         .unwrap();
         bindings.reverse();
         schedule_evidence.reverse();
         quotas.reverse();
         let actual = validate_batch_physical_resource_plan(input(
-            &f, &bindings, &schedule_evidence, &quotas, Some(&period_policy())
+            &f, &bindings, &schedule_evidence, &quotas, Some(&f.period_policy)
         ))
         .unwrap();
         assert_eq!(actual, expected);
