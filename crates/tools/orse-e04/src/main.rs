@@ -858,6 +858,9 @@ fn evaluate_policy(
         "survival_value_top_k" => retain_top_by(memories, MEMORY_BUDGET_BYTES, |item| {
             item.survival_value(CURRENT_TIMESTAMP, 0.2)
         }),
+        "retrieval_frequency" => {
+            retain_top_by(memories, MEMORY_BUDGET_BYTES, |item| item.replay_count as f64)
+        }
         "recency" => retain_top_by(memories, MEMORY_BUDGET_BYTES, |item| item.timestamp as f64),
         "random" => retain_random(memories, MEMORY_BUDGET_BYTES, seed),
         "predictive_greedy_train" => retain_predictive_greedy(memories, train, MEMORY_BUDGET_BYTES),
@@ -879,6 +882,7 @@ fn run(seed: u64) -> Vec<(String, u32, Metrics)> {
         "none",
         "full",
         "survival_value_top_k",
+        "retrieval_frequency",
         "recency",
         "random",
         "predictive_greedy_train",
@@ -906,6 +910,7 @@ fn main() {
         "none",
         "full",
         "survival_value_top_k",
+        "retrieval_frequency",
         "recency",
         "random",
         "predictive_greedy_train",
@@ -1147,6 +1152,7 @@ mod tests {
                 retain_top_by(&memories, MEMORY_BUDGET_BYTES, |item| {
                     item.survival_value(CURRENT_TIMESTAMP, 0.2)
                 }),
+                retain_top_by(&memories, MEMORY_BUDGET_BYTES, |item| item.replay_count as f64),
                 retain_top_by(&memories, MEMORY_BUDGET_BYTES, |item| item.timestamp as f64),
                 retain_random(&memories, MEMORY_BUDGET_BYTES, seed),
                 retain_predictive_greedy(
