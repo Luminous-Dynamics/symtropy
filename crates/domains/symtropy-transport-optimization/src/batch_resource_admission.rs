@@ -431,8 +431,8 @@ pub fn validate_batch_physical_resource_plan(
 mod tests {
     use super::*;
     use crate::{
-        BatchAllocationLimits, CandidatePoolCompleteness, Demand, Edge, EdgeMetrics,
-        Mode, Network, Route, RouteMetrics, select_shared_capacity_batch,
+        CandidatePoolCompleteness, Demand, Edge, EdgeMetrics, Mode, Route, RouteMetrics,
+        select_shared_capacity_batch,
     };
 
     const TIME_PROFILE: &str = "utc-unix-v1";
