@@ -1056,7 +1056,9 @@ mod tests {
                 .is_ok()
         );
         assert_eq!(
-            broker.authorize(scope("t", "p", "r3", "g3", 3), 7, 2, 1).err(),
+            broker
+                .authorize(scope("t", "p", "r3", "g3", 3), 7, 2, 1)
+                .err(),
             Some(ContractError::QuotaExceeded)
         );
     }
@@ -1076,7 +1078,9 @@ mod tests {
                 .is_ok()
         );
         assert_eq!(
-            broker.authorize(scope("t", "p", "r2", "g2", 2), 7, 1, 5).err(),
+            broker
+                .authorize(scope("t", "p", "r2", "g2", 2), 7, 1, 5)
+                .err(),
             Some(ContractError::QuotaExceeded)
         );
     }
@@ -1084,9 +1088,15 @@ mod tests {
     #[test]
     fn generation_event_budget_survives_policy_rotation() {
         let mut broker = AuthorityBroker::new(policy(), 3);
-        assert!(broker.authorize(scope("t", "p", "r", "g", 1), 7, 2, 4).is_ok());
+        assert!(
+            broker
+                .authorize(scope("t", "p", "r", "g", 1), 7, 2, 4)
+                .is_ok()
+        );
         assert_eq!(
-            broker.authorize(scope("t", "p", "r", "g", 9), 7, 2, 1).err(),
+            broker
+                .authorize(scope("t", "p", "r", "g", 9), 7, 2, 1)
+                .err(),
             Some(ContractError::QuotaExceeded)
         );
     }
@@ -1096,7 +1106,9 @@ mod tests {
         let mut broker = AuthorityBroker::new(policy(), 3);
         assert!(broker.authorize(scope("t", "p", "r", "g", 1), 7, 2, 4).is_ok());
         assert_eq!(
-            broker.authorize(scope("t", "p", "r", "g", 9), 7, 1, 3).err(),
+            broker
+                .authorize(scope("t", "p", "r", "g", 9), 7, 1, 3)
+                .err(),
             Some(ContractError::QuotaExceeded)
         );
     }
