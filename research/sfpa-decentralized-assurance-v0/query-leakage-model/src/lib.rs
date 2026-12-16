@@ -118,12 +118,14 @@ pub fn posterior_candidates(
 ) -> Result<Vec<Point>, ModelError> {
     let mut candidates = grid.points()?;
     for observation in observations {
-        candidates.retain(|point| {
-            observation
-                .query
-                .contains(*point)
-                .is_ok_and(|actual| actual == observation.hit)
-        });
+        observation.query.validate()?;
+        let mut consistent = Vec::with_capacity(candidates.len());
+        for point in candidates {
+            if observation.query.contains(point)? == observation.hit {
+                consistent.push(point);
+            }
+        }
+        candidates = consistent;
         if candidates.is_empty() {
             return Err(ModelError::NoConsistentCandidate);
         }
@@ -282,7 +284,7 @@ mod tests {
     fn four_query_triangulation_matches_frozen_known_answer_vector() {
         let observations = triangulation_trace();
         let expected_counts = [49, 19, 7, 3];
-        for index in 0..observations.len() {
+        for (index, _) in observations.iter().enumerate() {
             let report = analyze_transcript(GRID, &observations[..=index])
                 .expect("transcript remains consistent");
             assert_eq!(report.posterior_candidates, expected_counts[index]);
@@ -311,6 +313,31 @@ mod tests {
                 .expect("combined transcript")
                 .len(),
             3
+        );
+    }
+
+    #[test]
+    fn malformed_query_radius_is_returned_not_silently_treated_as_a_miss() {
+        let observations = [Observation {
+            query: query(Point { x: 0, y: 0 }, 65_536, 5),
+            hit: false,
+        }];
+        assert_eq!(
+            posterior_candidates(GRID, &observations),
+            Err(ModelError::RadiusTooLarge)
+        );
+    }
+
+    #[test]
+    fn contradictory_observations_return_no_consistent_candidate() {
+        let query = query(Point { x: 0, y: 0 }, 4, 5);
+        let observations = [
+            Observation { query, hit: true },
+            Observation { query, hit: false },
+        ];
+        assert_eq!(
+            posterior_candidates(GRID, &observations),
+            Err(ModelError::NoConsistentCandidate)
         );
     }
 
