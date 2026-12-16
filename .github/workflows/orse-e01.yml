@@ -6,12 +6,12 @@ on:
     paths:
       - ".github/workflows/orse-e01.yml"
       - "crates/tools/orse-e01/**"
-      - "docs/research/ORSE_E01_THREE_OBSERVER_FIXTURE_V0_1.json"
+      - "docs/research/ORSE_E01_THREE_OBSERVER_FIXTURE_V0_2.json"
   push:
     branches: ["main"]
     paths:
       - "crates/tools/orse-e01/**"
-      - "docs/research/ORSE_E01_THREE_OBSERVER_FIXTURE_V0_1.json"
+      - "docs/research/ORSE_E01_THREE_OBSERVER_FIXTURE_V0_2.json"
   workflow_dispatch:
 
 permissions:
@@ -46,7 +46,7 @@ jobs:
             sha256sum crates/tools/orse-e01/Cargo.toml
             sha256sum crates/tools/orse-e01/README.md
             sha256sum crates/tools/orse-e01/src/main.rs
-            sha256sum docs/research/ORSE_E01_THREE_OBSERVER_FIXTURE_V0_1.json
+            sha256sum docs/research/ORSE_E01_THREE_OBSERVER_FIXTURE_V0_2.json
           } | tee target/orse-e01-receipt/source-manifest.txt
 
       - name: Check formatting
