@@ -48,9 +48,10 @@ runtime assurance/safety-control design remain necessary.
 
 ## Current source and validation status
 
-The core module currently contains 23 Rust test functions. The latest recorded
-exact-head targeted run before the most recent fixes stopped at rustfmt; its only
-reported formatting diff has now been applied. A prior run passed rustfmt and
-then failed strict Clippy with borrow-checker errors; the state-borrow and
-portable-time-normalization code have since been refactored. No exact-head
-Clippy or test pass is claimed until a new run completes.
+The core module currently contains 26 Rust test functions and is checked against 45 frozen negative-control scenarios. The latest completed exact-head validation attempts passed formatting, then
+stopped in strict Clippy: the first reported borrow-checker errors (E0502/E0499)
+were fixed; a later run reported a missing admission-reason variant and an
+outdated verifier fixture, both of which were fixed in subsequent commits.
+Revocation-before-install and concurrent revocation-during-install tests were
+then added. No new exact-head Clippy or test pass is claimed until the latest
+workflow completes.
