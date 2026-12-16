@@ -186,8 +186,7 @@ impl ExposureModel {
         for secret in &secrets {
             let holders = share_holders
                 .get(&secret.id)
-                .map(BTreeSet::len)
-                .unwrap_or(0);
+                .map_or(0, BTreeSet::len);
             match secret.share_reconstruction_threshold {
                 Some(0) => {
                     return Err(ModelError::InvalidShareThreshold(secret.id));
