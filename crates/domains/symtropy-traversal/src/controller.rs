@@ -27,19 +27,48 @@ impl TraversalObservation {
 }
 
 /// Acceleration and jump request to apply before the corresponding physics step.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, PartialEq)]
 pub struct TraversalCommand {
-    pub tick: u64,
+    pub(crate) tick: u64,
+    pub(crate) profile_digest: String,
     /// Horizontal world acceleration; Y is always zero.
-    pub horizontal_acceleration_mps2: [f64; 3],
+    pub(crate) horizontal_acceleration_mps2: [f64; 3],
     /// Requested world-space Y velocity after jump impulse, if a buffered jump fired.
-    pub jump_vertical_velocity_mps: Option<f64>,
-    pub grounded: bool,
+    pub(crate) jump_vertical_velocity_mps: Option<f64>,
+    pub(crate) grounded: bool,
+}
+
+impl TraversalCommand {
+    /// Authoritative tick for which this command was generated.
+    pub fn tick(&self) -> u64 {
+        self.tick
+    }
+
+    /// Digest of the exact traversal profile used to create this command.
+    pub fn profile_digest(&self) -> &str {
+        &self.profile_digest
+    }
+
+    /// Horizontal acceleration in world metres per second squared.
+    pub fn horizontal_acceleration_mps2(&self) -> [f64; 3] {
+        self.horizontal_acceleration_mps2
+    }
+
+    /// Requested world-space vertical takeoff velocity, if a jump fired.
+    pub fn jump_vertical_velocity_mps(&self) -> Option<f64> {
+        self.jump_vertical_velocity_mps
+    }
+
+    /// Whether the previous-step support qualified as ground.
+    pub fn grounded(&self) -> bool {
+        self.grounded
+    }
 }
 
 /// Stateful, deterministic traversal policy for one player embodiment.
 pub struct TraversalController {
     profile: TraversalProfile,
+    profile_digest: String,
     next_tick: Option<u64>,
     last_grounded_tick: Option<u64>,
     jump_buffer_expires: Option<u64>,
@@ -72,8 +101,12 @@ impl TraversalController {
         if profile.step_policy != StepPolicy::Disabled {
             return Err(TraversalControllerError::UnsupportedStepPolicy);
         }
+        let profile_digest = profile
+            .digest()
+            .map_err(TraversalControllerError::InvalidProfile)?;
         Ok(Self {
             profile,
+            profile_digest,
             next_tick: Some(0),
             last_grounded_tick: None,
             jump_buffer_expires: None,
@@ -83,6 +116,11 @@ impl TraversalController {
     /// Returns the immutable profile whose digest identifies this controller.
     pub fn profile(&self) -> &TraversalProfile {
         &self.profile
+    }
+
+    /// Digest binding the controller instance to its immutable profile.
+    pub fn profile_digest(&self) -> &str {
+        &self.profile_digest
     }
 
     /// Resolves input intent and previous-step physics observations into one command.
@@ -230,6 +268,7 @@ impl TraversalController {
 
         let command = TraversalCommand {
             tick,
+            profile_digest: self.profile_digest.clone(),
             horizontal_acceleration_mps2: horizontal_acceleration,
             jump_vertical_velocity_mps: jump_requested.then_some(
                 observation.support_velocity_mps[1] + self.profile.jump_takeoff_speed_mps,
