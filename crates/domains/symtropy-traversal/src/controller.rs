@@ -356,7 +356,7 @@ mod tests {
             body_radius_m: 0.35,
             body_half_height_m: 0.9,
             collision_margin_m: 0.0,
-            max_slope_cosine: 0.7071067811865476,
+            max_slope_cosine: std::f64::consts::FRAC_1_SQRT_2,
             step_policy: StepPolicy::Disabled,
             max_step_height_m: 0.0,
             max_step_width_m: 0.0,
