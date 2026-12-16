@@ -162,6 +162,35 @@ def main() -> int:
         fail("current FP6 record must preserve the supplier correction date")
     print("PASS dated competitor snapshots and correction lineage")
 
+    comparator_panel = load("MOBILE_INDUSTRY_COMPARATOR_PANEL_V0_1.json")
+    comparator_records = comparator_panel.get("records", [])
+    comparator_ids = [record.get("snapshot_id") for record in comparator_records]
+    if len(comparator_records) != 5 or len(set(comparator_ids)) != len(comparator_ids):
+        fail("industry comparator panel must contain five unique source records")
+    for record in comparator_records:
+        source_validator.validate(record)
+    required_comparator_ids = {
+        "IFIXIT-FP5-20261216",
+        "IFIXIT-FP6-20261216",
+        "IFIXIT-PIXEL10-20261216",
+        "GOOGLE-PIXEL11-SPECS-20261216",
+        "SAMSUNG-GALAXY-S26-SUPPORT-20261216",
+    }
+    if set(comparator_ids) != required_comparator_ids:
+        fail("industry comparator panel missing a required reference profile")
+    source_index = {record["snapshot_id"]: record for record in records + comparator_records}
+    for record in comparator_records:
+        for related in record.get("related_snapshot_ids", []):
+            if related not in source_index:
+                fail(f"comparator record references unknown EPREL source snapshot: {related}")
+    fp5_ifixit = next(r for r in comparator_records if r["snapshot_id"] == "IFIXIT-FP5-20261216")
+    fp6_ifixit = next(r for r in comparator_records if r["snapshot_id"] == "IFIXIT-FP6-20261216")
+    for item in [fp5_ifixit, fp6_ifixit]:
+        score = next(field["value"] for field in item["field_records"] if field["field_id"] == "ifixit_repairability_score")
+        if score != 10:
+            fail("Fairphone independent teardown score snapshot changed")
+    print("PASS industry comparator panel: five distinct source classes/records")
+
     obligation_validator = Draft202012Validator(obligation_matrix_schema, format_checker=checker)
     obligation_fixture = load("MOBILE_REPAIR_OBLIGATION_MATRIX_SYNTHETIC_FIXTURE_V0_1.json")
     obligation_validator.validate(obligation_fixture)
