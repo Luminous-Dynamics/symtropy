@@ -15,5 +15,5 @@ MLR-013,battery,capacity_retention,ratio,higher,yes,0.80_at_1200_cycles,reproduc
 MLR-014,mechanical,drop_survival,count,higher,no,300_minimum,standardized_test,Use exact applicable regulatory method and sample identity
 MLR-015,economics,whole_life_owner_cost,currency_per_secure_service_year,lower,no,report_sensitivity,measured_plus_declared,Separate secure service years from physical useful life
 MLR-016,environment,lifecycle_emissions,kgCO2e_per_1000_supported_device_hours,lower,no,declared_boundary,independent_LCA,No avoided-emissions credit without counterfactual
-MLR-017,comparison,matched_method_coverage,ratio,higher,yes,1.0,protocol_receipt,Method, units, workload, configuration and environment must match
+MLR-017,comparison,matched_method_coverage,ratio,higher,yes,1.0,protocol_receipt,"Method, units, workload, configuration and environment must match"
 MLR-018,comparison,hard_gate_compensation,count,lower,yes,zero,decision_record,Hard failures remain non-compensatory
