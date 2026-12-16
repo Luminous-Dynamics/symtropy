@@ -440,8 +440,9 @@ impl<const D: usize> PhysicsWorld<D> {
 
         #[cfg(feature = "deterministic-net")]
         for body in &mut self.bodies {
-            // Snap accumulated forces to Q16.16 before integration for
-            // bit-identical simulation across platforms (P2P / replay).
+            // Quantize accumulated force inputs to Q16.16. This does not
+            // make subsequent floating-point integration/solver paths
+            // cross-platform bitwise deterministic.
             if !body.sleeping {
                 for i in 0..D {
                     body.force_accumulator[i] = quantize_q16_16(body.force_accumulator[i]);
@@ -457,7 +458,8 @@ impl<const D: usize> PhysicsWorld<D> {
         }
         #[cfg(feature = "deterministic-net")]
         for body in &mut self.bodies {
-            // Snap positions and velocities after integration.
+            // Quantize selected linear outputs after integration. Angular
+            // state and later CCD/contact/constraint updates are not snapped.
             for i in 0..D {
                 body.transform.translation.0[i] = quantize_q16_16(body.transform.translation.0[i]);
                 body.linear_velocity[i] = quantize_q16_16(body.linear_velocity[i]);
