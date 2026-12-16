@@ -3,6 +3,8 @@
 //! The crate consumes supplied scores/labels and frozen output records. It
 //! does not train a classifier or authorize a sanction or state transition.
 
+use std::collections::BTreeMap;
+
 #![forbid(unsafe_code)]
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -29,6 +31,19 @@ pub struct CalibrationReport {
     pub precision: Option<f64>,
     pub recall: Option<f64>,
     pub false_positive_rate: Option<f64>,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct GroupPrediction {
+    /// Synthetic cohort label; no personal or sensitive attribute is required.
+    pub group_id: u16,
+    pub prediction: Prediction,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct GroupCalibrationReport {
+    pub group_id: u16,
+    pub report: CalibrationReport,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -89,10 +104,8 @@ pub fn evaluate_cohort(
             (false, true) => false_negative += 1,
         }
 
-        let mut bin = (usize::from(prediction.probability_bps) * ECE_BINS) / 10_001;
-        if bin >= ECE_BINS {
-            bin = ECE_BINS - 1;
-        }
+        let bin = ((usize::from(prediction.probability_bps) * ECE_BINS) / 10_000)
+            .min(ECE_BINS - 1);
         bin_count[bin] += 1;
         bin_probability_sum[bin] += u64::from(prediction.probability_bps);
         if prediction.actual_cheat {
@@ -135,6 +148,34 @@ pub fn evaluate_cohort(
         recall,
         false_positive_rate,
     })
+}
+
+/// Evaluate each declared cohort group separately in deterministic group-ID order.
+///
+/// This function reports subgroup metrics; it does not infer sensitive traits
+/// or claim fairness merely because group-wise values are available.
+pub fn evaluate_by_group(
+    predictions: &[GroupPrediction],
+    threshold_bps: u16,
+) -> Result<Vec<GroupCalibrationReport>, MetricsError> {
+    if predictions.is_empty() {
+        return Err(MetricsError::EmptyCohort);
+    }
+    let mut groups: BTreeMap<u16, Vec<Prediction>> = BTreeMap::new();
+    for item in predictions {
+        groups
+            .entry(item.group_id)
+            .or_default()
+            .push(item.prediction);
+    }
+
+    groups
+        .into_iter()
+        .map(|(group_id, cohort)| {
+            let report = evaluate_cohort(&cohort, threshold_bps)?;
+            Ok(GroupCalibrationReport { group_id, report })
+        })
+        .collect()
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -366,6 +407,77 @@ mod tests {
         assert_eq!(report.precision, Some(0.5));
         assert_eq!(report.recall, Some(0.5));
         assert_eq!(report.false_positive_rate, Some(0.5));
+    }
+
+    #[test]
+    fn subgroup_metrics_are_returned_in_stable_group_order() {
+        let cohort = [
+            GroupPrediction {
+                group_id: 9,
+                prediction: Prediction { probability_bps: 9_000, actual_cheat: true },
+            },
+            GroupPrediction {
+                group_id: 2,
+                prediction: Prediction { probability_bps: 1_000, actual_cheat: false },
+            },
+            GroupPrediction {
+                group_id: 9,
+                prediction: Prediction { probability_bps: 8_000, actual_cheat: false },
+            },
+        ];
+        let reports = evaluate_by_group(&cohort, 8_000).expect("valid groups");
+        assert_eq!(reports.len(), 2);
+        assert_eq!(reports[0].group_id, 2);
+        assert_eq!(reports[1].group_id, 9);
+        assert_eq!(reports[0].report.samples, 1);
+        assert_eq!(reports[1].report.samples, 2);
+    }
+
+    #[test]
+    fn subgroup_reports_do_not_hide_false_positive_disparity() {
+        let cohort = [
+            GroupPrediction {
+                group_id: 1,
+                prediction: Prediction { probability_bps: 9_000, actual_cheat: false },
+            },
+            GroupPrediction {
+                group_id: 1,
+                prediction: Prediction { probability_bps: 9_000, actual_cheat: false },
+            },
+            GroupPrediction {
+                group_id: 2,
+                prediction: Prediction { probability_bps: 1_000, actual_cheat: false },
+            },
+            GroupPrediction {
+                group_id: 2,
+                prediction: Prediction { probability_bps: 1_000, actual_cheat: false },
+            },
+        ];
+        let reports = evaluate_by_group(&cohort, 8_000).expect("valid groups");
+        assert_eq!(reports[0].report.false_positive_rate, Some(1.0));
+        assert_eq!(reports[1].report.false_positive_rate, Some(0.0));
+    }
+
+    #[test]
+    fn rare_base_rate_changes_precision_despite_high_recall() {
+        let mut cohort = Vec::new();
+        for index in 0..990 {
+            cohort.push(Prediction {
+                probability_bps: if index < 10 { 9_000 } else { 1_000 },
+                actual_cheat: false,
+            });
+        }
+        for index in 0..10 {
+            cohort.push(Prediction {
+                probability_bps: if index < 8 { 9_000 } else { 1_000 },
+                actual_cheat: true,
+            });
+        }
+        let report = evaluate_cohort(&cohort, 8_000).expect("valid rare-base-rate cohort");
+        assert_eq!(report.true_positive, 8);
+        assert_eq!(report.false_positive, 10);
+        assert!((report.precision.expect("predicted positives") - (8.0 / 18.0)).abs() < 1e-12);
+        assert_eq!(report.recall, Some(0.8));
     }
 
     #[test]
