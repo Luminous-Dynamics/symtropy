@@ -5,9 +5,9 @@ use symtropy_crawler_core::{CrawlerProfile, RouteClass};
 use symtropy_firstlight::{
     FirstlightSession, OpeningPhase, canonical_service_span, run_reference_sequence,
 };
-use symtropy_game_state::StableId;
 use symtropy_firstlight_bent_feeder::OperationOutcome;
 use symtropy_firstlight_catastrophe::CatastrophePhase;
+use symtropy_game_state::StableId;
 
 #[test]
 fn reference_sequence_crosses_product_boundaries() {
@@ -63,7 +63,9 @@ fn bent_feeder_assessment_does_not_grant_resident_consent() {
         "a ConsentRequired claim must not be disclosed without an explicit consent receipt"
     );
     assert!(
-        !assessment.statement.contains("resident depends on continuity"),
+        !assessment
+            .statement
+            .contains("resident depends on continuity"),
         "the assessment must not reveal the protected resident claim"
     );
 }
