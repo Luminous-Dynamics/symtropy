@@ -214,6 +214,43 @@ mod tests {
     }
 
     #[test]
+    fn unit_cube_import_matches_analytic_mass_properties() {
+        let input: MeshInput = serde_json::from_str(include_str!(
+            "../../tests/fixtures/unit_cube.json"
+        ))
+        .expect("unit cube fixture must parse");
+        let (vertices, indices) =
+            convert_mesh_input(input).expect("unit cube fixture must convert");
+        let density = uniform_density(&vertices).expect("density must be uniform");
+        let mesh = MultiPhysicsMeshletMesh::try_build(vertices, indices)
+            .expect("unit cube must pass geometric validation")
+            .with_uniform_density_mass_properties(density)
+            .expect("closed unit cube must integrate");
+
+        let properties = mesh.mass_properties.expect("mass properties must exist");
+        assert!((properties.volume_m3 - 1.0).abs() < 1.0e-12);
+        assert!((properties.mass_kg - 1000.0).abs() < 1.0e-9);
+        for coordinate in properties.center_of_mass_m {
+            assert!((coordinate - 0.5).abs() < 1.0e-12);
+        }
+        let expected_moment = 1000.0 / 6.0;
+        for axis in 0..3 {
+            assert!(
+                (properties.inertia_tensor_com_kg_m2[axis][axis] - expected_moment).abs()
+                    < 1.0e-9
+            );
+        }
+        for (row_index, row) in properties.inertia_tensor_com_kg_m2.iter().enumerate() {
+            for (column_index, value) in row.iter().enumerate() {
+                if row_index != column_index {
+                    assert!(value.abs() < 1.0e-9);
+                }
+            }
+        }
+        assert_eq!(properties.self_intersection_check, "NOT_RUN");
+    }
+
+    #[test]
     fn importer_preserves_u32_indices_above_u8_range() {
         let mut input = valid_input(300);
         input.indices = (0..300).map(u64::from).collect();
