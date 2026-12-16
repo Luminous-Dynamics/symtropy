@@ -112,20 +112,13 @@ pub struct Projection {
 pub enum DisclosureError {
     DuplicatePolicyField(FieldId),
     DuplicateWorldField(FieldId),
-    PolicyEpochMismatch {
-        expected: Epoch,
-        actual: Epoch,
-    },
+    PolicyEpochMismatch { expected: Epoch, actual: Epoch },
     PolicyDigestMismatch,
     HeaderMismatch,
     ProjectionMismatch,
 }
 
-fn is_disclosable(
-    rule: VisibilityRule,
-    recipient: Recipient,
-    tick: Tick,
-) -> bool {
+fn is_disclosable(rule: VisibilityRule, recipient: Recipient, tick: Tick) -> bool {
     match rule {
         VisibilityRule::Public => true,
         VisibilityRule::TeamOnly(team) => recipient.team == team,
@@ -209,12 +202,12 @@ mod tests {
 
     fn state() -> WorldState {
         WorldState::new([
-            (1, FieldValue::Integer(12)),          // public score
-            (2, FieldValue::Text("north".into())), // team-scoped position
-            (3, FieldValue::Integer(75)),          // recipient-scoped health
-            (4, FieldValue::Boolean(true)),        // delayed reveal
+            (1, FieldValue::Integer(12)),           // public score
+            (2, FieldValue::Text("north".into())),  // team-scoped position
+            (3, FieldValue::Integer(75)),           // recipient-scoped health
+            (4, FieldValue::Boolean(true)),         // delayed reveal
             (5, FieldValue::Text("secret".into())), // never disclose
-            (6, FieldValue::Integer(999)),         // no policy rule: deny
+            (6, FieldValue::Integer(999)),          // no policy rule: deny
         ])
         .expect("fixture field IDs are unique")
     }
@@ -255,8 +248,8 @@ mod tests {
         let policy = policy();
         let recipient = Recipient { player: 7, team: 4 };
 
-        let before_reveal = project(&world, &policy, header(recipient, 49, 1))
-            .expect("policy and header match");
+        let before_reveal =
+            project(&world, &policy, header(recipient, 49, 1)).expect("policy and header match");
 
         assert_eq!(
             before_reveal.fields.keys().copied().collect::<Vec<_>>(),
@@ -279,8 +272,8 @@ mod tests {
         let world = state();
         let policy = policy();
         let recipient = Recipient { player: 8, team: 4 };
-        let projection = project(&world, &policy, header(recipient, 60, 1))
-            .expect("policy and header match");
+        let projection =
+            project(&world, &policy, header(recipient, 60, 1)).expect("policy and header match");
 
         assert!(projection.fields.contains_key(&1));
         assert!(projection.fields.contains_key(&2));
@@ -294,9 +287,12 @@ mod tests {
     fn opposing_team_gets_only_public_and_conditionally_revealed_fields() {
         let world = state();
         let policy = policy();
-        let recipient = Recipient { player: 10, team: 9 };
-        let projection = project(&world, &policy, header(recipient, 60, 1))
-            .expect("policy and header match");
+        let recipient = Recipient {
+            player: 10,
+            team: 9,
+        };
+        let projection =
+            project(&world, &policy, header(recipient, 60, 1)).expect("policy and header match");
 
         assert_eq!(
             projection.fields.keys().copied().collect::<Vec<_>>(),
@@ -310,8 +306,8 @@ mod tests {
         let policy = policy();
         let recipient = Recipient { player: 7, team: 4 };
         let expected_header = header(recipient, 49, 1);
-        let mut supplied = project(&world, &policy, expected_header.clone())
-            .expect("projection should build");
+        let mut supplied =
+            project(&world, &policy, expected_header.clone()).expect("projection should build");
 
         supplied.fields.insert(5, FieldValue::Text("secret".into()));
 
@@ -327,8 +323,8 @@ mod tests {
         let policy = policy();
         let recipient = Recipient { player: 7, team: 4 };
         let expected_header = header(recipient, 49, 1);
-        let mut supplied = project(&world, &policy, expected_header.clone())
-            .expect("projection should build");
+        let mut supplied =
+            project(&world, &policy, expected_header.clone()).expect("projection should build");
 
         supplied.fields.remove(&2);
 
@@ -344,8 +340,8 @@ mod tests {
         let policy = policy();
         let recipient = Recipient { player: 7, team: 4 };
         let expected_header = header(recipient, 49, 3);
-        let supplied = project(&world, &policy, expected_header.clone())
-            .expect("projection should build");
+        let supplied =
+            project(&world, &policy, expected_header.clone()).expect("projection should build");
 
         let mut wrong_recipient = expected_header.clone();
         wrong_recipient.recipient = Recipient { player: 8, team: 4 };
@@ -412,8 +408,8 @@ mod tests {
         let world = state();
         let policy = policy();
         let recipient = Recipient { player: 7, team: 4 };
-        let first = project(&world, &policy, header(recipient, 60, 4))
-            .expect("projection should build");
+        let first =
+            project(&world, &policy, header(recipient, 60, 4)).expect("projection should build");
         let second = project(&world, &policy, header(recipient, 60, 4))
             .expect("projection should rebuild identically");
 
@@ -427,10 +423,7 @@ mod tests {
     #[test]
     fn duplicate_field_ids_are_rejected_at_ingress() {
         assert_eq!(
-            WorldState::new([
-                (1, FieldValue::Integer(1)),
-                (1, FieldValue::Integer(2)),
-            ]),
+            WorldState::new([(1, FieldValue::Integer(1)), (1, FieldValue::Integer(2)),]),
             Err(DisclosureError::DuplicateWorldField(1))
         );
 
@@ -438,10 +431,7 @@ mod tests {
             VisibilityPolicy::new(
                 EPOCH,
                 POLICY_DIGEST,
-                [
-                    (1, VisibilityRule::Public),
-                    (1, VisibilityRule::Secret),
-                ],
+                [(1, VisibilityRule::Public), (1, VisibilityRule::Secret),]
             ),
             Err(DisclosureError::DuplicatePolicyField(1))
         );
