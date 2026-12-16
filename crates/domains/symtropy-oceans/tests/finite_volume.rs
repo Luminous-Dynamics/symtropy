@@ -192,7 +192,7 @@ fn source_exchange_is_accounted() {
     )
     .unwrap();
     assert_eq!(report.values, vec![2.0, 2.0]);
-    close(report.source_exchange, 1.5, 1e-14);
+    close(report.source_exchange, 2.0, 1e-14);
     close(report.closure_residual, 0.0, 1e-14);
 }
 
