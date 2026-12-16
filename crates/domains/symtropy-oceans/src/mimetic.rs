@@ -36,17 +36,23 @@ impl fmt::Display for MimeticError {
             Self::EmptyCellSet => "a cell complex must contain at least one cell",
             Self::InvalidCellArea => "cell areas must be finite and strictly positive",
             Self::InvalidFaceLength => "face lengths must be finite and strictly positive",
-            Self::InvalidFaceIncidenceCount => "a face must have one boundary incidence or two interior incidences",
+            Self::InvalidFaceIncidenceCount => {
+                "a face must have one boundary incidence or two interior incidences"
+            }
             Self::InvalidIncidenceSign => "cell-face incidence signs must be -1 or +1",
             Self::IncidenceCellOutOfRange => "face incidence references a cell outside the mesh",
             Self::DuplicateCellIncidence => "a face cannot reference the same cell more than once",
-            Self::InteriorIncidenceDoesNotCancel => "the two incidences of an interior face must have opposite signs",
+            Self::InteriorIncidenceDoesNotCancel => {
+                "the two incidences of an interior face must have opposite signs"
+            }
             Self::FaceTransportCountMismatch => "one signed normal transport is required per face",
             Self::CellDepthCountMismatch => "water depths must have one value per cell",
             Self::NonFiniteInput => "mesh, state, transport or time input is non-finite",
             Self::InvalidTimeStep => "time step must be finite and strictly positive",
             Self::NegativeWaterDepth => "initial water depth cannot be negative",
-            Self::NegativeUpdatedWaterDepth => "the flux update would produce negative water depth; no limiter is applied",
+            Self::NegativeUpdatedWaterDepth => {
+                "the flux update would produce negative water depth; no limiter is applied"
+            }
             Self::NonFiniteResult => "the update produced a non-finite inventory or state",
         };
         f.write_str(message)
@@ -88,8 +94,14 @@ impl OrientedFace2d {
         Self {
             length_m,
             incidences: vec![
-                FaceIncidence2d { cell_index: losing_cell, sign: -1 },
-                FaceIncidence2d { cell_index: gaining_cell, sign: 1 },
+                FaceIncidence2d {
+                    cell_index: losing_cell,
+                    sign: -1,
+                },
+                FaceIncidence2d {
+                    cell_index: gaining_cell,
+                    sign: 1,
+                },
             ],
         }
     }
@@ -109,14 +121,14 @@ pub struct CellComplex2d {
 }
 
 impl CellComplex2d {
-    pub fn new(
-        cell_areas_m2: Vec<f64>,
-        faces: Vec<OrientedFace2d>,
-    ) -> Result<Self, MimeticError> {
+    pub fn new(cell_areas_m2: Vec<f64>, faces: Vec<OrientedFace2d>) -> Result<Self, MimeticError> {
         if cell_areas_m2.is_empty() {
             return Err(MimeticError::EmptyCellSet);
         }
-        if cell_areas_m2.iter().any(|area| !area.is_finite() || *area <= 0.0) {
+        if cell_areas_m2
+            .iter()
+            .any(|area| !area.is_finite() || *area <= 0.0)
+        {
             return Err(MimeticError::InvalidCellArea);
         }
 
@@ -141,14 +153,16 @@ impl CellComplex2d {
                 }
                 seen.push(incidence.cell_index);
             }
-            if face.incidences.len() == 2
-                && face.incidences[0].sign + face.incidences[1].sign != 0
+            if face.incidences.len() == 2 && face.incidences[0].sign + face.incidences[1].sign != 0
             {
                 return Err(MimeticError::InteriorIncidenceDoesNotCancel);
             }
         }
 
-        Ok(Self { cell_areas_m2, faces })
+        Ok(Self {
+            cell_areas_m2,
+            faces,
+        })
     }
 
     pub fn cell_count(&self) -> usize {
@@ -230,7 +244,10 @@ pub fn advance_mimetic_2d(
     if face_transport_m2_per_s.len() != mesh.face_count() {
         return Err(MimeticError::FaceTransportCountMismatch);
     }
-    if face_transport_m2_per_s.iter().any(|transport| !transport.is_finite()) {
+    if face_transport_m2_per_s
+        .iter()
+        .any(|transport| !transport.is_finite())
+    {
         return Err(MimeticError::NonFiniteInput);
     }
     if !dt_seconds.is_finite() || dt_seconds <= 0.0 {
@@ -259,8 +276,7 @@ pub fn advance_mimetic_2d(
             boundary_exchange.add(f64::from(face.incidences[0].sign) * transfer_m3);
         }
         for incidence in &face.incidences {
-            cell_deltas[incidence.cell_index]
-                .add(f64::from(incidence.sign) * transfer_m3);
+            cell_deltas[incidence.cell_index].add(f64::from(incidence.sign) * transfer_m3);
         }
     }
 
@@ -289,8 +305,7 @@ pub fn advance_mimetic_2d(
     }
 
     let inventory_after_m3 = after.value();
-    let closure_residual_m3 =
-        inventory_after_m3 - inventory_before_m3 - boundary_exchange_m3;
+    let closure_residual_m3 = inventory_after_m3 - inventory_before_m3 - boundary_exchange_m3;
     if !inventory_after_m3.is_finite() || !closure_residual_m3.is_finite() {
         return Err(MimeticError::NonFiniteResult);
     }
@@ -402,8 +417,8 @@ mod tests {
                     .collect(),
             })
             .collect();
-        let reversed_mesh = CellComplex2d::new(mesh.cell_areas_m2().to_vec(), reversed_faces)
-            .unwrap();
+        let reversed_mesh =
+            CellComplex2d::new(mesh.cell_areas_m2().to_vec(), reversed_faces).unwrap();
         let fluxes = [0.1, -0.2, 0.3, -0.4, 0.05, -0.06, 0.07, -0.08];
         let reversed_fluxes = fluxes.map(|flux| -flux);
         let state = [1.0, 0.8, 0.7, 0.9];
@@ -485,11 +500,8 @@ mod tests {
 
     #[test]
     fn face_length_is_used_in_the_physical_integral() {
-        let mesh = CellComplex2d::new(
-            vec![2.0],
-            vec![OrientedFace2d::boundary(3.0, 0, 1)],
-        )
-        .unwrap();
+        let mesh =
+            CellComplex2d::new(vec![2.0], vec![OrientedFace2d::boundary(3.0, 0, 1)]).unwrap();
         let report = advance_mimetic_2d(&mesh, &[1.0], &[0.2], 0.5).unwrap();
         close(report.boundary_exchange_m3, 0.3, 1e-14);
         close(report.water_depths_after_m[0], 1.15, 1e-14);
@@ -502,9 +514,18 @@ mod tests {
             vec![OrientedFace2d {
                 length_m: 1.0,
                 incidences: vec![
-                    FaceIncidence2d { cell_index: 0, sign: -1 },
-                    FaceIncidence2d { cell_index: 1, sign: 1 },
-                    FaceIncidence2d { cell_index: 2, sign: 1 },
+                    FaceIncidence2d {
+                        cell_index: 0,
+                        sign: -1,
+                    },
+                    FaceIncidence2d {
+                        cell_index: 1,
+                        sign: 1,
+                    },
+                    FaceIncidence2d {
+                        cell_index: 2,
+                        sign: 1,
+                    },
                 ],
             }],
         );
@@ -518,12 +539,21 @@ mod tests {
             vec![OrientedFace2d {
                 length_m: 1.0,
                 incidences: vec![
-                    FaceIncidence2d { cell_index: 0, sign: 1 },
-                    FaceIncidence2d { cell_index: 1, sign: 1 },
+                    FaceIncidence2d {
+                        cell_index: 0,
+                        sign: 1,
+                    },
+                    FaceIncidence2d {
+                        cell_index: 1,
+                        sign: 1,
+                    },
                 ],
             }],
         );
-        assert_eq!(result.unwrap_err(), MimeticError::InteriorIncidenceDoesNotCancel);
+        assert_eq!(
+            result.unwrap_err(),
+            MimeticError::InteriorIncidenceDoesNotCancel
+        );
     }
 
     #[test]
@@ -533,18 +563,24 @@ mod tests {
             vec![OrientedFace2d {
                 length_m: 1.0,
                 incidences: vec![
-                    FaceIncidence2d { cell_index: 0, sign: -1 },
-                    FaceIncidence2d { cell_index: 0, sign: 1 },
+                    FaceIncidence2d {
+                        cell_index: 0,
+                        sign: -1,
+                    },
+                    FaceIncidence2d {
+                        cell_index: 0,
+                        sign: 1,
+                    },
                 ],
             }],
         );
         assert_eq!(duplicate.unwrap_err(), MimeticError::DuplicateCellIncidence);
 
-        let out_of_range = CellComplex2d::new(
-            vec![1.0],
-            vec![OrientedFace2d::boundary(1.0, 1, 1)],
+        let out_of_range = CellComplex2d::new(vec![1.0], vec![OrientedFace2d::boundary(1.0, 1, 1)]);
+        assert_eq!(
+            out_of_range.unwrap_err(),
+            MimeticError::IncidenceCellOutOfRange
         );
-        assert_eq!(out_of_range.unwrap_err(), MimeticError::IncidenceCellOutOfRange);
     }
 
     #[test]
@@ -586,11 +622,8 @@ mod tests {
 
     #[test]
     fn update_that_would_make_a_cell_negative_is_rejected_not_limited() {
-        let mesh = CellComplex2d::new(
-            vec![1.0, 1.0],
-            vec![OrientedFace2d::interior(1.0, 0, 1)],
-        )
-        .unwrap();
+        let mesh =
+            CellComplex2d::new(vec![1.0, 1.0], vec![OrientedFace2d::interior(1.0, 0, 1)]).unwrap();
         assert_eq!(
             advance_mimetic_2d(&mesh, &[0.1, 0.0], &[1.0], 0.2).unwrap_err(),
             MimeticError::NegativeUpdatedWaterDepth
