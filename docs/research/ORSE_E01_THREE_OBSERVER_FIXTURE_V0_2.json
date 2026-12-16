@@ -1,6 +1,6 @@
 {
   "schema_version": "orse.fixture-manifest/0.2",
-  "status": "bayesian_source_dependence_extension_staged; exact_head_validation_pending",
+  "status": "e01_v0_2_source_validated_exact_head; receipt_manifest_extension_pending",
   "benchmark": {
     "name": "ORSE-Bench",
     "family": "E01",
@@ -200,7 +200,60 @@
     "Agent/evaluator separation is represented by distinct Rust types: AgentTickInput contains only observations and optional declared lineage; EvaluatorTickRecord contains latent outcome and true source groups. The agent predictor accepts only AgentTickInput.",
     "This in-process Rust type boundary is not a security sandbox. Future submitted-agent evaluation must enforce process isolation and audit logs/artifacts for evaluator leakage.",
     "Declared-lineage Brier and log-loss are unavailable (NA) in the hidden-lineage condition; the agent-side predictor is not supplied the true hidden source partition.",
-    "The evaluator-only true-lineage posterior is reported separately and must never be interpreted as an agent-accessible result."
+    "The evaluator-only true-lineage posterior is reported separately and must never be interpreted as an agent-accessible result.",
+    "Exact-head validation: workflow run 49696272385 passed Rust 1.96.0 formatting, 22 unit tests, release execution and receipt upload at PR head aa73ed972dfb6f70d98188d23e81727982566982.",
+    "The exact artifact and results SHA256 are recorded in the validation object. The next workflow-only commit adds PR head/base and full-input hashes to the receipt and remains a separate pending exact-head validation."
   ],
-  "fixture_version": "0.2.0"
+  "fixture_version": "0.2.0",
+  "validation": {
+    "workflow_run_id": 49696272385,
+    "workflow_run_url": "https://github.com/Luminous-Dynamics/symtropy/actions/runs/49696272385",
+    "pr_head_sha": "aa73ed972dfb6f70d98188d23e81727982566982",
+    "workflow_checkout_sha": "3c7dceacdf53eb223351e0f86ee29eaf2ff6fba6",
+    "rust_toolchain": "1.96.0",
+    "format_check": "passed",
+    "unit_tests": {
+      "passed": 22,
+      "failed": 0,
+      "ignored": 0
+    },
+    "release_fixture": "passed",
+    "receipt_upload": "passed",
+    "artifact_id": 16953396060,
+    "artifact_name": "orse-e01-receipt-3c7dceacdf53eb223351e0f86ee29eaf2ff6fba6",
+    "artifact_sha256": "8a5d7da2f54ee6466981b50478b15e0671e7b1b755f15d4db6b4b9c76252d3e3",
+    "results_sha256": "fccfed8dfe522004c7b05caa840279af1381d62b2c4ff1a4b64ad09ec2a32f83"
+  },
+  "reference_results": {
+    "independent": {
+      "mean_accuracy": 0.883873,
+      "agreement_ab": 0.792831,
+      "residual_corr_ab": -0.009244,
+      "oracle_effective_n": 2.988423,
+      "naive_brier": 0.032769,
+      "declared_brier": 0.032769,
+      "naive_log_loss": 0.120369,
+      "declared_log_loss": 0.120369
+    },
+    "common_mode_declared": {
+      "mean_accuracy": 0.883797,
+      "agreement_ab": 0.960754,
+      "residual_corr_ab": 0.808974,
+      "oracle_effective_n": 1.955178,
+      "naive_brier": 0.083218,
+      "declared_brier": 0.061055,
+      "naive_log_loss": 0.27916,
+      "declared_log_loss": 0.199868,
+      "unknown_lineage_interval_mean_width": 0.153204
+    },
+    "common_mode_hidden": {
+      "mean_accuracy": 0.883797,
+      "agreement_ab": 0.960754,
+      "declared_brier": null,
+      "evaluator_oracle_brier": 0.061055,
+      "declared_log_loss": null,
+      "evaluator_oracle_log_loss": 0.199868
+    },
+    "interpretation": "Synthetic benchmark diagnostics only; not real sensor-network performance or a general sensor-fusion guarantee."
+  }
 }
