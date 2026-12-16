@@ -166,3 +166,8 @@ The shared seam is the #8065 typed exchange / evidence reference: a Mycelix acti
 Source inspection identified a concrete evidence-boundary follow-up, now tracked in [Mycelix #6927](https://github.com/Luminous-Dynamics/mycelix/issues/6927): `check_potability` currently chooses the last quality record after sorting by DHT action timestamp rather than choosing by physical sample time; caller-populated WHO/EPA flags and a scalar score are not by themselves a profile-specific, independent release; and `record_usage` accepts a litre value plus optional free-text meter reference without binding it to a calibrated measurement interval, boundary or raw-record digest.
 
 Mycelix #6927 composes with #6025/#6029/#6034/#6057 for instrument identity, measurands, calibration and condition applicability. Symtropy must consume qualified references, not implement a second calibration registry. Until the Mycelix evidence contract is qualified, FLOW allocations/credits and PURITY quality booleans remain community ledger claims/assessments, not independently verified hydraulic inputs or regulatory release.
+
+
+### Current correction proposal
+
+The focused chronology and CI repair is now proposed in [Mycelix PR #6928](https://github.com/Luminous-Dynamics/mycelix/pull/6928). It orders PURITY quality readings by physical sample time, with DHT commit time only as a tie-breaker, and wires the separate Water workspace plus ignored Sweettest suite into Mycelix CI. This does not yet add freshness, calibration or regulatory release qualification; those remain in #6927.
