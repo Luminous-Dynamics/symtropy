@@ -109,3 +109,28 @@ The E04 test set includes a corrupted-evidence query with an evaluator-known out
 A latest-version query selects all trusted records at the highest version. Replayed copies are deduplicated by evidence ID, distinct redundant sources remain separately visible, and conflicting values at the highest version cause abstention rather than arbitrary selection. The stale-error rate measures wrong confident answers when only the obsolete record remains.
 
 These are fixture semantics, not a complete provenance or Byzantine-resilience protocol. Cryptographic attestation, source authority, shared upstream dependencies, and selective disclosure remain Mycelix-side work under [#6917](https://github.com/Luminous-Dynamics/mycelix/issues/6917).
+
+
+## Exact-head E04 v0.1 result (2026-12-16)
+
+Dedicated Rust 1.96.0 workflow [49710086520](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49710086520) passed at PR head `1416df690aa9e57c21e478c3ef76acd0a530c7cf`: formatting, 20 unit tests, release execution, output digest, and receipt upload.
+
+The frozen 32-seed synthetic result produced these mean Brier scores under the 4-byte budget:
+
+| Policy | Mean Brier | Stale-version error | Corrupt records retained |
+|---|---:|---:|---:|
+| No memory | 0.25000 | 0.00 | 0 |
+| Full-memory reference | 0.02536 | 0.00 | 1 |
+| Survival-value top-k | 0.53416 | 1.00 | 1 |
+| Retrieval frequency | 0.18760 | 0.00 | 0 |
+| Recency | 0.15016 | 0.00 | 1 |
+| Random | 0.24187 | 0.25 | 0.281 mean |
+| Predictive greedy (training traces) | 0.08776 | 0.00 | 0 |
+| Predictive joint (training traces) | 0.05032 | 0.00 | 0 |
+| Evaluator-only test oracle | 0.05032 | 0.00 | 0 |
+
+The survival-value top-k score is worse than the no-memory baseline because it confidently retains an obsolete high-salience record and a corrupted distractor. The train-trace joint selector matches the test oracle's aggregate score in this toy environment. This demonstrates a failure mode of salience-only retention under this generator, not universal superiority of the predictive selector.
+
+The deterministic policies' between-seed SD is zero for this fixture because task-family counts and binary correctness structure are fixed across seeds; the random policy has Brier SD 0.15488. These intervals are seed-ensemble variability diagnostics, not real-world population confidence intervals.
+
+Artifact SHA256: `05d218342dd789ef36a72c1648fc7baa0eafa6bd16750bd4880b0dee08138232`. Results SHA256: `7366d6bfbe2789b21836bc97b55700fdc848222803ae9bdcdf6b37a14e1b6650`. Full Symtropy CI remains separate and pending at the point this receipt was captured.
