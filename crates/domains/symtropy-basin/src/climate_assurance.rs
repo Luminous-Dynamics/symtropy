@@ -231,12 +231,20 @@ impl NetRemovalInputs {
         let correlation = self.correlations.as_array();
 
         let mut variance = 0.0;
-        for row in 0..CORRELATION_DIMENSIONS {
-            for column in 0..CORRELATION_DIMENSIONS {
-                variance += coefficients[row]
-                    * coefficients[column]
-                    * standard_uncertainties[row]
-                    * standard_uncertainties[column]
+        for (row, (&row_coefficient, &row_uncertainty)) in coefficients
+            .iter()
+            .zip(standard_uncertainties.iter())
+            .enumerate()
+        {
+            for (column, (&column_coefficient, &column_uncertainty)) in coefficients
+                .iter()
+                .zip(standard_uncertainties.iter())
+                .enumerate()
+            {
+                variance += row_coefficient
+                    * column_coefficient
+                    * row_uncertainty
+                    * column_uncertainty
                     * correlation[row][column];
             }
         }
@@ -725,6 +733,47 @@ mod tests {
         let mut values = CorrelationMatrix5::independent().values;
         values[0][1] = 1.0;
         values[1][0] = 1.0;
+
+        assert!(CorrelationMatrix5::new(values).is_ok());
+    }
+
+    #[test]
+    fn correlation_matrix_rejects_out_of_range_values() {
+        let mut values = CorrelationMatrix5::independent().values;
+        values[0][1] = 1.1;
+        values[1][0] = 1.1;
+        let result = CorrelationMatrix5::new(values);
+
+        assert_eq!(
+            result,
+            Err(ClimateAccountingError::CorrelationOutOfRange {
+                row: 0,
+                column: 1
+            })
+        );
+    }
+
+    #[test]
+    fn correlation_matrix_rejects_non_finite_values() {
+        let mut values = CorrelationMatrix5::independent().values;
+        values[0][1] = f64::NAN;
+        let result = CorrelationMatrix5::new(values);
+
+        assert_eq!(
+            result,
+            Err(ClimateAccountingError::CorrelationOutOfRange {
+                row: 0,
+                column: 1
+            })
+        );
+    }
+
+    #[test]
+    fn correlation_matrix_accepts_valid_equicorrelation() {
+        let mut values = [[0.3; CORRELATION_DIMENSIONS]; CORRELATION_DIMENSIONS];
+        for (index, row) in values.iter_mut().enumerate() {
+            row[index] = 1.0;
+        }
 
         assert!(CorrelationMatrix5::new(values).is_ok());
     }
