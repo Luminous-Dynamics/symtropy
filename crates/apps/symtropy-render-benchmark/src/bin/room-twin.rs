@@ -331,7 +331,12 @@ fn setup_scene(
         .expect("camera rail has an initial pose")
         .transform
         .clone();
-    commands.spawn((Camera3d::default(), initial, TwinCamera));
+    commands.spawn((
+        Camera3d::default(),
+        Name::new(CAMERA_ID),
+        initial,
+        TwinCamera,
+    ));
 }
 
 fn move_camera_on_rail(
