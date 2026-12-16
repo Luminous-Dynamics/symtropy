@@ -103,6 +103,7 @@ This is a schema illustration, not an approved real asset. Digest values below a
       "rights": {
         "status": "owned",
         "license_id": "Apache-2.0 OR MIT",
+        "license_url": null,
         "redistribution_allowed": true,
         "modification_allowed": true,
         "attribution": "Luminous Dynamics",
