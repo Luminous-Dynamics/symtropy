@@ -10,10 +10,12 @@
 //!   `f64` bits for per-tick comparison.
 //!
 //! These snapshots are replay-comparison projections, not complete serialized
-//! world checkpoints. They omit solver caches, constraints, contact manifolds,
-//! collider state, many body parameters, world configuration, and callback-owned
-//! state. Equal snapshots therefore do not prove that two worlds are fully
-//! equivalent or that a captured world can be restored and continued bitwise.
+//! world checkpoints. They include selected body parameters and selected world
+//! configuration, but omit collider geometry, constraints, contact manifolds,
+//! warm-start caches, broad-phase structures, allocator/ID-pool state, and
+//! callback/plugin-owned state. Equal snapshots therefore do not prove that two
+//! worlds are fully equivalent or that a captured world can be restored and
+//! continued bitwise.
 
 use nalgebra::SVector;
 use symtropy_math::Bivector;
@@ -115,8 +117,8 @@ pub fn apply_commands<const D: usize>(
 /// Bitwise projection of selected rigid-body state for replay comparison.
 ///
 /// This remains a body-state projection, not a complete body checkpoint:
-/// collider geometry, shape-specific parameters, external plugin state, and
-/// world/solver state are not represented.
+/// collider geometry, shape-specific parameters, and external plugin state
+/// are not represented.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct BodySnapshot<const D: usize> {
     pub handle: BodyHandle,
