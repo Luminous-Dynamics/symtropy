@@ -131,7 +131,9 @@ pub struct RationalSimulationClock {
 impl RationalSimulationClock {
     /// Creates a zeroed clock at a validated rational frequency.
     pub fn new(tick_rate: RationalTickRate) -> Result<Self, RationalClockError> {
-        tick_rate.validate().map_err(RationalClockError::InvalidRate)?;
+        tick_rate
+            .validate()
+            .map_err(RationalClockError::InvalidRate)?;
         Ok(Self { tick: 0, tick_rate })
     }
 
@@ -244,7 +246,9 @@ pub enum RationalClockError {
 impl fmt::Display for RationalClockError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::InvalidRate(error) => write!(formatter, "invalid rational simulation rate: {error}"),
+            Self::InvalidRate(error) => {
+                write!(formatter, "invalid rational simulation rate: {error}")
+            }
             Self::TickOverflow => formatter.write_str("rational simulation tick overflow"),
             Self::TimeOverflow => formatter.write_str("rational simulation time overflow"),
         }
