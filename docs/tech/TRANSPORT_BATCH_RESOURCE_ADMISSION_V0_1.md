@@ -52,8 +52,9 @@ The authored test suite covers:
 - two distinct graph edges aliasing one physical resource and overcommitting overlapping windows;
 - adjacent half-open windows reusing the same capacity;
 - period-total overcommit across aliased graph edges even when concurrent scheduling is feasible;
-- missing selected-edge bindings;
-- a period quota naming a different physical resource;
+- missing, duplicate and unreferenced selected-edge bindings;
+- exact demand quantity/unit enforcement with no implicit conversion;
+- a period quota naming a different physical resource or not referenced by any selected leg;
 - an operation interval crossing the quota-period boundary;
 - deterministic receipts when binding, evidence and quota input order changes.
 
