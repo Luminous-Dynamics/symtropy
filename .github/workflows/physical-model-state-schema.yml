@@ -17,7 +17,10 @@ on:
     branches: ["main"]
     paths:
       - "docs/research/PHYSICAL_MODEL_STATE_ENVELOPE_V0_1.schema.json"
+      - "docs/research/EXTERNAL_MODEL_RESULT_REFERENCE_V0_1.schema.json"
+      - "docs/research/fixtures/**"
       - "scripts/validate_physical_model_state_schema.py"
+      - "scripts/validate_external_model_result_reference.py"
       - "requirements-schema-validation.txt"
   workflow_dispatch:
 
