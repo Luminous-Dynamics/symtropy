@@ -269,3 +269,12 @@ No physical safety, certification, field reliability or commercial superiority m
 - [ ] GAUGE and first-law owners are consumed, not duplicated.
 - [ ] Reproducibility receipt captures versions, seeds, raw-data digest, calibration, uncertainty, deviations, failures/skips and execution environment.
 - [ ] No physical or SOTA superiority claim is made without qualified evidence.
+
+
+## 12. Child workstreams
+
+The first tangible research articles are separately scoped:
+- [SHELTER-JOINT-001](SHELTER_JOINT_001.md) — repairable pole-segment connector/ferrule; component-level coupon study; physical execution blocked pending requirement, control, method, calibration, risk and approval freeze. Parent issue: https://github.com/Luminous-Dynamics/symtropy/issues/8083
+- [APPAREL-THERMAL-001](APPAREL_THERMAL_001.md) — reproduce and durability-test passive moisture-responsive ventilation panels; human testing blocked pending ethics and safety approval. Parent issue: https://github.com/Luminous-Dynamics/symtropy/issues/8084
+
+These workstreams share FIELD-CAPABILITY-001's system boundary, evidence classes, non-compensatory gates and benchmark rules. They do not create duplicate physics, materials, repair, lifecycle, provenance or experiment-selection infrastructure.
