@@ -788,11 +788,13 @@ mod tests {
                 assert_eq!(first_votes.len(), 3);
                 assert!(second_votes.len() <= 2);
 
+                let second_vote_count = second_votes.len();
+                assert!(second_vote_count < 3);
                 assert_eq!(
                     model.finalize(Certificate::from_votes(second_votes)),
                     Err(ModelError::InsufficientQuorum {
                         required: 3,
-                        actual: 2
+                        actual: second_vote_count
                     })
                 );
                 model
