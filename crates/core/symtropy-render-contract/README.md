@@ -30,4 +30,4 @@ This crate intentionally does not depend on Bevy or wgpu. It can describe the sa
 
     assert_ne!(plan.status, symtropy_render_contract::RenderPlanStatus::Blocked);
 
-A plan is capability negotiation only. Its execution remains NotRun and performance qualification remains NotMeasured until a renderer adapter executes and independently qualifies it.
+The backend identity is part of every plan. A missing driver version produces a degraded reproducibility state rather than an invented value. Offline profiles specify output cadence and leave realtime p95/p99 frame budgets unset. A plan is capability negotiation only: execution remains NotRun and performance qualification remains NotMeasured until a renderer adapter executes and independently qualifies it.
