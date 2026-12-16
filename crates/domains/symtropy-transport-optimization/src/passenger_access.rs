@@ -14,6 +14,8 @@ use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet, BinaryHeap};
 use std::fmt;
 
+const MAX_EXACT_SUBSETS: usize = 4_096;
+
 /// Walking requirement for an aggregate demand cohort. This is an operational
 /// access contract, not an inferred personal characteristic.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -192,6 +194,7 @@ pub enum PassengerAccessError {
     InvalidCurrencyCode,
     EmptyDemandSet,
     InvalidSearchLimits,
+    SearchBudgetAboveHardLimit { requested: usize, maximum: usize },
     TooManyCandidateStops { limit: usize },
     InvalidIdentity(&'static str),
     DuplicateIdentity { kind: &'static str, id: String },
@@ -208,6 +211,10 @@ impl fmt::Display for PassengerAccessError {
             Self::InvalidCurrencyCode => f.write_str("currency code must be three uppercase ASCII letters"),
             Self::EmptyDemandSet => f.write_str("passenger access demand set is empty"),
             Self::InvalidSearchLimits => f.write_str("passenger access search limits must be positive"),
+            Self::SearchBudgetAboveHardLimit { requested, maximum } => write!(
+                f,
+                "requested exact subset budget {requested} exceeds hard maximum {maximum}"
+            ),
             Self::TooManyCandidateStops { limit } => {
                 write!(f, "pickup-stop candidate count exceeds the {limit}-stop reference limit")
             }
@@ -255,6 +262,12 @@ fn validate_input(input: &PassengerAccessPlanInput) -> Result<(), PassengerAcces
     }
     if input.limits.max_evaluated_subsets == 0 {
         return Err(PassengerAccessError::InvalidSearchLimits);
+    }
+    if input.limits.max_evaluated_subsets > MAX_EXACT_SUBSETS {
+        return Err(PassengerAccessError::SearchBudgetAboveHardLimit {
+            requested: input.limits.max_evaluated_subsets,
+            maximum: MAX_EXACT_SUBSETS,
+        });
     }
     if input.candidate_stops.len() > 64 {
         return Err(PassengerAccessError::TooManyCandidateStops { limit: 64 });
@@ -993,6 +1006,50 @@ mod tests {
         assert_eq!(
             plan_passenger_access(input),
             Err(PassengerAccessError::ArithmeticOverflow)
+        );
+    }
+
+    #[test]
+    fn route_based_shortest_access_matches_independent_path_enumeration() {
+        let network = PedestrianAccessNetwork {
+            node_ids: vec![
+                "origin".to_owned(),
+                "mid".to_owned(),
+                "pickup".to_owned(),
+            ],
+            edges: vec![
+                edge("z-direct", "origin", "pickup", 30),
+                edge("a-first", "origin", "mid", 8),
+                edge("b-second", "mid", "pickup", 5),
+            ],
+        };
+        let actual = shortest_access_paths(
+            &network,
+            "origin",
+            PassengerAccessRequirement::StepFree,
+        )
+        .unwrap();
+        let pickup = actual.get("pickup").unwrap();
+        // Independent hand-enumeration of the two simple paths:
+        // z-direct = 30 seconds; a-first + b-second = 13 seconds.
+        assert_eq!(pickup.walk_seconds, 13);
+        assert_eq!(pickup.distance_metres, 26);
+        assert_eq!(
+            pickup.edge_ids,
+            vec!["a-first".to_owned(), "b-second".to_owned()]
+        );
+    }
+
+    #[test]
+    fn exact_enumeration_rejects_a_user_supplied_unbounded_budget() {
+        let mut input = base_input();
+        input.limits.max_evaluated_subsets = MAX_EXACT_SUBSETS + 1;
+        assert_eq!(
+            plan_passenger_access(input),
+            Err(PassengerAccessError::SearchBudgetAboveHardLimit {
+                requested: MAX_EXACT_SUBSETS + 1,
+                maximum: MAX_EXACT_SUBSETS,
+            })
         );
     }
 
