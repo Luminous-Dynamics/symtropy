@@ -13,7 +13,7 @@ The contract owns:
 - frame-time and GPU-memory budgets;
 - required versus optional rendering capabilities;
 - explicit capability negotiation and degradation reasons;
-- a self-contained machine-readable plan that records profile kind, degradation policy, requested target, actual backend target and backend identity, with an unambiguous NOT_RUN execution state and NOT_MEASURED performance state.
+- a self-contained machine-readable plan that records profile kind, degradation policy, requested target, actual backend target, backend identity and raw backend limits, plus the requested and supported feature sets, with an unambiguous NOT_RUN execution state and NOT_MEASURED performance state.
 
 It does not own the GPU device, render graph, shader compiler, mesh upload, material system or draw calls.
 
@@ -79,7 +79,7 @@ Core types:
 - RenderProfile: versioned scene intent and quality budget;
 - BackendIdentity: renderer, graphics API, device and driver identity;
 - BackendCapabilities: capabilities reported by an adapter/device;
-- RenderPlan: explicit result, profile kind, both target platforms, backend identity and reasons;
+- RenderPlan: explicit result, profile kind, both target platforms, backend identity, raw device limits, declared/supported feature sets and reasons;
 - RenderFeature: supported capability vocabulary;
 - RenderPlanStatus: Ready, Degraded, Blocked;
 - PerformanceMode: realtime or offline, with p95/p99 deadlines only for realtime profiles.
@@ -123,7 +123,7 @@ Implemented in the initial Rust crate:
 - texture dimension checks;
 - GPU memory reserve calculation;
 - non-compensatory ready/degraded/blocked semantics;
-- tests for minimal portability, missing mesh shaders, scientific requirements, target mismatch, resolution blocking, memory reporting, realtime/offline budget semantics, plan-status consistency, validation and JSON round trips.
+- tests for minimal portability, missing mesh shaders, scientific requirements, target mismatch, resolution blocking, memory reporting, realtime/offline budget semantics, feature-decision tampering, plan-status consistency, validation and JSON round trips.
 
 Not implemented:
 - Bevy adapter and plugin;
