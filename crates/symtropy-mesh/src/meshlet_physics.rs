@@ -89,6 +89,7 @@ pub enum MeshValidationError {
     UnusedVertex { vertex: usize },
     OpenOrNonManifoldEdge { a: u32, b: u32, incidence: usize },
     InconsistentEdgeOrientation { a: u32, b: u32 },
+    NonManifoldVertex { vertex: usize },
     DisconnectedShell,
     InvalidDensity,
     ZeroOrNonFiniteVolume,
@@ -129,6 +130,9 @@ impl Display for MeshValidationError {
             ),
             Self::InconsistentEdgeOrientation { a, b } => {
                 write!(formatter, "edge ({a}, {b}) has inconsistent face orientation")
+            }
+            Self::NonManifoldVertex { vertex } => {
+                write!(formatter, "vertex {vertex} does not have a single cyclic face link")
             }
             Self::DisconnectedShell => {
                 write!(formatter, "mass integration requires one connected shell")
@@ -442,12 +446,22 @@ fn validate_triangle_mesh(
     Ok(scale)
 }
 
+fn add_vertex_link_edge(
+    link: &mut BTreeMap<u32, BTreeSet<u32>>,
+    a: u32,
+    b: u32,
+) {
+    link.entry(a).or_default().insert(b);
+    link.entry(b).or_default().insert(a);
+}
+
 fn validate_closed_connected_shell(
     vertex_count: usize,
     indices: &[u32],
 ) -> Result<(), MeshValidationError> {
     let mut edges: BTreeMap<(u32, u32), (usize, i32)> = BTreeMap::new();
     let mut adjacency = vec![Vec::<usize>::new(); vertex_count];
+    let mut vertex_links = vec![BTreeMap::<u32, BTreeSet<u32>>::new(); vertex_count];
 
     for triangle in indices.chunks_exact(3) {
         let a = triangle[0];
@@ -462,6 +476,9 @@ fn validate_closed_connected_shell(
             adjacency[from as usize].push(to as usize);
             adjacency[to as usize].push(from as usize);
         }
+        add_vertex_link_edge(&mut vertex_links[a as usize], b, c);
+        add_vertex_link_edge(&mut vertex_links[b as usize], c, a);
+        add_vertex_link_edge(&mut vertex_links[c as usize], a, b);
     }
 
     for ((a, b), (incidence, orientation_sum)) in edges {
@@ -474,6 +491,30 @@ fn validate_closed_connected_shell(
         }
         if orientation_sum != 0 {
             return Err(MeshValidationError::InconsistentEdgeOrientation { a, b });
+        }
+    }
+
+    for (vertex, link) in vertex_links.iter().enumerate() {
+        if link.is_empty() || link.values().any(|neighbors| neighbors.len() != 2) {
+            return Err(MeshValidationError::NonManifoldVertex { vertex });
+        }
+        let start_neighbor = *link.keys().next().ok_or(
+            MeshValidationError::NonManifoldVertex { vertex },
+        )?;
+        let mut link_visited = BTreeSet::new();
+        let mut link_queue = VecDeque::from([start_neighbor]);
+        link_visited.insert(start_neighbor);
+        while let Some(neighbor) = link_queue.pop_front() {
+            if let Some(next_neighbors) = link.get(&neighbor) {
+                for next in next_neighbors {
+                    if link_visited.insert(*next) {
+                        link_queue.push_back(*next);
+                    }
+                }
+            }
+        }
+        if link_visited.len() != link.len() {
+            return Err(MeshValidationError::NonManifoldVertex { vertex });
         }
     }
 
@@ -693,6 +734,28 @@ mod tests {
         assert_eq!(
             reversed.inertia_tensor_com_kg_m2,
             baseline.inertia_tensor_com_kg_m2
+        );
+    }
+
+    #[test]
+    fn vertex_with_two_disconnected_face_fans_is_rejected() {
+        let positions = vec![
+            [0.0, 0.0, 0.0],
+            [1.0, 0.0, 0.0],
+            [0.0, 1.0, 0.0],
+            [0.0, 0.0, 1.0],
+            [2.0, 0.0, 0.0],
+            [0.0, 2.0, 0.0],
+            [0.0, 0.0, 2.0],
+        ];
+        let indices = vec![
+            0, 3, 2, 0, 1, 3, 0, 2, 1, 1, 2, 3,
+            0, 6, 5, 0, 4, 6, 0, 5, 4, 4, 5, 6,
+        ];
+
+        assert_eq!(
+            integrate_closed_shell_uniform_density(&positions, &indices, 1000.0),
+            Err(MeshValidationError::NonManifoldVertex { vertex: 0 })
         );
     }
 
