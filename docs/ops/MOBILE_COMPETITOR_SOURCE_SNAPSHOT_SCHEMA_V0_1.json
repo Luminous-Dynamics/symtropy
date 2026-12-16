@@ -81,7 +81,8 @@
             "independent_lab",
             "researcher",
             "unknown",
-            "independent_repair_evaluator"
+            "independent_repair_evaluator",
+            "authorized_representative"
           ]
         },
         "last_corrected_date": {
