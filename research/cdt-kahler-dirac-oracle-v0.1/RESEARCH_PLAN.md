@@ -14,7 +14,7 @@ The opportunity is therefore not “invent Kähler–Dirac fermions on triangula
 
 ## Paradigm-shift hypotheses to test
 
-1. **Matter sees more than coordination histograms.** This is now demonstrated at the exact combinatorial spectral level: two 4x4 periodic torus triangulations with the same `{6:16}` coordination histogram have the same `Tr(H^2)` and `Tr(H^3)` but different `Tr(H^4)` (93312 vs 93440). This establishes adjacency sensitivity of the unweighted Kähler–Dirac/Hodge spectrum, not yet of a physical fermion determinant. Next compute determinant/spectral functions with metric Hodge stars and, separately, gauge-covariant incidence.
+1. **Matter sees more than coordination histograms.** Two 4x4 periodic torus triangulations with the same `{6:16}` coordination histogram have the same `Tr(H^2)` and `Tr(H^3)` but different `Tr(H^4)` (93312 vs 93440). Their exact unit-mass combinatorial determinants also differ: `det(I+K)` is 2885878837362896208160400390625 versus 2861439477163147315864617890625. This demonstrates adjacency sensitivity at both spectral and determinant level for the *unweighted combinatorial Kähler–Dirac operator*. It is not yet a physical fermion determinant.
 2. **Topology before metric.** Cohomology and the Kähler–Dirac zero-mode/index structure can be validated before assigning metric Hodge stars. This separates topological correctness from metric discretisation error.
 3. **Quenched-to-annealed bridge.** Compare the same fermion determinant on fixed geometry, then include its log determinant in the geometry marginal. This quantifies matter backreaction without conflating it with sampler dynamics.
 4. **Gauge and geometry covariance together.** Construct a covariant differential with explicit edge holonomies and test local gauge covariance, orientation reversal, and the appropriate modified identities before production sampling.
@@ -34,6 +34,13 @@ The opportunity is therefore not “invent Kähler–Dirac fermions on triangula
 | 7 | Fermion determinant | direct small-matrix determinant vs independent factorisation; zero-mode handling |
 | 8 | 2D CDT backreaction | exact finite rooted ensemble plus determinant-weighted geometry marginal |
 | 9 | 4D CDT/physical QCD | original ensembles, SU(3), fermion-index cross-check, continuum line of constant physics |
+
+## Lorentzian, metric and gauge-field obligations
+
+- Catterall and Hubisz (2026), *Lorentzian Kähler-Dirac fermions*, show that the Lorentz-invariant tensor/form interpretation is non-unitary with the naive inner product. A modified positive inner product can restore positive norms, but their operator is incompatible with Lorentz boosts; in flat space the unitarised formulation corresponds to four Dirac fermions. Consequently, this Euclidean combinatorial oracle cannot simply be relabelled Lorentzian. A Lorentzian CDT implementation needs an explicit transfer-matrix/inner-product and unitarity analysis.
+- Berenstein and Catterall (2026), *Supersymmetric lattice theories on curved space*, give Kähler–Dirac incidence operators on arbitrary triangulations and background-gauge couplings. They explicitly note that the construction does not generate a gauge-field kinetic term, so it is not a nonperturbative dynamical-gauge/QCD algorithm. Our contribution is a small exact regression/control suite and its same-coordination determinant pair, not the invention of Kähler–Dirac fermions on triangulations.
+- Catterall, Laiho and Unmuth-Yockey (2018) studied Kähler–Dirac fermions on Euclidean dynamical triangulations in the quenched approximation and observed fourfold continuum degeneracy. EDT is not CDT, and quenched geometry does not include fermion backreaction.
+- DEC/FEEC convergence results are now available for Hodge–Dirac problems on Euclidean domains and closed oriented Riemannian surfaces (Dabetić–Hiptmair 2026; Wasserman, arXiv:2611.21960, November 2026). Their geometric and mesh hypotheses cannot be assumed for Lorentzian CDT ensembles with fluctuating, potentially non-uniform simplices. We must establish the applicable hypotheses or derive a new stability/convergence result.
 
 ## SOTA comparison
 
