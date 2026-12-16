@@ -518,6 +518,12 @@ impl Error for RunManifestError {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::{
+        StepPolicy, SubtickInputPolicy, TRAVERSAL_PROFILE_SCHEMA_VERSION, TraversalProfile,
+    };
+    use symtropy_game_state::input_timeline::{
+        InitialInputState, InputChange, RationalTickRate,
+    };
     use symtropy_physics::{
         BodyHandle,
         replay::{BodySnapshot, CollisionEventSnapshot, WorldSnapshot},
@@ -565,6 +571,74 @@ mod tests {
         WorldSnapshot {
             bodies: vec![second, first],
             collision_events: vec![second_event, first_event],
+        }
+    }
+
+    struct BindingFixture {
+        manifest: RunManifest,
+        profile: TraversalProfile,
+        timeline: InputTimeline,
+        initial_snapshot: WorldSnapshot<3>,
+        checkpoint_start: WorldSnapshot<3>,
+        checkpoint_mid: WorldSnapshot<3>,
+    }
+
+    fn binding_fixture() -> BindingFixture {
+        let profile = TraversalProfile {
+            schema_version: TRAVERSAL_PROFILE_SCHEMA_VERSION,
+            profile_id: "vector.humanoid.standard.v1".to_owned(),
+            controller_id: "vector.acceleration-controller".to_owned(),
+            controller_version: 1,
+            collider_shape_id: "capsule.y_up".to_owned(),
+            tick_rate: RationalTickRate::new(120, 1).unwrap(),
+            gravity_mps2: [0.0, -9.81, 0.0],
+            subtick_input_policy: SubtickInputPolicy::ApplyAllEventsAtTickBoundary,
+            forward_axis_code: 1,
+            strafe_axis_code: 2,
+            jump_button_code: 3,
+            max_ground_speed_mps: 8.0,
+            ground_acceleration_mps2: 28.0,
+            ground_braking_mps2: 36.0,
+            air_acceleration_mps2: 8.0,
+            jump_takeoff_speed_mps: 6.5,
+            body_radius_m: 0.35,
+            body_half_height_m: 0.9,
+            collision_margin_m: 0.0,
+            max_slope_cosine: std::f64::consts::FRAC_1_SQRT_2,
+            step_policy: StepPolicy::Disabled,
+            max_step_height_m: 0.0,
+            max_step_width_m: 0.0,
+            coyote_time_ticks: 6,
+            jump_buffer_ticks: 8,
+        };
+        let mut timeline = InputTimeline::new(
+            RationalTickRate::new(120, 1).unwrap(),
+            InitialInputState::default(),
+        );
+        timeline.canonicalize().unwrap();
+
+        let initial_snapshot = sample_snapshot();
+        let checkpoint_start = initial_snapshot.clone();
+        let mut checkpoint_mid = initial_snapshot.clone();
+        checkpoint_mid.bodies[0].translation[0] ^= 1;
+
+        let mut value = manifest();
+        value.traversal_profile_sha256 = profile.digest().unwrap();
+        value.input_timeline_sha256 = timeline.digest().unwrap();
+        value.initial_world_snapshot_sha256 =
+            world_snapshot_sha256(&initial_snapshot).unwrap();
+        value.checkpoints[0].world_snapshot_sha256 =
+            world_snapshot_sha256(&checkpoint_start).unwrap();
+        value.checkpoints[1].world_snapshot_sha256 =
+            world_snapshot_sha256(&checkpoint_mid).unwrap();
+
+        BindingFixture {
+            manifest: value,
+            profile,
+            timeline,
+            initial_snapshot,
+            checkpoint_start,
+            checkpoint_mid,
         }
     }
 
@@ -633,6 +707,121 @@ mod tests {
         assert!(matches!(
             world_snapshot_sha256(&snapshot),
             Err(RunManifestError::DuplicateSnapshotBody(2))
+        ));
+    }
+
+    #[test]
+    fn manifest_verifies_exact_profile_timeline_and_initial_snapshot_bindings() {
+        let fixture = binding_fixture();
+        assert!(fixture
+            .manifest
+            .verify_input_bindings(
+                &fixture.profile,
+                &fixture.timeline,
+                &fixture.initial_snapshot,
+            )
+            .is_ok());
+    }
+
+    #[test]
+    fn manifest_rejects_profile_timeline_and_initial_snapshot_mismatches() {
+        let fixture = binding_fixture();
+
+        let mut changed_profile = fixture.profile.clone();
+        changed_profile.max_ground_speed_mps += 0.5;
+        assert!(matches!(
+            fixture.manifest.verify_input_bindings(
+                &changed_profile,
+                &fixture.timeline,
+                &fixture.initial_snapshot,
+            ),
+            Err(RunManifestError::BindingDigestMismatch(
+                "traversal_profile_sha256"
+            ))
+        ));
+
+        let mut changed_timeline = fixture.timeline.clone();
+        changed_timeline
+            .record_elapsed_ns(
+                1,
+                1,
+                InputChange::Button {
+                    code: 3,
+                    down: true,
+                },
+            )
+            .unwrap();
+        changed_timeline.canonicalize().unwrap();
+        assert!(matches!(
+            fixture.manifest.verify_input_bindings(
+                &fixture.profile,
+                &changed_timeline,
+                &fixture.initial_snapshot,
+            ),
+            Err(RunManifestError::BindingDigestMismatch(
+                "input_timeline_sha256"
+            ))
+        ));
+
+        let mut changed_snapshot = fixture.initial_snapshot.clone();
+        changed_snapshot.bodies[0].linear_velocity[0] ^= 1;
+        assert!(matches!(
+            fixture.manifest.verify_input_bindings(
+                &fixture.profile,
+                &fixture.timeline,
+                &changed_snapshot,
+            ),
+            Err(RunManifestError::BindingDigestMismatch(
+                "initial_world_snapshot_sha256"
+            ))
+        ));
+    }
+
+    #[test]
+    fn manifest_verifies_exact_checkpoint_snapshot_set() {
+        let fixture = binding_fixture();
+        assert!(fixture
+            .manifest
+            .verify_checkpoint_snapshots(&[
+                (
+                    "vector.checkpoint.start",
+                    &fixture.checkpoint_start,
+                ),
+                ("vector.checkpoint.mid", &fixture.checkpoint_mid),
+            ])
+            .is_ok());
+    }
+
+    #[test]
+    fn manifest_rejects_checkpoint_snapshot_mismatch_and_duplicate_ids() {
+        let fixture = binding_fixture();
+        let mut wrong_snapshot = fixture.checkpoint_mid.clone();
+        wrong_snapshot.bodies[0].translation[0] ^= 1;
+        assert!(matches!(
+            fixture.manifest.verify_checkpoint_snapshots(&[
+                (
+                    "vector.checkpoint.start",
+                    &fixture.checkpoint_start,
+                ),
+                ("vector.checkpoint.mid", &wrong_snapshot),
+            ]),
+            Err(RunManifestError::CheckpointSnapshotDigestMismatch(id))
+                if id == "vector.checkpoint.mid"
+        ));
+
+        assert!(matches!(
+            fixture.manifest.verify_checkpoint_snapshots(&[
+                (
+                    "vector.checkpoint.start",
+                    &fixture.checkpoint_start,
+                ),
+                (
+                    "vector.checkpoint.start",
+                    &fixture.checkpoint_mid,
+                ),
+            ]),
+            Err(RunManifestError::DuplicateCheckpointSnapshot(id))
+                if id == "vector.checkpoint.start"
         ));
     }
 
