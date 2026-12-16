@@ -18,7 +18,7 @@ use std::fmt;
 /// Exact molecular-mass conversion from carbon mass to carbon-dioxide mass.
 pub const CARBON_TO_CO2_MASS_RATIO: f64 = 44.0 / 12.0;
 
-const CORRELATION_DIMENSIONS: usize = 5;
+const CORRELATION_DIMENSIONS: usize = 6;
 const MATRIX_TOLERANCE: f64 = 1.0e-10;
 const VARIANCE_TOLERANCE: f64 = 1.0e-12;
 
@@ -48,11 +48,11 @@ impl TonnesCo2e {
 /// The matrix is accepted only when it is finite, symmetric, has a unit
 /// diagonal, has entries in [-1, 1], and is positive semidefinite.
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub struct CorrelationMatrix5 {
+pub struct CorrelationMatrix6 {
     values: [[f64; CORRELATION_DIMENSIONS]; CORRELATION_DIMENSIONS],
 }
 
-impl CorrelationMatrix5 {
+impl CorrelationMatrix6 {
     /// Construct and validate a correlation matrix.
     pub fn new(
         values: [[f64; CORRELATION_DIMENSIONS]; CORRELATION_DIMENSIONS],
@@ -120,6 +120,8 @@ pub struct CarbonStockChanges {
 /// Emission deductions, each in metric tonnes of CO2-equivalent.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct EmissionComponents {
+    /// Incremental direct non-CO2 project GHG emissions (e.g. methane and N2O), in tCO2e.
+    pub site_non_co2_ghg_t_co2e: TonnesCo2e,
     /// Incremental lifecycle emissions, in tCO2e.
     pub lifecycle_t_co2e: TonnesCo2e,
     /// Leakage emissions attributable to the intervention, in tCO2e.
@@ -135,6 +137,7 @@ pub struct EmissionComponents {
 pub struct StandardUncertainties {
     pub project_delta_t_c: TonnesCarbon,
     pub counterfactual_delta_t_c: TonnesCarbon,
+    pub site_non_co2_ghg_t_co2e: TonnesCo2e,
     pub lifecycle_t_co2e: TonnesCo2e,
     pub leakage_t_co2e: TonnesCo2e,
     pub displacement_t_co2e: TonnesCo2e,
@@ -145,6 +148,7 @@ impl StandardUncertainties {
         [
             self.project_delta_t_c.value(),
             self.counterfactual_delta_t_c.value(),
+            self.site_non_co2_ghg_t_co2e.value(),
             self.lifecycle_t_co2e.value(),
             self.leakage_t_co2e.value(),
             self.displacement_t_co2e.value(),
@@ -158,7 +162,7 @@ pub struct NetRemovalInputs {
     stock_changes: CarbonStockChanges,
     emissions: EmissionComponents,
     standard_uncertainties: StandardUncertainties,
-    correlations: CorrelationMatrix5,
+    correlations: CorrelationMatrix6,
 }
 
 impl NetRemovalInputs {
@@ -167,7 +171,7 @@ impl NetRemovalInputs {
         stock_changes: CarbonStockChanges,
         emissions: EmissionComponents,
         standard_uncertainties: StandardUncertainties,
-        correlations: CorrelationMatrix5,
+        correlations: CorrelationMatrix6,
     ) -> Result<Self, ClimateAccountingError> {
         validate_finite(stock_changes.project_delta_t_c.value(), "project stock change")?;
         validate_finite(
@@ -176,6 +180,7 @@ impl NetRemovalInputs {
         )?;
 
         for (name, value) in [
+            ("direct non-CO2 GHG emissions", emissions.site_non_co2_ghg_t_co2e.value()),
             ("lifecycle emissions", emissions.lifecycle_t_co2e.value()),
             ("leakage emissions", emissions.leakage_t_co2e.value()),
             ("displacement emissions", emissions.displacement_t_co2e.value()),
@@ -194,6 +199,10 @@ impl NetRemovalInputs {
             (
                 "counterfactual stock-change uncertainty",
                 standard_uncertainties.counterfactual_delta_t_c.value(),
+            ),
+            (
+                "direct non-CO2 GHG uncertainty",
+                standard_uncertainties.site_non_co2_ghg_t_co2e.value(),
             ),
             (
                 "lifecycle-emissions uncertainty",
@@ -231,6 +240,7 @@ impl NetRemovalInputs {
             - self.stock_changes.counterfactual_delta_t_c.value();
         let gross_additional_co2e = additional_stock_t_c * CARBON_TO_CO2_MASS_RATIO;
         let net_candidate_t_co2e = gross_additional_co2e
+            - self.emissions.site_non_co2_ghg_t_co2e.value()
             - self.emissions.lifecycle_t_co2e.value()
             - self.emissions.leakage_t_co2e.value()
             - self.emissions.displacement_t_co2e.value();
@@ -238,12 +248,13 @@ impl NetRemovalInputs {
         validate_finite(gross_additional_co2e, "gross additional CO2e")?;
         validate_finite(net_candidate_t_co2e, "net candidate CO2e")?;
 
-        // Inputs: [project delta C, counterfactual delta C, lifecycle, leakage,
-        // displacement]. Coefficients convert the first two to CO2e and
-        // subtract the three emission deductions.
+        // Inputs: [project delta C, counterfactual delta C, direct non-CO2,
+        // lifecycle, leakage, displacement]. Coefficients convert the first
+        // two to CO2e and subtract the four emission deductions.
         let coefficients = [
             CARBON_TO_CO2_MASS_RATIO,
             -CARBON_TO_CO2_MASS_RATIO,
+            -1.0,
             -1.0,
             -1.0,
             -1.0,
@@ -364,7 +375,7 @@ fn validate_finite(value: f64, name: &'static str) -> Result<(), ClimateAccounti
 
 /// Jacobi diagonalization for a small real symmetric matrix.
 ///
-/// This is used only for a fixed 5x5 correlation matrix. Index-based loops are
+/// This is used only for a fixed 6x6 correlation matrix. Index-based loops are
 /// intentional because each rotation updates symmetric matrix coordinates.
 #[allow(clippy::needless_range_loop)]
 fn is_positive_semidefinite(
@@ -440,6 +451,7 @@ mod tests {
         StandardUncertainties {
             project_delta_t_c: TonnesCarbon(1.0),
             counterfactual_delta_t_c: TonnesCarbon(0.5),
+            site_non_co2_ghg_t_co2e: TonnesCo2e(0.2),
             lifecycle_t_co2e: TonnesCo2e(0.3),
             leakage_t_co2e: TonnesCo2e(0.1),
             displacement_t_co2e: TonnesCo2e(0.05),
@@ -450,7 +462,7 @@ mod tests {
         stock_changes: CarbonStockChanges,
         emissions: EmissionComponents,
         uncertainties: StandardUncertainties,
-        correlations: CorrelationMatrix5,
+        correlations: CorrelationMatrix6,
     ) -> NetRemovalInputs {
         NetRemovalInputs::new(stock_changes, emissions, uncertainties, correlations)
             .expect("fixture inputs must be valid")
@@ -464,12 +476,13 @@ mod tests {
                 counterfactual_delta_t_c: TonnesCarbon(2.0),
             },
             EmissionComponents {
+                site_non_co2_ghg_t_co2e: TonnesCo2e(0.0),
                 lifecycle_t_co2e: TonnesCo2e(5.0),
                 leakage_t_co2e: TonnesCo2e(1.0),
                 displacement_t_co2e: TonnesCo2e(0.5),
             },
             default_uncertainties(),
-            CorrelationMatrix5::independent(),
+            CorrelationMatrix6::independent(),
         )
         .assess_candidate()
         .expect("candidate calculation should succeed");
@@ -481,6 +494,31 @@ mod tests {
     }
 
     #[test]
+    fn direct_non_co2_project_ghg_is_deducted_separately() {
+        let value = inputs(
+            CarbonStockChanges {
+                project_delta_t_c: TonnesCarbon(10.0),
+                counterfactual_delta_t_c: TonnesCarbon(2.0),
+            },
+            EmissionComponents {
+                site_non_co2_ghg_t_co2e: TonnesCo2e(2.0),
+                lifecycle_t_co2e: TonnesCo2e(5.0),
+                leakage_t_co2e: TonnesCo2e(1.0),
+                displacement_t_co2e: TonnesCo2e(0.5),
+            },
+            default_uncertainties(),
+            CorrelationMatrix6::independent(),
+        )
+        .assess_candidate()
+        .expect("candidate calculation should succeed");
+
+        assert!(
+            (value.net_candidate_t_co2e.value() - (8.0 * 44.0 / 12.0 - 8.5)).abs()
+                < 1.0e-12
+        );
+    }
+
+    #[test]
     fn negative_candidate_is_reported_as_net_emission() {
         let value = inputs(
             CarbonStockChanges {
@@ -488,12 +526,13 @@ mod tests {
                 counterfactual_delta_t_c: TonnesCarbon(5.0),
             },
             EmissionComponents {
+                site_non_co2_ghg_t_co2e: TonnesCo2e(0.0),
                 lifecycle_t_co2e: TonnesCo2e(1.0),
                 leakage_t_co2e: TonnesCo2e(0.0),
                 displacement_t_co2e: TonnesCo2e(0.0),
             },
             default_uncertainties(),
-            CorrelationMatrix5::independent(),
+            CorrelationMatrix6::independent(),
         )
         .assess_candidate()
         .expect("candidate calculation should succeed");
@@ -510,6 +549,7 @@ mod tests {
                 counterfactual_delta_t_c: TonnesCarbon(3.0),
             },
             EmissionComponents {
+                site_non_co2_ghg_t_co2e: TonnesCo2e(0.0),
                 lifecycle_t_co2e: TonnesCo2e(0.0),
                 leakage_t_co2e: TonnesCo2e(0.0),
                 displacement_t_co2e: TonnesCo2e(0.0),
@@ -517,11 +557,17 @@ mod tests {
             StandardUncertainties {
                 project_delta_t_c: TonnesCarbon(0.0),
                 counterfactual_delta_t_c: TonnesCarbon(0.0),
+                site_non_co2_ghg_t_co2e: TonnesCo2e(0.0),
+                lifecycle_t_co2e: TonnesCo2e(0.0),
+                leakage_t_co2e: TonnesCo2e(0.0),
+                displacement_t_co2e: TonnesCo2e(0.0),
+                project_delta_t_c: TonnesCarbon(0.0),
+                counterfactual_delta_t_c: TonnesCarbon(0.0),
                 lifecycle_t_co2e: TonnesCo2e(0.0),
                 leakage_t_co2e: TonnesCo2e(0.0),
                 displacement_t_co2e: TonnesCo2e(0.0),
             },
-            CorrelationMatrix5::independent(),
+            CorrelationMatrix6::independent(),
         )
         .assess_candidate()
         .expect("candidate calculation should succeed");
@@ -539,12 +585,13 @@ mod tests {
                 counterfactual_delta_t_c: TonnesCarbon(2.0),
             },
             EmissionComponents {
+                site_non_co2_ghg_t_co2e: TonnesCo2e(0.0),
                 lifecycle_t_co2e: TonnesCo2e(5.0),
                 leakage_t_co2e: TonnesCo2e(1.0),
                 displacement_t_co2e: TonnesCo2e(0.5),
             },
             uncertainties,
-            CorrelationMatrix5::independent(),
+            CorrelationMatrix6::independent(),
         )
         .assess_candidate()
         .expect("candidate calculation should succeed");
@@ -553,6 +600,7 @@ mod tests {
         let expected_variance = ratio * ratio
             * (uncertainties.project_delta_t_c.value().powi(2)
                 + uncertainties.counterfactual_delta_t_c.value().powi(2))
+            + uncertainties.site_non_co2_ghg_t_co2e.value().powi(2)
             + uncertainties.lifecycle_t_co2e.value().powi(2)
             + uncertainties.leakage_t_co2e.value().powi(2)
             + uncertainties.displacement_t_co2e.value().powi(2);
@@ -563,11 +611,11 @@ mod tests {
 
     #[test]
     fn perfectly_shared_stock_error_cancels_in_project_minus_counterfactual() {
-        let mut values = CorrelationMatrix5::independent().values;
+        let mut values = CorrelationMatrix6::independent().values;
         values[0][1] = 1.0;
         values[1][0] = 1.0;
         let correlations =
-            CorrelationMatrix5::new(values).expect("matrix is positive semidefinite");
+            CorrelationMatrix6::new(values).expect("matrix is positive semidefinite");
         let uncertainties = StandardUncertainties {
             project_delta_t_c: TonnesCarbon(1.0),
             counterfactual_delta_t_c: TonnesCarbon(1.0),
@@ -581,6 +629,7 @@ mod tests {
                 counterfactual_delta_t_c: TonnesCarbon(2.0),
             },
             EmissionComponents {
+                site_non_co2_ghg_t_co2e: TonnesCo2e(0.0),
                 lifecycle_t_co2e: TonnesCo2e(0.0),
                 leakage_t_co2e: TonnesCo2e(0.0),
                 displacement_t_co2e: TonnesCo2e(0.0),
@@ -596,23 +645,24 @@ mod tests {
 
     #[test]
     fn correlated_errors_change_the_propagated_uncertainty() {
-        let mut values = CorrelationMatrix5::independent().values;
+        let mut values = CorrelationMatrix6::independent().values;
         values[0][1] = 0.5;
         values[1][0] = 0.5;
         let correlated_matrix =
-            CorrelationMatrix5::new(values).expect("matrix should be valid");
+            CorrelationMatrix6::new(values).expect("matrix should be valid");
         let independent = inputs(
             CarbonStockChanges {
                 project_delta_t_c: TonnesCarbon(10.0),
                 counterfactual_delta_t_c: TonnesCarbon(2.0),
             },
             EmissionComponents {
+                site_non_co2_ghg_t_co2e: TonnesCo2e(0.0),
                 lifecycle_t_co2e: TonnesCo2e(5.0),
                 leakage_t_co2e: TonnesCo2e(1.0),
                 displacement_t_co2e: TonnesCo2e(0.5),
             },
             default_uncertainties(),
-            CorrelationMatrix5::independent(),
+            CorrelationMatrix6::independent(),
         )
         .assess_candidate()
         .expect("independent calculation");
@@ -622,6 +672,7 @@ mod tests {
                 counterfactual_delta_t_c: TonnesCarbon(2.0),
             },
             EmissionComponents {
+                site_non_co2_ghg_t_co2e: TonnesCo2e(0.0),
                 lifecycle_t_co2e: TonnesCo2e(5.0),
                 leakage_t_co2e: TonnesCo2e(1.0),
                 displacement_t_co2e: TonnesCo2e(0.5),
@@ -643,12 +694,13 @@ mod tests {
                 counterfactual_delta_t_c: TonnesCarbon(0.0),
             },
             EmissionComponents {
+                site_non_co2_ghg_t_co2e: TonnesCo2e(0.0),
                 lifecycle_t_co2e: TonnesCo2e(-1.0),
                 leakage_t_co2e: TonnesCo2e(0.0),
                 displacement_t_co2e: TonnesCo2e(0.0),
             },
             default_uncertainties(),
-            CorrelationMatrix5::independent(),
+            CorrelationMatrix6::independent(),
         );
 
         assert_eq!(
@@ -667,12 +719,13 @@ mod tests {
                 counterfactual_delta_t_c: TonnesCarbon(0.0),
             },
             EmissionComponents {
+                site_non_co2_ghg_t_co2e: TonnesCo2e(0.0),
                 lifecycle_t_co2e: TonnesCo2e(0.0),
                 leakage_t_co2e: TonnesCo2e(0.0),
                 displacement_t_co2e: TonnesCo2e(0.0),
             },
             uncertainties,
-            CorrelationMatrix5::independent(),
+            CorrelationMatrix6::independent(),
         );
 
         assert_eq!(
@@ -691,12 +744,13 @@ mod tests {
                 counterfactual_delta_t_c: TonnesCarbon(0.0),
             },
             EmissionComponents {
+                site_non_co2_ghg_t_co2e: TonnesCo2e(0.0),
                 lifecycle_t_co2e: TonnesCo2e(0.0),
                 leakage_t_co2e: TonnesCo2e(0.0),
                 displacement_t_co2e: TonnesCo2e(0.0),
             },
             default_uncertainties(),
-            CorrelationMatrix5::independent(),
+            CorrelationMatrix6::independent(),
         );
 
         assert_eq!(
@@ -707,9 +761,9 @@ mod tests {
 
     #[test]
     fn correlation_matrix_rejects_asymmetry() {
-        let mut values = CorrelationMatrix5::independent().values;
+        let mut values = CorrelationMatrix6::independent().values;
         values[0][1] = 0.2;
-        let result = CorrelationMatrix5::new(values);
+        let result = CorrelationMatrix6::new(values);
 
         assert_eq!(
             result,
@@ -722,9 +776,9 @@ mod tests {
 
     #[test]
     fn correlation_matrix_rejects_non_unit_diagonal() {
-        let mut values = CorrelationMatrix5::independent().values;
+        let mut values = CorrelationMatrix6::independent().values;
         values[3][3] = 0.9;
-        let result = CorrelationMatrix5::new(values);
+        let result = CorrelationMatrix6::new(values);
 
         assert_eq!(
             result,
@@ -734,14 +788,14 @@ mod tests {
 
     #[test]
     fn correlation_matrix_rejects_indefinite_values() {
-        let mut values = CorrelationMatrix5::independent().values;
+        let mut values = CorrelationMatrix6::independent().values;
         values[0][1] = 0.9;
         values[1][0] = 0.9;
         values[0][2] = 0.9;
         values[2][0] = 0.9;
         values[1][2] = -0.9;
         values[2][1] = -0.9;
-        let result = CorrelationMatrix5::new(values);
+        let result = CorrelationMatrix6::new(values);
 
         assert_eq!(
             result,
@@ -751,19 +805,19 @@ mod tests {
 
     #[test]
     fn correlation_matrix_accepts_singular_positive_semidefinite_values() {
-        let mut values = CorrelationMatrix5::independent().values;
+        let mut values = CorrelationMatrix6::independent().values;
         values[0][1] = 1.0;
         values[1][0] = 1.0;
 
-        assert!(CorrelationMatrix5::new(values).is_ok());
+        assert!(CorrelationMatrix6::new(values).is_ok());
     }
 
     #[test]
     fn correlation_matrix_rejects_out_of_range_values() {
-        let mut values = CorrelationMatrix5::independent().values;
+        let mut values = CorrelationMatrix6::independent().values;
         values[0][1] = 1.1;
         values[1][0] = 1.1;
-        let result = CorrelationMatrix5::new(values);
+        let result = CorrelationMatrix6::new(values);
 
         assert_eq!(
             result,
@@ -776,9 +830,9 @@ mod tests {
 
     #[test]
     fn correlation_matrix_rejects_non_finite_values() {
-        let mut values = CorrelationMatrix5::independent().values;
+        let mut values = CorrelationMatrix6::independent().values;
         values[0][1] = f64::NAN;
-        let result = CorrelationMatrix5::new(values);
+        let result = CorrelationMatrix6::new(values);
 
         assert_eq!(
             result,
@@ -796,12 +850,12 @@ mod tests {
             row[index] = 1.0;
         }
 
-        assert!(CorrelationMatrix5::new(values).is_ok());
+        assert!(CorrelationMatrix6::new(values).is_ok());
     }
 
     #[test]
     fn independent_constructor_has_identity_matrix() {
-        let values = CorrelationMatrix5::independent().values;
+        let values = CorrelationMatrix6::independent().values;
         for (row_index, row) in values.iter().enumerate() {
             for (column_index, value) in row.iter().enumerate() {
                 let expected = if row_index == column_index { 1.0 } else { 0.0 };
