@@ -21,7 +21,10 @@
     "execution",
     "performance_qualification",
     "backend_max_texture_dimension",
-    "backend_gpu_memory_budget_bytes"
+    "backend_gpu_memory_budget_bytes",
+    "required_features",
+    "optional_features",
+    "backend_supported_features"
   ],
   "properties": {
     "schema": {
@@ -117,6 +120,27 @@
         "null"
       ],
       "minimum": 1
+    },
+    "required_features": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/feature"
+      }
+    },
+    "optional_features": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/feature"
+      }
+    },
+    "backend_supported_features": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/feature"
+      }
     }
   },
   "$defs": {
