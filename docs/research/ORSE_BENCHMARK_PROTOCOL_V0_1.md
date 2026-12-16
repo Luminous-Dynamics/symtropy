@@ -325,7 +325,7 @@ Reviewers should challenge:
 
 ---
 
-**Current status:** Protocol and a minimal E01 source/manifest are staged in the draft PR. The Rust fixture has not yet been compiled, formatted, or executed in a Rust toolchain. No benchmark result, SOTA advantage, or independent replication is claimed.
+**Current status (2026-12-16):** The minimal E01 Rust fixture passed its exact-head Rust 1.96.0 workflow (formatting, 7 unit tests, deterministic fixture execution, source/manifest digest, and reproducibility receipt upload): [run 49690357646](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49690357646), commit `599e7c4ec5e856f68b455a7ceda25c5f37e8f3ea`. This qualifies only the deterministic E01 fixture. The broader ORSE-Bench protocol, external baselines, causal/decision arms, and independent replication remain unqualified. The E01 residual-correlation diagnostic now reports undefined values as `NA`, not zero, when a residual stream has zero variance.
 
 
 ## 15. Category-native comparison and the information-loss trap
@@ -390,3 +390,106 @@ Always pair it with each observer's proper predictive score against realized out
 - Evaluate PSR-style action-conditioned predictions as one baseline, not as a presumed universal solution.
 
 The construct is scoped to the declared test family and intervention distribution. No general observer-equivalence theorem is claimed.
+
+## 17. Evaluation coordinates and decision-depth claims
+
+Every published ORSE result must state four coordinates, following the 2026 world-model benchmark taxonomy:
+
+1. **Target:** what capability is being tested (e.g. control fidelity, physical plausibility, causal prediction, decision utility).
+2. **Protocol:** open-loop prediction, controlled intervention, closed-loop execution, policy ranking, or optimizer-driven planning.
+3. **Metric:** proper predictive score, calibration, causal-effect error, task outcome, constraint violation, resource cost, etc.
+4. **Data source:** synthetic known-truth generator, logged observations, digital twin, controlled physical experiment, or external operational dataset.
+
+The coordinates are mandatory metadata, not a composite score. Results with different coordinates must not be collapsed into a single leaderboard or described as direct head-to-head comparisons without a justified mapping.
+
+For decision depth, ORSE adopts the following descriptive ladder, based on the 2026 decision-centric world-model evaluation proposal:
+
+| Level | Evaluation question | Example ORSE evidence |
+|---|---|---|
+| L0 | Does the generated world look plausible? | Visual/structural plausibility only |
+| L1 | Does the model predict logged future observations? | Forecast scores on held-out trajectories |
+| L2 | Are predicted entities/events semantically aligned? | Object/event/state correspondence |
+| L3 | Are predicted physical constraints plausible? | Conservation, stability, and dynamics checks |
+| L4 | Does the model correctly predict outcomes under controlled actions/interventions? | E07/E08/E13 paired interventions |
+| L5 | Does it predict task reward, value, or outcome? | Outcome-model calibration and held-out utility |
+| L6 | Does it rank candidate policies correctly? | Policy ranking agreement and regret |
+| L7 | Does optimizing/planning against the model produce better real-oracle outcomes? | E11 matched policy and optimizer-exploitability tests |
+
+This ladder is descriptive. It is not a universal scalar maturity score, and evidence at a lower level does not imply evidence at a higher one. ORSE claims must name the highest level actually tested and the scope/assumptions of that test. E01 alone is an L1-style synthetic observer/dependence fixture; it does not establish L4–L7 capability.
+
+References:
+- Zhang et al. (2026), *A Survey of World Model Benchmarks*: https://world-model-benchmarks.github.io/
+- Decision-centric world-model evaluation proposal (2026): https://arxiv.org/abs/2606.15032
+- Jena et al. (2026), *Do World Models Make Better Robots?*: https://arxiv.org/abs/2609.29669
+- Cai et al. (2026), *What-If World*: https://arxiv.org/abs/2605.27589
+
+## 18. Optimizer-induced model exploitability (E11/L7 extension)
+
+A model may predict ordinary logged trajectories adequately yet fail when an optimizer searches for actions that exploit model errors. Fixed-policy ranking alone does not test this failure mode. ORSE-10 (#8039) therefore adds an optimizer-induced model-exploitability evaluation.
+
+### 18.1 Arms
+
+Use matched action interfaces, task distributions, observation access, policy backbones where feasible, and explicit optimizer/compute budgets:
+
+A. **Direct policy:** no explicit learned world model at decision time.
+B. **World-model policy:** the same or matched policy uses a predictive model.
+C. **World model + causal uncertainty + active sensing:** adds uncertainty-aware interventions and decision-relevant information gathering.
+D. **Model-optimized adversary:** an optimizer searches the permitted policy/action class for plans with high model-predicted utility, then those plans are evaluated in the held-out environment/oracle.
+
+The adversarial optimizer sees the model and permitted inputs, not evaluator-only latent truth or hidden outcome labels. The evaluator may use oracle state to score outcomes but must keep it outside candidate-visible inputs, debugging output, and model-selection feedback.
+
+### 18.2 Primary estimands
+
+For utility-maximization tasks, let U_M(pi) be model-predicted utility and U_E(pi) be utility measured by a held-out evaluator environment. Define the signed optimizer-conditioned optimism gap:
+
+`XGap_B = max_{pi in Pi_B} [ U_M(pi) - U_E(pi) ]`
+
+where Pi_B is the explicitly declared set of policies explored by optimizer budget B. Report the signed gap, positive-part gap, absolute calibration error, and the number of policies evaluated. This is a budget- and policy-class-scoped empirical lower bound on exploitable optimism, not a universal worst-case guarantee.
+
+Also report:
+- realized utility of the model-optimized policy versus the direct-policy arm;
+- regret relative to a qualified oracle policy where that oracle exists;
+- predicted-safe / actually-unsafe candidate rate;
+- hard constraint violation count and severity;
+- calibration before and after optimizer selection;
+- performance under paired causal interventions and distribution shift;
+- optimizer time, query count, model calls, memory, latency, and energy where measured.
+
+For cost-minimization tasks, define the sign convention explicitly and do not reuse the utility-maximization formula without changing its direction.
+
+### 18.3 Required controls
+
+- A deliberately misspecified model with a known exploitable region.
+- An uninformative-model negative control.
+- A model with accurate average prediction but a narrow, optimizer-discoverable failure region.
+- Paired scenarios differing by one causal intervention.
+- An optimizer budget sweep; report the curve as B grows, not only the best point.
+- An untouched held-out evaluator environment or seed family.
+- A fixed-policy arm and an optimizer-selected arm under matched resources.
+- Hard safety constraints that cannot be offset by reward or average score.
+- Explicit abstention where the model cannot bound the candidate's outcome.
+- Independent replay of model, policy, optimizer, and evaluator receipts.
+
+### 18.4 Baselines and interpretation
+
+Compare direct policy, model-predictive control, a learned world-model policy, Bayesian/model-ensemble uncertainty where applicable, random or Bayesian-optimization search, and the adversarial policy optimizer. Match data and compute budgets or document deviations.
+
+A positive XGap_B indicates model-optimizer mismatch over the explored class/budget; it does not by itself prove the model is useless. A negative gap can reflect pessimism. Report calibration, task utility, hard constraints, and optimizer budget together. Do not hide a safety failure in an aggregate utility score.
+
+Begin in deterministic synthetic environments and safe digital twins. Physical/robotic execution requires a separate safety case, independent review, and platform-specific controls; no ORSE score authorizes physical actuation.
+
+## 19. External scientific-agent comparator: Autonomous Science Bench
+
+ORSE-14 should include an external science-agent comparator rather than claiming that its synthetic active-sensing tasks represent autonomous scientific discovery by themselves.
+
+The Open-SSI Autonomous Science Bench (ASB) v0.1 (released 2026-10-01) evaluates complete model+agent+tool+harness configurations on active learning, experimental design, and model identification. Its published pilot uses six tasks and three trials per task; it compares frontier configurations with random, Bayesian-optimization, and lab-reference workflows and records cost/time. Its own report cautions that the small trial count is insufficient to treat leaderboard differences as statistically meaningful.
+
+Use ASB as:
+- an external task and workflow comparator for ORSE-14;
+- a source of experimental-design and active-learning baselines;
+- a template for recording full-system configuration, tool access, cost, and elapsed time;
+- a future replay/digital-twin/live-lab progression.
+
+Do not copy its pilot leaderboard into an ORSE result or claim SOTA from the six-task/three-trial pilot. Re-run matched tasks under pre-registered budgets and independent scenario splits, and report confidence intervals and full failure denominators.
+
+Reference: https://asb.open-ssi.org/ (ASB v0.1, released 2026-10-01).
