@@ -28,6 +28,9 @@ pub enum MimeticError {
     NegativeWaterDepth,
     NegativeUpdatedWaterDepth,
     NonFiniteResult,
+    InvalidRectilinearCoordinates,
+    GridSizeOverflow,
+    FaceIndexOutOfRange,
 }
 
 impl fmt::Display for MimeticError {
@@ -54,6 +57,11 @@ impl fmt::Display for MimeticError {
                 "the flux update would produce negative water depth; no limiter is applied"
             }
             Self::NonFiniteResult => "the update produced a non-finite inventory or state",
+            Self::InvalidRectilinearCoordinates => {
+                "rectilinear coordinate edges must be finite, strictly increasing and have finite widths"
+            }
+            Self::GridSizeOverflow => "rectilinear grid dimensions overflow the addressable mesh size",
+            Self::FaceIndexOutOfRange => "face index is outside the rectilinear mesh",
         };
         f.write_str(message)
     }
@@ -180,6 +188,183 @@ impl CellComplex2d {
     pub fn faces(&self) -> &[OrientedFace2d] {
         &self.faces
     }
+}
+
+/// Geometric metadata for a face in a rectilinear Cartesian grid.
+///
+/// The normal is a unit vector in the canonical positive transport direction:
+/// +x for vertical faces and +y for horizontal faces. It is global, not an
+/// outward normal tied to either adjacent cell.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct FaceGeometry2d {
+    pub center_m: [f64; 2],
+    pub normal_xy: [f64; 2],
+    pub length_m: f64,
+}
+
+/// A nonuniform Cartesian 2-D grid with metrics derived from its coordinate
+/// edges. Cells are ordered row-major (y index first, then x index).
+///
+/// Faces are ordered as all vertical faces (row-major, including west/east
+/// boundaries) followed by all horizontal faces (y-edge-major, then x).
+/// Positive normal transport points along +x for vertical faces and +y for
+/// horizontal faces. This constructor guarantees that cell areas, face
+/// lengths, face centres, normals and incidence topology agree with the
+/// supplied rectilinear coordinates. It is not a curvilinear or polygon mesh
+/// importer.
+#[derive(Debug, Clone, PartialEq)]
+pub struct RectilinearGrid2d {
+    x_edges_m: Vec<f64>,
+    y_edges_m: Vec<f64>,
+    mesh: CellComplex2d,
+    face_geometry: Vec<FaceGeometry2d>,
+}
+
+impl RectilinearGrid2d {
+    pub fn new(x_edges_m: Vec<f64>, y_edges_m: Vec<f64>) -> Result<Self, MimeticError> {
+        validate_rectilinear_edges(&x_edges_m)?;
+        validate_rectilinear_edges(&y_edges_m)?;
+
+        let nx = x_edges_m.len() - 1;
+        let ny = y_edges_m.len() - 1;
+        let cell_count = nx.checked_mul(ny).ok_or(MimeticError::GridSizeOverflow)?;
+        let vertical_count = nx
+            .checked_add(1)
+            .and_then(|count| count.checked_mul(ny))
+            .ok_or(MimeticError::GridSizeOverflow)?;
+        let horizontal_count = ny
+            .checked_add(1)
+            .and_then(|count| count.checked_mul(nx))
+            .ok_or(MimeticError::GridSizeOverflow)?;
+        let face_count = vertical_count
+            .checked_add(horizontal_count)
+            .ok_or(MimeticError::GridSizeOverflow)?;
+
+        let mut cell_areas_m2 = Vec::with_capacity(cell_count);
+        for y_pair in y_edges_m.windows(2) {
+            let dy = y_pair[1] - y_pair[0];
+            for x_pair in x_edges_m.windows(2) {
+                let dx = x_pair[1] - x_pair[0];
+                cell_areas_m2.push(dx * dy);
+            }
+        }
+
+        let mut faces = Vec::with_capacity(face_count);
+        let mut face_geometry = Vec::with_capacity(face_count);
+
+        // Canonically oriented vertical faces: positive transport points +x.
+        for row in 0..ny {
+            let y0 = y_edges_m[row];
+            let dy = y_edges_m[row + 1] - y0;
+            for column in 0..=nx {
+                let x = x_edges_m[column];
+                let face = if column == 0 {
+                    OrientedFace2d::boundary(dy, row * nx, 1)
+                } else if column == nx {
+                    OrientedFace2d::boundary(dy, row * nx + nx - 1, -1)
+                } else {
+                    OrientedFace2d::interior(
+                        dy,
+                        row * nx + column - 1,
+                        row * nx + column,
+                    )
+                };
+                faces.push(face);
+                face_geometry.push(FaceGeometry2d {
+                    center_m: [x, y0 + dy * 0.5],
+                    normal_xy: [1.0, 0.0],
+                    length_m: dy,
+                });
+            }
+        }
+
+        // Canonically oriented horizontal faces: positive transport points +y.
+        for row in 0..=ny {
+            let y = y_edges_m[row];
+            for column in 0..nx {
+                let x0 = x_edges_m[column];
+                let dx = x_edges_m[column + 1] - x0;
+                let face = if row == 0 {
+                    OrientedFace2d::boundary(dx, column, 1)
+                } else if row == ny {
+                    OrientedFace2d::boundary(dx, (ny - 1) * nx + column, -1)
+                } else {
+                    OrientedFace2d::interior(
+                        dx,
+                        (row - 1) * nx + column,
+                        row * nx + column,
+                    )
+                };
+                faces.push(face);
+                face_geometry.push(FaceGeometry2d {
+                    center_m: [x0 + dx * 0.5, y],
+                    normal_xy: [0.0, 1.0],
+                    length_m: dx,
+                });
+            }
+        }
+
+        if faces.len() != face_count || face_geometry.len() != face_count {
+            return Err(MimeticError::GridSizeOverflow);
+        }
+
+        let mesh = CellComplex2d::new(cell_areas_m2, faces)?;
+        Ok(Self {
+            x_edges_m,
+            y_edges_m,
+            mesh,
+            face_geometry,
+        })
+    }
+
+    pub fn x_edges_m(&self) -> &[f64] {
+        &self.x_edges_m
+    }
+
+    pub fn y_edges_m(&self) -> &[f64] {
+        &self.y_edges_m
+    }
+
+    pub fn mesh(&self) -> &CellComplex2d {
+        &self.mesh
+    }
+
+    pub fn face_geometry(&self) -> &[FaceGeometry2d] {
+        &self.face_geometry
+    }
+
+    /// Reverse one face's global orientation. The corresponding transport
+    /// component must also be negated to preserve the physical flow.
+    pub fn reverse_face_orientation(&mut self, face_index: usize) -> Result<(), MimeticError> {
+        let face = self
+            .mesh
+            .faces
+            .get_mut(face_index)
+            .ok_or(MimeticError::FaceIndexOutOfRange)?;
+        for incidence in &mut face.incidences {
+            incidence.sign = -incidence.sign;
+        }
+        let geometry = &mut self.face_geometry[face_index];
+        geometry.normal_xy[0] = -geometry.normal_xy[0];
+        geometry.normal_xy[1] = -geometry.normal_xy[1];
+        Ok(())
+    }
+}
+
+fn validate_rectilinear_edges(edges: &[f64]) -> Result<(), MimeticError> {
+    if edges.len() < 2 {
+        return Err(MimeticError::InvalidRectilinearCoordinates);
+    }
+    if edges.iter().any(|edge| !edge.is_finite()) {
+        return Err(MimeticError::NonFiniteInput);
+    }
+    for pair in edges.windows(2) {
+        let width = pair[1] - pair[0];
+        if !width.is_finite() || width <= 0.0 {
+            return Err(MimeticError::InvalidRectilinearCoordinates);
+        }
+    }
+    Ok(())
 }
 
 #[derive(Debug, Default, Clone, Copy)]
@@ -928,6 +1113,119 @@ mod tests {
         assert_eq!(
             advance_mimetic_2d(&mesh, &[0.1, 0.0], &[1.0], 0.2).unwrap_err(),
             MimeticError::NegativeUpdatedWaterDepth
+        );
+    }
+
+    #[test]
+    fn rectilinear_builder_derives_nonuniform_metrics_and_canonical_normals() {
+        let grid =
+            RectilinearGrid2d::new(vec![0.0, 1.0, 3.0], vec![0.0, 0.5, 2.0]).unwrap();
+        assert_eq!(grid.mesh().cell_areas_m2(), &[0.5, 1.0, 1.5, 3.0]);
+        assert_eq!(grid.mesh().cell_count(), 4);
+        assert_eq!(grid.mesh().face_count(), 12);
+        assert_eq!(grid.face_geometry().len(), 12);
+
+        let west_lower = grid.face_geometry()[0];
+        assert_eq!(west_lower.center_m, [0.0, 0.25]);
+        assert_eq!(west_lower.normal_xy, [1.0, 0.0]);
+        assert_eq!(west_lower.length_m, 0.5);
+
+        let east_upper = grid.face_geometry()[5];
+        assert_eq!(east_upper.center_m, [3.0, 1.25]);
+        assert_eq!(east_upper.normal_xy, [1.0, 0.0]);
+        assert_eq!(east_upper.length_m, 1.5);
+
+        let south_left = grid.face_geometry()[6];
+        assert_eq!(south_left.center_m, [0.5, 0.0]);
+        assert_eq!(south_left.normal_xy, [0.0, 1.0]);
+        assert_eq!(south_left.length_m, 1.0);
+
+        let total_area: f64 = grid.mesh().cell_areas_m2().iter().sum();
+        close(total_area, 6.0, 1e-14);
+    }
+
+    #[test]
+    fn rectilinear_builder_produces_uniform_x_throughflow_on_nonuniform_cells() {
+        let grid =
+            RectilinearGrid2d::new(vec![0.0, 1.0, 3.0], vec![0.0, 0.5, 2.0]).unwrap();
+        let mut transports = vec![0.25; 6];
+        transports.extend([0.0; 6]);
+        let divergence = divergence_mimetic_2d(grid.mesh(), &transports).unwrap();
+        for value in divergence {
+            close(value, 0.0, 1e-14);
+        }
+        let report =
+            advance_mimetic_2d(grid.mesh(), &[1.2; 4], &transports, 0.5).unwrap();
+        assert_eq!(report.water_depths_after_m, vec![1.2; 4]);
+        close(report.closure_residual_m3, 0.0, 1e-14);
+    }
+
+    #[test]
+    fn rectilinear_geometry_orientation_reversal_preserves_solution() {
+        let original = RectilinearGrid2d::new(
+            vec![0.0, 1.0, 3.0],
+            vec![0.0, 0.5, 2.0],
+        )
+        .unwrap();
+        let mut reversed = original.clone();
+        let face_index = 1;
+        let original_normal = original.face_geometry()[face_index].normal_xy;
+        reversed
+            .reverse_face_orientation(face_index)
+            .unwrap();
+        assert_eq!(
+            reversed.face_geometry()[face_index].normal_xy,
+            [-original_normal[0], -original_normal[1]]
+        );
+
+        let mut transports = vec![0.0; original.mesh().face_count()];
+        transports[face_index] = 0.2;
+        let mut reversed_transports = transports.clone();
+        reversed_transports[face_index] = -reversed_transports[face_index];
+
+        let state = [1.0, 0.8, 0.7, 0.9];
+        let original_report =
+            advance_mimetic_2d(original.mesh(), &state, &transports, 0.1).unwrap();
+        let reversed_report =
+            advance_mimetic_2d(reversed.mesh(), &state, &reversed_transports, 0.1).unwrap();
+        assert_eq!(
+            original_report.water_depths_after_m,
+            reversed_report.water_depths_after_m
+        );
+        assert_eq!(
+            original_report.boundary_exchange_m3,
+            reversed_report.boundary_exchange_m3
+        );
+        assert_eq!(
+            original_report.closure_residual_m3,
+            reversed_report.closure_residual_m3
+        );
+    }
+
+    #[test]
+    fn rectilinear_builder_rejects_invalid_coordinate_edges() {
+        assert_eq!(
+            RectilinearGrid2d::new(vec![0.0], vec![0.0, 1.0]).unwrap_err(),
+            MimeticError::InvalidRectilinearCoordinates
+        );
+        assert_eq!(
+            RectilinearGrid2d::new(vec![0.0, 1.0], vec![0.0, 0.0]).unwrap_err(),
+            MimeticError::InvalidRectilinearCoordinates
+        );
+        assert_eq!(
+            RectilinearGrid2d::new(vec![0.0, f64::NAN], vec![0.0, 1.0]).unwrap_err(),
+            MimeticError::NonFiniteInput
+        );
+    }
+
+    #[test]
+    fn rectilinear_builder_rejects_face_orientation_index_out_of_range() {
+        let mut grid =
+            RectilinearGrid2d::new(vec![0.0, 1.0], vec![0.0, 1.0]).unwrap();
+        assert_eq!(
+            grid.reverse_face_orientation(grid.mesh().face_count())
+                .unwrap_err(),
+            MimeticError::FaceIndexOutOfRange
         );
     }
 

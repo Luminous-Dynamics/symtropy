@@ -13,6 +13,9 @@ momentum, stratification, wetting/drying, turbulence closures, or observations.
 A separate `mimetic` module adds a first 2-D oriented cell-complex operator for
 depth-integrated water transport. It exposes a cell-centred metric divergence
 and advances water depth with the same area/face-length/incidence operator.
+`RectilinearGrid2d` now derives cell areas, face lengths, face centres, and
+canonical +x/+y unit normals from nonuniform Cartesian coordinate edges; its
+face-orientation reversal keeps geometry normals and incidence signs in sync.
 Manufactured cases cover uniform x/y throughflow on a nonuniform rectangular
 mesh, sinusoidal and quadratic streamfunction flows, and constant-divergence
 linear expansion. A frozen machine-readable mesh/flux fixture is checked by a
@@ -62,7 +65,9 @@ Tests include non-aligned remap partitions, deterministic randomized partition
 pairs, domain mismatch and invalid-input controls, telescoping internal fluxes,
 open-boundary exchange, source accounting, nonuniform-cell cases, 2-D internal
 face cancellation, cell-centred divergence, manufactured streamfunction and
-linear-expansion fields, discrete divergence theorem, nonuniform metric use,
+linear-expansion fields, rectilinear metric/normal derivation, geometric face
+orientation covariance, invalid coordinate-edge controls, discrete divergence
+theorem, nonuniform metric use,
 discrete boundary exchange, constant-state periodic flow, orientation and
 permutation invariance, a frozen mesh/flux manifest, and invalid/non-manifold
 topology.
