@@ -27,9 +27,10 @@ The code constructs a periodic 4x4 triangulated 2-torus and the boundary of an o
 - harmonic zero-mode count sum_p b_p and chiral index b0 - b1 + b2 = χ;
 - invariance under global orientation reversal and vertex relabelling;
 - topological invariance under a legal 2-2 Pachner flip, alongside a change in nonzero spectral moments;
-- a strict same-coordination-histogram comparison: two distinct 4x4 torus diagonal patterns both have coordination histogram `{6: 16}`, and identical second/third Hodge spectral moments, but different fourth moments (`93312` versus `93440`).
+- a strict same-coordination-histogram comparison: two distinct 4x4 torus diagonal patterns both have coordination histogram `{6: 16}`, and identical second/third Hodge spectral moments, but different fourth moments (`93312` versus `93440`);
+- exact unit-mass combinatorial Kähler–Dirac determinants for the same pair (`det(I+K) = 2885878837362896208160400390625` versus `2861439477163147315864617890625`), evaluated by fraction-free Bareiss elimination.
 
-The exact rank routine uses rational arithmetic over i128; matrix construction and spectral moments use checked integer arithmetic and fail closed on overflow. The diagonal-mask torus constructor checks mask length and side-squared allocation arithmetic.
+The exact rank routine uses rational arithmetic over i128; matrix construction, spectral moments and the unit-mass determinant use checked integer arithmetic and fail closed on overflow. The diagonal-mask torus constructor checks mask length and side-squared allocation arithmetic.
 
 ## Executed reference fixture values
 
@@ -45,7 +46,7 @@ After the legal flip across edge (0,4), the f-vector, Betti numbers and index re
 
 A stricter adjacency-control pair is now implemented. Both 4x4 periodic square-torus triangulations have f-vector `(16,48,32)` and the identical coordination histogram `{6: 16}`. Their `Tr(H^2)` and `Tr(H^3)` agree exactly, while `Tr(H^4)` differs: `93312` for the uniform ascending-diagonal pattern and `93440` for a first-row descending-diagonal stripe. Thus the exact combinatorial Kähler–Dirac/Hodge spectrum distinguishes adjacency arrangements that the 2D pure-gauge coordination-histogram marginal cannot distinguish.
 
-These are exact finite combinatorial spectral controls; they are not yet a metric DEC fermion determinant or a physical QCD matter weight.
+The exact `det(I+K)` comparison is a genuine determinant of the stated finite combinatorial operator with unit cochain inner product. It is **not** a metric DEC determinant, gauge-covariant QCD Dirac determinant, rooted/taste-reduced determinant, or dynamical-fermion path-integral weight.
 
 For the tetrahedral sphere:
 
