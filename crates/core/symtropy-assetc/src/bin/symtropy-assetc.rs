@@ -21,9 +21,12 @@ fn run() -> Result<(), String> {
     let args: Vec<String> = env::args().collect();
     if args.len() != 3 || args[1] != "validate" {
         return Err(
-            "usage: symtropy-assetc validate <manifest.json>\n\
-             this initial slice validates manifests and fingerprints; it does not yet run Blender or export assets"
-                .to_owned(),
+            concat!(
+                "usage: symtropy-assetc validate <manifest.json>\\n",
+                "this initial slice validates manifests and fingerprints; ",
+                "it does not yet run Blender or export assets"
+            )
+            .to_owned(),
         );
     }
 
