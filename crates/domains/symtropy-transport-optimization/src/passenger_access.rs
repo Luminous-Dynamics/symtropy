@@ -997,7 +997,10 @@ mod tests {
     fn access_threshold_and_nonselected_stop_reasons_are_distinct() {
         let mut input = base_input();
         input.limits.max_selected_stops = 1;
-        let report = plan_passenger_access(input.clone()).unwrap();
+        // Only stop-a is a candidate in this control, so the south cohort has
+        // no eligible pickup within its 60-second access threshold.
+        input.candidate_stops.truncate(1);
+        let report = plan_passenger_access(input).unwrap();
         let stop_a_plan = report
             .pareto_plans
             .iter()
@@ -1011,6 +1014,11 @@ mod tests {
             stop_a_plan.assignments[1].unserved_reason,
             Some(PassengerAccessUnservedReason::OutsideDeclaredAccessThreshold)
         );
+
+        // In this second control, stop-b is reachable within the 250-second
+        // threshold but is not selected under the one-stop budget.
+        let mut input = base_input();
+        input.limits.max_selected_stops = 1;
         input.demands[1].max_walk_seconds = 250;
         let report = plan_passenger_access(input).unwrap();
         let stop_a_plan = report
