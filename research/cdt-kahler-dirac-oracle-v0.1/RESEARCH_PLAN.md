@@ -48,6 +48,41 @@ Do not compare this oracle's runtime with production lattice codes. Its success 
 
 Proposed future performance target: at least 2x effective independent samples of the geometry-sensitive fermion observable per compute-hour at identical target measure, on three volumes and two held-out geometry families, without degrading determinant or index correctness. This is an aspiration, not a result.
 
+## Competitive baselines: what “better than SOTA” must mean
+
+### Mature regular-lattice QCD infrastructure
+
+QUDA is a relevant solver-performance baseline, not an aspirational feature checklist. Its documented action coverage includes Wilson, clover, twisted-mass, staggered/HISQ, domain-wall and Möbius fermions; it also provides Krylov solvers, mixed precision, adaptive multigrid, deflation and multi-GPU support. Its separate HMC utilities describe a supported but still reviewed/development status for specific actions and validation scope. We should not compare a tiny exact combinatorial matrix routine with QUDA's production GPU solvers.
+
+Reference: [QUDA project documentation](https://lattice.github.io/quda/) and [HMC utilities and validation status](https://github-wiki-see.page/m/lattice/quda/wiki/HMC-Utilities).
+
+### Existing triangulated-fermion methods
+
+| Comparator | Established capability | Our fair comparison |
+|---|---|---|
+| Catterall–Laiho–Unmuth-Yockey (2018), Kähler–Dirac on EDT | Quenched fermion formulation on Euclidean dynamical triangulations; fourfold continuum degeneracy discussed in 4D | Reproduce the appropriate quenched spectral/index controls before extending from EDT to CDT |
+| Berenstein–Catterall (2026), arbitrary triangulations | Incidence-based Kähler–Dirac construction and background-gauge coupling | Independent algebra, covariance and determinant cross-check; do not claim the construction itself is novel |
+| Wilson / clover / staggered / overlap / domain-wall lattice fermions | Established fermion discretisations with distinct chiral, locality, cost and flavour/taste trade-offs | Match physical target observables and state the discretisation/taste convention explicitly |
+| QUDA | Production-oriented regular-lattice GPU operators/solvers, multigrid, mixed precision and multi-GPU | Use as a performance/solver comparator only after we have a physically matched gauge-covariant operator and target ensemble |
+| OBC + nonequilibrium Monte Carlo / stochastic normalizing flows | 2026 SU(3) topology-sampling results down to 0.03 fm | Compare N_eff(Q²) and uncertainty per accelerator-hour only after our target marginal is proven identical |
+
+### Gate-by-gate benchmark protocol
+
+1. **Algebra and topology:** exact boundary-of-boundary, Betti numbers, harmonic modes and chirality/index on enumerable meshes. Negative controls must break at least one invariant and be rejected.
+2. **Metric discretisation:** verify positive Hodge-star weights, discrete adjoint identities and eigenvalue/spectral convergence on a controlled flat torus and curved Riemannian refinement family. Report rates, not only a passing threshold.
+3. **Gauge covariance:** draw independent local gauge transformations; report maximum and RMS covariance residuals for the operator, determinant, spectrum and index. Test orientation reversal, link inversion and path ordering separately.
+4. **Fermion spectrum:** compare low eigenvalues, spectral density, exact/near-zero modes, chirality, condition number and determinant ratios against direct small-matrix references and an independent implementation.
+5. **Physical flavour:** account for Kähler–Dirac taste/flavour multiplicity and specify rooting or an alternative physical-flavour construction, including locality and positivity risks. In 4D, a raw Kähler–Dirac determinant is not automatically a one-flavour QCD determinant.
+6. **Continuum:** report errors against analytic/free-field fixtures and matched lattice/triangulation refinements; verify the required mesh hypotheses, volume scaling and renormalisation conventions. A smooth Riemannian FEEC theorem is not by itself a convergence theorem for Lorentzian or fluctuating CDT.
+7. **Sampler:** report sector occupancy, round-trip time, integrated autocorrelation of Q and Q², reweighting ESS, rejection cost, determinant-solve cost and N_eff(Q²)/(CPU- or GPU-hour). Raw acceptance and raw configurations per second are insufficient.
+8. **Reproducibility:** publish exact configuration/geometry digests, action and normalisation conventions, code/compiler/hardware, random seeds, uncertainty procedure, negative controls and machine-readable receipts.
+
+### Proposed superiority threshold (future, not achieved)
+
+Only after a gauge-covariant metric operator and physical target measure exist, target at least a 2× increase in effective independent samples of a preregistered geometry-sensitive fermionic observable per accelerator-hour against a matched baseline, across at least three volumes/couplings and two held-out geometry families. Require confidence intervals excluding no improvement, equivalent target measure, and no degradation in the index, spectral density, susceptibility or other frozen reference observables. Include training, rejected proposals, reweighting and determinant solves in total cost.
+
+The near-term success is not “faster than QUDA.” It is: (a) prove a gauge-covariant fermion measure on fluctuating geometry, (b) reproduce published limits, and (c) demonstrate a new, target-preserving geometry-sensitive capability for which regular-lattice solvers are not designed.
+
 ## QCD-dark-energy claim ceiling
 
 No result in this crate implies a QCD dark-energy mechanism. A physical response requires a correctly normalised fermion and gauge path integral, continuum control, renormalised stress-energy, quark-mass dependence, cosmological equation-of-state constraints and independent observational inference.
