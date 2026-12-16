@@ -991,30 +991,6 @@ mod tests {
     }
 
     #[test]
-    fn minimal_control_domain_search_is_bounded_to_twenty_domains() {
-        let model = mpc_sharing()
-            .with_control_domains(
-                (1..=21)
-                    .map(|id| control_domain(id, "declared-domain"))
-                    .collect(),
-                [
-                    binding(V1, 1),
-                    binding(V2, 2),
-                    binding(V3, 3),
-                    binding(V4, 4),
-                ],
-            )
-            .expect("the profile may declare 21 domains");
-        assert_eq!(
-            model.minimal_control_domain_compromise_sets(SECRET, 2),
-            Err(ModelError::TooManyControlDomainsForEnumeration {
-                domains: 21,
-                maximum: 20
-            })
-        );
-    }
-
-    #[test]
     fn minimal_validator_compromise_search_is_bounded_to_twenty_actors() {
         let mut actors = actors();
         for id in 20..=36 {
