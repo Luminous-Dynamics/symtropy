@@ -710,11 +710,7 @@ mod tests {
         let mut rules = profile();
         rules.max_world_abs_mm = i32::MAX;
         assert_eq!(
-            execute_transition(
-                &state(PointMm { x: 3, y: 4 }),
-                rules,
-                envelope(5)
-            ),
+            execute_transition(&state(PointMm { x: 3, y: 4 }), rules, envelope(5)),
             Err(TransitionError::InvalidRuleProfile)
         );
     }
