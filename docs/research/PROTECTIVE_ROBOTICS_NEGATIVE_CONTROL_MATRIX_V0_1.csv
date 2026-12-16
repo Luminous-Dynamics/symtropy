@@ -24,3 +24,9 @@ PR-05-001,Shared power/calibration/software lineage,UNKNOWN_RECONCILE,No false i
 PR-05-002,Missing dependency inventory,UNKNOWN_RECONCILE,Missing lineage is not independence
 PR-06-001,Control-loop budget overrun,UNKNOWN_RECONCILE,No unmeasured latency claim
 PR-06-002,Missing hardware safety profile,UNKNOWN_RECONCILE,No generic safe limits
+PR-05-003,Missing haptic calibration or measurement procedure,UNKNOWN_RECONCILE,Signature does not supply measurement validity
+PR-05-004,Unverified haptic signature or unknown sensor key,UNKNOWN_RECONCILE,Origin cannot be authenticated
+PR-05-005,Duplicate haptic observation sequence,DENY,Observation replay rejected
+PR-05-006,Unknown sensor dependency lineage,UNKNOWN_RECONCILE,Unknown is not independent
+PR-02-007,Negative infinity surprise value,DENY,Malformed safety input cannot map to permissive tier
+PR-02-008,Missing joint surprise sample,UNKNOWN_RECONCILE,Stale retained tier is not current evidence
