@@ -121,12 +121,18 @@ def main() -> int:
     print("  Draft 2020-12 schema: valid")
     print("  device holdout: valid")
     print("  cross-partition device, raw-file, evidence-origin and label leakage: rejected")
-    for partition, counts in split_summary(valid).items():
+    summary = split_summary(valid)
+    for partition in ("train", "validation", "test"):
+        counts = summary[partition]
         print(
             f"  {partition}: samples={counts['samples']} devices={counts['devices']} "
             f"batches={counts['batches']} papers={counts['papers']} "
             f"device-contact-pairs={counts['contact_pairs']}"
         )
+    print(
+        "  audit: batch_ids_crossing_partitions="
+        f"{summary['_audit']['batch_ids_crossing_partitions']}"
+    )
     return 0
 
 
