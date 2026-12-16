@@ -104,11 +104,6 @@ fn convert_mesh_input(
     {
         return Err("material parameters must be finite".into());
     }
-    let density_f32 = input.mass_density as f32;
-    if !density_f32.is_finite() {
-        return Err("mass_density is outside the supported f32 vertex metadata range".into());
-    }
-
     let vertices = input
         .vertices
         .into_iter()
@@ -118,7 +113,7 @@ fn convert_mesh_input(
             position,
             normal,
             uv,
-            mass_density: density_f32,
+            mass_density: input.mass_density,
             elastic_modulus: input.elastic_modulus,
             thermal_conductivity: input.thermal_conductivity,
             acoustic_impedance: input.acoustic_impedance,
@@ -179,6 +174,7 @@ fn generate_mock_octahedron() -> (Vec<MultiPhysicsVertex>, Vec<u32>) {
     ];
     (vertices, indices)
 }
+
 #[cfg(test)]
 mod tests {
     use super::*;
