@@ -1,0 +1,26 @@
+{
+  "schema": "symtropy.render-profile/1",
+  "profile_id": "mobile-balanced-720p30",
+  "kind": "mobile_balanced",
+  "target": "mobile",
+  "quality": {
+    "resolution_px": [
+      1280,
+      720
+    ],
+    "target_fps": 30,
+    "performance_mode": "realtime",
+    "p95_frame_budget_ms": 33.33,
+    "p99_frame_budget_ms": 41.67,
+    "reserve_gpu_memory_fraction": 0.2
+  },
+  "required_features": [
+    "raster_pbr"
+  ],
+  "optional_features": [
+    "compute_shaders",
+    "screen_space_transmission",
+    "gpu_timestamp_queries"
+  ],
+  "allow_degraded": true
+}
