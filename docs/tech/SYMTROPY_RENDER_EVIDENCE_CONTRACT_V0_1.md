@@ -210,6 +210,8 @@ Relevant current references:
 
 ### Separate the clocks
 
+The receipt now requires `render_mode` and `frame_clock`. A completed frame-generation run must include exactly one `frame_provenance` artifact. Its sidecar labels each displayed frame as native, upscaled-native or generated, binds native frames to one simulation tick and generated frames to at least two source ticks, and forbids a generated frame from claiming its own new simulation tick. The validator checks that sidecar counts match the receipt's simulation/render/display counters.
+
 A single "FPS" field is insufficient. A frame-generation system can increase the number of displayed images without increasing the number of new simulation states or native renderer executions.
 
 Record at least four distinct rates/latencies:
@@ -264,3 +266,6 @@ Compare reconstruction lanes at the same output resolution and matched task-rele
 For a frame-generation lane, report native render time and generated displayed cadence separately. The generated frame does not erase the cost or latency of producing the native frame that anchors it.
 
 A native-resolution baseline remains mandatory. Vendor-generated or temporally reconstructed output may be a better user experience, but it must not replace the baseline or obscure the separate costs of simulation, rendering, reconstruction and presentation.
+
+
+The frame provenance schema and executable fixture are `docs/schemas/render-frame-provenance-v1.schema.json` and `benchmarks/rendering/fixtures/render-frame-provenance-v1.example.json`. A completed frame-generation receipt without a matching provenance sidecar is rejected.

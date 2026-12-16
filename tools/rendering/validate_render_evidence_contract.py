@@ -21,6 +21,10 @@ RECEIPT_FIXTURE_PATH = (
 )
 SCENARIO_SCHEMA_PATH = ROOT / "docs/schemas/render-scenario-v1.schema.json"
 SCENARIO_PATH = ROOT / "benchmarks/rendering/scenarios/room-twin-01-v0.1.json"
+FRAME_PROVENANCE_SCHEMA_PATH = ROOT / "docs/schemas/render-frame-provenance-v1.schema.json"
+FRAME_PROVENANCE_FIXTURE_PATH = (
+    ROOT / "benchmarks/rendering/fixtures/render-frame-provenance-v1.example.json"
+)
 SYNTHETIC_BUNDLE_PATH = (
     ROOT / "benchmarks/rendering/fixtures/synthetic-measured-receipt"
 )
@@ -91,6 +95,42 @@ def receipt_semantic_errors(receipt: dict[str, Any]) -> list[str]:
             quality["reference_artifact_id"],
             "reference_frame",
             "quality.reference_artifact_id",
+        )
+
+    frame_clock = receipt.get("frame_clock", {})
+    native_frames = frame_clock.get("native_rendered_frames", 0)
+    generated_frames = frame_clock.get("generated_presentation_frames", 0)
+    displayed_frames = frame_clock.get("displayed_frames", 0)
+    if displayed_frames != native_frames + generated_frames:
+        errors.append(
+            "displayed_frames must equal native_rendered_frames plus "
+            "generated_presentation_frames"
+        )
+
+    render_mode = receipt.get("render_mode")
+    if generated_frames > 0 and render_mode != "frame_generation":
+        errors.append("generated presentation frames require render_mode=frame_generation")
+    if (
+        receipt.get("run_state") == "completed"
+        and render_mode == "frame_generation"
+        and generated_frames == 0
+    ):
+        errors.append("completed frame-generation runs must record generated frames")
+
+    frame_provenance = [
+        artifact for artifact in artifacts if artifact.get("kind") == "frame_provenance"
+    ]
+    if generated_frames > 0 and len(frame_provenance) != 1:
+        errors.append("frame-generation receipts require exactly one frame_provenance artifact")
+    if len(frame_provenance) > 1:
+        errors.append("a receipt must not contain multiple frame_provenance artifacts")
+
+    latency = frame_clock.get("input_to_photon_latency_ms")
+    if isinstance(latency, dict) and "raw_samples_artifact_id" in latency:
+        require_artifact(
+            latency["raw_samples_artifact_id"],
+            "frame_samples",
+            "frame_clock.input_to_photon_latency_ms.raw_samples_artifact_id",
         )
 
     for index, check in enumerate(receipt.get("validation", {}).get("checks", [])):
@@ -166,6 +206,36 @@ def scenario_semantic_errors(scenario: dict[str, Any]) -> list[str]:
     for delta in scenario.get("variant_delta", []):
         if delta.get("variant") not in variant_ids:
             errors.append("variant delta refers to an undeclared world variant")
+
+    return errors
+
+
+def frame_provenance_semantic_errors(document: dict[str, Any]) -> list[str]:
+    errors: list[str] = []
+    frames = document.get("frames", [])
+    indices = [item.get("frame_index") for item in frames]
+    if indices != sorted(indices) or len(indices) != len(set(indices)):
+        errors.append("display frame indices must be strictly increasing and unique")
+
+    roles = [item.get("role") for item in frames]
+    for index, frame in enumerate(frames):
+        if frame.get("role") == "generated_presentation_frame":
+            if "simulation_tick_id" in frame:
+                errors.append(
+                    f"frames[{index}] generated presentation frame must not claim a new simulation tick"
+                )
+            if len(frame.get("source_simulation_tick_ids", [])) < 2:
+                errors.append(
+                    f"frames[{index}] generated presentation frame must identify at least two source ticks"
+                )
+        elif not frame.get("simulation_tick_id"):
+            errors.append(
+                f"frames[{index}] native/upscaled frame requires one simulation_tick_id"
+            )
+        elif "source_simulation_tick_ids" in frame:
+            errors.append(
+                f"frames[{index}] native/upscaled frame must not use generated-frame source tick references"
+            )
 
     return errors
 
@@ -277,6 +347,40 @@ def bundle_errors(bundle_root: Path) -> list[str]:
         if errors:
             return errors
 
+        frame_clock = receipt.get("frame_clock", {})
+        for artifact_id, artifact in artifacts.items():
+            if artifact.get("kind") != "frame_provenance":
+                continue
+            raw = artifact_content.get(artifact_id)
+            if raw is None:
+                errors.append("frame provenance artifact bytes were not verified")
+                continue
+            try:
+                provenance = json.loads(raw)
+            except json.JSONDecodeError as error:
+                errors.append(f"frame provenance artifact is not valid JSON: {error}")
+                continue
+            if not isinstance(provenance, dict):
+                errors.append("frame provenance artifact must be a JSON object")
+                continue
+            frame_provenance_validator.validate(provenance)
+            errors.extend(frame_provenance_semantic_errors(provenance))
+            roles = [item.get("role") for item in provenance.get("frames", [])]
+            native_count = sum(
+                role in ("native_render", "upscaled_native_render") for role in roles
+            )
+            generated_count = sum(
+                role == "generated_presentation_frame" for role in roles
+            )
+            if len(roles) != frame_clock.get("displayed_frames"):
+                errors.append("frame provenance entry count differs from displayed_frames")
+            if native_count != frame_clock.get("native_rendered_frames"):
+                errors.append("frame provenance native count differs from native_rendered_frames")
+            if generated_count != frame_clock.get("generated_presentation_frames"):
+                errors.append(
+                    "frame provenance generated count differs from generated_presentation_frames"
+                )
+
         measurement = receipt.get("measurement", {})
         for metric_name, distribution in receipt.get("metrics", {}).items():
             if not (
@@ -367,6 +471,23 @@ def main() -> int:
             "example receipt failed semantic validation: " + "; ".join(receipt_errors)
         )
 
+    frame_provenance_schema = load_json(FRAME_PROVENANCE_SCHEMA_PATH)
+    Draft202012Validator.check_schema(frame_provenance_schema)
+    global frame_provenance_validator
+    frame_provenance_validator = Draft202012Validator(
+        frame_provenance_schema, format_checker=FormatChecker()
+    )
+    frame_provenance_fixture = load_json(FRAME_PROVENANCE_FIXTURE_PATH)
+    frame_provenance_validator.validate(frame_provenance_fixture)
+    frame_provenance_errors = frame_provenance_semantic_errors(
+        frame_provenance_fixture
+    )
+    if frame_provenance_errors:
+        raise AssertionError(
+            "frame provenance fixture failed semantic validation: "
+            + "; ".join(frame_provenance_errors)
+        )
+
     scenario_schema = load_json(SCENARIO_SCHEMA_PATH)
     Draft202012Validator.check_schema(scenario_schema)
     scenario_validator = Draft202012Validator(
@@ -413,6 +534,36 @@ def main() -> int:
         pass
     else:
         raise AssertionError("negative control unexpectedly accepted path traversal")
+
+    frame_generation_without_provenance = copy.deepcopy(synthetic_receipt)
+    frame_generation_without_provenance["render_mode"] = "frame_generation"
+    frame_generation_without_provenance["frame_clock"] = {
+        "simulation_ticks": 100,
+        "native_rendered_frames": 100,
+        "displayed_frames": 101,
+        "generated_presentation_frames": 1,
+    }
+    frame_generation_without_provenance["artifacts"] = [
+        artifact
+        for artifact in frame_generation_without_provenance["artifacts"]
+        if artifact.get("kind") != "frame_provenance"
+    ]
+    expect_schema_rejection(
+        receipt_validator,
+        "frame generation without a frame provenance artifact",
+        frame_generation_without_provenance,
+    )
+
+    bad_generated_provenance = copy.deepcopy(frame_provenance_fixture)
+    bad_generated_provenance["frames"][1]["simulation_tick_id"] = "fabricated-new-tick"
+    try:
+        frame_provenance_validator.validate(bad_generated_provenance)
+    except ValidationError:
+        pass
+    else:
+        raise AssertionError(
+            "frame provenance schema accepted a generated frame claiming a new tick"
+        )
 
     # Negative controls prove that schemas and semantic checks fail closed.
     completed_without_measurement = copy.deepcopy(receipt_fixture)
@@ -489,7 +640,7 @@ def main() -> int:
     print(
         "render evidence contract: both schemas valid; not-run receipt and ROOM-TWIN "
         "manifest valid; synthetic bundle byte/digest/sample/percentile checks valid; "
-        "3 schema controls and 6 semantic/bundle negative controls rejected; SHA-256 and BLAKE3 artifact digests verified"
+        "receipt, scenario and frame-provenance schemas validated; frame-generation provenance controls, semantic/bundle negative controls, and both artifact digest algorithms verified"
     )
     return 0
 
