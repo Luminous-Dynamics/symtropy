@@ -227,6 +227,32 @@ impl SensorEventSnapshot {
     }
 }
 
+/// Bitwise projection of world-level parameters that affect future steps.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct WorldConfigSnapshot<const D: usize> {
+    pub gravity_bits: [u64; D],
+    pub solver_iterations: usize,
+    pub sleep_threshold_bits: u64,
+    pub sleep_ticks: u32,
+    pub slop_bits: u64,
+    pub baumgarte_bits: u64,
+    pub compliance_bits: u64,
+}
+
+impl<const D: usize> WorldConfigSnapshot<D> {
+    pub fn from_world(world: &PhysicsWorld<D>) -> Self {
+        Self {
+            gravity_bits: std::array::from_fn(|i| world.gravity[i].to_bits()),
+            solver_iterations: world.solver_iterations,
+            sleep_threshold_bits: world.sleep_threshold.to_bits(),
+            sleep_ticks: world.sleep_ticks,
+            slop_bits: world.slop.to_bits(),
+            baumgarte_bits: world.baumgarte.to_bits(),
+            compliance_bits: world.compliance.to_bits(),
+        }
+    }
+}
+
 /// Projection of selected world state and ordered event output.
 ///
 /// Body entries are sorted by stable body handle. Collision and sensor event
@@ -235,6 +261,7 @@ impl SensorEventSnapshot {
 /// projection, not a complete restartable world checkpoint.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct WorldSnapshot<const D: usize> {
+    pub world_config: WorldConfigSnapshot<D>,
     pub bodies: Vec<BodySnapshot<D>>,
     pub collision_events: Vec<CollisionEventSnapshot<D>>,
     pub sensor_events: Vec<SensorEventSnapshot>,
@@ -242,6 +269,7 @@ pub struct WorldSnapshot<const D: usize> {
 
 impl<const D: usize> WorldSnapshot<D> {
     pub fn capture(world: &PhysicsWorld<D>) -> Self {
+        let world_config = WorldConfigSnapshot::from_world(world);
         let mut bodies: Vec<_> = world.bodies.iter().map(BodySnapshot::from_body).collect();
         bodies.sort_by_key(|b| b.handle);
 
@@ -257,6 +285,7 @@ impl<const D: usize> WorldSnapshot<D> {
             .collect();
 
         Self {
+            world_config,
             bodies,
             collision_events,
             sensor_events,
@@ -277,6 +306,25 @@ mod tests {
             normal: SVector::from([0.0, 1.0, 0.0]),
             depth: 0.1,
         }
+    }
+
+    #[test]
+    fn world_snapshot_captures_solver_configuration() {
+        let mut world = PhysicsWorld::<3>::default();
+        let initial = WorldSnapshot::capture(&world);
+
+        world.gravity[1] = -9.81;
+        world.solver_iterations += 1;
+        world.sleep_threshold = 0.25;
+        world.sleep_ticks = 30;
+        world.slop = 0.02;
+        world.baumgarte = 0.3;
+        world.compliance = 1e-6;
+
+        let changed = WorldSnapshot::capture(&world);
+        assert_ne!(initial, changed);
+        assert_eq!(changed.world_config.solver_iterations, world.solver_iterations);
+        assert_eq!(changed.world_config.sleep_ticks, 30);
     }
 
     #[test]
