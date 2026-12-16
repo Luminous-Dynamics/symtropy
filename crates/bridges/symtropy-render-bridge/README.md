@@ -41,7 +41,7 @@ let projector = Projector4D::with_slice_hyperplane(
 
 ## Status
 
-Early — the core projection API is stable; the 4D shader pipeline lands in Phase 2 of the [roadmap](https://github.com/luminous-dynamics/symtropy/blob/main/ROADMAP.md).
+Early — the core projection API and custom 4D material extension exist. The Bevy 0.20 WESL shader port is present in the migration candidate, but shader compilation and GPU visual qualification have not yet passed. The telemetry deformation shader referenced by the bridge is absent from the inspected public asset tree and remains an explicit integration blocker.
 
 ## Dependencies
 
