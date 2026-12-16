@@ -502,7 +502,8 @@ fn validate_closed_connected_shell(
             MeshValidationError::NonManifoldVertex { vertex },
         )?;
         let mut link_visited = BTreeSet::new();
-        let mut link_queue = VecDeque::from([start_neighbor]);
+        let mut link_queue = VecDeque::new();
+        link_queue.push_back(start_neighbor);
         link_visited.insert(start_neighbor);
         while let Some(neighbor) = link_queue.pop_front() {
             if let Some(next_neighbors) = link.get(&neighbor) {
