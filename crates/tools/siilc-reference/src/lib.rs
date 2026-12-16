@@ -166,6 +166,38 @@ impl EventAddress {
     }
 }
 
+/// Identifier and digest of an authority-registered coupling plan.
+/// The caller supplies only this reference; it does not supply the authority.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct CouplingPlanRef {
+    plan_id: Identifier,
+    plan_digest: [u8; 32],
+}
+
+impl CouplingPlanRef {
+    pub fn new(plan_id: Identifier, plan_digest: [u8; 32]) -> Self {
+        Self {
+            plan_id,
+            plan_digest,
+        }
+    }
+
+    pub fn plan_id(&self) -> &Identifier {
+        &self.plan_id
+    }
+
+    pub fn plan_digest(&self) -> &[u8; 32] {
+        &self.plan_digest
+    }
+}
+
+/// Production implementations must resolve this exact identifier/digest in
+/// an independently governed registry. Caller-provided plan content is never
+/// accepted as proof of approval.
+pub trait CouplingPlanAuthority {
+    fn is_preapproved(&self, scope: &EventScope, plan: &CouplingPlanRef) -> bool;
+}
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct QuotaPolicy {
     pub max_principal_events: u64,
@@ -326,6 +358,26 @@ impl SamplerPermit {
         self.remaining_draws
     }
 
+    /// Reserve an event under an externally pre-approved coupling-plan
+    /// reference. The authority resolves the exact plan identifier and digest;
+    /// the caller cannot authorize its own coupling policy.
+    pub fn reserve_coupled_event<A: CouplingPlanAuthority>(
+        &mut self,
+        address: EventAddress,
+        plan: CouplingPlanRef,
+        authority: &A,
+    ) -> Result<AuthorizedEvent, ContractError> {
+        if address.scope != self.scope {
+            return Err(ContractError::ScopeMismatch);
+        }
+        if !authority.is_preapproved(&self.scope, &plan) {
+            return Err(ContractError::CouplingPlanNotApproved);
+        }
+        let mut event = self.reserve_event(address)?;
+        event.coupling_plan = Some(plan);
+        Ok(event)
+    }
+
     pub fn reserve_event(
         &mut self,
         address: EventAddress,
@@ -345,6 +397,7 @@ impl SamplerPermit {
         Ok(AuthorizedEvent {
             lease_id: self.lease_id,
             address,
+            coupling_plan: None,
             draw_outcome: DrawOutcome::NotAttempted,
         })
     }
@@ -393,12 +446,17 @@ pub enum DrawOutcome {
 pub struct AuthorizedEvent {
     lease_id: u64,
     address: EventAddress,
+    coupling_plan: Option<CouplingPlanRef>,
     draw_outcome: DrawOutcome,
 }
 
 impl AuthorizedEvent {
     pub fn address(&self) -> &EventAddress {
         &self.address
+    }
+
+    pub fn coupling_plan(&self) -> Option<&CouplingPlanRef> {
+        self.coupling_plan.as_ref()
     }
 
     pub fn draw_outcome(&self) -> DrawOutcome {
@@ -483,6 +541,7 @@ pub enum LifecycleState {
 pub struct EventLedger {
     states: BTreeMap<EventAddress, LifecycleState>,
     authorization_leases: BTreeMap<EventAddress, u64>,
+    coupling_plans: BTreeMap<EventAddress, CouplingPlanRef>,
     outputs: BTreeMap<EventAddress, Identifier>,
     output_owners: BTreeMap<Identifier, EventAddress>,
 }
@@ -501,12 +560,19 @@ impl EventLedger {
         }
         self.authorization_leases
             .insert(address.clone(), authorization.lease_id);
+        if let Some(plan) = authorization.coupling_plan.clone() {
+            self.coupling_plans.insert(address.clone(), plan);
+        }
         self.states.insert(address, LifecycleState::Reserved);
         Ok(())
     }
 
     pub fn authorization_lease(&self, address: &EventAddress) -> Option<u64> {
         self.authorization_leases.get(address).copied()
+    }
+
+    pub fn coupling_plan(&self, address: &EventAddress) -> Option<&CouplingPlanRef> {
+        self.coupling_plans.get(address)
     }
 
     /// Advance only when the matching authorized capability reports a
@@ -705,6 +771,7 @@ impl AlgorithmProfile {
 pub enum ContractError {
     InvalidIdentifier,
     InvalidOperationPurpose,
+    CouplingPlanNotApproved,
     EmptyReservation,
     AuthorizationAfterConsumption,
     DrawNotSuccessfullyProduced,
@@ -814,6 +881,7 @@ mod tests {
         let mut authorization = AuthorizedEvent {
             lease_id: 1,
             address: event.clone(),
+            coupling_plan: None,
             draw_outcome: DrawOutcome::NotAttempted,
         };
         ledger.reserve(&authorization).expect("reserve");
@@ -856,6 +924,45 @@ mod tests {
     fn event_address_accepts_declared_native_sampling_pair() {
         let event = address(scope("t", "p", "r", "g", 1), 5, 0);
         assert_eq!(event.logical_step(), 5);
+    }
+
+    struct AllowPlan {
+        approved_id: Identifier,
+        approved_digest: [u8; 32],
+    }
+
+    impl CouplingPlanAuthority for AllowPlan {
+        fn is_preapproved(&self, _scope: &EventScope, plan: &CouplingPlanRef) -> bool {
+            plan.plan_id() == &self.approved_id
+                && plan.plan_digest() == &self.approved_digest
+        }
+    }
+
+    #[test]
+    fn coupled_event_requires_exact_preapproved_plan_reference() {
+        let scope = scope("t", "p", "r", "g", 1);
+        let approved = CouplingPlanRef::new(id("plan-a"), [9; 32]);
+        let authority = AllowPlan {
+            approved_id: id("plan-a"),
+            approved_digest: [9; 32],
+        };
+        let mut broker = AuthorityBroker::new(policy(), 3);
+        let mut permit = broker.authorize(scope.clone(), 1, 1).expect("grant");
+
+        let wrong_digest = CouplingPlanRef::new(id("plan-a"), [8; 32]);
+        assert_eq!(
+            permit
+                .reserve_coupled_event(address(scope.clone(), 0, 0), wrong_digest, &authority)
+                .err(),
+            Some(ContractError::CouplingPlanNotApproved)
+        );
+
+        let event = permit
+            .reserve_coupled_event(address(scope, 0, 0), approved.clone(), &authority)
+            .expect("approved plan");
+        let mut ledger = EventLedger::default();
+        ledger.reserve(&event).expect("reserve");
+        assert_eq!(ledger.coupling_plan(event.address()), Some(&approved));
     }
 
     #[test]
