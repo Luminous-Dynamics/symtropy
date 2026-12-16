@@ -82,3 +82,16 @@ A candidate fails if a hard gate fails. Do not collapse these measures into a co
 ## 10. Release gates
 
 Schema and adversarial tests pass; source rows preserve evidence class and missing data; Jc, Je and Jet remain distinct; simulations, estimates, literature and physical measurements cannot be silently mixed; Rust tests pass on the exact PR head before merge. No software fixture qualifies a physical result.
+
+
+## 11. Mechanism-specific and process-transfer hypotheses
+
+Treat the following as separate causal links rather than one "graphene doping" treatment:
+
+- **Graphene chemical fate:** starting GO/graphene label does not prove intact graphene survives reaction. Characterize final carbon/oxygen species, substitution, residues and spatial distribution using appropriate complementary methods; require matched precursor-only, graphite/carbon, GO and oxygen controls.
+- **Reaction kinetics:** Cu coating/activation may shift Mg transport and phase-formation kinetics, but the best (J_c) is process- and geometry-dependent. A result without field, temperature, current-density denominator and test criterion is not rankable.
+- **Density/connectivity:** quantify porosity, unreacted B, MgO/secondary phases and effective MgB2 fraction. Do not assume MgB2 grain boundaries have the severe weak-link behaviour characteristic of some cuprate systems; test the actual connectivity bottleneck.
+- **Sheath/barrier as co-designed variables:** Mg vapour/liquid/solid-state transport, time-temperature exposure and deformation/winding strain can damage barriers or create reaction layers. Geometry, sheath and barrier must be matched before attributing a result to graphene.
+- **Rhombohedral graphene device yield:** the Dec 14 2026 stacking study (DOI 10.1038/s43246-026-01456-8) reports ABC coverage varying with exfoliation/transfer and evolving over months. Treat mapped ABC coverage, domain distribution, active-area uniformity and device age as device-level covariates, not as a claimed superconductivity improvement.
+
+A proposed mechanism is qualified only by discriminating controls or interventions and held-out validation. A complete characterization record is necessary but does not by itself prove causation.
