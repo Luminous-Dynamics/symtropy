@@ -210,7 +210,7 @@ mod tests {
     fn observer_permutation_preserves_the_mapped_posterior() {
         let observations = [true, false, true];
         let first = posterior_known_partition(observations, [0, 0, 1], PG, PL);
-        let permuted = posterior_known_partition([false, true, true], [0, 1, 1], PG, PL);
+        let permuted = posterior_known_partition([false, true, true], [0, 1, 0], PG, PL);
         assert!((first - permuted).abs() < 1e-12);
     }
 
