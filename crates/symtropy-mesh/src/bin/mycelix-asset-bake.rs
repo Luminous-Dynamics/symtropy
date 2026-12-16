@@ -84,7 +84,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 fn parse_json_geometry(
     path: &str,
-) -> Result<(Vec<MultiPhysicsVertex>, Vec<u32>, f64), Box<dyn std::error::Error>> {
+) -> Result<
+    (Vec<MultiPhysicsVertex>, Vec<u32>, f64, Vec<[f64; 3]>),
+    Box<dyn std::error::Error>,
+> {
     let file = File::open(path)?;
     let reader = io::BufReader::new(file);
     let input: MeshInput = serde_json::from_reader(reader)?;
@@ -93,7 +96,10 @@ fn parse_json_geometry(
 
 fn convert_mesh_input(
     input: MeshInput,
-) -> Result<(Vec<MultiPhysicsVertex>, Vec<u32>, f64), Box<dyn std::error::Error>> {
+) -> Result<
+    (Vec<MultiPhysicsVertex>, Vec<u32>, f64, Vec<[f64; 3]>),
+    Box<dyn std::error::Error>,
+> {
     if input.vertices.is_empty()
         || input.normals.len() != input.vertices.len()
         || input.uvs.len() != input.vertices.len()
@@ -233,6 +239,48 @@ mod tests {
             }
         }
         assert_eq!(properties.self_intersection_check, "NOT_RUN");
+    }
+
+    #[test]
+    fn importer_preserves_f64_density_and_physical_positions() {
+        let mut input: MeshInput = serde_json::from_str(include_str!(
+            "../../tests/fixtures/unit_cube.json"
+        ))
+        .expect("unit cube fixture must parse");
+        input.mass_density = 1000.000_000_1;
+
+        let (vertices, indices, density, physics_positions_m) =
+            convert_mesh_input(input).expect("unit cube should import");
+        assert_eq!(density, 1000.000_000_1);
+        assert_eq!(vertices[0].mass_density, 1000.000_000_1);
+
+        let mesh = MultiPhysicsMeshletMesh::try_build(vertices, indices)
+            .expect("unit cube render projection should validate")
+            .with_uniform_density_mass_properties_from_positions(&physics_positions_m, density)
+            .expect("high-precision physical geometry should integrate");
+        let properties = mesh.mass_properties.expect("mass properties must exist");
+        assert!((properties.mass_kg - density).abs() < 1.0e-10);
+    }
+
+    #[test]
+    fn physical_geometry_must_match_render_vertex_projection() {
+        let input: MeshInput = serde_json::from_str(include_str!(
+            "../../tests/fixtures/unit_cube.json"
+        ))
+        .expect("unit cube fixture must parse");
+        let (vertices, indices, density, mut physics_positions_m) =
+            convert_mesh_input(input).expect("unit cube should import");
+        physics_positions_m[0][0] = 0.125;
+        let mesh = MultiPhysicsMeshletMesh::try_build(vertices, indices)
+            .expect("render projection should validate");
+
+        assert_eq!(
+            mesh.with_uniform_density_mass_properties_from_positions(
+                &physics_positions_m,
+                density
+            ),
+            Err(MeshValidationError::PhysicsGeometryMismatch { vertex: 0 })
+        );
     }
 
     #[test]
