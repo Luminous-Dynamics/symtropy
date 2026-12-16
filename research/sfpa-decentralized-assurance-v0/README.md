@@ -113,18 +113,16 @@ Do not put every movement input on a global ledger. Do not allow control-plane g
 7. **FAS-007 — Platform integrity profiles.** Evaluate optional TPM/Measured Boot/TEE/Protected VM claims as one evidence source, not a prerequisite for all players.
 8. **FAS-008 — Independent verification SDK.** Produce small, portable verifier APIs and a public reproducibility suite.
 
-## Executable research artifact
+## Executable research artifacts
 
-The standalone, dependency-free [FAS-003 committee model](committee-model/) now contains:
-- a four-validator / one-Byzantine-fault committee with a three-vote quorum;
-- explicit admission of player intents so a proposer cannot substitute a different command for an already admitted player/sequence;
-- honest-validator vote locking and a Byzantine-equivocation test fixture;
-- independent transition checks, stale epoch/intent rejection, duplicate-signer rejection, and minority-partition tests;
-- exhaustive enumeration of every pair of two-honest-validator subsets for the three-honest-node committee.
+Two standalone, dependency-free Rust research crates are now present:
 
-**Verification status:** source and tests are authored and committed. They have not been compiled or executed in this environment because `cargo`, `rustc`, and `rustfmt` are unavailable. Do not count these tests as passing. The crate is outside the production workspace and has no third-party dependencies.
+- [FAS-003 committee model](committee-model/) — four validators, one Byzantine fault, three-vote quorum, admitted-intent binding, honest vote locking, Byzantine equivocation, transition re-execution, replay/stale-epoch checks, and bounded quorum-intersection fixtures.
+- [FAS-005 visibility model](visibility-model/) — field-level public/team/recipient/conditional/secret rules, default-deny projection, deterministic field ordering, and independent recomputation that rejects extra, missing, or altered payload fields and mismatched disclosure headers.
 
-The model deliberately does not claim cryptographic signatures, real player authentication, liveness, committee reconfiguration, cross-shard atomicity, or production BFT. See the crate README for the exact boundary and local commands.
+**Verification status:** both crates contain authored source and tests, but neither has been compiled or executed in this environment because `cargo`, `rustc`, and `rustfmt` are unavailable. Do not count these tests as passing. Both crates are outside the production workspace and have no third-party dependencies.
+
+These models deliberately do not claim cryptographic signatures, real player authentication, Byzantine confidentiality, liveness, committee reconfiguration, cross-shard atomicity, live transport, or production BFT. See each crate README for its exact boundary and local commands.
 
 ## Non-goals
 
