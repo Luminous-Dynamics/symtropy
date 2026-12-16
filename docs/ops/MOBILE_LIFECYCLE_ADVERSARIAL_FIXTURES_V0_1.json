@@ -170,6 +170,30 @@
       },
       "expected": "USE_CORRECTED_EPReL_RECORD_AND_RETAIN_HISTORICAL_SNAPSHOT",
       "forbidden_inference": "Do not use the superseded/historical 4.77 sheet as the current FP6 comparator or erase the source correction history."
+    },
+    {
+      "case_id": "MLR-NEG-014",
+      "title": "Multi-objective competitor trade-off cannot be scalar-ranked",
+      "inputs": {
+        "fairphone_fp5": {
+          "battery_cycles": 1300,
+          "battery_user_replaceable": true,
+          "repeated_drops": 300,
+          "ingress": "IP55",
+          "repairability_index": 4.37,
+          "updates_years": 8
+        },
+        "oneplus_nord6": {
+          "battery_cycles": 1600,
+          "battery_user_replaceable": false,
+          "repeated_drops": 164,
+          "ingress": "IP68",
+          "repairability_index": 5,
+          "updates_years": 6
+        }
+      },
+      "expected": "NEITHER_DOMINATES",
+      "forbidden_inference": "Do not collapse unlike repairability, durability, ingress and support dimensions into an arbitrary weighted ranking."
     }
   ]
 }
