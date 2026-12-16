@@ -83,14 +83,17 @@ fn parse_json_geometry(
     let file = File::open(path)?;
     let reader = io::BufReader::new(file);
     let input: MeshInput = serde_json::from_reader(reader)?;
+    convert_mesh_input(input)
+}
 
+fn convert_mesh_input(
+    input: MeshInput,
+) -> Result<(Vec<MultiPhysicsVertex>, Vec<u32>), Box<dyn std::error::Error>> {
     if input.vertices.is_empty()
         || input.normals.len() != input.vertices.len()
         || input.uvs.len() != input.vertices.len()
     {
-        return Err(
-            "vertices, normals and uvs must be non-empty arrays of equal length".into(),
-        );
+        return Err("vertices, normals and uvs must be non-empty arrays of equal length".into());
     }
     if !input.mass_density.is_finite() || input.mass_density <= 0.0 {
         return Err("mass_density must be finite and strictly positive".into());
@@ -192,4 +195,57 @@ fn generate_mock_octahedron() -> (Vec<MultiPhysicsVertex>, Vec<u32>) {
         0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 1, 5, 2, 1, 5, 3, 2, 5, 4, 3, 5, 1, 4,
     ];
     (vertices, indices)
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn valid_input(vertex_count: usize) -> MeshInput {
+        MeshInput {
+            vertices: vec![[0.0, 0.0, 0.0]; vertex_count],
+            normals: vec![[0.0, 0.0, 1.0]; vertex_count],
+            uvs: vec![[0.0, 0.0]; vertex_count],
+            mass_density: 1000.0,
+            elastic_modulus: 70.0e9,
+            thermal_conductivity: 200.0,
+            acoustic_impedance: 17.0e6,
+            indices: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn importer_preserves_u32_indices_above_u8_range() {
+        let mut input = valid_input(300);
+        input.indices = (0..300).map(u64::from).collect();
+
+        let (_, indices) = convert_mesh_input(input).expect("valid u32 indices should import");
+        assert_eq!(&indices[256..259], &[256, 257, 258]);
+    }
+
+    #[test]
+    fn importer_rejects_indices_above_u32_range() {
+        let mut input = valid_input(3);
+        input.indices = vec![0, 1, u64::from(u32::MAX) + 1];
+
+        assert!(convert_mesh_input(input).is_err());
+    }
+
+    #[test]
+    fn importer_rejects_missing_or_mismatched_vertex_attributes() {
+        let mut input = valid_input(3);
+        input.normals.pop();
+
+        assert!(convert_mesh_input(input).is_err());
+    }
+
+    #[test]
+    fn importer_requires_explicit_positive_finite_density() {
+        let mut input = valid_input(3);
+        input.mass_density = 0.0;
+        assert!(convert_mesh_input(input).is_err());
+
+        let mut input = valid_input(3);
+        input.mass_density = f64::INFINITY;
+        assert!(convert_mesh_input(input).is_err());
+    }
 }
