@@ -561,6 +561,65 @@ fn run_inference_seed(kind: ConditionKind, seed: u64, steps: usize) -> Inference
     }
 }
 
+fn mean_inference_optional<F>(rows: &[InferenceMetrics], field: F) -> Option<f64>
+where
+    F: Fn(&InferenceMetrics) -> Option<f64>,
+{
+    if rows.is_empty() {
+        return None;
+    }
+    let values: Option<Vec<f64>> = rows.iter().map(field).collect();
+    let values = values?;
+    Some(values.iter().sum::<f64>() / values.len() as f64)
+}
+
+fn summarize_inference(rows: &[InferenceMetrics]) -> InferenceMetrics {
+    if rows.is_empty() {
+        return InferenceMetrics::default();
+    }
+    let count = rows.len() as f64;
+    InferenceMetrics {
+        naive_independence_brier: rows
+            .iter()
+            .map(|row| row.naive_independence_brier)
+            .sum::<f64>()
+            / count,
+        declared_lineage_brier: mean_inference_optional(rows, |row| row.declared_lineage_brier),
+        true_lineage_brier_eval_oracle: rows
+            .iter()
+            .map(|row| row.true_lineage_brier_eval_oracle)
+            .sum::<f64>()
+            / count,
+        naive_independence_log_loss: rows
+            .iter()
+            .map(|row| row.naive_independence_log_loss)
+            .sum::<f64>()
+            / count,
+        declared_lineage_log_loss: mean_inference_optional(rows, |row| row.declared_lineage_log_loss),
+        true_lineage_log_loss_eval_oracle: rows
+            .iter()
+            .map(|row| row.true_lineage_log_loss_eval_oracle)
+            .sum::<f64>()
+            / count,
+        unknown_partition_mean_width: rows
+            .iter()
+            .map(|row| row.unknown_partition_mean_width)
+            .sum::<f64>()
+            / count,
+    }
+}
+
+fn estimate_inference_optional<F>(
+    rows: &[InferenceMetrics],
+    field: F,
+) -> Option<Estimate>
+where
+    F: Fn(&InferenceMetrics) -> Option<f64>,
+{
+    let values: Option<Vec<f64>> = rows.iter().map(field).collect();
+    estimate_values(&values?)
+}
+
 fn mean<F>(rows: &[Metrics], field: F) -> f64
 where
     F: Fn(&Metrics) -> f64,
@@ -666,7 +725,7 @@ fn summarize(kind: ConditionKind, seeds: u64, steps: usize) -> Metrics {
 
 fn main() {
     println!(
-        "condition,seeds,steps,accuracy_a,accuracy_b,accuracy_c,mean_accuracy,agreement_ab,agreement_ac,agreement_bc,residual_corr_ab,residual_corr_ac,residual_corr_bc,oracle_effective_n,lineage_ab,lineage_ac,lineage_bc,declared_source_groups,mean_accuracy_seed_sd,mean_accuracy_ci95_low,mean_accuracy_ci95_high,agreement_ab_seed_sd,agreement_ab_ci95_low,agreement_ab_ci95_high,residual_corr_ab_seed_sd,residual_corr_ab_ci95_low,residual_corr_ab_ci95_high,naive_independence_brier,oracle_true_lineage_brier,naive_independence_log_loss,oracle_true_lineage_log_loss,unknown_lineage_posterior_interval_mean_width,naive_brier_seed_sd,naive_brier_ci95_low,naive_brier_ci95_high,oracle_brier_seed_sd,oracle_brier_ci95_low,oracle_brier_ci95_high"
+        "condition,seeds,steps,accuracy_a,accuracy_b,accuracy_c,mean_accuracy,agreement_ab,agreement_ac,agreement_bc,residual_corr_ab,residual_corr_ac,residual_corr_bc,oracle_effective_n,lineage_ab,lineage_ac,lineage_bc,declared_source_groups,mean_accuracy_seed_sd,mean_accuracy_ci95_low,mean_accuracy_ci95_high,agreement_ab_seed_sd,agreement_ab_ci95_low,agreement_ab_ci95_high,residual_corr_ab_seed_sd,residual_corr_ab_ci95_low,residual_corr_ab_ci95_high,naive_independence_brier,declared_lineage_brier,oracle_true_lineage_brier,naive_independence_log_loss,declared_lineage_log_loss,oracle_true_lineage_log_loss,unknown_lineage_posterior_interval_mean_width,naive_brier_seed_sd,naive_brier_ci95_low,naive_brier_ci95_high,declared_brier_seed_sd,declared_brier_ci95_low,declared_brier_ci95_high,oracle_brier_seed_sd,oracle_brier_ci95_low,oracle_brier_ci95_high"
     );
 
     for kind in [
@@ -688,8 +747,14 @@ fn main() {
         let agreement_estimate = format_estimate(estimate(&rows, |row| row.agreement_ab));
         let residual_estimate =
             format_estimate(estimate_optional(&rows, |row| row.residual_corr_ab));
-        let naive_brier_estimate = format_estimate(estimate_values(
-            &inference_rows.iter().map(|row| row.naive_independence_brier).collect::<Vec<_>>(),
+        let naive_brier_values: Vec<f64> = inference_rows
+            .iter()
+            .map(|row| row.naive_independence_brier)
+            .collect();
+        let naive_brier_estimate = format_estimate(estimate_values(&naive_brier_values));
+        let declared_brier_estimate = format_estimate(estimate_inference_optional(
+            &inference_rows,
+            |row| row.declared_lineage_brier,
         ));
         let oracle_brier_values: Vec<f64> = inference_rows
             .iter()
@@ -726,13 +791,18 @@ fn main() {
             residual_estimate[1].clone(),
             residual_estimate[2].clone(),
             format!("{:.6}", inference.naive_independence_brier),
+            format_optional(inference.declared_lineage_brier),
             format!("{:.6}", inference.true_lineage_brier_eval_oracle),
             format!("{:.6}", inference.naive_independence_log_loss),
+            format_optional(inference.declared_lineage_log_loss),
             format!("{:.6}", inference.true_lineage_log_loss_eval_oracle),
             format!("{:.6}", inference.unknown_partition_mean_width),
             naive_brier_estimate[0].clone(),
             naive_brier_estimate[1].clone(),
             naive_brier_estimate[2].clone(),
+            declared_brier_estimate[0].clone(),
+            declared_brier_estimate[1].clone(),
+            declared_brier_estimate[2].clone(),
             oracle_brier_estimate[0].clone(),
             oracle_brier_estimate[1].clone(),
             oracle_brier_estimate[2].clone(),
@@ -744,6 +814,26 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn hidden_lineage_agent_view_does_not_receive_true_source_groups() {
+        assert_eq!(ConditionKind::CommonModeHidden.declared_group_ids(), None);
+        assert_eq!(
+            ConditionKind::CommonModeDeclared.declared_group_ids(),
+            Some([0, 0, 1])
+        );
+    }
+
+    #[test]
+    fn hidden_lineage_has_no_declared_lineage_brier_score() {
+        let rows: Vec<InferenceMetrics> = (0..DEFAULT_SEEDS)
+            .map(|seed| run_inference_seed(ConditionKind::CommonModeHidden, seed, DEFAULT_STEPS))
+            .collect();
+        let summary = summarize_inference(&rows);
+        assert_eq!(summary.declared_lineage_brier, None);
+        assert_eq!(summary.declared_lineage_log_loss, None);
+        assert!(summary.true_lineage_brier_eval_oracle.is_finite());
+    }
 
     #[test]
     fn independent_naive_bayes_and_true_lineage_baselines_match() {
