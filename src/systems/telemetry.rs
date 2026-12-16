@@ -45,15 +45,15 @@ pub fn hydrate_gpu_telemetry_system(
         Without<Player>,
     >,
     drone_query: Query<
-        (Entity, &Transform, &PhysicsBody, &NullDrone),
+        (Entity, &Transform, Option<&PhysicsBody>, &NullDrone),
         (Without<Player>, Without<CrewNpc>),
     >,
     pump_query: Query<
-        (Entity, &Transform, &PhysicsBody, &WaterPump),
+        (Entity, &Transform, &WaterPump),
         (Without<Player>, Without<CrewNpc>, Without<NullDrone>),
     >,
     junction_query: Query<
-        (Entity, &Transform, &PhysicsBody, &PowerJunction),
+        (Entity, &Transform, &PowerJunction),
         (
             Without<Player>,
             Without<CrewNpc>,
@@ -148,13 +148,19 @@ pub fn hydrate_gpu_telemetry_system(
 
     // 3. Populate Rogue Null Drone Nodes (Untrusted chaos cloud)
     for (entity, tf, body, _drone) in &drone_query {
-        let last_impulse = physics
-            .world
-            .collision_events
-            .iter()
-            .filter(|e| e.body_a == body.handle || e.body_b == body.handle)
-            .map(|e| e.impulse)
-            .fold(0.0, f64::max) as f32;
+        let last_impulse = body
+            .map(|body| {
+                physics
+                    .world
+                    .collision_events
+                    .iter()
+                    .filter(|event| {
+                        event.body_a == body.handle || event.body_b == body.handle
+                    })
+                    .map(|event| event.impulse)
+                    .fold(0.0, f64::max) as f32
+            })
+            .unwrap_or(0.0);
 
         let node = NodeTelemetryGpu {
             position: tf.translation,
@@ -179,7 +185,7 @@ pub fn hydrate_gpu_telemetry_system(
     }
 
     // 4. Populate Water Pump Nodes
-    for (entity, tf, _body, pump) in &pump_query {
+    for (entity, tf, pump) in &pump_query {
         let efficiency = pump.efficiency;
         let is_running = pump.is_running;
         let is_sabotaged = pump.is_sabotaged;
@@ -213,7 +219,7 @@ pub fn hydrate_gpu_telemetry_system(
     }
 
     // 5. Populate Power Junction Nodes
-    for (entity, tf, _body, junction) in &junction_query {
+    for (entity, tf, junction) in &junction_query {
         let is_damaged = junction.is_damaged;
         let output = junction.output;
 
