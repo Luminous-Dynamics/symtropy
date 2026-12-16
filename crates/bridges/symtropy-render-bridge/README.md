@@ -41,7 +41,7 @@ let projector = Projector4D::with_slice_hyperplane(
 
 ## Status
 
-Early — the core projection API and custom 4D material extension exist. The Bevy 0.20 WESL shader port is present in the migration candidate, but shader compilation and GPU visual qualification have not yet passed. The telemetry deformation shader referenced by the bridge is absent from the inspected public asset tree and remains an explicit integration blocker.
+Early — the core projection API and custom 4D material extension exist. The Bevy 0.20 WESL shader port is present in the migration candidate, but shader compilation and GPU visual qualification have not yet passed. The historical telemetry deformation shader is absent from the repository history. A new `telemetry_tint.wesl` fragment implementation now provides bounded categorical trust-state tinting while preserving Bevy's standard vertex path; vertex deformation remains explicitly unimplemented. Syntax parsing is covered by CI, but GPU pipeline and visual qualification are still pending.
 
 ## Dependencies
 

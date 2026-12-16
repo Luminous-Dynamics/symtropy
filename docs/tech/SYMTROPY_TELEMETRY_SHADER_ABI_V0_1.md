@@ -64,7 +64,11 @@ The root launcher telemetry system and the render bridge storage-buffer code now
 - Empty node arrays and an out-of-range \`node_index\` must take a deterministic fallback path, without out-of-bounds storage reads or NaN/Inf propagation.
 - Missing/unknown telemetry must remain visibly unknown. It must not be encoded as zero confidence, zero temperature, zero latency, or a secure state.
 
-## 4. Required shader implementation contract
+## 4. Telemetry tint behavior and future deformation contract
+
+The new tint shader applies a discrete material tint by `tunnel_state`: 0 disconnected/unknown, 1 secure, 2 fallback-secure, and 3 unvetted/untrusted. It bounds-checks `node_index` against `arrayLength(&nodes)`; an empty/out-of-range buffer leaves the StandardMaterial color unchanged. The public `deformation_scale` setting is temporarily treated as tint strength (clamped to [0,1]); its name is historical and misleading, and it does not deform vertices. Non-finite or implausibly large scalar inputs are neutralized before use. The shader leaves alpha/silhouette unchanged and runs Bevy PBR processing through the forward/deferred fragment branches.
+
+The former geometry-deformation goal remains a distinct future implementation. It must not be enabled until matching main, prepass, shadow and deferred geometry paths have been qualified.
 
 A new shader may be authored as a new implementation, not as a reconstruction of a nonexistent historical file. It must:
 
@@ -82,9 +86,9 @@ A new shader may be authored as a new implementation, not as a reconstruction of
 | Stage | Evidence | State |
 |---|---|---|
 | Host ABI | Rust size/alignment/field-offset tests | CI test required |
-| WESL syntax | Parser test | CI test required |
+| WESL syntax | Parser test for nd slicing, holographic, CRT and telemetry tint assets | CI test required |
 | WESL resolution | Bevy-compatible import resolution | Not done |
-| Pipeline | Actual Bevy 0.20.1 pipeline compile for forward and prepass | Not done |
+| Pipeline | Actual Bevy 0.20.1 telemetry-tint pipeline compile for forward and deferred/prepass variants | Not done |
 | GPU execution | Capture on a named renderer/device | Not done |
 | Semantic correctness | Known-value, boundary, missing-value and categorical fixtures | Not done |
 | Performance | Paired-run receipts with raw GPU/CPU timings | Not done |

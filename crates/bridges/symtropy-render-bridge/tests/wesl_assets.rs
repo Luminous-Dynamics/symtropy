@@ -15,6 +15,10 @@ const CRT_CONSCIOUSNESS: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../../assets/shaders/crt_consciousness.wesl"
 ));
+const TELEMETRY_TINT: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../../assets/shaders/telemetry_tint.wesl"
+));
 
 fn assert_wesl_parses(name: &str, source: &str) {
     source
@@ -31,4 +35,9 @@ fn runtime_nd_slicing_shader_is_present_and_parses() {
 fn migrated_experimental_wesl_shaders_parse() {
     assert_wesl_parses("holographic.wesl", HOLOGRAPHIC);
     assert_wesl_parses("crt_consciousness.wesl", CRT_CONSCIOUSNESS);
+}
+
+#[test]
+fn telemetry_tint_shader_is_present_and_parses() {
+    assert_wesl_parses("telemetry_tint.wesl", TELEMETRY_TINT);
 }
