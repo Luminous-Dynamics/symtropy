@@ -47,10 +47,11 @@ These are foundations, not proof of an adversarially secure decentralized anti-c
 - [CRYPTO_LIBRARY_REVIEW.md](CRYPTO_LIBRARY_REVIEW.md) — conditional Ed25519-Dalek/SHA-2 recommendation, curve25519-dalek advisory, lockfile/backend requirements and isolated crypto qualification gates.
 - [crypto-profile/](crypto-profile/) — isolated Ed25519/COSE Sig_structure implementation and strict FAS quorum verification (**23 tests authored; CI pending**).
 - [CONFIDENTIAL_TRANSITION_ASSURANCE.md](CONFIDENTIAL_TRANSITION_ASSURANCE.md) — separate research on proving hidden-state transitions without plaintext-wide validators; profiles for compartmentalization, MPC, ZK, TEE and protected VMs.
+- [ANTI_CHEAT_PARADIGMS.md](ANTI_CHEAT_PARADIGMS.md) — prevention-first anti-cheat paradigms, cumulative information leakage, independent verification, calibrated behavioural evidence, industry comparisons and matched benchmark targets.
 
 **FAS-002 / issue #8091** tracks the byte-exact transition and certificate contract. The protocol profile is a specification only; cryptographic implementation and language-neutral vectors remain unqualified.
 
-**FAS-CRYPTO-01 / issue #8093** tracks dependency, signing API, lockfile, backend and key-custody qualification. No cryptographic dependency has been added by this review.
+**FAS-CRYPTO-01 / issue #8093** tracks dependency, signing API, lockfile, backend and key-custody qualification. An isolated RustCrypto profile now exists outside the production workspace; its direct dependencies are pinned, while its generated lockfile is currently a CI artifact pending review and commit.
 
 ## Proposed logical architecture
 
@@ -166,4 +167,4 @@ No gate is a measured result yet. The proposed benchmarks in [BENCHMARKS.md](BEN
 
 ## Status discipline
 
-**This branch contains research specifications and a bounded, unverified Rust model.** No production consensus, cryptographic quorum-certificate implementation, anti-cheat detector, production network transport, client attestation, or benchmark result is being claimed as implemented by this work.
+**This branch contains research specifications and bounded Rust models.** Seven models have CI-verified tests; the behavioural-evidence and cryptographic profiles await exact-head CI. No production consensus, production-grade cryptographic certificate, anti-cheat detector, confidential-computation protocol, production network transport, client attestation, or benchmark/SOTA advantage is claimed.
