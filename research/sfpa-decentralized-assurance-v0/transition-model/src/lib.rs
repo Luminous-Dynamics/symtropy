@@ -58,7 +58,9 @@ pub struct ScanIntent {
 impl ScanIntent {
     /// Stable little-endian encoding for a scheme-specific intent commitment.
     pub fn canonical_bytes(self) -> Vec<u8> {
-        let mut bytes = Vec::with_capacity(24);
+        const DOMAIN: &[u8] = b"FAS-SCAN-INTENT-V1";
+        let mut bytes = Vec::with_capacity(DOMAIN.len() + 24);
+        bytes.extend_from_slice(DOMAIN);
         bytes.extend_from_slice(&self.player.0.to_le_bytes());
         bytes.extend_from_slice(&self.sequence.to_le_bytes());
         bytes.extend_from_slice(&self.origin.x.to_le_bytes());
@@ -160,7 +162,9 @@ pub struct NextState {
 impl NextState {
     /// Stable little-endian fixture encoding; not a cryptographic commitment.
     pub fn canonical_bytes(self) -> Vec<u8> {
-        let mut bytes = Vec::with_capacity(8 + 4 + 8 + 8 + 8 + 4 + 4 + 4 + 4);
+        const DOMAIN: &[u8] = b"FAS-NEXT-STATE-V1";
+        let mut bytes = Vec::with_capacity(DOMAIN.len() + 52);
+        bytes.extend_from_slice(DOMAIN);
         bytes.extend_from_slice(&self.match_id.to_le_bytes());
         bytes.extend_from_slice(&self.shard_id.to_le_bytes());
         bytes.extend_from_slice(&self.authority_epoch.to_le_bytes());
@@ -393,12 +397,16 @@ mod tests {
     }
 
     fn state(position: PointMm) -> GameState {
+        state_with_root(position, ROOT)
+    }
+
+    fn state_with_root(position: PointMm, state_root: StateRoot) -> GameState {
         GameState {
             match_id: MATCH_ID,
             shard_id: SHARD_ID,
             authority_epoch: EPOCH,
             slot: 4,
-            state_root: ROOT,
+            state_root,
             last_scanner_sequence: 7,
             entity: HiddenEntity {
                 entity_id: 77,
@@ -465,7 +473,13 @@ mod tests {
     #[test]
     fn public_statement_and_spectator_view_do_not_reveal_hit_or_miss() {
         let hit = execute(PointMm { x: 3, y: 4 }, 5).expect("valid hit");
-        let miss = execute(PointMm { x: 30, y: 40 }, 5).expect("valid miss");
+        let miss_world = state_with_root(PointMm { x: 30, y: 40 }, StateRoot([0xB6; 32]));
+        let miss_envelope = TransitionEnvelope {
+            prior_state_root: miss_world.state_root,
+            ..envelope(5)
+        };
+        let miss = execute_transition(&miss_world, profile(), miss_envelope)
+            .expect("valid miss");
 
         assert_eq!(hit.statement.event, miss.statement.event);
         assert_eq!(
@@ -533,7 +547,7 @@ mod tests {
         expected.extend_from_slice(&5_i32.to_le_bytes());
 
         assert_eq!(intent.canonical_bytes(), expected);
-        assert_eq!(intent.canonical_bytes().len(), 24);
+        assert_eq!(intent.canonical_bytes().len(), b"FAS-SCAN-INTENT-V1".len() + 24);
     }
 
     #[test]
@@ -704,7 +718,7 @@ mod tests {
 
         let rebuilt = execute(PointMm { x: 3, y: 4 }, 5).expect("repeat fixture");
         assert_eq!(hit_bytes, rebuilt.next_state.canonical_bytes());
-        assert_eq!(hit_bytes.len(), 8 + 4 + 8 + 8 + 8 + 4 + 4 + 4 + 4);
+        assert_eq!(hit_bytes.len(), b"FAS-NEXT-STATE-V1".len() + 52);
     }
 
     #[test]
