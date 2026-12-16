@@ -177,7 +177,9 @@
         "end",
         "time_standard",
         "interval_convention",
-        "integration_operator"
+        "integration_operator",
+        "producer_support",
+        "consumer_support"
       ],
       "properties": {
         "start": {
@@ -228,6 +230,42 @@
             "string",
             "null"
           ]
+        },
+        "producer_support": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "start",
+            "end"
+          ],
+          "properties": {
+            "start": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "end": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        "consumer_support": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "start",
+            "end"
+          ],
+          "properties": {
+            "start": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "end": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
         }
       }
     },

@@ -375,6 +375,91 @@ pub fn evaluate_receipt(receipt: &Value) -> ExchangeEvaluation {
         }
         _ => None,
     };
+
+    let producer_support_start = required_string(
+        receipt,
+        &["time_window", "producer_support", "start"],
+        "PRODUCER_SUPPORT_START",
+        &mut audit,
+    )
+    .as_deref()
+    .and_then(parse_rfc3339);
+    let producer_support_end = required_string(
+        receipt,
+        &["time_window", "producer_support", "end"],
+        "PRODUCER_SUPPORT_END",
+        &mut audit,
+    )
+    .as_deref()
+    .and_then(parse_rfc3339);
+    let consumer_support_start = required_string(
+        receipt,
+        &["time_window", "consumer_support", "start"],
+        "CONSUMER_SUPPORT_START",
+        &mut audit,
+    )
+    .as_deref()
+    .and_then(parse_rfc3339);
+    let consumer_support_end = required_string(
+        receipt,
+        &["time_window", "consumer_support", "end"],
+        "CONSUMER_SUPPORT_END",
+        &mut audit,
+    )
+    .as_deref()
+    .and_then(parse_rfc3339);
+
+    let support_windows = match (
+        producer_support_start,
+        producer_support_end,
+        consumer_support_start,
+        consumer_support_end,
+    ) {
+        (Some(ps), Some(pe), Some(cs), Some(ce)) if pe > ps && ce > cs => {
+            audit.passed(
+                "MODEL_SUPPORT_WINDOWS_POSITIVE",
+                "producer and consumer support windows each have positive duration",
+            );
+            Some((ps, pe, cs, ce))
+        }
+        (Some(_), Some(_), Some(_), Some(_)) => {
+            audit.failed(
+                "MODEL_SUPPORT_WINDOWS_POSITIVE",
+                "producer and consumer support windows must each have end strictly after start",
+            );
+            None
+        }
+        _ => {
+            audit.failed(
+                "MODEL_SUPPORT_WINDOWS_FORMAT",
+                "producer and consumer support bounds must be valid offset-aware RFC3339 timestamps",
+            );
+            None
+        }
+    };
+
+    if let (Some(exchange_start), Some(exchange_end), Some((ps, pe, cs, ce))) =
+        (start, end, support_windows)
+    {
+        let common_start = ps.max(cs);
+        let common_end = pe.min(ce);
+        if common_start >= common_end {
+            audit.failed(
+                "MODEL_SUPPORT_OVERLAP",
+                "producer and consumer have no overlapping temporal support",
+            );
+        } else if exchange_start >= common_start && exchange_end <= common_end {
+            audit.passed(
+                "EXCHANGE_WITHIN_COMMON_SUPPORT",
+                "exchange interval lies inside the producer/consumer support intersection",
+            );
+        } else {
+            audit.failed(
+                "EXCHANGE_WITHIN_COMMON_SUPPORT",
+                "exchange interval extends outside the producer/consumer support intersection",
+            );
+        }
+    }
     check_allowed_string(
         receipt,
         &["time_window", "time_standard"],
@@ -1187,6 +1272,32 @@ mod tests {
         let v = fixture();
         assert_eq!(v["time_window"]["producer_step_seconds"], json!(300));
         assert_eq!(v["time_window"]["consumer_step_seconds"], json!(600));
+        assert_eq!(outcome(&v), Outcome::AssessableSynthetic);
+    }
+
+    #[test]
+    fn producer_and_consumer_support_without_overlap_are_invalid() {
+        let mut v = fixture();
+        v["time_window"]["consumer_support"]["start"] = json!("2026-01-01T02:00:00Z");
+        v["time_window"]["consumer_support"]["end"] = json!("2026-01-01T03:00:00Z");
+        assert_eq!(outcome(&v), Outcome::Invalid);
+    }
+
+    #[test]
+    fn exchange_interval_must_fit_both_model_supports() {
+        let mut v = fixture();
+        v["time_window"]["consumer_support"]["end"] = json!("2026-01-01T00:30:00Z");
+        assert_eq!(outcome(&v), Outcome::Invalid);
+    }
+
+    #[test]
+    fn partial_common_support_window_is_accepted() {
+        let mut v = fixture();
+        v["time_window"]["producer_support"]["end"] = json!("2026-01-01T02:00:00Z");
+        v["time_window"]["consumer_support"]["start"] = json!("2026-01-01T01:00:00Z");
+        v["time_window"]["consumer_support"]["end"] = json!("2026-01-01T03:00:00Z");
+        v["time_window"]["start"] = json!("2026-01-01T01:00:00Z");
+        v["time_window"]["end"] = json!("2026-01-01T02:00:00Z");
         assert_eq!(outcome(&v), Outcome::AssessableSynthetic);
     }
 

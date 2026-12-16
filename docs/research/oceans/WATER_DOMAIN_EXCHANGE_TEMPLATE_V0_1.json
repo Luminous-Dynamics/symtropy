@@ -35,7 +35,15 @@
     "integration_operator": "piecewise_constant_flux",
     "producer_step_seconds": 300,
     "consumer_step_seconds": 600,
-    "subcycling_or_interpolation_note": "Integrated transfer over the common UTC hour; consumer interval contains two producer intervals."
+    "subcycling_or_interpolation_note": "Integrated transfer over the common UTC hour; consumer interval contains two producer intervals.",
+    "producer_support": {
+      "start": "2026-01-01T00:00:00Z",
+      "end": "2026-01-01T01:00:00Z"
+    },
+    "consumer_support": {
+      "start": "2026-01-01T00:00:00Z",
+      "end": "2026-01-01T01:00:00Z"
+    }
   },
   "medium": {
     "producer_class": "freshwater",

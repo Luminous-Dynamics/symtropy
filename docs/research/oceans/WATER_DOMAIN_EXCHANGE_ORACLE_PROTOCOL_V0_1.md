@@ -44,3 +44,8 @@ Recognized unit families are currently deliberately narrow: mass (`kg`, `g`, `mg
 The v0.1 interface uses a canonical sign convention positive from producer to consumer. The role-swap metamorphic test checks symmetric equal-and-opposite bookkeeping after swapping producer/consumer roles. It does not establish invariance under a geographic face-normal reversal, because v0.1 does not yet carry an independent oriented normal vector / signed global flux. A physical orientation-covariance test remains an explicit v0.2 extension, not a claimed pass.
 
 The optional water-mass cross-check uses the declared absolute volume tolerance scaled by the declared density (`density * volume_tolerance`) as its mass tolerance. This accounts for rounding in the integrated volume field; it does not include a density uncertainty model. The declared mass-conversion basis must therefore state whether the density is constant/reference/averaged. Density uncertainty and state-dependent equations of state remain outside v0.1.
+
+
+## Model temporal-support windows
+
+Each receipt now carries separate producer and consumer support windows in addition to the common integrated exchange interval. The oracle requires each support window to have positive duration, requires an actual overlap, and requires the declared exchange interval to be contained in that overlap. Unequal model step sizes remain valid when the common integrated interval is supported by both runs. This checks declared temporal coverage; it does not authenticate the model outputs or prove that the producer used a conservative integration operator.
