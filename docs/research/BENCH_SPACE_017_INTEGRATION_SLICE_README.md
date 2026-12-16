@@ -1,9 +1,9 @@
 # Space-economy integration slice v0.7.0
 
-This small docs/schema tranche is a child of Symtropy #8116 and parent #1759. It is intended for review as a draft PR; it does not modify the frozen benchmark corpus or claim Rust/physical validation.
+This small docs/schema tranche is a child of Symtropy #8116 and parent #1759. It is reviewed in [draft PR #8117](https://github.com/Luminous-Dynamics/symtropy/pull/8117); it does not modify the frozen benchmark corpus or claim Rust/physical validation.
 
 Files:
-- PHYSICAL_MODEL_STATE_ENVELOPE_V0_1.schema.json — strict JSON Schema for completed, provenance-bound model-run receipts.
+- PHYSICAL_MODEL_STATE_ENVELOPE_V0_1.schema.json — strict JSON Schema for completed, provenance-bound model-run receipts, with synthetic inputs constrained to TEST_ONLY admission.
 - PHYSICAL_MODEL_STATE_ADAPTER_V0_1.md — boundary, model family comparison, admission rules and implementation plan.
 - PHYSICAL_MODEL_STATE_ENVELOPE_NEGATIVE_CONTROLS_V0_1.md — frozen structural/semantic challenge matrix.
 
