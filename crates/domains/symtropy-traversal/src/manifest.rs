@@ -562,6 +562,7 @@ mod tests {
         ));
 
         let mut time_reversed = manifest();
+        time_reversed.checkpoints[0].tick = 120;
         time_reversed.checkpoints[1].tick = 119;
         assert!(matches!(
             time_reversed.verify(),
