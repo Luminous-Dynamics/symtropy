@@ -220,7 +220,7 @@ integers, incorrect field lengths, tags, floats, trailing bytes and tick
 rollback. A 345-byte synthetic envelope is pinned as a language-neutral test
 vector.
 
-**11 tests are authored but have not yet been compiled or executed.** The
+**11/11 unit tests passed** with rustfmt and strict Clippy in [CI run #49755508522](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49755508522). This qualifies the canonical byte encoder/decoder model only. The
 prototype deliberately does not implement SHA-256 digests, Ed25519, COSE,
 membership manifests, quorum verification, state replay or production BFT.
 The signature/container profile remains a specification and must be qualified
