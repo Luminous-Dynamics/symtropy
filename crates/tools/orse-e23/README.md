@@ -8,6 +8,12 @@ This evaluator belongs in Symtropy. It does not implement a production memory en
 
 E04 asks which individual episodes should survive a bounded memory budget. E23 asks whether the history can be compiled into a smaller *predictive state* that preserves the outcomes of declared future tests and actions. This is task-conditional sufficiency, not a universal representation of the world and not a transcript-reconstruction task.
 
+## Formal PSR boundary
+
+The v0.1 `fixed_tabular_test_cache` is not a formal, learned PSR. It stores answers for 16 predeclared single-component tests and abstains outside that exact test set. The candidate predictive-state compiler is separate: it derives five latest trusted Boolean component values (four factors plus one regime bit), version/conflict metadata and evidence pointers, then forecasts by applying the known v0.1 transition law.
+
+A formal predictive-state representation should encode predictions for tests (action/observation sequences) and update those predictions after new observations. A genuine comparator must learn or derive a predictive basis from past trajectories, support state updates, compose previously unseen tests and be evaluated against held-out dynamics. The v0.1 fixed cache is only a narrow lookup baseline.
+
 ## v0.1 implemented conditions
 
 - No-memory and full-history replay reference.
@@ -74,16 +80,16 @@ No SOTA, real-world transfer, universal sufficiency or algorithmic-idealism clai
 
 ## Exact-head validation and v0.1 results (2026-12-16)
 
-Dedicated Rust 1.96.0 workflow [49720720776](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49720720776) passed at PR head `6bed9b738f4727fb84fbfdda8e2e3187a29756a7`:
+Dedicated Rust 1.96.0 workflow [49754018179](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49754018179) passed at PR head `81742e693b8c09fb51d3f96e2f3539080d0da284`:
 
 - Formatting: passed.
-- Unit tests: **16 passed, 0 failed**.
+- Unit tests: **17 passed, 0 failed**.
 - Release benchmark execution: passed.
 - Results digest and receipt upload: passed.
-- Artifact: `orse-e23-receipt-6bed9b738f4727fb84fbfdda8e2e3187a29756a7`.
-- Artifact SHA256: `d51f3d8ea720a8a0c1f42ba76896b50f3ba97a2cd23d85fa1bbb5833a376250f`.
-- Results CSV SHA256: `d7efefeb28aa22bd69e469baf5b8c2d1d949086e86b6d7d211cd534be2b09899`.
-- Workflow checkout merge commit: `6bed9b738f4727fb84fbfdda8e2e3187a29756a7`, containing the stated PR head plus base.
+- Artifact: `orse-e23-receipt-69718659c56dbfbd4fbdebc8cc4681c4e4a17109` (ID `16978550040`).
+- Artifact archive SHA256: `353cd1cc971fa6ea00e5b9b06b5710acb3cb6d4f1b2f4079f5e3be5afce02b3e`.
+- Results CSV SHA256: `6137df8c84f5990c1781b756d728b38a6bfb86cdf18db8d3696946c27b8785da`.
+- Workflow checkout merge commit: `69718659c56dbfbd4fbdebc8cc4681c4e4a17109`.
 
 ### 64-byte budget reference results
 
