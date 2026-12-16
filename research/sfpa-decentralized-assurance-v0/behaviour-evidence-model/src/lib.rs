@@ -556,7 +556,7 @@ mod tests {
     }
 
     #[test]
-    fn authority_policy_cannot_encode_an_automatic_ban_threshold() {
+    fn invalid_policy_threshold_order_is_rejected() {
         assert_eq!(
             DecisionPolicy {
                 soft_review_threshold_bps: 9_000,
