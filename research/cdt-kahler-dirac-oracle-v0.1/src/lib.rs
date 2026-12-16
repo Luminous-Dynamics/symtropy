@@ -17,6 +17,7 @@ pub type Triangle = [usize; 3];
 pub enum Error {
     InvalidSide,
     InvalidDiagonalMask,
+    InvalidCdtFoliation,
     InvalidMass,
     InvalidVertexCount,
     InvalidTriangle,
@@ -38,6 +39,7 @@ impl fmt::Display for Error {
         match self {
             Self::InvalidSide => write!(f, "periodic torus side must be at least four"),
             Self::InvalidDiagonalMask => write!(f, "diagonal mask length must equal side squared"),
+            Self::InvalidCdtFoliation => write!(f, "triangulation does not satisfy the declared fixed-profile CDT foliation"),
             Self::InvalidMass => write!(f, "fermion mass must be positive"),
             Self::InvalidVertexCount => write!(f, "invalid vertex count"),
             Self::InvalidTriangle => write!(f, "triangle contains an invalid or repeated vertex"),
@@ -375,6 +377,79 @@ impl OrientedSurface2D {
         Ok(())
     }
 
+    /// Validate the fixed-profile 2D CDT foliation encoded by vertex labels.
+    ///
+    /// Vertices are labelled as time_slice * spatial_size + spatial_index.
+    /// Each spatial slice must be one periodic N-cycle, and every triangle must
+    /// contain two vertices on one slice and one on the adjacent slice. Every
+    /// strip must contain exactly 2*N triangles. This audits the causal strip
+    /// structure of the periodic square-triangulation family; it does not add
+    /// the variable spatial-volume transfer measure or full CDT move kernel.
+    pub fn validate_fixed_profile_cdt_foliation(
+        &self,
+        time_slices: usize,
+        spatial_size: usize,
+    ) -> Result<(), Error> {
+        if time_slices < 3 || spatial_size < 3 {
+            return Err(Error::InvalidCdtFoliation);
+        }
+        let expected_vertices = time_slices
+            .checked_mul(spatial_size)
+            .ok_or(Error::IntegerOverflow)?;
+        let expected_faces = expected_vertices
+            .checked_mul(2)
+            .ok_or(Error::IntegerOverflow)?;
+        if self.vertex_count != expected_vertices || self.faces.len() != expected_faces {
+            return Err(Error::InvalidCdtFoliation);
+        }
+
+        let edge_set: BTreeSet<Edge> = self.edges.iter().copied().collect();
+        for time in 0..time_slices {
+            for space in 0..spatial_size {
+                let next_space = (space + 1) % spatial_size;
+                let a = time * spatial_size + space;
+                let b = time * spatial_size + next_space;
+                if !edge_set.contains(&canonical_edge(a, b)) {
+                    return Err(Error::InvalidCdtFoliation);
+                }
+            }
+        }
+
+        let mut strip_triangle_counts = vec![0_usize; time_slices];
+        for face in &self.faces {
+            let mut slice_counts = BTreeMap::<usize, usize>::new();
+            for vertex in face {
+                *slice_counts.entry(*vertex / spatial_size).or_default() += 1;
+            }
+            if slice_counts.len() != 2 {
+                return Err(Error::InvalidCdtFoliation);
+            }
+            let mut iter = slice_counts.into_iter();
+            let (first, first_count) = iter.next().ok_or(Error::InvalidCdtFoliation)?;
+            let (second, second_count) = iter.next().ok_or(Error::InvalidCdtFoliation)?;
+            if !((first_count == 2 && second_count == 1)
+                || (first_count == 1 && second_count == 2))
+            {
+                return Err(Error::InvalidCdtFoliation);
+            }
+            let strip = if (first + 1) % time_slices == second {
+                first
+            } else if (second + 1) % time_slices == first {
+                second
+            } else {
+                return Err(Error::InvalidCdtFoliation);
+            };
+            strip_triangle_counts[strip] += 1;
+        }
+        if strip_triangle_counts
+            .iter()
+            .any(|count| *count != 2 * spatial_size)
+        {
+            return Err(Error::InvalidCdtFoliation);
+        }
+        Ok(())
+    }
+
     pub fn coordination_numbers(&self) -> Vec<usize> {
         let mut degrees = vec![0; self.vertex_count];
         for face in &self.faces {
@@ -658,6 +733,30 @@ mod tests {
         assert_eq!(surface.f_vector().euler_characteristic(), 0);
         assert!(surface.boundary_1.checked_mul(&surface.boundary_2).unwrap().is_zero());
         assert_eq!(surface.betti_numbers().unwrap(), BettiNumbers { b0: 1, b1: 2, b2: 1 });
+    }
+
+    #[test]
+    fn fixed_profile_cdt_foliation_accepts_both_diagonal_patterns() {
+        let uniform = OrientedSurface2D::periodic_torus(4).unwrap();
+        let mut stripe_mask = vec![false; 16];
+        stripe_mask[..4].fill(true);
+        let stripe =
+            OrientedSurface2D::periodic_torus_with_diagonals(4, &stripe_mask).unwrap();
+        uniform
+            .validate_fixed_profile_cdt_foliation(4, 4)
+            .unwrap();
+        stripe
+            .validate_fixed_profile_cdt_foliation(4, 4)
+            .unwrap();
+    }
+
+    #[test]
+    fn fixed_profile_cdt_foliation_rejects_non_cdt_surface() {
+        let sphere = OrientedSurface2D::tetrahedral_sphere().unwrap();
+        assert_eq!(
+            sphere.validate_fixed_profile_cdt_foliation(2, 2).unwrap_err(),
+            Error::InvalidCdtFoliation
+        );
     }
 
     #[test]
