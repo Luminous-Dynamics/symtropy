@@ -543,6 +543,7 @@ pub struct EventLedger {
     authorization_leases: BTreeMap<EventAddress, u64>,
     coupling_plans: BTreeMap<EventAddress, CouplingPlanRef>,
     outputs: BTreeMap<EventAddress, Identifier>,
+    output_digests: BTreeMap<EventAddress, [u8; 32]>,
     output_owners: BTreeMap<Identifier, EventAddress>,
 }
 
@@ -633,6 +634,7 @@ impl EventLedger {
         &mut self,
         address: &EventAddress,
         output_id: Identifier,
+        output_digest: [u8; 32],
     ) -> Result<(), ContractError> {
         let state = self.state(address).ok_or(ContractError::UnknownEvent)?;
         if state != LifecycleState::Verified {
@@ -643,6 +645,7 @@ impl EventLedger {
         }
 
         self.outputs.insert(address.clone(), output_id.clone());
+        self.output_digests.insert(address.clone(), output_digest);
         self.output_owners.insert(output_id, address.clone());
         self.states
             .insert(address.clone(), LifecycleState::Committed);
@@ -655,6 +658,10 @@ impl EventLedger {
 
     pub fn committed_output(&self, address: &EventAddress) -> Option<&Identifier> {
         self.outputs.get(address)
+    }
+
+    pub fn committed_output_digest(&self, address: &EventAddress) -> Option<&[u8; 32]> {
+        self.output_digests.get(address)
     }
 
     fn transition(
@@ -672,13 +679,22 @@ impl EventLedger {
     }
 }
 
+/// Digest provider for output bytes. Production adapters must use an
+/// established, independently qualified digest. This crate defines no
+/// digest construction.
+pub trait PayloadDigest {
+    fn digest(&self, payload: &[u8]) -> [u8; 32];
+}
+
 pub trait ReceiptVerifier {
     /// Implement with an independently pinned signature/canonicalization
-    /// verifier. This reference crate does not provide cryptography.
+    /// verifier. It must authenticate the committed digest and associated
+    /// payload; this reference crate provides no cryptography.
     fn verify(
         &self,
         address: &EventAddress,
         output_id: &Identifier,
+        output_digest: &[u8; 32],
         payload: &[u8],
         receipt: &[u8],
     ) -> bool;
@@ -692,13 +708,14 @@ pub struct OutputReleaseGate {
 }
 
 impl OutputReleaseGate {
-    pub fn release<'a, V: ReceiptVerifier>(
+    pub fn release<'a, D: PayloadDigest, V: ReceiptVerifier>(
         &mut self,
         ledger: &EventLedger,
         address: &EventAddress,
         output_id: &Identifier,
         payload: &'a [u8],
         receipt: &[u8],
+        digestor: &D,
         verifier: &V,
     ) -> Result<&'a [u8], ContractError> {
         if ledger.state(address) != Some(LifecycleState::Committed) {
@@ -710,7 +727,13 @@ impl OutputReleaseGate {
         if self.released.contains(output_id) {
             return Err(ContractError::OutputAlreadyReleased);
         }
-        if !verifier.verify(address, output_id, payload, receipt) {
+        let committed_digest = ledger
+            .committed_output_digest(address)
+            .ok_or(ContractError::OutputBindingMismatch)?;
+        if digestor.digest(payload) != *committed_digest {
+            return Err(ContractError::OutputDigestMismatch);
+        }
+        if !verifier.verify(address, output_id, committed_digest, payload, receipt) {
             return Err(ContractError::ReceiptVerificationFailed);
         }
 
@@ -793,6 +816,7 @@ pub enum ContractError {
     DuplicateOutputCommitment,
     OutputNotCommitted,
     OutputBindingMismatch,
+    OutputDigestMismatch,
     OutputAlreadyReleased,
     ReceiptVerificationFailed,
     InvalidAssuranceClaim,
@@ -863,6 +887,19 @@ mod tests {
         }
     }
 
+    struct FixtureDigest;
+
+    impl PayloadDigest for FixtureDigest {
+        fn digest(&self, payload: &[u8]) -> [u8; 32] {
+            let mut digest = [0u8; 32];
+            for (index, byte) in payload.iter().enumerate() {
+                let slot = index % digest.len();
+                digest[slot] = digest[slot].wrapping_add(*byte).rotate_left(1);
+            }
+            digest
+        }
+    }
+
     struct EchoVerifier;
 
     impl ReceiptVerifier for EchoVerifier {
@@ -870,10 +907,11 @@ mod tests {
             &self,
             _address: &EventAddress,
             _output_id: &Identifier,
+            output_digest: &[u8; 32],
             payload: &[u8],
             receipt: &[u8],
         ) -> bool {
-            payload == receipt
+            *output_digest == FixtureDigest.digest(payload) && payload == receipt
         }
     }
 
@@ -1195,7 +1233,7 @@ mod tests {
             Some(LifecycleState::ReconciliationRequired)
         );
         assert_eq!(
-            ledger.commit(&address, id("must-not-commit")),
+            ledger.commit(&address, id("must-not-commit"), [1; 32]),
             Err(ContractError::InvalidTransition)
         );
     }
@@ -1296,7 +1334,7 @@ mod tests {
         authorization.draw_outcome = DrawOutcome::Succeeded;
         ledger.mark_derived(&authorization).expect("derive");
         assert_eq!(
-            ledger.commit(&event, id("out-1")),
+            ledger.commit(&event, id("out-1"), [1; 32]),
             Err(ContractError::InvalidTransition)
         );
     }
@@ -1306,7 +1344,7 @@ mod tests {
         let event = address(scope("t", "p", "r", "g", 1), 0, 0);
         let mut ledger = EventLedger::default();
         lifecycle(&mut ledger, &event);
-        ledger.commit(&event, id("out-1")).expect("commit");
+        ledger.commit(&event, id("out-1"), [1; 32]).expect("commit");
         assert_eq!(ledger.state(&event), Some(LifecycleState::Committed));
     }
 
@@ -1325,7 +1363,7 @@ mod tests {
         ledger.propose(&event).expect("propose");
         ledger.reject(&event).expect("reject");
         assert_eq!(
-            ledger.commit(&event, id("out-1")),
+            ledger.commit(&event, id("out-1"), [1; 32]),
             Err(ContractError::InvalidTransition)
         );
     }
@@ -1339,10 +1377,10 @@ mod tests {
         lifecycle(&mut ledger, &first);
         lifecycle(&mut ledger, &second);
         ledger
-            .commit(&first, id("same-output"))
+            .commit(&first, id("same-output"), [1; 32])
             .expect("first commit");
         assert_eq!(
-            ledger.commit(&second, id("same-output")),
+            ledger.commit(&second, id("same-output"), [1; 32]),
             Err(ContractError::DuplicateOutputCommitment)
         );
     }
@@ -1352,10 +1390,12 @@ mod tests {
         let event = address(scope("t", "p", "r", "g", 1), 0, 0);
         let mut ledger = EventLedger::default();
         lifecycle(&mut ledger, &event);
-        ledger.commit(&event, id("out-1")).expect("commit");
+        let payload = b"verified token";
+        ledger
+            .commit(&event, id("out-1"), FixtureDigest.digest(payload))
+            .expect("commit");
 
         let mut gate = OutputReleaseGate::default();
-        let payload = b"verified token";
         assert_eq!(
             gate.release(
                 &ledger,
@@ -1363,6 +1403,7 @@ mod tests {
                 &id("out-1"),
                 payload,
                 b"wrong",
+                &FixtureDigest,
                 &EchoVerifier
             ),
             Err(ContractError::ReceiptVerificationFailed)
@@ -1374,6 +1415,7 @@ mod tests {
                 &id("out-1"),
                 payload,
                 payload,
+                &FixtureDigest,
                 &EchoVerifier
             ),
             Ok(payload.as_slice())
@@ -1385,16 +1427,19 @@ mod tests {
         let event = address(scope("t", "p", "r", "g", 1), 0, 0);
         let mut ledger = EventLedger::default();
         lifecycle(&mut ledger, &event);
-        ledger.commit(&event, id("out-1")).expect("commit");
+        let payload = b"x";
+        ledger
+            .commit(&event, id("out-1"), FixtureDigest.digest(payload))
+            .expect("commit");
 
         let mut gate = OutputReleaseGate::default();
-        let payload = b"x";
         gate.release(
             &ledger,
             &event,
             &id("out-1"),
             payload,
             payload,
+            &FixtureDigest,
             &EchoVerifier,
         )
         .expect("first release");
@@ -1405,9 +1450,35 @@ mod tests {
                 &id("out-1"),
                 payload,
                 payload,
+                &FixtureDigest,
                 &EchoVerifier
             ),
             Err(ContractError::OutputAlreadyReleased)
+        );
+    }
+
+    #[test]
+    fn output_release_rejects_payload_that_differs_from_committed_digest() {
+        let event = address(scope("t", "p", "r", "g", 1), 0, 0);
+        let mut ledger = EventLedger::default();
+        lifecycle(&mut ledger, &event);
+        ledger
+            .commit(&event, id("out-1"), FixtureDigest.digest(b"original"))
+            .expect("commit");
+
+        let mut gate = OutputReleaseGate::default();
+        let altered = b"altered";
+        assert_eq!(
+            gate.release(
+                &ledger,
+                &event,
+                &id("out-1"),
+                altered,
+                altered,
+                &FixtureDigest,
+                &EchoVerifier
+            ),
+            Err(ContractError::OutputDigestMismatch)
         );
     }
 
@@ -1425,6 +1496,7 @@ mod tests {
                 &id("out-1"),
                 payload,
                 payload,
+                &FixtureDigest,
                 &EchoVerifier
             ),
             Err(ContractError::OutputNotCommitted)
