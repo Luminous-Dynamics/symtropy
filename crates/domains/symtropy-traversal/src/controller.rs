@@ -332,7 +332,9 @@ fn axis_unit(value: i16) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{AxisValue, SubtickInputPolicy, TRAVERSAL_PROFILE_SCHEMA_VERSION, TraversalInputFrame};
+    use crate::{
+        AxisValue, SubtickInputPolicy, TRAVERSAL_PROFILE_SCHEMA_VERSION, TraversalInputFrame,
+    };
     use symtropy_game_state::input_timeline::RationalTickRate;
 
     fn profile() -> TraversalProfile {
