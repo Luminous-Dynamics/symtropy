@@ -39,11 +39,12 @@ fn run() -> Result<(), String> {
         .recipe_fingerprint()
         .map_err(|error| error.to_string())?;
 
-    println!("qualification=PASS");
+    println!("manifest_validation=PASS");
     println!("asset_id={}", manifest.asset_id);
     println!("manifest_fingerprint_blake3={}", manifest_fingerprint.as_str());
     println!("recipe_fingerprint_blake3={}", recipe_fingerprint.as_str());
     println!("declared_representations={}", manifest.representations.len());
+    println!("release_qualification=NOT_RUN");
     println!("execution=NOT_RUN");
     println!("reason=manifest validation only; transformation adapters are not implemented");
     Ok(())
