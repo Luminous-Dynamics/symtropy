@@ -171,3 +171,8 @@ Track erroneous sanctions as a first-class failure. Measure appeal overturn rate
 - **R6 — External evaluation:** independent reproduction, adversarial review and published limitations.
 
 No skipped, queued or unrun check counts as pass. A CI green check alone is not security qualification.
+
+
+## 11. Holochain integration profile
+
+Use the dedicated [HOLOCHAIN_FIT.md](HOLOCHAIN_FIT.md) plan. The DHT profile is asynchronous evidence replication, not game-tick finality. Test real multi-agent validation, certificate authenticity, stale epoch rejection, convergence after partition, data availability, zome validation cost, privacy and appeal provenance. A mock DHT or compiled zome does not qualify as multi-agent evidence.
