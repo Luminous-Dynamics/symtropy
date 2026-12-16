@@ -1179,17 +1179,15 @@ mod tests {
     #[test]
     fn survival_value_policy_can_retain_high_salience_corrupt_record_but_predictor_rejects_it() {
         let memories = build_memories(33);
-        let retained =
-            retain_top_by(&memories, MEMORY_BUDGET_BYTES, |item| {
-                item.survival_value(CURRENT_TIMESTAMP, 0.2)
-            });
-        assert!(retained
-            .iter()
-            .any(|item| item.provenance == ProvenanceStatus::Corrupt));
-        let prediction = predict(
-            Query::CorruptedEvidence { key: 10 },
-            &retained,
+        let retained = retain_top_by(&memories, MEMORY_BUDGET_BYTES, |item| {
+            item.survival_value(CURRENT_TIMESTAMP, 0.2)
+        });
+        assert!(
+            retained
+                .iter()
+                .any(|item| item.provenance == ProvenanceStatus::Corrupt)
         );
+        let prediction = predict(Query::CorruptedEvidence { key: 10 }, &retained);
         assert!(prediction.abstained);
         assert!(prediction.evidence_ids.is_empty());
     }
