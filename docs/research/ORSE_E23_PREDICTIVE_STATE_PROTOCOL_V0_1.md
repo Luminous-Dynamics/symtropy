@@ -195,7 +195,7 @@ The full-history replay reference reconstructs state using the same explicitly d
 
 ## 12. Exact-head v0.1 validation and result (2026-12-16)
 
-Dedicated workflow [49720243448](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49720243448) passed Rust 1.96.0 formatting, 16 unit tests, release execution, result digest and artifact upload at PR head `480ca537a98209ac943e72416a7f488f9f265d31` (workflow checkout merge commit `2519f6570731dfd167d22cef40d364fb526a6d62`).
+Dedicated workflow [49720720776](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49720720776) passed Rust 1.96.0 formatting, 16 unit tests, release execution, result digest and artifact upload at PR head `6bed9b738f4727fb84fbfdda8e2e3187a29756a7` (workflow checkout merge commit `6bed9b738f4727fb84fbfdda8e2e3187a29756a7`).
 
 Results CSV SHA256: `d7efefeb28aa22bd69e469baf5b8c2d1d949086e86b6d7d211cd534be2b09899`. Artifact SHA256: `d51f3d8ea720a8a0c1f42ba76896b50f3ba97a2cd23d85fa1bbb5833a376250f`.
 
