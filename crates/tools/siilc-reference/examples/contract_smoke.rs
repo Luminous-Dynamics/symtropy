@@ -59,6 +59,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
     let address = EventAddress::new(
         scope.clone(),
+        1,
         0,
         Operation::NativeSampling,
         Purpose::MainToken,
