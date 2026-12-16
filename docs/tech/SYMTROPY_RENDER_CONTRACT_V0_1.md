@@ -38,10 +38,10 @@ An optional capability disappearing must be observable. A required scientific ov
 | Mobile balanced | Mobile | 1280×720 | 30 | 33.33 ms | 41.67 ms |
 | Desktop balanced | Desktop | 1920×1080 | 60 | 16.67 ms | 20.83 ms |
 | Desktop high refresh | Desktop | 2560×1440 | 120 | 8.33 ms | 10.42 ms |
-| Cinematic | Offline | 3840×2160 | 24 | 41.67 ms | 50.00 ms |
+| Cinematic | Offline | 3840×2160 | 24 output FPS | Not applicable | Not applicable |
 | Scientific inspection | Desktop | 2560×1440 | 60 | 16.67 ms | 20.83 ms |
 
-These budgets are targets, not measured performance. They require a named hardware profile and the independent benchmark protocol before qualification.
+Realtime budgets are targets, not measured performance. Offline profiles specify output cadence but deliberately have no realtime p95/p99 deadline. Realtime budgets require a named hardware profile and the independent benchmark protocol before qualification.
 
 ### Scientific inspection is intentionally different
 
@@ -65,7 +65,7 @@ The planner does not call the renderer, test a shader, or measure frame time. It
 
 ## 4. Memory budget semantics
 
-The profile declares a reserved GPU memory fraction. The planner subtracts that fraction from the backend's reported total device budget to produce a usable planning budget.
+Realtime profiles declare frame-time budgets; offline profiles declare output cadence without pretending to have a realtime deadline. Both declare a reserved GPU memory fraction. The planner subtracts that fraction from the backend's reported total device budget to produce a usable planning budget.
 
 For example, an 8 GiB device with 20% reserved yields approximately 6.4 GiB as the usable asset/render planning budget. This is not the currently free memory, and it is not proof that a particular scene fits. Runtime profiling must verify resident textures, transient upload allocations, render targets, buffers, OS and driver use.
 
@@ -116,7 +116,7 @@ Renderer performance remains a separate measured suite: CPU/GPU frame-time p50/p
 ## 8. Current implementation boundary
 
 Implemented in the initial Rust crate:
-- serializable versioned profile, capabilities and plan types;
+- serializable versioned profile, backend identity/capabilities and self-contained plan types;
 - six profile families;
 - required/optional feature negotiation;
 - texture dimension checks;
