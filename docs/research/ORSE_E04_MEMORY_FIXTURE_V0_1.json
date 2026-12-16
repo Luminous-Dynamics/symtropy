@@ -90,8 +90,9 @@
       "scope": "storage_upper_bound_reference"
     },
     {
-      "name": "survival_value",
-      "scope": "agent_policy_incumbent_heuristic"
+      "name": "survival_value_top_k",
+      "scope": "agent_policy_incumbent_heuristic",
+      "qualification": "Uses current Symthaea survival_value formula, but ranks top-k under matched byte budget; not identical to production threshold prune."
     },
     {
       "name": "recency",
@@ -156,6 +157,22 @@
     "High-salience distractors and obsolete memories intentionally stress the incumbent survival-value policy.",
     "Training trace frequencies differ from held-out test frequencies; the test mix shifts toward latest-version queries.",
     "The exhaustive train selector optimizes only on the observed training trace; the test oracle is evaluator-only.",
-    "This is a deterministic synthetic benchmark. External validity requires separate transfer evaluations."
+    "This is a deterministic synthetic benchmark. External validity requires separate transfer evaluations.",
+    "Survival-value baseline reproduces the current Symthaea survival_value formula but uses top-k selection under a shared byte budget; it is not identical to the production scalar-threshold pruning call.",
+    "Predictive sufficiency gap is paired by seed: policy Brier minus full-memory Brier on the same held-out tasks. Positive values indicate loss relative to full memory under this specific generator/distribution.",
+    "Full memory is a storage upper-bound reference and exceeds the bounded byte budget; the test-set oracle is evaluator-only under the same byte budget."
+  ],
+  "required_outputs": [
+    "mean_retained_bytes",
+    "overall_brier_mean_sd_ci95",
+    "paired_predictive_sufficiency_gap_vs_full_memory_mean_sd_ci95",
+    "overall_log_loss",
+    "coverage",
+    "per_family_brier_direct",
+    "per_family_brier_redundant",
+    "per_family_brier_xor_synergy",
+    "per_family_brier_latest_version",
+    "per_family_brier_unknown",
+    "policy_scope_agent_or_storage_reference_or_evaluator_oracle"
   ]
 }
