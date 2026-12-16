@@ -65,6 +65,18 @@ The nonzero singular values of d0 and d1 produce the two-by-two skew blocks of K
 
 For m=1, this is simply det(I+H0) det(I+H2). The two smaller positive-definite integer matrices are handled with fraction-free Bareiss elimination and checked i128 arithmetic. The Rust test asserts the exact known values.
 
+## Background U(1) triangle connection control
+
+A separate exact-shape floating-point fixture in the Rust reference checks a U(1) connection on one oriented triangle. With oriented links a→b, b→c and c→a, the covariant 0-to-1 cochain map is
+
+    (D_A^0 ψ)_ab = U_ab ψ_b - ψ_a
+
+and the face map transports every edge cochain to the common base vertex a. The tests verify local gauge covariance under independent phases at a, b and c, and verify
+
+    (D_A^1 D_A^0 ψ)_abc = (U_ab U_bc U_ca - 1) ψ_a.
+
+Thus a non-flat connection does not satisfy the ordinary chain-complex nilpotency condition; the obstruction is exactly the plaquette holonomy. Setting the holonomy to one restores D_A²=0. This is a triangle-level U(1) algebra control only: not a full cochain complex with a connection, not SU(3), and not yet the gauge-covariant Kähler–Dirac operator or determinant.
+
 ## Interpretation
 
 This demonstrates that an adjacency-sensitive Kähler–Dirac matter factor can break the coordination-histogram degeneracy of the restricted 2D pure-gauge marginal. It is a concrete information-theoretic distinction between the two finite models.
