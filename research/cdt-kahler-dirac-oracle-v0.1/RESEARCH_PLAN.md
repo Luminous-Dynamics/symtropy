@@ -30,7 +30,7 @@ The opportunity is therefore not “invent Kähler–Dirac fermions on triangula
 | 2 | Topological index | Betti numbers, harmonic zero modes, Euler/index relation |
 | 3 | Pachner invariance | topological invariants preserved under legal moves |
 | 4 | Adjacency sensitivity | same coordination histogram, unequal exact Kähler–Dirac spectral moment and unit-mass combinatorial determinant (passed); next: metric-weighted, gauge-covariant determinant response |
-| 5 | Metric discretisation | positive Hodge stars, convergence rates on controlled refinement families |
+| 5 | Metric discretisation | positive equilateral DEC stars and second-order scalar Fourier convergence (new control); next: full metric Hodge–Dirac and curved-mesh convergence |
 | 6 | Background gauge field | triangle-level U(1) covariance and D_A²=holonomy−1 (now passed); next: full simplex transport, SU(3), orientation/path ordering |
 | 7 | Fermion determinant | direct small-matrix determinant vs independent factorisation; zero-mode handling |
 | 8 | 2D CDT backreaction | exact finite rooted ensemble plus determinant-weighted geometry marginal |
@@ -70,7 +70,7 @@ Reference: [QUDA project documentation](https://lattice.github.io/quda/) and [HM
 ### Gate-by-gate benchmark protocol
 
 1. **Algebra and topology:** exact boundary-of-boundary, Betti numbers, harmonic modes and chirality/index on enumerable meshes. Negative controls must break at least one invariant and be rejected.
-2. **Metric discretisation:** verify positive Hodge-star weights, discrete adjoint identities and eigenvalue/spectral convergence on a controlled flat torus and curved Riemannian refinement family. Report rates, not only a passing threshold.
+2. **Metric discretisation:** verify positive Hodge-star weights, discrete adjoint identities and eigenvalue/spectral convergence on a controlled flat torus and curved Riemannian refinement family. The flat equilateral scalar DEC eigenmode now has a second-order refinement control; the full Hodge–Dirac and curved-mesh gates remain open. Report rates, not only a passing threshold.
 3. **Gauge covariance:** draw independent local gauge transformations; report maximum and RMS covariance residuals for the operator, determinant, spectrum and index. Test orientation reversal, link inversion and path ordering separately.
 4. **Fermion spectrum:** compare low eigenvalues, spectral density, exact/near-zero modes, chirality, condition number and determinant ratios against direct small-matrix references and an independent implementation.
 5. **Physical flavour:** account for Kähler–Dirac taste/flavour multiplicity and specify rooting or an alternative physical-flavour construction, including locality and positivity risks. In 4D, a raw Kähler–Dirac determinant is not automatically a one-flavour QCD determinant.
