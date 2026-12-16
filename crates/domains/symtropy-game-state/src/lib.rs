@@ -120,7 +120,7 @@ pub struct EventEnvelope<T> {
     pub actor_id: Option<StableId>,
     /// Observer or instrument that produced the claim, when relevant.
     pub observer_id: Option<StableId>,
-    /// Direct causal parents preserved for explanation and replay.
+    /// Direct parents must resolve to earlier events in this chain; cross-chain parents need a separate typed reference.
     pub causal_parents: Vec<StableId>,
     /// Typed event payload.
     pub payload: T,
@@ -220,7 +220,7 @@ impl<T> EventChain<T> {
 }
 
 impl<T: Serialize> EventChain<T> {
-    /// Appends a typed event and returns its stable identity.
+    /// Appends a typed event after validating its direct parents, then returns its stable identity.
     #[allow(clippy::too_many_arguments)]
     pub fn append(
         &mut self,
@@ -271,7 +271,7 @@ impl<T: Serialize> EventChain<T> {
         Ok(event_id)
     }
 
-    /// Verifies hashes, causal order, identifiers, and monotonic simulation time.
+    /// Verifies hashes, identifiers, monotonic time, and same-chain causal-parent closure.
     pub fn verify(&self) -> Result<(), StateError> {
         let mut previous_hash = "GENESIS";
         let mut previous_tick = 0;
@@ -676,5 +676,4 @@ mod tests {
             Err(StateError::DuplicateCausalParent { .. })
         ));
     }
-
 }
