@@ -203,9 +203,7 @@ impl ControlDomainModel {
             if service.failure_dependencies.is_empty() {
                 return Err(ModelError::ServiceHasNoDependencies(service.id));
             }
-            if service.role != ServiceRole::Optional
-                && !service_roles.insert(service.role)
-            {
+            if service.role != ServiceRole::Optional && !service_roles.insert(service.role) {
                 return Err(ModelError::DuplicateServiceRole(service.role));
             }
             for dependency in &service.failure_dependencies {
@@ -269,10 +267,7 @@ impl ControlDomainModel {
 
     /// Evaluate control-domain compromise. Any compromised dependency listed
     /// for a validator gives the adversary control over that validator.
-    pub fn evaluate_compromise(
-        &self,
-        selected: &[DomainId],
-    ) -> Result<ScenarioResult, ModelError> {
+    pub fn evaluate_compromise(&self, selected: &[DomainId]) -> Result<ScenarioResult, ModelError> {
         let selected_domains = self.validate_selection(selected)?;
         let compromised_validators = self
             .validators
@@ -297,10 +292,7 @@ impl ControlDomainModel {
     /// Evaluate control-domain outage. A validator is unavailable if any
     /// declared availability dependency fails. Services fail if any required
     /// dependency fails. Evidence outage does not itself block state finality.
-    pub fn evaluate_outage(
-        &self,
-        selected: &[DomainId],
-    ) -> Result<ScenarioResult, ModelError> {
+    pub fn evaluate_outage(&self, selected: &[DomainId]) -> Result<ScenarioResult, ModelError> {
         let selected_domains = self.validate_selection(selected)?;
         let unavailable_validators = self
             .validators
@@ -384,25 +376,18 @@ impl ControlDomainModel {
             CutTarget::ExceedByzantineBudget => Ok(!self
                 .evaluate_compromise(candidate)?
                 .safety_assumption_maintained),
-            CutTarget::LoseQuorum => {
-                Ok(!self.evaluate_outage(candidate)?.quorum_available)
+            CutTarget::LoseQuorum => Ok(!self.evaluate_outage(candidate)?.quorum_available),
+            CutTarget::DisableFinality => Ok(!self.evaluate_outage(candidate)?.finality_available),
+            CutTarget::DisableEpochTransition => {
+                Ok(!self.evaluate_outage(candidate)?.epoch_transition_available)
             }
-            CutTarget::DisableFinality => {
-                Ok(!self.evaluate_outage(candidate)?.finality_available)
-            }
-            CutTarget::DisableEpochTransition => Ok(!self
-                .evaluate_outage(candidate)?
-                .epoch_transition_available),
             CutTarget::DisableEvidence => {
                 Ok(!self.evaluate_outage(candidate)?.evidence_available)
             }
         }
     }
 
-    fn validate_selection(
-        &self,
-        selected: &[DomainId],
-    ) -> Result<BTreeSet<DomainId>, ModelError> {
+    fn validate_selection(&self, selected: &[DomainId]) -> Result<BTreeSet<DomainId>, ModelError> {
         let mut selection = BTreeSet::new();
         for domain in selected {
             if !self.domain_ids.contains(domain) {
@@ -431,18 +416,16 @@ impl ControlDomainModel {
         let quorum_available = active_validators.len() >= self.quorum;
 
         let service_failed = |role: ServiceRole| {
-            self.services.iter().any(|service| {
-                service.role == role && failed_services.contains(&service.id)
-            })
+            self.services
+                .iter()
+                .any(|service| service.role == role && failed_services.contains(&service.id))
         };
-        let finality_available =
-            quorum_available && !service_failed(ServiceRole::Finality);
+        let finality_available = quorum_available && !service_failed(ServiceRole::Finality);
         let epoch_transition_available =
             finality_available && !service_failed(ServiceRole::EpochTransition);
         let evidence_available = !service_failed(ServiceRole::Evidence);
 
-        let safety_assumption_maintained =
-            compromised_validators.len() <= self.fault_budget;
+        let safety_assumption_maintained = compromised_validators.len() <= self.fault_budget;
 
         ScenarioResult {
             declared_operator_domain_count: self.declared_operator_domain_count(),
@@ -515,7 +498,11 @@ mod tests {
     const EVIDENCE: DomainId = DomainId(15);
 
     fn domain(id: DomainId, kind: DomainKind, label: &str) -> ControlDomain {
-        ControlDomain { id, kind, label: label.to_owned() }
+        ControlDomain {
+            id,
+            kind,
+            label: label.to_owned(),
+        }
     }
 
     fn set(ids: &[DomainId]) -> BTreeSet<DomainId> {
@@ -627,13 +614,8 @@ mod tests {
         validators[0].compromise_dependencies.insert(unknown);
         validators[1].compromise_dependencies.insert(unknown);
 
-        let model = ControlDomainModel::new(
-            1,
-            domains,
-            validators,
-            base.services.clone(),
-        )
-        .expect("unknown dependency is explicitly represented");
+        let model = ControlDomainModel::new(1, domains, validators, base.services.clone())
+            .expect("unknown dependency is explicitly represented");
         let result = model
             .evaluate_compromise(&[unknown])
             .expect("declared unknown control domain");
@@ -739,7 +721,9 @@ mod tests {
         let quorum = model
             .minimal_cut_sets(CutTarget::LoseQuorum, 2)
             .expect("two-domain cuts are within the bounded search");
-        assert!(quorum.iter().any(|cut| cut.domains == vec![CLOUD_Y, CLOUD_Z]));
+        assert!(quorum
+            .iter()
+            .any(|cut| cut.domains == vec![CLOUD_Y, CLOUD_Z]));
         assert!(quorum.iter().any(|cut| cut.domains == vec![CLOUD_X]));
         assert!(!quorum.iter().any(|cut| cut.domains == vec![CLOUD_Y]));
     }
@@ -759,7 +743,12 @@ mod tests {
         let evidence = model
             .minimal_cut_sets(CutTarget::DisableEvidence, 1)
             .expect("small model is exhaustively searchable");
-        assert_eq!(evidence, vec![CutSet { domains: vec![EVIDENCE] }]);
+        assert_eq!(
+            evidence,
+            vec![CutSet {
+                domains: vec![EVIDENCE]
+            }]
+        );
     }
 
     #[test]
@@ -822,13 +811,9 @@ mod tests {
                 "unreferenced-extra-domain",
             ));
         }
-        let model = ControlDomainModel::new(
-            1,
-            domains,
-            base.validators.clone(),
-            base.services.clone(),
-        )
-        .expect("model with 21 explicit domains is valid");
+        let model =
+            ControlDomainModel::new(1, domains, base.validators.clone(), base.services.clone())
+                .expect("model with 21 explicit domains is valid");
 
         assert_eq!(
             model.minimal_cut_sets(CutTarget::LoseQuorum, 2),
@@ -853,7 +838,7 @@ mod tests {
             Err(ModelError::MissingDomain(DomainId(99)))
         );
     }
-    
+
     fn set_validator_ids(ids: &[ValidatorId]) -> BTreeSet<ValidatorId> {
         ids.iter().copied().collect()
     }
