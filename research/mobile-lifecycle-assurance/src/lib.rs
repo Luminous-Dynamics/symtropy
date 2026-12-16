@@ -307,12 +307,12 @@ pub fn restoration_disposition(attempt: &Value) -> &'static str {
         }
     }
 
-    match string_at(outcome, "firmware_support_state") {
-        Some("supported") => {}
-        Some("degraded_mitigated") => return "DEGRADED_MITIGATED",
+    let degraded_firmware = match string_at(outcome, "firmware_support_state") {
+        Some("supported") => false,
+        Some("degraded_mitigated") => true,
         Some("unsupported") => return "NOT_SECURELY_RESTORED",
         _ => return "INDETERMINATE",
-    }
+    };
 
     match check("ingress", "ingress_state", &["requalified_for_declared_profile"], true) {
         "PASS" => {}
@@ -320,6 +320,7 @@ pub fn restoration_disposition(attempt: &Value) -> &'static str {
         _ => return "INDETERMINATE",
     }
     match check("return_to_service", "return_to_service_state", &["approved_by_authorized_role"], true) {
+        "PASS" if degraded_firmware => "DEGRADED_MITIGATED",
         "PASS" => "SECURELY_RESTORED",
         "FAIL" => "NOT_SECURELY_RESTORED",
         _ => "INDETERMINATE",
@@ -575,6 +576,22 @@ mod tests {
         assert_eq!(restoration_disposition(&attempt("r1", outcome)), "DEGRADED_MITIGATED");
     }
 
+
+    #[test]
+    fn degraded_firmware_cannot_mask_failed_ingress() {
+        let mut outcome = valid_outcome();
+        outcome["firmware_support_state"] = json!("degraded_mitigated");
+        outcome["ingress_state"] = json!("failed");
+        assert_eq!(restoration_disposition(&attempt("r1", outcome)), "NOT_SECURELY_RESTORED");
+    }
+
+    #[test]
+    fn missing_matrix_binding_cannot_authorize_not_required_state() {
+        let mut row = attempt("r1", valid_outcome());
+        row.as_object_mut().unwrap().remove("obligation_matrix_digest");
+        row["outcome"]["ingress_state"] = json!("not_required_by_frozen_matrix");
+        assert_eq!(restoration_disposition(&row), "INDETERMINATE");
+    }
     #[test]
     fn failed_data_integrity_blocks_secure_restoration() {
         let mut outcome = valid_outcome();
