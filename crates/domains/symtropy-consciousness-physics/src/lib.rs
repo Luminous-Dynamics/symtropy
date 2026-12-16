@@ -58,6 +58,7 @@ pub use biometrics::{
 };
 pub use coupling::{ConsciousnessField, EntityConsciousness};
 pub use energy::{EnergyBudget, EnergyBudgetError};
+pub use first_law::{FirstLawError, FirstLawReport, FirstLawSnapshot, assess_first_law};
 pub use harmony_field::HarmonyField;
 pub use macro_bridge::{MacroWorldModifiers, apply_macro_modifiers};
 pub use phase_transition::{
@@ -71,7 +72,6 @@ pub use proc_gen::{
 pub use safety::SafetyTier;
 pub use sanctuary::SanctuaryZone;
 pub use simple_field::{SimpleCoupledField, SimpleEntity};
-pub use first_law::{FirstLawError, FirstLawReport, FirstLawSnapshot, assess_first_law};
 pub use thermodynamics::{
     BOLTZMANN_CONSTANT_J_PER_K, LANDAUER_BOUND_310K, LandauerInputError, LedgerInputError,
     ThermodynamicConstants, ThermodynamicLedger, TickBalance,
