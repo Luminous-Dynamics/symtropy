@@ -41,3 +41,12 @@ cargo test --manifest-path crates/tools/protective-robotics-admission/Cargo.toml
 
 A platform-specific validated hardware safety system and a separately validated
 runtime assurance/safety-control design remain necessary.
+
+## Current source and validation status
+
+The core module currently contains 23 Rust test functions. The latest recorded
+exact-head targeted run before the most recent fixes stopped at rustfmt; its only
+reported formatting diff has now been applied. A prior run passed rustfmt and
+then failed strict Clippy with borrow-checker errors; the state-borrow and
+portable-time-normalization code have since been refactored. No exact-head
+Clippy or test pass is claimed until a new run completes.
