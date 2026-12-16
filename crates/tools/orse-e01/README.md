@@ -85,3 +85,15 @@ For each simultaneous three-observer measurement, it compares:
 The executable reports Brier score and log loss for the naive and evaluator true-lineage posteriors, plus mean width of the unknown-lineage posterior envelope. It also reports between-seed standard deviations and 95% t intervals for the two Brier scores. The stationary-initial-state and Bayesian aggregation changes are fixture v0.2; the earlier fixed-initial-state generator is preserved in the v0.1 manifest. The single-tick inference deliberately does not use temporal filtering or history; a future E04/PSR experiment should add that separately.
 
 These are synthetic model-based scores, not evidence of a general-purpose Bayesian sensor-fusion system. They depend on the known E01 noise parameters and correctly specified error model.
+
+
+## Agent/evaluator separation
+
+The Rust harness separates each tick into two distinct types:
+
+- `AgentTickInput`: the three observations and optional declared source-group metadata.
+- `EvaluatorTickRecord`: the latent outcome and true source-group partition.
+
+The only agent prediction entry point accepts `AgentTickInput`, not evaluator records. In the hidden-lineage condition the declared grouping is `None`; the predictor can return a naive independent posterior and an unknown-lineage sensitivity envelope, but it cannot access the true partition. The evaluator computes a separately labelled oracle likelihood for scoring only.
+
+This is an in-process type boundary, not a sandbox or secure-enclave guarantee. A future service/container benchmark should enforce the same separation across processes and inspect logs/artifacts for leakage.
