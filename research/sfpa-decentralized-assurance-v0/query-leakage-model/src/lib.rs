@@ -47,10 +47,7 @@ pub enum ModelError {
     RadiusTooLarge,
     NoConsistentCandidate,
     InvalidBudget,
-    StaleVisibilityBudgetEpoch {
-        expected: u64,
-        actual: u64,
-    },
+    StaleVisibilityBudgetEpoch { expected: u64, actual: u64 },
     QueryBudgetExhausted,
     AuthorityEpochNotMonotonic,
     VisibilityBudgetEpochNotMonotonic,
@@ -95,10 +92,7 @@ impl CircularQuery {
         let dy = i64::from(point.y) - i64::from(self.origin.y);
         let distance_squared = dx
             .checked_mul(dx)
-            .and_then(|x| {
-                dy.checked_mul(dy)
-                    .and_then(|y| x.checked_add(y))
-            })
+            .and_then(|x| dy.checked_mul(dy).and_then(|y| x.checked_add(y)))
             .ok_or(ModelError::RadiusTooLarge)?;
         let radius = i64::from(self.radius);
         let radius_squared = radius
@@ -348,7 +342,11 @@ mod tests {
             Err(ModelError::InvalidGrid)
         );
         assert_eq!(
-            Grid { min: -1000, max: 1000 }.points(),
+            Grid {
+                min: -1000,
+                max: 1000
+            }
+            .points(),
             Err(ModelError::GridTooLarge)
         );
         assert_eq!(
@@ -364,7 +362,9 @@ mod tests {
         assert_eq!(budget.remaining, 1);
         budget.handover(10).expect("monotonic authority handover");
         assert_eq!(budget.visibility_budget_epoch, 5);
-        budget.record_query(5, false).expect("miss consumes the last unit");
+        budget
+            .record_query(5, false)
+            .expect("miss consumes the last unit");
         assert_eq!(budget.remaining, 0);
         assert_eq!(
             budget.record_query(5, true),
