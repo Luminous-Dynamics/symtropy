@@ -11,7 +11,108 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::fmt;
 
 pub type Edge = (usize, usize);
+
 pub type Triangle = [usize; 3];
+
+/// Minimal complex scalar used by the exact-shape U(1) gauge-covariance fixture.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Complex64 {
+    re: f64,
+    im: f64,
+}
+
+impl Complex64 {
+    fn one() -> Self {
+        Self { re: 1.0, im: 0.0 }
+    }
+
+    fn add(self, rhs: Self) -> Self {
+        Self {
+            re: self.re + rhs.re,
+            im: self.im + rhs.im,
+        }
+    }
+
+    fn sub(self, rhs: Self) -> Self {
+        Self {
+            re: self.re - rhs.re,
+            im: self.im - rhs.im,
+        }
+    }
+
+    fn mul(self, rhs: Self) -> Self {
+        Self {
+            re: self.re * rhs.re - self.im * rhs.im,
+            im: self.re * rhs.im + self.im * rhs.re,
+        }
+    }
+
+    fn conj(self) -> Self {
+        Self {
+            re: self.re,
+            im: -self.im,
+        }
+    }
+
+    fn unit_phase(angle: f64) -> Self {
+        Self {
+            re: angle.cos(),
+            im: angle.sin(),
+        }
+    }
+
+    fn approx_eq(self, rhs: Self, tolerance: f64) -> bool {
+        (self.re - rhs.re).abs() <= tolerance
+            && (self.im - rhs.im).abs() <= tolerance
+    }
+}
+
+/// Edge parallel transports are oriented a->b, b->c, c->a.
+/// Vertex fields transform at their vertex; edge cochains transform at
+/// the tail vertex of their chosen oriented edge.
+type U1TriangleLinks = [Complex64; 3];
+
+fn covariant_d0_triangle(
+    links: U1TriangleLinks,
+    vertex_field: [Complex64; 3],
+) -> [Complex64; 3] {
+    [
+        links[0].mul(vertex_field[1]).sub(vertex_field[0]),
+        links[1].mul(vertex_field[2]).sub(vertex_field[1]),
+        links[2].mul(vertex_field[0]).sub(vertex_field[2]),
+    ]
+}
+
+fn covariant_d1_triangle(
+    links: U1TriangleLinks,
+    edge_field: [Complex64; 3],
+) -> Complex64 {
+    edge_field[0]
+        .add(links[0].mul(edge_field[1]))
+        .add(links[0].mul(links[1]).mul(edge_field[2]))
+}
+
+fn triangle_holonomy(links: U1TriangleLinks) -> Complex64 {
+    links[0].mul(links[1]).mul(links[2])
+}
+
+fn gauge_transform_triangle(
+    links: U1TriangleLinks,
+    vertex_field: [Complex64; 3],
+    gauge: [Complex64; 3],
+) -> (U1TriangleLinks, [Complex64; 3]) {
+    let transformed_links = [
+        gauge[0].mul(links[0]).mul(gauge[1].conj()),
+        gauge[1].mul(links[1]).mul(gauge[2].conj()),
+        gauge[2].mul(links[2]).mul(gauge[0].conj()),
+    ];
+    let transformed_field = [
+        gauge[0].mul(vertex_field[0]),
+        gauge[1].mul(vertex_field[1]),
+        gauge[2].mul(vertex_field[2]),
+    ];
+    (transformed_links, transformed_field)
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Error {
@@ -725,6 +826,79 @@ pub fn rank_over_rationals(matrix: &IntMatrix) -> Result<usize, Error> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+
+    #[test]
+    fn gauge_covariant_simplicial_differential_transforms_covariantly() {
+        let links = [
+            Complex64::unit_phase(0.27),
+            Complex64::unit_phase(-0.61),
+            Complex64::unit_phase(0.44),
+        ];
+        let field = [
+            Complex64 { re: 0.3, im: -0.7 },
+            Complex64 { re: -0.2, im: 0.5 },
+            Complex64 { re: 0.9, im: 0.1 },
+        ];
+        let gauge = [
+            Complex64::unit_phase(0.18),
+            Complex64::unit_phase(-0.39),
+            Complex64::unit_phase(0.72),
+        ];
+
+        let edge_field = covariant_d0_triangle(links, field);
+        let face_field = covariant_d1_triangle(links, edge_field);
+
+        let (transformed_links, transformed_field) =
+            gauge_transform_triangle(links, field, gauge);
+        let transformed_edge_field =
+            covariant_d0_triangle(transformed_links, transformed_field);
+        let transformed_face_field =
+            covariant_d1_triangle(transformed_links, transformed_edge_field);
+
+        for edge in 0..3 {
+            assert!(transformed_edge_field[edge].approx_eq(
+                gauge[edge].mul(edge_field[edge]),
+                1.0e-12
+            ));
+        }
+        assert!(transformed_face_field
+            .approx_eq(gauge[0].mul(face_field), 1.0e-12));
+    }
+
+    #[test]
+    fn covariant_d_squared_is_plaquette_curvature_and_vanishes_when_flat() {
+        let links = [
+            Complex64::unit_phase(0.27),
+            Complex64::unit_phase(-0.61),
+            Complex64::unit_phase(0.44),
+        ];
+        let field = [
+            Complex64 { re: 0.3, im: -0.7 },
+            Complex64 { re: -0.2, im: 0.5 },
+            Complex64 { re: 0.9, im: 0.1 },
+        ];
+
+        let edge_field = covariant_d0_triangle(links, field);
+        let covariant_d_squared = covariant_d1_triangle(links, edge_field);
+        let curvature = triangle_holonomy(links).sub(Complex64::one());
+        let expected = curvature.mul(field[0]);
+        assert!(covariant_d_squared.approx_eq(expected, 1.0e-12));
+
+        let flat_links = [
+            links[0],
+            links[1],
+            links[0].mul(links[1]).conj(),
+        ];
+        assert!(triangle_holonomy(flat_links)
+            .approx_eq(Complex64::one(), 1.0e-12));
+        let flat_edge_field = covariant_d0_triangle(flat_links, field);
+        let flat_d_squared = covariant_d1_triangle(flat_links, flat_edge_field);
+        assert!(flat_d_squared.approx_eq(
+            Complex64 { re: 0.0, im: 0.0 },
+            1.0e-12
+        ));
+    }
 
     #[test]
     fn periodic_torus_has_exact_chain_complex_and_expected_betti_numbers() {
