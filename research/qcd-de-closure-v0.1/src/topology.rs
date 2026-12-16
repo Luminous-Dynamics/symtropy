@@ -422,6 +422,21 @@ impl HeatKernelU1SectorModel {
         }
     }
 
+    /// Normalized theta=0 probability of one integer topological sector.
+    pub fn sector_probability(&self, charge: i64) -> Result<f64, TopologyError> {
+        if charge.unsigned_abs() > u64::from(self.max_abs_sector) {
+            return Err(TopologyError::SectorOutOfRange);
+        }
+        let weight = (-self.sector_action(charge)).exp();
+        let partition = self.partition_theta(0.0)?;
+        let probability = weight / partition;
+        if probability.is_finite() && probability >= 0.0 {
+            Ok(probability)
+        } else {
+            Err(TopologyError::InvalidHeatKernelParameters)
+        }
+    }
+
     pub fn topological_susceptibility(&self) -> Result<f64, TopologyError> {
         let mut partition = 0.0_f64;
         let mut second_moment = 0.0_f64;
@@ -527,6 +542,52 @@ mod tests {
         assert_eq!(field.topological_charge().unwrap(), 0);
     }
 
+
+
+    #[test]
+    fn heat_kernel_sector_probabilities_normalize_and_respect_cp() {
+        let model = HeatKernelU1SectorModel::new(32, 1.5, 15).unwrap();
+        let probabilities: Vec<f64> = (-15_i64..=15)
+            .map(|charge| model.sector_probability(charge).unwrap())
+            .collect();
+        assert!((probabilities.iter().sum::<f64>() - 1.0).abs() < 1.0e-14);
+        for charge in 0_i64..=15 {
+            assert!(
+                (model.sector_probability(charge).unwrap()
+                    - model.sector_probability(-charge).unwrap())
+                .abs()
+                    < 1.0e-15
+            );
+        }
+        assert_eq!(
+            model.sector_probability(16).unwrap_err(),
+            TopologyError::SectorOutOfRange
+        );
+    }
+
+    #[test]
+    fn finite_volume_susceptibility_approaches_heat_kernel_limit() {
+        let beta = 1.5_f64;
+        let infinite_volume_limit = 1.0 / (4.0 * PI.powi(2) * beta);
+        let mut errors = Vec::new();
+
+        for side in [4_usize, 6, 8] {
+            let face_count = 2 * side * side;
+            let model = HeatKernelU1SectorModel::new(
+                face_count,
+                beta,
+                (side * side - 1) as u32,
+            )
+            .unwrap();
+            let measured = model.topological_susceptibility().unwrap();
+            errors.push((measured - infinite_volume_limit).abs());
+        }
+
+        assert!(errors[1] < errors[0], "finite-volume errors: {errors:?}");
+        assert!(errors[2] < errors[1], "finite-volume errors: {errors:?}");
+        assert!(errors[1] < 1.0e-10, "finite-volume errors: {errors:?}");
+        assert!(errors[2] < 1.0e-13, "finite-volume errors: {errors:?}");
+    }
 
     #[test]
     fn heat_kernel_partition_is_even_in_theta() {
