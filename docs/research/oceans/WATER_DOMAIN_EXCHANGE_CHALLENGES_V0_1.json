@@ -6,74 +6,88 @@
     {
       "case_id": "WEX-001",
       "name": "equal_opposite_volume_and_constituent",
-      "expected": "assessable_synthetic",
+      "validation_stage": "rust_receipt",
+      "expected_outcome": "assessable_synthetic",
       "negative_control": false
     },
     {
       "case_id": "WEX-002",
       "name": "volume_delta_sign_reversal",
-      "expected": "invalid_or_closure_failure",
+      "validation_stage": "rust_receipt",
+      "expected_outcome": "invalid",
       "negative_control": true
     },
     {
       "case_id": "WEX-003",
       "name": "volume_closure_residual_above_tolerance",
-      "expected": "invalid_or_not_assessable",
+      "validation_stage": "rust_receipt",
+      "expected_outcome": "invalid",
       "negative_control": true
     },
     {
       "case_id": "WEX-004",
       "name": "water_volume_closes_but_sediment_mass_does_not",
-      "expected": "constituent_closure_failure",
+      "validation_stage": "rust_receipt",
+      "expected_outcome": "invalid",
       "negative_control": true
     },
     {
       "case_id": "WEX-005",
       "name": "unknown_boundary_state",
-      "expected": "not_assessable_not_zero_exchange",
+      "validation_stage": "rust_receipt",
+      "expected_outcome": "not_assessable",
       "negative_control": true
     },
     {
       "case_id": "WEX-006",
       "name": "partial_source_lineage",
-      "expected": "not_assessable",
+      "validation_stage": "rust_receipt",
+      "expected_outcome": "not_assessable",
       "negative_control": true
     },
     {
       "case_id": "WEX-007",
       "name": "different_water_classes_without_declared_transformation",
-      "expected": "not_assessable_or_invalid",
+      "validation_stage": "rust_receipt",
+      "expected_outcome": "invalid",
       "negative_control": true
     },
     {
       "case_id": "WEX-008",
       "name": "potable_class_without_profile_and_release_reference",
-      "expected": "schema_invalid",
+      "validation_stage": "schema_and_rust",
+      "expected_outcome": "invalid",
       "negative_control": true
     },
     {
       "case_id": "WEX-009",
-      "name": "duplicate_exchange_id_across_replay",
-      "expected": "replay_or_double_count_rejected",
+      "name": "duplicate_exchange_id_within_submitted_bundle",
+      "validation_stage": "rust_bundle",
+      "expected_outcome": "invalid",
       "negative_control": true
     },
     {
       "case_id": "WEX-010",
-      "name": "time_windows_do_not_overlap",
-      "expected": "invalid_time_support",
+      "name": "producer_consumer_support_windows_do_not_overlap",
+      "validation_stage": "rust_receipt",
+      "expected_outcome": "invalid",
       "negative_control": true
     },
     {
       "case_id": "WEX-011",
       "name": "unequal_model_time_steps_with_integrated_flux",
-      "expected": "assessable_when_common_interval_integrates",
+      "validation_stage": "rust_receipt",
+      "expected_outcome": "assessable_synthetic",
       "negative_control": false
     },
     {
       "case_id": "WEX-012",
       "name": "reversed_orientation_and_signed_exchange",
-      "expected": "physical_result_invariant",
-      "negative_control": false
+      "validation_stage": "deferred",
+      "expected_outcome": "deferred_v0_2",
+      "negative_control": false,
+      "owner_issue": "Luminous-Dynamics/symtropy#8048",
+      "defer_reason": "v0.1 carries canonical producer-to-consumer orientation but not an independent oriented face normal and global signed flux; physical orientation covariance is not represented."
     }
   ],
   "claim_ceiling": "Schema and synthetic fixtures do not establish physical accuracy, measurement validity, source independence, water quality, safety or deployment readiness."

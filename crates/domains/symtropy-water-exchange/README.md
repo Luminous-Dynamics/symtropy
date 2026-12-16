@@ -2,7 +2,7 @@
 
 This crate provides deterministic semantic checks for paired water-domain exchange receipts described by the v0.1 JSON Schema.
 
-Run the Draft 2020-12 structural validator first with `python3 tools/validate_water_domain_exchange_schema.py` (it uses `jsonschema[format]==4.26.0` and validates the checked-in template plus frozen negative structural controls). CI runs this on Linux. Then run the Rust semantic oracle. The Rust oracle checks cross-field semantics: producer/consumer signs and closure, constituent closure and quantity-kind unit families, integrated volume versus mean flux and interval, producer/consumer temporal-support overlap, mass-density-volume consistency with tolerance propagation, boundary state, medium transitions, potable release references, evidence lineage, uncertainty availability, and duplicate exchange IDs within a submitted bundle.
+Run the Draft 2020-12 structural validator first with `python3 tools/validate_water_domain_exchange_schema.py` (it uses `jsonschema[format]==4.26.0` and validates the checked-in template plus frozen negative structural controls). The Rust tests execute each v0.1 semantic/bundle challenge by ID; the geometry-orientation case is marked deferred to #8048. CI runs structural validation on Linux. Then run the Rust semantic oracle. The Rust oracle checks cross-field semantics: producer/consumer signs and closure, constituent closure and quantity-kind unit families, integrated volume versus mean flux and interval, producer/consumer temporal-support overlap, mass-density-volume consistency with tolerance propagation, boundary state, medium transitions, potable release references, evidence lineage, uncertainty availability, and duplicate exchange IDs within a submitted bundle.
 
 ## Run
 

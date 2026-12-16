@@ -136,7 +136,26 @@ def main() -> int:
     ids = [case.get("case_id") for case in cases if isinstance(case, dict)]
     if len(ids) != 12 or len(set(ids)) != 12 or any(not isinstance(value, str) for value in ids):
         raise AssertionError("frozen challenge case IDs must be 12 unique strings")
-    print("PASS frozen challenge catalogue contains 12 unique cases")
+    allowed_stages = {"rust_receipt", "rust_bundle", "schema_and_rust", "deferred"}
+    allowed_outcomes = {
+        "assessable_synthetic",
+        "invalid",
+        "not_assessable",
+        "deferred_v0_2",
+    }
+    for case in cases:
+        if not isinstance(case, dict):
+            raise AssertionError("every challenge entry must be an object")
+        if case.get("validation_stage") not in allowed_stages:
+            raise AssertionError(f"{case.get('case_id')}: unknown validation_stage")
+        if case.get("expected_outcome") not in allowed_outcomes:
+            raise AssertionError(f"{case.get('case_id')}: unknown expected_outcome")
+        if not isinstance(case.get("negative_control"), bool):
+            raise AssertionError(f"{case.get('case_id')}: negative_control must be boolean")
+        if case["validation_stage"] == "deferred":
+            if case.get("expected_outcome") != "deferred_v0_2" or not case.get("owner_issue") or not case.get("defer_reason"):
+                raise AssertionError(f"{case.get('case_id')}: deferred challenge must name an owner and reason")
+    print("PASS frozen challenge catalogue contains 12 unique, typed cases")
 
     print("PASS Water Domain Exchange Draft 2020-12 structural checks")
     return 0

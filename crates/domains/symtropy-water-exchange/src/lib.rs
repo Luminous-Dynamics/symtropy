@@ -1550,6 +1550,158 @@ mod tests {
         assert_eq!(outcome(&v), Outcome::Invalid);
     }
     #[test]
+    fn frozen_challenge_catalog_executes_all_v01_cases_or_marks_them_deferred() {
+        let catalog: Value = serde_json::from_str(include_str!(
+            "../../../../docs/research/oceans/WATER_DOMAIN_EXCHANGE_CHALLENGES_V0_1.json"
+        ))
+        .expect("challenge catalog is valid JSON");
+        let cases = catalog["cases"].as_array().expect("cases is an array");
+
+        for case in cases {
+            let case_id = case["case_id"].as_str().expect("case ID is a string");
+            let stage = case["validation_stage"]
+                .as_str()
+                .expect("validation stage is declared");
+            let expected = case["expected_outcome"]
+                .as_str()
+                .expect("expected outcome is declared");
+
+            if stage == "deferred" {
+                assert_eq!(case_id, "WEX-012");
+                assert_eq!(expected, "deferred_v0_2");
+                assert_eq!(
+                    case["owner_issue"].as_str(),
+                    Some("Luminous-Dynamics/symtropy#8048")
+                );
+                assert!(
+                    case["defer_reason"]
+                        .as_str()
+                        .is_some_and(|reason| !reason.trim().is_empty())
+                );
+                continue;
+            }
+
+            let mut receipt = fixture();
+            let actual = match case_id {
+                "WEX-001" | "WEX-011" => {
+                    if case_id == "WEX-011" {
+                        receipt["time_window"]["producer_step_seconds"] = json!(300);
+                        receipt["time_window"]["consumer_step_seconds"] = json!(600);
+                    }
+                    match evaluate_receipt(&receipt).outcome {
+                        Outcome::AssessableSynthetic => "assessable_synthetic",
+                        Outcome::AssessableObserved => "assessable_observed",
+                        Outcome::AssessableModelled => "assessable_modelled",
+                        Outcome::NotAssessable => "not_assessable",
+                        Outcome::Invalid => "invalid",
+                    }
+                }
+                "WEX-002" => {
+                    receipt["water_transfer"]["producer_inventory_delta_m3"] = json!(100.0);
+                    match evaluate_receipt(&receipt).outcome {
+                        Outcome::AssessableSynthetic => "assessable_synthetic",
+                        Outcome::AssessableObserved => "assessable_observed",
+                        Outcome::AssessableModelled => "assessable_modelled",
+                        Outcome::NotAssessable => "not_assessable",
+                        Outcome::Invalid => "invalid",
+                    }
+                }
+                "WEX-003" => {
+                    receipt["water_transfer"]["producer_inventory_delta_m3"] = json!(-99.0);
+                    match evaluate_receipt(&receipt).outcome {
+                        Outcome::AssessableSynthetic => "assessable_synthetic",
+                        Outcome::AssessableObserved => "assessable_observed",
+                        Outcome::AssessableModelled => "assessable_modelled",
+                        Outcome::NotAssessable => "not_assessable",
+                        Outcome::Invalid => "invalid",
+                    }
+                }
+                "WEX-004" => {
+                    receipt["constituent_transfers"][0]["consumer_inventory_delta"] = json!(2.0);
+                    match evaluate_receipt(&receipt).outcome {
+                        Outcome::AssessableSynthetic => "assessable_synthetic",
+                        Outcome::AssessableObserved => "assessable_observed",
+                        Outcome::AssessableModelled => "assessable_modelled",
+                        Outcome::NotAssessable => "not_assessable",
+                        Outcome::Invalid => "invalid",
+                    }
+                }
+                "WEX-005" => {
+                    receipt["interface"]["wet_dry_state"] = json!("unknown");
+                    match evaluate_receipt(&receipt).outcome {
+                        Outcome::AssessableSynthetic => "assessable_synthetic",
+                        Outcome::AssessableObserved => "assessable_observed",
+                        Outcome::AssessableModelled => "assessable_modelled",
+                        Outcome::NotAssessable => "not_assessable",
+                        Outcome::Invalid => "invalid",
+                    }
+                }
+                "WEX-006" => {
+                    receipt["evidence"]["lineage_state"] = json!("partial");
+                    receipt["disposition"] = json!("not_assessable");
+                    match evaluate_receipt(&receipt).outcome {
+                        Outcome::AssessableSynthetic => "assessable_synthetic",
+                        Outcome::AssessableObserved => "assessable_observed",
+                        Outcome::AssessableModelled => "assessable_modelled",
+                        Outcome::NotAssessable => "not_assessable",
+                        Outcome::Invalid => "invalid",
+                    }
+                }
+                "WEX-007" => {
+                    receipt["medium"]["transformation"] = json!("none");
+                    match evaluate_receipt(&receipt).outcome {
+                        Outcome::AssessableSynthetic => "assessable_synthetic",
+                        Outcome::AssessableObserved => "assessable_observed",
+                        Outcome::AssessableModelled => "assessable_modelled",
+                        Outcome::NotAssessable => "not_assessable",
+                        Outcome::Invalid => "invalid",
+                    }
+                }
+                "WEX-008" => {
+                    receipt["medium"]["consumer_class"] = json!("potable_water");
+                    receipt["medium"]["quality_profile_id"] = Value::Null;
+                    receipt["medium"]["quality_release_ref"] = Value::Null;
+                    match evaluate_receipt(&receipt).outcome {
+                        Outcome::AssessableSynthetic => "assessable_synthetic",
+                        Outcome::AssessableObserved => "assessable_observed",
+                        Outcome::AssessableModelled => "assessable_modelled",
+                        Outcome::NotAssessable => "not_assessable",
+                        Outcome::Invalid => "invalid",
+                    }
+                }
+                "WEX-009" => {
+                    let bundle = evaluate_bundle(&[receipt.clone(), receipt]);
+                    match bundle.disposition {
+                        BundleDisposition::Assessable => "assessable",
+                        BundleDisposition::NotAssessable => "not_assessable",
+                        BundleDisposition::Invalid => "invalid",
+                    }
+                }
+                "WEX-010" => {
+                    receipt["time_window"]["consumer_support"]["start"] =
+                        json!("2026-01-01T02:00:00Z");
+                    receipt["time_window"]["consumer_support"]["end"] =
+                        json!("2026-01-01T03:00:00Z");
+                    match evaluate_receipt(&receipt).outcome {
+                        Outcome::AssessableSynthetic => "assessable_synthetic",
+                        Outcome::AssessableObserved => "assessable_observed",
+                        Outcome::AssessableModelled => "assessable_modelled",
+                        Outcome::NotAssessable => "not_assessable",
+                        Outcome::Invalid => "invalid",
+                    }
+                }
+                _ => panic!("unmapped challenge case {case_id}"),
+            };
+
+            assert_eq!(
+                actual, expected,
+                "{case_id} ({}) produced unexpected oracle disposition",
+                case["name"].as_str().unwrap_or("unnamed case")
+            );
+        }
+    }
+
+    #[test]
     fn frozen_challenge_catalog_has_twelve_unique_cases() {
         let catalog: Value = serde_json::from_str(include_str!(
             "../../../../docs/research/oceans/WATER_DOMAIN_EXCHANGE_CHALLENGES_V0_1.json"
