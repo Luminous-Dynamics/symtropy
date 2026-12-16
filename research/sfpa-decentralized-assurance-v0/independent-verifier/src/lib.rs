@@ -720,6 +720,52 @@ mod tests {
         );
     }
 
+    fn shared_vector(name: &str) -> &'static str {
+        let prefix = format!("{name}=");
+        include_str!("../../fixtures/fas-v1-cross-implementation-vectors.txt")
+            .lines()
+            .find_map(|line| line.strip_prefix(&prefix))
+            .expect("shared cross-implementation vector exists")
+    }
+
+    #[test]
+    fn shared_cross_implementation_fixture_matches_independent_bytes() {
+        let (manifest, envelope, votes) = fixture();
+        assert_eq!(
+            hex(&envelope.encode_canonical().expect("canonical envelope")),
+            shared_vector("envelope_bytes")
+        );
+        assert_eq!(hex(&manifest.encode_canonical()), shared_vector("manifest_bytes"));
+        assert_eq!(hex(&manifest.digest()), shared_vector("manifest_digest"));
+        assert_eq!(
+            hex(&transition_digest(&envelope).expect("transition digest")),
+            shared_vector("transition_digest")
+        );
+        assert_eq!(hex(&body_protected_headers()), shared_vector("body_protected"));
+        assert_eq!(
+            hex(&signer_protected_headers(ValidatorId(1), KeyVersion(1))),
+            shared_vector("signer_1_key_version_1_protected")
+        );
+        assert_eq!(
+            hex(&signature_structure(
+                transition_digest(&envelope).expect("transition digest"),
+                ValidatorId(1),
+                KeyVersion(1)
+            )),
+            shared_vector("signature_structure_1_key_version_1")
+        );
+        assert_eq!(
+            hex(&votes[0].signature),
+            shared_vector("validator_1_signature")
+        );
+        for (index, vote) in votes.iter().enumerate() {
+            assert_eq!(
+                hex(&vote.signature),
+                shared_vector(&format!("validator_{}_signature", index + 1))
+            );
+        }
+    }
+
     #[test]
     fn ring_verifies_the_rfc8032_first_known_answer_vector() {
         let public_key = [
