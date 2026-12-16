@@ -63,12 +63,12 @@ fn dev_console_panels(
         return;
     };
 
-    // Bevy gives this system the root egui Context. Create its root Ui once,
-    // then place the side panels inside that Ui using egui's current API.
-    egui::CentralPanel::default().show(ctx, |ui| {
+    // Bevy gives this system the root egui Context. Access its root Ui so the
+    // side panels share the same layout pass and can stack correctly.
+    ctx.root_ui(|ui| {
         egui::Panel::left("dev_console_scene_controls")
             .default_size(220.0)
-            .show_inside(ui, |ui| {
+            .show(ui, |ui| {
                 ui.heading("Scene");
                 ui.separator();
                 let label = if paused.0 { "▶ Resume" } else { "⏸ Pause" };
@@ -87,7 +87,7 @@ fn dev_console_panels(
         #[cfg(feature = "phi-panel")]
         egui::Panel::right("dev_console_phi")
             .default_size(220.0)
-            .show_inside(ui, |ui| {
+            .show(ui, |ui| {
                 ui.heading("Φ Inspector");
                 ui.label(format!("{} body(ies)", query.iter().count()));
                 ui.separator();
