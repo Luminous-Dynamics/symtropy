@@ -86,8 +86,7 @@ impl RationalTickRate {
         self.validate()?;
         let period = NANOS_PER_SECOND * u128::from(self.denominator);
         let scaled = u128::from(elapsed_ns) * u128::from(self.numerator_hz);
-        let tick = u64::try_from(scaled / period)
-            .map_err(|_| InputTimelineError::TickOverflow)?;
+        let tick = u64::try_from(scaled / period).map_err(|_| InputTimelineError::TickOverflow)?;
         let phase_numerator = (scaled % period) as u64;
 
         Ok(TickPhase {
@@ -220,10 +219,11 @@ impl InputTimeline {
     /// Canonicalizes event and initial-state ordering, then validates the tape.
     pub fn canonicalize(&mut self) -> Result<(), InputTimelineError> {
         self.initial_state.buttons_down.sort_unstable();
-        self.initial_state.axes.sort_unstable_by_key(|axis| axis.code);
-        self.events.sort_unstable_by_key(|event| {
-            (event.tick, event.phase_numerator, event.sequence)
-        });
+        self.initial_state
+            .axes
+            .sort_unstable_by_key(|axis| axis.code);
+        self.events
+            .sort_unstable_by_key(|event| (event.tick, event.phase_numerator, event.sequence));
         self.verify()
     }
 
@@ -315,15 +315,9 @@ impl InputTimeline {
 #[derive(Debug)]
 pub enum InputTimelineError {
     /// A zero or otherwise invalid rational tick rate was supplied.
-    InvalidTickRate {
-        numerator_hz: u32,
-        denominator: u32,
-    },
+    InvalidTickRate { numerator_hz: u32, denominator: u32 },
     /// The requested tick rate exceeds nanosecond capture resolution.
-    TickRateExceedsTimestampResolution {
-        numerator_hz: u32,
-        denominator: u32,
-    },
+    TickRateExceedsTimestampResolution { numerator_hz: u32, denominator: u32 },
     /// A deserialized tick rate was not reduced to canonical form.
     NonCanonicalTickRate,
     /// A timestamp maps beyond the supported u64 tick index.
@@ -358,10 +352,7 @@ impl fmt::Display for InputTimelineError {
             Self::InvalidTickRate {
                 numerator_hz,
                 denominator,
-            } => write!(
-                formatter,
-                "invalid tick rate {numerator_hz}/{denominator}"
-            ),
+            } => write!(formatter, "invalid tick rate {numerator_hz}/{denominator}"),
             Self::TickRateExceedsTimestampResolution {
                 numerator_hz,
                 denominator,
@@ -397,7 +388,10 @@ impl fmt::Display for InputTimelineError {
                 write!(formatter, "duplicate input capture sequence {sequence}")
             }
             Self::DuplicateButtonPress { tick, code } => {
-                write!(formatter, "button {code} pressed twice without release at tick {tick}")
+                write!(
+                    formatter,
+                    "button {code} pressed twice without release at tick {tick}"
+                )
             }
             Self::ReleaseWithoutPress { tick, code } => {
                 write!(formatter, "button {code} released while up at tick {tick}")
@@ -546,7 +540,10 @@ mod tests {
             .expect("later sample");
         second.canonicalize().expect("canonicalize second");
 
-        assert_eq!(first.digest().expect("first digest"), second.digest().expect("second digest"));
+        assert_eq!(
+            first.digest().expect("first digest"),
+            second.digest().expect("second digest")
+        );
     }
 
     #[test]
@@ -583,7 +580,8 @@ mod tests {
             .expect("first");
         tape.record_elapsed_ns(2_000, 5, InputChange::Axis { code: 0, value: 2 })
             .expect("second");
-        tape.canonicalize().expect_err("duplicate sequence must fail");
+        tape.canonicalize()
+            .expect_err("duplicate sequence must fail");
     }
 
     #[test]
@@ -688,19 +686,39 @@ mod tests {
     #[test]
     fn axis_full_range_is_preserved() {
         let mut tape = timeline();
-        tape.record_elapsed_ns(1_000, 1, InputChange::Axis { code: 2, value: i16::MIN })
-            .expect("minimum sample");
-        tape.record_elapsed_ns(2_000, 2, InputChange::Axis { code: 2, value: i16::MAX })
-            .expect("maximum sample");
+        tape.record_elapsed_ns(
+            1_000,
+            1,
+            InputChange::Axis {
+                code: 2,
+                value: i16::MIN,
+            },
+        )
+        .expect("minimum sample");
+        tape.record_elapsed_ns(
+            2_000,
+            2,
+            InputChange::Axis {
+                code: 2,
+                value: i16::MAX,
+            },
+        )
+        .expect("maximum sample");
         tape.canonicalize().expect("valid axis samples");
 
         assert!(matches!(
             tape.events[0].change,
-            InputChange::Axis { value: i16::MIN, .. }
+            InputChange::Axis {
+                value: i16::MIN,
+                ..
+            }
         ));
         assert!(matches!(
             tape.events[1].change,
-            InputChange::Axis { value: i16::MAX, .. }
+            InputChange::Axis {
+                value: i16::MAX,
+                ..
+            }
         ));
     }
 
@@ -758,6 +776,9 @@ mod tests {
             .expect("sample");
         second.canonicalize().expect("canonicalize");
 
-        assert_ne!(first.digest().expect("first"), second.digest().expect("second"));
+        assert_ne!(
+            first.digest().expect("first"),
+            second.digest().expect("second")
+        );
     }
 }
