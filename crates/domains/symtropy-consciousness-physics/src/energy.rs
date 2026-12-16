@@ -365,7 +365,7 @@ mod tests {
         );
         assert_eq!(
             budget.try_consume(f64::NAN).unwrap_err(),
-            EnergyBudgetError::InvalidState
+            EnergyBudgetError::InvalidAmount
         );
         assert_eq!(budget.consume(-1.0), 0.0);
         assert_eq!(budget.available, 100.0);
@@ -431,7 +431,7 @@ mod tests {
         );
         assert_eq!(
             budget.try_regenerate(f64::INFINITY).unwrap_err(),
-            EnergyBudgetError::InvalidState
+            EnergyBudgetError::InvalidAmount
         );
         assert_eq!(budget.available, 100.0);
         assert_eq!(budget.regenerated_this_tick, 0.0);
