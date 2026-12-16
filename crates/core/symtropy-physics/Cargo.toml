@@ -14,9 +14,10 @@ all-features = true
 rustdoc-args = ["--cfg", "docsrs"]
 
 [features]
-## Snap all body forces and velocities to Q16.16 fixed-point before and after
-## each integration step, ensuring bit-identical simulation across machines for
-## peer-to-peer multiplayer and deterministic replay files.
+## Quantize selected force accumulators and linear position/velocity values to
+## Q16.16 around integration. This is a repeatability aid, not a full fixed-point
+## solver or a guarantee of cross-platform bitwise determinism. Angular state,
+## CCD, contact solving, and constraint solving still use floating-point paths.
 deterministic-net = []
 
 [dependencies]
