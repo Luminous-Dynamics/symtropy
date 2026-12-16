@@ -298,7 +298,7 @@ under the profile's stated zero-knowledge assumption), and a TEE profile (the
 enclave remains the plaintext trust boundary). The player retains their own
 plaintext in the MPC fixture.
 
-**18 tests are authored but have not been compiled or executed** in the current
+**19 tests are authored but have not been compiled or executed** in the current
 environment; see the crate README. These results are architecture-model outputs,
 not cryptographic security results. The model does not verify that an MPC
 protocol is actively secure, a ZK proof is sound/zero-knowledge, a commitment is
