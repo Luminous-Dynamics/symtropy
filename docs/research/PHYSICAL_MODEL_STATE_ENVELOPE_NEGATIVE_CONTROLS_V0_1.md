@@ -5,8 +5,11 @@
 | PMSE-001 | record_type=documentation_profile | Reject | Profile is not executed run output |
 | PMSE-002 | evidence_class=paper_reported | Reject | Literature value is not a local execution receipt |
 | PMSE-003 | execution.status=queued | Reject | Queued is not completed |
-| PMSE-004 | Remove source_commit | Reject | Exact source lineage missing |
+| PMSE-004 | Remove source_provenance | Reject | Exact source identity missing |
 | PMSE-005 | Malformed SHA-256 input digest | Reject | Input bytes not identity-bound |
+| PMSE-017 | Remove artifact_digest | Reject | Exact executable bytes not identity-bound |
+| PMSE-018 | Vendor-release provenance lacks publisher or release identifier | Reject | Closed-source release identity is incomplete |
+| PMSE-019 | Unsupported source_provenance.kind | Reject | Source identity type must be explicit |
 | PMSE-006 | Missing reference frame or time scale | Reject | Physical state cannot be interpreted unambiguously |
 | PMSE-007 | Missing object-size coverage | Reject | Applicability domain unknown |
 | PMSE-008 | Empty excluded-population declaration while population closure is unknown | Accept only if explicitly unknown; not a complete-population claim | Unknown must remain visible |
