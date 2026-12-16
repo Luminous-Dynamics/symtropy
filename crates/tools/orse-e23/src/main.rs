@@ -1162,10 +1162,11 @@ mod tests {
                 .iter()
                 .all(|cell| cell.evidence_ids.is_empty())
         );
-        assert_eq!(
-            compiled.cells.map(|cell| cell.value),
-            stripped.cells.map(|cell| cell.value)
-        );
+        let compiled_values: [Option<bool>; 5] =
+            std::array::from_fn(|index| compiled.cells[index].value);
+        let stripped_values: [Option<bool>; 5] =
+            std::array::from_fn(|index| stripped.cells[index].value);
+        assert_eq!(compiled_values, stripped_values);
         assert!(stripped.encode_without_evidence().len() < compiled.encode().len());
         let evidence_free = Model::EvidenceFree(stripped);
         assert_eq!(evidence_free.encoded_bytes(), evidence_free.encode().len());
