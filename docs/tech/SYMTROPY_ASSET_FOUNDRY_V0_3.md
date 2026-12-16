@@ -220,8 +220,11 @@ Build nodes are pure functions of:
 - toolchain identities and executable digests;
 - normalized parameters;
 - target profile;
+- explicit target/platform/render environment (including target triple and renderer where relevant);
 - deterministic random seed;
 - schema and transform versions.
+
+The planner requires an explicit `target` environment value and fingerprints every declared environment entry. An adapter must run with a sanitized environment and declare every additional variable or host property that can affect its output. Until that isolation contract is implemented, a plan is not proof of runtime hermeticity.
 
 A node is cacheable only when every dependency is known. A missing dependency, mutable URL, floating tool version, or unknown environment variable makes the node non-cacheable or blocks release.
 
@@ -462,7 +465,7 @@ The first public implementation slice in the v0.3 engineering branch covers only
 
 **Implemented in source:**
 - `symtropy-assetc` typed manifest parsing, strict unknown-field rejection, fail-closed rights/AI-provenance states, CC0 identifier consistency, standard BLAKE3 source digests, canonical manifest fingerprints, recipe fingerprints, and declared review-state checks.
-- `symtropy-assetc` deterministic build-DAG planning: validates dependencies/cycles, topologically orders nodes, creates transitive fingerprints and marks nondeterministic descendants non-cacheable. The graph contract is published as `docs/schemas/asset-build-graph-v1.schema.json`.
+- `symtropy-assetc` deterministic build-DAG planning: validates dependencies/cycles, topologically orders nodes, fingerprints source digests, tools, parameters and declared execution environment, creates transitive fingerprints and marks nondeterministic descendants non-cacheable. The graph contract is published as `docs/schemas/asset-build-graph-v1.schema.json`.
 - `symtropy-assetc validate` and `symtropy-assetc plan` CLI commands. Both explicitly report transformation execution and release qualification as `NOT_RUN`.
 - `symtropy-mesh` checked 32-bit indices, finite attribute and triangle validation, single preview-cluster bounds, and whole-shell uniform-density tetrahedral integration for volume, center of mass, and the full central inertia tensor.
 - Scale-relative positive-semidefinite checks for the resulting inertia tensor.
