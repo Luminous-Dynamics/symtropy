@@ -124,7 +124,7 @@ Do not put every movement input on a global ledger. Do not allow control-plane g
 
 ## Executable research artifacts
 
-Six standalone, dependency-free Rust research crates are now present:
+Seven standalone, dependency-free Rust research crates are now present:
 
 - [FAS-003 committee model](committee-model/) — 4 validators, 1 modeled Byzantine fault, 3-vote quorum, admitted-intent binding, honest vote locking, Byzantine equivocation, replay/stale-epoch checks and bounded quorum-intersection fixtures (**13 tests**).
 - [FAS-005 visibility model](visibility-model/) — public/team/recipient/conditional/secret field rules, default-deny projection, deterministic ordering and independent projection verification (**9 tests**).
@@ -132,8 +132,9 @@ Six standalone, dependency-free Rust research crates are now present:
 - [FAS-CONF-01 confidentiality exposure model](confidentiality-model/) — declared plaintext/share/proof/commitment/TEE knowledge boundaries, validator and control-domain compromise sets, 2-of-4 reconstruction and common operator/build cuts (**21 unique tests**).
 - [FAS-002 certificate-envelope model](certificate-envelope-model/) — strict restricted-deterministic-CBOR 17-field transition-envelope encoder/decoder, frozen synthetic vector and malformed-input/canonicality controls (**11 tests**).
 - [FAS-CONF-01 common transition oracle](transition-model/) — integer-only hidden-state scan/reveal relation, prior-state and typed hiding-intent-commitment placeholder, authority/budget-epoch/sequence checks, one query per visibility-budget epoch persisted across authority handovers, distinct scanner/owner/spectator projections, and domain-separated canonical encodings (**29 tests**).
+- [FAS-CONF-02 cumulative query-leakage model](query-leakage-model/) — finite-grid posterior filtering, exact triangulation known-answer trace (81 candidates to 3), information-gain metrics, and policy-scoped budgets that survive authority handover (**10 tests**).
 
-**Verification status:** CI run [#49755508522](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49755508522) passed rustfmt, strict Clippy and offline unit tests for the first five crates: **69/69 passed**. The transition oracle now contains 28 authored tests and remains separately gated. Total authored suite: **98 tests**; the first 69 were verified in run #49755508522, while 29 await exact-head CI. All six crates are independent Cargo workspaces outside the production workspace, have no third-party dependencies and use `#![forbid(unsafe_code)]`.
+**Verification status:** CI run [#49755508522](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49755508522) passed rustfmt, strict Clippy and offline unit tests for the first five crates: **69/69 passed**. The transition oracle now contains 28 authored tests and remains separately gated. Total authored suite: **108 tests**; the first 69 were verified in run #49755508522. The 29-test transition oracle and 10-test cumulative-leakage model await exact-head CI. All seven crates are independent Cargo workspaces outside the production workspace, have no third-party dependencies and use `#![forbid(unsafe_code)]`.
 
 These are bounded research models, not production BFT or anti-cheat implementations. They do not claim cryptographic signatures, real player authentication, cryptographic MPC/ZK/TEE security, verified real-world operator independence, liveness, committee reconfiguration, cross-shard atomicity or live transport. The certificate model implements canonical bytes only, not SHA-256 or Ed25519. The transition oracle equality-checks an opaque prior root and carries a typed but unverified IntentCommitment; its domain/version-separated canonical bytes are not cryptographic commitments or signatures. Production intent commitments must hide low-entropy scan fields, and the visibility-budget epoch persists across authority handovers. See each crate README for its boundaries.
 
