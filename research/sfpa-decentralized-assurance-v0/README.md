@@ -121,17 +121,18 @@ Do not put every movement input on a global ledger. Do not allow control-plane g
 
 ## Executable research artifacts
 
-Five standalone, dependency-free Rust research crates are now present:
+Six standalone, dependency-free Rust research crates are now present:
 
-- [FAS-003 committee model](committee-model/) — 4 validators, 1 modeled Byzantine fault, 3-vote quorum, admitted-intent binding, honest vote locking, Byzantine equivocation, transition re-execution, replay/stale-epoch checks and bounded quorum-intersection fixtures (**13 tests authored**).
-- [FAS-005 visibility model](visibility-model/) — field-level public/team/recipient/conditional/secret rules, default-deny projection, deterministic field ordering and independent projection verification (**9 tests authored**).
-- [FAS-DEC-01 control-domain model](control-domain-model/) — declared operator/key-custody/build dependencies, common cloud/provider outage, relay/membership/evidence services, unknown shared-dependency grouping and minimal cut-set enumeration (**15 tests authored**).
-- [FAS-CONF-01 confidentiality exposure model](confidentiality-model/) — declared plaintext/share/proof/commitment/TEE knowledge boundaries, validator and control-domain compromise sets, 2-of-4 share reconstruction, and common operator/build cuts (**21 unique tests authored**).
-- [FAS-002 certificate-envelope model](certificate-envelope-model/) — restricted deterministic-CBOR 17-field encoder/decoder, canonicality rejection, frozen byte vector, malformed-input and tick-range controls (**11 tests authored**).
+- [FAS-003 committee model](committee-model/) — 4 validators, 1 modeled Byzantine fault, 3-vote quorum, admitted-intent binding, honest vote locking, Byzantine equivocation, replay/stale-epoch checks and bounded quorum-intersection fixtures (**13 tests**).
+- [FAS-005 visibility model](visibility-model/) — public/team/recipient/conditional/secret field rules, default-deny projection, deterministic ordering and independent projection verification (**9 tests**).
+- [FAS-DEC-01 control-domain model](control-domain-model/) — operator/key-custody/build relationships, common cloud/provider outage, relay/membership/evidence services, unknown shared-dependency grouping and minimal cut-set enumeration (**15 tests**).
+- [FAS-CONF-01 confidentiality exposure model](confidentiality-model/) — declared plaintext/share/proof/commitment/TEE knowledge boundaries, validator and control-domain compromise sets, 2-of-4 reconstruction and common operator/build cuts (**21 unique tests**).
+- [FAS-002 certificate-envelope model](certificate-envelope-model/) — strict restricted-deterministic-CBOR 17-field transition-envelope encoder/decoder, frozen synthetic vector and malformed-input/canonicality controls (**11 tests**).
+- [FAS-CONF-01 common transition oracle](transition-model/) — integer-only hidden-state scan/reveal relation, exact prior-state/ruleset/epoch/sequence binding, separate scanner/owner/spectator projections and stable next-state bytes (**18 tests**).
 
-**Verification status:** dedicated GitHub Actions run [#49755508522](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49755508522) passed formatting, strict Clippy and offline unit tests for all five crates: **69/69 tests passed** (13 + 9 + 15 + 21 + 11). This qualifies these bounded research models only, not production security. All five crates are outside the production workspace, each has a standalone Cargo workspace, no third-party dependencies and `#![forbid(unsafe_code)]`.
+**Verification status:** CI run [#49755508522](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49755508522) passed rustfmt, strict Clippy and offline unit tests for the first five crates: **69/69 passed**. The new transition oracle contains 18 authored tests but was added after that run and is not yet CI-qualified. Total authored suite: **87 tests**; 69 are CI-verified, 18 await a run on the current branch head. All six crates are independent Cargo workspaces outside the production workspace, have no third-party dependencies and use `#![forbid(unsafe_code)]`.
 
-These models do not claim cryptographic signatures, real player authentication, cryptographic MPC/ZK/TEE security, verified real-world operator independence, liveness, committee reconfiguration, cross-shard atomicity, live transport or production BFT. The certificate model implements canonical bytes only, not SHA-256 or Ed25519. See each crate README for its boundaries.
+These are bounded research models, not production BFT or anti-cheat implementations. They do not claim cryptographic signatures, real player authentication, cryptographic MPC/ZK/TEE security, verified real-world operator independence, liveness, committee reconfiguration, cross-shard atomicity or live transport. The certificate model implements canonical bytes only, not SHA-256 or Ed25519. The transition oracle binds a fixture root by equality but does not compute/authenticate that root. See each crate README for its boundaries.
 
 ## Non-goals
 
