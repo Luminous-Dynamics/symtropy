@@ -79,12 +79,12 @@ Core types:
 - RenderProfile: versioned scene intent and quality budget;
 - BackendIdentity: renderer, graphics API, device and driver identity;
 - BackendCapabilities: capabilities reported by an adapter/device;
-- RenderPlan: explicit result, profile kind, both target platforms, backend identity, raw device limits, declared/supported feature sets and reasons;
+- RenderPlan: explicit result, profile kind, both target platforms, backend identity, raw device limits, declared/supported feature sets, recomputed reasons and a domain-separated content fingerprint;
 - RenderFeature: supported capability vocabulary;
 - RenderPlanStatus: Ready, Degraded, Blocked;
 - PerformanceMode: realtime or offline, with p95/p99 deadlines only for realtime profiles.
 
-The initial implementation provides profile constructors for portable, mobile, desktop-balanced, desktop-high-refresh, cinematic and scientific-inspection targets. The machine-readable contracts are published in [render-profile-v1.schema.json](../schemas/render-profile-v1.schema.json), [render-backend-capabilities-v1.schema.json](../schemas/render-backend-capabilities-v1.schema.json) and [render-plan-v1.schema.json](../schemas/render-plan-v1.schema.json).
+The initial implementation provides profile constructors for portable, mobile, desktop-balanced, desktop-high-refresh, cinematic and scientific-inspection targets. Canonical JSON fixtures for all six profiles live under [benchmarks/rendering/profiles](../../benchmarks/rendering/profiles/). The machine-readable contracts are published in [render-profile-v1.schema.json](../schemas/render-profile-v1.schema.json), [render-backend-capabilities-v1.schema.json](../schemas/render-backend-capabilities-v1.schema.json) and [render-plan-v1.schema.json](../schemas/render-plan-v1.schema.json).
 
 ## 6. Adapter boundaries
 
@@ -123,7 +123,7 @@ Implemented in the initial Rust crate:
 - texture dimension checks;
 - GPU memory reserve calculation;
 - non-compensatory ready/degraded/blocked semantics;
-- tests for minimal portability, missing mesh shaders, scientific requirements, target mismatch, resolution blocking, memory reporting, realtime/offline budget semantics, feature-decision tampering, plan-status consistency, validation and JSON round trips.
+- tests for minimal portability, canonical JSON profile fixtures, missing mesh shaders, scientific requirements, target mismatch, resolution blocking, memory reporting, realtime/offline budget semantics, profile/backend/plan fingerprinting, feature-decision tampering, fabricated reason rejection, plan-status consistency, validation and JSON round trips.
 
 Not implemented:
 - Bevy adapter and plugin;
