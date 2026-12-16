@@ -69,14 +69,14 @@ The executable emits a CSV row per policy. It uses fixed master seeds and record
 
 ## Exact-head validation (2026-12-16)
 
-The current E04 fixture source passed dedicated workflow [run 49710086520](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49710086520) at PR head `1416df690aa9e57c21e478c3ef76acd0a530c7cf`:
+The current E04 fixture and documentation passed dedicated workflow [run 49710560319](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49710560319) at PR head `c57ed7e8b36f4b4ad01d4d6aa68a5dc14268497c`:
 
 - Rust 1.96.0 formatting: passed.
 - Unit tests: **20 passed, 0 failed**.
 - Release fixture execution: passed.
 - CSV digest and reproducibility receipt upload: passed.
-- Artifact: `orse-e04-receipt-ee50a406a032df7c8f37dddaf614c91ea6be6726`, artifact SHA256 `05d218342dd789ef36a72c1648fc7baa0eafa6bd16750bd4880b0dee08138232`.
-- Results CSV SHA256: `7366d6bfbe2789b21836bc97b55700fdc848222803ae9bdcdf6b37a14e1b6650`.
+- Artifact: `orse-e04-receipt-c279a3005edc247fc85515b8b2fca94f65a49c1e`, artifact SHA256 `6aac1be786238347166946fa197d0adaf0a15a146a07f6f14900916b6c1df9a8`.
+- Results CSV SHA256: `7366d6bfbe2789b21836bc97b55700fdc848222803ae9bdcdf6b37a14e1b6650` (unchanged across the source-validation and documentation-synced runs).
 
 ### Synthetic E04 result
 
