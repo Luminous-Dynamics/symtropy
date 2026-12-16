@@ -48,10 +48,14 @@ runtime assurance/safety-control design remain necessary.
 
 ## Current source and validation status
 
-The core module currently contains 26 Rust test functions and is checked against 45 frozen negative-control scenarios. The latest completed exact-head validation attempts passed formatting, then
-stopped in strict Clippy: the first reported borrow-checker errors (E0502/E0499)
-were fixed; a later run reported a missing admission-reason variant and an
-outdated verifier fixture, both of which were fixed in subsequent commits.
-Revocation-before-install and concurrent revocation-during-install tests were
-then added. No new exact-head Clippy or test pass is claimed until the latest
-workflow completes.
+The core module currently contains 26 Rust test functions and is checked against 45 frozen negative-control scenarios. Exact-head targeted workflow 49704877513 completed successfully on
+commit `0fccd683a602b9cf5cb9a4f4e895fa7b2c316282` with pinned Rust 1.96.0:
+- `cargo fmt -- --check`: passed
+- strict `cargo clippy --all-targets -- -D warnings`: passed
+- `cargo test`: 26 passed, 0 failed
+
+This qualifies the standalone no-dependency harness and the shared admission
+module imported from the permissively licensed core. It does not qualify the
+whole Symtropy workspace on every platform, the Bevy/production adapter, the
+cryptographic verifier adapter, persistent multi-process replay, hardware, or
+physical safety certification.
