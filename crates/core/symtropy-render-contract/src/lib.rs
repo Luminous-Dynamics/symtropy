@@ -675,73 +675,115 @@ impl RenderPlan {
             ));
         }
         let mut seen_features = BTreeSet::new();
-        let mut missing_required = false;
-        let mut missing_optional = false;
-        for decision in &self.feature_decisions {
-            if !expected_features.contains(&decision.feature) {
-                return Err(RenderContractError::new(
-                    "render plan contains a feature not declared by its profile",
-                ));
-            }
-            let expected_importance = if self.required_features.contains(&decision.feature) {
-                FeatureImportance::Required
+        let mut expected_blocking_reasons = Vec::new();
+        let mut expected_degraded_reasons = Vec::new();
+
+        for feature in &self.required_features {
+            let supported = self.backend_supported_features.contains(feature);
+            let decision = self
+                .feature_decisions
+                .iter()
+                .find(|item| item.feature == *feature)
+                .ok_or_else(|| RenderContractError::new("required feature decision is missing"))?;
+            let expected_explanation = if supported {
+                "required feature is supported".to_owned()
             } else {
-                FeatureImportance::Optional
+                let reason = format!("required feature {:?} is unavailable", feature);
+                expected_blocking_reasons.push(reason.clone());
+                reason
             };
-            if decision.importance != expected_importance {
-                return Err(RenderContractError::new(
-                    "render plan feature importance does not match the declared profile",
-                ));
-            }
-            let expected_state = if self.backend_supported_features.contains(&decision.feature) {
+            if decision.state != if supported {
                 FeatureDecisionState::Enabled
             } else {
                 FeatureDecisionState::Unavailable
-            };
-            if decision.state != expected_state {
+            } || decision.importance != FeatureImportance::Required
+                || decision.explanation != expected_explanation
+            {
                 return Err(RenderContractError::new(
-                    "render plan feature state does not match backend capability evidence",
+                    "required feature decision does not match backend evidence",
                 ));
             }
-            if !seen_features.insert(decision.feature) {
-                return Err(RenderContractError::new(
-                    "render plan contains duplicate feature decisions",
-                ));
-            }
-            if decision.state == FeatureDecisionState::Unavailable {
-                match decision.importance {
-                    FeatureImportance::Required => missing_required = true,
-                    FeatureImportance::Optional => missing_optional = true,
+        }
+
+        for feature in &self.optional_features {
+            let supported = self.backend_supported_features.contains(feature);
+            let decision = self
+                .feature_decisions
+                .iter()
+                .find(|item| item.feature == *feature)
+                .ok_or_else(|| RenderContractError::new("optional feature decision is missing"))?;
+            let expected_explanation = if supported {
+                "optional feature is supported".to_owned()
+            } else {
+                let reason = format!("optional feature {:?} is unavailable", feature);
+                if self.allow_degraded {
+                    expected_degraded_reasons.push(reason.clone());
+                } else {
+                    expected_blocking_reasons.push(reason.clone());
                 }
+                reason
+            };
+            if decision.state != if supported {
+                FeatureDecisionState::Enabled
+            } else {
+                FeatureDecisionState::Unavailable
+            } || decision.importance != FeatureImportance::Optional
+                || decision.explanation != expected_explanation
+            {
+                return Err(RenderContractError::new(
+                    "optional feature decision does not match backend evidence",
+                ));
             }
         }
-        if missing_required && self.status != RenderPlanStatus::Blocked {
-            return Err(RenderContractError::new(
-                "missing required render features must block the plan",
+
+        if self.target != self.backend_target {
+            expected_blocking_reasons.push(format!(
+                "profile target {:?} does not match backend target {:?}",
+                self.target, self.backend_target
             ));
         }
-        if missing_optional && !self.allow_degraded && self.status != RenderPlanStatus::Blocked {
+        if self.backend.driver_version.is_none() {
+            expected_degraded_reasons.push(
+                "backend did not report a driver version; renderer reproducibility is incomplete"
+                    .to_owned(),
+            );
+        }
+        match self.backend_max_texture_dimension {
+            Some(maximum)
+                if self.quality_target.resolution_px[0] > maximum
+                    || self.quality_target.resolution_px[1] > maximum =>
+            {
+                expected_blocking_reasons.push(format!(
+                    "requested resolution {:?} exceeds backend maximum texture dimension {}",
+                    self.quality_target.resolution_px, maximum
+                ));
+            }
+            None => expected_degraded_reasons
+                .push("backend did not report a maximum texture dimension".to_owned()),
+            _ => {}
+        }
+        if self.backend_gpu_memory_budget_bytes.is_none() {
+            expected_degraded_reasons.push("backend did not report a GPU memory budget".to_owned());
+        }
+
+        if self.blocking_reasons != expected_blocking_reasons
+            || self.degraded_reasons != expected_degraded_reasons
+        {
             return Err(RenderContractError::new(
-                "missing optional features must block when degradation is forbidden",
+                "render plan reasons do not match declared profile and backend evidence",
             ));
         }
-        if missing_optional && self.allow_degraded && self.status == RenderPlanStatus::Ready {
+
+        let expected_status = if !expected_blocking_reasons.is_empty() {
+            RenderPlanStatus::Blocked
+        } else if !expected_degraded_reasons.is_empty() {
+            RenderPlanStatus::Degraded
+        } else {
+            RenderPlanStatus::Ready
+        };
+        if self.status != expected_status {
             return Err(RenderContractError::new(
-                "a plan with unavailable optional features cannot be ready",
-            ));
-        }
-        if self.target != self.backend_target && self.status != RenderPlanStatus::Blocked {
-            return Err(RenderContractError::new(
-                "a target-mismatched render plan must be blocked",
-            ));
-        }
-        let expected_blocked = missing_required
-            || (missing_optional && !self.allow_degraded)
-            || self.target != self.backend_target
-            || resolution_exceeds_backend;
-        if (self.status == RenderPlanStatus::Blocked) != expected_blocked {
-            return Err(RenderContractError::new(
-                "render plan status is inconsistent with declared profile and backend evidence",
+                "render plan status does not match its recomputed qualification state",
             ));
         }
         match self.status {
@@ -940,6 +982,39 @@ mod tests {
         assert_eq!(plan.required_features, profile.required_features);
         assert_eq!(plan.optional_features, profile.optional_features);
         assert!(plan.validate().is_ok());
+    }
+
+    #[test]
+    fn render_plan_rejects_fabricated_or_omitted_degradation_reasons() {
+        let profile = RenderProfile::desktop_balanced();
+        let mut plan = profile
+            .plan(&backend_for(TargetPlatform::Desktop, [RenderFeature::RasterPbr]))
+            .unwrap();
+        plan.degraded_reasons.push("made-up optimization fallback".to_owned());
+        assert!(plan.validate().is_err());
+
+        let mut missing = profile
+            .plan(&backend_for(TargetPlatform::Desktop, [RenderFeature::RasterPbr]))
+            .unwrap();
+        missing.degraded_reasons.pop();
+        assert!(missing.validate().is_err());
+    }
+
+    #[test]
+    fn render_plan_rejects_backend_capability_set_tampering() {
+        let profile = RenderProfile::desktop_balanced();
+        let mut plan = profile
+            .plan(&backend_for(
+                TargetPlatform::Desktop,
+                [
+                    RenderFeature::RasterPbr,
+                    RenderFeature::GpuTimestampQueries,
+                    RenderFeature::ComputeShaders,
+                ],
+            ))
+            .unwrap();
+        plan.backend_supported_features.remove(&RenderFeature::RasterPbr);
+        assert!(plan.validate().is_err());
     }
 
     #[test]
