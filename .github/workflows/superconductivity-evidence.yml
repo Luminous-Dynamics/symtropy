@@ -17,7 +17,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: superconductivity-evidence-\${{ github.workflow }}-\${{ github.ref }}
+  group: superconductivity-evidence-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -30,6 +30,9 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: 1.96.0
+          components: rustfmt
+      - name: Check Rust formatting
+        run: cargo fmt --manifest-path research/magnetics/superconductivity/evaluator/Cargo.toml -- --check
       - name: Test Rust evaluator
         run: cargo test --manifest-path research/magnetics/superconductivity/evaluator/Cargo.toml
       - name: Set up Python
