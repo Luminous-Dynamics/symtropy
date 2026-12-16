@@ -124,11 +124,11 @@ Do not add the dependency to the production workspace until this isolated crate 
 
 ## 8. Implementation status in the research branch
 
-An isolated `crypto-profile/` crate has now been authored. It implements
+An isolated `crypto-profile/` crate has now been authored and now shares its exact language-neutral envelope, manifest, digest, COSE and signature vectors with the independent `ring` verifier in `independent-verifier/`. It implements
 domain-separated SHA-256 transition digests, deterministic COSE protected
 headers, RFC 9052 `Signature` `Sig_structure` construction, Ed25519 signing,
 strict verification, manifest key binding and distinct-signer q=2f+1 quorum
-checks. It currently has 23 authored tests, including RFC 8032 and frozen
+checks. It currently has 24 authored tests, including RFC 8032 and frozen
 Sig_structure vectors.
 
 The crate does not yet have a committed generated Cargo.lock. Its dedicated
