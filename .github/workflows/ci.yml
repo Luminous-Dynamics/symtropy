@@ -115,6 +115,7 @@ jobs:
           research/sfpa-decentralized-assurance-v0/behaviour-evidence-model
           research/sfpa-decentralized-assurance-v0/crypto-profile
           research/sfpa-decentralized-assurance-v0/independent-verifier
+          research/sfpa-decentralized-assurance-v0/finality-ledger-model
         )
 
         format_failed=0
