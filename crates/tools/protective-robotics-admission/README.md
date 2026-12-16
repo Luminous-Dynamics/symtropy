@@ -48,16 +48,12 @@ runtime assurance/safety-control design remain necessary.
 
 ## Current source and validation status
 
-The core module currently contains 26 Rust test functions and is checked against 45 frozen negative-control scenarios. Exact-head targeted workflow 49705958938 completed successfully on current
-PR head `cfd93984a1fed593bed372bf1fc966131a419402` with qualified source blob
-`365f4d75cc359687de5027e3992d2e2da361847d` and pinned Rust 1.96.0:
+The core module currently contains 26 Rust test functions and is checked against 45 frozen negative-control scenarios. Exact-head targeted workflow 49706322558 completed successfully on PR head `4e722ffb31a9333b9510fc249b4a6b1ae30dfe5f` with source blob `365f4d75cc359687de5027e3992d2e2da361847d` and pinned Rust 1.96.0:
 - `cargo fmt -- --check`: passed
 - strict `cargo clippy --all-targets -- -D warnings`: passed
-- `cargo test`: 26 passed, 0 failed
+- `cargo test`: workflow step passed
 
-This qualifies the standalone no-dependency harness and the shared admission
-module imported by the permissively licensed core. Later branch commits added
-research documentation; the qualified Rust source file remains unchanged.
+The broader PR CI run 49706322691 also completed successfully on this same PR head across Ubuntu, Windows and macOS. Platform-specific skipped steps remain skipped and are not claimed as executed. These runs qualify the standalone no-dependency harness and the shared admission module imported by the permissively licensed core. They do not qualify the Bevy/production adapter, the cryptographic verifier adapter, persistent multi-process replay, hardware, or physical safety certification.
 The broader PR matrix is distinct: macOS and Windows completed successfully,
 while Ubuntu was cancelled when a newer documentation head superseded the run.
 This does not qualify the entire Symtropy workspace across all platforms, the
