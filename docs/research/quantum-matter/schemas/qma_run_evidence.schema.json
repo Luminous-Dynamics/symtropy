@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.github.io/symtropy/research/quantum-matter/schemas/qma_run_evidence.schema.json",
+  "title": "QMA Run Evidence Envelope",
+  "description": "Auditable metadata and claim-to-evidence envelope for external quantum-matter simulations and experiments. Structural validity is not physical validation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "record_kind",
+    "study",
+    "model",
+    "solver",
+    "sampling",
+    "observations",
+    "claims",
+    "numerical_checks",
+    "cost_accounting",
+    "blindness",
+    "provenance",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": { "const": "0.1.0" },
+    "run_id": { "type": "string", "minLength": 3, "maxLength": 160, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$" },
+    "record_kind": {
+      "enum": ["simulation", "experiment", "analytical", "literature_extraction", "synthetic_fixture"]
+    },
+    "study": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["benchmark_id", "program", "evidence_scope", "equilibrium_class"],
+      "properties": {
+        "benchmark_id": { "type": "string", "minLength": 1 },
+        "program": { "type": "string", "minLength": 1 },
+        "evidence_scope": { "enum": ["model_validation", "numerical_prediction", "experimental_measurement", "literature_audit"] },
+        "equilibrium_class": { "enum": ["equilibrium_ground_state", "equilibrium_thermal", "driven_dissipative", "open_system_steady_state", "real_time_trajectory", "unknown"] }
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "family", "hamiltonian_ref", "spatial_dimension", "boundary_conditions", "parameter_point"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "family": { "type": "string", "minLength": 1 },
+        "hamiltonian_ref": { "type": "string", "minLength": 1 },
+        "spatial_dimension": { "type": "integer", "minimum": 0, "maximum": 12 },
+        "boundary_conditions": { "type": "string", "minLength": 1 },
+        "parameter_point": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "value", "units"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "value": { "type": "number" },
+              "units": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    "solver": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "method", "precision"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 },
+        "method": { "type": "string", "minLength": 1 },
+        "precision": { "enum": ["float32", "float64", "complex64", "complex128", "mixed", "hardware_native", "unknown"] },
+        "independent_challengers": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+      }
+    },
+    "sampling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["system_sizes", "temperatures", "seeds"],
+      "properties": {
+        "system_sizes": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "minItems": 1 },
+        "temperatures": { "type": "array", "items": { "type": "number", "minimum": 0 } },
+        "disorder_strengths": { "type": "array", "items": { "type": "number", "minimum": 0 } },
+        "seeds": { "type": "array", "items": { "type": "integer", "minimum": 0 }, "uniqueItems": true },
+        "shots": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "observations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["observation_id", "observable", "value", "units", "estimator", "status", "evidence_origin", "independence_group"],
+        "properties": {
+          "observation_id": { "type": "string", "minLength": 1 },
+          "observable": { "type": "string", "minLength": 1 },
+          "value": {
+            "oneOf": [
+              { "type": "number" },
+              { "type": "array", "items": { "type": "number" } },
+              { "type": "object" }
+            ]
+          },
+          "units": { "type": "string", "minLength": 1 },
+          "estimator": { "type": "string", "minLength": 1 },
+          "uncertainty": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind"],
+            "properties": {
+              "kind": { "enum": ["standard_error", "confidence_interval", "credible_interval", "systematic_bound", "not_estimated"] },
+              "level": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 },
+              "lower": { "type": "number" },
+              "upper": { "type": "number" },
+              "standard_error": { "type": "number", "minimum": 0 },
+              "method": { "type": "string" }
+            }
+          },
+          "status": { "enum": ["PASS", "FAIL", "NOT_RUN", "DEFER"] },
+          "evidence_origin": { "enum": ["simulation", "experiment", "analytical", "literature_extraction", "synthetic_fixture"] },
+          "independence_group": { "type": "string", "minLength": 1 },
+          "source_ref": { "type": "string" },
+          "source_digest": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" }
+        }
+      }
+    },
+    "claims": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["claim_id", "statement", "decision", "required_observation_ids", "required_independence_groups", "rationale"],
+        "properties": {
+          "claim_id": { "type": "string", "minLength": 1 },
+          "statement": { "type": "string", "minLength": 1 },
+          "decision": { "enum": ["CANDIDATE", "QUALIFIED_FOR_REVIEW", "REJECTED", "DEFER"] },
+          "required_observation_ids": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+          "required_independence_groups": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+          "rationale": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "numerical_checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["check_id", "check_kind", "status", "description"],
+        "properties": {
+          "check_id": { "type": "string", "minLength": 1 },
+          "check_kind": { "enum": ["hermiticity", "normalization", "eigensolver_residual", "basis_cutoff", "finite_size", "temperature", "time_step", "momentum_mesh", "gauge_invariance", "cross_solver", "conservation", "other"] },
+          "status": { "enum": ["PASS", "FAIL", "NOT_RUN", "DEFER"] },
+          "description": { "type": "string", "minLength": 1 },
+          "observed_value": { "type": "number" },
+          "tolerance": { "type": "number", "minimum": 0 }
+        }
+      }
+    },
+    "cost_accounting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["completeness", "solver_evaluations", "cpu_core_seconds", "gpu_seconds", "wall_seconds", "experimental_shots", "human_interventions"],
+      "properties": {
+        "completeness": { "enum": ["complete", "partial", "unknown"] },
+        "solver_evaluations": { "type": "integer", "minimum": 0 },
+        "cpu_core_seconds": { "type": "number", "minimum": 0 },
+        "gpu_seconds": { "type": "number", "minimum": 0 },
+        "wall_seconds": { "type": "number", "minimum": 0 },
+        "experimental_shots": { "type": "integer", "minimum": 0 },
+        "human_interventions": { "type": "integer", "minimum": 0 },
+        "notes": { "type": "string" }
+      }
+    },
+    "blindness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ground_truth_hidden_during_search", "oracle_labels_used_for_selection", "scoring_labels_accessed_after_freeze"],
+      "properties": {
+        "ground_truth_hidden_during_search": { "type": "boolean" },
+        "oracle_labels_used_for_selection": { "type": "array", "maxItems": 0 },
+        "scoring_labels_accessed_after_freeze": { "type": "boolean" }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_digest", "model_digest", "input_digest", "output_digest", "command", "environment"],
+      "properties": {
+        "source_digest": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+        "model_digest": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+        "input_digest": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+        "output_digest": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+        "commit": { "type": "string" },
+        "command": { "type": "string", "minLength": 1 },
+        "environment": { "type": "string", "minLength": 1 },
+        "recorded_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } }
+  }
+}
