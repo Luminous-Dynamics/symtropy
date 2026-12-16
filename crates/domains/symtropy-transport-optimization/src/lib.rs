@@ -6,12 +6,10 @@
 //! This is a planning/research primitive, not an autonomous dispatch controller.
 //! It combines bounded single-demand Pareto exploration, a bounded batch selector
 //! over caller-supplied route candidates, an independent static batch verifier,
-//! and separate schedule-aware and period-quota capacity validators, composed
-//! by a post-selection physical-resource admission gate. The batch selector
-//! remains exact only over supplied candidates and static graph-edge capacity.
-//! These evidence-qualified gates are not reservations or dispatch.
-//! Test costs and capacity evidence are synthetic illustrations, not local
-//! tariffs or operational measurements.
+//! and separate schedule-aware and period-quota capacity validators. A later
+//! a post-selection admission gate composes these proofs, but does not make
+//! the optimizer resource-aware or authoritative. Test costs and capacity
+//! evidence are synthetic illustrations, not local tariffs or measurements.
 //!
 //! Every edge metric is non-negative and expressed per demand unit, except
 //! distance and elapsed time, which describe the route. Monetary fields use
@@ -2925,7 +2923,7 @@ mod tests {
             assignment_id: "assignment-1".to_owned(),
             capacity_scope_id: "shift-2026-10-13-day".to_owned(),
             module_id: "container-42".to_owned(),
-            module_profile_id: "iso-40ft-v1".to_owned(),
+            module_profile_id: "iso-series1-example-v1".to_owned(),
             transfer_edge_id: "road-rail-at-hub".to_owned(),
             equipment_id: "hub-cross-dock-crane-3".to_owned(),
             terminal_id: "Hub".to_owned(),
@@ -3267,7 +3265,7 @@ mod tests {
             assignment_id: "assignment-2".to_owned(),
             capacity_scope_id: "shift-2026-10-13-day".to_owned(),
             module_id: "container-43".to_owned(),
-            module_profile_id: "iso-40ft-v1".to_owned(),
+            module_profile_id: "iso-series1-example-v1".to_owned(),
             transfer_edge_id: "road-rail-at-hub-2".to_owned(),
             equipment_id: "hub-cross-dock-crane-3".to_owned(),
             terminal_id: "Hub".to_owned(),
