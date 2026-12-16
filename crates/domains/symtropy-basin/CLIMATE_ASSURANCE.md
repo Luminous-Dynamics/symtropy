@@ -60,7 +60,7 @@ Run:
 cargo test --locked -p symtropy-basin
 ```
 
-The unit tests cover the carbon-to-CO2 conversion, project-minus-counterfactual accounting, separate direct non-CO2 GHG deductions, candidate sign, independent uncertainty propagation, correlated error cancellation, invalid/non-PSD correlation matrices, and non-finite or negative inputs.
+The unit tests cover the carbon-to-CO2 conversion, project-minus-counterfactual accounting, separate direct non-CO2 GHG deductions, candidate sign, independent uncertainty propagation, correlated error cancellation, invalid/non-PSD correlation matrices, and non-finite or negative inputs. A compile-fail doctest also verifies that `TonnesCarbon` cannot be assigned to `TonnesCo2e`.
 
 ## Intended architecture
 
