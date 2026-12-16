@@ -151,7 +151,9 @@ pub enum BatchAllocationError {
     EmptyBatch,
     DuplicateDemandIdentity(String),
     NoCandidateRoutes(String),
-    InvalidCandidateSearchDomain { demand_id: String },
+    InvalidCandidateSearchDomain {
+        demand_id: String,
+    },
     DuplicateCandidateRoute {
         demand_id: String,
         edge_ids: Vec<String>,
@@ -291,8 +293,7 @@ impl SearchContext<'_> {
                 .aggregate(quantity)
                 .map_err(|_| BatchAllocationError::ArithmeticOverflow)?;
             let next_totals = add_aggregate_metrics(&totals, &route_metrics)?;
-            let previous =
-                self.reserve_route(&demand_id, route_index, route, quantity, used)?;
+            let previous = self.reserve_route(&demand_id, route_index, route, quantity, used)?;
             chosen.push(route.clone());
             let result = self.visit(index + 1, used, chosen, next_totals);
             chosen.pop();
@@ -792,12 +793,7 @@ mod tests {
     }
 
     fn candidate(id: &str, quantity: u64, routes: Vec<Route>) -> DemandRouteCandidates {
-        candidate_with_completeness(
-            id,
-            quantity,
-            routes,
-            CandidatePoolCompleteness::Unknown,
-        )
+        candidate_with_completeness(id, quantity, routes, CandidatePoolCompleteness::Unknown)
     }
 
     fn candidate_with_completeness(
@@ -911,10 +907,12 @@ mod tests {
         assert_eq!(shared.capacity_limit, 7);
         assert_eq!(shared.demand_ids.len(), 1);
         assert_eq!(report.assignments.len(), 2);
-        assert!(report
-            .assignments
-            .iter()
-            .all(|assignment| !assignment.route.edge_ids.is_empty()));
+        assert!(
+            report
+                .assignments
+                .iter()
+                .all(|assignment| !assignment.route.edge_ids.is_empty())
+        );
     }
 
     #[test]
@@ -1157,21 +1155,18 @@ mod tests {
         objective: BatchObjective,
     ) -> Option<u64> {
         route.edge_ids.iter().try_fold(0_u64, |total, edge_id| {
-            let edge = network.edges.iter().find(|edge| edge.id.as_str() == edge_id.as_str())?;
+            let edge = network
+                .edges
+                .iter()
+                .find(|edge| edge.id.as_str() == edge_id.as_str())?;
             let per_unit = match objective {
-                BatchObjective::OperatorCostMinorUnits => {
-                    edge.metrics.operator_cost_minor_per_unit
-                }
+                BatchObjective::OperatorCostMinorUnits => edge.metrics.operator_cost_minor_per_unit,
                 BatchObjective::UserCashCostMinorUnits => {
                     edge.metrics.user_cash_cost_minor_per_unit
                 }
-                BatchObjective::ExternalCostMinorUnits => {
-                    edge.metrics.external_cost_minor_per_unit
-                }
+                BatchObjective::ExternalCostMinorUnits => edge.metrics.external_cost_minor_per_unit,
                 BatchObjective::EnergyWattHours => edge.metrics.energy_wh_per_unit,
-                BatchObjective::GreenhouseGasGramsCo2e => {
-                    edge.metrics.ghg_grams_co2e_per_unit
-                }
+                BatchObjective::GreenhouseGasGramsCo2e => edge.metrics.ghg_grams_co2e_per_unit,
                 BatchObjective::SafetyRiskMicroUnits => {
                     edge.metrics.safety_risk_micro_units_per_unit
                 }
@@ -1253,13 +1248,9 @@ mod tests {
                     used.insert(edge_id.clone(), next);
                 }
 
-                let route_score = reference_route_objective(
-                    network,
-                    route,
-                    demand.quantity,
-                    objective,
-                )
-                .expect("small oracle fixtures must not overflow edge objective totals");
+                let route_score =
+                    reference_route_objective(network, route, demand.quantity, objective)
+                        .expect("small oracle fixtures must not overflow edge objective totals");
                 let next_score = score
                     .checked_add(route_score)
                     .expect("small oracle fixtures must not overflow objective totals");
@@ -1343,13 +1334,11 @@ mod tests {
                     .map(|assignment| assignment.route.edge_ids.clone())
                     .collect::<Vec<_>>();
                 assert_eq!(
-                    report.objective_value,
-                    expected.0,
+                    report.objective_value, expected.0,
                     "objective mismatch at shared capacity {capacity}, quantities {quantities:?}"
                 );
                 assert_eq!(
-                    actual_signature,
-                    expected.1,
+                    actual_signature, expected.1,
                     "route-choice mismatch at shared capacity {capacity}, quantities {quantities:?}"
                 );
             }
@@ -1507,8 +1496,7 @@ mod tests {
                         Ok(()),
                     );
                     assert_eq!(
-                        forward,
-                        route_order_permuted,
+                        forward, route_order_permuted,
                         "report changed after candidate route order reversal for {objective:?}, capacity {capacity}, quantities {quantities:?}"
                     );
                     let signature = |report: &SharedCapacityBatchReport| {
@@ -1519,8 +1507,7 @@ mod tests {
                             .collect::<Vec<_>>()
                     };
                     assert_eq!(
-                        forward.objective_value,
-                        expected.0,
+                        forward.objective_value, expected.0,
                         "objective value mismatch for {objective:?}, capacity {capacity}, quantities {quantities:?}"
                     );
                     assert_eq!(
@@ -1530,8 +1517,7 @@ mod tests {
                     );
                     objective_signatures.insert(signature(&forward));
                     assert_eq!(
-                        forward,
-                        reversed,
+                        forward, reversed,
                         "report changed after input order reversal for {objective:?}, capacity {capacity}, quantities {quantities:?}"
                     );
                 }
@@ -1544,6 +1530,4 @@ mod tests {
             }
         }
     }
-
-
 }
