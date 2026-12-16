@@ -31,6 +31,8 @@ class ExternalModelReferenceTests(unittest.TestCase):
         cls.opus = load_json(FIXTURE_DIR / "opus-esdc-baseline-artifact-reference-v0.1.json")
         cls.paper = load_json(FIXTURE_DIR / "opus-pmd-paper-zenodo-claim-reference-v0.1.json")
         cls.opus_species = load_json(FIXTURE_DIR / "opus-esdc-baseline-species-data-artifact-reference-v0.1.json")
+        cls.opus_econ_source = load_json(FIXTURE_DIR / "opus-econ-parameters-substitution-source-reference-v0.1.json")
+        cls.opus_solver_source = load_json(FIXTURE_DIR / "opus-open-access-substitution-lookup-source-reference-v0.1.json")
 
     def assert_rejected(self, record: dict) -> None:
         self.assertTrue(list(self.validator.iter_errors(record)))
@@ -40,6 +42,12 @@ class ExternalModelReferenceTests(unittest.TestCase):
 
     def test_opus_species_data_artifact_reference_valid(self) -> None:
         self.assertEqual(list(self.validator.iter_errors(self.opus_species)), [])
+
+    def test_opus_econ_parameters_source_reference_valid(self) -> None:
+        self.assertEqual(list(self.validator.iter_errors(self.opus_econ_source)), [])
+
+    def test_opus_solver_source_reference_valid(self) -> None:
+        self.assertEqual(list(self.validator.iter_errors(self.opus_solver_source)), [])
 
     def test_paper_zenodo_availability_claim_valid_without_execution_claim(self) -> None:
         self.assertEqual(list(self.validator.iter_errors(self.paper)), [])
