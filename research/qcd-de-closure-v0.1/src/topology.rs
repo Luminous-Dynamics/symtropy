@@ -32,6 +32,7 @@ pub enum TopologyError {
     NonFiniteLinkAngle,
     InvalidGaugeTransformation,
     NonIntegralCharge,
+    InvalidHeatKernelParameters,
 }
 
 impl fmt::Display for TopologyError {
@@ -54,6 +55,7 @@ impl fmt::Display for TopologyError {
                 write!(f, "one finite gauge phase is required per vertex")
             }
             Self::NonIntegralCharge => write!(f, "total principal plaquette angle is not quantized"),
+            Self::InvalidHeatKernelParameters => write!(f, "heat-kernel beta, face count and sector cutoff must be positive and finite"),
         }
     }
 }
@@ -353,6 +355,95 @@ impl U1LinkField2D {
     }
 }
 
+
+/// Finite-sector heat-kernel toy partition function for compact 2D U(1).
+///
+/// For F equal-weight faces, the uniform-flux sector Q has the quadratic
+/// action S(Q) = 2 pi^2 beta Q^2 / F. The finite-sector partition function is
+///
+///     Z(theta) = sum_{Q=-Qmax}^{Qmax} exp[-S(Q)] exp[i theta Q].
+///
+/// Its dimensionless topological susceptibility per face is
+///
+///     chi_t = <Q^2> / F = -1/F * d^2 ln Z / d theta^2 at theta=0.
+///
+/// This is an explicit finite-volume heat-kernel/Villain-like toy measure.
+/// It is not the Wilson-action transfer function in PR #8094 and is not 4D
+/// SU(3) QCD. The sector cutoff is an explicit part of the finite model.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct HeatKernelU1SectorModel {
+    face_count: usize,
+    beta: f64,
+    max_abs_sector: u32,
+}
+
+impl HeatKernelU1SectorModel {
+    pub fn new(
+        face_count: usize,
+        beta: f64,
+        max_abs_sector: u32,
+    ) -> Result<Self, TopologyError> {
+        if face_count == 0
+            || !beta.is_finite()
+            || beta <= 0.0
+            || max_abs_sector == 0
+        {
+            return Err(TopologyError::InvalidHeatKernelParameters);
+        }
+        Ok(Self {
+            face_count,
+            beta,
+            max_abs_sector,
+        })
+    }
+
+    pub fn sector_action(&self, charge: i64) -> f64 {
+        2.0 * PI.powi(2) * self.beta * (charge as f64).powi(2)
+            / self.face_count as f64
+    }
+
+    pub fn partition_theta(&self, theta: f64) -> Result<f64, TopologyError> {
+        if !theta.is_finite() {
+            return Err(TopologyError::InvalidHeatKernelParameters);
+        }
+        let mut sum = 0.0_f64;
+        for charge in -(self.max_abs_sector as i64)..=(self.max_abs_sector as i64) {
+            let weight = (-self.sector_action(charge)).exp();
+            sum += weight * (charge as f64 * theta).cos();
+        }
+        if sum.is_finite() && sum > 0.0 {
+            Ok(sum)
+        } else {
+            Err(TopologyError::InvalidHeatKernelParameters)
+        }
+    }
+
+    pub fn topological_susceptibility(&self) -> Result<f64, TopologyError> {
+        let mut partition = 0.0_f64;
+        let mut second_moment = 0.0_f64;
+        for charge in -(self.max_abs_sector as i64)..=(self.max_abs_sector as i64) {
+            let q = charge as f64;
+            let weight = (-self.sector_action(charge)).exp();
+            partition += weight;
+            second_moment += q * q * weight;
+        }
+        let susceptibility = second_moment / partition / self.face_count as f64;
+        if susceptibility.is_finite() && susceptibility >= 0.0 {
+            Ok(susceptibility)
+        } else {
+            Err(TopologyError::InvalidHeatKernelParameters)
+        }
+    }
+
+    pub fn face_count(&self) -> usize {
+        self.face_count
+    }
+
+    pub fn max_abs_sector(&self) -> u32 {
+        self.max_abs_sector
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -430,6 +521,58 @@ mod tests {
         let surface = ClosedOrientedSurface2D::periodic_square_torus(4).unwrap();
         let field = U1LinkField2D::new(surface, vec![0.0; 48]).unwrap();
         assert_eq!(field.topological_charge().unwrap(), 0);
+    }
+
+
+    #[test]
+    fn heat_kernel_partition_is_even_in_theta() {
+        let model = HeatKernelU1SectorModel::new(32, 1.5, 12).unwrap();
+        let plus = model.partition_theta(0.23).unwrap();
+        let minus = model.partition_theta(-0.23).unwrap();
+        assert!((plus - minus).abs() < 1.0e-14);
+    }
+
+    #[test]
+    fn heat_kernel_susceptibility_matches_theta_curvature() {
+        let model = HeatKernelU1SectorModel::new(32, 1.5, 12).unwrap();
+        let step = 1.0e-3;
+        let ln_z_plus = model.partition_theta(step).unwrap().ln();
+        let ln_z_zero = model.partition_theta(0.0).unwrap().ln();
+        let ln_z_minus = model.partition_theta(-step).unwrap().ln();
+        let second_derivative =
+            (ln_z_plus - 2.0 * ln_z_zero + ln_z_minus) / step.powi(2);
+        let from_theta = -second_derivative / model.face_count() as f64;
+        assert!(
+            (from_theta - model.topological_susceptibility().unwrap()).abs() < 2.0e-6
+        );
+    }
+
+    #[test]
+    fn heat_kernel_susceptibility_decreases_with_beta() {
+        let weak = HeatKernelU1SectorModel::new(32, 0.5, 20).unwrap();
+        let strong = HeatKernelU1SectorModel::new(32, 2.0, 20).unwrap();
+        assert!(
+            weak.topological_susceptibility().unwrap()
+                > strong.topological_susceptibility().unwrap()
+        );
+    }
+
+    #[test]
+    fn heat_kernel_sector_action_matches_uniform_flux_fixture() {
+        let side = 4_usize;
+        let charge = 2_i64;
+        let field = U1LinkField2D::uniform_flux_sector(side, charge).unwrap();
+        let direct_action = 0.5
+            * 1.25
+            * field
+                .plaquette_angles()
+                .iter()
+                .map(|angle| angle * angle)
+                .sum::<f64>();
+        let sector_model = HeatKernelU1SectorModel::new(2 * side * side, 1.25, 8).unwrap();
+        assert!(
+            (direct_action - sector_model.sector_action(charge)).abs() < 1.0e-12
+        );
     }
 
     #[test]
