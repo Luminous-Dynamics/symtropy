@@ -9424,10 +9424,12 @@ dependencies = [
 name = "symtropy-traversal"
 version = "0.1.0"
 dependencies = [
+ "nalgebra 0.34.2",
  "serde",
  "serde_json",
  "sha2",
  "symtropy-game-state",
+ "symtropy-physics",
 ]
 
 [[package]]
