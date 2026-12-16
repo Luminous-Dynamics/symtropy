@@ -16,7 +16,6 @@ use std::fmt::{Display, Formatter};
 pub const MANIFEST_SCHEMA_V1: &str = "symtropy.asset-manifest/1";
 const MANIFEST_HASH_CONTEXT: &str = "symtropy.asset.manifest.v1";
 const RECIPE_HASH_CONTEXT: &str = "symtropy.asset.recipe.v1";
-const SOURCE_HASH_CONTEXT: &str = "symtropy.asset.source.v1";
 
 /// A lowercase 256-bit BLAKE3 digest encoded as 64 hexadecimal characters.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
@@ -39,10 +38,7 @@ impl Digest {
     }
 
     pub fn from_bytes(bytes: &[u8]) -> Self {
-        let mut hasher = blake3::Hasher::new_derive_key(SOURCE_HASH_CONTEXT);
-        hasher.update(&(bytes.len() as u64).to_le_bytes());
-        hasher.update(bytes);
-        Self(hasher.finalize().to_hex().to_string())
+        Self(blake3::hash(bytes).to_hex().to_string())
     }
 
     pub fn as_str(&self) -> &str {
@@ -71,6 +67,7 @@ pub enum SourceKind {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 pub struct SourceRecord {
     pub kind: SourceKind,
     pub media_type: String,
@@ -90,6 +87,7 @@ pub enum RightsStatus {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 pub struct RightsRecord {
     pub status: RightsStatus,
     pub license_id: String,
@@ -101,7 +99,7 @@ pub struct RightsRecord {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
-#[serde(tag = "state", rename_all = "snake_case")]
+#[serde(tag = "state", rename_all = "snake_case", deny_unknown_fields)]
 pub enum AiProvenance {
     NotAi,
     Known {
@@ -114,6 +112,7 @@ pub enum AiProvenance {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 pub struct BuildRecipe {
     pub compiler: String,
     pub profile: String,
@@ -125,6 +124,7 @@ pub struct BuildRecipe {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(deny_unknown_fields)]
 pub struct RepresentationIntent {
     pub kind: String,
     pub target: String,
@@ -141,6 +141,7 @@ pub enum ReviewStatus {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 pub struct ReviewRecord {
     pub rights: ReviewStatus,
     pub art_direction: ReviewStatus,
@@ -149,6 +150,7 @@ pub struct ReviewRecord {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 pub struct AssetManifest {
     pub schema: String,
     pub asset_id: String,
@@ -399,7 +401,9 @@ impl AssetManifest {
     /// context/schema version rather than silently changing existing keys.
     pub fn manifest_fingerprint(&self) -> Result<Digest, AssetManifestError> {
         self.validate()?;
-        let bytes = serde_json::to_vec(self).map_err(|error| {
+        let mut canonical = self.clone();
+        canonical.representations.sort();
+        let bytes = serde_json::to_vec(&canonical).map_err(|error| {
             AssetManifestError::new(format!("manifest serialization failed: {error}"))
         })?;
         let mut hasher = blake3::Hasher::new_derive_key(MANIFEST_HASH_CONTEXT);
@@ -446,7 +450,7 @@ fn valid_id_segment(value: &str) -> bool {
         })
 }
 
-const BUILD_GRAPH_SCHEMA_V1: &str = "symtropy.asset-build-graph/1";
+pub const BUILD_GRAPH_SCHEMA_V1: &str = "symtropy.asset-build-graph/1";
 const BUILD_NODE_HASH_CONTEXT: &str = "symtropy.asset.build-node.v1";
 const BUILD_PLAN_HASH_CONTEXT: &str = "symtropy.asset.build-plan.v1";
 
@@ -465,6 +469,7 @@ pub enum ReproducibilityClass {
 /// external inputs are content digests, tool versions are explicit, and
 /// dependencies refer to other node IDs in the same graph.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 pub struct BuildNode {
     pub node_id: String,
     pub transform: String,
@@ -477,6 +482,7 @@ pub struct BuildNode {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 pub struct AssetBuildGraph {
     pub schema: String,
     pub nodes: Vec<BuildNode>,
@@ -908,6 +914,24 @@ mod tests {
     }
 
     #[test]
+    fn manifest_fingerprint_is_independent_of_representation_order() {
+        let mut left = test_manifest();
+        let mut right = test_manifest();
+        right.representations.reverse();
+        assert_eq!(
+            left.manifest_fingerprint().unwrap(),
+            right.manifest_fingerprint().unwrap()
+        );
+    }
+
+    #[test]
+    fn manifest_deserialization_rejects_unknown_fields() {
+        let mut value = serde_json::to_value(test_manifest()).unwrap();
+        value["unreviewed_release_override"] = serde_json::Value::Bool(true);
+        assert!(serde_json::from_value::<AssetManifest>(value).is_err());
+    }
+
+    #[test]
     fn valid_owned_asset_passes() {
         assert!(test_manifest().validate().is_ok());
     }
@@ -999,5 +1023,6 @@ mod tests {
         assert_ne!(first, third);
         assert_eq!(first.as_str().len(), 64);
         assert!(Digest::parse(first.as_str()).is_ok());
+        assert_eq!(first.as_str(), blake3::hash(b"same").to_hex().as_str());
     }
 }
