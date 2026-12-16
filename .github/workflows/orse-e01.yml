@@ -41,13 +41,24 @@ jobs:
         run: |
           mkdir -p target/orse-e01-receipt
           {
-            echo "commit=${GITHUB_SHA}"
+            echo "workflow_commit=${GITHUB_SHA}"
+            echo "checkout_commit=$(git rev-parse HEAD)"
             echo "ref=${GITHUB_REF}"
+            if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+              echo "pr_head_sha=${{ github.event.pull_request.head.sha }}"
+              echo "pr_base_sha=${{ github.event.pull_request.base.sha }}"
+            else
+              echo "pr_head_sha=not_applicable"
+              echo "pr_base_sha=not_applicable"
+            fi
             rustc -Vv
             cargo -V
             sha256sum crates/tools/orse-e01/Cargo.toml
             sha256sum crates/tools/orse-e01/README.md
             sha256sum crates/tools/orse-e01/src/main.rs
+            sha256sum crates/tools/orse-e01/src/inference.rs
+            sha256sum .github/workflows/orse-e01.yml
+            sha256sum docs/research/ORSE_BENCHMARK_PROTOCOL_V0_1.md
             sha256sum docs/research/ORSE_E01_THREE_OBSERVER_FIXTURE_V0_2.json
           } | tee target/orse-e01-receipt/source-manifest.txt
 
