@@ -1,0 +1,25 @@
+# symtropy-render-contract
+
+Engine-neutral render intent, quality budgets and backend capability negotiation.
+
+This crate intentionally does not depend on Bevy or wgpu. It can describe the same profile for Bevy, a future engine adapter or a specialized renderer.
+
+    use symtropy_render_contract::{BackendCapabilities, RenderFeature, RenderProfile};
+
+    let profile = RenderProfile::desktop_balanced();
+    let backend = BackendCapabilities {
+        schema: symtropy_render_contract::BACKEND_CAPABILITIES_SCHEMA_V1.to_owned(),
+        backend_id: "desktop-vulkan-gpu-001".to_owned(),
+        supported_features: [
+            RenderFeature::RasterPbr,
+            RenderFeature::GpuTimestampQueries,
+            RenderFeature::ComputeShaders,
+        ].into_iter().collect(),
+        max_texture_dimension: Some(16_384),
+        gpu_memory_budget_bytes: Some(8 * 1024 * 1024 * 1024),
+    };
+    let plan = profile.plan(&backend)?;
+
+    assert_ne!(plan.status, symtropy_render_contract::RenderPlanStatus::Blocked);
+
+A plan is capability negotiation only. Its execution remains NotRun and performance qualification remains NotMeasured until a renderer adapter executes and independently qualifies it.
