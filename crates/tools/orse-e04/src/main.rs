@@ -934,6 +934,40 @@ mod tests {
     }
 
     #[test]
+    fn full_memory_is_a_predictive_reference_for_every_seed() {
+        for seed in 0..DEFAULT_SEEDS {
+            let memories = build_memories(seed);
+            let test = build_test(seed, &memories);
+            let full = evaluate(&memories, &test);
+            for retained in [
+                retain_top_by(&memories, MEMORY_BUDGET_BYTES, |item| {
+                    item.survival_value(CURRENT_TIMESTAMP, 0.2)
+                }),
+                retain_top_by(&memories, MEMORY_BUDGET_BYTES, |item| {
+                    item.timestamp as f64
+                }),
+                retain_random(&memories, MEMORY_BUDGET_BYTES, seed),
+                retain_predictive_greedy(
+                    &memories,
+                    &build_training(seed, &memories),
+                    MEMORY_BUDGET_BYTES,
+                ),
+                retain_joint_train_optimal(
+                    &memories,
+                    &build_training(seed, &memories),
+                    MEMORY_BUDGET_BYTES,
+                ),
+            ] {
+                let candidate = evaluate(&retained, &test);
+                assert!(
+                    candidate.overall_brier + 1e-12 >= full.overall_brier,
+                    "seed={seed}, candidate={candidate:?}, full={full:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
     fn random_retention_is_deterministic_and_budget_bounded() {
         let memories = build_memories(15);
         let first = retain_random(&memories, MEMORY_BUDGET_BYTES, 15);
