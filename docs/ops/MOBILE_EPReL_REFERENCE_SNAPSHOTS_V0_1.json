@@ -1,0 +1,104 @@
+{
+  "snapshot_set_version": "0.1",
+  "retrieval_date": "2026-12-16",
+  "claim_ceiling": "These are EPREL registry entries and a historical supplier product sheet, not independent laboratory measurements. Values are source-reported and must be matched to the exact product/model and test method.",
+  "records": [
+    {
+      "schema_version": "0.1",
+      "snapshot_id": "EPREL-2378858-20261216",
+      "retrieval_date": "2026-12-16",
+      "source": {
+        "source_kind": "eprel_registry",
+        "publisher": "European Product Registry for Energy Labelling",
+        "record_id": "2378858",
+        "url": "https://eprel.ec.europa.eu/screen/product/smartphonestablets20231669/2378858",
+        "revision_state": "current",
+        "submitted_by": "manufacturer",
+        "last_corrected_date": "2026-04-08",
+        "archive_state": "live_reference_only"
+      },
+      "product": {
+        "manufacturer": "Fairphone",
+        "model": "Fairphone 5 5G",
+        "sku_or_model_id": "FP5",
+        "market": "EU",
+        "market_placement_start": "2023-08-30",
+        "market_placement_end": "2026-02-09"
+      },
+      "evidence_class": "regulatory_registry_entry",
+      "field_records": [
+        { "field_id": "battery_cycles_to_80pct", "value": 1300, "unit": "cycles", "definition": "EPREL battery endurance in cycles under default settings; verify the applicable delegated test method before cross-model comparison.", "source_locator": "EPREL field: Battery endurance in cycles - default settings" },
+        { "field_id": "battery_rated_capacity", "value": 4080, "unit": "mAh", "definition": "Rated battery capacity; not interchangeable with typical or individually measured capacity.", "source_locator": "EPREL field: Rated battery capacity" },
+        { "field_id": "repeated_free_fall", "value": 300, "unit": "falls", "definition": "Repeated free-fall test falls without defect.", "source_locator": "EPREL field: Repeated free fall reliability test - falls without defect" },
+        { "field_id": "ingress_rating", "value": "IP55", "unit": "IP code", "definition": "Supplier-declared/registry-listed ingress protection rating; not a post-repair claim.", "source_locator": "EPREL field: Ingress protection rating" },
+        { "field_id": "os_update_duration", "value": 8, "unit": "years", "definition": "Minimum guaranteed duration stated in the product information record, measured from end of placement on the market.", "source_locator": "EPREL repairability field: Minimum guaranteed availability of operating system updates" },
+        { "field_id": "repairability_class", "value": "A", "unit": "class", "definition": "EU repairability class derived from the repairability index.", "source_locator": "EPREL field: Repairability class based on the index" },
+        { "field_id": "repairability_index", "value": 4.37, "unit": "index", "definition": "EU repairability index; the six component scores and calculation method must remain visible.", "source_locator": "EPREL field: Repairability index" }
+      ],
+      "claim_ceiling": "Dated EPREL record only. The record is not an independently reproduced repair, battery endurance, drop, or ingress test."
+    },
+    {
+      "schema_version": "0.1",
+      "snapshot_id": "EPREL-2372958-20261216",
+      "retrieval_date": "2026-12-16",
+      "source": {
+        "source_kind": "eprel_registry",
+        "publisher": "European Product Registry for Energy Labelling",
+        "record_id": "2372958",
+        "url": "https://eprel.ec.europa.eu/screen/product/smartphonestablets20231669/2372958",
+        "revision_state": "corrected",
+        "submitted_by": "manufacturer",
+        "last_corrected_date": "2026-07-15",
+        "archive_state": "live_reference_only"
+      },
+      "product": {
+        "manufacturer": "Fairphone",
+        "model": "The Fairphone (Gen.6)",
+        "sku_or_model_id": "FP6",
+        "market": "EU",
+        "gtin": "8718819372578",
+        "market_placement_start": "2025-06-25",
+        "market_placement_end": null
+      },
+      "evidence_class": "regulatory_registry_entry",
+      "field_records": [
+        { "field_id": "battery_cycles_to_80pct", "value": 1000, "unit": "cycles", "definition": "EPREL battery endurance in cycles under default settings; verify the applicable delegated test method before cross-model comparison.", "source_locator": "EPREL field: Battery endurance in cycles - default settings" },
+        { "field_id": "battery_rated_capacity", "value": 4315, "unit": "mAh", "definition": "Rated battery capacity; not interchangeable with typical or individually measured capacity.", "source_locator": "EPREL field: Rated battery capacity" },
+        { "field_id": "repeated_free_fall", "value": 300, "unit": "falls", "definition": "Repeated free-fall test falls without defect.", "source_locator": "EPREL field: Repeated free fall reliability test - falls without defect" },
+        { "field_id": "ingress_rating", "value": "IP55", "unit": "IP code", "definition": "Supplier-declared/registry-listed ingress protection rating; not a post-repair claim.", "source_locator": "EPREL field: Ingress protection rating" },
+        { "field_id": "os_update_duration", "value": 8, "unit": "years", "definition": "Minimum guaranteed duration stated in the product information record, measured from end of placement on the market.", "source_locator": "EPREL repairability field: Minimum guaranteed availability of operating system updates" },
+        { "field_id": "repairability_class", "value": "A", "unit": "class", "definition": "EU repairability class derived from the repairability index.", "source_locator": "EPREL field: Repairability class based on the index" },
+        { "field_id": "repairability_index", "value": 4.16, "unit": "index", "definition": "Current corrected EPREL repairability index as displayed on 16 December 2026.", "source_locator": "EPREL field: Repairability index; supplier correction dated 15 July 2026" }
+      ],
+      "supersedes_snapshot_id": "FP6-PIS-2025-06",
+      "claim_ceiling": "Dated corrected EPREL record only. The record is not an independently reproduced repair, battery endurance, drop, or ingress test."
+    },
+    {
+      "schema_version": "0.1",
+      "snapshot_id": "FP6-PIS-2025-06",
+      "retrieval_date": "2026-12-16",
+      "source": {
+        "source_kind": "manufacturer_product_sheet",
+        "publisher": "Fairphone",
+        "record_id": "Energy Label Product Information Sheet 2372958",
+        "url": "https://www.fairphone.com/wp-content/uploads/2025/06/Energy-Label-Product-Information-Sheet-2372958_en.pdf",
+        "revision_state": "historical",
+        "submitted_by": "manufacturer",
+        "archive_state": "live_reference_only"
+      },
+      "product": {
+        "manufacturer": "Fairphone",
+        "model": "The Fairphone (Gen.6)",
+        "sku_or_model_id": "FP6",
+        "market": "EU",
+        "gtin": "8718819372578",
+        "market_placement_start": "2025-06-25"
+      },
+      "evidence_class": "manufacturer_declared",
+      "field_records": [
+        { "field_id": "repairability_index", "value": 4.77, "unit": "index", "definition": "Historical value printed in the original supplier product information sheet, not the later corrected EPREL value.", "source_locator": "PDF table: Repairability Index" }
+      ],
+      "claim_ceiling": "Historical supplier sheet retained to expose a source-revision discrepancy. Do not use its 4.77 score as the current EPREL baseline after the supplier correction."
+    }
+  ]
+}
