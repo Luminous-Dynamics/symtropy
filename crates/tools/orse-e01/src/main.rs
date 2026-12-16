@@ -118,10 +118,10 @@ struct Metrics {
     agreement_ab: f64,
     agreement_ac: f64,
     agreement_bc: f64,
-    residual_corr_ab: f64,
-    residual_corr_ac: f64,
-    residual_corr_bc: f64,
-    oracle_effective_n: f64,
+    residual_corr_ab: Option<f64>,
+    residual_corr_ac: Option<f64>,
+    residual_corr_bc: Option<f64>,
+    oracle_effective_n: Option<f64>,
 }
 
 fn accuracy(observed: &[bool], truth: &[bool]) -> f64 {
@@ -141,7 +141,7 @@ fn agreement(left: &[bool], right: &[bool]) -> f64 {
         / left.len() as f64
 }
 
-fn binary_correlation(left: &[bool], right: &[bool]) -> f64 {
+fn binary_correlation(left: &[bool], right: &[bool]) -> Option<f64> {
     assert_eq!(left.len(), right.len());
     let count = left.len() as f64;
     let mean_left = left.iter().filter(|value| **value).count() as f64 / count;
@@ -160,10 +160,28 @@ fn binary_correlation(left: &[bool], right: &[bool]) -> f64 {
     }
 
     if variance_left == 0.0 || variance_right == 0.0 {
-        return 0.0;
+        return None;
     }
 
-    covariance / (variance_left * variance_right).sqrt()
+    Some(covariance / (variance_left * variance_right).sqrt())
+}
+
+fn oracle_effective_n_diagnostic(
+    residual_corr_ab: Option<f64>,
+    residual_corr_ac: Option<f64>,
+    residual_corr_bc: Option<f64>,
+) -> Option<f64> {
+    let (Some(ab), Some(ac), Some(bc)) =
+        (residual_corr_ab, residual_corr_ac, residual_corr_bc)
+    else {
+        return None;
+    };
+    let correlation_sum = 3.0 + 2.0 * (ab + ac + bc);
+    if correlation_sum > 0.0 {
+        Some((9.0 / correlation_sum).clamp(1.0, 3.0))
+    } else {
+        Some(3.0)
+    }
 }
 
 fn run_seed(kind: ConditionKind, seed: u64, steps: usize) -> Metrics {
@@ -247,14 +265,12 @@ fn run_seed(kind: ConditionKind, seed: u64, steps: usize) -> Metrics {
 
     // Equal-variance diagnostic: n_eff = n^2 / (1' R 1). This is an
     // evaluator-side approximation, not a deployed independence estimator.
-    let correlation_sum = 3.0 + 2.0 * (
-        residual_corr_ab + residual_corr_ac + residual_corr_bc
+    // It is undefined if any pairwise residual correlation is undefined.
+    let oracle_effective_n = oracle_effective_n_diagnostic(
+        residual_corr_ab,
+        residual_corr_ac,
+        residual_corr_bc,
     );
-    let oracle_effective_n = if correlation_sum > 0.0 {
-        (9.0 / correlation_sum).clamp(1.0, 3.0)
-    } else {
-        3.0
-    };
 
     Metrics {
         accuracy_a,
@@ -278,6 +294,24 @@ where
     rows.iter().map(field).sum::<f64>() / rows.len() as f64
 }
 
+fn mean_optional<F>(rows: &[Metrics], field: F) -> Option<f64>
+where
+    F: Fn(&Metrics) -> Option<f64>,
+{
+    if rows.is_empty() {
+        return None;
+    }
+    let mut total = 0.0;
+    for row in rows {
+        total += field(row)?;
+    }
+    Some(total / rows.len() as f64)
+}
+
+fn format_optional(value: Option<f64>) -> String {
+    value.map_or_else(|| "NA".to_owned(), |value| format!("{value:.6}"))
+}
+
 fn summarize(kind: ConditionKind, seeds: u64, steps: usize) -> Metrics {
     let rows: Vec<Metrics> = (0..seeds)
         .map(|seed| run_seed(kind, seed, steps))
@@ -291,10 +325,10 @@ fn summarize(kind: ConditionKind, seeds: u64, steps: usize) -> Metrics {
         agreement_ab: mean(&rows, |row| row.agreement_ab),
         agreement_ac: mean(&rows, |row| row.agreement_ac),
         agreement_bc: mean(&rows, |row| row.agreement_bc),
-        residual_corr_ab: mean(&rows, |row| row.residual_corr_ab),
-        residual_corr_ac: mean(&rows, |row| row.residual_corr_ac),
-        residual_corr_bc: mean(&rows, |row| row.residual_corr_bc),
-        oracle_effective_n: mean(&rows, |row| row.oracle_effective_n),
+        residual_corr_ab: mean_optional(&rows, |row| row.residual_corr_ab),
+        residual_corr_ac: mean_optional(&rows, |row| row.residual_corr_ac),
+        residual_corr_bc: mean_optional(&rows, |row| row.residual_corr_bc),
+        oracle_effective_n: mean_optional(&rows, |row| row.oracle_effective_n),
     }
 }
 
@@ -310,7 +344,7 @@ fn main() {
     ] {
         let result = summarize(kind, DEFAULT_SEEDS, DEFAULT_STEPS);
         println!(
-            "{},{},{},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{}",
+            "{},{},{},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{},{},{},{},{}",
             kind.name(),
             DEFAULT_SEEDS,
             DEFAULT_STEPS,
@@ -321,10 +355,10 @@ fn main() {
             result.agreement_ab,
             result.agreement_ac,
             result.agreement_bc,
-            result.residual_corr_ab,
-            result.residual_corr_ac,
-            result.residual_corr_bc,
-            result.oracle_effective_n,
+            format_optional(result.residual_corr_ab),
+            format_optional(result.residual_corr_ac),
+            format_optional(result.residual_corr_bc),
+            format_optional(result.oracle_effective_n),
             kind.declared_group_count(),
         );
     }
@@ -333,6 +367,57 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+
+    #[test]
+    fn constant_residual_stream_has_undefined_correlation_not_zero_independence() {
+        let constant = [false, false, false, false];
+        let varying = [false, true, false, true];
+        assert_eq!(binary_correlation(&constant, &varying), None);
+        assert_eq!(
+            oracle_effective_n_diagnostic(None, Some(0.0), Some(0.0)),
+            None
+        );
+    }
+
+    #[test]
+    fn optional_summary_does_not_hide_undefined_seed_correlations() {
+        let rows = [
+            Metrics {
+                accuracy_a: 1.0,
+                accuracy_b: 1.0,
+                accuracy_c: 1.0,
+                mean_accuracy: 1.0,
+                agreement_ab: 1.0,
+                agreement_ac: 1.0,
+                agreement_bc: 1.0,
+                residual_corr_ab: Some(0.0),
+                residual_corr_ac: Some(0.0),
+                residual_corr_bc: Some(0.0),
+                oracle_effective_n: Some(3.0),
+            },
+            Metrics {
+                accuracy_a: 1.0,
+                accuracy_b: 1.0,
+                accuracy_c: 1.0,
+                mean_accuracy: 1.0,
+                agreement_ab: 1.0,
+                agreement_ac: 1.0,
+                agreement_bc: 1.0,
+                residual_corr_ab: None,
+                residual_corr_ac: Some(0.0),
+                residual_corr_bc: Some(0.0),
+                oracle_effective_n: None,
+            },
+        ];
+
+        assert_eq!(mean_optional(&rows, |row| row.residual_corr_ab), None);
+        assert_eq!(mean_optional(&rows, |row| row.oracle_effective_n), None);
+        assert_eq!(
+            mean_optional(&rows, |row| row.residual_corr_ac),
+            Some(0.0)
+        );
+    }
 
     #[test]
     fn identical_seed_replays_identically() {
