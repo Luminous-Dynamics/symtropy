@@ -113,6 +113,7 @@ jobs:
           research/sfpa-decentralized-assurance-v0/certificate-envelope-model
           research/sfpa-decentralized-assurance-v0/query-leakage-model
           research/sfpa-decentralized-assurance-v0/behaviour-evidence-model
+          research/sfpa-decentralized-assurance-v0/crypto-profile
         )
 
         format_failed=0
@@ -129,9 +130,45 @@ jobs:
           exit 1
         fi
 
+        crypto_dir="research/sfpa-decentralized-assurance-v0/crypto-profile"
+        crypto_manifest="${crypto_dir}/Cargo.toml"
+        cargo generate-lockfile --manifest-path "$crypto_manifest"
+        cargo fetch --locked --manifest-path "$crypto_manifest"
+
+        curve_versions="$(cargo tree --locked --manifest-path "$crypto_manifest" --prefix none | awk '$1 == "curve25519-dalek" { print $2 }' | sort -u)"
+        if [[ "$curve_versions" != "v5.1.0" ]]; then
+          echo "Expected only curve25519-dalek v5.1.0, resolved: $curve_versions"
+          exit 1
+        fi
+
+        sha_versions="$(cargo tree --locked --manifest-path "$crypto_manifest" --prefix none | awk '$1 == "sha2" { print $2 }' | sort -u)"
+        if [[ "$sha_versions" != "v0.11.3" ]]; then
+          echo "Expected only sha2 v0.11.3, resolved: $sha_versions"
+          exit 1
+        fi
+
+        ed_versions="$(cargo tree --locked --manifest-path "$crypto_manifest" --prefix none | awk '$1 == "ed25519-dalek" { print $2 }' | sort -u)"
+        if [[ "$ed_versions" != "v3.0.0" ]]; then
+          echo "Expected only ed25519-dalek v3.0.0, resolved: $ed_versions"
+          exit 1
+        fi
+
+        cargo tree --locked --manifest-path "$crypto_manifest" -i curve25519-dalek
+        cargo tree --locked --manifest-path "$crypto_manifest" -d
+        cargo install cargo-audit --version 0.23.0 --locked
+        cargo audit --file "${crypto_dir}/Cargo.lock"
+
         for crate in "${crates[@]}"; do
           echo "::group::clippy and tests ${crate}"
           cargo clippy --offline --manifest-path "${crate}/Cargo.toml" --all-targets -- -D warnings
           cargo test --offline --manifest-path "${crate}/Cargo.toml"
           echo "::endgroup::"
         done
+    - name: Publish generated cryptographic lockfile for review
+      if: always() && hashFiles('research/sfpa-decentralized-assurance-v0/crypto-profile/Cargo.lock') != ''
+      uses: actions/upload-artifact@v4
+      with:
+        name: fas-crypto-profile-cargo-lock
+        path: research/sfpa-decentralized-assurance-v0/crypto-profile/Cargo.lock
+        if-no-files-found: error
+        retention-days: 14
