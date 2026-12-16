@@ -118,7 +118,7 @@ The first reference profile is n=4, f=1, q=3. General reference model:
 
 ### Signature container candidate: COSE_Sign
 
-Evaluate [COSE_Sign](https://www.rfc-editor.org/rfc/rfc9052.html) for carrying multiple signer records over one canonical payload. EdDSA is identified as COSE algorithm `-8` in [RFC 9053](https://www.rfc-editor.org/rfc/rfc9053.html).
+Use the constrained FAS COSE_Sign v1 container implemented in [`crypto-profile/`](crypto-profile/) for the research profile: one attached canonical digest payload, an exact protected body content-type header, per-signer protected EdDSA/kid headers and empty unprotected maps. The container follows [RFC 9052](https://www.rfc-editor.org/rfc/rfc9052.html); it is a deliberately restricted FAS subset, not a general COSE parser. EdDSA is identified as COSE algorithm `-8` in [RFC 9053](https://www.rfc-editor.org/rfc/rfc9053.html).
 
 A FAS COSE profile must specify:
 - payload is the exact deterministic FAS transition byte string;
