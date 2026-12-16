@@ -1,0 +1,51 @@
+{
+  "schema": "symtropy.render-evidence-receipt/1",
+  "receipt_id": "ROOM-TWIN-01/example-not-run",
+  "scenario": {
+    "id": "ROOM-TWIN-01",
+    "version": "0.1.0",
+    "scene_digest": {
+      "algorithm": "blake3-256",
+      "hex": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "asset_manifest_digest": {
+      "algorithm": "blake3-256",
+      "hex": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "camera_path_digest": {
+      "algorithm": "blake3-256",
+      "hex": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  },
+  "intent": {
+    "profile_id": "desktop-balanced-1080p60",
+    "profile_fingerprint": "0000000000000000000000000000000000000000000000000000000000000000",
+    "plan_fingerprint": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "build": {
+    "repository": "Luminous-Dynamics/symtropy",
+    "commit": "0000000000000000000000000000000000000000",
+    "dirty_tree": false,
+    "rustc_version": "not-recorded",
+    "target_triple": "not-recorded",
+    "optimization": "custom",
+    "renderer_name": "not-executed",
+    "renderer_version": "not-executed",
+    "shader_manifest_digest": {
+      "algorithm": "blake3-256",
+      "hex": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  },
+  "run_state": "not_run",
+  "measurement_state": "not_measured",
+  "qualification_state": "unqualified",
+  "artifacts": [],
+  "validation": {
+    "status": "not_validated",
+    "checks": []
+  },
+  "notes": [
+    "Synthetic schema example only. No renderer was executed and no performance result is asserted.",
+    "All-zero digests are placeholders for schema demonstration and must never be accepted as measured evidence."
+  ]
+}

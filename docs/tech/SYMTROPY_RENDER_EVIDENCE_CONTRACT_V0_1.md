@@ -1,0 +1,165 @@
+# Symtropy Render Evidence Contract v0.1
+
+**Status:** research contract; not yet runtime-integrated or independently qualified.  
+**Scope:** engine-neutral evidence for rendering executions, benchmark measurements, visual outputs, and independent validation.
+
+## 1. The shift: from rendering output to rendering evidence
+
+A renderer traditionally answers: “Can the engine produce these pixels at this speed?”
+
+Symtropy should answer a stronger set of questions:
+
+1. What exact scene, assets, camera path, render profile, and engine build were used?
+2. Which physical device, driver, graphics API, and display mode executed the work?
+3. What was measured on the CPU timeline and what was measured on the GPU timeline?
+4. Which raw samples, frame captures, traces, and reference images are retained?
+5. Can another machine independently recompute the statistics and verify the artifact digests?
+6. Was the result merely measured, or independently validated against a frozen benchmark contract?
+
+The Render Contract describes *intent and capability negotiation*. This Evidence Contract describes *execution and observations*. Neither is a performance pass by itself.
+
+The core chain becomes:
+
+\`Scene + Assets + Camera + Profile \rightarrow Validated Plan \rightarrow Execution
+\rightarrow Captures + Raw Samples \rightarrow Independent Validation \rightarrow Receipt\`
+
+A capability plan must never be upgraded to “measured” because a feature is available. A measured run must never be upgraded to “qualified” merely because its own process says it passed.
+
+## 2. Receipt design
+
+The v1 JSON Schema is \`docs/schemas/render-evidence-receipt-v1.schema.json\`. It is deliberately engine-neutral and does not depend on Bevy, wgpu, Vulkan, or a windowing API.
+
+| Record | What it binds |
+|---|---|
+| Scenario | Frozen scene, asset-manifest, camera-path and optional world-state digests |
+| Intent | Profile ID plus the Render Profile and Render Plan fingerprints |
+| Build | Repository commit, dirty-tree state, Rust target/compiler, renderer version and shader-manifest digest |
+| Device | Platform, OS, CPU/GPU identity, graphics API, driver, display mode and memory budget |
+| Measurement | Warm-up/measured frame counts, timers, sample method, power/thermal state and background load |
+| Metrics | CPU/GPU frame-time distributions, memory, draw/triangle counts, shader hitches and loading/streaming |
+| Artifacts | Content digests for raw samples, captures, traces, shader logs and reference frames |
+| Validation | Named checks, evidence references, validator version and optional detached attestation |
+
+Every artifact gets a stable ID, portable URI, byte length, media type and digest. A receipt must not rely on a local absolute path such as \`/home/runner/.../capture.png\`; those paths are not portable evidence.
+
+The schema is structural. A validator MUST additionally enforce cross-record invariants that JSON Schema cannot express conveniently:
+
+- Every \`raw_samples_artifact_id\`, \`reference_artifact_id\`, and validation evidence ID resolves to exactly one artifact in the same receipt.
+- Artifact IDs are unique; a digest is verified against the downloaded bytes, not trusted because it appears in JSON.
+- A \`completed\` run has a non-zero measured-frame count and a CPU frame-time sample distribution.
+- Reported percentiles are recomputed from retained raw samples using the declared nearest-rank method. The sample count must match.
+- If GPU frame-time metrics are absent, the reason is explicit: unsupported query, unavailable profiler, or failed instrumentation. CPU submit time is not a substitute for GPU execution time.
+- A dirty source tree, unknown driver, uncontrolled background load, missing sample stream, or missing capture is a reproducibility limitation, never silently converted to a pass.
+- \`qualified\` requires a completed measured run, all required benchmark checks passing, artifact digests verified, and an independent validator attestation.
+- A failed, aborted, partial, or inconclusive run can be retained as evidence but cannot qualify.
+
+For portable signatures, canonicalize the JSON payload with RFC 8785 JCS before signing. The detached attestation signs the canonical receipt payload with the attestation field omitted. BLAKE3-256 is the preferred content digest for Symtropy artifacts; SHA-256 is accepted for interchange. JCS defines deterministic JSON serialization for cryptographic hashing and signing: https://www.rfc-editor.org/rfc/rfc8785.html.
+
+## 3. Measurement rules
+
+### CPU and GPU time are different measurements
+
+Record CPU frame time and GPU execution time separately. CPU-side submission time does not reveal when the GPU finishes. GPU timestamp queries should be read asynchronously and interpreted on the same queue/timeline. Vulkan's profiling guidance explains timestamp query use and the need to avoid treating CPU submission duration as GPU execution duration: https://docs.vulkan.org/guide/latest/profiling.html and https://github.khronos.org/Vulkan-Site/samples/latest/samples/api/timestamp_queries/README.html.
+
+If a backend cannot expose GPU timestamps, the receipt records GPU timing as unavailable. Do not infer GPU duration from wall-clock frame time.
+
+### Repeated, paired and randomized runs
+
+For a performance comparison:
+
+- Freeze scene, world state, asset bytes, camera path, output resolution, profile and capture points.
+- Use the same physical machine, OS build, graphics API, driver, power mode and thermal state for baseline and candidate.
+- Run a defined warm-up, then retain per-frame samples and raw artifacts.
+- Use at least five measured repetitions per lane for an initial engineering comparison; use more repetitions when variance or effect size demands it.
+- Randomize or alternate lane order (ABBA/BAAB or a seeded schedule) to reduce thermal and background-load ordering bias.
+- Compare paired runs using the shared pairing key; publish individual runs and aggregate distributions, not only the best run.
+- Keep shared hosted CI for correctness, compilation and schema validation. Do not use shared hosted CI as the final GPU performance authority.
+
+### Statistics and gates
+
+Report p50, p95, p99 and maximum for frame time. Use nearest-rank percentiles in v1 and retain raw samples so future tools can independently recalculate them. Also report sample count, warm-up length, measured frame count, dropped captures, and whether VSync or frame caps were active.
+
+Do not average FPS values and then infer frame-time percentiles. Frame pacing and tail latency matter: a scene with a high average FPS can still stutter.
+
+## 4. Benchmark programme
+
+Start with a small suite whose scenarios isolate different bottlenecks. Keep each scenario's scene and capture definition frozen and versioned.
+
+| Scenario | Primary question | Required outputs |
+|---|---|---|
+| ROOM-TWIN-01 | Can the camera/renderer preserve identical observations before a hidden topology difference is revealed, then expose the difference at the reveal point? | Shared-prefix frame equality/tolerance, reveal-frame difference map, camera-pose digests, CPU/GPU timings |
+| MATERIAL-GRID-01 | How do material variety, shader permutations and draw submission scale? | Draw calls, pipeline/shader compile hitches, CPU/GPU timings, shader logs |
+| STREAM-CITY-01 | How stable is frame pacing under geometry/texture streaming and changing visibility? | p95/p99 frame time, residency, streaming stalls, cold/warm load timing |
+| TEMPORAL-REPLAY-01 | Are repeated camera paths and render inputs visually stable over time? | Frame sequence digests, temporal differences, flicker/ghosting metrics |
+| SCIENCE-SLICE-01 | Does 4D slicing preserve declared geometry, units, scale and uncertainty semantics? | Slice boundary fixtures, calibration error, uncertainty overlay captures, reference measurements |
+
+The first near-term implementation should extend ROOM-TWIN-01. It is already a topology-identifiability fixture, but its first version is a capture correctness test, not a GPU performance result. Add a machine-readable scenario manifest, explicit capture frame indices, per-frame pose digests, and a raw timing sidecar. Do not change the scene topology or camera path while comparing renderers.
+
+## 5. Targets: proposed, not measured
+
+These are initial engineering targets, not claims about current Symtropy performance.
+
+| Profile | Resolution / cadence | p95 target | p99 target |
+|---|---:|---:|---:|
+| Portable | 720p / 60 Hz | ≤16.67 ms | ≤20.83 ms |
+| Desktop balanced | 1080p / 60 Hz | ≤16.67 ms | ≤20.83 ms |
+| Desktop high refresh | 1440p / 120 Hz | ≤8.33 ms | ≤10.42 ms |
+| Mobile balanced | 720p / 30 Hz | ≤33.33 ms | ≤41.67 ms |
+
+Additional qualification targets:
+
+- No unexplained shader compilation hitch after the declared warm-up period.
+- No missing or duplicated capture frames in a completed deterministic run.
+- Artifact digests and sample counts verify exactly; no missing evidence is accepted as a pass.
+- Compare visual quality at matched quality, not only at matched settings or raw FPS. A faster renderer that changes silhouette, topology, labels, units, uncertainty, or temporal stability has not passed a scientific visualization benchmark.
+- Track GPU and CPU memory peaks, not only average allocation; retain at least the profile's declared memory reserve.
+- Keep performance measurements separate from image-quality acceptance. SSIM/PSNR are diagnostics, not universal perceptual truth; use aligned images, edge/silhouette checks, temporal review, and task-specific semantic checks too.
+
+## 6. Industry comparison: compare capability, not marketing labels
+
+| Reference | What to compare | What not to claim |
+|---|---|---|
+| Bevy standard PBR | The default production baseline for the same Bevy build and scene | That optional renderer features are automatically faster |
+| Bevy mesh-shader path | Geometry-heavy scenes on supported hardware, compared with raster baseline | That mesh shaders are a universal replacement for raster pipelines |
+| Bevy Solari | Realtime path-traced lighting quality, feature coverage, memory and frame time | That path tracing is a drop-in replacement for standard PBR in every scene |
+| Unreal Nanite | High-detail geometry, visibility/cluster work, streaming and perceived detail at matched image quality | That Symtropy has “beaten Nanite” without an equivalent content and hardware protocol |
+| meshoptimizer / gltfpack | Asset preprocessing: vertex cache, overdraw, vertex fetch, simplification and compression | That asset optimization alone provides a renderer-level advantage |
+
+Bevy 0.20 introduced a more capable Solari path-traced renderer and adopted WESL for its shader system; that makes it worth testing as an optional lane, not making it the default before workload qualification: https://bevy.org/news/bevy-0-20/.
+
+Nanite is a virtualized geometry system designed around pixel-scale detail and high object counts. It is an important reference for geometry/visibility strategy, but a fair comparison requires matched content, image quality, hardware, camera path and streaming policy: https://dev.epicgames.com/documentation/unreal-engine/nanite-in-unreal-engine.
+
+meshoptimizer's documented pipeline includes indexing, optional simplification, vertex-cache optimization, overdraw optimization, vertex-fetch optimization and quantization/compression. This is a strong asset-pipeline baseline, and the impact of individual steps should be measured on target GPUs: https://github.com/zeux/meshoptimizer.
+
+## 7. Paradigm shifts worth pursuing
+
+### A. Perceptual work scheduling, not raw triangle minimization
+
+Measure visual contribution per millisecond and per joule. Allocate detail to silhouette, motion, task-critical geometry, readable labels and uncertainty boundaries. Spend less on invisible, occluded, subpixel or low-consequence detail. This is a scheduling policy above the backend, not a bespoke general renderer.
+
+### B. Semantic geometry and scientific rendering
+
+A scene object should be able to carry more than a mesh and material: physical units, scale, provenance, uncertainty, confidence, and task relevance. The renderer can then expose calibrated overlays, uncertainty envelopes, measurement axes and provenance layers without baking those meanings into individual shaders.
+
+### C. Multi-representation assets
+
+Do not force every object into one representation. Use conventional meshes, instancing, impostors, point/splat representations, procedural fields or volume data where each is appropriate. Keep one semantic identity and evidence chain across representations, with explicit conversion error and a fallback representation. Benchmark each representation against visual error, memory, streaming, and GPU cost.
+
+### D. Deterministic evidence, not deterministic marketing
+
+Freeze inputs, hash assets and shaders, record build/device identity, retain raw samples and captures, and make independent recomputation possible. A reproducible mediocre result is more useful than an impressive unrepeatable screenshot.
+
+### E. A renderer qualification ladder
+
+Use explicit states: \`NotRun \rightarrow Captured \rightarrow Measured \rightarrow IndependentlyValidated \rightarrow Qualified\`. Each transition requires evidence. Missing device metadata, incomplete raw samples, unavailable GPU timing or an inconclusive image comparison must remain visible.
+
+## 8. Implementation sequence
+
+1. **Now:** commit this schema and benchmark contract independently of Bevy. Validate the schema and synthetic not-run fixture in CI.
+2. **Next:** add a ROOM-TWIN scenario manifest and capture sidecar; no Bevy adapter required to define them.
+3. **After the Bevy 0.20.1 compile gate:** add \`symtropy-render-contract-bevy\` to discover real adapter/renderer/device data, negotiate a plan, and emit receipts.
+4. **After a renderer-capable lane exists:** add GPU timestamps, frame capture, trace collection, artifact hashing and a validation CLI.
+5. **Only then:** run matched Bevy PBR / mesh-shader / Solari / asset-optimized comparisons on named hardware.
+
+The full general-purpose renderer remains out of scope. Symtropy's defensible advantage should be the combination of semantic rendering, adaptive representation, task-aware quality, physical/scientific correctness and reproducible evidence.
+
