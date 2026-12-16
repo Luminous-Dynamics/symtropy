@@ -80,7 +80,7 @@ The initial manifest schema is symtropy.asset-manifest/1.
 - asset_id: stable, lowercase namespaced identity; never derived from a mutable display name.
 - display_name: human-readable name.
 - source: source kind, media type, source digest, and origin reference.
-- rights: license identifier, rights status, redistribution/modification permissions, attribution, and evidence digest.
+- rights: license identifier, rights status, commercial-use, redistribution and modification permissions, attribution, and evidence digest.
 - ai_provenance: explicit not_ai, known, or unknown state.
 - recipe: compiler version, target profile, sorted parameters, sorted tool versions, input digests, and seed where relevant.
 - representations: typed output intents and dependencies.
@@ -106,6 +106,7 @@ This is a schema illustration, not an approved real asset. Digest values below a
         "license_url": null,
         "redistribution_allowed": true,
         "modification_allowed": true,
+        "commercial_use_allowed": true,
         "attribution": "Luminous Dynamics",
         "evidence_digest_blake3": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"
       },
@@ -165,7 +166,7 @@ The existing CC0-first principle remains useful for third-party intake, but it m
 - QUARANTINE_REVIEW: ambiguous, incomplete, or context-sensitive rights.
 - REJECTED: prohibited or incompatible.
 
-Only OWNED, APPROVED_CC0, and reviewed APPROVED_ATTRIBUTION assets may enter a production package. A status value is not itself evidence.
+Only OWNED, APPROVED_CC0, and reviewed APPROVED_ATTRIBUTION assets may enter a production package. Commercial use, modification, and redistribution must each be explicitly permitted for the intended release. A status value is not itself evidence.
 
 ### 4.2 Minimum source evidence
 
@@ -177,7 +178,7 @@ Record:
 - acquisition method and timestamp;
 - original byte digest and byte length;
 - source tool and version when known;
-- permitted commercial use, modification, redistribution, and attribution obligations;
+- explicit commercial-use, modification, redistribution, and attribution permissions/obligations;
 - human reviewer and review date for ambiguous or restricted cases.
 
 Do not scrape at scale where source terms, rate limits, or APIs do not allow it. “Free download” is not a rights category.
@@ -464,7 +465,7 @@ A vertical slice is complete only when:
 The first public implementation slice in the v0.3 engineering branch covers only the correctness foundation:
 
 **Implemented in source:**
-- `symtropy-assetc` typed manifest parsing, strict unknown-field rejection, fail-closed rights/AI-provenance states, CC0 identifier consistency, standard BLAKE3 source digests, canonical manifest fingerprints, recipe fingerprints, and declared review-state checks.
+- `symtropy-assetc` typed manifest parsing, strict unknown-field rejection, fail-closed rights/AI-provenance states, explicit commercial-use permission, CC0 identifier consistency, standard BLAKE3 source digests, canonical manifest fingerprints, recipe fingerprints, and declared review-state checks.
 - `symtropy-assetc` deterministic build-DAG planning: validates dependencies/cycles, topologically orders nodes, fingerprints source digests, tools, parameters and declared execution environment, creates transitive fingerprints and marks nondeterministic descendants non-cacheable. The graph contract is published as `docs/schemas/asset-build-graph-v1.schema.json`.
 - `symtropy-assetc validate` and `symtropy-assetc plan` CLI commands. Both explicitly report transformation execution and release qualification as `NOT_RUN`.
 - `symtropy-mesh` checked 32-bit indices, finite attribute and triangle validation, single preview-cluster bounds, and whole-shell uniform-density tetrahedral integration for volume, center of mass, and the full central inertia tensor.
