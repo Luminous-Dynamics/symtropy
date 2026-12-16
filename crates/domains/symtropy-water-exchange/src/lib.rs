@@ -1221,7 +1221,10 @@ pub fn evaluate_bundle(receipts: &[Value]) -> BundleEvaluation {
         }
     }
 
-    let disposition = if reports.iter().any(|report| report.outcome == Outcome::Invalid) {
+    let disposition = if reports
+        .iter()
+        .any(|report| report.outcome == Outcome::Invalid)
+    {
         BundleDisposition::Invalid
     } else if reports
         .iter()
@@ -1514,8 +1517,7 @@ mod tests {
         let report = evaluate_receipt(&v);
         assert_eq!(report.outcome, Outcome::NotAssessable);
         assert!(report.checks.iter().any(|check| {
-            check.code == "TIME_SCALE_UNSUPPORTED"
-                && check.status == CheckStatus::NotAssessable
+            check.code == "TIME_SCALE_UNSUPPORTED" && check.status == CheckStatus::NotAssessable
         }));
     }
 
@@ -1534,11 +1536,12 @@ mod tests {
         assert_eq!(report.receipt_count, 2);
         assert_eq!(report.disposition, BundleDisposition::Invalid);
         assert!(report.reports.iter().all(|r| r.outcome == Outcome::Invalid));
-        assert!(report.reports.iter().all(|r| {
-            r.checks
+        assert!(
+            report
+                .reports
                 .iter()
-                .any(|c| c.code == "EXCHANGE_ID_UNIQUE")
-        }));
+                .all(|r| { r.checks.iter().any(|c| c.code == "EXCHANGE_ID_UNIQUE") })
+        );
     }
     #[test]
     fn an_assessable_disposition_cannot_be_relabelled_as_observed() {
