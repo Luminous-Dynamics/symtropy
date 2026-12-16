@@ -46,7 +46,8 @@
           "support_state",
           "support_end",
           "supplier",
-          "evidence_refs"
+          "evidence_refs",
+          "firmware_presence"
         ],
         "properties": {
           "component_id": {
@@ -138,8 +139,66 @@
               "type": "string"
             },
             "uniqueItems": true
+          },
+          "firmware_presence": {
+            "enum": [
+              "present",
+              "none",
+              "unknown"
+            ]
+          },
+          "no_firmware_basis_ref": {
+            "type": "string",
+            "minLength": 1
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "firmware_presence": {
+                  "const": "present"
+                }
+              },
+              "required": [
+                "firmware_presence"
+              ]
+            },
+            "then": {
+              "required": [
+                "firmware_identity",
+                "firmware_digest"
+              ],
+              "properties": {
+                "firmware_identity": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "firmware_digest": {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}$"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "firmware_presence": {
+                  "const": "none"
+                }
+              },
+              "required": [
+                "firmware_presence"
+              ]
+            },
+            "then": {
+              "required": [
+                "no_firmware_basis_ref"
+              ]
+            }
+          }
+        ]
       }
     },
     "dependencies": {
