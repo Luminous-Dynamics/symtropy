@@ -164,7 +164,23 @@ Mycelix should preserve plural credentials, scoped attestations and revocation p
 
 Committee assignment and FAS finality remain independently verifiable when Holochain is unavailable. The Holochain DHT is not a randomness beacon or a BFT finality layer.
 
-## 10. Exit criteria
+## 10. Prototype status
+
+A dependency-free Rust research model has been authored in
+[`control-domain-model/`](control-domain-model/). It evaluates separate
+compromise and outage scenarios, computes inclusion-minimal cut sets for
+Byzantine-budget exposure, quorum loss, finality-path loss, epoch-transition
+loss and evidence-retrieval loss, and supports an explicit
+`DomainKind::Unknown` grouping for conservative shared-dependency assumptions.
+
+The fixture is deliberately declarative: operator, cloud, key-custody, build,
+relay, identity and evidence relationships are supplied as input. The model's
+operator metric is a declared-domain count, not verified beneficial ownership.
+The model source contains tests, but they have not been compiled or executed in
+the current environment; see the crate README. No production decentralization
+or availability claim is implied.
+
+## 11. Exit criteria
 
 The first deliverable is a static dependency graph plus a deterministic cut-set simulator for a 4-validator/1-fault committee. It must include:
 - raw key count and grouped control-domain count;
