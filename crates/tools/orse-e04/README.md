@@ -25,7 +25,7 @@ This is a **benchmark harness**, not a replacement for Symthaea's episodic memor
 - Joint/exhaustive train-trace predictive retention (uses training traces only; can overfit them).
 - Evaluator-only oracle subset chosen against the held-out test tasks (strict upper bound; never agent-accessible).
 
-All bounded policies are constrained by the same byte budget. The full-memory and evaluator-oracle rows are labeled separately and must not be represented as deployable memory systems.
+All bounded policies are constrained by the same byte budget. The full-memory and evaluator-oracle rows are labeled separately and must not be represented as deployable memory systems. Survival-value ranking uses the incumbent Symthaea formula but selects top-k under a matched byte budget; it is not identical to the production threshold-based prune call.
 
 ## Run
 
@@ -37,7 +37,7 @@ cargo test --manifest-path crates/tools/orse-e04/Cargo.toml
 cargo run --release --manifest-path crates/tools/orse-e04/Cargo.toml
 ```
 
-The executable emits a CSV row per policy. It uses fixed master seeds and records between-seed variability for overall Brier score.
+The executable emits a CSV row per policy. It uses fixed master seeds and records between-seed variability for overall Brier score and the paired predictive-sufficiency gap versus full memory. It reports Brier scores by task family.
 
 ## Scoring and limits
 
