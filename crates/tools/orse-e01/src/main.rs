@@ -445,11 +445,31 @@ fn summarize_inference(rows: &[InferenceMetrics]) -> InferenceMetrics {
     }
     let count = rows.len() as f64;
     InferenceMetrics {
-        naive_independence_brier: rows.iter().map(|row| row.naive_independence_brier).sum::<f64>() / count,
-        true_lineage_brier_eval_oracle: rows.iter().map(|row| row.true_lineage_brier_eval_oracle).sum::<f64>() / count,
-        naive_independence_log_loss: rows.iter().map(|row| row.naive_independence_log_loss).sum::<f64>() / count,
-        true_lineage_log_loss_eval_oracle: rows.iter().map(|row| row.true_lineage_log_loss_eval_oracle).sum::<f64>() / count,
-        unknown_partition_mean_width: rows.iter().map(|row| row.unknown_partition_mean_width).sum::<f64>() / count,
+        naive_independence_brier: rows
+            .iter()
+            .map(|row| row.naive_independence_brier)
+            .sum::<f64>()
+            / count,
+        true_lineage_brier_eval_oracle: rows
+            .iter()
+            .map(|row| row.true_lineage_brier_eval_oracle)
+            .sum::<f64>()
+            / count,
+        naive_independence_log_loss: rows
+            .iter()
+            .map(|row| row.naive_independence_log_loss)
+            .sum::<f64>()
+            / count,
+        true_lineage_log_loss_eval_oracle: rows
+            .iter()
+            .map(|row| row.true_lineage_log_loss_eval_oracle)
+            .sum::<f64>()
+            / count,
+        unknown_partition_mean_width: rows
+            .iter()
+            .map(|row| row.unknown_partition_mean_width)
+            .sum::<f64>()
+            / count,
     }
 }
 
@@ -583,9 +603,11 @@ fn main() {
         let naive_brier_estimate = format_estimate(estimate_values(
             &inference_rows.iter().map(|row| row.naive_independence_brier).collect::<Vec<_>>(),
         ));
-        let oracle_brier_estimate = format_estimate(estimate_values(
-            &inference_rows.iter().map(|row| row.true_lineage_brier_eval_oracle).collect::<Vec<_>>(),
-        ));
+        let oracle_brier_values: Vec<f64> = inference_rows
+            .iter()
+            .map(|row| row.true_lineage_brier_eval_oracle)
+            .collect();
+        let oracle_brier_estimate = format_estimate(estimate_values(&oracle_brier_values));
 
         let fields = vec![
             kind.name().to_owned(),
