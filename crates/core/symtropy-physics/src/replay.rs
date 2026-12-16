@@ -10,7 +10,7 @@
 //!   `f64` bits for per-tick comparison.
 //!
 //! These snapshots are replay-comparison projections, not complete serialized
-//! world checkpoints. They omit solver caches, constraints, sensor output,
+//! world checkpoints. They omit solver caches, constraints, contact manifolds,
 //! collider state, many body parameters, world configuration, and callback-owned
 //! state. Equal snapshots therefore do not prove that two worlds are fully
 //! equivalent or that a captured world can be restored and continued bitwise.
