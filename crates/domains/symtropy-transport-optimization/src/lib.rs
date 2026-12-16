@@ -27,6 +27,8 @@ mod capacity_window;
 pub use capacity_window::*;
 mod period_quota;
 pub use period_quota::*;
+mod passenger_access;
+pub use passenger_access::*;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Mode {
