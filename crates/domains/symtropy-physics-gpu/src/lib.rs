@@ -94,6 +94,7 @@ pub struct BroadphaseConfig {
 }
 
 #[derive(Resource, ExtractResource, Clone, Default)]
+#[extract_app(RenderApp)]
 pub struct GpuBroadphaseManager {
     pub config: BroadphaseConfig,
     pub colliders: Vec<GpuCollider>,
@@ -104,6 +105,7 @@ pub struct GpuBroadphaseManager {
 }
 
 #[derive(Resource, ExtractResource, Clone)]
+#[extract_app(RenderApp)]
 pub struct NociceptionResults {
     pub pain_vector: [u32; 64],
 }
@@ -312,6 +314,7 @@ impl FromWorld for BroadphasePipeline {
                 entry_point: Some(Cow::from("count_and_scatter")),
                 immediate_size: 0,
                 zero_initialize_workgroup_memory: false,
+                constants: vec![],
             });
 
         let integrate_pipeline = pipeline_cache.queue_compute_pipeline(ComputePipelineDescriptor {
@@ -322,6 +325,7 @@ impl FromWorld for BroadphasePipeline {
             entry_point: Some(Cow::from("integrate")),
             immediate_size: 0,
             zero_initialize_workgroup_memory: false,
+            constants: vec![],
         });
 
         let social_decay_pipeline =
@@ -333,6 +337,7 @@ impl FromWorld for BroadphasePipeline {
                 entry_point: Some(Cow::from("apply_social_decay")),
                 immediate_size: 0,
                 zero_initialize_workgroup_memory: false,
+                constants: vec![],
             });
 
         Self {
@@ -546,17 +551,18 @@ fn upload_physics_to_gpu_sparse(
             300_000
         ];
         manager.instance_buffer = storage_buffers.add(ShaderBuffer::new(
-            bytemuck::cast_slice(&buffer),
+            buffer,
             bevy::asset::RenderAssetUsages::default(),
         ));
     }
 
     if storage_buffers.get(&manager.social_buffer).is_none() {
         manager.social_buffer = storage_buffers.add(ShaderBuffer::new(
-            bytemuck::cast_slice(&manager.social_states),
+            manager.social_states.clone(),
             bevy::asset::RenderAssetUsages::default(),
         ));
     } else if let Some(mut buffer) = storage_buffers.get_mut(&manager.social_buffer) {
-        buffer.set_data(&manager.social_states);
+        buffer.clear();
+        buffer.extend_from_slice(&manager.social_states);
     }
 }
