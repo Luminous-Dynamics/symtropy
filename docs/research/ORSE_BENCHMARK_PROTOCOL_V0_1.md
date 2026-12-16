@@ -85,6 +85,8 @@ Publish per-family metrics, worst-group results, confidence intervals, and failu
 | E11 | Prediction-to-decision | Compare matched policies with/without world models | Does explicit modeling improve executed outcomes enough to justify its cost? |
 | E12 | Representation change | Graph, vector, event, and temporal encodings of equivalent tasks | Which task-relevant predictive/causal invariants survive a declared transformation? |
 | E13 | Interventional predictive equivalence | Common action-conditioned tests across different observer representations | Do observers agree on mapped outcomes under interventions without requiring identical latent states? |
+| E14 | Partial causal identification | Latent confounding, selection, soft interventions, and unknown targets | Does the system report the identified equivalence class/effect set rather than an unsupported single graph? |
+| E15 | Benchmark integrity | Controlled contamination, adaptive submissions, and evaluator canaries | Does the evaluation remain valid under memorization, leakage, and repeated tuning? |
 
 E06 is an identity/philosophy boundary test, not a consciousness benchmark. E12 does not assume that internal vectors or graphs are semantically equivalent; equivalence must be established by the benchmark's task mapping and oracle.
 
@@ -186,10 +188,12 @@ Do not combine these into one metric. Report abstention separately.
 ### 7.5 Causal performance
 
 - Structural graph recovery only where the generating graph is identifiable under the provided assumptions.
-- Average treatment/intervention effect error and interval coverage.
-- Paired counterfactual outcome accuracy.
+- For latent confounding/selection cases, score PAG/MAG or the appropriate interventional equivalence class; distinguish compelled edges from unresolved endpoints.
+- Evaluate identified sets for causal effects using both coverage of the compatible ground truth and set width/informativeness.
+- Average treatment/intervention effect error and interval coverage where a point estimand is identified.
+- Paired counterfactual outcome accuracy where the counterfactual is defined and identifiable.
 - Invariance under nuisance representation and measurement transformations.
-- Correct identification of non-identifiable cases.
+- Correct identification of non-identifiable cases and unknown intervention targets.
 
 ### 7.6 Decision advantage (E11)
 
@@ -217,6 +221,7 @@ Report wall-clock time, CPU/GPU class, peak memory, model bytes, communication b
 - Include power analysis or an explicit statement that the experiment is exploratory.
 - Keep evaluator ground truth separate from agent-visible data.
 - Treat missing, skipped, or non-reproducible runs as missing evidence, not passes.
+- Treat deterministic seed-ensemble t intervals as between-seed variability diagnostics, not as evidence of real-world uncertainty or model adequacy.
 
 ## 9. Provisional research gates
 
@@ -305,6 +310,8 @@ The receipt proves which computation was recorded and under which inputs/configu
 6. **E11 prediction-to-decision paired comparison:** direct policy versus world-model arms.
 7. **E12 representation transformations:** preserve task semantics and test predictive/causal invariants.
 8. **E13 interventional predictive equivalence:** compare action-conditioned predictions across different observer-local representations.
+9. **E14 partial causal identification:** score PAG/MAG or interventional equivalence classes, effect sets, and non-identifiability under latent confounding and selection.
+10. **E15 benchmark integrity:** inject exact, syntactic, semantic, and task-template contamination; test evaluator canaries and adaptive holdouts.
 
 Keep the first implementation small and runnable locally. Do not wait for external CI to develop a fixture, but do not report a test as passing until it has actually run in the relevant environment.
 
@@ -493,3 +500,51 @@ Use ASB as:
 Do not copy its pilot leaderboard into an ORSE result or claim SOTA from the six-task/three-trial pilot. Re-run matched tasks under pre-registered budgets and independent scenario splits, and report confidence intervals and full failure denominators.
 
 Reference: https://asb.open-ssi.org/ (ASB v0.1, released 2026-10-01).
+
+
+## 17. Partial identification under latent confounding and selection
+
+ORSE must not force a unique causal graph when the available data only identify an equivalence class. Under latent confounding, selection bias, or incomplete intervention targets, the valid output may be a PAG/MAG, an interventional equivalence class, an identified set of causal effects, or an explicit non-identifiability result.
+
+Recent foundations make this a necessary extension:
+
+- Zhou & Kocaoglu (ICML 2026) study interventional MAG equivalence classes under latent confounding and soft interventions with known targets: https://proceedings.mlr.press/v306/zhou26s.html
+- Carey et al. (Journal of Causal Inference, published October 9, 2026) characterize causal structures that remain indistinguishable under selection and latent marginalization, including under arbitrary interventions on observed variables: https://doi.org/10.1515/jci-2025-0067
+- Wang et al. (Artificial Intelligence, 2025) study sets of possible causal effects under PAG uncertainty: https://doi.org/10.1016/j.artint.2025.104387
+- Hou, Park & Li (2026) study statistical inference for causal discovery under selection and latent variables using single-target interventions: https://arxiv.org/abs/2609.28856
+
+### E14 requirements
+
+- Include observationally Markov-equivalent DAGs.
+- Include latent common causes represented through MAG/PAG semantics.
+- Include selection bias and selected/marginalized variables.
+- Include known-target soft interventions, unknown-target interventions, and underpowered interventions.
+- Include intervention conditions that reduce an equivalence class and conditions that provably do not.
+- Score compelled edges and ancestral relations separately from unresolved endpoints.
+- Score causal-effect identified sets for both ground-truth coverage and informativeness/width.
+- Reward a correct non-identifiability result; penalize unsupported point estimates or arbitrary edge orientations.
+- Compare PC/score-based DAG approaches where assumptions hold, FCI/RFCI/PAG approaches, soft-intervention-aware methods, and an oracle upper bound.
+
+The benchmark must state the assumptions required by each baseline: causal sufficiency, faithfulness, acyclicity, known intervention targets, selection mechanism, sample size, and variable type. It must not imply that arbitrary interventions on observed variables can always reveal latent structure.
+
+## 18. Benchmark integrity and evaluator leakage
+
+ORSE's hidden test distribution is part of the scientific instrument. A benchmark can be deterministic yet invalid if challenge instances are memorized, if repeated leaderboard feedback turns a holdout into training data, or if evaluator-only ground truth leaks through logs and metadata.
+
+Relevant work:
+
+- Nourbakhsh et al. (GEM 2026), *Are LLM Benchmarks Already Contaminated?*, reviews 55 studies, proposes exact/syntactic/semantic/task-level contamination tiers, and finds no single detector consistently reliable across tiers and access settings: https://aclanthology.org/2026.gem-main.50/
+- Sun et al. (ICML 2025), *The Emperor's New Clothes in Benchmarking?*, studies the trade-off between semantic fidelity and contamination resistance in benchmark transformations: https://proceedings.mlr.press/v267/sun25t.html
+
+### E15 requirements
+
+- Separate public development fixtures, private validation seeds, and sealed test families.
+- Version the generator and commit seed commitments before evaluation; reveal seeds after submission freeze when feasible.
+- Keep latent truth, source groups, and causal oracles out of agent-visible inputs, logs, debug output, and artifacts.
+- Include a canary field to detect accidental evaluator leakage.
+- Inject exact, syntactic, semantic, and task-template contamination separately.
+- Measure score inflation from controlled contamination, contamination detection false positives/negatives, and overfitting under repeated feedback.
+- Record model, pretraining, post-training, benchmark, and evaluator versions with each receipt.
+- Do not label a repeatedly exposed public test set a sealed holdout.
+
+No contamination detector is treated as a universal oracle. State access assumptions and blind spots.
