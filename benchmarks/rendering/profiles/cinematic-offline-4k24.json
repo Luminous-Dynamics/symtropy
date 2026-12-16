@@ -1,0 +1,27 @@
+{
+  "schema": "symtropy.render-profile/1",
+  "profile_id": "cinematic-offline-4k24",
+  "kind": "cinematic",
+  "target": "offline",
+  "quality": {
+    "resolution_px": [
+      3840,
+      2160
+    ],
+    "target_fps": 24,
+    "performance_mode": "offline",
+    "p95_frame_budget_ms": null,
+    "p99_frame_budget_ms": null,
+    "reserve_gpu_memory_fraction": 0.2
+  },
+  "required_features": [
+    "raster_pbr",
+    "offscreen_capture"
+  ],
+  "optional_features": [
+    "ray_tracing",
+    "temporal_denoising",
+    "gpu_timestamp_queries"
+  ],
+  "allow_degraded": true
+}
