@@ -196,12 +196,15 @@ impl AssetManifest {
                         "production rights must explicitly permit redistribution and modification",
                     ));
                 }
+                if self.rights.status == RightsStatus::ApprovedCc0
+                    && self.rights.license_id != "CC0-1.0"
+                {
+                    return Err(AssetManifestError::new(
+                        "approved_cc0 status requires the CC0-1.0 license identifier",
+                    ));
+                }
                 if self.rights.status == RightsStatus::ApprovedAttribution
-                    && self
-                        .rights
-                        .attribution
-                        .as_deref()
-                        .is_none_or(|value| value.trim().is_empty())
+                    && self.rights.attribution.as_deref().map_or(true, |value| value.trim().is_empty())
                 {
                     return Err(AssetManifestError::new(
                         "approved attribution license requires attribution text",
@@ -453,6 +456,17 @@ mod tests {
         let mut ai_blocked = test_manifest();
         ai_blocked.ai_provenance = AiProvenance::Unknown;
         assert!(ai_blocked.validate().is_err());
+    }
+
+    #[test]
+    fn approved_cc0_requires_an_explicit_cc0_identifier() {
+        let mut manifest = test_manifest();
+        manifest.rights.status = RightsStatus::ApprovedCc0;
+        manifest.rights.license_id = "CC-BY-4.0".to_owned();
+        assert!(manifest.validate().is_err());
+
+        manifest.rights.license_id = "CC0-1.0".to_owned();
+        assert!(manifest.validate().is_ok());
     }
 
     #[test]
