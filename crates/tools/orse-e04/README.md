@@ -12,6 +12,8 @@ This is a **benchmark harness**, not a replacement for Symthaea's episodic memor
 - Complementary memory whose joint value is visible only when two records are retained (XOR).
 - A high-salience obsolete record and a low-salience later correction.
 - A query family with no retained evidence, where abstention is correct.
+- A high-salience corrupted/poisoned record that must not be used as evidence.
+- A replayed duplicate that shares the original evidence ID and must not inflate source count.
 - A train/test shift in future query frequencies.
 
 ## Policies compared
@@ -41,13 +43,16 @@ cargo test --manifest-path crates/tools/orse-e04/Cargo.toml
 cargo run --release --manifest-path crates/tools/orse-e04/Cargo.toml
 ```
 
-The executable emits a CSV row per policy. It uses fixed master seeds and records between-seed variability for overall Brier score and the paired predictive-sufficiency gap versus full memory. It reports Brier scores by task family.
+The executable emits a CSV row per policy. It uses fixed master seeds and records between-seed variability for overall Brier score and the paired predictive-sufficiency gap versus full memory. It reports Brier scores by task family and explicit poison/replay/staleness diagnostics. Replayed records retain an evidence ID shared with the original observation; the predictor deduplicates those IDs. Corrupted records are excluded from trusted retrieval and therefore force abstention unless independent verified evidence is available.
 
 ## Scoring and limits
 
 - Predictions are evaluated with Brier and log loss.
 - Unknown/missing information produces a 0.5 prediction and an explicit abstention flag.
 - Redundant items are tested as substitutes; XOR items are tested as a complementary pair.
+- Replayed copies share an evidence ID; the reported unique-source count must not increase when only a replayed duplicate is added.
+- Corrupted records are marked untrusted and are not eligible for predictive retrieval.
+- Latest-version error rate measures confident stale answers when only the obsolete item is retained.
 - A correction uses a higher version and must supersede an obsolete lower-version record when retained.
 - The synthetic future-task distribution is known to the evaluator but not exposed to the retention selector. The selector receives prior training traces, not held-out test outcomes.
 - The exhaustive train-trace selector is privileged with respect to combinatorial search over the observed training traces. The test-set oracle is evaluator-only.
