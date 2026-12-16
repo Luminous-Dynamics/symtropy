@@ -1,0 +1,1025 @@
+// Copyright (C) 2024-2026 Tristan Stoltz / Luminous Dynamics
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+#![forbid(unsafe_code)]
+
+//! Inference-agnostic reference contracts for stochastic event authorization.
+//!
+//! This crate deliberately does not implement a PRNG, DRBG, hash, signature,
+//! inference sampler, or durable ledger. Production adapters must supply those
+//! through independently qualified interfaces. The in-memory types here are
+//! a contract oracle and are not a security boundary against hostile code in
+//! the same process.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+/// A bounded ASCII identifier. Restricted bytes avoid Unicode-normalization
+/// ambiguity in reference event identities. This is not a canonical wire codec.
+#[derive(Clone, Debug, Eq, PartialEq, Ord, PartialOrd, Hash)]
+pub struct Identifier(String);
+
+impl Identifier {
+    pub fn new(value: impl Into<String>) -> Result<Self, ContractError> {
+        let value = value.into();
+        let valid = !value.is_empty()
+            && value.len() <= 64
+            && value
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || b"-_.:".contains(&byte));
+        if valid {
+            Ok(Self(value))
+        } else {
+            Err(ContractError::InvalidIdentifier)
+        }
+    }
+
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+
+/// Scope bound to an authority-issued generation. Policy digest is retained
+/// in the event identity but deliberately excluded from quota keys, so policy
+/// rotation cannot reset principal/generation budgets inside one broker epoch.
+#[derive(Clone, Debug, Eq, PartialEq, Ord, PartialOrd, Hash)]
+pub struct EventScope {
+    tenant: Identifier,
+    principal: Identifier,
+    request: Identifier,
+    generation: Identifier,
+    policy_digest: [u8; 32],
+}
+
+impl EventScope {
+    pub fn new(
+        tenant: Identifier,
+        principal: Identifier,
+        request: Identifier,
+        generation: Identifier,
+        policy_digest: [u8; 32],
+    ) -> Self {
+        Self {
+            tenant,
+            principal,
+            request,
+            generation,
+            policy_digest,
+        }
+    }
+
+    pub fn tenant(&self) -> &Identifier {
+        &self.tenant
+    }
+
+    pub fn principal(&self) -> &Identifier {
+        &self.principal
+    }
+
+    pub fn request(&self) -> &Identifier {
+        &self.request
+    }
+
+    pub fn generation(&self) -> &Identifier {
+        &self.generation
+    }
+
+    pub fn policy_digest(&self) -> &[u8; 32] {
+        &self.policy_digest
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash)]
+pub enum Operation {
+    DraftProposal,
+    TargetEvaluation,
+    AcceptanceDecision,
+    ResidualResample,
+    NativeSampling,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash)]
+pub enum Purpose {
+    DraftToken,
+    TargetToken,
+    AcceptanceUniform,
+    ResidualToken,
+    MainToken,
+}
+
+/// A semantic address for one stochastic operation. The same address is a
+/// stable identity, not a promise that two engines produce the same random
+/// value or token.
+#[derive(Clone, Debug, Eq, PartialEq, Ord, PartialOrd, Hash)]
+pub struct EventAddress {
+    scope: EventScope,
+    logical_step: u64,
+    operation: Operation,
+    purpose: Purpose,
+    draw_slot: u32,
+}
+
+impl EventAddress {
+    pub fn new(
+        scope: EventScope,
+        logical_step: u64,
+        operation: Operation,
+        purpose: Purpose,
+        draw_slot: u32,
+    ) -> Result<Self, ContractError> {
+        let allowed = matches!(
+            (operation, purpose),
+            (Operation::DraftProposal, Purpose::DraftToken)
+                | (Operation::TargetEvaluation, Purpose::TargetToken)
+                | (Operation::AcceptanceDecision, Purpose::AcceptanceUniform)
+                | (Operation::ResidualResample, Purpose::ResidualToken)
+                | (Operation::NativeSampling, Purpose::MainToken)
+        );
+        if !allowed {
+            return Err(ContractError::InvalidOperationPurpose);
+        }
+        Ok(Self {
+            scope,
+            logical_step,
+            operation,
+            purpose,
+            draw_slot,
+        })
+    }
+
+    pub fn scope(&self) -> &EventScope {
+        &self.scope
+    }
+
+    pub fn logical_step(&self) -> u64 {
+        self.logical_step
+    }
+
+    pub fn operation(&self) -> Operation {
+        self.operation
+    }
+
+    pub fn purpose(&self) -> Purpose {
+        self.purpose
+    }
+
+    pub fn draw_slot(&self) -> u32 {
+        self.draw_slot
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct QuotaPolicy {
+    pub max_principal_events: u64,
+    pub max_principal_draws: u64,
+    pub max_generation_events: u64,
+    pub max_generation_draws: u64,
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+struct Usage {
+    events: u64,
+    draws: u64,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+struct PrincipalKey {
+    tenant: Identifier,
+    principal: Identifier,
+    authority_epoch: u64,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+struct GenerationKey {
+    tenant: Identifier,
+    principal: Identifier,
+    request: Identifier,
+    generation: Identifier,
+    authority_epoch: u64,
+}
+
+impl EventScope {
+    fn principal_key(&self, authority_epoch: u64) -> PrincipalKey {
+        PrincipalKey {
+            tenant: self.tenant.clone(),
+            principal: self.principal.clone(),
+            authority_epoch,
+        }
+    }
+
+    fn generation_key(&self, authority_epoch: u64) -> GenerationKey {
+        GenerationKey {
+            tenant: self.tenant.clone(),
+            principal: self.principal.clone(),
+            request: self.request.clone(),
+            generation: self.generation.clone(),
+            authority_epoch,
+        }
+    }
+}
+
+/// In-memory reference authority broker. Reservations are charged at grant
+/// creation and are not refunded on drop. This prevents cheap retry/grinding
+/// within this process, but does not survive restart or coordinate hosts.
+pub struct AuthorityBroker {
+    policy: QuotaPolicy,
+    authority_epoch: u64,
+    next_lease_id: u64,
+    principal_usage: BTreeMap<PrincipalKey, Usage>,
+    generation_usage: BTreeMap<GenerationKey, Usage>,
+}
+
+impl AuthorityBroker {
+    pub fn new(policy: QuotaPolicy, authority_epoch: u64) -> Self {
+        Self {
+            policy,
+            authority_epoch,
+            next_lease_id: 1,
+            principal_usage: BTreeMap::new(),
+            generation_usage: BTreeMap::new(),
+        }
+    }
+
+    /// Atomically reserve event and draw capacity at both principal and
+    /// generation scope. No state is mutated if any quota would be exceeded.
+    pub fn authorize(
+        &mut self,
+        scope: EventScope,
+        reserved_events: u64,
+        reserved_draws: u64,
+    ) -> Result<SamplerPermit, ContractError> {
+        if reserved_events == 0 || reserved_draws == 0 {
+            return Err(ContractError::EmptyReservation);
+        }
+
+        let principal_key = scope.principal_key(self.authority_epoch);
+        let generation_key = scope.generation_key(self.authority_epoch);
+        let principal = self.principal_usage.get(&principal_key).copied().unwrap_or_default();
+        let generation = self.generation_usage.get(&generation_key).copied().unwrap_or_default();
+
+        let next_principal = add_usage(principal, reserved_events, reserved_draws)?;
+        let next_generation = add_usage(generation, reserved_events, reserved_draws)?;
+
+        if next_principal.events > self.policy.max_principal_events
+            || next_principal.draws > self.policy.max_principal_draws
+            || next_generation.events > self.policy.max_generation_events
+            || next_generation.draws > self.policy.max_generation_draws
+        {
+            return Err(ContractError::QuotaExceeded);
+        }
+
+        let lease_id = self.next_lease_id;
+        let next_lease_id = lease_id.checked_add(1).ok_or(ContractError::CounterOverflow)?;
+
+        self.principal_usage.insert(principal_key, next_principal);
+        self.generation_usage.insert(generation_key, next_generation);
+        self.next_lease_id = next_lease_id;
+
+        Ok(SamplerPermit {
+            lease_id,
+            scope,
+            remaining_events: reserved_events,
+            remaining_draws: reserved_draws,
+            used_addresses: BTreeSet::new(),
+        })
+    }
+}
+
+fn add_usage(
+    current: Usage,
+    events: u64,
+    draws: u64,
+) -> Result<Usage, ContractError> {
+    Ok(Usage {
+        events: current.events.checked_add(events).ok_or(ContractError::CounterOverflow)?,
+        draws: current.draws.checked_add(draws).ok_or(ContractError::CounterOverflow)?,
+    })
+}
+
+/// A non-cloneable, broker-issued capability. Fields are private so callers
+/// cannot synthesize a grant by constructing a struct literal.
+pub struct SamplerPermit {
+    lease_id: u64,
+    scope: EventScope,
+    remaining_events: u64,
+    remaining_draws: u64,
+    used_addresses: BTreeSet<EventAddress>,
+}
+
+impl SamplerPermit {
+    pub fn remaining_events(&self) -> u64 {
+        self.remaining_events
+    }
+
+    pub fn remaining_draws(&self) -> u64 {
+        self.remaining_draws
+    }
+
+    pub fn reserve_event(
+        &mut self,
+        address: EventAddress,
+    ) -> Result<AuthorizedEvent, ContractError> {
+        if address.scope != self.scope {
+            return Err(ContractError::ScopeMismatch);
+        }
+        if self.remaining_events == 0 {
+            return Err(ContractError::EventBudgetExhausted);
+        }
+        if self.used_addresses.contains(&address) {
+            return Err(ContractError::DuplicateEventAddress);
+        }
+
+        self.remaining_events -= 1;
+        self.used_addresses.insert(address.clone());
+        Ok(AuthorizedEvent {
+            lease_id: self.lease_id,
+            address,
+            draw_consumed: false,
+        })
+    }
+
+    /// Charge draw capacity before calling the source. A source error does not
+    /// refund the reservation: it may have consumed state before failing.
+    pub fn draw<S: DrawSource>(
+        &mut self,
+        event: &mut AuthorizedEvent,
+        source: &mut S,
+    ) -> Result<DrawRecord, ContractError> {
+        if event.lease_id != self.lease_id {
+            return Err(ContractError::GrantMismatch);
+        }
+        if event.address.scope != self.scope {
+            return Err(ContractError::ScopeMismatch);
+        }
+        if event.draw_consumed {
+            return Err(ContractError::DrawAlreadyConsumed);
+        }
+        if self.remaining_draws == 0 {
+            return Err(ContractError::DrawBudgetExhausted);
+        }
+
+        self.remaining_draws -= 1;
+        event.draw_consumed = true;
+        source.draw(&event.address).map_err(|_| ContractError::DrawSourceFailure)
+    }
+}
+
+pub struct AuthorizedEvent {
+    lease_id: u64,
+    address: EventAddress,
+    draw_consumed: bool,
+}
+
+impl AuthorizedEvent {
+    pub fn address(&self) -> &EventAddress {
+        &self.address
+    }
+
+    pub fn draw_consumed(&self) -> bool {
+        self.draw_consumed
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct CounterSnapshot {
+    pub process_epoch: u64,
+    pub generated_draws: u64,
+    pub committed_draws: u64,
+}
+
+/// Observation returned by a source adapter. The raw word is for immediate
+/// sampler use only; it must not be emitted to normal telemetry or receipts.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct DrawRecord {
+    pub word: u64,
+    pub counters: CounterSnapshot,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct DrawSourceError;
+
+pub trait DrawSource {
+    fn draw(&mut self, address: &EventAddress) -> Result<DrawRecord, DrawSourceError>;
+}
+
+/// Adapter-side counter monitor. It intentionally does not assume a 1:1
+/// mapping between RNG draws and committed tokens.
+#[derive(Default)]
+pub struct DrawCounterMonitor {
+    process_epoch: Option<u64>,
+    last_generated: u64,
+    last_committed: u64,
+}
+
+impl DrawCounterMonitor {
+    pub fn observe(&mut self, snapshot: CounterSnapshot) -> Result<(), ContractError> {
+        if snapshot.committed_draws > snapshot.generated_draws {
+            return Err(ContractError::CommittedExceedsGenerated);
+        }
+
+        match self.process_epoch {
+            None => self.process_epoch = Some(snapshot.process_epoch),
+            Some(epoch) if epoch != snapshot.process_epoch => {
+                return Err(ContractError::ProcessEpochChanged);
+            }
+            Some(_) => {}
+        }
+
+        if snapshot.generated_draws < self.last_generated
+            || snapshot.committed_draws < self.last_committed
+        {
+            return Err(ContractError::CounterRegression);
+        }
+
+        self.last_generated = snapshot.generated_draws;
+        self.last_committed = snapshot.committed_draws;
+        Ok(())
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum LifecycleState {
+    Reserved,
+    Derived,
+    Proposed,
+    Verified,
+    Rejected,
+    Committed,
+}
+
+/// In-memory lifecycle oracle. It is not a durable journal or a signed ledger.
+#[derive(Default)]
+pub struct EventLedger {
+    states: BTreeMap<EventAddress, LifecycleState>,
+    outputs: BTreeMap<EventAddress, Identifier>,
+    output_owners: BTreeMap<Identifier, EventAddress>,
+}
+
+impl EventLedger {
+    pub fn reserve(&mut self, address: EventAddress) -> Result<(), ContractError> {
+        if self.states.contains_key(&address) {
+            return Err(ContractError::DuplicateEventAddress);
+        }
+        self.states.insert(address, LifecycleState::Reserved);
+        Ok(())
+    }
+
+    pub fn mark_derived(&mut self, address: &EventAddress) -> Result<(), ContractError> {
+        self.transition(address, LifecycleState::Reserved, LifecycleState::Derived)
+    }
+
+    pub fn propose(&mut self, address: &EventAddress) -> Result<(), ContractError> {
+        self.transition(address, LifecycleState::Derived, LifecycleState::Proposed)
+    }
+
+    pub fn verify(&mut self, address: &EventAddress) -> Result<(), ContractError> {
+        self.transition(address, LifecycleState::Proposed, LifecycleState::Verified)
+    }
+
+    pub fn reject(&mut self, address: &EventAddress) -> Result<(), ContractError> {
+        self.transition(address, LifecycleState::Proposed, LifecycleState::Rejected)
+    }
+
+    pub fn commit(
+        &mut self,
+        address: &EventAddress,
+        output_id: Identifier,
+    ) -> Result<(), ContractError> {
+        let state = self.state(address).ok_or(ContractError::UnknownEvent)?;
+        if state != LifecycleState::Verified {
+            return Err(ContractError::InvalidTransition);
+        }
+        if self.output_owners.contains_key(&output_id) {
+            return Err(ContractError::DuplicateOutputCommitment);
+        }
+
+        self.outputs.insert(address.clone(), output_id.clone());
+        self.output_owners.insert(output_id, address.clone());
+        self.states.insert(address.clone(), LifecycleState::Committed);
+        Ok(())
+    }
+
+    pub fn state(&self, address: &EventAddress) -> Option<LifecycleState> {
+        self.states.get(address).copied()
+    }
+
+    pub fn committed_output(&self, address: &EventAddress) -> Option<&Identifier> {
+        self.outputs.get(address)
+    }
+
+    fn transition(
+        &mut self,
+        address: &EventAddress,
+        expected: LifecycleState,
+        next: LifecycleState,
+    ) -> Result<(), ContractError> {
+        let state = self.state(address).ok_or(ContractError::UnknownEvent)?;
+        if state != expected {
+            return Err(ContractError::InvalidTransition);
+        }
+        self.states.insert(address.clone(), next);
+        Ok(())
+    }
+}
+
+pub trait ReceiptVerifier {
+    /// Implement with an independently pinned signature/canonicalization
+    /// verifier. This reference crate does not provide cryptography.
+    fn verify(
+        &self,
+        address: &EventAddress,
+        output_id: &Identifier,
+        payload: &[u8],
+        receipt: &[u8],
+    ) -> bool;
+}
+
+/// One-shot output gate. It releases only bytes that match a committed ledger
+/// output and pass an externally supplied receipt verifier.
+#[Default]
+pub struct OutputReleaseGate {
+    released: BTreeSet<Identifier>,
+}
+
+impl OutputReleaseGate {
+    pub fn release<'a, V: ReceiptVerifier>(
+        &mut self,
+        ledger: &EventLedger,
+        address: &EventAddress,
+        output_id: &Identifier,
+        payload: &'a [u8],
+        receipt: &[u8],
+        verifier: &V,
+    ) -> Result<&'a [u8], ContractError> {
+        if ledger.state(address) != Some(LifecycleState::Committed) {
+            return Err(ContractError::OutputNotCommitted);
+        }
+        if ledger.committed_output(address) != Some(output_id) {
+            return Err(ContractError::OutputBindingMismatch);
+        }
+        if self.released.contains(output_id) {
+            return Err(ContractError::OutputAlreadyReleased);
+        }
+        if !verifier.verify(address, output_id, payload, receipt) {
+            return Err(ContractError::ReceiptVerificationFailed);
+        }
+
+        self.released.insert(output_id.clone());
+        Ok(payload)
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum SamplingAlgorithm {
+    StandardRejection,
+    Greedy,
+    FlyRelaxed,
+    Unknown,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum DistributionClaim {
+    ExactTargetMarginal,
+    GreedyEquivalent,
+    Approximate,
+    NoClaim,
+}
+
+/// Prevents an algorithm from inheriting a stronger guarantee than it
+/// actually declares. This validates metadata, not the sampler mathematics.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct AlgorithmProfile {
+    pub algorithm: SamplingAlgorithm,
+    pub claim: DistributionClaim,
+}
+
+impl AlgorithmProfile {
+    pub fn validate(self) -> Result<(), ContractError> {
+        let valid = matches!(
+            (self.algorithm, self.claim),
+            (SamplingAlgorithm::StandardRejection, DistributionClaim::ExactTargetMarginal)
+                | (SamplingAlgorithm::Greedy, DistributionClaim::GreedyEquivalent)
+                | (SamplingAlgorithm::FlyRelaxed, DistributionClaim::Approximate)
+                | (SamplingAlgorithm::FlyRelaxed, DistributionClaim::NoClaim)
+                | (SamplingAlgorithm::Unknown, DistributionClaim::NoClaim)
+        );
+        if valid {
+            Ok(())
+        } else {
+            Err(ContractError::InvalidAssuranceClaim)
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ContractError {
+    InvalidIdentifier,
+    InvalidOperationPurpose,
+    EmptyReservation,
+    QuotaExceeded,
+    CounterOverflow,
+    ScopeMismatch,
+    EventBudgetExhausted,
+    DrawBudgetExhausted,
+    DuplicateEventAddress,
+    GrantMismatch,
+    DrawAlreadyConsumed,
+    DrawSourceFailure,
+    CommittedExceedsGenerated,
+    ProcessEpochChanged,
+    CounterRegression,
+    UnknownEvent,
+    InvalidTransition,
+    DuplicateOutputCommitment,
+    OutputNotCommitted,
+    OutputBindingMismatch,
+    OutputAlreadyReleased,
+    ReceiptVerificationFailed,
+    InvalidAssuranceClaim,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn id(value: &str) -> Identifier {
+        Identifier::new(value).expect("fixture identifier")
+    }
+
+    fn scope(
+        tenant: &str,
+        principal: &str,
+        request: &str,
+        generation: &str,
+        digest_byte: u8,
+    ) -> EventScope {
+        EventScope::new(
+            id(tenant),
+            id(principal),
+            id(request),
+            id(generation),
+            [digest_byte; 32],
+        )
+    }
+
+    fn address(
+        scope: EventScope,
+        step: u64,
+        slot: u32,
+    ) -> EventAddress {
+        EventAddress::new(
+            scope,
+            step,
+            Operation::NativeSampling,
+            Purpose::MainToken,
+            slot,
+        )
+        .expect("valid event address")
+    }
+
+    struct FixedSource {
+        next: u64,
+        fail: bool,
+    }
+
+    impl DrawSource for FixedSource {
+        fn draw(&mut self, _address: &EventAddress) -> Result<DrawRecord, DrawSourceError> {
+            if self.fail {
+                return Err(DrawSourceError);
+            }
+            self.next += 1;
+            Ok(DrawRecord {
+                word: self.next,
+                counters: CounterSnapshot {
+                    process_epoch: 7,
+                    generated_draws: self.next,
+                    committed_draws: self.next.saturating_sub(1),
+                },
+            })
+        }
+    }
+
+    struct EchoVerifier;
+
+    impl ReceiptVerifier for EchoVerifier {
+        fn verify(
+            &self,
+            _address: &EventAddress,
+            _output_id: &Identifier,
+            payload: &[u8],
+            receipt: &[u8],
+        ) -> bool {
+            payload == receipt
+        }
+    }
+
+    fn lifecycle(ledger: &mut EventLedger, event: &EventAddress) {
+        ledger.reserve(event.clone()).expect("reserve");
+        ledger.mark_derived(event).expect("derive");
+        ledger.propose(event).expect("propose");
+        ledger.verify(event).expect("verify");
+    }
+
+    fn policy() -> QuotaPolicy {
+        QuotaPolicy {
+            max_principal_events: 5,
+            max_principal_draws: 10,
+            max_generation_events: 3,
+            max_generation_draws: 6,
+        }
+    }
+
+    #[test]
+    fn identifiers_reject_ambiguous_or_unbounded_values() {
+        assert!(Identifier::new("").is_err());
+        assert!(Identifier::new("contains space").is_err());
+        assert!(Identifier::new("x".repeat(65)).is_err());
+        assert!(Identifier::new("request-01.v2:green_1").is_ok());
+    }
+
+    #[test]
+    fn event_address_rejects_wrong_operation_purpose_pair() {
+        let result = EventAddress::new(
+            scope("t", "p", "r", "g", 1),
+            0,
+            Operation::AcceptanceDecision,
+            Purpose::MainToken,
+            0,
+        );
+        assert_eq!(result, Err(ContractError::InvalidOperationPurpose));
+    }
+
+    #[test]
+    fn event_address_accepts_declared_native_sampling_pair() {
+        let event = address(scope("t", "p", "r", "g", 1), 5, 0);
+        assert_eq!(event.logical_step(), 5);
+    }
+
+    #[test]
+    fn quota_reservation_is_atomic_on_failure() {
+        let mut broker = AuthorityBroker::new(policy(), 3);
+        let s = scope("t", "p", "r", "g", 1);
+        assert!(broker.authorize(s.clone(), 2, 4).is_ok());
+        assert_eq!(
+            broker.authorize(s.clone(), 2, 4).err(),
+            Some(ContractError::QuotaExceeded)
+        );
+        assert!(broker.authorize(s, 1, 2).is_ok());
+    }
+
+    #[test]
+    fn principal_budget_survives_request_generation_and_policy_rotation() {
+        let mut broker = AuthorityBroker::new(policy(), 3);
+        assert!(broker.authorize(scope("t", "p", "r1", "g1", 1), 2, 4).is_ok());
+        assert!(broker.authorize(scope("t", "p", "r2", "g2", 2), 2, 4).is_ok());
+        assert_eq!(
+            broker.authorize(scope("t", "p", "r3", "g3", 3), 1, 1).err(),
+            Some(ContractError::QuotaExceeded)
+        );
+    }
+
+    #[test]
+    fn generation_budget_survives_policy_rotation() {
+        let mut broker = AuthorityBroker::new(policy(), 3);
+        assert!(broker.authorize(scope("t", "p", "r", "g", 1), 2, 4).is_ok());
+        assert_eq!(
+            broker.authorize(scope("t", "p", "r", "g", 9), 2, 1).err(),
+            Some(ContractError::QuotaExceeded)
+        );
+    }
+
+    #[test]
+    fn permit_rejects_wrong_scope_and_duplicate_address() {
+        let mut broker = AuthorityBroker::new(policy(), 3);
+        let s = scope("t", "p", "r", "g", 1);
+        let mut permit = broker.authorize(s.clone(), 2, 2).expect("grant");
+        let wrong = address(scope("t", "p", "other", "g", 1), 0, 0);
+        assert_eq!(permit.reserve_event(wrong).err(), Some(ContractError::ScopeMismatch));
+
+        let event = address(s, 0, 0);
+        assert!(permit.reserve_event(event.clone()).is_ok());
+        assert_eq!(
+            permit.reserve_event(event).err(),
+            Some(ContractError::DuplicateEventAddress)
+        );
+    }
+
+    #[test]
+    fn draw_budget_is_charged_before_source_failure() {
+        let mut broker = AuthorityBroker::new(policy(), 3);
+        let s = scope("t", "p", "r", "g", 1);
+        let mut permit = broker.authorize(s.clone(), 1, 1).expect("grant");
+        let mut event = permit.reserve_event(address(s, 0, 0)).expect("event");
+        let mut source = FixedSource { next: 0, fail: true };
+
+        assert_eq!(
+            permit.draw(&mut event, &mut source).err(),
+            Some(ContractError::DrawSourceFailure)
+        );
+        assert_eq!(permit.remaining_draws(), 0);
+        assert!(event.draw_consumed());
+        assert_eq!(
+            permit.draw(&mut event, &mut source).err(),
+            Some(ContractError::DrawAlreadyConsumed)
+        );
+    }
+
+    #[test]
+    fn draw_returns_word_but_receipt_keeps_counters_separate() {
+        let mut broker = AuthorityBroker::new(policy(), 3);
+        let s = scope("t", "p", "r", "g", 1);
+        let mut permit = broker.authorize(s.clone(), 1, 1).expect("grant");
+        let mut event = permit.reserve_event(address(s, 0, 0)).expect("event");
+        let mut source = FixedSource { next: 0, fail: false };
+
+        let draw = permit.draw(&mut event, &mut source).expect("draw");
+        assert_eq!(draw.word, 1);
+        assert_eq!(draw.counters.generated_draws, 1);
+        assert_eq!(draw.counters.committed_draws, 0);
+    }
+
+    #[test]
+    fn counter_monitor_allows_generated_and_committed_counts_to_differ() {
+        let mut monitor = DrawCounterMonitor::default();
+        assert!(monitor.observe(CounterSnapshot {
+            process_epoch: 7,
+            generated_draws: 5,
+            committed_draws: 2,
+        }).is_ok());
+        assert!(monitor.observe(CounterSnapshot {
+            process_epoch: 7,
+            generated_draws: 8,
+            committed_draws: 3,
+        }).is_ok());
+    }
+
+    #[test]
+    fn counter_monitor_rejects_regression_and_epoch_change() {
+        let mut monitor = DrawCounterMonitor::default();
+        monitor.observe(CounterSnapshot {
+            process_epoch: 7,
+            generated_draws: 5,
+            committed_draws: 2,
+        }).expect("first observation");
+
+        assert_eq!(
+            monitor.observe(CounterSnapshot {
+                process_epoch: 7,
+                generated_draws: 4,
+                committed_draws: 2,
+            }),
+            Err(ContractError::CounterRegression)
+        );
+        assert_eq!(
+            monitor.observe(CounterSnapshot {
+                process_epoch: 8,
+                generated_draws: 6,
+                committed_draws: 2,
+            }),
+            Err(ContractError::ProcessEpochChanged)
+        );
+    }
+
+    #[test]
+    fn counter_monitor_rejects_committed_greater_than_generated() {
+        let mut monitor = DrawCounterMonitor::default();
+        assert_eq!(
+            monitor.observe(CounterSnapshot {
+                process_epoch: 7,
+                generated_draws: 1,
+                committed_draws: 2,
+            }),
+            Err(ContractError::CommittedExceedsGenerated)
+        );
+    }
+
+    #[test]
+    fn lifecycle_rejects_skipped_and_reordered_transitions() {
+        let event = address(scope("t", "p", "r", "g", 1), 0, 0);
+        let mut ledger = EventLedger::default();
+        ledger.reserve(event.clone()).expect("reserve");
+        assert_eq!(ledger.verify(&event), Err(ContractError::InvalidTransition));
+        ledger.mark_derived(&event).expect("derive");
+        assert_eq!(ledger.commit(&event, id("out-1")), Err(ContractError::InvalidTransition));
+    }
+
+    #[test]
+    fn lifecycle_allows_one_verified_commit() {
+        let event = address(scope("t", "p", "r", "g", 1), 0, 0);
+        let mut ledger = EventLedger::default();
+        lifecycle(&mut ledger, &event);
+        ledger.commit(&event, id("out-1")).expect("commit");
+        assert_eq!(ledger.state(&event), Some(LifecycleState::Committed));
+    }
+
+    #[test]
+    fn rejected_event_cannot_be_committed() {
+        let event = address(scope("t", "p", "r", "g", 1), 0, 0);
+        let mut ledger = EventLedger::default();
+        ledger.reserve(event.clone()).expect("reserve");
+        ledger.mark_derived(&event).expect("derive");
+        ledger.propose(&event).expect("propose");
+        ledger.reject(&event).expect("reject");
+        assert_eq!(ledger.commit(&event, id("out-1")), Err(ContractError::InvalidTransition));
+    }
+
+    #[test]
+    fn duplicate_output_id_cannot_be_committed_to_two_events() {
+        let scope = scope("t", "p", "r", "g", 1);
+        let first = address(scope.clone(), 0, 0);
+        let second = address(scope, 1, 0);
+        let mut ledger = EventLedger::default();
+        lifecycle(&mut ledger, &first);
+        lifecycle(&mut ledger, &second);
+        ledger.commit(&first, id("same-output")).expect("first commit");
+        assert_eq!(
+            ledger.commit(&second, id("same-output")),
+            Err(ContractError::DuplicateOutputCommitment)
+        );
+    }
+
+    #[test]
+    fn release_requires_committed_output_and_matching_receipt() {
+        let event = address(scope("t", "p", "r", "g", 1), 0, 0);
+        let mut ledger = EventLedger::default();
+        lifecycle(&mut ledger, &event);
+        ledger.commit(&event, id("out-1")).expect("commit");
+
+        let mut gate = OutputReleaseGate::default();
+        let payload = b"verified token";
+        assert_eq!(
+            gate.release(&ledger, &event, &id("out-1"), payload, b"wrong", &EchoVerifier),
+            Err(ContractError::ReceiptVerificationFailed)
+        );
+        assert_eq!(
+            gate.release(&ledger, &event, &id("out-1"), payload, payload, &EchoVerifier),
+            Ok(payload.as_slice())
+        );
+    }
+
+    #[test]
+    fn output_can_be_released_only_once() {
+        let event = address(scope("t", "p", "r", "g", 1), 0, 0);
+        let mut ledger = EventLedger::default();
+        lifecycle(&mut ledger, &event);
+        ledger.commit(&event, id("out-1")).expect("commit");
+
+        let mut gate = OutputReleaseGate::default();
+        let payload = b"x";
+        gate.release(&ledger, &event, &id("out-1"), payload, payload, &EchoVerifier)
+            .expect("first release");
+        assert_eq!(
+            gate.release(&ledger, &event, &id("out-1"), payload, payload, &EchoVerifier),
+            Err(ContractError::OutputAlreadyReleased)
+        );
+    }
+
+    #[test]
+    fn output_release_rejects_uncommitted_event() {
+        let event = address(scope("t", "p", "r", "g", 1), 0, 0);
+        let mut ledger = EventLedger::default();
+        lifecycle(&mut ledger, &event);
+        let mut gate = OutputReleaseGate::default();
+        let payload = b"x";
+        assert_eq!(
+            gate.release(&ledger, &event, &id("out-1"), payload, payload, &EchoVerifier),
+            Err(ContractError::OutputNotCommitted)
+        );
+    }
+
+    #[test]
+    fn relaxed_algorithm_cannot_claim_exact_target_marginal() {
+        assert_eq!(
+            AlgorithmProfile {
+                algorithm: SamplingAlgorithm::FlyRelaxed,
+                claim: DistributionClaim::ExactTargetMarginal,
+            }.validate(),
+            Err(ContractError::InvalidAssuranceClaim)
+        );
+        assert!(AlgorithmProfile {
+            algorithm: SamplingAlgorithm::FlyRelaxed,
+            claim: DistributionClaim::Approximate,
+        }.validate().is_ok());
+    }
+
+    #[test]
+    fn unknown_algorithm_must_abstain_from_distribution_claim() {
+        assert_eq!(
+            AlgorithmProfile {
+                algorithm: SamplingAlgorithm::Unknown,
+                claim: DistributionClaim::ExactTargetMarginal,
+            }.validate(),
+            Err(ContractError::InvalidAssuranceClaim)
+        );
+        assert!(AlgorithmProfile {
+            algorithm: SamplingAlgorithm::Unknown,
+            claim: DistributionClaim::NoClaim,
+        }.validate().is_ok());
+    }
+
+    #[test]
+    fn standard_rejection_profile_can_declare_target_marginal() {
+        assert!(AlgorithmProfile {
+            algorithm: SamplingAlgorithm::StandardRejection,
+            claim: DistributionClaim::ExactTargetMarginal,
+        }.validate().is_ok());
+    }
+}
