@@ -4,23 +4,28 @@ These results refer to the companion local archive, not to a run performed by Gi
 
 ## Executed checks
 
-- Python standard-library unit tests: **29/29 passed**.
+- Python standard-library unit tests: **40/40 passed** (29 exact-marginal tests plus 11 transfer-matrix tests).
 - Python source compilation: passed.
 - Exact geometry state counts:
   - (T=2,N=3): 400 rooted-labelled states.
   - (T=2,N=4): 4,900 rooted-labelled states.
   - (T=3,N=3): 8,000 rooted-labelled states.
 - Each enumerated geometry passed the stated torus incidence, orientation, vertex-link and Euler checks.
-- U(1) Bessel-character expansion agreed with an independent finite-(\mathbb Z_{257}\) Fourier check to the reported numerical tolerance.
+- U(1) Bessel-character expansion agreed with an independent finite-Z_257 Fourier check to the reported numerical tolerance.
 - SU(2) character coefficient checks agreed with direct normalized-Haar class-angle Simpson integration at approximately machine precision.
 - Exact lazy adjacent-swap transition matrices on the 400-state (T=2,N=3) state space:
-  - U(1): maximum row-sum residual (4.44\times10^{-16}), detailed-balance residual (9.49\times10^{-20}), stationarity residual (1.73\times10^{-18}).
-  - SU(2): maximum row-sum residual (4.44\times10^{-16}), detailed-balance residual (1.36\times10^{-19}), stationarity residual (1.30\times10^{-18}).
+  - U(1): maximum row-sum residual 4.44e-16, detailed-balance residual 9.49e-20, stationarity residual 1.73e-18.
+  - SU(2): maximum row-sum residual 4.44e-16, detailed-balance residual 1.36e-19, stationarity residual 1.30e-18.
 - The 400-state adjacent-swap support graph is connected; the explicit lazy component gives positive self-transition probability.
+- The strip-transfer result agrees with explicit geometry enumeration for U(1) and SU(2) at (T,N)=(2,3),(3,3),(2,4), to approximately 1e-11 or better.
+- At N=5,T=4, the transfer calculation represents 4,032,758,016 explicit rooted-labelled triangulations with a 252x252 transfer matrix. At beta=2:
+  - U(1): log joint partition 15.632763178619483; mean coordination variance 2.7521084546906964; 9 character sectors; 12.64 seconds.
+  - SU(2): log joint partition 15.298185980843304; mean coordination variance 2.7313931386343366; 9 character sectors; 12.52 seconds.
+- The beta-zero limit is checked analytically: only the trivial character contributes and the geometry partition is M^T.
 
 ## What these results establish
 
-They establish internal consistency of this finite rooted-labelled fixed-profile construction and its exact character-expansion reference, within the tested numerical range. They do not establish topological-freezing improvement, physical continuum behavior, or a new QCD result.
+They establish internal consistency of this finite rooted-labelled fixed-profile construction, its exact character-expansion reference, and the transfer factorization within the tested numerical range. The transfer compression is an exact result for this restricted strip ensemble, not a general new transfer-matrix formalism. These results do not establish topological-freezing improvement, physical continuum behavior, or a new QCD result.
 
 ## Pending
 
