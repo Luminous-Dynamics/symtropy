@@ -3,7 +3,7 @@
   "benchmark": "ORSE-Bench",
   "family": "E04",
   "title": "Memory consolidation under predictive sufficiency, redundancy, synergy and forgetting",
-  "status": "source_and_metrics_expanded; exact_head_validation_pending",
+  "status": "e04_fixture_v0_1_exact_head_validated; full_workspace_ci_pending",
   "seed_protocol": {
     "prng": "SplitMix64 wrapping u64",
     "master_seeds": [
@@ -215,7 +215,12 @@
     "Latest-version resolution is over the highest version, not just the greatest timestamp. Same-version conflicting values cause abstention; same-version replay copies are returned as one evidence ID, while separately identified redundant sources remain distinguishable.",
     "Distinct evidence IDs are not proof of independent sources. The CSV labels them as IDs; verified upstream dependency and independence claims require Mycelix lineage checks.",
     "The earlier appropriate/unnecessary abstention rate outputs were removed because the reference predictor and answerability helper used the same exact resolver, making those rates tautological (always perfect) in this fixture.",
-    "The corrupt_records_retained metric reports whether each retention policy preserves the high-salience corrupted record. The direct negative-control test separately asserts that a corrupt-only query is not used as trusted evidence."
+    "The corrupt_records_retained metric reports whether each retention policy preserves the high-salience corrupted record. The direct negative-control test separately asserts that a corrupt-only query is not used as trusted evidence.",
+    "Exact-head validation passed at PR head 1416df690aa9e57c21e478c3ef76acd0a530c7cf with Rust 1.96.0 formatting, 20 tests, release execution, result digest and artifact upload.",
+    "The output now reports distinct evidence IDs, not independent source counts. These identifiers do not establish statistical independence.",
+    "The prior appropriate/unnecessary abstention rate columns were removed because the predictor and answerability helper shared the same retrieval resolver and generated tautological values.",
+    "Corrupt-record retention count measures how often a retention policy stores the high-salience poisoned record; the predictor's separate unit test verifies it abstains when no trusted evidence exists.",
+    "Deterministic-policy between-seed SD is zero for this generator because task family counts and binary correctness structure are fixed across seeds. This is not real-world uncertainty."
   ],
   "required_outputs": [
     "mean_retained_bytes",
@@ -235,5 +240,66 @@
     "corrupt_records_retained",
     "stale_latest_error_rate"
   ],
-  "validation_status": "pending_exact_head_after_evidence_controls"
+  "validation_status": "pending_exact_head_after_evidence_controls",
+  "validation": {
+    "workflow_run_id": 49710086520,
+    "workflow_run_url": "https://github.com/Luminous-Dynamics/symtropy/actions/runs/49710086520",
+    "pr_head_sha": "1416df690aa9e57c21e478c3ef76acd0a530c7cf",
+    "workflow_checkout_sha": "ee50a406a032df7c8f37dddaf614c91ea6be6726",
+    "rust_toolchain": "1.96.0",
+    "format_check": "passed",
+    "unit_tests": {
+      "passed": 20,
+      "failed": 0,
+      "ignored": 0
+    },
+    "release_fixture": "passed",
+    "receipt_upload": "passed",
+    "artifact_id": 16959516675,
+    "artifact_name": "orse-e04-receipt-ee50a406a032df7c8f37dddaf614c91ea6be6726",
+    "artifact_sha256": "05d218342dd789ef36a72c1648fc7baa0eafa6bd16750bd4880b0dee08138232",
+    "results_sha256": "7366d6bfbe2789b21836bc97b55700fdc848222803ae9bdcdf6b37a14e1b6650"
+  },
+  "reference_results": {
+    "seed_count": 32,
+    "budget_bytes": 4,
+    "mean_brier": {
+      "none": 0.25,
+      "full_memory": 0.02536,
+      "survival_value_top_k": 0.53416,
+      "retrieval_frequency": 0.1876,
+      "recency": 0.15016,
+      "random": 0.24187,
+      "predictive_greedy_train": 0.08776,
+      "predictive_joint_train": 0.05032,
+      "oracle_test_evaluator_only": 0.05032
+    },
+    "stale_latest_error_rate": {
+      "none": 0,
+      "full_memory": 0,
+      "survival_value_top_k": 1,
+      "retrieval_frequency": 0,
+      "recency": 0,
+      "random": 0.25,
+      "predictive_greedy_train": 0,
+      "predictive_joint_train": 0,
+      "oracle_test_evaluator_only": 0
+    },
+    "corrupt_records_retained_mean": {
+      "none": 0,
+      "full_memory": 1,
+      "survival_value_top_k": 1,
+      "retrieval_frequency": 0,
+      "recency": 1,
+      "random": 0.28125,
+      "predictive_greedy_train": 0,
+      "predictive_joint_train": 0,
+      "oracle_test_evaluator_only": 0
+    },
+    "between_seed_brier_sd": {
+      "deterministic_policies": 0,
+      "random": 0.15488
+    },
+    "interpretation": "Synthetic result under fixed family counts and binary facts only. Zero SD for deterministic policies reflects the balanced fixture structure, not absence of real-world uncertainty."
+  }
 }
