@@ -429,17 +429,17 @@ mod tests {
     #[test]
     fn common_mode_errors_are_correlated() {
         let result = summarize(ConditionKind::CommonModeDeclared, DEFAULT_SEEDS, DEFAULT_STEPS);
-        assert!(result.residual_corr_ab > 0.75, "{result:?}");
+        assert!(result.residual_corr_ab.unwrap() > 0.75, "{result:?}");
         assert!(result.agreement_ab > 0.94, "{result:?}");
-        assert!(result.oracle_effective_n < 2.2, "{result:?}");
+        assert!(result.oracle_effective_n.unwrap() < 2.2, "{result:?}");
     }
 
     #[test]
     fn independent_sources_have_low_residual_correlation() {
         let result = summarize(ConditionKind::Independent, DEFAULT_SEEDS, DEFAULT_STEPS);
-        assert!(result.residual_corr_ab.abs() < 0.08, "{result:?}");
+        assert!(result.residual_corr_ab.unwrap().abs() < 0.08, "{result:?}");
         assert!(result.agreement_ab > 0.75 && result.agreement_ab < 0.83, "{result:?}");
-        assert!(result.oracle_effective_n > 2.8, "{result:?}");
+        assert!(result.oracle_effective_n.unwrap() > 2.8, "{result:?}");
     }
 
     #[test]
