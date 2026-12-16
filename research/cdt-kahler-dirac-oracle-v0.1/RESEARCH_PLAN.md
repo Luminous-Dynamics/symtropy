@@ -15,7 +15,7 @@ The opportunity is therefore not “invent Kähler–Dirac fermions on triangula
 ## Paradigm-shift hypotheses to test
 
 1. **Matter sees more than coordination histograms.** Two 4x4 periodic torus triangulations with the same `{6:16}` coordination histogram have the same `Tr(H^2)` and `Tr(H^3)` but different `Tr(H^4)` (93312 vs 93440). Their exact unit-mass combinatorial determinants also differ: `det(I+K)` is 2885878837362896208160400390625 versus 2861439477163147315864617890625. This demonstrates adjacency sensitivity at both spectral and determinant level for the *unweighted combinatorial Kähler–Dirac operator*. It is not yet a physical fermion determinant.
-2. **Topology before metric.** Cohomology and the Kähler–Dirac zero-mode/index structure can be validated before assigning metric Hodge stars. This separates topological correctness from metric discretisation error.
+2. **Topology before metric.** Cohomology and the Kähler–Dirac zero-mode/index structure can be validated before assigning metric Hodge stars. This separates topological correctness from metric discretisation error. The current square-strip fixtures also pass a fixed-profile causal foliation audit, but do not yet sample variable spatial volume.
 3. **Quenched-to-annealed bridge.** Compare the same fermion determinant on fixed geometry, then include its log determinant in the geometry marginal. This quantifies matter backreaction without conflating it with sampler dynamics.
 4. **Gauge and geometry covariance together.** Construct a covariant differential with explicit edge holonomies and test local gauge covariance, orientation reversal, and the appropriate modified identities before production sampling.
 5. **Continuum proof obligations.** DEC/FEEC convergence assumptions, shape regularity, dual Hodge-star positivity and mesh refinement must be established for the chosen CDT ensembles. A combinatorial identity is not a continuum-limit proof.
@@ -28,7 +28,7 @@ The opportunity is therefore not “invent Kähler–Dirac fermions on triangula
 | 1 | Hodge–Dirac algebra | skew/adjoint identity, chirality anticommutator, K²/Hodge Laplacian |
 | 2 | Topological index | Betti numbers, harmonic zero modes, Euler/index relation |
 | 3 | Pachner invariance | topological invariants preserved under legal moves |
-| 4 | Adjacency sensitivity | same coordination histogram, unequal exact Kähler–Dirac spectral moment (now passed); next: determinant and metric-weighted spectral response |
+| 4 | Adjacency sensitivity | same coordination histogram, unequal exact Kähler–Dirac spectral moment and unit-mass combinatorial determinant (passed); next: metric-weighted, gauge-covariant determinant response |
 | 5 | Metric discretisation | positive Hodge stars, convergence rates on controlled refinement families |
 | 6 | Background gauge field | local gauge covariance and orientation/path ordering |
 | 7 | Fermion determinant | direct small-matrix determinant vs independent factorisation; zero-mode handling |
