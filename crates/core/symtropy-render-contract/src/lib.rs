@@ -710,7 +710,6 @@ impl RenderPlan {
                 "render plan feature decisions do not cover the declared profile feature sets",
             ));
         }
-        let mut seen_features = BTreeSet::new();
         let mut expected_blocking_reasons = Vec::new();
         let mut expected_degraded_reasons = Vec::new();
 
