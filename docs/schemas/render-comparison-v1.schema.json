@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:symtropy:render-comparison:1",
+  "title": "Symtropy Paired Render Comparison v1",
+  "description": "Matched paired-run comparison input. References independently validated render evidence receipts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "comparison_id",
+    "baseline_lane_id",
+    "candidate_lane_id",
+    "scenario_fingerprint",
+    "profile_fingerprint",
+    "device_fingerprint",
+    "minimum_pairs",
+    "bootstrap_resamples",
+    "bootstrap_seed",
+    "confidence_level",
+    "material_improvement_fraction",
+    "usable_gpu_memory_budget_bytes",
+    "pairs"
+  ],
+  "properties": {
+    "schema": {
+      "const": "symtropy.render-comparison/1"
+    },
+    "comparison_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "baseline_lane_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "candidate_lane_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scenario_fingerprint": {
+      "$ref": "#/$defs/fingerprint"
+    },
+    "profile_fingerprint": {
+      "$ref": "#/$defs/fingerprint"
+    },
+    "device_fingerprint": {
+      "$ref": "#/$defs/fingerprint"
+    },
+    "minimum_pairs": {
+      "type": "integer",
+      "minimum": 5
+    },
+    "bootstrap_resamples": {
+      "type": "integer",
+      "minimum": 1000
+    },
+    "bootstrap_seed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "confidence_level": {
+      "type": "number",
+      "exclusiveMinimum": 0.5,
+      "exclusiveMaximum": 1
+    },
+    "material_improvement_fraction": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "exclusiveMaximum": 1
+    },
+    "usable_gpu_memory_budget_bytes": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "pairs": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "$ref": "#/$defs/pair"
+      }
+    }
+  },
+  "$defs": {
+    "fingerprint": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "lane": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "receipt_id",
+        "evidence_status",
+        "scenario_fingerprint",
+        "profile_fingerprint",
+        "device_fingerprint",
+        "visual_quality_status",
+        "metrics"
+      ],
+      "properties": {
+        "receipt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "evidence_status": {
+          "const": "validated"
+        },
+        "scenario_fingerprint": {
+          "$ref": "#/$defs/fingerprint"
+        },
+        "profile_fingerprint": {
+          "$ref": "#/$defs/fingerprint"
+        },
+        "device_fingerprint": {
+          "$ref": "#/$defs/fingerprint"
+        },
+        "visual_quality_status": {
+          "enum": [
+            "passed",
+            "failed",
+            "inconclusive"
+          ]
+        },
+        "metrics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "p95_frame_time_ms",
+            "p99_frame_time_ms",
+            "gpu_memory_peak_bytes"
+          ],
+          "properties": {
+            "p95_frame_time_ms": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "p99_frame_time_ms": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "gpu_memory_peak_bytes": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "pair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pairing_key",
+        "scheduled_order",
+        "baseline",
+        "candidate"
+      ],
+      "properties": {
+        "pairing_key": {
+          "$ref": "#/$defs/fingerprint"
+        },
+        "scheduled_order": {
+          "enum": [
+            "baseline_first",
+            "candidate_first"
+          ]
+        },
+        "baseline": {
+          "$ref": "#/$defs/lane"
+        },
+        "candidate": {
+          "$ref": "#/$defs/lane"
+        }
+      }
+    }
+  }
+}

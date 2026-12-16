@@ -173,7 +173,7 @@ The bundle-validation reference implementation is `tools/rendering/validate_rend
 
 Per-frame samples estimate each run's latency distribution; frames within the same run are not independent hardware/thermal repetitions. Do not treat thousands of frames as thousands of independent trials.
 
-The executable paired-run analyzer is `tools/rendering/analyze_paired_comparison.py`. Its input is a normalized comparison record that references independently validated receipt IDs and binds every run to the same scenario, profile and device fingerprints.
+The executable paired-run analyzer is `tools/rendering/analyze_paired_comparison.py`. Its input is validated against `docs/schemas/render-comparison-v1.schema.json`, then checked semantically for unique receipt IDs/pair keys, matched scenario/profile/device fingerprints, both scheduled lane orders and independently validated evidence. It references receipt IDs rather than embedding or fabricating receipt pass claims.
 
 For each pair (j), compute the candidate-to-baseline ratio of that run's p95 and p99:
 

@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
+SCHEMA_PATH = ROOT / "docs/schemas/render-comparison-v1.schema.json"
 DEFAULT_FIXTURE = (
     ROOT / "benchmarks/rendering/comparisons/synthetic-paired-comparison-v0.1.json"
 )
@@ -281,8 +282,23 @@ def analyze(data: dict[str, Any]) -> dict[str, Any]:
 
 
 def main() -> int:
+    schema = load_json(SCHEMA_PATH)
+    Draft202012Validator.check_schema(schema)
+    validator = Draft202012Validator(schema, format_checker=FormatChecker())
+
     data = load_json(DEFAULT_FIXTURE)
+    validator.validate(data)
     result = analyze(data)
+
+    # Structural negative control must fail before semantic analysis.
+    invalid_schema_fixture = json.loads(json.dumps(data))
+    invalid_schema_fixture["baseline_lane_id"] = ""
+    try:
+        validator.validate(invalid_schema_fixture)
+    except ValidationError:
+        pass
+    else:
+        raise AssertionError("comparison schema accepted an empty baseline lane ID")
     if result["overall_classification"] != "faster":
         raise AssertionError(
             "synthetic expected-result fixture must demonstrate a consistent speedup: "
