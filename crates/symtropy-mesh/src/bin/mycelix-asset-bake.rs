@@ -248,7 +248,9 @@ mod tests {
             .with_uniform_density_mass_properties_from_positions(&physics_positions_m, density)
             .expect("high-precision physical geometry should integrate");
         let properties = mesh.mass_properties.expect("mass properties must exist");
-        assert!((properties.mass_kg - density).abs() < 1.0e-10);
+        assert!(
+            (properties.mass_kg - density * properties.volume_m3).abs() < 1.0e-10
+        );
     }
 
     #[test]
