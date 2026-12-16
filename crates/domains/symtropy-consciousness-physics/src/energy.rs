@@ -106,9 +106,9 @@ impl EnergyBudget {
         self.invalid_input_seen = false;
     }
 
-    /// Whether all legacy-wrapper inputs since the last reset were accepted.
+    /// Whether this budget's complete public state remains valid for the tick.
     pub fn inputs_valid(&self) -> bool {
-        !self.invalid_input_seen
+        self.validate_operational_state().is_ok()
     }
 
     /// Mark a rejected input when a containing subsystem handles a fallible error.
@@ -128,9 +128,13 @@ impl EnergyBudget {
     #[inline]
     pub fn try_consume(&mut self, amount: f64) -> Result<f64, EnergyBudgetError> {
         if !amount.is_finite() || amount < 0.0 {
+            self.invalid_input_seen = true;
             return Err(EnergyBudgetError::InvalidAmount);
         }
-        self.validate_reserve_state()?;
+        if let Err(error) = self.validate_operational_state() {
+            self.invalid_input_seen = true;
+            return Err(error);
+        }
         if self.collapsed {
             return Ok(0.0);
         }
@@ -140,6 +144,7 @@ impl EnergyBudget {
         let next_consumed = self.consumed_this_tick + actual;
         let next_lifetime = self.lifetime_consumed + actual;
         if !next_available.is_finite() || !next_consumed.is_finite() || !next_lifetime.is_finite() {
+            self.invalid_input_seen = true;
             return Err(EnergyBudgetError::NonFiniteResult);
         }
 
@@ -174,19 +179,17 @@ impl EnergyBudget {
     /// delta_S = C * ln(T2/T1). It updates thermal telemetry only; it does not
     /// add heat to the separate usable-energy reserve.
     pub fn try_dissipate_heat(&mut self, energy: f64) -> Result<(), EnergyBudgetError> {
-        if self.invalid_input_seen {
-            return Err(EnergyBudgetError::InvalidState);
-        }
         if !energy.is_finite() || energy < 0.0 {
+            self.invalid_input_seen = true;
             return Err(EnergyBudgetError::InvalidAmount);
         }
-        if !self.temperature.is_finite()
-            || self.temperature <= 0.0
-            || !self.heat_capacity.is_finite()
-            || self.heat_capacity <= 0.0
-            || !self.entropy.is_finite()
-        {
-            return Err(EnergyBudgetError::InvalidThermalState);
+        if let Err(error) = self.validate_reserve_state() {
+            self.invalid_input_seen = true;
+            return Err(error);
+        }
+        if let Err(error) = self.validate_thermal_state() {
+            self.invalid_input_seen = true;
+            return Err(error);
         }
         if energy == 0.0 {
             return Ok(());
@@ -194,11 +197,13 @@ impl EnergyBudget {
 
         let temperature_after = self.temperature + energy / self.heat_capacity;
         if !temperature_after.is_finite() || temperature_after <= 0.0 {
+            self.invalid_input_seen = true;
             return Err(EnergyBudgetError::NonFiniteResult);
         }
         let entropy_change = self.heat_capacity * (temperature_after.ln() - self.temperature.ln());
         let entropy_after = self.entropy + entropy_change;
         if !entropy_change.is_finite() || !entropy_after.is_finite() {
+            self.invalid_input_seen = true;
             return Err(EnergyBudgetError::NonFiniteResult);
         }
 
@@ -232,15 +237,20 @@ impl EnergyBudget {
     #[inline]
     pub fn try_regenerate(&mut self, amount: f64) -> Result<f64, EnergyBudgetError> {
         if !amount.is_finite() || amount < 0.0 {
+            self.invalid_input_seen = true;
             return Err(EnergyBudgetError::InvalidAmount);
         }
-        self.validate_reserve_state()?;
+        if let Err(error) = self.validate_operational_state() {
+            self.invalid_input_seen = true;
+            return Err(error);
+        }
 
         let capacity_remaining = self.max_energy - self.available;
         let accepted = amount.min(capacity_remaining.max(0.0));
         let next_available = self.available + accepted;
         let next_regenerated = self.regenerated_this_tick + accepted;
         if !next_available.is_finite() || !next_regenerated.is_finite() {
+            self.invalid_input_seen = true;
             return Err(EnergyBudgetError::NonFiniteResult);
         }
 
@@ -280,6 +290,23 @@ impl EnergyBudget {
             return Err(EnergyBudgetError::InvalidState);
         }
         Ok(())
+    }
+
+    fn validate_thermal_state(&self) -> Result<(), EnergyBudgetError> {
+        if !self.temperature.is_finite()
+            || self.temperature <= 0.0
+            || !self.heat_capacity.is_finite()
+            || self.heat_capacity <= 0.0
+            || !self.entropy.is_finite()
+        {
+            return Err(EnergyBudgetError::InvalidThermalState);
+        }
+        Ok(())
+    }
+
+    fn validate_operational_state(&self) -> Result<(), EnergyBudgetError> {
+        self.validate_reserve_state()?;
+        self.validate_thermal_state()
     }
 
     /// Whether any energy is available.
@@ -338,7 +365,7 @@ mod tests {
         );
         assert_eq!(
             budget.try_consume(f64::NAN).unwrap_err(),
-            EnergyBudgetError::InvalidAmount
+            EnergyBudgetError::InvalidState
         );
         assert_eq!(budget.consume(-1.0), 0.0);
         assert_eq!(budget.available, 100.0);
@@ -353,6 +380,35 @@ mod tests {
         budget.tick_reset();
         assert!(budget.inputs_valid());
         assert_eq!(budget.try_consume(1.0).unwrap(), 1.0);
+    }
+
+    #[test]
+    fn fallible_rejection_latches_tick_until_reset() {
+        let mut budget = EnergyBudget::new(100.0);
+        assert_eq!(
+            budget.try_consume(-1.0).unwrap_err(),
+            EnergyBudgetError::InvalidAmount
+        );
+        assert!(!budget.inputs_valid());
+        assert_eq!(
+            budget.try_regenerate(1.0).unwrap_err(),
+            EnergyBudgetError::InvalidState
+        );
+        assert_eq!(budget.available, 100.0);
+        budget.tick_reset();
+        assert!(budget.inputs_valid());
+        assert_eq!(budget.try_consume(1.0).unwrap(), 1.0);
+    }
+
+    #[test]
+    fn public_thermal_state_corruption_is_not_eligible_for_promotion() {
+        let mut budget = EnergyBudget::new(100.0);
+        budget.temperature = f64::NAN;
+        assert!(!budget.inputs_valid());
+        assert_eq!(
+            budget.try_consume(1.0).unwrap_err(),
+            EnergyBudgetError::InvalidThermalState
+        );
     }
 
     #[test]
@@ -375,7 +431,7 @@ mod tests {
         );
         assert_eq!(
             budget.try_regenerate(f64::INFINITY).unwrap_err(),
-            EnergyBudgetError::InvalidAmount
+            EnergyBudgetError::InvalidState
         );
         assert_eq!(budget.available, 100.0);
         assert_eq!(budget.regenerated_this_tick, 0.0);
