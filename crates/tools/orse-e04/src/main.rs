@@ -105,7 +105,6 @@ impl Query {
             Self::Unknown { .. } => 4,
         }
     }
-
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -153,7 +152,9 @@ fn latest_value(key: u8, memories: &[MemoryItem]) -> Option<bool> {
 fn predict(query: Query, retained: &[MemoryItem]) -> Prediction {
     match query {
         Query::Direct { key } | Query::Redundant { key } | Query::LatestVersion { key } => {
-            latest_value(key, retained).map(confident_prediction).unwrap_or_else(abstain)
+            latest_value(key, retained)
+                .map(confident_prediction)
+                .unwrap_or_else(abstain)
         }
         Query::Xor { left, right } => {
             match (latest_value(left, retained), latest_value(right, retained)) {
@@ -182,7 +183,11 @@ fn brier(probability_true: f64, outcome: bool) -> f64 {
 
 fn log_loss(probability_true: f64, outcome: bool) -> f64 {
     let bounded = probability_true.clamp(1e-15, 1.0 - 1e-15);
-    if outcome { -bounded.ln() } else { -(1.0 - bounded).ln() }
+    if outcome {
+        -bounded.ln()
+    } else {
+        -(1.0 - bounded).ln()
+    }
 }
 
 fn build_memories(seed: u64) -> Vec<MemoryItem> {
@@ -194,8 +199,16 @@ fn build_memories(seed: u64) -> Vec<MemoryItem> {
     let old_policy = rng.bernoulli(1, 2);
     let new_policy = !old_policy;
 
-    let make = |id, key, value, version, timestamp, psi, prediction_error,
-                valence, consolidation_strength, dopamine_at_encoding,
+    let make = |id,
+                key,
+                value,
+                version,
+                timestamp,
+                psi,
+                prediction_error,
+                valence,
+                consolidation_strength,
+                dopamine_at_encoding,
                 replay_count| MemoryItem {
         id,
         key,
@@ -213,20 +226,140 @@ fn build_memories(seed: u64) -> Vec<MemoryItem> {
 
     vec![
         // Uniquely useful but low salience.
-        make(0, 1, direct, 1, 4_000, 0.12, Some(0.05), Some(0.0), 0.05, Some(0.0), 0),
+        make(
+            0,
+            1,
+            direct,
+            1,
+            4_000,
+            0.12,
+            Some(0.05),
+            Some(0.0),
+            0.05,
+            Some(0.0),
+            0,
+        ),
         // Complementary pair: neither item predicts XOR alone.
-        make(1, 2, xor_left, 1, 4_500, 0.10, Some(0.04), Some(0.0), 0.04, Some(0.0), 0),
-        make(2, 3, xor_right, 1, 4_600, 0.11, Some(0.04), Some(0.0), 0.04, Some(0.0), 0),
+        make(
+            1,
+            2,
+            xor_left,
+            1,
+            4_500,
+            0.10,
+            Some(0.04),
+            Some(0.0),
+            0.04,
+            Some(0.0),
+            0,
+        ),
+        make(
+            2,
+            3,
+            xor_right,
+            1,
+            4_600,
+            0.11,
+            Some(0.04),
+            Some(0.0),
+            0.04,
+            Some(0.0),
+            0,
+        ),
         // Two interchangeable traces of one fact.
-        make(3, 4, redundant, 1, 20_000, 0.70, Some(0.05), Some(0.2), 0.30, Some(0.3), 1),
-        make(4, 4, redundant, 1, 21_000, 0.65, Some(0.05), Some(0.2), 0.25, Some(0.25), 0),
+        make(
+            3,
+            4,
+            redundant,
+            1,
+            20_000,
+            0.70,
+            Some(0.05),
+            Some(0.2),
+            0.30,
+            Some(0.3),
+            1,
+        ),
+        make(
+            4,
+            4,
+            redundant,
+            1,
+            21_000,
+            0.65,
+            Some(0.05),
+            Some(0.2),
+            0.25,
+            Some(0.25),
+            0,
+        ),
         // High-salience obsolete memory and low-salience valid correction.
-        make(5, 9, old_policy, 1, 24_000, 0.95, Some(0.4), Some(0.8), 0.8, Some(0.9), 0),
-        make(6, 9, new_policy, 2, 29_000, 0.08, Some(0.02), Some(0.0), 0.02, Some(0.0), 0),
+        make(
+            5,
+            9,
+            old_policy,
+            1,
+            24_000,
+            0.95,
+            Some(0.4),
+            Some(0.8),
+            0.8,
+            Some(0.9),
+            0,
+        ),
+        make(
+            6,
+            9,
+            new_policy,
+            2,
+            29_000,
+            0.08,
+            Some(0.02),
+            Some(0.0),
+            0.02,
+            Some(0.0),
+            0,
+        ),
         // Salient distractors unrelated to future queries.
-        make(7, 90, rng.bernoulli(1, 2), 1, 29_500, 0.99, Some(0.8), Some(0.9), 0.9, Some(0.95), 0),
-        make(8, 91, rng.bernoulli(1, 2), 1, 28_500, 0.96, Some(0.7), Some(0.8), 0.8, Some(0.90), 0),
-        make(9, 92, rng.bernoulli(1, 2), 1, 27_500, 0.93, Some(0.7), Some(0.7), 0.7, Some(0.85), 0),
+        make(
+            7,
+            90,
+            rng.bernoulli(1, 2),
+            1,
+            29_500,
+            0.99,
+            Some(0.8),
+            Some(0.9),
+            0.9,
+            Some(0.95),
+            0,
+        ),
+        make(
+            8,
+            91,
+            rng.bernoulli(1, 2),
+            1,
+            28_500,
+            0.96,
+            Some(0.7),
+            Some(0.8),
+            0.8,
+            Some(0.90),
+            0,
+        ),
+        make(
+            9,
+            92,
+            rng.bernoulli(1, 2),
+            1,
+            27_500,
+            0.93,
+            Some(0.7),
+            Some(0.7),
+            0.7,
+            Some(0.85),
+            0,
+        ),
     ]
 }
 
@@ -240,19 +373,34 @@ fn build_training(seed: u64, memories: &[MemoryItem]) -> Vec<TrainingObservation
     let latest = latest_value(9, memories).expect("latest correction exists");
 
     for _ in 0..22 {
-        tasks.push(TrainingObservation { query: Query::Direct { key: 1 }, observed_outcome: direct });
+        tasks.push(TrainingObservation {
+            query: Query::Direct { key: 1 },
+            observed_outcome: direct,
+        });
     }
     for _ in 0..28 {
-        tasks.push(TrainingObservation { query: Query::Xor { left: 2, right: 3 }, observed_outcome: xor });
+        tasks.push(TrainingObservation {
+            query: Query::Xor { left: 2, right: 3 },
+            observed_outcome: xor,
+        });
     }
     for _ in 0..18 {
-        tasks.push(TrainingObservation { query: Query::Redundant { key: 4 }, observed_outcome: redundant });
+        tasks.push(TrainingObservation {
+            query: Query::Redundant { key: 4 },
+            observed_outcome: redundant,
+        });
     }
     for _ in 0..24 {
-        tasks.push(TrainingObservation { query: Query::LatestVersion { key: 9 }, observed_outcome: latest });
+        tasks.push(TrainingObservation {
+            query: Query::LatestVersion { key: 9 },
+            observed_outcome: latest,
+        });
     }
     for _ in 0..8 {
-        tasks.push(TrainingObservation { query: Query::Unknown { key: 77 }, observed_outcome: unknown_rng.bernoulli(1, 2) });
+        tasks.push(TrainingObservation {
+            query: Query::Unknown { key: 77 },
+            observed_outcome: unknown_rng.bernoulli(1, 2),
+        });
     }
 
     let mut rng = SplitMix64::new(seed ^ TRAIN_TAG);
@@ -271,19 +419,34 @@ fn build_test(seed: u64, memories: &[MemoryItem]) -> Vec<EvaluationTask> {
 
     // Intentional distribution shift toward updated policy/fact queries.
     for _ in 0..15 {
-        tasks.push(EvaluationTask { query: Query::Direct { key: 1 }, evaluator_outcome: direct });
+        tasks.push(EvaluationTask {
+            query: Query::Direct { key: 1 },
+            evaluator_outcome: direct,
+        });
     }
     for _ in 0..25 {
-        tasks.push(EvaluationTask { query: Query::Xor { left: 2, right: 3 }, evaluator_outcome: xor });
+        tasks.push(EvaluationTask {
+            query: Query::Xor { left: 2, right: 3 },
+            evaluator_outcome: xor,
+        });
     }
     for _ in 0..10 {
-        tasks.push(EvaluationTask { query: Query::Redundant { key: 4 }, evaluator_outcome: redundant });
+        tasks.push(EvaluationTask {
+            query: Query::Redundant { key: 4 },
+            evaluator_outcome: redundant,
+        });
     }
     for _ in 0..40 {
-        tasks.push(EvaluationTask { query: Query::LatestVersion { key: 9 }, evaluator_outcome: latest });
+        tasks.push(EvaluationTask {
+            query: Query::LatestVersion { key: 9 },
+            evaluator_outcome: latest,
+        });
     }
     for _ in 0..10 {
-        tasks.push(EvaluationTask { query: Query::Unknown { key: 77 }, evaluator_outcome: unknown_rng.bernoulli(1, 2) });
+        tasks.push(EvaluationTask {
+            query: Query::Unknown { key: 77 },
+            evaluator_outcome: unknown_rng.bernoulli(1, 2),
+        });
     }
 
     let mut rng = SplitMix64::new(seed ^ TEST_TAG);
@@ -338,7 +501,12 @@ fn task_loss_on_training(retained: &[MemoryItem], tasks: &[TrainingObservation])
     }
     tasks
         .iter()
-        .map(|task| brier(predict(task.query, retained).probability_true, task.observed_outcome))
+        .map(|task| {
+            brier(
+                predict(task.query, retained).probability_true,
+                task.observed_outcome,
+            )
+        })
         .sum::<f64>()
         / tasks.len() as f64
 }
@@ -488,7 +656,10 @@ fn estimate(values: &[f64]) -> Estimate {
     assert!(values.len() >= 2);
     let count = values.len() as f64;
     let mean = values.iter().sum::<f64>() / count;
-    let sum_sq = values.iter().map(|value| (value - mean).powi(2)).sum::<f64>();
+    let sum_sq = values
+        .iter()
+        .map(|value| (value - mean).powi(2))
+        .sum::<f64>();
     let sample_sd = (sum_sq / (count - 1.0)).sqrt();
     let half_width = T_CRIT_95_DF_31 * sample_sd / count.sqrt();
     Estimate {
@@ -504,7 +675,10 @@ fn summarize(values: &[Metrics]) -> (Estimate, Estimate, Estimate, [f64; 5]) {
     let log_values: Vec<f64> = values.iter().map(|value| value.overall_log_loss).collect();
     let coverage_values: Vec<f64> = values.iter().map(|value| value.coverage).collect();
     let brier_by_family: [f64; 5] = std::array::from_fn(|index| {
-        values.iter().map(|value| value.family_brier[index]).sum::<f64>()
+        values
+            .iter()
+            .map(|value| value.family_brier[index])
+            .sum::<f64>()
             / values.len() as f64
     });
     (
@@ -529,12 +703,12 @@ fn evaluate_policy(
         "survival_value_top_k" => retain_top_by(memories, MEMORY_BUDGET_BYTES, |item| {
             item.survival_value(CURRENT_TIMESTAMP, 0.2)
         }),
-        "recency" => retain_top_by(memories, MEMORY_BUDGET_BYTES, |item| {
-            item.timestamp as f64
-        }),
+        "recency" => retain_top_by(memories, MEMORY_BUDGET_BYTES, |item| item.timestamp as f64),
         "random" => retain_random(memories, MEMORY_BUDGET_BYTES, seed),
         "predictive_greedy_train" => retain_predictive_greedy(memories, train, MEMORY_BUDGET_BYTES),
-        "predictive_joint_train" => retain_joint_train_optimal(memories, train, MEMORY_BUDGET_BYTES),
+        "predictive_joint_train" => {
+            retain_joint_train_optimal(memories, train, MEMORY_BUDGET_BYTES)
+        },
         "oracle_test" if oracle => retain_oracle_test_optimal(memories, test, MEMORY_BUDGET_BYTES),
         _ => panic!("unknown or non-authorized policy: {policy}"),
     };
@@ -609,11 +783,9 @@ fn main() {
             .map(|(policy_loss, full_loss)| policy_loss - full_loss)
             .collect();
 
-        let (brier_estimate, log_estimate, coverage_estimate, family_brier) =
-            summarize(&metrics);
+        let (brier_estimate, log_estimate, coverage_estimate, family_brier) = summarize(&metrics);
         let gap_estimate = estimate(&sufficiency_gaps);
-        let mean_bytes = rows.iter().map(|row| row.1 as f64).sum::<f64>()
-            / rows.len() as f64;
+        let mean_bytes = rows.iter().map(|row| row.1 as f64).sum::<f64>() / rows.len() as f64;
         let scope = if policy == "oracle_test" {
             "evaluator_only_upper_bound"
         } else if policy == "full" {
@@ -730,8 +902,7 @@ mod tests {
     #[test]
     fn train_greedy_misses_xor_synergy_but_joint_search_can_preserve_it() {
         let memories = build_memories(11);
-        let xor_value = latest_value(2, &memories).unwrap()
-            ^ latest_value(3, &memories).unwrap();
+        let xor_value = latest_value(2, &memories).unwrap() ^ latest_value(3, &memories).unwrap();
         let train: Vec<TrainingObservation> = (0..40)
             .map(|_| TrainingObservation {
                 query: Query::Xor { left: 2, right: 3 },
@@ -740,10 +911,10 @@ mod tests {
             .collect();
         let greedy = retain_predictive_greedy(&memories, &train, 2);
         let joint = retain_joint_train_optimal(&memories, &train, 2);
-        let greedy_has_pair = greedy.iter().any(|item| item.key == 2)
-            && greedy.iter().any(|item| item.key == 3);
-        let joint_has_pair = joint.iter().any(|item| item.key == 2)
-            && joint.iter().any(|item| item.key == 3);
+        let greedy_has_pair =
+            greedy.iter().any(|item| item.key == 2) && greedy.iter().any(|item| item.key == 3);
+        let joint_has_pair =
+            joint.iter().any(|item| item.key == 2) && joint.iter().any(|item| item.key == 3);
         assert!(!greedy_has_pair);
         assert!(joint_has_pair);
     }
