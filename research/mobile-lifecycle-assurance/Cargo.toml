@@ -1,0 +1,13 @@
+[package]
+name = "mobile-lifecycle-assurance"
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+publish = false
+description = "Research conformance evaluator for smartphone lifecycle assurance contracts"
+
+[dependencies]
+serde_json = "1"
+
+# Keep this research crate isolated from Symtropy's large product workspace.
+[workspace]
