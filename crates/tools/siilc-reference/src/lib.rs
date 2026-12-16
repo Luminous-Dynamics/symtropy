@@ -700,6 +700,12 @@ pub trait ReceiptVerifier {
     ) -> bool;
 }
 
+/// Combined output verifier used by the release gate. Keeping digest and
+/// receipt verification on one injected implementation prevents callers from
+/// accidentally supplying mismatched policies/providers.
+pub trait OutputReleaseVerifier: PayloadDigest + ReceiptVerifier {}
+impl<T: PayloadDigest + ReceiptVerifier> OutputReleaseVerifier for T {}
+
 /// One-shot output gate. It releases only bytes that match a committed ledger
 /// output and pass an externally supplied receipt verifier.
 #[derive(Default)]
@@ -708,14 +714,13 @@ pub struct OutputReleaseGate {
 }
 
 impl OutputReleaseGate {
-    pub fn release<'a, D: PayloadDigest, V: ReceiptVerifier>(
+    pub fn release<'a, V: OutputReleaseVerifier>(
         &mut self,
         ledger: &EventLedger,
         address: &EventAddress,
         output_id: &Identifier,
         payload: &'a [u8],
         receipt: &[u8],
-        digestor: &D,
         verifier: &V,
     ) -> Result<&'a [u8], ContractError> {
         if ledger.state(address) != Some(LifecycleState::Committed) {
@@ -730,7 +735,7 @@ impl OutputReleaseGate {
         let committed_digest = ledger
             .committed_output_digest(address)
             .ok_or(ContractError::OutputBindingMismatch)?;
-        if digestor.digest(payload) != *committed_digest {
+        if verifier.digest(payload) != *committed_digest {
             return Err(ContractError::OutputDigestMismatch);
         }
         if !verifier.verify(address, output_id, committed_digest, payload, receipt) {
@@ -887,9 +892,9 @@ mod tests {
         }
     }
 
-    struct FixtureDigest;
+    struct FixtureVerifier;
 
-    impl PayloadDigest for FixtureDigest {
+    impl PayloadDigest for FixtureVerifier {
         fn digest(&self, payload: &[u8]) -> [u8; 32] {
             let mut digest = [0u8; 32];
             for (index, byte) in payload.iter().enumerate() {
@@ -900,9 +905,7 @@ mod tests {
         }
     }
 
-    struct EchoVerifier;
-
-    impl ReceiptVerifier for EchoVerifier {
+    impl ReceiptVerifier for FixtureVerifier {
         fn verify(
             &self,
             _address: &EventAddress,
@@ -911,7 +914,7 @@ mod tests {
             payload: &[u8],
             receipt: &[u8],
         ) -> bool {
-            *output_digest == FixtureDigest.digest(payload) && payload == receipt
+            *output_digest == FixtureVerifier.digest(payload) && payload == receipt
         }
     }
 
@@ -1393,7 +1396,7 @@ mod tests {
         lifecycle(&mut ledger, &event);
         let payload = b"verified token";
         ledger
-            .commit(&event, id("out-1"), FixtureDigest.digest(payload))
+            .commit(&event, id("out-1"), FixtureVerifier.digest(payload))
             .expect("commit");
 
         let mut gate = OutputReleaseGate::default();
@@ -1404,8 +1407,7 @@ mod tests {
                 &id("out-1"),
                 payload,
                 b"wrong",
-                &FixtureDigest,
-                &EchoVerifier
+                &FixtureVerifier
             ),
             Err(ContractError::ReceiptVerificationFailed)
         );
@@ -1416,8 +1418,7 @@ mod tests {
                 &id("out-1"),
                 payload,
                 payload,
-                &FixtureDigest,
-                &EchoVerifier
+                &FixtureVerifier
             ),
             Ok(payload.as_slice())
         );
@@ -1430,7 +1431,7 @@ mod tests {
         lifecycle(&mut ledger, &event);
         let payload = b"x";
         ledger
-            .commit(&event, id("out-1"), FixtureDigest.digest(payload))
+            .commit(&event, id("out-1"), FixtureVerifier.digest(payload))
             .expect("commit");
 
         let mut gate = OutputReleaseGate::default();
@@ -1440,8 +1441,7 @@ mod tests {
             &id("out-1"),
             payload,
             payload,
-            &FixtureDigest,
-            &EchoVerifier,
+            &FixtureVerifier,
         )
         .expect("first release");
         assert_eq!(
@@ -1451,8 +1451,7 @@ mod tests {
                 &id("out-1"),
                 payload,
                 payload,
-                &FixtureDigest,
-                &EchoVerifier
+                &FixtureVerifier
             ),
             Err(ContractError::OutputAlreadyReleased)
         );
@@ -1464,7 +1463,7 @@ mod tests {
         let mut ledger = EventLedger::default();
         lifecycle(&mut ledger, &event);
         ledger
-            .commit(&event, id("out-1"), FixtureDigest.digest(b"original"))
+            .commit(&event, id("out-1"), FixtureVerifier.digest(b"original"))
             .expect("commit");
 
         let mut gate = OutputReleaseGate::default();
@@ -1476,8 +1475,7 @@ mod tests {
                 &id("out-1"),
                 altered,
                 altered,
-                &FixtureDigest,
-                &EchoVerifier
+                &FixtureVerifier
             ),
             Err(ContractError::OutputDigestMismatch)
         );
@@ -1497,8 +1495,7 @@ mod tests {
                 &id("out-1"),
                 payload,
                 payload,
-                &FixtureDigest,
-                &EchoVerifier
+                &FixtureVerifier
             ),
             Err(ContractError::OutputNotCommitted)
         );
