@@ -7,9 +7,9 @@
 //! It combines bounded single-demand Pareto exploration, a bounded batch selector
 //! over caller-supplied route candidates, an independent static batch verifier,
 //! and separate schedule-aware and period-quota capacity validators. A later
-//! post-selection admission gate may compose these proofs, but does not make the
-//! optimizer resource-aware or authoritative. Test costs and capacity evidence
-//! are synthetic illustrations, not local tariffs or operational measurements.
+//! a post-selection admission gate composes these proofs, but does not make
+//! the optimizer resource-aware or authoritative. Test costs and capacity
+//! evidence are synthetic illustrations, not local tariffs or measurements.
 //!
 //! Every edge metric is non-negative and expressed per demand unit, except
 //! distance and elapsed time, which describe the route. Monetary fields use
@@ -23,6 +23,8 @@ mod batch_allocation;
 pub use batch_allocation::*;
 mod batch_verifier;
 pub use batch_verifier::*;
+mod batch_resource_admission;
+pub use batch_resource_admission::*;
 mod capacity_window;
 pub use capacity_window::*;
 mod period_quota;
