@@ -464,17 +464,31 @@ pub enum LifecycleState {
 #[derive(Default)]
 pub struct EventLedger {
     states: BTreeMap<EventAddress, LifecycleState>,
+    authorization_leases: BTreeMap<EventAddress, u64>,
     outputs: BTreeMap<EventAddress, Identifier>,
     output_owners: BTreeMap<Identifier, EventAddress>,
 }
 
 impl EventLedger {
-    pub fn reserve(&mut self, address: EventAddress) -> Result<(), ContractError> {
+    /// Persist the reservation only from a broker-issued capability and only
+    /// before the source draw is entered. This is an in-memory ordering oracle,
+    /// not durable pre-consumption authorization.
+    pub fn reserve(&mut self, authorization: &AuthorizedEvent) -> Result<(), ContractError> {
+        if authorization.draw_consumed {
+            return Err(ContractError::AuthorizationAfterConsumption);
+        }
+        let address = authorization.address.clone();
         if self.states.contains_key(&address) {
             return Err(ContractError::DuplicateEventAddress);
         }
+        self.authorization_leases
+            .insert(address.clone(), authorization.lease_id);
         self.states.insert(address, LifecycleState::Reserved);
         Ok(())
+    }
+
+    pub fn authorization_lease(&self, address: &EventAddress) -> Option<u64> {
+        self.authorization_leases.get(address).copied()
     }
 
     pub fn mark_derived(&mut self, address: &EventAddress) -> Result<(), ContractError> {
@@ -636,6 +650,7 @@ pub enum ContractError {
     InvalidIdentifier,
     InvalidOperationPurpose,
     EmptyReservation,
+    AuthorizationAfterConsumption,
     QuotaExceeded,
     CounterOverflow,
     ScopeMismatch,
@@ -738,7 +753,12 @@ mod tests {
     }
 
     fn lifecycle(ledger: &mut EventLedger, event: &EventAddress) {
-        ledger.reserve(event.clone()).expect("reserve");
+        let authorization = AuthorizedEvent {
+            lease_id: 1,
+            address: event.clone(),
+            draw_consumed: false,
+        };
+        ledger.reserve(&authorization).expect("reserve");
         ledger.mark_derived(event).expect("derive");
         ledger.propose(event).expect("propose");
         ledger.verify(event).expect("verify");
@@ -913,6 +933,32 @@ mod tests {
     }
 
     #[test]
+    fn ledger_rejects_reservation_after_source_draw_is_entered() {
+        let mut broker = AuthorityBroker::new(policy(), 3);
+        let scope = scope("t", "p", "r", "g", 1);
+        let event_address = address(scope.clone(), 0, 0);
+        let mut permit = broker.authorize(scope, 1, 1).expect("grant");
+        let mut authorization = permit
+            .reserve_event(event_address)
+            .expect("authorized event");
+        let mut source = FixedSource {
+            next: 0,
+            fail: true,
+        };
+
+        assert_eq!(
+            permit.draw(&mut authorization, &mut source).err(),
+            Some(ContractError::DrawSourceFailure)
+        );
+
+        let mut ledger = EventLedger::default();
+        assert_eq!(
+            ledger.reserve(&authorization),
+            Err(ContractError::AuthorizationAfterConsumption)
+        );
+    }
+
+    #[test]
     fn draw_returns_word_but_receipt_keeps_counters_separate() {
         let mut broker = AuthorityBroker::new(policy(), 3);
         let s = scope("t", "p", "r", "g", 1);
@@ -995,7 +1041,12 @@ mod tests {
     fn lifecycle_rejects_skipped_and_reordered_transitions() {
         let event = address(scope("t", "p", "r", "g", 1), 0, 0);
         let mut ledger = EventLedger::default();
-        ledger.reserve(event.clone()).expect("reserve");
+        let authorization = AuthorizedEvent {
+            lease_id: 1,
+            address: event.clone(),
+            draw_consumed: false,
+        };
+        ledger.reserve(&authorization).expect("reserve");
         assert_eq!(ledger.verify(&event), Err(ContractError::InvalidTransition));
         ledger.mark_derived(&event).expect("derive");
         assert_eq!(
