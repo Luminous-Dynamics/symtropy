@@ -774,22 +774,48 @@ mod tests {
     }
 
     #[test]
-    fn principal_budget_survives_request_generation_and_policy_rotation() {
+    fn principal_event_budget_survives_request_generation_and_policy_rotation() {
         let mut broker = AuthorityBroker::new(policy(), 3);
         assert!(broker.authorize(scope("t", "p", "r1", "g1", 1), 2, 4).is_ok());
         assert!(broker.authorize(scope("t", "p", "r2", "g2", 2), 2, 4).is_ok());
         assert_eq!(
-            broker.authorize(scope("t", "p", "r3", "g3", 3), 1, 1).err(),
+            broker.authorize(scope("t", "p", "r3", "g3", 3), 2, 1).err(),
             Some(ContractError::QuotaExceeded)
         );
     }
 
     #[test]
-    fn generation_budget_survives_policy_rotation() {
+    fn principal_draw_budget_survives_request_and_generation_changes() {
+        let limited = QuotaPolicy {
+            max_principal_events: 10,
+            max_principal_draws: 8,
+            max_generation_events: 4,
+            max_generation_draws: 6,
+        };
+        let mut broker = AuthorityBroker::new(limited, 3);
+        assert!(broker.authorize(scope("t", "p", "r1", "g1", 1), 2, 4).is_ok());
+        assert_eq!(
+            broker.authorize(scope("t", "p", "r2", "g2", 2), 1, 5).err(),
+            Some(ContractError::QuotaExceeded)
+        );
+    }
+
+    #[test]
+    fn generation_event_budget_survives_policy_rotation() {
         let mut broker = AuthorityBroker::new(policy(), 3);
         assert!(broker.authorize(scope("t", "p", "r", "g", 1), 2, 4).is_ok());
         assert_eq!(
             broker.authorize(scope("t", "p", "r", "g", 9), 2, 1).err(),
+            Some(ContractError::QuotaExceeded)
+        );
+    }
+
+    #[test]
+    fn generation_draw_budget_survives_policy_rotation() {
+        let mut broker = AuthorityBroker::new(policy(), 3);
+        assert!(broker.authorize(scope("t", "p", "r", "g", 1), 2, 4).is_ok());
+        assert_eq!(
+            broker.authorize(scope("t", "p", "r", "g", 9), 1, 3).err(),
             Some(ContractError::QuotaExceeded)
         );
     }
@@ -828,6 +854,27 @@ mod tests {
             permit.draw(&mut event, &mut source).err(),
             Some(ContractError::DrawAlreadyConsumed)
         );
+    }
+
+    #[test]
+    fn permit_enforces_reserved_event_and_draw_caps() {
+        let mut broker = AuthorityBroker::new(policy(), 3);
+        let s = scope("t", "p", "r", "g", 1);
+        let mut permit = broker.authorize(s.clone(), 2, 1).expect("grant");
+        let mut first = permit.reserve_event(address(s.clone(), 0, 0)).expect("first");
+        let mut second = permit.reserve_event(address(s, 0, 1)).expect("second");
+        let mut source = FixedSource { next: 0, fail: false };
+
+        permit.draw(&mut first, &mut source).expect("first draw");
+        assert_eq!(
+            permit.draw(&mut second, &mut source).err(),
+            Some(ContractError::DrawBudgetExhausted)
+        );
+        assert_eq!(permit.reserve_event(address(
+            scope("t", "p", "r", "g", 1),
+            1,
+            0
+        )).err(), Some(ContractError::EventBudgetExhausted));
     }
 
     #[test]
