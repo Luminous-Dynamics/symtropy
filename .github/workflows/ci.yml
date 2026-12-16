@@ -83,9 +83,6 @@ jobs:
     - name: Run Tests (Render Contract)
       run: cargo test -p symtropy-render-contract
 
-    - name: Run Tests (Render Contract)
-      run: cargo test -p symtropy-render-contract
-
     - name: Test Airborne Energy Observability Oracle
       if: ${{ hashFiles('tools/airborne-energy-observability-validator/Cargo.toml') != '' }}
       run: cargo test --locked -p airborne-energy-observability-validator
