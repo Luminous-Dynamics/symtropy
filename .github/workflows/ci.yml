@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [ "main", "stabilize/*" ]
+    branches: [ "main", "stabilize/*", "research/fas-finality-ledger-v0" ]
   pull_request:
-    branches: [ "main" ]
+    branches: [ "main", "research/sfpa-decentralized-assurance-v0" ]
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
