@@ -62,6 +62,43 @@ impl ConditionKind {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum SourceRelation {
+    DeclaredShared,
+    DeclaredDistinct,
+    Unknown,
+}
+
+impl SourceRelation {
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::DeclaredShared => "declared_shared",
+            Self::DeclaredDistinct => "declared_distinct",
+            Self::Unknown => "unknown",
+        }
+    }
+}
+
+fn pairwise_source_relation(
+    condition: ConditionKind,
+    left_observer: usize,
+    right_observer: usize,
+) -> SourceRelation {
+    assert!(left_observer < 3 && right_observer < 3);
+    if left_observer == right_observer {
+        return SourceRelation::DeclaredShared;
+    }
+    if condition == ConditionKind::CommonModeHidden {
+        return SourceRelation::Unknown;
+    }
+    let groups = condition.group_tags();
+    if groups[left_observer] == groups[right_observer] {
+        SourceRelation::DeclaredShared
+    } else {
+        SourceRelation::DeclaredDistinct
+    }
+}
+
 /// SplitMix64 with explicit wrapping arithmetic for reproducible streams.
 #[derive(Clone, Debug)]
 struct SplitMix64 {
@@ -387,7 +424,7 @@ fn summarize(kind: ConditionKind, seeds: u64, steps: usize) -> Metrics {
 
 fn main() {
     println!(
-        "condition,seeds,steps,accuracy_a,accuracy_b,accuracy_c,mean_accuracy,agreement_ab,agreement_ac,agreement_bc,residual_corr_ab,residual_corr_ac,residual_corr_bc,oracle_effective_n,declared_source_groups,mean_accuracy_seed_sd,mean_accuracy_ci95_low,mean_accuracy_ci95_high,agreement_ab_seed_sd,agreement_ab_ci95_low,agreement_ab_ci95_high,residual_corr_ab_seed_sd,residual_corr_ab_ci95_low,residual_corr_ab_ci95_high"
+        "condition,seeds,steps,accuracy_a,accuracy_b,accuracy_c,mean_accuracy,agreement_ab,agreement_ac,agreement_bc,residual_corr_ab,residual_corr_ac,residual_corr_bc,oracle_effective_n,lineage_ab,lineage_ac,lineage_bc,declared_source_groups,mean_accuracy_seed_sd,mean_accuracy_ci95_low,mean_accuracy_ci95_high,agreement_ab_seed_sd,agreement_ab_ci95_low,agreement_ab_ci95_high,residual_corr_ab_seed_sd,residual_corr_ab_ci95_low,residual_corr_ab_ci95_high"
     );
 
     for kind in [
@@ -404,7 +441,7 @@ fn main() {
         let residual_estimate =
             format_estimate(estimate_optional(&rows, |row| row.residual_corr_ab));
         println!(
-            "{},{},{},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{},{},{},{},{},{},{},{},{},{},{},{},{}",
+            "{},{},{},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
             kind.name(),
             DEFAULT_SEEDS,
             DEFAULT_STEPS,
@@ -419,6 +456,9 @@ fn main() {
             format_optional(result.residual_corr_ac),
             format_optional(result.residual_corr_bc),
             format_optional(result.oracle_effective_n),
+            pairwise_source_relation(kind, 0, 1).as_str(),
+            pairwise_source_relation(kind, 0, 2).as_str(),
+            pairwise_source_relation(kind, 1, 2).as_str(),
             kind.declared_group_count(),
             accuracy_estimate[0],
             accuracy_estimate[1],
@@ -436,6 +476,32 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn declared_lineage_distinguishes_shared_and_distinct_sources() {
+        assert_eq!(
+            pairwise_source_relation(ConditionKind::Independent, 0, 1),
+            SourceRelation::DeclaredDistinct
+        );
+        assert_eq!(
+            pairwise_source_relation(ConditionKind::CommonModeDeclared, 0, 1),
+            SourceRelation::DeclaredShared
+        );
+        assert_eq!(
+            pairwise_source_relation(ConditionKind::CommonModeDeclared, 0, 2),
+            SourceRelation::DeclaredDistinct
+        );
+    }
+
+    #[test]
+    fn hidden_lineage_remains_unknown_for_every_pair() {
+        for (left, right) in [(0, 1), (0, 2), (1, 2)] {
+            assert_eq!(
+                pairwise_source_relation(ConditionKind::CommonModeHidden, left, right),
+                SourceRelation::Unknown
+            );
+        }
+    }
 
     #[test]
     fn constant_residual_stream_has_undefined_correlation_not_zero_independence() {
