@@ -519,6 +519,7 @@ fn validate_committee(
     fault_budget: usize,
     signer_count: usize,
 ) -> Result<(), RejectReason> {
+    let minimum = committee_minimum(fault_budget);
     validate_committee_shape(committee_size, fault_budget)?;
     if signer_count > committee_size {
         return Err(RejectReason::TooManySigners {
@@ -999,6 +1000,112 @@ mod tests {
             ledger.apply_handover(wrong_tip),
             HandoverDecision::Rejected(RejectReason::InvalidHandover)
         );
+    }
+
+    #[test]
+    fn replay_of_an_older_accepted_checkpoint_is_idempotent_after_the_tip_advances() {
+        let mut ledger = ledger_with_genesis();
+        let first = first_checkpoint();
+        assert!(matches!(
+            ledger.submit(first.clone()),
+            SubmitDecision::Accepted { height: 1, .. }
+        ));
+
+        let second = submission(
+            checkpoint(
+                2,
+                11,
+                20,
+                Digest32([0x88; 32]),
+                Digest32([0x77; 32]),
+                Digest32([0x99; 32]),
+                Digest32([0xaa; 32]),
+                1,
+                MANIFEST_V1,
+            ),
+            Digest32([0xaa; 32]),
+        );
+        assert!(matches!(
+            ledger.submit(second),
+            SubmitDecision::Accepted { height: 2, .. }
+        ));
+        assert_eq!(
+            ledger.submit(first),
+            SubmitDecision::AlreadyAccepted {
+                height: 1,
+                certificate_digest: Digest32([0x88; 32])
+            }
+        );
+        assert_eq!(ledger.snapshot(STREAM).expect("tip").height, 2);
+    }
+
+    #[test]
+    fn checkpoint_with_wrong_verifier_manifest_binding_rejects() {
+        let mut ledger = ledger_with_genesis();
+        let mut value = first_checkpoint();
+        value.verification = receipt(MANIFEST_V2, &[1, 2, 3]);
+        assert_eq!(
+            ledger.submit(value),
+            SubmitDecision::Rejected(RejectReason::WrongValidatorSet)
+        );
+        assert_eq!(ledger.snapshot(STREAM).expect("tip").height, 0);
+    }
+
+    #[test]
+    fn handover_rejects_old_committee_receipt_for_wrong_manifest() {
+        let mut ledger = ledger_with_genesis();
+        let mut handover = valid_handover(&ledger);
+        handover.old_committee_verification = receipt(MANIFEST_V2, &[1, 2, 3]);
+        assert_eq!(
+            ledger.apply_handover(handover),
+            HandoverDecision::Rejected(RejectReason::WrongValidatorSet)
+        );
+        assert_eq!(ledger.snapshot(STREAM).expect("stream").authority_epoch, 1);
+    }
+
+    #[test]
+    fn handover_rejects_invalid_successor_committee_shape() {
+        let mut ledger = ledger_with_genesis();
+        let mut handover = valid_handover(&ledger);
+        handover.successor_committee_size = 3;
+        assert_eq!(
+            ledger.apply_handover(handover),
+            HandoverDecision::Rejected(RejectReason::InvalidCommitteeConfiguration {
+                committee_size: 3,
+                fault_budget: 1,
+                minimum_size: 4
+            })
+        );
+        assert_eq!(ledger.snapshot(STREAM).expect("stream").authority_epoch, 1);
+    }
+
+    #[test]
+    fn handover_rejects_reusing_the_old_manifest_digest() {
+        let mut ledger = ledger_with_genesis();
+        let mut handover = valid_handover(&ledger);
+        handover.successor_manifest_digest = MANIFEST_V1;
+        handover.successor_snapshot_verification = SnapshotVerification::Verified {
+            certificate_digest: GENESIS_CERT,
+            state_root: GENESIS_ROOT,
+            successor_manifest_digest: MANIFEST_V1,
+        };
+        assert_eq!(
+            ledger.apply_handover(handover),
+            HandoverDecision::Rejected(RejectReason::InvalidHandover)
+        );
+    }
+
+    #[test]
+    fn duplicate_genesis_registration_is_rejected_without_replacing_the_anchor() {
+        let mut ledger = ledger_with_genesis();
+        let before = ledger.snapshot(STREAM);
+        let mut replacement = genesis();
+        replacement.certificate_digest = Digest32([0xaa; 32]);
+        assert_eq!(
+            ledger.register_genesis(replacement),
+            Err(RejectReason::InvalidHandover)
+        );
+        assert_eq!(ledger.snapshot(STREAM), before);
     }
 
     #[test]
