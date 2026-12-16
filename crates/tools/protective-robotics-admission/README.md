@@ -48,9 +48,9 @@ runtime assurance/safety-control design remain necessary.
 
 ## Current source and validation status
 
-The core module currently contains 26 Rust test functions and is checked against 45 frozen negative-control scenarios. Exact-head targeted workflow 49704877513 completed successfully on
-qualified source commit `0fccd683a602b9cf5cb9a4f4e895fa7b2c316282` with pinned
-Rust 1.96.0:
+The core module currently contains 26 Rust test functions and is checked against 45 frozen negative-control scenarios. Exact-head targeted workflow 49705958938 completed successfully on current
+PR head `cfd93984a1fed593bed372bf1fc966131a419402` with qualified source blob
+`365f4d75cc359687de5027e3992d2e2da361847d` and pinned Rust 1.96.0:
 - `cargo fmt -- --check`: passed
 - strict `cargo clippy --all-targets -- -D warnings`: passed
 - `cargo test`: 26 passed, 0 failed
