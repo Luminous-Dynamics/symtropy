@@ -98,7 +98,7 @@ The integrity `validate` callback should:
 
 1. Parse the receipt and reject unknown schema, protocol, hash, signature or canonical-encoding versions.
 2. Resolve the certificate and any validator-set / ruleset dependencies by deterministic DHT addresses (for example, `must_get_entry`). Do not use HTTP, IPFS gateways, mutable link collections or time-dependent external lookups inside validation.
-3. Recompute the FAS certificate digest from the exact canonical bytes and compare it with the receipt field. Keep this digest distinct from the Holochain `EntryHash`: Holochain's entry address is its own content-addressing scheme; the FAS digest is the protocol's separately specified cryptographic commitment.
+3. Recompute the FAS certificate digest from the exact canonical bytes and compare it with the receipt field. Keep this digest distinct from the Holochain `EntryHash`: Holochain's `EntryHash` address is its Blake2b-256 content-address; the FAS digest is the protocol's separately specified SHA-256 cryptographic commitment.
 4. Reconstruct the domain-separated FAS signing message from the exact protocol version, match, shard, epoch, tick interval, prior root, input-batch digest, result root, ruleset digest, execution-profile digest and validator-set digest. The receipt fields and certificate fields must match byte-for-byte after canonical encoding.
 5. Verify each signature against the key bound to the referenced validator-set snapshot, reject duplicate signers and unknown/expired-for-this-epoch keys, and enforce the quorum rule recorded in that manifest. Do not infer operator independence from distinct public keys.
 6. Check epoch and prior-root continuity using immutable, addressable authority/checkpoint dependencies. Any revocation or membership change that affects a future epoch must be represented by a new signed snapshot/epoch transition, not by a mutable `latest` lookup.
@@ -188,14 +188,14 @@ As checked on 2026-12-16, Holochain 0.7.2 is the current recommended stable rele
 - `holochain_client = 0.8.1`, `holochain_types = 0.6.1`, `holochain_serialized_bytes = 0.0.57`;
 - `kitsune2 = 0.4.1`, `lair_keystore = 0.6.3`.
 
-This makes **0.6.1, not 0.6.0, the workspace dependency baseline to reproduce first**. The documentation/config discrepancy should be resolved from the actual locked build and Nix environment; do not infer the installed conductor version from a README line. The workspace lockfile, flake lock and built conductor binary should be captured together as one reproducible profile.
+This makes **0.6.1, not 0.6.0, the workspace dependency baseline to reproduce first**. The documentation/config discrepancy should be resolved from the actual locked build and Nix environment; do not infer the installed conductor version from a README line. The resolved Cargo lockfile, flake lock and built conductor binary should be captured together as one reproducible profile; if the workspace does not currently check in a lockfile, generate and pin the exact resolved dependency graph before comparing conductors.
 
 For the 0.7.2 candidate, the official compatibility table lists `holochain/hc/hcterm 0.7.2`, `hdk 0.7.2`, `hdi 0.8.2`, `Kitsune2 bootstrap 0.5.4`, `Lair 0.9.0`, JavaScript client 0.21.2 and Rust client 0.9.2. Pin the exact complete matrix; do not upgrade only the conductor or copy the old `holochain_client` version into the new profile.
 
 The 0.6 → 0.7 upgrade is a real migration boundary, not a patch-level swap: the Action model changes and affect integrity callbacks, tx5/WebRTC are removed in favor of Iroh over QUIC, DNA hashes change, database names change, and the official guide states there is no data-migration path. Integrity-zome dependency changes also change the DNA hash and therefore create a separate DNA/DHT network. Test 0.7.2 in a separate test DNA/network and specify cross-DNA evidence export/import before selecting it. Do not present this as an in-place migration.
 
 The qualification matrix therefore starts with:
-1. **Baseline A — actual current Mycelix workspace lock:** Holochain/HDK 0.6.1 + HDI 0.7.1 and the exact dependent crates/toolchain from the workspace lock.
+1. **Baseline A — actual current Mycelix workspace manifest:** Holochain/HDK 0.6.1 + HDI 0.7.1, with every resolved dependent crate and toolchain captured in a reproducible lock/flake profile.
 2. **Candidate B — coherent 0.7.2 stack:** conductor/HDK 0.7.2 + HDI 0.8.2 and the matching clients, keystore, bootstrap server and toolchain from the official table.
 3. **Development lane — 0.8.0-dev:** excluded from acceptance unless a specific capability requires it and it receives its own explicit qualification.
 
