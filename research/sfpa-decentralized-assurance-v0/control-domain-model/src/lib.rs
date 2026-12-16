@@ -115,7 +115,9 @@ pub enum ModelError {
     MissingDomain(DomainId),
     OperatorDomainWrongKind(DomainId),
     ValidatorHasNoOperator(ValidatorId),
+    OperatorNotCompromiseDependency(ValidatorId),
     ServiceHasNoDependencies(ServiceId),
+    DuplicateServiceRole(ServiceRole),
     DuplicateSelectedDomain(DomainId),
     TooManyDomainsForExhaustiveCutSets {
         domains: usize,
@@ -138,9 +140,9 @@ impl ControlDomainModel {
 
     pub fn new(
         fault_budget: usize,
-        domains: Vec<ControlDomain>,
-        validators: Vec<ValidatorProfile>,
-        services: Vec<CriticalService>,
+        mut domains: Vec<ControlDomain>,
+        mut validators: Vec<ValidatorProfile>,
+        mut services: Vec<CriticalService>,
     ) -> Result<Self, ModelError> {
         let expected_validators = fault_budget
             .checked_mul(3)
@@ -177,6 +179,12 @@ impl ControlDomainModel {
                     validator.operator_domain,
                 ));
             }
+            if !validator
+                .compromise_dependencies
+                .contains(&validator.operator_domain)
+            {
+                return Err(ModelError::OperatorNotCompromiseDependency(validator.id));
+            }
             for dependency in validator
                 .compromise_dependencies
                 .iter()
@@ -189,6 +197,7 @@ impl ControlDomainModel {
         }
 
         let mut service_ids = BTreeSet::new();
+        let mut service_roles = BTreeSet::new();
         for service in &services {
             if !service_ids.insert(service.id) {
                 return Err(ModelError::DuplicateService(service.id));
@@ -196,12 +205,21 @@ impl ControlDomainModel {
             if service.failure_dependencies.is_empty() {
                 return Err(ModelError::ServiceHasNoDependencies(service.id));
             }
+            if service.role != ServiceRole::Optional
+                && !service_roles.insert(service.role)
+            {
+                return Err(ModelError::DuplicateServiceRole(service.role));
+            }
             for dependency in &service.failure_dependencies {
                 if !domain_ids.contains(dependency) {
                     return Err(ModelError::MissingDomain(*dependency));
                 }
             }
         }
+
+        domains.sort_by_key(|domain| domain.id);
+        validators.sort_by_key(|validator| validator.id);
+        services.sort_by_key(|service| service.id);
 
         let quorum = fault_budget
             .checked_mul(2)
