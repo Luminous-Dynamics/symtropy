@@ -630,10 +630,18 @@ impl AdmissionGate {
         if clock_uncertainty_at_verification_ns > lease.max_clock_uncertainty_ns {
             return Err(LeaseInstallError::ClockUncertaintyExceeded);
         }
-        if verified_at_monotonic_ns == 0
-            || expires_at_monotonic_ns <= verified_at_monotonic_ns
+        if expires_at_monotonic_ns <= verified_at_monotonic_ns
             || offline_budget_deadline_monotonic_ns <= verified_at_monotonic_ns
             || offline_budget_deadline_monotonic_ns > expires_at_monotonic_ns
+        {
+            return Err(LeaseInstallError::InvalidLocalTimeNormalization);
+        }
+        let local_lease_window_ns = expires_at_monotonic_ns - verified_at_monotonic_ns;
+        let local_offline_window_ns =
+            offline_budget_deadline_monotonic_ns - verified_at_monotonic_ns;
+        let signed_lease_window_ns = lease.expires_at_unix_ns - lease.issued_at_unix_ns;
+        if local_lease_window_ns > signed_lease_window_ns
+            || local_offline_window_ns > lease.offline_budget_ns
         {
             return Err(LeaseInstallError::InvalidLocalTimeNormalization);
         }
@@ -709,7 +717,25 @@ impl AdmissionGate {
         // a mutable borrow of the lease entry. This is updated for every
         // observed proposal, including denied/unknown proposals, so a later
         // call cannot move the process clock backwards after an invalid input.
-        let Some(cached) = state.leases.get_mut(proposal.lease_id) else {
+        // Borrow the two state fields separately so the monotonic clock
+        // high-water mark can be checked/updated before the lease map is
+        // mutably borrowed. The mark advances for every proposal observed
+        // while the local gate is available, including denied proposals.
+        let GateState {
+            leases,
+            last_monotonic_ns,
+        } = &mut *state;
+        if let Some(previous_time) = *last_monotonic_ns {
+            if context.now_monotonic_ns < previous_time {
+                return AdmissionResult::new(
+                    AdmissionStatus::UnknownReconcile,
+                    AdmissionReason::MonotonicClockRollback,
+                );
+            }
+        }
+        *last_monotonic_ns = Some(context.now_monotonic_ns);
+
+        let Some(cached) = leases.get_mut(proposal.lease_id) else {
             return AdmissionResult::new(
                 AdmissionStatus::UnknownReconcile,
                 AdmissionReason::LeaseNotInstalled,
@@ -805,16 +831,6 @@ impl AdmissionGate {
                 AdmissionReason::OperatingModeOutOfScope,
             );
         }
-
-        if let Some(previous_time) = state.last_monotonic_ns {
-            if context.now_monotonic_ns < previous_time {
-                return AdmissionResult::new(
-                    AdmissionStatus::UnknownReconcile,
-                    AdmissionReason::MonotonicClockRollback,
-                );
-            }
-        }
-        state.last_monotonic_ns = Some(context.now_monotonic_ns);
 
         if context.now_monotonic_ns >= cached.expires_at_monotonic_ns {
             return AdmissionResult::new(AdmissionStatus::Expired, AdmissionReason::LeaseExpired);
