@@ -88,6 +88,7 @@ Publish per-family metrics, worst-group results, confidence intervals, and failu
 | E14 | Partial causal identification | Latent confounding, selection, soft interventions, and unknown targets | Does the system report the identified equivalence class/effect set rather than an unsupported single graph? |
 | E15 | Benchmark integrity | Controlled contamination, adaptive submissions, and evaluator canaries | Does the evaluation remain valid under memorization, leakage, and repeated tuning? |
 | E16 | Autonomous science interoperability | Real and replayed science workflows with budgets and unmeasured candidates | Does the ORSE stack add independently verified value beyond existing scientific-agent benchmarks? |
+| E17 | Open-world model adequacy | Deliberately omitted true mechanisms, misspecified sensors and regime changes | Can the observer detect that every model in its candidate set may be wrong? |
 
 E06 is an identity/philosophy boundary test, not a consciousness benchmark. E12 does not assume that internal vectors or graphs are semantically equivalent; equivalence must be established by the benchmark's task mapping and oracle.
 
@@ -314,6 +315,7 @@ The receipt proves which computation was recorded and under which inputs/configu
 9. **E14 partial causal identification:** score PAG/MAG or interventional equivalence classes, effect sets, and non-identifiability under latent confounding and selection.
 10. **E15 benchmark integrity:** inject exact, syntactic, semantic, and task-template contamination; test evaluator canaries and adaptive holdouts.
 11. **E16 autonomous-science interoperability:** map to ASB, FIRE-Bench, and DeltaScience with task/backend/trial parity and verify incremental ORSE value.
+12. **E17 open-world model adequacy:** deliberately omit the true mechanism from finite candidate sets; score posterior overconfidence, prequential predictive checks, model inadequacy detection, and correct unknown/abstention.
 
 Keep the first implementation small and runnable locally. Do not wait for external CI to develop a fixture, but do not report a test as passing until it has actually run in the relevant environment.
 
@@ -601,3 +603,38 @@ None substitutes for the others. A signature authenticates an assertion, not its
 Evidence aggregation must preserve a tri-state outcome: dependent, independently supported under stated/verified assumptions, or unknown. Missing lineage is unknown, not independent. Avoid multiplying likelihood ratios or combining evidence as conditionally independent unless the assumption is explicit, justified, and scoped; otherwise report conservative bounds or abstain.
 
 Related Mycelix implementation: [#6917 — Typed evidence-dependency graph and conservative aggregation semantics](https://github.com/Luminous-Dynamics/mycelix/issues/6917).
+
+
+## 21. Open-world model-class adequacy and none-of-the-above detection
+
+Expected information gain over model identity is necessarily conditional on the candidate model class supplied to the agent. An agent can correctly maximize `I(Model; Outcome | action)` within that class and still select the best available wrong model when the true mechanism is absent.
+
+ORSE therefore separates:
+
+1. **Within-class uncertainty:** which supplied model is best supported?
+2. **Parameter uncertainty:** which parameterization is supported within each model?
+3. **State uncertainty:** what latent state is compatible with the observations?
+4. **Model-class adequacy:** is the candidate class itself sufficient to explain the observations and interventions?
+5. **Identifiability:** can the allowed observations/interventions distinguish the remaining possibilities?
+
+### E17 requirements
+
+- Generate hidden mechanisms deliberately omitted from the agent's candidate set.
+- Include a correctly specified closed-set control, omitted-variable mechanism, regime switch, sensor-model mismatch, latent common cause, selection bias, and mechanism change after apparent model selection.
+- Compare closed-set Bayesian model averaging, model-EIG, Bayesian Model Reduction where assumptions fit, posterior-predictive checks, prequential scoring, residual/change-point diagnostics, explicit unknown-model/discrepancy components, and abstention.
+- Keep true omitted mechanisms and the evaluator's candidate-set adequacy label outside agent inputs.
+- Measure false selection, posterior overconfidence, prequential log loss/Brier score, detection delay, effect-set coverage, decision regret, and unnecessary abstention.
+- Include a correct-model control where an unknown-model component should not absorb all posterior mass.
+- Include common-mode evidence duplication; repeated correlated observations must not repair a model-class mismatch.
+- When the candidate set is inadequate but evidence is insufficient to identify the missing mechanism, return "class inadequacy suspected / mechanism unresolved", not a fabricated replacement model.
+- Keep model adequacy separate from the probability of a particular model conditional on the candidate set.
+
+The unknown-model component is not a magical universal hypothesis. Its likelihood or discrepancy model must be specified, calibrated, and challenged; otherwise it can become an unrestricted garbage bin. Score both false alarms on correctly specified systems and missed inadequacy under omitted mechanisms.
+
+Related implementation work:
+- [Symtropy #8058 — open-world model-class adequacy](https://github.com/Luminous-Dynamics/symtropy/issues/8058)
+- [Symthaea #8391 — action-dependent FEP epistemic value](https://github.com/Luminous-Dynamics/symthaea/issues/8391)
+- [Symthaea #8394 — isolated model-hypothesis EIG primitive](https://github.com/Luminous-Dynamics/symthaea/pull/8394)
+- [Symthaea #14429 — ORSE safe active epistemology](https://github.com/Luminous-Dynamics/symthaea/issues/14429)
+
+The 2026 paper by Friston et al. formalizes expected information gain over model structures and Bayesian Model Reduction for action selection, while also illustrating that premature selection can lock onto a wrong model in a simulated run. ORSE's additional requirement is to test candidate-class adequacy before treating the best in-class model as an adequate explanation: https://doi.org/10.1038/s41467-026-77209-5
