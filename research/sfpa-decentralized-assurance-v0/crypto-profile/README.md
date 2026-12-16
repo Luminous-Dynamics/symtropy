@@ -26,7 +26,7 @@ The COSE payload is the 32-byte FAS transition digest. Ed25519 signs the exact R
 
 - `ed25519-dalek = 3.0.0`; default `fast` and `zeroize` remain enabled; `signature` enables the RustCrypto signer trait.
 - `sha2 = 0.11.3`.
-- `curve25519-dalek = 5.1.0` is pinned directly and exactly to exclude RUSTSEC-2026-0620's affected 1.1.0–5.0.0 range.
+- `curve25519-dalek = 5.1.0` is pinned directly and exactly to exclude RUSTSEC-2026-0620's affected 1.1.0–5.0.0 range; it is also newer than the 4.1.3 fix for historical RUSTSEC-2024-0344.
 - No `legacy_compatibility`, `hazmat`, `batch`, or Ed25519ph feature is enabled.
 - No host-specific AVX-512 feature or `target-cpu=native` flag is forced.
 
