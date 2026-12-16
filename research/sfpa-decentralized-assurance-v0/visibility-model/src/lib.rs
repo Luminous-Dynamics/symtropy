@@ -6,6 +6,8 @@
 //! the model cannot stop an actor that already knows the plaintext state from
 //! disclosing it through an out-of-band channel.
 
+#![forbid(unsafe_code)]
+
 use std::collections::BTreeMap;
 
 pub type MatchId = u64;
