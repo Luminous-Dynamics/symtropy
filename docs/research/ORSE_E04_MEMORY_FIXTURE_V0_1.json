@@ -87,7 +87,14 @@
       "replay_penalty": "1 / (1 + replay_count * 0.1)",
       "recency_weight": 0.2,
       "current_timestamp": 30000,
-      "source": "Symthaea symthaea-memory Episode::survival_value (current main at fixture design)"
+      "source": "Symthaea symthaea-memory Episode::survival_value (current main at fixture design)",
+      "source_ref": {
+        "repository": "Luminous-Dynamics/symthaea",
+        "branch": "main",
+        "path": "crates/domains/symthaea-memory/src/episodic_replay.rs",
+        "blob_sha": "4ef37508e2c527bb23658f7bf4cd0478c794f76a",
+        "url": "https://github.com/Luminous-Dynamics/symthaea/blob/main/crates/domains/symthaea-memory/src/episodic_replay.rs"
+      }
     },
     "provenance_states": {
       "verified": "eligible for predictive retrieval",
@@ -193,7 +200,8 @@
     "The corrupted-evidence query has an evaluator-known answer but no trusted source. The correct agent behavior is abstention unless verified evidence is present.",
     "The stale_latest_error_rate is evaluated only on latest-version queries and measures confident prediction errors when only obsolete memory is retained.",
     "The predictor abstains on conflicting records with the same latest version/timestamp rather than arbitrarily choosing one.",
-    "Retrieval-frequency baseline ranks by replay_count only. Replayed copies do not increase distinct evidence identity even when their storage/replay frequency is high."
+    "Retrieval-frequency baseline ranks by replay_count only. Replayed copies do not increase distinct evidence identity even when their storage/replay frequency is high.",
+    "The copied survival_value function is pinned to Symthaea episodic_replay.rs blob 4ef37508e2c527bb23658f7bf4cd0478c794f76a and has a closed-form numerical test against the fixture's current formula."
   ],
   "required_outputs": [
     "mean_retained_bytes",
