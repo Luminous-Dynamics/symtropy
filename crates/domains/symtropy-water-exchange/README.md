@@ -14,7 +14,7 @@ Or pass a JSON array of receipts on standard input to check bundle-local duplica
 
     cat receipts.json | cargo run --locked -p symtropy-water-exchange
 
-Exit codes: 0 = assessable for the declared evidence class, 1 = invalid, 2 = not assessable, 64 = invocation or JSON input error.
+Exit codes: 0 = assessable for the declared evidence class, 1 = invalid, 2 = not assessable (including empty bundles or unsupported time scales), 64 = invocation or JSON input error.
 
 ## Claim ceiling
 

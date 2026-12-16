@@ -4,7 +4,7 @@
 use serde_json::{Value, json};
 use std::io::{self, Read};
 use std::process::ExitCode;
-use symtropy_water_exchange::{Outcome, evaluate_bundle, evaluate_receipt};
+use symtropy_water_exchange::{BundleDisposition, Outcome, evaluate_bundle, evaluate_receipt};
 
 fn main() -> ExitCode {
     match run() {
@@ -37,27 +37,19 @@ fn run() -> Result<ExitCode, String> {
         .map_err(|error| format!("input is not valid JSON: {error}"))?;
 
     if let Value::Array(receipts) = &value {
-        let reports = evaluate_bundle(receipts);
-        let invalid = reports
-            .iter()
-            .any(|report| report.outcome == Outcome::Invalid);
-        let indeterminate = reports
-            .iter()
-            .any(|report| report.outcome == Outcome::NotAssessable);
+        let evaluation = evaluate_bundle(receipts);
         let output = json!({
-            "bundle_outcome": if invalid { "invalid" } else if indeterminate { "not_assessable" } else { "assessable" },
-            "receipt_count": reports.len(),
-            "reports": reports
+            "bundle_outcome": evaluation.disposition,
+            "receipt_count": evaluation.receipt_count,
+            "reports": evaluation.reports
         });
         serde_json::to_writer_pretty(io::stdout().lock(), &output)
             .map_err(|error| format!("cannot serialize evaluation: {error}"))?;
         println!();
-        Ok(if invalid {
-            ExitCode::from(1)
-        } else if indeterminate {
-            ExitCode::from(2)
-        } else {
-            ExitCode::SUCCESS
+        Ok(match evaluation.disposition {
+            BundleDisposition::Assessable => ExitCode::SUCCESS,
+            BundleDisposition::NotAssessable => ExitCode::from(2),
+            BundleDisposition::Invalid => ExitCode::from(1),
         })
     } else {
         let report = evaluate_receipt(&value);

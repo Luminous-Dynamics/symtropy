@@ -460,13 +460,19 @@ pub fn evaluate_receipt(receipt: &Value) -> ExchangeEvaluation {
             );
         }
     }
-    check_allowed_string(
+    let time_standard = check_allowed_string(
         receipt,
         &["time_window", "time_standard"],
         &["UTC", "TAI", "GPS", "model_time", "other"],
         "TIME_STANDARD",
         &mut audit,
     );
+    if time_standard.as_deref() != Some("UTC") && time_standard.is_some() {
+        audit.indeterminate(
+            "TIME_SCALE_UNSUPPORTED",
+            "v0.1 parses RFC3339 UTC instants only; TAI, GPS, model_time and other time scales require an explicit, versioned conversion mapping",
+        );
+    }
     match string_at(receipt, &["time_window", "interval_convention"]).as_deref() {
         Some("start_inclusive_end_exclusive") => {
             audit.passed("INTERVAL_CONVENTION", "interval convention is explicit")
@@ -1169,9 +1175,36 @@ fn finish_evaluation(
     }
 }
 
+/// Aggregate disposition for a bundle of paired exchange receipts.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum BundleDisposition {
+    Assessable,
+    NotAssessable,
+    Invalid,
+}
+
+/// Evaluation result for a submitted receipt bundle.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct BundleEvaluation {
+    pub disposition: BundleDisposition,
+    pub receipt_count: usize,
+    pub reports: Vec<ExchangeEvaluation>,
+}
+
 /// Evaluate a receipt bundle and reject duplicate IDs within that bundle.
-/// Persistent replay protection remains the evidence store's responsibility.
-pub fn evaluate_bundle(receipts: &[Value]) -> Vec<ExchangeEvaluation> {
+/// An empty bundle is not evidence of a successful exchange and is therefore
+/// explicitly not assessable. Persistent replay protection remains the
+/// evidence store's responsibility.
+pub fn evaluate_bundle(receipts: &[Value]) -> BundleEvaluation {
+    if receipts.is_empty() {
+        return BundleEvaluation {
+            disposition: BundleDisposition::NotAssessable,
+            receipt_count: 0,
+            reports: Vec::new(),
+        };
+    }
+
     let mut reports: Vec<_> = receipts.iter().map(evaluate_receipt).collect();
     for index in 0..reports.len() {
         let Some(id) = reports[index].exchange_id.clone() else {
@@ -1187,7 +1220,23 @@ pub fn evaluate_bundle(receipts: &[Value]) -> Vec<ExchangeEvaluation> {
             );
         }
     }
-    reports
+
+    let disposition = if reports.iter().any(|report| report.outcome == Outcome::Invalid) {
+        BundleDisposition::Invalid
+    } else if reports
+        .iter()
+        .any(|report| report.outcome == Outcome::NotAssessable)
+    {
+        BundleDisposition::NotAssessable
+    } else {
+        BundleDisposition::Assessable
+    };
+
+    BundleEvaluation {
+        disposition,
+        receipt_count: reports.len(),
+        reports,
+    }
 }
 
 #[cfg(test)]
@@ -1459,16 +1508,37 @@ mod tests {
         );
     }
     #[test]
+    fn non_utc_time_standard_is_not_assessable_without_conversion() {
+        let mut v = fixture();
+        v["time_window"]["time_standard"] = json!("TAI");
+        let report = evaluate_receipt(&v);
+        assert_eq!(report.outcome, Outcome::NotAssessable);
+        assert!(report.checks.iter().any(|check| {
+            check.code == "TIME_SCALE_UNSUPPORTED"
+                && check.status == CheckStatus::NotAssessable
+        }));
+    }
+
+    #[test]
+    fn empty_bundle_is_not_assessable() {
+        let report = evaluate_bundle(&[]);
+        assert_eq!(report.disposition, BundleDisposition::NotAssessable);
+        assert_eq!(report.receipt_count, 0);
+        assert!(report.reports.is_empty());
+    }
+
+    #[test]
     fn duplicate_exchange_ids_in_bundle_invalidate_both_receipts() {
         let v = fixture();
-        let reports = evaluate_bundle(&[v.clone(), v]);
-        assert_eq!(reports.len(), 2);
-        assert!(reports.iter().all(|r| r.outcome == Outcome::Invalid));
-        assert!(
-            reports
+        let report = evaluate_bundle(&[v.clone(), v]);
+        assert_eq!(report.receipt_count, 2);
+        assert_eq!(report.disposition, BundleDisposition::Invalid);
+        assert!(report.reports.iter().all(|r| r.outcome == Outcome::Invalid));
+        assert!(report.reports.iter().all(|r| {
+            r.checks
                 .iter()
-                .all(|r| r.checks.iter().any(|c| c.code == "EXCHANGE_ID_UNIQUE"))
-        );
+                .any(|c| c.code == "EXCHANGE_ID_UNIQUE")
+        }));
     }
     #[test]
     fn an_assessable_disposition_cannot_be_relabelled_as_observed() {

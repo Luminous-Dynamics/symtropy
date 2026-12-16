@@ -52,3 +52,8 @@ The optional water-mass cross-check uses the declared absolute volume tolerance 
 Each receipt now carries separate producer and consumer support windows in addition to the common integrated exchange interval. The oracle requires each support window to have positive duration, requires an actual overlap, and requires the declared exchange interval to be contained in that overlap. Unequal model step sizes remain valid when the common integrated interval is supported by both runs. This checks declared temporal coverage; it does not authenticate the model outputs or prove that the producer used a conservative integration operator.
 
 The validator explicitly self-tests that the RFC3339 date-time format checker rejects an impossible calendar date before validating the fixtures. JSON Schema implementations may treat `format` as annotation only or omit optional format checkers; this stage fails closed instead of silently accepting an unchecked `date-time` format.
+
+
+## Time-scale and empty-bundle disposition
+
+The semantic timestamp parser in v0.1 supports RFC3339 UTC instants only. Receipts declaring TAI, GPS, model_time or other time standards are structurally valid where allowed by the schema, but return `not_assessable` until a versioned, explicit time-scale conversion is supplied. The evaluator does not silently treat an RFC3339 `Z` timestamp as TAI/GPS/model time. A submitted empty receipt bundle also returns `not_assessable`; zero receipts cannot be a successful exchange result.
