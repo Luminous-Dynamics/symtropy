@@ -148,7 +148,7 @@ impl QcdDarkEnergyModel {
             1.0 / (1.0 + x.exp())
         };
         let beta = a_q * logistic;
-        if beta.is_finite() && beta >= 0.0 && beta <= 1.0 + 1.0e-12 {
+        if beta.is_finite() && (0.0..=1.0 + 1.0e-12).contains(&beta) {
             Ok(beta.min(1.0))
         } else {
             Err(ModelError::NonFinite)
@@ -323,6 +323,18 @@ mod tests {
             delta_z_q: 1.0,
         })
         .unwrap()
+    }
+
+
+    #[test]
+    fn fiducial_background_values_are_reproducible() {
+        let model = fiducial();
+        let point = model.evaluate(0.0).unwrap();
+        assert!((model.beta_today() - 0.829_996_598_4).abs() < 1.0e-10);
+        assert!((model.h_bar_over_h0 - 0.843_268_516_2).abs() < 1.0e-10);
+        assert!((model.h_bar_km_s_mpc() - 57.131_441_97).abs() < 1.0e-7);
+        assert!((point.w_de - (-0.907_063_573_2)).abs() < 1.0e-9);
+        assert!((point.adiabatic_ratio - 0.649_556_684_7).abs() < 1.0e-9);
     }
 
     #[test]
