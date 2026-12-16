@@ -1,45 +1,42 @@
 # Benchmark and research plan
 
-## Why this oracle matters
+## Exact-reference role
 
-The principal function is correctness, not speed. An exact finite geometry marginal lets us test implementations of gauge/geometry sampling without using one Monte Carlo sampler as the sole reference for another. It also gives a negative control for common measure errors: wrong Haar normalization, missing proposal factors, incorrect rooting or state multiplicity.
+The purpose is correctness: provide finite exact gauge-integrated geometry marginals against which geometry samplers and measure conventions can be tested. Do not use one Monte Carlo implementation as the sole reference for another.
 
-The strip-transfer factorization is a second capability: it computes the exact sum over M^T fixed-profile strip tuples as Tr(K^T), and provides an exact oracle for observables and future sampler marginal checks. The N=5,T=4 example represents 4,032,758,016 geometries using a 252x252 transfer matrix. This is an exact compression for the stated ensemble, not a claim of a new general method or production-QCD superiority.
+## Current exact oracle coverage
+
+1. Fixed-profile 2D CDT, compact U(1)/SU(2), explicit enumeration and strip-transfer equality.
+2. Bounded variable-profile 2D CDT, compact U(1)/SU(2), direct enumeration for T=2 with slice sizes 3/4 and exact transfer for T=3.
+3. Exact finite-state row sums, detailed balance, stationarity, support connectivity and beta-zero controls.
+4. Independent finite-group Fourier and normalized-Haar SU(2) coefficient checks.
 
 ## Benchmark ladder
 
-| Stage | Required comparison | Acceptance condition |
+| Stage | Comparison | Acceptance condition |
 |---|---|---|
-| 1. Finite geometry | Enumerated states, incidence, vertex links, Euler characteristic | Exact combinatorial agreement |
-| 2. Gauge integral | U(1), SU(2) character expansions | Independent Fourier/Haar coefficient agreement |
-| 3. Transfer marginal | Exact transfer trace versus explicit geometry enumeration | Agreement to declared numerical tolerance |
-| 4. Geometry marginal | Exact distribution versus sampler | Pre-registered distributional tolerance and coverage |
-| 5. Transition kernel | Row sums, detailed balance, stationarity, connectivity | Residuals consistent with floating-point error; connected support checked |
-| 6. Full 2D CDT | (2,2), (2,4), (4,2), gauge heatbath, geometry detailed balance | Reproduce published observables and topology histories |
-| 7. 4D fixed CDT | SU(N) topological estimator on original ensembles | Independent reproduction with frozen calibration and null controls |
-| 8. Enhanced sampling | Compare against HMC, OBC, parallel tempering and stochastic normalizing flows | Effective independent Q^2 samples per accelerator-hour, with correct target distribution |
-| 9. QCD response | Dynamical fermions, topology cumulants, geometry response | Derived microscopic response and held-out predictions |
+| 1. Geometry | Incidence, orientability, vertex links, Euler characteristic | Exact combinatorial agreement |
+| 2. Gauge integral | U(1)/SU(2) character expansion | Independent Fourier/Haar agreement |
+| 3. Transfer operator | Trace versus direct enumeration | Numerical agreement in all observables |
+| 4. Variable profiles | Transfer versus explicit mixed-volume triangulations | Correct bounded measure and profile statistics |
+| 5. Full 2D CDT | (2,2), (2,4), (4,2), gauge heatbath | Reproduce published measure, observables and topology histories |
+| 6. 4D fixed CDT | SU(N) topology on original ensembles | Independent reproduction with frozen calibration and null controls |
+| 7. Enhanced sampling | HMC, OBC, parallel tempering, stochastic normalizing flows | Effective independent Q^2 samples per accelerator-hour, exact target distribution |
+| 8. QCD response | Dynamical fermions, cumulants, geometry response | Microscopic derivation and held-out predictions |
 
-## Topological sampler metrics
+## Required sampler metrics
 
-Report separately for Q and Q^2:
-- integrated autocorrelation time, including estimator and window choice;
-- effective sample count and effective samples per CPU/GPU-hour;
-- sector occupancy and forward/reverse round-trip times;
-- replica/flow acceptance and reweighting effective sample size;
-- sensitivity to cold starts, hot starts and initial topological sector.
+Report autocorrelation of Q and Q^2 separately, sector occupancy, round-trip times, ESS per CPU/GPU-hour, reweighting ESS, hot/cold start sensitivity, and continuum/volume scaling. Raw acceptance is not a measure of ergodicity.
 
-Do not use raw acceptance rate as a proxy for ergodicity. A high-acceptance chain that remains frozen in one sector fails the scientific objective.
+## Novelty boundary
 
-## Prior-art comparison and novelty boundary
+Candido et al. (2021) already demonstrated annealed compact U(1)/SU(2) on full 2D CDT with the standard move classes. The present package is an exact reference for two explicitly defined restricted rooted-labelled ensembles, not a replacement.
 
-Candido et al. already demonstrated annealed gauge fields on 2D CDT with compact U(1)/SU(2) and the three standard geometry move classes. The present work is an exact marginal oracle for a restricted fixed-profile subensemble, not a replacement.
+Clemente et al. (2026) studied SU(N) topology on fixed 4D CDT triangulations. Bonanno et al. (2026) studied OBC/non-equilibrium and stochastic-normalizing-flow topology sampling for regular-lattice SU(3). These are later comparators; they are not apples-to-apples benchmarks for this finite 2D oracle.
 
-Clemente et al. studied SU(N) topology on fixed 4D CDT triangulations. Bonanno et al. demonstrated OBC/non-equilibrium and stochastic-normalizing-flow methods for SU(3) topology sampling on regular four-dimensional lattices. These are the appropriate later-stage comparators; they are not direct apples-to-apples baselines for this finite 2D oracle.
+## Immediate milestones
 
-## Immediate next milestones
-
-1. Reproduce the full 2021 2D CDT geometry/gauge chain and its switch-off experiment.
-2. Reproduce the 2026 4D fixed-CDT SU(N) topology estimator on the original ensembles.
-3. Test gluonic and fermionic topological observables on identical configurations.
-4. Only then evaluate whether geometry-conditioned sampling adds value beyond OBC/SNF and parallel tempering.
+1. Reproduce the full 2021 2D CDT measure and move chain, not merely a restricted strip ensemble.
+2. Reproduce 2026 4D fixed-CDT SU(N) topological observables on original ensembles.
+3. Cross-check gluonic and fermionic indices on identical gauge configurations.
+4. Only then assess geometry-conditioned sampling against OBC/SNF and parallel tempering.
