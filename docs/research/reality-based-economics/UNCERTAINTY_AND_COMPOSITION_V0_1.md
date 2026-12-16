@@ -46,6 +46,10 @@ Every uncertainty artifact should preserve:
 - source and code hashes;
 - interpretation limits and calibration status.
 
+## Paired uncertain aggregate and composition
+
+The RBE reference implementation also has a paired-sample allocation interface. It accepts parent-total draws and simplex-share draws aligned by row, preserves that pairing during allocation, and reports covariance between the aggregate and each share/child allocation. It does not estimate dependence. The upstream sampler or assumption must provide the joint draws and an explicit dependence ID; independently reordering either input destroys the joint relationship. A synthetic fixture tests the contract but is not an empirical relationship.
+
 ## Benchmark gates
 
 1. Reproduce published standard-Dirichlet reference values.
