@@ -395,7 +395,9 @@ fn predict_static_map(state: &PredictiveState, query: Query) -> Prediction {
     )
 }
 
-fn build_training_basis() -> Vec<Query> {
+/// A deliberately narrow, predeclared cache of predictive test answers.
+/// It is PSR-inspired, but is not a learned or general predictive-state representation.
+fn build_declared_test_basis() -> Vec<Query> {
     let mut queries = Vec::new();
     for mask in [1_u8, 2, 4, 8] {
         for action in [0_u8, 1] {
@@ -411,14 +413,14 @@ fn build_training_basis() -> Vec<Query> {
     queries
 }
 
-fn compile_psr(state: &PredictiveState, basis: &[Query]) -> BTreeMap<Query, Prediction> {
+fn compile_fixed_test_cache(state: &PredictiveState, basis: &[Query]) -> BTreeMap<Query, Prediction> {
     basis
         .iter()
         .map(|query| (*query, predict_state(state, *query)))
         .collect()
 }
 
-fn encode_psr(psr: &BTreeMap<Query, Prediction>) -> Vec<u8> {
+fn encode_fixed_test_cache(psr: &BTreeMap<Query, Prediction>) -> Vec<u8> {
     let mut bytes = Vec::new();
     bytes.extend_from_slice(&1_u16.to_le_bytes());
     for (query, prediction) in psr {
@@ -437,8 +439,8 @@ fn encode_psr(psr: &BTreeMap<Query, Prediction>) -> Vec<u8> {
     bytes
 }
 
-fn psr_bytes(psr: &BTreeMap<Query, Prediction>) -> usize {
-    encode_psr(psr).len()
+fn fixed_test_cache_bytes(psr: &BTreeMap<Query, Prediction>) -> usize {
+    encode_fixed_test_cache(psr).len()
 }
 
 fn build_test_queries(seed: u64) -> Vec<Query> {
@@ -535,7 +537,7 @@ enum Model {
     FullHistory(Vec<Event>),
     EventSubset(Vec<Event>),
     SemanticMap(PredictiveState),
-    Psr(BTreeMap<Query, Prediction>),
+    FixedTestCache(BTreeMap<Query, Prediction>),
     PredictiveState(PredictiveState),
     EvidenceFree(PredictiveState),
     Oracle(GroundTruth),
@@ -552,7 +554,7 @@ impl Model {
                 predict_state(&PredictiveState::from_history(events), query)
             }
             Self::SemanticMap(state) => predict_static_map(state, query),
-            Self::Psr(psr) => psr.get(&query).cloned().unwrap_or_else(Prediction::abstain),
+            Self::FixedTestCache(psr) => psr.get(&query).cloned().unwrap_or_else(Prediction::abstain),
             Self::PredictiveState(state) => predict_state(state, query),
             Self::Oracle(state) => predict_oracle(state, query),
             Self::EvidenceFree(state) => {
@@ -576,7 +578,7 @@ impl Model {
                 bytes
             }
             Self::SemanticMap(state) | Self::PredictiveState(state) => state.encode(),
-            Self::Psr(psr) => encode_psr(psr),
+            Self::FixedTestCache(psr) => encode_fixed_test_cache(psr),
             Self::EvidenceFree(state) => state.encode_without_evidence(),
             Self::Oracle(state) => state.encode(),
         }
@@ -623,14 +625,14 @@ fn build_models(
         models.push(("latest_value_semantic_map", Model::None));
     }
 
-    let mut psr = compile_psr(&compiled, training_basis);
-    while psr_bytes(&psr) > budget {
+    let mut psr = compile_fixed_test_cache(&compiled, training_basis);
+    while fixed_test_cache_bytes(&psr) > budget {
         let Some(last_key) = psr.keys().next_back().copied() else {
             break;
         };
         psr.remove(&last_key);
     }
-    models.push(("tabular_psr_basis", Model::Psr(psr)));
+    models.push(("fixed_tabular_test_cache", Model::FixedTestCache(psr)));
 
     let predictive_state = Model::PredictiveState(compiled.clone());
     if predictive_state.encoded_bytes() <= budget {
@@ -801,7 +803,7 @@ fn run() {
         "policy,budget_bytes,seeds,mean_serialized_bytes,mean_brier,brier_seed_sd,mean_log_loss,mean_coverage,mean_full_history_divergence,long_horizon_brier,action_shift_brier,decision_regret,mean_distinct_evidence_ids,evidence_pointer_coverage,update_interference,policy_scope"
     );
 
-    let training_basis = build_training_basis();
+    let training_basis = build_declared_test_basis();
     for budget in BUDGETS {
         let mut by_policy: BTreeMap<&'static str, Vec<Metrics>> = BTreeMap::new();
         let mut bytes_by_policy: BTreeMap<&'static str, Vec<f64>> = BTreeMap::new();
@@ -904,6 +906,19 @@ mod tests {
     use super::*;
 
     #[test]
+    fn fixed_test_cache_contains_exactly_sixteen_declared_queries() {
+        let basis = build_declared_test_basis();
+        assert_eq!(basis.len(), 16);
+        let unique: std::collections::BTreeSet<Query> = basis.iter().copied().collect();
+        assert_eq!(unique.len(), 16);
+        assert!(!basis.contains(&Query {
+            mask: 3,
+            action: 3,
+            horizon: 8,
+        }));
+    }
+
+    #[test]
     fn deterministic_history_reproduces_exactly() {
         let left = build_history(3).0;
         let right = build_history(3).0;
@@ -957,11 +972,11 @@ mod tests {
     }
 
     #[test]
-    fn psr_basis_abstains_on_unseen_composed_action_and_horizon() {
+    fn fixed_test_cache_abstains_on_unseen_composed_action_and_horizon() {
         let history = build_history(7).0;
         let state = PredictiveState::from_history(&history);
-        let basis = build_training_basis();
-        let psr = Model::Psr(compile_psr(&state, &basis));
+        let basis = build_declared_test_basis();
+        let psr = Model::FixedTestCache(compile_fixed_test_cache(&state, &basis));
         let unseen = Query {
             mask: 3,
             action: 3,
@@ -1182,7 +1197,7 @@ mod tests {
     #[test]
     fn model_byte_count_equals_canonical_payload_length() {
         let (history, truth) = build_history(31);
-        let models = build_models(&history, &build_training_basis(), 512);
+        let models = build_models(&history, &build_declared_test_basis(), 512);
         for (_, model) in models {
             assert_eq!(model.encoded_bytes(), model.encode().len());
         }
@@ -1193,7 +1208,7 @@ mod tests {
     fn every_bounded_policy_fits_actual_serialized_byte_budget() {
         let (history, truth) = build_history(37);
         for budget in BUDGETS {
-            let mut models = build_models(&history, &build_training_basis(), budget);
+            let mut models = build_models(&history, &build_declared_test_basis(), budget);
             if truth.encoded_bytes() <= budget {
                 models.push(("oracle_state", Model::Oracle(truth.clone())));
             }
