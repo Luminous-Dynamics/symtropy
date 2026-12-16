@@ -234,11 +234,8 @@ mod tests {
             assert!((coordinate - 0.5).abs() < 1.0e-12);
         }
         let expected_moment = 1000.0 / 6.0;
-        for axis in 0..3 {
-            assert!(
-                (properties.inertia_tensor_com_kg_m2[axis][axis] - expected_moment).abs()
-                    < 1.0e-9
-            );
+        for (axis, row) in properties.inertia_tensor_com_kg_m2.iter().enumerate() {
+            assert!((row[axis] - expected_moment).abs() < 1.0e-9);
         }
         for (row_index, row) in properties.inertia_tensor_com_kg_m2.iter().enumerate() {
             for (column_index, value) in row.iter().enumerate() {
