@@ -325,7 +325,10 @@ mod tests {
 
         let changed = WorldSnapshot::capture(&world);
         assert_ne!(initial, changed);
-        assert_eq!(changed.world_config.solver_iterations, world.solver_iterations);
+        assert_eq!(
+            changed.world_config.solver_iterations,
+            world.solver_iterations
+        );
         assert_eq!(changed.world_config.sleep_ticks, 30);
     }
 
