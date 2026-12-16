@@ -1114,6 +1114,226 @@ mod tests {
         assert_ne!(first, other_version);
     }
 
+    #[test]
+    fn serialized_cose_sign_round_trips_and_verifies_three_of_four() {
+        let (keys, manifest, envelope) = fixture();
+        let votes = (0..3)
+            .map(|index| vote(&keys, &manifest, &envelope, index))
+            .collect::<Vec<_>>();
+        let encoded = encode_cose_sign(&envelope, &votes).expect("COSE_Sign encodes");
+        let decoded = decode_cose_sign(&encoded).expect("COSE_Sign decodes");
+
+        assert_eq!(
+            decoded.payload,
+            *TransitionDigest::from_envelope(&envelope)
+                .expect("transition digest")
+                .as_bytes()
+        );
+        assert_eq!(decoded.votes, votes);
+
+        let verified =
+            verify_cose_sign(&envelope, &manifest, &encoded, 1).expect("3-of-4 COSE quorum");
+        assert_eq!(verified.quorum, 3);
+        assert_eq!(verified.signer_ids, vec![ValidatorId(1), ValidatorId(2), ValidatorId(3)]);
+    }
+
+    #[test]
+    fn serialized_cose_sign_rejects_wrong_payload() {
+        let (keys, manifest, envelope) = fixture();
+        let votes = (0..3)
+            .map(|index| vote(&keys, &manifest, &envelope, index))
+            .collect::<Vec<_>>();
+        let mut encoded = encode_cose_sign(&envelope, &votes).expect("COSE_Sign encodes");
+        let digest = TransitionDigest::from_envelope(&envelope).expect("digest");
+        let payload_at = encoded
+            .windows(32)
+            .position(|window| window == digest.as_bytes())
+            .expect("attached digest payload");
+        encoded[payload_at] ^= 1;
+
+        assert_eq!(
+            verify_cose_sign(&envelope, &manifest, &encoded, 1),
+            Err(CryptoError::CosePayloadMismatch)
+        );
+    }
+
+    #[test]
+    fn serialized_cose_sign_rejects_body_unprotected_headers() {
+        let (keys, manifest, envelope) = fixture();
+        let votes = (0..3)
+            .map(|index| vote(&keys, &manifest, &envelope, index))
+            .collect::<Vec<_>>();
+        let mut encoded = encode_cose_sign(&envelope, &votes).expect("COSE_Sign encodes");
+        let body_unprotected = encoded
+            .iter()
+            .position(|byte| *byte == 0xa0)
+            .expect("body unprotected empty map");
+        encoded.splice(body_unprotected..=body_unprotected, [0xa1, 0x01, 0x00]);
+
+        assert_eq!(
+            decode_cose_sign(&encoded),
+            Err(CryptoError::MalformedCoseSign)
+        );
+    }
+
+    #[test]
+    fn serialized_cose_sign_rejects_signer_unprotected_headers() {
+        let (keys, manifest, envelope) = fixture();
+        let votes = (0..3)
+            .map(|index| vote(&keys, &manifest, &envelope, index))
+            .collect::<Vec<_>>();
+        let mut encoded = encode_cose_sign(&envelope, &votes).expect("COSE_Sign encodes");
+        let body_unprotected = encoded
+            .iter()
+            .position(|byte| *byte == 0xa0)
+            .expect("body unprotected map");
+        let signer_unprotected = encoded[body_unprotected + 1..]
+            .iter()
+            .position(|byte| *byte == 0xa0)
+            .map(|offset| body_unprotected + 1 + offset)
+            .expect("signer unprotected empty map");
+        encoded.splice(signer_unprotected..=signer_unprotected, [0xa1, 0x01, 0x00]);
+
+        assert_eq!(
+            decode_cose_sign(&encoded),
+            Err(CryptoError::MalformedCoseSign)
+        );
+    }
+
+    #[test]
+    fn serialized_cose_sign_rejects_changed_body_protected_headers() {
+        let (keys, manifest, envelope) = fixture();
+        let votes = (0..3)
+            .map(|index| vote(&keys, &manifest, &envelope, index))
+            .collect::<Vec<_>>();
+        let mut encoded = encode_cose_sign(&envelope, &votes).expect("COSE_Sign encodes");
+        let protected = body_protected_headers();
+        let start = encoded
+            .windows(protected.len())
+            .position(|window| window == protected)
+            .expect("body protected header");
+        encoded[start + 2] ^= 1;
+
+        assert_eq!(
+            decode_cose_sign(&encoded),
+            Err(CryptoError::CoseBodyProtectedHeadersMismatch)
+        );
+    }
+
+    #[test]
+    fn serialized_cose_sign_rejects_changed_signer_protected_key_id() {
+        let (keys, manifest, envelope) = fixture();
+        let votes = (0..3)
+            .map(|index| vote(&keys, &manifest, &envelope, index))
+            .collect::<Vec<_>>();
+        let mut encoded = encode_cose_sign(&envelope, &votes).expect("COSE_Sign encodes");
+        let protected = signer_protected_headers(ValidatorId(1), KeyVersion(1));
+        let start = encoded
+            .windows(protected.len())
+            .position(|window| window == protected)
+            .expect("signer protected header");
+        let key_id_start = start + protected.len() - 8;
+        encoded[key_id_start] ^= 1;
+
+        assert_eq!(
+            decode_cose_sign(&encoded),
+            Err(CryptoError::CoseSignerProtectedHeadersMismatch)
+        );
+    }
+
+    #[test]
+    fn serialized_cose_sign_rejects_duplicate_signers() {
+        let (keys, manifest, envelope) = fixture();
+        let first = vote(&keys, &manifest, &envelope, 0);
+        let second = vote(&keys, &manifest, &envelope, 1);
+        let encoded = encode_cose_sign(&envelope, &[first, first, second])
+            .expect("encoding may carry a candidate with duplicate signers");
+
+        assert_eq!(
+            verify_cose_sign(&envelope, &manifest, &encoded, 1),
+            Err(CryptoError::DuplicateSigner(ValidatorId(1)))
+        );
+    }
+
+    #[test]
+    fn serialized_cose_sign_rejects_insufficient_quorum() {
+        let (keys, manifest, envelope) = fixture();
+        let votes = (0..2)
+            .map(|index| vote(&keys, &manifest, &envelope, index))
+            .collect::<Vec<_>>();
+        let encoded = encode_cose_sign(&envelope, &votes).expect("COSE_Sign encodes");
+
+        assert_eq!(
+            verify_cose_sign(&envelope, &manifest, &encoded, 1),
+            Err(CryptoError::InsufficientQuorum {
+                required: 3,
+                actual: 2
+            })
+        );
+    }
+
+    #[test]
+    fn serialized_cose_sign_rejects_altered_signature() {
+        let (keys, manifest, envelope) = fixture();
+        let votes = (0..3)
+            .map(|index| vote(&keys, &manifest, &envelope, index))
+            .collect::<Vec<_>>();
+        let mut encoded = encode_cose_sign(&envelope, &votes).expect("COSE_Sign encodes");
+        let last = encoded.len() - 1;
+        encoded[last] ^= 1;
+
+        assert_eq!(
+            verify_cose_sign(&envelope, &manifest, &encoded, 1),
+            Err(CryptoError::InvalidSignature(ValidatorId(3)))
+        );
+    }
+
+    #[test]
+    fn serialized_cose_sign_rejects_trailing_and_truncated_bytes() {
+        let (keys, manifest, envelope) = fixture();
+        let votes = (0..3)
+            .map(|index| vote(&keys, &manifest, &envelope, index))
+            .collect::<Vec<_>>();
+        let encoded = encode_cose_sign(&envelope, &votes).expect("COSE_Sign encodes");
+
+        let mut trailing = encoded.clone();
+        trailing.push(0);
+        assert_eq!(
+            decode_cose_sign(&trailing),
+            Err(CryptoError::MalformedCoseSign)
+        );
+
+        let mut truncated = encoded;
+        truncated.pop();
+        assert_eq!(
+            decode_cose_sign(&truncated),
+            Err(CryptoError::MalformedCoseSign)
+        );
+    }
+
+    #[test]
+    fn serialized_cose_sign_rejects_non_canonical_and_indefinite_outer_array() {
+        let (keys, manifest, envelope) = fixture();
+        let votes = (0..3)
+            .map(|index| vote(&keys, &manifest, &envelope, index))
+            .collect::<Vec<_>>();
+        let mut encoded = encode_cose_sign(&envelope, &votes).expect("COSE_Sign encodes");
+
+        encoded[0] = 0x9f;
+        assert_eq!(
+            decode_cose_sign(&encoded),
+            Err(CryptoError::MalformedCoseSign)
+        );
+
+        let mut wrong_outer_length =
+            encode_cose_sign(&envelope, &votes).expect("COSE_Sign encodes");
+        wrong_outer_length[0] = 0x83;
+        assert_eq!(
+            decode_cose_sign(&wrong_outer_length),
+            Err(CryptoError::MalformedCoseSign)
+        );
+    }
+
     fn shared_vector(name: &str) -> &'static str {
         let prefix = format!("{name}=");
         include_str!("../../fixtures/fas-v1-cross-implementation-vectors.txt")
