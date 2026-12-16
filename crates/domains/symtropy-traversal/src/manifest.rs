@@ -402,12 +402,12 @@ mod tests {
         ));
 
         let mut time_reversed = manifest();
-        time_reversed.checkpoints[1].tick = 0;
+        time_reversed.checkpoints[1].tick = 119;
         assert!(matches!(
             time_reversed.verify(),
             Err(RunManifestError::NonMonotonicCheckpointTick {
-                previous: 0,
-                actual: 0
+                previous: 120,
+                actual: 119
             })
         ));
     }
