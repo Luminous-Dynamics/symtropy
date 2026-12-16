@@ -6,7 +6,8 @@ pub mod input_timeline;
 
 pub use input_timeline::{
     INPUT_TIMELINE_SCHEMA_VERSION, InitialAxisValue, InitialInputState, InputChange, InputTimeline,
-    InputTimelineError, RationalTickRate, TickPhase, TimedInputChange,
+    InputTimelineError, RationalClockError, RationalSimulationClock, RationalSimulationTime,
+    RationalTickRate, TickPhase, TimedInputChange,
 };
 
 use serde::{Deserialize, Serialize};
