@@ -159,3 +159,10 @@ FLOW's `record_usage` creates a usage ledger record with a caller-provided litre
 - **Sol-Atlas** owns source-qualified site/resource evidence, geographic context, rights and portfolio-to-useful-service comparison; reuse SAHA and existing GIS/portfolio owners.
 
 The shared seam is the #8065 typed exchange / evidence reference: a Mycelix action hash can identify the allocation, sample, harvest, rights or remediation record associated with a model boundary, but only a qualified observation or model exchange with matching time, geometry, units, uncertainty and metrology scope can become physical input evidence.
+
+
+### Qualification follow-up
+
+Source inspection identified a concrete evidence-boundary follow-up, now tracked in [Mycelix #6927](https://github.com/Luminous-Dynamics/mycelix/issues/6927): `check_potability` currently chooses the last quality record after sorting by DHT action timestamp rather than choosing by physical sample time; caller-populated WHO/EPA flags and a scalar score are not by themselves a profile-specific, independent release; and `record_usage` accepts a litre value plus optional free-text meter reference without binding it to a calibrated measurement interval, boundary or raw-record digest.
+
+Mycelix #6927 composes with #6025/#6029/#6034/#6057 for instrument identity, measurands, calibration and condition applicability. Symtropy must consume qualified references, not implement a second calibration registry. Until the Mycelix evidence contract is qualified, FLOW allocations/credits and PURITY quality booleans remain community ledger claims/assessments, not independently verified hydraulic inputs or regulatory release.
