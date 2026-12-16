@@ -160,7 +160,11 @@
     "naive_independence_log_loss",
     "evaluator_true_lineage_log_loss",
     "unknown_lineage_posterior_sensitivity_interval_mean_width",
-    "between_seed_uncertainty_for_brier_scores"
+    "between_seed_uncertainty_for_brier_scores",
+    "declared_lineage_brier_when_disclosed",
+    "declared_lineage_log_loss_when_disclosed",
+    "evaluator_true_lineage_brier_oracle",
+    "evaluator_true_lineage_log_loss_oracle"
   ],
   "evaluator_separation": {
     "latent_state_and_noise_streams": "evaluator_only",
@@ -194,7 +198,9 @@
     "This v0.2 manifest supersedes the frozen v0.1 generator: the initial latent state is now sampled Bernoulli(0.5), making the symmetric Markov process stationary and justifying the single-tick 0.5 predictive prior.",
     "The original v0.1 manifest is preserved as an immutable historical fixture corresponding to the earlier validated source and receipt.",
     "Agent/evaluator separation is represented by distinct Rust types: AgentTickInput contains only observations and optional declared lineage; EvaluatorTickRecord contains latent outcome and true source groups. The agent predictor accepts only AgentTickInput.",
-    "This in-process Rust type boundary is not a security sandbox. Future submitted-agent evaluation must enforce process isolation and audit logs/artifacts for evaluator leakage."
+    "This in-process Rust type boundary is not a security sandbox. Future submitted-agent evaluation must enforce process isolation and audit logs/artifacts for evaluator leakage.",
+    "Declared-lineage Brier and log-loss are unavailable (NA) in the hidden-lineage condition; the agent-side predictor is not supplied the true hidden source partition.",
+    "The evaluator-only true-lineage posterior is reported separately and must never be interpreted as an agent-accessible result."
   ],
   "fixture_version": "0.2.0"
 }
