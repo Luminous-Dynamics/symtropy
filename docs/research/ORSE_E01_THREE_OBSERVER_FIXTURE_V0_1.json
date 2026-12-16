@@ -1,6 +1,6 @@
 {
   "schema_version": "orse.fixture-manifest/0.1",
-  "status": "source_and_tests_staged; rust_toolchain_validation_pending",
+  "status": "e01_fixture_validated_exact_head; broader_orse_qualification_pending",
   "benchmark": {
     "name": "ORSE-Bench",
     "family": "E01",
@@ -161,7 +161,7 @@
     "The hidden-lineage condition is intentionally non-identifiable without additional evidence; unknown/abstain must be accepted.",
     "Freeze the exact PRNG, stream derivation, integer thresholds, and serialization before claiming cross-platform replay.",
     "The staged standalone Rust reference crate is crates/tools/orse-e01; its default seeds, steps, stream tags, and integer sampling must remain identical to this manifest.",
-    "Rust compile, rustfmt, and tests have not yet been executed; do not treat the source as validated until the toolchain run is recorded.",
+    "Exact-head Rust 1.96.0 formatting, 7 tests, deterministic fixture execution, source/manifest digest, and reproducibility-receipt upload passed in workflow run https://github.com/Luminous-Dynamics/symtropy/actions/runs/49690357646 at commit 599e7c4ec5e856f68b455a7ceda25c5f37e8f3ea. This validates only E01, not the broader ORSE benchmark.",
     "The initial E01 Rust fixture is a source generator and evaluator for observation accuracy/dependence; probabilistic prediction calibration and decision policies are later benchmark layers, not outputs of this minimal binary-observation fixture."
   ]
 }
