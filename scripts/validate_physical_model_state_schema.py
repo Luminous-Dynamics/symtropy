@@ -31,8 +31,12 @@ def synthetic_fixture() -> dict:
             "family": "KESSLER_AT_HOME",
             "name": "synthetic-shape-only-example",
             "version": "2.00",
-            "source_commit": "a" * 40,
-            "build_digest": "b" * 64,
+            "source_provenance": {
+                "kind": "git_commit",
+                "repository_url": "https://github.com/example/space-model",
+                "commit_sha": "a" * 40,
+            },
+            "artifact_digest": "b" * 64,
             "configuration_digest": "c" * 64,
             "model_documentation_url": "https://www.kesslerathome.org/validation_v2.php",
         },
@@ -126,8 +130,40 @@ class PhysicalModelStateSchemaTests(unittest.TestCase):
     def test_queued_execution_rejected(self) -> None:
         self.assert_rejected(lambda x: x["execution"].update(status="queued"))
 
-    def test_missing_source_commit_rejected(self) -> None:
-        self.assert_rejected(lambda x: x["model"].pop("source_commit"))
+    def test_missing_source_identity_rejected(self) -> None:
+        self.assert_rejected(lambda x: x["model"].pop("source_provenance"))
+
+    def test_missing_artifact_digest_rejected(self) -> None:
+        self.assert_rejected(lambda x: x["model"].pop("artifact_digest"))
+
+    def test_vendor_release_record_can_be_represented(self) -> None:
+        record = synthetic_fixture()
+        record["model"]["source_provenance"] = {
+            "kind": "vendor_release",
+            "publisher": "Kessler-at-home project",
+            "release_identifier": "2.00",
+            "source_availability": "closed",
+            "release_url": "https://www.kesslerathome.org/",
+        }
+        self.assertEqual(list(self.validator.iter_errors(record)), [])
+
+    def test_vendor_release_missing_identifier_rejected(self) -> None:
+        self.assert_rejected(
+            lambda x: x["model"].update(
+                source_provenance={
+                    "kind": "vendor_release",
+                    "publisher": "example publisher",
+                    "source_availability": "closed",
+                }
+            )
+        )
+
+    def test_unknown_source_provenance_kind_rejected(self) -> None:
+        self.assert_rejected(
+            lambda x: x["model"].update(
+                source_provenance={"kind": "unknown", "identifier": "x"}
+            )
+        )
 
     def test_malformed_input_digest_rejected(self) -> None:
         self.assert_rejected(lambda x: x["input_data"].update(content_digest="not-a-digest"))
