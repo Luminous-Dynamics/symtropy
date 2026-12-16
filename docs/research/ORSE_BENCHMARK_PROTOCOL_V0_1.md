@@ -127,7 +127,7 @@ For each seed/condition, preserve:
 - PRNG, generator, seed, source, and toolchain manifest;
 - evaluator-only ground truth in a separate result record.
 
-The Bayesian comparison is a **single-tick sensor-fusion baseline** under a stationary Bernoulli(0.5) marginal prior. It intentionally does not use temporal filtering, action-conditioned predictive states, or active experiment selection. The known-lineage posterior integrates the group-flip variable and individual local noise. The unknown-lineage envelope ranges across all five partitions of three observers without imposing a prior over those partitions; it is a sensitivity interval, not a Bayesian posterior over source structures.
+The Bayesian comparison is a **single-tick sensor-fusion baseline** under a stationary Bernoulli(0.5) marginal prior. It intentionally does not use temporal filtering, action-conditioned predictive states, or active experiment selection. The known-lineage posterior integrates the group-flip variable and individual local noise. The unknown-lineage envelope ranges across all five partitions of three observers without imposing a prior over those partitions; it is a sensitivity interval, not a Bayesian posterior over source structures. In the Rust fixture, AgentTickInput contains only observations and disclosed lineage, whereas EvaluatorTickRecord contains truth and the true hidden grouping; the predictor function accepts only the former. This in-process type separation is not a security sandbox.
 
 Do not expose hidden ground truth or true hidden grouping in agent-visible input, logs, model metadata, or debugging text.
 
