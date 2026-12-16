@@ -628,22 +628,9 @@ fn sample_sd(values: &[f64]) -> f64 {
     (squares / (values.len() - 1) as f64).sqrt()
 }
 
-fn update_interference(history: &[Event], training_basis: &[Query]) -> f64 {
-    let before = PredictiveState::from_history(history);
-    let mut updated_history = history.to_vec();
-    let latest = before.cells[0].value.unwrap_or(false);
-    updated_history.push(Event {
-        sequence: history.len() as u16,
-        component: 0,
-        value: !latest,
-        version: before.cells[0].version.saturating_add(1),
-        salience: 10,
-        trusted: true,
-        evidence_id: 90_000 + history.len() as u32,
-    });
-    let after = PredictiveState::from_history(&updated_history);
-    let _basis_contract = training_basis;
-
+fn model_update_interference(before: &Model, after: &Model) -> f64 {
+    // Component 0 changes. These tests deliberately exclude component 0 and
+    // use action 0/2, neither of which couples to component 0.
     let unrelated = [
         Query { mask: 2, action: 0, horizon: 1 },
         Query { mask: 4, action: 0, horizon: 2 },
@@ -651,8 +638,8 @@ fn update_interference(history: &[Event], training_basis: &[Query]) -> f64 {
         Query { mask: 12, action: 2, horizon: 8 },
     ];
     let changed = unrelated.iter().filter(|query| {
-        let left = predict_state(&before, **query);
-        let right = predict_state(&after, **query);
+        let left = before.predict(**query);
+        let right = after.predict(**query);
         (left.probability_true - right.probability_true).abs() > 1e-12
             || left.abstained != right.abstained
     }).count();
@@ -666,24 +653,53 @@ fn run() {
     for budget in BUDGETS {
         let mut by_policy: BTreeMap<&'static str, Vec<Metrics>> = BTreeMap::new();
         let mut bytes_by_policy: BTreeMap<&'static str, Vec<f64>> = BTreeMap::new();
-        let mut interference = Vec::new();
+        let mut interference_by_policy: BTreeMap<&'static str, Vec<f64>> = BTreeMap::new();
+
         for seed in 0..SEEDS {
             let (history, truth) = build_history(seed);
             let queries = build_test_queries(seed);
             let decisions = build_decision_tasks(seed);
             let full_reference = Model::FullHistory(history.clone());
+
             let mut models = build_models(&history, &training_basis, budget);
             if truth.encoded_bytes() <= budget {
                 models.push(("oracle_state", Model::Oracle(truth.clone())));
             } else {
                 models.push(("oracle_state", Model::None));
             }
-            interference.push(update_interference(&history, &training_basis));
+
+            let compiled_before = PredictiveState::from_history(&history);
+            let mut updated_history = history.clone();
+            updated_history.push(Event {
+                sequence: history.len() as u16,
+                component: 0,
+                value: !compiled_before.cells[0].value.unwrap_or(false),
+                version: compiled_before.cells[0].version.saturating_add(1),
+                salience: 255,
+                trusted: true,
+                evidence_id: 90_000 + history.len() as u32,
+            });
+            let mut updated_truth = truth.clone();
+            updated_truth.values[0] = !updated_truth.values[0];
+
+            let mut updated_models = build_models(&updated_history, &training_basis, budget);
+            if updated_truth.encoded_bytes() <= budget {
+                updated_models.push(("oracle_state", Model::Oracle(updated_truth)));
+            } else {
+                updated_models.push(("oracle_state", Model::None));
+            }
 
             for (name, model) in models {
                 let metrics = evaluate_model(&model, &full_reference, &truth, &queries, &decisions);
+                let updated = updated_models
+                    .iter()
+                    .find(|(candidate, _)| *candidate == name)
+                    .map(|(_, model)| model)
+                    .expect("paired updated model exists");
+                let interference = model_update_interference(&model, updated);
                 by_policy.entry(name).or_default().push(metrics);
                 bytes_by_policy.entry(name).or_default().push(model.encoded_bytes() as f64);
+                interference_by_policy.entry(name).or_default().push(interference);
             }
         }
 
@@ -699,6 +715,9 @@ fn run() {
                 "agent_policy"
             };
             let byte_values = bytes_by_policy.get(policy).expect("policy byte rows");
+            let interference_values = interference_by_policy
+                .get(policy)
+                .expect("policy interference rows");
             println!(
                 "{policy},{budget},{SEEDS},{:.1},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{scope}",
                 mean(byte_values),
@@ -712,7 +731,7 @@ fn run() {
                 avg(|m| m.decision_regret),
                 avg(|m| m.mean_distinct_evidence_ids),
                 avg(|m| m.evidence_pointer_coverage),
-                mean(&interference),
+                mean(interference_values),
             );
         }
     }
