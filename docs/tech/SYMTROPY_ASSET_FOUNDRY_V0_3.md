@@ -477,3 +477,52 @@ The first public implementation slice in the v0.3 engineering branch covers only
 - Visual art-direction review, runtime profiling, renderer integration, cinematic rendering, or measured performance claims.
 
 A passing manifest validation is not a passing asset build. A computed mass-property integral is not a full physical qualification. A compile or test result must be tied to its exact commit and environment before it can be used as release evidence.
+
+
+## 15. Toolchain and SOTA decisions checked on 2026-12-16
+
+The production system must treat tool versions as inputs to the build graph, not as permanent architecture decisions.
+
+### Blender and captured environments
+
+Blender 5.2 LTS is the conservative, two-year-supported production baseline; pin an exact patch release, installer/binary digest, add-ons, and Python environment. Keep Blender 5.3 in a separate compatibility lane. Blender 5.3 adds native Gaussian-splat import from PLY/SPZ, Geometry Nodes integration, relighting/rendering support, and initial OpenTimelineIO support in the Video Sequencer.
+
+This creates a new source class: captured radiance/splat data. Do not automatically convert every Gaussian-splat scene into a triangle mesh. Preserve the original capture and its alignment, capture coverage, reconstruction/registration parameters, and source digest. Derive a mesh, point cloud, surfel set, or runtime-specific representation only when the target requires it, and record the measured fidelity loss.
+
+### Bevy and the rendering baseline
+
+Bevy 0.20.1 is now the available upgrade target. Its 0.20 line improves texture compression with BCn/ASTC paths and automatic mipmap generation, while preserving UASTC/Basis Universal for cross-platform distribution. The existing public workspace remains pinned to Bevy 0.19. Keep 0.19 as the first integration target; benchmark the same fixtures in a separate 0.20.1 lane before proposing a migration.
+
+Texture decisions must be measured by semantic texture class, visual error, GPU-native format, memory footprint and target hardware. A compressed file is not automatically a smaller resident texture, and one codec should not be applied to color, normal, HDR and scalar data indiscriminately.
+
+### MaterialX as a material-semantics contract
+
+MaterialX 1.39.6 now documents formal mathematical foundations for its physically based BSDF, EDF and VDF nodes, with updates to OpenPBR and color-interoperability conventions. Symtropy should preserve material semantics and units in a typed material description, then derive MaterialX, Blender and Bevy-facing implementations. The qualification target is not merely “the shader compiled”; it is agreement on declared inputs, color spaces, energy behavior and reference renders within a stated tolerance.
+
+### OpenUSD input security
+
+OpenUSD 26.11 changed default handling for very old USDC binary files: files older than the supported baseline are rejected by default, with an update utility provided for migration. Do not weaken that security behavior merely to accept legacy assets. Treat USD, Blender, texture, image, video and archive parsing as untrusted-input boundaries:
+- isolate decoders/converters in a process or container with CPU, memory, file-size and wall-time limits;
+- disable network access during deterministic builds;
+- restrict filesystem access to declared inputs and outputs;
+- reject path traversal, symlink escape and undeclared external references;
+- preserve parser version and security policy in the build receipt;
+- quarantine corrupt, oversized, unsupported or version-obsolete source files.
+
+### Nanite and fair industry comparisons
+
+Unreal Nanite is an engine-integrated virtualized-geometry system with its own internal representation and renderer. It is a reference for high-detail rendering and high object counts, not a feature Symtropy should claim to reproduce by adding a meshlet struct.
+
+Benchmark it as an engine-side challenger only when the same source asset, scene, camera path, screen-space quality target, lighting and hardware class can be compared. Publish renderer-specific constraints and fallback behavior. Symtropy's nearer-term competitive differentiation remains engine-neutral provenance, representation correctness, reproducibility, physically qualified source geometry and portable asset build receipts.
+
+### What this changes in the architecture
+
+The canonical object model must not assume that an asset is always a mesh. At minimum, source and derived representations should be able to express:
+- polygon meshes and CAD/B-rep solids;
+- point clouds and photogrammetry;
+- Gaussian splats / captured radiance;
+- signed-distance and voxel/volume representations;
+- images, texture maps, material graphs and animation;
+- physical, kinematic and semantic metadata.
+
+A target profile chooses the suitable representation. The compiler records every lossy conversion and its validation result. This prevents an attractive but lossy game mesh from silently becoming the source of truth for engineering simulation.
