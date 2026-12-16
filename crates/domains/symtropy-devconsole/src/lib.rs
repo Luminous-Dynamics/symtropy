@@ -55,43 +55,50 @@ fn dev_console_panels(
     mut paused: ResMut<DevConsolePaused>,
     mut time: ResMut<Time<Virtual>>,
     #[cfg(feature = "phi-panel")] query: Query<(Entity, &symtropy_bevy_core::PhysicsBody)>,
-) {
+) -> bevy::prelude::Result {
     if !vis.0 {
-        return;
+        return Ok(());
     }
-    let Ok(ctx) = contexts.ctx_mut() else {
-        return;
-    };
+    let ctx = contexts.ctx_mut()?;
 
-    // Bevy gives this system the root egui Context. Access its root Ui so the
-    // side panels share the same layout pass and can stack correctly.
-    ctx.root_ui(|ui| {
-        egui::Panel::left("dev_console_scene_controls")
-            .default_size(220.0)
-            .show(ui, |ui| {
-                ui.heading("Scene");
-                ui.separator();
-                let label = if paused.0 { "▶ Resume" } else { "⏸ Pause" };
-                if ui.button(label).clicked() {
-                    paused.0 = !paused.0;
-                    if paused.0 {
-                        time.pause();
-                    } else {
-                        time.unpause();
-                    }
+    // egui 0.36 no longer exposes a root_ui accessor on Context. Construct
+    // the root viewport Ui using the supported integration API, then render
+    // side panels inside it. This mirrors bevy_egui 0.43.2's side_panel.rs.
+    let mut viewport_ui = egui::Ui::new(
+        ctx.clone(),
+        "symtropy_dev_console".into(),
+        egui::UiBuilder::new()
+            .layer_id(egui::LayerId::background())
+            .max_rect(ctx.viewport_rect()),
+    );
+
+    egui::Panel::left("dev_console_scene_controls")
+        .default_size(220.0)
+        .show(&mut viewport_ui, |ui| {
+            ui.heading("Scene");
+            ui.separator();
+            let label = if paused.0 { "▶ Resume" } else { "⏸ Pause" };
+            if ui.button(label).clicked() {
+                paused.0 = !paused.0;
+                if paused.0 {
+                    time.pause();
+                } else {
+                    time.unpause();
                 }
-                ui.separator();
-                ui.label("F1: Toggle Console");
-            });
+            }
+            ui.separator();
+            ui.label("F1: Toggle Console");
+        });
 
-        #[cfg(feature = "phi-panel")]
-        egui::Panel::right("dev_console_phi")
-            .default_size(220.0)
-            .show(ui, |ui| {
-                ui.heading("Φ Inspector");
-                ui.label(format!("{} body(ies)", query.iter().count()));
-                ui.separator();
-                ui.label("Phi tracking decoupled to break cycles.");
-            });
-    });
+    #[cfg(feature = "phi-panel")]
+    egui::Panel::right("dev_console_phi")
+        .default_size(220.0)
+        .show(&mut viewport_ui, |ui| {
+            ui.heading("Φ Inspector");
+            ui.label(format!("{} body(ies)", query.iter().count()));
+            ui.separator();
+            ui.label("Phi tracking decoupled to break cycles.");
+        });
+
+    Ok(())
 }
