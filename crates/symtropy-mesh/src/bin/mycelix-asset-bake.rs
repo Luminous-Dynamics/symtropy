@@ -1,147 +1,162 @@
 // Copyright (C) 2026 Tristan Stoltz / Luminous Dynamics
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
-//! Mycelix Asset Baker (headless virtual geometry asset compiler).
+//! Initial physics-aware mesh payload baker.
 //!
-//! Ingests raw scene geometry along with physical attributes, partitions triangles into
-//! optimized meshlet clusters (representing the METIS clustering phase), and compiles them into:
-//! 1. A binary `.mpvg` (Multi-Physics Virtual Geometry) buffer containing physics strata strides.
-//! 2. A visual-only mesh representation (mocked visual output).
+//! This prototype emits one preview cluster. It does not yet partition meshlets,
+//! generate LODs, perform virtualized geometry, or certify self-intersection-free
+//! solids. Mass properties are emitted only for a single closed shell with a
+//! caller-supplied uniform density.
 
 use std::env;
 use std::fs::File;
 use std::io::{self, Write};
+
+use serde::Deserialize;
 use symtropy_mesh::meshlet_physics::{MultiPhysicsMeshletMesh, MultiPhysicsVertex};
+
+#[derive(Debug, Deserialize)]
+struct MeshInput {
+    vertices: Vec<[f32; 3]>,
+    normals: Vec<[f32; 3]>,
+    uvs: Vec<[f32; 2]>,
+    /// Required: no guessed/default density is permitted for mass properties.
+    mass_density: f64,
+    elastic_modulus: f32,
+    thermal_conductivity: f32,
+    acoustic_impedance: f32,
+    /// JSON integers are parsed wide, then checked before conversion.
+    indices: Vec<u64>,
+}
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = env::args().collect();
-    if args.len() < 3 {
-        eprintln!("Usage: mycelix-asset-bake <input_mock_json> <output_mpvg_path>");
-        eprintln!("\nFormat of input mock JSON:");
-        eprintln!(
-            "{{\n  \"vertices\": [[x,y,z], ...],\n  \"normals\": [[x,y,z], ...],\n  \"uvs\": [[u,v], ...],\n  \"indices\": [0, 1, 2, ...],\n  \"mass_density\": 7800.0,\n  \"elastic_modulus\": 200e9,\n  \"thermal_conductivity\": 50.0,\n  \"acoustic_impedance\": 46e6\n}}"
-        );
-        std::process::exit(1);
+    if args.len() != 3 {
+        eprintln!("Usage: mycelix-asset-bake <input_json|gen-mock-octahedron> <output_mpvg_path>");
+        eprintln!("Input JSON requires vertices, normals, uvs, u32-compatible triangle indices,");
+        eprintln!("mass_density, elastic_modulus, thermal_conductivity and acoustic_impedance.");
+        std::process::exit(2);
     }
 
     let input_path = &args[1];
     let output_path = &args[2];
 
-    println!(
-        "Starting sandboxed virtual geometry bake for: {}",
-        input_path
-    );
-
-    // Read input file or generate mock geometry if input path is a helper tag
-    let (vertices, indices) = if input_path == "gen-mock-sphere" {
-        println!("Generating mock spherical shell topology...");
-        generate_mock_sphere()
+    let (vertices, indices) = if input_path == "gen-mock-octahedron" {
+        generate_mock_octahedron()
     } else {
-        println!("Parsing input JSON geometry from {}...", input_path);
         parse_json_geometry(input_path)?
     };
 
-    println!(
-        "Ingested {} vertices and {} indices. Compiling meshlet DAG...",
-        vertices.len(),
-        indices.len()
-    );
+    let density = uniform_density(&vertices)?;
+    let mesh = MultiPhysicsMeshletMesh::try_build(vertices, indices)?
+        .with_uniform_density_mass_properties(density)?;
 
-    // Build the Multi-Physics Virtual Geometry mesh
-    let mesh = MultiPhysicsMeshletMesh::build_prototype(vertices, indices);
-
-    // Serialize to binary .mpvg buffer
     let cooked_bytes = mesh.cook_binary()?;
     let mut out_file = File::create(output_path)?;
     out_file.write_all(&cooked_bytes)?;
 
-    println!("Bake completed successfully!");
-    println!("Compiled virtual geometry details:");
-    println!("- Output path: {}", output_path);
-    println!("- Cooked size: {} bytes", cooked_bytes.len());
-    println!("- Total meshlet clusters: {}", mesh.meshlets.len());
-    if let Some(m0) = mesh.meshlets.first() {
-        println!("- Meshlet [0] Total Mass: {:.2} kg", m0.total_mass);
+    println!("Bake completed: geometry payload serialized.");
+    println!("Output: {output_path}");
+    println!("Cooked bytes: {}", cooked_bytes.len());
+    println!("Preview clusters: {} (single-cluster prototype)", mesh.meshlets.len());
+
+    if let Some(properties) = &mesh.mass_properties {
+        println!("Volume: {:.12} m^3", properties.volume_m3);
+        println!("Mass: {:.12} kg", properties.mass_kg);
+        println!("Center of mass: {:?}", properties.center_of_mass_m);
         println!(
-            "- Meshlet [0] Center of Mass: {:?}",
-            m0.center_of_mass.as_slice()
+            "Central inertia tensor (kg*m^2): {:?}",
+            properties.inertia_tensor_com_kg_m2
         );
         println!(
-            "- Meshlet [0] Average Elasticity: {:.2} GPa",
-            m0.average_elasticity / 1e9
+            "Self-intersection check: {} (separate qualification still required)",
+            properties.self_intersection_check
         );
     }
 
     Ok(())
 }
 
-/// Parses a simple JSON mesh format representing raw input from Blender / OpenUSD compilers.
 fn parse_json_geometry(
     path: &str,
-) -> Result<(Vec<MultiPhysicsVertex>, Vec<u8>), Box<dyn std::error::Error>> {
+) -> Result<(Vec<MultiPhysicsVertex>, Vec<u32>), Box<dyn std::error::Error>> {
     let file = File::open(path)?;
     let reader = io::BufReader::new(file);
-    let mock_data: serde_json::Value = serde_json::from_reader(reader)?;
+    let input: MeshInput = serde_json::from_reader(reader)?;
 
-    let vertices_arr = mock_data["vertices"]
-        .as_array()
-        .ok_or("Missing vertices array")?;
-    let normals_arr = mock_data["normals"]
-        .as_array()
-        .ok_or("Missing normals array")?;
-    let uvs_arr = mock_data["uvs"].as_array().ok_or("Missing uvs array")?;
-    let indices_arr = mock_data["indices"]
-        .as_array()
-        .ok_or("Missing indices array")?;
-
-    let mass_density = mock_data["mass_density"].as_f64().unwrap_or(2700.0) as f32;
-    let elastic_modulus = mock_data["elastic_modulus"].as_f64().unwrap_or(70e9) as f32;
-    let thermal_conductivity = mock_data["thermal_conductivity"].as_f64().unwrap_or(200.0) as f32;
-    let acoustic_impedance = mock_data["acoustic_impedance"].as_f64().unwrap_or(17e6) as f32;
-
-    let mut vertices = Vec::new();
-    for i in 0..vertices_arr.len() {
-        let pos = &vertices_arr[i];
-        let norm = &normals_arr[i];
-        let uv = &uvs_arr[i];
-
-        vertices.push(MultiPhysicsVertex {
-            position: [
-                pos[0].as_f64().unwrap() as f32,
-                pos[1].as_f64().unwrap() as f32,
-                pos[2].as_f64().unwrap() as f32,
-            ],
-            normal: [
-                norm[0].as_f64().unwrap() as f32,
-                norm[1].as_f64().unwrap() as f32,
-                norm[2].as_f64().unwrap() as f32,
-            ],
-            uv: [
-                uv[0].as_f64().unwrap() as f32,
-                uv[1].as_f64().unwrap() as f32,
-            ],
-            mass_density,
-            elastic_modulus,
-            thermal_conductivity,
-            acoustic_impedance,
-        });
+    if input.vertices.is_empty()
+        || input.normals.len() != input.vertices.len()
+        || input.uvs.len() != input.vertices.len()
+    {
+        return Err(
+            "vertices, normals and uvs must be non-empty arrays of equal length".into(),
+        );
+    }
+    if !input.mass_density.is_finite() || input.mass_density <= 0.0 {
+        return Err("mass_density must be finite and strictly positive".into());
+    }
+    if !input.elastic_modulus.is_finite()
+        || !input.thermal_conductivity.is_finite()
+        || !input.acoustic_impedance.is_finite()
+    {
+        return Err("material parameters must be finite".into());
+    }
+    let density_f32 = input.mass_density as f32;
+    if !density_f32.is_finite() {
+        return Err("mass_density is outside the supported f32 vertex metadata range".into());
     }
 
-    let indices = indices_arr
-        .iter()
-        .map(|v| v.as_u64().unwrap() as u8)
+    let vertices = input
+        .vertices
+        .into_iter()
+        .zip(input.normals)
+        .zip(input.uvs)
+        .map(|((position, normal), uv)| MultiPhysicsVertex {
+            position,
+            normal,
+            uv,
+            mass_density: density_f32,
+            elastic_modulus: input.elastic_modulus,
+            thermal_conductivity: input.thermal_conductivity,
+            acoustic_impedance: input.acoustic_impedance,
+        })
         .collect();
+
+    let indices = input
+        .indices
+        .into_iter()
+        .map(|index| {
+            u32::try_from(index).map_err(|_| {
+                io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    format!("mesh index {index} exceeds the u32 range"),
+                )
+            })
+        })
+        .collect::<Result<Vec<u32>, _>>()?;
 
     Ok((vertices, indices))
 }
 
-/// Helper to generate a mock spherical shell for standalone local tests/runs.
-fn generate_mock_sphere() -> (Vec<MultiPhysicsVertex>, Vec<u8>) {
-    let mut vertices = Vec::new();
-    let mut indices = Vec::new();
+fn uniform_density(vertices: &[MultiPhysicsVertex]) -> Result<f64, io::Error> {
+    let first = vertices
+        .first()
+        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "mesh has no vertices"))?
+        .mass_density;
+    if vertices
+        .iter()
+        .any(|vertex| (vertex.mass_density - first).abs() > f32::EPSILON * first.abs().max(1.0))
+    {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "variable-density composites are not supported by this integration path",
+        ));
+    }
+    Ok(first as f64)
+}
 
-    // 8 points forming a simple double-pyramid / octahedron (approximation of sphere)
-    let raw_vertices: Vec<[f32; 3]> = vec![
+fn generate_mock_octahedron() -> (Vec<MultiPhysicsVertex>, Vec<u32>) {
+    let positions = [
         [0.0, 1.0, 0.0],
         [1.0, 0.0, 0.0],
         [0.0, 0.0, 1.0],
@@ -149,30 +164,32 @@ fn generate_mock_sphere() -> (Vec<MultiPhysicsVertex>, Vec<u8>) {
         [0.0, 0.0, -1.0],
         [0.0, -1.0, 0.0],
     ];
+    let vertices = positions
+        .into_iter()
+        .map(|position| {
+            let length = (position[0] * position[0]
+                + position[1] * position[1]
+                + position[2] * position[2])
+                .sqrt();
+            MultiPhysicsVertex {
+                position,
+                normal: [
+                    position[0] / length,
+                    position[1] / length,
+                    position[2] / length,
+                ],
+                uv: [0.0, 0.0],
+                mass_density: 7800.0,
+                elastic_modulus: 200.0e9,
+                thermal_conductivity: 50.0,
+                acoustic_impedance: 46.0e6,
+            }
+        })
+        .collect();
 
-    for &pos in &raw_vertices {
-        let normal = {
-            let len = (pos[0] * pos[0] + pos[1] * pos[1] + pos[2] * pos[2])
-                .sqrt()
-                .max(0.001);
-            [pos[0] / len, pos[1] / len, pos[2] / len]
-        };
-
-        vertices.push(MultiPhysicsVertex {
-            position: pos,
-            normal,
-            uv: [0.0, 0.0],
-            mass_density: 7800.0, // steel
-            elastic_modulus: 200e9,
-            thermal_conductivity: 50.0,
-            acoustic_impedance: 46e6,
-        });
-    }
-
-    // Indices forming 8 triangles
-    indices.extend_from_slice(&[
+    // Eight outward-oriented faces of an octahedron.
+    let indices = vec![
         0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 1, 5, 2, 1, 5, 3, 2, 5, 4, 3, 5, 1, 4,
-    ]);
-
+    ];
     (vertices, indices)
 }
