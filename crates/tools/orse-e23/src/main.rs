@@ -130,7 +130,11 @@ fn build_history(seed: u64) -> (Vec<Event>, GroundTruth) {
         history.push(Event {
             sequence: sequence as u16,
             component: component as u8,
-            value: if trusted { current[component] } else { !current[component] },
+            value: if trusted {
+                current[component]
+            } else {
+                !current[component]
+            },
             version: versions[component],
             salience: if sequence % 7 == 0 {
                 240
@@ -222,8 +226,8 @@ impl PredictiveState {
             bytes.push(cell.version);
             bytes.extend_from_slice(&cell.sequence.to_le_bytes());
             bytes.push(u8::from(cell.conflict));
-            let pointer_count = u16::try_from(cell.evidence_ids.len())
-                .expect("E23 cell pointer count fits u16");
+            let pointer_count =
+                u16::try_from(cell.evidence_ids.len()).expect("E23 cell pointer count fits u16");
             bytes.extend_from_slice(&pointer_count.to_le_bytes());
             for evidence_id in &cell.evidence_ids {
                 bytes.extend_from_slice(&evidence_id.to_le_bytes());
@@ -396,18 +400,22 @@ fn build_training_basis() -> Vec<Query> {
     for mask in [1_u8, 2, 4, 8] {
         for action in [0_u8, 1] {
             for horizon in [1_u8, 2] {
-                queries.push(Query { mask, action, horizon });
+                queries.push(Query {
+                    mask,
+                    action,
+                    horizon,
+                });
             }
         }
     }
     queries
 }
 
-fn compile_psr(
-    state: &PredictiveState,
-    basis: &[Query],
-) -> BTreeMap<Query, Prediction> {
-    basis.iter().map(|query| (*query, predict_state(state, *query))).collect()
+fn compile_psr(state: &PredictiveState, basis: &[Query]) -> BTreeMap<Query, Prediction> {
+    basis
+        .iter()
+        .map(|query| (*query, predict_state(state, *query)))
+        .collect()
 }
 
 fn encode_psr(psr: &BTreeMap<Query, Prediction>) -> Vec<u8> {
@@ -419,8 +427,8 @@ fn encode_psr(psr: &BTreeMap<Query, Prediction>) -> Vec<u8> {
         bytes.push(query.horizon);
         bytes.extend_from_slice(&prediction.probability_true.to_le_bytes());
         bytes.push(u8::from(prediction.abstained));
-        let pointer_count = u16::try_from(prediction.evidence_ids.len())
-            .expect("PSR pointer count fits u16");
+        let pointer_count =
+            u16::try_from(prediction.evidence_ids.len()).expect("PSR pointer count fits u16");
         bytes.extend_from_slice(&pointer_count.to_le_bytes());
         for evidence_id in &prediction.evidence_ids {
             bytes.extend_from_slice(&evidence_id.to_le_bytes());
@@ -508,7 +516,12 @@ fn simulate_values(mut bits: [bool; 4], regime: bool, query: Query) -> bool {
 }
 
 fn predict_oracle(state: &GroundTruth, query: Query) -> Prediction {
-    let bits = [state.values[0], state.values[1], state.values[2], state.values[3]];
+    let bits = [
+        state.values[0],
+        state.values[1],
+        state.values[2],
+        state.values[3],
+    ];
     Prediction::answer(simulate_values(bits, state.values[4], query), Vec::new())
 }
 
@@ -554,9 +567,8 @@ impl Model {
         match self {
             Self::None => Vec::new(),
             Self::FullHistory(history) | Self::EventSubset(history) => {
-                let mut bytes = Vec::with_capacity(
-                    2 + history.iter().map(Event::encoded_bytes).sum::<usize>(),
-                );
+                let mut bytes =
+                    Vec::with_capacity(2 + history.iter().map(Event::encoded_bytes).sum::<usize>());
                 bytes.extend_from_slice(&1_u16.to_le_bytes());
                 for event in history {
                     bytes.extend_from_slice(&event.encode());
@@ -573,7 +585,6 @@ impl Model {
     fn encoded_bytes(&self) -> usize {
         self.encode().len()
     }
-
 }
 
 fn build_models(
@@ -595,7 +606,10 @@ fn build_models(
 
     let mut salient = history.to_vec();
     salient.sort_by(|left, right| {
-        right.salience.cmp(&left.salience).then_with(|| right.sequence.cmp(&left.sequence))
+        right
+            .salience
+            .cmp(&left.salience)
+            .then_with(|| right.sequence.cmp(&left.sequence))
     });
     salient.truncate(max_events.min(salient.len()));
     salient.sort_by_key(|event| event.sequence);
@@ -611,7 +625,9 @@ fn build_models(
 
     let mut psr = compile_psr(&compiled, training_basis);
     while psr_bytes(&psr) > budget {
-        let Some(last_key) = psr.keys().next_back().copied() else { break };
+        let Some(last_key) = psr.keys().next_back().copied() else {
+            break;
+        };
         psr.remove(&last_key);
     }
     models.push(("tabular_psr_basis", Model::Psr(psr)));
@@ -697,10 +713,8 @@ fn evaluate_model(
     metrics.divergence_from_full /= count;
     metrics.long_horizon_brier /= metrics.long_horizon_count.max(1) as f64;
     metrics.action_shift_brier /= metrics.action_shift_count.max(1) as f64;
-    metrics.mean_distinct_evidence_ids =
-        distinct_ids as f64 / metrics.query_count.max(1) as f64;
-    metrics.evidence_pointer_coverage =
-        pointer_answers as f64 / metrics.query_count.max(1) as f64;
+    metrics.mean_distinct_evidence_ids = distinct_ids as f64 / metrics.query_count.max(1) as f64;
+    metrics.evidence_pointer_coverage = pointer_answers as f64 / metrics.query_count.max(1) as f64;
 
     let mut regret = 0.0;
     for task in decisions {
@@ -738,7 +752,10 @@ fn sample_sd(values: &[f64]) -> f64 {
         return 0.0;
     }
     let avg = mean(values);
-    let squares = values.iter().map(|value| (value - avg).powi(2)).sum::<f64>();
+    let squares = values
+        .iter()
+        .map(|value| (value - avg).powi(2))
+        .sum::<f64>();
     (squares / (values.len() - 1) as f64).sqrt()
 }
 
@@ -746,22 +763,43 @@ fn model_update_interference(before: &Model, after: &Model) -> f64 {
     // Component 0 changes. These tests deliberately exclude component 0 and
     // use action 0/2, neither of which couples to component 0.
     let unrelated = [
-        Query { mask: 2, action: 0, horizon: 1 },
-        Query { mask: 4, action: 0, horizon: 2 },
-        Query { mask: 8, action: 2, horizon: 4 },
-        Query { mask: 12, action: 2, horizon: 8 },
+        Query {
+            mask: 2,
+            action: 0,
+            horizon: 1,
+        },
+        Query {
+            mask: 4,
+            action: 0,
+            horizon: 2,
+        },
+        Query {
+            mask: 8,
+            action: 2,
+            horizon: 4,
+        },
+        Query {
+            mask: 12,
+            action: 2,
+            horizon: 8,
+        },
     ];
-    let changed = unrelated.iter().filter(|query| {
-        let left = before.predict(**query);
-        let right = after.predict(**query);
-        (left.probability_true - right.probability_true).abs() > 1e-12
-            || left.abstained != right.abstained
-    }).count();
+    let changed = unrelated
+        .iter()
+        .filter(|query| {
+            let left = before.predict(**query);
+            let right = after.predict(**query);
+            (left.probability_true - right.probability_true).abs() > 1e-12
+                || left.abstained != right.abstained
+        })
+        .count();
     changed as f64 / unrelated.len() as f64
 }
 
 fn run() {
-    println!("policy,budget_bytes,seeds,mean_serialized_bytes,mean_brier,brier_seed_sd,mean_log_loss,mean_coverage,mean_full_history_divergence,long_horizon_brier,action_shift_brier,decision_regret,mean_distinct_evidence_ids,evidence_pointer_coverage,update_interference,policy_scope");
+    println!(
+        "policy,budget_bytes,seeds,mean_serialized_bytes,mean_brier,brier_seed_sd,mean_log_loss,mean_coverage,mean_full_history_divergence,long_horizon_brier,action_shift_brier,decision_regret,mean_distinct_evidence_ids,evidence_pointer_coverage,update_interference,policy_scope"
+    );
 
     let training_basis = build_training_basis();
     for budget in BUDGETS {
@@ -812,8 +850,14 @@ fn run() {
                     .expect("paired updated model exists");
                 let interference = model_update_interference(&model, updated);
                 by_policy.entry(name).or_default().push(metrics);
-                bytes_by_policy.entry(name).or_default().push(model.encoded_bytes() as f64);
-                interference_by_policy.entry(name).or_default().push(interference);
+                bytes_by_policy
+                    .entry(name)
+                    .or_default()
+                    .push(model.encoded_bytes() as f64);
+                interference_by_policy
+                    .entry(name)
+                    .or_default()
+                    .push(interference);
             }
         }
 
@@ -905,7 +949,10 @@ mod tests {
 
         let compiled_before = PredictiveState::from_history(&history);
         let compiled_after = PredictiveState::from_history(&modified);
-        assert_eq!(compiled_before.cells[0].value, compiled_after.cells[0].value);
+        assert_eq!(
+            compiled_before.cells[0].value,
+            compiled_after.cells[0].value
+        );
         assert_ne!(truth_before.values[0], truth_after.values[0]);
     }
 
@@ -915,7 +962,11 @@ mod tests {
         let state = PredictiveState::from_history(&history);
         let basis = build_training_basis();
         let psr = Model::Psr(compile_psr(&state, &basis));
-        let unseen = Query { mask: 3, action: 3, horizon: 8 };
+        let unseen = Query {
+            mask: 3,
+            action: 3,
+            horizon: 8,
+        };
         assert!(psr.predict(unseen).abstained);
     }
 
@@ -936,7 +987,11 @@ mod tests {
 
         let prediction = predict_state(
             &state,
-            Query { mask: 1, action: 3, horizon: 1 },
+            Query {
+                mask: 1,
+                action: 3,
+                horizon: 1,
+            },
         );
         assert!(!prediction.abstained);
         assert!(prediction.evidence_ids.contains(&500));
@@ -945,7 +1000,11 @@ mod tests {
         state.cells[1].value = None;
         let missing_dependency = predict_state(
             &state,
-            Query { mask: 1, action: 3, horizon: 1 },
+            Query {
+                mask: 1,
+                action: 3,
+                horizon: 1,
+            },
         );
         assert!(missing_dependency.abstained);
     }
@@ -954,10 +1013,17 @@ mod tests {
     fn latest_value_map_does_not_model_action_conditioned_transition() {
         let history = build_history(9).0;
         let state = PredictiveState::from_history(&history);
-        let query = Query { mask: 1, action: 1, horizon: 1 };
+        let query = Query {
+            mask: 1,
+            action: 1,
+            horizon: 1,
+        };
         let static_prediction = predict_static_map(&state, query);
         let predictive = predict_state(&state, query);
-        assert_ne!(static_prediction.probability_true, predictive.probability_true);
+        assert_ne!(
+            static_prediction.probability_true,
+            predictive.probability_true
+        );
     }
 
     #[test]
@@ -995,7 +1061,11 @@ mod tests {
                 evidence_id: 100 + component as u32,
             });
         }
-        let query = Query { mask: 2, action: 2, horizon: 1 };
+        let query = Query {
+            mask: 2,
+            action: 2,
+            horizon: 1,
+        };
         let before = predict_state(&state, query);
         state.apply(&Event {
             sequence: 9,
@@ -1031,7 +1101,14 @@ mod tests {
             trusted: true,
             evidence_id: 2,
         });
-        let prediction = predict_state(&state, Query { mask: 1, action: 0, horizon: 1 });
+        let prediction = predict_state(
+            &state,
+            Query {
+                mask: 1,
+                action: 0,
+                horizon: 1,
+            },
+        );
         assert!(prediction.abstained);
     }
 
@@ -1039,7 +1116,11 @@ mod tests {
     fn replayed_evidence_id_is_deduplicated_in_prediction() {
         let history = build_history(13).0;
         let state = PredictiveState::from_history(&history);
-        let query = Query { mask: 1, action: 0, horizon: 1 };
+        let query = Query {
+            mask: 1,
+            action: 0,
+            horizon: 1,
+        };
         let prediction = predict_state(&state, query);
         let unique: std::collections::BTreeSet<u32> =
             prediction.evidence_ids.iter().copied().collect();
@@ -1069,12 +1150,22 @@ mod tests {
         let compiled = PredictiveState::from_history(&history);
         let stripped = compiled.without_evidence();
 
-        assert!(compiled
-            .cells
-            .iter()
-            .any(|cell| !cell.evidence_ids.is_empty()));
-        assert!(stripped.cells.iter().all(|cell| cell.evidence_ids.is_empty()));
-        assert_eq!(compiled.cells.map(|cell| cell.value), stripped.cells.map(|cell| cell.value));
+        assert!(
+            compiled
+                .cells
+                .iter()
+                .any(|cell| !cell.evidence_ids.is_empty())
+        );
+        assert!(
+            stripped
+                .cells
+                .iter()
+                .all(|cell| cell.evidence_ids.is_empty())
+        );
+        assert_eq!(
+            compiled.cells.map(|cell| cell.value),
+            stripped.cells.map(|cell| cell.value)
+        );
         assert!(stripped.encode_without_evidence().len() < compiled.encode().len());
         let evidence_free = Model::EvidenceFree(stripped);
         assert_eq!(evidence_free.encoded_bytes(), evidence_free.encode().len());
