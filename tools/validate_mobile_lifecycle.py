@@ -148,12 +148,15 @@ def main() -> int:
             fail("benchmark CSV header does not match the frozen field set")
         rows = list(reader)
     ids = [row["benchmark_id"] for row in rows]
-    if len(rows) != 18 or len(set(ids)) != len(ids) or any(not value for value in ids):
+    if len(rows) != 20 or len(set(ids)) != len(ids) or any(not value for value in ids):
         fail("benchmark CSV must contain 18 unique non-empty benchmark IDs")
     if any(None in row or any(value is None for value in row.values()) for row in rows):
         fail("benchmark CSV contains shifted or missing fields")
     if any(row["hard_gate"] not in {"yes", "no"} for row in rows):
         fail("hard_gate must be yes or no")
+    expected_ids = {f"MLR-{index:03d}" for index in range(1, 21)}
+    if set(ids) != expected_ids:
+        fail("benchmark IDs must cover MLR-001 through MLR-020 without gaps")
     print(f"PASS benchmark CSV: {len(rows)} rows, fixed columns, no shifted fields")
 
     print("Mobile lifecycle contract validation PASSED")
