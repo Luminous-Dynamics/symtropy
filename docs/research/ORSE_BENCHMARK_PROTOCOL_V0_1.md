@@ -262,6 +262,17 @@ Minimum controls:
 
 Owns observer-local cognition and predictive-state computation: observations available to an agent, memory constraints, model versions, predictions, action-conditioned tests, sufficiency reports, and safe active experiment selection. Candidate experiments must declare expected decision-relevant information, preconditions, source dependencies, cost, and hard safety constraints; raw entropy reduction cannot override a safety exclusion.
 
+ORSE should reuse and qualify existing Symthaea infrastructure rather than create a parallel active-inference or memory stack:
+
+- `symthaea-vision-manifold::PredictiveHierarchyState` already stores modality-specific predictive weights, prediction errors, baseline error, relative skill, counts, and temporal context. It is a useful E04 substrate, but is not assumed to be a universal cross-modal observer state.
+- `symthaea-memory::EpisodicMemory` already admits and replays episodes and computes survival priority from psi, prediction error, valence, recency, consolidation, dopamine salience, and replay count. `MemoryCoordinator::prune_memories` applies a scalar threshold modulated by metabolic load. ORSE E04 evaluates whether that retention policy preserves predictions and decisions; it does not replace it with an unvalidated alternative. See [Symthaea #14440](https://github.com/Luminous-Dynamics/symthaea/issues/14440).
+- `symthaea-statistics` already provides Brier score, log loss, ECE/MCE, reliability bins, Bayesian updating, and mergeable calibration accumulators. Reuse these metrics rather than building another calibration library.
+- `scientific_method::most_informative_experiment` currently ranks a prediction using confidence multiplied by hypothesis uncertainty; the HDC conjecture selector also has a prediction-variance disagreement score. These are useful heuristic/disagreement baselines, not full Bayesian EIG or EVSI.
+- Symthaea FEP issue #8391 records that the current production epistemic term is action-invariant under its present transition update, and that candidate scoring mutates novelty history during evaluation. PR #8394 adds an isolated `I(Model; Outcome | action)` primitive but is not wired into `ActiveInferenceAgent::select_action`. ORSE must not attribute production information-seeking gains to FEP until the action-conditioned path is integrated and measured.
+- The existing [Decision-Relevant Predictability / Chaos benchmark](https://github.com/Luminous-Dynamics/symthaea/blob/main/docs/research/DECISION_RELEVANT_PREDICTABILITY_CHAOS_BENCHMARK_V0_2026-11-17.md) already specifies paired worlds, information-set Bayes risk, EVSI, regret, resource accounting, and evaluator/candidate separation. ORSE E08/E11 should extend and cross-check it, not duplicate its core decision experiment.
+
+Candidate scoring must be referentially transparent. The event model should distinguish proposed, selected, admitted, dispatched, executed, observed, and verified actions; only actually executed/observed actions update corresponding histories. Information gain, novelty, preference value, EVSI, and action authority remain distinct quantities.
+
 Symthaea must not self-certify the truth of its own observations. It emits signed or content-addressed computational artifacts that another verifier can inspect.
 
 ### Symtropy
@@ -307,7 +318,7 @@ The receipt proves which computation was recorded and under which inputs/configu
 1. **E01 deterministic three-observer fixture:** known process, independent and common-mode sensor channels, evaluator-only oracle.
 2. **E03 false-dependence controls:** lineage graph plus residual-correlation diagnostics.
 3. **E04 bounded-memory predictive comparison:** full-history, fixed-window, and PSR baselines.
-4. **E07/E08 causal intervention pair:** observationally equivalent hypotheses separated by a controlled action.
+4. **E07/E08 causal intervention pair:** observationally equivalent hypotheses separated by a controlled action; reuse the existing Symthaea decision-relevant predictability benchmark and qualify model-EIG against EVSI, cost and regret.
 5. **E10 abstention fixtures:** non-identifiability and insufficient evidence.
 6. **E11 prediction-to-decision paired comparison:** direct policy versus world-model arms.
 7. **E12 representation transformations:** preserve task semantics and test predictive/causal invariants.
@@ -336,7 +347,7 @@ Reviewers should challenge:
 
 ---
 
-**Current status (2026-12-16):** The minimal E01 Rust fixture passed its exact-head Rust 1.96.0 workflow (formatting, 7 unit tests, deterministic fixture execution, source/manifest digest, and reproducibility receipt upload): [run 49690357646](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49690357646), commit `599e7c4ec5e856f68b455a7ceda25c5f37e8f3ea`. This qualifies only the deterministic E01 fixture. The broader ORSE-Bench protocol, external baselines, causal/decision arms, and independent replication remain unqualified. The E01 residual-correlation diagnostic now reports undefined values as `NA`, not zero, when a residual stream has zero variance.
+**Current status (2026-12-16):** E01 v0.1 predecessor passed exact-head Rust 1.96.0 formatting, seven tests, deterministic execution, and receipt upload at [workflow run 49692309008](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49692309008). The expanded v0.2 source has additional Bayesian aggregation, typed agent/evaluator separation, and further unit tests. An exact-head run initially failed only at `cargo fmt --check`; the formatter diff was applied without changing assertions. The subsequent exact-head E01 run is currently in progress as [workflow run 49695985701](https://github.com/Luminous-Dynamics/symtropy/actions/runs/49695985701). Until its formatting, tests, release execution, and receipt upload all complete successfully, v0.2 remains unqualified. The broader ORSE benchmark, external baseline comparisons, and scientific claims remain research-stage.
 
 
 ## 15. Category-native comparison and the information-loss trap
@@ -638,3 +649,31 @@ Related implementation work:
 - [Symthaea #14429 — ORSE safe active epistemology](https://github.com/Luminous-Dynamics/symthaea/issues/14429)
 
 The 2026 paper by Friston et al. formalizes expected information gain over model structures and Bayesian Model Reduction for action selection, while also illustrating that premature selection can lock onto a wrong model in a simulated run. ORSE's additional requirement is to test candidate-class adequacy before treating the best in-class model as an adequate explanation: https://doi.org/10.1038/s41467-026-77209-5
+
+
+## 22. Symthaea integration audit: reuse, qualify, and connect
+
+A source audit of Symthaea's current main branch found important existing work that ORSE should use as baselines and integration targets.
+
+### Experiment selection
+
+- `src/scientific_method.rs::most_informative_experiment` uses a confidence × hypothesis-uncertainty heuristic.
+- The HDC conjecture experiment selector's `epistemic_value` measures variance across hypothesis predictions.
+- Both are useful baselines, but neither is equivalent to expected mutual information over an action-conditioned outcome distribution or decision EVSI.
+- Symthaea FEP issue [#8391](https://github.com/Luminous-Dynamics/symthaea/issues/8391) documents that the current production epistemic term is action-invariant for a fixed belief/model under the present transition update. A separate audit found candidate-evaluation calls mutate novelty history, rather than recording only selected/executed actions.
+- [PR #8394](https://github.com/Luminous-Dynamics/symthaea/pull/8394) adds an isolated `I(Model; Outcome | action)` primitive with posterior model probabilities and strict probability/shape validation. It is not yet wired into the production `ActiveInferenceAgent::select_action` path and does not include preference, cost, safety or execution authority.
+- The existing [decision-relevant predictability benchmark](https://github.com/Luminous-Dynamics/symthaea/blob/main/docs/research/DECISION_RELEVANT_PREDICTABILITY_CHAOS_BENCHMARK_V0_2026-11-17.md) provides paired worlds, information-set Bayes risk, EVSI, regret, and resource accounting. Use it as the decision experiment rather than building a parallel one.
+
+Friston et al. (2026) develop expected information gain over model structures using Bayesian Model Reduction and active inference, but also illustrate premature commitment to a wrong model in one simulated run. ORSE adds explicit candidate-class adequacy and delayed commitment; EIG within a supplied class does not establish that the class contains the true mechanism. [Nature Communications 17, 10125](https://doi.org/10.1038/s41467-026-77209-5).
+
+### Memory and predictive sufficiency
+
+- Existing episodic survival priority combines psi, prediction error, valence, recency, consolidation, dopamine salience and replay count.
+- The coordinator's current pruning threshold is `0.2 + 0.2 × metabolic_load`.
+- These are useful salience/consolidation heuristics, not validated estimates of a memory's future predictive or decision value.
+- E04 should perform paired memory ablations on held-out action-conditioned tests and compare the existing policy, random/prioritized pruning, compression/reconstruction, and predictive-sufficiency-aware retention. Reuse `symthaea-statistics` calibration and scoring tools.
+- See [Symthaea #14440](https://github.com/Luminous-Dynamics/symthaea/issues/14440).
+
+### Claim boundary
+
+A correct active-inference primitive, a predictive-state checkpoint, a high psi score, or a successful memory replay does not by itself establish subjective experience, causal understanding, or model-class adequacy. Those claims require separate constructs and evidence.
