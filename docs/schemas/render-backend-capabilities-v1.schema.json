@@ -4,18 +4,62 @@
   "title": "Symtropy Render Backend Capabilities v1",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "backend_id", "supported_features", "max_texture_dimension", "gpu_memory_budget_bytes"],
+  "required": [
+    "schema",
+    "backend_id",
+    "supported_features",
+    "max_texture_dimension",
+    "gpu_memory_budget_bytes",
+    "target"
+  ],
   "properties": {
-    "schema": { "const": "symtropy.render-backend-capabilities/1" },
-    "backend_id": { "type": "string", "minLength": 1 },
+    "schema": {
+      "const": "symtropy.render-backend-capabilities/1"
+    },
+    "backend_id": {
+      "type": "string",
+      "minLength": 1
+    },
     "supported_features": {
       "type": "array",
       "uniqueItems": true,
       "items": {
-        "enum": ["raster_pbr", "screen_space_transmission", "mesh_shaders", "ray_tracing", "temporal_denoising", "calibrated_color_output", "units_and_scale_overlay", "uncertainty_visualization", "gpu_timestamp_queries", "offscreen_capture", "compute_shaders"]
+        "enum": [
+          "raster_pbr",
+          "screen_space_transmission",
+          "mesh_shaders",
+          "ray_tracing",
+          "temporal_denoising",
+          "calibrated_color_output",
+          "units_and_scale_overlay",
+          "uncertainty_visualization",
+          "gpu_timestamp_queries",
+          "offscreen_capture",
+          "compute_shaders"
+        ]
       }
     },
-    "max_texture_dimension": { "type": ["integer", "null"], "minimum": 1 },
-    "gpu_memory_budget_bytes": { "type": ["integer", "null"], "minimum": 1 }
+    "max_texture_dimension": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "gpu_memory_budget_bytes": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "target": {
+      "enum": [
+        "web",
+        "mobile",
+        "desktop",
+        "offline"
+      ]
+    }
   }
 }
