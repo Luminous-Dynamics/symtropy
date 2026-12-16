@@ -111,10 +111,10 @@ pub fn smooth_temperature_penalty(temperature_k: f64) -> f64 {
 /// a universal energy-per-cognitive-operation constant.
 pub const ENERGY_PER_COGNITIVE_OP: f64 = LANDAUER_BOUND_310K * 16.6;
 
-/// Tunable thermodynamic constants for the enforcement layer.
+/// Tunable model parameters for reserve depletion and regeneration.
 ///
-/// These values determine how quickly energy depletes and regenerates.
-/// Calibrated so that solo play survives ~4 minutes, cooperation sustains indefinitely.
+/// These values define simulation behavior and scenario calibration. They are
+/// not measured thermodynamic constants or universal physical parameters.
 #[derive(Debug, Clone)]
 pub struct ThermodynamicConstants {
     /// Starting Joules for a new entity.
@@ -126,7 +126,7 @@ pub struct ThermodynamicConstants {
     pub movement_cost_per_unit: f64,
     /// Sprint cost multiplier (applied on top of movement_cost_per_unit).
     pub sprint_cost_multiplier: f64,
-    /// Joules per tick to maintain consciousness (Φ > 0).
+    /// Modelled reserve cost per tick when the configured Φ threshold is met.
     /// Higher Φ costs more: actual = base * (1.0 + phi * 0.5).
     pub consciousness_maintenance_per_tick: f64,
     /// Fraction of collision impulse magnitude drained as energy.
@@ -144,8 +144,8 @@ pub struct ThermodynamicConstants {
 }
 
 impl ThermodynamicConstants {
-    /// Research-grade constants tuned for scarcity-driven dynamics.
-    /// Solo agent ~1000 ticks. Cooperation extends to 5000+. Wells sustain but don't trivialize.
+    /// Example parameter set for scarcity-driven simulation experiments.
+    /// Survival and cooperation outcomes must be re-evaluated for each scenario.
     pub fn research() -> Self {
         Self {
             initial_energy: 200.0,
