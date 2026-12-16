@@ -140,7 +140,10 @@ impl Display for MeshValidationError {
                 write!(formatter, "mesh has zero or non-finite signed volume")
             }
             Self::InvalidInertiaTensor => {
-                write!(formatter, "central inertia tensor is not positive semidefinite within tolerance")
+                write!(
+                    formatter,
+                    "central inertia tensor is not positive semidefinite within tolerance"
+                )
             }
             Self::NonFiniteResult => {
                 write!(formatter, "mass-property integration produced a non-finite result")
@@ -181,8 +184,8 @@ impl MultiPhysicsMeshletMesh {
                 index: u32::MAX,
                 vertex_count: vertices.len(),
             })?;
-        let index_count =
-            u32::try_from(indices.len()).map_err(|_| MeshValidationError::IndexCountNotTriangleList)?;
+        let index_count = u32::try_from(indices.len())
+            .map_err(|_| MeshValidationError::IndexCountNotTriangleList)?;
 
         let mut min = [f32::INFINITY; 3];
         let mut max = [f32::NEG_INFINITY; 3];
