@@ -42,7 +42,7 @@ Every receipt binds an explicit `admission_class`: `test_only` for synthetic inp
 
 Every receipt binds:
 
-1. Model family, name, version, source commit, build digest and configuration digest.
+1. Model family, name and version; source provenance as either an open Git commit or a vendor release; and the exact executable artifact and configuration digests.
 2. Run ID, completion state, start/end timestamps, toolchain, seed protocol and receipt digest.
 3. Input dataset ID/version, exact content digest, license, origin and data-as-of time.
 4. Time interval, reference frame, time scale, altitude and object-size coverage.
@@ -57,7 +57,7 @@ The eventual Rust validator must reject:
 
 - documentation-only profiles or paper-only result summaries passed as run receipts;
 - status other than completed;
-- malformed or absent source/build/config/input/receipt digests;
+- missing or invalid source provenance, artifact/configuration/input/receipt digests (including a Git source record without a commit or a vendor release without publisher/release identifier);
 - unknown or missing units, frame, time scale or coverage;
 - a claimed complete population with undisclosed exclusions;
 - output values without units or metric semantics;
@@ -104,3 +104,8 @@ See `docs/research/SPACE_PHYSICAL_MODEL_BASELINE_AUDIT_V0_1.md` for the dated so
 4. **ORDEM 3.2** is an engineering flux/impact-directionality reference, not a long-horizon aggregate evolutionary model. **LEGEND** is a long-horizon 3D evolutionary comparison. Compare only compatible output semantics and domains.
 
 This ordering narrows the novelty claim: BENCH-SPACE-017 is not the first economic/physical coupling. It targets empirically defensible heterogeneous operator financing, risk, information and policy response, propagated through matched, independently qualified physical model families.
+
+
+## Source identity is not artifact identity
+
+A physical-model receipt must represent both where the implementation came from and exactly what executable was run. Open-source software binds a repository URL and immutable commit. Restricted or closed-source software binds a publisher and release identifier. In either case, the actual executable artifact/package/container digest and configuration digest are mandatory. A closed-source release can therefore be recorded honestly without inventing a source commit; it still cannot establish model fidelity or physical truth. The schema conformance suite includes a closed vendor-release shape fixture and negative controls for missing release identity or artifact digest.
