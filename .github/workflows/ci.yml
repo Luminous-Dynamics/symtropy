@@ -111,9 +111,22 @@ jobs:
           research/sfpa-decentralized-assurance-v0/confidentiality-model
         )
 
+        format_failed=0
         for crate in "${crates[@]}"; do
-          echo "::group::${crate}"
-          cargo fmt --manifest-path "${crate}/Cargo.toml" -- --check
+          echo "::group::format ${crate}"
+          if ! cargo fmt --manifest-path "${crate}/Cargo.toml" -- --check; then
+            format_failed=1
+          fi
+          echo "::endgroup::"
+        done
+
+        if [[ "$format_failed" -ne 0 ]]; then
+          echo "One or more standalone models need rustfmt; lint/test stages remain unrun."
+          exit 1
+        fi
+
+        for crate in "${crates[@]}"; do
+          echo "::group::clippy and tests ${crate}"
           cargo clippy --offline --manifest-path "${crate}/Cargo.toml" --all-targets -- -D warnings
           cargo test --offline --manifest-path "${crate}/Cargo.toml"
           echo "::endgroup::"
