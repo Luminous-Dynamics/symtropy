@@ -95,6 +95,9 @@ jobs:
 
     - name: Validate Bevy 0.20 WESL shader assets
       run: cargo test -p symtropy-render-bridge --test wesl_assets
+
+    - name: Validate telemetry storage-buffer ABI
+      run: cargo test -p symtropy-render-bridge --test telemetry_abi
     - name: Test Airborne Energy Observability Oracle
       if: ${{ hashFiles('tools/airborne-energy-observability-validator/Cargo.toml') != '' }}
       run: cargo test --locked -p airborne-energy-observability-validator

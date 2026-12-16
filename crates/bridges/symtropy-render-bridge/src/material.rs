@@ -79,6 +79,7 @@ pub struct TelemetryExtension {
     pub nodes: Handle<ShaderBuffer>,
 }
 
+#[repr(C, align(16))]
 #[derive(Default, Debug, Clone, Copy, Reflect, ShaderType)]
 pub struct TelemetrySettings {
     pub node_index: u32,

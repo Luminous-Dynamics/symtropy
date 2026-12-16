@@ -16,7 +16,7 @@ use bytemuck::{Pod, Zeroable};
 /// Designed to map directly into a WebGPU Storage Buffer (SSBO) in Bevy, allowing compute shaders
 /// to animate positions, scale emission spikes, or update containment rings with zero CPU overhead.
 /// Aligned to 16-byte boundaries to conform to std430 rules.
-#[repr(C)]
+#[repr(C, align(16))]
 #[derive(Clone, Copy, Debug, Default, ShaderType, Reflect, Pod, Zeroable)]
 pub struct NodeTelemetryGpu {
     // --- Layer 4: Cognitive & Spatial Coordinates ---
@@ -65,7 +65,7 @@ pub struct NodeTelemetryGpu {
 ///
 /// Maps to WebGPU Storage Buffers for particle simulation systems (similar to bevy_hanabi)
 /// that draw packets flowing between federated networks.
-#[repr(C)]
+#[repr(C, align(16))]
 #[derive(Clone, Copy, Debug, Default, ShaderType, Reflect, Pod, Zeroable)]
 pub struct LinkTelemetryGpu {
     /// Index of the source node inside the `nodes` storage buffer.
