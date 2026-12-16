@@ -4,12 +4,12 @@
 //! Deterministic, unit-checked reference model for multimodal route trade-offs.
 //!
 //! This is a planning/research primitive, not an autonomous dispatch controller.
-//! It combines a bounded single-demand Pareto frontier, a bounded multi-demand
-//! selector over caller-supplied route candidates, an independent static batch
-//! verifier, and separate schedule-aware and period-quota capacity validators.
-//! The batch selector remains exact only over supplied candidates and static
-//! graph-edge capacity. Physical-resource scheduling and period-total quotas are
-//! separate evidence-qualified planning gates, not reservations or dispatch.
+//! It combines bounded single-demand Pareto exploration, a bounded batch selector
+//! over caller-supplied route candidates, an independent static batch verifier,
+//! and separate schedule-aware and period-quota capacity validators, composed
+//! by a post-selection physical-resource admission gate. The batch selector
+//! remains exact only over supplied candidates and static graph-edge capacity.
+//! These evidence-qualified gates are not reservations or dispatch.
 //! Test costs and capacity evidence are synthetic illustrations, not local
 //! tariffs or operational measurements.
 //!
