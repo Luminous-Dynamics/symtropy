@@ -1,0 +1,514 @@
+//! Deterministic, rights-aware asset manifest core.
+//!
+//! This crate is deliberately the first compiler slice, not a full Blender,
+//! USD, glTF, texture, or rendering pipeline. It validates the declared asset
+//! contract and computes content/recipe fingerprints before any build adapter
+//! is allowed to mutate or publish artifacts.
+
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+use std::error::Error;
+use std::fmt::{Display, Formatter};
+
+pub const MANIFEST_SCHEMA_V1: &str = "symtropy.asset-manifest/1";
+const MANIFEST_HASH_CONTEXT: &str = "symtropy.asset.manifest.v1";
+const RECIPE_HASH_CONTEXT: &str = "symtropy.asset.recipe.v1";
+const SOURCE_HASH_CONTEXT: &str = "symtropy.asset.source.v1";
+
+/// A lowercase 256-bit BLAKE3 digest encoded as 64 hexadecimal characters.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(transparent)]
+pub struct Digest(String);
+
+impl Digest {
+    pub fn parse(value: impl Into<String>) -> Result<Self, AssetManifestError> {
+        let value = value.into();
+        if value.len() != 64
+            || !value
+                .bytes()
+                .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+        {
+            return Err(AssetManifestError::new(
+                "digest must be 64 lowercase hexadecimal characters",
+            ));
+        }
+        Ok(Self(value))
+    }
+
+    pub fn from_bytes(bytes: &[u8]) -> Self {
+        let mut hasher = blake3::Hasher::new_derive_key(SOURCE_HASH_CONTEXT);
+        hasher.update(&(bytes.len() as u64).to_le_bytes());
+        hasher.update(bytes);
+        Self(hasher.finalize().to_hex().to_string())
+    }
+
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+
+    fn is_valid(&self) -> bool {
+        self.0.len() == 64
+            && self
+                .0
+                .bytes()
+                .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+    }
+}
+
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum SourceKind {
+    Authored,
+    Procedural,
+    Photogrammetry,
+    Scan,
+    Licensed,
+    AiAssisted,
+    Composite,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct SourceRecord {
+    pub kind: SourceKind,
+    pub media_type: String,
+    pub digest_blake3: Digest,
+    /// Stable URI or repository-relative locator; not used as a substitute for the digest.
+    pub origin: String,
+}
+
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum RightsStatus {
+    Owned,
+    ApprovedCc0,
+    ApprovedAttribution,
+    QuarantineReview,
+    Rejected,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct RightsRecord {
+    pub status: RightsStatus,
+    pub license_id: String,
+    pub license_url: Option<String>,
+    pub evidence_digest_blake3: Digest,
+    pub redistribution_allowed: bool,
+    pub modification_allowed: bool,
+    pub attribution: Option<String>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(tag = "state", rename_all = "snake_case")]
+pub enum AiProvenance {
+    NotAi,
+    Known {
+        provider: String,
+        model: Option<String>,
+        terms_digest_blake3: Digest,
+        input_digests_blake3: Vec<Digest>,
+    },
+    Unknown,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct BuildRecipe {
+    pub compiler: String,
+    pub profile: String,
+    pub seed: Option<u64>,
+    /// BTreeMap makes key order explicit in the canonical JSON representation.
+    pub inputs: BTreeMap<String, Digest>,
+    pub parameters: BTreeMap<String, String>,
+    pub tools: BTreeMap<String, String>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+pub struct RepresentationIntent {
+    pub kind: String,
+    pub target: String,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct AssetManifest {
+    pub schema: String,
+    pub asset_id: String,
+    pub display_name: String,
+    pub source: SourceRecord,
+    pub rights: RightsRecord,
+    pub ai_provenance: AiProvenance,
+    pub recipe: BuildRecipe,
+    pub representations: Vec<RepresentationIntent>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AssetManifestError {
+    message: String,
+}
+
+impl AssetManifestError {
+    fn new(message: impl Into<String>) -> Self {
+        Self {
+            message: message.into(),
+        }
+    }
+}
+
+impl Display for AssetManifestError {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str(&self.message)
+    }
+}
+
+impl Error for AssetManifestError {}
+
+impl AssetManifest {
+    /// Validate the source, rights, AI-provenance, recipe and output contract.
+    /// Any unknown or unapproved state fails closed.
+    pub fn validate(&self) -> Result<(), AssetManifestError> {
+        if self.schema != MANIFEST_SCHEMA_V1 {
+            return Err(AssetManifestError::new("unsupported manifest schema"));
+        }
+        if !valid_asset_id(&self.asset_id) {
+            return Err(AssetManifestError::new(
+                "asset_id must be lowercase namespaced ASCII using letters, digits, '.', '-' or '_'",
+            ));
+        }
+        if self.display_name.trim().is_empty() {
+            return Err(AssetManifestError::new("display_name must not be empty"));
+        }
+        if self.source.media_type.trim().is_empty() || self.source.origin.trim().is_empty() {
+            return Err(AssetManifestError::new(
+                "source media_type and origin must not be empty",
+            ));
+        }
+        if !self.source.digest_blake3.is_valid() {
+            return Err(AssetManifestError::new("source digest is malformed"));
+        }
+        if !self.rights.evidence_digest_blake3.is_valid() {
+            return Err(AssetManifestError::new("rights evidence digest is malformed"));
+        }
+        if self.rights.license_id.trim().is_empty() {
+            return Err(AssetManifestError::new("license_id must not be empty"));
+        }
+        match self.rights.status {
+            RightsStatus::Owned | RightsStatus::ApprovedCc0 | RightsStatus::ApprovedAttribution => {
+                if !self.rights.redistribution_allowed || !self.rights.modification_allowed {
+                    return Err(AssetManifestError::new(
+                        "production rights must explicitly permit redistribution and modification",
+                    ));
+                }
+                if self.rights.status == RightsStatus::ApprovedAttribution
+                    && self
+                        .rights
+                        .attribution
+                        .as_deref()
+                        .is_none_or(|value| value.trim().is_empty())
+                {
+                    return Err(AssetManifestError::new(
+                        "approved attribution license requires attribution text",
+                    ));
+                }
+            }
+            RightsStatus::QuarantineReview => {
+                return Err(AssetManifestError::new(
+                    "asset is quarantined pending rights review",
+                ));
+            }
+            RightsStatus::Rejected => {
+                return Err(AssetManifestError::new("asset rights status is rejected"));
+            }
+        }
+
+        match &self.ai_provenance {
+            AiProvenance::NotAi => {
+                if self.source.kind == SourceKind::AiAssisted {
+                    return Err(AssetManifestError::new(
+                        "AI-assisted source cannot be marked not_ai",
+                    ));
+                }
+            }
+            AiProvenance::Known {
+                provider,
+                terms_digest_blake3,
+                input_digests_blake3,
+                ..
+            } => {
+                if provider.trim().is_empty() || !terms_digest_blake3.is_valid() {
+                    return Err(AssetManifestError::new(
+                        "known AI provenance requires provider and valid terms digest",
+                    ));
+                }
+                if input_digests_blake3.iter().any(|digest| !digest.is_valid()) {
+                    return Err(AssetManifestError::new(
+                        "AI input provenance contains a malformed digest",
+                    ));
+                }
+            }
+            AiProvenance::Unknown => {
+                return Err(AssetManifestError::new(
+                    "unknown AI provenance is quarantined from production",
+                ));
+            }
+        }
+
+        if self.recipe.compiler.trim().is_empty() || self.recipe.profile.trim().is_empty() {
+            return Err(AssetManifestError::new(
+                "recipe compiler and profile must not be empty",
+            ));
+        }
+        if self.recipe.inputs.is_empty() || self.recipe.tools.is_empty() {
+            return Err(AssetManifestError::new(
+                "recipe requires declared input digests and pinned tool versions",
+            ));
+        }
+        match self.recipe.inputs.get("source") {
+            Some(digest) if digest == &self.source.digest_blake3 => {}
+            Some(_) => {
+                return Err(AssetManifestError::new(
+                    "recipe source input digest does not match source record",
+                ));
+            }
+            None => {
+                return Err(AssetManifestError::new(
+                    "recipe must include the source input digest",
+                ));
+            }
+        }
+        if self
+            .recipe
+            .inputs
+            .values()
+            .any(|digest| !digest.is_valid())
+        {
+            return Err(AssetManifestError::new(
+                "recipe contains a malformed input digest",
+            ));
+        }
+        if self
+            .recipe
+            .tools
+            .iter()
+            .any(|(name, version)| name.trim().is_empty() || version.trim().is_empty())
+        {
+            return Err(AssetManifestError::new(
+                "every build tool must have a name and pinned version or digest",
+            ));
+        }
+        if self.representations.is_empty() {
+            return Err(AssetManifestError::new(
+                "at least one output representation must be declared",
+            ));
+        }
+        let mut unique = self.representations.clone();
+        unique.sort();
+        unique.dedup();
+        if unique.len() != self.representations.len() {
+            return Err(AssetManifestError::new(
+                "duplicate representation intent is not permitted",
+            ));
+        }
+        if self
+            .representations
+            .iter()
+            .any(|item| item.kind.trim().is_empty() || item.target.trim().is_empty())
+        {
+            return Err(AssetManifestError::new(
+                "representation kind and target must not be empty",
+            ));
+        }
+        Ok(())
+    }
+
+    /// Fingerprint the complete validated manifest.
+    ///
+    /// This is a versioned canonicalization contract: struct field order is
+    /// fixed, maps are BTreeMaps, and the serde_json version is pinned by the
+    /// workspace lockfile. Changing this representation requires a new hash
+    /// context/schema version rather than silently changing existing keys.
+    pub fn manifest_fingerprint(&self) -> Result<Digest, AssetManifestError> {
+        self.validate()?;
+        let bytes = serde_json::to_vec(self)
+            .map_err(|error| AssetManifestError::new(format!("manifest serialization failed: {error}")))?;
+        let mut hasher = blake3::Hasher::new_derive_key(MANIFEST_HASH_CONTEXT);
+        hasher.update(&bytes);
+        Ok(Digest(hasher.finalize().to_hex().to_string()))
+    }
+
+    /// Fingerprint only build-relevant inputs and parameters.
+    pub fn recipe_fingerprint(&self) -> Result<Digest, AssetManifestError> {
+        self.validate()?;
+        let bytes = serde_json::to_vec(&self.recipe)
+            .map_err(|error| AssetManifestError::new(format!("recipe serialization failed: {error}")))?;
+        let mut hasher = blake3::Hasher::new_derive_key(RECIPE_HASH_CONTEXT);
+        hasher.update(&bytes);
+        Ok(Digest(hasher.finalize().to_hex().to_string()))
+    }
+}
+
+/// Hash source bytes with a domain-separated BLAKE3 context and length prefix.
+pub fn source_digest(bytes: &[u8]) -> Digest {
+    Digest::from_bytes(bytes)
+}
+
+fn valid_asset_id(value: &str) -> bool {
+    let mut segments = value.split('.');
+    let first = match segments.next() {
+        Some(segment) if !segment.is_empty() => segment,
+        _ => return false,
+    };
+    if !valid_id_segment(first) {
+        return false;
+    }
+    segments.all(valid_id_segment)
+}
+
+fn valid_id_segment(value: &str) -> bool {
+    !value.is_empty()
+        && value.bytes().all(|byte| {
+            byte.is_ascii_lowercase()
+                || byte.is_ascii_digit()
+                || byte == b'-'
+                || byte == b'_'
+        })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn test_manifest() -> AssetManifest {
+        let source_digest = source_digest(b"fixture source");
+        let evidence_digest = source_digest(b"rights evidence");
+        let mut inputs = BTreeMap::new();
+        inputs.insert("source".to_owned(), source_digest.clone());
+
+        let mut parameters = BTreeMap::new();
+        parameters.insert("meters_per_unit".to_owned(), "1".to_owned());
+
+        let mut tools = BTreeMap::new();
+        tools.insert("blender".to_owned(), "5.2.5".to_owned());
+        tools.insert("symtropy-assetc".to_owned(), "0.1.0".to_owned());
+
+        AssetManifest {
+            schema: MANIFEST_SCHEMA_V1.to_owned(),
+            asset_id: "seedworks.infrastructure.water-pump.v001".to_owned(),
+            display_name: "Seedworks Water Pump".to_owned(),
+            source: SourceRecord {
+                kind: SourceKind::Procedural,
+                media_type: "application/vnd.blender".to_owned(),
+                digest_blake3: source_digest,
+                origin: "repo://assets/water-pump.blend".to_owned(),
+            },
+            rights: RightsRecord {
+                status: RightsStatus::Owned,
+                license_id: "Apache-2.0 OR MIT".to_owned(),
+                license_url: None,
+                evidence_digest_blake3: evidence_digest,
+                redistribution_allowed: true,
+                modification_allowed: true,
+                attribution: Some("Luminous Dynamics".to_owned()),
+            },
+            ai_provenance: AiProvenance::NotAi,
+            recipe: BuildRecipe {
+                compiler: "symtropy-assetc/0.1.0".to_owned(),
+                profile: "desktop-simulation".to_owned(),
+                seed: Some(184_467),
+                inputs,
+                parameters,
+                tools,
+            },
+            representations: vec![
+                RepresentationIntent {
+                    kind: "visual".to_owned(),
+                    target: "gltf2-glb".to_owned(),
+                },
+                RepresentationIntent {
+                    kind: "mass-properties".to_owned(),
+                    target: "closed-solid-uniform-density".to_owned(),
+                },
+            ],
+        }
+    }
+
+    #[test]
+    fn valid_owned_asset_passes() {
+        assert!(test_manifest().validate().is_ok());
+    }
+
+    #[test]
+    fn recipe_source_digest_mismatch_blocks() {
+        let mut manifest = test_manifest();
+        manifest.recipe.inputs.insert(
+            "source".to_owned(),
+            source_digest(b"different source"),
+        );
+        assert!(manifest.validate().is_err());
+    }
+
+    #[test]
+    fn quarantine_and_unknown_ai_fail_closed() {
+        let mut rights_blocked = test_manifest();
+        rights_blocked.rights.status = RightsStatus::QuarantineReview;
+        assert!(rights_blocked.validate().is_err());
+
+        let mut ai_blocked = test_manifest();
+        ai_blocked.ai_provenance = AiProvenance::Unknown;
+        assert!(ai_blocked.validate().is_err());
+    }
+
+    #[test]
+    fn approved_attribution_requires_credit() {
+        let mut manifest = test_manifest();
+        manifest.rights.status = RightsStatus::ApprovedAttribution;
+        manifest.rights.attribution = None;
+        assert!(manifest.validate().is_err());
+    }
+
+    #[test]
+    fn ids_are_stable_and_restricted() {
+        assert!(valid_asset_id("seedworks.infrastructure.water-pump.v001"));
+        assert!(!valid_asset_id("Seedworks.water-pump"));
+        assert!(!valid_asset_id("seedworks..water-pump"));
+        assert!(!valid_asset_id("../outside"));
+    }
+
+    #[test]
+    fn map_insertion_order_does_not_change_recipe_fingerprint() {
+        let mut left = test_manifest();
+        let mut right = test_manifest();
+        let mut left_parameters = BTreeMap::new();
+        left_parameters.insert("a".to_owned(), "1".to_owned());
+        left_parameters.insert("z".to_owned(), "2".to_owned());
+        let mut right_parameters = BTreeMap::new();
+        right_parameters.insert("z".to_owned(), "2".to_owned());
+        right_parameters.insert("a".to_owned(), "1".to_owned());
+        left.recipe.parameters = left_parameters;
+        right.recipe.parameters = right_parameters;
+
+        assert_eq!(
+            left.recipe_fingerprint().expect("left fingerprint"),
+            right.recipe_fingerprint().expect("right fingerprint")
+        );
+    }
+
+    #[test]
+    fn changing_seed_changes_recipe_fingerprint() {
+        let left = test_manifest();
+        let mut right = test_manifest();
+        right.recipe.seed = Some(184_468);
+        assert_ne!(
+            left.recipe_fingerprint().expect("left fingerprint"),
+            right.recipe_fingerprint().expect("right fingerprint")
+        );
+    }
+
+    #[test]
+    fn source_hash_is_content_sensitive_and_fixed_width() {
+        let first = source_digest(b"same");
+        let second = source_digest(b"same");
+        let third = source_digest(b"different");
+        assert_eq!(first, second);
+        assert_ne!(first, third);
+        assert_eq!(first.as_str().len(), 64);
+        assert!(Digest::parse(first.as_str()).is_ok());
+    }
+}
