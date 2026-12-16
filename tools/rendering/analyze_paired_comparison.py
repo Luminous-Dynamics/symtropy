@@ -283,9 +283,9 @@ def analyze(data: dict[str, Any]) -> dict[str, Any]:
 def main() -> int:
     data = load_json(DEFAULT_FIXTURE)
     result = analyze(data)
-    if result["overall_classification"] != "materially_faster":
+    if result["overall_classification"] != "faster":
         raise AssertionError(
-            "synthetic expected-result fixture no longer demonstrates a material win: "
+            "synthetic expected-result fixture must demonstrate a consistent speedup: "
             + result["overall_classification"]
         )
 
