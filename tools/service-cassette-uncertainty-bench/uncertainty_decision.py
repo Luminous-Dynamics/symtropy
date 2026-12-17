@@ -244,6 +244,9 @@ def evaluate_case(case: dict[str, Any]) -> DecisionResult:
                 **aggregation,
                 "expansion_factor": float(factor),
                 "decision_basis": basis,
+                "declared_coverage_probability": profile.get("coverage_probability"),
+                "uncertainty_model_ref": profile.get("uncertainty_model_ref"),
+                "coverage_evidence_ref": profile.get("coverage_evidence_ref"),
                 "decision_support_only": True,
             })
         except (KeyError, TypeError, ValueError, OverflowError) as exc:
