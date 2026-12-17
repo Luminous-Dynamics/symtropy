@@ -2,7 +2,7 @@ use super::sha256_hex;
 use serde::Serialize;
 use std::collections::BTreeMap;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 pub const DATASET_AUDIT_SCHEMA_VERSION: &str = "truck-loading-source-audit-v0.1";
 pub const EXPECTED_INSTANCE_COUNT_PER_CLASS: u32 = 150;
@@ -40,7 +40,7 @@ pub struct InstanceAudit {
     pub instance_id: u32,
     pub relative_path: String,
     pub byte_count: u64,
-    /// SHA-256 of the exact local downloaded bytes.
+    /// SHA-256 of the exact local downloaded bytes. Empty only when the size cap blocks reading.
     pub raw_sha256: String,
     pub truck: SectionAudit,
     pub pallet: SectionAudit,
@@ -54,6 +54,7 @@ pub struct ClassAudit {
     pub observed_instance_count: u64,
     pub missing_instance_ids: Vec<u32>,
     pub unexpected_instance_ids: Vec<u32>,
+    pub unrecognized_instance_filenames: Vec<String>,
     pub section_field_width_histograms: BTreeMap<String, BTreeMap<String, u64>>,
     pub instances: Vec<InstanceAudit>,
 }
@@ -66,6 +67,8 @@ pub struct DatasetAuditReport {
     pub source_license_status: String,
     pub redistribution_authorized: bool,
     pub semantic_mapping_status: String,
+    pub inventory_complete: bool,
+    pub structural_audit_clean: bool,
     pub light: ClassAudit,
     pub heavy: ClassAudit,
     pub total_instance_count: u64,
@@ -87,14 +90,23 @@ struct ParsedInstance {
     errors: Vec<String>,
 }
 
-fn sha256_commit_is_valid(value: &str) -> bool {
+fn git_commit_is_valid(value: &str) -> bool {
     value.len() == 40 && value.bytes().all(|byte| byte.is_ascii_hexdigit())
+}
+
+fn empty_section_audit() -> SectionAudit {
+    SectionAudit {
+        marker_count: None,
+        observed_record_count: 0,
+        field_width_histogram: BTreeMap::new(),
+        field_widths_consistent: true,
+    }
 }
 
 /// Inspect one local instance without interpreting undocumented trailing fields.
 ///
-/// The input parser recognizes section markers, checks numeric token syntax and records
-/// the observed field-width histogram. It intentionally does not infer the meaning of
+/// The parser recognizes section markers, checks numeric token syntax and records the
+/// observed field-width histogram. It intentionally does not infer the meaning of
 /// any column beyond the documented section structure.
 fn parse_instance_bytes(
     class: &str,
@@ -103,12 +115,6 @@ fn parse_instance_bytes(
     bytes: &[u8],
 ) -> InstanceAudit {
     let mut parsed = ParsedInstance::default();
-    if bytes.len() as u64 > MAX_INSTANCE_BYTES {
-        parsed.errors.push(format!(
-            "file exceeds {MAX_INSTANCE_BYTES} byte input limit"
-        ));
-    }
-
     let text = match std::str::from_utf8(bytes) {
         Ok(text) => text,
         Err(error) => {
@@ -262,13 +268,12 @@ fn parse_instance_bytes(
         }
     };
 
-    let raw_sha256 = sha256_hex(bytes);
     InstanceAudit {
         class: class.to_string(),
         instance_id,
         relative_path,
         byte_count: bytes.len() as u64,
-        raw_sha256,
+        raw_sha256: sha256_hex(bytes),
         truck: section_audit(Section::Truck),
         pallet: section_audit(Section::Pallet),
         product: section_audit(Section::Product),
@@ -276,74 +281,87 @@ fn parse_instance_bytes(
     }
 }
 
-fn merge_histogram(
-    target: &mut BTreeMap<String, u64>,
-    source: &BTreeMap<String, u64>,
-) {
+fn oversized_instance_audit(
+    class: &str,
+    instance_id: u32,
+    relative_path: String,
+    byte_count: u64,
+) -> InstanceAudit {
+    let mut errors = Vec::new();
+    errors.push(format!("file exceeds {MAX_INSTANCE_BYTES} byte input limit"));
+    InstanceAudit {
+        class: class.to_string(),
+        instance_id,
+        relative_path,
+        byte_count,
+        raw_sha256: String::new(),
+        truck: empty_section_audit(),
+        pallet: empty_section_audit(),
+        product: empty_section_audit(),
+        errors,
+    }
+}
+
+fn merge_histogram(target: &mut BTreeMap<String, u64>, source: &BTreeMap<String, u64>) {
     for (width, count) in source {
         *target.entry(width.clone()).or_insert(0) += count;
     }
 }
 
-fn audit_class(
-    class: &str,
-    directory: &Path,
-) -> Result<ClassAudit, String> {
-    let mut observed_ids = Vec::new();
-    let entries = fs::read_dir(directory)
-        .map_err(|error| format!("cannot read {} directory: {error}", class))?;
+fn audit_class(class: &str, directory: &Path) -> Result<ClassAudit, String> {
+    let entries =
+        fs::read_dir(directory).map_err(|error| format!("cannot read {class} directory: {error}"))?;
+    let mut file_map = BTreeMap::<u32, String>::new();
+    let mut unrecognized_instance_filenames = Vec::new();
+
     for entry in entries {
         let entry = entry.map_err(|error| format!("cannot read directory entry: {error}"))?;
-        let name = entry.file_name();
-        let name = name.to_string_lossy();
-        if let Some(stem) = name
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if !(name.starts_with("inst3d_") && name.ends_with(".csv")) {
+            continue;
+        }
+        let parsed_id = name
             .strip_prefix("inst3d_")
             .and_then(|value| value.strip_suffix(".csv"))
-        {
-            if let Ok(id) = stem.parse::<u32>() {
-                observed_ids.push(id);
+            .and_then(|value| value.parse::<u32>().ok());
+        match parsed_id {
+            Some(id) if name == format!("inst3d_{id}.csv") => {
+                if file_map.insert(id, name.clone()).is_some() {
+                    unrecognized_instance_filenames.push(format!("duplicate id alias: {name}"));
+                }
             }
+            _ => unrecognized_instance_filenames.push(name),
         }
     }
-    observed_ids.sort_unstable();
+    unrecognized_instance_filenames.sort();
 
-    let expected_ids: Vec<u32> = (0..EXPECTED_INSTANCE_COUNT_PER_CLASS).collect();
-    let missing_instance_ids: Vec<u32> = expected_ids
-        .iter()
-        .copied()
-        .filter(|id| !observed_ids.contains(id))
+    let missing_instance_ids: Vec<u32> = (0..EXPECTED_INSTANCE_COUNT_PER_CLASS)
+        .filter(|id| !file_map.contains_key(id))
         .collect();
-    let unexpected_instance_ids: Vec<u32> = observed_ids
-        .iter()
+    let unexpected_instance_ids: Vec<u32> = file_map
+        .keys()
         .copied()
         .filter(|id| *id >= EXPECTED_INSTANCE_COUNT_PER_CLASS)
         .collect();
 
-    let mut instances = Vec::with_capacity(observed_ids.len());
+    let mut instances = Vec::with_capacity(file_map.len());
     let mut histograms: BTreeMap<String, BTreeMap<String, u64>> = BTreeMap::new();
-    for id in observed_ids.iter().copied() {
-        let filename = format!("inst3d_{id}.csv");
-        let path: PathBuf = directory.join(&filename);
+    for (id, filename) in &file_map {
+        let path = directory.join(filename);
         let metadata = fs::metadata(&path)
             .map_err(|error| format!("cannot inspect {class}/{filename}: {error}"))?;
-        let mut audit = if metadata.len() > MAX_INSTANCE_BYTES {
-            let bytes = fs::read(&path)
-                .map_err(|error| format!("cannot read {class}/{filename}: {error}"))?;
-            parse_instance_bytes(
+        let relative_path = format!("{class}/{filename}");
+        let audit = if metadata.len() > MAX_INSTANCE_BYTES {
+            oversized_instance_audit(
                 class,
-                id,
-                format!("{class}/{filename}"),
-                &bytes,
+                *id,
+                relative_path,
+                metadata.len(),
             )
         } else {
             let bytes = fs::read(&path)
                 .map_err(|error| format!("cannot read {class}/{filename}: {error}"))?;
-            parse_instance_bytes(
-                class,
-                id,
-                format!("{class}/{filename}"),
-                &bytes,
-            )
+            parse_instance_bytes(class, *id, relative_path, &bytes)
         };
         merge_histogram(
             histograms.entry("truck".to_string()).or_default(),
@@ -362,9 +380,10 @@ fn audit_class(
 
     Ok(ClassAudit {
         expected_instance_count: EXPECTED_INSTANCE_COUNT_PER_CLASS,
-        observed_instance_count: observed_ids.len() as u64,
+        observed_instance_count: file_map.len() as u64,
         missing_instance_ids,
         unexpected_instance_ids,
+        unrecognized_instance_filenames,
         section_field_width_histograms: histograms,
         instances,
     })
@@ -377,18 +396,27 @@ pub fn audit_external_truck_loading_dataset(
     heavy_dir: &Path,
     upstream_commit: &str,
 ) -> Result<DatasetAuditReport, String> {
-    if !sha256_commit_is_valid(upstream_commit) {
+    if !git_commit_is_valid(upstream_commit) {
         return Err("upstream commit must be a 40-character hexadecimal Git commit id".to_string());
     }
     let light = audit_class("light", light_dir)?;
     let heavy = audit_class("heavy", heavy_dir)?;
-    let parse_error_count = light
+    let parse_error_count: u64 = light
         .instances
         .iter()
         .chain(heavy.instances.iter())
         .map(|instance| instance.errors.len() as u64)
         .sum();
     let total_instance_count = light.observed_instance_count + heavy.observed_instance_count;
+    let inventory_complete = light.observed_instance_count == EXPECTED_INSTANCE_COUNT_PER_CLASS as u64
+        && heavy.observed_instance_count == EXPECTED_INSTANCE_COUNT_PER_CLASS as u64
+        && light.missing_instance_ids.is_empty()
+        && heavy.missing_instance_ids.is_empty()
+        && light.unexpected_instance_ids.is_empty()
+        && heavy.unexpected_instance_ids.is_empty()
+        && light.unrecognized_instance_filenames.is_empty()
+        && heavy.unrecognized_instance_filenames.is_empty();
+    let structural_audit_clean = inventory_complete && parse_error_count == 0;
 
     Ok(DatasetAuditReport {
         schema_version: DATASET_AUDIT_SCHEMA_VERSION.to_string(),
@@ -397,6 +425,8 @@ pub fn audit_external_truck_loading_dataset(
         source_license_status: "not_declared_in_upstream_github_metadata_as_checked_2026-12-17".to_string(),
         redistribution_authorized: false,
         semantic_mapping_status: "raw_section_and_row_width_audit_only_unmapped_columns".to_string(),
+        inventory_complete,
+        structural_audit_clean,
         light,
         heavy,
         total_instance_count,
@@ -486,9 +516,10 @@ mod tests {
 
     #[test]
     fn duplicate_or_missing_sections_fail_closed() {
-        let invalid = SAMPLE.replace("#pallet 4", "#camion 1
-1 1 1 1 1 1 1 1 1
-#pallet 4");
+        let invalid = SAMPLE.replace(
+            "#pallet 4",
+            "#camion 1\n1 1 1 1 1 1 1 1 1\n#pallet 4",
+        );
         let report = parse_instance_bytes(
             "light",
             0,
@@ -496,5 +527,13 @@ mod tests {
             invalid.as_bytes(),
         );
         assert!(report.errors.iter().any(|error| error.contains("duplicate truck section")));
+    }
+
+    #[test]
+    fn commit_id_must_be_exact_git_sha_length() {
+        assert!(git_commit_is_valid(
+            "a90cae3e04b1d136d7e64bb0dc8b59c4923205c6"
+        ));
+        assert!(!git_commit_is_valid("a90cae3e04b1d136d7e64bb0dc8b59c4923205c"));
     }
 }
