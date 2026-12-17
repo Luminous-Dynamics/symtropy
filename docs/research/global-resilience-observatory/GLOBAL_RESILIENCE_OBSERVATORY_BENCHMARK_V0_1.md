@@ -320,12 +320,21 @@ Partner with a municipality, utility, university or civil-protection organizatio
 
 ## 12. Cross-project integration
 
-- **Sol-Atlas:** spatial evidence, site geometry, terrain, hydrology, asset exposure, observation coverage and provenance.
-- **Symtropy:** deterministic simulation, resource accounting, causal networks, structural uncertainty, replay, decision-regret and benchmark execution.
-- **Mycelix:** identity, permissions, consent, source authority, institutional obligations, audit, appeals and cross-organization coordination.
-- **Symthaea:** anomaly discovery, hypothesis generation, model-set exploration, value-of-information proposals and human-readable explanations. It cannot authorize or execute consequential interventions.
-- **Robotics:** field sensing, inspection, environmental monitoring, repair support and verified physical observations.
+- **Sol-Atlas:** spatial evidence, site geometry, terrain, hydrology, asset exposure, observation coverage and provenance. Its exact public repository/API boundary was not confirmed in this pass; keep the GRO spatial adapter contract-first and do not invent a Sol-Atlas API.
+- **Symtropy:** deterministic simulation, resource accounting, causal networks, structural uncertainty, replay, decision-regret, robust viability and benchmark execution.
+- **Mycelix:** identity, permissions, consent, source authority, institutional obligations, audit, appeals and cross-organization coordination. Reuse Civic emergency and Commons resource-domain contracts, but do not treat research-stage zomes as operational emergency authority.
+- **Symthaea:** anomaly discovery, hypothesis generation, model-set exploration, decision-focused active sensing, paired-world decision evaluation, observation-time/mask/modality semantics, value-of-computation proposals and explanations. Reuse the existing [Scientific Decision Intelligence benchmark plan](https://github.com/Luminous-Dynamics/symthaea/blob/main/docs/research/SCIENTIFIC_DECISION_INTELLIGENCE_BENCHMARK_PLAN_2026-11-24.md); do not build a second active-sensing scheduler or decision-value engine. Symthaea may propose but cannot authorize or execute consequential interventions.
+- **Robotics:** field sensing, inspection, environmental monitoring, repair support and verified physical observations. Its exact standalone public repository/API boundary was not confirmed in this pass; treat it as a physical-observation adapter until the owning repository and safety case are pinned.
 - **Luminous Foundation:** independent research, open benchmark stewardship, grants, public reporting and potential institutional geography decisions.
+
+### Existing interface reuse and maturity boundary (checked 2026-12-18)
+
+**Symthaea** already documents decision-focused active sensing (#9817/#9821), a paired-world decision evaluator (#12546), observation time/mask/modality semantics (#12407), joint-covariance experiment design, and prospective value-of-computation / causal-metareasoning work (#5476–#5478). Its research plan explicitly separates Bayesian probability-based decision value from prior-free robust decision value and states that focused synthetic tests do not establish calibrated prospective forecasts or physical sensing performance. GRO should exchange typed evidence, observation and decision-episode receipts with those owners; it should not fork their primitives.
+
+**Mycelix** documents Civic domains for emergency incidents, triage, resource allocation, multi-agency coordination, shelters and emergency communications. Commons documents water-flow, water-purity, rainwater-capture and stewardship domains. The Mycelix repository README describes the project as pre-alpha and warns that most clusters are not deployed user-facing applications; it reports incomplete multi-agent integration coverage and says Civic has only a scaffold UI. These are useful integration targets, not evidence of operational emergency-readiness. Before any real-world delegation, verify the relevant zome builds, integration tests, authorization semantics, key recovery, network partitions, offline behavior, appeal path and independent safety case. The README's own maturity statements are project-maintained and were not independently audited in this research pass.
+
+**Repository discovery limitation:** direct public repository lookups for the slugs Luminous-Dynamics/sol-atlas and Luminous-Dynamics/luminous-robotics returned 404 in this pass. This does not establish that the projects do not exist or are not housed under another repository name. No changes were made to those projects.
+
 
 ## 13. Relationship to existing Symtropy work
 
