@@ -12,7 +12,7 @@ Estimate the storage consequences of preserving additional motion hypotheses onl
 - Dense baseline: allocate K extra hypothesis records at every pixel.
 - Sparse proposal: bitmap plus a 32-bit pixel index and K extra records only for active/ambiguous pixels.
 
-This is an arithmetic lower-bound model, not a measured GPU allocator. It excludes tile-local offsets, alignment/padding beyond the 56-byte record, atomic append counters, scan scratch, history buffers, mode fitting, synchronization and allocator fragmentation.
+This is a reference-layout accounting model, not a GPU allocation lower bound. The 56-byte record reflects the current CPU f64 model; a WGSL/GPU record may be packed differently. The estimate excludes tile-local offsets, alignment/padding, atomic append counters, scan scratch, history buffers, mode fitting, synchronization and allocator fragmentation.
 
 ## Selected estimates
 
@@ -48,4 +48,4 @@ The GPU path should not allocate one std::vector-like header or one fixed maximu
 
 ## Qualification gap
 
-The calculator establishes only the raw lower bound. The renderer experiment must measure actual GPU allocation, tile append/compaction overhead, VRAM residency, bandwidth and frame-time tails. The sparse representation is useful only if ambiguity detection and candidate generation are cheaper than the temporal error it prevents.
+The calculator establishes only the raw reference-layout estimate. The renderer experiment must measure actual GPU allocation, tile append/compaction overhead, VRAM residency, bandwidth and frame-time tails. The sparse representation is useful only if ambiguity detection and candidate generation are cheaper than the temporal error it prevents.
