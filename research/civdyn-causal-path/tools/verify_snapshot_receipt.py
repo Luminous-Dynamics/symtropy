@@ -108,6 +108,15 @@ def build_receipt(csv_path: Path, source_commit: str) -> dict:
     snapshot, snapshot_sha = verify_rows(rows)
     verifier_path = Path(__file__).resolve()
     counts = Counter(row.get("record_type", "") for row in rows)
+    expected_counts = {
+        "arm_outcome": 4,
+        "path_edge": 4,
+        "paired_effect": 1,
+        "negative_control": 1,
+        "mechanism_ablation": 1,
+    }
+    if dict(counts) != expected_counts:
+        raise VerificationError(f"unexpected result record types/counts: {dict(counts)}")
     return {
         "receipt_schema":"civdyn-causal-path-integrity-receipt-v1",
         "claim_ceiling":"synthetic_model_path_conformance_only",
