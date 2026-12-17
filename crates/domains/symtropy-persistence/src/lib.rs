@@ -162,15 +162,6 @@ impl SaveStore {
         let mut existing = Vec::new();
         file.read_to_end(&mut existing).map_err(PersistenceError::Io)?;
         let head = verify_journal_contents::<T>(&existing, &namespace, seed)?;
-        let ordinal = u64::try_from(head.event_ids.len())
-            .map_err(|_| PersistenceError::State(StateError::EventOverflow))?;
-        let expected_id = StableId::derive(&namespace, seed, ordinal);
-        if event.event_id != expected_id {
-            return Err(PersistenceError::JournalEventIdMismatch {
-                expected: expected_id.as_str().to_owned(),
-                actual: event.event_id.as_str().to_owned(),
-            });
-        }
         let event_id = event.event_id.as_str().to_owned();
 
         if head.last_event_id.as_deref() == Some(event_id.as_str()) && head.hash == event.event_hash
@@ -185,6 +176,15 @@ impl SaveStore {
             return Err(PersistenceError::JournalHeadMismatch {
                 durable_head: head.hash,
                 incoming_previous: event.previous_hash.clone(),
+            });
+        }
+        let ordinal = u64::try_from(head.event_ids.len())
+            .map_err(|_| PersistenceError::State(StateError::EventOverflow))?;
+        let expected_id = StableId::derive(&namespace, seed, ordinal);
+        if event.event_id != expected_id {
+            return Err(PersistenceError::JournalEventIdMismatch {
+                expected: expected_id.as_str().to_owned(),
+                actual: event.event_id.as_str().to_owned(),
             });
         }
         if head.event_ids.contains(&event_id) {
