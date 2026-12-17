@@ -13,7 +13,7 @@
 
 use crate::ModelError;
 
-pub const MAX_BALONET_MODES: usize = 12;
+pub const MAX_BALLONET_MODES: usize = 12;
 
 #[derive(Debug, Clone, Copy)]
 pub struct BallonetCoupledMode {
@@ -91,7 +91,10 @@ fn cholesky_solve(matrix: &[Vec<f64>], rhs: &[f64])
     if n == 0 || matrix.len() != n {
         return Err(ModelError::OutOfRange("invalid augmented matrix dimensions"));
     }
-    let mut scale = 0.0_f64;
+
+    // Diagonal equilibration reduces the conditioning penalty from mixed
+    // translational / rotational generalized-coordinate units.
+    let mut scale = vec![0.0_f64; n];
     for i in 0..n {
         if matrix[i].len() != n {
             return Err(ModelError::OutOfRange("augmented matrix must be square"));
@@ -99,15 +102,27 @@ fn cholesky_solve(matrix: &[Vec<f64>], rhs: &[f64])
         finite(rhs[i], "augmented right-hand side")?;
         for j in 0..n {
             finite(matrix[i][j], "augmented mass matrix")?;
-            scale = scale.max(matrix[i][j].abs());
             let tolerance = 1.0e-10 * matrix[i][j].abs().max(matrix[j][i].abs()).max(1.0);
             if (matrix[i][j] - matrix[j][i]).abs() > tolerance {
                 return Err(ModelError::NonPhysical("augmented mass matrix is not symmetric"));
             }
         }
+        if matrix[i][i] <= 0.0 {
+            return Err(ModelError::NonPhysical("augmented mass matrix has non-positive diagonal"));
+        }
+        scale[i] = matrix[i][i].sqrt();
+        finite(scale[i], "mass matrix diagonal scale")?;
     }
-    if !scale.is_finite() || scale <= 0.0 {
-        return Err(ModelError::NonPhysical("augmented mass matrix has zero scale"));
+
+    let mut normalized = vec![vec![0.0_f64; n]; n];
+    let mut normalized_rhs = vec![0.0_f64; n];
+    for i in 0..n {
+        normalized_rhs[i] = rhs[i] / scale[i];
+        finite(normalized_rhs[i], "normalized right-hand side")?;
+        for j in 0..n {
+            normalized[i][j] = matrix[i][j] / (scale[i] * scale[j]);
+            finite(normalized[i][j], "normalized mass matrix")?;
+        }
     }
 
     let mut lower = vec![vec![0.0_f64; n]; n];
@@ -115,10 +130,10 @@ fn cholesky_solve(matrix: &[Vec<f64>], rhs: &[f64])
     let mut max_pivot = 0.0_f64;
     for i in 0..n {
         for j in 0..=i {
-            let mut sum = matrix[i][j];
+            let mut sum = normalized[i][j];
             for k in 0..j { sum -= lower[i][k] * lower[j][k]; }
             if i == j {
-                if !sum.is_finite() || sum <= 1.0e-12 * scale {
+                if !sum.is_finite() || sum <= 1.0e-12 {
                     return Err(ModelError::NonPhysical("augmented mass matrix is not positive definite"));
                 }
                 let pivot = sum.sqrt();
@@ -134,17 +149,22 @@ fn cholesky_solve(matrix: &[Vec<f64>], rhs: &[f64])
 
     let mut y = vec![0.0_f64; n];
     for i in 0..n {
-        let mut sum = rhs[i];
+        let mut sum = normalized_rhs[i];
         for j in 0..i { sum -= lower[i][j] * y[j]; }
         y[i] = sum / lower[i][i];
         finite(y[i], "forward substitution")?;
     }
-    let mut x = vec![0.0_f64; n];
+    let mut z = vec![0.0_f64; n];
     for i in (0..n).rev() {
         let mut sum = y[i];
-        for j in (i + 1)..n { sum -= lower[j][i] * x[j]; }
-        x[i] = sum / lower[i][i];
-        finite(x[i], "back substitution")?;
+        for j in (i + 1)..n { sum -= lower[j][i] * z[j]; }
+        z[i] = sum / lower[i][i];
+        finite(z[i], "back substitution")?;
+    }
+    let mut x = vec![0.0_f64; n];
+    for i in 0..n {
+        x[i] = z[i] / scale[i];
+        finite(x[i], "unscaled acceleration")?;
     }
     Ok((x, min_pivot, max_pivot))
 }
