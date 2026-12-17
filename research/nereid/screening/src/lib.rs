@@ -8,6 +8,8 @@ pub mod robust;
 pub use robust::{evaluate_corner_envelope, RobustEnvelope, RobustInputBounds, ScalarBounds};
 pub mod slosh;
 pub use slosh::{step_ballonet_slosh_mode, BallonetSloshMode};
+pub mod coupled6dof;
+pub use coupled6dof::{solve_coupled_6dof_accelerations, BallonetCoupledMode, CoupledAcceleration, MAX_BALONET_MODES};
 
 const R_UNIVERSAL: f64 = 8.314_462_618;
 const M_DRY_AIR: f64 = 0.028_965_46;
