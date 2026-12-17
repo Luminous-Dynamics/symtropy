@@ -389,6 +389,40 @@ class ComparatorTests(unittest.TestCase):
         self.assertEqual(result["disposition"], "INVALID")
         self.assertTrue(any("symlinked" in reason for reason in result["reasons"]))
 
+    def test_symlink_swap_after_resolution_is_rejected(self) -> None:
+        left, right = self.manifest("left"), self.manifest("right")
+        uri = left["budget"]["profile_ref"]["uri"]
+        path = core.safe_relative_file(self.root, uri, limit=core.MAX_EVIDENCE_BYTES)
+        outside = self.root / "outside-artifact.bin"
+        outside.write_bytes(b"valid")
+        self.addCleanup(lambda: outside.unlink(missing_ok=True))
+        path.unlink()
+        try:
+            path.symlink_to(outside)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(f"symlink creation is unavailable on this runner: {exc}")
+        with self.assertRaises(core.ComparatorError):
+            core.sha256_file(path, core.MAX_EVIDENCE_BYTES, self.root)
+
+    def test_parent_symlink_swap_after_resolution_is_rejected(self) -> None:
+        left, right = self.manifest("left"), self.manifest("right")
+        uri = left["budget"]["profile_ref"]["uri"]
+        path = core.safe_relative_file(self.root, uri, limit=core.MAX_EVIDENCE_BYTES)
+        evidence_dir = self.root / "evidence"
+        backup_dir = self.root / "evidence-original"
+        outside_dir = self.root / "outside-directory"
+        outside_dir.mkdir()
+        (outside_dir / path.name).write_bytes(path.read_bytes())
+        self.addCleanup(lambda: __import__("shutil").rmtree(outside_dir, ignore_errors=True))
+        evidence_dir.rename(backup_dir)
+        try:
+            evidence_dir.symlink_to(outside_dir, target_is_directory=True)
+        except (OSError, NotImplementedError) as exc:
+            backup_dir.rename(evidence_dir)
+            self.skipTest(f"directory symlink creation is unavailable on this runner: {exc}")
+        with self.assertRaises(core.ComparatorError):
+            core.sha256_file(path, core.MAX_EVIDENCE_BYTES, self.root)
+
     def test_action_utility_accepts_distinct_declared_actions_without_privilege_leaks(self) -> None:
         left, right = self.manifest("left", intervention=True), self.manifest("right", intervention=True)
         for item, payload in ((left, b"candidate-action-left"), (right, b"candidate-action-right")):
