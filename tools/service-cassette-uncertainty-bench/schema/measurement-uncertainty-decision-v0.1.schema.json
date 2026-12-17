@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Luminous-Dynamics/symtropy/research/correlated-tolerance-decision-v0-1/tools/service-cassette-uncertainty-bench/schema/measurement-uncertainty-decision-v0.1.schema.json",
+  "title": "Measurement uncertainty and conformity decision reference v0.1",
+  "description": "A synthetic-first, three-stage, per-axis uncertainty aggregation and interval decision profile. Does not authenticate evidence or establish physical conformity.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "case_id", "decision_profile", "axes"],
+  "properties": {
+    "schema_version": {"const": "symtropy.measurement-uncertainty-decision/0.1"},
+    "case_id": {"type": "string", "minLength": 1},
+    "decision_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rule", "expansion_factor", "basis"],
+      "properties": {
+        "rule": {"const": "SYMMETRIC_INTERVAL_GUARDBAND_V0_1"},
+        "expansion_factor": {"type": "number", "exclusiveMinimum": 0},
+        "basis": {"enum": ["REFERENCE_MULTIPLIER_NOT_COVERAGE", "OWNER_DECLARED_COVERAGE"]},
+        "coverage_probability": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1},
+        "uncertainty_model_ref": {"type": "string", "minLength": 1},
+        "coverage_evidence_ref": {"type": "string", "minLength": 1}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"basis": {"const": "OWNER_DECLARED_COVERAGE"}}, "required": ["basis"]},
+          "then": {"required": ["coverage_probability", "uncertainty_model_ref", "coverage_evidence_ref"]}
+        },
+        {
+          "if": {"properties": {"basis": {"const": "REFERENCE_MULTIPLIER_NOT_COVERAGE"}}, "required": ["basis"]},
+          "then": {"not": {"anyOf": [
+            {"required": ["coverage_probability"]},
+            {"required": ["uncertainty_model_ref"]},
+            {"required": ["coverage_evidence_ref"]}
+          ]}}
+        }
+      ]
+    },
+    "axes": {
+      "type": "array",
+      "prefixItems": [
+        {"$ref": "#/$defs/xAxis"},
+        {"$ref": "#/$defs/yAxis"},
+        {"$ref": "#/$defs/zAxis"}
+      ],
+      "minItems": 3,
+      "maxItems": 3
+    }
+  },
+  "$defs": {
+    "stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stage", "deviation", "standard_uncertainty"],
+      "properties": {
+        "stage": {"enum": ["HOST_AS_BUILT", "MODULE_FACTORY", "INSTALLATION"]},
+        "deviation": {"type": "number"},
+        "standard_uncertainty": {"type": "number", "minimum": 0}
+      }
+    },
+    "correlationUnknown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policy"],
+      "properties": {"policy": {"const": "UNKNOWN_USE_CAUCHY_UPPER_BOUND"}}
+    },
+    "correlationDeclared": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policy", "matrix", "evidence_ref", "model_revision"],
+      "properties": {
+        "policy": {"const": "DECLARED_CORRELATION_MATRIX"},
+        "evidence_ref": {"type": "string", "minLength": 1},
+        "model_revision": {"type": "string", "minLength": 1},
+        "matrix": {
+          "type": "array",
+          "prefixItems": [
+            {"$ref": "#/$defs/row"},
+            {"$ref": "#/$defs/row"},
+            {"$ref": "#/$defs/row"}
+          ],
+          "minItems": 3,
+          "maxItems": 3
+        }
+      }
+    },
+    "row": {
+      "type": "array",
+      "prefixItems": [
+        {"type": "number", "minimum": -1, "maximum": 1},
+        {"type": "number", "minimum": -1, "maximum": 1},
+        {"type": "number", "minimum": -1, "maximum": 1}
+      ],
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "axisBase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["axis", "tolerance", "stages", "correlation_model"],
+      "properties": {
+        "axis": {"enum": ["X", "Y", "Z"]},
+        "tolerance": {"type": "number", "exclusiveMinimum": 0},
+        "stages": {
+          "type": "array",
+          "prefixItems": [
+            {"$ref": "#/$defs/hostStage"},
+            {"$ref": "#/$defs/factoryStage"},
+            {"$ref": "#/$defs/installStage"}
+          ],
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "correlation_model": {
+          "oneOf": [
+            {"$ref": "#/$defs/correlationUnknown"},
+            {"$ref": "#/$defs/correlationDeclared"}
+          ]
+        }
+      }
+    },
+    "hostStage": {
+      "allOf": [
+        {"$ref": "#/$defs/stage"},
+        {"properties": {"stage": {"const": "HOST_AS_BUILT"}}}
+      ]
+    },
+    "factoryStage": {
+      "allOf": [
+        {"$ref": "#/$defs/stage"},
+        {"properties": {"stage": {"const": "MODULE_FACTORY"}}}
+      ]
+    },
+    "installStage": {
+      "allOf": [
+        {"$ref": "#/$defs/stage"},
+        {"properties": {"stage": {"const": "INSTALLATION"}}}
+      ]
+    },
+    "xAxis": {"allOf": [{"$ref": "#/$defs/axisBase"}, {"properties": {"axis": {"const": "X"}}}]},
+    "yAxis": {"allOf": [{"$ref": "#/$defs/axisBase"}, {"properties": {"axis": {"const": "Y"}}}]},
+    "zAxis": {"allOf": [{"$ref": "#/$defs/axisBase"}, {"properties": {"axis": {"const": "Z"}}}]}
+  }
+}
