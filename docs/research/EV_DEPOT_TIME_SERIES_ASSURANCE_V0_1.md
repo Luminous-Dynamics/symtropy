@@ -18,21 +18,26 @@ The isolated Rust crate at
    network/equipment identity. Non-EV background P/Q may vary by interval.
 2. Constant-power sessions with exact start/end boundaries. All session
    windows align to interval edges; interpolation is not performed.
-3. Connector and vehicle power limits, plus a conservative one-session-per-EVSE
-   rule until multi-output EVSE sharing is modelled.
-4. Integer site power, elapsed seconds and efficiency basis points. Battery-side
-   Wh is rounded downward after aggregation; conversion loss is the remaining
-   site-side energy.
-5. One mission contract per vehicle in v0.1. This prevents sequential missions
+3. Independent EVSE AC-input, DC connector-output and vehicle DC-acceptance
+   power ceilings, plus a conservative one-session-per-EVSE rule until
+   multi-output EVSE sharing is modelled.
+4. Three explicit energy boundaries: AC input at the EVSE, DC energy at the
+   connector, and energy stored in the battery. Separate integer basis-point
+   efficiencies model AC-to-connector and connector-to-battery conversion.
+   Feeder P/Q uses AC input; connector and battery energy are never substituted
+   for site meter energy.
+5. Separate EVSE conversion loss and battery-side loss. Site, connector and
+   battery Wh are rounded downward only after aggregate integer numerators.
+6. One mission contract per vehicle in v0.1. This prevents sequential missions
    from reusing independently supplied starting battery states without a route
    energy and SOC carry-over model.
-6. Mission energy at exact departure boundaries. Every mission is reported,
+7. Mission energy at exact departure boundaries. Every mission is reported,
    even when it misses. Charging after its departure does not count.
-7. A balanced feeder screen for every interval, including signed source
+8. A balanced feeder screen for every interval, including signed source
    import/export, per-bus voltage and per-branch loading. Active import/export
    ceilings, site apparent-power capacity, equipment limits and explicit reserve
-   margins are separate
-   non-compensatory gates. Zero export is the default; no V2G authority follows.
+   margins are separate non-compensatory gates. Zero export is the default; no
+   V2G authority follows.
 
 Malformed schedules return typed errors. A power-flow non-convergence yields
 INDETERMINATE, never PASS. A known voltage/current/transformer/site/departure
@@ -44,8 +49,8 @@ violation yields FAIL.
 |---|---|---|
 | Timeline integrity | Hand-computable intervals | No gaps, overlap or hidden interpolation |
 | Session occupancy | FCFS/EDF schedule traces from #2115 | No EVSE, connector or vehicle double-booking |
-| Battery energy | Hand calculation | Exact integer energy and conservative rounding |
-| Departure service | Same fleet jobs and deadlines | All jobs retained; no hidden dropped mission |
+| AC/DC/battery energy | Hand calculation at each boundary | Exact integer energy and stage-by-stage loss reconciliation |
+| Connector power | DC connector and vehicle acceptance ceilings | Never compare DC limits directly with AC inlet watts |
 | PCC P/Q/S | Active import/export and apparent-power caps | Signed source flow and kVA capacity under exact interval load |
 | Feeder feasibility | Balanced radial reference plus independent engine | Every interval, not daily average |
 | Uncertainty/recourse | Deterministic scenario set first | Report worst interval and every missed job |
@@ -55,7 +60,8 @@ violation yields FAIL.
 
 - 100% of timeline intervals accounted for; any missing interval blocks PASS.
 - Zero EVSE/connector/vehicle occupancy conflicts.
-- Zero site/port/vehicle input-power violations.
+- Zero EVSE AC-input, DC connector-output or vehicle-acceptance limit violations.
+- Zero omitted or double-counted AC/DC/battery energy channels.
 - Exact small-fixture mission energy and departure feasibility.
 - Zero false-feasible outcomes in frozen hard-negative network/service controls.
 - 100/100 input/session ordering permutations produce equal structured reports.
