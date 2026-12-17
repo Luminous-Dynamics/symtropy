@@ -13,13 +13,18 @@ vehicle departure-energy contracts. It is the first executable slice of
   equipment identity; only background P/Q injections may vary.
 - Sessions align exactly to interval boundaries. No interpolation or hidden
   timestep rounding is used.
-- A session cannot exceed its connector or vehicle acceptance limit.
+- Site-side active power cannot exceed the EVSE AC-input ceiling.
+- DC connector power is calculated through a distinct AC-to-DC efficiency and cannot exceed either the connector ceiling or vehicle DC acceptance ceiling.
 - v0.1 permits one active session per EVSE, connector and vehicle. This is
   deliberately conservative until shared-output charger power allocation is
   modelled.
-- Session power is the EVSE AC-input active power at the charging bus, before
-  conversion losses. Battery-side energy is calculated from integer watts,
-  seconds and efficiency basis points; rounding is downward and conservative.
+- The energy ledger keeps three boundaries distinct: EVSE AC input, DC power at
+  the connector, and energy stored in the battery. Each conversion stage has its
+  own efficiency basis points; all energy uses integer watts and seconds, with
+  downward rounding after aggregation.
+- Reports separately reconcile EVSE conversion loss (AC input to DC connector)
+  and battery-side loss (DC connector to stored energy). The feeder sees the AC
+  input power and AC-side power factor, not connector-side DC power.
 - v0.1 permits one mission contract per vehicle per schedule. Sequential missions
   require an explicit SOC carry-over and route-energy transition model, so they
   are rejected rather than evaluated as independent battery ledgers.
