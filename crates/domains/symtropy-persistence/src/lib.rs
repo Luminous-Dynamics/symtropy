@@ -145,7 +145,7 @@ impl SaveStore {
         // Serialize before taking the lock. No bytes reach the journal if the
         // caller's payload cannot be encoded.
         let mut record = serde_json::to_vec(event).map_err(PersistenceError::Json)?;
-        record.push(b'\\n');
+        record.push(10);
 
         let mut file = OpenOptions::new()
             .create(true)
@@ -388,10 +388,10 @@ fn verify_journal_contents<T: Serialize + DeserializeOwned>(
     if bytes.is_empty() {
         return Ok(head);
     }
-    if bytes.last() != Some(&b'\\n') {
+    if bytes.last() != Some(&10) {
         let tail_start = bytes
             .iter()
-            .rposition(|byte| *byte == b'\\n')
+            .rposition(|byte| *byte == 10)
             .map_or(0, |position| position + 1);
         return Err(PersistenceError::IncompleteJournalTail {
             bytes: bytes.len() - tail_start,
@@ -399,8 +399,8 @@ fn verify_journal_contents<T: Serialize + DeserializeOwned>(
     }
 
     let mut offset = 0usize;
-    for segment in bytes.split_inclusive(|byte| *byte == b'\\n') {
-        let line = segment.strip_suffix(b"\\n").unwrap_or(segment);
+    for segment in bytes.split_inclusive(|byte| *byte == 10) {
+        let line = segment.strip_suffix(&[10][..]).unwrap_or(segment);
         if line.is_empty() {
             offset += segment.len();
             continue;
