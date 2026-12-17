@@ -57,7 +57,7 @@ jobs:
             and .fixture_id == "MARS_OXYGEN_ARCHITECTURE_COMPARISON_V0_1"
             and .moxie.mass_balance_pass == true
             and .plasma.specific_energy_kwh_kg_reported_boundary > 13
-            and .rapp_hinterman.mean_specific_energy_kwh_kg == 8.05
+            and ((.rapp_hinterman.mean_specific_energy_kwh_kg - 8.05) | fabs) < 1e-9
             and .comparison.no_global_scalar_winner == true
             and .evidence.physical_qualification == false
           ' mars-oxygen-architecture-receipt.json
