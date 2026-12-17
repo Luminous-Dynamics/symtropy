@@ -354,7 +354,7 @@
         "enclosed_residential",
         "shared_compact_residential"
       ],
-      "minimum_stage": "M3",
+      "minimum_stage": "M4",
       "task_ids": [
         "thermal-rice",
         "prep-chop-onion",
@@ -512,7 +512,8 @@
       "owner_refs": [
         "air_exposure",
         "spatial",
-        "test_cell"
+        "test_cell",
+        "metrology"
       ],
       "required_inputs": [
         "exact_connected_zone_geometry",
@@ -829,7 +830,8 @@
       "owner_refs": [
         "planner",
         "kitchen_workcell",
-        "test_cell"
+        "test_cell",
+        "metrology"
       ],
       "required_inputs": [
         "safe_declared_interruption_profile",
