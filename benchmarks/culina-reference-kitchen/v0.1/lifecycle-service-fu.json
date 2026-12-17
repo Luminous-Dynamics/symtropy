@@ -1,0 +1,426 @@
+{
+  "schema_version": "0.1.0",
+  "protocol_id": "kitchen-lifecycle-service-functional-unit-v0.1",
+  "owner_issue": "https://github.com/Luminous-Dynamics/symtropy/issues/8197",
+  "parent_issues": [
+    "https://github.com/Luminous-Dynamics/symtropy/issues/8192",
+    "https://github.com/Luminous-Dynamics/symtropy/issues/8183"
+  ],
+  "status": "draft_not_run",
+  "claim_ceiling": "Functional-unit and allocation semantics only. No product footprint, life expectancy, circularity, comparative environmental impact or physical performance is demonstrated.",
+  "source_owners": {
+    "kitchen_resource_repair": "https://github.com/Luminous-Dynamics/symtropy/issues/5890",
+    "kitchen_outcome_oracle": "https://github.com/Luminous-Dynamics/symtropy/issues/5919",
+    "kitchen_affordability": "https://github.com/Luminous-Dynamics/symtropy/issues/6031",
+    "manufacturing_lifecycle": "https://github.com/Luminous-Dynamics/symthaea/issues/5705",
+    "appliance_repairability": "https://github.com/Luminous-Dynamics/symthaea/issues/10358",
+    "cookware_lifecycle": "https://github.com/Luminous-Dynamics/symthaea/issues/8182",
+    "functional_equivalence": "https://github.com/Luminous-Dynamics/sol-atlas-leptos/issues/612",
+    "household_service": "https://github.com/Luminous-Dynamics/sol-atlas-leptos/issues/694",
+    "metrology": "https://github.com/Luminous-Dynamics/symtropy/issues/5894",
+    "material_provenance": "https://github.com/Luminous-Dynamics/mycelix/issues/3095"
+  },
+  "functional_units": [
+    {
+      "id": "meal_service",
+      "definition": "One accepted meal of a named meal family, exact recipe/intent revision, stated portion count, and independently evidenced output acceptance under a frozen household and equipment context.",
+      "denominator": "accepted_meal_services",
+      "required_identity_fields": [
+        "meal_family_id",
+        "recipe_or_intent_revision",
+        "portion_count",
+        "acceptance_protocol_revision",
+        "household_use_profile_revision",
+        "room_profile_revision",
+        "equipment_configuration_revision"
+      ],
+      "acceptance_evidence": [
+        "resident_intent_constraints",
+        "accepted_output_record",
+        "independent_quality_or_assessor_record",
+        "applicable_safety_and_hygiene_gate_receipts"
+      ],
+      "allowed_claims": [
+        "impact_per_accepted_meal_service"
+      ],
+      "prohibited_denominators": [
+        "planned_meals",
+        "attempted_meals_as_accepted",
+        "nominal_appliance_cycles",
+        "nameplate_capacity"
+      ]
+    },
+    {
+      "id": "accepted_serving",
+      "definition": "One accepted serving within the exact meal family and portion/quality band declared by the paired comparison protocol.",
+      "denominator": "accepted_servings",
+      "required_identity_fields": [
+        "meal_family_id",
+        "recipe_or_intent_revision",
+        "serving_definition_revision",
+        "portion_mass_or_count_basis",
+        "acceptance_protocol_revision"
+      ],
+      "acceptance_evidence": [
+        "accepted_serving_count",
+        "accepted_edible_yield_record",
+        "meal_intent_fidelity_record",
+        "applicable_safety_and_hygiene_gate_receipts"
+      ],
+      "allowed_claims": [
+        "impact_per_accepted_serving"
+      ],
+      "prohibited_denominators": [
+        "planned_servings",
+        "nominal_batch_size",
+        "raw_input_mass"
+      ]
+    },
+    {
+      "id": "service_window",
+      "definition": "A declared number of accepted meal services over a fixed time interval for an explicit household-use and equipment configuration.",
+      "denominator": "accepted_meal_services_within_window",
+      "required_identity_fields": [
+        "window_start_end",
+        "household_use_profile_revision",
+        "meal_family_mix_revision",
+        "equipment_configuration_revision",
+        "service_boundary_revision"
+      ],
+      "acceptance_evidence": [
+        "all_allocated_episode_dispositions",
+        "accepted_meal_service_records",
+        "metered_resource_records",
+        "repair_and_replacement_event_records"
+      ],
+      "allowed_claims": [
+        "whole_life_or_periodized_service_burden"
+      ],
+      "prohibited_denominators": [
+        "assumed_utilization_without_sensitivity",
+        "rated_throughput",
+        "unverified_design_life"
+      ]
+    }
+  ],
+  "equivalence_requirements": {
+    "primary_comparison_unit": "same functional_unit_id and compatible meal family",
+    "matched_fields": [
+      "meal_family_id",
+      "recipe_or_intent_revision",
+      "serving_count_and_portion_basis",
+      "output_acceptance_protocol",
+      "resident_hard_constraints",
+      "room_context_or_declared_exogenous_context",
+      "task_graph_revision",
+      "measurement_boundary"
+    ],
+    "stratify_by": [
+      "meal_family_id",
+      "portion_class",
+      "equipment_architecture",
+      "household_use_profile",
+      "region_and_electricity_supply"
+    ],
+    "pooling_rule": "Do not pool unlike meals or different output-quality bands unless a separately justified equivalence mapping is reviewed and versioned.",
+    "acceptance_rule": "Only independently accepted meal services or servings enter the functional-unit denominator. All allocated and attempted episodes remain reported separately.",
+    "no_global_weighted_score": true
+  },
+  "lifecycle_boundary": {
+    "required_stages": [
+      "raw_material_and_component_production",
+      "manufacturing_and_assembly",
+      "packaging_and_distribution",
+      "installation_and_commissioning",
+      "operation_per_meal",
+      "cleaning_and_consumables",
+      "inspection_and_preventive_maintenance",
+      "repair_and_spare_parts",
+      "module_and_full_product_replacement",
+      "reuse_refurbishment_remanufacture",
+      "parts_harvest_recycling_recovery",
+      "residual_disposal"
+    ],
+    "stage_record_fields": [
+      "stage_id",
+      "item_or_flow_id",
+      "quantity",
+      "unit",
+      "geography",
+      "time_period",
+      "data_source_ref",
+      "data_vintage",
+      "evidence_class",
+      "uncertainty_ref",
+      "allocation_rule_id",
+      "revision_id"
+    ],
+    "allowed_evidence_classes": [
+      "measured",
+      "supplier_specific",
+      "verified_epd",
+      "secondary_database",
+      "declared",
+      "modelled",
+      "scenario_assumption",
+      "unknown"
+    ],
+    "missing_data_policy": "Unknown remains unknown; never zero-fill a missing lifecycle stage or invent service life, material composition, recovery yield or regional factor.",
+    "boundary_selection": "Declare cradle-to-grave, cradle-to-gate, use-only or other boundary and disclose every excluded stage before comparing results."
+  },
+  "allocation_policy": {
+    "permitted_primary_bases": [
+      "measured_use_share",
+      "reserved_capacity_share",
+      "time_share",
+      "physical_causal_flow_share"
+    ],
+    "prohibited_undisclosed_primary_basis": [
+      "arbitrary_economic_value_share"
+    ],
+    "shared_asset_rule": "Count shared inputs and outputs once, then allocate by an explicit causal basis; report alternative basis sensitivity where allocation could change ranking.",
+    "multi_functional_product_rule": "Declare co-functionality and any allocation or system-expansion choice under the selected LCA method; do not silently assign all product burden to the kitchen meal function.",
+    "repair_rule": "Repair parts, service transport and labor are separate lifecycle events; reuse the actual repair and requalification evidence from the product-repair owner.",
+    "end_of_life_rule": "Report actual recovery evidence separately from theoretical recyclability. Any substitution/avoided-burden credit is method-bound, disclosed and sensitivity-tested."
+  },
+  "impact_vector": [
+    {
+      "id": "climate_change",
+      "unit": "kg CO2e/FU",
+      "method_status": "not_selected",
+      "method_owner": "manufacturing_lifecycle",
+      "claim_limit": "Climate-only result; an ISO 14067-based carbon footprint does not establish general environmental superiority."
+    },
+    {
+      "id": "energy_demand",
+      "unit": "MJ or kWh/FU with primary/final boundary",
+      "method_status": "not_selected",
+      "method_owner": "manufacturing_lifecycle",
+      "claim_limit": "State energy form, conversion factors, geography and data period."
+    },
+    {
+      "id": "water_consumption_and_scarcity",
+      "unit": "m3/FU plus method-specific scarcity indicator where defensible",
+      "method_status": "not_selected",
+      "method_owner": "manufacturing_lifecycle",
+      "claim_limit": "Withdrawal, consumption and scarcity-weighted impact are distinct quantities."
+    },
+    {
+      "id": "material_and_critical_resource_use",
+      "unit": "kg by material class/FU plus method-specific resource indicator",
+      "method_status": "not_selected",
+      "method_owner": "manufacturing_lifecycle",
+      "claim_limit": "Exact material composition and provenance required; no generic appliance BOM assumptions."
+    },
+    {
+      "id": "food_loss_and_waste",
+      "unit": "g by disposition/FU",
+      "method_status": "owner_native_mass_accounting",
+      "method_owner": "kitchen_outcome_oracle",
+      "claim_limit": "Measured food-flow disposition only; no food footprint factor unless exact upstream source and allocation are admitted."
+    },
+    {
+      "id": "end_of_life_and_recovery",
+      "unit": "kg by actual route/FU",
+      "method_status": "not_selected",
+      "method_owner": "manufacturing_lifecycle",
+      "claim_limit": "Potential recyclability is not actual recovery or specification-grade secondary material."
+    },
+    {
+      "id": "lifecycle_cost",
+      "unit": "currency/FU",
+      "method_status": "owner_native_cost_accounting",
+      "method_owner": "kitchen_affordability",
+      "claim_limit": "Economic cost is reported separately and is not an environmental impact category."
+    }
+  ],
+  "allocation_scenarios": {
+    "lifetime_cases": [
+      "short_service_life",
+      "central_service_life",
+      "long_service_life"
+    ],
+    "utilization_cases": [
+      "low_accepted_service_volume",
+      "central_accepted_service_volume",
+      "high_accepted_service_volume"
+    ],
+    "failure_cases": [
+      "no_failure_within_window",
+      "early_failure_no_repair",
+      "repair_original_part",
+      "repair_compatible_part",
+      "module_replacement",
+      "full_product_replacement"
+    ],
+    "energy_cases": [
+      "historical_local_supply_mix",
+      "current_local_supply_mix",
+      "declared_future_supply_scenario"
+    ],
+    "end_of_life_cases": [
+      "reuse_or_refurbishment",
+      "parts_harvest",
+      "material_recovery",
+      "disposal",
+      "unknown_or_unavailable_route"
+    ],
+    "rule": "Case values and probabilities remain unselected until exact source data, region, product revision and uncertainty basis are available. The labels define scenario slots, not assumed lifetimes or performance."
+  },
+  "uncertainty_requirements": {
+    "include": [
+      "instrument_uncertainty",
+      "supplier_or_epd_data_quality",
+      "geographic_and_temporal_representativeness",
+      "accepted_service_volume_variance",
+      "failure_and_repair_uncertainty",
+      "allocation_choice_sensitivity",
+      "end_of_life_route_uncertainty"
+    ],
+    "monte_carlo_rule": "Use probabilistic propagation only when parameter distributions, correlations and data provenance are defensible. Otherwise report deterministic scenario envelopes and label elicited assumptions.",
+    "report": [
+      "central_estimate_if_supported",
+      "uncertainty_interval_or_scenario_range",
+      "data_quality_and_missingness",
+      "dominant_sensitivity_parameters"
+    ],
+    "no_false_precision": true
+  },
+  "evidence_gates": [
+    "exact_product_and_module_revision",
+    "functional_unit_equivalence",
+    "accepted_service_denominator_valid",
+    "lifecycle_boundary_complete_or_exclusions_disclosed",
+    "allocation_basis_declared",
+    "shared_flow_double_count_check",
+    "data_source_and_geography_pinned",
+    "uncertainty_and_missingness_reported",
+    "repair_and_replacement_events_evidenced",
+    "independent_critical_review_for_comparative_claims"
+  ],
+  "standards": {
+    "lca_method": "ISO 14040 and ISO 14044 current editions/amendments; licensed text and qualified reviewer required.",
+    "carbon_footprint": "ISO 14067:2018 is a climate-change-only product carbon footprint method; do not generalize to all environmental impacts.",
+    "critical_review": "ISO 14071:2024 is the review-process and reviewer-competence reference.",
+    "weighting": "No single weighted score in v0.1. Any later normalization/weighting requires declared value choices and sensitivity disclosure; ISO/TS 14074:2022 is a relevant guidance reference.",
+    "status": "References only; no standards conformity or independent review performed."
+  },
+  "synthetic_test_cases": [
+    {
+      "id": "FU-001",
+      "name": "accepted_meal_only_denominator",
+      "expected": "pass",
+      "purpose": "Reject planned/attempted meal counts as accepted denominator."
+    },
+    {
+      "id": "FU-002",
+      "name": "zero_accepted_servings",
+      "expected": "indeterminate",
+      "purpose": "Block division by zero and any per-serving footprint claim."
+    },
+    {
+      "id": "FU-003",
+      "name": "rejected_food_not_hidden",
+      "expected": "pass",
+      "purpose": "Keep trim, rejected output, residue, drainage and unknown mass visible."
+    },
+    {
+      "id": "FU-004",
+      "name": "shared_asset_counted_once",
+      "expected": "pass",
+      "purpose": "Prevent duplicate inclusion of shared modules and utility inputs."
+    },
+    {
+      "id": "FU-005",
+      "name": "economic_allocation_without_basis",
+      "expected": "fail",
+      "purpose": "Reject undisclosed economic allocation as primary basis."
+    },
+    {
+      "id": "FU-006",
+      "name": "missing_manufacturing_inventory",
+      "expected": "indeterminate",
+      "purpose": "Unknown is not zero; cradle-to-grave claim blocked."
+    },
+    {
+      "id": "FU-007",
+      "name": "repair_vs_replace_counterfactual",
+      "expected": "pass",
+      "purpose": "Keep repair and replacement impacts distinct and revision-bound."
+    },
+    {
+      "id": "FU-008",
+      "name": "unverified_design_life",
+      "expected": "indeterminate",
+      "purpose": "No assumed service life or accepted-meal throughput."
+    },
+    {
+      "id": "FU-009",
+      "name": "recyclable_vs_recovered",
+      "expected": "pass",
+      "purpose": "Do not credit recovery without actual route/evidence or method-bound scenario."
+    },
+    {
+      "id": "FU-010",
+      "name": "unlike_meal_family_pooled",
+      "expected": "fail",
+      "purpose": "Reject invalid functional equivalence."
+    },
+    {
+      "id": "FU-011",
+      "name": "climate_metric_claimed_as_full_sustainability",
+      "expected": "fail",
+      "purpose": "Reject overbroad interpretation of carbon-only result."
+    },
+    {
+      "id": "FU-012",
+      "name": "uncertainty_without_distribution_basis",
+      "expected": "indeterminate",
+      "purpose": "Do not invent Monte Carlo distributions."
+    }
+  ],
+  "research_references": [
+    {
+      "id": "cooking_hob_lca_2026",
+      "url": "https://doi.org/10.1016/j.jer.2025.11.005",
+      "publication": "Journal of Engineering Research, 2026-06",
+      "relevance": "Cradle-to-grave cooking-hob comparison using scalable per-meal functional unit, Monte Carlo and end-of-life scenarios."
+    },
+    {
+      "id": "freestanding_cooker_lca_2024",
+      "url": "https://doi.org/10.1016/j.procir.2024.02.025",
+      "publication": "Procedia CIRP, 2024",
+      "relevance": "Use-phase energy and manufacturing material contributions depend on appliance and market."
+    },
+    {
+      "id": "kettle_repair_lca_2024",
+      "url": "https://doi.org/10.1016/j.spc.2024.09.020",
+      "publication": "Sustainable Production and Consumption, 2024",
+      "relevance": "Lifetime extension and repair impact depend on use, failure, repair and energy scenarios."
+    },
+    {
+      "id": "iso_14044",
+      "url": "https://www.iso.org/standard/38498.html",
+      "publication": "ISO 14044:2006, current with amendments",
+      "relevance": "LCA requirements and guidelines."
+    },
+    {
+      "id": "iso_14067",
+      "url": "https://www.iso.org/standard/71206.html",
+      "publication": "ISO 14067:2018",
+      "relevance": "Product carbon footprint, climate-change category only."
+    },
+    {
+      "id": "iso_14071",
+      "url": "https://www.iso.org/standard/86264.html",
+      "publication": "ISO 14071:2024",
+      "relevance": "Critical review and reviewer competence."
+    },
+    {
+      "id": "iso_ts_14074",
+      "url": "https://committee.iso.org/standard/61117.html",
+      "publication": "ISO/TS 14074:2022",
+      "relevance": "Normalization, weighting, interpretation and documentation; weighting remains a value choice."
+    }
+  ]
+}
