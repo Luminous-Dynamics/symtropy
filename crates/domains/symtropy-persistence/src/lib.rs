@@ -1008,8 +1008,7 @@ mod tests {
     fn recovery_does_not_discard_malformed_complete_record() {
         let store = temporary_store("recover-malformed-complete");
         let malformed = b"not-json\n";
-        fs::write(store.root().join("journal.jsonl"), malformed)
-            .expect("write malformed complete record");
+        fs::write(store.root().join("journal.jsonl"), malformed).expect("write malformed complete record");
         assert!(matches!(
             store.recover_journal_tail::<TestEvent>(),
             Err(PersistenceError::InvalidJournalRecord { .. })
@@ -1029,8 +1028,7 @@ mod tests {
         let mut value = serde_json::to_value(&chain.events()[0]).expect("event JSON");
         value["event_hash"] = serde_json::Value::String("bad-hash".into());
         let bytes = serde_json::to_vec(&value).expect("serialize altered event");
-        fs::write(store.root().join("journal.jsonl"), &bytes)
-            .expect("write altered event without delimiter");
+        fs::write(store.root().join("journal.jsonl"), &bytes).expect("write altered event without delimiter");
         assert!(matches!(
             store.recover_journal_tail::<TestEvent>(),
             Err(PersistenceError::State(
@@ -1038,8 +1036,7 @@ mod tests {
             ))
         ));
         assert_eq!(
-            fs::read(store.root().join("journal.jsonl"))
-                .expect("read unchanged journal"),
+            fs::read(store.root().join("journal.jsonl")).expect("read unchanged journal"),
             bytes
         );
         fs::remove_dir_all(store.root()).expect("remove temporary store");
