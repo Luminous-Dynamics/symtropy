@@ -217,8 +217,13 @@ impl ObservationNoise {
             return Err(EvidenceError::InvalidObservationNoise);
         }
 
-        let bound = (self.current_variance * self.history_variance).sqrt();
-        if self.cross_covariance.abs() > bound + 1.0e-12 {
+        // Geometric mean avoids overflowing the variance product. The
+        // tolerance is relative to the admissible bound, so zero-variance
+        // channels cannot hide a nonzero cross-covariance behind an absolute
+        // epsilon measured in unrelated radiance units.
+        let bound = self.current_variance.sqrt() * self.history_variance.sqrt();
+        let tolerance = 16.0 * f64::EPSILON * bound.max(f64::MIN_POSITIVE);
+        if self.cross_covariance.abs() > bound + tolerance {
             return Err(EvidenceError::NonPositiveSemidefiniteObservationNoise);
         }
         Ok(())
@@ -449,6 +454,19 @@ mod tests {
             current_variance: 0.01,
             history_variance: 0.01,
             cross_covariance: 0.02,
+        };
+        assert_eq!(
+            invalid.validate(),
+            Err(EvidenceError::NonPositiveSemidefiniteObservationNoise)
+        );
+    }
+
+    #[test]
+    fn zero_variance_rejects_any_nonzero_cross_covariance() {
+        let invalid = ObservationNoise {
+            current_variance: 0.0,
+            history_variance: 0.0,
+            cross_covariance: 1.0e-100,
         };
         assert_eq!(
             invalid.validate(),
