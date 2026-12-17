@@ -45,3 +45,7 @@ Safety criteria are non-compensatory. A superior efficiency figure cannot offset
 
 ## Ballonet-aware static accounting added
 The core library now includes `static_support_state_with_ballonets`, explicitly accounting for ballonet air volume, mass and external displacement. When ballonet-air density equals ambient density, its mass cancels its share of displaced-air mass in this simplified static model. Three additional tests cover cancellation, denser-air support penalty and invalid inputs. Total authored tests across core and robust modules: 23. Dynamic slosh is not yet implemented; see `BALLONET_MDO_AND_MATERIALS_RESEARCH.md`.
+
+## Equivalent ballonet slosh mode added
+
+A new `screening/src/slosh.rs` module implements a single-mode linear mass-spring-damper oscillator driven by constant base acceleration, using RK4 and a step limit of 1/50 of the undamped natural period. It is a calibrated-parameter software building block, not CFD/VOF, not a multi-compartment model, and not coupled to airship 6-DOF dynamics. Six authored unit tests cover zero state, damped energy decay, excitation direction, deterministic repeatability, one-period numerical return and fail-closed inputs. Total authored tests across core, robust and slosh modules: 31.
