@@ -88,9 +88,17 @@ def main(argv: list[str] | None = None) -> int:
         if len(set(args.metric)) != len(args.metric):
             raise ComparatorError("--metric values must be unique")
         scopes = parse_scopes(args.scope)
-        report = compare_files(Path(args.evidence_root), args.left, args.right, args.metric, scopes)
+        evidence_root = Path(args.evidence_root).resolve(strict=True)
+        report = compare_files(evidence_root, args.left, args.right, args.metric, scopes)
         encoded = json.dumps(report, sort_keys=True, indent=2, ensure_ascii=False) + "\n"
         out = Path(args.out)
+        resolved_out = out.resolve(strict=False)
+        try:
+            resolved_out.relative_to(evidence_root)
+        except ValueError:
+            pass
+        else:
+            raise ComparatorError("comparison report output must be outside the evidence root; evidence inputs are read-only")
         out.parent.mkdir(parents=True, exist_ok=True)
         fd, temp_name = tempfile.mkstemp(prefix=f".{out.name}.", suffix=".tmp", dir=out.parent)
         try:
