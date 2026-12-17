@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/main/research/sa-lifeline-event-replay-001/schema.json",
+  "title": "SA Lifeline Event Bundle v0.1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "bundle_id",
+    "timezone",
+    "claim_ceiling",
+    "sources",
+    "events",
+    "claims",
+    "event_sequence",
+    "accounting"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "sa-lifeline-event-bundle/0.1"
+    },
+    "bundle_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "timezone": {
+      "const": "Africa/Johannesburg"
+    },
+    "claim_ceiling": {
+      "const": "PUBLIC_SOURCE_REPORTED_EVENT_AND_ASSET_STATUS_ONLY"
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "source_id",
+          "source_family_id",
+          "role",
+          "url",
+          "capture_status",
+          "digest_status",
+          "sha256",
+          "rights_status"
+        ]
+      }
+    },
+    "events": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "event_id",
+          "start_claim_id",
+          "restore_claim_id",
+          "recovery_expectation_claim_id",
+          "causal_linkage"
+        ]
+      }
+    },
+    "claims": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "claim_id",
+          "source_id",
+          "source_family_id",
+          "type",
+          "admission",
+          "boundary",
+          "limitations"
+        ]
+      }
+    },
+    "event_sequence": {
+      "type": "object",
+      "required": [
+        "event_ids",
+        "semantics",
+        "causal_linkage"
+      ],
+      "properties": {
+        "semantics": {
+          "const": "CHRONOLOGICAL_CO_OCCURRENCE_NOT_CAUSAL_CHAIN"
+        },
+        "causal_linkage": {
+          "const": "NOT_ESTABLISHED"
+        }
+      }
+    },
+    "accounting": {
+      "type": "object",
+      "required": [
+        "source_count",
+        "event_count",
+        "claim_count",
+        "tap_level_measurements_included"
+      ],
+      "properties": {
+        "tap_level_measurements_included": {
+          "const": false
+        }
+      }
+    }
+  },
+  "additionalProperties": true
+}
