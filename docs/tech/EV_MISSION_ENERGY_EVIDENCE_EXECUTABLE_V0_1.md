@@ -72,7 +72,7 @@ If state continuity is absent, segments may still be useful for sensitivity anal
 
 ## 5. Time and payload event integrity
 
-All segment timestamps share a declared `time_basis_id`, `time_alignment_id`, alignment method and calibration artifact digest. Maximum relative clock error is recorded, and the time uncertainty must already be applied to interval bounds before promotion. This prevents timestamp coincidence from being mistaken for event ordering.
+All segment timestamps share a declared `time_basis_id`, `time_alignment_id`, alignment method and calibration artifact digest. Both observed maximum relative clock error and the allowed error budget are recorded; the verifier rejects any observed error above that budget. The time uncertainty must already be applied to interval bounds before promotion. This prevents timestamp coincidence from being mistaken for event ordering.
 
 A route can include driving and stationary dwell intervals. Driving intervals require positive distance; dwell intervals require zero distance but can still consume HVAC, refrigeration, standby and other battery energy. Payload mass may legitimately be zero after the final delivery; the empty state must still be represented in the payload manifest and route chronology.
 
