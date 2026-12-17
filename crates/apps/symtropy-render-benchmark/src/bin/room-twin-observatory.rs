@@ -48,7 +48,16 @@ fn sha256_hex(bytes: &[u8]) -> String {
 }
 
 fn read_json(path: &Path) -> Result<(Vec<u8>, Value), String> {
+    const MAX_JSON_BYTES: u64 = 8 * 1024 * 1024;
+    let metadata = fs::symlink_metadata(path)
+        .map_err(|error| format!("{}: {error}", path.display()))?;
+    if metadata.file_type().is_symlink() || !metadata.is_file() || metadata.len() > MAX_JSON_BYTES {
+        return Err(format!("{} is not a bounded regular JSON file", path.display()));
+    }
     let bytes = fs::read(path).map_err(|error| format!("{}: {error}", path.display()))?;
+    if u64::try_from(bytes.len()).ok() != Some(metadata.len()) {
+        return Err(format!("{} changed while being read", path.display()));
+    }
     let value = serde_json::from_slice(&bytes)
         .map_err(|error| format!("{}: invalid JSON: {error}", path.display()))?;
     Ok((bytes, value))
@@ -639,7 +648,7 @@ fn load_view(report_override: Option<PathBuf>) -> Result<ObservatoryView, String
                             )?;
                             let metadata = &verified_receipt["metadata"];
                             let capture_context = format!(
-                                "Source commit: {}\\nGPU: {} / {}\\nBackend: {}\\nOS: {}\\nToolchain: {}",
+                                "Source commit: {}\nGPU: {} / {}\nBackend: {}\nOS: {}\nToolchain: {}",
                                 metadata["source_commit"].as_str().unwrap_or("unknown"),
                                 metadata["gpu_adapter"].as_str().unwrap_or("unknown"),
                                 metadata["gpu_driver"].as_str().unwrap_or("unknown"),
@@ -650,7 +659,7 @@ fn load_view(report_override: Option<PathBuf>) -> Result<ObservatoryView, String
                             (
                                 "DEVELOPMENT PIXEL AUDIT VERIFIED".to_owned(),
                                 format!(
-                                    "Verified against {}. Prefix frames match; final frame differs.\\n{}",
+                                    "Verified against {}. Prefix frames match; final frame differs.\n{}",
                                     report_path.display(),
                                     capture_context
                                 ),
