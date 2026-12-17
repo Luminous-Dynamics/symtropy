@@ -52,3 +52,9 @@ Run the additional examples:
 cargo run --manifest-path research/nereid/screening/Cargo.toml --example robust_sweep
 cargo run --manifest-path research/nereid/screening/Cargo.toml --example ballonet_slosh
 ```
+
+## Coupled 6-DOF / ballonet acceleration kernel
+
+`screening/src/coupled6dof.rs` solves the instantaneous linearized generalized-acceleration system for a caller-supplied symmetric positive-definite 6x6 body mass matrix and up to 12 equivalent ballonet modal coordinates. It includes translational and lever-arm rotational coupling. It returns accelerations only; the caller must supply external wrenches and integrate states. It omits nonlinear aero/hydro terms, Coriolis/gyroscopic terms, variable-mass derivatives, and fluid/structural dynamics.
+
+See `COMPETITIVE_BASELINE_AND_INTEGRATION.md` for ADaPT and STRATOS comparisons and the benchmark-first integration plan.
