@@ -11,7 +11,7 @@ The tool validates both run manifests against the repository's Draft 2020-12 sch
 - `INVALID`: malformed schema, failed execution, unsafe path, missing artifact, conflicting reference, or byte-integrity failure.
 - `UNSUPPORTED`: a required qualification is absent, requested scope exceeds v0.1, or an artifact URI is not locally resolvable.
 
-No network access is performed. Artifact URIs must be root-relative local files. Absolute paths, URI schemes, traversal, Windows path separators/drives, and symlinked evidence paths are rejected. The verifier enforces per-file and total-artifact size limits.
+No network access is performed. Artifact URIs must be root-relative local files. Absolute paths, URI schemes, traversal, Windows path separators/drives, and symlinked evidence paths are rejected. The verifier enforces per-file and total-artifact size limits. The evidence root is treated as immutable: the comparison report output path must resolve outside it, so the CLI cannot overwrite a manifest or referenced evidence file.
 
 `render-context` only qualifies a matched render context with candidate-visible image references; it does not prove pixel equality. Use the independent capture/pixel auditor (#1999/#2008). `physical-fidelity` checks the existence and scope of matched evaluator-held measurement references and simulator outputs; it does not score physical error.
 

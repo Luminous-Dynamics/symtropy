@@ -176,7 +176,7 @@ class ComparatorTests(unittest.TestCase):
         self.assertTrue(any("unsafe artifact path" in reason for reason in result["reasons"]))
 
     def test_cli_writes_atomic_report_and_returns_comparability_exit_code(self) -> None:
-        output = self.root / "reports" / "comparison.json"
+        output = Path(self.temp.name + ".comparison.json")
         report = {
             "schema_version": "0.1",
             "comparison_id": "comparison-fixture",
@@ -201,6 +201,38 @@ class ComparatorTests(unittest.TestCase):
         self.assertEqual(exit_code, 0)
         self.assertEqual(json.loads(output.read_text(encoding="utf-8")), report)
         self.assertEqual(list(output.parent.glob("*.tmp")), [])
+
+    def test_cli_refuses_output_inside_immutable_evidence_root(self) -> None:
+        output = self.root / "reports" / "comparison.json"
+        report = {
+            "schema_version": "0.1",
+            "comparison_id": "comparison-fixture",
+            "left_run_id": "left",
+            "right_run_id": "right",
+            "auditor": {"name": "test", "version": "0.1", "build_digest": "a" * 64},
+            "left_manifest_ref": {
+                "artifact_id": "left", "kind": "run_manifest", "uri": "runs/left.json",
+                "sha256": "b" * 64, "media_type": "application/json", "visibility": "owner_internal",
+            },
+            "right_manifest_ref": {
+                "artifact_id": "right", "kind": "run_manifest", "uri": "runs/right.json",
+                "sha256": "c" * 64, "media_type": "application/json", "visibility": "owner_internal",
+            },
+            "metrics": [{"metric_id": "task-success", "disposition": "COMPARABLE"}],
+        }
+        with patch("compare.compare_files", return_value=report):
+            exit_code = compare.main([
+                "--evidence-root", str(self.root), "--left", "runs/left.json",
+                "--right", "runs/right.json", "--metric", "task-success", "--out", str(output),
+            ])
+        self.assertEqual(exit_code, 2)
+        self.assertFalse(output.exists())
+
+    def test_comparator_build_digest_binds_cli_module(self) -> None:
+        source = Path(compare.__file__).with_name("core.py").read_text(encoding="utf-8")
+        self.assertIn('with_name("compare.py")', source)
+        self.assertEqual(len(compare.comparator_build_digest()), 64)
+
 
 
     def test_remote_artifact_uri_is_unsupported_without_network_access(self) -> None:
@@ -361,6 +393,36 @@ class ComparatorTests(unittest.TestCase):
             item["artifacts"].append(self.artifact("execution_trace", b"same replay trace"))
         result = self.compare(left, right, "replay-equivalence")["metrics"][0]
         self.assertEqual(result["disposition"], "COMPARABLE")
+
+    def test_replay_equivalence_rejects_unqualified_randomness_ledger(self) -> None:
+        left, right = self.manifest("left"), self.manifest("right")
+        for item in (left, right):
+            item["randomness"] = {
+                "mode": "event_addressed", "namespace": "world-exo-v1",
+                "coupling_status": "unknown",
+                "coupling_profile_ref": None,
+                "draw_ledger_ref": self.artifact("randomness_draw_ledger", b"unqualified ledger"),
+            }
+            item["artifacts"].append(self.artifact("execution_trace", b"same replay trace"))
+        result = self.compare(left, right, "replay-equivalence")["metrics"][0]
+        self.assertEqual(result["disposition"], "UNSUPPORTED")
+        self.assertTrue(any("qualified shared or branch-local" in reason for reason in result["reasons"]))
+
+    def test_replay_equivalence_rejects_candidate_visible_draw_ledger(self) -> None:
+        left, right = self.manifest("left"), self.manifest("right")
+        for item in (left, right):
+            item["randomness"] = {
+                "mode": "event_addressed", "namespace": "world-exo-v1",
+                "coupling_status": "qualified_shared",
+                "coupling_profile_ref": self.artifact("randomness_coupling", b"coupling-contract"),
+                "draw_ledger_ref": self.artifact(
+                    "randomness_draw_ledger", b"draw-ledger", visibility="candidate_visible"
+                ),
+            }
+            item["artifacts"].append(self.artifact("execution_trace", b"same replay trace"))
+        result = self.compare(left, right, "replay-equivalence")["metrics"][0]
+        self.assertEqual(result["disposition"], "UNSUPPORTED")
+        self.assertTrue(any("draw ledgers must remain evaluator/owner-internal" in reason for reason in result["reasons"]))
 
     def test_replay_equivalence_rejects_different_execution_trace_bytes(self) -> None:
         left, right = self.manifest("left"), self.manifest("right")
