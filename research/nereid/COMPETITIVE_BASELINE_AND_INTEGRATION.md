@@ -56,3 +56,8 @@ NEREID may be considered better than a baseline only if it:
 - Has independent validation evidence appropriate to the claim.
 
 The intended differentiator is not a universal better airship solver. It is a coordinated, auditable, multi-platform residential mobility system whose unique interfaces and human-centred operations are modeled and verified.
+
+
+## Coupled 6-DOF kernel implementation status
+
+A first instantaneous linearized acceleration kernel has now been added under `screening/src/coupled6dof.rs`. For each compartment mode, B = [axis; station × axis]; the augmented mass matrix solves body translational/rotational accelerations and modal accelerations simultaneously. It uses a diagonally equilibrated Cholesky solver. It is not yet a time-domain nonlinear flight model and does not include variable-mass derivatives, Coriolis/gyroscopic terms or aero/hydro coefficient models.
