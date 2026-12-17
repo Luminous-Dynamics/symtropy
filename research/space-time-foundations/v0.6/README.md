@@ -1,25 +1,29 @@
-# Symtropy Space-Time Foundations — Research package v0.8.0
+# Symtropy Space-Time Foundations — v0.10.0
 
-CR-015 extends the causal-order research line with maximal-chain path spectra, path-sharing observables, interval-conditioned path profiles, a published 2D baseline reproduction, and an executable exact-spectrum adversary. It retains the v0.5–v0.7 evidence, including finite-window link-profile controls (CR-011/012), coordinate-firewalled link identity parity (CR-013), a local d'Alembertian source audit (CR-010), and calibrated order-only inference (CR-014).
+This release extends the causal-order research line through CR-018. The programme now tests order-only observables, multi-scale stability, local dimension fields, and distinct conformal volume distributions that can share a global ordering fraction.
 
-## Executed CR-015
+## Results added in v0.9
 
-- Reproduced the Aghili–Bombelli–Pilgrim 2D path-length expectation using fixed-cardinality binomial Minkowski sprinklings: 300 instances at N=50 and 100 at N=100.
-- Peak positions match at 9 and 12. Simulated mean-curve FWHM is 4 vs analytic 5 at N=50, and 6 vs 6 at N=100. Relative L1 curve errors are 14.09% and 4.38%.
-- Added 30 order-only path features: exact boundary path-spectrum dynamic programming, path sharing/participation and interval-conditioned path profiles.
-- Constructed a non-manifoldlike disjoint-chain poset with an exact full maximal-path histogram match to a 20-event sprinkling: 50 paths in both, but 231 vs 20 events and expected shared interior path nodes 0.0924 vs 1.386.
-- On a same-split, four-known-family challenge, CR-014's 21 features cover 179/192 positives; path-only covers 178/192; combined 51 features cover 182/192. All three reject 576/576 tested negatives.
+- CR-016: nested N=256→128→64 restrictions across flat dimensions 2, 3 and 4. Joint-51 all-scale coverage was 20/24, 21/24 and 22/24 parent causets respectively (pilot; wide uncertainty).
+- CR-016: Gaussian-copula conformal-volume positive controls in 1+1D, analytically selected to match expected global MM relation fractions for flat dimensions 2, 3 and 4.
+- CR-016B: 500 calibration cases per (dimension, cardinality) stratum. The 21-feature flat-reference screen covered 1,154/1,200 held-out flat positives (96.17%). Calibration resolution improved to 1/501, but coverage was not monotonic across calibration sizes and the reference mismatch remained.
+- CR-017: local Myrheim–Meyer and midpoint-scaling curves across five interval-size bands, with explicit uninformative intervals. It is a fixed-N binomial pilot related to Reid (2003), not a full Poisson reproduction.
 
-## Interpretation and limits
+## Results added in v0.10
 
-This is an order-only model-adequacy screen under fixed-cardinality, flat-Minkowski binomial references. The four negative generator definitions are known; only challenge instance seeds are new. It is not leave-one-generator-family-out validation. The analytic path recursion is evaluated with exact rational arithmetic, but its derivation uses a leading-order small-neighbourhood approximation. A compatible candidate is not proof of manifold-likeness. No curved-spacetime or quantum-gravity claim is made.
+- CR-018: 32 paired Gaussian/Student-t copula seeds per target dimension (2, 3, 4), 512 events per causet, and Student-t degrees of freedom 3, 5 and 10. 384 causets, 1,920 causet-band summaries and 90 paired contrasts.
+- Gaussian and Student-t copulas share theoretical Kendall tau and expected global relation fraction, yet their local MM/midpoint profiles differ, most strongly for the target-4 control.
+- All CR-016A/B, CR-017 and CR-018 result CSVs and manifests independently replayed byte-identically.
+- Local validation: 57/57 Python tests and byte-compilation passed.
 
-## Research strategy
+## Scientific interpretation
 
-RFC 0008 specifies the next paradigm: move from a single scalar manifold-likeness score to a cross-observable consistency system; use sealed, independently implemented adversaries; test stability across nested scales; distinguish Poisson and fixed-N binomial sampling; and compare identical relation matrices against PyCauset and an independent oracle. These are proposed validation gates, not achieved claims.
+Causal order and volume measure carry different information. A flat homogeneous model screen can correctly abstain on a valid conformal-volume spacetime that lies outside its positive reference family. Empty candidate set means "none of the tested references are supported," not "non-manifold." A compatible candidate is not proof of manifold-likeness.
 
-## Validation
+All conformal-copula controls are positive 1+1D geometry controls, not negative examples. They use fixed-cardinality binomial sampling on the open unit square; boundary behavior and geodesic completeness are not assessed. CR-017 is not a full Reid reproduction. The CR-018 paired comparisons are exploratory and not multiplicity adjusted. No conformal factor is reconstructed; no physical spacetime, curvature tensor, GR or quantum-gravity claim is made.
 
-42 local Python tests pass and byte-compilation passes. CR-015 N=128 and N=256 ablation batches were independently replayed byte-identically. The full source and per-instance evidence are in the local release; GitHub CI remains a separate check. Rust/Cargo/rustfmt/Clippy were not run because the authoring environment lacks the Rust toolchain.
+## Research programme
 
-See CR015_PATH_SPECTRUM_AND_INTERVAL_PROFILES.md, CR014_JOINT_ORDER_ONLY_INFERENCE.md and RFC_0008.md.
+RFC 0010 proposes CR-019 copula-family battery, CR-020 full Reid Poisson reproduction, CR-021 independent matrix-level PyCauset parity and performance tests, and CR-022 order-plus-volume inference with explicit identifiability analysis.
+
+Earlier CR-010 through CR-015 evidence is retained. CR-010 remains an equation/source audit and protocol, not an implementation.

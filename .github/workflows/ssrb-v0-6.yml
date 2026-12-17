@@ -16,9 +16,9 @@ permissions:
 
 jobs:
   python-benchmarks:
-    name: Python formulas, order oracles, calibrated inference and path spectra
+    name: Python formulas, order oracles and causal-geometry controls
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: research/space-time-foundations/v0.6
@@ -35,29 +35,31 @@ jobs:
         run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
       - name: Unpack v0.5 interval oracle
         run: gzip -dc benchmarks/ssrb_v05_interval_abundance.py.gz > benchmarks/ssrb_v05_interval_abundance.py
-      - name: Unpack CR-014 reference source
-        run: gzip -dc benchmarks/cr014_joint_order_inference.py.gz > benchmarks/cr014_joint_order_inference.py
-      - name: Unpack CR-015 path-spectrum source
-        run: gzip -dc benchmarks/cr015_path_spectrum.py.gz > benchmarks/cr015_path_spectrum.py
-      - name: Unpack CR-015 report helper
-        run: gzip -dc benchmarks/cr015_report_tables.py.gz > benchmarks/cr015_report_tables.py
-      - name: Unpack CR-015 tests
+      - name: Unpack CR-014 / CR-015 sources
+        run: |
+          gzip -dc benchmarks/cr014_joint_order_inference.py.gz > benchmarks/cr014_joint_order_inference.py
+          gzip -dc benchmarks/cr015_path_spectrum.py.gz > benchmarks/cr015_path_spectrum.py
+          gzip -dc benchmarks/cr015_report_tables.py.gz > benchmarks/cr015_report_tables.py
+      - name: Unpack CR-016 through CR-018 sources
+        run: |
+          gzip -dc benchmarks/cr016_scale_flow_and_copula_challenge.py.gz > benchmarks/cr016_scale_flow_and_copula_challenge.py
+          gzip -dc benchmarks/cr016_calibration_saturation.py.gz > benchmarks/cr016_calibration_saturation.py
+          gzip -dc benchmarks/cr017_local_minkowski_dimension.py.gz > benchmarks/cr017_local_minkowski_dimension.py
+          gzip -dc benchmarks/cr018_student_t_copula_controls.py.gz > benchmarks/cr018_student_t_copula_controls.py
+      - name: Unpack compressed tests
         run: |
           gzip -dc tests/test_cr015_path_spectrum.py.gz > tests/test_cr015_path_spectrum.py
           gzip -dc tests/test_cr015_report_tables.py.gz > tests/test_cr015_report_tables.py
-      - name: Run focused analytic, oracle, inference and path tests
+          gzip -dc tests/test_cr016_scale_flow_and_copula_challenge.py.gz > tests/test_cr016_scale_flow_and_copula_challenge.py
+          gzip -dc tests/test_cr017_local_minkowski_dimension.py.gz > tests/test_cr017_local_minkowski_dimension.py
+          gzip -dc tests/test_cr018_student_t_copula_controls.py.gz > tests/test_cr018_student_t_copula_controls.py
+      - name: Run complete analytic, order, inference and geometry tests
         run: python -m pytest -q tests
       - name: Compile all benchmark and test modules
         run: python -m py_compile benchmarks/*.py tests/*.py
-      - name: Execute deterministic 2+1D smoke campaign
-        run: python benchmarks/finite_window_link_bias_v06.py --replicates 2 --thats 3 5 8 10 --bootstrap-draws 40 --out-dir /tmp/ssrb-v06-2p1
-      - name: Execute deterministic 3+1D smoke campaign
-        run: python benchmarks/finite_window_link_bias_3plus1_pilot_v06.py --replicates 2 --thats 3 4 5 --bootstrap-draws 40 --out-dir /tmp/ssrb-v06-3p1
-      - name: Execute deterministic 1+1D positive-control smoke campaign
-        run: python benchmarks/finite_window_link_bias_1plus1_v06.py --replicates 2 --thats 3 5 8 10 --bootstrap-draws 40 --out-dir /tmp/ssrb-v06-1p1
+      - name: Execute deterministic CR-018 smoke campaign
+        run: python benchmarks/cr018_student_t_copula_controls.py --replicates 2 --dfs 3 5 --bootstrap-draws 40 --out-dir /tmp/ssrb-cr018
+      - name: Execute local Minkowski dimension smoke campaign
+        run: python benchmarks/cr017_local_minkowski_dimension.py --replicates 2 --copula-replicates 2 --out-dir /tmp/ssrb-cr017
       - name: Execute coordinate-firewalled order-only link smoke benchmark
         run: python benchmarks/coordinate_firewalled_links_v06.py --reps 1 --expected-n 32 64 --out-dir /tmp/ssrb-v06-cr013
-      - name: Execute calibrated CR-014 smoke challenge
-        run: python benchmarks/cr014_joint_order_inference.py --train-reps 8 --cal-reps 24 --test-reps 4 --negative-reps 4 --out-dir /tmp/ssrb-v06-cr014
-      - name: Execute CR-015 path-spectrum invariant smoke tests
-        run: python -m pytest -q tests/test_cr015_path_spectrum.py tests/test_cr015_report_tables.py

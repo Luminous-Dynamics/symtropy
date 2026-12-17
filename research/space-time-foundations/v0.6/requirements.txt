@@ -2,4 +2,5 @@ numpy
 scipy
 numba
 mpmath
+pandas
 pytest
