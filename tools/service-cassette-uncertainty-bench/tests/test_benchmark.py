@@ -38,6 +38,13 @@ class BenchmarkTests(unittest.TestCase):
             "INVALID",
         )
 
+    def test_seeded_monte_carlo_matches_analytic_covariance(self):
+        report = module.run()
+        for model in report["monte_carlo_crosscheck"]["models"]:
+            analytic = model["analytic_standard_uncertainty_m"]
+            sampled = model["sample_standard_deviation_m"]
+            self.assertLess(abs(sampled - analytic) / analytic, 0.02)
+
 
 if __name__ == "__main__":
     unittest.main()
