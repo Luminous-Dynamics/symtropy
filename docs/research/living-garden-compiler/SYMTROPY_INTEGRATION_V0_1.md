@@ -26,7 +26,19 @@ Recommended relationship:
 | Pest/drought/pruning | Disturbance event | Intervention provenance and authority are explicit |
 | Predicted succession | Model estimate | Never represented as measured field succession |
 
-## 3. Simulation opportunities
+## 3. Spatial geometry boundary
+
+The standalone LGC geometry kernel currently evaluates oriented rectangular envelopes against a rectangular site boundary using one declared site-local metric frame. It checks boundary clearance, pairwise envelope separation, and the review state of the boundary survey and fixed-feature inventory.
+
+Symtropy should not interpret a CLEAR result as a complete site-safety or construction approval. The adapter may pass geometry only when:
+- the coordinate-frame identifier resolves to retained survey provenance and a documented transform;
+- all fixed features/obstacles required by the design are inventoried;
+- boundary and obstacle review gates are PASS;
+- shape limitations are declared (v0.1 does not represent irregular parcel boundaries or holes).
+
+Keep raw surveyed geometry and its evidence in LGC. A Symtropy scenario should receive a versioned geometry snapshot, not mutable live property data. Simulated geometry or ecological fields remain MODEL_ESTIMATE, never MEASURED_FIELD. A geometry conflict should be a hard feasibility constraint, not a weighted objective penalty.
+
+## 4. Simulation opportunities
 
 Potential Symtropy scenarios:
 - simple root-zone water bucket and irrigation scheduling;
@@ -39,7 +51,7 @@ Potential Symtropy scenarios:
 
 These should be staged. Start with water balance, crop cohort accounting and a transparent shade envelope before simulating complex species networks.
 
-## 4. Validation ladder
+## 5. Validation ladder
 
 1. Dimensional checks and deterministic unit tests.
 2. Analytical fixtures with known water/volume balances.
@@ -50,7 +62,7 @@ These should be staged. Start with water balance, crop cohort accounting and a t
 
 A model that matches the data it was fitted to is calibrated, not independently validated.
 
-## 5. Determinism and model honesty
+## 6. Determinism and model honesty
 
 - Use explicit units at interfaces.
 - Version coefficient sources and calibration datasets.
@@ -60,6 +72,6 @@ A model that matches the data it was fitted to is calibrated, not independently 
 - Do not use random yield or biodiversity bonuses without a causal model and validation.
 - Separate calibrated predictions, uncertainty envelopes and observations.
 
-## 6. Scope decision
+## 7. Scope decision
 
 For v0.1, keep the Rust calculation core independent of the Symtropy workspace. Promote a component into Symtropy only after its interface, deterministic behavior, tests, licensing, and domain owner are clear. This avoids adding a partially specified garden subsystem to the engine's production surface.
