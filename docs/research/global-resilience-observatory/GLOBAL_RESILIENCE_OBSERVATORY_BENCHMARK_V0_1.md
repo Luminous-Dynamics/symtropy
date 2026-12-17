@@ -128,6 +128,17 @@ Every result must bind:
 
 A digest proves identity of bytes only when the bytes and verification procedure are available; it does not prove source truth or instrument calibration.
 
+### 4.4 Manifest semantic validation
+
+The JSON Schema defines document shape; it does not establish cross-field truth or claim eligibility. Apply the companion semantic contract and test vectors:
+
+- `GRO_MANIFEST_SEMANTIC_VALIDATION_V0_1.md`
+- `GRO_MANIFEST_SEMANTIC_VALIDATION_CASES_V0_1.json`
+
+Structural validation and semantic validation are separate gates. In particular, enforce claim-ceiling monotonicity, geometry provenance, checksum declaration, evidence-reference integrity, evidence-class compatibility, weighting/probability semantics and independent field-validation requirements. A schema-valid manifest with semantic errors is not decision-eligible.
+
+The v0.1 semantic checker is a proposal/prototype; do not imply that all rules are already enforced by the JSON Schema or production runtime. Typed evidence calibration, generator, model-run, probability-basis, counterfactual and follow-up fields are reserved for a reviewed v0.2 schema revision.
+
 ## 5. Benchmark tiers
 
 ### T0 — Evidence integrity and observability
