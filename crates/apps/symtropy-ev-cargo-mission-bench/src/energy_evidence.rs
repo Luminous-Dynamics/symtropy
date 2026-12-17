@@ -113,6 +113,7 @@ pub struct MissionBinding {
     pub time_alignment_artifact_sha256: String,
     pub time_alignment_method: TimeAlignmentMethod,
     pub max_relative_clock_error_ms: u64,
+    pub maximum_allowed_clock_error_ms: u64,
     pub alignment_uncertainty_preapplied: bool,
     pub mission_contract_sha256: String,
     pub fixed_payload_chronology_sha256: String,
@@ -361,6 +362,9 @@ fn validate_bundle(bundle: &EnergyEvidenceBundle) -> Result<(), String> {
     validate_text("time_basis_id", &bundle.mission.time_basis_id)?;
     validate_text("time_alignment_id", &bundle.mission.time_alignment_id)?;
     validate_digest("time_alignment_artifact_sha256", &bundle.mission.time_alignment_artifact_sha256)?;
+    if bundle.mission.max_relative_clock_error_ms > bundle.mission.maximum_allowed_clock_error_ms {
+        return Err("measured clock alignment error exceeds the declared maximum allowed error".to_string());
+    }
     if !bundle.mission.alignment_uncertainty_preapplied {
         return Err("clock alignment uncertainty must be pre-applied to segment time bounds".to_string());
     }
@@ -417,6 +421,17 @@ fn validate_bundle(bundle: &EnergyEvidenceBundle) -> Result<(), String> {
         (true, EnergyBoundary::InstrumentedBatteryTerminal)
         | (false, EnergyBoundary::ModelBatteryTerminal) => {}
         _ => return Err("producer family and battery-terminal evidence boundary are inconsistent".to_string()),
+    }
+    if bundle.producer.producer_family == ProducerFamily::InstrumentedPhysicalMeasurement
+        && !matches!(
+            bundle.producer.evidence_tier,
+            EvidenceTier::Laboratory
+                | EvidenceTier::InstrumentedPrototype
+                | EvidenceTier::FleetOperational
+                | EvidenceTier::CertifiedTest
+        )
+    {
+        return Err("physical measurement producer requires laboratory, prototype, fleet or certified evidence tier".to_string());
     }
     for feature in &bundle.producer.unsupported_features {
         validate_text("unsupported feature", feature)?;
@@ -776,6 +791,32 @@ mod tests {
             assert_eq!(first.input_sha256, second.input_sha256, "permutation {shift}");
             assert_eq!(first.report_sha256, second.report_sha256, "permutation {shift}");
         }
+    }
+
+    #[test]
+    fn excessive_clock_error_and_unapplied_uncertainty_are_rejected() {
+        let mut value = fixture_value();
+        value["mission"]["max_relative_clock_error_ms"] = serde_json::json!(20);
+        value["mission"]["maximum_allowed_clock_error_ms"] = serde_json::json!(10);
+        assert!(evaluate_energy_evidence_json(&value.to_string())
+            .unwrap_err()
+            .contains("exceeds the declared maximum"));
+        let mut value = fixture_value();
+        value["mission"]["alignment_uncertainty_preapplied"] = serde_json::json!(false);
+        assert!(evaluate_energy_evidence_json(&value.to_string())
+            .unwrap_err()
+            .contains("must be pre-applied"));
+    }
+
+    #[test]
+    fn physical_measurement_cannot_use_synthetic_or_modelled_tier() {
+        let mut value = fixture_value();
+        value["producer"]["producer_family"] = serde_json::json!("instrumented_physical_measurement");
+        value["producer"]["evidence_tier"] = serde_json::json!("modelled");
+        value["energy_boundary"] = serde_json::json!("instrumented_battery_terminal");
+        assert!(evaluate_energy_evidence_json(&value.to_string())
+            .unwrap_err()
+            .contains("physical measurement producer requires"));
     }
 
     #[test]
