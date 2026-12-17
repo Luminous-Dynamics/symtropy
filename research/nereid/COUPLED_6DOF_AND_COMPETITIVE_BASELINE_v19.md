@@ -22,7 +22,7 @@ The body matrix must already include the entire rigid/locked vehicle mass and in
 The kernel solves the instantaneous linearized acceleration system using a diagonally equilibrated Cholesky solve. It returns six body generalized accelerations and one modal acceleration per input mode, with a bounded maximum of 12 modes.
 
 ### Scope boundary
-This is not a complete time-domain 6-DOF simulation. It does not integrate position, attitude, velocity or modal states. It omits nonlinear Coriolis/gyroscopic terms, aerodynamic/hydrodynamic derivatives, variable-mass matrix derivatives, gas-flow/pressure-control dynamics, structural flexibility and nonlinear free-surface flow. It is a coupling kernel to be embedded within a future validated time-domain model, not flight-control software.
+This is not a complete time-domain 6-DOF simulation. It does not integrate position, attitude, velocity or modal states. It assumes independent/diagonal modal coordinates (normally one dominant mode per compartment); multiple interacting modes in one compartment or cross-compartment coupling requires full modal mass/damping/stiffness matrices and is not represented yet. It omits nonlinear Coriolis/gyroscopic terms, aerodynamic/hydrodynamic derivatives, variable-mass matrix derivatives, gas-flow/pressure-control dynamics, structural flexibility and nonlinear free-surface flow. It is a coupling kernel to be embedded within a future validated time-domain model, not flight-control software.
 
 ### Test inventory
 Eight coupled-kernel tests cover:
