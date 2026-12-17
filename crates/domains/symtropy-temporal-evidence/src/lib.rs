@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0 OR MIT
 //! Temporal evidence model for rendering reconstruction.
 //!
 //! The API separates correspondence residuals and covariance, systematic motion
