@@ -474,7 +474,9 @@ pub(crate) fn menu_button_system(
             }
             NexusAction::OpenSettings => *page = NexusPage::Settings,
             NexusAction::BackToHome => *page = NexusPage::Home,
-            NexusAction::Quit => app_exit.write(AppExit::Success),
+            NexusAction::Quit => {
+                app_exit.write(AppExit::Success);
+            }
         }
     }
 }
