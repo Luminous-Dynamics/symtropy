@@ -1,5 +1,7 @@
 # Symtropy Bevy Rendering Strategy v0.2
 
+> **Historical design reference (2026-06-15).** This document targets Bevy 0.18 and is retained for its art-direction and rendering research. Its engine baseline and compatibility recommendations are superseded by [Renderer Architecture v0.3](SYMTROPY_RENDERER_ARCHITECTURE_V0_3.md) and [Bevy 0.19 to 0.20.1 Migration Plan](BEVY_0_19_TO_0_20_MIGRATION_V0_1.md). The migration is still a candidate and has not yet passed exact-head CI or visual qualification.
+
 **Status:** Draft v0.2  
 **Date:** 2026-06-15  
 **Engine:** Bevy-first, Rust-native  

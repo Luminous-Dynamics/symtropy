@@ -44,7 +44,7 @@ pub struct NdSlicingSettings {
 
 impl MaterialExtension for NdSlicingExtension {
     fn fragment_shader() -> ShaderRef {
-        "shaders/nd_slicing.wgsl".into()
+        "shaders/nd_slicing.wesl".into()
     }
 }
 
@@ -69,7 +69,7 @@ impl Default for NdSlicingExtension {
 /// Type alias for the telemetry visualization material.
 pub type TelemetryMaterial = ExtendedMaterial<StandardMaterial, TelemetryExtension>;
 
-/// Material extension that deforms vertices and tints surfaces using active telemetry buffers.
+/// Material extension that tints surfaces using active telemetry node data.
 #[derive(Asset, AsBindGroup, Debug, Clone, Reflect)]
 pub struct TelemetryExtension {
     #[uniform(100)]
@@ -79,7 +79,8 @@ pub struct TelemetryExtension {
     pub nodes: Handle<ShaderBuffer>,
 }
 
-#[derive(Default, Debug, Clone, Copy, Reflect, ShaderType)]
+#[repr(C, align(16))]
+#[derive(Debug, Clone, Copy, Reflect, ShaderType)]
 pub struct TelemetrySettings {
     pub node_index: u32,
     pub time: f32,
@@ -87,13 +88,20 @@ pub struct TelemetrySettings {
     pub noise_frequency: f32,
 }
 
-impl MaterialExtension for TelemetryExtension {
-    fn vertex_shader() -> ShaderRef {
-        "shaders/telemetry_deform.wgsl".into()
+impl Default for TelemetrySettings {
+    fn default() -> Self {
+        Self {
+            node_index: 0,
+            time: 0.0,
+            deformation_scale: 0.65,
+            noise_frequency: 0.0,
+        }
     }
+}
 
+impl MaterialExtension for TelemetryExtension {
     fn fragment_shader() -> ShaderRef {
-        "shaders/telemetry_deform.wgsl".into()
+        "shaders/telemetry_tint.wesl".into()
     }
 }
 

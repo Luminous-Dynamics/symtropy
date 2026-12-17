@@ -98,9 +98,9 @@ impl<const D: usize> Serialize for BitsMat<D> {
         use serde::ser::SerializeSeq;
         let len = D * D;
         let mut seq = serializer.serialize_seq(Some(len))?;
-        for r in 0..D {
-            for c in 0..D {
-                seq.serialize_element(&self.0[r][c])?;
+        for row in &self.0 {
+            for value in row {
+                seq.serialize_element(value)?;
             }
         }
         seq.end()

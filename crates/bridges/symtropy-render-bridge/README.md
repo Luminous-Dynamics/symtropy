@@ -41,16 +41,21 @@ let projector = Projector4D::with_slice_hyperplane(
 
 ## Status
 
-Early — the core projection API is stable; the 4D shader pipeline lands in Phase 2 of the [roadmap](https://github.com/luminous-dynamics/symtropy/blob/main/ROADMAP.md).
+Early — the core projection API and custom 4D material extension exist. The Bevy 0.20 WESL shader port is present in the migration candidate, but shader compilation and GPU visual qualification have not yet passed. The historical telemetry deformation shader is absent from the repository history. A new `telemetry_tint.wesl` fragment implementation now provides bounded categorical trust-state tinting while preserving Bevy's standard vertex path; vertex deformation remains explicitly unimplemented. Syntax parsing is covered by CI, but GPU pipeline and visual qualification are still pending.
 
 ## Dependencies
 
 - `symtropy-math` — N-dimensional geometry primitives.
 - `symtropy-physics` — `PhysicsWorld<D>` source data.
-- `bevy` 0.18 — target renderer.
+- `bevy` 0.20.1 — migration candidate renderer.
 - `nalgebra` 0.34 — vector math.
 
 ## References
 
 - [The Symtropy Book](https://github.com/luminous-dynamics/symtropy/tree/main/book) — overview and tutorials.
 - [ten Bosch, M. (2020). *N-Dimensional Rigid Body Dynamics*, SIGGRAPH](https://marctenbosch.com/) — theoretical foundation for 4D rotation.
+
+
+### Live 3D drone material wiring
+
+The launcher records the entity-to-node index map during telemetry hydration, uploads the node buffer, and assigns the telemetry tint material to 3D Null Drones. The tint material is updated from that same frame's node index and buffer handle; missing telemetry invalidates the index rather than reusing stale state. 2D drone sprites remain on their existing path. Material pipeline and GPU output still require a renderer-capable validation run.

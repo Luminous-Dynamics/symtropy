@@ -227,11 +227,11 @@ fn test_dungeon_pcg_properties() {
         let mut player_start = None;
         let mut core_start = None;
 
-        for y in 0..height {
-            for x in 0..width {
-                if dungeon.tiles[y][x] == 3 {
+        for (y, row) in dungeon.tiles.iter().enumerate().take(height) {
+            for (x, tile) in row.iter().enumerate().take(width) {
+                if *tile == 3 {
                     player_start = Some((x, y));
-                } else if dungeon.tiles[y][x] == 2 {
+                } else if *tile == 2 {
                     core_start = Some((x, y));
                 }
             }

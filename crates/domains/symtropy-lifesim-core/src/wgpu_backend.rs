@@ -136,6 +136,10 @@ async fn step_async(
             power_preference: wgpu::PowerPreference::HighPerformance,
             compatible_surface: None,
             force_fallback_adapter: false,
+            // Preserve the adapter's reported capabilities for this trusted
+            // local simulation path; limit bucketing would intentionally mask
+            // the real limits and invalidate our backend capability receipts.
+            apply_limit_buckets: false,
         })
         .await
         .map_err(|e| FieldStepError::GpuUnavailable(e.to_string()))?;
@@ -282,7 +286,9 @@ async fn step_async(
         .map_err(|e| FieldStepError::GpuDispatchFailed(e.to_string()))?
         .map_err(|e| FieldStepError::GpuDispatchFailed(e.to_string()))?;
 
-    let mapped = slice.get_mapped_range();
+    let mapped = slice
+        .get_mapped_range()
+        .map_err(|e| FieldStepError::GpuDispatchFailed(e.to_string()))?;
     let values: Vec<f32> = bytemuck::cast_slice(&mapped).to_vec();
     drop(mapped);
     readback_buffer.unmap();

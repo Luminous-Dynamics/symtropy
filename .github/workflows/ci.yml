@@ -48,7 +48,7 @@ jobs:
     - name: Set up Rust
       uses: dtolnay/rust-toolchain@stable
       with:
-        toolchain: 1.96.0
+        toolchain: 1.100.1
         components: clippy, rustfmt
 
     - name: Cache dependencies
@@ -56,6 +56,13 @@ jobs:
 
     - name: Check Formatting
       run: cargo fmt --all -- --check
+
+    # The workspace invariant checks the locked Bevy version against the
+    # manifest. Resolve the declared Bevy 0.20.1 graph before checking it;
+    # Cargo.lock is committed from the resolved artifact after qualification.
+    - name: Resolve Bevy 0.20.1 lockfile
+      if: runner.os == 'Linux'
+      run: cargo update -p bevy --precise 0.20.1
 
     # Repo-invariant guards. These scripts existed since at least June but were
     # wired into nothing, so both of them silently failed against the tree for
@@ -80,9 +87,29 @@ jobs:
     - name: Run Tests (Physics Core)
       run: cargo test -p symtropy-math -p symtropy-physics -p symtropy-consciousness-physics --lib
 
+    - name: Run Tests (Renderer Benchmark Fixture)
+      run: cargo test -p symtropy-render-benchmark --bin room-twin
+
+    - name: Check Renderer Integration Crates
+      run: cargo check -p symtropy-render-bridge -p symtropy-bevy-validation-scene
+
+    - name: Validate Bevy 0.20 WESL shader assets
+      run: cargo test -p symtropy-render-bridge --test wesl_assets
+
+    - name: Validate telemetry storage-buffer ABI
+      run: cargo test -p symtropy-render-bridge --test telemetry_abi
     - name: Test Airborne Energy Observability Oracle
       if: ${{ hashFiles('tools/airborne-energy-observability-validator/Cargo.toml') != '' }}
       run: cargo test --locked -p airborne-energy-observability-validator
 
     - name: Verify Workspace Build
       run: cargo check --workspace --all-targets
+
+    - name: Upload resolved Cargo lockfile
+      if: ${{ always() && runner.os == 'Linux' && hashFiles('Cargo.lock') != '' }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: bevy-020-resolved-cargo-lock
+        path: Cargo.lock
+        if-no-files-found: error
+        retention-days: 7

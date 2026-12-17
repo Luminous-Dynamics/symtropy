@@ -1,0 +1,23 @@
+[package]
+name = "symtropy-render-benchmark"
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+publish = false
+description = "Frozen Bevy renderer benchmark scenes and camera rails for Symtropy."
+
+[dependencies]
+bevy = { version = "0.20.1", default-features = false, features = [
+    "bevy_asset",
+    "bevy_color",
+    "bevy_core_pipeline",
+    "bevy_log",
+    "bevy_pbr",
+    "bevy_render",
+    "bevy_shader",
+    "bevy_winit",
+    "multi_threaded",
+    "png",
+    "x11",
+] }
+symtropy-demo-capture = { path = "../symtropy-demo-capture" }

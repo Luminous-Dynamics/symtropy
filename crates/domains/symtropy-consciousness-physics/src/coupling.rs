@@ -418,14 +418,12 @@ impl<const D: usize> ConsciousnessField<D> {
         if absorbed > 1e-10 {
             use std::sync::atomic::Ordering;
             let absorbed_energy = absorbed * 0.5;
-            let _ = self.sanctuary_absorbed.fetch_update(
-                Ordering::Relaxed,
-                Ordering::Relaxed,
-                |bits| {
-                    let prev = f64::from_bits(bits);
-                    Some((prev + absorbed_energy).to_bits())
-                },
-            );
+            let _ =
+                self.sanctuary_absorbed
+                    .try_update(Ordering::Relaxed, Ordering::Relaxed, |bits| {
+                        let prev = f64::from_bits(bits);
+                        Some((prev + absorbed_energy).to_bits())
+                    });
         }
         dampened
     }

@@ -5,7 +5,7 @@
 //! Drop-in Bevy dev console plugin. Two panels (more coming):
 //!
 //! - **Scene controls** (left) — pause/resume `Time<Virtual>`, F1 toggle hint.
-//! - **Φ Inspector** (left, feature `phi-panel`) — lists every `PhysicsBody`
+//! - **Φ Inspector** (right, feature `phi-panel`) — lists every `PhysicsBody`
 //!   entity and its current Phi value.
 //!
 //! Toggle the whole console with **F1**.
@@ -39,15 +39,7 @@ impl Plugin for SymtropyDevConsolePlugin {
         app.init_resource::<DevConsoleVisible>()
             .init_resource::<DevConsolePaused>()
             .add_systems(Update, toggle_console_keybind)
-            .add_systems(
-                EguiPrimaryContextPass,
-                (
-                    scene_controls_panel,
-                    #[cfg(feature = "phi-panel")]
-                    phi_inspector_panel,
-                )
-                    .chain(),
-            );
+            .add_systems(EguiPrimaryContextPass, dev_console_panels);
     }
 }
 
@@ -57,26 +49,32 @@ fn toggle_console_keybind(keys: Res<ButtonInput<KeyCode>>, mut vis: ResMut<DevCo
     }
 }
 
-fn scene_controls_panel(
+fn dev_console_panels(
     mut contexts: EguiContexts,
     vis: Res<DevConsoleVisible>,
     mut paused: ResMut<DevConsolePaused>,
     mut time: ResMut<Time<Virtual>>,
-) {
+    #[cfg(feature = "phi-panel")] query: Query<(Entity, &symtropy_bevy_core::PhysicsBody)>,
+) -> bevy::prelude::Result {
     if !vis.0 {
-        return;
+        return Ok(());
     }
-    let Ok(ctx) = contexts.ctx_mut() else {
-        return;
-    };
-    // NOTE: egui 0.34 deprecated top-level Panel::show(ctx, ..) in favor of
-    // show_inside(ui, ..), but that requires already having a Ui from an
-    // enclosing panel — not applicable to this plugin's per-frame top-level
-    // draw call. The deprecated method remains fully functional.
-    #[allow(deprecated)]
+    let ctx = contexts.ctx_mut()?;
+
+    // egui 0.36 no longer exposes a root_ui accessor on Context. Construct
+    // the root viewport Ui using the supported integration API, then render
+    // side panels inside it. This mirrors bevy_egui 0.43.2's side_panel.rs.
+    let mut viewport_ui = egui::Ui::new(
+        ctx.clone(),
+        "symtropy_dev_console".into(),
+        egui::UiBuilder::new()
+            .layer_id(egui::LayerId::background())
+            .max_rect(ctx.viewport_rect()),
+    );
+
     egui::Panel::left("dev_console_scene_controls")
         .default_size(220.0)
-        .show(ctx, |ui| {
+        .show(&mut viewport_ui, |ui| {
             ui.heading("Scene");
             ui.separator();
             let label = if paused.0 { "▶ Resume" } else { "⏸ Pause" };
@@ -91,28 +89,16 @@ fn scene_controls_panel(
             ui.separator();
             ui.label("F1: Toggle Console");
         });
-}
 
-#[cfg(feature = "phi-panel")]
-fn phi_inspector_panel(
-    mut contexts: EguiContexts,
-    vis: Res<DevConsoleVisible>,
-    query: Query<(Entity, &symtropy_bevy_core::PhysicsBody)>,
-) {
-    if !vis.0 {
-        return;
-    }
-    let Ok(ctx) = contexts.ctx_mut() else {
-        return;
-    };
-    // NOTE: see scene_controls_panel's comment on the deprecated Panel::show.
-    #[allow(deprecated)]
-    egui::Panel::left("dev_console_phi")
+    #[cfg(feature = "phi-panel")]
+    egui::Panel::right("dev_console_phi")
         .default_size(220.0)
-        .show(ctx, |ui| {
+        .show(&mut viewport_ui, |ui| {
             ui.heading("Φ Inspector");
             ui.label(format!("{} body(ies)", query.iter().count()));
             ui.separator();
             ui.label("Phi tracking decoupled to break cycles.");
         });
+
+    Ok(())
 }

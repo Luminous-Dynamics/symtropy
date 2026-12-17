@@ -101,23 +101,19 @@ impl<const D: usize> Bivector<D> {
     #[inline]
     pub fn is_finite(&self) -> bool {
         let n = Self::num_components();
-        for i in 0..n {
-            if !self.components[i].is_finite() {
-                return false;
-            }
-        }
-        true
+        self.components[..n]
+            .iter()
+            .all(|component| component.is_finite())
     }
 
     /// Squared norm.
     #[inline]
     pub fn norm_squared(&self) -> f64 {
         let n = Self::num_components();
-        let mut sum = 0.0;
-        for i in 0..n {
-            sum += self.components[i] * self.components[i];
-        }
-        sum
+        self.components[..n]
+            .iter()
+            .map(|component| component * component)
+            .sum()
     }
 
     /// Norm.
@@ -140,8 +136,8 @@ impl<const D: usize> Bivector<D> {
     pub fn scale(&self, s: f64) -> Self {
         let mut result = *self;
         let n = Self::num_components();
-        for i in 0..n {
-            result.components[i] *= s;
+        for component in result.components.iter_mut().take(n) {
+            *component *= s;
         }
         result
     }

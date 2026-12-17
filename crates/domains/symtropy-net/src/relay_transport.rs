@@ -139,7 +139,7 @@ mod implementation {
         }
 
         fn poll(&mut self) -> Vec<TransportEvent> {
-            let mut events: Vec<TransportEvent> = self.pending_events.drain(..).collect();
+            let mut events: Vec<TransportEvent> = std::mem::take(&mut self.pending_events);
 
             if let Some(ref mut signaling) = self.signaling {
                 for evt in signaling.poll_events() {
