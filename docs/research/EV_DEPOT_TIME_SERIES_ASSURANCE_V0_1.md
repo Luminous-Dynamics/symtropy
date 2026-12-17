@@ -11,7 +11,7 @@ create a second network solver, vehicle energy model or depot optimizer.
 
 ## Executable v0.1 boundary
 
-The dependency-free Rust crate at
+The isolated Rust crate at
 `tools/ev-depot-timeseries-assurance` evaluates:
 
 1. A contiguous schedule timeline whose feeder snapshots preserve the same
@@ -29,8 +29,9 @@ The dependency-free Rust crate at
 6. Mission energy at exact departure boundaries. Every mission is reported,
    even when it misses. Charging after its departure does not count.
 7. A balanced feeder screen for every interval, including signed source
-   import/export, per-bus voltage and per-branch loading. Import and export
-   ceilings, equipment limits and explicit reserve margins are separate
+   import/export, per-bus voltage and per-branch loading. Active import/export
+   ceilings, site apparent-power capacity, equipment limits and explicit reserve
+   margins are separate
    non-compensatory gates. Zero export is the default; no V2G authority follows.
 
 Malformed schedules return typed errors. A power-flow non-convergence yields
@@ -45,7 +46,7 @@ violation yields FAIL.
 | Session occupancy | FCFS/EDF schedule traces from #2115 | No EVSE, connector or vehicle double-booking |
 | Battery energy | Hand calculation | Exact integer energy and conservative rounding |
 | Departure service | Same fleet jobs and deadlines | All jobs retained; no hidden dropped mission |
-| PCC import/export | Unmanaged charging and scalar-cap screen | Signed source flow under exact interval load |
+| PCC P/Q/S | Active import/export and apparent-power caps | Signed source flow and kVA capacity under exact interval load |
 | Feeder feasibility | Balanced radial reference plus independent engine | Every interval, not daily average |
 | Uncertainty/recourse | Deterministic scenario set first | Report worst interval and every missed job |
 | Scalability | 30 vehicles × 24 h, then 100/500 vehicle cases | p50/p95 runtime, memory and objective/service parity |
