@@ -5,10 +5,11 @@ This isolated Rust crate implements the first executable slice of EV-CHARGE-CURV
 ## Model boundary
 
 - SOC is basis points on effective pack capacity after the supplied SOH and temperature-capacity factors.
-- The piecewise-constant curve declares maximum battery-terminal accepted power before temperature acceptance derating.
-- EVSE AC-input power, DC connector-output power and stored battery energy are distinct boundaries.
-- The usable battery-side power in each SOC band is the minimum allowed by battery acceptance, connector DC output, EVSE AC input and site input cap.
-- Each band reports every binding limit, duration, and battery/connector/EVSE energy.
+- The piecewise-constant curve declares maximum DC power accepted at the battery pack terminals before temperature acceptance derating.
+- Four physical energy boundaries remain distinct: EVSE AC input → connector DC output → pack-terminal DC input → electrochemically stored battery energy.
+- Three conversion efficiencies are separate: AC-to-connector, connector-to-pack-terminal and pack-terminal-to-stored-energy.
+- The usable stored-energy rate in each SOC band is bounded by the pack-terminal acceptance curve, connector DC ceiling, EVSE AC-input ceiling and site AC-input cap. The algorithm converts those limits across each boundary with conservative integer rounding.
+- Each band reports pack-terminal and stored-energy power, all active physical bottlenecks, duration, energy at every boundary and losses at all three conversion stages.
 - Per-band energy is computed from absolute SOC boundary energies in integer mWh, so adjacent bands sum exactly to the requested SOC transition. Charging duration is rounded upward to milliseconds; this is a conservative time bound and does not silently raise the requested final SOC.
 - Curves must be ordered, contiguous and cover the full [0, 100%] SOC domain even for a partial charge.
 - Battery capacity/SOH, the SOC acceptance curve, temperature/derating factors and charging equipment each bind to a distinct evidence record. Evidence IDs are resolved, duplicates rejected, and report records sorted by ID for deterministic output.
