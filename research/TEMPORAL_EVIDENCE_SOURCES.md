@@ -43,3 +43,18 @@ Official documents:
 - NVIDIA Vulkan on Linux: https://developer.nvidia.com/Vulkan
 - Intel XeSS-SR guide: https://www.intel.com/content/www/us/en/developer/articles/technical/xess-sr-developer-guide.html
 - AMD FSR Upscaling: https://gpuopen.com/amd-fsr-upscaling/
+
+
+## DLSS 4.5 and Linux RTX 20-series clarification — verified 2026-12-18
+
+- NVIDIA's DLSS 4.5 FAQ states Super Resolution is supported on all GeForce RTX GPUs. RTX 20/30-series GPUs lack native FP8, so second-generation transformer presets M/L have a larger performance impact; users may prefer first-generation transformer Model K for the best quality/performance balance on that hardware.
+- The official DLSS programming guide documents Linux loading via libnvidia-ngx-dlss.so, Vulkan headers, Linux libsdk_nvngx.a linking, and Vulkan 1.1+ requirements. It recommends querying NGX/DLSS support on the end-user system. An NVIDIA contributor explicitly notes Streamline is unavailable for Linux and recommends direct DLSS integration through NGX.
+- For a Linux RTX 2070, the valid experiment is direct NGX/Vulkan Super Resolution with the effective runtime model recorded: compare Model K to Models M/L separately and report each one's image quality and compute cost. Do not assume preset overrides behave identically on Linux; query the runtime and record the effective preset.
+- DLSS Frame Generation/Multi Frame Generation must remain a separate track; do not include it in Super Resolution metrics.
+
+Official sources:
+- NVIDIA DLSS 4.5 FAQ: https://www.nvidia.com/en-us/geforce/forums/geforce-graphics-cards/5/580689/dlss-45-super-resolution-faq-updated-jan-14/
+- NVIDIA DLSS 4.5 announcement: https://www.nvidia.com/en-us/geforce/news/dlss-4-5-dynamic-multi-frame-gen-6x-2nd-gen-transformer-super-res/
+- NVIDIA DLSS Programming Guide (Linux/Vulkan/NGX): https://github.com/NVIDIA/DLSS
+- NVIDIA NGX Linux Vulkan discussion by NVIDIA contributor: https://github.com/nvpro-samples/vk_streamline/issues/4
+- NVIDIA Streamline programming guide: https://github.com/NVIDIA-RTX/Streamline/blob/main/docs/ProgrammingGuide.md
