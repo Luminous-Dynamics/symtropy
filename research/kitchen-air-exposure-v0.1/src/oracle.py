@@ -63,6 +63,8 @@ def validate(case: dict) -> None:
     need(pair.get("case_role") in {"baseline", "candidate"}, "case_role must be baseline or candidate")
     need(isinstance(pair.get("run_order"), int) and not isinstance(pair["run_order"], bool) and pair["run_order"] > 0, "run_order must be positive integer")
     need(pair.get("order_randomized") is True, "paired runs must declare randomized/counterbalanced order")
+    need(isinstance(pair.get("randomization_reference"), str) and pair["randomization_reference"].strip(),
+         "pairing.randomization_reference required")
 
     evidence = case.get("evidence")
     need(isinstance(evidence, dict), "evidence object required")
