@@ -49,7 +49,8 @@ const SNAPSHOT_COLUMNS: [&str; 34] = [
     "snapshot_step_count",
 ];
 
-const CSV_COLUMNS: usize = 29 + SNAPSHOT_COLUMNS.len();
+const BASE_CSV_COLUMNS: usize = 29;
+const CSV_COLUMNS: usize = BASE_CSV_COLUMNS + SNAPSHOT_COLUMNS.len();
 const EXOGENOUS_SNAPSHOT: &str = "fixture:reservoir20m3_household_demand10m3_production0";
 const RESERVOIR_INITIAL_WATER_M3: f64 = 20.0;
 const HOUSEHOLD_POPULATION: f64 = 1.0;
@@ -418,7 +419,8 @@ fn main() {
         row[13] = fmt(arm.reservoir_closing_water_m3);
         row[14] = fmt(arm.household_served_water_m3);
         row[15] = fmt(arm.max_water_conservation_residual_m3);
-        row.extend(exogenous_snapshot_fields());
+        let snapshot = exogenous_snapshot_fields();
+        row[BASE_CSV_COLUMNS..].clone_from_slice(&snapshot);
         emit(row);
     }
 
