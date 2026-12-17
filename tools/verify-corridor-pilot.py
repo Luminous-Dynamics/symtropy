@@ -70,6 +70,17 @@ def validate_operator_event_ledger(ledger: dict[str, Any]) -> dict[str, Any]:
 
     outcomes: dict[str, str] = {}
     durations: dict[str, int] = {}
+    activity_durations: dict[str, dict[str, int]] = {}
+    allowed_event_types = {
+        "task_attempt_started", "task_attempt_finished", "stage_started", "stage_completed",
+        "operation_performed", "error_observed", "recovery_started", "recovery_completed",
+        "help_requested", "help_provided", "manual_intervention", "run_started", "run_completed",
+        "comparison_completed", "artifact_created", "handoff_started", "handoff_completed",
+        "reproduction_started", "reproduction_completed", "work_paused", "work_resumed",
+    }
+    allowed_stages = {"setup", "construct", "validate", "branch", "run", "compare", "verify", "handoff", "reproduce"}
+    allowed_activity = {"active", "waiting", "paused"}
+    allowed_sources = {"native_ui", "native_cli", "script", "plugin", "external_tool", "manual", "system"}
     for attempt_id, rows in attempts.items():
         first, last = rows[0], rows[-1]
         require(first.get("event_type") == "task_attempt_started", f"{attempt_id}: first event must start the attempt")
@@ -80,6 +91,7 @@ def validate_operator_event_ledger(ledger: dict[str, Any]) -> dict[str, Any]:
         require(isinstance(operator_id, str) and operator_id, f"{attempt_id}: missing pseudonymous operator id")
         require(isinstance(clock_domain, str) and clock_domain, f"{attempt_id}: missing clock domain")
         active_stage: str | None = None
+        current_activity = "active"
         previous_seq = -1
         previous_time = -1
         for index, event in enumerate(rows):
@@ -102,6 +114,23 @@ def validate_operator_event_ledger(ledger: dict[str, Any]) -> dict[str, Any]:
 
             event_type = event.get("event_type")
             stage = event.get("stage")
+            require(event_type in allowed_event_types, f"{attempt_id}: unknown event_type {event_type!r}")
+            require(stage in allowed_stages, f"{attempt_id}: unknown stage {stage!r}")
+            activity = event.get("activity_state")
+            require(activity in allowed_activity, f"{attempt_id}: invalid activity_state")
+            require(event.get("interaction_source") in allowed_sources, f"{attempt_id}: invalid interaction_source")
+            for key in ("engine", "engine_version", "adapter_version"):
+                require(isinstance(event.get(key), str) and event[key], f"{attempt_id}: missing {key}")
+            if event_type == "work_paused":
+                require(current_activity == "active", f"{attempt_id}: work can only pause from active state")
+                require(activity in ("waiting", "paused"), f"{attempt_id}: work_paused must enter waiting or paused state")
+                current_activity = activity
+            elif event_type == "work_resumed":
+                require(current_activity in ("waiting", "paused"), f"{attempt_id}: work can only resume from waiting/paused state")
+                require(activity == "active", f"{attempt_id}: work_resumed must enter active state")
+                current_activity = "active"
+            else:
+                require(activity == current_activity, f"{attempt_id}: activity_state changed without a pause/resume event")
             if event_type == "stage_started":
                 require(active_stage is None, f"{attempt_id}: overlapping stages are not allowed")
                 active_stage = stage
@@ -124,12 +153,19 @@ def validate_operator_event_ledger(ledger: dict[str, Any]) -> dict[str, Any]:
             if event_type == "operation_performed":
                 require(isinstance(event.get("operation_class"), str) and event["operation_class"], f"{attempt_id}: operation lacks operation_class")
         durations[attempt_id] = last["monotonic_ns"] - first["monotonic_ns"]
+        state_totals = {"active": 0, "waiting": 0, "paused": 0}
+        for current, following in zip(rows, rows[1:]):
+            delta_ns = following["monotonic_ns"] - current["monotonic_ns"]
+            state_totals[current["activity_state"]] += delta_ns
+        require(sum(state_totals.values()) == durations[attempt_id], f"{attempt_id}: activity durations do not sum to elapsed duration")
+        activity_durations[attempt_id] = state_totals
 
     counts = {outcome: sum(value == outcome for value in outcomes.values()) for outcome in ("complete", "failed", "incomplete", "abandoned")}
     return {
         "attempt_count": len(attempts),
         "outcome_counts": counts,
         "elapsed_ns_by_attempt": durations,
+        "activity_ns_by_attempt": activity_durations,
         "all_attempts_terminal": True,
     }
 
