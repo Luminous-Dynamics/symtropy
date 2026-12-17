@@ -27,3 +27,19 @@ The candidate contribution is not temporal accumulation, covariance weighting, h
 - quality/resource receipts in the existing render-evidence contract.
 
 A novelty claim requires matched-cost evaluation against strong temporal models, STAR-NT where applicable, and effective DLSS/FSR/XeSS runtime paths.
+
+
+## Linux/Vulkan integration correction — 2026-12-18
+
+- NVIDIA DLSS is integrated through NGX. The DLSS programming guide documents Linux and Vulkan support, including the Linux NGX library path. This is distinct from Streamline.
+- Streamline 2.14.16's programming guide currently specifies a Windows host environment. Do not treat Streamline as the Linux integration route without updated official support documentation.
+- On an RTX 2070 Linux target, investigate direct NGX DLSS Super Resolution support and query the actual driver/runtime feature support. Use Super Resolution only; do not include DLSS Frame Generation/Multi Frame Generation in the RTX 2070 comparison.
+- Intel XeSS-SR documents a cross-vendor HLSL path for GPUs supporting Shader Model 6.4; benchmark only the runtime-selected path and verify support at run time.
+- AMD FSR SDK 2.4 includes ML FSR Upscaling 4.1.2 for supported AMD Radeon/Ryzen hardware. On unsupported GPUs the API selects analytical FSR 3.1.6. An RTX 2070 cannot be used to claim ML FSR 4.1.2 quality.
+
+Official documents:
+- NVIDIA DLSS SDK: https://github.com/NVIDIA/DLSS
+- NVIDIA Streamline programming guide: https://github.com/NVIDIA-RTX/Streamline/blob/main/docs/ProgrammingGuide.md
+- NVIDIA Vulkan on Linux: https://developer.nvidia.com/Vulkan
+- Intel XeSS-SR guide: https://www.intel.com/content/www/us/en/developer/articles/technical/xess-sr-developer-guide.html
+- AMD FSR Upscaling: https://gpuopen.com/amd-fsr-upscaling/
