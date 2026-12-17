@@ -11,7 +11,9 @@
     "left_run_id",
     "right_run_id",
     "auditor",
-    "metrics"
+    "metrics",
+    "left_manifest_ref",
+    "right_manifest_ref"
   ],
   "properties": {
     "schema_version": {
@@ -192,12 +194,80 @@
           }
         }
       }
+    },
+    "left_manifest_ref": {
+      "$ref": "#/$defs/evidenceRef"
+    },
+    "right_manifest_ref": {
+      "$ref": "#/$defs/evidenceRef"
     }
   },
   "$defs": {
     "sha256": {
       "type": "string",
       "pattern": "^[a-f0-9]{64}$"
+    },
+    "evidenceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_id",
+        "kind",
+        "uri",
+        "sha256",
+        "media_type",
+        "visibility"
+      ],
+      "properties": {
+        "artifact_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "kind": {
+          "enum": [
+            "run_manifest",
+            "causal_contract",
+            "randomness_coupling",
+            "randomness_draw_ledger",
+            "execution_trace",
+            "render_capture",
+            "simulation_output",
+            "measurement",
+            "evaluation_report",
+            "uncertainty",
+            "other"
+          ]
+        },
+        "uri": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "media_type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "visibility": {
+          "enum": [
+            "candidate_visible",
+            "evaluator_only",
+            "owner_internal",
+            "public_metadata"
+          ]
+        },
+        "authority_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 128
+        }
+      }
     }
   }
 }
