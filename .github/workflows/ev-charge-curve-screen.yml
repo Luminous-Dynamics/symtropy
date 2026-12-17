@@ -16,6 +16,8 @@ on:
       - "tools/ev-charge-curve-screen/**"
       - "schemas/ev-charge-curve-scenario-v0.1.schema.json"
       - "fixtures/ev-charge-curve-synthetic-v0.1.json"
+      - "schemas/ev-market-profile-v0.1.schema.json"
+      - "fixtures/ev-market-profile-south-africa-draft-v0.1.json"
       - ".github/workflows/ev-charge-curve-screen.yml"
   workflow_dispatch:
 
