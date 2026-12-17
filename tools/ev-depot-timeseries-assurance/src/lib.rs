@@ -85,7 +85,7 @@ pub struct ChargeSession {
     /// Half-open schedule window [start_s, end_s), aligned to interval edges.
     pub start_s: u64,
     pub end_s: u64,
-    /// Constant EVSE-side active power during this session, in integer watts.
+    /// Constant active power at the EVSE AC input/bus, in integer watts, before conversion losses.
     pub site_power_w: u64,
     /// Lagging power factor in basis points: 9,500 means 0.95.
     pub power_factor_bps: u16,
@@ -171,7 +171,7 @@ pub struct ScheduleReport {
     pub total_evse_input_energy_wh: u64,
     pub total_battery_energy_delivered_wh: u64,
     pub total_conversion_loss_wh: u64,
-    pub total_mission_deadline_misses: usize,
+    pub total_mission_contract_failures: usize,
     pub unresolved_interval_count: usize,
 }
 
@@ -758,7 +758,7 @@ pub fn evaluate_schedule(input: &ScheduleInput) -> Result<ScheduleReport, Schedu
     }
 
     let mut mission_reports = Vec::with_capacity(input.missions.len());
-    let mut deadline_misses = 0_usize;
+    let mut mission_contract_failures = 0_usize;
     let mut missions: Vec<&MissionEnergyContract> = input.missions.iter().collect();
     missions.sort_by(|a, b| a.mission_id.cmp(&b.mission_id));
     for mission in missions {
@@ -785,7 +785,7 @@ pub fn evaluate_schedule(input: &ScheduleInput) -> Result<ScheduleReport, Schedu
         }
         let departure_feasible = violations.is_empty();
         if !departure_feasible {
-            deadline_misses += 1;
+            mission_contract_failures += 1;
             overall_failed = true;
         }
         mission_reports.push(MissionReport {
@@ -821,7 +821,7 @@ pub fn evaluate_schedule(input: &ScheduleInput) -> Result<ScheduleReport, Schedu
         total_evse_input_energy_wh: total_site_wh,
         total_battery_energy_delivered_wh: total_battery_wh,
         total_conversion_loss_wh: total_loss_wh,
-        total_mission_deadline_misses: deadline_misses,
+        total_mission_contract_failures: mission_contract_failures,
         unresolved_interval_count,
     })
 }
@@ -916,7 +916,7 @@ mod tests {
         assert_eq!(report.total_evse_input_energy_wh, 20_000);
         assert_eq!(report.total_battery_energy_delivered_wh, 19_000);
         assert_eq!(report.total_conversion_loss_wh, 1_000);
-        assert_eq!(report.total_mission_deadline_misses, 0);
+        assert_eq!(report.total_mission_contract_failures, 0);
         assert_eq!(
             report.missions[0].predicted_departure_energy_wh,
             39_000
@@ -952,7 +952,7 @@ mod tests {
         input.missions[0].minimum_departure_energy_wh = 20_000;
         let report = evaluate_schedule(&input).unwrap();
         assert_eq!(report.disposition, ScheduleDisposition::Fail);
-        assert_eq!(report.total_mission_deadline_misses, 1);
+        assert_eq!(report.total_mission_contract_failures, 1);
         assert!(!report.missions[0].departure_feasible);
     }
 
