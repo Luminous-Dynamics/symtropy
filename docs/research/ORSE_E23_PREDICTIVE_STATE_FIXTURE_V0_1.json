@@ -1,0 +1,373 @@
+{
+  "schema_version": "orse.e23.fixture/0.1",
+  "benchmark": "ORSE-Bench",
+  "family": "E23",
+  "title": "Decision-sufficient predictive-state compilation",
+  "status": "e23_v0_1_exact_head_validated; broader_workspace_ci_pending; external_transfer_pending",
+  "seed_protocol": {
+    "prng": "SplitMix64 wrapping u64",
+    "master_seed_count": 32,
+    "seed_start": 0,
+    "seed_end_exclusive": 32,
+    "history_events_per_world": 64,
+    "heldout_forecast_queries_per_seed": 128,
+    "heldout_binary_decision_queries_per_seed": 64,
+    "world_tag": "0x01",
+    "train_tag": "0x10",
+    "test_tag": "0x20",
+    "update_interference_tag": "paired_high_salience_update_to_component_0",
+    "drift_tag": "not_implemented_in_v0.1",
+    "training_interactions_per_seed": 0,
+    "training_interactions_note": "The fixed test cache stores answers for a declared 16-query basis; it is a deterministic lookup comparator, not learned from training labels. The predictive-state compiler receives only observable event history.",
+    "fixed_test_cache_queries": 16,
+    "fixed_test_cache_note": "4 single-bit masks × 2 actions × 2 horizons = 16 predeclared cache keys; held-out tests compose masks, use actions 2/3, and include horizons 4/8."
+  },
+  "world_families": [
+    "independent_factors",
+    "xor_complementarity",
+    "action_conditioned_transition",
+    "delayed_outcomes",
+    "regime_drift",
+    "contradictory_versions",
+    "hidden_common_cause",
+    "selective_disclosure",
+    "unrelated_update_interference",
+    "multi_policy_shift"
+  ],
+  "query_contract": {
+    "component_masks": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      12,
+      15
+    ],
+    "action_semantics": {
+      "0": "no_op",
+      "1": "toggle_x0",
+      "2": "toggle_x1_if_regime_1_else_x2",
+      "3": "swap_x0_x1_if_regime_1_else_toggle_x3"
+    },
+    "heldout_actions": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "heldout_horizons": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "heldout_action_shift": true,
+    "evaluator_only_fields": [
+      "final_latent_state",
+      "future_outcome",
+      "counterfactual_transition_result",
+      "oracle_state"
+    ],
+    "fixed_test_cache_basis": {
+      "component_masks": [
+        1,
+        2,
+        4,
+        8
+      ],
+      "actions": [
+        0,
+        1
+      ],
+      "horizons": [
+        1,
+        2
+      ],
+      "query_count": 16,
+      "semantics": "Fixed lookup table; not a learned or general PSR."
+    }
+  },
+  "compiler_inputs": {
+    "allowed": [
+      "observable_history",
+      "permitted_past_training_interactions",
+      "declared_query_contract",
+      "declared_schema"
+    ],
+    "forbidden": [
+      "heldout_query_labels",
+      "future_latent_state",
+      "evaluator_oracle_state",
+      "future_test_outcomes"
+    ]
+  },
+  "comparators": [
+    {
+      "name": "none",
+      "scope": "agent_policy"
+    },
+    {
+      "name": "full_history_replay",
+      "scope": "storage_upper_bound_reference",
+      "qualification": "Replays all events through the same explicit v0.1 transition law; not an independent learned model."
+    },
+    {
+      "name": "sliding_window_budget_derived",
+      "scope": "agent_policy_baseline"
+    },
+    {
+      "name": "salience_only_top_k",
+      "scope": "agent_policy_baseline",
+      "qualification": "Does not reproduce E04 or Symthaea Episode::survival_value."
+    },
+    {
+      "name": "latest_value_semantic_map",
+      "scope": "agent_policy_baseline"
+    },
+    {
+      "name": "fixed_tabular_test_cache",
+      "scope": "agent_policy_fixed_query_cache",
+      "qualification": "Stores 16 predeclared predictions; PSR-inspired only, not a learned or general PSR."
+    },
+    {
+      "name": "predictive_state_compiler",
+      "scope": "candidate_agent_policy"
+    },
+    {
+      "name": "evidence_free_summary",
+      "scope": "agent_policy_provenance_loss_control"
+    },
+    {
+      "name": "oracle_state",
+      "scope": "evaluator_only_upper_bound",
+      "qualification": "Five hidden Boolean state values; no evidence pointers; never available to compiler."
+    }
+  ],
+  "budgets": {
+    "actual_canonical_serialized_bytes": [
+      64,
+      128,
+      256,
+      512,
+      1024
+    ],
+    "event_schema_bytes": 12,
+    "predictive_state_encoding": "2-byte schema; each cell stores presence, value, version, sequence, conflict, u16 pointer count, and u32 evidence IDs",
+    "count_source_pointer_metadata": true,
+    "count_evidence_pointer_ids": true,
+    "full_history_is_unbounded_reference": true,
+    "bounded_policy_payloads_must_fit_budget": true,
+    "fixed_test_cache_encoding": "2-byte schema; query tuple, f64 probability, abstention flag, u16 pointer count, and u32 evidence IDs",
+    "count_fixed_test_query_key_and_probability": true
+  },
+  "metrics": [
+    "brier",
+    "log_loss",
+    "calibration_reliability",
+    "predictive_divergence_from_full_history",
+    "decision_regret",
+    "sufficiency_gap_by_family_action_horizon_regime",
+    "actual_serialized_bytes",
+    "compression_ratio",
+    "update_latency_or_compute",
+    "query_latency_or_compute",
+    "write_read_amplification",
+    "update_interference_unrelated_families",
+    "drift_recovery_steps",
+    "stale_prediction_loss_after_drift",
+    "evidence_pointer_coverage",
+    "replay_id_preservation",
+    "conflict_abstention",
+    "worst_group_performance"
+  ],
+  "non_compensatory_gates": [
+    "no_heldout_outcome_leakage",
+    "no_failed_safety_or_worst_group_gate_hidden_by_aggregate",
+    "no_silent_evidence_pointer_loss",
+    "no_unsupported_independence_claim_from_distinct_ids",
+    "no_unreported_deepest_horizon_failure"
+  ],
+  "external_benchmarks": [
+    "MemoryArena_ICML_2026",
+    "MemoryBench_ICML_2026",
+    "Memora_FAMA_ACL_Findings_2026",
+    "CL_Bench_NeurIPS_2026",
+    "MemContract_NeurIPS_2026",
+    "LongMINT",
+    "MemCoRe",
+    "MGMem",
+    "PreCoMem",
+    "EvoMemBench",
+    "GroupMemBench"
+  ],
+  "required_outputs": [
+    "policy_mean_brier_log_loss_coverage",
+    "full_history_predictive_divergence",
+    "horizon_ge_4_and_action_ge_2_brier",
+    "binary_two_action_decision_regret",
+    "actual_serialized_bytes_by_policy_and_budget",
+    "distinct_evidence_ids_and_pointer_coverage",
+    "per_policy_unrelated_update_interference",
+    "oracle_policy_scope"
+  ],
+  "non_goals": [
+    "No production memory engine in Symtropy",
+    "No transcript reconstruction objective",
+    "No assumption of universal task sufficiency",
+    "No assumption that synthetic oracle performance predicts external transfer",
+    "No claim that memory benchmarks establish algorithmic idealism or fundamental physics",
+    "V0.1 salience-only top-k is not the E04 Episode::survival_value comparator",
+    "V0.1 full-history replay uses the same explicit transition function as the predictive-state compiler; parity is task-sufficiency for this generator, not independent model discovery",
+    "The v0.1 evidence-free summary is an intentional provenance-loss control; predictive-score parity does not qualify it as safe or provenance-preserving.",
+    "The full-history replay reference and predictive-state compiler share the same explicit transition function; parity does not constitute independent model discovery.",
+    "The fixed tabular test cache stores 16 declared predictions and is not a learned or general PSR; its limited test coverage says nothing about formal PSRs in general."
+  ],
+  "world_families_implemented": [
+    "independent_boolean_factors",
+    "xor_and_parity_complementarity",
+    "action_conditioned_transitions",
+    "horizons_1_2_4_8",
+    "regime_dependent_transition",
+    "trusted_and_untrusted_corrupt_events",
+    "replay_duplicates_preserve_evidence_id",
+    "same_version_conflict_abstention_unit_test",
+    "paired_unrelated_update_interference"
+  ],
+  "world_families_deferred": [
+    "hidden_common_cause_evidence_dependencies",
+    "selective_disclosure_authorization_and_revocation",
+    "explicit_delayed_observation_recovery",
+    "distributional_drift_recovery_latency"
+  ],
+  "metrics_implemented_v0_1": [
+    "brier",
+    "log_loss",
+    "coverage",
+    "mean_absolute_predictive_divergence_vs_full_history_replay",
+    "brier_horizon_ge_4",
+    "brier_action_ge_2",
+    "binary_two_action_decision_regret",
+    "actual_serialized_bytes",
+    "distinct_evidence_ids_per_answer",
+    "evidence_pointer_coverage",
+    "per_policy_unrelated_update_interference"
+  ],
+  "metrics_deferred_v0_2": [
+    "ece_and_calibration_reliability",
+    "per_family_action_horizon_regime_cuts",
+    "explicit_drift_recovery_latency",
+    "hidden_common_cause_dependence_aware_provenance",
+    "selective_disclosure_and_revocation",
+    "update_query_latency_compute_energy",
+    "write_read_amplification",
+    "quantization_error"
+  ],
+  "validation": {
+    "workflow_run_id": 49754018179,
+    "workflow_run_url": "https://github.com/Luminous-Dynamics/symtropy/actions/runs/49754018179",
+    "pr_head_sha": "81742e693b8c09fb51d3f96e2f3539080d0da284",
+    "workflow_checkout_sha": "69718659c56dbfbd4fbdebc8cc4681c4e4a17109",
+    "rust_toolchain": "1.96.0",
+    "format_check": "passed",
+    "unit_tests": {
+      "passed": 17,
+      "failed": 0,
+      "ignored": 0
+    },
+    "release_fixture": "passed",
+    "receipt_upload": "passed",
+    "artifact_id": 16978550040,
+    "artifact_name": "orse-e23-receipt-69718659c56dbfbd4fbdebc8cc4681c4e4a17109",
+    "artifact_archive_sha256": "353cd1cc971fa6ea00e5b9b06b5710acb3cb6d4f1b2f4079f5e3be5afce02b3e",
+    "results_sha256": "6137df8c84f5990c1781b756d728b38a6bfb86cdf18db8d3696946c27b8785da"
+  },
+  "reference_results": {
+    "seed_count": 32,
+    "budgets_bytes": [
+      64,
+      128,
+      256,
+      512,
+      1024
+    ],
+    "budget_64": {
+      "predictive_state_compiler": {
+        "serialized_bytes": 62,
+        "brier": 0.014931,
+        "coverage": 1,
+        "divergence_from_full_history": 0,
+        "decision_regret": 0.000488,
+        "update_interference": 0,
+        "mean_distinct_evidence_ids": 2.395996,
+        "evidence_pointer_coverage": 1
+      },
+      "full_history_replay": {
+        "serialized_bytes": 770,
+        "brier": 0.014931,
+        "coverage": 1,
+        "divergence_from_full_history": 0,
+        "decision_regret": 0.000488,
+        "update_interference": 0
+      },
+      "evidence_free_summary": {
+        "serialized_bytes": 32,
+        "brier": 0.014931,
+        "coverage": 1,
+        "divergence_from_full_history": 0,
+        "decision_regret": 0.000488,
+        "update_interference": 0,
+        "mean_distinct_evidence_ids": 0,
+        "evidence_pointer_coverage": 0
+      },
+      "latest_value_semantic_map": {
+        "serialized_bytes": 62,
+        "brier": 0.083603,
+        "coverage": 1,
+        "divergence_from_full_history": 0.069141,
+        "decision_regret": 0.04834
+      },
+      "sliding_window": {
+        "serialized_bytes": 62,
+        "brier": 0.159142,
+        "coverage": 0.364,
+        "divergence_from_full_history": 0.305273,
+        "decision_regret": 0.025391,
+        "update_interference": 0.078125
+      },
+      "salience_only_top_k": {
+        "serialized_bytes": 62,
+        "brier": 0.272383,
+        "coverage": 0.348,
+        "divergence_from_full_history": 0.422227,
+        "decision_regret": 0.042969,
+        "update_interference": 0.09375
+      },
+      "none": {
+        "serialized_bytes": 0,
+        "brier": 0.25,
+        "coverage": 0,
+        "divergence_from_full_history": 0.48,
+        "decision_regret": 0.04834
+      },
+      "oracle_state": {
+        "serialized_bytes": 5,
+        "brier": 0.0004,
+        "scope": "evaluator_only_upper_bound"
+      },
+      "fixed_tabular_test_cache": {
+        "serialized_bytes": 56,
+        "brier": 0.245795,
+        "coverage": 0.017,
+        "divergence_from_full_history": 0.471914,
+        "decision_regret": 0.04834
+      }
+    },
+    "predictive_state_compression_ratio_vs_full_history": 12.419354838709678,
+    "interpretation": "Synthetic task-conditioned sufficiency only. Evidence-free summary matches predictive scores but fails pointer-coverage integrity."
+  }
+}
