@@ -945,6 +945,7 @@
             "physics_profile",
             "policy",
             "observation_profile",
+            "action_prediction",
             "action_schema",
             "intervention",
             "causal_contract",
