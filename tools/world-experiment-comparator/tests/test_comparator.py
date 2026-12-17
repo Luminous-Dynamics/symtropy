@@ -125,6 +125,11 @@ class ComparatorTests(unittest.TestCase):
         right_name = self.write_manifest("runs/right.json", right)
         return compare.compare_files(self.root, left_name, right_name, [metric])
 
+    def add_action_prediction(self, manifest: dict[str, Any], data: bytes = b"predicted action outcomes", visibility: str = "candidate_visible") -> None:
+        manifest["artifacts"].append(
+            self.artifact("action_prediction", data, "application/json", visibility)
+        )
+
     def test_task_success_pair_is_comparable_with_declared_intervention(self) -> None:
         report = self.compare(self.manifest("left"), self.manifest("right", intervention=True))
         self.assertEqual(report["metrics"][0]["disposition"], "COMPARABLE")
@@ -446,11 +451,43 @@ class ComparatorTests(unittest.TestCase):
             item["intervention"]["declaration_ref"] = self.artifact("intervention", payload)
             item["intervention"]["changed_input_digest"] = hashlib.sha256(payload).hexdigest()
             item["intervention"]["causal_contract_ref"] = self.artifact("causal_contract", b"shared action contract")
+            self.add_action_prediction(item)
         action_space = self.artifact("action_schema", b"same action interface", visibility="candidate_visible")
         for item in (left, right):
             item["intervention"]["action_space_ref"] = action_space
         result = self.compare(left, right, "action-utility")["metrics"][0]
         self.assertEqual(result["disposition"], "COMPARABLE")
+
+    def test_action_utility_requires_candidate_visible_predictions(self) -> None:
+        left, right = self.manifest("left", intervention=True), self.manifest("right", intervention=True)
+        for item, payload in ((left, b"left action"), (right, b"right action")):
+            item["intervention"]["kind"] = "action"
+            item["intervention"]["declaration_ref"] = self.artifact("intervention", payload)
+            item["intervention"]["changed_input_digest"] = hashlib.sha256(payload).hexdigest()
+            item["intervention"]["causal_contract_ref"] = self.artifact("causal_contract", b"shared causal contract")
+        action_space = self.artifact("action_schema", b"same action space", visibility="candidate_visible")
+        for item in (left, right):
+            item["intervention"]["action_space_ref"] = action_space
+            self.add_action_prediction(item)
+        left["artifacts"] = [ref for ref in left["artifacts"] if ref["kind"] != "action_prediction"]
+        result = self.compare(left, right, "action-utility")["metrics"][0]
+        self.assertEqual(result["disposition"], "UNSUPPORTED")
+        self.assertTrue(any("candidate-visible action_prediction" in reason for reason in result["reasons"]))
+
+    def test_action_utility_rejects_evaluator_only_action_predictions(self) -> None:
+        left, right = self.manifest("left", intervention=True), self.manifest("right", intervention=True)
+        for item, payload in ((left, b"left action"), (right, b"right action")):
+            item["intervention"]["kind"] = "action"
+            item["intervention"]["declaration_ref"] = self.artifact("intervention", payload)
+            item["intervention"]["changed_input_digest"] = hashlib.sha256(payload).hexdigest()
+            item["intervention"]["causal_contract_ref"] = self.artifact("causal_contract", b"shared causal contract")
+        action_space = self.artifact("action_schema", b"same action space", visibility="candidate_visible")
+        for item in (left, right):
+            item["intervention"]["action_space_ref"] = action_space
+            self.add_action_prediction(item, visibility="evaluator_only")
+        result = self.compare(left, right, "action-utility")["metrics"][0]
+        self.assertEqual(result["disposition"], "UNSUPPORTED")
+        self.assertTrue(any("must remain candidate-visible" in reason for reason in result["reasons"]))
 
     def test_action_utility_requires_explicit_action_on_both_sides(self) -> None:
         left, right = self.manifest("left"), self.manifest("right", intervention=True)
@@ -558,6 +595,7 @@ class ComparatorTests(unittest.TestCase):
             item["intervention"]["declaration_ref"] = self.artifact("intervention", payload)
             item["intervention"]["changed_input_digest"] = hashlib.sha256(payload).hexdigest()
             item["intervention"]["causal_contract_ref"] = self.artifact("causal_contract", b"shared causal contract")
+            self.add_action_prediction(item)
         common_action_schema = self.artifact("action_schema", b"same action space", visibility="candidate_visible")
         for item in (left, right):
             item["intervention"]["action_space_ref"] = common_action_schema
@@ -596,6 +634,7 @@ class ComparatorTests(unittest.TestCase):
             item["intervention"]["changed_input_digest"] = hashlib.sha256(payload).hexdigest()
             item["intervention"]["causal_contract_ref"] = causal
             item["intervention"]["action_space_ref"] = action_space
+            self.add_action_prediction(item)
             item["randomness"] = {
                 "mode": "sequential_stream", "namespace": "same-seed",
                 "coupling_status": "qualified_shared", "coupling_profile_ref": coupling,
