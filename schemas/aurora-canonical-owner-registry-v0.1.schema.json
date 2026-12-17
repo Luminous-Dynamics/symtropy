@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/main/schemas/aurora-canonical-owner-registry-v0.1.schema.json",
+  "title": "AURORA Canonical Owner Registry v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "programme_id",
+    "rule",
+    "owners",
+    "global_claim_policy"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "aurora-canonical-owner-registry-v0.1"
+    },
+    "programme_id": {
+      "const": "AURORA-EXPEDITION-INTEGRATION-001"
+    },
+    "rule": {
+      "type": "string",
+      "minLength": 20
+    },
+    "owners": {
+      "type": "array",
+      "minItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "domain",
+          "canonical_owner",
+          "references",
+          "aurora_role",
+          "duplicate_engine_prohibited",
+          "observed_maturity",
+          "evidence_boundary",
+          "claim_ceiling"
+        ],
+        "properties": {
+          "domain": {
+            "type": "string",
+            "minLength": 3
+          },
+          "canonical_owner": {
+            "type": "string",
+            "minLength": 3
+          },
+          "repository": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "references": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 2
+            }
+          },
+          "aurora_role": {
+            "enum": [
+              "consume_and_integrate",
+              "bounded_decision_support_only",
+              "research_only_zero_operational_credit"
+            ]
+          },
+          "duplicate_engine_prohibited": {
+            "const": true
+          },
+          "observed_maturity": {
+            "type": "string",
+            "minLength": 3
+          },
+          "evidence_boundary": {
+            "type": "string",
+            "minLength": 12
+          },
+          "claim_ceiling": {
+            "type": "string",
+            "minLength": 12
+          }
+        }
+      }
+    },
+    "global_claim_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "aurora_owns_mission_integration_only",
+        "duplicate_domain_engines_permitted",
+        "provenance_is_physical_truth",
+        "state_graph_is_physical_truth",
+        "diagnostic_plan_is_actuation_authority",
+        "resource_arithmetic_establishes_flight_feasibility",
+        "unqualified_biological_eclss_crew_safety_credit",
+        "spark_exodus_operational_propulsion_credit"
+      ],
+      "properties": {
+        "aurora_owns_mission_integration_only": {
+          "const": true
+        },
+        "duplicate_domain_engines_permitted": {
+          "const": false
+        },
+        "provenance_is_physical_truth": {
+          "const": false
+        },
+        "state_graph_is_physical_truth": {
+          "const": false
+        },
+        "diagnostic_plan_is_actuation_authority": {
+          "const": false
+        },
+        "resource_arithmetic_establishes_flight_feasibility": {
+          "const": false
+        },
+        "unqualified_biological_eclss_crew_safety_credit": {
+          "const": "zero"
+        },
+        "spark_exodus_operational_propulsion_credit": {
+          "const": "zero_until_independently_validated"
+        }
+      }
+    }
+  }
+}
