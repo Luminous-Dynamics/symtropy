@@ -834,6 +834,108 @@ mod tests {
     }
 
     #[test]
+    fn manifest_cartesian_coordinates_reproduce_area_face_metric_and_incidence() {
+        let value: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../../docs/research/oceans/OCEANS_MIMETIC_2D_MANIFEST_V0_1.json"
+        ))
+        .expect("mesh/flux manifest must be valid JSON");
+
+        assert_eq!(value["geometry"]["kind"], "cartesian_rectilinear");
+        assert_eq!(value["geometry"]["coordinate_units"], "m");
+
+        let read_edges = |path: &[&str]| -> Vec<f64> {
+            path.iter()
+                .fold(&value, |node, key| &node[*key])
+                .as_array()
+                .expect("coordinate edges are an array")
+                .iter()
+                .map(|entry| entry.as_f64().expect("coordinate edge is numeric"))
+                .collect()
+        };
+        let grid = RectilinearGrid2d::new(
+            read_edges(&["geometry", "x_edges_m"]),
+            read_edges(&["geometry", "y_edges_m"]),
+        )
+        .expect("manifest coordinates define a valid rectilinear grid");
+
+        let declared_areas: Vec<f64> = value["cell_areas_m2"]
+            .as_array()
+            .expect("cell areas are an array")
+            .iter()
+            .map(|entry| entry.as_f64().expect("cell area is numeric"))
+            .collect();
+        assert_eq!(grid.mesh().cell_areas_m2().len(), declared_areas.len());
+        for (derived, declared) in grid.mesh().cell_areas_m2().iter().zip(&declared_areas) {
+            close(*derived, *declared, 1e-14);
+        }
+
+        let face_key = |length_m: f64, incidences: Vec<(usize, i8)>| {
+            let mut incidences = incidences;
+            incidences.sort_unstable();
+            (length_m.to_bits(), incidences)
+        };
+
+        let mut derived_faces: Vec<_> = grid
+            .mesh()
+            .faces()
+            .iter()
+            .map(|face| {
+                face_key(
+                    face.length_m,
+                    face.incidences
+                        .iter()
+                        .map(|incidence| (incidence.cell_index, incidence.sign))
+                        .collect(),
+                )
+            })
+            .collect();
+
+        let mut declared_faces: Vec<_> = value["faces"]
+            .as_array()
+            .expect("manifest faces are an array")
+            .iter()
+            .map(|face| {
+                let incidences = face["incidences"]
+                    .as_array()
+                    .expect("face incidences are an array")
+                    .iter()
+                    .map(|incidence| {
+                        (
+                            usize::try_from(incidence["cell_index"].as_u64().unwrap())
+                                .expect("cell index fits usize"),
+                            i8::try_from(incidence["sign"].as_i64().unwrap())
+                                .expect("incidence sign fits i8"),
+                        )
+                    })
+                    .collect();
+                face_key(
+                    face["length_m"]
+                        .as_f64()
+                        .expect("face length is numeric"),
+                    incidences,
+                )
+            })
+            .collect();
+
+        derived_faces.sort_unstable();
+        declared_faces.sort_unstable();
+        assert_eq!(
+            derived_faces, declared_faces,
+            "manifest face lengths/incidences must agree with its declared coordinate geometry"
+        );
+
+        for geometry in grid.face_geometry() {
+            close(
+                geometry.normal_xy[0].hypot(geometry.normal_xy[1]),
+                1.0,
+                1e-14,
+            );
+            assert!(geometry.center_m.iter().all(|coordinate| coordinate.is_finite()));
+            assert!(geometry.length_m.is_finite() && geometry.length_m > 0.0);
+        }
+    }
+
+    #[test]
     fn internal_face_transfers_telescope_on_nonuniform_state() {
         let mesh = grid_2x2();
         let report = advance_mimetic_2d(
