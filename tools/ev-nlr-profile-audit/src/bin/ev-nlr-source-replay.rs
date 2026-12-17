@@ -16,7 +16,9 @@ fn main() -> ExitCode {
             "--source-revision" => source_revision = args.next(),
             "--report" => report_path = args.next().map(PathBuf::from),
             "--help" | "-h" => {
-                println!("usage: ev-nlr-source-replay --schedule-root PATH --source-script PATH --output-dir PATH --source-revision SHA --report PATH");
+                println!(
+                    "usage: ev-nlr-source-replay --schedule-root PATH --source-script PATH --output-dir PATH --source-revision SHA --report PATH"
+                );
                 return ExitCode::SUCCESS;
             }
             _ => {
