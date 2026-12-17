@@ -28,7 +28,11 @@ jobs:
         run: python -m pip install 'jsonschema==4.26.0'
       - name: Compile Python sources
         run: python -m compileall -q tools/service-cassette-spatial-tolerance-bench
-      - name: Run semantic, schema and parent integration tests
+      - name: Run semantic and parent integration tests
         run: python -m unittest discover -s tools/service-cassette-spatial-tolerance-bench/tests -v
-      - name: Run synthetic benchmark receipt
+      - name: Validate fixture schema and strict negative controls
+        run: python tools/service-cassette-spatial-tolerance-bench/validate_schema.py
+      - name: Run end-to-end parent-batch tolerance-chain receipt
+        run: python tools/service-cassette-spatial-tolerance-bench/validate.py
+      - name: Run synthetic baseline comparison
         run: python tools/service-cassette-spatial-tolerance-bench/benchmark.py
