@@ -320,14 +320,18 @@ fn validate_input(input: &ScheduleInput) -> Result<(), ScheduleError> {
         }
         if mission.departure_s < timeline_start
             || mission.departure_s > timeline_end
-            || !input.intervals.iter().any(|interval| {
-                interval.start_s == mission.departure_s || interval.end_s == mission.departure_s
-            })
             || mission.battery_capacity_wh == 0
             || mission.initial_battery_energy_wh > mission.battery_capacity_wh
             || mission.minimum_departure_energy_wh > mission.battery_capacity_wh
         {
             return Err(ScheduleError::InvalidMissionContract(
+                mission.mission_id.clone(),
+            ));
+        }
+        if !input.intervals.iter().any(|interval| {
+            interval.start_s == mission.departure_s || interval.end_s == mission.departure_s
+        }) {
+            return Err(ScheduleError::DepartureNotOnIntervalBoundary(
                 mission.mission_id.clone(),
             ));
         }
@@ -983,12 +987,102 @@ mod tests {
 
     #[test]
     fn input_session_order_does_not_change_report() {
-        let input = valid_input();
+        let mut input = valid_input();
+        input.sessions.push(ChargeSession {
+            session_id: "session-001".to_owned(),
+            mission_id: "mission-001".to_owned(),
+            vehicle_id: "vehicle-001".to_owned(),
+            evse_id: "evse-001".to_owned(),
+            connector_id: "connector-001".to_owned(),
+            bus_id: "depot".to_owned(),
+            start_s: 0,
+            end_s: 3_600,
+            site_power_w: 10_000,
+            power_factor_bps: 10_000,
+            efficiency_bps: 10_000,
+            connector_limit_w: 22_000,
+            vehicle_acceptance_limit_w: 22_000,
+        });
+        input.missions.push(MissionEnergyContract {
+            mission_id: "mission-001".to_owned(),
+            vehicle_id: "vehicle-001".to_owned(),
+            departure_s: 3_600,
+            initial_battery_energy_wh: 0,
+            battery_capacity_wh: 50_000,
+            minimum_departure_energy_wh: 0,
+        });
         let mut other = input.clone();
         other.sessions.reverse();
         let first = evaluate_schedule(&input).unwrap();
         let second = evaluate_schedule(&other).unwrap();
         assert_eq!(first, second);
+        assert_eq!(first.intervals[0].active_session_ids.len(), 2);
+    }
+
+    #[test]
+    fn every_interval_is_screened_and_wh_rounding_is_consistent() {
+        let mut input = valid_input();
+        let mut second_network = network("synthetic-feeder");
+        second_network.buses[1].p_mw = 0.03;
+        input.intervals = vec![
+            Interval {
+                interval_id: "interval-000".to_owned(),
+                start_s: 0,
+                end_s: 1_800,
+                network: network("synthetic-feeder"),
+            },
+            Interval {
+                interval_id: "interval-001".to_owned(),
+                start_s: 1_800,
+                end_s: 3_600,
+                network: second_network,
+            },
+        ];
+        let report = evaluate_schedule(&input).unwrap();
+        assert_eq!(report.disposition, ScheduleDisposition::Pass);
+        assert_eq!(report.intervals.len(), 2);
+        assert_eq!(report.intervals[0].evse_input_energy_wh, 10_000);
+        assert_eq!(report.intervals[1].evse_input_energy_wh, 10_000);
+        assert_eq!(report.intervals[0].battery_energy_delivered_wh, 9_500);
+        assert_eq!(report.intervals[1].battery_energy_delivered_wh, 9_500);
+        assert_eq!(report.total_evse_input_energy_wh, 20_000);
+        assert_eq!(report.total_battery_energy_delivered_wh, 19_000);
+        assert_eq!(report.total_conversion_loss_wh, 1_000);
+    }
+
+    #[test]
+    fn site_import_limit_is_a_hard_gate() {
+        let mut input = valid_input();
+        input.reserve_policy.max_site_import_w = 30_000;
+        let report = evaluate_schedule(&input).unwrap();
+        assert_eq!(report.disposition, ScheduleDisposition::Fail);
+        assert!(report.intervals[0]
+            .violations
+            .iter()
+            .any(|violation| violation.contains("site import")));
+    }
+
+    #[test]
+    fn charging_past_battery_capacity_is_a_mission_failure() {
+        let mut input = valid_input();
+        input.missions[0].initial_battery_energy_wh = 95_000;
+        let report = evaluate_schedule(&input).unwrap();
+        assert_eq!(report.disposition, ScheduleDisposition::Fail);
+        assert!(!report.missions[0].departure_feasible);
+        assert!(report.missions[0]
+            .violations
+            .iter()
+            .any(|violation| violation.contains("exceeds capacity")));
+    }
+
+    #[test]
+    fn mission_departure_must_be_an_exact_interval_boundary() {
+        let mut input = valid_input();
+        input.missions[0].departure_s = 3_599;
+        assert!(matches!(
+            evaluate_schedule(&input),
+            Err(ScheduleError::DepartureNotOnIntervalBoundary(_))
+        ));
     }
 
     #[test]
