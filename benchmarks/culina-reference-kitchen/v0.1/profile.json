@@ -423,7 +423,8 @@
       "owner_refs": [
         "spatial",
         "culinary_experience",
-        "kitchen_workcell"
+        "kitchen_workcell",
+        "metrology"
       ],
       "required_inputs": [
         "resident_authored_task_requirements",
