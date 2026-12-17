@@ -41,3 +41,5 @@ jobs:
         run: python benchmarks/finite_window_link_bias_v06.py --replicates 2 --thats 3 5 8 10 --bootstrap-draws 40 --out-dir /tmp/ssrb-v06-2p1
       - name: Execute deterministic 3+1D smoke campaign
         run: python benchmarks/finite_window_link_bias_3plus1_pilot_v06.py --replicates 2 --thats 3 4 5 --bootstrap-draws 40 --out-dir /tmp/ssrb-v06-3p1
+      - name: Execute deterministic 1+1D positive-control smoke campaign
+        run: python benchmarks/finite_window_link_bias_1plus1_v06.py --replicates 2 --thats 3 5 8 10 --bootstrap-draws 40 --out-dir /tmp/ssrb-v06-1p1
