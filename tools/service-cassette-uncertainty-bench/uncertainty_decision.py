@@ -106,6 +106,8 @@ def aggregate_standard_uncertainty(
         ):
             raise ValueError("UNKNOWN_CORRELATION_MODEL_HAS_DECLARED_FIELDS")
         total = sum(u)
+        if not math.isfinite(total):
+            raise ValueError("AGGREGATED_UNCERTAINTY_NONFINITE")
         return {
             "standard_uncertainty": total,
             "aggregation": "CAUCHY_SCHWARZ_UPPER_BOUND",
@@ -154,6 +156,8 @@ def conformity_interval_decision(
     uncertainty = float(expanded_uncertainty)
     lower = max(0.0, absolute - uncertainty)
     upper = absolute + uncertainty
+    if not math.isfinite(lower) or not math.isfinite(upper):
+        raise ValueError("DECISION_INTERVAL_NONFINITE")
     if upper <= tol:
         decision = "CONFIRMED_CONFORMING"
     elif lower > tol:
@@ -227,6 +231,8 @@ def evaluate_case(case: dict[str, Any]) -> DecisionResult:
             )
             expanded = float(factor) * aggregation["standard_uncertainty"]
             measured_deviation = sum(float(value) for value in deviations)
+            if not math.isfinite(expanded) or not math.isfinite(measured_deviation):
+                raise ValueError("MEASUREMENT_MODEL_OUTPUT_NONFINITE")
             decision = conformity_interval_decision(
                 measured_deviation, axis.get("tolerance"), expanded
             )
