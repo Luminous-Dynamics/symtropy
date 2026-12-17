@@ -228,7 +228,7 @@ The 3D evaluator represents each longitudinal cargo CoM in half-millimetre units
 - all item x coordinates at their integer floor, which maximizes the calculated front axle reaction;
 - all item x coordinates at their integer ceiling, which maximizes the calculated rear axle reaction.
 
-The report retains both endpoint `MassReport` objects, uses the front axle result from the floor scenario and rear axle result from the ceiling scenario, and computes a conjunction of GVM, front-axle and rear-axle checks. It binds input, layout and base-mass digests.
+The report retains both endpoint `MassReport` objects, uses the front axle result from the floor scenario and rear axle result from the ceiling scenario as the upper-load extrema, and checks both axle reactions in both endpoints. This also catches a negative static reaction (wheel-lift indication) at the opposite endpoint. The final disposition is the conjunction of GVM and all four front/rear endpoint checks. It binds input, layout and base-mass digests.
 
 This is conservative only for the half-millimetre integer-coordinate enclosure. It is not a measurement uncertainty interval and does not include cargo movement, body flex, suspension compliance, dynamic load transfer, braking or cornering, lateral wheel distribution, individual tyre ratings, cargo restraint force, structural capacity or vehicle safety.
 
