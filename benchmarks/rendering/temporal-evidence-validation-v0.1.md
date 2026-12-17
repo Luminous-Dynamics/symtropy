@@ -11,8 +11,8 @@
 ## Rust model
 
 - Engine-neutral package: symtropy-temporal-evidence, edition 2024, Apache-2.0 OR MIT.
-- 27 authored unit tests across the base model and advanced module.
-- Includes covariance/observation-noise validation (including zero-variance cross-covariance rejection), calibrated mean and covariance, conformal finite-sample rank, Hessian moment propagation, multimodal mixture priors, surface-identity posterior and midpoint rejection.
+- 29 authored unit tests across the base model and advanced module.
+- Includes covariance/observation-noise validation (including zero-variance cross-covariance rejection), calibrated mean and covariance, conformal finite-sample rank, Hessian moment propagation, multimodal mixture priors, surface-identity posterior, midpoint rejection and explicit 16-hypothesis capacity enforcement.
 - Rust unit tests are not claimed compiled or executed locally. The branch adds a focused workflow and a root CI test step to compile and run them with Rust 1.96.0.
 
 ## Joint correspondence/noise C++ reference
@@ -47,3 +47,5 @@ These are deterministic statistical CPU experiments with synthetic residuals, kn
 - GCC/Clang strict C++20 output is byte-identical to the checked-in fixture.
 - GCC and Clang reduced ASan/UBSan runs passed separately.
 - This does not estimate mixture count or fit modes from renderer data; modes and identities are supplied to the scorer. GPU cost and candidate overflow are not measured.
+
+- The mode-preserving Rust model now rejects empty hypothesis sets and explicit overflow above 16 modes; no silent truncation is permitted in the reference API.
