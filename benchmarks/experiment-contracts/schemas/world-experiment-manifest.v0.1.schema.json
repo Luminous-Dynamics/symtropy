@@ -601,6 +601,23 @@
               },
               "coupling_status": {
                 "const": "not_paired"
+              },
+              "coupling_profile_ref": {
+                "type": "null"
+              },
+              "draw_ledger_ref": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "required": [
+              "namespace"
+            ],
+            "properties": {
+              "namespace": {
+                "type": "string",
+                "minLength": 1
               }
             }
           }
