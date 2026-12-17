@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/main/schemas/ev-cargo-spatial-axle-projection-v0.1.schema.json",
+  "title": "EV Cargo Spatial Axle Projection Input v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "cargo_layout_input",
+    "base_vehicle_mass_configuration_sha256",
+    "base_vehicle_mass_model",
+    "route_sequence_index"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "ev-cargo-spatial-axle-projection-v0.1"
+    },
+    "cargo_layout_input": {
+      "$ref": "ev-cargo-spatial-loadstate-v0.1.schema.json"
+    },
+    "base_vehicle_mass_configuration_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "base_vehicle_mass_model": {
+      "$ref": "#/$defs/massModel"
+    },
+    "route_sequence_index": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{64}$"
+    },
+    "tier": {
+      "type": "string",
+      "enum": [
+        "synthetic",
+        "modelled",
+        "supplier_declared",
+        "laboratory",
+        "instrumented_prototype",
+        "fleet_operational",
+        "certified_test"
+      ]
+    },
+    "load": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "mass_g",
+        "x_from_front_axle_mm",
+        "evidence_tier",
+        "evidence_ref"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "occupant",
+            "conversion_equipment",
+            "option",
+            "cargo_payload",
+            "other"
+          ]
+        },
+        "mass_g": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "x_from_front_axle_mm": {
+          "type": "integer"
+        },
+        "evidence_tier": {
+          "$ref": "#/$defs/tier"
+        },
+        "evidence_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      }
+    },
+    "massModel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gvm_limit_g",
+        "front_axle_limit_g",
+        "rear_axle_limit_g",
+        "wheelbase_mm",
+        "front_overhang_limit_mm",
+        "rear_overhang_limit_mm",
+        "base_mass_g",
+        "base_front_axle_load_g",
+        "base_rear_axle_load_g",
+        "base_evidence_tier",
+        "base_evidence_ref",
+        "loads"
+      ],
+      "properties": {
+        "gvm_limit_g": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "front_axle_limit_g": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rear_axle_limit_g": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "wheelbase_mm": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "front_overhang_limit_mm": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rear_overhang_limit_mm": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "base_mass_g": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "base_front_axle_load_g": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "base_rear_axle_load_g": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "base_evidence_tier": {
+          "$ref": "#/$defs/tier"
+        },
+        "base_evidence_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "loads": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/load"
+          }
+        }
+      }
+    }
+  }
+}

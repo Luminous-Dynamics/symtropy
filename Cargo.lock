@@ -9140,6 +9140,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "symtropy-ev-cargo-mission-bench"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "symtropy-iris"
 version = "0.1.0"
 dependencies = [

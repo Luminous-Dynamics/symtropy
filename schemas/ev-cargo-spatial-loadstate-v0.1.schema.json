@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/main/schemas/ev-cargo-spatial-loadstate-v0.1.schema.json",
+  "title": "EV Cargo Spatial Load State Input v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "identity", "cargo_bay", "apertures", "obstructions", "anchor_points", "cargo_items", "route_segments"],
+  "properties": {
+    "schema_version": {"const": "ev-cargo-spatial-loadstate-v0.1"},
+    "identity": {"$ref": "#/$defs/identity"},
+    "cargo_bay": {"$ref": "#/$defs/cargoBay"},
+    "apertures": {"type": "array", "minItems": 1, "maxItems": 32, "items": {"$ref": "#/$defs/aperture"}},
+    "obstructions": {"type": "array", "maxItems": 256, "items": {"$ref": "#/$defs/box"}},
+    "anchor_points": {"type": "array", "maxItems": 1024, "items": {"$ref": "#/$defs/anchor"}},
+    "cargo_items": {"type": "array", "minItems": 1, "maxItems": 4096, "items": {"$ref": "#/$defs/item"}},
+    "route_segments": {"type": "array", "minItems": 1, "maxItems": 10000, "items": {"$ref": "#/$defs/segment"}}
+  },
+  "$defs": {
+    "tier": {"type": "string", "enum": ["synthetic", "modelled", "supplier_declared", "laboratory", "instrumented_prototype", "fleet_operational", "certified_test"]},
+    "sha256": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
+    "identity": {
+      "type": "object", "additionalProperties": false,
+      "required": ["candidate_id", "configuration_sha256", "cargo_geometry_sha256", "route_manifest_sha256", "datum_id", "datum_evidence_ref"],
+      "properties": {
+        "candidate_id": {"type": "string", "minLength": 1, "maxLength": 512},
+        "configuration_sha256": {"$ref": "#/$defs/sha256"},
+        "cargo_geometry_sha256": {"$ref": "#/$defs/sha256"},
+        "route_manifest_sha256": {"$ref": "#/$defs/sha256"},
+        "datum_id": {"type": "string", "minLength": 1, "maxLength": 512},
+        "datum_evidence_ref": {"type": "string", "minLength": 1, "maxLength": 512}
+      }
+    },
+    "cargoBay": {
+      "type": "object", "additionalProperties": false,
+      "required": ["length_mm", "lateral_min_from_centerline_mm", "lateral_max_from_centerline_mm", "floor_z_mm", "clear_height_mm", "x0_from_front_axle_mm", "evidence_tier", "evidence_ref"],
+      "properties": {
+        "length_mm": {"type": "integer", "minimum": 1},
+        "lateral_min_from_centerline_mm": {"type": "integer"},
+        "lateral_max_from_centerline_mm": {"type": "integer"},
+        "floor_z_mm": {"type": "integer"},
+        "clear_height_mm": {"type": "integer", "minimum": 1},
+        "x0_from_front_axle_mm": {"type": "integer"},
+        "evidence_tier": {"$ref": "#/$defs/tier"},
+        "evidence_ref": {"type": "string", "minLength": 1, "maxLength": 512}
+      }
+    },
+    "aperture": {
+      "type": "object", "additionalProperties": false,
+      "required": ["aperture_id", "face", "clear_width_mm", "clear_height_mm", "evidence_tier", "evidence_ref"],
+      "properties": {
+        "aperture_id": {"type": "string", "minLength": 1, "maxLength": 512},
+        "face": {"type": "string", "enum": ["rear", "left_side", "right_side"]},
+        "clear_width_mm": {"type": "integer", "minimum": 1},
+        "clear_height_mm": {"type": "integer", "minimum": 1},
+        "evidence_tier": {"$ref": "#/$defs/tier"},
+        "evidence_ref": {"type": "string", "minLength": 1, "maxLength": 512}
+      }
+    },
+    "box": {
+      "type": "object", "additionalProperties": false,
+      "required": ["box_id", "x_min_mm", "y_min_from_centerline_mm", "z_min_from_floor_mm", "length_mm", "width_mm", "height_mm", "evidence_tier", "evidence_ref"],
+      "properties": {
+        "box_id": {"type": "string", "minLength": 1, "maxLength": 512},
+        "x_min_mm": {"type": "integer", "minimum": 0},
+        "y_min_from_centerline_mm": {"type": "integer"},
+        "z_min_from_floor_mm": {"type": "integer", "minimum": 0},
+        "length_mm": {"type": "integer", "minimum": 1},
+        "width_mm": {"type": "integer", "minimum": 1},
+        "height_mm": {"type": "integer", "minimum": 1},
+        "evidence_tier": {"$ref": "#/$defs/tier"},
+        "evidence_ref": {"type": "string", "minLength": 1, "maxLength": 512}
+      }
+    },
+    "anchor": {
+      "type": "object", "additionalProperties": false,
+      "required": ["anchor_id", "x_mm", "y_from_centerline_mm", "z_from_floor_mm", "evidence_tier", "evidence_ref"],
+      "properties": {
+        "anchor_id": {"type": "string", "minLength": 1, "maxLength": 512},
+        "x_mm": {"type": "integer", "minimum": 0},
+        "y_from_centerline_mm": {"type": "integer"},
+        "z_from_floor_mm": {"type": "integer", "minimum": 0},
+        "evidence_tier": {"$ref": "#/$defs/tier"},
+        "evidence_ref": {"type": "string", "minLength": 1, "maxLength": 512}
+      }
+    },
+    "item": {
+      "type": "object", "additionalProperties": false,
+      "required": ["item_id", "mass_g", "length_mm", "width_mm", "height_mm", "com_offset_x_mm", "com_offset_y_mm", "com_offset_z_mm", "evidence_tier", "evidence_ref"],
+      "properties": {
+        "item_id": {"type": "string", "minLength": 1, "maxLength": 512},
+        "mass_g": {"type": "integer", "minimum": 1},
+        "length_mm": {"type": "integer", "minimum": 1},
+        "width_mm": {"type": "integer", "minimum": 1},
+        "height_mm": {"type": "integer", "minimum": 1},
+        "com_offset_x_mm": {"type": "integer"},
+        "com_offset_y_mm": {"type": "integer"},
+        "com_offset_z_mm": {"type": "integer"},
+        "evidence_tier": {"$ref": "#/$defs/tier"},
+        "evidence_ref": {"type": "string", "minLength": 1, "maxLength": 512}
+      }
+    },
+    "event": {
+      "type": "object", "additionalProperties": false,
+      "required": ["event_index", "kind", "item_id", "aperture_id", "evidence_tier", "evidence_ref"],
+      "properties": {
+        "event_index": {"type": "integer", "minimum": 0},
+        "kind": {"type": "string", "enum": ["load", "unload"]},
+        "item_id": {"type": "string", "minLength": 1, "maxLength": 512},
+        "aperture_id": {"type": "string", "minLength": 1, "maxLength": 512},
+        "evidence_tier": {"$ref": "#/$defs/tier"},
+        "evidence_ref": {"type": "string", "minLength": 1, "maxLength": 512}
+      }
+    },
+    "placement": {
+      "type": "object", "additionalProperties": false,
+      "required": ["item_id", "x_min_mm", "y_min_from_centerline_mm", "z_min_from_floor_mm", "evidence_tier", "evidence_ref"],
+      "properties": {
+        "item_id": {"type": "string", "minLength": 1, "maxLength": 512},
+        "x_min_mm": {"type": "integer", "minimum": 0},
+        "y_min_from_centerline_mm": {"type": "integer"},
+        "z_min_from_floor_mm": {"type": "integer", "minimum": 0},
+        "evidence_tier": {"$ref": "#/$defs/tier"},
+        "evidence_ref": {"type": "string", "minLength": 1, "maxLength": 512}
+      }
+    },
+    "restraint": {
+      "type": "object", "additionalProperties": false,
+      "required": ["restraint_id", "item_id", "method", "anchor_id", "rated_capacity_n", "rated_capacity_evidence_ref", "installation_evidence_ref", "evidence_tier", "evidence_ref"],
+      "properties": {
+        "restraint_id": {"type": "string", "minLength": 1, "maxLength": 512},
+        "item_id": {"type": "string", "minLength": 1, "maxLength": 512},
+        "method": {"type": "string", "minLength": 1, "maxLength": 512},
+        "anchor_id": {"type": ["string", "null"], "maxLength": 512},
+        "rated_capacity_n": {"type": ["integer", "null"], "minimum": 1},
+        "rated_capacity_evidence_ref": {"type": ["string", "null"], "maxLength": 512},
+        "installation_evidence_ref": {"type": "string", "minLength": 1, "maxLength": 512},
+        "evidence_tier": {"$ref": "#/$defs/tier"},
+        "evidence_ref": {"type": "string", "minLength": 1, "maxLength": 512}
+      }
+    },
+    "segment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["sequence_index", "segment_id", "distance_m", "events_before", "placements", "restraint_declarations", "evidence_tier", "evidence_ref"],
+      "properties": {
+        "sequence_index": {"type": "integer", "minimum": 0},
+        "segment_id": {"type": "string", "minLength": 1, "maxLength": 512},
+        "distance_m": {"type": "integer", "minimum": 1},
+        "events_before": {"type": "array", "maxItems": 512, "items": {"$ref": "#/$defs/event"}},
+        "placements": {"type": "array", "maxItems": 256, "items": {"$ref": "#/$defs/placement"}},
+        "restraint_declarations": {"type": "array", "maxItems": 1024, "items": {"$ref": "#/$defs/restraint"}},
+        "evidence_tier": {"$ref": "#/$defs/tier"},
+        "evidence_ref": {"type": "string", "minLength": 1, "maxLength": 512}
+      }
+    }
+  }
+}

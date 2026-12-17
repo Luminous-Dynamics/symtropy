@@ -1,0 +1,672 @@
+{
+  "schema_version": "ev-design-space-v0.3",
+  "route_profile": [
+    {
+      "sequence_index": 0,
+      "segment_id": "loaded-first-leg",
+      "distance_m": 8000,
+      "payload_fraction_bps": 10000,
+      "evidence_tier": "synthetic",
+      "evidence_ref": "synthetic:payload-profile-100pct"
+    },
+    {
+      "sequence_index": 1,
+      "segment_id": "multi-drop-leg",
+      "distance_m": 12000,
+      "payload_fraction_bps": 5000,
+      "evidence_tier": "synthetic",
+      "evidence_ref": "synthetic:payload-profile-50pct"
+    },
+    {
+      "sequence_index": 2,
+      "segment_id": "return-empty",
+      "distance_m": 10000,
+      "payload_fraction_bps": 0,
+      "evidence_tier": "synthetic",
+      "evidence_ref": "synthetic:payload-profile-empty"
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "lc02-3150-55",
+      "configuration_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "mass": {
+        "gvm_limit_g": 3150000,
+        "front_axle_limit_g": 1800000,
+        "rear_axle_limit_g": 2050000,
+        "wheelbase_mm": 3000,
+        "front_overhang_limit_mm": 500,
+        "rear_overhang_limit_mm": 700,
+        "base_mass_g": 1500000,
+        "base_front_axle_load_g": 850000,
+        "base_rear_axle_load_g": 650000,
+        "base_evidence_tier": "synthetic",
+        "base_evidence_ref": "synthetic:lc02-3150-55:base-chassis-mass",
+        "fixed_loads": [
+          {
+            "id": "battery-pack",
+            "kind": "other",
+            "mass_g": 390000,
+            "x_from_front_axle_mm": 1400,
+            "evidence_tier": "synthetic",
+            "evidence_ref": "synthetic:lc02-3150-55:pack-mass"
+          },
+          {
+            "id": "finished-body",
+            "kind": "conversion_equipment",
+            "mass_g": 260000,
+            "x_from_front_axle_mm": 1900,
+            "evidence_tier": "synthetic",
+            "evidence_ref": "synthetic:lc02-3150-55:body-mass"
+          },
+          {
+            "id": "driver-and-occupant-allowance",
+            "kind": "occupant",
+            "mass_g": 100000,
+            "x_from_front_axle_mm": 1200,
+            "evidence_tier": "synthetic",
+            "evidence_ref": "synthetic:lc02-3150-55:occupants"
+          }
+        ],
+        "cargo_position_from_front_axle_mm": 2300,
+        "cargo_evidence_tier": "synthetic",
+        "cargo_evidence_ref": "synthetic:lc02-3150-55:payload-centroid",
+        "cargo_bay_start_x_mm": 400,
+        "cargo_bay_end_x_mm": 2750,
+        "route_load_distributions": [
+          {
+            "segment_id": "loaded-first-leg",
+            "empty_state_evidence_ref": null,
+            "placements": [
+              {
+                "placement_id": "front-bin",
+                "mass_fraction_bps": 3333,
+                "x_from_front_axle_mm": 1650,
+                "evidence_tier": "synthetic",
+                "evidence_ref": "synthetic:lc02-3150-55:front-bin-placement"
+              },
+              {
+                "placement_id": "middle-bin",
+                "mass_fraction_bps": 3333,
+                "x_from_front_axle_mm": 1850,
+                "evidence_tier": "synthetic",
+                "evidence_ref": "synthetic:lc02-3150-55:middle-bin-placement"
+              },
+              {
+                "placement_id": "rear-bin",
+                "mass_fraction_bps": 3334,
+                "x_from_front_axle_mm": 2050,
+                "evidence_tier": "synthetic",
+                "evidence_ref": "synthetic:lc02-3150-55:rear-bin-placement"
+              }
+            ]
+          },
+          {
+            "segment_id": "multi-drop-leg",
+            "empty_state_evidence_ref": null,
+            "placements": [
+              {
+                "placement_id": "remaining-front-bin",
+                "mass_fraction_bps": 3333,
+                "x_from_front_axle_mm": 1450,
+                "evidence_tier": "synthetic",
+                "evidence_ref": "synthetic:lc02-3150-55:remaining-front-placement"
+              },
+              {
+                "placement_id": "remaining-middle-bin",
+                "mass_fraction_bps": 3333,
+                "x_from_front_axle_mm": 1750,
+                "evidence_tier": "synthetic",
+                "evidence_ref": "synthetic:lc02-3150-55:remaining-middle-placement"
+              },
+              {
+                "placement_id": "remaining-rear-bin",
+                "mass_fraction_bps": 3334,
+                "x_from_front_axle_mm": 2050,
+                "evidence_tier": "synthetic",
+                "evidence_ref": "synthetic:lc02-3150-55:remaining-rear-placement"
+              }
+            ]
+          },
+          {
+            "segment_id": "return-empty",
+            "empty_state_evidence_ref": "synthetic:lc02-3150-55:empty-return-state",
+            "placements": []
+          }
+        ]
+      },
+      "battery": {
+        "nominal_capacity_wh": 55000,
+        "usable_factor_bps": 9200,
+        "departure_soc_bps": 9000,
+        "reserve_soc_bps": 1500,
+        "evidence_tier": "synthetic",
+        "evidence_ref": "synthetic:lc02-3150-55:battery-energy-window"
+      },
+      "energy_channels": [
+        {
+          "channel": "traction",
+          "upper_bound_wh": 25000,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:traction-upper-bound-v0.1"
+        },
+        {
+          "channel": "cabin_hvac",
+          "upper_bound_wh": 1800,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:cabin_hvac-upper-bound-v0.1"
+        },
+        {
+          "channel": "cargo_thermal",
+          "upper_bound_wh": 9500,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:cargo_thermal-upper-bound-v0.1"
+        },
+        {
+          "channel": "liftgate_pto",
+          "upper_bound_wh": 300,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:liftgate_pto-upper-bound-v0.1"
+        },
+        {
+          "channel": "body_auxiliary",
+          "upper_bound_wh": 600,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:body_auxiliary-upper-bound-v0.1"
+        },
+        {
+          "channel": "standby",
+          "upper_bound_wh": 200,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:standby-upper-bound-v0.1"
+        }
+      ],
+      "payload_search": {
+        "minimum_payload_g": 10000,
+        "maximum_payload_g": 1500000,
+        "step_payload_g": 10000
+      }
+    },
+    {
+      "candidate_id": "lc02-3500-50",
+      "configuration_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "mass": {
+        "gvm_limit_g": 3500000,
+        "front_axle_limit_g": 1800000,
+        "rear_axle_limit_g": 2050000,
+        "wheelbase_mm": 3000,
+        "front_overhang_limit_mm": 500,
+        "rear_overhang_limit_mm": 700,
+        "base_mass_g": 1500000,
+        "base_front_axle_load_g": 850000,
+        "base_rear_axle_load_g": 650000,
+        "base_evidence_tier": "synthetic",
+        "base_evidence_ref": "synthetic:lc02-3500-50:base-chassis-mass",
+        "fixed_loads": [
+          {
+            "id": "battery-pack",
+            "kind": "other",
+            "mass_g": 350000,
+            "x_from_front_axle_mm": 1400,
+            "evidence_tier": "synthetic",
+            "evidence_ref": "synthetic:lc02-3500-50:pack-mass"
+          },
+          {
+            "id": "finished-body",
+            "kind": "conversion_equipment",
+            "mass_g": 260000,
+            "x_from_front_axle_mm": 1900,
+            "evidence_tier": "synthetic",
+            "evidence_ref": "synthetic:lc02-3500-50:body-mass"
+          },
+          {
+            "id": "driver-and-occupant-allowance",
+            "kind": "occupant",
+            "mass_g": 100000,
+            "x_from_front_axle_mm": 1200,
+            "evidence_tier": "synthetic",
+            "evidence_ref": "synthetic:lc02-3500-50:occupants"
+          }
+        ],
+        "cargo_position_from_front_axle_mm": 2300,
+        "cargo_evidence_tier": "synthetic",
+        "cargo_evidence_ref": "synthetic:lc02-3500-50:payload-centroid",
+        "cargo_bay_start_x_mm": 400,
+        "cargo_bay_end_x_mm": 2750,
+        "route_load_distributions": [
+          {
+            "segment_id": "loaded-first-leg",
+            "empty_state_evidence_ref": null,
+            "placements": [
+              {
+                "placement_id": "front-bin",
+                "mass_fraction_bps": 3333,
+                "x_from_front_axle_mm": 1550,
+                "evidence_tier": "synthetic",
+                "evidence_ref": "synthetic:lc02-3500-50:front-bin-placement"
+              },
+              {
+                "placement_id": "middle-bin",
+                "mass_fraction_bps": 3333,
+                "x_from_front_axle_mm": 1850,
+                "evidence_tier": "synthetic",
+                "evidence_ref": "synthetic:lc02-3500-50:middle-bin-placement"
+              },
+              {
+                "placement_id": "rear-bin",
+                "mass_fraction_bps": 3334,
+                "x_from_front_axle_mm": 2150,
+                "evidence_tier": "synthetic",
+                "evidence_ref": "synthetic:lc02-3500-50:rear-bin-placement"
+              }
+            ]
+          },
+          {
+            "segment_id": "multi-drop-leg",
+            "empty_state_evidence_ref": null,
+            "placements": [
+              {
+                "placement_id": "remaining-front-bin",
+                "mass_fraction_bps": 3333,
+                "x_from_front_axle_mm": 1400,
+                "evidence_tier": "synthetic",
+                "evidence_ref": "synthetic:lc02-3500-50:remaining-front-placement"
+              },
+              {
+                "placement_id": "remaining-middle-bin",
+                "mass_fraction_bps": 3333,
+                "x_from_front_axle_mm": 1750,
+                "evidence_tier": "synthetic",
+                "evidence_ref": "synthetic:lc02-3500-50:remaining-middle-placement"
+              },
+              {
+                "placement_id": "remaining-rear-bin",
+                "mass_fraction_bps": 3334,
+                "x_from_front_axle_mm": 2100,
+                "evidence_tier": "synthetic",
+                "evidence_ref": "synthetic:lc02-3500-50:remaining-rear-placement"
+              }
+            ]
+          },
+          {
+            "segment_id": "return-empty",
+            "empty_state_evidence_ref": "synthetic:lc02-3500-50:empty-return-state",
+            "placements": []
+          }
+        ]
+      },
+      "battery": {
+        "nominal_capacity_wh": 50000,
+        "usable_factor_bps": 9200,
+        "departure_soc_bps": 9000,
+        "reserve_soc_bps": 1500,
+        "evidence_tier": "synthetic",
+        "evidence_ref": "synthetic:lc02-3500-50:battery-energy-window"
+      },
+      "energy_channels": [
+        {
+          "channel": "traction",
+          "upper_bound_wh": 25000,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:traction-upper-bound-v0.1"
+        },
+        {
+          "channel": "cabin_hvac",
+          "upper_bound_wh": 1800,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:cabin_hvac-upper-bound-v0.1"
+        },
+        {
+          "channel": "cargo_thermal",
+          "upper_bound_wh": 9500,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:cargo_thermal-upper-bound-v0.1"
+        },
+        {
+          "channel": "liftgate_pto",
+          "upper_bound_wh": 300,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:liftgate_pto-upper-bound-v0.1"
+        },
+        {
+          "channel": "body_auxiliary",
+          "upper_bound_wh": 600,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:body_auxiliary-upper-bound-v0.1"
+        },
+        {
+          "channel": "standby",
+          "upper_bound_wh": 200,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:standby-upper-bound-v0.1"
+        }
+      ],
+      "payload_search": {
+        "minimum_payload_g": 10000,
+        "maximum_payload_g": 1500000,
+        "step_payload_g": 10000
+      }
+    },
+    {
+      "candidate_id": "lc02-3500-55",
+      "configuration_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+      "mass": {
+        "gvm_limit_g": 3500000,
+        "front_axle_limit_g": 1800000,
+        "rear_axle_limit_g": 2050000,
+        "wheelbase_mm": 3000,
+        "front_overhang_limit_mm": 500,
+        "rear_overhang_limit_mm": 700,
+        "base_mass_g": 1500000,
+        "base_front_axle_load_g": 850000,
+        "base_rear_axle_load_g": 650000,
+        "base_evidence_tier": "synthetic",
+        "base_evidence_ref": "synthetic:lc02-3500-55:base-chassis-mass",
+        "fixed_loads": [
+          {
+            "id": "battery-pack",
+            "kind": "other",
+            "mass_g": 390000,
+            "x_from_front_axle_mm": 1400,
+            "evidence_tier": "synthetic",
+            "evidence_ref": "synthetic:lc02-3500-55:pack-mass"
+          },
+          {
+            "id": "finished-body",
+            "kind": "conversion_equipment",
+            "mass_g": 260000,
+            "x_from_front_axle_mm": 1900,
+            "evidence_tier": "synthetic",
+            "evidence_ref": "synthetic:lc02-3500-55:body-mass"
+          },
+          {
+            "id": "driver-and-occupant-allowance",
+            "kind": "occupant",
+            "mass_g": 100000,
+            "x_from_front_axle_mm": 1200,
+            "evidence_tier": "synthetic",
+            "evidence_ref": "synthetic:lc02-3500-55:occupants"
+          }
+        ],
+        "cargo_position_from_front_axle_mm": 2300,
+        "cargo_evidence_tier": "synthetic",
+        "cargo_evidence_ref": "synthetic:lc02-3500-55:payload-centroid",
+        "cargo_bay_start_x_mm": 400,
+        "cargo_bay_end_x_mm": 2750,
+        "route_load_distributions": [
+          {
+            "segment_id": "loaded-first-leg",
+            "empty_state_evidence_ref": null,
+            "placements": [
+              {
+                "placement_id": "front-bin",
+                "mass_fraction_bps": 3333,
+                "x_from_front_axle_mm": 1700,
+                "evidence_tier": "synthetic",
+                "evidence_ref": "synthetic:lc02-3500-55:front-bin-placement"
+              },
+              {
+                "placement_id": "middle-bin",
+                "mass_fraction_bps": 3333,
+                "x_from_front_axle_mm": 1900,
+                "evidence_tier": "synthetic",
+                "evidence_ref": "synthetic:lc02-3500-55:middle-bin-placement"
+              },
+              {
+                "placement_id": "rear-bin",
+                "mass_fraction_bps": 3334,
+                "x_from_front_axle_mm": 2200,
+                "evidence_tier": "synthetic",
+                "evidence_ref": "synthetic:lc02-3500-55:rear-bin-placement"
+              }
+            ]
+          },
+          {
+            "segment_id": "multi-drop-leg",
+            "empty_state_evidence_ref": null,
+            "placements": [
+              {
+                "placement_id": "remaining-front-bin",
+                "mass_fraction_bps": 3333,
+                "x_from_front_axle_mm": 1500,
+                "evidence_tier": "synthetic",
+                "evidence_ref": "synthetic:lc02-3500-55:remaining-front-placement"
+              },
+              {
+                "placement_id": "remaining-middle-bin",
+                "mass_fraction_bps": 3333,
+                "x_from_front_axle_mm": 1800,
+                "evidence_tier": "synthetic",
+                "evidence_ref": "synthetic:lc02-3500-55:remaining-middle-placement"
+              },
+              {
+                "placement_id": "remaining-rear-bin",
+                "mass_fraction_bps": 3334,
+                "x_from_front_axle_mm": 2150,
+                "evidence_tier": "synthetic",
+                "evidence_ref": "synthetic:lc02-3500-55:remaining-rear-placement"
+              }
+            ]
+          },
+          {
+            "segment_id": "return-empty",
+            "empty_state_evidence_ref": "synthetic:lc02-3500-55:empty-return-state",
+            "placements": []
+          }
+        ]
+      },
+      "battery": {
+        "nominal_capacity_wh": 55000,
+        "usable_factor_bps": 9200,
+        "departure_soc_bps": 9000,
+        "reserve_soc_bps": 1500,
+        "evidence_tier": "synthetic",
+        "evidence_ref": "synthetic:lc02-3500-55:battery-energy-window"
+      },
+      "energy_channels": [
+        {
+          "channel": "traction",
+          "upper_bound_wh": 25000,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:traction-upper-bound-v0.1"
+        },
+        {
+          "channel": "cabin_hvac",
+          "upper_bound_wh": 1800,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:cabin_hvac-upper-bound-v0.1"
+        },
+        {
+          "channel": "cargo_thermal",
+          "upper_bound_wh": 9500,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:cargo_thermal-upper-bound-v0.1"
+        },
+        {
+          "channel": "liftgate_pto",
+          "upper_bound_wh": 300,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:liftgate_pto-upper-bound-v0.1"
+        },
+        {
+          "channel": "body_auxiliary",
+          "upper_bound_wh": 600,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:body_auxiliary-upper-bound-v0.1"
+        },
+        {
+          "channel": "standby",
+          "upper_bound_wh": 200,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:standby-upper-bound-v0.1"
+        }
+      ],
+      "payload_search": {
+        "minimum_payload_g": 10000,
+        "maximum_payload_g": 1500000,
+        "step_payload_g": 10000
+      }
+    },
+    {
+      "candidate_id": "lc02-3500-70",
+      "configuration_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+      "mass": {
+        "gvm_limit_g": 3500000,
+        "front_axle_limit_g": 1800000,
+        "rear_axle_limit_g": 2050000,
+        "wheelbase_mm": 3000,
+        "front_overhang_limit_mm": 500,
+        "rear_overhang_limit_mm": 700,
+        "base_mass_g": 1500000,
+        "base_front_axle_load_g": 850000,
+        "base_rear_axle_load_g": 650000,
+        "base_evidence_tier": "synthetic",
+        "base_evidence_ref": "synthetic:lc02-3500-70:base-chassis-mass",
+        "fixed_loads": [
+          {
+            "id": "battery-pack",
+            "kind": "other",
+            "mass_g": 470000,
+            "x_from_front_axle_mm": 1400,
+            "evidence_tier": "synthetic",
+            "evidence_ref": "synthetic:lc02-3500-70:pack-mass"
+          },
+          {
+            "id": "finished-body",
+            "kind": "conversion_equipment",
+            "mass_g": 260000,
+            "x_from_front_axle_mm": 1900,
+            "evidence_tier": "synthetic",
+            "evidence_ref": "synthetic:lc02-3500-70:body-mass"
+          },
+          {
+            "id": "driver-and-occupant-allowance",
+            "kind": "occupant",
+            "mass_g": 100000,
+            "x_from_front_axle_mm": 1200,
+            "evidence_tier": "synthetic",
+            "evidence_ref": "synthetic:lc02-3500-70:occupants"
+          }
+        ],
+        "cargo_position_from_front_axle_mm": 2300,
+        "cargo_evidence_tier": "synthetic",
+        "cargo_evidence_ref": "synthetic:lc02-3500-70:payload-centroid",
+        "cargo_bay_start_x_mm": 400,
+        "cargo_bay_end_x_mm": 2750,
+        "route_load_distributions": [
+          {
+            "segment_id": "loaded-first-leg",
+            "empty_state_evidence_ref": null,
+            "placements": [
+              {
+                "placement_id": "front-bin",
+                "mass_fraction_bps": 3333,
+                "x_from_front_axle_mm": 1600,
+                "evidence_tier": "synthetic",
+                "evidence_ref": "synthetic:lc02-3500-70:front-bin-placement"
+              },
+              {
+                "placement_id": "middle-bin",
+                "mass_fraction_bps": 3333,
+                "x_from_front_axle_mm": 1950,
+                "evidence_tier": "synthetic",
+                "evidence_ref": "synthetic:lc02-3500-70:middle-bin-placement"
+              },
+              {
+                "placement_id": "rear-bin",
+                "mass_fraction_bps": 3334,
+                "x_from_front_axle_mm": 2250,
+                "evidence_tier": "synthetic",
+                "evidence_ref": "synthetic:lc02-3500-70:rear-bin-placement"
+              }
+            ]
+          },
+          {
+            "segment_id": "multi-drop-leg",
+            "empty_state_evidence_ref": null,
+            "placements": [
+              {
+                "placement_id": "remaining-front-bin",
+                "mass_fraction_bps": 3333,
+                "x_from_front_axle_mm": 1450,
+                "evidence_tier": "synthetic",
+                "evidence_ref": "synthetic:lc02-3500-70:remaining-front-placement"
+              },
+              {
+                "placement_id": "remaining-middle-bin",
+                "mass_fraction_bps": 3333,
+                "x_from_front_axle_mm": 1850,
+                "evidence_tier": "synthetic",
+                "evidence_ref": "synthetic:lc02-3500-70:remaining-middle-placement"
+              },
+              {
+                "placement_id": "remaining-rear-bin",
+                "mass_fraction_bps": 3334,
+                "x_from_front_axle_mm": 2250,
+                "evidence_tier": "synthetic",
+                "evidence_ref": "synthetic:lc02-3500-70:remaining-rear-placement"
+              }
+            ]
+          },
+          {
+            "segment_id": "return-empty",
+            "empty_state_evidence_ref": "synthetic:lc02-3500-70:empty-return-state",
+            "placements": []
+          }
+        ]
+      },
+      "battery": {
+        "nominal_capacity_wh": 70000,
+        "usable_factor_bps": 9200,
+        "departure_soc_bps": 9000,
+        "reserve_soc_bps": 1500,
+        "evidence_tier": "synthetic",
+        "evidence_ref": "synthetic:lc02-3500-70:battery-energy-window"
+      },
+      "energy_channels": [
+        {
+          "channel": "traction",
+          "upper_bound_wh": 25000,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:traction-upper-bound-v0.1"
+        },
+        {
+          "channel": "cabin_hvac",
+          "upper_bound_wh": 1800,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:cabin_hvac-upper-bound-v0.1"
+        },
+        {
+          "channel": "cargo_thermal",
+          "upper_bound_wh": 9500,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:cargo_thermal-upper-bound-v0.1"
+        },
+        {
+          "channel": "liftgate_pto",
+          "upper_bound_wh": 300,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:liftgate_pto-upper-bound-v0.1"
+        },
+        {
+          "channel": "body_auxiliary",
+          "upper_bound_wh": 600,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:body_auxiliary-upper-bound-v0.1"
+        },
+        {
+          "channel": "standby",
+          "upper_bound_wh": 200,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:standby-upper-bound-v0.1"
+        }
+      ],
+      "payload_search": {
+        "minimum_payload_g": 10000,
+        "maximum_payload_g": 1500000,
+        "step_payload_g": 10000
+      }
+    }
+  ],
+  "payload_basis": "candidate_relative"
+}
