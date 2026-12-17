@@ -80,6 +80,22 @@ cargo run -p symtropy-ev-cargo-mission-bench --bin truck_loading_source_audit --
 
 The upstream repository has no declared licence. Do not vendor or redistribute its CSVs without permission.
 
+## Conservative 3D cargo-to-axle projection v0.1
+
+The spatial cargo report can now be projected into the existing longitudinal static two-axle mass model. The adapter requires a non-cargo base vehicle mass ledger whose configuration digest matches the cargo geometry identity. It rejects a base ledger that already contains cargo, adds the exact per-item cargo masses at the item's longitudinal CoM, and evaluates two endpoint mass models: all x-centres rounded down for worst front-axle reaction and all x-centres rounded up for worst rear-axle reaction.
+
+The report retains both full endpoint mass reports, the source cargo-layout input/report digests, the base mass model digest and a scoped static two-axle disposition. It does not infer wheel loads, suspension/tyre capacity, lateral effects, restraint adequacy, structural capacity, dynamic load transfer, braking/handling, road approval or homologation.
+
+Run the synthetic endpoint fixture:
+
+```sh
+cargo run -p symtropy-ev-cargo-mission-bench --bin cargo_layout_axle_projection < crates/apps/symtropy-ev-cargo-mission-bench/fixtures/cargo_layout_axle_projection_synthetic_v0_1.json
+```
+
+Input schema: `schemas/ev-cargo-spatial-axle-projection-v0.1.schema.json`.
+
+The fixture's conservative axle results are 1,563,334 g front and 1,536,667 g rear (3,100,000 g total including the 2,600,000 g synthetic base vehicle). These are exact arithmetic fixture values, not real LC-02 measurements.
+
 ## Fixed-manifest 3D cargo layout tournament v0.1
 
 A tournament wrapper compares two to 32 candidate vehicle/body layouts against one identical customer cargo item manifest and one ordered route/load-unload event sequence. Candidate geometry, datum, apertures, obstructions, placements, anchors and restraint declarations may differ.
