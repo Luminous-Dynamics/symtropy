@@ -23,9 +23,12 @@ The dependency-free Rust crate at
 4. Integer site power, elapsed seconds and efficiency basis points. Battery-side
    Wh is rounded downward after aggregation; conversion loss is the remaining
    site-side energy.
-5. Mission energy at exact departure boundaries. Every mission is reported,
+5. One mission contract per vehicle in v0.1. This prevents sequential missions
+   from reusing independently supplied starting battery states without a route
+   energy and SOC carry-over model.
+6. Mission energy at exact departure boundaries. Every mission is reported,
    even when it misses. Charging after its departure does not count.
-6. A balanced feeder screen for every interval, including source import,
+7. A balanced feeder screen for every interval, including source import,
    per-bus voltage and per-branch loading. Site import, equipment limits and
    explicit reserve margins are non-compensatory.
 
