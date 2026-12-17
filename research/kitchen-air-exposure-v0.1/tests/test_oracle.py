@@ -18,6 +18,7 @@ class OracleTests(unittest.TestCase):
         r = compare(BASE, CAND)
         self.assertEqual(r["status"], "comparable_descriptive_pair")
         self.assertEqual(r["evidence_class"], "synthetic_fixture")
+        self.assertEqual(len(r["zone_changes"]), 2)
         self.assertTrue(all(x["candidate_concentration_time"] < x["baseline_concentration_time"] for x in r["occupant_changes"]))
     def test_missing_zone_series_blocks(self):
         x=self.clone(BASE); x["measurements"].pop()
@@ -44,6 +45,16 @@ class OracleTests(unittest.TestCase):
         with self.assertRaises(ContractError): compare(BASE,x)
     def test_nonfinite_context_blocks(self):
         x=self.clone(BASE); x["controlled_context_by_interval"][0]["temperature"]=float("nan")
+        with self.assertRaises(ContractError): calculate(x)
+
+
+    def test_same_run_order_blocks_pair(self):
+        x=self.clone(CAND); x["pairing"]["run_order"]=BASE["pairing"]["run_order"]
+        with self.assertRaises(ContractError): compare(BASE,x)
+    def test_physical_instrument_requires_serial_number(self):
+        x=self.clone(BASE); x["evidence"]["class"]="observed_physical"
+        x["instrument_registry"]=[{"instrument_id":"meter","model":"M","calibration_status":"calibration_verified","calibration_valid_at_trial":True,"calibration_reference":"CAL-1"}]
+        for m in x["measurements"]: m["instrument_ref"]="meter"
         with self.assertRaises(ContractError): calculate(x)
 
 if __name__ == "__main__":
