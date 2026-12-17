@@ -162,14 +162,20 @@ pub fn storage_balance(input: StorageInputs) -> Result<StorageBalance, ModelErro
         return Err(ModelError::OpeningStorageExceedsCapacity);
     }
 
-    let available = input.opening_litres + input.captured_litres;
+    // Period convention: captured rainfall enters storage before the
+    // period's aggregate withdrawals. Overflow is therefore computed before
+    // demand. If event timing matters, split the period into smaller intervals.
+    let pre_demand = input.opening_litres + input.captured_litres;
+    let overflow_litres = (pre_demand - input.capacity_litres).max(0.0);
+    let available_in_storage = pre_demand.min(input.capacity_litres);
     let demand = input.other_withdrawals_litres + input.garden_demand_litres;
-    let post_demand = (available - demand).max(0.0);
+    let unmet_demand_litres = (demand - available_in_storage).max(0.0);
+    let closing_litres = (available_in_storage - demand).max(0.0);
 
     Ok(StorageBalance {
-        closing_litres: post_demand.min(input.capacity_litres),
-        overflow_litres: (post_demand - input.capacity_litres).max(0.0),
-        unmet_demand_litres: (demand - available).max(0.0),
+        closing_litres,
+        overflow_litres,
+        unmet_demand_litres,
     })
 }
 
@@ -353,7 +359,7 @@ mod tests {
             garden_demand_litres: 100.0,
         })
         .expect("valid inputs");
-        assert!((result.closing_litres - 500.0).abs() < 1e-9);
+        assert!((result.closing_litres - 100.0).abs() < 1e-9);
         assert!((result.overflow_litres - 348.0).abs() < 1e-9);
         assert_eq!(result.unmet_demand_litres, 0.0);
     }
