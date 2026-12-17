@@ -126,3 +126,28 @@ Synthetic input only tests deterministic arithmetic and contract behavior. The o
 ## Multi-drop serviceability research contract v0.1
 
 The current spatial evaluator checks door-aperture cross-section fit but does not yet prove a collision-free swept extraction path or quantify rehandling and unload time. The research contract and SOTA baseline plan are documented at [EV_CARGO_MULTIDROP_SERVICEABILITY_BENCHMARK_V0_1.md](../../../docs/tech/EV_CARGO_MULTIDROP_SERVICEABILITY_BENCHMARK_V0_1.md), tracked by [#8203](https://github.com/Luminous-Dynamics/symtropy/issues/8203). This is a future extension, not an implemented capability.
+
+
+## Mission-bound energy evidence v0.1
+
+The `energy_evidence` module and CLI bind each energy run to exact vehicle/body/pack/software/tyre identity, the frozen route and payload chronology, time-alignment evidence, auxiliary/environment digests, producer/toolchain identity, per-segment energy channels and state transitions.
+
+It supports:
+- one continuous producer run;
+- separately executed segments with validated state handoff;
+- independent segment sensitivities that are explicitly **not** summed into a continuous mission.
+
+The validator requires six non-overlapping gross battery-discharge channels per segment and credits regeneration only as a substantiated lower bound. It checks exact payload manifest/mass chronology, route-segment bindings, SOC/temperature state continuity and time alignment. Unsupported model features return `not_comparable`.
+
+Schema: `schemas/ev-mission-energy-evidence-v0.1.schema.json`  
+Synthetic fixture: `fixtures/ev_mission_energy_evidence_synthetic_v0_1.json`  
+Method and claim ceiling: `docs/tech/EV_MISSION_ENERGY_EVIDENCE_EXECUTABLE_V0_1.md`
+
+Run the evidence validator:
+
+```sh
+cargo test -p symtropy-ev-cargo-mission-bench
+cargo run -p symtropy-ev-cargo-mission-bench --bin energy_evidence < crates/apps/symtropy-ev-cargo-mission-bench/fixtures/ev_mission_energy_evidence_synthetic_v0_1.json
+```
+
+The expected 1,700 Wh is synthetic arithmetic only. This validator checks declared evidence bindings and arithmetic, not producer-model accuracy, physical truth, charger-meter reconciliation, road legality, safety or homologation.
