@@ -50,6 +50,17 @@ impl LauncherSettings {
                 .map(|path| path.join("Symtropy").join("settings.json"));
         }
 
+        if cfg!(target_os = "macos") {
+            return env::var_os("HOME")
+                .map(PathBuf::from)
+                .map(|path| {
+                    path.join("Library")
+                        .join("Application Support")
+                        .join("Symtropy")
+                        .join("settings.json")
+                });
+        }
+
         env::var_os("HOME")
             .map(PathBuf::from)
             .map(|path| path.join(".config").join("symtropy").join("settings.json"))
