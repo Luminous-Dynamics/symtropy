@@ -257,7 +257,10 @@ mod tests {
     #[test]
     fn impossible_midpoint_has_low_identity_posterior() {
         let set = two_modes();
-        assert!((set.posterior_for_surface(Vec2::new(0.0, 0.0), 11).unwrap() - 0.5).abs() < 1.0e-12);
+        assert!(
+            (set.posterior_for_surface(Vec2::new(0.0, 0.0), 11).unwrap() - 0.5).abs()
+                < 1.0e-12
+        );
         let assessed = set.assess_surface(Vec2::new(0.0, 0.0), 11, f64::INFINITY, 0.9).unwrap();
         assert_eq!(assessed.decision, CorrespondenceDecision::RejectSurfaceIdentityPosterior);
     }
@@ -327,7 +330,11 @@ mod tests {
 
     #[test]
     fn negative_conformal_scores_are_valid() {
-        let threshold = crate::advanced::conformal_upper_threshold(&[-3.0, -2.0, -1.0], 0.25).unwrap();
+        let threshold = crate::advanced::conformal_upper_threshold(
+            &[-3.0, -2.0, -1.0],
+            0.25,
+        )
+        .unwrap();
         assert_eq!(threshold, -1.0);
     }
 }
