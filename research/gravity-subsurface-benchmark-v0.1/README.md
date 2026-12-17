@@ -10,23 +10,27 @@ This terrestrial gravity work is distinct from the Symtropy Earth-interior/geody
 
 ## Critical metadata gate
 
-Dataset metadata assigns vertical CRS EPSG:5715 (MSL depth, axis down), while the source field is named `sea_level_elev_m` and NOAA's generic dictionary describes that field as height above sea level. The separate `sea_level_elev_sign` field is absent from the Africa ASCII record. The parser therefore preserves the raw signed value and marks its semantics unresolved. It does not flip signs or convert heights.
+Dataset metadata assigns vertical CRS EPSG:5715 (MSL depth, axis down), while the source field is named \`sea_level_elev_m\` and NOAA's generic dictionary describes that field as height above sea level. The separate \`sea_level_elev_sign\` field is absent from the Africa ASCII record. The parser therefore preserves the raw signed value and marks its semantics unresolved. It does not flip signs or convert heights.
 
 The dataset-level horizontal CRS is not identified in the inspected metadata. Supplied latitude/longitude values are preserved without assigning WGS84 or reprojecting.
 
+## Raw-record integrity
+
+The importer requires exactly 40 ASCII columns, retains the exact row payload (excluding CR/LF terminators), and computes a SHA-256 digest for each retained row. The complete-source SHA-256 remains null until the complete original file is acquired and hashed. A per-record digest is not a substitute for the complete-file digest.
+
 ## Contents
 
-- `DATA_PROVENANCE_AND_CRS_GATE_V0_1.md` — source history and unresolved metadata.
-- `BENCHMARK_PROTOCOL_V0_1.md` — synthetic, historical and ground-truthed tiers.
-- `MODEL_ADEQUACY_AND_DECISION_PROTOCOL_V0_1.md` — competing models, uncertainty and decision gates.
-- `PARADIGM_AND_SOTA_ROADMAP_V0_1.md` — current method families, comparison plan and research targets.
-- `TRANSFORMATION_GATE_V0_1.md` — explicit conversion rules and limitations.
-- `manifest.noaa-southern-africa.v0.1.json` — provenance record; complete source digest remains null.
-- `schemas/raw-gravity-station.schema.json` — raw station contract.
-- `fixtures/noaa-africa-sample.ast` — five source-rendered lines, not the full archive.
-- `tools/import_noaa_ast.py` and `tests/` — dependency-free Python reference importer and tests.
-- `rust/` — standalone Rust parser and explicit source-evidence-gated vertical resolution API.
-- `.github/workflows/gravity-sa-ingest.yml` — Python/Rust qualification workflow.
+- \`DATA_PROVENANCE_AND_CRS_GATE_V0_1.md\` — source history and unresolved metadata.
+- \`BENCHMARK_PROTOCOL_V0_1.md\` — synthetic, historical and ground-truthed tiers.
+- \`MODEL_ADEQUACY_AND_DECISION_PROTOCOL_V0_1.md\` — competing models, uncertainty and decision gates.
+- \`PARADIGM_AND_SOTA_ROADMAP_V0_1.md\` — current method families, comparison plan and research targets.
+- \`TRANSFORMATION_GATE_V0_1.md\` — explicit conversion rules and limitations.
+- \`manifest.noaa-southern-africa.v0.1.json\` — provenance record; complete source digest remains null.
+- \`schemas/raw-gravity-station.schema.json\` — raw station contract.
+- \`fixtures/noaa-africa-sample.ast\` — five source-rendered lines, not the full archive.
+- \`tools/import_noaa_ast.py\` and \`tests/\` — dependency-free Python reference importer and tests.
+- \`rust/\` — standalone Rust parser and explicit source-evidence-gated vertical resolution API.
+- \`.github/workflows/gravity-sa-ingest.yml\` — Python/Rust qualification workflow.
 
 ## Quick start
 
