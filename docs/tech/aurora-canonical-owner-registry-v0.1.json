@@ -193,6 +193,48 @@
       "observed_maturity": "experimental_research",
       "evidence_boundary": "Spark research is not a demonstrated fusion reactor/rocket; Exodus propulsion claim is not established flight propulsion.",
       "claim_ceiling": "Zero thrust/power/mission-feasibility credit until independent reproducible physical validation, scaling, power, heat, lifetime and control evidence."
+    },
+    {
+      "domain": "bioregenerative_facility_loop",
+      "canonical_owner": "Symtropy",
+      "repository": "Luminous-Dynamics/symtropy",
+      "references": [
+        "issue#3952",
+        "issue#3957"
+      ],
+      "aurora_role": "consume_and_integrate",
+      "duplicate_engine_prohibited": true,
+      "observed_maturity": "ground_integration_research_and_architecture",
+      "evidence_boundary": "CAVERN-BIOLOOP and CEA-FULL-BOUNDARY establish canonical research and facility-boundary ownership; they do not establish a crewed, flight-qualified, fully closed 100-person habitat loop.",
+      "claim_ceiling": "Biological modules remain supplementary and independently isolatable. No nutritional sufficiency, whole-habitat closure, sustained flight performance, or crew-safety credit without scope-matched hardware and product-quality evidence."
+    },
+    {
+      "domain": "resource_to_product_and_energy_to_service",
+      "canonical_owner": "Symtropy",
+      "repository": "Luminous-Dynamics/symtropy",
+      "references": [
+        "issue#1803",
+        "issue#1840",
+        "issue#3421"
+      ],
+      "aurora_role": "consume_and_integrate",
+      "duplicate_engine_prohibited": true,
+      "observed_maturity": "resource_and_energy_service_reference_work",
+      "evidence_boundary": "Canonical resource-to-product and energy-to-service owners provide conservation and service-accounting interfaces; they are not a complete, mass-closed AURORA spacecraft budget.",
+      "claim_ceiling": "AURORA consumes owner outputs and adds mission-level requirements and uncertainty. It must not duplicate the resource ledger or infer delivered service from gross process throughput."
+    },
+    {
+      "domain": "no_resupply_continuity",
+      "canonical_owner": "Symtropy",
+      "repository": "Luminous-Dynamics/symtropy",
+      "references": [
+        "issue#3254"
+      ],
+      "aurora_role": "consume_and_integrate",
+      "duplicate_engine_prohibited": true,
+      "observed_maturity": "continuity_research_and_scenario_contract",
+      "evidence_boundary": "Canonical continuity work provides mission disruption and no-resupply scenario ownership; it is not a validated 900-day ECLSS or crew survival demonstration.",
+      "claim_ceiling": "Mission continuity claims require exact inventories, quality-qualified reserves, spares, failures, repair access, crew limits and independent evidence. A synthetic continuity run is not flight feasibility."
     }
   ],
   "global_claim_policy": {
