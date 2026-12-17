@@ -2,7 +2,7 @@
 title: Living Garden Compiler
 version: 0.1
 status: research-proposal
-date: 2026-12-17
+date: 2026-12-18
 scope: household ecological design, urban food production, ecological measurement, and evidence-qualified planning
 ---
 
@@ -91,12 +91,14 @@ Included:
 - plant and interaction evidence records;
 - crop water and rainwater calculations;
 - trial and benchmark protocols;
-- a small deterministic Rust calculation core.
+- a small deterministic Rust calculation core;
+- a v0.1 site-local geometry kernel for rectangular plot bounds, oriented footprints, mature-size/clearance envelopes, and fail-closed survey evidence.
 
 Not included:
 - automated medicinal dosing or treatment recommendations;
 - autonomous pesticide or herbicide decisions;
 - unverified species recommendations;
+- arbitrary cadastral polygons, terrain, hydrology, solar/shadow analysis, or a full CAD/GIS system;
 - a full climate or plant-growth simulator;
 - claims of food safety without site-specific evidence;
 - a claim that the proposed targets have already been achieved.
