@@ -256,7 +256,7 @@ pub struct CargoLayoutTournamentReport {
     pub total_route_distance_m: u64,
     pub payload_tonne_km_numerator_g_m: String,
     pub payload_tonne_km_denominator_g_m: String,
-    pub feasible_candidate_count: u64,
+    pub geometry_valid_candidate_count: u64,
     pub rejected_candidate_count: u64,
     pub candidate_reports: Vec<CargoLayoutCandidateTournamentReport>,
     pub report_sha256: String,
@@ -333,6 +333,14 @@ pub fn evaluate_cargo_layout_tournament_json(
     for candidate in &mut input.candidates {
         normalize(candidate);
         validate_static_geometry(candidate)?;
+        let candidate_bytes = serde_json::to_vec(candidate)
+            .map_err(|error| format!("cannot size candidate input: {error}"))?;
+        if candidate_bytes.len() > MAX_CARGO_LAYOUT_INPUT_BYTES {
+            return Err(format!(
+                "candidate {} exceeds the {MAX_CARGO_LAYOUT_INPUT_BYTES}-byte candidate input limit",
+                candidate.identity.candidate_id
+            ));
+        }
     }
     input.candidates.sort_by(|left, right| {
         left.identity.candidate_id.cmp(&right.identity.candidate_id)
@@ -437,7 +445,7 @@ pub fn evaluate_cargo_layout_tournament_json(
         total_route_distance_m: common_total_distance,
         payload_tonne_km_numerator_g_m: common_payload_work,
         payload_tonne_km_denominator_g_m: "1000000000".to_string(),
-        feasible_candidate_count,
+        geometry_valid_candidate_count: feasible_candidate_count,
         rejected_candidate_count,
         candidate_reports,
         report_sha256: String::new(),
@@ -1396,7 +1404,7 @@ mod tests {
     fn tournament_uses_one_customer_manifest_with_candidate_specific_loading_maps() {
         let report = evaluate_cargo_layout_tournament_json(TOURNAMENT_FIXTURE).unwrap();
         assert_eq!(report.candidate_reports.len(), 2);
-        assert_eq!(report.feasible_candidate_count, 2);
+        assert_eq!(report.geometry_valid_candidate_count, 2);
         assert_eq!(report.rejected_candidate_count, 0);
         assert_eq!(report.payload_tonne_km_numerator_g_m, "6500000000");
         let left = &report.candidate_reports[0];
@@ -1404,6 +1412,10 @@ mod tests {
         assert_ne!(left.candidate_id, right.candidate_id);
         assert_eq!(left.disposition, CargoLayoutCandidateDisposition::GeometryValid);
         assert_eq!(right.disposition, CargoLayoutCandidateDisposition::GeometryValid);
+        assert_ne!(
+            left.report.as_ref().unwrap().route_segment_reports[0].events_before[0].aperture_id,
+            right.report.as_ref().unwrap().route_segment_reports[0].events_before[0].aperture_id
+        );
         let left_x = left.report.as_ref().unwrap().route_segment_reports[0]
             .cargo_centroid_x_from_front_axle_mm.as_ref().unwrap()
             .numerator_g_twice_mm.clone();
@@ -1438,7 +1450,7 @@ mod tests {
             serde_json::json!(2_800);
         let report = evaluate_cargo_layout_tournament_json(&serde_json::to_string(&value).unwrap()).unwrap();
         assert_eq!(report.candidate_reports.len(), 2);
-        assert_eq!(report.feasible_candidate_count, 1);
+        assert_eq!(report.geometry_valid_candidate_count, 1);
         assert_eq!(report.rejected_candidate_count, 1);
         assert_eq!(report.candidate_reports[1].disposition, CargoLayoutCandidateDisposition::Rejected);
         assert!(report.candidate_reports[1].report.is_none());
@@ -1476,8 +1488,8 @@ mod tests {
     #[test]
     fn tournament_rejects_duplicate_candidate_ids_and_single_candidate_inputs() {
         let mut value: Value = serde_json::from_str(TOURNAMENT_FIXTURE).unwrap();
-        value["candidates"][1]["identity"]["candidate_id"] =
-            value["candidates"][0]["identity"]["candidate_id"].clone();
+        let duplicate_id = value["candidates"][0]["identity"]["candidate_id"].clone();
+        value["candidates"][1]["identity"]["candidate_id"] = duplicate_id;
         assert!(evaluate_cargo_layout_tournament_json(&serde_json::to_string(&value).unwrap())
             .unwrap_err().contains("duplicate tournament candidate_id"));
 
