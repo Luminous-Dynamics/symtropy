@@ -31,10 +31,10 @@ pub enum NexusPage {
 }
 
 #[derive(Component, Debug, Clone, Copy)]
-struct NexusPageRoot(NexusPage);
+pub(crate) struct NexusPageRoot(NexusPage);
 
 #[derive(Component, Debug, Clone, Copy)]
-enum NexusAction {
+pub(crate) enum NexusAction {
     Launch(usize),
     OpenSettings,
     BackToHome,
@@ -42,7 +42,7 @@ enum NexusAction {
 }
 
 #[derive(Component, Debug, Clone, Copy)]
-enum SettingsAction {
+pub(crate) enum SettingsAction {
     ToggleFullscreen,
     ToggleVsync,
     ToggleReduceMotion,
@@ -50,10 +50,10 @@ enum SettingsAction {
 }
 
 #[derive(Component, Debug, Clone, Copy)]
-struct ExperienceButton(usize);
+pub(crate) struct ExperienceButton(usize);
 
 #[derive(Component, Debug, Clone, Copy)]
-enum SettingsValueLabel {
+pub(crate) enum SettingsValueLabel {
     Fullscreen,
     Vsync,
     ReduceMotion,
@@ -455,7 +455,7 @@ pub fn setup_menu(
 }
 
 /// Pointer actions for Home and Settings navigation.
-pub fn menu_button_system(
+pub(crate) fn menu_button_system(
     interactions: Query<
         (&Interaction, &NexusAction),
         (Changed<Interaction>, With<Button>, With<MenuUi>),
@@ -483,7 +483,7 @@ pub fn menu_button_system(
 }
 
 /// Pointer actions for application-level settings.
-pub fn settings_button_system(
+pub(crate) fn settings_button_system(
     interactions: Query<
         (&Interaction, &SettingsAction),
         (Changed<Interaction>, With<Button>, With<MenuUi>),
@@ -621,7 +621,7 @@ fn launch_experience(
 }
 
 /// Show exactly one Nexus page when the page resource changes.
-pub fn sync_menu_page(page: Res<NexusPage>, mut pages: Query<(&NexusPageRoot, &mut Visibility)>) {
+pub(crate) fn sync_menu_page(page: Res<NexusPage>, mut pages: Query<(&NexusPageRoot, &mut Visibility)>) {
     if !page.is_changed() {
         return;
     }
@@ -636,7 +636,7 @@ pub fn sync_menu_page(page: Res<NexusPage>, mut pages: Query<(&NexusPageRoot, &m
 }
 
 /// Keep selected, hovered, and unavailable experience cards visually distinct.
-pub fn update_experience_button_styles(
+pub(crate) fn update_experience_button_styles(
     registry: Res<ExperienceRegistry>,
     mut buttons: Query<(&ExperienceButton, &Interaction, &mut BackgroundColor)>,
 ) {
@@ -663,7 +663,7 @@ pub fn update_experience_button_styles(
 }
 
 /// Update setting values in place rather than rebuilding the page.
-pub fn update_settings_value_labels(
+pub(crate) fn update_settings_value_labels(
     settings: Res<LauncherSettings>,
     mut labels: Query<(&SettingsValueLabel, &mut Text)>,
 ) {
