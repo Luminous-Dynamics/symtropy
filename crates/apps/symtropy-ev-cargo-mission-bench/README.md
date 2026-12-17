@@ -61,6 +61,12 @@ Engineering method and limitations: `docs/tech/EV_CARGO_SPATIAL_LOADSTATE_V0_1.m
 The fixture is wholly synthetic. It proves only deterministic software arithmetic and contract behaviour; it does not represent CAD, an actual pallet, a real restraint system, a homologated vehicle or physical test data.
 
 ## 2026 truck-loading SOTA reproduction track
+The local-only audit utility is also included. It accepts user-supplied light/ and heavy/ directories plus the pinned upstream Git commit, verifies 150+150 numeric instance filenames, section/record counts, numeric tokens, per-section row-width consistency and computes raw-file SHA-256 receipts. It does not map undocumented fields, access the network or embed source CSVs. A clean structural audit is not a semantic parser or reproduced optimization result.
+
+```sh
+cargo run -p symtropy-ev-cargo-mission-bench --bin truck_loading_source_audit -- /local/path/real_truck_loading_instances/light /local/path/real_truck_loading_instances/heavy a90cae3e04b1d136d7e64bb0dc8b59c4923205c6
+```
+
 
 The 2026 integrated pallet-selection / truck-loading ILP and its 300-instance external dataset are now specified separately in docs/tech/EV_CARGO_LOADING_SOTA_REPRO_V0_1.md and child issue #8201. The benchmark preserves the paper's own objective, constraint semantics, solver environment and time budgets before introducing EV/multi-drop extensions. Its external dataset repository reports no declared licence; no raw benchmark files are vendored or redistributed. The EV geometry validator/tournament here is not an ILP or branch-and-price replacement.
 
