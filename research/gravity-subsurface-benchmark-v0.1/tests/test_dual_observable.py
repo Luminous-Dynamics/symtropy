@@ -25,6 +25,12 @@ class DualObservableTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             vertical_gradient_eotvos(SHALLOW,0.)
 
+    def test_off_axis_gravity_profile_also_discriminates(self):
+        deep=rescale_density_to_match_reference(DEEP_UNSCALED,gravity_down(SHALLOW))
+        offsets=(-500.,-300.,-150.,150.,300.,500.)
+        differences=[abs(gravity_down(SHALLOW,easting_m=x)-gravity_down(deep,easting_m=x)) for x in offsets]
+        self.assertGreater(max(differences),0.3)
+
 
 if __name__=="__main__":
     unittest.main()

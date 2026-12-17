@@ -6,50 +6,198 @@
     "conversion": "1 mGal/m = 10000 Eotvos"
   },
   "shallow": {
-    "bounds_m": [-100.0, 100.0, -100.0, 100.0, -350.0, -80.0],
-    "density_contrast_kg_m3": 600.0
+    "bounds_m": [
+      -100,
+      100,
+      -100,
+      100,
+      -350,
+      -80
+    ],
+    "density_contrast_kg_m3": 600
   },
   "deep": {
-    "bounds_m": [-200.0, 200.0, -200.0, 200.0, -800.0, -400.0],
+    "bounds_m": [
+      -200,
+      200,
+      -200,
+      200,
+      -800,
+      -400
+    ],
     "density_contrast_kg_m3": 865.0992753351361
   },
   "reference_station": {
-    "easting_m": 0.0,
-    "northing_m": 0.0,
-    "elevation_m_up": 0.0,
+    "easting_m": 0,
+    "northing_m": 0,
+    "elevation_m_up": 0,
     "shallow_gdown_mgal": 1.012939910858021,
     "deep_gdown_mgal": 1.012939910858021,
-    "absolute_difference_mgal": 0.0
+    "absolute_difference_mgal": 0
   },
   "gradient_baseline_sweep": [
-    {"baseline_m": 0.25, "shallow_gradient_eotvos": -92.93982042281712, "deep_gradient_eotvos": -32.91151123733904, "separation_eotvos": 60.02830918547808},
-    {"baseline_m": 0.5, "shallow_gradient_eotvos": -92.93993664918344, "deep_gradient_eotvos": -32.91151871885667, "separation_eotvos": 60.02841793032677},
-    {"baseline_m": 1.0, "shallow_gradient_eotvos": -92.94040155363615, "deep_gradient_eotvos": -32.9115486463305, "separation_eotvos": 60.02885290730565},
-    {"baseline_m": 2.0, "shallow_gradient_eotvos": -92.9422611577746, "deep_gradient_eotvos": -32.91166835558634, "separation_eotvos": 60.03059280218825},
-    {"baseline_m": 5.0, "shallow_gradient_eotvos": -92.95527778260949, "deep_gradient_eotvos": -32.912506335422975, "separation_eotvos": 60.04277144718651}
+    {
+      "baseline_m": 0.25,
+      "shallow_gradient_eotvos": -92.93982042281712,
+      "deep_gradient_eotvos": -32.91151123733904,
+      "separation_eotvos": 60.02830918547808
+    },
+    {
+      "baseline_m": 0.5,
+      "shallow_gradient_eotvos": -92.93993664918344,
+      "deep_gradient_eotvos": -32.91151871885667,
+      "separation_eotvos": 60.02841793032677
+    },
+    {
+      "baseline_m": 1,
+      "shallow_gradient_eotvos": -92.94040155363615,
+      "deep_gradient_eotvos": -32.9115486463305,
+      "separation_eotvos": 60.02885290730565
+    },
+    {
+      "baseline_m": 2,
+      "shallow_gradient_eotvos": -92.9422611577746,
+      "deep_gradient_eotvos": -32.91166835558634,
+      "separation_eotvos": 60.03059280218825
+    },
+    {
+      "baseline_m": 5,
+      "shallow_gradient_eotvos": -92.95527778260949,
+      "deep_gradient_eotvos": -32.912506335422975,
+      "separation_eotvos": 60.04277144718651
+    }
   ],
   "one_metre_gradient_separation_eotvos": 60.02885290730565,
   "hypothetical_noise_sensitivity": [
-    {"assumed_sigma_eotvos": 0.1, "separation_sigma": 600.2885290730565, "note": "scenario arithmetic only; not an instrument specification"},
-    {"assumed_sigma_eotvos": 0.5, "separation_sigma": 120.0577058146113, "note": "scenario arithmetic only; not an instrument specification"},
-    {"assumed_sigma_eotvos": 1.0, "separation_sigma": 60.02885290730565, "note": "scenario arithmetic only; not an instrument specification"},
-    {"assumed_sigma_eotvos": 2.0, "separation_sigma": 30.014426453652824, "note": "scenario arithmetic only; not an instrument specification"},
-    {"assumed_sigma_eotvos": 5.0, "separation_sigma": 12.00577058146113, "note": "scenario arithmetic only; not an instrument specification"},
-    {"assumed_sigma_eotvos": 10.0, "separation_sigma": 6.002885290730565, "note": "scenario arithmetic only; not an instrument specification"}
+    {
+      "assumed_sigma_eotvos": 0.1,
+      "separation_sigma": 600.2885290730565,
+      "note": "scenario arithmetic only; not an instrument specification"
+    },
+    {
+      "assumed_sigma_eotvos": 0.5,
+      "separation_sigma": 120.0577058146113,
+      "note": "scenario arithmetic only; not an instrument specification"
+    },
+    {
+      "assumed_sigma_eotvos": 1,
+      "separation_sigma": 60.02885290730565,
+      "note": "scenario arithmetic only; not an instrument specification"
+    },
+    {
+      "assumed_sigma_eotvos": 2,
+      "separation_sigma": 30.014426453652824,
+      "note": "scenario arithmetic only; not an instrument specification"
+    },
+    {
+      "assumed_sigma_eotvos": 5,
+      "separation_sigma": 12.00577058146113,
+      "note": "scenario arithmetic only; not an instrument specification"
+    },
+    {
+      "assumed_sigma_eotvos": 10,
+      "separation_sigma": 6.002885290730565,
+      "note": "scenario arithmetic only; not an instrument specification"
+    }
   ],
   "gravity_profile": [
-    {"easting_m": -500.0, "shallow_gdown_mgal": 0.05576877943190685, "deep_gdown_mgal": 0.4660746198240145, "difference_mgal": 0.41030584039210766},
-    {"easting_m": -300.0, "shallow_gdown_mgal": 0.1771056714131256, "deep_gdown_mgal": 0.7343991761515245, "difference_mgal": 0.5572935047383989},
-    {"easting_m": -150.0, "shallow_gdown_mgal": 0.5321250418094057, "deep_gdown_mgal": 0.9300713606467229, "difference_mgal": 0.39794631883731724},
-    {"easting_m": 0.0, "shallow_gdown_mgal": 1.012939910858021, "deep_gdown_mgal": 1.012939910858021, "difference_mgal": 0.0},
-    {"easting_m": 150.0, "shallow_gdown_mgal": 0.5321250418094039, "deep_gdown_mgal": 0.9300713606467229, "difference_mgal": 0.397946318837319},
-    {"easting_m": 300.0, "shallow_gdown_mgal": 0.17710567141312744, "deep_gdown_mgal": 0.7343991761515318, "difference_mgal": 0.5572935047384044},
-    {"easting_m": 500.0, "shallow_gdown_mgal": 0.05576877943190685, "deep_gdown_mgal": 0.4660746198240086, "difference_mgal": 0.4103058403921018}
+    {
+      "easting_m": -500,
+      "shallow_gdown_mgal": 0.05576877943190685,
+      "deep_gdown_mgal": 0.4660746198240145,
+      "difference_mgal": 0.41030584039210766
+    },
+    {
+      "easting_m": -300,
+      "shallow_gdown_mgal": 0.1771056714131256,
+      "deep_gdown_mgal": 0.7343991761515245,
+      "difference_mgal": 0.5572935047383989
+    },
+    {
+      "easting_m": -150,
+      "shallow_gdown_mgal": 0.5321250418094057,
+      "deep_gdown_mgal": 0.9300713606467229,
+      "difference_mgal": 0.39794631883731724
+    },
+    {
+      "easting_m": 0,
+      "shallow_gdown_mgal": 1.012939910858021,
+      "deep_gdown_mgal": 1.012939910858021,
+      "difference_mgal": 0
+    },
+    {
+      "easting_m": 150,
+      "shallow_gdown_mgal": 0.5321250418094039,
+      "deep_gdown_mgal": 0.9300713606467229,
+      "difference_mgal": 0.397946318837319
+    },
+    {
+      "easting_m": 300,
+      "shallow_gdown_mgal": 0.17710567141312744,
+      "deep_gdown_mgal": 0.7343991761515318,
+      "difference_mgal": 0.5572935047384044
+    },
+    {
+      "easting_m": 500,
+      "shallow_gdown_mgal": 0.05576877943190685,
+      "deep_gdown_mgal": 0.4660746198240086,
+      "difference_mgal": 0.4103058403921018
+    }
   ],
   "claim_boundary": [
     "The two models are constructed to match gravity at one reference station by density scaling.",
     "A vertical gradient at that station separates these two selected models in this synthetic case.",
     "A multi-station gravity survey may also distinguish the hypotheses; gradient is complementary, not a universal substitute.",
     "No quantum sensor, robotic carrier, GPR, measured calibration history or field data is used."
-  ]
+  ],
+  "multi_station_gravity_diagnostic": {
+    "station_count": 7,
+    "easting_m": [
+      -500,
+      -300,
+      -150,
+      0,
+      150,
+      300,
+      500
+    ],
+    "gravity_difference_vector_mgal": [
+      0.41030584039210766,
+      0.5572935047383989,
+      0.39794631883731724,
+      0,
+      0.397946318837319,
+      0.5572935047384044,
+      0.4103058403921018
+    ],
+    "euclidean_difference_norm_mgal": 1.128971395350347,
+    "assumed_independent_equal_sigma_scenarios": [
+      {
+        "sigma_mgal": 0.005,
+        "noise_whitened_separation_norm": 225.79427907006942,
+        "note": "hypothetical independent equal-variance measurement noise; not a sensor specification"
+      },
+      {
+        "sigma_mgal": 0.01,
+        "noise_whitened_separation_norm": 112.89713953503471,
+        "note": "hypothetical independent equal-variance measurement noise; not a sensor specification"
+      },
+      {
+        "sigma_mgal": 0.02,
+        "noise_whitened_separation_norm": 56.448569767517355,
+        "note": "hypothetical independent equal-variance measurement noise; not a sensor specification"
+      },
+      {
+        "sigma_mgal": 0.05,
+        "noise_whitened_separation_norm": 22.57942790700694,
+        "note": "hypothetical independent equal-variance measurement noise; not a sensor specification"
+      },
+      {
+        "sigma_mgal": 0.1,
+        "noise_whitened_separation_norm": 11.28971395350347,
+        "note": "hypothetical independent equal-variance measurement noise; not a sensor specification"
+      }
+    ],
+    "warning": "The off-axis seven-station profile also discriminates the two models. The gradient example demonstrates additional local sensitivity at a gravity-matched single point; it does not show that a multi-station gravity survey cannot distinguish them."
+  }
 }

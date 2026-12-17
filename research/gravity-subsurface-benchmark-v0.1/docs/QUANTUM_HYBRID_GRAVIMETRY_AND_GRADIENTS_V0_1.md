@@ -69,3 +69,8 @@ Co-register gravity/gradient and GPR, retaining instrument position, attitude, t
 - Shettell et al. (2026), *Field-deployable hybrid gravimetry: projecting absolute accuracy across a remote 24 km² survey via daily quantum calibration*, Scientific Reports, 2 November 2026. https://doi.org/10.1038/s41598-026-78297-5
 - Capponi et al. (2026), *Field Deployment of a Differential Quantum Gravimeter on a Robotic Multi-Physics Platform*, EGU General Assembly 2026, EGU26-7526. https://doi.org/10.5194/egusphere-egu26-7526
 - Harmonica prism gravity coordinate and component convention: https://www.fatiando.org/harmonica/latest/api/generated/harmonica.prism_gravity.html
+
+
+## Multi-station gravity control
+
+The seven-station eastward profile at −500, −300, −150, 0, 150, 300 and 500 m has a gravity-difference vector with Euclidean norm 1.128971 mGal. With the intentionally simplified independent equal-variance assumption, the noise-whitened separation norm is `||delta_g|| / sigma`. This demonstrates that the selected models are distinguishable by off-axis gravity stations too. The differential-gradient result is complementary local sensitivity at a gravity-matched reference point, not evidence that gradient always replaces or outperforms a spatial gravity survey.
