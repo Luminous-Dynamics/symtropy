@@ -32,7 +32,9 @@ The task pack is public and its oracle is disclosed. It is suitable for implemen
 - fixtures/corridor-01/task.json — operator instructions and required outputs.
 - fixtures/corridor-01/oracle.json — disclosed development oracle.
 - schemas/corridor-run-output.v0.1.schema.json — adapter-neutral run output contract.
-- tools/verify-corridor-pilot.py — task-specific oracle checker.
+- benchmarks/workflow-tournament/schemas/creator-workflow-event.v0.1.schema.json — explicit, privacy-bounded operator attempt/event ledger.
+- benchmarks/workflow-tournament/fixtures/corridor-01/operator-events-example.json — disclosed sample with one failed attempt and one completed attempt.
+- tools/verify-corridor-pilot.py — task-specific oracle and attempt-ledger checker.
 
 ### Coordinate and transition semantics
 
@@ -97,6 +99,24 @@ From the repository root:
       --comparison /path/to/pair-comparison.json
 
 The checker uses only the Python standard library. It validates strict JSON, the known development fixture digests, exact expected traces, declared intervention lineage, invariant results, and the comparator's task-success disposition.
+
+## Operator attempt/event ledger
+
+A benchmark attempt is not only its successful final run. The event ledger records explicit task/attempt boundaries, stage changes, high-level operations, errors, recovery, help/manual intervention, execution, comparison, verification, handoff and independent reproduction. Failed, incomplete and abandoned attempts must remain in the denominator.
+
+Clock semantics:
+- `event_seq` is strictly increasing within each attempt.
+- `monotonic_ns` is strictly increasing within the same `clock_domain_id`; only monotonic differences within a clock domain are used for elapsed time.
+- `timestamp_utc` is an audit timestamp, not the duration clock.
+- Explicit stage and pause/resume events define activity; do not infer user inactivity from keystrokes or mouse movement.
+
+Privacy boundary:
+- `operator_id` is a benchmark pseudonym, not a name or account ID.
+- Record high-level operation classes and interaction source, never raw prompts, typed text, screen recordings, keystrokes or personal content.
+- Engine/version/adapter/extension identities are declared per event and retained in the environment manifest.
+- Manual help, scripts, plugins and external tools must be recorded rather than silently normalized away.
+
+The sample ledger includes one failed attempt and one completed attempt. It is a schema/wiring fixture, not a measured operator result.
 
 ## Benchmark protocol and comparison fairness
 
