@@ -1,0 +1,160 @@
+{
+  "schema_version": "0.1.0",
+  "gate_id": "MARS_HUMAN_ARRIVAL_V0_1",
+  "scope_id": "UNASSIGNED_CANDIDATE_DISTRICT",
+  "as_of_mars_sol": 0,
+  "requirements": [
+    {
+      "requirement_id": "site_geotechnical",
+      "accepted_evidence_classes": [
+        "independent_site_characterization"
+      ],
+      "claim_ceiling": "candidate_site_geotechnics_only",
+      "minimum_observed_duration_mars_sols": 0
+    },
+    {
+      "requirement_id": "foundation_anchors",
+      "accepted_evidence_classes": [
+        "independent_foundation_test"
+      ],
+      "claim_ceiling": "foundation_anchor_qualification_only",
+      "minimum_observed_duration_mars_sols": 0
+    },
+    {
+      "requirement_id": "structure_pressure",
+      "accepted_evidence_classes": [
+        "structural_pressure_test"
+      ],
+      "claim_ceiling": "district_structure_pressure_only",
+      "minimum_observed_duration_mars_sols": 0
+    },
+    {
+      "requirement_id": "radiation",
+      "accepted_evidence_classes": [
+        "independent_radiation_assessment"
+      ],
+      "claim_ceiling": "occupied_geometry_radiation_only",
+      "minimum_observed_duration_mars_sols": 0
+    },
+    {
+      "requirement_id": "thermal_heat_rejection",
+      "accepted_evidence_classes": [
+        "integrated_thermal_test"
+      ],
+      "claim_ceiling": "district_thermal_service_only",
+      "minimum_observed_duration_mars_sols": 0
+    },
+    {
+      "requirement_id": "power_black_start",
+      "accepted_evidence_classes": [
+        "integrated_power_test"
+      ],
+      "claim_ceiling": "district_power_resilience_only",
+      "minimum_observed_duration_mars_sols": 0
+    },
+    {
+      "requirement_id": "water_resource_access",
+      "accepted_evidence_classes": [
+        "measured_resource_extraction_test"
+      ],
+      "claim_ceiling": "candidate_water_resource_yield_only",
+      "minimum_observed_duration_mars_sols": 0
+    },
+    {
+      "requirement_id": "water_quality_recovery",
+      "accepted_evidence_classes": [
+        "integrated_water_quality_test"
+      ],
+      "claim_ceiling": "district_water_service_only",
+      "minimum_observed_duration_mars_sols": 0
+    },
+    {
+      "requirement_id": "atmosphere_contaminants",
+      "accepted_evidence_classes": [
+        "integrated_atmosphere_test"
+      ],
+      "claim_ceiling": "district_atmosphere_service_only",
+      "minimum_observed_duration_mars_sols": 0
+    },
+    {
+      "requirement_id": "fire_toxicology",
+      "accepted_evidence_classes": [
+        "independent_fire_toxicology_review"
+      ],
+      "claim_ceiling": "district_fire_toxicology_only",
+      "minimum_observed_duration_mars_sols": 0
+    },
+    {
+      "requirement_id": "food_nutrition",
+      "accepted_evidence_classes": [
+        "contained_food_system_test"
+      ],
+      "claim_ceiling": "district_food_service_only",
+      "minimum_observed_duration_mars_sols": 0
+    },
+    {
+      "requirement_id": "biological_containment",
+      "accepted_evidence_classes": [
+        "independent_biocontainment_review"
+      ],
+      "claim_ceiling": "contained_biology_only",
+      "minimum_observed_duration_mars_sols": 0
+    },
+    {
+      "requirement_id": "dust_chemical_transfer",
+      "accepted_evidence_classes": [
+        "integrated_dust_contaminant_test"
+      ],
+      "claim_ceiling": "district_dust_chemical_control_only",
+      "minimum_observed_duration_mars_sols": 0
+    },
+    {
+      "requirement_id": "communications_navigation",
+      "accepted_evidence_classes": [
+        "uncrewed_autonomy_test"
+      ],
+      "claim_ceiling": "declared_autonomy_envelope_only",
+      "minimum_observed_duration_mars_sols": 0
+    },
+    {
+      "requirement_id": "robotic_repair",
+      "accepted_evidence_classes": [
+        "robotic_repair_requalification_test"
+      ],
+      "claim_ceiling": "declared_robot_repair_tasks_only",
+      "minimum_observed_duration_mars_sols": 0
+    },
+    {
+      "requirement_id": "industrial_spares",
+      "accepted_evidence_classes": [
+        "industrial_process_qualification"
+      ],
+      "claim_ceiling": "declared_local_production_capability_only",
+      "minimum_observed_duration_mars_sols": 0
+    },
+    {
+      "requirement_id": "landing_logistics",
+      "accepted_evidence_classes": [
+        "landing_surface_logistics_test"
+      ],
+      "claim_ceiling": "landing_logistics_envelope_only",
+      "minimum_observed_duration_mars_sols": 0
+    },
+    {
+      "requirement_id": "human_factors_medical",
+      "accepted_evidence_classes": [
+        "independent_human_factors_medical_review"
+      ],
+      "claim_ceiling": "crew_support_review_only",
+      "minimum_observed_duration_mars_sols": 0
+    },
+    {
+      "requirement_id": "integrated_endurance",
+      "accepted_evidence_classes": [
+        "integrated_uncrewed_mars_operation"
+      ],
+      "claim_ceiling": "one_mars_year_uncrewed_operation_only",
+      "minimum_observed_duration_mars_sols": 669
+    }
+  ]
+}
