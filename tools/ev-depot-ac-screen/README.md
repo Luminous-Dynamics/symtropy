@@ -27,6 +27,18 @@ The backward/forward sweep iterates constant-PQ bus currents and branch voltage 
 
 The charging screen evaluates a finite set of candidate active-power increments at one bus. A caller must provide explicit branch/transformer loading ceilings and voltage headroom. The returned selected value is exact only over that candidate grid and this balanced model. The grid is resource-bounded to 100,001 candidates.
 
+## Independent balanced cross-check
+
+The isolated CI includes a pinned `pandapower==3.5.6` comparison on the three-bus balanced fixture. It compares bus voltages, branch currents, source P/Q and real losses against the Rust reference. This is a balanced positive-sequence cross-check only; it does not validate phase unbalance or real depot data.
+
+Run locally with:
+
+```bash
+cargo run --locked --manifest-path tools/ev-depot-ac-screen/Cargo.toml --example base_case > /tmp/ev-depot-rust-result.json
+python -m pip install -r tools/ev-depot-ac-screen/requirements-crosscheck.txt
+python tools/ev-depot-ac-screen/scripts/crosscheck_pandapower.py --rust-result /tmp/ev-depot-rust-result.json
+```
+
 ## Hard boundaries
 
 - Non-convergence is `IndeterminateNonConvergence`, never a pass.
