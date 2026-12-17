@@ -53,6 +53,31 @@ class CorrelationAggregationTests(unittest.TestCase):
         result = aggregate_standard_uncertainty(SIGMAS, declared(PARTIAL))
         self.assertAlmostEqual(result["standard_uncertainty"], 0.0004)
 
+    def test_seeded_psd_matrices_match_direct_quadratic_form(self):
+        rng = __import__("random").Random(20261217)
+        for case_index in range(100):
+            a = [[rng.uniform(-1.0, 1.0) for _ in range(3)] for _ in range(3)]
+            covariance = [
+                [sum(a[i][k] * a[j][k] for k in range(3)) for j in range(3)]
+                for i in range(3)
+            ]
+            scales = [math.sqrt(covariance[i][i]) for i in range(3)]
+            matrix = [
+                [covariance[i][j] / (scales[i] * scales[j]) for j in range(3)]
+                for i in range(3)
+            ]
+            expected_variance = sum(
+                SIGMAS[i] * matrix[i][j] * SIGMAS[j]
+                for i in range(3) for j in range(3)
+            )
+            actual = aggregate_standard_uncertainty(SIGMAS, declared(matrix))
+            with self.subTest(case=case_index):
+                self.assertAlmostEqual(
+                    actual["standard_uncertainty"],
+                    math.sqrt(expected_variance),
+                    places=12,
+                )
+
     def test_matrix_must_be_symmetric(self):
         bad = [[1.0,0.5,0.0],[0.2,1.0,0.0],[0.0,0.0,1.0]]
         with self.assertRaisesRegex(ValueError, "NOT_SYMMETRIC"):
