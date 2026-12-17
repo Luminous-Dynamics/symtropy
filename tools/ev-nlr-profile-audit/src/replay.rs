@@ -95,7 +95,7 @@ struct ProfileOutput {
 }
 
 #[derive(Debug, Serialize)]
-struct ReplayReport {
+pub struct ReplayReport {
     schema_version: String,
     tool: String,
     source_repository: String,
@@ -116,8 +116,8 @@ struct ReplayReport {
     daily_source_seconds: usize,
     output_intervals: usize,
     output_interval_minutes: usize,
-    generated_profile_count: usize,
-    generated_total_interval_count: usize,
+    pub generated_profile_count: usize,
+    pub generated_total_interval_count: usize,
     archive_comparison_state: String,
     candidate_evidence_class: String,
     profiles: Vec<ProfileOutput>,
