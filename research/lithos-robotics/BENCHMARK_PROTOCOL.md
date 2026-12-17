@@ -237,7 +237,25 @@ For safety-critical work, the acceptance threshold is not negotiable for through
 
 Benchmark versions and cited paper versions must be pinned in each run manifest. Preprints must be identified as preprints.
 
-## 7. Result manifest
+
+## 7. Commercial task comparators
+
+Include function-specific industrial comparators rather than treating every construction robot as one category:
+
+- **Layout:** Dusty FieldPrinter. Record model-to-site registration error, layout accuracy, coverage, setup time, operator time, and rework. Vendor-reported 1/16-inch accuracy and deployment scale are reference claims to verify independently.
+- **Overhead drilling:** Hilti Jaibot. Record holes accepted per hour, positional/depth error, obstacle handling, dust control, battery endurance, and operator interventions.
+- **Excavation / trenching:** Built Robotics Exosystem. Record volume or trench length per hour, grade and depth error, machine compatibility, safety events, fuel/energy, and operator supervision. Treat vendor maximums as vendor claims.
+- **Piling:** compare with the Australian Renewable Energy Agency's report on the 2025 Built Robotics Gen 1 solar piling pilot, which reports 1,723 installed piles. Record ground conditions, pile type, crew composition, uptime, rework, and accepted piles per shift.
+
+These systems do not perform identical tasks. Their figures must not be combined into a single leaderboard. They establish the industrial baseline for task-specific automation and demonstrate that useful construction autonomy is already commercially deployed in bounded workflows.
+
+Sources:
+- Dusty: https://www.dustyrobotics.com/discover/construction-robot
+- Hilti: https://www.hilti.co.za/content/hilti/META/ZA/en/business/business/trends/jaibot-semi-autonomous-drilling-robot.html
+- Built Robotics: https://www.builtrobotics.com/solutions/trenching
+- ARENA report: https://arena.gov.au/assets/2025/06/Built-Robotics-Australian-Robotic-Piling-Deployment-for-Large-Scale-Solar%E2%80%AF-Lesson-Learnt-Report-1.pdf
+
+## 8. Result manifest
 
 Every result bundle should contain:
 
