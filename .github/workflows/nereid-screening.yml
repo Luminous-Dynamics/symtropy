@@ -1,0 +1,28 @@
+name: NEREID screening model
+
+on:
+  push:
+    paths:
+      - 'research/nereid/**'
+      - '.github/workflows/nereid-screening.yml'
+  pull_request:
+    paths:
+      - 'research/nereid/**'
+      - '.github/workflows/nereid-screening.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  screening:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Run unit tests
+        run: cargo test --manifest-path research/nereid/screening/Cargo.toml
+      - name: Run reproducible example
+        run: cargo run --manifest-path research/nereid/screening/Cargo.toml
