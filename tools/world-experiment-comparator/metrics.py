@@ -59,7 +59,12 @@ def metric_compare(
         if lrand.get("coupling_status") != "not_paired" or rrand.get("coupling_status") != "not_paired":
             unsupported.append("A no-randomness run has a contradictory coupling declaration")
     elif metric_id in ("task-success", "action-utility"):
-        if not (
+        if lrand.get("mode") == "sequential_stream":
+            unsupported.append(
+                "Sequential PRNG streams cannot establish branch-stable shared-exogenous draws, "
+                "even when a shared seed or coupling label is declared"
+            )
+        elif not (
             lrand.get("coupling_status") == rrand.get("coupling_status") == "qualified_shared"
             and reference_hash(lrand.get("coupling_profile_ref"))
             == reference_hash(rrand.get("coupling_profile_ref"))
@@ -84,11 +89,13 @@ def metric_compare(
         lintervention.get("kind"), lintervention.get("changed_input_digest"),
         reference_hash(lintervention.get("declaration_ref")),
         reference_hash(lintervention.get("causal_contract_ref")),
+        reference_hash(lintervention.get("action_space_ref")),
     )
     rint = (
         rintervention.get("kind"), rintervention.get("changed_input_digest"),
         reference_hash(rintervention.get("declaration_ref")),
         reference_hash(rintervention.get("causal_contract_ref")),
+        reference_hash(rintervention.get("action_space_ref")),
     )
     for side, intervention in (("left", lintervention), ("right", rintervention)):
         if intervention.get("kind") != "none" and not intervention.get("causal_contract_ref"):
