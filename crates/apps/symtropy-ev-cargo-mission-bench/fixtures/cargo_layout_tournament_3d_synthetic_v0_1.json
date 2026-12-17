@@ -1,0 +1,437 @@
+{
+  "schema_version": "ev-cargo-spatial-tournament-v0.1",
+  "candidates": [
+    {
+      "schema_version": "ev-cargo-spatial-loadstate-v0.1",
+      "identity": {
+        "candidate_id": "lc02-geometry-synthetic-a",
+        "configuration_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "cargo_geometry_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "route_manifest_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "datum_id": "synthetic-front-axle-centreline-floor-v0.1",
+        "datum_evidence_ref": "synthetic:vehicle-datum-v0.1"
+      },
+      "cargo_bay": {
+        "length_mm": 3000,
+        "lateral_min_from_centerline_mm": -600,
+        "lateral_max_from_centerline_mm": 600,
+        "floor_z_mm": -200,
+        "clear_height_mm": 1400,
+        "x0_from_front_axle_mm": 600,
+        "evidence_tier": "synthetic",
+        "evidence_ref": "synthetic:cargo-bay-geometry-v0.1"
+      },
+      "apertures": [
+        {
+          "aperture_id": "rear-door",
+          "face": "rear",
+          "clear_width_mm": 1300,
+          "clear_height_mm": 1300,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:rear-aperture-v0.1"
+        },
+        {
+          "aperture_id": "left-door",
+          "face": "left_side",
+          "clear_width_mm": 900,
+          "clear_height_mm": 1200,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:left-aperture-v0.1"
+        }
+      ],
+      "obstructions": [
+        {
+          "box_id": "left-wheelhouse",
+          "x_min_mm": 1900,
+          "y_min_from_centerline_mm": -600,
+          "z_min_from_floor_mm": 0,
+          "length_mm": 500,
+          "width_mm": 250,
+          "height_mm": 350,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:left-wheelhouse-v0.1"
+        },
+        {
+          "box_id": "right-wheelhouse",
+          "x_min_mm": 1900,
+          "y_min_from_centerline_mm": 350,
+          "z_min_from_floor_mm": 0,
+          "length_mm": 500,
+          "width_mm": 250,
+          "height_mm": 350,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:right-wheelhouse-v0.1"
+        }
+      ],
+      "anchor_points": [
+        {
+          "anchor_id": "front-left-anchor",
+          "x_mm": 100,
+          "y_from_centerline_mm": -550,
+          "z_from_floor_mm": 300,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:anchor-front-left-v0.1"
+        },
+        {
+          "anchor_id": "rear-right-anchor",
+          "x_mm": 2500,
+          "y_from_centerline_mm": 550,
+          "z_from_floor_mm": 300,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:anchor-rear-right-v0.1"
+        }
+      ],
+      "cargo_items": [
+        {
+          "item_id": "case-a",
+          "mass_g": 200000,
+          "length_mm": 600,
+          "width_mm": 400,
+          "height_mm": 400,
+          "com_offset_x_mm": 0,
+          "com_offset_y_mm": 0,
+          "com_offset_z_mm": 0,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:item-case-a-v0.1"
+        },
+        {
+          "item_id": "case-b",
+          "mass_g": 300000,
+          "length_mm": 600,
+          "width_mm": 400,
+          "height_mm": 400,
+          "com_offset_x_mm": 0,
+          "com_offset_y_mm": 0,
+          "com_offset_z_mm": 0,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:item-case-b-v0.1"
+        }
+      ],
+      "route_segments": [
+        {
+          "sequence_index": 0,
+          "segment_id": "segment-001",
+          "distance_m": 10000,
+          "events_before": [
+            {
+              "event_index": 0,
+              "kind": "load",
+              "item_id": "case-a",
+              "aperture_id": "rear-door",
+              "evidence_tier": "synthetic",
+              "evidence_ref": "synthetic:depot-load-case-a"
+            },
+            {
+              "event_index": 1,
+              "kind": "load",
+              "item_id": "case-b",
+              "aperture_id": "left-door",
+              "evidence_tier": "synthetic",
+              "evidence_ref": "synthetic:depot-load-case-b"
+            }
+          ],
+          "placements": [
+            {
+              "item_id": "case-a",
+              "x_min_mm": 100,
+              "y_min_from_centerline_mm": -500,
+              "z_min_from_floor_mm": 0,
+              "evidence_tier": "synthetic",
+              "evidence_ref": "synthetic:placement-a-segment-001"
+            },
+            {
+              "item_id": "case-b",
+              "x_min_mm": 800,
+              "y_min_from_centerline_mm": 100,
+              "z_min_from_floor_mm": 500,
+              "evidence_tier": "synthetic",
+              "evidence_ref": "synthetic:placement-b-segment-001"
+            }
+          ],
+          "restraint_declarations": [
+            {
+              "restraint_id": "strap-a-1",
+              "item_id": "case-a",
+              "method": "ratchet-strap-declared",
+              "anchor_id": "front-left-anchor",
+              "rated_capacity_n": 5000,
+              "rated_capacity_evidence_ref": "synthetic:strap-a-rating",
+              "installation_evidence_ref": "synthetic:strap-a-installation",
+              "evidence_tier": "synthetic",
+              "evidence_ref": "synthetic:restraint-a"
+            },
+            {
+              "restraint_id": "strap-b-1",
+              "item_id": "case-b",
+              "method": "ratchet-strap-declared",
+              "anchor_id": "rear-right-anchor",
+              "rated_capacity_n": 5000,
+              "rated_capacity_evidence_ref": "synthetic:strap-b-rating",
+              "installation_evidence_ref": "synthetic:strap-b-installation",
+              "evidence_tier": "synthetic",
+              "evidence_ref": "synthetic:restraint-b"
+            }
+          ],
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:route-segment-001"
+        },
+        {
+          "sequence_index": 1,
+          "segment_id": "segment-002",
+          "distance_m": 5000,
+          "events_before": [
+            {
+              "event_index": 0,
+              "kind": "unload",
+              "item_id": "case-a",
+              "aperture_id": "rear-door",
+              "evidence_tier": "synthetic",
+              "evidence_ref": "synthetic:delivery-stop-unload-a"
+            }
+          ],
+          "placements": [
+            {
+              "item_id": "case-b",
+              "x_min_mm": 800,
+              "y_min_from_centerline_mm": 100,
+              "z_min_from_floor_mm": 500,
+              "evidence_tier": "synthetic",
+              "evidence_ref": "synthetic:placement-b-segment-002"
+            }
+          ],
+          "restraint_declarations": [
+            {
+              "restraint_id": "strap-b-2",
+              "item_id": "case-b",
+              "method": "ratchet-strap-declared",
+              "anchor_id": "rear-right-anchor",
+              "rated_capacity_n": 5000,
+              "rated_capacity_evidence_ref": "synthetic:strap-b-rating",
+              "installation_evidence_ref": "synthetic:strap-b-installation-002",
+              "evidence_tier": "synthetic",
+              "evidence_ref": "synthetic:restraint-b-segment-002"
+            }
+          ],
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:route-segment-002"
+        }
+      ]
+    },
+    {
+      "schema_version": "ev-cargo-spatial-loadstate-v0.1",
+      "identity": {
+        "candidate_id": "lc02-geometry-synthetic-b",
+        "configuration_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "cargo_geometry_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "route_manifest_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "datum_id": "synthetic-front-axle-centreline-floor-v0.1-b",
+        "datum_evidence_ref": "synthetic:vehicle-datum-b-v0.1"
+      },
+      "cargo_bay": {
+        "length_mm": 3000,
+        "lateral_min_from_centerline_mm": -600,
+        "lateral_max_from_centerline_mm": 600,
+        "floor_z_mm": -200,
+        "clear_height_mm": 1400,
+        "x0_from_front_axle_mm": 700,
+        "evidence_tier": "synthetic",
+        "evidence_ref": "synthetic:cargo-bay-geometry-b-v0.1"
+      },
+      "apertures": [
+        {
+          "aperture_id": "rear-door",
+          "face": "rear",
+          "clear_width_mm": 1300,
+          "clear_height_mm": 1300,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:rear-aperture-v0.1"
+        },
+        {
+          "aperture_id": "left-door",
+          "face": "left_side",
+          "clear_width_mm": 900,
+          "clear_height_mm": 1200,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:left-aperture-v0.1"
+        }
+      ],
+      "obstructions": [
+        {
+          "box_id": "left-wheelhouse",
+          "x_min_mm": 1900,
+          "y_min_from_centerline_mm": -600,
+          "z_min_from_floor_mm": 0,
+          "length_mm": 500,
+          "width_mm": 250,
+          "height_mm": 350,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:left-wheelhouse-v0.1"
+        },
+        {
+          "box_id": "right-wheelhouse",
+          "x_min_mm": 1900,
+          "y_min_from_centerline_mm": 350,
+          "z_min_from_floor_mm": 0,
+          "length_mm": 500,
+          "width_mm": 250,
+          "height_mm": 350,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:right-wheelhouse-v0.1"
+        }
+      ],
+      "anchor_points": [
+        {
+          "anchor_id": "front-left-anchor",
+          "x_mm": 150,
+          "y_from_centerline_mm": -550,
+          "z_from_floor_mm": 300,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:anchor-front-left-v0.1"
+        },
+        {
+          "anchor_id": "rear-right-anchor",
+          "x_mm": 2600,
+          "y_from_centerline_mm": 550,
+          "z_from_floor_mm": 300,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:anchor-rear-right-v0.1"
+        }
+      ],
+      "cargo_items": [
+        {
+          "item_id": "case-a",
+          "mass_g": 200000,
+          "length_mm": 600,
+          "width_mm": 400,
+          "height_mm": 400,
+          "com_offset_x_mm": 0,
+          "com_offset_y_mm": 0,
+          "com_offset_z_mm": 0,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:item-case-a-v0.1"
+        },
+        {
+          "item_id": "case-b",
+          "mass_g": 300000,
+          "length_mm": 600,
+          "width_mm": 400,
+          "height_mm": 400,
+          "com_offset_x_mm": 0,
+          "com_offset_y_mm": 0,
+          "com_offset_z_mm": 0,
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:item-case-b-v0.1"
+        }
+      ],
+      "route_segments": [
+        {
+          "sequence_index": 0,
+          "segment_id": "segment-001",
+          "distance_m": 10000,
+          "events_before": [
+            {
+              "event_index": 0,
+              "kind": "load",
+              "item_id": "case-a",
+              "aperture_id": "left-door",
+              "evidence_tier": "synthetic",
+              "evidence_ref": "synthetic:depot-load-case-a"
+            },
+            {
+              "event_index": 1,
+              "kind": "load",
+              "item_id": "case-b",
+              "aperture_id": "rear-door",
+              "evidence_tier": "synthetic",
+              "evidence_ref": "synthetic:depot-load-case-b"
+            }
+          ],
+          "placements": [
+            {
+              "item_id": "case-a",
+              "x_min_mm": 300,
+              "y_min_from_centerline_mm": -500,
+              "z_min_from_floor_mm": 0,
+              "evidence_tier": "synthetic",
+              "evidence_ref": "synthetic:placement-a-segment-001"
+            },
+            {
+              "item_id": "case-b",
+              "x_min_mm": 1000,
+              "y_min_from_centerline_mm": 100,
+              "z_min_from_floor_mm": 500,
+              "evidence_tier": "synthetic",
+              "evidence_ref": "synthetic:placement-b-segment-001"
+            }
+          ],
+          "restraint_declarations": [
+            {
+              "restraint_id": "strap-a-1",
+              "item_id": "case-a",
+              "method": "ratchet-strap-declared",
+              "anchor_id": "front-left-anchor",
+              "rated_capacity_n": 5000,
+              "rated_capacity_evidence_ref": "synthetic:strap-a-rating",
+              "installation_evidence_ref": "synthetic:strap-a-installation",
+              "evidence_tier": "synthetic",
+              "evidence_ref": "synthetic:restraint-a"
+            },
+            {
+              "restraint_id": "strap-b-1",
+              "item_id": "case-b",
+              "method": "ratchet-strap-declared",
+              "anchor_id": "rear-right-anchor",
+              "rated_capacity_n": 5000,
+              "rated_capacity_evidence_ref": "synthetic:strap-b-rating",
+              "installation_evidence_ref": "synthetic:strap-b-installation",
+              "evidence_tier": "synthetic",
+              "evidence_ref": "synthetic:restraint-b"
+            }
+          ],
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:route-segment-001"
+        },
+        {
+          "sequence_index": 1,
+          "segment_id": "segment-002",
+          "distance_m": 5000,
+          "events_before": [
+            {
+              "event_index": 0,
+              "kind": "unload",
+              "item_id": "case-a",
+              "aperture_id": "left-door",
+              "evidence_tier": "synthetic",
+              "evidence_ref": "synthetic:delivery-stop-unload-a"
+            }
+          ],
+          "placements": [
+            {
+              "item_id": "case-b",
+              "x_min_mm": 1000,
+              "y_min_from_centerline_mm": 100,
+              "z_min_from_floor_mm": 500,
+              "evidence_tier": "synthetic",
+              "evidence_ref": "synthetic:placement-b-segment-002"
+            }
+          ],
+          "restraint_declarations": [
+            {
+              "restraint_id": "strap-b-2",
+              "item_id": "case-b",
+              "method": "ratchet-strap-declared",
+              "anchor_id": "rear-right-anchor",
+              "rated_capacity_n": 5000,
+              "rated_capacity_evidence_ref": "synthetic:strap-b-rating",
+              "installation_evidence_ref": "synthetic:strap-b-installation-002",
+              "evidence_tier": "synthetic",
+              "evidence_ref": "synthetic:restraint-b-segment-002"
+            }
+          ],
+          "evidence_tier": "synthetic",
+          "evidence_ref": "synthetic:route-segment-002"
+        }
+      ]
+    }
+  ]
+}
