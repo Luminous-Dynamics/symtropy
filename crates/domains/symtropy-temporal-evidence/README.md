@@ -36,3 +36,14 @@ The `advanced` module adds two optional extensions:
 - **Second-order radiance jet:** per-channel gradient plus symmetric Hessian. For approximately Gaussian coordinate error, the second-order local expansion includes curvature-induced mean shift and the quadratic-form variance term `0.5 * tr((H Sigma)^2)`. Use `assess_history_with_jet` where curvature is material; retain first-order weighting where the extra derivative and runtime cost do not pay for themselves.
 
 The local quadratic experiment found substantial improvements in curvature-dominated and mixed anisotropic cases, but little gain in a gradient-dominated case. Hessian estimation is therefore a candidate for selective activation, not an unconditional per-pixel requirement.
+
+
+## Multimodal motion hypotheses
+
+The `mixture` module represents more than one plausible motion field without collapsing the alternatives into a broad single Gaussian. Each hypothesis contains a positive prior, a 2-D residual mean and covariance, and a persistent surface identity.
+
+For a sampled residual, the module computes a log-sum-exp mixture-density score and a posterior over surface identities. History is reusable only when both a held-out conformal score threshold and a separately calibrated expected-surface posterior threshold pass.
+
+This matters at occlusion boundaries and repeated textures: the mean of two valid motion modes can lie between both surfaces. The mixture-density score rejects unsupported locations, while the identity posterior prevents one surface from borrowing another surface's history.
+
+The synthetic bimodal/trimodal probe retained 98.98% / 98.92% of genuine mode samples while a single Gaussian accepted the impossible midpoint in 100% of the test cases. The mixture rejected those midpoints. This is a constructed proof-of-mechanism, not a real-renderer quality or GPU-cost result.
