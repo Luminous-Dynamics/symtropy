@@ -405,6 +405,7 @@ These remain research targets, not achieved results or universal thresholds.
 | Deterministic replay | 100% matching digests for declared deterministic stages | Pinned environment and canonical serialization |
 | False-safe acceptance | 0 in frozen hard-negative fixtures | Publish confidence bounds and case-class coverage |
 | Decision regret | At least 20% lower maximum regret than the strongest matched static baseline | Held-out model structures, equal budgets, paired uncertainty intervals |
+| Robust viability coverage | At least +10 percentage points versus the strongest matched static policy at equal lifecycle cost, with zero hard-constraint breaches | Held-out initial-state sample, one non-anticipative policy across structures, declared sampling measure and viability-approximation error |
 | Essential-service performance | Improve the preregistered worst-group or service-floor outcome without worsening another protected floor | Report the full service vector |
 | Robust feasibility | No unreported constraint violation in any qualified model | No averaging away infeasibility |
 | Value of information | Correctly identify decision-changing observations and avoid unnecessary sensing | Calibrated probabilistic values only where justified |
