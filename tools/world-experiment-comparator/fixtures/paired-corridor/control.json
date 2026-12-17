@@ -149,7 +149,7 @@
     },
     {
       "artifact_id": "toolchain-lock",
-      "kind": "other",
+      "kind": "toolchain_lock",
       "uri": "evidence/toolchain-lock.json",
       "sha256": "8c44b8a09198e94a8ba65f45719ea6172a47c50129c6ddebb791ccd01ac31c51",
       "media_type": "application/json",
@@ -157,7 +157,7 @@
     },
     {
       "artifact_id": "observation-schedule",
-      "kind": "other",
+      "kind": "observation_schedule",
       "uri": "evidence/observation-schedule.json",
       "sha256": "45932ec11d3dbecb2bcb76d47b41347a40d76b20061167eb37777b0adce7e0b3",
       "media_type": "application/json",

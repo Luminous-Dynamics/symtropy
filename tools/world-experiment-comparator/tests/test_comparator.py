@@ -49,8 +49,14 @@ class ComparatorTests(unittest.TestCase):
         qualification = self.artifact("checkpoint", b"qualified initial-state receipt")
         profile = self.artifact("observation_profile", b"camera profile", visibility="public_metadata")
         budget = self.artifact("budget_profile", b"matched budget")
+        scenario_ref = self.artifact("scenario", b"corridor fixture revision 1")
+        state_ref = self.artifact("initial_state", b"world-start state bytes")
+        build_ref = self.artifact("build", b"build receipt bytes")
+        physics_ref = self.artifact("physics_profile", b"physics settings bytes")
+        toolchain_ref = self.artifact("toolchain_lock", b"Cargo.lock fixture bytes")
+        schedule_ref = self.artifact("observation_schedule", b"observation schedule bytes")
         candidate_refs = []
-        artifacts = []
+        artifacts = [scenario_ref, state_ref, build_ref, physics_ref, toolchain_ref, schedule_ref]
         if image:
             frame = self.artifact("render_capture", PNG_1X1, "image/png", "candidate_visible")
             candidate_refs.append(frame)
@@ -67,17 +73,17 @@ class ComparatorTests(unittest.TestCase):
             "parent_run_id": None,
             "scenario": {
                 "scenario_id": "corridor-01", "revision": "1", "family_id": "corridor-family",
-                "content_digest": "1" * 64, "generator_digest": None,
+                "content_digest": scenario_ref["sha256"], "generator_digest": None,
             },
             "execution": {"status": "complete", "started_at": None, "finished_at": None, "exit_code": 0, "disposition_reason": None},
             "build": {
-                "source_commit": "a" * 40, "build_digest": "2" * 64, "target": "x86_64-unknown-linux-gnu",
+                "source_commit": "a" * 40, "build_digest": build_ref["sha256"], "target": "x86_64-unknown-linux-gnu",
                 "engine": {"name": "Bevy", "version": "0.19.0"},
-                "physics": {"name": "Rapier", "version": "0.30.0", "settings_digest": "3" * 64},
-                "toolchain": {"compiler": "rustc", "version": "1.96.0", "lockfile_digest": "4" * 64},
+                "physics": {"name": "Rapier", "version": "0.30.0", "settings_digest": physics_ref["sha256"]},
+                "toolchain": {"compiler": "rustc", "version": "1.96.0", "lockfile_digest": toolchain_ref["sha256"]},
             },
             "initial_state": {
-                "mode": "checkpoint", "identity": "world-start-001", "state_digest": "5" * 64,
+                "mode": "checkpoint", "identity": "world-start-001", "state_digest": state_ref["sha256"],
                 "qualification_status": "qualified", "qualification_ref": qualification,
             },
             "policy": {
@@ -86,7 +92,7 @@ class ComparatorTests(unittest.TestCase):
                 "candidate_input_privileges": ["declared_observations", "public_action_schema"],
             },
             "observation": {
-                "profile_ref": profile, "schedule_digest": "6" * 64,
+                "profile_ref": profile, "schedule_digest": schedule_ref["sha256"],
                 "candidate_input_refs": candidate_refs, "evaluator_only_refs": [],
             },
             "intervention": {
@@ -134,6 +140,13 @@ class ComparatorTests(unittest.TestCase):
         self.assertEqual(causal_ref["kind"], "intervention")
 
 
+    def test_scenario_digest_must_bind_to_typed_scenario_artifact(self) -> None:
+        left, right = self.manifest("left"), self.manifest("right")
+        left["scenario"]["content_digest"] = "0" * 64
+        result = self.compare(left, right)["metrics"][0]
+        self.assertEqual(result["disposition"], "INVALID")
+        self.assertTrue(any("scenario.content_digest does not match" in reason for reason in result["reasons"]))
+
     def test_build_mismatch_is_non_comparable(self) -> None:
         left, right = self.manifest("left"), self.manifest("right")
         right["build"]["engine"]["version"] = "0.20.0"
@@ -176,31 +189,32 @@ class ComparatorTests(unittest.TestCase):
         self.assertTrue(any("unsafe artifact path" in reason for reason in result["reasons"]))
 
     def test_cli_writes_atomic_report_and_returns_comparability_exit_code(self) -> None:
-        output = Path(self.temp.name + ".comparison.json")
-        report = {
-            "schema_version": "0.1",
-            "comparison_id": "comparison-fixture",
-            "left_run_id": "left",
-            "right_run_id": "right",
-            "auditor": {"name": "test", "version": "0.1", "build_digest": "a" * 64},
-            "left_manifest_ref": {
-                "artifact_id": "left", "kind": "run_manifest", "uri": "runs/left.json",
-                "sha256": "b" * 64, "media_type": "application/json", "visibility": "owner_internal",
-            },
-            "right_manifest_ref": {
-                "artifact_id": "right", "kind": "run_manifest", "uri": "runs/right.json",
-                "sha256": "c" * 64, "media_type": "application/json", "visibility": "owner_internal",
-            },
-            "metrics": [{"metric_id": "task-success", "disposition": "COMPARABLE"}],
-        }
-        with patch("compare.compare_files", return_value=report):
-            exit_code = compare.main([
-                "--evidence-root", str(self.root), "--left", "runs/left.json",
-                "--right", "runs/right.json", "--metric", "task-success", "--out", str(output),
-            ])
-        self.assertEqual(exit_code, 0)
-        self.assertEqual(json.loads(output.read_text(encoding="utf-8")), report)
-        self.assertEqual(list(output.parent.glob("*.tmp")), [])
+        with tempfile.TemporaryDirectory() as output_dir:
+            output = Path(output_dir) / "comparison.json"
+            report = {
+                "schema_version": "0.1",
+                "comparison_id": "comparison-fixture",
+                "left_run_id": "left",
+                "right_run_id": "right",
+                "auditor": {"name": "test", "version": "0.1", "build_digest": "a" * 64},
+                "left_manifest_ref": {
+                    "artifact_id": "left", "kind": "run_manifest", "uri": "runs/left.json",
+                    "sha256": "b" * 64, "media_type": "application/json", "visibility": "owner_internal",
+                },
+                "right_manifest_ref": {
+                    "artifact_id": "right", "kind": "run_manifest", "uri": "runs/right.json",
+                    "sha256": "c" * 64, "media_type": "application/json", "visibility": "owner_internal",
+                },
+                "metrics": [{"metric_id": "task-success", "disposition": "COMPARABLE"}],
+            }
+            with patch("compare.compare_files", return_value=report):
+                exit_code = compare.main([
+                    "--evidence-root", str(self.root), "--left", "runs/left.json",
+                    "--right", "runs/right.json", "--metric", "task-success", "--out", str(output),
+                ])
+            self.assertEqual(exit_code, 0)
+            self.assertEqual(json.loads(output.read_text(encoding="utf-8")), report)
+            self.assertEqual(list(output.parent.glob("*.tmp")), [])
 
     def test_cli_refuses_output_inside_immutable_evidence_root(self) -> None:
         output = self.root / "reports" / "comparison.json"

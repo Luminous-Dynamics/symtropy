@@ -239,6 +239,31 @@ def verify_manifest_evidence(manifest: dict[str, Any], root: Path) -> tuple[list
             continue
         if actual != ref["sha256"]:
             invalid.append(f"SHA-256 mismatch for artifact {artifact_id!r}: expected {ref['sha256']}, got {actual}")
+    # Bind key identity fields to the exact bytes of one typed evidence artifact.
+    # Matching caller-declared digests alone is insufficient: both manifests
+    # could repeat the same stale or fabricated value.
+    digest_bindings = [
+        ("scenario.content_digest", "scenario"),
+        ("initial_state.state_digest", "initial_state"),
+        ("build.build_digest", "build"),
+        ("build.physics.settings_digest", "physics_profile"),
+        ("build.toolchain.lockfile_digest", "toolchain_lock"),
+        ("observation.schedule_digest", "observation_schedule"),
+    ]
+    for field, expected_kind in digest_bindings:
+        present, declared = get_path(manifest, field)
+        typed_refs = [ref for ref in refs if ref.get("kind") == expected_kind]
+        if not present:
+            unsupported.append(f"manifest has no declared identity field {field}")
+        elif not typed_refs:
+            unsupported.append(f"manifest has no {expected_kind} evidence reference binding {field}")
+        elif len(typed_refs) != 1:
+            invalid.append(f"manifest must contain exactly one {expected_kind} evidence reference for {field}")
+        elif typed_refs[0].get("sha256") != declared:
+            invalid.append(
+                f"{field} does not match its {expected_kind} evidence SHA-256 "
+                f"(declared {declared}, artifact {typed_refs[0].get('sha256')})"
+            )
     return invalid, unsupported
 
 

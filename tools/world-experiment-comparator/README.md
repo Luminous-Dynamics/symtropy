@@ -4,7 +4,7 @@ A fail-closed, metric-specific run-comparability validator for WORLD-EXPERIMENT-
 
 ## Scope and claim ceiling
 
-The tool validates both run manifests against the repository's Draft 2020-12 schema, verifies locally referenced artifact bytes against declared SHA-256 digests, and checks metric-specific prerequisites. It does not calculate task success, action regret, physical error, infer causal descendants, attest receipt issuers, prove actual process isolation, or decode and compare pixels.
+The tool validates both run manifests against the repository's Draft 2020-12 schema, verifies locally referenced artifact bytes against declared SHA-256 digests, and checks metric-specific prerequisites. It also cross-binds the declared scenario, initial-state, build, physics-settings, toolchain-lock and observation-schedule digests to exactly one typed evidence artifact of the corresponding kind; a repeated matching field without its source artifact is not sufficient. It does not calculate task success, action regret, physical error, infer causal descendants, attest receipt issuers, prove actual process isolation, or decode and compare pixels.
 
 - `COMPARABLE`: declared v0.1 prerequisites matched and all referenced local artifact byte streams were verified. It does **not** mean the metric score was computed.
 - `NON_COMPARABLE`: at least one required declared field differs.
