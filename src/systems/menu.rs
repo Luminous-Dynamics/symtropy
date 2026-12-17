@@ -145,8 +145,11 @@ pub fn setup_menu(
                     },
                     TextColor(Color::srgba(0.58, 0.76, 0.76, 0.9)),
                     Node {
-                        margin: UiRect::top(Val::Px(8.0)),
-                        margin: UiRect::bottom(Val::Px(28.0)),
+                        margin: UiRect {
+                            top: Val::Px(8.0),
+                            bottom: Val::Px(28.0),
+                            ..default()
+                        },
                         ..default()
                     },
                 ));
