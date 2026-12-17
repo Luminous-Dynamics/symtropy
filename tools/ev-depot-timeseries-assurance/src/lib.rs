@@ -511,6 +511,11 @@ fn summarize_network(
     options: SolverOptions,
 ) -> Result<(IntervalNetworkAudit, Vec<String>), ScheduleError> {
     let mut network = interval.network.clone();
+    // Canonicalize network collection order before any floating-point solve.
+    network.buses.sort_by(|a, b| a.id.cmp(&b.id));
+    network.branches.sort_by(|a, b| {
+        (&a.from_bus, &a.to_bus).cmp(&(&b.from_bus, &b.to_bus))
+    });
     let mut ordered: Vec<&ChargeSession> = active_sessions.to_vec();
     ordered.sort_by(|a, b| a.session_id.cmp(&b.session_id));
 
@@ -1039,6 +1044,11 @@ mod tests {
             },
         ];
         let report = evaluate_schedule(&input).unwrap();
+        let mut shuffled = input.clone();
+        shuffled.intervals[1].network.buses.reverse();
+        shuffled.intervals[1].network.branches.reverse();
+        let shuffled_report = evaluate_schedule(&shuffled).unwrap();
+        assert_eq!(report, shuffled_report);
         assert_eq!(report.disposition, ScheduleDisposition::Pass);
         assert_eq!(report.intervals.len(), 2);
         assert_eq!(report.intervals[0].evse_input_energy_wh, 10_000);
