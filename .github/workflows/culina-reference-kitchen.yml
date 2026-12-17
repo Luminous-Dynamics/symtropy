@@ -1,0 +1,81 @@
+name: Culina Reference Kitchen Contract
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "benchmarks/culina-reference-kitchen/v0.1/**"
+      - "tools/validate_culina_reference_profile.py"
+      - "tests/test_culina_reference_profile.py"
+      - ".github/workflows/culina-reference-kitchen.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: culina-reference-kitchen-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-reference-profile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact tested commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Assert exact checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected="${{ github.event.pull_request.head.sha || github.sha }}"
+          test "$(git rev-parse HEAD)" = "$expected"
+
+      - name: Parse machine-readable profile and schema
+        run: |
+          python -m json.tool benchmarks/culina-reference-kitchen/v0.1/profile.json > /dev/null
+          python -m json.tool benchmarks/culina-reference-kitchen/v0.1/profile.schema.json > /dev/null
+
+      - name: Run positive and negative controls
+        run: python tools/validate_culina_reference_profile.py --test
+
+      - name: Validate committed reference profile
+        shell: bash
+        run: |
+          set -euo pipefail
+          python tools/validate_culina_reference_profile.py \
+            --validate benchmarks/culina-reference-kitchen/v0.1/profile.json \
+            --output culina-reference-kitchen-contract-receipt.json
+          jq -e '
+            .result == "pass"
+            and .scenario_count == 12
+            and .room_profile_count == 4
+            and .physical_runs == null
+          ' culina-reference-kitchen-contract-receipt.json
+
+      - name: Add exact source commit to receipt
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_commit="$(git rev-parse HEAD)"
+          jq --arg source_commit "$source_commit" \
+            '. + {source_commit:$source_commit, receipt_kind:"profile_contract_consistency_only"}' \
+            culina-reference-kitchen-contract-receipt.json > receipt.tmp
+          mv receipt.tmp culina-reference-kitchen-contract-receipt.json
+
+      - name: Upload profile contract receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: culina-reference-kitchen-contract-receipt
+          path: culina-reference-kitchen-contract-receipt.json
+          if-no-files-found: error
+          retention-days: 90
