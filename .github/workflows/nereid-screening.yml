@@ -28,3 +28,5 @@ jobs:
         run: cargo run --manifest-path research/nereid/screening/Cargo.toml
       - name: Run robust corner sweep
         run: cargo run --manifest-path research/nereid/screening/Cargo.toml --example robust_sweep
+      - name: Run ballonet slosh example
+        run: cargo run --manifest-path research/nereid/screening/Cargo.toml --example ballonet_slosh
