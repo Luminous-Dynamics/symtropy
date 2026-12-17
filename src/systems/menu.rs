@@ -187,11 +187,7 @@ pub fn setup_menu(
                     ))
                     .with_children(|button| {
                         button.spawn((
-                            Text::new(format!(
-                                "{}\n{}",
-                                experience.name,
-                                experience.subtitle
-                            )),
+                            Text::new(format!("{}\n{}", experience.name, experience.subtitle)),
                             TextFont {
                                 font_size: FontSize::Px(17.0),
                                 ..default()
@@ -554,12 +550,7 @@ pub fn menu_input_system(
             }
 
             if keyboard.just_pressed(KeyCode::Enter) || keyboard.just_pressed(KeyCode::KeyN) {
-                launch_experience(
-                    registry.selected,
-                    &mut registry,
-                    &mut seed,
-                    &mut next_state,
-                );
+                launch_experience(registry.selected, &mut registry, &mut seed, &mut next_state);
             }
             if keyboard.just_pressed(KeyCode::KeyS) {
                 *page = NexusPage::Settings;
@@ -569,8 +560,7 @@ pub fn menu_input_system(
             }
         }
         NexusPage::Settings => {
-            if keyboard.just_pressed(KeyCode::Escape) || keyboard.just_pressed(KeyCode::Backspace)
-            {
+            if keyboard.just_pressed(KeyCode::Escape) || keyboard.just_pressed(KeyCode::Backspace) {
                 *page = NexusPage::Home;
             }
 
@@ -631,10 +621,7 @@ fn launch_experience(
 }
 
 /// Show exactly one Nexus page when the page resource changes.
-pub fn sync_menu_page(
-    page: Res<NexusPage>,
-    mut pages: Query<(&NexusPageRoot, &mut Visibility)>,
-) {
+pub fn sync_menu_page(page: Res<NexusPage>, mut pages: Query<(&NexusPageRoot, &mut Visibility)>) {
     if !page.is_changed() {
         return;
     }
@@ -731,10 +718,8 @@ pub fn nexus_background_system(
 
         for j in (i + 1)..node_count {
             let seed_j = j as f32 * 1.618;
-            let jx = (seed_j * 7.3).sin() * 400.0
-                + (t * 0.05 + seed_j * 2.1).sin() * 30.0;
-            let jy = (seed_j * 3.7).cos() * 280.0
-                + (t * 0.07 + seed_j * 1.3).cos() * 20.0;
+            let jx = (seed_j * 7.3).sin() * 400.0 + (t * 0.05 + seed_j * 2.1).sin() * 30.0;
+            let jy = (seed_j * 3.7).cos() * 280.0 + (t * 0.07 + seed_j * 1.3).cos() * 20.0;
             let distance = ((x - jx).powi(2) + (y - jy).powi(2)).sqrt();
 
             if distance < 120.0 && (i + j) % 3 == 0 {
