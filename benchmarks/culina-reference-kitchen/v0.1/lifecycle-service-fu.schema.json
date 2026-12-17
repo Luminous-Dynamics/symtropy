@@ -17,7 +17,8 @@
     "evidence_gates",
     "standards",
     "synthetic_test_cases",
-    "research_references"
+    "research_references",
+    "food_loss_measurement"
   ],
   "properties": {
     "schema_version": {
@@ -198,6 +199,66 @@
           "relevance"
         ]
       }
+    },
+    "food_loss_measurement": {
+      "type": "object",
+      "required": [
+        "primary_confirmatory_basis",
+        "measurement_classes",
+        "dispositions",
+        "required_fields",
+        "rules",
+        "source_note"
+      ],
+      "properties": {
+        "primary_confirmatory_basis": {
+          "type": "string",
+          "minLength": 20
+        },
+        "measurement_classes": {
+          "type": "array",
+          "minItems": 5,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "directly_weighed",
+              "assay_derived",
+              "self_reported",
+              "modelled",
+              "unknown"
+            ]
+          }
+        },
+        "dispositions": {
+          "type": "array",
+          "minItems": 5,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "required_fields": {
+          "type": "array",
+          "minItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "rules": {
+          "type": "array",
+          "minItems": 5,
+          "items": {
+            "type": "string"
+          }
+        },
+        "source_note": {
+          "type": "string",
+          "minLength": 20
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": true
