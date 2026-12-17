@@ -559,6 +559,12 @@
     "Loss units are synthetic and must never be interpreted as currency, lives, physical quantities or a real-world welfare function.",
     "All service-floor values are synthetic boundary-level fractions and must not be interpreted as observed delivery.",
     "No CVaR is defined because this fixture contains no calibrated within-model probability distribution.",
-    "No field, retrospective or prospective performance claim is authorized."
+    "No field, retrospective or prospective performance claim is authorized.",
+    "Budgeted method comparisons apply the same lifecycle-cost ceiling to every decision rule; actions exceeding the ceiling are ineligible. These are synthetic budgets, not currency."
+  ],
+  "cost_budget_envelopes_units": [
+    40,
+    50,
+    65
   ]
 }
