@@ -178,7 +178,10 @@ mod tests {
         assert_eq!(
             resolve_vertical_to_height_up(
                 f64::NAN,
-                &evidence(AxisDirection::Up, ResolutionBasis::SourceSpecificDocumentation)
+                &evidence(
+                    AxisDirection::Up,
+                    ResolutionBasis::SourceSpecificDocumentation
+                )
             ),
             Err(ResolutionError::NonFiniteRawValue)
         );
