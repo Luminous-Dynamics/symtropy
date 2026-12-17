@@ -99,6 +99,15 @@ def main() -> int:
     bad["unexpected_authority"] = True
     require_invalid(manifest_validator, bad, "unknown root property")
 
+    bad = copy.deepcopy(manifest)
+    bad["observation"]["candidate_input_refs"][0]["visibility"] = "evaluator_only"
+    require_invalid(manifest_validator, bad, "evaluator-only artifact declared as candidate input")
+
+    bad = copy.deepcopy(manifest)
+    bad["observation"]["evaluator_only_refs"] = [copy.deepcopy(manifest["observation"]["candidate_input_refs"][0])]
+    bad["observation"]["evaluator_only_refs"][0]["visibility"] = "candidate_visible"
+    require_invalid(manifest_validator, bad, "candidate-visible artifact declared evaluator-only")
+
     bad = copy.deepcopy(pair)
     bad["metrics"][0]["disposition"] = "PASS"
     require_invalid(pair_validator, bad, "unknown metric disposition")
@@ -111,6 +120,10 @@ def main() -> int:
     del bad["left_manifest_ref"]
     require_invalid(pair_validator, bad, "comparison without exact left manifest reference")
 
+    bad = copy.deepcopy(pair)
+    bad["left_manifest_ref"]["visibility"] = "candidate_visible"
+    require_invalid(pair_validator, bad, "candidate-visible full run manifest reference")
+
     # Metric-specific outcomes are intentional: the task-success and pixel
     # metrics must not be collapsed into one pair-level boolean.
     dispositions = {item["metric_id"]: item["disposition"] for item in pair["metrics"]}
@@ -119,7 +132,7 @@ def main() -> int:
     if dispositions.get("raw-pixel-equality") != "NON_COMPARABLE":
         raise AssertionError("raw-pixel-equality fixture must remain NON_COMPARABLE")
 
-    print("WORLD-EXPERIMENT-CONTRACT-001: schemas, positive fixtures, and 12 negative mutations passed.")
+    print("WORLD-EXPERIMENT-CONTRACT-001: schemas, positive fixtures, and 15 negative mutations passed.")
     print("Scope: JSON shape only; artifact existence, digest bytes, causal validity and semantic comparability are not tested.")
     return 0
 
