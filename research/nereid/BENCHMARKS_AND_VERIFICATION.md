@@ -1,0 +1,48 @@
+# NEREID benchmarks and verification
+
+All NEREID values below are proposed research targets, not achieved performance or certification criteria.
+
+## AETHER
+
+| Metric | Required treatment | Verification evidence |
+|---|---|---|
+| Operating-empty mass | Component-level ledger with installed/removable boundary, station and uncertainty | Drawings, supplier data, weighed articles, independent mass audit |
+| Gross mass | OEW + people + payload + consumables + gas + other required operating items, each once | Configuration-controlled mass statement |
+| Static-support fraction | Define against dry vehicle mass; calculate net support from density difference | Independent equation implementation and metrology |
+| Atmosphere sensitivity | Pressure, temperature, humidity, gas temperature, cell overpressure, purity | Calibrated sensors, chamber/coupon tests, flight correlation |
+| CG and inertia | Full 3-D stations and all approved loading states | Survey, weighing, mass-property measurement and independent check |
+| Aero performance | Geometry-specific coefficients and stability derivatives | CFD with convergence studies and independent wind-tunnel / flight data |
+| Mission performance | Range, endurance, payload and reserves at one simultaneous mission condition | Validated mission analysis and instrumented flight data |
+| Prepared-site handling | Wind, support, tie-down, mast, load and abort envelopes | Structural proof, load instrumentation, fault injection and operating trials |
+| Helium lifecycle | Leak rate per cell, recovery fraction, make-up quantity and gas purity | Calibrated inventory, leak testing, service records |
+
+## SWIFT
+
+| Metric | Proposed objective | Verification |
+|---|---|---|
+| Packaging | Folded and deployed dimensions are both fully defined | CAD, physical folding article and inspection |
+| Retention | No unintended release under defined load cases | Positive mechanical retention, proof/fatigue tests and independent state sensing |
+| Energy | Mission energy, reserves, thermal derating and aging explicit | Battery qualification and instrumented flight tests |
+| Turnaround | Report median and P95; do not claim a time before service process is demonstrated | Timed maintenance, charging and turnaround trials |
+| Autonomy | Unknown/contradictory lock, position or power state fails closed | Fault-injection testing and independent safety monitor |
+
+## HAVEN
+
+A 2025 experimental study on a 2.5 m model of a 112 m high-speed catamaran evaluated ride-control approaches in irregular waves. A nonlinear pitch-control method reduced bow MSDV by up to 70% in its small-wave test cases. This is a research lead, not a transferable guaranteed reduction for SWATH or a different vessel.
+
+| Metric | Proposed objective | Verification |
+|---|---|---|
+| Motion sickness dose | ≥50% reduction vs matched uncontrolled baseline in a specified wave spectrum; 70% stretch only in a declared comparable regime | Repeated basin tests and instrumented sea trials |
+| Spatial exposure | Report bow, midship, aft and each occupied deck | Multi-point accelerometry |
+| Task comfort | Sleep, reading, work, cooking, walking and transfer separately | Pre-registered human-factors study |
+| Safety | Comfort controller never violates stability, structural or manoeuvring limits | Independent naval architecture safety case |
+
+## Model V&V rules
+
+- Calibration and independent validation cases must be disjoint.
+- Publish equations, numerical method, units, input ranges and convergence criteria.
+- Track discrepancy against measured data; do not hide poor fit behind aggregate metrics.
+- Test out-of-domain inputs and invalid / missing / stale data.
+- Preserve negative controls for invalid humidity, pressure, temperature, gas purity, mass stations and aircraft-lock states.
+- Unit tests validate code behaviour, not the physical adequacy of the model.
+- Never label simulated, queued, skipped or unexecuted checks as passes.
