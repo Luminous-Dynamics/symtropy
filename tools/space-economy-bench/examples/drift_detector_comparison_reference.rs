@@ -56,7 +56,7 @@ struct ShiftCondition {
     gradual: bool,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 struct ConditionMetrics {
     episodes: usize,
     detected_after_shift: usize,
