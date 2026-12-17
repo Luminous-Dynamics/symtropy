@@ -85,6 +85,13 @@ def main() -> int:
     require_invalid(manifest_validator, bad, "shared randomness without coupling and draw receipts")
 
     bad = copy.deepcopy(manifest)
+    bad["randomness"]["mode"] = "none"
+    bad["randomness"]["coupling_status"] = "qualified_shared"
+    bad["randomness"]["coupling_profile_ref"] = {"artifact_id": "coupling", "kind": "randomness_coupling", "uri": "urn:example:coupling", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "media_type": "application/json", "visibility": "owner_internal"}
+    bad["randomness"]["draw_ledger_ref"] = {"artifact_id": "draws", "kind": "randomness_draw_ledger", "uri": "urn:example:draws", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "media_type": "application/json", "visibility": "owner_internal"}
+    require_invalid(manifest_validator, bad, "no-randomness run claiming shared exogenous coupling")
+
+    bad = copy.deepcopy(manifest)
     bad["fidelity"]["status"] = "qualified"
     require_invalid(manifest_validator, bad, "qualified fidelity without profile and validity domain")
 
@@ -112,7 +119,7 @@ def main() -> int:
     if dispositions.get("raw-pixel-equality") != "NON_COMPARABLE":
         raise AssertionError("raw-pixel-equality fixture must remain NON_COMPARABLE")
 
-    print("WORLD-EXPERIMENT-CONTRACT-001: schemas, positive fixtures, and 11 negative mutations passed.")
+    print("WORLD-EXPERIMENT-CONTRACT-001: schemas, positive fixtures, and 12 negative mutations passed.")
     print("Scope: JSON shape only; artifact existence, digest bytes, causal validity and semantic comparability are not tested.")
     return 0
 
