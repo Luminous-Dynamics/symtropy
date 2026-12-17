@@ -87,6 +87,14 @@ pub fn move_selection(selected: usize, direction: i8, count: usize) -> usize {
     }
 }
 
+/// Return the available replayable experience, if one is registered.
+fn replay_experience_index(registry: &ExperienceRegistry) -> Option<usize> {
+    registry
+        .experiences
+        .iter()
+        .position(|experience| experience.id == "the-room" && experience.available)
+}
+
 /// Spawn the Symtropy Nexus launcher.
 pub fn setup_menu(
     mut commands: Commands,
@@ -552,6 +560,15 @@ pub fn menu_input_system(
             if keyboard.just_pressed(KeyCode::Enter) || keyboard.just_pressed(KeyCode::KeyN) {
                 launch_experience(registry.selected, &mut registry, &mut seed, &mut next_state);
             }
+            // Preserve the original The Room replay shortcut and its current seed.
+            if keyboard.just_pressed(KeyCode::KeyR) {
+                if let Some(index) = replay_experience_index(&registry) {
+                    registry.selected = index;
+                    next_state.set(GamePhase::Loading);
+                } else {
+                    warn!("Nexus replay ignored: The Room is not available");
+                }
+            }
             if keyboard.just_pressed(KeyCode::KeyS) {
                 *page = NexusPage::Settings;
             }
@@ -823,5 +840,18 @@ mod tests {
     fn selection_does_not_wrap_unexpectedly() {
         assert_eq!(move_selection(2, 1, 3), 2);
         assert_eq!(move_selection(0, -1, 3), 0);
+    }
+
+    #[test]
+    fn replay_target_is_the_available_room_experience() {
+        let registry = ExperienceRegistry::default();
+        assert_eq!(replay_experience_index(&registry), Some(0));
+    }
+
+    #[test]
+    fn replay_target_rejects_unavailable_room() {
+        let mut registry = ExperienceRegistry::default();
+        registry.experiences[0].available = false;
+        assert_eq!(replay_experience_index(&registry), None);
     }
 }
