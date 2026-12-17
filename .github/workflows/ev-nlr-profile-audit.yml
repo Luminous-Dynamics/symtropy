@@ -129,7 +129,7 @@ jobs:
           done
       - name: Audit archive contract and compare candidate
         run: |
-          cargo run --quiet --manifest-path tools/ev-nlr-profile-audit/Cargo.toml --locked -- \
+          cargo run --quiet --manifest-path tools/ev-nlr-profile-audit/Cargo.toml --locked --bin ev-nlr-profile-audit -- \
             --reference-dir "$RUNNER_TEMP/nlr-reference-synthetic" \
             --candidate-dir "$RUNNER_TEMP/nlr-candidate-synthetic" \
             --candidate-id deterministic-half-kw-bias \
