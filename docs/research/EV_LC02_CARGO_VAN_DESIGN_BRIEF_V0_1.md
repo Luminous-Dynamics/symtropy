@@ -108,6 +108,25 @@ Payload figures are variant-specific maximum load ratings. For fleet missions, d
 
 The detailed competitor ledger and source-quality controls are tracked in #7953.
 
+
+
+### 17 December 2026 — live listing refresh
+
+The competitive ledger (#7953) has been refreshed against live South African listings and current OEM pages:
+- AutoTrader showed one active 2026 Farizon V7E L1H1 50 kWh new-vehicle listing at R595,000 in December 2026; the specific advert states price before fees and extras. This is a listing snapshot, not a signed fleet quote.
+- Commercialfind showed a new 2026 MAXUS eDeliver 5 L2H2 64 kWh panel van at R739,000 excluding VAT / R849,850 including VAT in Pretoria. The listing describes its specifications as guidance to be confirmed with the seller.
+- Current OEM Farizon V7E page confirms 240 km WLTP combined for 50 kWh and 328 km for 67 kWh; the 50 kWh variant lists 1,338 kg payload and 6.95 m³, while 67 kWh lists 1,208 kg. The battery choice is explicitly a 130 kg published payload trade.
+- Current MAXUS eDeliver 5 OEM page confirms 64 kWh, 301 km WLTP combined, 8.7 m³, maximum payload range 1,220–1,265 kg and 20–80% DC in 36 minutes.
+
+Do not overwrite the November media-reported price column with dealer-advert prices. Keep OEM list price, media starting price, online advert, written quote, signed fleet order and delivered cost in distinct fields. The live snapshot supports procurement discovery only; it does not establish available stock, a negotiated price, warranty/maintenance terms or the final homologated configuration.
+
+Sources:
+- AutoTrader V7E inventory (December 2026): https://www.autotrader.co.za/cars-for-sale/farizon/v7e
+- AutoTrader V7E individual advert: https://www.autotrader.co.za/car-for-sale/farizon/v7e/panel-van/28805531
+- Commercialfind eDeliver 5 L2H2 advert: https://www.commercialfind.co.za/commercials-for-sale/listing/SAIC-Maxus-eDeliver-5-L2H2-(64kWh)-Panel-Van/8718765
+- Farizon official local V7E specification: https://www.farizon.co.za/v7e
+- MAXUS official local eDeliver 5 specification: https://maxus.co.za/edeliver5-panel-van/
+
 ## 3. Layout and packaging logic
 
 ### 3.1 Longitudinal zones
