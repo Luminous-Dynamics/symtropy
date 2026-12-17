@@ -30,8 +30,8 @@ def valid_receipt():
         "seed_plan": {"fingerprint": SHA, "confirmatory_seeds": SEEDS.copy(), "development_seeds": [1, 2, 3],
                       "registered_at": "2026-12-01T12:00:00Z", "frozen_at": "2026-12-02T12:00:00Z"},
         "arms": [
-            {"arm_id": "baseline", "policy_id": "naive", "policy_digest": SHA, "topology": "modular", "memory_backend": "mem-a", "matched_conditions_digest": SHA, "seeds": SEEDS.copy()},
-            {"arm_id": "oirb", "policy_id": "lineage-aware", "policy_digest": SHA, "topology": "modular", "memory_backend": "mem-a", "matched_conditions_digest": SHA, "seeds": SEEDS.copy()},
+            {"arm_id": "baseline", "policy_id": "naive", "policy_digest": SHA, "agent_model": {"provider": "reference", "model_id": "deterministic-baseline", "model_revision": "v1", "model_digest": SHA, "scaffold_digest": SHA, "toolset_digest": SHA}, "topology": "modular", "memory_backend": "mem-a", "matched_conditions_digest": SHA, "seeds": SEEDS.copy()},
+            {"arm_id": "oirb", "policy_id": "lineage-aware", "policy_digest": SHA, "agent_model": {"provider": "reference", "model_id": "deterministic-baseline", "model_revision": "v1", "model_digest": SHA, "scaffold_digest": SHA, "toolset_digest": SHA}, "topology": "modular", "memory_backend": "mem-a", "matched_conditions_digest": SHA, "seeds": SEEDS.copy()},
         ],
         "scoring": {"primary_method": "programmatic", "scoring_spec_digest": SHA},
         "channel_coverage": {
@@ -154,5 +154,17 @@ class ReceiptValidatorTests(unittest.TestCase):
         r = valid_receipt(); r["git_commit"] = "abc123"
         self.assertTrue(any("full 40-character" in x for x in validate_receipt(r)))
 
+
+    def test_arm_must_record_model_and_harness_digests(self):
+        r = valid_receipt(); r["arms"][0].pop("agent_model")
+        self.assertTrue(any("agent_model: object required" in x for x in validate_receipt(r)))
+
+    def test_non_finite_resource_measurement_is_rejected(self):
+        r = valid_receipt(); r["resources"]["measured"]["wall_time_seconds"] = float("inf")
+        self.assertTrue(any("resources.measured.wall_time_seconds" in x for x in validate_receipt(r)))
+
+    def test_duplicate_contamination_control_is_rejected(self):
+        r = valid_receipt(); r["scenario"]["contamination_controls"].append({"name": "temporal_holdout", "status": "passed"})
+        self.assertTrue(any("duplicate control names" in x for x in validate_receipt(r)))
 
 if __name__ == "__main__": unittest.main(verbosity=2)
