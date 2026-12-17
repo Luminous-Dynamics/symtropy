@@ -14,7 +14,7 @@ This increment evaluates whether host-as-built, module-factory and installation 
 ## What is added
 
 - A strict manifest schema for per-interface tolerance allocations.
-- A deterministic adapter that calls the parent PR's validate_observation for every consumed observation.
+- A deterministic adapter that calls the parent PR's validate_batch over the complete observation set, preserving duplicate-ID and producer/sensor/sample-sequence checks, then applies per-observation frame and tolerance rules.
 - Common-frame and epoch checks with no silent transform conversion.
 - Translation uncertainty guards and ordered quaternion residual composition.
 - Independent final installed-interface closure checks.
