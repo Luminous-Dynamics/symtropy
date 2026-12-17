@@ -40,9 +40,9 @@ Exit code: 0 only when every requested metric is `COMPARABLE`; 1 for `NON_COMPAR
 
 - `task-success`: validates prerequisites for comparing task-evaluation reports under matching scenario, qualified initial state, build, policy, observation, and budget. It does not read or score outcome reports.
 - `render-context`: validates same-build renderer/observation context and candidate-visible image captures. It does not assert equality of decoded image data.
-- `action-utility`: validates comparable candidate-visible action-utility reports under matched observations, candidate action-space schema, scenario, initial state, simulator configuration, and budget. Policy/model identities may differ by design; evaluator, hidden-state, future, and post-intervention privileges are unsupported. It does not calculate regret or utility.
-- `physical-fidelity`: validates simulator outputs against matched evaluator-held physical measurement artifacts in a qualified domain. Engine identity may vary as the system under test. It does not calculate physical error.
-- `replay-equivalence`: requires matching build, qualified initial state, policy, intervention, execution-trace bytes, and appropriate event-addressed/recorded draw-ledger evidence. A scalar seed or sequential PRNG namespace alone does not qualify replay.
+- `action-utility`: validates comparable candidate-visible action-utility reports under matched observations, candidate action-space schema, scenario, initial state, simulator configuration, and budget. Policy/model identities may differ by design; evaluator, hidden-state, future, and post-intervention privileges are unsupported. It does not calculate regret or utility. Sequential PRNG streams do not qualify branch-stable shared exogenous draws, even when a common seed or coupling label is supplied.
+- `physical-fidelity`: validates simulator outputs against matched evaluator-held physical measurement artifacts in a qualified domain and declared budget profile. Engine identity may vary as the system under test. It does not calculate physical error.
+- `replay-equivalence`: requires matching build, qualified initial state, policy, intervention, action-space schema when present, execution-trace bytes, and appropriate event-addressed/recorded draw-ledger evidence. A scalar seed or sequential PRNG namespace alone does not qualify replay.
 
 ## Tests
 
