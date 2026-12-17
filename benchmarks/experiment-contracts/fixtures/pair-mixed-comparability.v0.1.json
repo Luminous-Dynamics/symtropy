@@ -1,0 +1,70 @@
+{
+  "schema_version": "0.1",
+  "comparison_id": "ROOM-TWIN-01-MIXED-COMPARISON-EXAMPLE",
+  "left_run_id": "ROOM-TWIN-01-A-EXAMPLE",
+  "right_run_id": "ROOM-TWIN-01-B-EXAMPLE",
+  "auditor": {
+    "name": "symtropy-experiment-comparator",
+    "version": "0.1",
+    "build_digest": "7777777777777777777777777777777777777777777777777777777777777777"
+  },
+  "metrics": [
+    {
+      "metric_id": "task-success",
+      "disposition": "COMPARABLE",
+      "scope": "same_platform",
+      "invariants": [
+        {
+          "path": "scenario.content_digest",
+          "status": "match",
+          "reason": "Same frozen scenario family and declared common initial state.",
+          "left_ref": "left:scenario.content_digest",
+          "right_ref": "right:scenario.content_digest"
+        },
+        {
+          "path": "build.engine.version",
+          "status": "match",
+          "reason": "Same renderer and engine version.",
+          "left_ref": "left:build.engine.version",
+          "right_ref": "right:build.engine.version"
+        }
+      ],
+      "causal_delta": [
+        {
+          "category": "declared_intervention",
+          "description": "Only the far-door panel state differs.",
+          "evidence_ref": "urn:example:intervention"
+        }
+      ],
+      "reasons": [
+        "Task-success metric is in scope for the declared same-platform pair."
+      ],
+      "claim_ceiling": "Synthetic fixture task outcome only; no physical-world claim."
+    },
+    {
+      "metric_id": "raw-pixel-equality",
+      "disposition": "NON_COMPARABLE",
+      "scope": "same_platform",
+      "invariants": [
+        {
+          "path": "build.physics.settings_digest",
+          "status": "mismatch",
+          "reason": "The rendering settings differ, so raw pixel equality is not a valid comparison.",
+          "left_ref": "left:settings",
+          "right_ref": "right:settings"
+        }
+      ],
+      "causal_delta": [
+        {
+          "category": "unknown",
+          "description": "A rendering configuration difference is not part of the declared world intervention.",
+          "evidence_ref": null
+        }
+      ],
+      "reasons": [
+        "The required pixel-comparison render context is not matched."
+      ],
+      "claim_ceiling": "No raw-pixel equivalence claim."
+    }
+  ]
+}
