@@ -33,7 +33,13 @@
     "environment_profile_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
     "auxiliary_configuration_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
     "initial_state_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "required_reserve_soc_bps": 1500
+    "required_reserve_soc_bps": 1500,
+    "time_basis_id": "unix_milliseconds_utc",
+    "time_alignment_id": "synthetic-shared-clock-zero-error",
+    "time_alignment_artifact_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "time_alignment_method": "synthetic_shared_clock",
+    "max_relative_clock_error_ms": 0,
+    "alignment_uncertainty_preapplied": true
   },
   "producer": {
     "producer_family": "fast_sim_3_standalone",
@@ -117,7 +123,9 @@
       "regeneration_credit_lower_bound_wh": 100,
       "regeneration_evidence_tier": "modelled",
       "regeneration_evidence_ref": "synthetic-regeneration-lower-bound-001",
-      "regeneration_source_sha256": "9999999999999999999999999999999999999999999999999999999999999999"
+      "regeneration_source_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+      "state_evidence_tier": "modelled",
+      "state_evidence_ref": "synthetic-state-observation-seg-001"
     },
     {
       "sequence_index": 1,
@@ -183,7 +191,9 @@
       "regeneration_credit_lower_bound_wh": 100,
       "regeneration_evidence_tier": "modelled",
       "regeneration_evidence_ref": "synthetic-regeneration-lower-bound-002",
-      "regeneration_source_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      "regeneration_source_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "state_evidence_tier": "modelled",
+      "state_evidence_ref": "synthetic-state-observation-seg-002"
     }
   ],
   "transitions": [
