@@ -73,7 +73,7 @@ METRICS = {
         "fields": [
             "scenario.scenario_id", "scenario.revision", "scenario.content_digest",
             "initial_state.mode", "initial_state.identity", "initial_state.state_digest",
-            "fidelity.validity_domain_ref.sha256",
+            "budget.profile_ref.sha256", "fidelity.validity_domain_ref.sha256",
         ],
     },
     "replay-equivalence": {
@@ -83,6 +83,7 @@ METRICS = {
             "scenario.scenario_id", "scenario.revision", "scenario.content_digest",
             "initial_state.mode", "initial_state.identity", "initial_state.state_digest",
             "initial_state.qualification_ref.sha256",
+            "intervention.action_space_ref.sha256",
             "build.source_commit", "build.build_digest", "build.target",
             "build.engine.name", "build.engine.version", "build.physics.settings_digest",
             "policy.kind", "policy.revision", "policy.recurrent_state_digest",
