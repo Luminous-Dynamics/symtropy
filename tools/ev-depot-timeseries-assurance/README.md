@@ -19,6 +19,9 @@ vehicle departure-energy contracts. It is the first executable slice of
   modelled.
 - Battery-side energy is calculated from integer site watts, integer seconds
   and efficiency basis points. Rounding is downward and therefore conservative.
+- v0.1 permits one mission contract per vehicle per schedule. Sequential missions
+  require an explicit SOC carry-over and route-energy transition model, so they
+  are rejected rather than evaluated as independent battery ledgers.
 - Every mission is checked at its departure boundary. A departure energy miss,
   over-capacity result, site import overrun, feeder violation or reserve-margin
   breach blocks PASS.
