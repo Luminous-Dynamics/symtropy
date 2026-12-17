@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/schemas/symtropy.render-profile-1.json",
+  "title": "Symtropy Render Profile v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "profile_id",
+    "kind",
+    "target",
+    "quality",
+    "required_features",
+    "optional_features",
+    "allow_degraded"
+  ],
+  "properties": {
+    "schema": {
+      "const": "symtropy.render-profile/1"
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "enum": [
+        "portable",
+        "desktop_balanced",
+        "desktop_high_refresh",
+        "mobile_balanced",
+        "cinematic",
+        "scientific_inspection"
+      ]
+    },
+    "target": {
+      "enum": [
+        "web",
+        "mobile",
+        "desktop",
+        "offline"
+      ]
+    },
+    "quality": {
+      "$ref": "#/$defs/quality"
+    },
+    "required_features": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/feature"
+      }
+    },
+    "optional_features": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/feature"
+      }
+    },
+    "allow_degraded": {
+      "type": "boolean"
+    }
+  },
+  "$defs": {
+    "feature": {
+      "enum": [
+        "raster_pbr",
+        "screen_space_transmission",
+        "mesh_shaders",
+        "ray_tracing",
+        "temporal_denoising",
+        "calibrated_color_output",
+        "units_and_scale_overlay",
+        "uncertainty_visualization",
+        "gpu_timestamp_queries",
+        "offscreen_capture",
+        "compute_shaders"
+      ]
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resolution_px",
+        "target_fps",
+        "performance_mode",
+        "p95_frame_budget_ms",
+        "p99_frame_budget_ms",
+        "reserve_gpu_memory_fraction"
+      ],
+      "properties": {
+        "resolution_px": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "target_fps": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "p95_frame_budget_ms": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "p99_frame_budget_ms": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "reserve_gpu_memory_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 1
+        },
+        "performance_mode": {
+          "enum": [
+            "realtime",
+            "offline"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "performance_mode": {
+                "const": "realtime"
+              }
+            },
+            "required": [
+              "performance_mode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "p95_frame_budget_ms": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "p99_frame_budget_ms": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "performance_mode": {
+                "const": "offline"
+              }
+            },
+            "required": [
+              "performance_mode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "p95_frame_budget_ms": {
+                "const": null
+              },
+              "p99_frame_budget_ms": {
+                "const": null
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

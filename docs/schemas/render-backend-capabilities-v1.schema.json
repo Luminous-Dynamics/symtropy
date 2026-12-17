@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/schemas/symtropy.render-backend-capabilities-1.json",
+  "title": "Symtropy Render Backend Capabilities v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "identity",
+    "target",
+    "supported_features"
+  ],
+  "properties": {
+    "schema": {
+      "const": "symtropy.render-backend-capabilities/1"
+    },
+    "identity": {
+      "$ref": "#/$defs/identity",
+      "required": [
+        "backend_id",
+        "renderer_name",
+        "renderer_version",
+        "graphics_api",
+        "device_id"
+      ]
+    },
+    "target": {
+      "enum": [
+        "web",
+        "mobile",
+        "desktop",
+        "offline"
+      ]
+    },
+    "supported_features": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/feature"
+      }
+    },
+    "max_texture_dimension": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "gpu_memory_budget_bytes": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    }
+  },
+  "$defs": {
+    "feature": {
+      "enum": [
+        "raster_pbr",
+        "screen_space_transmission",
+        "mesh_shaders",
+        "ray_tracing",
+        "temporal_denoising",
+        "calibrated_color_output",
+        "units_and_scale_overlay",
+        "uncertainty_visualization",
+        "gpu_timestamp_queries",
+        "offscreen_capture",
+        "compute_shaders"
+      ]
+    },
+    "graphics_api": {
+      "enum": [
+        "vulkan",
+        "metal",
+        "direct3d12",
+        "web_gpu",
+        "open_gl",
+        "software_rasterizer",
+        "cpu",
+        "other"
+      ]
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "backend_id",
+        "renderer_name",
+        "renderer_version",
+        "graphics_api",
+        "device_id",
+        "driver_version"
+      ],
+      "properties": {
+        "backend_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "renderer_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "renderer_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "graphics_api": {
+          "$ref": "#/$defs/graphics_api"
+        },
+        "device_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "driver_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      }
+    }
+  }
+}
