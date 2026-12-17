@@ -95,9 +95,25 @@ pub struct EnergyIdentity {
     pub route_manifest_sha256: String,
 }
 
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TimeAlignmentMethod {
+    SyntheticSharedClock,
+    SharedHardwareClock,
+    PtpNtpVerified,
+    ReferenceEventAlignment,
+    OperatorAdjudicatedAlignment,
+}
+
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct MissionBinding {
+    pub time_basis_id: String,
+    pub time_alignment_id: String,
+    pub time_alignment_artifact_sha256: String,
+    pub time_alignment_method: TimeAlignmentMethod,
+    pub max_relative_clock_error_ms: u64,
+    pub alignment_uncertainty_preapplied: bool,
     pub mission_contract_sha256: String,
     pub fixed_payload_chronology_sha256: String,
     pub route_profile_sha256: String,
@@ -156,6 +172,8 @@ pub struct EnergySegment {
     pub soc_after_bps: Option<u16>,
     pub pack_temp_before_millic: Option<i32>,
     pub pack_temp_after_millic: Option<i32>,
+    pub state_evidence_tier: EvidenceTier,
+    pub state_evidence_ref: String,
     pub energy_channels: Vec<EnergyChannel>,
     /// Only a substantiated lower bound on recovered energy is credited.
     /// An optimistic or uncalibrated regeneration estimate must not reduce
@@ -340,6 +358,12 @@ fn validate_bundle(bundle: &EnergyEvidenceBundle) -> Result<(), String> {
     validate_text("mission_id", &bundle.identity.mission_id)?;
     validate_text("vehicle_id", &bundle.identity.vehicle_id)?;
     validate_text("variant_id", &bundle.identity.variant_id)?;
+    validate_text("time_basis_id", &bundle.mission.time_basis_id)?;
+    validate_text("time_alignment_id", &bundle.mission.time_alignment_id)?;
+    validate_digest("time_alignment_artifact_sha256", &bundle.mission.time_alignment_artifact_sha256)?;
+    if !bundle.mission.alignment_uncertainty_preapplied {
+        return Err("clock alignment uncertainty must be pre-applied to segment time bounds".to_string());
+    }
     for (name, digest) in [
         ("vehicle_configuration_sha256", &bundle.identity.vehicle_configuration_sha256),
         ("body_configuration_sha256", &bundle.identity.body_configuration_sha256),
@@ -455,6 +479,7 @@ fn validate_bundle(bundle: &EnergyEvidenceBundle) -> Result<(), String> {
             validate_digest(name, digest)?;
         }
         validate_text("regeneration_evidence_ref", &segment.regeneration_evidence_ref)?;
+        validate_text("state_evidence_ref", &segment.state_evidence_ref)?;
         if segment.start_time_ms >= segment.end_time_ms {
             return Err(format!("segment {} has invalid time interval", segment.segment_id));
         }
