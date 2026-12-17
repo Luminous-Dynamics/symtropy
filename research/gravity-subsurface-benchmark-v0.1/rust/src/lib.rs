@@ -134,3 +134,5 @@ mod tests {
         assert_eq!(parse_record(ROW, 42).unwrap().source_line_number, 42);
     }
 }
+
+pub mod resolution;
