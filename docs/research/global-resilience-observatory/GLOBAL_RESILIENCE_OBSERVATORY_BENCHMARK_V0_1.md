@@ -47,6 +47,7 @@ This hypothesis must be tested against strong baselines. It is not an achieved r
 9. **One digital twin -> separated physical and evidence twins.** Physical simulation owns its physical state; an independent evidence layer owns provenance, uncertainty, permissions, qualification, and claim limits. Disagreement widens uncertainty or triggers abstention; it does not silently overwrite either side.
 10. **Static plan -> continuously reviewable continuity contract.** Plans have owners, triggers, expiry/review dates, alternate modes, resource requirements, drills, and evidence of execution.
 11. **Resilience score -> robust viability envelope.** Determine whether one non-anticipative policy can preserve essential service, rights, ecological and authority constraints across the declared model and disturbance sets over time. Report viability and the additional resources needed to restore it; use costs and regret only after feasibility is established.
+12. **Fixed objective function -> governed objective regimes.** Some public priorities and development goals may legitimately evolve over decades, but essential rights, minimum service floors and protected ecological limits are non-compensable constraints. Version every revisable objective regime with its legitimate decision authority, effective date, rationale and impact analysis. Never let an optimizer or AI silently redefine success after observing outcomes.
 
 ## 2. Scope and non-goals
 
@@ -238,6 +239,9 @@ GRO-Bench must compare against the strongest applicable baseline, not a weak str
 9. Robust optimization baselines: minimax, minimax regret, CVaR and distributionally robust optimization where assumptions can be stated.
 10. Expert-led continuity planning and tabletop exercises.
 11. Domain-specific physical solvers and authoritative forecasts; GRO-Bench must not replace them.
+12. ISO 22372:2025 infrastructure-resilience guidance as a requirements and process baseline.
+13. NIST's 2026 lifeline-infrastructure guidance research and NIST SP 1190 performance-goal/recovery-time methods.
+14. Regionally relevant vulnerability indices, including the 2026 Gauteng CEVI, as screening baselines rather than service-continuity ground truth.
 
 Comparisons must match input data, geography, forecast horizon, information access, intervention set, compute budget and evaluation split. A higher-resolution map is not automatically a more accurate risk estimate. A larger model is not automatically a better decision system.
 
@@ -249,6 +253,7 @@ All numerical values below are **proposed targets for benchmark qualification**,
 |---|---|---|
 | Evidence | Required provenance-field completeness | 100% for evidence used in a qualified claim |
 | Evidence | Silent missingness or stale-source acceptance | 0 in hard-negative fixtures |
+| Indicator governance | Decision-relevant indicators with a time-bound target, owner, boundary, update cadence and disaggregation plan | 100%; otherwise the indicator is incomplete and cannot support a qualified decision |
 | Replay | Deterministic replay of deterministic stages | 100% identical result digest under pinned environment |
 | Physics | Mass/energy/water accounting residual | Zero unexplained violation; numerical tolerance declared per solver |
 | Model integrity | Test-set leakage into calibration/weights | 0 confirmatory runs accepted |
@@ -364,6 +369,11 @@ Do not create a second water observability kernel, generic climate forecast mode
 - ND-GAIN methodology; country-level vulnerability and readiness indicators.
 
 
+- ISO 22372:2025, *Security and resilience — Community resilience — Guidelines for infrastructure resilience*: https://www.iso.org/standard/50275.html.
+- Johnson et al. (2026), *Advancing Resilience Across Lifeline Infrastructure Systems: The Need for Consistent Guidance*, NIST / ICONHIC 2026: https://www.nist.gov/publications/advancing-resilience-across-lifeline-infrastructure-systems-need-consistent-guidance.
+- Nghiem et al. (2026), *Indicators for Assessing Urban Resilience to Climate Change*, Annual Review of Environment and Resources 51:943–969. DOI: https://doi.org/10.1146/annurev-environ-121124-015717.
+- Kirsten, Pretorius and de Bruyn (2026), *Uneven resilience: Constructing a climate environmental vulnerability index for South Africa's urban core*, Cities 178, 107385. DOI: https://doi.org/10.1016/j.cities.2026.107385.
+- Nakashima et al. (2026), *Dynamic Adaptive Pathways Planning with Changing Criteria for Cross-Sectoral Climate Adaptation*, Procedia Computer Science 288, 11–20. DOI: https://doi.org/10.1016/j.procs.2026.08.180.
 - Karacaoglu and Krawczyk (2021), “Public policy, systemic resilience and viability theory,” *Metroeconomica* 72(4), 826–848. DOI: https://doi.org/10.1111/meca.12349.
 - Hoekstra et al. (2018), “The control versus resilience rationale for managing systems under uncertainty,” *Environmental Research Letters* 13, 103002. DOI: https://doi.org/10.1088/1748-9326/aadf95.
 
