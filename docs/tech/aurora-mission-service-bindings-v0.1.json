@@ -1,0 +1,1058 @@
+{
+  "schema_version": "aurora-mission-service-bindings-v0.1",
+  "programme_id": "AURORA-EXPEDITION-INTEGRATION-001",
+  "snapshot_date": "2026-12-17",
+  "integration_scope": "mission-level service requirements and canonical-owner bindings only",
+  "owner_registry_ref": "docs/tech/aurora-canonical-owner-registry-v0.1.json",
+  "mission_profile_registry_ref": "docs/tech/aurora-mission-profiles-v0.1.json",
+  "claim_policy": {
+    "mission_feasibility_established": false,
+    "quantitative_service_closure_authorized": false,
+    "unqualified_biology_crew_safety_credit": "zero",
+    "experimental_electrochemistry_crew_safety_credit": "zero",
+    "experimental_propulsion_operational_credit": "zero_until_independently_validated",
+    "queued_or_pending_checks_count_as_pass": false,
+    "resource_arithmetic_establishes_flight_feasibility": false,
+    "weighted_score_may_compensate_critical_failure": false
+  },
+  "reference_metabolic_loads": [
+    {
+      "id": "NASA-OCHMO-TB-004-O2-REF",
+      "quantity": 0.82,
+      "unit": "kg/person/day",
+      "boundary": "standard mission-day metabolic oxygen consumption reference",
+      "use": "reference load only; not installed O2 generation capacity or a mission requirement",
+      "source": "https://www.nasa.gov/ochmo-tb-004-carbon-dioxide-2/"
+    },
+    {
+      "id": "NASA-OCHMO-TB-004-CO2-REF",
+      "quantity": 1.04,
+      "unit": "kg/person/day",
+      "boundary": "standard mission-day metabolic CO2 production reference",
+      "use": "reference load only; not CO2 scrubber sizing or a mission requirement",
+      "source": "https://www.nasa.gov/ochmo-tb-004-carbon-dioxide-2/"
+    }
+  ],
+  "mission_service_bindings": [
+    {
+      "service_id": "CABIN-ATMOSPHERE-CO2",
+      "service_name": "Cabin CO2 removal and atmosphere quality",
+      "mission_profiles": [
+        "M2",
+        "M3",
+        "M4"
+      ],
+      "criticality": "crew_critical",
+      "owner_domains": [
+        "eclss_supportability",
+        "resource_to_product_and_energy_to_service"
+      ],
+      "requirement_refs": [
+        "AUR-ECL-001",
+        "AUR-ECL-003"
+      ],
+      "service_boundary": "Cabin atmosphere inlet through accepted CO2 removal, sorbent regeneration or replacement, residual handling and verified cabin return; CO2 removal is distinct from CO2 reduction and oxygen recovery.",
+      "accepted_service_dimensions": [
+        "CO2 partial pressure",
+        "removal throughput",
+        "trace contaminant quality",
+        "humidity envelope",
+        "availability",
+        "power",
+        "rejected heat",
+        "bed life",
+        "maintenance and spare burden"
+      ],
+      "quantitative_closure": {
+        "state": "open",
+        "thresholds": [],
+        "open_gaps": [
+          "100-person peak and average metabolic load profile not frozen",
+          "FBCO2 source data and AURORA boundary require matched acceptance criteria",
+          "installed redundancy, bed life, power, heat and spare mass unclosed"
+        ]
+      },
+      "fallback": {
+        "required": true,
+        "independent": true,
+        "description": "Independent CO2-removal train plus bounded emergency sorbent inventory; capacity and duration require mission-specific analysis.",
+        "physical_demonstration": "not demonstrated for AURORA"
+      },
+      "independently_isolatable": true,
+      "crew_safety_credit": false,
+      "evidence_snapshot": {
+        "maturity": "source_bounded_operational_reference",
+        "references": [
+          "symtropy#4298",
+          "symtropy#4301",
+          "NASA-ICES-2026-114"
+        ],
+        "workflow_status": "success",
+        "exact_head_sha": "d996948b643a7a5d1e77f2a680c29c2641f59ef0",
+        "workflow_run_id": "42575367400",
+        "claim_ceiling": "software corpus and source-bounded ISS reference only; not AURORA hardware qualification",
+        "credit_for_promotion": false
+      }
+    },
+    {
+      "service_id": "OXYGEN-GENERATION-AND-DELIVERY",
+      "service_name": "Oxygen generation, storage, distribution and accepted delivery",
+      "mission_profiles": [
+        "M2",
+        "M3",
+        "M4"
+      ],
+      "criticality": "crew_critical",
+      "owner_domains": [
+        "eclss_supportability",
+        "resource_to_product_and_energy_to_service"
+      ],
+      "requirement_refs": [
+        "AUR-ECL-001",
+        "AUR-ECL-003"
+      ],
+      "service_boundary": "Water feed and backup source through electrolysis or other qualified generation, purification, storage, distribution and accepted cabin delivery; generation, stored inventory and delivery are separate quantities.",
+      "accepted_service_dimensions": [
+        "O2 mass flow",
+        "purity",
+        "pressure",
+        "delivery timing",
+        "availability",
+        "stored inventory",
+        "power",
+        "heat",
+        "replacement stack and consumables"
+      ],
+      "quantitative_closure": {
+        "state": "open",
+        "thresholds": [],
+        "open_gaps": [
+          "crew activity-dependent O2 demand profile not frozen",
+          "electrolyzer capacity and N+1 architecture not selected",
+          "storage, purity, leakage and degraded-mode durations unclosed"
+        ]
+      },
+      "fallback": {
+        "required": true,
+        "independent": true,
+        "description": "Qualified stored oxygen and an independently powered/isolated backup supply sized to a declared safe-haven duration.",
+        "physical_demonstration": "not demonstrated for AURORA"
+      },
+      "independently_isolatable": true,
+      "crew_safety_credit": false,
+      "evidence_snapshot": {
+        "maturity": "ISS_operational_reference",
+        "references": [
+          "symtropy#4298",
+          "NASA-ECLSS"
+        ],
+        "workflow_status": "not_run",
+        "claim_ceiling": "reference architecture only; no AURORA delivery test",
+        "credit_for_promotion": false
+      }
+    },
+    {
+      "service_id": "POTABLE-WATER-AND-RECOVERY",
+      "service_name": "Water collection, recovery, treatment, storage and potable delivery",
+      "mission_profiles": [
+        "M2",
+        "M3",
+        "M4"
+      ],
+      "criticality": "crew_critical",
+      "owner_domains": [
+        "eclss_supportability",
+        "resource_to_product_and_energy_to_service"
+      ],
+      "requirement_refs": [
+        "AUR-ECL-001",
+        "AUR-ECL-003"
+      ],
+      "service_boundary": "Each source stream (urine, humidity condensate, hygiene/wash, process reject and brine) through collection, treatment, polishing, storage and accepted potable delivery; recovery denominator is stream-specific.",
+      "accepted_service_dimensions": [
+        "potable quality",
+        "stream-specific recovery",
+        "throughput",
+        "reject mass",
+        "microbial control",
+        "availability",
+        "power",
+        "heat",
+        "filter and membrane life",
+        "maintenance burden"
+      ],
+      "quantitative_closure": {
+        "state": "open",
+        "thresholds": [],
+        "open_gaps": [
+          "legacy bulk-water demand proxy must be replaced by stream-specific demand and return profiles",
+          "98% and 99% targets require a matched influent and accepted-product boundary",
+          "water-quality criteria, consumable replacement and outage inventory unclosed"
+        ]
+      },
+      "fallback": {
+        "required": true,
+        "independent": true,
+        "description": "Stored qualified potable water and an independent treatment path sized for a declared outage and product-quality failure case.",
+        "physical_demonstration": "not demonstrated for AURORA"
+      },
+      "independently_isolatable": true,
+      "crew_safety_credit": false,
+      "evidence_snapshot": {
+        "maturity": "ISS_operational_reference_with_specific_98_percent_milestone",
+        "references": [
+          "NASA-ECLSS-WRS",
+          "NASA-BPA-98-percent-milestone",
+          "symtropy#4301"
+        ],
+        "workflow_status": "success",
+        "exact_head_sha": "d996948b643a7a5d1e77f2a680c29c2641f59ef0",
+        "workflow_run_id": "42575367400",
+        "claim_ceiling": "specific ISS recovery milestone is not universal AURORA sustained performance",
+        "credit_for_promotion": false
+      }
+    },
+    {
+      "service_id": "FOOD-NUTRITION-AND-LOGISTICS",
+      "service_name": "Nutritionally complete food, production, storage and accepted consumption",
+      "mission_profiles": [
+        "M2",
+        "M3",
+        "M4"
+      ],
+      "criticality": "crew_critical",
+      "owner_domains": [
+        "mission_economics_and_logistics",
+        "bioregenerative_facility_loop"
+      ],
+      "requirement_refs": [
+        "AUR-HAB-001",
+        "AUR-ECL-002"
+      ],
+      "service_boundary": "Food inputs and qualified edible outputs at the crew consumption boundary, including packaging, processing, preservation, losses, nutrient adequacy, microbial/toxicological acceptance and menu delivery.",
+      "accepted_service_dimensions": [
+        "energy adequacy",
+        "essential nutrients",
+        "food safety",
+        "edible yield",
+        "palatability",
+        "menu variety",
+        "storage life",
+        "packaging mass",
+        "crew time",
+        "biological contamination containment"
+      ],
+      "quantitative_closure": {
+        "state": "open",
+        "thresholds": [],
+        "open_gaps": [
+          "100-person nutritional and menu requirements are not established",
+          "packaged food mass, packaging, spoilage and storage not closed",
+          "plant/algae contributions cannot be credited by dry-mass equivalence alone"
+        ]
+      },
+      "fallback": {
+        "required": true,
+        "independent": true,
+        "description": "Qualified packaged-food inventory and resupply assumptions; biological production is supplemental until nutrient and food-safety qualification.",
+        "physical_demonstration": "not demonstrated for AURORA"
+      },
+      "independently_isolatable": true,
+      "crew_safety_credit": false,
+      "evidence_snapshot": {
+        "maturity": "ISS_crop_research_and_ground_bioregenerative_research",
+        "references": [
+          "NASA-Veggie",
+          "NASA-APH",
+          "NASA-Ohalo-III-CRS25-2026",
+          "ESA-MELiSSA"
+        ],
+        "workflow_status": "not_run",
+        "claim_ceiling": "Ohalo III is a crop testbed, not full food closure; MELiSSA pilot is ground integration, not a crewed whole-loop ECLSS",
+        "credit_for_promotion": false
+      }
+    },
+    {
+      "service_id": "BIOLOGICAL-REGENERATION-AUGMENTATION",
+      "service_name": "Plant, algae and microbial resource-loop augmentation",
+      "mission_profiles": [
+        "M2",
+        "M3",
+        "M4"
+      ],
+      "criticality": "experimental_augmentation",
+      "owner_domains": [
+        "bioregenerative_facility_loop",
+        "resource_to_product_and_energy_to_service"
+      ],
+      "requirement_refs": [
+        "AUR-ECL-002",
+        "AUR-HAB-001"
+      ],
+      "service_boundary": "Contained plant, photobioreactor and microbial processing modules with measured inputs, accepted biomass/nutrient products, gas/liquid outputs, contamination controls, quarantine and waste disposition.",
+      "accepted_service_dimensions": [
+        "qualified edible yield",
+        "nutritional composition",
+        "gas exchange",
+        "nutrient balance",
+        "water demand",
+        "lighting power",
+        "thermal load",
+        "microbial/chemical safety",
+        "crew labour",
+        "isolation and recovery after crash"
+      ],
+      "quantitative_closure": {
+        "state": "open",
+        "thresholds": [],
+        "open_gaps": [
+          "no AURORA measured crop or algae yields",
+          "nutrient and water balances not closed",
+          "lighting, cooling, hardware mass, contamination control and repair burden not closed"
+        ]
+      },
+      "fallback": {
+        "required": true,
+        "independent": true,
+        "description": "Packaged food and physicochemical ECLSS retain crew-critical function when all biological modules are isolated.",
+        "physical_demonstration": "fault campaign contract only; no AURORA physical test"
+      },
+      "independently_isolatable": true,
+      "crew_safety_credit": false,
+      "evidence_snapshot": {
+        "maturity": "ground_research_and_supplemental_crop_demonstrations",
+        "references": [
+          "Symtropy#3952",
+          "Symtropy#3957",
+          "ESA-MELiSSA-pilot",
+          "NASA-Ohalo-III"
+        ],
+        "workflow_status": "not_run",
+        "claim_ceiling": "no whole-habitat closure or essential crew-supply credit",
+        "credit_for_promotion": false
+      }
+    },
+    {
+      "service_id": "POWER-GENERATION-AND-DISTRIBUTION",
+      "service_name": "Power generation, storage, conversion and distribution",
+      "mission_profiles": [
+        "M1",
+        "M2",
+        "M3",
+        "M4"
+      ],
+      "criticality": "mission_critical",
+      "owner_domains": [
+        "resource_to_product_and_energy_to_service",
+        "mission_economics_and_logistics"
+      ],
+      "requirement_refs": [
+        "AUR-MDL-001",
+        "AUR-PRP-001"
+      ],
+      "service_boundary": "Primary/backup generation through conversion, energy storage, buses, protected loads and delivered electrical/thermal services for habitat, propulsion, robotics and industry.",
+      "accepted_service_dimensions": [
+        "average power",
+        "peak/transient power",
+        "bus quality",
+        "storage autonomy",
+        "conversion losses",
+        "fault isolation",
+        "radiation/shielding",
+        "mass",
+        "maintenance",
+        "thermal rejection"
+      ],
+      "quantitative_closure": {
+        "state": "open",
+        "thresholds": [],
+        "open_gaps": [
+          "mission-mode load ledger not complete",
+          "generation and storage architecture not selected",
+          "reactor/shielding and radiator integration unclosed",
+          "Spark receives no baseline energy credit"
+        ]
+      },
+      "fallback": {
+        "required": true,
+        "independent": true,
+        "description": "Independent essential-load bus and energy storage with a mission-specific load-shed/safe-haven profile.",
+        "physical_demonstration": "not demonstrated for AURORA"
+      },
+      "independently_isolatable": true,
+      "crew_safety_credit": false,
+      "evidence_snapshot": {
+        "maturity": "parametric_architecture_trade_only",
+        "references": [
+          "NASA-SR1-Freedom",
+          "Symtropy#1840",
+          "Symtropy#3421"
+        ],
+        "workflow_status": "not_run",
+        "claim_ceiling": "no selected AURORA generation plant or power budget",
+        "credit_for_promotion": false
+      }
+    },
+    {
+      "service_id": "THERMAL-REJECTION-AND-CONTROL",
+      "service_name": "Thermal transport, storage, control and radiator rejection",
+      "mission_profiles": [
+        "M1",
+        "M2",
+        "M3",
+        "M4"
+      ],
+      "criticality": "mission_critical",
+      "owner_domains": [
+        "resource_to_product_and_energy_to_service",
+        "fluid_transfer_and_thermofluid"
+      ],
+      "requirement_refs": [
+        "AUR-MDL-001",
+        "AUR-INT-002"
+      ],
+      "service_boundary": "Subsystem heat sources through coolant/heat transport, thermal storage and control to the external radiator/environment boundary; peak and transient cases remain separate from average rejection.",
+      "accepted_service_dimensions": [
+        "heat duty",
+        "temperature limits",
+        "transient margin",
+        "coolant compatibility",
+        "pump power",
+        "radiator view",
+        "degradation",
+        "availability",
+        "micrometeoroid protection"
+      ],
+      "quantitative_closure": {
+        "state": "open",
+        "thresholds": [],
+        "open_gaps": [
+          "subsystem load heat fractions and transients unmeasured",
+          "radiator geometry and view factors not selected",
+          "pump/coolant/structure mass and fault tolerance unclosed"
+        ]
+      },
+      "fallback": {
+        "required": true,
+        "independent": true,
+        "description": "Thermal safe mode, load shedding and independent essential-loop circulation; exact coverage requires transient thermal network analysis.",
+        "physical_demonstration": "not demonstrated for AURORA"
+      },
+      "independently_isolatable": true,
+      "crew_safety_credit": false,
+      "evidence_snapshot": {
+        "maturity": "parametric_sensitivity_only",
+        "references": [
+          "Symtropy#6178",
+          "Symtropy#6187",
+          "Symtropy#1840"
+        ],
+        "workflow_status": "not_run",
+        "claim_ceiling": "ideal radiator sensitivity is not installed thermal-control qualification",
+        "credit_for_promotion": false
+      }
+    },
+    {
+      "service_id": "HABITAT-AND-HUMAN-SYSTEMS",
+      "service_name": "Habitation, human factors, accessibility, egress and environmental quality",
+      "mission_profiles": [
+        "M2",
+        "M3",
+        "M4"
+      ],
+      "criticality": "crew_critical",
+      "owner_domains": [
+        "habitat_bim_and_human_factors",
+        "spatial_context"
+      ],
+      "requirement_refs": [
+        "AUR-HAB-001",
+        "AUR-HAB-002"
+      ],
+      "service_boundary": "Occupied space including occupancy, geometry, privacy, sleep, lighting, acoustic environment, accessibility, circulation, fire/pressure zoning, egress, recreation, medical and maintainability.",
+      "accepted_service_dimensions": [
+        "NASA-STD-3001 traceability",
+        "occupancy and access",
+        "egress/refuge",
+        "noise",
+        "lighting",
+        "sleep",
+        "privacy",
+        "accessibility",
+        "medical and recreation provision",
+        "maintainability"
+      ],
+      "quantitative_closure": {
+        "state": "open",
+        "thresholds": [],
+        "open_gaps": [
+          "NASA-STD-3001 tailoring and full requirements trace not performed",
+          "habitat geometry, pressure/fire compartments and egress not selected",
+          "artificial-gravity health benefit and tolerability unproven"
+        ]
+      },
+      "fallback": {
+        "required": true,
+        "independent": true,
+        "description": "Isolatable neighborhoods and refuge zones, with emergency support sized after the pressure/fire/egress hazard analysis.",
+        "physical_demonstration": "not demonstrated for AURORA"
+      },
+      "independently_isolatable": true,
+      "crew_safety_credit": false,
+      "evidence_snapshot": {
+        "maturity": "requirements_and_reference_BIM_work",
+        "references": [
+          "NASA-STD-3001-Vol-2-Rev-F",
+          "Symtropy#8185",
+          "Symtropy#8186",
+          "Symtropy#7790",
+          "Symtropy#7820"
+        ],
+        "workflow_status": "not_run",
+        "claim_ceiling": "BIM/viewer is not human-rating, comfort evidence or safety certification",
+        "credit_for_promotion": false
+      }
+    },
+    {
+      "service_id": "DOCKING-CAPTURE-AND-HARBOR-SERVICE",
+      "service_name": "Approach, docking, capture, retention, inspection and service release",
+      "mission_profiles": [
+        "M0",
+        "M1",
+        "M2",
+        "M3",
+        "M4"
+      ],
+      "criticality": "mission_critical",
+      "owner_domains": [
+        "orbital_servicing_and_isam",
+        "repair_and_serviceability"
+      ],
+      "requirement_refs": [
+        "AUR-SVC-001",
+        "AUR-INT-001",
+        "AUR-MNT-001"
+      ],
+      "service_boundary": "Identity and approach through contact, soft capture, hard retention, utility verification, authorized work, inspection, configuration reconciliation, isolation, disconnect and release; each state is distinct.",
+      "accepted_service_dimensions": [
+        "pose and keep-out",
+        "contact dynamics",
+        "retention load path",
+        "utility continuity",
+        "leak containment",
+        "inspection coverage",
+        "independent state observation",
+        "configuration reconciliation"
+      ],
+      "quantitative_closure": {
+        "state": "open",
+        "thresholds": [],
+        "open_gaps": [
+          "M0 fixture and hardware not built or metrologically qualified",
+          "physical load and tolerance envelopes require article-specific safety engineering",
+          "no orbital RPO or servicing demonstration for AURORA"
+        ]
+      },
+      "fallback": {
+        "required": true,
+        "independent": true,
+        "description": "Hold/release/abort capability and independent safe-state observation; requests are not treated as proof that the hardware reached a safe state.",
+        "physical_demonstration": "acceptance sequence is documentary only"
+      },
+      "independently_isolatable": true,
+      "crew_safety_credit": false,
+      "evidence_snapshot": {
+        "maturity": "ground_test_planning_and_contract",
+        "references": [
+          "Symtropy#6256",
+          "Symtropy#6167",
+          "Symtropy#1972",
+          "NASA-IDSS"
+        ],
+        "workflow_status": "queued",
+        "claim_ceiling": "no AURORA capture hardware test or orbital service",
+        "credit_for_promotion": false
+      }
+    },
+    {
+      "service_id": "FLUID-TRANSFER-AND-CARGO",
+      "service_name": "Cargo receipt, fluid transfer, accepted mass and utility service",
+      "mission_profiles": [
+        "M0",
+        "M1",
+        "M2",
+        "M3",
+        "M4"
+      ],
+      "criticality": "mission_critical",
+      "owner_domains": [
+        "fluid_transfer_and_thermofluid",
+        "orbital_servicing_and_isam"
+      ],
+      "requirement_refs": [
+        "AUR-INT-002",
+        "AUR-SVC-001"
+      ],
+      "service_boundary": "Cargo identity and retention through compatible coupler/transfer service, receiver measurement, contaminant/phase/quality acceptance and release; mechanical retention does not imply transfer acceptance.",
+      "accepted_service_dimensions": [
+        "cargo mass and identity",
+        "fluid class",
+        "phase",
+        "pressure",
+        "temperature",
+        "composition",
+        "receiver accepted mass",
+        "leak/reject residual",
+        "isolation"
+      ],
+      "quantitative_closure": {
+        "state": "open",
+        "thresholds": [],
+        "open_gaps": [
+          "storable/cryogenic/supercritical fluid classes are not yet selected",
+          "receiver quality and coupled thermal/pressure envelope are unclosed",
+          "no AURORA fluid transfer hardware test"
+        ]
+      },
+      "fallback": {
+        "required": true,
+        "independent": true,
+        "description": "Isolate/return/quarantine cargo and retain independent inventory; do not credit gross transfer as accepted product.",
+        "physical_demonstration": "no AURORA transfer test"
+      },
+      "independently_isolatable": true,
+      "crew_safety_credit": false,
+      "evidence_snapshot": {
+        "maturity": "reference_contracts_and_model_qualification_work",
+        "references": [
+          "Symtropy#6178",
+          "Symtropy#6187",
+          "Symtropy#4487"
+        ],
+        "workflow_status": "not_run",
+        "claim_ceiling": "storable-fluid evidence does not qualify cryogenic transfer",
+        "credit_for_promotion": false
+      }
+    },
+    {
+      "service_id": "MAINTENANCE-REPAIR-AND-REQUALIFICATION",
+      "service_name": "Maintain, replace, repair, inspect and requalify serviceable units",
+      "mission_profiles": [
+        "M0",
+        "M1",
+        "M2",
+        "M3",
+        "M4"
+      ],
+      "criticality": "mission_critical",
+      "owner_domains": [
+        "repair_and_serviceability",
+        "manufacturing_capacity_and_feasibility",
+        "evidence_provenance_and_independence"
+      ],
+      "requirement_refs": [
+        "AUR-MNT-001",
+        "AUR-MFG-001"
+      ],
+      "service_boundary": "Fault/maintenance demand through diagnosis, safe isolation, qualified spare or approved repair, post-work inspection and independent restoration of the declared service.",
+      "accepted_service_dimensions": [
+        "time to detect",
+        "time to diagnose",
+        "access and gather/stow",
+        "hands-on maintenance",
+        "spare mass and qualification",
+        "repair yield",
+        "inspection",
+        "requalification",
+        "service restored"
+      ],
+      "quantitative_closure": {
+        "state": "open",
+        "thresholds": [],
+        "open_gaps": [
+          "AURORA replaceable-unit inventory not defined",
+          "human/robot task time and tool access not measured",
+          "repair/manufacturing qualification and spare shelf-life assumptions unclosed"
+        ]
+      },
+      "fallback": {
+        "required": true,
+        "independent": true,
+        "description": "Qualified spare unit or degraded-mode operation under a declared safe service floor; unqualified repair candidates receive no service credit.",
+        "physical_demonstration": "not demonstrated for AURORA"
+      },
+      "independently_isolatable": true,
+      "crew_safety_credit": false,
+      "evidence_snapshot": {
+        "maturity": "reference_benchmark_and_draft_feasibility_contracts",
+        "references": [
+          "Symtropy#1625",
+          "Symtropy#1773",
+          "Symtropy#8173",
+          "Mycelix#6993",
+          "Mycelix#7011"
+        ],
+        "workflow_status": "not_run",
+        "claim_ceiling": "route candidate and feasibility schema are not a physical repair or process qualification",
+        "credit_for_promotion": false
+      }
+    },
+    {
+      "service_id": "NO-RESUPPLY-CONTINUITY-AND-LOGISTICS",
+      "service_name": "Continuity of qualified service under delayed or absent resupply",
+      "mission_profiles": [
+        "M3",
+        "M4"
+      ],
+      "criticality": "mission_critical",
+      "owner_domains": [
+        "no_resupply_continuity",
+        "mission_economics_and_logistics",
+        "eclss_supportability"
+      ],
+      "requirement_refs": [
+        "AUR-MSN-001",
+        "AUR-ECL-003",
+        "AUR-MNT-001"
+      ],
+      "service_boundary": "Mission timeline across consumables, spares, shelf life, repair capacity, outages, logistics windows, degraded modes and reserve consumption; continuity is measured as accepted service over time.",
+      "accepted_service_dimensions": [
+        "critical service floors",
+        "reserve autonomy",
+        "spare stock",
+        "shelf life",
+        "resupply delay",
+        "repair duration",
+        "crew maintenance capacity",
+        "waste disposition",
+        "uncertainty"
+      ],
+      "quantitative_closure": {
+        "state": "open",
+        "thresholds": [],
+        "open_gaps": [
+          "M4 no-resupply inventory and reserve rules not complete",
+          "failure timelines and common-cause scenarios not measured",
+          "qualified service continuity not demonstrated in a physical or validated system model"
+        ]
+      },
+      "fallback": {
+        "required": true,
+        "independent": true,
+        "description": "Pre-positioned qualified reserve and controlled load-shed/degraded mode, with mission-specific endurance analysis still open.",
+        "physical_demonstration": "synthetic continuity only"
+      },
+      "independently_isolatable": true,
+      "crew_safety_credit": false,
+      "evidence_snapshot": {
+        "maturity": "continuity_scenario_contract",
+        "references": [
+          "Symtropy#3254",
+          "Symtropy#7950",
+          "Symtropy#3228"
+        ],
+        "workflow_status": "not_run",
+        "claim_ceiling": "scenario work is not 900-day ECLSS or crew survival demonstration",
+        "credit_for_promotion": false
+      }
+    },
+    {
+      "service_id": "RESOURCE-TO-PRODUCT-AND-ENERGY-SERVICE",
+      "service_name": "Cross-system resource, energy and delivered-product accounting",
+      "mission_profiles": [
+        "M0",
+        "M1",
+        "M2",
+        "M3",
+        "M4"
+      ],
+      "criticality": "mission_critical",
+      "owner_domains": [
+        "resource_to_product_and_energy_to_service",
+        "evidence_provenance_and_independence"
+      ],
+      "requirement_refs": [
+        "AUR-ECL-003",
+        "AUR-MDL-001"
+      ],
+      "service_boundary": "Resource inlet through process, conversion, storage, accepted delivery, residual streams, energy input, rejected heat, maintenance and end-use service; every node carries a declared configuration and evidence class.",
+      "accepted_service_dimensions": [
+        "mass and elemental balance",
+        "energy balance",
+        "product quality",
+        "storage and distribution loss",
+        "rejected heat",
+        "measurement uncertainty",
+        "calibration",
+        "independent acceptance"
+      ],
+      "quantitative_closure": {
+        "state": "open",
+        "thresholds": [],
+        "open_gaps": [
+          "canonical resource graph and IDs not integrated into AURORA",
+          "stream-specific boundaries and covariance are incomplete",
+          "accepted-product quality and independent physical measurements absent"
+        ]
+      },
+      "fallback": {
+        "required": true,
+        "independent": true,
+        "description": "Fail closed on missing, stale, conflicting or unmeasured mandatory streams; maintain independent measurement and reserve records.",
+        "physical_demonstration": "synthetic ledgers only"
+      },
+      "independently_isolatable": true,
+      "crew_safety_credit": false,
+      "evidence_snapshot": {
+        "maturity": "canonical_resource_and_energy_service_references",
+        "references": [
+          "Symtropy#1803",
+          "Symtropy#1840",
+          "Symtropy#3421"
+        ],
+        "workflow_status": "not_run",
+        "claim_ceiling": "resource arithmetic and ledgers do not prove flight feasibility",
+        "credit_for_promotion": false
+      }
+    },
+    {
+      "service_id": "AUTONOMY-AUTHORITY-AND-EVIDENCE",
+      "service_name": "Bounded autonomous decision support, authority and evidence reconciliation",
+      "mission_profiles": [
+        "M0",
+        "M1",
+        "M2",
+        "M3",
+        "M4"
+      ],
+      "criticality": "mission_critical",
+      "owner_domains": [
+        "safe_active_diagnosis",
+        "state_observation_and_identity",
+        "evidence_provenance_and_independence"
+      ],
+      "requirement_refs": [
+        "AUR-SVC-001",
+        "AUR-SVC-002",
+        "AUR-MDL-001"
+      ],
+      "service_boundary": "Telemetry/state observations through bounded diagnosis and candidate planning to authorized command, independent actuation verification and final physical configuration reconciliation; planning, authorization and actuation are separate.",
+      "accepted_service_dimensions": [
+        "state freshness",
+        "evidence independence",
+        "uncertainty",
+        "authority scope",
+        "negative controls",
+        "safe-state observation",
+        "configuration digest",
+        "reconciliation"
+      ],
+      "quantitative_closure": {
+        "state": "open",
+        "thresholds": [],
+        "open_gaps": [
+          "canonical control/authority adapter not physically integrated",
+          "independent safety controller and actuation boundary not demonstrated",
+          "fault and recovery performance not measured on hardware"
+        ]
+      },
+      "fallback": {
+        "required": true,
+        "independent": true,
+        "description": "Independent safety controller and human command path; cognitive diagnosis and provenance services cannot authorize themselves.",
+        "physical_demonstration": "software contracts only"
+      },
+      "independently_isolatable": true,
+      "crew_safety_credit": false,
+      "evidence_snapshot": {
+        "maturity": "draft_state_and_evidence_contracts",
+        "references": [
+          "Symthaea#1102",
+          "Symthaea#2043",
+          "Symthaea#2688",
+          "Mycelix#7000",
+          "Symtropy#1625"
+        ],
+        "workflow_status": "not_run",
+        "claim_ceiling": "state/provenance validity is not physical truth or actuation authority",
+        "credit_for_promotion": false
+      }
+    },
+    {
+      "service_id": "EXTERNAL-MARS-RESOURCE-PRODUCTION",
+      "service_name": "Destination-specific external resource production and conditioning",
+      "mission_profiles": [
+        "M1",
+        "M3",
+        "M4"
+      ],
+      "criticality": "destination_dependent_research",
+      "owner_domains": [
+        "resource_to_product_and_energy_to_service",
+        "mission_economics_and_logistics"
+      ],
+      "requirement_refs": [
+        "AUR-MSN-001",
+        "AUR-PRP-001"
+      ],
+      "service_boundary": "Destination-specific feedstock acquisition through conditioning, conversion, product qualification, storage and delivered service; ambient planetary feed and cabin metabolic streams remain separate.",
+      "accepted_service_dimensions": [
+        "feedstock identity",
+        "feed conditioning",
+        "conversion",
+        "product purity",
+        "power",
+        "thermal duty",
+        "consumables",
+        "maintenance",
+        "delivered service"
+      ],
+      "quantitative_closure": {
+        "state": "open",
+        "thresholds": [],
+        "open_gaps": [
+          "destination and resource target not selected",
+          "Mars ambient CO2 SOXE and cabin metabolic CO2 ECLSS are different systems",
+          "full plant, compression, storage and maintenance budget open"
+        ]
+      },
+      "fallback": {
+        "required": true,
+        "independent": true,
+        "description": "Mission must not depend on unqualified local resource production for critical supplies; carry qualified reserves and a declared abort/refuge strategy.",
+        "physical_demonstration": "no AURORA destination plant"
+      },
+      "independently_isolatable": true,
+      "crew_safety_credit": false,
+      "evidence_snapshot": {
+        "maturity": "source_bounded_process_comparison",
+        "references": [
+          "Symtropy#8149",
+          "Symtropy#8155",
+          "Symtropy#8157",
+          "NASA-MOXIE"
+        ],
+        "workflow_status": "queued",
+        "claim_ceiling": "source-bound and partly pending exact-head validation; no AURORA Mars plant claim",
+        "credit_for_promotion": false
+      }
+    },
+    {
+      "service_id": "MFECR-EXPERIMENTAL-CO2-RECOVERY",
+      "service_name": "MFECR electrochemical CO2 recovery research service",
+      "mission_profiles": [
+        "M0",
+        "M2",
+        "M3",
+        "M4"
+      ],
+      "criticality": "experimental_augmentation",
+      "owner_domains": [
+        "eclss_supportability",
+        "resource_to_product_and_energy_to_service"
+      ],
+      "requirement_refs": [
+        "AUR-ECL-002",
+        "AUR-ECL-003"
+      ],
+      "service_boundary": "Experimental feed conditioning through electrochemical conversion, gas/liquid product characterization, electrolyte handling, carbon-containing byproducts, energy/heat accounting and isolated product storage; no direct crew transfer without qualification.",
+      "accepted_service_dimensions": [
+        "CO2 feed and conversion",
+        "O2 recovery denominator",
+        "C2H4/CO/C2H2/CH4/H2 selectivity",
+        "electrical energy",
+        "heat",
+        "electrolyte compatibility",
+        "corrosion/precipitation",
+        "availability",
+        "carbon containment"
+      ],
+      "quantitative_closure": {
+        "state": "zero_operational_credit",
+        "thresholds": [],
+        "open_gaps": [
+          "single-cell measurement, two-cell digital-twin simulation and theoretical selectivity ceiling are distinct evidence classes",
+          "2024 digital-twin 73.19% simulated result is not a measurement",
+          "100-person 104 kg/day CO2 scale and end-to-end product quality remain unclosed"
+        ]
+      },
+      "fallback": {
+        "required": true,
+        "independent": true,
+        "description": "Physicochemical ECLSS remains the independent crew-critical CO2/O2 path; MFECR can be isolated with all products quarantined.",
+        "physical_demonstration": "no AURORA MFECR module"
+      },
+      "independently_isolatable": true,
+      "crew_safety_credit": false,
+      "evidence_snapshot": {
+        "maturity": "preliminary_single_cell_measurement_plus_simulated_two_cell_and_theoretical_limits",
+        "references": [
+          "NASA-ICES-2024-168",
+          "NASA-ICES-2024-171",
+          "NASA-NTRS-20210000623",
+          "Nature-npj-Microgravity-2026"
+        ],
+        "workflow_status": "not_run",
+        "claim_ceiling": "27.2% reported single-cell experiment, 73.19% two-cell simulation, 100% ideal process-side selectivity ceiling; not flight system performance",
+        "credit_for_promotion": false
+      }
+    },
+    {
+      "service_id": "EXPERIMENTAL-PROPULSION-AND-POWER",
+      "service_name": "Spark and Exodus experimental propulsion/energy research",
+      "mission_profiles": [
+        "M0",
+        "M1",
+        "M2",
+        "M3",
+        "M4"
+      ],
+      "criticality": "experimental_augmentation",
+      "owner_domains": [
+        "experimental_energy_and_propulsion"
+      ],
+      "requirement_refs": [
+        "AUR-PRP-001"
+      ],
+      "service_boundary": "Independent research and measurement of candidate physical effects, power input, thrust/impulse, heat, mass flow, environmental interaction and repeatability; no AURORA propulsion/power service credit in v0.1.",
+      "accepted_service_dimensions": [
+        "independent force measurement",
+        "input power",
+        "thermal balance",
+        "test controls",
+        "uncertainty",
+        "repeatability",
+        "scaling",
+        "lifetime",
+        "failure modes"
+      ],
+      "quantitative_closure": {
+        "state": "zero_operational_credit",
+        "thresholds": [],
+        "open_gaps": [
+          "Spark is not an independently qualified fusion reactor/rocket",
+          "Exodus electrostatic propulsion claims require independent replication and exclusion of confounds",
+          "no AURORA thrust/power/mass scaling evidence"
+        ]
+      },
+      "fallback": {
+        "required": true,
+        "independent": true,
+        "description": "Conventional qualified propulsion/power baselines; experimental hardware is isolated from mission-critical buses and control.",
+        "physical_demonstration": "no AURORA experiment"
+      },
+      "independently_isolatable": true,
+      "crew_safety_credit": false,
+      "evidence_snapshot": {
+        "maturity": "experimental_research_only",
+        "references": [
+          "Luminous-Dynamics/spark-engine",
+          "Exodus external claims"
+        ],
+        "workflow_status": "not_run",
+        "claim_ceiling": "zero operational credit until independently validated",
+        "credit_for_promotion": false
+      }
+    }
+  ]
+}

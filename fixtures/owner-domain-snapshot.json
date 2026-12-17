@@ -1,0 +1,53 @@
+{
+  "snapshot_note": "Local validator fixture only. GitHub CI reads the live canonical owner registry from the parent branch.",
+  "owners": [
+    {
+      "domain": "eclss_supportability"
+    },
+    {
+      "domain": "orbital_servicing_and_isam"
+    },
+    {
+      "domain": "fluid_transfer_and_thermofluid"
+    },
+    {
+      "domain": "repair_and_serviceability"
+    },
+    {
+      "domain": "manufacturing_capacity_and_feasibility"
+    },
+    {
+      "domain": "evidence_provenance_and_independence"
+    },
+    {
+      "domain": "state_observation_and_identity"
+    },
+    {
+      "domain": "safe_active_diagnosis"
+    },
+    {
+      "domain": "mission_economics_and_logistics"
+    },
+    {
+      "domain": "orbital_manufacturing_and_structural_acceptance"
+    },
+    {
+      "domain": "habitat_bim_and_human_factors"
+    },
+    {
+      "domain": "spatial_context"
+    },
+    {
+      "domain": "experimental_energy_and_propulsion"
+    },
+    {
+      "domain": "bioregenerative_facility_loop"
+    },
+    {
+      "domain": "resource_to_product_and_energy_to_service"
+    },
+    {
+      "domain": "no_resupply_continuity"
+    }
+  ]
+}

@@ -20,6 +20,9 @@ EXPECTED = {
     "habitat_bim_and_human_factors",
     "spatial_context",
     "experimental_energy_and_propulsion",
+    "bioregenerative_facility_loop",
+    "resource_to_product_and_energy_to_service",
+    "no_resupply_continuity",
 }
 ALLOWED_ROLES = {
     "consume_and_integrate",
