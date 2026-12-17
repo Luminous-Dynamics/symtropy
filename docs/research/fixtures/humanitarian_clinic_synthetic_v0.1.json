@@ -1,0 +1,196 @@
+{
+  "schema_version": "humanitarian-facility-service-profile/0.1",
+  "profile_id": "SYNTHETIC-CLINIC-001",
+  "evidence_class": "SYNTHETIC_FIXTURE",
+  "facility_scope": {
+    "facility_type": "PRIMARY_CARE_CLINIC",
+    "facility_ref": "SYNTHETIC-FACILITY-REF-001",
+    "revision": "fixture-r0",
+    "geography_profile": "GENERALIZED-SOUTHERN-AFRICA-REMOTE-CLINIC-ILLUSTRATIVE"
+  },
+  "mission": {
+    "mission_id": "SYNTHETIC-72H-COMPOUND-DISRUPTION",
+    "duration_hours": 72,
+    "interval_minutes": 60,
+    "timebase_id": "SIMULATED-UTC-HOUR-INDEX-0",
+    "demand_basis": {
+      "basis_type": "SYNTHETIC",
+      "aggregate_description": "Illustrative aggregate clinic service demand; no patient, household or beneficiary records are present.",
+      "evidence_class": "SYNTHETIC"
+    }
+  },
+  "governance": {
+    "service_owner_ref": "SYNTHETIC-OWNER-REF-001",
+    "competent_authority_ref": null,
+    "community_decision": "NOT_ASSESSED",
+    "grievance_route_ref": null,
+    "privacy_profile": "MINIMUM_AGGREGATE_ONLY",
+    "physical_work_authorized": false
+  },
+  "owner_bindings": [
+    {
+      "owner_id": "symtropy-service-cascade",
+      "work_item_ref": "https://github.com/Luminous-Dynamics/symtropy/issues/3894",
+      "role": "Service dependency propagation and per-service consequence trajectories.",
+      "binding_state": "REFERENCE_ONLY",
+      "output_contract_revision": null,
+      "output_receipt_ref": null
+    },
+    {
+      "owner_id": "symtropy-settlement-timeline",
+      "work_item_ref": "https://github.com/Luminous-Dynamics/symtropy/issues/1739",
+      "role": "Deterministic event ordering, resource transitions and stable recovery.",
+      "binding_state": "REFERENCE_ONLY",
+      "output_contract_revision": null,
+      "output_receipt_ref": null
+    },
+    {
+      "owner_id": "symtropy-power-fabric-federation",
+      "work_item_ref": "https://github.com/Luminous-Dynamics/symtropy/issues/6214",
+      "role": "Site, community and municipal federation/authority boundary.",
+      "binding_state": "REFERENCE_ONLY",
+      "output_contract_revision": null,
+      "output_receipt_ref": null
+    },
+    {
+      "owner_id": "symtropy-water-service-continuity",
+      "work_item_ref": "https://github.com/Luminous-Dynamics/symtropy/issues/5364",
+      "role": "Point-of-use water service and use-specific quality admission.",
+      "binding_state": "REFERENCE_ONLY",
+      "output_contract_revision": null,
+      "output_receipt_ref": null
+    },
+    {
+      "owner_id": "mycelix-water-purity-assessment",
+      "work_item_ref": "https://github.com/Luminous-Dynamics/mycelix/issues/6100",
+      "role": "Raw sample observations separated from standards-bound, intended-use assessment.",
+      "binding_state": "REFERENCE_ONLY",
+      "output_contract_revision": null,
+      "output_receipt_ref": null
+    }
+  ],
+  "services": [
+    {
+      "service_id": "critical-electricity",
+      "service_type": "ELECTRICITY",
+      "service_name": "Critical electrical loads",
+      "criticality": "TIER_0",
+      "functional_unit": "load-side kWh delivered per declared interval",
+      "intended_use": ["critical-clinic-loads"],
+      "point_of_use_ref": "SYNTHETIC-CLINIC-LOAD-BUS",
+      "owner_id": "symtropy-power-fabric-federation",
+      "evidence_state": "SIMULATED",
+      "service_floor": {
+        "metric": "critical_load_interval_service_fraction",
+        "direction": "MINIMUM",
+        "target_value": 1.0,
+        "unit": "fraction",
+        "window_hours": 72,
+        "threshold_source": "SYNTHETIC_FIXTURE"
+      },
+      "depends_on_service_ids": [],
+      "quality_admission": null,
+      "qualified_envelope_ref": null,
+      "degraded_mode": "Declared manual load-shedding plan; not operationally approved in this synthetic fixture."
+    },
+    {
+      "service_id": "drinking-water",
+      "service_type": "POTABLE_WATER",
+      "service_name": "Drinking water at declared point of use",
+      "criticality": "TIER_0",
+      "functional_unit": "litres delivered at point of use for declared drinking use",
+      "intended_use": ["drinking"],
+      "point_of_use_ref": "SYNTHETIC-CLINIC-DRINKING-POINT",
+      "owner_id": "symtropy-water-service-continuity",
+      "evidence_state": "UNKNOWN",
+      "service_floor": {
+        "metric": "verified_potable_litres_delivered",
+        "direction": "MINIMUM",
+        "target_value": null,
+        "unit": "L",
+        "window_hours": 24,
+        "threshold_source": "NOT_SET"
+      },
+      "depends_on_service_ids": ["critical-electricity"],
+      "quality_admission": {
+        "disposition": "UNKNOWN",
+        "assessment_ref": null,
+        "standard_profile_ref": null,
+        "intended_use_ref": "SYNTHETIC-USE-DRINKING"
+      },
+      "qualified_envelope_ref": null,
+      "degraded_mode": "No potable credit; use only an independently approved alternative supply and local authority instructions."
+    },
+    {
+      "service_id": "cold-chain",
+      "service_type": "COLD_CHAIN",
+      "service_name": "Qualified medical cold-chain equipment service",
+      "criticality": "TIER_0",
+      "functional_unit": "degree-hours within the exact appliance-qualified envelope",
+      "intended_use": ["qualified-medical-storage"],
+      "point_of_use_ref": "SYNTHETIC-CLINIC-COLD-CHAIN",
+      "owner_id": "symtropy-power-fabric-federation",
+      "evidence_state": "UNKNOWN",
+      "service_floor": {
+        "metric": "degree_hours_outside_qualified_envelope",
+        "direction": "MAXIMUM",
+        "target_value": 0.0,
+        "unit": "degree-hour",
+        "window_hours": 72,
+        "threshold_source": "SYNTHETIC_FIXTURE"
+      },
+      "depends_on_service_ids": ["critical-electricity"],
+      "quality_admission": null,
+      "qualified_envelope_ref": null,
+      "degraded_mode": "Follow the exact qualified appliance holdover and excursion procedure; no generic temperature limit is implied."
+    },
+    {
+      "service_id": "sanitation",
+      "service_type": "SANITATION",
+      "service_name": "Sanitation and downstream safe disposition",
+      "criticality": "TIER_0",
+      "functional_unit": "declared sanitation uses served with safe downstream disposition",
+      "intended_use": ["clinical-sanitation"],
+      "point_of_use_ref": "SYNTHETIC-CLINIC-SANITATION-ZONE",
+      "owner_id": "symtropy-water-service-continuity",
+      "evidence_state": "UNKNOWN",
+      "service_floor": {
+        "metric": "declared_sanitation_service_fraction",
+        "direction": "MINIMUM",
+        "target_value": 1.0,
+        "unit": "fraction",
+        "window_hours": 72,
+        "threshold_source": "SYNTHETIC_FIXTURE"
+      },
+      "depends_on_service_ids": ["drinking-water"],
+      "quality_admission": null,
+      "qualified_envelope_ref": null,
+      "degraded_mode": "Use only the facility's independently approved sanitation contingency plan; no discharge or reuse approval is implied."
+    },
+    {
+      "service_id": "communications",
+      "service_type": "COMMUNICATIONS",
+      "service_name": "Local communications and store-and-forward capability",
+      "criticality": "TIER_1",
+      "functional_unit": "hours of local service and reconciled message/event delivery",
+      "intended_use": ["local-operations-coordination"],
+      "point_of_use_ref": "SYNTHETIC-CLINIC-COMMS-NODE",
+      "owner_id": "symtropy-power-fabric-federation",
+      "evidence_state": "SIMULATED",
+      "service_floor": {
+        "metric": "local_communications_availability",
+        "direction": "MINIMUM",
+        "target_value": 0.95,
+        "unit": "fraction",
+        "window_hours": 72,
+        "threshold_source": "SYNTHETIC_FIXTURE"
+      },
+      "depends_on_service_ids": ["critical-electricity"],
+      "quality_admission": null,
+      "qualified_envelope_ref": null,
+      "degraded_mode": "Local store-and-forward with explicit stale-state and conflict indicators."
+    }
+  ],
+  "claim_ceiling": "SYNTHETIC_PROFILE_STRUCTURE_ONLY",
+  "deployment_authorized": false
+}

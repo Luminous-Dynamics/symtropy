@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+"""Fail-closed T0 validator for the FieldWorks humanitarian facility profile.
+
+This validates profile structure and claim boundaries only. It does not run
+power, water, sanitation, cold-chain, cascade, or operational-control models.
+"""
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+from jsonschema import Draft202012Validator, FormatChecker
+
+ROOT = Path(__file__).resolve().parents[2]
+SCHEMA = ROOT / "docs/research/schemas/humanitarian_facility_service_profile_v0.1.schema.json"
+
+
+class DuplicateKeyError(ValueError):
+    pass
+
+
+def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in out:
+            raise DuplicateKeyError(f"duplicate JSON key: {key}")
+        out[key] = value
+    return out
+
+
+def load_json(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
+
+
+def _dependency_cycles(services: list[dict[str, Any]]) -> list[list[str]]:
+    graph = {s["service_id"]: list(s["depends_on_service_ids"]) for s in services}
+    visiting: set[str] = set()
+    visited: set[str] = set()
+    cycles: list[list[str]] = []
+    stack: list[str] = []
+
+    def visit(node: str) -> None:
+        if node in visiting:
+            start = stack.index(node)
+            cycles.append(stack[start:] + [node])
+            return
+        if node in visited:
+            return
+        visiting.add(node)
+        stack.append(node)
+        for parent in graph.get(node, []):
+            if parent in graph:
+                visit(parent)
+        stack.pop()
+        visiting.remove(node)
+        visited.add(node)
+
+    for node in graph:
+        visit(node)
+    return cycles
+
+
+def validate_profile(profile: dict[str, Any], schema: dict[str, Any]) -> dict[str, Any]:
+    errors: list[str] = []
+    validator = Draft202012Validator(schema, format_checker=FormatChecker())
+    for err in sorted(validator.iter_errors(profile), key=lambda e: list(e.absolute_path)):
+        path = "/" + "/".join(str(p) for p in err.absolute_path)
+        errors.append(f"schema{path}: {err.message}")
+
+    services = profile.get("services", [])
+    ids = [s.get("service_id") for s in services if isinstance(s, dict)]
+    if len(ids) != len(set(ids)):
+        errors.append("semantic: service_id values must be unique")
+
+    owner_binding_ids = [
+        item.get("owner_id")
+        for item in profile.get("owner_bindings", [])
+        if isinstance(item, dict)
+    ]
+    owner_ids = set(owner_binding_ids)
+    if len(owner_binding_ids) != len(owner_ids):
+        errors.append("semantic: owner_id values must be unique")
+    for binding in profile.get("owner_bindings", []):
+        if not isinstance(binding, dict):
+            continue
+        state = binding.get("binding_state")
+        receipt = binding.get("output_receipt_ref")
+        if state == "OUTPUT_RECEIPT_ATTACHED" and not receipt:
+            errors.append(f"semantic: owner {binding.get('owner_id')} claims output receipt without a reference")
+        if state != "OUTPUT_RECEIPT_ATTACHED" and receipt:
+            errors.append(f"semantic: owner {binding.get('owner_id')} supplies an output receipt while binding_state is {state}")
+    service_ids = set(ids)
+
+    for service in services:
+        if not isinstance(service, dict):
+            continue
+        sid = service.get("service_id", "<unknown>")
+        if service.get("owner_id") not in owner_ids:
+            errors.append(f"semantic: service {sid} references an undeclared owner_id")
+        for dep in service.get("depends_on_service_ids", []):
+            if dep not in service_ids:
+                errors.append(f"semantic: service {sid} references missing dependency {dep}")
+        floor = service.get("service_floor", {})
+        source = floor.get("threshold_source")
+        target = floor.get("target_value")
+        if source == "NOT_SET" and target is not None:
+            errors.append(f"semantic: service {sid} supplies a target while threshold_source is NOT_SET")
+        if source != "NOT_SET" and target is None:
+            errors.append(f"semantic: service {sid} omits target_value for a declared threshold source")
+        if service.get("service_type") == "POTABLE_WATER":
+            qa = service.get("quality_admission")
+            if "drinking" not in service.get("intended_use", []):
+                errors.append(f"semantic: potable service {sid} must explicitly include intended_use=drinking")
+            if not isinstance(qa, dict):
+                errors.append(f"semantic: potable service {sid} must declare quality_admission")
+            elif qa.get("disposition") == "ADMITTED_FOR_DECLARED_USE":
+                required = (qa.get("assessment_ref"), qa.get("standard_profile_ref"), qa.get("intended_use_ref"))
+                if not all(required):
+                    errors.append(f"semantic: potable service {sid} claims admitted quality without all exact references")
+                if service.get("evidence_state") not in {"OBSERVED", "INDEPENDENTLY_VERIFIED"}:
+                    errors.append(f"semantic: potable service {sid} cannot claim admitted quality from non-observed evidence")
+        # A cold-chain profile may be structurally valid without an appliance
+        # envelope, but its service disposition must remain NOT_ASSESSED.
+
+    cycles = _dependency_cycles(services) if services else []
+    for cycle in cycles:
+        errors.append("semantic: service dependency cycle: " + " -> ".join(cycle))
+
+    if profile.get("evidence_class") == "SYNTHETIC_FIXTURE":
+        for service in services:
+            if service.get("evidence_state") in {"OBSERVED", "INDEPENDENTLY_VERIFIED"}:
+                errors.append(
+                    f"semantic: synthetic profile cannot promote service {service.get('service_id')} to measured/independently verified"
+                )
+        for binding in profile.get("owner_bindings", []):
+            if binding.get("binding_state") == "OUTPUT_RECEIPT_ATTACHED" and not binding.get("output_receipt_ref"):
+                errors.append(f"semantic: owner {binding.get('owner_id')} claims output receipt without a reference")
+
+    if profile.get("deployment_authorized") is not False:
+        errors.append("semantic: T0 profile must never authorize deployment or physical work")
+    if profile.get("claim_ceiling") != "SYNTHETIC_PROFILE_STRUCTURE_ONLY":
+        errors.append("semantic: T0 fixture claim ceiling must remain SYNTHETIC_PROFILE_STRUCTURE_ONLY")
+
+    service_dispositions: dict[str, str] = {}
+    for service in services:
+        sid = service.get("service_id", "<unknown>")
+        if service.get("service_type") == "POTABLE_WATER":
+            qa = service.get("quality_admission") or {}
+            if qa.get("disposition") != "ADMITTED_FOR_DECLARED_USE":
+                service_dispositions[sid] = "ZERO_CREDIT_QUALITY_NOT_ADMITTED_OR_UNKNOWN"
+                continue
+        if service.get("service_type") == "COLD_CHAIN" and not service.get("qualified_envelope_ref"):
+            service_dispositions[sid] = "NOT_ASSESSED_QUALIFIED_ENVELOPE_MISSING"
+        elif service.get("evidence_state") == "UNKNOWN":
+            service_dispositions[sid] = "UNKNOWN_NO_CREDIT"
+        elif service.get("evidence_state") == "DECLARED":
+            service_dispositions[sid] = "DECLARED_NOT_MEASURED"
+        elif service.get("evidence_state") == "SIMULATED":
+            service_dispositions[sid] = "SIMULATED_NOT_PHYSICAL"
+        elif service.get("evidence_state") == "OBSERVED":
+            service_dispositions[sid] = "OBSERVED_NOT_INDEPENDENTLY_VERIFIED"
+        else:
+            service_dispositions[sid] = "INDEPENDENTLY_VERIFIED_REQUIRES_OWNER_REVIEW"
+
+    output_references_present = all(
+        b.get("binding_state") == "OUTPUT_RECEIPT_ATTACHED" and b.get("output_receipt_ref")
+        for b in profile.get("owner_bindings", [])
+    )
+    return {
+        "profile_id": profile.get("profile_id"),
+        "schema_valid": not any(e.startswith("schema") for e in errors),
+        "semantic_valid": not any(e.startswith("semantic") for e in errors),
+        "valid": not errors,
+        "errors": errors,
+        "owner_output_references_present": bool(output_references_present),
+        "composition_disposition": "OWNER_OUTPUT_REFERENCES_PRESENT_REQUIRES_VERIFICATION" if (not errors and output_references_present) else "INCOMPLETE_NEEDS_OWNER_OUTPUTS_OR_CORRECTION",
+        "service_dispositions": service_dispositions,
+        "deployment_authorized": False,
+        "physical_work_authorized": False,
+        "claim_ceiling": "SYNTHETIC_PROFILE_STRUCTURE_ONLY",
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("profile", type=Path, help="facility service profile JSON")
+    parser.add_argument("--schema", type=Path, default=SCHEMA)
+    args = parser.parse_args()
+    try:
+        profile = load_json(args.profile)
+        schema = load_json(args.schema)
+        result = validate_profile(profile, schema)
+    except (OSError, json.JSONDecodeError, DuplicateKeyError, ValueError) as exc:
+        print(json.dumps({"valid": False, "errors": [str(exc)], "deployment_authorized": False}, indent=2))
+        return 2
+    print(json.dumps(result, indent=2, sort_keys=True))
+    return 0 if result["valid"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
