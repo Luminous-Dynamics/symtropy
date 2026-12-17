@@ -103,7 +103,9 @@
       "limitations": [
         "Exact PDF bytes not captured",
         "No event details inferred from catalog listing"
-      ]
+      ],
+      "evidence_class": "OFFICIAL_ARCHIVE_METADATA",
+      "scope": "Official archive entry only; exact PDF not captured."
     },
     {
       "claim_id": "a_start",
@@ -122,7 +124,9 @@
         "timezone": "Africa/Johannesburg",
         "precision": "APPROXIMATE_MINUTE",
         "role": "EVENT_START"
-      }
+      },
+      "evidence_class": "OPERATOR_STATEMENT_REPRODUCTION",
+      "scope": "Upstream power supply to two bulk pumping stations"
     },
     {
       "claim_id": "a_restore",
@@ -140,7 +144,9 @@
         "timezone": "Africa/Johannesburg",
         "precision": "APPROXIMATE_MINUTE",
         "role": "POWER_RESTORATION"
-      }
+      },
+      "evidence_class": "OPERATOR_STATEMENT_REPRODUCTION",
+      "scope": "Upstream pumping stations"
     },
     {
       "claim_id": "a_expect",
@@ -158,7 +164,9 @@
         "unit": "hours",
         "qualifier": "approximately",
         "observed": false
-      }
+      },
+      "evidence_class": "OPERATOR_STATEMENT_REPRODUCTION",
+      "scope": "Affected Rand Water systems"
     },
     {
       "claim_id": "a_systems",
@@ -176,7 +184,9 @@
         "Eikenhof",
         "Zwartkopjes",
         "VVS"
-      ]
+      ],
+      "evidence_class": "OPERATOR_STATEMENT_REPRODUCTION",
+      "scope": "Four named bulk systems; not household-level footprint."
     },
     {
       "claim_id": "b_start",
@@ -194,7 +204,9 @@
         "timezone": "Africa/Johannesburg",
         "precision": "APPROXIMATE_MINUTE",
         "role": "EVENT_START"
-      }
+      },
+      "evidence_class": "SECONDARY_EVENT_REPORT",
+      "scope": "Reported Orlando-to-Eikenhof power/pumping relationship"
     },
     {
       "claim_id": "b_restore",
@@ -212,7 +224,9 @@
         "timezone": "Africa/Johannesburg",
         "precision": "REPORTED_TO_MINUTE",
         "role": "POWER_RESTORATION"
-      }
+      },
+      "evidence_class": "MUNICIPAL_SPOKESPERSON_QUOTE",
+      "scope": "Eikenhof pumping/power context"
     },
     {
       "claim_id": "b_expect",
@@ -231,7 +245,9 @@
         "unit": "hours",
         "qualifier": "approximately",
         "observed": false
-      }
+      },
+      "evidence_class": "MUNICIPAL_SPOKESPERSON_QUOTE",
+      "scope": "Bulk pumping capacity"
     },
     {
       "claim_id": "tower_1318",
@@ -254,7 +270,8 @@
         "timezone": "Africa/Johannesburg",
         "precision": "BOARD_PRINTED_MINUTE",
         "role": "ASSET_STATUS_BOARD_TIME"
-      }
+      },
+      "evidence_class": "THIRD_PARTY_TRANSCRIPTION_OF_OPERATOR_BOARD"
     },
     {
       "claim_id": "tower_2040",
@@ -277,7 +294,8 @@
         "timezone": "Africa/Johannesburg",
         "precision": "BOARD_PRINTED_MINUTE",
         "role": "ASSET_STATUS_BOARD_TIME"
-      }
+      },
+      "evidence_class": "THIRD_PARTY_TRANSCRIPTION_OF_OPERATOR_BOARD"
     },
     {
       "claim_id": "eikenhof_randburg",
@@ -296,7 +314,8 @@
         "Not a pipe survey",
         "Not proof of cause",
         "No street-level topology"
-      ]
+      ],
+      "evidence_class": "THIRD_PARTY_TRANSCRIPTION_OF_OPERATOR_BOARD"
     },
     {
       "claim_id": "randburg_missingness",
@@ -316,7 +335,8 @@
         "No-report remains missing",
         "Not a household denominator",
         "Publisher summary only"
-      ]
+      ],
+      "evidence_class": "THIRD_PARTY_TRANSCRIPTION_OF_OPERATOR_BOARD"
     }
   ],
   "event_sequence": {
