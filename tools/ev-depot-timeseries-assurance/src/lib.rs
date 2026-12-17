@@ -97,6 +97,8 @@ pub struct ChargeSession {
 #[derive(Clone, Debug, PartialEq)]
 pub struct ReservePolicy {
     pub max_site_import_w: u64,
+    /// Maximum apparent power at the site point of connection, in MVA.
+    pub max_site_apparent_power_mva: f64,
     /// Allowed reverse active-power flow at the site point of connection.
     /// Zero means that any net export is a hard violation.
     pub max_site_export_w: u64,
@@ -252,6 +254,8 @@ fn validate_input(input: &ScheduleInput) -> Result<(), ScheduleError> {
     }
     let policy = &input.reserve_policy;
     if policy.max_site_import_w == 0
+        || !policy.max_site_apparent_power_mva.is_finite()
+        || policy.max_site_apparent_power_mva <= 0.0
         || !policy.max_branch_loading_percent.is_finite()
         || policy.max_branch_loading_percent <= 0.0
         || policy.max_branch_loading_percent > 100.0
@@ -601,6 +605,12 @@ fn summarize_network(
             source_export_w, policy.max_site_export_w
         ));
     }
+    if result.source_s_mva > policy.max_site_apparent_power_mva + 1.0e-9 {
+        violations.push(format!(
+            "site apparent power {:.6} MVA exceeds {:.6} MVA",
+            result.source_s_mva, policy.max_site_apparent_power_mva
+        ));
+    }
     if result.transformer_loading_percent > policy.max_transformer_loading_percent + 1.0e-9 {
         violations.push(format!(
             "transformer reserve ceiling {:.6}% exceeds {:.6}%",
@@ -880,6 +890,7 @@ mod tests {
             }],
             reserve_policy: ReservePolicy {
                 max_site_import_w: 100_000,
+                max_site_apparent_power_mva: 0.5,
                 max_site_export_w: 0,
                 max_branch_loading_percent: 90.0,
                 max_transformer_loading_percent: 90.0,
@@ -1091,6 +1102,18 @@ mod tests {
             .violations
             .iter()
             .any(|violation| violation.contains("site import")));
+    }
+
+    #[test]
+    fn site_apparent_power_limit_is_a_hard_gate() {
+        let mut input = valid_input();
+        input.reserve_policy.max_site_apparent_power_mva = 0.03;
+        let report = evaluate_schedule(&input).unwrap();
+        assert_eq!(report.disposition, ScheduleDisposition::Fail);
+        assert!(report.intervals[0]
+            .violations
+            .iter()
+            .any(|violation| violation.contains("site apparent power")));
     }
 
     #[test]
