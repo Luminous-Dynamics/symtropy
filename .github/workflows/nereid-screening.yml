@@ -1,0 +1,34 @@
+name: NEREID screening model
+
+on:
+  push:
+    paths:
+      - 'research/nereid/**'
+      - '.github/workflows/nereid-screening.yml'
+  pull_request:
+    paths:
+      - 'research/nereid/**'
+      - '.github/workflows/nereid-screening.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  screening:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Run unit tests
+        run: cargo test --manifest-path research/nereid/screening/Cargo.toml
+      - name: Run nominal example
+        run: cargo run --manifest-path research/nereid/screening/Cargo.toml
+      - name: Run robust corner sweep
+        run: cargo run --manifest-path research/nereid/screening/Cargo.toml --example robust_sweep
+      - name: Run ballonet slosh example
+        run: cargo run --manifest-path research/nereid/screening/Cargo.toml --example ballonet_slosh
+      - name: Run coupled 6DOF example
+        run: cargo run --manifest-path research/nereid/screening/Cargo.toml --example coupled_6dof
