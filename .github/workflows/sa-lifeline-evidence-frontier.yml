@@ -1,0 +1,41 @@
+name: SA Lifeline Evidence Frontier
+
+on:
+  pull_request:
+    paths:
+      - 'research/sa-lifeline-event-replay-001/**'
+      - 'tools/build_sa_lifeline_evidence_frontier.py'
+      - 'tests/test_sa_lifeline_evidence_frontier.py'
+      - '.github/workflows/sa-lifeline-evidence-frontier.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'research/sa-lifeline-event-replay-001/**'
+      - 'tools/build_sa_lifeline_evidence_frontier.py'
+      - 'tests/test_sa_lifeline_evidence_frontier.py'
+      - '.github/workflows/sa-lifeline-evidence-frontier.yml'
+
+jobs:
+  evidence-frontier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run frontier conformance tests
+        run: python -m unittest discover -s tests -p 'test_sa_lifeline_evidence_frontier.py' -v
+      - name: Build as-of frontier for 29 September 2026
+        run: >-
+          python tools/build_sa_lifeline_evidence_frontier.py
+          --bundle research/sa-lifeline-event-replay-001/fixture.json
+          --availability research/sa-lifeline-event-replay-001/source-availability-manifest.v0.1.json
+          --decision-at '2026-09-29T12:00:00+02:00'
+          --out /tmp/sa-lifeline-frontier-2026-09-29.json
+      - name: Build as-of frontier after 27 October release
+        run: >-
+          python tools/build_sa_lifeline_evidence_frontier.py
+          --bundle research/sa-lifeline-event-replay-001/fixture.json
+          --availability research/sa-lifeline-event-replay-001/source-availability-manifest.v0.1.json
+          --decision-at '2026-10-28T00:00:00+02:00'
+          --out /tmp/sa-lifeline-frontier-2026-10-28.json
