@@ -93,12 +93,10 @@ def _observation_uncertainty(record: dict[str, Any], meters_per_unit: float, gua
     return translation, rotation
 
 
-def _measurement(record: dict[str, Any], *, parent_frame: dict[str, Any], child_frame_id: str,
-                 now_ns: int, observation_validator: Callable[..., Any]) -> tuple[str, list[str]]:
-    try:
-        receipt = observation_validator(record, now_ns=now_ns)
-    except Exception:
-        return "REJECT", ["OBSERVATION_VALIDATOR_ERROR"]
+def _measurement(record: dict[str, Any], *, receipt: Any, parent_frame: dict[str, Any],
+                 child_frame_id: str) -> tuple[str, list[str]]:
+    if receipt is None:
+        return "REJECT", ["OBSERVATION_RECEIPT_MISSING"]
     admission = getattr(receipt, "admission", None)
     reasons = list(getattr(receipt, "reasons", ()))
     if admission == "REJECTED":
@@ -149,12 +147,14 @@ def _stage_residual(contributor: dict[str, Any], record: dict[str, Any], guard: 
 
 
 def evaluate_chain(manifest: dict[str, Any], observations: list[dict[str, Any]], *, now_ns: int,
-                   observation_validator: Callable[..., Any] | None = None) -> Result:
+                   observation_validator: Callable[..., Any] | None = None,
+                   observation_batch_validator: Callable[..., Any] | None = None) -> Result:
     """Evaluate one cassette tolerance-chain case.
 
-    If no validator is supplied, import the parent PR's validate_observation.
-    Injection exists for independent oracle testing; production CLI uses the
-    inherited Embodied Reality validator from the stacked parent branch.
+    The production path uses the parent PR's validate_batch so duplicate
+    observation IDs and producer/sensor source-sequence reuse are checked over
+    the complete input set. Single-record injection is retained for isolated
+    algorithm tests; stacked integration tests exercise the parent batch path.
     """
     if not isinstance(manifest, dict):
         return Result("", "REJECT", ("MANIFEST_NOT_OBJECT",), ())
@@ -166,9 +166,9 @@ def evaluate_chain(manifest: dict[str, Any], observations: list[dict[str, Any]],
         return Result(case_id, "REJECT", ("OBSERVATIONS_NOT_ARRAY",), ())
     if not isinstance(now_ns, int) or isinstance(now_ns, bool) or now_ns < 0:
         return Result(case_id, "REJECT", ("NOW_NS_INVALID",), ())
-    if observation_validator is None:
-        from spatial_contract import validate_observation  # supplied by stacked PR #8161
-        observation_validator = validate_observation
+    if observation_batch_validator is None and observation_validator is None:
+        from spatial_contract import validate_batch  # supplied by stacked PR #8161
+        observation_batch_validator = validate_batch
     obs_map: dict[str, dict[str, Any]] = {}
     for obs in observations:
         if not isinstance(obs, dict) or not isinstance(obs.get("observation_id"), str) or not obs["observation_id"]:
@@ -181,6 +181,20 @@ def evaluate_chain(manifest: dict[str, Any], observations: list[dict[str, Any]],
             obs_map[oid] = obs
     if reasons:
         return Result(case_id, "REJECT", tuple(sorted(reasons)), ())
+
+    try:
+        if observation_batch_validator is not None:
+            batch_receipts = observation_batch_validator(observations, now_ns=now_ns)
+        else:
+            batch_receipts = [observation_validator(record, now_ns=now_ns) for record in observations]
+    except Exception:
+        return Result(case_id, "REJECT", ("OBSERVATION_BATCH_VALIDATOR_ERROR",), ())
+    if not isinstance(batch_receipts, list) or len(batch_receipts) != len(observations):
+        return Result(case_id, "REJECT", ("OBSERVATION_BATCH_RECEIPT_COUNT_INVALID",), ())
+    if observation_batch_validator is not None:
+        receipt_map = {getattr(receipt, "observation_id", None): receipt for receipt in batch_receipts}
+    else:
+        receipt_map = {record["observation_id"]: receipt for record, receipt in zip(observations, batch_receipts)}
 
     frame = manifest.get("reference_frame", {})
     if not isinstance(frame, dict) or not all((
@@ -277,8 +291,8 @@ def evaluate_chain(manifest: dict[str, Any], observations: list[dict[str, Any]],
                 local.add("CONTRIBUTOR_OBSERVATION_MISSING")
                 stack_complete = False
                 continue
-            admission, obs_reasons = _measurement(obs, parent_frame=frame, child_frame_id=c["child_frame_id"],
-                                                  now_ns=now_ns, observation_validator=observation_validator)
+            admission, obs_reasons = _measurement(obs, receipt=receipt_map.get(oid), parent_frame=frame,
+                                                  child_frame_id=c["child_frame_id"])
             if admission == "REJECT":
                 local.add("CONTRIBUTOR_OBSERVATION_REJECTED")
                 stack_complete = False
@@ -313,8 +327,8 @@ def evaluate_chain(manifest: dict[str, Any], observations: list[dict[str, Any]],
             if obs is None:
                 local.add("INSTALLED_OBSERVATION_MISSING")
             else:
-                admission, obs_reasons = _measurement(obs, parent_frame=frame, child_frame_id=installed["child_frame_id"],
-                                                      now_ns=now_ns, observation_validator=observation_validator)
+                admission, obs_reasons = _measurement(obs, receipt=receipt_map.get(oid), parent_frame=frame,
+                                                      child_frame_id=installed["child_frame_id"])
                 if admission == "REJECT":
                     local.add("INSTALLED_OBSERVATION_REJECTED")
                 elif admission == "DEFER":
