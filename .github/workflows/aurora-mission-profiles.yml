@@ -7,7 +7,7 @@ on:
       - "docs/tech/aurora-mission-profiles-v0.1.json"
       - "schemas/aurora-mission-profiles-v0.1.schema.json"
       - "tools/aurora_integration/**"
-      - "tests/**"
+      - "tests/test_aurora_*.py"
       - ".github/workflows/aurora-mission-profiles.yml"
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -15,7 +15,7 @@ on:
       - "docs/tech/aurora-mission-profiles-v0.1.json"
       - "schemas/aurora-mission-profiles-v0.1.schema.json"
       - "tools/aurora_integration/**"
-      - "tests/**"
+      - "tests/test_aurora_*.py"
       - ".github/workflows/aurora-mission-profiles.yml"
   workflow_dispatch:
 
