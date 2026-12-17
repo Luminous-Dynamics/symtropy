@@ -57,6 +57,9 @@ class CorridorPilotVerifierTests(unittest.TestCase):
         self.assertEqual(summary["outcome_counts"]["failed"], 1)
         self.assertEqual(summary["outcome_counts"]["complete"], 1)
         self.assertTrue(summary["all_attempts_terminal"])
+        completed = summary["activity_ns_by_attempt"]["pilot-attempt-complete-002"]
+        self.assertGreater(completed["waiting"], 0)
+        self.assertEqual(sum(completed.values()), summary["elapsed_ns_by_attempt"]["pilot-attempt-complete-002"])
 
     def test_operator_event_ledger_rejects_missing_terminal_attempt(self) -> None:
         ledger = verifier.read_json(FIXTURE / "operator-events-example.json")
@@ -73,6 +76,19 @@ class CorridorPilotVerifierTests(unittest.TestCase):
     def test_operator_event_ledger_rejects_nonmonotonic_sequence(self) -> None:
         ledger = verifier.read_json(FIXTURE / "operator-events-example.json")
         ledger["events"][1]["event_seq"] = ledger["events"][0]["event_seq"]
+        with self.assertRaises(verifier.VerificationError):
+            verifier.validate_operator_event_ledger(ledger)
+
+    def test_operator_event_ledger_rejects_unknown_event_type(self) -> None:
+        ledger = verifier.read_json(FIXTURE / "operator-events-example.json")
+        ledger["events"][1]["event_type"] = "keystroke_logged"
+        with self.assertRaises(verifier.VerificationError):
+            verifier.validate_operator_event_ledger(ledger)
+
+    def test_operator_event_ledger_requires_explicit_pause_resume(self) -> None:
+        ledger = verifier.read_json(FIXTURE / "operator-events-example.json")
+        pause = next(event for event in ledger["events"] if event["event_type"] == "work_paused")
+        pause["activity_state"] = "active"
         with self.assertRaises(verifier.VerificationError):
             verifier.validate_operator_event_ledger(ledger)
 
