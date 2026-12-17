@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.org/symtropy/schemas/mechanism-consistency-predictions.v0.1.schema.json",
+  "title": "Mechanism Consistency Prediction Submission",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "model_id",
+    "predictions"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "model_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "predictions": {
+      "type": "array",
+      "minItems": 13,
+      "maxItems": 13,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "case_id",
+          "predicted_low",
+          "predicted_high",
+          "delta_interval"
+        ],
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "predicted_low": {
+            "type": "number"
+          },
+          "predicted_high": {
+            "type": "number"
+          },
+          "delta_interval": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    }
+  }
+}
