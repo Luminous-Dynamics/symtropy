@@ -53,3 +53,6 @@ The synthetic benchmark shows the global Gaussian accepts the deliberately impos
 
 
 The initial CPU reference is bounded to 16 hypotheses per sample. If the renderer sees more candidates, it must report overflow and use an explicit conservative fallback. It must not silently merge different contributor identities.
+
+
+The first GPU-facing capacity policy is bounded to 16 hypotheses per sample. The sparse storage benchmark retains the dominant surface in the existing G-buffer path and allocates extra hypothesis records only for pixels marked ambiguous. The reference estimator assumes 56 bytes per hypothesis, 4 bytes per sparse pixel index, and a 1-bit/pixel mask. This is a lower-bound memory model; actual tile-local buffers, scratch, alignment and synchronization must be measured.
