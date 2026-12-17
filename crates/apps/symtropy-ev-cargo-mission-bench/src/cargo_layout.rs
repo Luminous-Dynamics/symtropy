@@ -190,6 +190,12 @@ pub struct ExactCoordinate {
 pub struct CargoMassPoint {
     pub item_id: String,
     pub mass_g: u64,
+    pub x_min_mm: u64,
+    pub y_min_from_centerline_mm: i64,
+    pub z_min_from_floor_mm: u64,
+    pub length_mm: u64,
+    pub width_mm: u64,
+    pub height_mm: u64,
     /// Exact centre coordinate in half-millimetre units.
     pub x_center_twice_mm_from_front_axle: String,
     pub y_center_twice_mm_from_vehicle_centerline: String,
@@ -209,6 +215,7 @@ pub struct CargoLayoutSegmentReport {
     pub segment_id: String,
     pub distance_m: u64,
     pub loaded_item_ids: Vec<String>,
+    pub events_before: Vec<CargoLoadEvent>,
     pub cargo_mass_g: u64,
     pub cargo_volume_mm3: String,
     pub usable_volume_mm3: String,
@@ -219,6 +226,7 @@ pub struct CargoLayoutSegmentReport {
     pub cargo_centroid_z_from_vehicle_datum_mm: Option<ExactCoordinate>,
     pub mass_points: Vec<CargoMassPoint>,
     pub restraint_declaration_count: u64,
+    pub restraint_declarations: Vec<RestraintDeclaration>,
     pub restraint_records_without_capacity_reference: u64,
     /// Presence of declarations is not restraint adequacy or regulatory compliance.
     pub restraint_declarations_present: bool,
@@ -362,6 +370,12 @@ pub fn evaluate_cargo_layout_json(raw: &str) -> Result<CargoLayoutReport, String
             mass_points.push(CargoMassPoint {
                 item_id: item.item_id.clone(),
                 mass_g: item.mass_g,
+                x_min_mm: placement.x_min_mm,
+                y_min_from_centerline_mm: placement.y_min_from_centerline_mm,
+                z_min_from_floor_mm: placement.z_min_from_floor_mm,
+                length_mm: item.length_mm,
+                width_mm: item.width_mm,
+                height_mm: item.height_mm,
                 x_center_twice_mm_from_front_axle: x_twice.to_string(),
                 y_center_twice_mm_from_vehicle_centerline: y_twice.to_string(),
                 z_center_twice_mm_from_vehicle_datum: z_twice.to_string(),
@@ -442,6 +456,7 @@ pub fn evaluate_cargo_layout_json(raw: &str) -> Result<CargoLayoutReport, String
             segment_id: segment.segment_id.clone(),
             distance_m: segment.distance_m,
             loaded_item_ids: onboard.iter().cloned().collect(),
+            events_before: segment.events_before.clone(),
             cargo_mass_g,
             cargo_volume_mm3: cargo_volume_mm3.to_string(),
             usable_volume_mm3: usable_volume.to_string(),
@@ -452,6 +467,7 @@ pub fn evaluate_cargo_layout_json(raw: &str) -> Result<CargoLayoutReport, String
             cargo_centroid_z_from_vehicle_datum_mm: coordinate(z_moment, "mm_from_vehicle_datum"),
             mass_points,
             restraint_declaration_count: restraint_report.declaration_count,
+            restraint_declarations: segment.restraint_declarations.clone(),
             restraint_records_without_capacity_reference: restraint_report.without_capacity_reference,
             restraint_declarations_present: restraint_report.all_items_have_declarations,
             geometry_status: Feasibility::Feasible,
@@ -918,6 +934,10 @@ mod tests {
         assert_eq!(report.route_segment_reports.len(), 2);
         let first = &report.route_segment_reports[0];
         assert_eq!(first.cargo_mass_g, 500_000);
+        assert_eq!(first.events_before.len(), 2);
+        assert_eq!(first.restraint_declarations.len(), 2);
+        assert_eq!(first.mass_points[0].length_mm, 600);
+        assert_eq!(first.mass_points[0].x_min_mm, 100);
         assert_eq!(first.cargo_volume_mm3, "192000000");
         assert_eq!(first.usable_volume_mm3, "4952500000");
         assert_eq!(first.volume_utilization_bps, 387);
