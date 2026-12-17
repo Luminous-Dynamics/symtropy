@@ -2,9 +2,10 @@ name: CI
 
 on:
   push:
-    branches: [ "main", "stabilize/*" ]
+    branches: [ "main", "stabilize/*", "feat/world-experiment-semantic-comparator-v0.1" ]
   pull_request:
     branches: [ "main", "research/world-experiment-contract-v0.1" ]
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
