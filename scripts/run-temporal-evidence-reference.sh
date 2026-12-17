@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TMP="${TMPDIR:-/tmp}"
 for CXX in g++ clang++; do
   command -v "$CXX" >/dev/null 2>&1 || { [[ "$CXX" == clang++ ]] && continue || exit 1; }
