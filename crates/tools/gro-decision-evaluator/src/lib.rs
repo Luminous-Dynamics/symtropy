@@ -184,7 +184,7 @@ pub fn evaluate_json(input: &[u8]) -> EvaluationResult<EvaluationReceipt> {
 
 /// Evaluate an already parsed oracle with a caller-supplied input digest.
 /// Prefer evaluate_json for ordinary use.
-pub fn evaluate_oracle(
+fn evaluate_oracle(
     oracle: &DecisionOracle,
     input_sha256: String,
 ) -> EvaluationResult<EvaluationReceipt> {
@@ -673,7 +673,7 @@ mod tests {
     use serde_json::Value;
 
     const ORACLE_JSON: &str =
-        include_str!("../../../docs/research/global-resilience-observatory/GRO_DECISION_ORACLE_SYNTHETIC_V0_1.json");
+        include_str!("../../../../docs/research/global-resilience-observatory/GRO_DECISION_ORACLE_SYNTHETIC_V0_1.json");
 
     fn evaluate_value(value: &Value) -> EvaluationResult<EvaluationReceipt> {
         let bytes = serde_json::to_vec(value)
