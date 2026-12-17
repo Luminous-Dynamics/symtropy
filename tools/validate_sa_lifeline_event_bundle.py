@@ -72,6 +72,8 @@ def validate(bundle):
         source = sources[sid]
         require(claim.get("source_family_id") == source.get("source_family_id"), f"{cid}: source family mismatch")
         require(isinstance(claim.get("limitations"), list) and claim["limitations"], f"{cid}: limitations required")
+        require(isinstance(claim.get("scope"), str) and claim["scope"].strip(), f"{cid}: explicit scope required")
+        require(isinstance(claim.get("evidence_class"), str) and claim["evidence_class"].strip(), f"{cid}: evidence class required")
         if source.get("capture_status") == "catalog_only":
             require(claim.get("type") == "archive_catalog_claim", f"{cid}: catalog-only source supports catalog claim only")
         if claim.get("type") in {"event_time", "reported_status_observation"}:
