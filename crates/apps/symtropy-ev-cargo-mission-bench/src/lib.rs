@@ -317,8 +317,8 @@ pub fn evaluate_json(raw: &str) -> Result<BenchmarkReport, String> {
     normalize_input(&mut input);
     validate_input(&input)?;
 
-    let normalized_bytes =
-        serde_json::to_vec(&input).map_err(|error| format!("cannot canonicalize input: {error}"))?;
+    let normalized_bytes = serde_json::to_vec(&input)
+        .map_err(|error| format!("cannot canonicalize input: {error}"))?;
     let input_sha256 = sha256_hex(&normalized_bytes);
 
     let mass = evaluate_mass(&input.mass)?;
@@ -380,10 +380,14 @@ pub fn evaluate_json(raw: &str) -> Result<BenchmarkReport, String> {
 }
 
 fn normalize_input(input: &mut MissionInput) {
-    input.mass.loads.sort_by(|left, right| left.id.cmp(&right.id));
-    input.energy_channels
-        .sort_by_key(|channel| channel.channel);
-    input.route_segments.sort_by_key(|segment| segment.sequence_index);
+    input
+        .mass
+        .loads
+        .sort_by(|left, right| left.id.cmp(&right.id));
+    input.energy_channels.sort_by_key(|channel| channel.channel);
+    input
+        .route_segments
+        .sort_by_key(|segment| segment.sequence_index);
 }
 
 fn validate_input(input: &MissionInput) -> Result<(), String> {
@@ -398,9 +402,15 @@ fn validate_input(input: &MissionInput) -> Result<(), String> {
     validate_text("body_id", &input.identity.body_id)?;
     validate_text("battery_pack_id", &input.identity.battery_pack_id)?;
     validate_text("software_revision", &input.identity.software_revision)?;
-    validate_text("tyre_configuration_id", &input.identity.tyre_configuration_id)?;
+    validate_text(
+        "tyre_configuration_id",
+        &input.identity.tyre_configuration_id,
+    )?;
     validate_sha256("configuration_sha256", &input.identity.configuration_sha256)?;
-    validate_sha256("route_manifest_sha256", &input.identity.route_manifest_sha256)?;
+    validate_sha256(
+        "route_manifest_sha256",
+        &input.identity.route_manifest_sha256,
+    )?;
 
     if input.battery.nominal_capacity_wh == 0 {
         return Err("battery nominal_capacity_wh must be positive".to_string());
@@ -467,7 +477,9 @@ fn validate_input(input: &MissionInput) -> Result<(), String> {
         return Err("exactly six independently accounted energy channels are required".to_string());
     }
     if input.route_segments.is_empty() {
-        return Err("at least one route segment is required to calculate payload tonne-km".to_string());
+        return Err(
+            "at least one route segment is required to calculate payload tonne-km".to_string(),
+        );
     }
     let mut segment_ids = BTreeSet::new();
     let mut sequence_indices = BTreeSet::new();
@@ -475,13 +487,22 @@ fn validate_input(input: &MissionInput) -> Result<(), String> {
         validate_text("route segment id", &segment.segment_id)?;
         validate_text("route segment evidence_ref", &segment.evidence_ref)?;
         if !segment_ids.insert(segment.segment_id.as_str()) {
-            return Err(format!("duplicate route segment id: {}", segment.segment_id));
+            return Err(format!(
+                "duplicate route segment id: {}",
+                segment.segment_id
+            ));
         }
         if !sequence_indices.insert(segment.sequence_index) {
-            return Err(format!("duplicate route sequence_index: {}", segment.sequence_index));
+            return Err(format!(
+                "duplicate route sequence_index: {}",
+                segment.sequence_index
+            ));
         }
         if segment.distance_m == 0 {
-            return Err(format!("route segment {} distance_m must be positive", segment.segment_id));
+            return Err(format!(
+                "route segment {} distance_m must be positive",
+                segment.segment_id
+            ));
         }
     }
     for (expected, actual) in sequence_indices.iter().enumerate() {
@@ -489,14 +510,21 @@ fn validate_input(input: &MissionInput) -> Result<(), String> {
             return Err("route sequence_index values must be contiguous from zero".to_string());
         }
     }
-    let initial_cargo_mass_g = mass.loads.iter()
+    let initial_cargo_mass_g = mass
+        .loads
+        .iter()
         .filter(|load| load.kind == LoadKind::CargoPayload)
         .try_fold(0_u64, |sum, load| sum.checked_add(load.mass_g))
         .ok_or_else(|| "initial cargo payload mass overflow".to_string())?;
-    let first_segment = input.route_segments.first()
+    let first_segment = input
+        .route_segments
+        .first()
         .ok_or_else(|| "at least one route segment is required".to_string())?;
     if first_segment.cargo_payload_mass_g != initial_cargo_mass_g {
-        return Err("first route segment cargo mass must equal the mass-model initial cargo payload".to_string());
+        return Err(
+            "first route segment cargo mass must equal the mass-model initial cargo payload"
+                .to_string(),
+        );
     }
 
     let mut seen_channels = BTreeSet::new();
@@ -517,7 +545,8 @@ fn validate_input(input: &MissionInput) -> Result<(), String> {
     if outcomes.committed == 0 {
         return Err("outcomes.committed must be positive".to_string());
     }
-    let accounted = outcomes.completed_on_time
+    let accounted = outcomes
+        .completed_on_time
         .checked_add(outcomes.completed_late)
         .and_then(|value| value.checked_add(outcomes.cancelled))
         .and_then(|value| value.checked_add(outcomes.unserved))
@@ -529,7 +558,11 @@ fn validate_input(input: &MissionInput) -> Result<(), String> {
 
     validate_text("cost currency", &input.costs.currency)?;
     if input.costs.currency.len() != 3
-        || !input.costs.currency.bytes().all(|byte| byte.is_ascii_uppercase())
+        || !input
+            .costs
+            .currency
+            .bytes()
+            .all(|byte| byte.is_ascii_uppercase())
     {
         return Err("currency must be a three-letter uppercase code (e.g. ZAR)".to_string());
     }
@@ -621,8 +654,18 @@ fn evaluate_mass(model: &MassModel) -> Result<MassReport, String> {
         actual_cargo_payload_g: cargo_mass,
         gvm_based_cargo_capacity_remaining_g: cargo_capacity_remaining,
         gvm_based_cargo_payload_excess_g: cargo_payload_excess,
-        front_axle: rational_mass(front_numerator, model.wheelbase_mm, model.front_axle_limit_g, front_within)?,
-        rear_axle: rational_mass(rear_numerator, model.wheelbase_mm, model.rear_axle_limit_g, rear_within)?,
+        front_axle: rational_mass(
+            front_numerator,
+            model.wheelbase_mm,
+            model.front_axle_limit_g,
+            front_within,
+        )?,
+        rear_axle: rational_mass(
+            rear_numerator,
+            model.wheelbase_mm,
+            model.rear_axle_limit_g,
+            rear_within,
+        )?,
         evidence_tiers,
     })
 }
@@ -717,8 +760,7 @@ fn evaluate_payload_work(
         payload_distance_numerator = payload_distance_numerator
             .checked_add(segment_work)
             .ok_or_else(|| "payload-distance sum overflow".to_string())?;
-        maximum_segment_payload_g =
-            maximum_segment_payload_g.max(segment.cargo_payload_mass_g);
+        maximum_segment_payload_g = maximum_segment_payload_g.max(segment.cargo_payload_mass_g);
         if gvm_based_payload_capacity_g
             .map(|capacity| segment.cargo_payload_mass_g > capacity)
             .unwrap_or(true)
@@ -826,19 +868,33 @@ mod tests {
         assert_eq!(report.energy.surplus_wh, 10_900);
         assert_eq!(report.mass.total_mass_g, 3_450_000);
         assert_eq!(report.mass.actual_cargo_payload_g, 700_000);
-        assert_eq!(report.mass.gvm_based_cargo_capacity_remaining_g, Some(750_000));
+        assert_eq!(
+            report.mass.gvm_based_cargo_capacity_remaining_g,
+            Some(750_000)
+        );
         assert_eq!(report.mass.gvm_based_cargo_payload_excess_g, 0);
         assert_eq!(report.payload_work.total_route_distance_m, 30_000);
         assert_eq!(report.payload_work.payload_tonne_km_exact, "11.5");
         assert_eq!(report.payload_work.segments.len(), 3);
-        assert_eq!(report.payload_work.segments[0].payload_distance_numerator_g_m, "7000000000");
-        assert_eq!(report.payload_work.segments[0].evidence_ref, "synthetic:route-load-state-001");
-        assert!(report.payload_work.every_segment_within_gvm_payload_capacity);
+        assert_eq!(
+            report.payload_work.segments[0].payload_distance_numerator_g_m,
+            "7000000000"
+        );
+        assert_eq!(
+            report.payload_work.segments[0].evidence_ref,
+            "synthetic:route-load-state-001"
+        );
+        assert!(
+            report
+                .payload_work
+                .every_segment_within_gvm_payload_capacity
+        );
         assert_eq!(report.mass.front_axle.rounded_up_g, 1_625_000);
         assert_eq!(report.mass.rear_axle.rounded_up_g, 1_825_000);
         assert_eq!(report.service.on_time_rate_ppm, 960_000);
         assert_eq!(
-            report.cost_per_on_time_delivery
+            report
+                .cost_per_on_time_delivery
                 .as_ref()
                 .expect("nonzero on-time denominator")
                 .cents_per_completed_on_time_mission,
@@ -856,9 +912,18 @@ mod tests {
         let first = evaluate_json(FIXTURE).unwrap();
         for shift in 0..100 {
             let mut value = fixture_value();
-            value["mass"]["loads"].as_array_mut().unwrap().rotate_left(shift % 3);
-            value["energy_channels"].as_array_mut().unwrap().rotate_left(shift % 6);
-            value["route_segments"].as_array_mut().unwrap().rotate_left(shift % 3);
+            value["mass"]["loads"]
+                .as_array_mut()
+                .unwrap()
+                .rotate_left(shift % 3);
+            value["energy_channels"]
+                .as_array_mut()
+                .unwrap()
+                .rotate_left(shift % 6);
+            value["route_segments"]
+                .as_array_mut()
+                .unwrap()
+                .rotate_left(shift % 3);
             if shift % 2 == 1 {
                 value["mass"]["loads"].as_array_mut().unwrap().reverse();
                 value["energy_channels"].as_array_mut().unwrap().reverse();
@@ -866,8 +931,14 @@ mod tests {
             }
             let permuted = serde_json::to_string(&value).unwrap();
             let second = evaluate_json(&permuted).unwrap();
-            assert_eq!(first.input_sha256, second.input_sha256, "input permutation {shift}");
-            assert_eq!(first.report_sha256, second.report_sha256, "report permutation {shift}");
+            assert_eq!(
+                first.input_sha256, second.input_sha256,
+                "input permutation {shift}"
+            );
+            assert_eq!(
+                first.report_sha256, second.report_sha256,
+                "report permutation {shift}"
+            );
         }
     }
 
@@ -877,8 +948,15 @@ mod tests {
         value["route_segments"][1]["cargo_payload_mass_g"] = serde_json::json!(750_001);
         let input = serde_json::to_string(&value).unwrap();
         let report = evaluate_json(&input).unwrap();
-        assert!(!report.payload_work.every_segment_within_gvm_payload_capacity);
-        assert_eq!(report.payload_work.gvm_payload_status, Feasibility::Infeasible);
+        assert!(
+            !report
+                .payload_work
+                .every_segment_within_gvm_payload_capacity
+        );
+        assert_eq!(
+            report.payload_work.gvm_payload_status,
+            Feasibility::Infeasible
+        );
         assert_eq!(report.resource_envelope_status, Feasibility::Infeasible);
     }
 
@@ -887,12 +965,20 @@ mod tests {
         let mut value = fixture_value();
         value["route_segments"][0]["distance_m"] = serde_json::json!(0);
         let input = serde_json::to_string(&value).unwrap();
-        assert!(evaluate_json(&input).unwrap_err().contains("distance_m must be positive"));
+        assert!(
+            evaluate_json(&input)
+                .unwrap_err()
+                .contains("distance_m must be positive")
+        );
 
         let mut value = fixture_value();
         value["route_segments"][1]["segment_id"] = serde_json::json!("segment-001");
         let input = serde_json::to_string(&value).unwrap();
-        assert!(evaluate_json(&input).unwrap_err().contains("duplicate route segment id"));
+        assert!(
+            evaluate_json(&input)
+                .unwrap_err()
+                .contains("duplicate route segment id")
+        );
     }
 
     #[test]
@@ -900,7 +986,11 @@ mod tests {
         let mut value = fixture_value();
         value["route_segments"][0]["cargo_payload_mass_g"] = serde_json::json!(699_999);
         let input = serde_json::to_string(&value).unwrap();
-        assert!(evaluate_json(&input).unwrap_err().contains("first route segment cargo mass must equal"));
+        assert!(
+            evaluate_json(&input)
+                .unwrap_err()
+                .contains("first route segment cargo mass must equal")
+        );
     }
 
     #[test]
@@ -908,12 +998,20 @@ mod tests {
         let mut value = fixture_value();
         value["route_segments"][2]["sequence_index"] = serde_json::json!(1);
         let input = serde_json::to_string(&value).unwrap();
-        assert!(evaluate_json(&input).unwrap_err().contains("duplicate route sequence_index"));
+        assert!(
+            evaluate_json(&input)
+                .unwrap_err()
+                .contains("duplicate route sequence_index")
+        );
 
         let mut value = fixture_value();
         value["route_segments"][2]["sequence_index"] = serde_json::json!(4);
         let input = serde_json::to_string(&value).unwrap();
-        assert!(evaluate_json(&input).unwrap_err().contains("contiguous from zero"));
+        assert!(
+            evaluate_json(&input)
+                .unwrap_err()
+                .contains("contiguous from zero")
+        );
     }
 
     #[test]
@@ -972,7 +1070,11 @@ mod tests {
         let mut value = fixture_value();
         value["mass"]["base_front_axle_load_g"] = serde_json::json!(1_199_999);
         let input = serde_json::to_string(&value).unwrap();
-        assert!(evaluate_json(&input).unwrap_err().contains("must equal base_mass_g"));
+        assert!(
+            evaluate_json(&input)
+                .unwrap_err()
+                .contains("must equal base_mass_g")
+        );
     }
 
     #[test]
@@ -985,7 +1087,11 @@ mod tests {
         let mut value = fixture_value();
         value["energy_channels"][1]["channel"] = serde_json::json!("traction");
         let input = serde_json::to_string(&value).unwrap();
-        assert!(evaluate_json(&input).unwrap_err().contains("duplicate energy channel"));
+        assert!(
+            evaluate_json(&input)
+                .unwrap_err()
+                .contains("duplicate energy channel")
+        );
     }
 
     #[test]
@@ -1007,7 +1113,11 @@ mod tests {
         let mut value = fixture_value();
         value["mass"]["loads"][2]["x_from_front_axle_mm"] = serde_json::json!(3_701);
         let input = serde_json::to_string(&value).unwrap();
-        assert!(evaluate_json(&input).unwrap_err().contains("outside the declared front/rear overhang envelope"));
+        assert!(
+            evaluate_json(&input)
+                .unwrap_err()
+                .contains("outside the declared front/rear overhang envelope")
+        );
     }
 
     #[test]
@@ -1015,7 +1125,11 @@ mod tests {
         let mut value = fixture_value();
         value["outcomes"]["unserved"] = serde_json::json!(0);
         let input = serde_json::to_string(&value).unwrap();
-        assert!(evaluate_json(&input).unwrap_err().contains("sum exactly to committed"));
+        assert!(
+            evaluate_json(&input)
+                .unwrap_err()
+                .contains("sum exactly to committed")
+        );
     }
 
     #[test]
@@ -1034,12 +1148,20 @@ mod tests {
         let mut value = fixture_value();
         value["costs"]["mission_cohort_id"] = serde_json::json!("other-cohort");
         let input = serde_json::to_string(&value).unwrap();
-        assert!(evaluate_json(&input).unwrap_err().contains("must match the evaluated cohort"));
+        assert!(
+            evaluate_json(&input)
+                .unwrap_err()
+                .contains("must match the evaluated cohort")
+        );
 
         let mut value = fixture_value();
         value["identity"]["configuration_sha256"] = serde_json::json!("not-a-hash");
         let input = serde_json::to_string(&value).unwrap();
-        assert!(evaluate_json(&input).unwrap_err().contains("64 hexadecimal"));
+        assert!(
+            evaluate_json(&input)
+                .unwrap_err()
+                .contains("64 hexadecimal")
+        );
     }
 
     #[test]
