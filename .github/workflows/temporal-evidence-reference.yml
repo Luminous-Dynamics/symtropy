@@ -43,6 +43,8 @@ jobs:
         run: bash scripts/run-temporal-evidence-reference.sh
       - name: Multimodal correspondence parity
         run: bash scripts/run-temporal-evidence-multimodal-probe.sh
+      - name: Sparse hypothesis storage parity
+        run: bash scripts/run-temporal-evidence-hypothesis-storage.sh
       - name: Multimodal correspondence ASan/UBSan — GCC
         run: CXX=g++ bash scripts/run-temporal-evidence-multimodal-sanitizers.sh
       - name: Multimodal correspondence ASan/UBSan — Clang
