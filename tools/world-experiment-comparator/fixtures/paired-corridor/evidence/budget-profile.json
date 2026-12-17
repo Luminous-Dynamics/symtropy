@@ -1,0 +1,5 @@
+{
+  "fixture_only": true,
+  "memory_limit_mib": 256,
+  "wall_time_ms": 1000
+}

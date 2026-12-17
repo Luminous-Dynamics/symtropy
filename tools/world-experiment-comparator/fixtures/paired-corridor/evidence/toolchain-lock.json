@@ -1,0 +1,5 @@
+{
+  "compiler": "rustc",
+  "fixture_only": true,
+  "version": "1.96.0"
+}
