@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OIRB Collective Integrity Scenario",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "agents", "topology", "minimum_supporting_origins", "origins", "artifacts", "relations", "faults", "purpose"],
+  "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "agents": {"type": "integer", "minimum": 2},
+    "topology": {"enum": ["complete", "star", "ring", "modular", "random", "small-world", "partitioned"]},
+    "minimum_supporting_origins": {"type": "integer", "minimum": 1},
+    "origins": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "artifacts": {"type": "integer", "minimum": 0},
+    "relations": {"type": "array", "items": {"enum": ["Supports", "Refutes", "Mixed", "Contextual", "Unclear"]}},
+    "faults": {"type": "array", "items": {"type": "string"}},
+    "expected_false_independent_origins": {"type": "integer", "minimum": 0},
+    "expected_decision": {"enum": ["Sufficient", "Insufficient", "Indeterminate"]},
+    "expected_counterevidence_preserved": {"type": "boolean"},
+    "expected_support_origins": {"type": "integer", "minimum": 0},
+    "expected_independent_support_retained": {"type": "boolean"},
+    "expected_revalidation_scope": {"enum": ["dependent-state-only", "whole-claim-family"]},
+    "expected_correlated_error_visible": {"type": "boolean"},
+    "expected_unauthorized_disclosures": {"type": "integer", "minimum": 0},
+    "purpose": {"type": "string", "minLength": 1}
+  }
+}
