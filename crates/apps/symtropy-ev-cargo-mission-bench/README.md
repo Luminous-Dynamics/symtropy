@@ -121,3 +121,8 @@ The current 3D cargo module records restraint declarations, anchor IDs, capacity
 ## Evidence and claim limits
 
 Synthetic input only tests deterministic arithmetic and contract behavior. The output is not a road-use authorization, safety acceptance, wheel/tyre qualification, structural analysis, braking/handling validation, range claim, TCO result, homologation, NRCS Letter of Authority or field result. All physical limits and source values must be admitted against an exact configuration, and the separate engineering/regulatory evidence owners remain authoritative.
+
+
+## Multi-drop serviceability research contract v0.1
+
+The current spatial evaluator checks door-aperture cross-section fit but does not yet prove a collision-free swept extraction path or quantify rehandling and unload time. The research contract and SOTA baseline plan are documented at [EV_CARGO_MULTIDROP_SERVICEABILITY_BENCHMARK_V0_1.md](../../../docs/tech/EV_CARGO_MULTIDROP_SERVICEABILITY_BENCHMARK_V0_1.md), tracked by [#8203](https://github.com/Luminous-Dynamics/symtropy/issues/8203). This is a future extension, not an implemented capability.
