@@ -1833,6 +1833,28 @@ mod tests {
     }
 
     #[test]
+    fn spatial_projection_rejects_negative_rear_reaction_at_front_overhang() {
+        let mut value: Value = serde_json::from_str(AXLE_PROJECTION_FIXTURE).unwrap();
+        value["base_vehicle_mass_model"]["base_front_axle_load_g"] = serde_json::json!(2_599_999);
+        value["base_vehicle_mass_model"]["base_rear_axle_load_g"] = serde_json::json!(1);
+        value["base_vehicle_mass_model"]["front_axle_limit_g"] = serde_json::json!(3_200_000);
+        value["base_vehicle_mass_model"]["rear_axle_limit_g"] = serde_json::json!(100_000);
+        value["cargo_layout_input"]["cargo_bay"]["x0_from_front_axle_mm"] =
+            serde_json::json!(-500);
+        value["cargo_layout_input"]["route_segments"][0]["placements"][0]["x_min_mm"] =
+            serde_json::json!(0);
+        value["cargo_layout_input"]["route_segments"][0]["placements"][1]["x_min_mm"] =
+            serde_json::json!(0);
+        let report = evaluate_cargo_layout_axle_projection_json(
+            &serde_json::to_string(&value).unwrap()
+        ).unwrap();
+        assert!(report.all_items_at_x_floor.front_axle.within_limit);
+        assert!(!report.all_items_at_x_floor.rear_axle.within_limit);
+        assert_eq!(report.projection_status, Feasibility::Infeasible);
+        assert!(report.within_gvm);
+    }
+
+    #[test]
     fn spatial_projection_rejects_configuration_and_duplicate_cargo_mass() {
         let mut value: Value = serde_json::from_str(AXLE_PROJECTION_FIXTURE).unwrap();
         value["base_vehicle_mass_configuration_sha256"] =
