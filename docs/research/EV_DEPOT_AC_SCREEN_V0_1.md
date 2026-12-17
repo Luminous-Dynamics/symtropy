@@ -56,6 +56,20 @@ The crate currently authors 19 deterministic unit tests:
 
 ## SOTA and external-validation context
 
+### Independent distribution-engine parity
+
+The current PowerModelsDistribution.jl documentation publishes maximum bus-voltage differences against its OpenDSS reference of about 3.77×10⁻⁶ p.u. on IEEE 13-node, 6.81×10⁻⁸ p.u. on IEEE 34-node and 4.02×10⁻⁸ p.u. on IEEE 123-node cases. These are source-reported results for its matched cases and conventions; they are not results for this crate. PowerModelsDistribution exposes unbalanced ACP/ACR formulations and explicit-neutral formulations, which is a more meaningful next target than expanding a balanced radial custom model indefinitely.
+
+The pandapower 3.5.6 documentation describes asymmetric three-phase power flow using a sequence-frame approach. Its documented solver support has model-specific restrictions (including transformer grounding/vector-group assumptions). The new isolated workflow therefore pins 3.5.6 for an initial balanced comparison only; it does not claim phase-aware parity.
+
+### Real logistics data and depot planning
+
+Paper et al., “Assessing battery electric truck feasibility in heavy-duty logistics fleets: Insights from GPS-based energy simulations and charging load profiles,” *eTransportation* 29 (September 2026), DOI 10.1016/j.etran.2026.100616, reports 1 Hz/10 Hz GPS data covering 150 N3 trucks, six German logistics companies, 2.15 million km and 44,386 operating hours. The authors publish source code and a derived dataset on GitHub/Zenodo (Zenodo record 16411298). The paper reports depot charging as the dominant energy source in its default scenarios, with destination charging reducing public-station reliance; its route/fleet assumptions are specific to the studied German operators. This gives us a concrete open-data reproduction target before requesting private South African telematics.
+
+Moon, Hanif and Ahmed, “Grid-resilient charging management for depot-based electrified fleets,” *International Journal of Electrical Power & Energy Systems* 176 (March 2026), article 111746, DOI 10.1016/j.ijepes.2026.111746, jointly considers charger sizing and time-dependent depot schedules with demand charges, installation costs and operations. Its abstract reports scenario-specific cost benefits for coordinated depot charging. Its data is stated as available on request, so it is a method comparator rather than an immediately open dataset.
+
+FASTSim and T3CO remain strong specialist baselines for vehicle energy/performance and lifecycle cost. This AC screen complements them; it does not reproduce their powertrain or TCO models.
+
 A strong unbalanced feeder implementation must be compared against established solvers, not a hand-authored balanced reference alone. The PowerModelsDistribution.jl documentation publishes maximum bus-voltage differences against OpenDSS of approximately (3.8\times10^{-6}) p.u. on IEEE 13-node, (6.8\times10^{-8}) p.u. on IEEE 34-node and (4.0\times10^{-8}) p.u. on IEEE 123-node cases. These are source-reported cross-engine values under that software's matched cases and conventions, not results from this crate.
 
 A 2026 heavy-duty logistics study reports GPS-based analysis of 150 diesel trucks and 2.15 million km, coupled with charging-load profiles. It reports depot and destination charging shares and high-power depot peak loads, reinforcing that duty-cycle energy and grid capacity must be coupled. These are study-specific results, not South African operating forecasts.
