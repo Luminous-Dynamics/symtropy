@@ -49,6 +49,12 @@ Every run binds scenario identity, execution disposition, source/build/engine/ph
 
 Unknown is a first-class value. A missing checkpoint receipt is not replaced by a seed. A source commit is not a build digest. A digest proves bytes, not truth, authorship, authorization or physical validity.
 
+### Access planes
+
+The observation section separates candidate-visible inputs from evaluator-only references. Candidate input references and the observation profile may be candidate-visible or public metadata; evaluator-only references must remain evaluator-only. A full run manifest can contain evaluator references and therefore must not be exposed as a candidate input. Pair-comparison reports bind both exact manifest byte streams using owner-internal/evaluator-only references.
+
+The manifest also records the policy's declared candidate-input privileges. If a policy receives simulator state, hidden topology, evaluator truth, future observations or post-intervention outcomes, an isolation-sensitive claim must be rejected or marked unsupported by the semantic evaluator; schema validity is not proof of isolation.
+
 The schema is intentionally strict for v0.1. Breaking changes require a new schema version. The schema validates shape and local constraints only; semantic checks require the comparator.
 
 ## Metric-specific pair comparator
