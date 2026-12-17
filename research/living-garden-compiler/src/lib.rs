@@ -1,3 +1,7 @@
+mod feasibility;
+
+pub use feasibility::*;
+
 //! Deterministic, fail-closed calculation primitives for household garden planning.
 //!
 //! This crate is deliberately small and has no plant-growth or food-safety model.
