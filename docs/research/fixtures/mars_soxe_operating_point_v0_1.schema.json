@@ -1,0 +1,337 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mars SOXE operating-point and adaptive-control fixture",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "fixture_id",
+    "evidence_class",
+    "sources",
+    "moxie_reference",
+    "four_crew_linear_equivalence",
+    "rapp_hinterman_2023",
+    "proposed_targets",
+    "acceptance_policy",
+    "claim_ceiling"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "fixture_id": {
+      "const": "MARS_SOXE_OPERATING_POINT_AND_ADAPTIVE_CONTROL_V0_1"
+    },
+    "evidence_class": {
+      "type": "string"
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "doi",
+          "year",
+          "evidence"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "doi": {
+            "type": "string"
+          },
+          "year": {
+            "type": "integer"
+          },
+          "evidence": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "moxie_reference": {
+      "type": "object",
+      "required": [
+        "source_id",
+        "external_pressure_torr",
+        "inlet_pressure_torr",
+        "external_temperature_k",
+        "compressor_rpm",
+        "inlet_mass_flow_g_h",
+        "oxygen_product_g_h",
+        "co2_cathode_exhaust_g_h",
+        "co_cathode_exhaust_g_h",
+        "inert_exhaust_g_h",
+        "reported_co2_utilization_fraction",
+        "power_context",
+        "evidence_class"
+      ],
+      "properties": {
+        "source_id": {
+          "type": "string"
+        },
+        "external_pressure_torr": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "inlet_pressure_torr": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "external_temperature_k": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "compressor_rpm": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "inlet_mass_flow_g_h": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "oxygen_product_g_h": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "co2_cathode_exhaust_g_h": {
+          "type": "number",
+          "minimum": 0
+        },
+        "co_cathode_exhaust_g_h": {
+          "type": "number",
+          "minimum": 0
+        },
+        "inert_exhaust_g_h": {
+          "type": "number",
+          "minimum": 0
+        },
+        "reported_co2_utilization_fraction": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "power_context": {
+          "type": "object"
+        },
+        "evidence_class": {
+          "type": "string"
+        }
+      }
+    },
+    "four_crew_linear_equivalence": {
+      "type": "object",
+      "required": [
+        "oxygen_demand_kg_day",
+        "nssdc_mean_density_kg_m3",
+        "raw_feed_kg_day_from_moxie_ratio",
+        "raw_feed_m3_day_from_moxie_ratio",
+        "ideal_stoichiometric_feed_kg_day",
+        "ideal_stoichiometric_feed_m3_day",
+        "observed_reference_to_ideal_feed_ratio",
+        "claim_ceiling"
+      ],
+      "properties": {
+        "oxygen_demand_kg_day": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "nssdc_mean_density_kg_m3": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "raw_feed_kg_day_from_moxie_ratio": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "raw_feed_m3_day_from_moxie_ratio": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "ideal_stoichiometric_feed_kg_day": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "ideal_stoichiometric_feed_m3_day": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "observed_reference_to_ideal_feed_ratio": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "claim_ceiling": {
+          "type": "string"
+        }
+      }
+    },
+    "rapp_hinterman_2023": {
+      "type": "object",
+      "required": [
+        "source_id",
+        "duration_sols",
+        "half_hour_intervals",
+        "average_oxygen_target_kg_h",
+        "mars_feed_target_kg_h",
+        "co2_utilization_fraction",
+        "anode_pressure_bar",
+        "cathode_pressure_bar",
+        "current_density_a_cm2",
+        "cell_count",
+        "cell_area_cm2",
+        "iasr_start_ohm_cm2",
+        "iasr_end_reported_ohm_cm2",
+        "iasr_increment_per_half_hour",
+        "oxygen_nernst_voltage_v",
+        "carbon_formation_nernst_voltage_v",
+        "adaptive_control",
+        "fixed_rpm_option_2a",
+        "fixed_rpm_option_2b",
+        "fixed_rpm_option_2c",
+        "source_data_status",
+        "evidence_class"
+      ],
+      "properties": {
+        "source_id": {
+          "type": "string"
+        },
+        "duration_sols": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "half_hour_intervals": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "average_oxygen_target_kg_h": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "mars_feed_target_kg_h": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "co2_utilization_fraction": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "anode_pressure_bar": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "cathode_pressure_bar": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "current_density_a_cm2": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "cell_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cell_area_cm2": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "iasr_start_ohm_cm2": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "iasr_end_reported_ohm_cm2": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "iasr_increment_per_half_hour": {
+          "type": "number",
+          "minimum": 0
+        },
+        "oxygen_nernst_voltage_v": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "carbon_formation_nernst_voltage_v": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "adaptive_control": {
+          "type": "object"
+        },
+        "fixed_rpm_option_2a": {
+          "type": "object"
+        },
+        "fixed_rpm_option_2b": {
+          "type": "object"
+        },
+        "fixed_rpm_option_2c": {
+          "type": "object"
+        },
+        "source_data_status": {
+          "type": "string"
+        },
+        "evidence_class": {
+          "type": "string"
+        }
+      }
+    },
+    "proposed_targets": {
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "const": "research_targets_not_achieved_results"
+        }
+      }
+    },
+    "acceptance_policy": {
+      "type": "object",
+      "required": [
+        "moxie_mass_balance_exact",
+        "preserve_26_percent_moxie_utilization",
+        "preserve_distinct_power_source_contexts",
+        "preserve_adaptive_fixed_power_tradeoff",
+        "prohibit_full_meda_replay_claim_without_source_series",
+        "prohibit_claim_adaptive_minimizes_average_energy",
+        "prohibit_flight_qualification_claim"
+      ],
+      "properties": {
+        "moxie_mass_balance_exact": {
+          "type": "boolean"
+        },
+        "preserve_26_percent_moxie_utilization": {
+          "type": "boolean"
+        },
+        "preserve_distinct_power_source_contexts": {
+          "type": "boolean"
+        },
+        "preserve_adaptive_fixed_power_tradeoff": {
+          "type": "boolean"
+        },
+        "prohibit_full_meda_replay_claim_without_source_series": {
+          "type": "boolean"
+        },
+        "prohibit_claim_adaptive_minimizes_average_energy": {
+          "type": "boolean"
+        },
+        "prohibit_flight_qualification_claim": {
+          "type": "boolean"
+        }
+      }
+    },
+    "claim_ceiling": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}
