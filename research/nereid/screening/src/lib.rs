@@ -171,39 +171,60 @@ pub fn required_helium_volume_m3(
 #[derive(Debug, Clone, Copy)]
 pub struct StaticSupportState {
     pub helium_volume_m3: f64,
+    pub ballonet_air_volume_m3: f64,
+    pub external_displacement_volume_m3: f64,
     pub gas_mass_kg: f64,
+    pub ballonet_air_mass_kg: f64,
     pub gross_mass_kg: f64,
     pub displaced_air_mass_kg: f64,
     pub net_aerostatic_support_kg: f64,
     pub support_fraction_of_dry_mass: f64,
-    /// Positive is residual weight; negative is a free-lift tendency.
+    /// Positive = residual weight; negative = a free-lift tendency.
     pub residual_heaviness_kg: f64,
     pub ground_reaction_n: f64,
     pub free_lift_n: f64,
 }
 
-pub fn static_support_state(
+/// Ballonet-aware static support screen.
+///
+/// The simplified envelope is assumed to be filled by helium plus ballonet air.
+/// Ballonet air mass is included in gross mass. If its density equals ambient
+/// density, its mass cancels its contribution to displaced-air mass in the
+/// net-support calculation, although its volume and inertia still matter.
+/// Slosh, pressure-control dynamics, structural displacement and cell geometry
+/// are not modelled here.
+pub fn static_support_state_with_ballonets(
     dry_mass_kg: f64,
     helium_volume_m3: f64,
+    ballonet_air_volume_m3: f64,
     ambient_density_kg_m3: f64,
     cell_density_kg_m3: f64,
+    ballonet_air_density_kg_m3: f64,
 ) -> Result<StaticSupportState, ModelError> {
     positive(dry_mass_kg, "dry_mass_kg")?;
     positive(helium_volume_m3, "helium_volume_m3")?;
+    finite(ballonet_air_volume_m3, "ballonet_air_volume_m3")?;
+    if ballonet_air_volume_m3 < 0.0 {
+        return Err(ModelError::OutOfRange("negative ballonet_air_volume_m3"));
+    }
     positive(ambient_density_kg_m3, "ambient_density_kg_m3")?;
     positive(cell_density_kg_m3, "cell_density_kg_m3")?;
-    let net_density = ambient_density_kg_m3 - cell_density_kg_m3;
-    if net_density <= 0.0 {
-        return Err(ModelError::NonPhysical("net support density <= 0"));
-    }
+    positive(ballonet_air_density_kg_m3, "ballonet_air_density_kg_m3")?;
+
+    let external_volume = helium_volume_m3 + ballonet_air_volume_m3;
     let gas_mass = cell_density_kg_m3 * helium_volume_m3;
-    let gross_mass = dry_mass_kg + gas_mass;
-    let displaced_air = ambient_density_kg_m3 * helium_volume_m3;
-    let net_support = net_density * helium_volume_m3;
+    let ballonet_mass = ballonet_air_density_kg_m3 * ballonet_air_volume_m3;
+    let gross_mass = dry_mass_kg + gas_mass + ballonet_mass;
+    let displaced_air = ambient_density_kg_m3 * external_volume;
+    let net_support = displaced_air - gas_mass - ballonet_mass;
     let residual = dry_mass_kg - net_support;
+
     Ok(StaticSupportState {
         helium_volume_m3,
+        ballonet_air_volume_m3,
+        external_displacement_volume_m3: external_volume,
         gas_mass_kg: gas_mass,
+        ballonet_air_mass_kg: ballonet_mass,
         gross_mass_kg: gross_mass,
         displaced_air_mass_kg: displaced_air,
         net_aerostatic_support_kg: net_support,
@@ -212,6 +233,23 @@ pub fn static_support_state(
         ground_reaction_n: residual.max(0.0) * G0,
         free_lift_n: (-residual).max(0.0) * G0,
     })
+}
+
+/// Helium-only special case retained for simple screening and backward compatibility.
+pub fn static_support_state(
+    dry_mass_kg: f64,
+    helium_volume_m3: f64,
+    ambient_density_kg_m3: f64,
+    cell_density_kg_m3: f64,
+) -> Result<StaticSupportState, ModelError> {
+    static_support_state_with_ballonets(
+        dry_mass_kg,
+        helium_volume_m3,
+        0.0,
+        ambient_density_kg_m3,
+        cell_density_kg_m3,
+        ambient_density_kg_m3,
+    )
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -485,5 +523,43 @@ mod tests {
         assert!(mass_properties(&[]).is_err());
         assert!(mass_properties(&[MassElement { mass_kg: -1.0, position_m: [0.0; 3] }]).is_err());
         assert!(mass_properties(&[MassElement { mass_kg: 0.0, position_m: [0.0; 3] }]).is_err());
+    }
+
+    #[test]
+    fn ambient_density_ballonet_air_adds_gross_mass_but_cancels_in_net_support() {
+        let ambient = 1.20;
+        let cell = 0.18;
+        let base = static_support_state(100_000.0, 80_000.0, ambient, cell).unwrap();
+        let with_ballonet = static_support_state_with_ballonets(
+            100_000.0, 80_000.0, 5_000.0, ambient, cell, ambient,
+        ).unwrap();
+        approx(with_ballonet.net_aerostatic_support_kg, base.net_aerostatic_support_kg, 1.0e-8);
+        approx(with_ballonet.gross_mass_kg - base.gross_mass_kg, ambient * 5_000.0, 1.0e-8);
+        approx(with_ballonet.external_displacement_volume_m3, 85_000.0, 1.0e-12);
+        approx(with_ballonet.ballonet_air_mass_kg, ambient * 5_000.0, 1.0e-12);
+    }
+
+    #[test]
+    fn denser_ballonet_air_reduces_net_support_and_increases_residual_heaviness() {
+        let ambient = 1.20;
+        let cell = 0.18;
+        let neutral = static_support_state_with_ballonets(
+            100_000.0, 80_000.0, 5_000.0, ambient, cell, ambient,
+        ).unwrap();
+        let denser = static_support_state_with_ballonets(
+            100_000.0, 80_000.0, 5_000.0, ambient, cell, 1.25,
+        ).unwrap();
+        assert!(denser.net_aerostatic_support_kg < neutral.net_aerostatic_support_kg);
+        assert!(denser.residual_heaviness_kg > neutral.residual_heaviness_kg);
+    }
+
+    #[test]
+    fn invalid_ballonet_volume_or_density_fails_closed() {
+        assert!(static_support_state_with_ballonets(
+            100_000.0, 80_000.0, -1.0, 1.2, 0.18, 1.2,
+        ).is_err());
+        assert!(static_support_state_with_ballonets(
+            100_000.0, 80_000.0, 1_000.0, 1.2, 0.18, 0.0,
+        ).is_err());
     }
 }
