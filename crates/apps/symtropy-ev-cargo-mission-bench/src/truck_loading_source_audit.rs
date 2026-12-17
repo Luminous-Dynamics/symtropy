@@ -2,6 +2,7 @@ use super::sha256_hex;
 use serde::Serialize;
 use std::collections::BTreeMap;
 use std::fs;
+use std::io::Read;
 use std::path::Path;
 
 pub const DATASET_AUDIT_SCHEMA_VERSION: &str = "truck-loading-source-audit-v0.1";
@@ -114,6 +115,14 @@ fn parse_instance_bytes(
     relative_path: String,
     bytes: &[u8],
 ) -> InstanceAudit {
+    if bytes.len() as u64 > MAX_INSTANCE_BYTES {
+        return oversized_instance_audit(
+            class,
+            instance_id,
+            relative_path,
+            bytes.len() as u64,
+        );
+    }
     let mut parsed = ParsedInstance::default();
     let text = match std::str::from_utf8(bytes) {
         Ok(text) => text,
@@ -320,6 +329,12 @@ fn audit_class(class: &str, directory: &Path) -> Result<ClassAudit, String> {
         if !(name.starts_with("inst3d_") && name.ends_with(".csv")) {
             continue;
         }
+        let file_type = entry.file_type()
+            .map_err(|error| format!("cannot inspect {class}/{name}: {error}"))?;
+        if !file_type.is_file() {
+            unrecognized_instance_filenames.push(format!("not a regular file: {name}"));
+            continue;
+        }
         let parsed_id = name
             .strip_prefix("inst3d_")
             .and_then(|value| value.strip_suffix(".csv"))
@@ -348,21 +363,14 @@ fn audit_class(class: &str, directory: &Path) -> Result<ClassAudit, String> {
     let mut histograms: BTreeMap<String, BTreeMap<String, u64>> = BTreeMap::new();
     for (id, filename) in &file_map {
         let path = directory.join(filename);
-        let metadata = fs::metadata(&path)
-            .map_err(|error| format!("cannot inspect {class}/{filename}: {error}"))?;
         let relative_path = format!("{class}/{filename}");
-        let audit = if metadata.len() > MAX_INSTANCE_BYTES {
-            oversized_instance_audit(
-                class,
-                *id,
-                relative_path,
-                metadata.len(),
-            )
-        } else {
-            let bytes = fs::read(&path)
-                .map_err(|error| format!("cannot read {class}/{filename}: {error}"))?;
-            parse_instance_bytes(class, *id, relative_path, &bytes)
-        };
+        let file = fs::File::open(&path)
+            .map_err(|error| format!("cannot open {class}/{filename}: {error}"))?;
+        let mut bytes = Vec::new();
+        file.take(MAX_INSTANCE_BYTES + 1)
+            .read_to_end(&mut bytes)
+            .map_err(|error| format!("cannot read {class}/{filename}: {error}"))?;
+        let audit = parse_instance_bytes(class, *id, relative_path, &bytes);
         merge_histogram(
             histograms.entry("truck".to_string()).or_default(),
             &audit.truck.field_width_histogram,
