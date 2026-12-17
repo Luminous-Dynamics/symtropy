@@ -19,9 +19,10 @@
     "site_input_cap_w",
     "connector_dc_output_limit_w",
     "ac_to_connector_efficiency_bps",
-    "connector_to_battery_efficiency_bps",
     "evidence_bindings",
-    "evidence_records"
+    "evidence_records",
+    "connector_to_pack_efficiency_bps",
+    "pack_to_stored_efficiency_bps"
   ],
   "properties": {
     "schema_version": {
@@ -89,7 +90,7 @@
             "minimum": 1,
             "maximum": 10000
           },
-          "battery_acceptance_limit_w": {
+          "pack_terminal_acceptance_limit_w": {
             "type": "integer",
             "minimum": 1
           }
@@ -113,11 +114,6 @@
       "minimum": 1,
       "maximum": 10000
     },
-    "connector_to_battery_efficiency_bps": {
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 10000
-    },
     "evidence_bindings": {
       "type": "object",
       "additionalProperties": false,
@@ -125,7 +121,8 @@
         "battery_parameters_evidence_id",
         "charge_curve_evidence_id",
         "temperature_derating_evidence_id",
-        "charging_equipment_evidence_id"
+        "charging_equipment_evidence_id",
+        "battery_energy_storage_evidence_id"
       ],
       "properties": {
         "battery_parameters_evidence_id": {
@@ -144,6 +141,11 @@
           "maxLength": 128
         },
         "charging_equipment_evidence_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "battery_energy_storage_evidence_id": {
           "type": "string",
           "minLength": 1,
           "maxLength": 128
@@ -210,6 +212,16 @@
           }
         }
       }
+    },
+    "connector_to_pack_efficiency_bps": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10000
+    },
+    "pack_to_stored_efficiency_bps": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10000
     }
   }
 }
