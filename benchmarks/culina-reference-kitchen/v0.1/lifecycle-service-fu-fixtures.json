@@ -1,0 +1,81 @@
+{
+  "schema_version": "0.1.0",
+  "fixture_pack_id": "culina-kitchen-lifecycle-fu-synthetic-v0.1",
+  "evidence_class": "synthetic_fixture",
+  "status": "not_physical",
+  "claim_limit": "These fixtures are adversarial contract cases only; they contain no product inventory measurements, accepted meals or environmental impact data.",
+  "cases": [
+    {
+      "id": "FU-001",
+      "name": "accepted_meal_only_denominator",
+      "expected": "pass",
+      "purpose": "Reject planned/attempted meal counts as accepted denominator."
+    },
+    {
+      "id": "FU-002",
+      "name": "zero_accepted_servings",
+      "expected": "indeterminate",
+      "purpose": "Block division by zero and any per-serving footprint claim."
+    },
+    {
+      "id": "FU-003",
+      "name": "rejected_food_not_hidden",
+      "expected": "pass",
+      "purpose": "Keep trim, rejected output, residue, drainage and unknown mass visible."
+    },
+    {
+      "id": "FU-004",
+      "name": "shared_asset_counted_once",
+      "expected": "pass",
+      "purpose": "Prevent duplicate inclusion of shared modules and utility inputs."
+    },
+    {
+      "id": "FU-005",
+      "name": "economic_allocation_without_basis",
+      "expected": "fail",
+      "purpose": "Reject undisclosed economic allocation as primary basis."
+    },
+    {
+      "id": "FU-006",
+      "name": "missing_manufacturing_inventory",
+      "expected": "indeterminate",
+      "purpose": "Unknown is not zero; cradle-to-grave claim blocked."
+    },
+    {
+      "id": "FU-007",
+      "name": "repair_vs_replace_counterfactual",
+      "expected": "pass",
+      "purpose": "Keep repair and replacement impacts distinct and revision-bound."
+    },
+    {
+      "id": "FU-008",
+      "name": "unverified_design_life",
+      "expected": "indeterminate",
+      "purpose": "No assumed service life or accepted-meal throughput."
+    },
+    {
+      "id": "FU-009",
+      "name": "recyclable_vs_recovered",
+      "expected": "pass",
+      "purpose": "Do not credit recovery without actual route/evidence or method-bound scenario."
+    },
+    {
+      "id": "FU-010",
+      "name": "unlike_meal_family_pooled",
+      "expected": "fail",
+      "purpose": "Reject invalid functional equivalence."
+    },
+    {
+      "id": "FU-011",
+      "name": "climate_metric_claimed_as_full_sustainability",
+      "expected": "fail",
+      "purpose": "Reject overbroad interpretation of carbon-only result."
+    },
+    {
+      "id": "FU-012",
+      "name": "uncertainty_without_distribution_basis",
+      "expected": "indeterminate",
+      "purpose": "Do not invent Monte Carlo distributions."
+    }
+  ]
+}
