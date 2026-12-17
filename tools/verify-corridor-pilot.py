@@ -62,6 +62,34 @@ def canonical_digest(value: Any) -> str:
     return hashlib.sha256(encoded).hexdigest()
 
 
+def canonical_scenario_digest(world: dict[str, Any]) -> str:
+    """Hash only semantic scenario fields; presentation labels are excluded."""
+    semantic_fields = (
+        "scenario_id", "revision", "coordinate_frame", "grid", "topology",
+        "semantic_objects",
+    )
+    missing = [field for field in semantic_fields if field not in world]
+    if missing:
+        raise VerificationError(f"scenario is missing semantic fields: {', '.join(missing)}")
+    projection = {field: world[field] for field in semantic_fields}
+
+    topology = projection["topology"]
+    if not isinstance(topology, dict) or not isinstance(topology.get("walkable_cells"), list):
+        raise VerificationError("scenario topology.walkable_cells must be an array")
+    topology["walkable_cells"] = sorted(
+        topology["walkable_cells"],
+        key=lambda cell: (cell[0], cell[1]),
+    )
+
+    objects = projection["semantic_objects"]
+    if not isinstance(objects, list):
+        raise VerificationError("scenario semantic_objects must be an array")
+    if any(not isinstance(item, dict) or not isinstance(item.get("semantic_id"), str) for item in objects):
+        raise VerificationError("every semantic object must have a string semantic_id")
+    projection["semantic_objects"] = sorted(objects, key=lambda item: item["semantic_id"])
+    return canonical_digest(projection)
+
+
 def require(condition: bool, message: str) -> None:
     if not condition:
         raise VerificationError(message)
@@ -119,7 +147,7 @@ def main() -> int:
         comparison = read_json(args.comparison)
 
         expected_digest = {
-            "scenario_digest": canonical_digest(world),
+            "scenario_digest": canonical_scenario_digest(world),
             "initial_state_digest": canonical_digest(initial),
             "transition_profile_digest": canonical_digest(transition),
         }
@@ -141,6 +169,20 @@ def main() -> int:
             None,
         )
         require(first_divergence == oracle["expected_first_divergence_tick"], "first divergence tick is incorrect")
+
+        require(comparison.get("schema_version") == "0.1", "unsupported comparator report schema")
+        auditor = comparison.get("auditor", {})
+        require(auditor.get("name") == "symtropy-world-experiment-comparator", "unexpected comparator identity")
+        build_digest = auditor.get("build_digest")
+        require(
+            isinstance(build_digest, str) and len(build_digest) == 64
+            and all(char in "0123456789abcdef" for char in build_digest),
+            "comparator report has no valid comparator build digest",
+        )
+        left_ref = comparison.get("left_manifest_ref", {})
+        right_ref = comparison.get("right_manifest_ref", {})
+        require(left_ref.get("kind") == "run_manifest", "comparator left reference is not a run manifest")
+        require(right_ref.get("kind") == "run_manifest", "comparator right reference is not a run manifest")
 
         report_metric = next(
             (item for item in comparison.get("metrics", []) if item.get("metric_id") == "task-success"),
