@@ -99,6 +99,27 @@ class MechanismConsistencyTests(unittest.TestCase):
         with self.assertRaises(evaluator.EvaluationError):
             evaluator.evaluate(self.cases, submission)
 
+    def test_corpus_rejects_declared_delta_that_disagrees_with_oracle(self) -> None:
+        altered = json.loads(json.dumps(self.cases))
+        altered["cases"][0]["true_delta"] += 1.0
+        with self.assertRaises(evaluator.EvaluationError):
+            evaluator.evaluate(altered, self.perfect_submission())
+
+    def test_corpus_rejects_sign_that_disagrees_with_oracle(self) -> None:
+        altered = json.loads(json.dumps(self.cases))
+        altered["cases"][0]["expected_sign"] *= -1
+        with self.assertRaises(evaluator.EvaluationError):
+            evaluator.evaluate(altered, self.perfect_submission())
+
+    def test_report_binds_exact_corpus_and_submission(self) -> None:
+        submission = self.perfect_submission()
+        report = evaluator.evaluate(self.cases, submission)
+        self.assertEqual(report["corpus_digest"], evaluator.canonical_digest(self.cases))
+        self.assertEqual(report["submission_digest"], evaluator.canonical_digest(submission))
+        changed = json.loads(json.dumps(submission))
+        changed["model_id"] = "another-model"
+        self.assertNotEqual(report["submission_digest"], evaluator.canonical_digest(changed))
+
     def test_public_case_ids_are_unique(self) -> None:
         case_ids = [row["case_id"] for row in self.cases["cases"]]
         self.assertEqual(len(case_ids), len(set(case_ids)))
