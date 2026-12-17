@@ -41,3 +41,7 @@ Safety criteria are non-compensatory. A superior efficiency figure cannot offset
 - Unit tests and examples are configured in GitHub Actions.
 - Local cargo/rustc are unavailable in this authoring environment; CI results must be checked at the exact PR head.
 - No physical CAD, CFD, FEA, HIL, wave-basin, flight or material qualification test is claimed.
+
+
+## Ballonet-aware static accounting added
+The core library now includes `static_support_state_with_ballonets`, explicitly accounting for ballonet air volume, mass and external displacement. When ballonet-air density equals ambient density, its mass cancels its share of displaced-air mass in this simplified static model. Three additional tests cover cancellation, denser-air support penalty and invalid inputs. Total authored tests across core and robust modules: 23. Dynamic slosh is not yet implemented; see `BALLONET_MDO_AND_MATERIALS_RESEARCH.md`.
