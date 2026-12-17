@@ -1,0 +1,64 @@
+{
+  "schema_version": "0.1.0",
+  "fixture_id": "MARS_CO2_SOXE_REFERENCE_V0_1",
+  "evidence_class": "source_grounded_reference_inputs_with_explicit_screening_assumptions",
+  "ambient_atmosphere": {
+    "source_id": "MARS_AMBIENT_REFERENCE_NSSDC",
+    "source_kind": "mars_ambient_atmosphere",
+    "density_kg_m3": 0.016,
+    "density_sensitivity_kg_m3": [
+      0.01,
+      0.016,
+      0.022
+    ],
+    "co2_mole_fraction": 0.951,
+    "mean_molar_mass_kg_kmol": 43.49,
+    "mean_surface_pressure_mbar": 6.36,
+    "seasonal_pressure_range_mbar": [
+      4,
+      8.7
+    ]
+  },
+  "crew_cabin_metabolic_stream": {
+    "source_id": "NASA_OCHMO_TB004_STANDARD_MISSION_DAY_WITH_EXERCISE",
+    "source_kind": "crew_cabin_metabolic_co2",
+    "crew_count": 4,
+    "o2_consumption_kg_person_day": 0.82,
+    "co2_generation_kg_person_day": 1.04
+  },
+  "reaction": {
+    "equation": "2 CO2 -> 2 CO + O2",
+    "molecular_mass_g_mol": {
+      "co2": 44.0095,
+      "o2": 31.9988,
+      "co": 28.0101
+    }
+  },
+  "moxie_reference": {
+    "mission_summary": {
+      "total_oxygen_produced_g": 122,
+      "best_run_rate_g_h": 12,
+      "reported_purity_percent_or_better": 98,
+      "runs": 16
+    },
+    "instrument_technical_table": {
+      "rate_up_to_g_h": 10,
+      "power_w": 300,
+      "mass_kg": 17.1,
+      "experiment_duration_approx_hours": 1
+    },
+    "discrepancy_policy": "preserve_10_g_h_technical_table_and_12_g_h_mission_summary_best_run_as_distinct_source_statements"
+  },
+  "screening_assumptions": {
+    "intake_co2_capture_fraction": 1,
+    "single_pass_soxe_conversion_fraction": 1,
+    "availability_fraction": 1,
+    "product_purity_fraction": null,
+    "required_product_purity_fraction": null,
+    "feedstock_verified": false,
+    "process_qualified": false,
+    "storage_delivery_qualified": false,
+    "note": "Fractions of 1.0 are ideal stoichiometric bounds for intake arithmetic, not demonstrated process performance."
+  },
+  "claim_ceiling": "stoichiometric_intake_and_source_separation_reference_only_not_a_calibrated_reactor_model_or_eclss_sizing_authority"
+}
