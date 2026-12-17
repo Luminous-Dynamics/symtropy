@@ -162,6 +162,10 @@ fn dominates(a: &Evaluation, b: &Evaluation) -> bool {
 
 fn to_json(item: &Evaluation, evaluations: &[Evaluation]) -> Value {
     let dominated = evaluations.iter().any(|other| other.id != item.id && dominates(other, item));
+    let reason_codes = [
+        if !item.service_floor_pass { Some("SERVICE_FLOOR_MISSED") } else { None },
+        if !item.burden_budget_pass { Some("ORBITAL_BURDEN_BUDGET_EXCEEDED") } else { None }
+    ].into_iter().flatten().collect::<Vec<_>>();
     json!({
         "option_id": item.id,
         "private_lifecycle_cost_scu": item.private_lifecycle_cost_scu,
@@ -178,10 +182,7 @@ fn to_json(item: &Evaluation, evaluations: &[Evaluation]) -> Value {
         "burden_budget_pass": item.burden_budget_pass,
         "feasible": item.feasible,
         "pareto_nondominated_among_feasible": item.feasible && !dominated,
-        "reason_codes": [
-            if !item.service_floor_pass { Some("SERVICE_FLOOR_MISSED") } else { None },
-            if !item.burden_budget_pass { Some("ORBITAL_BURDEN_BUDGET_EXCEEDED") } else { None }
-        ].into_iter().flatten().collect::<Vec<_>>(),
+        "reason_codes": reason_codes,
     })
 }
 
