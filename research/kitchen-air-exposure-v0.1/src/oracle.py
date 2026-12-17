@@ -12,7 +12,7 @@ import json
 import math
 from pathlib import Path
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 ALLOWED_EVIDENCE = {"observed_physical", "simulation", "synthetic_fixture", "literature", "unknown"}
 
 class ContractError(ValueError):
