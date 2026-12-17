@@ -112,9 +112,10 @@ def validate_operator_event_ledger(ledger: dict[str, Any]) -> dict[str, Any]:
                 require(index == 0 and event.get("outcome") is None, f"{attempt_id}: invalid attempt start")
             if event_type == "task_attempt_finished":
                 require(index == len(rows) - 1, f"{attempt_id}: attempt finish must be terminal")
-                require(active_stage is None, f"{attempt_id}: attempt finished with an active stage")
                 outcome = event.get("outcome")
                 require(outcome in ("complete", "failed", "incomplete", "abandoned"), f"{attempt_id}: missing terminal outcome")
+                if outcome == "complete":
+                    require(active_stage is None, f"{attempt_id}: complete attempt finished with an active stage")
                 outcomes[attempt_id] = outcome
             elif event.get("outcome") is not None:
                 raise VerificationError(f"{attempt_id}: non-terminal event carries an attempt outcome")
