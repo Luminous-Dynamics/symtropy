@@ -507,4 +507,24 @@ mod tests {
                 .all(|arm| arm.max_water_conservation_residual_m3 < 1e-9)
         );
     }
+
+    #[test]
+    fn emitted_snapshot_fields_match_the_world_and_step_inputs() {
+        let fields = exogenous_snapshot_fields();
+        let production = exogenous_production();
+
+        assert_eq!(fields.len(), SNAPSHOT_COLUMNS.len());
+        assert_eq!(fields[10], fmt(RESERVOIR_INITIAL_WATER_M3));
+        assert_eq!(fields[17], fmt(HOUSEHOLD_POPULATION));
+        assert_eq!(fields[21], fmt(HOUSEHOLD_WATER_DEMAND_M3_PER_CAPITA));
+
+        assert_eq!(fields[25], fmt(production[0].resources.water_m3));
+        assert_eq!(fields[26], fmt(production[0].resources.energy_kwh));
+        assert_eq!(fields[27], fmt(production[0].resources.food_kg));
+        assert_eq!(fields[29], fmt(production[1].resources.water_m3));
+        assert_eq!(fields[30], fmt(production[1].resources.energy_kwh));
+        assert_eq!(fields[31], fmt(production[1].resources.food_kg));
+        assert_eq!(fields[32], transfer_policy_name());
+        assert_eq!(fields[33], "1");
+    }
 }
