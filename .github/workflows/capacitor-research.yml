@@ -1,0 +1,43 @@
+name: CAP-Q Research Validation
+
+on:
+  pull_request:
+    paths:
+      - 'research/capacitor-systems-v0.1/**'
+      - '.github/workflows/capacitor-research.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cap-q-research-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Python and evidence-contract checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONHASHSEED: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: research/capacitor-systems-v0.1/requirements-test.txt
+      - name: Install schema validator
+        run: python -m pip install --disable-pip-version-check -r research/capacitor-systems-v0.1/requirements-test.txt
+      - name: Run CAP-Q unit tests
+        working-directory: research/capacitor-systems-v0.1
+        run: python -m unittest discover -s tests -v
+      - name: Compile Python sources
+        working-directory: research/capacitor-systems-v0.1
+        run: python -m compileall -q tools tests
+      - name: Validate JSON Schema and evidence negative controls
+        working-directory: research/capacitor-systems-v0.1
+        run: python tools/validate_schema.py
+      - name: Run synthetic-only evidence gate demonstration
+        working-directory: research/capacitor-systems-v0.1
+        run: python tools/cofire_evidence_gate.py data/synthetic_cofire_pair.json

@@ -1,0 +1,36 @@
+{
+  "fixture_notice":"SYNTHETIC_KNOWN_TRUTH_ONLY. Values are invented software test fixtures, not measurements, material recipes or evidence of electrode compatibility.",
+  "limits":{
+    "relative_density_pct":{"direction":"min","threshold":98.0,"unit":"%"},
+    "electrode_continuity_pct":{"direction":"min","threshold":97.0,"unit":"%"},
+    "interface_reaction_layer_nm":{"direction":"max","threshold":100.0,"unit":"nm"},
+    "leakage_current_a_cm2":{"direction":"max","threshold":1e-7,"unit":"A/cm2"},
+    "breakdown_field_kv_cm":{"direction":"min","threshold":900.0,"unit":"kV/cm"},
+    "wrec_j_cm3":{"direction":"min","threshold":13.0,"unit":"J/cm3"},
+    "efficiency_pct":{"direction":"min","threshold":94.0,"unit":"%"}
+  },
+  "reference_pt":{
+    "trial_id":"SYN-PT-001","batch_id":"SYN-BATCH-01","material_id":"SYN-TTB-A","geometry_id":"SYN-15UM-4L","protocol_id":"SYN-PROTOCOL-1","fixture_id":"SYN-FIXTURE-1","waveform_id":"SYN-WAVE-1","electrode_material":"Pt","evidence_class":"SYNTHETIC_KNOWN_TRUTH","temperature_c":25.0,"field_kv_cm":900.0,
+    "measurements":{
+      "relative_density_pct":{"value":98.8,"u95":0.2,"unit":"%","calibration_id":"SYN-CAL-1","calibration_status":"SYNTHETIC_ONLY","calibration_valid_until_utc":null,"timestamp_utc":null,"raw_data_sha256":null},
+      "electrode_continuity_pct":{"value":99.0,"u95":0.3,"unit":"%","calibration_id":"SYN-CAL-2","calibration_status":"SYNTHETIC_ONLY","calibration_valid_until_utc":null,"timestamp_utc":null,"raw_data_sha256":null},
+      "interface_reaction_layer_nm":{"value":20.0,"u95":5.0,"unit":"nm","calibration_id":"SYN-CAL-3","calibration_status":"SYNTHETIC_ONLY","calibration_valid_until_utc":null,"timestamp_utc":null,"raw_data_sha256":null},
+      "leakage_current_a_cm2":{"value":5e-8,"u95":1e-8,"unit":"A/cm2","calibration_id":"SYN-CAL-4","calibration_status":"SYNTHETIC_ONLY","calibration_valid_until_utc":null,"timestamp_utc":null,"raw_data_sha256":null},
+      "breakdown_field_kv_cm":{"value":970.0,"u95":15.0,"unit":"kV/cm","calibration_id":"SYN-CAL-5","calibration_status":"SYNTHETIC_ONLY","calibration_valid_until_utc":null,"timestamp_utc":null,"raw_data_sha256":null},
+      "wrec_j_cm3":{"value":14.0,"u95":0.3,"unit":"J/cm3","calibration_id":"SYN-CAL-6","calibration_status":"SYNTHETIC_ONLY","calibration_valid_until_utc":null,"timestamp_utc":null,"raw_data_sha256":null},
+      "efficiency_pct":{"value":96.0,"u95":0.5,"unit":"%","calibration_id":"SYN-CAL-7","calibration_status":"SYNTHETIC_ONLY","calibration_valid_until_utc":null,"timestamp_utc":null,"raw_data_sha256":null}
+    }
+  },
+  "candidate_bme":{
+    "trial_id":"SYN-NI-001","batch_id":"SYN-BATCH-01","material_id":"SYN-TTB-A","geometry_id":"SYN-15UM-4L","protocol_id":"SYN-PROTOCOL-1","fixture_id":"SYN-FIXTURE-1","waveform_id":"SYN-WAVE-1","electrode_material":"Ni","evidence_class":"SYNTHETIC_KNOWN_TRUTH","temperature_c":25.0,"field_kv_cm":900.0,
+    "measurements":{
+      "relative_density_pct":{"value":98.5,"u95":0.2,"unit":"%","calibration_id":"SYN-CAL-1","calibration_status":"SYNTHETIC_ONLY","calibration_valid_until_utc":null,"timestamp_utc":null,"raw_data_sha256":null},
+      "electrode_continuity_pct":{"value":97.8,"u95":0.4,"unit":"%","calibration_id":"SYN-CAL-2","calibration_status":"SYNTHETIC_ONLY","calibration_valid_until_utc":null,"timestamp_utc":null,"raw_data_sha256":null},
+      "interface_reaction_layer_nm":{"value":35.0,"u95":8.0,"unit":"nm","calibration_id":"SYN-CAL-3","calibration_status":"SYNTHETIC_ONLY","calibration_valid_until_utc":null,"timestamp_utc":null,"raw_data_sha256":null},
+      "leakage_current_a_cm2":{"value":7e-8,"u95":1e-8,"unit":"A/cm2","calibration_id":"SYN-CAL-4","calibration_status":"SYNTHETIC_ONLY","calibration_valid_until_utc":null,"timestamp_utc":null,"raw_data_sha256":null},
+      "breakdown_field_kv_cm":{"value":940.0,"u95":15.0,"unit":"kV/cm","calibration_id":"SYN-CAL-5","calibration_status":"SYNTHETIC_ONLY","calibration_valid_until_utc":null,"timestamp_utc":null,"raw_data_sha256":null},
+      "wrec_j_cm3":{"value":13.5,"u95":0.3,"unit":"J/cm3","calibration_id":"SYN-CAL-6","calibration_status":"SYNTHETIC_ONLY","calibration_valid_until_utc":null,"timestamp_utc":null,"raw_data_sha256":null},
+      "efficiency_pct":{"value":94.8,"u95":0.5,"unit":"%","calibration_id":"SYN-CAL-7","calibration_status":"SYNTHETIC_ONLY","calibration_valid_until_utc":null,"timestamp_utc":null,"raw_data_sha256":null}
+    }
+  }
+}
