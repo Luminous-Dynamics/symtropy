@@ -43,7 +43,7 @@ class ProfileTests(unittest.TestCase):
         self.assertTrue(any("metric reference missing" in x for x in validate(p)))
 
     def test_human_observation_before_m4_rejected(self):
-        p=self.clone(); p["scenarios"][1]["evidence_required"].append("observed_human")
+        p=self.clone(); p["scenarios"][3]["evidence_required"].append("observed_human")
         self.assertTrue(any("human observation cannot begin before M4" in x for x in validate(p)))
 
     def test_accessibility_before_m4_rejected(self):
