@@ -60,14 +60,14 @@ class ImportTests(unittest.TestCase):
         with self.assertRaises(MOD.RecordError):
             MOD.parse_record(row, 1)
     def test_preserves_exact_raw_record_and_digest(self):
-        row = module.parse_record(self.sample[0], 1)
-        self.assertEqual(row["raw_record_ascii"], self.sample[0])
-        expected = hashlib.sha256(self.sample[0].encode("ascii")).hexdigest()
+        row = MOD.parse_record(self.rows[0], 1)
+        self.assertEqual(row["raw_record_ascii"], self.rows[0])
+        expected = hashlib.sha256(self.rows[0].encode("ascii")).hexdigest()
         self.assertEqual(row["raw_record_sha256"], expected)
 
     def test_rejects_trailing_columns(self):
-        with self.assertRaises(module.RecordError):
-            module.parse_record(self.sample[0] + "X", 13)
+        with self.assertRaises(MOD.RecordError):
+            MOD.parse_record(self.rows[0] + "X", 13)
 
 
 if __name__ == "__main__":
