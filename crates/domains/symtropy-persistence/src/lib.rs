@@ -714,6 +714,26 @@ mod append_guard_tests {
     }
 
     #[test]
+    fn append_rejects_event_from_wrong_namespace_or_seed() {
+        let store = temporary_store("append-wrong-chain-identity");
+        let mut wrong_chain = EventChain::new("another-namespace", 999);
+        append_test_event(&mut wrong_chain, 1, "isolate", Vec::new());
+        assert!(matches!(
+            store.append_event("journal", 17, &wrong_chain.events()[0]),
+            Err(PersistenceError::JournalEventIdMismatch { .. })
+        ));
+        assert!(
+            !store.root().join("journal.jsonl").exists()
+                || fs::metadata(store.root().join("journal.jsonl"))
+                    .expect("metadata")
+                    .len()
+                    == 0
+        );
+        fs::remove_dir_all(store.root()).expect("remove temporary store");
+    }
+
+
+    #[test]
     fn append_accepts_only_the_durable_previous_hash() {
         let store = temporary_store("append-head");
         let mut first_chain = EventChain::new("journal", 11);
@@ -860,7 +880,7 @@ mod append_guard_tests {
         use std::thread;
 
         let store = temporary_store("append-concurrent");
-        let mut first_chain = EventChain::new("writer-a", 18);
+        let mut first_chain = EventChain::new("journal", 18);
         append_test_event(&mut first_chain, 1, "a", Vec::new());
         let mut second_chain = EventChain::new("journal", 18);
         append_test_event(&mut second_chain, 1, "b", Vec::new());
@@ -972,7 +992,7 @@ mod tests {
             )
             .expect("append event");
         store
-            .append_event(&chain.events()[0])
+            .append_event("journal", 7, &chain.events()[0])
             .expect("persist event");
         let mut file = OpenOptions::new()
             .append(true)
