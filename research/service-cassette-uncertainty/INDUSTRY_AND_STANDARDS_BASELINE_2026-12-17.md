@@ -16,6 +16,12 @@ GUM-6 provides guidance on developing and using measurement models, including mo
 
 Official source: https://www.bipm.org/en/doi/10.59161/jcgmgum-6-2020
 
+### JCGM 106:2012 — role of uncertainty in conformity assessment
+
+JCGM 106 addresses the role of measurement uncertainty in conformity assessment. It is a central companion to the GUM measurement-model guidance and the ISO 14253 decision-rule family.
+
+Official guide catalogue: https://www.bipm.org/en/web/guest/publications/guides
+
 ### JCGM GUM-100:2008 Amendment 1:2026 and GUM-5:2026
 
 The BIPM's current Guides in Metrology listing includes the 2026 amendment on nonlinearity in measurement models and the new GUM-5:2026 examples guide.
