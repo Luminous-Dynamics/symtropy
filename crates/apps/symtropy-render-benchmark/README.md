@@ -152,3 +152,8 @@ The public A/B truth crosswalk remains unsealed, the sensor profile is synthetic
 and uncalibrated, and a successful pixel audit does not establish physical
 camera accuracy, map quality, hidden-truth isolation, candidate intelligence,
 or sim-to-real transfer.
+
+The evaluation stages, hidden-state boundary, baseline tournament, metric
+definitions, promotion gates and claim ceilings are specified in
+[`ROOM-TWIN-01-OBSERVATORY-PROTOCOL.md`](../../../benchmarks/render/ROOM-TWIN-01-OBSERVATORY-PROTOCOL.md).
+Treat its targets as prospective research goals, not achieved benchmark results.
