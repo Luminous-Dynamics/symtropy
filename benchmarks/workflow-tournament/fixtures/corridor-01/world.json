@@ -1,0 +1,80 @@
+{
+  "schema_version": "0.1",
+  "scenario_id": "corridor-01",
+  "revision": "1",
+  "title": "Single-door corridor",
+  "coordinate_frame": {
+    "dimensions": 2,
+    "origin": "lower_left",
+    "axes": {
+      "x": "east",
+      "y": "north"
+    },
+    "units": "metre",
+    "cell_size": 1
+  },
+  "grid": {
+    "width": 9,
+    "height": 5
+  },
+  "topology": {
+    "walkable_cells": [
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        6,
+        2
+      ],
+      [
+        7,
+        2
+      ]
+    ],
+    "movement": "cardinal_only",
+    "traversable_order": "increasing_x"
+  },
+  "semantic_objects": [
+    {
+      "semantic_id": "agent-start",
+      "kind": "start_marker",
+      "tile": [
+        1,
+        2
+      ]
+    },
+    {
+      "semantic_id": "door-main",
+      "kind": "door",
+      "tile": [
+        4,
+        2
+      ]
+    },
+    {
+      "semantic_id": "goal-main",
+      "kind": "goal_marker",
+      "tile": [
+        7,
+        2
+      ]
+    }
+  ]
+}
