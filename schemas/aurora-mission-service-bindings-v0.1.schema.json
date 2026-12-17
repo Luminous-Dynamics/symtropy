@@ -1,0 +1,33 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://github.com/Luminous-Dynamics/symtropy/blob/main/schemas/aurora-mission-service-bindings-v0.1.schema.json",
+  "title":"AURORA Mission Service Bindings v0.1",
+  "type":"object",
+  "additionalProperties":false,
+  "required":["schema_version","programme_id","snapshot_date","integration_scope","owner_registry_ref","mission_profile_registry_ref","claim_policy","reference_metabolic_loads","mission_service_bindings"],
+  "properties":{
+    "schema_version":{"const":"aurora-mission-service-bindings-v0.1"},
+    "programme_id":{"const":"AURORA-EXPEDITION-INTEGRATION-001"},
+    "snapshot_date":{"type":"string","format":"date"},
+    "integration_scope":{"type":"string","minLength":20},
+    "owner_registry_ref":{"type":"string","minLength":1},
+    "mission_profile_registry_ref":{"type":"string","minLength":1},
+    "claim_policy":{"type":"object","additionalProperties":false,"required":["mission_feasibility_established","quantitative_service_closure_authorized","unqualified_biology_crew_safety_credit","experimental_electrochemistry_crew_safety_credit","experimental_propulsion_operational_credit","queued_or_pending_checks_count_as_pass","resource_arithmetic_establishes_flight_feasibility","weighted_score_may_compensate_critical_failure"],"properties":{"mission_feasibility_established":{"const":false},"quantitative_service_closure_authorized":{"const":false},"unqualified_biology_crew_safety_credit":{"const":"zero"},"experimental_electrochemistry_crew_safety_credit":{"const":"zero"},"experimental_propulsion_operational_credit":{"const":"zero_until_independently_validated"},"queued_or_pending_checks_count_as_pass":{"const":false},"resource_arithmetic_establishes_flight_feasibility":{"const":false},"weighted_score_may_compensate_critical_failure":{"const":false}}},
+    "reference_metabolic_loads":{"type":"array","minItems":2,"items":{"type":"object","additionalProperties":false,"required":["id","quantity","unit","boundary","use","source"],"properties":{"id":{"type":"string","minLength":3},"quantity":{"type":"number","exclusiveMinimum":0},"unit":{"type":"string","minLength":1},"boundary":{"type":"string","minLength":10},"use":{"type":"string","minLength":10},"source":{"type":"string","format":"uri"}}}},
+    "mission_service_bindings":{"type":"array","minItems":10,"items":{"type":"object","additionalProperties":false,"required":["service_id","service_name","mission_profiles","criticality","owner_domains","requirement_refs","service_boundary","accepted_service_dimensions","quantitative_closure","fallback","independently_isolatable","crew_safety_credit","evidence_snapshot"],"properties":{
+      "service_id":{"type":"string","pattern":"^[A-Z0-9-]+$"},
+      "service_name":{"type":"string","minLength":3},
+      "mission_profiles":{"type":"array","minItems":1,"uniqueItems":true,"items":{"enum":["M0","M1","M2","M3","M4"]}},
+      "criticality":{"enum":["crew_critical","mission_critical","experimental_augmentation","destination_dependent_research"]},
+      "owner_domains":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","minLength":3}},
+      "requirement_refs":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","minLength":3}},
+      "service_boundary":{"type":"string","minLength":20},
+      "accepted_service_dimensions":{"type":"array","minItems":2,"uniqueItems":true,"items":{"type":"string","minLength":2}},
+      "quantitative_closure":{"type":"object","additionalProperties":false,"required":["state","thresholds","open_gaps"],"properties":{"state":{"enum":["open","not_applicable","zero_operational_credit"]},"thresholds":{"type":"array","items":{"type":"object"}},"open_gaps":{"type":"array","items":{"type":"string","minLength":5}}}},
+      "fallback":{"type":"object","additionalProperties":false,"required":["required","independent","description","physical_demonstration"],"properties":{"required":{"type":"boolean"},"independent":{"type":"boolean"},"description":{"type":"string","minLength":10},"physical_demonstration":{"type":"string","minLength":3}}},
+      "independently_isolatable":{"type":"boolean"},
+      "crew_safety_credit":{"const":false},
+      "evidence_snapshot":{"type":"object","additionalProperties":false,"required":["maturity","references","workflow_status","claim_ceiling","credit_for_promotion"],"properties":{"maturity":{"type":"string","minLength":3},"references":{"type":"array","minItems":1,"items":{"type":"string","minLength":2}},"workflow_status":{"enum":["not_run","queued","pending","success","failure","not_applicable"]},"exact_head_sha":{"type":"string","pattern":"^[0-9a-f]{40}$"},"workflow_run_id":{"type":"string","pattern":"^[0-9]+$"},"claim_ceiling":{"type":"string","minLength":10},"credit_for_promotion":{"const":false}}}
+    }}}
+  }
+}
