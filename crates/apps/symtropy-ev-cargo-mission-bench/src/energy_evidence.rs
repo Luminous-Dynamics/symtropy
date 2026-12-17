@@ -405,7 +405,7 @@ pub fn evaluate_energy_evidence_json(raw: &str) -> Result<EnergyEvidenceReport, 
         input_sha256,
         producer_family: bundle.producer.producer_family,
         producer_version: bundle.producer.producer_version,
-        evidence_tier: bundle.producer.evidence_tier,
+        evidence_tier: minimum_bundle_evidence_tier(&bundle),
         segment_count: bundle.segments.len(),
         segment_reports,
         gross_mission_energy_channels,
@@ -427,6 +427,29 @@ pub fn evaluate_energy_evidence_json(raw: &str) -> Result<EnergyEvidenceReport, 
         .map_err(|error| format!("cannot serialize energy evidence report: {error}"))?;
     report.report_sha256 = sha256_hex(&report_bytes);
     Ok(report)
+}
+
+fn minimum_bundle_evidence_tier(bundle: &EnergyEvidenceBundle) -> EvidenceTier {
+    let mut minimum = bundle.producer.evidence_tier;
+    for segment in &bundle.segments {
+        for tier in [
+            segment.state_evidence_tier,
+            segment.regeneration_evidence_tier,
+        ]
+        .into_iter()
+        .chain(segment.energy_channels.iter().map(|channel| channel.evidence_tier))
+        {
+            if tier < minimum {
+                minimum = tier;
+            }
+        }
+    }
+    for transition in &bundle.transitions {
+        if transition.evidence_tier < minimum {
+            minimum = transition.evidence_tier;
+        }
+    }
+    minimum
 }
 
 fn aggregate_gross_mission_energy_channels(
@@ -830,6 +853,22 @@ mod tests {
 
     fn fixture_value() -> Value {
         serde_json::from_str(FIXTURE).expect("fixture JSON must parse")
+    }
+
+    #[test]
+    fn report_evidence_tier_is_the_least_trusted_contributing_source() {
+        let mut value = fixture_value();
+        value["segments"][1]["energy_channels"][0]["evidence_tier"] =
+            serde_json::json!("synthetic");
+        let report = evaluate_energy_evidence_json(&value.to_string()).unwrap();
+        assert_eq!(report.evidence_tier, EvidenceTier::Synthetic);
+        let traction = report
+            .gross_candidate_energy_channels()
+            .unwrap()
+            .into_iter()
+            .find(|channel| channel.channel == CandidateEnergyChannelKind::Traction)
+            .unwrap();
+        assert_eq!(traction.evidence_tier, EvidenceTier::Synthetic);
     }
 
     #[test]
