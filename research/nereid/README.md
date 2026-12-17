@@ -44,4 +44,4 @@ See `RESEARCH_UPDATE_2026-12-17.md` for recent literature translation and curren
 
 ## Equivalent ballonet slosh mode
 
-`screening/src/slosh.rs` adds a single-degree-of-freedom linear equivalent slosh mode using an RK4 integrator with 50 substeps per undamped natural period. Effective mass, damping and stiffness are calibration inputs. This is a modal building block only: not a nonlinear free-surface model, not a multi-compartment coupling model, and not coupled to airship 6-DOF dynamics.
+`screening/src/slosh.rs` adds a single-degree-of-freedom linear equivalent slosh mode using an RK4 integrator with at least 50 substeps per undamped natural period and per viscous damping time constant. Effective mass, damping and stiffness are calibration inputs. This is a modal building block only: not a nonlinear free-surface model, not a multi-compartment coupling model, and not coupled to airship 6-DOF dynamics.
