@@ -9,6 +9,7 @@ pub const DATASET_AUDIT_SCHEMA_VERSION: &str = "truck-loading-source-audit-v0.1"
 pub const EXPECTED_INSTANCE_COUNT_PER_CLASS: u32 = 150;
 pub const MAX_INSTANCE_BYTES: u64 = 1_048_576;
 pub const UPSTREAM_REPOSITORY: &str = "https://github.com/ivangipa/real_truck_loading_instances";
+pub const PINNED_UPSTREAM_COMMIT: &str = "a90cae3e04b1d136d7e64bb0dc8b59c4923205c6";
 
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
 enum Section {
@@ -65,6 +66,7 @@ pub struct DatasetAuditReport {
     pub schema_version: String,
     pub upstream_repository: String,
     pub upstream_commit: String,
+    pub upstream_commit_attestation: String,
     pub source_license_status: String,
     pub redistribution_authorized: bool,
     pub semantic_mapping_status: String,
@@ -296,8 +298,7 @@ fn oversized_instance_audit(
     relative_path: String,
     byte_count: u64,
 ) -> InstanceAudit {
-    let mut errors = Vec::new();
-    errors.push(format!("file exceeds {MAX_INSTANCE_BYTES} byte input limit"));
+    let errors = vec![format!("file exceeds {MAX_INSTANCE_BYTES} byte input limit")];
     InstanceAudit {
         class: class.to_string(),
         instance_id,
@@ -407,6 +408,11 @@ pub fn audit_external_truck_loading_dataset(
     if !git_commit_is_valid(upstream_commit) {
         return Err("upstream commit must be a 40-character hexadecimal Git commit id".to_string());
     }
+    if upstream_commit != PINNED_UPSTREAM_COMMIT {
+        return Err(format!(
+            "v0.1 source audit is pinned to {PINNED_UPSTREAM_COMMIT}; use a new schema version for another upstream commit"
+        ));
+    }
     let light = audit_class("light", light_dir)?;
     let heavy = audit_class("heavy", heavy_dir)?;
     let parse_error_count: u64 = light
@@ -430,6 +436,7 @@ pub fn audit_external_truck_loading_dataset(
         schema_version: DATASET_AUDIT_SCHEMA_VERSION.to_string(),
         upstream_repository: UPSTREAM_REPOSITORY.to_string(),
         upstream_commit: upstream_commit.to_string(),
+        upstream_commit_attestation: "caller_declaration_matches_pinned_v0_1_commit; tool does_not_verify_local_file_bytes_against_remote_git_blobs".to_string(),
         source_license_status: "not_declared_in_upstream_github_metadata_as_checked_2026-12-17".to_string(),
         redistribution_authorized: false,
         semantic_mapping_status: "raw_section_and_row_width_audit_only_unmapped_columns".to_string(),
@@ -458,6 +465,15 @@ mod tests {
 #productos 1
 1 10258 116 267 356 1.80 0 0 1 1 0 0
 ";
+
+    #[test]
+    fn source_commit_is_pinned_for_v0_1() {
+        assert!(audit_external_truck_loading_dataset(
+            Path::new("/nonexistent/light"),
+            Path::new("/nonexistent/heavy"),
+            "0000000000000000000000000000000000000000"
+        ).unwrap_err().contains("v0.1 source audit is pinned to"));
+    }
 
     #[test]
     fn source_sample_preserves_unmapped_row_widths() {
