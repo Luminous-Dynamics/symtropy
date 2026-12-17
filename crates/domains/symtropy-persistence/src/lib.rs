@@ -627,6 +627,28 @@ impl Error for PersistenceError {
             | Self::UnresolvedCausalParent { .. } => None,
         }
     }
+}
+
+#[cfg(test)]
+mod append_guard_tests {
+    use super::*;
+    use serde::{Deserialize, Serialize};
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+    struct TestEvent {
+        action: String,
+    }
+
+    fn temporary_store(name: &str) -> SaveStore {
+        let nonce = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .expect("system time after epoch")
+            .as_nanos();
+        let root =
+            std::env::temp_dir().join(format!("symtropy-{name}-{}-{nonce}", std::process::id()));
+        SaveStore::open(root).expect("create temporary save store")
+    }
 
     fn append_test_event(
         chain: &mut EventChain<TestEvent>,
