@@ -1,0 +1,53 @@
+{
+  "schema_version": "ev-market-profile-v0.1",
+  "profile_id": "US-CA-CALIFORNIA-COMMERCIAL-EV-DRAFT",
+  "profile_name": "United States / California commercial EV market profile — draft",
+  "status": "draft",
+  "jurisdiction": {
+    "country_iso_3166_1_alpha2": "US",
+    "country_name": "United States",
+    "subnational_jurisdictions": [
+      "California"
+    ]
+  },
+  "validity_period": {
+    "effective_from": "2026-12-17",
+    "effective_to": null
+  },
+  "local_time_zone": "America/Los_Angeles",
+  "currency_iso_4217": "USD",
+  "vehicle_scope": {
+    "mission_families": [
+      "urban_delivery",
+      "regional_distribution",
+      "municipal_service",
+      "heavy_freight"
+    ],
+    "classification_mappings": []
+  },
+  "regulatory_adapters": [],
+  "charging_interfaces": [],
+  "grid_profile": null,
+  "tariff_fixture_refs": [],
+  "climate_envelope": null,
+  "service_network_profile": null,
+  "data_sources": [
+    {
+      "source_id": "DOE-AFDC-LAWS-AND-INCENTIVES",
+      "evidence_class": "published_official",
+      "source_url": "https://afdc.energy.gov/laws",
+      "accessed_date": "2026-12-17",
+      "source_sha256": null
+    }
+  ],
+  "known_unknowns": [
+    "Federal and California vehicle certification and conversion approval for each model, configuration and model year",
+    "California-specific zero-emission vehicle, clean truck and incentive eligibility for the named fleet and purchaser",
+    "Exact connector/communication interoperability and local utility metering applicability for each vehicle/EVSE pair",
+    "Utility territory, tariff class, demand billing interval, contracted service capacity and interconnection/export permission",
+    "Actual site invoices, fuel/energy prices, tax credits and financing assumptions",
+    "Measured California fleet missions, ambient/pack-temperature conditions and payload distributions",
+    "Regional service coverage, parts lead times, technician capabilities and battery repair/recycling chain"
+  ],
+  "claim_ceiling": "Draft California profile with one official DOE alternative-fuels policy/data portal reference only. No vehicle approval, charging-interface applicability, utility conditions, tariff, climate envelope, incentive eligibility, service coverage or product qualification is established."
+}
