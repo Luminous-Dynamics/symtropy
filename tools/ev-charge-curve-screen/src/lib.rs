@@ -367,15 +367,17 @@ fn max_battery_power_under_limits(
     Ok(low)
 }
 
-fn battery_energy_mwh(
+fn battery_energy_at_soc_mwh(
     effective_capacity_wh: u64,
-    soc_delta_bps: u16,
+    soc_bps: u16,
 ) -> Result<u64, ChargeCurveError> {
-    let value = u128::from(effective_capacity_wh)
-        .checked_mul(u128::from(soc_delta_bps))
-        .and_then(|amount| amount.checked_mul(100))
+    // One basis point of SOC corresponds to 0.1 mWh per Wh of capacity.
+    // Floor each absolute SOC boundary, then difference boundaries so all
+    // adjacent bands reconcile exactly to the session's requested energy.
+    let numerator = u128::from(effective_capacity_wh)
+        .checked_mul(u128::from(soc_bps))
         .ok_or(ChargeCurveError::ArithmeticOverflow("battery energy mWh"))?;
-    checked_u64(value, "battery energy mWh")
+    checked_u64(numerator / 10, "battery energy mWh")
 }
 
 fn duration_ms_for_energy(
@@ -414,8 +416,8 @@ fn evaluate_validated(
     input: &ChargeCurveInput,
     effective_capacity_wh: u64,
 ) -> Result<ChargeCurveReport, ChargeCurveError> {
-    let initial_energy_mwh = battery_energy_mwh(effective_capacity_wh, input.initial_soc_bps)?;
-    let target_energy_mwh = battery_energy_mwh(effective_capacity_wh, input.target_soc_bps)?;
+    let initial_energy_mwh = battery_energy_at_soc_mwh(effective_capacity_wh, input.initial_soc_bps)?;
+    let target_energy_mwh = battery_energy_at_soc_mwh(effective_capacity_wh, input.target_soc_bps)?;
     let requested_energy_mwh = target_energy_mwh
         .checked_sub(initial_energy_mwh)
         .ok_or(ChargeCurveError::ArithmeticOverflow("requested energy"))?;
@@ -525,7 +527,11 @@ fn evaluate_validated(
             return Err(ChargeCurveError::NoFeasibleChargePower(index));
         }
 
-        let band_battery_energy = battery_energy_mwh(effective_capacity_wh, end - start)?;
+        let band_start_energy = battery_energy_at_soc_mwh(effective_capacity_wh, start)?;
+        let band_end_energy = battery_energy_at_soc_mwh(effective_capacity_wh, end)?;
+        let band_battery_energy = band_end_energy
+            .checked_sub(band_start_energy)
+            .ok_or(ChargeCurveError::ArithmeticOverflow("SOC-band battery energy"))?;
         let (band_connector_energy, band_evse_energy) = stage_energy_mwh(
             band_battery_energy,
             input.connector_to_battery_efficiency_bps,
