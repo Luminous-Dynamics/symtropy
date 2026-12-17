@@ -624,8 +624,8 @@ fn evaluate_validated(
         bands: report_bands,
         evidence: input.evidence.clone(),
         claim_ceiling: concat!(
-            "Deterministic model output for the declared curve, derating factors, power limits and ",
-            "evidence only; not a measured charging-performance, battery-life, safety or certification claim."
+            "Model result for the declared curve, derating factors, limits and evidence only; ",
+            "not measured charging performance, battery life, safety or certification."
         )
         .to_owned(),
     })
