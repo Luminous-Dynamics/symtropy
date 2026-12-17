@@ -1,0 +1,336 @@
+{
+  "schema_version": "sa-lifeline-event-bundle/0.1",
+  "bundle_id": "SA-GAUTENG-BULK-POWER-WATER-2026-09-28-29-v0.1",
+  "timezone": "Africa/Johannesburg",
+  "claim_ceiling": "PUBLIC_SOURCE_REPORTED_EVENT_AND_ASSET_STATUS_ONLY",
+  "sources": [
+    {
+      "source_id": "rw_archive",
+      "source_family_id": "rw_event_a",
+      "role": "official_catalog_listing",
+      "url": "https://www.randwater.co.za/mediastatements.php",
+      "capture_status": "catalog_only",
+      "digest_status": "not_captured",
+      "sha256": null,
+      "rights_status": "public_citation_only",
+      "notes": "Archive entry only; exact PDF bytes not captured."
+    },
+    {
+      "source_id": "parys_republication",
+      "source_family_id": "rw_event_a",
+      "role": "secondary_republication",
+      "url": "https://www.citizen.co.za/parys-gazette/uncategorized/2026/09/28/power-outage-disrupts-water-pumping-operations-to-these-areas/",
+      "derived_from": [
+        "rw_archive"
+      ],
+      "capture_status": "text_reproduction_reviewed",
+      "digest_status": "not_captured",
+      "sha256": null,
+      "rights_status": "public_citation_only",
+      "notes": "Reproduces the Rand Water statement; not an independent primary source."
+    },
+    {
+      "source_id": "myjhb_event_b",
+      "source_family_id": "myjhb_event_b",
+      "role": "secondary_event_report",
+      "url": "https://myjhb.co.za/city-power-outage-at-orlando-station/",
+      "capture_status": "page_reviewed",
+      "digest_status": "not_captured",
+      "sha256": null,
+      "rights_status": "public_citation_only",
+      "notes": "Reports approximate 01:20 event start affecting Eikenhof."
+    },
+    {
+      "source_id": "mogale_spokesperson",
+      "source_family_id": "mogale_spokesperson",
+      "role": "quoted_municipal_spokesperson",
+      "url": "https://www.citizen.co.za/krugersdorp-news/news-headlines/local-municipal-news/2026/09/29/eikenhof-pump-station-power-outage-threatens-mogale-water-supply/",
+      "capture_status": "text_reproduction_reviewed",
+      "digest_status": "not_captured",
+      "sha256": null,
+      "rights_status": "public_citation_only",
+      "notes": "Quotes 04:45 restoration and approximately six-hour pumping-capacity recovery expectation."
+    },
+    {
+      "source_id": "watersearch_snapshot",
+      "source_family_id": "watersearch_board_2026_09_29",
+      "role": "third_party_board_transcription",
+      "url": "https://watersearch.co.za/reservoir/honeydew-tower?day=2026-09-29",
+      "capture_status": "board_transcription_reviewed",
+      "digest_status": "not_captured",
+      "sha256": null,
+      "rights_status": "review_required",
+      "notes": "Third-party transcription of Johannesburg Water tower-board states; not tap data. Release 2026-10-27-cd911249."
+    },
+    {
+      "source_id": "watersearch_method",
+      "source_family_id": "watersearch_methodology",
+      "role": "third_party_methodology",
+      "url": "https://watersearch.co.za/method",
+      "capture_status": "page_reviewed",
+      "digest_status": "not_captured",
+      "sha256": null,
+      "rights_status": "review_required",
+      "notes": "Publisher's method and limitations; not independently audited."
+    }
+  ],
+  "events": [
+    {
+      "event_id": "event_a",
+      "label": "Zuikerbosch/Lethabo reported power interruption",
+      "start_claim_id": "a_start",
+      "restore_claim_id": "a_restore",
+      "recovery_expectation_claim_id": "a_expect",
+      "causal_linkage": "NOT_ESTABLISHED"
+    },
+    {
+      "event_id": "event_b",
+      "label": "Eikenhof reported power interruption",
+      "start_claim_id": "b_start",
+      "restore_claim_id": "b_restore",
+      "recovery_expectation_claim_id": "b_expect",
+      "causal_linkage": "NOT_ESTABLISHED"
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "archive_listing",
+      "source_id": "rw_archive",
+      "source_family_id": "rw_event_a",
+      "type": "archive_catalog_claim",
+      "admission": "SOURCE_CATALOG_ONLY",
+      "boundary": "Rand Water media archive catalog",
+      "limitations": [
+        "Exact PDF bytes not captured",
+        "No event details inferred from catalog listing"
+      ]
+    },
+    {
+      "claim_id": "a_start",
+      "source_id": "parys_republication",
+      "source_family_id": "rw_event_a",
+      "type": "event_time",
+      "admission": "SCENARIO_CONTEXT_ONLY",
+      "boundary": "Upstream power supply to two bulk pumping stations",
+      "limitations": [
+        "Approximate time",
+        "No electrical telemetry",
+        "Not household service"
+      ],
+      "time": {
+        "timestamp": "2026-09-28T09:45:00+02:00",
+        "timezone": "Africa/Johannesburg",
+        "precision": "APPROXIMATE_MINUTE",
+        "role": "EVENT_START"
+      }
+    },
+    {
+      "claim_id": "a_restore",
+      "source_id": "parys_republication",
+      "source_family_id": "rw_event_a",
+      "type": "event_time",
+      "admission": "SCENARIO_CONTEXT_ONLY",
+      "boundary": "Upstream pumping stations",
+      "limitations": [
+        "Approximate reported time",
+        "Not an independently instrumented power or flow trace"
+      ],
+      "time": {
+        "timestamp": "2026-09-28T11:20:00+02:00",
+        "timezone": "Africa/Johannesburg",
+        "precision": "APPROXIMATE_MINUTE",
+        "role": "POWER_RESTORATION"
+      }
+    },
+    {
+      "claim_id": "a_expect",
+      "source_id": "parys_republication",
+      "source_family_id": "rw_event_a",
+      "type": "recovery_expectation",
+      "admission": "SCENARIO_CONTEXT_ONLY",
+      "boundary": "Affected Rand Water systems",
+      "limitations": [
+        "Expectation, not observed completion",
+        "Not household restoration"
+      ],
+      "expectation": {
+        "duration": 4,
+        "unit": "hours",
+        "qualifier": "approximately",
+        "observed": false
+      }
+    },
+    {
+      "claim_id": "a_systems",
+      "source_id": "parys_republication",
+      "source_family_id": "rw_event_a",
+      "type": "affected_system_list",
+      "admission": "SCENARIO_CONTEXT_ONLY",
+      "boundary": "Named Rand Water bulk systems",
+      "limitations": [
+        "No verified pipe topology",
+        "No household footprint"
+      ],
+      "value": [
+        "Palmiet",
+        "Eikenhof",
+        "Zwartkopjes",
+        "VVS"
+      ]
+    },
+    {
+      "claim_id": "b_start",
+      "source_id": "myjhb_event_b",
+      "source_family_id": "myjhb_event_b",
+      "type": "event_time",
+      "admission": "SCENARIO_CONTEXT_ONLY",
+      "boundary": "Reported Orlando-to-Eikenhof power/pumping relationship",
+      "limitations": [
+        "Approximate secondary timestamp",
+        "Relationship not independently verified"
+      ],
+      "time": {
+        "timestamp": "2026-09-29T01:20:00+02:00",
+        "timezone": "Africa/Johannesburg",
+        "precision": "APPROXIMATE_MINUTE",
+        "role": "EVENT_START"
+      }
+    },
+    {
+      "claim_id": "b_restore",
+      "source_id": "mogale_spokesperson",
+      "source_family_id": "mogale_spokesperson",
+      "type": "event_time",
+      "admission": "SCENARIO_CONTEXT_ONLY",
+      "boundary": "Eikenhof pumping/power context",
+      "limitations": [
+        "Quoted spokesperson, not SCADA",
+        "No measured household trajectory"
+      ],
+      "time": {
+        "timestamp": "2026-09-29T04:45:00+02:00",
+        "timezone": "Africa/Johannesburg",
+        "precision": "REPORTED_TO_MINUTE",
+        "role": "POWER_RESTORATION"
+      }
+    },
+    {
+      "claim_id": "b_expect",
+      "source_id": "mogale_spokesperson",
+      "source_family_id": "mogale_spokesperson",
+      "type": "recovery_expectation",
+      "admission": "SCENARIO_CONTEXT_ONLY",
+      "boundary": "Bulk pumping capacity",
+      "limitations": [
+        "Expected, not observed",
+        "No flow telemetry",
+        "Not household restoration"
+      ],
+      "expectation": {
+        "duration": 6,
+        "unit": "hours",
+        "qualifier": "approximately",
+        "observed": false
+      }
+    },
+    {
+      "claim_id": "tower_1318",
+      "source_id": "watersearch_snapshot",
+      "source_family_id": "watersearch_board_2026_09_29",
+      "type": "reported_status_observation",
+      "admission": "REPORTED_ASSET_STATE_ONLY",
+      "subject": "Honeydew Tower",
+      "boundary": "Johannesburg Water tower board/status boundary",
+      "scope": "Named tower only",
+      "value": "critically_low",
+      "limitations": [
+        "Third-party transcription",
+        "No point-of-use pressure/flow/volume measurement",
+        "No causal attribution",
+        "This is not a measurement at household taps."
+      ],
+      "time": {
+        "timestamp": "2026-09-29T13:18:00+02:00",
+        "timezone": "Africa/Johannesburg",
+        "precision": "BOARD_PRINTED_MINUTE",
+        "role": "ASSET_STATUS_BOARD_TIME"
+      }
+    },
+    {
+      "claim_id": "tower_2040",
+      "source_id": "watersearch_snapshot",
+      "source_family_id": "watersearch_board_2026_09_29",
+      "type": "reported_status_observation",
+      "admission": "REPORTED_ASSET_STATE_ONLY",
+      "subject": "Honeydew Tower",
+      "boundary": "Johannesburg Water tower board/status boundary",
+      "scope": "Named tower only",
+      "value": "supplying_adequately",
+      "limitations": [
+        "Third-party transcription",
+        "7h22m between board timestamps is not continuous outage duration",
+        "No point-of-use pressure/flow/volume measurement",
+        "This is not a measurement at household taps."
+      ],
+      "time": {
+        "timestamp": "2026-09-29T20:40:00+02:00",
+        "timezone": "Africa/Johannesburg",
+        "precision": "BOARD_PRINTED_MINUTE",
+        "role": "ASSET_STATUS_BOARD_TIME"
+      }
+    },
+    {
+      "claim_id": "eikenhof_randburg",
+      "source_id": "watersearch_snapshot",
+      "source_family_id": "watersearch_board_2026_09_29",
+      "type": "reported_network_association",
+      "admission": "REPORTED_NETWORK_ASSOCIATION_ONLY",
+      "boundary": "Published supply association",
+      "scope": "Randburg system",
+      "value": {
+        "from": "Eikenhof Pump Station",
+        "to": "Randburg system",
+        "verified_physical_topology": false
+      },
+      "limitations": [
+        "Not a pipe survey",
+        "Not proof of cause",
+        "No street-level topology"
+      ]
+    },
+    {
+      "claim_id": "randburg_missingness",
+      "source_id": "watersearch_snapshot",
+      "source_family_id": "watersearch_board_2026_09_29",
+      "type": "reported_missingness_summary",
+      "admission": "MISSINGNESS_CONTEXT_ONLY",
+      "boundary": "Randburg asset-summary scope",
+      "scope": "15 listed supplies",
+      "value": {
+        "supply_count": 15,
+        "short_of_water_count": 2,
+        "no_report_count": 1,
+        "no_report_imputed_as_normal": false
+      },
+      "limitations": [
+        "No-report remains missing",
+        "Not a household denominator",
+        "Publisher summary only"
+      ]
+    }
+  ],
+  "event_sequence": {
+    "event_ids": [
+      "event_a",
+      "event_b"
+    ],
+    "semantics": "CHRONOLOGICAL_CO_OCCURRENCE_NOT_CAUSAL_CHAIN",
+    "causal_linkage": "NOT_ESTABLISHED"
+  },
+  "accounting": {
+    "source_count": 6,
+    "event_count": 2,
+    "claim_count": 12,
+    "tap_level_measurements_included": false
+  }
+}
