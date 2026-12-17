@@ -1,5 +1,7 @@
 # Asset Physical Fingerprinting Protocol
 
+> **Superseded 2026-12-16:** This document records the historical 2026-07-02 implementation status. Use [ASSET_PHYSICAL_QUALIFICATION_V0_1.md](ASSET_PHYSICAL_QUALIFICATION_V0_1.md) for the current bounded Rust integration contract and its limitations. The new integrator is not a complete physical qualification pipeline: self-intersection detection and release qualification receipts remain unimplemented.
+
 > **Code status (2026-07-02 review, corrected 2026-07-02):** Original review only checked `symtropy/crates`/`symtropy/src` (Rust) and missed `tools/symtropy_assets/` (Python). Corrected verdict: PARTIAL. The pipeline is real and wired end-to-end — `cli.py`'s `run_conversion()` invokes Blender headless on `converters/normalize_glb_basic.py`, which calls `calculate_physical_properties()` per mesh and writes mass/COM/inertia into the `assets.sqlite` registry. But `calculate_physical_properties()` itself is currently a stub — its own comment says "Bypass for now due to API changes in Blender 5.1" — and returns hardcoded placeholder values (mass=1.0, COM=origin, identity inertia tensor) rather than computing them from mesh geometry.
 
 ## Overview

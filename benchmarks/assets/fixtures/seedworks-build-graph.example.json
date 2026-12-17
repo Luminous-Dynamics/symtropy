@@ -1,0 +1,92 @@
+{
+  "schema": "symtropy.asset-build-graph/1",
+  "nodes": [
+    {
+      "node_id": "seedworks.source.water-pump",
+      "transform": "source-ingest",
+      "profile": "source-vault",
+      "source_inputs": {
+        "source": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "dependencies": [],
+      "parameters": {
+        "source_kind": "authored",
+        "units": "meters"
+      },
+      "tools": {
+        "symtropy-assetc": "0.1.0"
+      },
+      "execution_environment": {
+        "target": "x86_64-unknown-linux-gnu",
+        "host": "example-only"
+      },
+      "reproducibility": "byte_deterministic"
+    },
+    {
+      "node_id": "seedworks.normalize.water-pump",
+      "transform": "normalize-and-triangulate",
+      "profile": "desktop-simulation",
+      "source_inputs": {},
+      "dependencies": [
+        "seedworks.source.water-pump"
+      ],
+      "parameters": {
+        "meters_per_unit": "1",
+        "axis_convention": "right-handed-y-up"
+      },
+      "tools": {
+        "blender": "5.2.6",
+        "symtropy-assetc": "0.1.0"
+      },
+      "execution_environment": {
+        "target": "x86_64-unknown-linux-gnu",
+        "blender": "5.2.6"
+      },
+      "reproducibility": "byte_deterministic"
+    },
+    {
+      "node_id": "seedworks.gltf.water-pump",
+      "transform": "export-gltf2-glb",
+      "profile": "bevy-0.19-desktop",
+      "source_inputs": {},
+      "dependencies": [
+        "seedworks.normalize.water-pump"
+      ],
+      "parameters": {
+        "materials": "pbr-metallic-roughness",
+        "lod": "hero-prop-v1"
+      },
+      "tools": {
+        "blender": "5.2.6",
+        "gltfpack": "pinned-build-required",
+        "symtropy-assetc": "0.1.0"
+      },
+      "execution_environment": {
+        "target": "x86_64-unknown-linux-gnu",
+        "renderer": "bevy-0.19"
+      },
+      "reproducibility": "semantic_deterministic"
+    },
+    {
+      "node_id": "seedworks.physics.water-pump",
+      "transform": "integrate-closed-shell-mass-properties",
+      "profile": "physical-uniform-density",
+      "source_inputs": {},
+      "dependencies": [
+        "seedworks.normalize.water-pump"
+      ],
+      "parameters": {
+        "density_kg_m3": "1000",
+        "input_contract": "one-closed-connected-shell"
+      },
+      "tools": {
+        "symtropy-assetc": "0.1.0"
+      },
+      "execution_environment": {
+        "target": "x86_64-unknown-linux-gnu",
+        "numeric_precision": "f64"
+      },
+      "reproducibility": "byte_deterministic"
+    }
+  ]
+}
