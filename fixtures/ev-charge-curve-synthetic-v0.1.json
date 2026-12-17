@@ -30,11 +30,44 @@
   "connector_dc_output_limit_w": 150000,
   "ac_to_connector_efficiency_bps": 9500,
   "connector_to_battery_efficiency_bps": 9800,
-  "evidence": {
-    "evidence_class": "synthetic",
-    "source_id": "SYNTHETIC-HAND-CALC-001",
-    "limitations": [
-      "Synthetic curve and power limits; not a manufacturer or measured battery curve."
-    ]
-  }
+  "evidence_bindings": {
+    "battery_parameters_evidence_id": "battery-parameters",
+    "charge_curve_evidence_id": "charge-curve",
+    "temperature_derating_evidence_id": "temperature-derating",
+    "charging_equipment_evidence_id": "charging-equipment"
+  },
+  "evidence_records": [
+    {
+      "evidence_id": "battery-parameters",
+      "evidence_class": "synthetic",
+      "source_id": "SYNTHETIC-CAPACITY-001",
+      "limitations": [
+        "Synthetic nameplate capacity and SOH inputs."
+      ]
+    },
+    {
+      "evidence_id": "charge-curve",
+      "evidence_class": "synthetic",
+      "source_id": "SYNTHETIC-CURVE-001",
+      "limitations": [
+        "Synthetic SOC acceptance curve; not a manufacturer or measured battery curve."
+      ]
+    },
+    {
+      "evidence_id": "temperature-derating",
+      "evidence_class": "synthetic",
+      "source_id": "SYNTHETIC-TEMPERATURE-001",
+      "limitations": [
+        "Synthetic pack temperature and static derating factors."
+      ]
+    },
+    {
+      "evidence_id": "charging-equipment",
+      "evidence_class": "synthetic",
+      "source_id": "SYNTHETIC-EQUIPMENT-001",
+      "limitations": [
+        "Synthetic EVSE, connector, site limits and conversion efficiencies."
+      ]
+    }
+  ]
 }
