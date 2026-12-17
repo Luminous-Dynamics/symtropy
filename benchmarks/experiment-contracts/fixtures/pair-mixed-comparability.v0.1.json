@@ -33,7 +33,14 @@
         {
           "category": "declared_intervention",
           "description": "Only the far-door panel state differs.",
-          "evidence_ref": "urn:example:intervention"
+          "evidence_ref": {
+            "artifact_id": "intervention-record",
+            "kind": "causal_contract",
+            "uri": "urn:example:intervention-record",
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "media_type": "application/json",
+            "visibility": "owner_internal"
+          }
         }
       ],
       "reasons": [
@@ -66,5 +73,21 @@
       ],
       "claim_ceiling": "No raw-pixel equivalence claim."
     }
-  ]
+  ],
+  "left_manifest_ref": {
+    "artifact_id": "manifest-A",
+    "kind": "run_manifest",
+    "uri": "urn:example:manifest-A",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "media_type": "application/json",
+    "visibility": "owner_internal"
+  },
+  "right_manifest_ref": {
+    "artifact_id": "manifest-B",
+    "kind": "run_manifest",
+    "uri": "urn:example:manifest-B",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "media_type": "application/json",
+    "visibility": "owner_internal"
+  }
 }
