@@ -1028,6 +1028,32 @@ mod tests {
     }
 
     #[test]
+    fn lateral_and_vertical_placements_change_spatial_com_moments() {
+        let base = evaluate_cargo_layout_json(FIXTURE).unwrap();
+        let mut value = fixture_value();
+        value["route_segments"][0]["placements"][1]["y_min_from_centerline_mm"] =
+            serde_json::json!(-250);
+        value["route_segments"][0]["placements"][1]["z_min_from_floor_mm"] =
+            serde_json::json!(800);
+        let shifted = evaluate_cargo_layout_json(&serde_json::to_string(&value).unwrap()).unwrap();
+        let base_segment = &base.route_segment_reports[0];
+        let shifted_segment = &shifted.route_segment_reports[0];
+        assert_eq!(base_segment.cargo_mass_g, shifted_segment.cargo_mass_g);
+        assert_ne!(
+            base_segment.cargo_centroid_y_from_vehicle_centerline_mm
+                .as_ref().unwrap().numerator_g_twice_mm,
+            shifted_segment.cargo_centroid_y_from_vehicle_centerline_mm
+                .as_ref().unwrap().numerator_g_twice_mm
+        );
+        assert_ne!(
+            base_segment.cargo_centroid_z_from_vehicle_datum_mm
+                .as_ref().unwrap().numerator_g_twice_mm,
+            shifted_segment.cargo_centroid_z_from_vehicle_datum_mm
+                .as_ref().unwrap().numerator_g_twice_mm
+        );
+    }
+
+    #[test]
     fn item_com_offsets_are_bounded_by_declared_box_dimensions() {
         let mut value = fixture_value();
         value["cargo_items"][0]["com_offset_x_mm"] = serde_json::json!(301);
