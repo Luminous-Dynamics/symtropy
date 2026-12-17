@@ -1,0 +1,375 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/main/docs/research/nanomaterial-state/material_state_observation.schema.json",
+  "title": "Nanomaterial State Observation v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "observation_id",
+    "evidence_class",
+    "material",
+    "sample",
+    "state_at_measurement",
+    "measurand",
+    "method",
+    "observation",
+    "dependency_roots",
+    "evidence"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "observation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence_class": {
+      "enum": [
+        "MEASURED",
+        "DERIVED",
+        "SIMULATED",
+        "SYNTHETIC_FIXTURE"
+      ]
+    },
+    "material": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "material_id",
+        "composition_or_formulation",
+        "surface_state"
+      ],
+      "properties": {
+        "material_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "composition_or_formulation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "surface_state": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nominal_primary_size_nm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "sample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "observed_sample_id",
+        "physical_batch_id",
+        "sample_lineage_root",
+        "source_study_id",
+        "laboratory_id",
+        "preparation_event_ids"
+      ],
+      "properties": {
+        "observed_sample_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parent_sample_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "physical_batch_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sample_lineage_root": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_study_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "laboratory_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "preparation_event_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "state_at_measurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "timestamp_utc",
+        "medium",
+        "temperature_K",
+        "pH"
+      ],
+      "properties": {
+        "timestamp_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "medium": {
+          "type": "string",
+          "minLength": 1
+        },
+        "temperature_K": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "pH": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 14
+        },
+        "ionic_strength_mol_L": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "concentration_mg_L": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "measurand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "quantity_id",
+        "quantity_kind",
+        "unit",
+        "statistic",
+        "population_scope",
+        "sampling_frame",
+        "observation_operator_id",
+        "observation_operator_version"
+      ],
+      "properties": {
+        "quantity_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quantity_kind": {
+          "enum": [
+            "HYDRODYNAMIC_DIAMETER",
+            "PRIMARY_PARTICLE_DIAMETER",
+            "CRYSTALLITE_SIZE",
+            "ZETA_POTENTIAL",
+            "DISSOLVED_ELEMENT_CONCENTRATION",
+            "TOTAL_ELEMENT_CONCENTRATION",
+            "PARTICLE_NUMBER_CONCENTRATION",
+            "DISSOLVED_FRACTION",
+            "OTHER_DECLARED"
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "statistic": {
+          "type": "string",
+          "minLength": 1
+        },
+        "population_scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sampling_frame": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observation_operator_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observation_operator_version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "method": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method_id",
+        "instrument_id",
+        "calibration_ref",
+        "protocol_ref"
+      ],
+      "properties": {
+        "method_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "instrument_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "calibration_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "protocol_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "standard_uncertainty",
+        "unit"
+      ],
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "standard_uncertainty": {
+          "type": "number",
+          "minimum": 0
+        },
+        "expanded_uncertainty": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "coverage_factor": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "coverage_probability": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "dependency_roots": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sample_ancestry",
+        "study_source",
+        "calibration",
+        "upstream_data",
+        "preprocessing",
+        "model_training"
+      ],
+      "properties": {
+        "sample_ancestry": {
+          "type": "string",
+          "minLength": 1
+        },
+        "study_source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "calibration": {
+          "type": "string",
+          "minLength": 1
+        },
+        "upstream_data": {
+          "type": "string",
+          "minLength": 1
+        },
+        "preprocessing": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_training": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_refs"
+      ],
+      "properties": {
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "artifact_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "artifact_byte_length": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "derivation_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "input_observation_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "model_run_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

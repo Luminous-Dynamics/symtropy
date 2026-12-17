@@ -1,0 +1,33 @@
+{
+  "fixture_class":"SYNTHETIC_CONFORMANCE_FIXTURE",
+  "case_id":"nano-measurand-separation-001",
+  "description":"Synthetic illustration only: primary-particle and hydrodynamic diameters are different measurands, even when both use nm.",
+  "preparation_events":[
+    {"event_id":"prep-dry-001","input_sample_id":"dispersion-001","output_sample_id":"aliquot-tem-001","timestamp_utc":"2026-12-01T09:55:00Z","procedure_ref":"synthetic://tem-drying","procedure_version":"0.1","operator_or_instrument_id":"synthetic-prep-01","input_lineage_root":"root-syn-001","output_lineage_root":"root-syn-001","changes_population":true,"change_class":"MORPHOLOGY_OR_SURFACE_CHANGE","evidence_ref":"synthetic://tem-prep-record"},
+    {"event_id":"prep-dilution-001","input_sample_id":"dispersion-001","output_sample_id":"aliquot-dls-001","timestamp_utc":"2026-12-01T10:01:00Z","procedure_ref":"synthetic://dls-dilution","procedure_version":"0.1","operator_or_instrument_id":"synthetic-pipette-01","input_lineage_root":"root-syn-001","output_lineage_root":"root-syn-001","changes_population":true,"change_class":"CONDITION_CHANGE","evidence_ref":"synthetic://dls-prep-record"}
+  ],
+  "observations":[
+    {
+      "schema_version":"0.1.0","observation_id":"obs-tem-primary-001","evidence_class":"SYNTHETIC_FIXTURE",
+      "material":{"material_id":"synthetic-iron-oxide","composition_or_formulation":"synthetic iron oxide formulation","surface_state":"synthetic coating descriptor","nominal_primary_size_nm":12.0},
+      "sample":{"observed_sample_id":"aliquot-tem-001","parent_sample_id":"dispersion-001","physical_batch_id":"batch-syn-001","sample_lineage_root":"root-syn-001","source_study_id":"synthetic-study-001","laboratory_id":"lab-syn-001","preparation_event_ids":["prep-dry-001"]},
+      "state_at_measurement":{"timestamp_utc":"2026-12-01T10:00:00Z","medium":"dry deposited grid","temperature_K":293.15,"pH":7.0,"ionic_strength_mol_L":null,"concentration_mg_L":null},
+      "measurand":{"quantity_id":"particle.primary_diameter.number_weighted","quantity_kind":"PRIMARY_PARTICLE_DIAMETER","unit":"nm","statistic":"number-weighted median","population_scope":"primary iron-oxide particles","sampling_frame":"particles deposited on TEM grid after drying","observation_operator_id":"TEM-image-segmentation","observation_operator_version":"0.1"},
+      "method":{"method_id":"TEM","instrument_id":"TEM-synthetic-01","calibration_ref":"cal-synthetic-tem-01","protocol_ref":"protocol-synthetic-tem-01"},
+      "observation":{"value":12.0,"standard_uncertainty":1.0,"expanded_uncertainty":2.0,"coverage_factor":2.0,"coverage_probability":0.95,"unit":"nm"},
+      "dependency_roots":{"sample_ancestry":"root-syn-001","study_source":"synthetic-study-001","calibration":"cal-root-tem-001","upstream_data":"raw-tem-001","preprocessing":"tem-prep-pipeline-001","model_training":"segmentation-model-v001"},
+      "evidence":{"source_refs":["synthetic://raw/tem-image-stack"],"artifact_sha256":null,"artifact_byte_length":null,"derivation_ref":"synthetic://derivation/tem-segmentation","input_observation_ids":[],"model_run_ref":"synthetic://model-run/tem-segmentation"}
+    },
+    {
+      "schema_version":"0.1.0","observation_id":"obs-dls-hydro-001","evidence_class":"SYNTHETIC_FIXTURE",
+      "material":{"material_id":"synthetic-iron-oxide","composition_or_formulation":"synthetic iron oxide formulation","surface_state":"synthetic coating descriptor","nominal_primary_size_nm":12.0},
+      "sample":{"observed_sample_id":"aliquot-dls-001","parent_sample_id":"dispersion-001","physical_batch_id":"batch-syn-001","sample_lineage_root":"root-syn-001","source_study_id":"synthetic-study-001","laboratory_id":"lab-syn-001","preparation_event_ids":["prep-dilution-001"]},
+      "state_at_measurement":{"timestamp_utc":"2026-12-01T10:05:00Z","medium":"aqueous dispersion","temperature_K":293.15,"pH":7.0,"ionic_strength_mol_L":0.001,"concentration_mg_L":10.0},
+      "measurand":{"quantity_id":"particle.hydrodynamic_diameter.intensity_weighted","quantity_kind":"HYDRODYNAMIC_DIAMETER","unit":"nm","statistic":"intensity-weighted z-average","population_scope":"dispersed hydrodynamic entities including solvation and associated structures","sampling_frame":"diluted aqueous dispersion in DLS cuvette","observation_operator_id":"DLS-cumulants-analysis","observation_operator_version":"0.1"},
+      "method":{"method_id":"DLS","instrument_id":"DLS-synthetic-01","calibration_ref":"cal-synthetic-dls-01","protocol_ref":"protocol-synthetic-dls-01"},
+      "observation":{"value":60.0,"standard_uncertainty":5.0,"expanded_uncertainty":10.0,"coverage_factor":2.0,"coverage_probability":0.95,"unit":"nm"},
+      "dependency_roots":{"sample_ancestry":"root-syn-001","study_source":"synthetic-study-001","calibration":"cal-root-dls-001","upstream_data":"raw-dls-001","preprocessing":"dls-dilution-pipeline-001","model_training":"dls-analysis-v001"},
+      "evidence":{"source_refs":["synthetic://raw/dls-correlation-data"],"artifact_sha256":null,"artifact_byte_length":null,"derivation_ref":"synthetic://derivation/dls-cumulants","input_observation_ids":[],"model_run_ref":"synthetic://model-run/dls-cumulants"}
+    }
+  ]
+}

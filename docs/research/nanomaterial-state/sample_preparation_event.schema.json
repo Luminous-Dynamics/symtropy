@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/main/docs/research/nanomaterial-state/sample_preparation_event.schema.json",
+  "title": "Nanomaterial Sample Preparation Event v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "input_sample_id",
+    "output_sample_id",
+    "timestamp_utc",
+    "procedure_ref",
+    "procedure_version",
+    "operator_or_instrument_id",
+    "input_lineage_root",
+    "output_lineage_root",
+    "changes_population",
+    "change_class",
+    "evidence_ref"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "input_sample_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "output_sample_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "timestamp_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "procedure_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "procedure_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "operator_or_instrument_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "input_lineage_root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "output_lineage_root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "changes_population": {
+      "type": "boolean"
+    },
+    "change_class": {
+      "enum": [
+        "NO_DECLARED_CHANGE",
+        "CONDITION_CHANGE",
+        "SELECTION_OR_FRACTIONATION",
+        "MORPHOLOGY_OR_SURFACE_CHANGE",
+        "LOSS_OR_RECOVERY",
+        "UNKNOWN"
+      ]
+    },
+    "evidence_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-fA-F0-9]{64}$"
+    },
+    "evidence_byte_length": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    }
+  }
+}
