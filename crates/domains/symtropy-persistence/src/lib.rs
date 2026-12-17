@@ -160,7 +160,8 @@ impl SaveStore {
 
         let namespace = namespace.into();
         let mut existing = Vec::new();
-        file.read_to_end(&mut existing).map_err(PersistenceError::Io)?;
+        file.read_to_end(&mut existing)
+            .map_err(PersistenceError::Io)?;
         let head = verify_journal_contents::<T>(&existing, &namespace, seed)?;
         let event_id = event.event_id.as_str().to_owned();
 
@@ -326,8 +327,7 @@ impl SaveStore {
         // post-append journal, never a writer's partially emitted final record.
         file.lock_shared().map_err(PersistenceError::Io)?;
         let mut bytes = Vec::new();
-        file.read_to_end(&mut bytes)
-            .map_err(PersistenceError::Io)?;
+        file.read_to_end(&mut bytes).map_err(PersistenceError::Io)?;
 
         let ends_with_newline = bytes.last().is_none_or(|byte| *byte == b'\n');
         let mut events = Vec::new();
@@ -548,10 +548,7 @@ pub enum PersistenceError {
     /// Snapshot refers to an event not present in the recovered journal.
     MissingSnapshotAnchor(String),
     /// A journal event ID does not match the declared namespace/seed/ordinal.
-    JournalEventIdMismatch {
-        expected: String,
-        actual: String,
-    },
+    JournalEventIdMismatch { expected: String, actual: String },
     /// The new event was authored against a stale journal head.
     JournalHeadMismatch {
         durable_head: String,
@@ -732,7 +729,6 @@ mod append_guard_tests {
         fs::remove_dir_all(store.root()).expect("remove temporary store");
     }
 
-
     #[test]
     fn append_accepts_only_the_durable_previous_hash() {
         let store = temporary_store("append-head");
@@ -749,9 +745,8 @@ mod append_guard_tests {
             .append_event("journal", 11, &second_chain.events()[1])
             .expect("append successor");
 
-        let loaded: JournalLoad<TestEvent> = store
-            .load_journal("journal", 11)
-            .expect("load journal");
+        let loaded: JournalLoad<TestEvent> =
+            store.load_journal("journal", 11).expect("load journal");
         assert_eq!(loaded.chain.events().len(), 2);
         fs::remove_dir_all(store.root()).expect("remove temporary store");
     }
@@ -1080,7 +1075,8 @@ mod tests {
     fn recovery_does_not_discard_malformed_complete_record() {
         let store = temporary_store("recover-malformed-complete");
         let malformed = b"not-json\n";
-        fs::write(store.root().join("journal.jsonl"), malformed).expect("write malformed complete record");
+        fs::write(store.root().join("journal.jsonl"), malformed)
+            .expect("write malformed complete record");
         assert!(matches!(
             store.recover_journal_tail::<TestEvent>("journal", 22),
             Err(PersistenceError::InvalidJournalRecord { .. })
@@ -1100,7 +1096,8 @@ mod tests {
         let mut value = serde_json::to_value(&chain.events()[0]).expect("event JSON");
         value["event_hash"] = serde_json::Value::String("bad-hash".into());
         let bytes = serde_json::to_vec(&value).expect("serialize altered event");
-        fs::write(store.root().join("journal.jsonl"), &bytes).expect("write altered event without delimiter");
+        fs::write(store.root().join("journal.jsonl"), &bytes)
+            .expect("write altered event without delimiter");
         assert!(matches!(
             store.recover_journal_tail::<TestEvent>("journal", 23),
             Err(PersistenceError::State(
