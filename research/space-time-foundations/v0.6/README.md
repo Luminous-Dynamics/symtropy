@@ -8,7 +8,9 @@ This tranche extends the static causal-poset work with executed finite-window li
 - 333,149 generated Poisson points and 12,628 evaluated root links in 2+1D.
 - 1+1D positive control: 500 realizations per outer regulator, 197,970 generated points; the normalized finite-cone profile converges slowly toward the invariant intensity law as predicted for d=1.
 - Exploratory 3+1D extension: 50 realizations at outer sizes 3, 4 and 5; 385,497 generated points.
-- The included scripts implement the exact finite-cone and product-window analytic profiles, an exact interval-emptiness oracle, and realization-level bootstrap summaries.
+- 1+1D positive control: 500 realizations per outer regulator, 197,970 generated points; the finite-cone profile converges slowly toward the invariant law.
+- CR-013: 96 finite sprinklings across dimensions 1, 2 and 3, with zero disagreement between direct coordinate, relation-matrix and predecessor-bitset root-link identification; 96 Lorentz boost/translation checks also preserve causal relations.
+- The included scripts implement analytic profiles, exact interval oracles, order-only link consumers and realization-level summaries.
 
 ## Interpretation
 
@@ -30,7 +32,7 @@ No universal manifold detector, local d'Alembertian implementation, curved-space
 - tests/ — analytic normalization, exact-kernel/oracle and product-window checks for all three dimensions.
 - results/profile_summary*.csv — aggregate summary tables.
 
-The complete local release bundle additionally retains all raw replicate/link CSVs, analytic-bin outputs, full receipts, and the inherited v0.5 benchmark data. This review snapshot commits the summary tables rather than multi-megabyte per-link exports.
+The complete local release bundle additionally retains all raw replicate/link CSVs, analytic-bin outputs, full receipts, 96-case CR-013 raw outputs, and the inherited v0.5 benchmark data. This review snapshot commits the summary tables rather than multi-megabyte per-link exports.
 
 ## Validation status
 
