@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.org/schemas/cap001/cofire-trial-v0.1.json",
+  "title": "CAP-001 co-firing trial observation",
+  "type": "object",
+  "required": ["trial_id", "batch_id", "material_id", "geometry_id", "protocol_id", "fixture_id", "waveform_id", "electrode_material", "evidence_class", "temperature_c", "field_kv_cm", "measurements"],
+  "properties": {
+    "trial_id": {"type":"string","minLength":1},
+    "batch_id": {"type":"string","minLength":1},
+    "material_id": {"type":"string","minLength":1},
+    "geometry_id": {"type":"string","minLength":1},
+    "protocol_id": {"type":"string","minLength":1},
+    "fixture_id": {"type":"string","minLength":1},
+    "waveform_id": {"type":"string","minLength":1},
+    "electrode_material": {"type":"string","minLength":1},
+    "evidence_class": {"enum":["MEASURED","PUBLISHED_MEASURED","SIMULATED","SYNTHETIC_KNOWN_TRUTH","INFERRED"]},
+    "temperature_c": {"type":"number"},
+    "field_kv_cm": {"type":"number","exclusiveMinimum":0},
+    "oxygen_partial_pressure_pa": {"type":["number","null"],"minimum":0},
+    "firing_profile_id": {"type":["string","null"]},
+    "reoxidation_profile_id": {"type":["string","null"]},
+    "layer_thickness_um": {"type":["number","null"],"exclusiveMinimum":0},
+    "active_layer_count": {"type":["integer","null"],"minimum":1},
+    "measurements": {
+      "type":"object",
+      "additionalProperties": {
+        "type":"object",
+        "required":["value","u95","unit","calibration_id","calibration_status","calibration_valid_until_utc"],
+        "properties": {
+          "value":{"type":"number"},
+          "u95":{"type":"number","minimum":0},
+          "unit":{"type":"string","minLength":1},
+          "calibration_id":{"type":"string","minLength":1},
+          "calibration_status":{"enum":["VALID","SYNTHETIC_ONLY","EXPIRED","INVALID","UNKNOWN"]},
+          "calibration_valid_until_utc":{"type":["string","null"],"format":"date-time"},
+          "timestamp_utc":{"type":["string","null"],"format":"date-time"},
+          "sample_count":{"type":["integer","null"],"minimum":1},
+          "raw_data_sha256":{"type":["string","null"],"pattern":"^[a-fA-F0-9]{64}$"}
+        },
+        "additionalProperties":false
+      }
+    },
+    "raw_data_manifest_sha256":{"type":["string","null"],"pattern":"^[a-fA-F0-9]{64}$"},
+    "notes":{"type":["string","null"]}
+  },
+  "additionalProperties":false
+}
