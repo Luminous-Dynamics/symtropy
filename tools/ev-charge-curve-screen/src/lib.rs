@@ -177,7 +177,9 @@ pub enum ChargeCurveError {
     ZeroBatteryAcceptance(usize),
     InvalidPowerLimit(&'static str),
     InvalidEfficiency(&'static str),
+    EmptyEvidenceRecords,
     EmptyEvidenceId,
+    TooManyEvidenceRecords,
     DuplicateEvidenceId(String),
     EmptyEvidenceSource,
     EmptyEvidenceLimitations,
@@ -304,10 +306,10 @@ fn validate_input(input: &ChargeCurveInput) -> Result<u64, ChargeCurveError> {
     }
 
     if input.evidence_records.is_empty() {
-        return Err(ChargeCurveError::EmptyEvidenceId);
+        return Err(ChargeCurveError::EmptyEvidenceRecords);
     }
     if input.evidence_records.len() > MAX_EVIDENCE_RECORDS {
-        return Err(ChargeCurveError::TooManyEvidenceLimitations);
+        return Err(ChargeCurveError::TooManyEvidenceRecords);
     }
     let mut evidence_ids = BTreeSet::new();
     for evidence in &input.evidence_records {
@@ -772,7 +774,8 @@ mod tests {
                     source_url: None,
                     source_sha256: None,
                     limitations: vec![
-                        "Synthetic SOC acceptance curve; not a manufacturer or measured battery curve."
+                        "Synthetic SOC acceptance curve; not a manufacturer or measured ",
+                        "battery curve."
                             .to_owned(),
                     ],
                 },
@@ -782,7 +785,9 @@ mod tests {
                     source_id: "SYNTHETIC-TEMPERATURE-001".to_owned(),
                     source_url: None,
                     source_sha256: None,
-                    limitations: vec!["Synthetic pack temperature and static derating factors.".to_owned()],
+                    limitations: vec![
+                        "Synthetic pack temperature and static derating factors.".to_owned(),
+                    ],
                 },
                 Evidence {
                     evidence_id: "charging-equipment".to_owned(),
