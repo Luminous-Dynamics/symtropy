@@ -222,7 +222,7 @@ fn verify_report(
     if report.get("fixture_sha256").and_then(Value::as_str) != Some(fixture_digest)
         || report.get("camera_profile_sha256").and_then(Value::as_str) != Some(camera_digest)
     {
-        return Err("audit report does not bind the exact current fixture and camera profile".to_owned());
+        return Err("audit report does not bind the current fixture and camera profile".to_owned());
     }
 
     let dimensions = report
@@ -241,7 +241,7 @@ fn verify_report(
         || report.get("final_observation_distinguishes_worlds").and_then(Value::as_bool)
             != Some(true)
     {
-        return Err("audit report does not establish the expected identical-prefix/different-reveal checks".to_owned());
+        return Err("audit report failed the prefix/reveal assertions".to_owned());
     }
 
     let metadata_digest = report
@@ -308,7 +308,7 @@ fn load_view(report_override: Option<PathBuf>) -> Result<ObservatoryView, String
         .collect::<Result<Vec<_>, _>>()?
         .join("  ·  ");
     let shared_cutoff = value_f64(&fixture["capture"], "shared_prefix_cutoff_secs")?;
-    let first_distinguishing = value_f64(&fixture["capture"], "first_distinguishing_observation_secs")?;
+    let first_distinguishing = value_f64(\n        &fixture["capture"],\n        "first_distinguishing_observation_secs",\n    )?;
     let calibration = camera["calibration"]["status"]
         .as_str()
         .unwrap_or("unknown")
@@ -319,7 +319,7 @@ fn load_view(report_override: Option<PathBuf>) -> Result<ObservatoryView, String
         || camera["image"]["width_px"] != width_px
         || camera["image"]["height_px"] != height_px
     {
-        return Err("camera profile violates the expected candidate-visible RGB fixture contract".to_owned());
+        return Err("camera profile violates the candidate-visible RGB contract".to_owned());
     }
 
     let default_report = repository_root.join(DEFAULT_REPORT_PATH);
@@ -331,7 +331,7 @@ fn load_view(report_override: Option<PathBuf>) -> Result<ObservatoryView, String
         match fs::read(&report_path) {
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => (
                 "FIXTURE LOADED · AUDIT NOT RUN".to_owned(),
-                format!("No audit report found at {}. Run scripts/run-room-twin-pair.sh first.", report_path.display()),
+                format!(\n                    "No audit report found at {}. Run the pair capture first.",\n                    report_path.display()\n                ),
                 "Expected observations: two identical prefix captures, followed by one distinguishing capture.".to_owned(),
                 "No captured artifacts have been verified by this viewer.".to_owned(),
             ),
@@ -365,12 +365,12 @@ fn load_view(report_override: Option<PathBuf>) -> Result<ObservatoryView, String
                         Err(error) => (
                             "AUDIT INVALID · NOT QUALIFIED".to_owned(),
                             error,
-                            "The report failed one or more fixture, receipt, or pixel-export checks.".to_owned(),
-                            "At least one source receipt or raw RGBA artifact failed verification.".to_owned(),
+                            "The report failed fixture, receipt, or pixel-export checks.".to_owned(),
+                            "A source receipt or raw RGBA artifact failed verification.".to_owned(),
                         ),
                         Ok(()) => (
                             "DEVELOPMENT PIXEL AUDIT VERIFIED".to_owned(),
-                            format!("Verified against {}. The two prefix frames match exactly; the final frame differs.", report_path.display()),
+                            format!(\n                                "Verified against {}. Prefix frames match; final frame differs.",\n                                report_path.display()\n                            ),
                             "Prefix byte equality: 2 / 2. Within-world prefix stability: 2 / 2. Final observation distinguishes the pair: yes.".to_owned(),
                             "All six raw RGBA8 exports match their report-bound SHA-256 digests and byte lengths.".to_owned(),
                         ),
@@ -396,7 +396,7 @@ fn load_view(report_override: Option<PathBuf>) -> Result<ObservatoryView, String
         artifact_detail,
         fixture_digest,
         camera_digest,
-        claim_ceiling: "Synthetic topology-identifiability fixture only. This development view is not blind custody, physical camera calibration, real-world SLAM, map accuracy, or model-performance evidence.".to_owned(),
+        claim_ceiling: concat!(\n            "Synthetic topology-identifiability fixture only. ",\n            "Not blind custody, physical camera calibration, real-world SLAM, ",\n            "map accuracy, or model-performance evidence.",\n        )\n        .to_owned(),
     })
 }
 
