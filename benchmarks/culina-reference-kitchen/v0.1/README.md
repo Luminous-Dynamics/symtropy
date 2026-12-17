@@ -31,3 +31,22 @@ Domestic and commercial food-service contexts are separated. ASTM E3087-18R26 is
 ## Evidence and safety
 
 The profile records zero physical runs, zero real measurements, no selected geometry and no selected instruments. M1 and M2 are blocking owner gates before any physical trial. Human task and comfort studies are a later, consented M4 activity. No synthetic fixture result can establish accessibility, comfort, air quality, hygiene, food safety, conformity or superiority.
+
+
+## Whole-life meal-service functional unit
+
+The lifecycle functional-unit bridge is tracked by [KITCHEN-LIFECYCLE-SERVICE-FU-001 #8197](https://github.com/Luminous-Dynamics/symtropy/issues/8197). It composes the existing kitchen resource/repair owner #5890, exact outcome accounting #5919/#5922, affordability #6031, general lifecycle semantics Symthaea #5705, appliance repairability #10358 and Sol-Atlas functional-equivalence #612 / household service #694. It does not create another LCA, repair, product-passport or resource-ledger engine.
+
+Files:
+- `lifecycle-service-fu.json` — nested meal-service, accepted-serving and service-window functional units, lifecycle boundary, allocation rules, separate impact vector, uncertainty and source-owner bindings.
+- `lifecycle-service-fu.schema.json` — JSON Schema draft 2020-12 contract.
+- `lifecycle-service-fu-fixtures.json` — twelve synthetic contract/adversarial cases; no physical measurements.
+- `LIFECYCLE_SERVICE_FUNCTIONAL_UNIT_RESEARCH_2026-12-17.md` — current research and methods note.
+
+From repository root:
+```bash
+python3 tools/validate_culina_lifecycle_fu.py --test
+python3 tools/validate_culina_lifecycle_fu.py --validate benchmarks/culina-reference-kitchen/v0.1/lifecycle-service-fu.json
+```
+
+A passing validator proves protocol structure and fail-closed semantics only. It does not compute an LCA, assert service life, supply missing inventory data, demonstrate repairability or support an environmental superiority claim. The PR workflow now parses these artifacts and executes the lifecycle validator alongside the profile validator on the exact head.
