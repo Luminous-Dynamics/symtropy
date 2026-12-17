@@ -159,6 +159,7 @@ pub enum Reason {
     EnergyBudgetExceeded,
     RobotTimeBudgetExceeded,
     ElapsedTimeBudgetExceeded,
+    MassAccountingOverflow,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -948,6 +949,52 @@ mod tests {
         assert_eq!(result.required_energy_wh, 420);
         assert_eq!(result.required_robot_minutes, 55);
         assert_eq!(result.required_elapsed_minutes, 95);
+    }
+
+    
+    #[test]
+    fn missing_imported_spare_is_resource_infeasible() {
+        let result = evaluate_restoration(&current(), &imported_plan(), &resources());
+        assert_eq!(result.disposition, Disposition::ResourceInfeasible);
+        assert!(result.reasons.contains(&Reason::PartNotInInventory));
+    }
+
+    #[test]
+    fn imported_feedstock_and_consumables_are_visible_in_mass_boundary() {
+        let mut plan = local_plan();
+        if let SourceRoute::LocalManufacture(route) = &mut plan.source {
+            route.material_origin = SupplyOrigin::Imported;
+        }
+        let result = evaluate_restoration(&current(), &plan, &resources());
+        assert_eq!(
+            result.disposition,
+            Disposition::QualifiedLocalRestorationCandidate
+        );
+        assert_eq!(result.imported_mass_g, 362);
+    }
+
+    #[test]
+    fn unknown_consumable_mass_defers_instead_of_being_counted_as_zero() {
+        let mut plan = local_plan();
+        if let SourceRoute::LocalManufacture(route) = &mut plan.source {
+            route.consumables[0].mass_g = 0;
+        }
+        let result = evaluate_restoration(&current(), &plan, &resources());
+        assert_eq!(result.disposition, Disposition::InsufficientEvidence);
+        assert!(result.reasons.contains(&Reason::MissingRouteIdentity));
+    }
+
+    #[test]
+    fn imported_mass_overflow_is_not_silently_wrapped() {
+        let mut plan = local_plan();
+        if let SourceRoute::LocalManufacture(route) = &mut plan.source {
+            route.material_origin = SupplyOrigin::Imported;
+            route.material_mass_g = u64::MAX;
+            route.consumables[0].mass_g = 12;
+        }
+        let result = evaluate_restoration(&current(), &plan, &resources());
+        assert_eq!(result.disposition, Disposition::InsufficientEvidence);
+        assert!(result.reasons.contains(&Reason::MassAccountingOverflow));
     }
 
     #[test]
