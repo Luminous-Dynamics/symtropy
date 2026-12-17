@@ -224,6 +224,8 @@ def main():
     parser.add_argument("--output")
     args = parser.parse_args()
     if args.test:
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
         import unittest
         from tests.test_oracle import OracleTests
         suite = unittest.defaultTestLoader.loadTestsFromTestCase(OracleTests)
