@@ -6,11 +6,11 @@ scope: climate and multi-hazard resilience, critical infrastructure, institution
 owner: research/resilience/simulation
 evidence_class: proposal_and_benchmark_contract
 related:
-  - ../canon/PLANETARY_CLIMATE_ADAPTATION_AND_ECOLOGICAL_COORDINATION_CONTRACT_V0_1.md
-  - ../tech/REGIONAL_PLANETARY_CIVILIZATION_SIMULATION_ARCHITECTURE_V0_1.md
+  - ../../canon/PLANETARY_CLIMATE_ADAPTATION_AND_ECOLOGICAL_COORDINATION_CONTRACT_V0_1.md
+  - ../../tech/REGIONAL_PLANETARY_CIVILIZATION_SIMULATION_ARCHITECTURE_V0_1.md
   - ../tech/EMERGENCY_COORDINATION_EVACUATION_AND_RECOVERY_RUNTIME_V0_1.md
-  - ../research/civbench-jhb-water/localization_observability.v0.1.md
-  - ../research/water-observability/WATER_PLATFORM_2026_SOTA_GAP_AND_BENCHMARK_MATRIX_V0_1.md
+  - ../civbench-jhb-water/localization_observability.v0.1.md
+  - ../water-observability/WATER_PLATFORM_2026_SOTA_GAP_AND_BENCHMARK_MATRIX_V0_1.md
 ---
 
 # Global Resilience Observatory Benchmark (GRO-Bench) V0.1
