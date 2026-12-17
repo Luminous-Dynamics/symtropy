@@ -26,3 +26,13 @@ The coefficient is optimal only under its stated local-linear moment model. It i
 - The crate is a CPU/statistical reference. It does not implement a render pass, temporal storage, a neural model or GPU scheduling.
 
 See the repository benchmark and research note for the paired synthetic results and limitations.
+
+
+## Advanced correspondence and radiance models
+
+The `advanced` module adds two optional extensions:
+
+- **Split-conformal score threshold:** fit the motion residual model on one cohort, compute nonconformity scores on a second score-calibration cohort, and evaluate on a third cohort. Under exchangeability this provides finite-sample marginal score coverage. It does not guarantee conditional coverage or semantic correspondence correctness. In the contaminated-motion probe, a conformal threshold restored marginal coverage but accepted many labelled contaminants; acceptance/loss must be measured separately.
+- **Second-order radiance jet:** per-channel gradient plus symmetric Hessian. For approximately Gaussian coordinate error, the second-order local expansion includes curvature-induced mean shift and the quadratic-form variance term `0.5 * tr((H Sigma)^2)`. Use `assess_history_with_jet` where curvature is material; retain first-order weighting where the extra derivative and runtime cost do not pay for themselves.
+
+The local quadratic experiment found substantial improvements in curvature-dominated and mixed anisotropic cases, but little gain in a gradient-dominated case. Hessian estimation is therefore a candidate for selective activation, not an unconditional per-pixel requirement.
