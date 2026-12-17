@@ -26,7 +26,7 @@ The fixture values are synthetic and exist only to test the accounting contract.
 
 ## Outputs and claim boundary
 
-The oracle computes mean, maximum interval mean, nearest-rank p95 interval mean, and concentration-time integral assigned to an occupant's declared zone trace. The result is an **occupied-zone concentration-time proxy**, not a personal breathing-zone measurement, inhaled dose, health-risk estimate, ventilation certification, source-capture result or code-compliance determination.
+Oracle contract version 1.2.0. The oracle computes two separate output families: (1) zone-wide mean, maximum interval mean, nearest-rank p95 interval mean and concentration-time integral for every monitored zone; and (2) occupant-path metrics obtained by mapping each declared occupant zone trace to the corresponding time interval. Zone-wide results help detect a rise in another monitored area while occupant-path results preserve dwell/context. The result is an **occupied-zone concentration-time proxy**, not a personal breathing-zone measurement, inhaled dose, health-risk estimate, ventilation certification, source-capture result or code-compliance determination.
 
 For physical observations, each pollutant-zone series requires a registered instrument with a calibration reference and calibration validity confirmed at trial time. Paired comparisons require matching controlled context, occupancy traces, zone/pollutant sets, sampling windows, measurement methods and instrument identities. The declared intervention is allowed to differ and must differ.
 
