@@ -350,7 +350,7 @@ Do not create a second water observability kernel, generic climate forecast mode
 - Copernicus Climate Data Store CMIP6 and CORDEX projections; ERA5-Land documentation.
 - CLIMAAX Climate Risk Assessment Framework and Toolbox; regional, inclusive, iterative assessment and monitoring.
 - World Bank Climate and Disaster Risk Screening Tools; exposure, impact, adaptive capacity and screening limitations.
-- ISO 14090:2019, confirmed current in 2026; organizational adaptation principles and requirements.
+- ISO 14090:2019; organizational adaptation principles and requirements. Pin the edition and current status at each assessment.
 - ISO 14091:2021; climate vulnerability, impacts and risk assessment guidance.
 - ND-GAIN methodology; country-level vulnerability and readiness indicators.
 
@@ -393,3 +393,16 @@ Passing a lower gate never implies a higher one.
 7. Seek one independent research or municipal/utility validation partner before making real-world performance claims.
 
 **Success condition for V0.1:** a reviewer can reproduce the input lineage, identify every uncertainty and model disagreement, replay the deterministic analysis, see why a decision is or is not admissible, and distinguish a synthetic result from an observed or field-validated outcome.
+
+ 
+## 17. Companion experiment artifacts
+
+The following files extend this research proposal with testable protocols and synthetic fixtures. They do not elevate the programme's claim ceiling:
+
+- [Decision robustness and adaptive pathways experiment](GRO_DECISION_ROBUSTNESS_AND_ADAPTIVE_PATHWAYS_EXPERIMENT_V0_1.md): model uncertainty, robust decision criteria, adaptive pathways and robust viability.
+- [Synthetic decision oracle](GRO_DECISION_ORACLE_SYNTHETIC_V0_1.json): three causal structures, five intervention options and fifteen outcome pairs.
+- [Synthetic oracle results](GRO_SYNTHETIC_DECISION_ORACLE_RESULTS_V0_1.md): prototype consistency checks and decision-rule sensitivity calculations.
+- [Manifest semantic-validation contract](GRO_MANIFEST_SEMANTIC_VALIDATION_V0_1.md): cross-field rules beyond JSON Schema.
+- [Manifest semantic-validation cases](GRO_MANIFEST_SEMANTIC_VALIDATION_CASES_V0_1.json): one positive and twelve negative synthetic test vectors.
+
+The oracle's probability weights are illustrative and unqualified. The semantic test vectors have been checked with a prototype rule evaluator, not yet a production Rust validator or full JSON Schema Draft 2020-12 test harness.
