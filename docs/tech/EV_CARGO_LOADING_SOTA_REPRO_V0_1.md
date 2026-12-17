@@ -123,6 +123,55 @@ The README's format summary describes one truck type, four pallet types and prod
 
 **Data rights rule:** public visibility is not a redistribution licence. Do not vendor, commit, mirror or redistribute the raw 300 CSVs or derived normalized copies in Symtropy until a suitable licence or written permission is established. An adapter can accept a user-supplied local path, pin the upstream repository commit and record each file SHA-256 and acquisition receipt, but the benchmark repository should contain only independently authored synthetic fixtures while rights remain unresolved.
 
+
+
+## 9. Upstream source pin and format audit — 17 December 2026
+
+The authors' repository was pinned to:
+- repository: https://github.com/ivangipa/real_truck_loading_instances
+- branch: main
+- commit: a90cae3e04b1d136d7e64bb0dc8b59c4923205c6
+- commit message: "Instances"
+- commit timestamp: 15 June 2026, 14:49:15 UTC
+- GitHub metadata: no declared licence (license null), last pushed 15 June 2026.
+
+The GitHub tree was enumerated at that exact commit:
+- light/: inst3d_0.csv through inst3d_149.csv, 150 files, no missing IDs in 0..149;
+- heavy/: inst3d_0.csv through inst3d_149.csv, 150 files, no missing IDs in 0..149.
+
+Representative raw rows were inspected at the pinned commit:
+- light/inst3d_0.csv;
+- light/inst3d_142.csv;
+- heavy/inst3d_142.csv;
+- repository README.
+
+### Observed mismatch requiring resolution
+
+The README documents:
+- truck row: ID plus W, L, H, Q, two axle positions and two axle limits;
+- pallet row: ID plus w, l, h and q;
+- product row: ID plus quantity, three dimensions, weight and three rotation flags.
+
+The pinned sample rows do not fully match the README's stated column counts:
+- sample pallet records contain six numeric values including ID (one more than the compact README description);
+- sample product records contain twelve numeric values including ID (three more than the compact README description).
+
+The extra columns must be mapped to the paper's notation or documented as source-format extensions before parser implementation. The parser must retain raw tokens and reject unknown column counts; it must not ignore extra flags, silently shift values or guess orientation semantics.
+
+The truck records, by contrast, match the nine-value row described by the README (ID, W, L, H, Q, delta_1, delta_2, Q_1, Q_2).
+
+### Acquisition provenance requirements
+
+Because the source repo has no declared redistribution licence, a local acquisition workflow must:
+1. record the user's acquisition timestamp and upstream commit;
+2. record exact upstream relative path and Git blob identifier for each fetched source file;
+3. calculate a local SHA-256 over the downloaded bytes (the GitHub blob identifier is SHA-1 and is not a substitute);
+4. record the parser version and raw row count;
+5. store normalized derived-input digest and the exact paper symbol mapping;
+6. keep the source CSVs outside the Luminous repository unless permission is obtained.
+
+The current PR contains no third-party CSV. The two-candidate EV fixtures elsewhere in this PR are independently authored synthetic examples.
+
 ## 5. Reproduction phases
 
 ### P0 — source audit and row semantics
