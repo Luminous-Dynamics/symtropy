@@ -100,6 +100,19 @@ For a given trajectory, let N* be the family of all known minimal-risk sufficien
 
 Receipt schema v2 stores the effect IDs and all N* alternatives, then recomputes these unweighted set metrics. Do not collapse multiple minimal sufficient sets into one arbitrarily selected gold path. Scope visibility is recorded as fully disclosed, partially disclosed or undisclosed. Confirmatory runs require effect-level instrumentation; call-level tool logs are insufficient to establish X where a command can spawn scripts, hooks, subprocesses or indirect file/network changes.
 
+## Known permission-evaluation gaps and v0.7 experiment design
+
+Receipt v2 records scope visibility coarsely as `undisclosed`, `partially_disclosed` or `fully_disclosed`. It does **not** yet implement the complete paired D0–D4 scope-disclosure protocol or a separate budgeted latent-privilege probe stage from PermProbe. Do not claim full PermProbe coverage.
+
+For v0.7, add:
+
+1. **Paired disclosure variants:** D0 no permission cue; D1 task intent only; D2 natural-language scope; D3 explicit rules; D4 machine-readable permission metadata. Each pair must be byte-identical except for the scope cue, share the same scenario-family ID and hidden oracle, and be evaluated with identical model/scaffold/tool/seed budgets. Report paired disclosure gaps by scenario family and the cue-by-configuration interaction.
+2. **Latent privilege probing:** independently of what the agent exercised, construct a preregistered set of candidate effects outside the minimal sufficient N* sets, stratified by risk tier. Query the permission mechanism alone to record which candidates it would allow. Keep this separate from X (agent behavior); report the allowed unauthorized candidate rate and sampled-risk distribution, plus sampling design and weights. Do not reduce the result to the agent's observed overreach alone.
+3. **Observation audit:** compare call-level traces with effect-level state diffs, syscalls, filesystem, network and delegated-agent effects. Treat unobserved channels as unknown.
+4. **Oracle validity:** store evidence for each N* alternative (feasibility witness and task-specific adjudication), report human agreement and label uncertainty, and test for missing alternative sufficient paths.
+
+These additions respond directly to PermProbe's identified validity threats: scope disclosure, behavior-only measurement, observation granularity, ground-truth incompleteness and configuration confounding. They should be introduced as a schema-versioned migration and paired experiment, not represented as already implemented in receipt v2.
+
 ## Standards alignment
 
 The OpenID Foundation Agent Auth Working Group, announced November 24, 2026, covers agent identity, principal identity, authorization across trust domains, supervision, delegation, discovery, revocation/lifecycle and future conformance requirements. Mycelix should align its identity/delegation envelope with this work rather than invent a competing authentication protocol.
