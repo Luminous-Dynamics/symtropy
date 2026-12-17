@@ -1,0 +1,208 @@
+{
+  "schema_version": "aurora-canonical-owner-registry-v0.1",
+  "programme_id": "AURORA-EXPEDITION-INTEGRATION-001",
+  "rule": "AURORA composes canonical domain owners; it does not create duplicate subsystem engines.",
+  "owners": [
+    {
+      "domain": "eclss_supportability",
+      "canonical_owner": "Symtropy",
+      "repository": "Luminous-Dynamics/symtropy",
+      "references": [
+        "issue#4298",
+        "pull#4301"
+      ],
+      "aurora_role": "consume_and_integrate",
+      "duplicate_engine_prohibited": true,
+      "observed_maturity": "draft_software_reference",
+      "evidence_boundary": "Source-bounded ISS component and crew-task references plus synthetic supportability cases; not raw full MADS history or flight-qualified AURORA ECLSS.",
+      "claim_ceiling": "Do not transfer ISS masses, MTBF or maintenance times directly to a 100-person design. Distinguish component MTTR, crew task time, gather/stow and preventive replacement."
+    },
+    {
+      "domain": "orbital_servicing_and_isam",
+      "canonical_owner": "Symtropy",
+      "repository": "Luminous-Dynamics/symtropy",
+      "references": [
+        "issue#6167",
+        "issue#6256",
+        "issue#1972"
+      ],
+      "aurora_role": "consume_and_integrate",
+      "duplicate_engine_prohibited": true,
+      "observed_maturity": "architecture_and_ground_test_planning",
+      "evidence_boundary": "Capability inventory and planned ground-test cell; no AURORA physical servicing demonstration claimed.",
+      "claim_ceiling": "Approach, contact, capture, retention, utility connection, service and independent acceptance are separate states."
+    },
+    {
+      "domain": "fluid_transfer_and_thermofluid",
+      "canonical_owner": "Symtropy",
+      "repository": "Luminous-Dynamics/symtropy",
+      "references": [
+        "issue#6178",
+        "issue#6187",
+        "issue#4487"
+      ],
+      "aurora_role": "consume_and_integrate",
+      "duplicate_engine_prohibited": true,
+      "observed_maturity": "benchmark_and_model_qualification_work",
+      "evidence_boundary": "Fluid transfer and thermofluid qualification work; storable-fluid evidence is not cryogenic qualification.",
+      "claim_ceiling": "Do not generalize a transfer test to different fluid, phase, pressure, temperature, material or interface classes."
+    },
+    {
+      "domain": "repair_and_serviceability",
+      "canonical_owner": "Symtropy",
+      "repository": "Luminous-Dynamics/symtropy",
+      "references": [
+        "issue#1625",
+        "issue#1773",
+        "issue#8172",
+        "pull#8173"
+      ],
+      "aurora_role": "consume_and_integrate",
+      "duplicate_engine_prohibited": true,
+      "observed_maturity": "reference_benchmark_in_ci",
+      "evidence_boundary": "Repair-route and requalification reference; current repair PR exact-head checks must pass before promotion.",
+      "claim_ceiling": "A route candidate is not a physically demonstrated repair or qualified replacement."
+    },
+    {
+      "domain": "manufacturing_capacity_and_feasibility",
+      "canonical_owner": "Mycelix",
+      "repository": "Luminous-Dynamics/mycelix",
+      "references": [
+        "pull#6993",
+        "pull#7011",
+        "pull#7005"
+      ],
+      "aurora_role": "consume_and_integrate",
+      "duplicate_engine_prohibited": true,
+      "observed_maturity": "draft_schema_and_reference",
+      "evidence_boundary": "Temporal-capacity snapshot arithmetic and fail-closed feasibility schema; not authoritative reservation or process qualification.",
+      "claim_ceiling": "PR #7011 is not wired into run_mrp; PR tests are authored but not run; observed D6S jobs failed while other jobs were skipped."
+    },
+    {
+      "domain": "evidence_provenance_and_independence",
+      "canonical_owner": "Mycelix",
+      "repository": "Luminous-Dynamics/mycelix",
+      "references": [
+        "pull#7000",
+        "issue#4020"
+      ],
+      "aurora_role": "consume_and_integrate",
+      "duplicate_engine_prohibited": true,
+      "observed_maturity": "draft_independence_gate",
+      "evidence_boundary": "Claim-digest/origin/polarity and evidence-independence assessment contract; production cryptographic OriginVerifier and Knowledge hApp get_truth integration absent at observed PR head.",
+      "claim_ceiling": "Provenance is not sensor calibration, measurement truth, cryptographic receipt authenticity or physical qualification."
+    },
+    {
+      "domain": "state_observation_and_identity",
+      "canonical_owner": "Symthaea",
+      "repository": "Luminous-Dynamics/symthaea",
+      "references": [
+        "pull#1102",
+        "pull#2688"
+      ],
+      "aurora_role": "consume_and_integrate",
+      "duplicate_engine_prohibited": true,
+      "observed_maturity": "draft_evidence_bound_state_graph",
+      "evidence_boundary": "Typed observations/currentness and environment-qualified state identity; observed workflow checks mostly skipped or cancelled.",
+      "claim_ceiling": "A state graph validates its records and scope; it does not prove physical truth. Revision equality is not content equality."
+    },
+    {
+      "domain": "safe_active_diagnosis",
+      "canonical_owner": "Symthaea",
+      "repository": "Luminous-Dynamics/symthaea",
+      "references": [
+        "pull#2043"
+      ],
+      "aurora_role": "bounded_decision_support_only",
+      "duplicate_engine_prohibited": true,
+      "observed_maturity": "symbolic_reference_oracle",
+      "evidence_boundary": "Symbolic safe-probe planning oracle; observed repo checks skipped/cancelled.",
+      "claim_ceiling": "Not a POMDP, physical diagnostic procedure, reliability model or hardware controller. Never grants actuation authority."
+    },
+    {
+      "domain": "mission_economics_and_logistics",
+      "canonical_owner": "Symtropy",
+      "repository": "Luminous-Dynamics/symtropy",
+      "references": [
+        "pull#1736",
+        "issue#1737",
+        "issue#7950",
+        "issue#3228"
+      ],
+      "aurora_role": "consume_and_integrate",
+      "duplicate_engine_prohibited": true,
+      "observed_maturity": "reference_suite_in_ci",
+      "evidence_boundary": "Synthetic space-economy contracts and benchmark receipts; current PR exact-head checks queued.",
+      "claim_ceiling": "Synthetic economic/resource fixtures do not prove real launch, supply-chain or mission feasibility."
+    },
+    {
+      "domain": "orbital_manufacturing_and_structural_acceptance",
+      "canonical_owner": "Symtropy",
+      "repository": "Luminous-Dynamics/symtropy",
+      "references": [
+        "issue#2161",
+        "issue#4263"
+      ],
+      "aurora_role": "consume_and_integrate",
+      "duplicate_engine_prohibited": true,
+      "observed_maturity": "research_and_acceptance_contracts",
+      "evidence_boundary": "Orbital foundry and truss acceptance research; not a qualified orbital shipyard.",
+      "claim_ceiling": "Assembly command or a software receipt is not independently accepted structural hardware."
+    },
+    {
+      "domain": "habitat_bim_and_human_factors",
+      "canonical_owner": "NASA standards plus Symtropy spatial/BIM work",
+      "repository": null,
+      "references": [
+        "NASA-STD-3001-Vol-2-Rev-F",
+        "issue#7790",
+        "issue#7820",
+        "issue#8176",
+        "issue#8185",
+        "issue#8186"
+      ],
+      "aurora_role": "consume_and_integrate",
+      "duplicate_engine_prohibited": true,
+      "observed_maturity": "standards_trace_and_reference_viewers",
+      "evidence_boundary": "Human-system standards and spatial/reference software; not a human-rated or physically validated habitat.",
+      "claim_ceiling": "Applicability/tailoring must be justified. A room model or viewer is not medical efficacy, comfort proof or safety certification."
+    },
+    {
+      "domain": "spatial_context",
+      "canonical_owner": "Sol-Atlas",
+      "repository": null,
+      "references": [
+        "Sol-Atlas spatial/geographic owner; repository locator requires confirmation"
+      ],
+      "aurora_role": "consume_and_integrate",
+      "duplicate_engine_prohibited": true,
+      "observed_maturity": "owner_binding_pending",
+      "evidence_boundary": "Spatial representation and localization are downstream context; exact repo/contract was not independently reviewed in this snapshot.",
+      "claim_ceiling": "A visualization or spatial projection is not as-built metrology or engineering acceptance."
+    },
+    {
+      "domain": "experimental_energy_and_propulsion",
+      "canonical_owner": "Spark Engine research and external Exodus evidence",
+      "repository": "Luminous-Dynamics/spark-engine",
+      "references": [
+        "Spark Engine main reviewed 2026-12-17",
+        "Exodus external experimental claim"
+      ],
+      "aurora_role": "research_only_zero_operational_credit",
+      "duplicate_engine_prohibited": true,
+      "observed_maturity": "experimental_research",
+      "evidence_boundary": "Spark research is not a demonstrated fusion reactor/rocket; Exodus propulsion claim is not established flight propulsion.",
+      "claim_ceiling": "Zero thrust/power/mission-feasibility credit until independent reproducible physical validation, scaling, power, heat, lifetime and control evidence."
+    }
+  ],
+  "global_claim_policy": {
+    "aurora_owns_mission_integration_only": true,
+    "duplicate_domain_engines_permitted": false,
+    "provenance_is_physical_truth": false,
+    "state_graph_is_physical_truth": false,
+    "diagnostic_plan_is_actuation_authority": false,
+    "resource_arithmetic_establishes_flight_feasibility": false,
+    "unqualified_biological_eclss_crew_safety_credit": "zero",
+    "spark_exodus_operational_propulsion_credit": "zero_until_independently_validated"
+  }
+}
