@@ -855,7 +855,8 @@
             "measurement",
             "evaluation_report",
             "uncertainty",
-            "other"
+            "other",
+            "run_manifest"
           ]
         },
         "uri": {
