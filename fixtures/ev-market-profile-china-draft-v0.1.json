@@ -1,0 +1,53 @@
+{
+  "schema_version": "ev-market-profile-v0.1",
+  "profile_id": "CN-CHINA-COMMERCIAL-EV-DRAFT",
+  "profile_name": "China commercial EV market profile — draft",
+  "status": "draft",
+  "jurisdiction": {
+    "country_iso_3166_1_alpha2": "CN",
+    "country_name": "China",
+    "subnational_jurisdictions": [
+      "People's Republic of China"
+    ]
+  },
+  "validity_period": {
+    "effective_from": "2026-12-17",
+    "effective_to": null
+  },
+  "local_time_zone": "Asia/Shanghai",
+  "currency_iso_4217": "CNY",
+  "vehicle_scope": {
+    "mission_families": [
+      "urban_delivery",
+      "regional_distribution",
+      "heavy_freight",
+      "port_yard"
+    ],
+    "classification_mappings": []
+  },
+  "regulatory_adapters": [],
+  "charging_interfaces": [],
+  "grid_profile": null,
+  "tariff_fixture_refs": [],
+  "climate_envelope": null,
+  "service_network_profile": null,
+  "data_sources": [
+    {
+      "source_id": "CN-MIIT-OFFICIAL-POLICY-PORTAL",
+      "evidence_class": "published_official",
+      "source_url": "https://www.miit.gov.cn/",
+      "accessed_date": "2026-12-17",
+      "source_sha256": null
+    }
+  ],
+  "known_unknowns": [
+    "Applicable MIIT and other authority vehicle/product approval requirements by vehicle category, model year and manufacturing/import pathway",
+    "Applicable GB/T, MCS, communications and interoperability standards for each specific vehicle/EVSE pairing",
+    "Regional utility/grid capacity, voltage, phases, protection, demand and export conditions",
+    "Provincial/municipal TOU tariff, demand charges, taxes, incentives and exact depot account terms",
+    "Measured mission, payload, ambient-temperature, grade and pack-temperature distributions across representative operators",
+    "Local component supply, fleet service, spare-part lead times, repair capacity and recycling chain",
+    "Dataset licensing, privacy and redistribution rights for fleet telematics and charging session data"
+  ],
+  "claim_ceiling": "Draft China profile with one official MIIT policy portal reference only. No specific GB/T standard applicability, approval, grid condition, tariff, incentive, climate envelope, service coverage or product qualification is established."
+}
