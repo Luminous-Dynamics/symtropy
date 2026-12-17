@@ -52,3 +52,23 @@ A parser pass is not data-quality certification. A forward-model parity test is 
 The conversion API requires source-specific evidence metadata but does not authenticate that evidence. Do not use it for this dataset until the sign/CRS conflict is resolved independently.
 
 See the provenance gate before using any values in an elevation-dependent forward model.
+
+## v0.2 — Exact rectangular-prism forward physics
+
+This increment adds a dependency-free Rust forward operator for the Newtonian acceleration of a homogeneous axis-aligned rectangular prism.
+
+- Inputs: local Cartesian easting/northing/elevation-positive-up coordinates in metres; prism density contrast in kg/m³.
+- Outputs: east, north and down-positive vertical acceleration in mGal.
+- Numerical handling: stable logarithmic antiderivatives, finite-input and strict-bound validation, typed singular-evaluation errors, and exact zero-density behavior.
+- Tests: canonical reference values, symmetry, density linearity/sign, translation invariance, adjacent-prism superposition, invalid-input rejection and singular-vertex rejection.
+- Independent validation: the Python reference is checked against 24-point tensor Gauss–Legendre volume integration. The result is recorded in `results/PRISM_QUADRATURE_PARITY_V0_2.json`.
+- External comparison: a pinned Harmonica 0.7.0 / Choclo 0.3.1 parity lane is part of the dedicated workflow. It is **not a pass** until the updated exact-head workflow succeeds.
+
+This operator is deliberately separate from data corrections and inversion. It does not apply latitude, free-air, Bouguer, terrain, tidal, drift, datum or regional-field corrections. NOAA vertical sign/CRS semantics remain unresolved and the importer does not feed them to this operator.
+
+See:
+- `docs/PRISM_FORWARD_OPERATOR_V0_2.md`
+- `docs/RESEARCH_ROADMAP_V0_2.md`
+- `docs/VALIDATION_V0_2.md`
+
+Claim boundary: a forward-kernel regression is not inversion qualification, geological identification or field accuracy.
