@@ -80,8 +80,8 @@ class SnapshotReceiptTests(unittest.TestCase):
         rows = []
         for arm in ("control","treatment","negative_control","mechanism_ablation"):
             rows.append({
-                "record_type":"arm_outcome","arm_id":arm,
                 **{field:"" for field in BASE_COLUMNS},
+                "record_type":"arm_outcome","arm_id":arm,
                 **verifier.EXPECTED_SNAPSHOT,
             })
         rows.extend([
