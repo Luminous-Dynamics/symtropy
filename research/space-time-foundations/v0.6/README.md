@@ -1,34 +1,37 @@
 # Symtropy Space-Time Foundations — SSRB v0.6
 
-This tranche extends the v0.5 static causal-poset work with a finite-window link-profile reproduction (CR-011), a regulator-aware research roadmap, and a separately tiered exploratory 3+1D campaign.
+This tranche extends the static causal-poset work with an executed finite-window link-profile reproduction (CR-011), a regulator-aware roadmap, and a separate exploratory 3+1D extension.
 
-## Executed work
+## Executed benchmark scope
 
-- 2+1D Minkowski Poisson/Palm campaign: 50 independent realizations at each dimensionless outer-cone size 3, 5, 8 and 10; 200 finite-cone realizations total.
-- Event-centred product-window campaign: 50 independent realizations at outer sizes 8 and 10; 100 total.
-- 333,149 generated Poisson points and 12,628 root-link observations in the 2+1D campaign.
-- Separate 3+1D extension: 50 realizations per outer size 3, 4 and 5; 385,497 generated points.
-- Deterministic CSV outputs and SHA-256-bound JSON receipts for both dimensions.
+- 2+1D Minkowski Poisson/Palm campaign: 50 independent realizations at each dimensionless outer-cone size 3, 5, 8 and 10 (200 finite-cone runs), plus 100 event-centred product-window runs.
+- 333,149 generated Poisson points and 12,628 evaluated root links in 2+1D.
+- Exploratory 3+1D extension: 50 realizations at outer sizes 3, 4 and 5; 385,497 generated points.
+- The included scripts implement the exact finite-cone and product-window analytic profiles, an exact interval-emptiness oracle, and realization-level bootstrap summaries.
 
-## Main scientific result
+## Interpretation
 
-For the studied 2+1D Poisson/Palm link statistic, the normalized proper-time law induced by an ordinary constant-time future-cone regulator approaches the regulator-specific asymptotic profile, not the Lorentz-invariant link-intensity profile per unit hyperbolic volume. The empirical finite-cone profiles track the exact finite-regulator predictions. The product-window samples track their own analytic profile in the tested windows.
+For the studied 2+1D Poisson/Palm link statistic, the normalized proper-time law induced by an ordinary constant-time future-cone regulator approaches a regulator-specific asymptotic profile, not the Lorentz-invariant link-intensity profile per unit hyperbolic volume. Empirical profiles track their corresponding analytic finite-regulator laws. The 3+1D extension is kept as a separate evidence tier.
 
-The 3+1D extension independently reproduces the finite-cone analytic profile, while its product-window sample remains smaller and is treated as exploratory. Neither campaign is an intrinsic reconstruction demonstration: embedding coordinates are used for the generator and exact interval scorer.
+This is not an intrinsic reconstruction demonstration: embedding coordinates are used for generation and exact interval scoring. Total-variation distances are descriptive profile comparisons, not p-values.
 
 ## Claim ceiling
 
-No universal manifold detector, local d'Alembertian implementation, curved-spacetime result, Einstein-equation derivation, quantum-gravity result, or physical measurement is claimed. Total-variation distances are descriptive comparisons, not p-values. The invariant intensity profile is not a normalized probability distribution over all links in an infinite causal set.
+No universal manifold detector, local d'Alembertian implementation, curved-spacetime result, Einstein-equation derivation, quantum-gravity result or physical measurement is claimed. The invariant intensity profile is not a normalized probability over all links in an infinite causal set.
 
-## Files
+## Repository contents
 
-- CR011_FINITE_WINDOW_LINK_PROFILE_REPRODUCTION.md — definitions, analytic laws, result tables and limitations.
-- RFC_0006.md — regulator-aware, multi-observable and order-to-dynamics research agenda.
-- CR010_PUBLISHED_BASELINE_AUDIT.md and CR010_DALEMBERTIAN_REPRODUCTION_PROTOCOL.md — source audit and next implementation gate.
-- benchmarks/ — deterministic 2+1D and 3+1D Python reference implementations.
-- tests/ — exact-kernel, analytic-law and receipt tests.
-- results/ — summary tables and machine-readable receipts.
+- CR011_FINITE_WINDOW_LINK_PROFILE_REPRODUCTION.md — definitions, analytic laws, results and limits.
+- RFC_0006.md — paradigm shifts, benchmark targets and research strategy.
+- CR010_* — published-baseline audit and local-operator reproduction protocol.
+- benchmarks/ — 2+1D and 3+1D Python reference implementations.
+- tests/ — analytic normalization, exact-kernel/oracle and product-window checks.
+- results/profile_summary*.csv — aggregate summary tables.
 
-## Local validation
+The complete local release bundle additionally retains all raw replicate/link CSVs, analytic-bin outputs, full receipts, and the inherited v0.5 benchmark data. This review snapshot commits the summary tables rather than multi-megabyte per-link exports.
 
-The complete v0.6 package reports 17 Python tests passed, Python byte-compilation passed, and all 12 campaign CSV outputs replayed byte-identically across independent full runs. Receipt hashes were rechecked. Rust validation is not run: rustc and cargo are unavailable in the authoring environment. GitHub Actions must be observed on the exact pull-request head before any CI pass is claimed.
+## Validation status
+
+The complete local release workspace ran 17 Python tests successfully, passed Python byte-compilation, replayed both campaigns byte-identically, and verified all output hashes. Those local receipts bind the local release source snapshot. The GitHub review snapshot has focused tests, but exact-head Actions have not yet been observed and must be run before merge.
+
+Rust validation was not run because rustc and cargo are absent from the authoring environment. No Cargo check/test, rustfmt or Clippy pass is claimed.
