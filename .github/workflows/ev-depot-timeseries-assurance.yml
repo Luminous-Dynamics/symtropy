@@ -1,0 +1,40 @@
+name: EV Depot Time-Series Assurance
+
+on:
+  pull_request:
+    branches: ["main", "research/ev-depot-ac-screen-v0-1"]
+    paths:
+      - "tools/ev-depot-timeseries-assurance/**"
+      - "tools/ev-depot-ac-screen/**"
+      - ".github/workflows/ev-depot-timeseries-assurance.yml"
+  push:
+    branches: ["research/ev-depot-time-series-assurance-v0-1"]
+    paths:
+      - "tools/ev-depot-timeseries-assurance/**"
+      - "tools/ev-depot-ac-screen/**"
+      - ".github/workflows/ev-depot-timeseries-assurance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ev-depot-timeseries-assurance-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust-reference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.96.0
+          components: rustfmt, clippy
+      - name: Check formatting
+        run: cargo fmt --manifest-path tools/ev-depot-timeseries-assurance/Cargo.toml -- --check
+      - name: Run interval, energy and network assurance tests
+        run: cargo test --manifest-path tools/ev-depot-timeseries-assurance/Cargo.toml --locked --all-targets
+      - name: Run warnings-denied Clippy
+        run: cargo clippy --manifest-path tools/ev-depot-timeseries-assurance/Cargo.toml --locked --all-targets -- -D warnings
