@@ -26,6 +26,7 @@ pub mod living_dungeon;
 pub mod menu;
 pub mod minimap;
 pub mod muse;
+pub mod nexus_settings;
 pub mod null_ecology;
 pub mod phi_pcg;
 pub mod player;

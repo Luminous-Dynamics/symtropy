@@ -32,6 +32,8 @@ impl Plugin for SymtropyPlugin {
             .init_resource::<crate::resources::SiteLayout>()
             .init_resource::<systems::minimap::ExploredTiles>()
             .init_resource::<crate::experience::ExperienceRegistry>()
+            .init_resource::<systems::menu::NexusPage>()
+            .init_resource::<systems::nexus_settings::LauncherSettings>()
             .add_plugins(systems::muse::MusePlugin)
             .init_resource::<systems::harmonies::LocalHarmonyState>()
             .init_resource::<systems::scavenge::CollectedPrimitives>()
@@ -65,11 +67,18 @@ impl Plugin for SymtropyPlugin {
                 systems::engine_physics::physics_sync_transforms,
             ).chain().run_if(in_playing_or_3d))
             .add_systems(Startup, systems::telemetry::setup_telemetry_gpu_buffer)
+            .add_systems(Startup, systems::nexus_settings::load_launcher_settings)
+            .add_systems(Update, systems::nexus_settings::apply_launcher_settings)
             .add_systems(OnEnter(GamePhase::MainMenu), systems::menu::setup_menu)
             .add_systems(Update, (
                 systems::menu::menu_input_system,
+                systems::menu::menu_button_system,
+                systems::menu::settings_button_system,
+                systems::menu::sync_menu_page,
+                systems::menu::update_experience_button_styles,
+                systems::menu::update_settings_value_labels,
                 systems::menu::nexus_background_system,
-            ).run_if(in_state(GamePhase::MainMenu)))
+            ).chain().run_if(in_state(GamePhase::MainMenu)))
             .add_systems(OnExit(GamePhase::MainMenu), systems::menu::cleanup_menu)
             .add_systems(OnEnter(GamePhase::Loading), (
                 systems::menu::setup_loading,
