@@ -702,8 +702,9 @@ mod append_guard_tests {
             .append_event(&first_chain.events()[0])
             .expect("append first");
 
-        let mut stale_chain = EventChain::new("journal", 12);
-        append_test_event(&mut stale_chain, 1, "isolate", Vec::new());
+        // This fork was authored from GENESIS rather than the current durable
+        // head, and uses a distinct event identity to isolate head mismatch.
+        let mut stale_chain = EventChain::new("stale-journal", 99);
         append_test_event(&mut stale_chain, 2, "alternate", Vec::new());
         let before = fs::read(store.root().join("journal.jsonl")).expect("read before");
         assert!(matches!(
