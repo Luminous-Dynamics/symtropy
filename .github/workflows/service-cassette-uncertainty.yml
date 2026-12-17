@@ -1,0 +1,37 @@
+name: Service-cassette uncertainty decision reference
+
+on:
+  pull_request:
+    paths:
+      - 'tools/service-cassette-uncertainty-bench/**'
+      - 'research/service-cassette-uncertainty/**'
+      - '.github/workflows/service-cassette-uncertainty.yml'
+  push:
+    branches:
+      - 'research/correlated-tolerance-decision-v0-1'
+    paths:
+      - 'tools/service-cassette-uncertainty-bench/**'
+      - 'research/service-cassette-uncertainty/**'
+      - '.github/workflows/service-cassette-uncertainty.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  uncertainty-reference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned schema validator
+        run: python -m pip install 'jsonschema==4.26.0'
+      - name: Compile reference sources
+        run: python -m compileall -q tools/service-cassette-uncertainty-bench
+      - name: Run semantic and benchmark tests
+        run: python -m unittest discover -s tools/service-cassette-uncertainty-bench/tests -v
+      - name: Validate schemas and strict negative controls
+        run: python tools/service-cassette-uncertainty-bench/validate_schema.py
+      - name: Run synthetic correlation and conformity benchmark
+        run: python tools/service-cassette-uncertainty-bench/benchmark.py
