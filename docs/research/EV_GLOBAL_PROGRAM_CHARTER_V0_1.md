@@ -23,8 +23,8 @@ The following contracts are shared across markets:
 - Typed SI engineering quantities and explicit physical boundaries.
 - Vehicle class and configuration identity, including source classification and market applicability.
 - Mission contract: work required, payload/occupants, route segments, stop/load/unload events, departure/arrival windows, environment and reserve.
-- Vehicle and battery models: usable capacity, SOH, temperature, SOC-dependent acceptance, power limits, degradation evidence and energy boundaries.
-- Charging models: AC input, DC connector output, battery-stored energy, communication, connector and equipment constraints.
+- Vehicle and battery models: usable capacity, SOH, temperature, SOC-dependent pack-terminal acceptance, pack-to-stored-energy conversion, power limits, degradation evidence and explicit energy boundaries.
+- Charging models: EVSE AC input, DC connector output, pack-terminal DC input, electrochemically stored energy, separate conversion losses, communication, connector and equipment constraints.
 - Depot/fleet models: vehicle arrivals/departures, queues, shared resources, site import/export, power quality and declared contingencies.
 - Engineering constraints: mass/GVM, axle/tyre, thermal, braking, safety, serviceability, cybersecurity and repair.
 - Lifecycle and affordability model with currency, tax, financing, residual, maintenance, downtime and end-of-life boundaries explicitly supplied by a market profile.
@@ -154,7 +154,7 @@ Never randomly split adjacent telemetry samples. Hold out entire vehicles, fleet
 
 ### Software and evidence
 - 100% of numeric inputs have explicit units, boundary, evidence class and source identity.
-- Zero omitted or double-counted energy channels across EVSE AC input, connector DC output and battery-stored energy.
+- Zero omitted or double-counted energy channels across EVSE AC input, connector DC output, pack-terminal DC input and battery-stored energy.
 - Zero false-feasible outcomes in frozen hard-negative mission, charge, thermal, mass and feeder cases.
 - 100/100 deterministic input-order permutations produce identical canonical outputs.
 - Every market adapter has effective dates and explicit unresolved/applicability fields; expired rules cannot be silently treated as current.
