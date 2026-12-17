@@ -257,6 +257,8 @@ pub struct EnergyEvidenceReport {
     /// Present only for a comparable, state-continuous mission. These are gross
     /// per-channel bounds; regeneration remains separate and is not subtracted.
     pub gross_mission_energy_channels: Option<Vec<MissionEnergyChannelReport>>,
+    pub continuous_gross_mission_energy_upper_bound_wh: Option<u64>,
+    pub continuous_regeneration_credit_lower_bound_wh: Option<u64>,
     /// Present only when continuity is explicitly validated.
     pub continuous_mission_energy_upper_bound_wh: Option<i64>,
     pub claim_ceiling: String,
@@ -298,6 +300,23 @@ impl EnergyEvidenceReport {
             if report.evidence_ref != expected_ref {
                 return Err("mission energy channel evidence_ref does not match the verified input digest".to_string());
             }
+        }
+        let channel_gross_total = channels
+            .iter()
+            .try_fold(0_u64, |sum, channel| sum.checked_add(channel.gross_draw_upper_bound_wh))
+            .ok_or_else(|| "mission gross channel export sum overflow".to_string())?;
+        if Some(channel_gross_total) != self.continuous_gross_mission_energy_upper_bound_wh {
+            return Err("gross channel export does not reconcile with mission gross total".to_string());
+        }
+        let gross = self.continuous_gross_mission_energy_upper_bound_wh.unwrap_or(0) as i128;
+        let regeneration = self
+            .continuous_regeneration_credit_lower_bound_wh
+            .ok_or_else(|| "continuous mission report is missing regeneration total".to_string())?
+            as i128;
+        let net = i64::try_from(gross - regeneration)
+            .map_err(|_| "gross-minus-regeneration total exceeds signed range".to_string())?;
+        if Some(net) != self.continuous_mission_energy_upper_bound_wh {
+            return Err("gross and regeneration totals do not reconcile with net mission energy".to_string());
         }
         channels
             .iter()
@@ -378,6 +397,30 @@ pub fn evaluate_energy_evidence_json(raw: &str) -> Result<EnergyEvidenceReport, 
         None
     };
 
+    let continuous_gross_mission_energy_upper_bound_wh =
+        if disposition == EvidenceDisposition::ValidContinuousMissionEnergy {
+            Some(
+                segment_reports
+                    .iter()
+                    .try_fold(0_u64, |sum, report| sum.checked_add(report.gross_draw_upper_bound_wh))
+                    .ok_or_else(|| "continuous mission gross energy sum overflow".to_string())?,
+            )
+        } else {
+            None
+        };
+    let continuous_regeneration_credit_lower_bound_wh =
+        if disposition == EvidenceDisposition::ValidContinuousMissionEnergy {
+            Some(
+                segment_reports
+                    .iter()
+                    .try_fold(0_u64, |sum, report| {
+                        sum.checked_add(report.regeneration_credit_lower_bound_wh)
+                    })
+                    .ok_or_else(|| "continuous mission regeneration credit sum overflow".to_string())?,
+            )
+        } else {
+            None
+        };
     let continuous_mission_energy_upper_bound_wh =
         if disposition == EvidenceDisposition::ValidContinuousMissionEnergy {
             Some(
@@ -409,6 +452,8 @@ pub fn evaluate_energy_evidence_json(raw: &str) -> Result<EnergyEvidenceReport, 
         segment_count: bundle.segments.len(),
         segment_reports,
         gross_mission_energy_channels,
+        continuous_gross_mission_energy_upper_bound_wh,
+        continuous_regeneration_credit_lower_bound_wh,
         continuous_mission_energy_upper_bound_wh,
         claim_ceiling: match disposition {
             EvidenceDisposition::ValidContinuousMissionEnergy => {
@@ -882,6 +927,8 @@ mod tests {
         assert_eq!(report.segment_reports[0].gross_draw_upper_bound_wh, 1_000);
         assert_eq!(report.segment_reports[0].regeneration_credit_lower_bound_wh, 100);
         assert_eq!(report.segment_reports[0].net_draw_upper_bound_wh, 900);
+        assert_eq!(report.continuous_gross_mission_energy_upper_bound_wh, Some(1_900));
+        assert_eq!(report.continuous_regeneration_credit_lower_bound_wh, Some(200));
         assert_eq!(report.continuous_mission_energy_upper_bound_wh, Some(1_700));
         assert!(!report.report_sha256.is_empty());
     }
