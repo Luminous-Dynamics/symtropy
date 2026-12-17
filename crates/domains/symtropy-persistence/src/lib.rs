@@ -708,7 +708,7 @@ mod append_guard_tests {
         append_test_event(&mut stale_chain, 2, "alternate", Vec::new());
         let before = fs::read(store.root().join("journal.jsonl")).expect("read before");
         assert!(matches!(
-            store.append_event(&stale_chain.events()[1]),
+            store.append_event(&stale_chain.events()[0]),
             Err(PersistenceError::JournalHeadMismatch { .. })
         ));
         let after = fs::read(store.root().join("journal.jsonl")).expect("read after");
