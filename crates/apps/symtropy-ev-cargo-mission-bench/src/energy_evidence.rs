@@ -209,6 +209,8 @@ pub struct SegmentEnergyReport {
 #[serde(deny_unknown_fields)]
 pub struct EnergyEvidenceReport {
     pub schema_version: String,
+    pub required_reserve_soc_bps: u16,
+    pub reserve_satisfied: Option<bool>,
     pub disposition: EvidenceDisposition,
     pub evaluation_mode: EvaluationMode,
     pub energy_boundary: EnergyBoundary,
@@ -282,6 +284,15 @@ pub fn evaluate_energy_evidence_json(raw: &str) -> Result<EnergyEvidenceReport, 
 
     let mut report = EnergyEvidenceReport {
         schema_version: ENERGY_EVIDENCE_SCHEMA_VERSION.to_string(),
+        required_reserve_soc_bps: bundle.mission.required_reserve_soc_bps,
+        reserve_satisfied: if bundle.evaluation_mode == EvaluationMode::IndependentSegmentSensitivity {
+            None
+        } else {
+            Some(bundle.segments.iter().all(|segment| {
+                segment.soc_before_bps.unwrap_or(0) >= bundle.mission.required_reserve_soc_bps
+                    && segment.soc_after_bps.unwrap_or(0) >= bundle.mission.required_reserve_soc_bps
+            }))
+        },
         disposition,
         evaluation_mode: bundle.evaluation_mode,
         energy_boundary: bundle.energy_boundary,
@@ -401,6 +412,29 @@ fn validate_bundle(bundle: &EnergyEvidenceBundle) -> Result<(), String> {
     for index in 0..bundle.mission.route_segment_sha256s.len() {
         validate_digest("mission route segment digest", &bundle.mission.route_segment_sha256s[index])?;
         validate_digest("mission payload segment digest", &bundle.mission.payload_manifest_sha256s[index])?;
+    }
+    #[derive(Serialize)]
+    struct PayloadChronologyEntry<'a> {
+        sequence_index: u32,
+        payload_manifest_sha256: &'a str,
+        payload_mass_g: u64,
+    }
+    let chronology: Vec<PayloadChronologyEntry<'_>> = bundle
+        .mission
+        .payload_manifest_sha256s
+        .iter()
+        .zip(&bundle.mission.payload_segment_mass_gs)
+        .enumerate()
+        .map(|(index, (manifest, mass))| PayloadChronologyEntry {
+            sequence_index: index as u32,
+            payload_manifest_sha256: manifest,
+            payload_mass_g: *mass,
+        })
+        .collect();
+    let chronology_bytes = serde_json::to_vec(&chronology)
+        .map_err(|error| format!("cannot serialize payload chronology: {error}"))?;
+    if sha256_hex(&chronology_bytes) != bundle.mission.fixed_payload_chronology_sha256 {
+        return Err("fixed payload chronology digest does not match ordered segment manifest/mass sequence".to_string());
     }
 
     let mut segment_ids = BTreeSet::new();
@@ -717,6 +751,25 @@ mod tests {
             assert_eq!(first.input_sha256, second.input_sha256, "permutation {shift}");
             assert_eq!(first.report_sha256, second.report_sha256, "permutation {shift}");
         }
+    }
+
+    #[test]
+    fn payload_chronology_digest_binds_manifest_and_mass_order() {
+        let mut value = fixture_value();
+        value["mission"]["payload_segment_mass_gs"][1] = serde_json::json!(700_000);
+        assert!(evaluate_energy_evidence_json(&value.to_string())
+            .unwrap_err()
+            .contains("fixed payload chronology digest"));
+    }
+
+    #[test]
+    fn reserve_status_is_reported_without_invalidating_the_evidence_chain() {
+        let mut value = fixture_value();
+        value["segments"][1]["soc_after_bps"] = serde_json::json!(1_000);
+        value["transitions"][0]["soc_bps_after"] = serde_json::json!(8_500);
+        let report = evaluate_energy_evidence_json(&value.to_string()).unwrap();
+        assert_eq!(report.disposition, EvidenceDisposition::ValidContinuousMissionEnergy);
+        assert_eq!(report.reserve_satisfied, Some(false));
     }
 
     #[test]
