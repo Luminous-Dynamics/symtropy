@@ -6,6 +6,8 @@ use std::fmt;
 
 pub mod robust;
 pub use robust::{evaluate_corner_envelope, RobustEnvelope, RobustInputBounds, ScalarBounds};
+pub mod slosh;
+pub use slosh::{step_ballonet_slosh_mode, BallonetSloshMode};
 
 const R_UNIVERSAL: f64 = 8.314_462_618;
 const M_DRY_AIR: f64 = 0.028_965_46;
@@ -218,13 +220,19 @@ pub fn static_support_state_with_ballonets(
     let gross_mass = dry_mass_kg + gas_mass + ballonet_mass;
     let displaced_air = ambient_density_kg_m3 * external_volume;
     let net_support = displaced_air - gas_mass - ballonet_mass;
+    let support_fraction = net_support / dry_mass_kg;
     let residual = dry_mass_kg - net_support;
+    let ground_reaction = residual.max(0.0) * G0;
+    let free_lift = (-residual).max(0.0) * G0;
     finite(gas_mass, "helium gas mass")?;
     finite(ballonet_mass, "ballonet air mass")?;
     finite(gross_mass, "gross mass")?;
     finite(displaced_air, "displaced air mass")?;
     finite(net_support, "net static support")?;
+    finite(support_fraction, "support fraction")?;
     finite(residual, "residual heaviness")?;
+    finite(ground_reaction, "ground reaction")?;
+    finite(free_lift, "free lift")?;
 
     Ok(StaticSupportState {
         helium_volume_m3,
@@ -235,10 +243,10 @@ pub fn static_support_state_with_ballonets(
         gross_mass_kg: gross_mass,
         displaced_air_mass_kg: displaced_air,
         net_aerostatic_support_kg: net_support,
-        support_fraction_of_dry_mass: net_support / dry_mass_kg,
+        support_fraction_of_dry_mass: support_fraction,
         residual_heaviness_kg: residual,
-        ground_reaction_n: residual.max(0.0) * G0,
-        free_lift_n: (-residual).max(0.0) * G0,
+        ground_reaction_n: ground_reaction,
+        free_lift_n: free_lift,
     })
 }
 
@@ -370,6 +378,9 @@ pub fn mass_properties(elements: &[MassElement]) -> Result<MassProperties, Model
         first_moment[1] / total,
         first_moment[2] / total,
     ];
+    for coordinate in cg {
+        finite(coordinate, "mass-property centre of gravity")?;
+    }
     let mut inertia = [[0.0; 3]; 3];
     for element in elements {
         let d = [
