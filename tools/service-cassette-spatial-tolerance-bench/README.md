@@ -9,7 +9,7 @@ It evaluates a bounded chain:
 3. installation contribution;
 4. independent final installed-interface measurement.
 
-All observations must be MEASURED, admitted by the parent contract as METRIC_OBSERVATION_CANDIDATE, share the declared parent frame/epoch/convention/scale, remain TRACKING, and use LEFT_PARENT covariance. The adapter does not silently transform frames or transport RIGHT_BODY covariance.
+The complete observation batch is first checked with the parent validate_batch function, including duplicate per-source sample-sequence detection. Every consumed observation must then be MEASURED, admitted as METRIC_OBSERVATION_CANDIDATE, share the declared parent frame/epoch/convention/scale, remain TRACKING, and use LEFT_PARENT covariance. The adapter does not silently transform frames or transport RIGHT_BODY covariance.
 
 The method accumulates translation guards linearly and composes ordered quaternion residuals. Its guard multiplier is an engineering margin, not a probability or coverage statement. Calibration and statistical uncertainty validity remain with the metrology owner.
 
