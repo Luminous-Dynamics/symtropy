@@ -7,6 +7,8 @@ on:
       - "benchmarks/culina-reference-kitchen/v0.1/**"
       - "tools/validate_culina_reference_profile.py"
       - "tests/test_culina_reference_profile.py"
+      - "tools/validate_culina_lifecycle_fu.py"
+      - "tests/test_culina_lifecycle_service_fu.py"
       - ".github/workflows/culina-reference-kitchen.yml"
   workflow_dispatch:
 
@@ -44,9 +46,25 @@ jobs:
         run: |
           python -m json.tool benchmarks/culina-reference-kitchen/v0.1/profile.json > /dev/null
           python -m json.tool benchmarks/culina-reference-kitchen/v0.1/profile.schema.json > /dev/null
+          python -m json.tool benchmarks/culina-reference-kitchen/v0.1/lifecycle-service-fu.json > /dev/null
+          python -m json.tool benchmarks/culina-reference-kitchen/v0.1/lifecycle-service-fu.schema.json > /dev/null
+          python -m json.tool benchmarks/culina-reference-kitchen/v0.1/lifecycle-service-fu-fixtures.json > /dev/null
 
       - name: Run positive and negative controls
         run: python tools/validate_culina_reference_profile.py --test
+
+      - name: Run lifecycle functional-unit positive and negative controls
+        run: python tools/validate_culina_lifecycle_fu.py --test
+
+      - name: Validate committed lifecycle functional-unit contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          python tools/validate_culina_lifecycle_fu.py \
+            --validate benchmarks/culina-reference-kitchen/v0.1/lifecycle-service-fu.json \
+            --output culina-lifecycle-service-fu-contract-receipt.json
+          jq -e '.result == "pass" and .functional_unit_count == 3 and .synthetic_case_count == 12' \
+            culina-lifecycle-service-fu-contract-receipt.json
 
       - name: Validate committed reference profile
         shell: bash
@@ -72,6 +90,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: culina-reference-kitchen-contract-receipt
-          path: culina-reference-kitchen-contract-receipt.json
-          if-no-files-found: error
+          path: |\n            culina-reference-kitchen-contract-receipt.json\n            culina-lifecycle-service-fu-contract-receipt.json\n          if-no-files-found: error
           retention-days: 90
