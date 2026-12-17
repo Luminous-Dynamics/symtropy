@@ -430,16 +430,20 @@ fn model_set_json() -> Value {
 }
 
 fn calibration_spec_json() -> Value {
-    json!({
-        "schema_version": "0.1.0",
-        "tests": [CALIBRATION_A, CALIBRATION_B, REDUNDANT_TEST].iter().map(|test| json!({
+    let tests = [CALIBRATION_A, CALIBRATION_B, REDUNDANT_TEST]
+        .iter()
+        .map(|test| json!({
             "test_id": test.id,
             "positive_likelihood_bps_by_regime": test.positive_likelihood_bps_by_regime,
             "negative_likelihood_bps_by_regime": test.positive_likelihood_bps_by_regime.map(|p| BASIS_POINTS - p),
             "cost_centi_units": test.cost_centi,
             "evidence_verified": test.evidence_verified,
             "calibration_domain": test.calibration_domain
-        })).collect::<Vec<_>>(),
+        }))
+        .collect::<Vec<_>>();
+    json!({
+        "schema_version": "0.1.0",
+        "tests": tests,
         "conditional_independence_contract": "Test B may follow test A only in the adaptive benchmark because the fixture explicitly assigns distinct verified calibration domains. Sharing calibration standards invalidates multiplying likelihoods without a joint model."
     })
 }
