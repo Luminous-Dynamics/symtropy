@@ -1196,6 +1196,7 @@ mod tests {
     use serde_json::Value;
 
     const FIXTURE: &str = include_str!("../fixtures/cargo_layout_3d_synthetic_v0_1.json");
+    const TOURNAMENT_FIXTURE: &str = include_str!("../fixtures/cargo_layout_tournament_3d_synthetic_v0_1.json");
 
     fn fixture_value() -> Value {
         serde_json::from_str(FIXTURE).expect("cargo layout fixture must parse")
@@ -1389,6 +1390,101 @@ mod tests {
         value["surprise"] = serde_json::json!(true);
         let raw = serde_json::to_string(&value).unwrap();
         assert!(evaluate_cargo_layout_json(&raw).unwrap_err().contains("unknown field"));
+    }
+
+    #[test]
+    fn tournament_uses_one_customer_manifest_with_candidate_specific_loading_maps() {
+        let report = evaluate_cargo_layout_tournament_json(TOURNAMENT_FIXTURE).unwrap();
+        assert_eq!(report.candidate_reports.len(), 2);
+        assert_eq!(report.feasible_candidate_count, 2);
+        assert_eq!(report.rejected_candidate_count, 0);
+        assert_eq!(report.payload_tonne_km_numerator_g_m, "6500000000");
+        let left = &report.candidate_reports[0];
+        let right = &report.candidate_reports[1];
+        assert_ne!(left.candidate_id, right.candidate_id);
+        assert_eq!(left.disposition, CargoLayoutCandidateDisposition::GeometryValid);
+        assert_eq!(right.disposition, CargoLayoutCandidateDisposition::GeometryValid);
+        let left_x = left.report.as_ref().unwrap().route_segment_reports[0]
+            .cargo_centroid_x_from_front_axle_mm.as_ref().unwrap()
+            .numerator_g_twice_mm.clone();
+        let right_x = right.report.as_ref().unwrap().route_segment_reports[0]
+            .cargo_centroid_x_from_front_axle_mm.as_ref().unwrap()
+            .numerator_g_twice_mm.clone();
+        assert_ne!(left_x, right_x);
+        // Aperture choices may differ by vehicle; the shared customer load/unload contract may not.
+        assert_eq!(
+            left.report.as_ref().unwrap().route_segment_reports[0].cargo_mass_g,
+            right.report.as_ref().unwrap().route_segment_reports[0].cargo_mass_g
+        );
+    }
+
+    #[test]
+    fn tournament_rejects_changed_shared_manifest_or_route_state() {
+        let mut value: Value = serde_json::from_str(TOURNAMENT_FIXTURE).unwrap();
+        value["candidates"][1]["cargo_items"][0]["mass_g"] = serde_json::json!(201_000);
+        assert!(evaluate_cargo_layout_tournament_json(&serde_json::to_string(&value).unwrap())
+            .unwrap_err().contains("changes the shared customer cargo item manifest"));
+
+        let mut value: Value = serde_json::from_str(TOURNAMENT_FIXTURE).unwrap();
+        value["candidates"][1]["route_segments"][0]["distance_m"] = serde_json::json!(10_001);
+        assert!(evaluate_cargo_layout_tournament_json(&serde_json::to_string(&value).unwrap())
+            .unwrap_err().contains("changes the shared route/load-unload event sequence"));
+    }
+
+    #[test]
+    fn tournament_retains_rejected_candidate_instead_of_silently_dropping_it() {
+        let mut value: Value = serde_json::from_str(TOURNAMENT_FIXTURE).unwrap();
+        value["candidates"][1]["route_segments"][0]["placements"][0]["x_min_mm"] =
+            serde_json::json!(2_800);
+        let report = evaluate_cargo_layout_tournament_json(&serde_json::to_string(&value).unwrap()).unwrap();
+        assert_eq!(report.candidate_reports.len(), 2);
+        assert_eq!(report.feasible_candidate_count, 1);
+        assert_eq!(report.rejected_candidate_count, 1);
+        assert_eq!(report.candidate_reports[1].disposition, CargoLayoutCandidateDisposition::Rejected);
+        assert!(report.candidate_reports[1].report.is_none());
+        assert!(report.candidate_reports[1].rejection_reason.as_ref().unwrap().contains("outside cargo-bay geometry"));
+        assert_eq!(report.payload_tonne_km_numerator_g_m, "6500000000");
+    }
+
+    #[test]
+    fn tournament_candidate_order_and_nested_set_order_are_canonical() {
+        let first = evaluate_cargo_layout_tournament_json(TOURNAMENT_FIXTURE).unwrap();
+        for iteration in 0..100 {
+            let mut value: Value = serde_json::from_str(TOURNAMENT_FIXTURE).unwrap();
+            value["candidates"].as_array_mut().unwrap().reverse();
+            for candidate in value["candidates"].as_array_mut().unwrap() {
+                candidate["cargo_items"].as_array_mut().unwrap().reverse();
+                candidate["apertures"].as_array_mut().unwrap().reverse();
+                candidate["obstructions"].as_array_mut().unwrap().reverse();
+                candidate["anchor_points"].as_array_mut().unwrap().reverse();
+                candidate["route_segments"].as_array_mut().unwrap().reverse();
+                for segment in candidate["route_segments"].as_array_mut().unwrap() {
+                    segment["placements"].as_array_mut().unwrap().reverse();
+                    segment["restraint_declarations"].as_array_mut().unwrap().reverse();
+                    segment["events_before"].as_array_mut().unwrap().reverse();
+                }
+            }
+            if iteration % 2 == 1 {
+                value["candidates"].as_array_mut().unwrap().reverse();
+            }
+            let report = evaluate_cargo_layout_tournament_json(&serde_json::to_string(&value).unwrap()).unwrap();
+            assert_eq!(first.input_sha256, report.input_sha256);
+            assert_eq!(first.report_sha256, report.report_sha256);
+        }
+    }
+
+    #[test]
+    fn tournament_rejects_duplicate_candidate_ids_and_single_candidate_inputs() {
+        let mut value: Value = serde_json::from_str(TOURNAMENT_FIXTURE).unwrap();
+        value["candidates"][1]["identity"]["candidate_id"] =
+            value["candidates"][0]["identity"]["candidate_id"].clone();
+        assert!(evaluate_cargo_layout_tournament_json(&serde_json::to_string(&value).unwrap())
+            .unwrap_err().contains("duplicate tournament candidate_id"));
+
+        let mut value: Value = serde_json::from_str(TOURNAMENT_FIXTURE).unwrap();
+        value["candidates"].as_array_mut().unwrap().pop();
+        assert!(evaluate_cargo_layout_tournament_json(&serde_json::to_string(&value).unwrap())
+            .unwrap_err().contains("candidate count must be in 2..="));
     }
 
     #[test]
