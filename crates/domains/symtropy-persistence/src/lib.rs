@@ -290,16 +290,21 @@ impl SaveStore {
         seed: u64,
     ) -> Result<JournalLoad<T>, PersistenceError> {
         let path = self.root.join("journal.jsonl");
-        if !path.exists() {
-            return Ok(JournalLoad {
-                chain: EventChain::new(namespace, seed),
-                discarded_tail_bytes: 0,
-            });
-        }
+        let mut file = match File::open(path) {
+            Ok(file) => file,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {
+                return Ok(JournalLoad {
+                    chain: EventChain::new(namespace, seed),
+                    discarded_tail_bytes: 0,
+                });
+            }
+            Err(error) => return Err(PersistenceError::Io(error)),
+        };
+        // Readers take a shared lock so they observe either the pre-append or
+        // post-append journal, never a writer's partially emitted final record.
+        file.lock_shared().map_err(PersistenceError::Io)?;
         let mut bytes = Vec::new();
-        File::open(path)
-            .map_err(PersistenceError::Io)?
-            .read_to_end(&mut bytes)
+        file.read_to_end(&mut bytes)
             .map_err(PersistenceError::Io)?;
 
         let ends_with_newline = bytes.last().is_none_or(|byte| *byte == b'\n');
