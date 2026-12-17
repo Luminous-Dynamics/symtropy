@@ -42,6 +42,7 @@ pub struct EvidenceBindings {
     pub battery_parameters_evidence_id: String,
     pub charge_curve_evidence_id: String,
     pub temperature_derating_evidence_id: String,
+    pub battery_energy_storage_evidence_id: String,
     pub charging_equipment_evidence_id: String,
 }
 
@@ -52,8 +53,8 @@ pub struct SocAcceptanceBand {
     pub soc_start_bps: u16,
     /// Exclusive upper bound, except the final band ends at 10,000.
     pub soc_end_bps: u16,
-    /// Maximum battery-terminal accepted power before temperature derating.
-    pub battery_acceptance_limit_w: u64,
+    /// Maximum DC power accepted at the battery pack terminals before temperature derating.
+    pub pack_terminal_acceptance_limit_w: u64,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -85,8 +86,10 @@ pub struct ChargeCurveInput {
     pub connector_dc_output_limit_w: u64,
     /// AC EVSE input -> DC connector output efficiency.
     pub ac_to_connector_efficiency_bps: u16,
-    /// DC connector output -> stored battery energy efficiency.
-    pub connector_to_battery_efficiency_bps: u16,
+    /// DC connector output -> DC power reaching the battery pack terminals.
+    pub connector_to_pack_efficiency_bps: u16,
+    /// Battery pack-terminal DC energy -> electrochemically stored energy.
+    pub pack_to_stored_efficiency_bps: u16,
     pub evidence_bindings: EvidenceBindings,
     pub evidence_records: Vec<Evidence>,
 }
@@ -106,19 +109,22 @@ pub struct ChargeBandReport {
     pub curve_band_index: usize,
     pub soc_start_bps: u16,
     pub soc_end_bps: u16,
-    pub battery_acceptance_before_temperature_w: u64,
-    pub battery_acceptance_after_temperature_w: u64,
-    pub battery_accepted_power_w: u64,
+    pub pack_terminal_acceptance_before_temperature_w: u64,
+    pub pack_terminal_acceptance_after_temperature_w: u64,
+    pub battery_stored_power_w: u64,
+    pub pack_terminal_input_power_w: u64,
     pub connector_dc_output_power_w: u64,
     pub evse_ac_input_power_w: u64,
     /// Conservative duration rounded upward to the next millisecond.
     pub duration_ms: u64,
     /// Energy quantities are based on the exact requested SOC-band transition;
     /// duration rounding does not silently increase the target battery SOC.
-    pub battery_energy_mwh: u64,
+    pub battery_stored_energy_mwh: u64,
+    pub pack_terminal_energy_mwh: u64,
     pub connector_energy_mwh: u64,
     pub evse_input_energy_mwh: u64,
-    pub battery_conversion_loss_mwh: u64,
+    pub pack_conversion_loss_mwh: u64,
+    pub connector_to_pack_conversion_loss_mwh: u64,
     pub evse_conversion_loss_mwh: u64,
     pub bottlenecks: Vec<PowerBottleneck>,
 }
@@ -144,10 +150,12 @@ pub struct ChargeCurveReport {
     pub target_battery_energy_mwh: u64,
     pub requested_battery_energy_mwh: u64,
     pub total_duration_ms: u64,
-    pub total_battery_energy_mwh: u64,
+    pub total_battery_stored_energy_mwh: u64,
+    pub total_pack_terminal_energy_mwh: u64,
     pub total_connector_energy_mwh: u64,
     pub total_evse_input_energy_mwh: u64,
-    pub total_battery_conversion_loss_mwh: u64,
+    pub total_pack_conversion_loss_mwh: u64,
+    pub total_connector_to_pack_conversion_loss_mwh: u64,
     pub total_evse_conversion_loss_mwh: u64,
     pub bands: Vec<ChargeBandReport>,
     pub evidence_bindings: EvidenceBindings,
@@ -281,7 +289,7 @@ fn validate_input(input: &ChargeCurveInput) -> Result<u64, ChargeCurveError> {
         if band.soc_start_bps >= band.soc_end_bps || band.soc_end_bps > 10_000 {
             return Err(ChargeCurveError::InvalidCurveBand(index));
         }
-        if band.battery_acceptance_limit_w == 0 {
+        if band.pack_terminal_acceptance_limit_w == 0 {
             return Err(ChargeCurveError::ZeroBatteryAcceptance(index));
         }
         expected_start = band.soc_end_bps;
@@ -298,7 +306,8 @@ fn validate_input(input: &ChargeCurveInput) -> Result<u64, ChargeCurveError> {
     }
     for (value, label) in [
         (input.ac_to_connector_efficiency_bps, "ac_to_connector_efficiency_bps"),
-        (input.connector_to_battery_efficiency_bps, "connector_to_battery_efficiency_bps"),
+        (input.connector_to_pack_efficiency_bps, "connector_to_pack_efficiency_bps"),
+        (input.pack_to_stored_efficiency_bps, "pack_to_stored_efficiency_bps"),
     ] {
         if value == 0 || u128::from(value) > BASIS_POINTS {
             return Err(ChargeCurveError::InvalidEfficiency(label));
@@ -357,6 +366,10 @@ fn validate_input(input: &ChargeCurveInput) -> Result<u64, ChargeCurveError> {
             &input.evidence_bindings.temperature_derating_evidence_id,
         ),
         (
+            "battery_energy_storage_evidence_id",
+            &input.evidence_bindings.battery_energy_storage_evidence_id,
+        ),
+        (
             "charging_equipment_evidence_id",
             &input.evidence_bindings.charging_equipment_evidence_id,
         ),
@@ -391,39 +404,49 @@ fn validate_input(input: &ChargeCurveInput) -> Result<u64, ChargeCurveError> {
     Ok(effective_capacity)
 }
 
-fn power_required_at_battery_boundary(
-    battery_power_w: u64,
-    connector_to_battery_efficiency_bps: u16,
+fn power_required_at_stored_energy_boundary(
+    stored_battery_power_w: u64,
+    pack_to_stored_efficiency_bps: u16,
+    connector_to_pack_efficiency_bps: u16,
     ac_to_connector_efficiency_bps: u16,
-) -> Result<(u128, u128), ChargeCurveError> {
+) -> Result<(u128, u128, u128), ChargeCurveError> {
+    let pack_terminal_power = ceil_div(
+        u128::from(stored_battery_power_w) * BASIS_POINTS,
+        u128::from(pack_to_stored_efficiency_bps),
+    )?;
     let connector_power = ceil_div(
-        u128::from(battery_power_w) * BASIS_POINTS,
-        u128::from(connector_to_battery_efficiency_bps),
+        pack_terminal_power * BASIS_POINTS,
+        u128::from(connector_to_pack_efficiency_bps),
     )?;
     let evse_power = ceil_div(
         connector_power * BASIS_POINTS,
         u128::from(ac_to_connector_efficiency_bps),
     )?;
-    Ok((connector_power, evse_power))
+    Ok((pack_terminal_power, connector_power, evse_power))
 }
 
-fn max_battery_power_under_limits(
-    maximum_battery_power_w: u64,
+fn max_stored_power_under_limits(
+    maximum_stored_power_w: u64,
+    pack_terminal_limit_w: u64,
     connector_limit_w: u64,
     evse_limit_w: u64,
-    connector_efficiency_bps: u16,
-    evse_efficiency_bps: u16,
+    pack_to_stored_efficiency_bps: u16,
+    connector_to_pack_efficiency_bps: u16,
+    ac_to_connector_efficiency_bps: u16,
 ) -> Result<u64, ChargeCurveError> {
     let mut low = 0_u64;
-    let mut high = maximum_battery_power_w;
+    let mut high = maximum_stored_power_w;
     while low < high {
         let midpoint = low + (high - low).div_ceil(2);
-        let (connector_w, evse_w) = power_required_at_battery_boundary(
-            midpoint,
-            connector_efficiency_bps,
-            evse_efficiency_bps,
-        )?;
-        if connector_w <= u128::from(connector_limit_w)
+        let (pack_terminal_w, connector_w, evse_w) =
+            power_required_at_stored_energy_boundary(
+                midpoint,
+                pack_to_stored_efficiency_bps,
+                connector_to_pack_efficiency_bps,
+                ac_to_connector_efficiency_bps,
+            )?;
+        if pack_terminal_w <= u128::from(pack_terminal_limit_w)
+            && connector_w <= u128::from(connector_limit_w)
             && evse_w <= u128::from(evse_limit_w)
         {
             low = midpoint;
@@ -461,19 +484,25 @@ fn duration_ms_for_energy(
 }
 
 fn stage_energy_mwh(
-    battery_energy_mwh: u64,
-    connector_efficiency_bps: u16,
-    evse_efficiency_bps: u16,
-) -> Result<(u64, u64), ChargeCurveError> {
+    stored_battery_energy_mwh: u64,
+    pack_to_stored_efficiency_bps: u16,
+    connector_to_pack_efficiency_bps: u16,
+    ac_to_connector_efficiency_bps: u16,
+) -> Result<(u64, u64, u64), ChargeCurveError> {
+    let pack_terminal = ceil_div(
+        u128::from(stored_battery_energy_mwh) * BASIS_POINTS,
+        u128::from(pack_to_stored_efficiency_bps),
+    )?;
     let connector = ceil_div(
-        u128::from(battery_energy_mwh) * BASIS_POINTS,
-        u128::from(connector_efficiency_bps),
+        pack_terminal * BASIS_POINTS,
+        u128::from(connector_to_pack_efficiency_bps),
     )?;
     let evse = ceil_div(
         connector * BASIS_POINTS,
-        u128::from(evse_efficiency_bps),
+        u128::from(ac_to_connector_efficiency_bps),
     )?;
     Ok((
+        checked_u64(pack_terminal, "pack-terminal energy mWh")?,
         checked_u64(connector, "connector energy mWh")?,
         checked_u64(evse, "EVSE energy mWh")?,
     ))
@@ -510,7 +539,7 @@ fn evaluate_validated(
             target_battery_energy_mwh: target_energy_mwh,
             requested_battery_energy_mwh: 0,
             total_duration_ms: 0,
-            total_battery_energy_mwh: 0,
+            total_battery_stored_energy_mwh: 0,
             total_connector_energy_mwh: 0,
             total_evse_input_energy_mwh: 0,
             total_battery_conversion_loss_mwh: 0,
@@ -528,10 +557,12 @@ fn evaluate_validated(
 
     let mut report_bands = Vec::new();
     let mut total_duration_ms = 0_u64;
-    let mut total_battery = 0_u64;
+    let mut total_stored_battery = 0_u64;
+    let mut total_pack_terminal = 0_u64;
     let mut total_connector = 0_u64;
     let mut total_evse = 0_u64;
-    let mut total_battery_loss = 0_u64;
+    let mut total_pack_loss = 0_u64;
+    let mut total_connector_to_pack_loss = 0_u64;
     let mut total_evse_loss = 0_u64;
 
     for (index, band) in input.soc_acceptance_curve.iter().enumerate() {
@@ -541,86 +572,122 @@ fn evaluate_validated(
             continue;
         }
 
-        let after_temperature = checked_u64(
+        let pack_terminal_acceptance_after_temperature = checked_u64(
             mul_div_floor(
-                u128::from(band.battery_acceptance_limit_w),
+                u128::from(band.pack_terminal_acceptance_limit_w),
                 u128::from(input.temperature_acceptance_factor_bps),
                 BASIS_POINTS,
                 "temperature acceptance derating",
             )?,
-            "temperature acceptance power",
+            "temperature-derated pack-terminal acceptance",
+        )?;
+        let maximum_stored_power_from_curve = checked_u64(
+            mul_div_floor(
+                u128::from(pack_terminal_acceptance_after_temperature),
+                u128::from(input.pack_to_stored_efficiency_bps),
+                BASIS_POINTS,
+                "pack-terminal to stored-power conversion",
+            )?,
+            "maximum stored battery power",
         )?;
 
-        let connector_cap = max_battery_power_under_limits(
-            after_temperature,
+        let pack_cap = max_stored_power_under_limits(
+            maximum_stored_power_from_curve,
+            pack_terminal_acceptance_after_temperature,
+            u64::MAX,
+            u64::MAX,
+            input.pack_to_stored_efficiency_bps,
+            input.connector_to_pack_efficiency_bps,
+            input.ac_to_connector_efficiency_bps,
+        )?;
+        let connector_cap = max_stored_power_under_limits(
+            maximum_stored_power_from_curve,
+            u64::MAX,
             input.connector_dc_output_limit_w,
             u64::MAX,
-            input.connector_to_battery_efficiency_bps,
+            input.pack_to_stored_efficiency_bps,
+            input.connector_to_pack_efficiency_bps,
             input.ac_to_connector_efficiency_bps,
         )?;
-        let evse_cap = max_battery_power_under_limits(
-            after_temperature,
+        let evse_cap = max_stored_power_under_limits(
+            maximum_stored_power_from_curve,
+            u64::MAX,
             u64::MAX,
             input.evse_ac_input_limit_w,
-            input.connector_to_battery_efficiency_bps,
+            input.pack_to_stored_efficiency_bps,
+            input.connector_to_pack_efficiency_bps,
             input.ac_to_connector_efficiency_bps,
         )?;
-        let site_cap = max_battery_power_under_limits(
-            after_temperature,
+        let site_cap = max_stored_power_under_limits(
+            maximum_stored_power_from_curve,
+            u64::MAX,
             u64::MAX,
             input.site_input_cap_w,
-            input.connector_to_battery_efficiency_bps,
+            input.pack_to_stored_efficiency_bps,
+            input.connector_to_pack_efficiency_bps,
             input.ac_to_connector_efficiency_bps,
         )?;
 
-        let actual_battery_power = after_temperature
+        let actual_stored_battery_power = maximum_stored_power_from_curve
+            .min(pack_cap)
             .min(connector_cap)
             .min(evse_cap)
             .min(site_cap);
-        if actual_battery_power == 0 {
+        if actual_stored_battery_power == 0 {
             return Err(ChargeCurveError::NoFeasibleChargePower(index));
         }
 
-        let mut bottlenecks = Vec::new();
-        if actual_battery_power == after_temperature {
-            bottlenecks.push(PowerBottleneck::BatteryAcceptance);
-        }
-        if actual_battery_power == connector_cap {
-            bottlenecks.push(PowerBottleneck::ConnectorDcLimit);
-        }
-        if actual_battery_power == evse_cap {
-            bottlenecks.push(PowerBottleneck::EvseAcInputLimit);
-        }
-        if actual_battery_power == site_cap {
-            bottlenecks.push(PowerBottleneck::SiteInputCap);
-        }
-
-        let (connector_power, evse_power) = power_required_at_battery_boundary(
-            actual_battery_power,
-            input.connector_to_battery_efficiency_bps,
-            input.ac_to_connector_efficiency_bps,
-        )?;
-        if connector_power > u128::from(input.connector_dc_output_limit_w)
+        let (pack_terminal_power, connector_power, evse_power) =
+            power_required_at_stored_energy_boundary(
+                actual_stored_battery_power,
+                input.pack_to_stored_efficiency_bps,
+                input.connector_to_pack_efficiency_bps,
+                input.ac_to_connector_efficiency_bps,
+            )?;
+        if pack_terminal_power > u128::from(pack_terminal_acceptance_after_temperature)
+            || connector_power > u128::from(input.connector_dc_output_limit_w)
             || evse_power > u128::from(input.evse_ac_input_limit_w)
             || evse_power > u128::from(input.site_input_cap_w)
         {
             return Err(ChargeCurveError::NoFeasibleChargePower(index));
         }
 
+        // Determine bottlenecks from the physical boundary value, not from a
+        // capped search result that may equal the curve maximum without binding.
+        let mut bottlenecks = Vec::new();
+        if pack_terminal_power == u128::from(pack_terminal_acceptance_after_temperature) {
+            bottlenecks.push(PowerBottleneck::BatteryAcceptance);
+        }
+        if connector_power == u128::from(input.connector_dc_output_limit_w) {
+            bottlenecks.push(PowerBottleneck::ConnectorDcLimit);
+        }
+        if evse_power == u128::from(input.evse_ac_input_limit_w) {
+            bottlenecks.push(PowerBottleneck::EvseAcInputLimit);
+        }
+        if evse_power == u128::from(input.site_input_cap_w) {
+            bottlenecks.push(PowerBottleneck::SiteInputCap);
+        }
+
         let band_start_energy = battery_energy_at_soc_mwh(effective_capacity_wh, start)?;
         let band_end_energy = battery_energy_at_soc_mwh(effective_capacity_wh, end)?;
-        let band_battery_energy = band_end_energy
+        let band_stored_energy = band_end_energy
             .checked_sub(band_start_energy)
-            .ok_or(ChargeCurveError::ArithmeticOverflow("SOC-band battery energy"))?;
-        let (band_connector_energy, band_evse_energy) = stage_energy_mwh(
-            band_battery_energy,
-            input.connector_to_battery_efficiency_bps,
-            input.ac_to_connector_efficiency_bps,
-        )?;
-        let band_duration = duration_ms_for_energy(band_battery_energy, actual_battery_power)?;
-        let band_battery_loss = band_connector_energy
-            .checked_sub(band_battery_energy)
-            .ok_or(ChargeCurveError::ArithmeticOverflow("battery conversion loss"))?;
+            .ok_or(ChargeCurveError::ArithmeticOverflow("SOC-band stored energy"))?;
+        let (band_pack_terminal_energy, band_connector_energy, band_evse_energy) =
+            stage_energy_mwh(
+                band_stored_energy,
+                input.pack_to_stored_efficiency_bps,
+                input.connector_to_pack_efficiency_bps,
+                input.ac_to_connector_efficiency_bps,
+            )?;
+        let band_duration =
+            duration_ms_for_energy(band_stored_energy, actual_stored_battery_power)?;
+        let band_pack_loss = band_pack_terminal_energy
+            .checked_sub(band_stored_energy)
+            .ok_or(ChargeCurveError::ArithmeticOverflow("pack conversion loss"))?;
+        let band_connector_to_pack_loss = band_connector_energy
+            .checked_sub(band_pack_terminal_energy)
+            .ok_or(ChargeCurveError::ArithmeticOverflow("connector-to-pack conversion loss"))?;
         let band_evse_loss = band_evse_energy
             .checked_sub(band_connector_energy)
             .ok_or(ChargeCurveError::ArithmeticOverflow("EVSE conversion loss"))?;
@@ -628,18 +695,24 @@ fn evaluate_validated(
         total_duration_ms = total_duration_ms
             .checked_add(band_duration)
             .ok_or(ChargeCurveError::ArithmeticOverflow("total duration"))?;
-        total_battery = total_battery
-            .checked_add(band_battery_energy)
-            .ok_or(ChargeCurveError::ArithmeticOverflow("total battery energy"))?;
+        total_stored_battery = total_stored_battery
+            .checked_add(band_stored_energy)
+            .ok_or(ChargeCurveError::ArithmeticOverflow("total stored battery energy"))?;
+        total_pack_terminal = total_pack_terminal
+            .checked_add(band_pack_terminal_energy)
+            .ok_or(ChargeCurveError::ArithmeticOverflow("total pack-terminal energy"))?;
         total_connector = total_connector
             .checked_add(band_connector_energy)
             .ok_or(ChargeCurveError::ArithmeticOverflow("total connector energy"))?;
         total_evse = total_evse
             .checked_add(band_evse_energy)
             .ok_or(ChargeCurveError::ArithmeticOverflow("total EVSE energy"))?;
-        total_battery_loss = total_battery_loss
-            .checked_add(band_battery_loss)
-            .ok_or(ChargeCurveError::ArithmeticOverflow("total battery loss"))?;
+        total_pack_loss = total_pack_loss
+            .checked_add(band_pack_loss)
+            .ok_or(ChargeCurveError::ArithmeticOverflow("total pack conversion loss"))?;
+        total_connector_to_pack_loss = total_connector_to_pack_loss
+            .checked_add(band_connector_to_pack_loss)
+            .ok_or(ChargeCurveError::ArithmeticOverflow("total connector-to-pack loss"))?;
         total_evse_loss = total_evse_loss
             .checked_add(band_evse_loss)
             .ok_or(ChargeCurveError::ArithmeticOverflow("total EVSE loss"))?;
@@ -648,26 +721,33 @@ fn evaluate_validated(
             curve_band_index: index,
             soc_start_bps: start,
             soc_end_bps: end,
-            battery_acceptance_before_temperature_w: band.battery_acceptance_limit_w,
-            battery_acceptance_after_temperature_w: after_temperature,
-            battery_accepted_power_w: actual_battery_power,
+            pack_terminal_acceptance_before_temperature_w: band.pack_terminal_acceptance_limit_w,
+            pack_terminal_acceptance_after_temperature_w,
+            battery_stored_power_w: actual_stored_battery_power,
+            pack_terminal_input_power_w: checked_u64(pack_terminal_power, "pack-terminal input power")?,
             connector_dc_output_power_w: checked_u64(connector_power, "connector output power")?,
             evse_ac_input_power_w: checked_u64(evse_power, "EVSE input power")?,
             duration_ms: band_duration,
-            battery_energy_mwh: band_battery_energy,
+            battery_stored_energy_mwh: band_stored_energy,
+            pack_terminal_energy_mwh: band_pack_terminal_energy,
             connector_energy_mwh: band_connector_energy,
             evse_input_energy_mwh: band_evse_energy,
-            battery_conversion_loss_mwh: band_battery_loss,
+            pack_conversion_loss_mwh: band_pack_loss,
+            connector_to_pack_conversion_loss_mwh: band_connector_to_pack_loss,
             evse_conversion_loss_mwh: band_evse_loss,
             bottlenecks,
         });
     }
 
-    if total_battery != requested_energy_mwh
+    if total_stored_battery != requested_energy_mwh
+        || total_pack_terminal
+            != total_stored_battery
+                .checked_add(total_pack_loss)
+                .ok_or(ChargeCurveError::ArithmeticOverflow("pack energy reconciliation"))?
         || total_connector
-            != total_battery
-                .checked_add(total_battery_loss)
-                .ok_or(ChargeCurveError::ArithmeticOverflow("battery energy reconciliation"))?
+            != total_pack_terminal
+                .checked_add(total_connector_to_pack_loss)
+                .ok_or(ChargeCurveError::ArithmeticOverflow("connector-to-pack energy reconciliation"))?
         || total_evse
             != total_connector
                 .checked_add(total_evse_loss)
@@ -688,10 +768,12 @@ fn evaluate_validated(
         target_battery_energy_mwh: target_energy_mwh,
         requested_battery_energy_mwh: requested_energy_mwh,
         total_duration_ms,
-        total_battery_energy_mwh: total_battery,
+        total_battery_stored_energy_mwh: total_stored_battery,
+        total_pack_terminal_energy_mwh: total_pack_terminal,
         total_connector_energy_mwh: total_connector,
         total_evse_input_energy_mwh: total_evse,
-        total_battery_conversion_loss_mwh: total_battery_loss,
+        total_pack_conversion_loss_mwh: total_pack_loss,
+        total_connector_to_pack_conversion_loss_mwh: total_connector_to_pack_loss,
         total_evse_conversion_loss_mwh: total_evse_loss,
         bands: report_bands,
         evidence_bindings: input.evidence_bindings.clone(),
@@ -734,28 +816,30 @@ mod tests {
                 SocAcceptanceBand {
                     soc_start_bps: 0,
                     soc_end_bps: 5_000,
-                    battery_acceptance_limit_w: 150_000,
+                    pack_terminal_acceptance_limit_w: 150_000,
                 },
                 SocAcceptanceBand {
                     soc_start_bps: 5_000,
                     soc_end_bps: 8_000,
-                    battery_acceptance_limit_w: 100_000,
+                    pack_terminal_acceptance_limit_w: 100_000,
                 },
                 SocAcceptanceBand {
                     soc_start_bps: 8_000,
                     soc_end_bps: 10_000,
-                    battery_acceptance_limit_w: 60_000,
+                    pack_terminal_acceptance_limit_w: 60_000,
                 },
             ],
             evse_ac_input_limit_w: 120_000,
             site_input_cap_w: 120_000,
             connector_dc_output_limit_w: 150_000,
             ac_to_connector_efficiency_bps: 9_500,
-            connector_to_battery_efficiency_bps: 9_800,
+            connector_to_pack_efficiency_bps: 9_900,
+            pack_to_stored_efficiency_bps: 9_800,
             evidence_bindings: EvidenceBindings {
                 battery_parameters_evidence_id: "battery-parameters".to_owned(),
                 charge_curve_evidence_id: "charge-curve".to_owned(),
                 temperature_derating_evidence_id: "temperature-derating".to_owned(),
+                battery_energy_storage_evidence_id: "battery-energy-storage".to_owned(),
                 charging_equipment_evidence_id: "charging-equipment".to_owned(),
             },
             evidence_records: vec![
@@ -790,6 +874,16 @@ mod tests {
                     ],
                 },
                 Evidence {
+                    evidence_id: "battery-energy-storage".to_owned(),
+                    evidence_class: EvidenceClass::Synthetic,
+                    source_id: "SYNTHETIC-PACK-STORAGE-001".to_owned(),
+                    source_url: None,
+                    source_sha256: None,
+                    limitations: vec![
+                        "Synthetic pack-terminal-to-stored-energy efficiency.".to_owned(),
+                    ],
+                },
+                Evidence {
                     evidence_id: "charging-equipment".to_owned(),
                     evidence_class: EvidenceClass::Synthetic,
                     source_id: "SYNTHETIC-EQUIPMENT-001".to_owned(),
@@ -813,7 +907,10 @@ mod tests {
         assert_eq!(report.bands.len(), 3);
         assert_eq!(report.bands[0].soc_start_bps, 2_000);
         assert_eq!(report.bands[0].soc_end_bps, 5_000);
-        assert_eq!(report.bands[0].battery_accepted_power_w, 111_720);
+        assert_eq!(report.bands[0].battery_stored_power_w, 110_622);
+        assert_eq!(report.bands[0].pack_terminal_input_power_w, 112_880);
+        assert_eq!(report.bands[0].connector_dc_output_power_w, 114_020);
+        assert_eq!(report.bands[0].evse_ac_input_power_w, 120_000);
         assert_eq!(
             report.bands[0].bottlenecks,
             vec![
@@ -821,13 +918,21 @@ mod tests {
                 PowerBottleneck::SiteInputCap
             ]
         );
-        assert_eq!(report.bands[1].battery_accepted_power_w, 100_000);
-        assert_eq!(report.bands[1].bottlenecks, vec![PowerBottleneck::BatteryAcceptance]);
-        assert_eq!(report.bands[2].battery_accepted_power_w, 60_000);
-        assert_eq!(report.total_battery_energy_mwh, 70_000_000);
+        assert_eq!(report.bands[1].battery_stored_power_w, 98_000);
+        assert_eq!(
+            report.bands[1].bottlenecks,
+            vec![PowerBottleneck::BatteryAcceptance]
+        );
+        assert_eq!(report.bands[2].battery_stored_power_w, 58_800);
+        assert_eq!(report.total_battery_stored_energy_mwh, 70_000_000);
+        assert_eq!(
+            report.total_pack_terminal_energy_mwh,
+            report.total_battery_stored_energy_mwh + report.total_pack_conversion_loss_mwh
+        );
         assert_eq!(
             report.total_connector_energy_mwh,
-            report.total_battery_energy_mwh + report.total_battery_conversion_loss_mwh
+            report.total_pack_terminal_energy_mwh
+                + report.total_connector_to_pack_conversion_loss_mwh
         );
         assert_eq!(
             report.total_evse_input_energy_mwh,
@@ -853,7 +958,7 @@ mod tests {
         let derated_report = evaluate(&derated).unwrap();
         assert!(derated_report.total_duration_ms >= base.total_duration_ms);
         for (base_band, derated_band) in base.bands.iter().zip(&derated_report.bands) {
-            assert!(derated_band.battery_accepted_power_w <= base_band.battery_accepted_power_w);
+            assert!(derated_band.battery_stored_power_w <= base_band.battery_stored_power_w);
         }
     }
 
@@ -887,7 +992,7 @@ mod tests {
     fn severe_curve_taper_cannot_make_charge_faster() {
         let base = evaluate(&synthetic_input()).unwrap();
         let mut tapered = synthetic_input();
-        tapered.soc_acceptance_curve[2].battery_acceptance_limit_w = 30_000;
+        tapered.soc_acceptance_curve[2].pack_terminal_acceptance_limit_w = 30_000;
         let report = evaluate(&tapered).unwrap();
         assert!(report.total_duration_ms >= base.total_duration_ms);
     }
@@ -1040,7 +1145,7 @@ mod tests {
     #[test]
     fn zero_acceptance_band_cannot_be_treated_as_free_infinite_time() {
         let mut input = synthetic_input();
-        input.soc_acceptance_curve[1].battery_acceptance_limit_w = 0;
+        input.soc_acceptance_curve[1].pack_terminal_acceptance_limit_w = 0;
         assert_eq!(evaluate(&input), Err(ChargeCurveError::ZeroBatteryAcceptance(1)));
     }
 }
