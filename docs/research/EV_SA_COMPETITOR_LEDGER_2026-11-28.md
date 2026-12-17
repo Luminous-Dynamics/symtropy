@@ -185,3 +185,60 @@ Physical tests must use the same route, payload distribution, driver policy, tyr
 ## 8. Claim ceiling
 
 This is a date-stamped market-research snapshot. Manufacturer/distributor and media specifications/prices are not independent matched tests, exact dealer quotations, or confirmation of homologation for every derivative. No Luminous product performance, price competitiveness, payload, range, warranty, production capability or superiority is claimed.
+
+
+## 9. Live listing and OEM correction — 17 December 2026
+
+The November snapshot remains a dated market baseline. The following live listing/OEM details were checked again on 17 December 2026 and should be kept in a separate evidence lane from manufacturer starting prices.
+
+### 9.1 Farizon V7E live advertised listing
+
+AutoTrader's South African V7E inventory page showed one active listing in December 2026 at **R595,000** for a new 2026 V7E L1H1 50 kWh panel van in Milnerton. The individual listing says price before fees/extras and gives 240 km range; it was last updated 23 October 2026. This is a current online advert, not an accepted purchase quote, stock confirmation or delivered fleet price.
+
+Sources:
+- AutoTrader live V7E overview: https://www.autotrader.co.za/cars-for-sale/farizon/v7e
+- Individual 2026 V7E 50 kWh listing: https://www.autotrader.co.za/car-for-sale/farizon/v7e/panel-van/28805531
+
+The current local Farizon OEM page clarifies its two battery variants:
+- 50 kWh: 240 km WLTP combined, 1,338 kg max payload;
+- 67 kWh: 328 km WLTP combined, 1,208 kg max payload;
+- both list 6.95 m³ volume, 500 mm cargo loading height, 1,250 mm between wheel arches, 12 m turning circle, 100 kW DC and 11 kW AC;
+- 20–80% DC is listed as up to 18 minutes on 50 kWh and up to 30 minutes on 67 kWh.
+
+This resolves the earlier reported 328/475 km discrepancy in favour of the official local OEM page (240/328 km). Do not keep the contradictory secondary-source range pair as an accepted South African product figure.
+
+Official source: https://www.farizon.co.za/v7e
+
+### 9.2 MAXUS eDeliver 5 live advertised listing
+
+A Commercialfind listing viewed 17 December 2026 showed a new 2026 SAIC MAXUS eDeliver 5 L2H2 64 kWh panel van in Pretoria at **R739,000 excluding VAT / R849,850 including VAT**, 0 km. The listing says its specifications are a guideline and should be confirmed with the seller. It reports 1,940 kg tare, 120 kW, 64 kWh LFP, 23.9 kWh/100 km, and 20–80% DC in 36 minutes at 70 kW (listing specification).
+
+This listing differs from Cars.co.za's November reported starting price of R913,100. Keep both as different dated evidence types:
+- November media-reported starting price: R913,100;
+- 17 December advertised dealer/listing price: R849,850 incl. VAT / R739,000 excl. VAT.
+
+Neither is a binding fleet quotation. Written quotations must state body variant, payload, warranty, service/maintenance, delivery, fees, VAT, discount conditions and price validity.
+
+Sources:
+- Commercialfind 2026 eDeliver 5 L2H2 listing: https://www.commercialfind.co.za/commercials-for-sale/listing/SAIC-Maxus-eDeliver-5-L2H2-(64kWh)-Panel-Van/8718765
+- MAXUS SA official eDeliver 5 page (64 kWh, 301 km WLTP combined, 8.7 m³, 1,220–1,265 kg, 20–80% DC 36 min): https://maxus.co.za/edeliver5-panel-van/
+
+### 9.3 Pricing evidence rules
+
+Maintain separate columns and date stamps for:
+1. OEM list/starting price;
+2. media-reported starting price;
+3. public dealer advert;
+4. written dealer quote;
+5. signed fleet purchase order;
+6. delivered/registered cost including fees, VAT and conversion.
+
+A public online listing can be used to form a dated market hypothesis, but it is not proof of an available unit or a price a fleet can actually purchase at. Do not compare ex-VAT and VAT-inclusive prices or include conversion cost on only one side.
+
+### 9.4 Competitive implications
+
+The local benchmark should now use a dated range:
+- V7E 50 kWh is advertised at R595,000 in one live AutoTrader listing and has OEM-published 1,338 kg payload / 6.95 m³;
+- eDeliver 5 L2H2 is advertised at R849,850 incl. VAT in one Pretoria listing and has OEM-published up to 8.7 m³ / up to 1,265 kg.
+
+This strengthens the urgency of a package-plus-economics comparison. The Luminous LC-02 cannot claim price, payload or energy superiority from these advertised figures alone; it must compare exact finished-body configurations and obtain written quotes and matched mission evidence.
