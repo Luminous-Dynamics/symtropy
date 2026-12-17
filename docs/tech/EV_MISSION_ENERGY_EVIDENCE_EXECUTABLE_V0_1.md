@@ -16,7 +16,7 @@ The cargo-mission evaluator in #7950 accepts six candidate-specific battery-term
 - model version, dependency lock, runtime, solver settings and output artifact;
 - clock domain and alignment uncertainty.
 
-This module adds a typed, strict-JSON evidence envelope around producer outputs. It is an **admission/consistency verifier**, not another vehicle simulator or fleet scheduler.
+This module adds a typed, strict-JSON evidence envelope around producer outputs and an integrity-checked adapter into the existing #7950 cargo mission evaluator. It is **not** another vehicle simulator or fleet scheduler.
 
 ## 2. Design contract
 
@@ -95,6 +95,14 @@ E_{net}^{upper}=sum_{c in channels} E_{draw,c}^{upper}-E_{regen}^{lower}
 ]
 
 The result can be negative for a net charging segment, but this is only a bound from the declared inputs; it does not prove energy can be banked without SOC/thermal/power constraints.
+
+### 6.1 Safe export to the cargo mission evaluator
+
+For a valid continuous/handoff report, `gross_candidate_energy_channels()` exports the six aggregated **gross** battery-terminal channels in the exact `EnergyChannel` type accepted by #7950's `DesignCandidate`. It first recomputes the report digest, checks the six canonical channel identities and source-manifest digests, and binds references to the validated input SHA-256.
+
+The adapter intentionally does not net regeneration. Therefore the parent's energy budget is conservative by ignoring any regeneration credit while the report separately retains its substantiated lower bound and net-energy arithmetic. This avoids silently treating a model-estimated regeneration value as a guaranteed energy reduction. A future parent-contract revision may add an explicit, evidence-bearing regeneration input and reconcile SOC/pack-energy limits before such credit is consumed.
+
+Independent-segment sensitivities and `not_comparable` reports cannot export candidate mission channels.
 
 The module does not treat EVSE output or grid import as battery-terminal energy. A charging transition references a separate metered session. Wall-side, EVSE-side and pack-side energy must remain separately reconciled in the charging evidence owners.
 
