@@ -63,7 +63,7 @@ An instrument certificate does not by itself prove that sensor placement or meth
 
 ## 6. Oracle semantics
 
-The current oracle accepts interval-mean zone concentration and one declared zone per occupant per interval. It:
+Oracle contract version 1.2.0 accepts interval-mean zone concentration and one declared zone per occupant per interval. It emits both per-zone summaries and occupant-path proxies. It:
 - rejects missing pollutant × zone × interval data;
 - requires calibration-verified instruments for physical observations;
 - requires matching protocol, controlled context, occupancy traces, pollutant/zone lists, method and instrument identity for a paired comparison;
