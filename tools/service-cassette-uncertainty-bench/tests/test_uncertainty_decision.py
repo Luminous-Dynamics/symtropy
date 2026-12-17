@@ -141,6 +141,10 @@ class ConformityIntervalTests(unittest.TestCase):
             with self.subTest(args=args), self.assertRaises(ValueError):
                 conformity_interval_decision(*args)
 
+    def test_oversized_integer_input_is_rejected_without_exception_escape(self):
+        with self.assertRaises(ValueError):
+            conformity_interval_decision(10**10000, 0.1, 0.1)
+
 
 class IntegratedCaseTests(unittest.TestCase):
     def test_unknown_correlation_defers_instead_of_assuming_rss(self):
