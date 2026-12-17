@@ -60,6 +60,22 @@ Engineering method and limitations: `docs/tech/EV_CARGO_SPATIAL_LOADSTATE_V0_1.m
 
 The fixture is wholly synthetic. It proves only deterministic software arithmetic and contract behaviour; it does not represent CAD, an actual pallet, a real restraint system, a homologated vehicle or physical test data.
 
+## Fixed-manifest 3D cargo layout tournament v0.1
+
+A tournament wrapper compares two to 32 candidate vehicle/body layouts against one identical customer cargo item manifest and one ordered route/load-unload event sequence. Candidate geometry, datum, apertures, obstructions, placements, anchors and restraint declarations may differ.
+
+The wrapper hashes the shared item manifest and route-state signature in addition to the declared route-manifest digest. Aperture choices are candidate-specific; item identity, mass, dimensions, route segment IDs/distances and load/unload event identity/order are invariant. A candidate with invalid geometry/state is retained as Rejected with a reason rather than silently dropped. GeometryValid means only that this axis-aligned v0.1 screen passed.
+
+Run the synthetic two-candidate fixture:
+
+```sh
+cargo run -p symtropy-ev-cargo-mission-bench --bin cargo_layout_tournament < crates/apps/symtropy-ev-cargo-mission-bench/fixtures/cargo_layout_tournament_3d_synthetic_v0_1.json
+```
+
+Input schema: schemas/ev-cargo-spatial-tournament-v0.1.schema.json.
+
+The fixture preserves 6.5 payload tonne-kilometres across two different candidate datums/placements and distinct loading-aperture choices. It is synthetic only. The evaluator is not a packing optimizer, route optimizer, axle/tyre/suspension/structure solver, restraint-force evaluator or vehicle-safety qualifier.
+
 ## Evidence and claim limits
 
 Synthetic input only tests deterministic arithmetic and contract behavior. The output is not a road-use authorization, safety acceptance, wheel/tyre qualification, structural analysis, braking/handling validation, range claim, TCO result, homologation, NRCS Letter of Authority or field result. All physical limits and source values must be admitted against an exact configuration, and the separate engineering/regulatory evidence owners remain authoritative.
