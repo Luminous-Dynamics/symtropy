@@ -1,0 +1,73 @@
+name: Mars Oxygen Architecture Comparison Reference
+
+on:
+  push:
+    branches: ["feat/space-economy-benchmark-suite-v0-1"]
+    paths:
+      - "docs/research/fixtures/mars_oxygen_architecture_comparison_v0_1.json"
+      - "tools/space-economy-bench/examples/mars_oxygen_architecture_reference.rs"
+      - ".github/workflows/mars-oxygen-architecture-bench.yml"
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "docs/research/fixtures/mars_oxygen_architecture_comparison_v0_1.json"
+      - "tools/space-economy-bench/examples/mars_oxygen_architecture_reference.rs"
+      - ".github/workflows/mars-oxygen-architecture-bench.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mars-oxygen-architecture-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Install pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.96.0
+
+      - name: Resolve standalone benchmark lockfile
+        run: cargo generate-lockfile --manifest-path tools/space-economy-bench/Cargo.toml
+
+      - name: Test evidence-bounded architecture comparison
+        run: cargo test --locked --manifest-path tools/space-economy-bench/Cargo.toml --example mars_oxygen_architecture_reference
+
+      - name: Execute reference and emit deterministic receipt
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_commit="$(git rev-parse HEAD)"
+          test "$source_commit" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          cargo run --locked --quiet --manifest-path tools/space-economy-bench/Cargo.toml --example mars_oxygen_architecture_reference -- --source-commit "$source_commit" > mars-oxygen-architecture-receipt.json
+          jq -e --arg source_commit "$source_commit" '
+            .result == "pass"
+            and .source_commit == $source_commit
+            and (.fixture_sha256 | test("^[0-9a-f]{64}$"))
+            and .fixture_id == "MARS_OXYGEN_ARCHITECTURE_COMPARISON_V0_1"
+            and .moxie.mass_balance_pass == true
+            and .plasma.specific_energy_kwh_kg_reported_boundary > 13
+            and .rapp_hinterman.mean_specific_energy_kwh_kg == 8.05
+            and .comparison.no_global_scalar_winner == true
+            and .evidence.physical_qualification == false
+          ' mars-oxygen-architecture-receipt.json
+
+      - name: Upload architecture comparison receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: mars-oxygen-architecture-receipt
+          path: |
+            mars-oxygen-architecture-receipt.json
+            docs/research/fixtures/mars_oxygen_architecture_comparison_v0_1.json
+          if-no-files-found: error
+          retention-days: 90
