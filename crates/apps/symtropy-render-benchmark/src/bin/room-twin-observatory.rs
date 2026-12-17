@@ -91,7 +91,7 @@ fn require_safe_relative_path(value: &str) -> Result<PathBuf, String> {
 fn true_pair(value: &Value) -> bool {
     value
         .as_array()
-        .is_some_and(|items| items.len() == 2 && items.iter().all(|item| item.as_bool() == Some(true)))
+        .is_some_and(|items| {\n            items.len() == 2 && items.iter().all(|item| item.as_bool() == Some(true))\n        })
 }
 
 fn verify_export_set(
@@ -289,7 +289,7 @@ fn verify_report(
         || world_a_frames[1] != world_b_frames[1]
         || world_a_frames[2] == world_b_frames[2]
     {
-        return Err("raw RGBA bytes do not independently reproduce the reported pair assertions".to_owned());
+        return Err(\n            "raw RGBA bytes do not independently reproduce the reported pair assertions".to_owned(),\n        );
     }
     Ok(())
 }
