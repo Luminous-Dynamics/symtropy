@@ -819,7 +819,7 @@ impl Error for PersistenceError {
         ));
         fs::remove_dir_all(store.root()).expect("remove temporary store");
     }
-
+}
 
 #[cfg(test)]
 mod tests {
@@ -835,6 +835,25 @@ mod tests {
     #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
     struct TestEvent {
         action: String,
+    }
+
+    fn append_recovery_test_event(
+        chain: &mut EventChain<TestEvent>,
+        tick: u64,
+        action: &str,
+    ) -> StableId {
+        chain
+            .append(
+                tick,
+                "repair",
+                None,
+                None,
+                Vec::new(),
+                TestEvent {
+                    action: action.into(),
+                },
+            )
+            .expect("append recovery test event")
     }
 
     fn temporary_store(name: &str) -> SaveStore {
@@ -922,18 +941,20 @@ mod tests {
     fn recover_final_valid_record_without_newline_adds_delimiter() {
         let store = temporary_store("recover-valid-tail");
         let mut chain = EventChain::new("journal", 21);
-        chain
-            .append(1, "repair", None, None, Vec::new(), TestEvent { action: "isolate".into() })
-            .expect("event");
+        append_recovery_test_event(&mut chain, 1, "isolate");
         let bytes = serde_json::to_vec(&chain.events()[0]).expect("serialize event");
-        fs::write(store.root().join("journal.jsonl"), bytes).expect("write complete event without delimiter");
+        fs::write(store.root().join("journal.jsonl"), bytes)
+            .expect("write complete event without delimiter");
 
         assert_eq!(
-            store.recover_journal_tail::<TestEvent>().expect("recover valid tail"),
+            store
+                .recover_journal_tail::<TestEvent>()
+                .expect("recover valid tail"),
             JournalTailRecovery::CompletedRecordDelimiter
         );
-        let journal: JournalLoad<TestEvent> =
-            store.load_journal("journal", 21).expect("load recovered journal");
+        let journal: JournalLoad<TestEvent> = store
+            .load_journal("journal", 21)
+            .expect("load recovered journal");
         assert_eq!(journal.chain.events().len(), 1);
         assert_eq!(journal.discarded_tail_bytes, 0);
         fs::remove_dir_all(store.root()).expect("remove temporary store");
@@ -943,20 +964,25 @@ mod tests {
     fn recover_incomplete_tail_truncates_only_final_segment() {
         let store = temporary_store("recover-partial-tail");
         let mut chain = EventChain::new("journal", 22);
-        chain
-            .append(1, "repair", None, None, Vec::new(), TestEvent { action: "isolate".into() })
-            .expect("event");
-        store.append_event(&chain.events()[0]).expect("append complete event");
-        let before = fs::read(store.root().join("journal.jsonl")).expect("read complete journal");
+        append_recovery_test_event(&mut chain, 1, "isolate");
+        store
+            .append_event(&chain.events()[0])
+            .expect("append complete event");
+        let before = fs::read(store.root().join("journal.jsonl"))
+            .expect("read complete journal");
         let mut expected = before.clone();
         expected.extend_from_slice(b"{\"partial\":");
-        fs::write(store.root().join("journal.jsonl"), &expected).expect("append partial tail");
+        fs::write(store.root().join("journal.jsonl"), &expected)
+            .expect("append partial tail");
 
         assert_eq!(
-            store.recover_journal_tail::<TestEvent>().expect("recover partial tail"),
+            store
+                .recover_journal_tail::<TestEvent>()
+                .expect("recover partial tail"),
             JournalTailRecovery::DiscardedIncompleteRecord { bytes: 11 }
         );
-        let after = fs::read(store.root().join("journal.jsonl")).expect("read recovered journal");
+        let after = fs::read(store.root().join("journal.jsonl"))
+            .expect("read recovered journal");
         assert_eq!(after, before);
         fs::remove_dir_all(store.root()).expect("remove temporary store");
     }
@@ -965,13 +991,15 @@ mod tests {
     fn recovery_does_not_discard_malformed_complete_record() {
         let store = temporary_store("recover-malformed-complete");
         let malformed = b"not-json\n";
-        fs::write(store.root().join("journal.jsonl"), malformed).expect("write malformed complete record");
+        fs::write(store.root().join("journal.jsonl"), malformed)
+            .expect("write malformed complete record");
         assert!(matches!(
             store.recover_journal_tail::<TestEvent>(),
             Err(PersistenceError::InvalidJournalRecord { .. })
         ));
         assert_eq!(
-            fs::read(store.root().join("journal.jsonl")).expect("read unchanged journal"),
+            fs::read(store.root().join("journal.jsonl"))
+                .expect("read unchanged journal"),
             malformed
         );
         fs::remove_dir_all(store.root()).expect("remove temporary store");
@@ -981,19 +1009,21 @@ mod tests {
     fn recovery_does_not_discard_valid_json_with_bad_event_hash() {
         let store = temporary_store("recover-bad-hash");
         let mut chain = EventChain::new("journal", 23);
-        chain
-            .append(1, "repair", None, None, Vec::new(), TestEvent { action: "isolate".into() })
-            .expect("event");
+        append_recovery_test_event(&mut chain, 1, "isolate");
         let mut value = serde_json::to_value(&chain.events()[0]).expect("event JSON");
         value["event_hash"] = serde_json::Value::String("bad-hash".into());
         let bytes = serde_json::to_vec(&value).expect("serialize altered event");
-        fs::write(store.root().join("journal.jsonl"), &bytes).expect("write altered event without delimiter");
+        fs::write(store.root().join("journal.jsonl"), &bytes)
+            .expect("write altered event without delimiter");
         assert!(matches!(
             store.recover_journal_tail::<TestEvent>(),
-            Err(PersistenceError::State(StateError::EventHashMismatch { .. }))
+            Err(PersistenceError::State(
+                StateError::EventHashMismatch { .. }
+            ))
         ));
         assert_eq!(
-            fs::read(store.root().join("journal.jsonl")).expect("read unchanged journal"),
+            fs::read(store.root().join("journal.jsonl"))
+                .expect("read unchanged journal"),
             bytes
         );
         fs::remove_dir_all(store.root()).expect("remove temporary store");
@@ -1003,16 +1033,20 @@ mod tests {
     fn recovery_of_absent_or_already_complete_journal_is_noop() {
         let store = temporary_store("recover-noop");
         assert_eq!(
-            store.recover_journal_tail::<TestEvent>().expect("absent journal"),
+            store
+                .recover_journal_tail::<TestEvent>()
+                .expect("absent journal"),
             JournalTailRecovery::None
         );
         let mut chain = EventChain::new("journal", 24);
-        chain
-            .append(1, "repair", None, None, Vec::new(), TestEvent { action: "isolate".into() })
-            .expect("event");
-        store.append_event(&chain.events()[0]).expect("append event");
+        append_recovery_test_event(&mut chain, 1, "isolate");
+        store
+            .append_event(&chain.events()[0])
+            .expect("append event");
         assert_eq!(
-            store.recover_journal_tail::<TestEvent>().expect("complete journal"),
+            store
+                .recover_journal_tail::<TestEvent>()
+                .expect("complete journal"),
             JournalTailRecovery::None
         );
         fs::remove_dir_all(store.root()).expect("remove temporary store");
