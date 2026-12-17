@@ -142,6 +142,21 @@ class ComparatorTests(unittest.TestCase):
         self.assertEqual(causal_ref["kind"], "intervention")
 
 
+    def test_manifest_parser_rejects_duplicate_keys_and_non_finite_numbers(self) -> None:
+        cases = (
+            b'{"run_id":"left","run_id":"attacker-controlled"}',
+            b'{"score":NaN}',
+            b'{"score":Infinity}',
+            b'{"score":-Infinity}',
+        )
+        for index, payload in enumerate(cases):
+            with self.subTest(index=index):
+                path = self.root / f"runs/strict-json-{index}.json"
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(payload)
+                with self.assertRaises(core.ComparatorError):
+                    core.load_json_file(path, core.MAX_MANIFEST_BYTES, self.root)
+
     def test_complete_run_requires_explicit_zero_exit_code(self) -> None:
         left, right = self.manifest("left"), self.manifest("right")
         left["execution"]["exit_code"] = None
