@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/main/schemas/ev-cargo-spatial-tournament-v0.1.schema.json",
+  "title": "EV Cargo Spatial Tournament Input v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "candidates"],
+  "properties": {
+    "schema_version": {"const": "ev-cargo-spatial-tournament-v0.1"},
+    "candidates": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 32,
+      "items": {
+        "$ref": "https://github.com/Luminous-Dynamics/symtropy/blob/main/schemas/ev-cargo-spatial-loadstate-v0.1.schema.json"
+      }
+    }
+  }
+}
