@@ -130,8 +130,13 @@ def metric_compare(
 
     if metric_id in ("task-success", "action-utility"):
         for side, manifest in (("left", left), ("right", right)):
-            if not find_refs(manifest, kind="evaluation_report"):
+            reports = find_refs(manifest, kind="evaluation_report")
+            if not reports:
                 unsupported.append(f"{side} run has no evaluation_report artifact for this metric")
+            elif any(ref.get("visibility") not in ("evaluator_only", "owner_internal") for ref in reports):
+                unsupported.append(
+                    f"{side} evaluation_report is candidate-visible/public; metric outcomes must remain evaluator/owner-internal"
+                )
 
     if metric_id == "physical-fidelity":
         for side, manifest in (("left", left), ("right", right)):

@@ -272,6 +272,14 @@ class ComparatorTests(unittest.TestCase):
         result = self.compare(left, right, "render-context")["metrics"][0]
         self.assertEqual(result["disposition"], "UNSUPPORTED")
 
+    def test_task_success_rejects_candidate_visible_evaluation_report(self) -> None:
+        left, right = self.manifest("left"), self.manifest("right")
+        report = next(ref for ref in left["artifacts"] if ref["kind"] == "evaluation_report")
+        report["visibility"] = "candidate_visible"
+        result = self.compare(left, right, "task-success")["metrics"][0]
+        self.assertEqual(result["disposition"], "UNSUPPORTED")
+        self.assertTrue(any("evaluation_report is candidate-visible" in reason for reason in result["reasons"]))
+
     def test_action_utility_rejects_privileged_policy_inputs(self) -> None:
         left, right = self.manifest("left"), self.manifest("right", intervention=True)
         # Make both branches explicit candidate actions for this test, while
