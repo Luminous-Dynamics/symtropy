@@ -84,7 +84,7 @@ The upstream repository has no declared licence. Do not vendor or redistribute i
 
 The spatial cargo report can now be projected into the existing longitudinal static two-axle mass model. The adapter requires a non-cargo base vehicle mass ledger whose configuration digest matches the cargo geometry identity. It rejects a base ledger that already contains cargo, adds the exact per-item cargo masses at the item's longitudinal CoM, and evaluates two endpoint mass models: all x-centres rounded down for worst front-axle reaction and all x-centres rounded up for worst rear-axle reaction.
 
-The report retains both full endpoint mass reports, the source cargo-layout input/report digests, the base mass model digest and a scoped static two-axle disposition. It does not infer wheel loads, suspension/tyre capacity, lateral effects, restraint adequacy, structural capacity, dynamic load transfer, braking/handling, road approval or homologation.
+The report retains both full endpoint mass reports, the source cargo-layout input/report digests, the base mass model digest and a scoped static two-axle disposition. It checks both endpoints for front/rear upper overload and negative static axle reactions. It does not infer individual wheel loads, suspension/tyre capacity, lateral effects, restraint adequacy, structural capacity, dynamic load transfer, braking/handling, road approval or homologation.
 
 Run the synthetic endpoint fixture:
 
