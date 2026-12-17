@@ -54,6 +54,13 @@ const EXOGENOUS_SNAPSHOT: &str = "fixture:reservoir20m3_household_demand10m3_pro
 const RESERVOIR_INITIAL_WATER_M3: f64 = 20.0;
 const HOUSEHOLD_POPULATION: f64 = 1.0;
 const HOUSEHOLD_WATER_DEMAND_M3_PER_CAPITA: f64 = 10.0;
+const RESERVOIR_PRODUCTION_WATER_M3: f64 = 0.0;
+const RESERVOIR_PRODUCTION_ENERGY_KWH: f64 = 0.0;
+const RESERVOIR_PRODUCTION_FOOD_KG: f64 = 0.0;
+const HOUSEHOLD_PRODUCTION_WATER_M3: f64 = 0.0;
+const HOUSEHOLD_PRODUCTION_ENERGY_KWH: f64 = 0.0;
+const HOUSEHOLD_PRODUCTION_FOOD_KG: f64 = 0.0;
+const EXOGENOUS_TRANSFER_POLICY: TransferPolicy = TransferPolicy::Unrestricted;
 
 #[derive(Debug)]
 struct ArmDiagnostics {
@@ -173,10 +180,10 @@ fn execute_arm(
     let report = world
         .step(
             &StepInput {
-                production: vec![Production::default(); 2],
+                production: exogenous_production(),
                 transfers,
             },
-            TransferPolicy::Unrestricted,
+            EXOGENOUS_TRANSFER_POLICY,
         )
         .expect("declared one-tick ledger scenario must conserve resources");
 
@@ -302,6 +309,32 @@ fn fmt(value: f64) -> String {
     format!("{value:.6}")
 }
 
+fn exogenous_production() -> Vec<Production> {
+    vec![
+        Production {
+            resources: ResourceVector::new(
+                RESERVOIR_PRODUCTION_WATER_M3,
+                RESERVOIR_PRODUCTION_ENERGY_KWH,
+                RESERVOIR_PRODUCTION_FOOD_KG,
+            ),
+        },
+        Production {
+            resources: ResourceVector::new(
+                HOUSEHOLD_PRODUCTION_WATER_M3,
+                HOUSEHOLD_PRODUCTION_ENERGY_KWH,
+                HOUSEHOLD_PRODUCTION_FOOD_KG,
+            ),
+        },
+    ]
+}
+
+fn transfer_policy_name() -> &'static str {
+    match EXOGENOUS_TRANSFER_POLICY {
+        TransferPolicy::Unrestricted => "unrestricted",
+        TransferPolicy::PreserveOpeningReserve { .. } => "preserve_opening_reserve",
+    }
+}
+
 /// Explicit exogenous inputs passed to World::new and World::step.
 ///
 /// Treatment-mediated transfers are deliberately excluded: they are the
@@ -333,14 +366,14 @@ fn exogenous_snapshot_fields() -> Vec<String> {
         fmt(0.0),
         fmt(0.0),
         "regional_reservoir".into(),
-        fmt(0.0),
-        fmt(0.0),
-        fmt(0.0),
+        fmt(RESERVOIR_PRODUCTION_WATER_M3),
+        fmt(RESERVOIR_PRODUCTION_ENERGY_KWH),
+        fmt(RESERVOIR_PRODUCTION_FOOD_KG),
         "household_1".into(),
-        fmt(0.0),
-        fmt(0.0),
-        fmt(0.0),
-        "unrestricted".into(),
+        fmt(HOUSEHOLD_PRODUCTION_WATER_M3),
+        fmt(HOUSEHOLD_PRODUCTION_ENERGY_KWH),
+        fmt(HOUSEHOLD_PRODUCTION_FOOD_KG),
+        transfer_policy_name().into(),
         "1".into(),
     ];
     assert_eq!(fields.len(), SNAPSHOT_COLUMNS.len());
