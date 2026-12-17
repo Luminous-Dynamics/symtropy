@@ -155,7 +155,11 @@ pub enum ChargeCurveError {
     CurveDoesNotStartAtZero,
     CurveDoesNotEndAtFullSoc,
     InvalidCurveBand(usize),
-    CurveGapOrOverlap { band_index: usize, expected_start_bps: u16, actual_start_bps: u16 },
+    CurveGapOrOverlap {
+        band_index: usize,
+        expected_start_bps: u16,
+        actual_start_bps: u16,
+    },
     ZeroBatteryAcceptance(usize),
     InvalidPowerLimit(&'static str),
     InvalidEfficiency(&'static str),
@@ -415,7 +419,8 @@ fn evaluate_validated(
     input: &ChargeCurveInput,
     effective_capacity_wh: u64,
 ) -> Result<ChargeCurveReport, ChargeCurveError> {
-    let initial_energy_mwh = battery_energy_at_soc_mwh(effective_capacity_wh, input.initial_soc_bps)?;
+    let initial_energy_mwh =
+        battery_energy_at_soc_mwh(effective_capacity_wh, input.initial_soc_bps)?;
     let target_energy_mwh = battery_energy_at_soc_mwh(effective_capacity_wh, input.target_soc_bps)?;
     let requested_energy_mwh = target_energy_mwh
         .checked_sub(initial_energy_mwh)
@@ -441,7 +446,11 @@ fn evaluate_validated(
             total_evse_conversion_loss_mwh: 0,
             bands: Vec::new(),
             evidence: input.evidence.clone(),
-            claim_ceiling: "Deterministic model output for the declared evidence and constraints only; not a measured charging-performance or safety claim.".to_owned(),
+            claim_ceiling: concat!(
+                "Deterministic model output for the declared evidence and constraints only; ",
+                "not a measured charging-performance or safety claim."
+            )
+            .to_owned(),
         });
     }
 
@@ -614,7 +623,11 @@ fn evaluate_validated(
         total_evse_conversion_loss_mwh: total_evse_loss,
         bands: report_bands,
         evidence: input.evidence.clone(),
-        claim_ceiling: "Deterministic model output for the declared curve, derating factors, power limits and evidence only; not a measured charging-performance, battery-life, safety or certification claim.".to_owned(),
+        claim_ceiling: concat!(
+            "Deterministic model output for the declared curve, derating factors, power limits and ",
+            "evidence only; not a measured charging-performance, battery-life, safety or certification claim."
+        )
+        .to_owned(),
     })
 }
 
@@ -624,8 +637,8 @@ pub fn evaluate(input: &ChargeCurveInput) -> Result<ChargeCurveReport, ChargeCur
 }
 
 pub fn evaluate_json(input: &str) -> Result<ChargeCurveReport, ChargeCurveError> {
-    let parsed: ChargeCurveInput =
-        serde_json::from_str(input).map_err(|error| ChargeCurveError::InvalidJson(error.to_string()))?;
+    let parsed: ChargeCurveInput = serde_json::from_str(input)
+        .map_err(|error| ChargeCurveError::InvalidJson(error.to_string()))?;
     evaluate(&parsed)
 }
 
@@ -672,7 +685,10 @@ mod tests {
                 source_url: None,
                 source_sha256: None,
                 limitations: vec![
-                    "Synthetic curve and power limits; not a manufacturer or measured battery curve."
+                    concat!(
+                        "Synthetic curve and power limits; not a manufacturer or measured ",
+                        "battery curve."
+                    )
                         .to_owned(),
                 ],
             },
@@ -689,7 +705,13 @@ mod tests {
         assert_eq!(report.bands[0].soc_start_bps, 2_000);
         assert_eq!(report.bands[0].soc_end_bps, 5_000);
         assert_eq!(report.bands[0].battery_accepted_power_w, 111_720);
-        assert_eq!(report.bands[0].bottlenecks, vec![PowerBottleneck::EvseAcInputLimit, PowerBottleneck::SiteInputCap]);
+        assert_eq!(
+            report.bands[0].bottlenecks,
+            vec![
+                PowerBottleneck::EvseAcInputLimit,
+                PowerBottleneck::SiteInputCap
+            ]
+        );
         assert_eq!(report.bands[1].battery_accepted_power_w, 100_000);
         assert_eq!(report.bands[1].bottlenecks, vec![PowerBottleneck::BatteryAcceptance]);
         assert_eq!(report.bands[2].battery_accepted_power_w, 60_000);
