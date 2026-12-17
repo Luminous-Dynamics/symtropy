@@ -8,7 +8,7 @@ on:
       - "schemas/ev-charge-curve-scenario-v0.1.schema.json"
       - "fixtures/ev-charge-curve-synthetic-v0.1.json"
       - "schemas/ev-market-profile-v0.1.schema.json"
-      - "fixtures/ev-market-profile-south-africa-draft-v0.1.json"
+      - "fixtures/ev-market-profile-*.json"
       - ".github/workflows/ev-charge-curve-screen.yml"
   push:
     branches: ["research/ev-global-charge-curve-screen-v0-1"]
@@ -17,7 +17,7 @@ on:
       - "schemas/ev-charge-curve-scenario-v0.1.schema.json"
       - "fixtures/ev-charge-curve-synthetic-v0.1.json"
       - "schemas/ev-market-profile-v0.1.schema.json"
-      - "fixtures/ev-market-profile-south-africa-draft-v0.1.json"
+      - "fixtures/ev-market-profile-*.json"
       - ".github/workflows/ev-charge-curve-screen.yml"
   workflow_dispatch:
 
@@ -55,6 +55,9 @@ jobs:
           pairs = [
               ("schemas/ev-charge-curve-scenario-v0.1.schema.json", "fixtures/ev-charge-curve-synthetic-v0.1.json"),
               ("schemas/ev-market-profile-v0.1.schema.json", "fixtures/ev-market-profile-south-africa-draft-v0.1.json"),
+              ("schemas/ev-market-profile-v0.1.schema.json", "fixtures/ev-market-profile-germany-draft-v0.1.json"),
+              ("schemas/ev-market-profile-v0.1.schema.json", "fixtures/ev-market-profile-california-us-draft-v0.1.json"),
+              ("schemas/ev-market-profile-v0.1.schema.json", "fixtures/ev-market-profile-china-draft-v0.1.json"),
           ]
           for schema_path, fixture_path in pairs:
               schema = json.loads(Path(schema_path).read_text())
