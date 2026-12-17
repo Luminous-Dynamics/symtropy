@@ -3,6 +3,7 @@
 import copy
 import math
 import pathlib
+import random
 import sys
 import unittest
 
@@ -54,7 +55,7 @@ class CorrelationAggregationTests(unittest.TestCase):
         self.assertAlmostEqual(result["standard_uncertainty"], 0.0004)
 
     def test_seeded_psd_matrices_match_direct_quadratic_form(self):
-        rng = __import__("random").Random(20261217)
+        rng = random.Random(20261217)
         for case_index in range(100):
             a = [[rng.uniform(-1.0, 1.0) for _ in range(3)] for _ in range(3)]
             covariance = [
