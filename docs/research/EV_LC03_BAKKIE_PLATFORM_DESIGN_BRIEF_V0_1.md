@@ -51,8 +51,8 @@ All values in this section are **design targets / hypotheses**, not achieved spe
 | Vehicle architecture | Rear e-axle, single motor | Front + rear e-drive or qualified dual-axle system |
 | GVM design class | Up to 3,500 kg | Up to 3,500 kg |
 | Battery concept | 70–85 kWh LFP candidate; route-sized | 80–95 kWh LFP candidate; route/tow/terrain-sized |
-| Payload target | 1,100–1,200 kg single-cab stretch; double-cab separately mass-budgeted | 900–1,000 kg target; 1,200 kg stretch only if complete vehicle and axle mass allow |
-| Kerb/tare mass ceiling at 3,500 kg GVM | ≤2,300–2,400 kg for 1,100–1,200 kg payload, subject to local definition and equipment | ≤2,500–2,600 kg for 900–1,000 kg payload |
+| Rated payload target | 1,250 kg single-cab design target; 1,350 kg stretch; double-cab separately mass-budgeted | 1,000 kg target; 1,100 kg stretch only if complete vehicle and axle mass allow |
+| Kerb/tare mass ceiling at 3,500 kg GVM | ≤2,250 kg for 1,250 kg rated payload; ≤2,150 kg for 1,350 kg stretch, subject to tare definition and equipment | ≤2,500–2,600 kg for 900–1,000 kg payload |
 | Braked towing design target | 2,500–3,000 kg subject to GCM and thermal qualification | Up to 3,500 kg only with certified GCM, brakes, cooling and coupled validation |
 | GCM study window | 6,000–6,500 kg | 6,500–7,000 kg study; certification decides |
 | Mixed loaded route range | 180–230 km planning target | 170–220 km planning target |
@@ -74,7 +74,24 @@ The mass ledger must identify, at minimum: body/cab/doors/glazing; pack and encl
 
 Record front and rear axle loads at tare, driver + passengers, 50% payload and GVM. Then repeat with the approved trailer tongue/drawbar load. A vehicle-level payload figure without axle and tyre margins is not a valid design result.
 
-Mass budget is a design driver, not something to fix at the end. The 1,200 kg LC-03-W target at 3,500 kg GVM requires total homologated tare not to exceed 2,300 kg. If a chosen battery, body or safety configuration breaks that constraint, the configuration must change or the payload claim must fall.
+Mass budget is a design driver, not something to fix at the end. The revised LC-03-W rated-payload target is 1,250 kg at 3,500 kg GVM, requiring a homologated tare no greater than 2,250 kg; the 1,350 kg stretch requires tare no greater than 2,150 kg. These are hard arithmetic ceilings before the local tare definition and actual equipment list are reconciled. If the battery, body or safety configuration breaks the constraint, the configuration must change or the payload claim must fall.
+
+### 3.2 Rated payload is not net cargo payload
+
+Use two separate quantities throughout all design and benchmark work:
+
+- **Rated payload** = the applicable certified GVM minus the homologated tare, using the exact local type-approval definition.
+- **Net mission cargo** = the mass of saleable/working cargo actually carried after accounting for crew, passengers, tools, removable equipment, options and any trailer vertical load that is not already included in the certified tare measurement.
+
+Do not double-count an occupant or accessory that is already included in the declared tare method. Conversely, do not assume the payload rating is all cargo when the published tare excludes crew or mission equipment.
+
+Illustrative arithmetic only: a vehicle with a 1,250 kg rated payload, 150 kg of two occupants and 50 kg of tools/options outside tare has 1,050 kg available for cargo before any trailer download or further mission equipment. To carry 1,200 kg of actual cargo with the same 200 kg crew/kit allowance, rated payload must be at least 1,400 kg; at 3,500 kg GVM that requires tare no greater than 2,100 kg.
+
+Thus the product gate is **≥1,250 kg rated payload and ≥1,000 kg net mission cargo in the declared two-person work configuration**, with 1,350 kg rated payload / 1,150 kg net cargo as the next stretch, and 1,400 kg rated payload / 1,200 kg net cargo as a research stretch. Verify all numbers against the exact tare and homologation definition before using them in a public claim.
+
+For competitor comparisons, preserve the OEM's published payload definition, trim and market. The Tembo KOVA launch release's “up to 1,200 kg” is a manufacturer claim; this brief does not assume whether its stated figure maps one-to-one to our two-person net-cargo mission. Matched scales, occupant/option accounting and axle measurements are required.
+
+Payload-tonne-kilometres in the benchmark use the **actual segment cargo mass**, not the rated payload label. Crew and equipment are part of the mission mass budget, not delivered-cargo output.
 
 ## 4. Chassis, load path and packaging
 
