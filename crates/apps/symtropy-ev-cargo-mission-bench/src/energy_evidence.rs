@@ -756,7 +756,7 @@ mod tests {
     #[test]
     fn payload_chronology_digest_binds_manifest_and_mass_order() {
         let mut value = fixture_value();
-        value["mission"]["payload_segment_mass_gs"][1] = serde_json::json!(700_000);
+        value["mission"]["fixed_payload_chronology_sha256"] = serde_json::json!("0".repeat(64));
         assert!(evaluate_energy_evidence_json(&value.to_string())
             .unwrap_err()
             .contains("fixed payload chronology digest"));
