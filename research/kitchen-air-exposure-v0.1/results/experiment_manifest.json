@@ -1,0 +1,14 @@
+{
+  "programme": "KITCHEN-AIR-EXPOSURE-001",
+  "version": "0.1.0",
+  "oracle_version": "1.1.0",
+  "execution_status": "local_reference_execution_passed",
+  "evidence_class": "synthetic_fixture",
+  "local_test_count": 22,
+  "local_test_status": "passed",
+  "physical_runs": 0,
+  "real_measurements": 0,
+  "instruments_selected": 0,
+  "calibration_verified_instruments": 0,
+  "claim_limit": "Synthetic contract demonstration only; not physical kitchen performance, personal breathing-zone exposure, inhaled dose, health risk, code compliance or ventilation certification."
+}
