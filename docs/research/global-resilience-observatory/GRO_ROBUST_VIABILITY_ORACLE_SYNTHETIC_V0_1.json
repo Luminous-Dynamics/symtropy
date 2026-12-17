@@ -1,0 +1,406 @@
+{
+  "schema_version": "GRO-ROBUST-VIABILITY-ORACLE-V0.1",
+  "status": "synthetic_fixture",
+  "claim_ceiling": "synthetic_contract_consistency",
+  "fixture_id": "GRO-VIABILITY-SYN-001",
+  "purpose": "Exercise a finite-horizon robust viability kernel with one state-feedback policy shared across all model structures and disturbances. Not a physical or geographic model.",
+  "horizon_steps": 2,
+  "initial_state_ids": [
+    "healthy",
+    "strained"
+  ],
+  "states": [
+    {
+      "state_id": "healthy",
+      "inside_safe_set": true,
+      "description": "All synthetic essential-service floors are met with reserve margin."
+    },
+    {
+      "state_id": "strained",
+      "inside_safe_set": true,
+      "description": "Minimum synthetic service floors remain met, but reserve margin is low."
+    },
+    {
+      "state_id": "failed",
+      "inside_safe_set": false,
+      "description": "At least one synthetic non-compensable service floor is breached."
+    }
+  ],
+  "actions": [
+    {
+      "action_id": "centralized_reserve",
+      "description": "Use one centralized reserve and backup chain."
+    },
+    {
+      "action_id": "hold",
+      "description": "Take no additional resilience action."
+    },
+    {
+      "action_id": "independent_reserve",
+      "description": "Use a geographically and operationally independent distributed reserve."
+    }
+  ],
+  "models": [
+    {
+      "model_id": "capacity_limited",
+      "description": "Local reserve capacity dominates system behavior.",
+      "disturbances": [
+        "quiet",
+        "compound_disruption"
+      ],
+      "transitions": [
+        {
+          "state_id": "healthy",
+          "action_id": "centralized_reserve",
+          "disturbance_id": "quiet",
+          "next_state_id": "healthy"
+        },
+        {
+          "state_id": "healthy",
+          "action_id": "centralized_reserve",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "healthy"
+        },
+        {
+          "state_id": "healthy",
+          "action_id": "hold",
+          "disturbance_id": "quiet",
+          "next_state_id": "healthy"
+        },
+        {
+          "state_id": "healthy",
+          "action_id": "hold",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "strained"
+        },
+        {
+          "state_id": "healthy",
+          "action_id": "independent_reserve",
+          "disturbance_id": "quiet",
+          "next_state_id": "healthy"
+        },
+        {
+          "state_id": "healthy",
+          "action_id": "independent_reserve",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "healthy"
+        },
+        {
+          "state_id": "strained",
+          "action_id": "centralized_reserve",
+          "disturbance_id": "quiet",
+          "next_state_id": "healthy"
+        },
+        {
+          "state_id": "strained",
+          "action_id": "centralized_reserve",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "strained"
+        },
+        {
+          "state_id": "strained",
+          "action_id": "hold",
+          "disturbance_id": "quiet",
+          "next_state_id": "strained"
+        },
+        {
+          "state_id": "strained",
+          "action_id": "hold",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "strained",
+          "action_id": "independent_reserve",
+          "disturbance_id": "quiet",
+          "next_state_id": "healthy"
+        },
+        {
+          "state_id": "strained",
+          "action_id": "independent_reserve",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "healthy"
+        },
+        {
+          "state_id": "failed",
+          "action_id": "centralized_reserve",
+          "disturbance_id": "quiet",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "failed",
+          "action_id": "centralized_reserve",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "failed",
+          "action_id": "hold",
+          "disturbance_id": "quiet",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "failed",
+          "action_id": "hold",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "failed",
+          "action_id": "independent_reserve",
+          "disturbance_id": "quiet",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "failed",
+          "action_id": "independent_reserve",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "failed"
+        }
+      ]
+    },
+    {
+      "model_id": "dependency_cascade",
+      "description": "Power, water and logistics dependencies propagate disruption.",
+      "disturbances": [
+        "quiet",
+        "compound_disruption"
+      ],
+      "transitions": [
+        {
+          "state_id": "healthy",
+          "action_id": "centralized_reserve",
+          "disturbance_id": "quiet",
+          "next_state_id": "healthy"
+        },
+        {
+          "state_id": "healthy",
+          "action_id": "centralized_reserve",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "strained"
+        },
+        {
+          "state_id": "healthy",
+          "action_id": "hold",
+          "disturbance_id": "quiet",
+          "next_state_id": "healthy"
+        },
+        {
+          "state_id": "healthy",
+          "action_id": "hold",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "healthy",
+          "action_id": "independent_reserve",
+          "disturbance_id": "quiet",
+          "next_state_id": "healthy"
+        },
+        {
+          "state_id": "healthy",
+          "action_id": "independent_reserve",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "strained"
+        },
+        {
+          "state_id": "strained",
+          "action_id": "centralized_reserve",
+          "disturbance_id": "quiet",
+          "next_state_id": "healthy"
+        },
+        {
+          "state_id": "strained",
+          "action_id": "centralized_reserve",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "strained",
+          "action_id": "hold",
+          "disturbance_id": "quiet",
+          "next_state_id": "strained"
+        },
+        {
+          "state_id": "strained",
+          "action_id": "hold",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "strained",
+          "action_id": "independent_reserve",
+          "disturbance_id": "quiet",
+          "next_state_id": "healthy"
+        },
+        {
+          "state_id": "strained",
+          "action_id": "independent_reserve",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "strained"
+        },
+        {
+          "state_id": "failed",
+          "action_id": "centralized_reserve",
+          "disturbance_id": "quiet",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "failed",
+          "action_id": "centralized_reserve",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "failed",
+          "action_id": "hold",
+          "disturbance_id": "quiet",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "failed",
+          "action_id": "hold",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "failed",
+          "action_id": "independent_reserve",
+          "disturbance_id": "quiet",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "failed",
+          "action_id": "independent_reserve",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "failed"
+        }
+      ]
+    },
+    {
+      "model_id": "common_cause",
+      "description": "Centralized backups share a common-cause failure domain.",
+      "disturbances": [
+        "quiet",
+        "compound_disruption"
+      ],
+      "transitions": [
+        {
+          "state_id": "healthy",
+          "action_id": "centralized_reserve",
+          "disturbance_id": "quiet",
+          "next_state_id": "healthy"
+        },
+        {
+          "state_id": "healthy",
+          "action_id": "centralized_reserve",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "healthy",
+          "action_id": "hold",
+          "disturbance_id": "quiet",
+          "next_state_id": "healthy"
+        },
+        {
+          "state_id": "healthy",
+          "action_id": "hold",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "healthy",
+          "action_id": "independent_reserve",
+          "disturbance_id": "quiet",
+          "next_state_id": "healthy"
+        },
+        {
+          "state_id": "healthy",
+          "action_id": "independent_reserve",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "strained"
+        },
+        {
+          "state_id": "strained",
+          "action_id": "centralized_reserve",
+          "disturbance_id": "quiet",
+          "next_state_id": "healthy"
+        },
+        {
+          "state_id": "strained",
+          "action_id": "centralized_reserve",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "strained",
+          "action_id": "hold",
+          "disturbance_id": "quiet",
+          "next_state_id": "strained"
+        },
+        {
+          "state_id": "strained",
+          "action_id": "hold",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "strained",
+          "action_id": "independent_reserve",
+          "disturbance_id": "quiet",
+          "next_state_id": "healthy"
+        },
+        {
+          "state_id": "strained",
+          "action_id": "independent_reserve",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "strained"
+        },
+        {
+          "state_id": "failed",
+          "action_id": "centralized_reserve",
+          "disturbance_id": "quiet",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "failed",
+          "action_id": "centralized_reserve",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "failed",
+          "action_id": "hold",
+          "disturbance_id": "quiet",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "failed",
+          "action_id": "hold",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "failed",
+          "action_id": "independent_reserve",
+          "disturbance_id": "quiet",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "failed",
+          "action_id": "independent_reserve",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "failed"
+        }
+      ]
+    }
+  ],
+  "transition_semantics": "At each step the policy observes the current state_id, chooses one action that does not depend on hidden model_id or future disturbance_id, then every qualified model and every declared disturbance produces its transition. The next state is observed before the next policy decision.",
+  "limitations": [
+    "All states and transitions are synthetic and dimensionless.",
+    "Full observation of the finite state_id is assumed; partial observability and belief-state policies are future work.",
+    "The disturbance set is finite and must be interpreted as an explicit assumption, not an exhaustive universe of real hazards.",
+    "Safe-set membership is a fixture label; this file does not establish real service floors, ecological thresholds or institutional safety."
+  ]
+}
