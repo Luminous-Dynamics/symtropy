@@ -111,3 +111,51 @@ These are software/contract targets only. Physical targets require a site-specif
 T0 adds a JSON Schema, privacy-minimized synthetic clinic fixture, duplicate-key-aware schema/semantic validator, adversarial unit tests and exact-head CI workflow. It does not execute the energy, hydraulic, water-quality, sanitation, cold-chain, cascade, federation or robotics models. Exact owner output contracts must be pinned before adapters are implemented.
 
 A T0 pass establishes profile structure and selected semantic invariants only. It is not an operational facility design, engineering approval, potable-water certification, medical advice, regulatory compliance, partner endorsement, field reliability result or SOTA win. No autonomous switching, water release, clinical decision, sensitive location disclosure, beneficiary tracking or physical work authorization is created.
+
+
+## Related work and current comparison baselines
+
+This work enters an active research area. It must not claim to invent multi-infrastructure resilience or whole-of-event modelling.
+
+- **Brunner, Skipper and Logan (December 2026), “Estimating whole-of-event consequences in interdependent infrastructure systems,” Reliability Engineering & System Safety 276, article 112894.** The paper models time-dependent cascades and recovery across electricity, water and wastewater networks, reporting disruption duration, service restoration and spatial disparities. This directly reinforces the need to reuse Symtropy #3894/#1739 and to evaluate full service trajectories rather than a static dependency diagram. DOI: https://doi.org/10.1016/j.ress.2026.112894
+- **“A resilience assessment framework for healthcare systems considering water electricity and transportation system failures” (Journal of Safety Science and Resilience, online 10 January 2026).** It considers water, electricity and transport interdependencies, uses a demand-perspective supply/demand ratio and accessibility indicators, and identifies vulnerable nodes. These are useful comparison measures; our distinct contribution is the facility mission profile, cross-owner evidence binding, non-compensatory service outcomes, local repair/federation and explicit evidence/authority ceilings. DOI: https://doi.org/10.1016/j.jnlssr.2026.100288
+- **“A systemic framework for the assessment of water resilience in healthcare facilities” (International Journal of Disaster Risk Reduction, September 2026, article 106313).** This examines cascading water risks across hospital units and clinical/support functions. It is a direct water-resilience related-work item, not something to duplicate in this profile layer. DOI: https://doi.org/10.1016/j.ijdrr.2026.106313
+- **NLR REopt V3** remains the techno-economic optimization baseline for energy generation, storage, resilience and performance. The composition layer must consume REopt or Symtropy energy-owner outputs, not substitute a simplistic energy screen. https://developer.nlr.gov/docs/energy-optimization/reopt/v3/
+- **FMI 3.0 Co-Simulation** provides a possible future interface for heterogeneous domain models, including event mode, intermediate updates, early return and variable communication steps. FMI does not specify the co-simulation master algorithm; time synchronization, rollback, conservation and determinism must be tested by the integrating runtime. https://fmi-standard.org/docs/3.0/
+- **NIST emergency-response robot test methods** provide repeatable task-level measures for maneuvering, mobility, dexterity, sensing, endurance, communications and logistics. A FieldWorks task-value benchmark must layer human workload, service impact, interventions and lifecycle cost on top; it must not replace NIST physical capability testing. https://www.nist.gov/programs-projects/emergency-response-robots
+
+## Benchmark design: what would demonstrate a real advance
+
+The evaluation must compare identical demand, mission window, hazard/event bytes, domain-model revisions, resource budgets, local operating rules and evidence classes. Preserve specialist model outputs and report their versions. Candidate baselines:
+
+1. Specialist/siloed planning with post-hoc facility composition.
+2. Existing Symtropy service cascade and deterministic timeline owners, with the facility profile used only as the application input.
+3. Local autonomous modules with declared manual fallbacks.
+4. Shared-resource facility topology with explicit common-cause domains.
+5. Evidence-bound composition profile with the same owner-native outputs and service contracts.
+
+Report separate, non-compensatory outcomes:
+- service-hours lost and restoration-time distributions for each service;
+- demand/supply ratio or unmet demand by declared point of use;
+- quality-admitted delivered volume, never raw volume alone for potable-water claims;
+- qualified cold-chain envelope excursions;
+- outage/accessibility constraints, including blocked transport and repair access;
+- worst-site and cohort results, service floors and inequality;
+- common-cause and repeated-shock consequences;
+- repair time, spare/technician availability and repeat failures;
+- model runtime, resource/communications budget, uncertainty and missing evidence.
+
+No scalar “facility resilience score” may hide a service-floor failure. A profile that lacks owner outputs must remain incomplete. A missing quality assessment must produce zero potable-water credit. A simulation must never be promoted to measured or independently verified evidence.
+
+For a genuine improvement claim, compare the proposed composition layer to the strongest applicable existing method under matched inputs. Report ties and incumbent wins. Use paired scenario sets, multiple hazard seeds, sensitivity analysis, calibration/validation splits where measured data exists, and uncertainty intervals. Do not tune on the held-out challenge set.
+
+## Paradigm shifts and research hypotheses
+
+1. **Facility mission contracts, not equipment catalogues:** begin with locally governed service obligations, then bind compatible specialist hardware/models.
+2. **Temporal outcomes, not static readiness:** report service loss, degraded operation, recovery and repeat shock trajectories.
+3. **Non-compensatory assurance:** power surplus cannot compensate for unsafe water or failed cold chain; each mandatory service has its own floor and evidence state.
+4. **Evidence-bound composition:** a dependency is only as strong as its owner-native evidence, calibration, scope, freshness, intended-use admission and authority.
+5. **Local-first capability:** the facility can continue safely without WAN; reconciliation is explicit and never fabricates missing history.
+6. **Human/robot assistance measured by service impact:** an autonomous task is not beneficial if it consumes protected resources or interrupts a critical service.
+
+These are research hypotheses and architectural goals, not demonstrated SOTA improvements.
