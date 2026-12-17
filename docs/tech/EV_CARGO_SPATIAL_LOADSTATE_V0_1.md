@@ -211,3 +211,34 @@ Additional tests reject:
 - a geometrically rejected candidate silently disappearing from output.
 
 They also run 100 candidate/nested-array order permutations and require identical tournament input/report digests.
+
+## 11. Conservative static longitudinal axle projection
+
+The first handoff from the 3D spatial state to the existing #7987/#7950 longitudinal two-axle evaluator is now implemented as `evaluate_cargo_layout_axle_projection_json`.
+
+Input binds:
+- one exact cargo-layout input and candidate configuration;
+- a non-cargo base-vehicle mass ledger (cab/chassis, pack, body conversion, occupants, options and equipment);
+- base mass and front/rear axle reactions, GVM/axle limits, wheelbase and declared overhang limits;
+- route segment sequence to project.
+
+The projection rejects a base mass ledger that already contains cargo, requires the base front/rear axle loads to reconcile to base mass, checks load IDs/evidence and configuration digest, and verifies that spatial cargo mass-point IDs/mass reconcile to the selected route segment.
+
+The 3D evaluator represents each longitudinal cargo CoM in half-millimetre units. If the exact centre falls between two integer millimetres, the projection evaluates two endpoint scenarios:
+- all item x coordinates at their integer floor, which maximizes the calculated front axle reaction;
+- all item x coordinates at their integer ceiling, which maximizes the calculated rear axle reaction.
+
+The report retains both endpoint `MassReport` objects, uses the front axle result from the floor scenario and rear axle result from the ceiling scenario, and computes a conjunction of GVM, front-axle and rear-axle checks. It binds input, layout and base-mass digests.
+
+This is conservative only for the half-millimetre integer-coordinate enclosure. It is not a measurement uncertainty interval and does not include cargo movement, body flex, suspension compliance, dynamic load transfer, braking or cornering, lateral wheel distribution, individual tyre ratings, cargo restraint force, structural capacity or vehicle safety.
+
+Run:
+
+```sh
+cargo run -p symtropy-ev-cargo-mission-bench --bin cargo_layout_axle_projection < crates/apps/symtropy-ev-cargo-mission-bench/fixtures/cargo_layout_axle_projection_synthetic_v0_1.json
+```
+
+Input schema: `schemas/ev-cargo-spatial-axle-projection-v0.1.schema.json`.
+
+The synthetic fixture has a 2,600 kg base vehicle with 1,300 kg static front and rear loads, and 500 kg of cargo. One item has a half-millimetre CoM coordinate, so the endpoint scenarios differ slightly. The expected conservative reactions are 1,563,334 g front and 1,536,667 g rear, with 3,100,000 g total mass. These are arithmetic test values, not vehicle data.
+
