@@ -92,7 +92,12 @@ pub fn step_ballonet_slosh_mode(
     if !natural_period.is_finite() || natural_period <= 0.0 {
         return Err(ModelError::NonPhysical("slosh natural period is invalid"));
     }
-    let max_step = natural_period / 50.0;
+    let period_step = natural_period / 50.0;
+    let damping_step = if damping > 0.0 { mass / (50.0 * damping) } else { f64::INFINITY };
+    let max_step = period_step.min(damping_step);
+    if !max_step.is_finite() || max_step <= 0.0 {
+        return Err(ModelError::NonPhysical("slosh maximum integration step is invalid"));
+    }
     let raw_steps = (duration_s / max_step).ceil();
     if !raw_steps.is_finite() || raw_steps > 1_000_000.0 {
         return Err(ModelError::OutOfRange("slosh integration requires too many substeps"));
@@ -190,4 +195,20 @@ mod tests {
         assert!(step_ballonet_slosh_mode(&mut good, f64::NAN, 1.0).is_err());
         assert!(step_ballonet_slosh_mode(&mut good, 0.0, 0.0).is_err());
     }
+    #[test]
+    fn high_damping_uses_finer_steps_and_remains_finite() {
+        let mut m = BallonetSloshMode {
+            effective_mass_kg: 1.0,
+            damping_n_s_per_m: 1_000.0,
+            stiffness_n_per_m: 10.0,
+            displacement_m: 0.1,
+            velocity_m_s: 0.0,
+        };
+        let energy = step_ballonet_slosh_mode(&mut m, 0.0, 0.5).unwrap();
+        assert!(m.displacement_m.is_finite());
+        assert!(m.velocity_m_s.is_finite());
+        assert!(energy.is_finite());
+        assert!(energy < 0.5 * 10.0 * 0.1_f64.powi(2));
+    }
+
 }
