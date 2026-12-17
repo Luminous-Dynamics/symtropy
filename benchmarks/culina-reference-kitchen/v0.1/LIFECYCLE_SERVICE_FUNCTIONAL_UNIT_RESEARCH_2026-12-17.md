@@ -76,7 +76,18 @@ These are scenario slots, not preselected lifetime values. A Monte Carlo distrib
 
 Shared assets must be counted once. Allocation should use a transparent causal basis such as measured-use share, reserved capacity, time share or physical flow share. Economic allocation is not a permitted undisclosed primary basis. Alternative allocation bases should be sensitivity-tested when they could change the result.
 
-## 6. What would beat industry practice
+
+## 6. Food-loss measurement must not be a diary-interface artifact
+
+TU Berlin's 28 September 2026 DiFo 2.0 report found that almost 30% of digital household food-waste diary entries matched one of four quick-entry quantities (5, 15, 150 or 240 g). The project also reported that the way waste was recorded could influence results and that short interventions were difficult to attribute causally.
+
+This does not invalidate household diaries, nor does it provide a correction factor. It shows that data-entry design, heaping, self-report and participant behaviour can affect the measured outcome.
+
+Culina therefore separates directly weighed, assay-derived, self-reported, modelled and unknown waste values. Confirmatory mass-loss comparisons require scale identity, range/resolution, tare, calibration/check-weight evidence and stage/disposition identity. A quick-entry bucket stays self-reported unless a validated conversion method is separately provided. The study protocol should also record whether the act of tracking changed household behaviour.
+
+Source: [TU Berlin / DiFo 2.0, 28 September 2026](https://www.tu.berlin/en/news/press-release/weniger-lebensmittelabfaelle-und-neue-fragen-fuer-die-forschung).
+
+## 7. What would beat industry practice
 
 A credible improvement is not merely a lower headline kg CO2e per appliance. It is an independently reviewed, geography-specific, meal-equivalent result that:
 - uses exact product and module revisions;
