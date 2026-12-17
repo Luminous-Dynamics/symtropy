@@ -99,6 +99,10 @@ def build_receipt(csv_path: Path, source_commit: str) -> dict:
             raise VerificationError("CSV header is missing exogenous snapshot columns")
         rows = list(reader)
         columns = reader.fieldnames
+    if len(columns) != 29 + len(SNAPSHOT_FIELDS):
+        raise VerificationError(f"expected 63 CSV columns, got {len(columns)}")
+    if len(rows) != 11:
+        raise VerificationError(f"expected 11 result rows, got {len(rows)}")
     if not rows or any(None in row or any(value is None for value in row.values()) for row in rows):
         raise VerificationError("CSV contains empty or malformed rows")
     snapshot, snapshot_sha = verify_rows(rows)
