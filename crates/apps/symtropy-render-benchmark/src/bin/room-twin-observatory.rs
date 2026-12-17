@@ -9,10 +9,12 @@
 //! report-bound raw RGBA exports. It is not a blind evaluation interface.
 
 use bevy::prelude::*;
+use image::{ImageFormat, ImageReader};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::{
     env, fs,
+    io::Cursor,
     path::{Component, Path, PathBuf},
 };
 
@@ -174,7 +176,11 @@ fn verify_receipt_metadata(
     run_root: &Path,
     expected_digest: &str,
     expected_settings_digest: &str,
-) -> Result<(), String> {
+    fixture_digest: &str,
+    camera_id: &str,
+    width_px: u32,
+    height_px: u32,
+) -> Result<(Value, Value), String> {
     let receipt_path = "room-twin.capture-receipt.json";
     let (_, receipt_a) = read_json(&run_root.join("world-a").join(receipt_path))?;
     let (_, receipt_b) = read_json(&run_root.join("world-b").join(receipt_path))?;
@@ -183,14 +189,41 @@ fn verify_receipt_metadata(
         if receipt.get("schema_version").and_then(Value::as_u64) != Some(1)
             || receipt.get("capture_status").and_then(Value::as_str) != Some("complete")
             || receipt.get("capture_complete").and_then(Value::as_bool) != Some(true)
+            || receipt.get("qualification_status").and_then(Value::as_str)
+                != Some("qualified_metadata")
             || receipt.get("expected_image_count").and_then(Value::as_u64) != Some(3)
         {
-            return Err(format!("{name} capture receipt is not complete and version 1"));
+            return Err(format!(
+                "{name} capture receipt is incomplete or lacks qualified metadata"
+            ));
         }
-        if receipt.get("metadata").and_then(|metadata| metadata.get("fixture_id"))
-            .and_then(Value::as_str) != Some("ROOM-TWIN-01")
+        let metadata = &receipt["metadata"];
+        if metadata["fixture_id"].as_str() != Some("ROOM-TWIN-01")
+            || metadata["fixture_sha256"].as_str() != Some(fixture_digest)
+            || metadata["camera_id"].as_str() != Some(camera_id)
+            || metadata["renderer_version"].as_str() != Some("bevy-0.19.0")
+            || metadata["render_settings_sha256"].as_str() != Some(expected_settings_digest)
+            || metadata["width_px"].as_u64() != Some(u64::from(width_px))
+            || metadata["height_px"].as_u64() != Some(u64::from(height_px))
+            || metadata["simulation_seed"].as_str() != Some("room-twin-no-rng-v1")
+            || metadata["simulation_tick"].as_str() != Some("camera-rail-v1")
+            || metadata["quality_profile"].as_str() != Some("low-power-720p")
         {
-            return Err(format!("{name} receipt has the wrong fixture identity"));
+            return Err(format!(
+                "{name} capture receipt metadata differs from the frozen ROOM-TWIN contract"
+            ));
+        }
+        for field in [
+            "source_commit",
+            "gpu_adapter",
+            "gpu_driver",
+            "render_backend",
+            "operating_system",
+            "rustc_version",
+        ] {
+            if metadata[field].as_str().is_none_or(|value| value.trim().is_empty()) {
+                return Err(format!("{name} capture receipt lacks {field}"));
+            }
         }
     }
 
@@ -214,7 +247,7 @@ fn verify_receipt_metadata(
         return Err("receipt metadata digest differs from the audit report".to_owned());
     }
 
-    Ok(())
+    Ok((receipt_a, receipt_b))
 }
 
 fn verify_report(
@@ -291,7 +324,9 @@ fn verify_report(
         || world_a_frames[1] != world_b_frames[1]
         || world_a_frames[2] == world_b_frames[2]
     {
-        return Err(\n            "raw RGBA bytes do not independently reproduce the reported pair assertions".to_owned(),\n        );
+        return Err(
+            "raw RGBA bytes do not independently reproduce the reported pair assertions".to_owned(),
+        );
     }
     Ok(())
 }
