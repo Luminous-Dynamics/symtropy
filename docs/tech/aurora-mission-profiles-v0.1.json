@@ -1,0 +1,71 @@
+{
+  "schema_version": "aurora-mission-profiles-v0.1",
+  "programme_id": "AURORA-EXPEDITION-INTEGRATION-001",
+  "profiles": [
+    {
+      "mission_id": "M0",
+      "mission_class": "ground_demonstrator",
+      "crew_count": 0,
+      "duration_days": 0,
+      "primary_purpose": "Demonstrate uncrewed capture, retention, inert-fluid service, inspection, isolation and evidence reconciliation on a guarded terrestrial bench.",
+      "destination_or_environment": "Terrestrial laboratory; inert media only",
+      "evidence_ceiling": "ground_hardware_demonstration_required",
+      "not_claimed": ["orbital servicing", "hazardous propellant transfer", "cryogenic transfer", "flight hardware qualification", "crew safety certification"],
+      "assumptions": ["Hardware-specific safety limits are set by the responsible safety engineer.", "Independent metrology and calibration apply to the selected instruments."],
+      "owner_issue": "symtropy#6256"
+    },
+    {
+      "mission_id": "M1",
+      "mission_class": "uncrewed_orbital_pathfinder",
+      "crew_count": 0,
+      "duration_days": 180,
+      "primary_purpose": "Demonstrate a bounded uncrewed orbital harbor service sequence after ground qualification.",
+      "destination_or_environment": "Orbit not selected; trajectory and launch system not yet defined",
+      "evidence_ceiling": "orbital_demonstration_required",
+      "not_claimed": ["operational orbital shipyard", "general-purpose refueling", "crewed service capability", "global fleet reliability"],
+      "assumptions": ["180 days is a planning placeholder, not a mission-approved duration.", "Only explicitly qualified interfaces and service types may be exercised."],
+      "owner_issue": "symtropy#8188"
+    },
+    {
+      "mission_id": "M2",
+      "mission_class": "crewed_precursor",
+      "crew_count": 8,
+      "duration_days": 90,
+      "primary_purpose": "Study a smaller crewed precursor to validate habitation, maintenance access, human-system interfaces and degraded operations before the 100-person design.",
+      "destination_or_environment": "Destination and trajectory not selected",
+      "evidence_ceiling": "human_factors_and_habitation_demonstration_required",
+      "not_claimed": ["human-rating", "medical efficacy of artificial gravity", "closed-loop life support", "crew return feasibility"],
+      "assumptions": ["Eight people and 90 days are study assumptions, not approved requirements.", "Crew return, rescue and refuge architecture remain open."],
+      "owner_issue": "symtropy#8188"
+    },
+    {
+      "mission_id": "M3",
+      "mission_class": "crewed_expedition",
+      "crew_count": 100,
+      "duration_days": 180,
+      "primary_purpose": "Primary 100-person sizing case for habitation, ECLSS, power, thermal rejection, logistics, maintenance and human experience.",
+      "destination_or_environment": "Destination, orbit and trajectory not selected",
+      "evidence_ceiling": "mission_feasibility_not_established",
+      "not_claimed": ["Mars mission feasibility", "closed life support", "available launch capacity", "radiation protection adequacy", "crew return capability"],
+      "assumptions": ["180 days is a comparative sizing horizon.", "All mass, power, thermal and consumables budgets require uncertainty and reserve accounting."],
+      "owner_issue": "symtropy#8188"
+    },
+    {
+      "mission_id": "M4",
+      "mission_class": "long_duration_stress_case",
+      "crew_count": 100,
+      "duration_days": 900,
+      "primary_purpose": "Long-duration stress test for resource closure, maintenance, spares, autonomy, health, logistics and common-cause failure management.",
+      "destination_or_environment": "Destination, orbit and trajectory not selected",
+      "evidence_ceiling": "mission_feasibility_not_established",
+      "not_claimed": ["Mars trajectory", "interplanetary propulsion solution", "closed biological life support", "long-term medical safety", "crew return capability"],
+      "assumptions": ["900 days is a stress-test horizon, not an approved mission duration.", "No speculative propulsion or unqualified regenerative process receives operational credit."],
+      "owner_issue": "symtropy#8188"
+    }
+  ],
+  "claim_policy": {
+    "experimental_propulsion_credit": "zero_until_independently_validated",
+    "unqualified_biological_safety_credit": "zero",
+    "flight_feasibility_from_resource_closure": false
+  }
+}
