@@ -21,7 +21,7 @@
       "id": "FU-003",
       "name": "rejected_food_not_hidden",
       "expected": "pass",
-      "purpose": "Keep trim, rejected output, residue, drainage and unknown mass visible."
+      "purpose": "Keep all food-flow dispositions visible and reject quick-entry bucket values as directly measured mass without a validated weighing conversion."
     },
     {
       "id": "FU-004",
@@ -77,5 +77,13 @@
       "expected": "indeterminate",
       "purpose": "Do not invent Monte Carlo distributions."
     }
-  ]
+  ],
+  "food_loss_measurement_classes": [
+    "directly_weighed",
+    "assay_derived",
+    "self_reported",
+    "modelled",
+    "unknown"
+  ],
+  "food_loss_measurement_note": "Quick-entry quantities remain self-reported unless a validated scale conversion exists; no quick-entry bucket is directly measured mass."
 }
