@@ -191,13 +191,13 @@ impl SaveStore {
         if head.event_ids.contains(&event_id) {
             return Err(PersistenceError::DuplicateJournalEventId(event_id));
         }
-        if let Some(previous_tick) = head.last_tick {
-            if event.simulation_tick < previous_tick {
-                return Err(PersistenceError::JournalTickMovedBackward {
-                    previous: previous_tick,
-                    actual: event.simulation_tick,
-                });
-            }
+        if let Some(previous_tick) = head.last_tick
+            && event.simulation_tick < previous_tick
+        {
+            return Err(PersistenceError::JournalTickMovedBackward {
+                previous: previous_tick,
+                actual: event.simulation_tick,
+            });
         }
 
         validate_causal_parents(event, &head.event_ids)?;
@@ -268,13 +268,13 @@ impl SaveStore {
                         actual: event.previous_hash,
                     });
                 }
-                if let Some(previous_tick) = head.last_tick {
-                    if event.simulation_tick < previous_tick {
-                        return Err(PersistenceError::JournalTickMovedBackward {
-                            previous: previous_tick,
-                            actual: event.simulation_tick,
-                        });
-                    }
+                if let Some(previous_tick) = head.last_tick
+                    && event.simulation_tick < previous_tick
+                {
+                    return Err(PersistenceError::JournalTickMovedBackward {
+                        previous: previous_tick,
+                        actual: event.simulation_tick,
+                    });
                 }
                 let event_id = event.event_id.as_str().to_owned();
                 if head.event_ids.contains(&event_id) {
@@ -452,13 +452,13 @@ fn verify_journal_contents<T: Serialize + DeserializeOwned>(
                 actual: event.previous_hash,
             });
         }
-        if let Some(previous_tick) = head.last_tick {
-            if event.simulation_tick < previous_tick {
-                return Err(PersistenceError::JournalTickMovedBackward {
-                    previous: previous_tick,
-                    actual: event.simulation_tick,
-                });
-            }
+        if let Some(previous_tick) = head.last_tick
+            && event.simulation_tick < previous_tick
+        {
+            return Err(PersistenceError::JournalTickMovedBackward {
+                previous: previous_tick,
+                actual: event.simulation_tick,
+            });
         }
         let event_id = event.event_id.as_str().to_owned();
         if head.event_ids.contains(&event_id) {
