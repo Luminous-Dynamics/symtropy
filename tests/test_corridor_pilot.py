@@ -92,6 +92,18 @@ class CorridorPilotVerifierTests(unittest.TestCase):
         with self.assertRaises(verifier.VerificationError):
             verifier.validate_operator_event_ledger(ledger)
 
+    def test_operator_event_ledger_requires_resume_before_complete(self) -> None:
+        ledger = verifier.read_json(FIXTURE / "operator-events-example.json")
+        ledger["events"] = [
+            event for event in ledger["events"]
+            if not (
+                event["attempt_id"] == "pilot-attempt-complete-002"
+                and event["event_type"] == "work_resumed"
+            )
+        ]
+        with self.assertRaises(verifier.VerificationError):
+            verifier.validate_operator_event_ledger(ledger)
+
     def test_operator_event_ledger_rejects_unclosed_stage(self) -> None:
         ledger = verifier.read_json(FIXTURE / "operator-events-example.json")
         ledger["events"] = [
