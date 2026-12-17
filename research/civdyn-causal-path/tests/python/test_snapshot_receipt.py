@@ -1,12 +1,29 @@
 from __future__ import annotations
 
+import csv
+import hashlib
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parents[2] / "tools"
 sys.path.insert(0, str(TOOLS))
 import verify_snapshot_receipt as verifier
+
+
+BASE_COLUMNS = (
+    "record_type","arm_id","metric","value","unit","ledger_record_key",
+    "exogenous_snapshot_id","qualified","path_complete","first_broken_edge",
+    "transition_applied","control_outcome","treatment_outcome",
+    "reservoir_closing_water_m3","household_served_water_m3",
+    "max_water_conservation_residual_m3","treatment_source_value",
+    "control_source_value","source_changed","ablation_block_variable_id",
+    "ablation_block_switch_changed","ablation_primary_intervention_preserved",
+    "ablation_blocked_mediator_variable_id","ablation_mediator_suppressed",
+    "ablation_protocol_valid","mechanism_necessity_supported",
+    "ablation_outcome","ablation_effect","observed_treatment_effect",
+)
 
 
 class SnapshotReceiptTests(unittest.TestCase):
@@ -57,6 +74,41 @@ class SnapshotReceiptTests(unittest.TestCase):
         changed["snapshot_transfer_policy"] = "reserve_preserving"
         second = verifier.canonical_snapshot(changed)
         self.assertNotEqual(first, second)
+
+    def test_receipt_binds_exact_csv_bytes_and_source_commit(self):
+        header = list(BASE_COLUMNS + verifier.SNAPSHOT_FIELDS)
+        rows = []
+        for arm in ("control","treatment","negative_control","mechanism_ablation"):
+            rows.append({
+                "record_type":"arm_outcome","arm_id":arm,
+                **{field:"" for field in BASE_COLUMNS},
+                **verifier.EXPECTED_SNAPSHOT,
+            })
+        rows.extend([
+            {"record_type":"path_edge","arm_id":"treatment"},
+            {"record_type":"path_edge","arm_id":"treatment"},
+            {"record_type":"path_edge","arm_id":"treatment"},
+            {"record_type":"path_edge","arm_id":"treatment"},
+            {"record_type":"paired_effect","arm_id":"control_vs_treatment"},
+            {"record_type":"negative_control","arm_id":"negative_control"},
+            {"record_type":"mechanism_ablation","arm_id":"mechanism_ablation"},
+        ])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "causal-path.csv"
+            with path.open("w", encoding="utf-8", newline="") as handle:
+                writer = csv.DictWriter(handle, fieldnames=header)
+                writer.writeheader()
+                for row in rows:
+                    writer.writerow(row)
+            commit = "a" * 40
+            receipt = verifier.build_receipt(path, commit)
+            self.assertEqual(receipt["source_commit"], commit)
+            self.assertEqual(
+                receipt["output_artifact"]["sha256"],
+                hashlib.sha256(path.read_bytes()).hexdigest(),
+            )
+            self.assertEqual(receipt["output_artifact"]["record_count"], 11)
+            self.assertEqual(receipt["output_artifact"]["column_count"], 63)
 
 
 if __name__ == "__main__":
