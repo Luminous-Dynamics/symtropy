@@ -146,8 +146,27 @@ def calculate(case: dict) -> dict:
     dt_h = p["interval_s"] / 3600.0
     series = {(m["pollutant_id"], m["zone_id"]): m for m in case["measurements"]}
     output = []
+    zone_results = []
     for pollutant in case["pollutants"]:
         pid, unit = pollutant["id"], pollutant["unit"]
+        for zone in case["zones"]:
+            m = series[(pid, zone)]
+            vals = [float(x) for x in m["interval_means"]]
+            unc = [float(x) for x in m["expanded_uncertainty"]]
+            total = sum(vals) * dt_h
+            envelope = sum(unc) * dt_h
+            ordered = sorted(vals)
+            p95 = ordered[max(0, math.ceil(0.95 * len(ordered)) - 1)]
+            zone_results.append({
+                "pollutant_id": pid, "unit": unit, "zone_id": zone,
+                "mean_zone_concentration": sum(vals) / len(vals),
+                "peak_interval_mean_concentration": max(vals),
+                "p95_interval_mean_concentration_nearest_rank": p95,
+                "concentration_time_integral": total,
+                "conservative_arithmetic_envelope_lower": max(0.0, total - envelope),
+                "conservative_arithmetic_envelope_upper": total + envelope,
+                "concentration_time_unit": f"{unit}·h", "interval_count": len(vals)
+            })
         for occupant in case["occupants"]:
             vals, uncertainty = [], []
             for i, zone in enumerate(occupant["zone_by_interval"]):
@@ -176,7 +195,7 @@ def calculate(case: dict) -> dict:
         "evidence_class": case["evidence"]["class"], "case_sha256": sha256(case),
         "uncertainty_aggregation": p["uncertainty_aggregation"],
         "uncertainty_coverage_factor": p["uncertainty_coverage_factor"],
-        "status": "computed_descriptive_only", "occupant_results": output,
+        "status": "computed_descriptive_only", "zone_results": zone_results, "occupant_results": output,
         "claim_limit": "Occupied-zone concentration-time proxy only; not personal breathing-zone exposure, inhaled dose, health risk, compliance, source capture, or causal effect beyond the declared case."
     }
 
