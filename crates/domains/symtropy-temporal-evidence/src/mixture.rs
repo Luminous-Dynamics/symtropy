@@ -19,6 +19,9 @@ pub struct MotionHypothesis {
 }
 
 #[derive(Clone, Debug, PartialEq)]
+/// Conservative reference ceiling; renderer adapters may choose a smaller per-pixel budget.
+pub const MAX_MOTION_HYPOTHESES: usize = 16;
+
 pub struct MotionHypothesisSet {
     hypotheses: Vec<MotionHypothesis>,
 }
@@ -41,6 +44,9 @@ impl MotionHypothesisSet {
     pub fn new(mut hypotheses: Vec<MotionHypothesis>) -> Result<Self, EvidenceError> {
         if hypotheses.is_empty() {
             return Err(EvidenceError::EmptyMotionMixture);
+        }
+        if hypotheses.len() > MAX_MOTION_HYPOTHESES {
+            return Err(EvidenceError::TooManyMotionHypotheses);
         }
 
         let mut prior_sum = 0.0;
@@ -218,6 +224,28 @@ mod tests {
             },
         ])
         .unwrap()
+    }
+
+    #[test]
+    fn empty_hypothesis_set_is_rejected() {
+        assert_eq!(
+            MotionHypothesisSet::new(Vec::new()),
+            Err(EvidenceError::EmptyMotionMixture)
+        );
+    }
+
+    #[test]
+    fn hypothesis_capacity_is_bounded() {
+        let hypothesis = MotionHypothesis {
+            surface_identity: 1,
+            prior: 1.0,
+            mean_residual: Vec2::new(0.0, 0.0),
+            covariance: Covariance2::new(1.0, 0.0, 1.0),
+        };
+        assert_eq!(
+            MotionHypothesisSet::new(vec![hypothesis; MAX_MOTION_HYPOTHESES + 1]),
+            Err(EvidenceError::TooManyMotionHypotheses)
+        );
     }
 
     #[test]
