@@ -46,7 +46,7 @@ The examples use `urn:example:` references and all-zero/all-one digest strings a
 
 ## Manifest rules
 
-Every run binds scenario identity, execution disposition, source/build/engine/physics/toolchain identity, initial-state identity and qualification, policy revision and candidate input privileges, observation profile and schedule, intervention declaration, randomness/coupling state, fidelity validity, resource budget and artifact references.
+Every run binds scenario identity, execution disposition, source/build/engine/physics/toolchain identity, initial-state identity and qualification, policy revision and candidate input privileges, observation profile and schedule, intervention declaration, randomness/coupling state, fidelity validity, resource budget and artifact references. The evidence vocabulary includes dedicated `toolchain_lock` and `observation_schedule` kinds so those identity digests can be bound to their exact source bytes rather than left as untyped metadata.
 
 Unknown is a first-class value. A missing checkpoint receipt is not replaced by a seed. A source commit is not a build digest. A digest proves bytes, not truth, authorship, authorization or physical validity.
 
