@@ -12,6 +12,7 @@ on:
   pull_request:
     branches:
       - feat/frozen-render-benchmark-scene
+      - research/spatial-twin-render-v0
     paths:
       - "crates/apps/symtropy-render-benchmark/**"
       - "benchmarks/render/ROOM-TWIN-01*.json"
