@@ -227,7 +227,9 @@ mod tests {
 
     #[test]
     fn availability_input_is_bounded() {
-        let mutated = FIXTURE.replace("\"availability_fraction\": 1.0", "\"availability_fraction\": 0.0");
+        let mut value: Value = serde_json::from_str(FIXTURE).unwrap();
+        value["screening_assumptions"]["availability_fraction"] = serde_json::json!(0.0);
+        let mutated = serde_json::to_string(&value).unwrap();
         assert!(run_reference(&mutated, "0123456789012345678901234567890123456789").is_err());
     }
 }
