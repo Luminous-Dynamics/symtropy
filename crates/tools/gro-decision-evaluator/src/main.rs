@@ -30,11 +30,11 @@ fn run() -> Result<(), Box<dyn Error>> {
     while let Some(argument) = args.next() {
         match argument.as_str() {
             "--input" => {
-                let value = args.next().ok_or("--input requires a path")?;
+                let value = args.next().ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "--input requires a path"))?;
                 input_path = PathBuf::from(value);
             }
             "--output" => {
-                let value = args.next().ok_or("--output requires a path")?;
+                let value = args.next().ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "--output requires a path"))?;
                 output_path = Some(PathBuf::from(value));
             }
             "--help" | "-h" => {
@@ -45,7 +45,13 @@ fn run() -> Result<(), Box<dyn Error>> {
                 );
                 return Ok(());
             }
-            other => return Err(format!("unknown argument {other}; use --help").into()),
+            other => {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidInput,
+                    format!("unknown argument {other}; use --help"),
+                )
+                .into());
+            }
         }
     }
 
