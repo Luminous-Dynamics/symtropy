@@ -59,9 +59,11 @@
       "publication_status": "DATE_ONLY",
       "published_date": "2026-10-27",
       "basis_url": "https://watersearch.co.za/reservoir/honeydew-tower?day=2026-09-29",
-      "basis_locator": "Original bundle identifies release 2026-10-27-cd911249; page presents the historical 29 September board entries and current page reports a 27 October 2026 update.",
+      "basis_locator": "The frozen Symtropy source fixture identifies release 2026-10-27-cd911249. The live page now identifies a later 2026-12-17-41991fa1 revision. The October release bytes and historical release page were not captured; the October date is inherited from the existing fixture release identifier, not independently byte-verified.",
       "limitations": [
-        "27 October is the source-release/publication boundary, not the 29 September board observation time; third-party board transcription is not tap-level measurement."
+        "The October release identifier/date is inherited from the existing source fixture; exact archived bytes or a preserved historical release page are not captured.",
+        "Do not silently substitute the later 2026-12-17-41991fa1 live-page revision for this pinned fixture revision.",
+        "Third-party board transcription is not tap-level measurement."
       ],
       "source_version_id": "watersearch-release-2026-10-27-cd911249"
     },
