@@ -87,6 +87,18 @@ class MechanismConsistencyTests(unittest.TestCase):
         self.assertNotIn("effect_size_mae", report["metrics"])
         self.assertIn("effect_size_mae", report["per_family"]["linear_monotone"])
 
+    def test_extra_submission_fields_are_rejected(self) -> None:
+        submission = self.perfect_submission()
+        submission["unreviewed_score"] = 1.0
+        with self.assertRaises(evaluator.EvaluationError):
+            evaluator.evaluate(self.cases, submission)
+
+    def test_extra_prediction_fields_are_rejected(self) -> None:
+        submission = self.perfect_submission()
+        submission["predictions"][0]["oracle_hint"] = 1.0
+        with self.assertRaises(evaluator.EvaluationError):
+            evaluator.evaluate(self.cases, submission)
+
     def test_public_case_ids_are_unique(self) -> None:
         case_ids = [row["case_id"] for row in self.cases["cases"]]
         self.assertEqual(len(case_ids), len(set(case_ids)))
