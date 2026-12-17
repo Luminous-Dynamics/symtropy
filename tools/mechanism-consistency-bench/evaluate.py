@@ -63,6 +63,10 @@ def direction(value: float, tolerance: float) -> int:
 def evaluate(cases: dict[str, Any], submission: dict[str, Any]) -> dict[str, Any]:
     if cases.get("schema_version") != "0.1" or submission.get("schema_version") != "0.1":
         raise EvaluationError("unsupported cases or predictions schema version")
+    if cases.get("corpus_id") != "MECHANISM-CONSISTENCY-ANALYTIC-001":
+        raise EvaluationError("unexpected analytic mechanism corpus identity")
+    if set(submission) != {"schema_version", "model_id", "predictions"}:
+        raise EvaluationError("submission contains missing or unsupported top-level fields")
     model_id = submission.get("model_id")
     if not isinstance(model_id, str) or not model_id.strip():
         raise EvaluationError("model_id must be a non-empty string")
@@ -79,6 +83,8 @@ def evaluate(cases: dict[str, Any], submission: dict[str, Any]) -> dict[str, Any
     for row in prediction_rows:
         if not isinstance(row, dict):
             raise EvaluationError("every prediction must be an object")
+        if set(row) != {"case_id", "predicted_low", "predicted_high", "delta_interval"}:
+            raise EvaluationError("prediction contains missing or unsupported fields")
         case_id = row.get("case_id")
         if not isinstance(case_id, str) or case_id in predictions:
             raise EvaluationError("prediction case_id is invalid or duplicated")
@@ -115,8 +121,8 @@ def evaluate(cases: dict[str, Any], submission: dict[str, Any]) -> dict[str, Any
         predicted_delta = pred["predicted_high"] - pred["predicted_low"]
         true_delta = finite_number(case.get("true_delta"), f"{case_id}.true_delta")
         expected_sign = case.get("expected_sign")
-        if expected_sign not in (-1, 0, 1):
-            raise EvaluationError(f"{case_id}.expected_sign must be -1, 0 or 1")
+        if type(expected_sign) is not int or expected_sign not in (-1, 0, 1):
+            raise EvaluationError(f"{case_id}.expected_sign must be integer -1, 0 or 1")
         predicted_sign = direction(predicted_delta, tolerance)
         null_tolerance = finite_number(case.get("null_tolerance", 0.0), f"{case_id}.null_tolerance")
         non_null = expected_sign != 0
