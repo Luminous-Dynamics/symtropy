@@ -46,7 +46,9 @@ Report separately:
 5. Mean contrast interval width.
 6. Per-mechanism-family breakdown and complete denominators.
 
-A high directional score does not imply accurate effect size, calibrated uncertainty, causal identification or downstream decision utility. The evaluator reports those dimensions separately.
+A high directional score does not imply accurate effect size, calibrated uncertainty, causal identification or downstream decision utility. The evaluator reports those dimensions separately. It deliberately does **not** pool effect-size MAE or interval width across heterogeneous outcome scales; those remain per mechanism family and per case. The global direction and null rates are descriptive summaries of this small disclosed corpus, not inferential estimates.
+
+The directional probe is an adapted high-versus-low action contrast. It is motivated by the 2026 mechanism-consistency work, but it is not a reproduction of that paper's datasets, exact estimator or experimental protocol.
 
 The pilot corpus is public and small. It is suitable for software conformance, not for a statistical SOTA claim. Later editions should add held-out functions, randomized thresholds, mixed continuous/mode/event actions, nuisance dynamics, partially observed moderators, out-of-domain regimes and sealed negative controls. The statistical design and stopping rules remain with #6806.
 
