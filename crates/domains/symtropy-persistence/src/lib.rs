@@ -157,13 +157,11 @@ impl SaveStore {
         file.lock().map_err(PersistenceError::Io)?;
 
         let mut existing = Vec::new();
-        file.read_to_end(&mut existing)
-            .map_err(PersistenceError::Io)?;
+        file.read_to_end(&mut existing).map_err(PersistenceError::Io)?;
         let head = verify_journal_contents::<T>(&existing)?;
         let event_id = event.event_id.as_str().to_owned();
 
-        if head.last_event_id.as_deref() == Some(event_id.as_str())
-            && head.hash == event.event_hash
+        if head.last_event_id.as_deref() == Some(event_id.as_str()) && head.hash == event.event_hash
         {
             // Reconcile an unknown acknowledgement after the record reached disk.
             // Repeat the durability barriers before reporting idempotent success.
@@ -224,8 +222,7 @@ impl SaveStore {
         file.lock().map_err(PersistenceError::Io)?;
 
         let mut bytes = Vec::new();
-        file.read_to_end(&mut bytes)
-            .map_err(PersistenceError::Io)?;
+        file.read_to_end(&mut bytes).map_err(PersistenceError::Io)?;
         if bytes.is_empty() || bytes.last() == Some(&b'\n') {
             verify_journal_contents::<T>(&bytes)?;
             return Ok(JournalTailRecovery::None);
@@ -264,8 +261,7 @@ impl SaveStore {
 
                 // The record is valid and hash-linked; only its final delimiter
                 // was missing. Finish that record instead of discarding it.
-                file.seek(SeekFrom::End(0))
-                    .map_err(PersistenceError::Io)?;
+                file.seek(SeekFrom::End(0)).map_err(PersistenceError::Io)?;
                 file.write_all(b"\n").map_err(PersistenceError::Io)?;
                 file.sync_data().map_err(PersistenceError::Io)?;
                 sync_directory(&self.root)?;
@@ -363,7 +359,6 @@ impl SaveStore {
     }
 }
 
-
 /// Verified metadata accumulated while inspecting a durable journal.
 #[derive(Debug, Default)]
 struct VerifiedJournalHead {
@@ -405,11 +400,12 @@ fn verify_journal_contents<T: Serialize + DeserializeOwned>(
             offset += segment.len();
             continue;
         }
-        let event = serde_json::from_slice::<EventEnvelope<T>>(line)
-            .map_err(|source| PersistenceError::InvalidJournalRecord {
+        let event = serde_json::from_slice::<EventEnvelope<T>>(line).map_err(|source| {
+            PersistenceError::InvalidJournalRecord {
                 byte_offset: offset,
                 source,
-            })?;
+            }
+        })?;
         event.verify_hash().map_err(PersistenceError::State)?;
         if event.previous_hash != head.hash {
             return Err(PersistenceError::JournalChainMismatch {
@@ -519,9 +515,7 @@ pub enum PersistenceError {
         incoming_previous: String,
     },
     /// A journal ends with a record lacking its terminating newline.
-    IncompleteJournalTail {
-        bytes: usize,
-    },
+    IncompleteJournalTail { bytes: usize },
     /// A complete record does not link to the previously verified hash.
     JournalChainMismatch {
         event_id: String,
@@ -529,24 +523,15 @@ pub enum PersistenceError {
         actual: String,
     },
     /// Event ticks moved backward in the durable journal.
-    JournalTickMovedBackward {
-        previous: u64,
-        actual: u64,
-    },
+    JournalTickMovedBackward { previous: u64, actual: u64 },
     /// An event ID already exists in the durable journal.
     DuplicateJournalEventId(String),
     /// An event declared itself as a direct causal parent.
     SelfCausalParent(String),
     /// An event declared the same direct causal parent multiple times.
-    DuplicateCausalParent {
-        event_id: String,
-        parent_id: String,
-    },
+    DuplicateCausalParent { event_id: String, parent_id: String },
     /// A direct causal parent is not present earlier in this journal.
-    UnresolvedCausalParent {
-        event_id: String,
-        parent_id: String,
-    },
+    UnresolvedCausalParent { event_id: String, parent_id: String },
 }
 
 impl fmt::Display for PersistenceError {
@@ -579,7 +564,11 @@ impl fmt::Display for PersistenceError {
                 formatter,
                 "journal has an incomplete final record ({bytes} bytes); recover before appending"
             ),
-            Self::JournalChainMismatch { event_id, expected, actual } => write!(
+            Self::JournalChainMismatch {
+                event_id,
+                expected,
+                actual,
+            } => write!(
                 formatter,
                 "journal event {event_id} links to {actual}, expected {expected}"
             ),
@@ -591,13 +580,22 @@ impl fmt::Display for PersistenceError {
                 write!(formatter, "duplicate journal event ID: {event_id}")
             }
             Self::SelfCausalParent(event_id) => {
-                write!(formatter, "event {event_id} declares itself as a causal parent")
+                write!(
+                    formatter,
+                    "event {event_id} declares itself as a causal parent"
+                )
             }
-            Self::DuplicateCausalParent { event_id, parent_id } => write!(
+            Self::DuplicateCausalParent {
+                event_id,
+                parent_id,
+            } => write!(
                 formatter,
                 "event {event_id} declares causal parent {parent_id} more than once"
             ),
-            Self::UnresolvedCausalParent { event_id, parent_id } => write!(
+            Self::UnresolvedCausalParent {
+                event_id,
+                parent_id,
+            } => write!(
                 formatter,
                 "event {event_id} has missing or forward causal parent {parent_id}"
             ),
@@ -625,26 +623,45 @@ impl Error for PersistenceError {
         }
     }
 
+    fn append_test_event(
+        chain: &mut EventChain<TestEvent>,
+        tick: u64,
+        action: &str,
+        parents: Vec<StableId>,
+    ) -> StableId {
+        chain
+            .append(
+                tick,
+                "repair",
+                None,
+                None,
+                parents,
+                TestEvent {
+                    action: action.into(),
+                },
+            )
+            .expect("append test event")
+    }
+
     #[test]
     fn append_accepts_only_the_durable_previous_hash() {
         let store = temporary_store("append-head");
         let mut first_chain = EventChain::new("journal", 11);
-        first_chain
-            .append(1, "repair", None, None, Vec::new(), TestEvent { action: "isolate".into() })
-            .expect("first event");
-        store.append_event(&first_chain.events()[0]).expect("append first event");
+        append_test_event(&mut first_chain, 1, "isolate", Vec::new());
+        store
+            .append_event(&first_chain.events()[0])
+            .expect("append first event");
 
         let mut second_chain = EventChain::new("journal", 11);
-        second_chain
-            .append(1, "repair", None, None, Vec::new(), TestEvent { action: "isolate".into() })
-            .expect("same deterministic first event");
-        second_chain
-            .append(2, "repair", None, None, Vec::new(), TestEvent { action: "brace".into() })
-            .expect("second event");
-        store.append_event(&second_chain.events()[1]).expect("append successor");
+        append_test_event(&mut second_chain, 1, "isolate", Vec::new());
+        append_test_event(&mut second_chain, 2, "brace", Vec::new());
+        store
+            .append_event(&second_chain.events()[1])
+            .expect("append successor");
 
-        let loaded: JournalLoad<TestEvent> =
-            store.load_journal("journal", 11).expect("load journal");
+        let loaded: JournalLoad<TestEvent> = store
+            .load_journal("journal", 11)
+            .expect("load journal");
         assert_eq!(loaded.chain.events().len(), 2);
         fs::remove_dir_all(store.root()).expect("remove temporary store");
     }
@@ -653,18 +670,14 @@ impl Error for PersistenceError {
     fn stale_append_is_rejected_without_changing_journal_bytes() {
         let store = temporary_store("stale-append");
         let mut first_chain = EventChain::new("journal", 12);
-        first_chain
-            .append(1, "repair", None, None, Vec::new(), TestEvent { action: "isolate".into() })
-            .expect("first event");
-        store.append_event(&first_chain.events()[0]).expect("append first");
+        append_test_event(&mut first_chain, 1, "isolate", Vec::new());
+        store
+            .append_event(&first_chain.events()[0])
+            .expect("append first");
 
         let mut stale_chain = EventChain::new("journal", 12);
-        stale_chain
-            .append(1, "repair", None, None, Vec::new(), TestEvent { action: "isolate".into() })
-            .expect("same first");
-        stale_chain
-            .append(2, "repair", None, None, Vec::new(), TestEvent { action: "alternate".into() })
-            .expect("stale successor");
+        append_test_event(&mut stale_chain, 1, "isolate", Vec::new());
+        append_test_event(&mut stale_chain, 2, "alternate", Vec::new());
         let before = fs::read(store.root().join("journal.jsonl")).expect("read before");
         assert!(matches!(
             store.append_event(&stale_chain.events()[1]),
@@ -679,25 +692,28 @@ impl Error for PersistenceError {
     fn exact_retry_is_idempotent() {
         let store = temporary_store("append-retry");
         let mut chain = EventChain::new("journal", 13);
-        chain
-            .append(1, "repair", None, None, Vec::new(), TestEvent { action: "isolate".into() })
-            .expect("first event");
+        append_test_event(&mut chain, 1, "isolate", Vec::new());
         let event = &chain.events()[0];
         store.append_event(event).expect("first append");
         store.append_event(event).expect("exact retry");
         let bytes = fs::read(store.root().join("journal.jsonl")).expect("read journal");
-        assert_eq!(bytes.split(|byte| *byte == b'\n').filter(|line| !line.is_empty()).count(), 1);
+        assert_eq!(
+            bytes
+                .split(|byte| *byte == b'\n')
+                .filter(|line| !line.is_empty())
+                .count(),
+            1
+        );
         fs::remove_dir_all(store.root()).expect("remove temporary store");
     }
 
     #[test]
     fn append_refuses_incomplete_crash_tail() {
         let store = temporary_store("append-tail");
-        fs::write(store.root().join("journal.jsonl"), b"{\"partial\":").expect("write tail");
+        fs::write(store.root().join("journal.jsonl"), b"{\"partial\":")
+            .expect("write tail");
         let mut chain = EventChain::new("journal", 14);
-        chain
-            .append(1, "repair", None, None, Vec::new(), TestEvent { action: "isolate".into() })
-            .expect("event");
+        append_test_event(&mut chain, 1, "isolate", Vec::new());
         assert!(matches!(
             store.append_event(&chain.events()[0]),
             Err(PersistenceError::IncompleteJournalTail { .. })
@@ -710,11 +726,10 @@ impl Error for PersistenceError {
     #[test]
     fn append_rejects_malformed_complete_record() {
         let store = temporary_store("append-malformed");
-        fs::write(store.root().join("journal.jsonl"), b"not-json\n").expect("write malformed");
+        fs::write(store.root().join("journal.jsonl"), b"not-json\n")
+            .expect("write malformed");
         let mut chain = EventChain::new("journal", 15);
-        chain
-            .append(1, "repair", None, None, Vec::new(), TestEvent { action: "isolate".into() })
-            .expect("event");
+        append_test_event(&mut chain, 1, "isolate", Vec::new());
         assert!(matches!(
             store.append_event(&chain.events()[0]),
             Err(PersistenceError::InvalidJournalRecord { .. })
@@ -727,15 +742,18 @@ impl Error for PersistenceError {
         let store = temporary_store("append-parent");
         let mut chain = EventChain::new("journal", 16);
         let missing = StableId::derive("missing", 1, 0);
-        chain
-            .append(1, "repair", None, None, vec![missing], TestEvent { action: "isolate".into() })
-            .expect("in-memory event created");
+        append_test_event(&mut chain, 1, "isolate", vec![missing]);
         assert!(matches!(
             store.append_event(&chain.events()[0]),
             Err(PersistenceError::UnresolvedCausalParent { .. })
         ));
-        assert!(!store.root().join("journal.jsonl").exists()
-            || fs::metadata(store.root().join("journal.jsonl")).expect("metadata").len() == 0);
+        assert!(
+            !store.root().join("journal.jsonl").exists()
+                || fs::metadata(store.root().join("journal.jsonl"))
+                    .expect("metadata")
+                    .len()
+                    == 0
+        );
         fs::remove_dir_all(store.root()).expect("remove temporary store");
     }
 
@@ -743,19 +761,23 @@ impl Error for PersistenceError {
     fn append_rejects_duplicate_causal_parent() {
         let store = temporary_store("append-duplicate-parent");
         let mut chain = EventChain::new("journal", 17);
-        let parent = chain
-            .append(1, "observation", None, None, Vec::new(), TestEvent { action: "measure".into() })
-            .expect("parent event");
-        chain
-            .append(2, "repair", None, None, vec![parent.clone(), parent], TestEvent { action: "brace".into() })
-            .expect("child event");
-        store.append_event(&chain.events()[0]).expect("append parent");
+        let parent = append_test_event(&mut chain, 1, "measure", Vec::new());
+        append_test_event(
+            &mut chain,
+            2,
+            "brace",
+            vec![parent.clone(), parent],
+        );
+        store
+            .append_event(&chain.events()[0])
+            .expect("append parent");
         assert!(matches!(
             store.append_event(&chain.events()[1]),
             Err(PersistenceError::DuplicateCausalParent { .. })
         ));
-        let loaded: JournalLoad<TestEvent> =
-            store.load_journal("journal", 17).expect("load only parent");
+        let loaded: JournalLoad<TestEvent> = store
+            .load_journal("journal", 17)
+            .expect("load only parent");
         assert_eq!(loaded.chain.events().len(), 1);
         fs::remove_dir_all(store.root()).expect("remove temporary store");
     }
@@ -767,13 +789,9 @@ impl Error for PersistenceError {
 
         let store = temporary_store("append-concurrent");
         let mut first_chain = EventChain::new("writer-a", 18);
-        first_chain
-            .append(1, "repair", None, None, Vec::new(), TestEvent { action: "a".into() })
-            .expect("first writer event");
+        append_test_event(&mut first_chain, 1, "a", Vec::new());
         let mut second_chain = EventChain::new("writer-b", 19);
-        second_chain
-            .append(1, "repair", None, None, Vec::new(), TestEvent { action: "b".into() })
-            .expect("second writer event");
+        append_test_event(&mut second_chain, 1, "b", Vec::new());
 
         let barrier = Arc::new(Barrier::new(2));
         let store_a = store.clone();
@@ -802,7 +820,6 @@ impl Error for PersistenceError {
         fs::remove_dir_all(store.root()).expect("remove temporary store");
     }
 
-}
 
 #[cfg(test)]
 mod tests {
