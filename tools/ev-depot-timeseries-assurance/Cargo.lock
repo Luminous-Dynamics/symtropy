@@ -1,0 +1,12 @@
+version = 4
+
+[[package]]
+name = "symtropy-ev-depot-ac-screen"
+version = "0.1.0"
+
+[[package]]
+name = "symtropy-ev-depot-timeseries-assurance"
+version = "0.1.0"
+dependencies = [
+ "symtropy-ev-depot-ac-screen",
+]
