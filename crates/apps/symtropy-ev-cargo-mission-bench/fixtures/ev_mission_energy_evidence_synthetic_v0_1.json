@@ -39,7 +39,8 @@
     "time_alignment_artifact_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
     "time_alignment_method": "synthetic_shared_clock",
     "max_relative_clock_error_ms": 0,
-    "alignment_uncertainty_preapplied": true
+    "alignment_uncertainty_preapplied": true,
+    "maximum_allowed_clock_error_ms": 0
   },
   "producer": {
     "producer_family": "fast_sim_3_standalone",
