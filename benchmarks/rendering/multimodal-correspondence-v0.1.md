@@ -43,3 +43,6 @@ GCC 14.2.0 and Clang 17.0.0 strict C++20 warnings-as-errors outputs are byte-ide
 This is a constructed two-/three-mode Gaussian benchmark with known modes and persistent identities, not a production renderer capture. It does not estimate the number of modes, fit a GMM from real flow fields, model temporal mode birth/death, or measure GPU storage/search cost. In a real renderer, candidates must be tied to the renderer's surface IDs and canonical anchors. A high mixture density must never authorize reuse of a different contributor's history.
 
 The next tests must add overlapping modes, a low-prior but correct mode, scene shifts, topology/LOD changes, occlusion, candidate truncation, and a mode-estimation baseline. Measure false identity acceptance, wrong-point radiance loss, history coverage, bytes/pixel, lookup cost and p99 latency.
+
+
+The Rust reference enforces a maximum of 16 hypotheses per sample. Empty sets and overflow are explicit errors. This bounds the reference data structure; it does not qualify any particular GPU storage strategy.
