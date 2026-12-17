@@ -19,3 +19,10 @@ Research checked for the 17 December 2026 programme update. These sources motiva
 ## Interpretation discipline
 
 Do not compare percentages across papers unless metric definition, tracer/pollutant, injection/sampling procedure, geometry, installation, airflow and uncertainty are aligned. Capture efficiency is not personal exposure or health risk. Do not assume a foreign standard is the governing South African requirement.
+
+## Industry product references (vendor descriptions; not independent performance evidence)
+
+- [Cyncly](https://www.cyncly.com/) — connected design, quote, order, production and installation workflows; [Design Flex](https://www.cyncly.com/products/design-flex) documents 3D rendering and integrated manufacturer catalogs; AI capabilities are being rolled out in stages.
+- [HomeByMe Kitchen Planner](https://home.by.me/en/kitchen-layout-tool/) — dimensioned 2D plans, 3D visualization, product customization and 4K rendering; [April 2026 product update](https://home.by.me/en/news-center/) announced a redesigned 3D planner and catalog experience.
+- [Autodesk Revit features](https://www.autodesk.com/in/products/revit/features) — parametric components, BIM documentation/schedules, CAD/IFC interoperability, APIs and building-performance analysis capabilities.
+- [EasySketch for SketchUp](https://extensions.sketchup.com/extension/a13f69c9-e392-4de3-9ebc-eb3562f6a251/0) — kitchen-specific parametric cabinet geometry, modular variants and design visualization.
