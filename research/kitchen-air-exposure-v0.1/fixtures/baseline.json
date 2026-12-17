@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "case_id": "KITCHEN-AIR-BASELINE-SYNTH-001",
   "protocol": {
     "protocol_id": "KITCHEN-AIR-PAIRED-001",
@@ -18,7 +18,8 @@
     "matched_pair_id": "PAIR-SYNTH-001",
     "case_role": "baseline",
     "run_order": 1,
-    "order_randomized": true
+    "order_randomized": true,
+    "randomization_reference": "synthetic-randomization-manifest-001"
   },
   "evidence": {
     "class": "synthetic_fixture",
