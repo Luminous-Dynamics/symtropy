@@ -128,7 +128,35 @@
       "daily": 527,
       "interpretation": "README-reported rows removed by plot scale warnings; not independently reproduced."
     },
-    "status": "PUBLIC_PROCESSED_SNAPSHOT_PINNED_NOT_LOCALLY_ACQUIRED_OR_REPRODUCED"
+    "status": "PINNED_PUBLIC_PROCESSED_SNAPSHOT_CONTENT_READ_AND_DESCRIPTIVELY_AUDITED; NOT_LOCALLY_STAGED; NOT_FORECAST_REPRODUCED",
+    "descriptive_audit": {
+      "path": "PROCESSED_SNAPSHOT_AUDIT_2025_07_09.md",
+      "method": "complete processed CSV content read via GitHub connector; hourly file in 12 bounded line-range reads; daily file in one read; calculations in memory",
+      "raw_bytes_stored_in_this_repository": false,
+      "local_sha256_available": false,
+      "hourly": {
+        "rows": 115413,
+        "valid_streamflow": 115389,
+        "missing_streamflow": 24,
+        "expected_hourly_slots_absent_between_records": 4511,
+        "intervals_longer_than_60_minutes": 31,
+        "threshold_proxy_m3s": 4.076,
+        "threshold_observations": 20,
+        "observed_contiguous_episodes": 13,
+        "maximum_m3s": 7.15,
+        "maximum_time": "2019-10-25T16:00:00+02:00"
+      },
+      "daily": {
+        "rows": 4839,
+        "valid_streamflow": 4838,
+        "missing_streamflow": 1,
+        "missing_calendar_days_between_records": 159,
+        "maximum_daily_mean_m3s": 2.482875,
+        "maximum_date": "2023-09-25",
+        "days_above_threshold_proxy": 0
+      },
+      "interpretation": "Descriptive processed-snapshot audit only; no raw-source reproduction, causal result, forecast skill, or operational threshold validation."
+    }
   },
   "retrieval": {
     "saeon_catalogue_pages_are_query_interfaces": true,
