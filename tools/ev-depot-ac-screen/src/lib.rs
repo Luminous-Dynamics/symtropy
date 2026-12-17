@@ -668,9 +668,7 @@ pub fn select_max_feasible_charge(
     {
         return Err(ModelError::InvalidReservePolicy);
     }
-    if !(finite(request.power_factor)
-        && 0.0 < request.power_factor
-        && request.power_factor <= 1.0)
+    if !(finite(request.power_factor) && 0.0 < request.power_factor && request.power_factor <= 1.0)
     {
         return Err(ModelError::InvalidPowerFactor);
     }
