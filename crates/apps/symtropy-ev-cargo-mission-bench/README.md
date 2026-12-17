@@ -70,6 +70,16 @@ cargo run -p symtropy-ev-cargo-mission-bench --bin truck_loading_source_audit --
 
 The 2026 integrated pallet-selection / truck-loading ILP and its 300-instance external dataset are now specified separately in docs/tech/EV_CARGO_LOADING_SOTA_REPRO_V0_1.md and child issue #8201. The benchmark preserves the paper's own objective, constraint semantics, solver environment and time budgets before introducing EV/multi-drop extensions. Its external dataset repository reports no declared licence; no raw benchmark files are vendored or redistributed. The EV geometry validator/tournament here is not an ILP or branch-and-price replacement.
 
+## External 2026 truck-loading source audit
+
+A local-only audit utility is available for a user-supplied copy of the external 2026 truck-loading dataset. It checks the 150+150 filename inventory, section markers and declared row counts, numeric token syntax, row-width histograms and exact local-file SHA-256 values. It deliberately does not map undocumented trailing fields or fetch/upload the external files. v0.1 is pinned to upstream commit a90cae3e04b1d136d7e64bb0dc8b59c4923205c6; the commit string is caller-declared, not verified against local Git metadata or remote blob bytes.
+
+```sh
+cargo run -p symtropy-ev-cargo-mission-bench --bin truck_loading_source_audit -- /local/path/real_truck_loading_instances/light /local/path/real_truck_loading_instances/heavy a90cae3e04b1d136d7e64bb0dc8b59c4923205c6
+```
+
+The upstream repository has no declared licence. Do not vendor or redistribute its CSVs without permission.
+
 ## Fixed-manifest 3D cargo layout tournament v0.1
 
 A tournament wrapper compares two to 32 candidate vehicle/body layouts against one identical customer cargo item manifest and one ordered route/load-unload event sequence. Candidate geometry, datum, apertures, obstructions, placements, anchors and restraint declarations may differ.
