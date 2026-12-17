@@ -1,6 +1,6 @@
 # Global EV charge-curve screen v0.1
 
-This isolated Rust crate implements the first executable slice of EV-CHARGE-CURVE-001 (#2116). It is jurisdiction-neutral: it takes physical AC/DC/battery boundaries and evidence-labelled SOC acceptance curves, not a national tariff, connector brand or regulatory assumption.
+This isolated Rust crate implements the first executable slice of EV-CHARGE-CURVE-001 (#2116). It is jurisdiction-neutral: it takes physical AC/DC/battery boundaries and evidence-labelled SOC acceptance curves, not a national tariff, connector brand or regulatory assumption. Regional adapters use the separate contract in `schemas/ev-market-profile-v0.1.schema.json`; the South Africa draft profile demonstrates unresolved fields without blocking the reusable engineering core.
 
 ## Model boundary
 
