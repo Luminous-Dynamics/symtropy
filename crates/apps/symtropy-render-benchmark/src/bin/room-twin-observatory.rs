@@ -199,16 +199,30 @@ fn verify_export_set(
     Ok(verified_frames)
 }
 
-fn verify_receipt_metadata(
-    run_root: &Path,
-    expected_digest: &str,
-    expected_settings_digest: &str,
-    fixture_digest: &str,
-    camera_digest: &str,
-    camera_id: &str,
+struct ReceiptVerificationContext<'a> {
+    run_root: &'a Path,
+    expected_digest: &'a str,
+    expected_settings_digest: &'a str,
+    fixture_digest: &'a str,
+    camera_digest: &'a str,
+    camera_id: &'a str,
     width_px: u32,
     height_px: u32,
+}
+
+fn verify_receipt_metadata(
+    context: ReceiptVerificationContext<'_>,
 ) -> Result<(Value, Value), String> {
+    let ReceiptVerificationContext {
+        run_root,
+        expected_digest,
+        expected_settings_digest,
+        fixture_digest,
+        camera_digest,
+        camera_id,
+        width_px,
+        height_px,
+    } = context;
     let receipt_path = "room-twin.capture-receipt.json";
     let (_, receipt_a) = read_json(&run_root.join("world-a").join(receipt_path))?;
     let (_, receipt_b) = read_json(&run_root.join("world-b").join(receipt_path))?;
@@ -493,16 +507,16 @@ fn verify_report(
         .get("render_settings_sha256")
         .and_then(Value::as_str)
         .ok_or_else(|| "audit report has no render-settings digest".to_owned())?;
-    let (receipt_a, receipt_b) = verify_receipt_metadata(
+    let (receipt_a, receipt_b) = verify_receipt_metadata(ReceiptVerificationContext {
         run_root,
-        metadata_digest,
-        settings_digest,
+        expected_digest: metadata_digest,
+        expected_settings_digest: settings_digest,
         fixture_digest,
         camera_digest,
         camera_id,
         width_px,
         height_px,
-    )?;
+    })?;
 
     let world_a_frames = verify_export_set(
         run_root,
