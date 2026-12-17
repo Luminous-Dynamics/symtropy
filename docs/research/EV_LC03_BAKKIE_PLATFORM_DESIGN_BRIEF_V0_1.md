@@ -52,7 +52,7 @@ All values in this section are **design targets / hypotheses**, not achieved spe
 | GVM design class | Up to 3,500 kg | Up to 3,500 kg |
 | Battery concept | 70–85 kWh LFP candidate; route-sized | 80–95 kWh LFP candidate; route/tow/terrain-sized |
 | Rated payload target | 1,250 kg single-cab design target; 1,350 kg stretch; double-cab separately mass-budgeted | 1,000 kg target; 1,100 kg stretch only if complete vehicle and axle mass allow |
-| Kerb/tare mass ceiling at 3,500 kg GVM | ≤2,250 kg for 1,250 kg rated payload; ≤2,150 kg for 1,350 kg stretch, subject to tare definition and equipment | ≤2,500–2,600 kg for 900–1,000 kg payload |
+| Kerb/tare mass ceiling at 3,500 kg GVM | ≤2,250 kg for 1,250 kg rated payload; ≤2,150 kg for 1,350 kg stretch, subject to tare definition and equipment | ≤2,500 kg for 1,000 kg rated payload; ≤2,400 kg for 1,100 kg stretch |
 | Braked towing design target | 2,500–3,000 kg subject to GCM and thermal qualification | Up to 3,500 kg only with certified GCM, brakes, cooling and coupled validation |
 | GCM study window | 6,000–6,500 kg | 6,500–7,000 kg study; certification decides |
 | Mixed loaded route range | 180–230 km planning target | 170–220 km planning target |
