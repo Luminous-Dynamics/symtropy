@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://luminous-dynamics.github.io/reverie/schemas/exposure-record-v1.1.schema.json",
   "title": "REVERIE Exposure Record",
-  "description": "A time-bounded measurement or explicit missing/invalid/estimated record. Application validation must additionally enforce end_utc > start_utc, unique IDs, stream overlap and expected-window coverage.",
+  "description": "A time-bounded environmental measurement or explicitly marked missing/invalid observation. Application-level validation must additionally enforce end_utc > start_utc and stream overlap rules.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -48,6 +48,18 @@
       "minLength": 1,
       "maxLength": 160
     },
+    "sensor_hardware_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sensor_firmware_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "start_utc": {
       "type": "string",
       "format": "date-time"
@@ -91,6 +103,25 @@
         "null"
       ],
       "minimum": 0
+    },
+    "measurement_range": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "minimum",
+        "maximum"
+      ],
+      "properties": {
+        "minimum": {
+          "type": "number"
+        },
+        "maximum": {
+          "type": "number"
+        }
+      }
     },
     "calibration_reference": {
       "type": [
