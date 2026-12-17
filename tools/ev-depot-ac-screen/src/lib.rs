@@ -627,7 +627,7 @@ pub fn solve_with_ev_charging(
     if !finite(charging_p_mw) || charging_p_mw < 0.0 {
         return Err(ModelError::InvalidChargingRequest);
     }
-    if !finite(power_factor) || !(0.0 < power_factor && power_factor <= 1.0) {
+    if !(finite(power_factor) && 0.0 < power_factor && power_factor <= 1.0) {
         return Err(ModelError::InvalidPowerFactor);
     }
     let reactive_ratio = (1.0 - power_factor * power_factor).sqrt() / power_factor;
@@ -656,18 +656,21 @@ pub fn select_max_feasible_charge(
     {
         return Err(ModelError::InvalidChargingRequest);
     }
-    if !finite(policy.max_branch_loading_percent)
-        || !(0.0 < policy.max_branch_loading_percent && policy.max_branch_loading_percent <= 100.0)
-        || !finite(policy.max_transformer_loading_percent)
-        || !(0.0 < policy.max_transformer_loading_percent
-            && policy.max_transformer_loading_percent <= 100.0)
-        || !finite(policy.voltage_headroom_pu)
-        || policy.voltage_headroom_pu < 0.0
-        || policy.voltage_headroom_pu * 2.0 >= network.voltage_max_pu - network.voltage_min_pu
+    if !(finite(policy.max_branch_loading_percent)
+        && 0.0 < policy.max_branch_loading_percent
+        && policy.max_branch_loading_percent <= 100.0
+        && finite(policy.max_transformer_loading_percent)
+        && 0.0 < policy.max_transformer_loading_percent
+        && policy.max_transformer_loading_percent <= 100.0
+        && finite(policy.voltage_headroom_pu)
+        && policy.voltage_headroom_pu >= 0.0
+        && policy.voltage_headroom_pu * 2.0 < network.voltage_max_pu - network.voltage_min_pu)
     {
         return Err(ModelError::InvalidReservePolicy);
     }
-    if !finite(request.power_factor) || !(0.0 < request.power_factor && request.power_factor <= 1.0)
+    if !(finite(request.power_factor)
+        && 0.0 < request.power_factor
+        && request.power_factor <= 1.0)
     {
         return Err(ModelError::InvalidPowerFactor);
     }
