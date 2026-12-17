@@ -24,6 +24,7 @@ pub mod input;
 pub mod leviathan;
 pub mod living_dungeon;
 pub mod menu;
+pub mod nexus_settings;
 pub mod minimap;
 pub mod muse;
 pub mod null_ecology;
