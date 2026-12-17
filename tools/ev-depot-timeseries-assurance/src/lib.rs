@@ -31,6 +31,7 @@ pub enum ScheduleError {
     TooManyMissions,
     EmptyIdentifier(&'static str),
     DuplicateIdentifier(&'static str, String),
+    MultipleMissionsForVehicle(String),
     InvalidInterval(String),
     NonContiguousTimeline { previous_end_s: u64, next_start_s: u64 },
     InconsistentNetworkIdentity(String),
@@ -300,6 +301,7 @@ fn validate_input(input: &ScheduleInput) -> Result<(), ScheduleError> {
     let timeline_start = input.intervals[0].start_s;
     let timeline_end = input.intervals.last().expect("nonempty checked").end_s;
     let mut missions = BTreeMap::new();
+    let mut mission_vehicle_ids = BTreeSet::new();
     for mission in &input.missions {
         for (kind, value) in [
             ("mission_id", mission.mission_id.as_str()),
@@ -316,6 +318,11 @@ fn validate_input(input: &ScheduleInput) -> Result<(), ScheduleError> {
             return Err(ScheduleError::DuplicateIdentifier(
                 "mission_id",
                 mission.mission_id.clone(),
+            ));
+        }
+        if !mission_vehicle_ids.insert(mission.vehicle_id.clone()) {
+            return Err(ScheduleError::MultipleMissionsForVehicle(
+                mission.vehicle_id.clone(),
             ));
         }
         if mission.departure_s < timeline_start
@@ -1092,6 +1099,24 @@ mod tests {
         assert!(matches!(
             evaluate_schedule(&input),
             Err(ScheduleError::DepartureNotOnIntervalBoundary(_))
+        ));
+    }
+
+    #[test]
+    fn sequential_missions_for_one_vehicle_are_rejected_without_soc_carryover() {
+        let mut input = valid_input();
+        input.missions.push(MissionEnergyContract {
+            mission_id: "mission-001".to_owned(),
+            vehicle_id: "vehicle-000".to_owned(),
+            departure_s: 3_600,
+            initial_battery_energy_wh: 20_000,
+            battery_capacity_wh: 100_000,
+            minimum_departure_energy_wh: 20_000,
+        });
+        assert!(matches!(
+            evaluate_schedule(&input),
+            Err(ScheduleError::MultipleMissionsForVehicle(vehicle))
+                if vehicle == "vehicle-000"
         ));
     }
 
