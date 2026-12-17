@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0 OR MIT
 //! Higher-order and distribution-robust temporal evidence extensions.
 //!
 //! The second-order propagation is a local quadratic delta-method model. The
