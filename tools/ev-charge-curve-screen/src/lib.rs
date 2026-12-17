@@ -327,7 +327,7 @@ fn power_required_at_battery_boundary(
     battery_power_w: u64,
     connector_to_battery_efficiency_bps: u16,
     ac_to_connector_efficiency_bps: u16,
-) -> Result<(u64, u64), ChargeCurveError> {
+) -> Result<(u128, u128), ChargeCurveError> {
     let connector_power = ceil_div(
         u128::from(battery_power_w) * BASIS_POINTS,
         u128::from(connector_to_battery_efficiency_bps),
@@ -336,10 +336,7 @@ fn power_required_at_battery_boundary(
         connector_power * BASIS_POINTS,
         u128::from(ac_to_connector_efficiency_bps),
     )?;
-    Ok((
-        checked_u64(connector_power, "connector power")?,
-        checked_u64(evse_power, "EVSE power")?,
-    ))
+    Ok((connector_power, evse_power))
 }
 
 fn max_battery_power_under_limits(
@@ -358,7 +355,9 @@ fn max_battery_power_under_limits(
             connector_efficiency_bps,
             evse_efficiency_bps,
         )?;
-        if connector_w <= connector_limit_w && evse_w <= evse_limit_w {
+        if connector_w <= u128::from(connector_limit_w)
+            && evse_w <= u128::from(evse_limit_w)
+        {
             low = midpoint;
         } else {
             high = midpoint - 1;
@@ -520,9 +519,9 @@ fn evaluate_validated(
             input.connector_to_battery_efficiency_bps,
             input.ac_to_connector_efficiency_bps,
         )?;
-        if connector_power > input.connector_dc_output_limit_w
-            || evse_power > input.evse_ac_input_limit_w
-            || evse_power > input.site_input_cap_w
+        if connector_power > u128::from(input.connector_dc_output_limit_w)
+            || evse_power > u128::from(input.evse_ac_input_limit_w)
+            || evse_power > u128::from(input.site_input_cap_w)
         {
             return Err(ChargeCurveError::NoFeasibleChargePower(index));
         }
@@ -571,8 +570,8 @@ fn evaluate_validated(
             battery_acceptance_before_temperature_w: band.battery_acceptance_limit_w,
             battery_acceptance_after_temperature_w: after_temperature,
             battery_accepted_power_w: actual_battery_power,
-            connector_dc_output_power_w: connector_power,
-            evse_ac_input_power_w: evse_power,
+            connector_dc_output_power_w: checked_u64(connector_power, "connector output power")?,
+            evse_ac_input_power_w: checked_u64(evse_power, "EVSE input power")?,
             duration_ms: band_duration,
             battery_energy_mwh: band_battery_energy,
             connector_energy_mwh: band_connector_energy,
@@ -864,6 +863,15 @@ mod tests {
             evaluate(&input),
             Err(ChargeCurveError::InvalidEfficiency("ac_to_connector_efficiency_bps"))
         ));
+    }
+
+    #[test]
+    fn valid_json_fixture_deserializes_and_evaluates() {
+        let input = synthetic_input();
+        let serialized = serde_json::to_string(&input).unwrap();
+        let report = evaluate_json(&serialized).unwrap();
+        assert_eq!(report.requested_battery_energy_mwh, 70_000_000);
+        assert_eq!(report.bands.len(), 3);
     }
 
     #[test]
