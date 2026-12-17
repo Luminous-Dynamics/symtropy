@@ -638,7 +638,10 @@ fn launch_experience(
 }
 
 /// Show exactly one Nexus page when the page resource changes.
-pub(crate) fn sync_menu_page(page: Res<NexusPage>, mut pages: Query<(&NexusPageRoot, &mut Visibility)>) {
+pub(crate) fn sync_menu_page(
+    page: Res<NexusPage>,
+    mut pages: Query<(&NexusPageRoot, &mut Visibility)>,
+) {
     if !page.is_changed() {
         return;
     }
