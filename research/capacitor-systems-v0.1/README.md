@@ -44,3 +44,7 @@ No third-party Python dependencies are required.
 - No claim of IEC/UL qualification, commercial readiness or BME compatibility.
 
 The CAP-Q unit tests include negative controls for incompatible units and boolean-as-number inputs. Paired comparison outputs include a conservative worst-case difference interval from the two supplied expanded uncertainty bounds; this is not a formal confidence interval and does not assume independent errors. The JSON Schema conditional requires a VALID calibration, UTC timestamp and SHA-256 raw-data digest for MEASURED observations.
+
+## Dedicated validation workflow
+
+A path-scoped workflow at `.github/workflows/capacitor-research.yml` runs the CAP-Q Python suite, compile check, JSON Schema negative controls, and synthetic-only evidence-gate CLI. It uses the pinned test dependency in `requirements-test.txt` and does not duplicate or modify the Rust energy-systems engine.
