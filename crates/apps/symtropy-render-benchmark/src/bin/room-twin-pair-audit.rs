@@ -334,12 +334,13 @@ fn run() -> Result<(), Box<dyn Error>> {
     let mut args = env::args_os().skip(1);
     let world_a = PathBuf::from(
         args.next()
-            .ok_or("usage: room-twin-pair-audit <world-a-dir> <world-b-dir>")?,
+            .ok_or("usage: room-twin-pair-audit <world-a-dir> <world-b-dir> [report.json]")?,
     );
     let world_b = PathBuf::from(
         args.next()
-            .ok_or("usage: room-twin-pair-audit <world-a-dir> <world-b-dir>")?,
+            .ok_or("usage: room-twin-pair-audit <world-a-dir> <world-b-dir> [report.json]")?,
     );
+    let report_output = args.next().map(PathBuf::from);
     if args.next().is_some() {
         return Err("too many arguments".into());
     }
@@ -412,7 +413,18 @@ fn run() -> Result<(), Box<dyn Error>> {
         "result": "DEVELOPMENT_PIXEL_AUDIT_PASS",
         "claim_ceiling": "decoded RGBA8 equality and raw-frame export for declared captures only; not hidden-custody, renderer correctness, candidate replay, physical calibration, map accuracy, or model performance"
     });
-    println!("{}", serde_json::to_string_pretty(&report)?);
+    let report_json = serde_json::to_string_pretty(&report)?;
+    if let Some(path) = report_output {
+        let mut file = fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&path)?;
+        use std::io::Write;
+        file.write_all(report_json.as_bytes())?;
+        file.write_all(b"\\n")?;
+        file.sync_all()?;
+    }
+    println!("{report_json}");
     Ok(())
 }
 
