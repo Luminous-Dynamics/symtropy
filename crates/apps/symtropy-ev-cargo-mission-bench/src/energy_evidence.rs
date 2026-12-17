@@ -274,12 +274,30 @@ impl EnergyEvidenceReport {
         if self.disposition != EvidenceDisposition::ValidContinuousMissionEnergy {
             return Err("candidate energy channels require a valid continuous mission disposition".to_string());
         }
+        let mut canonical_report = self.clone();
+        canonical_report.report_sha256.clear();
+        let report_bytes = serde_json::to_vec(&canonical_report)
+            .map_err(|error| format!("cannot canonicalize mission energy report: {error}"))?;
+        if sha256_hex(&report_bytes) != self.report_sha256 {
+            return Err("mission energy report digest does not match report content".to_string());
+        }
+        validate_digest("report input_sha256", &self.input_sha256)?;
         let channels = self
             .gross_mission_energy_channels
             .as_ref()
             .ok_or_else(|| "continuous mission report is missing gross channel aggregates".to_string())?;
         if channels.len() != REQUIRED_CHANNELS.len() {
             return Err("continuous mission report does not contain exactly six gross energy channels".to_string());
+        }
+        for (index, report) in channels.iter().enumerate() {
+            if report.channel != REQUIRED_CHANNELS[index] {
+                return Err("continuous mission report energy channels are missing, duplicated or out of canonical order".to_string());
+            }
+            validate_digest("channel source_manifest_sha256", &report.source_manifest_sha256)?;
+            let expected_ref = format!("mission-energy-evidence-input:{}", self.input_sha256);
+            if report.evidence_ref != expected_ref {
+                return Err("mission energy channel evidence_ref does not match the verified input digest".to_string());
+            }
         }
         channels
             .iter()
@@ -844,6 +862,16 @@ mod tests {
         assert_eq!(traction.evidence_tier, EvidenceTier::Modelled);
         assert!(traction.evidence_ref.contains(&report.input_sha256));
         assert_eq!(report.continuous_mission_energy_upper_bound_wh, Some(1_700));
+    }
+
+    #[test]
+    fn parent_candidate_adapter_rejects_tampered_report_content() {
+        let mut report = evaluate_energy_evidence_json(FIXTURE).unwrap();
+        report.gross_mission_energy_channels.as_mut().unwrap()[0].gross_draw_upper_bound_wh += 1;
+        assert!(report
+            .gross_candidate_energy_channels()
+            .unwrap_err()
+            .contains("report digest does not match"));
     }
 
     #[test]
