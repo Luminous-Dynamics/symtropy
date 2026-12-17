@@ -51,14 +51,12 @@ impl LauncherSettings {
         }
 
         if cfg!(target_os = "macos") {
-            return env::var_os("HOME")
-                .map(PathBuf::from)
-                .map(|path| {
-                    path.join("Library")
-                        .join("Application Support")
-                        .join("Symtropy")
-                        .join("settings.json")
-                });
+            return env::var_os("HOME").map(PathBuf::from).map(|path| {
+                path.join("Library")
+                    .join("Application Support")
+                    .join("Symtropy")
+                    .join("settings.json")
+            });
         }
 
         env::var_os("HOME")
