@@ -1,0 +1,201 @@
+{
+  "schema_version": "0.1.0",
+  "fixture_id": "MARS_SOXE_OPERATING_POINT_AND_ADAPTIVE_CONTROL_V0_1",
+  "evidence_class": "mixed_published_MOXIE_operating_reference_and_published_full_scale_simulation",
+  "sources": [
+    {
+      "id": "HECHT_2021_MOXIE",
+      "title": "Mars Oxygen ISRU Experiment (MOXIE)",
+      "doi": "10.1007/s11214-020-00782-0",
+      "year": 2021,
+      "evidence": "mission instrument operating reference and engineering analysis"
+    },
+    {
+      "id": "RAPP_HINTERMAN_2023",
+      "title": "Adapting a Mars ISRU System to the Changing Mars Environment",
+      "doi": "10.34133/space.0041",
+      "year": 2023,
+      "evidence": "published full-scale model using 20,164 half-hour MEDA intervals; not flight hardware"
+    }
+  ],
+  "moxie_reference": {
+    "source_id": "HECHT_2021_MOXIE_TABLE_3_7",
+    "external_pressure_torr": 5.4,
+    "inlet_pressure_torr": 5,
+    "external_temperature_k": 240,
+    "compressor_rpm": 3000,
+    "inlet_mass_flow_g_h": 66.7,
+    "oxygen_product_g_h": 6,
+    "co2_cathode_exhaust_g_h": 47.2,
+    "co_cathode_exhaust_g_h": 10.5,
+    "inert_exhaust_g_h": 3,
+    "reported_co2_utilization_fraction": 0.26,
+    "power_context": {
+      "production_table_compressor_w": 106,
+      "scale_up_discussion_compressor_w": 120,
+      "compressor_thermodynamic_fraction": 0.21,
+      "production_table_total_power_w": 250.4,
+      "whole_system_order_power_w": 300,
+      "electrochemical_power_range_w": [
+        30,
+        60
+      ],
+      "warmup_minutes": 90,
+      "stabilization_minutes": 30,
+      "typical_mission_sol_energy_budget_wh": 1000,
+      "startup_energy_fraction_approx": 0.5,
+      "source_policy": "distinct_source_contexts_not_averaged"
+    },
+    "evidence_class": "published_MOXIE_operating_reference_not_full_scale_plant_performance"
+  },
+  "four_crew_linear_equivalence": {
+    "oxygen_demand_kg_day": 3.28,
+    "nssdc_mean_density_kg_m3": 0.016,
+    "raw_feed_kg_day_from_moxie_ratio": 36.462666666666664,
+    "raw_feed_m3_day_from_moxie_ratio": 2278.9166666666665,
+    "ideal_stoichiometric_feed_kg_day": 9.375167551958803,
+    "ideal_stoichiometric_feed_m3_day": 585.9479719974252,
+    "observed_reference_to_ideal_feed_ratio": 3.8892816010577143,
+    "table_power_linear_screen_kw": 5.703555555555556,
+    "table_power_linear_screen_kwh_day": 136.88533333333334,
+    "order_power_linear_screen_kw": 6.833333333333334,
+    "order_power_linear_screen_kwh_day": 164,
+    "compressor_power_linear_screen_kw": 2.7333333333333334,
+    "claim_ceiling": "linear_equivalence_from_small_MOXIE_operating_point_not_full_scale_design_or_universal_utilization"
+  },
+  "rapp_hinterman_2023": {
+    "source_id": "RAPP_HINTERMAN_2023_SPACE_0041",
+    "duration_sols": 420,
+    "half_hour_intervals": 20164,
+    "average_oxygen_target_kg_h": 3,
+    "mars_feed_target_kg_h": 14.25,
+    "co2_utilization_fraction": 0.6,
+    "anode_pressure_bar": 0.2,
+    "cathode_pressure_bar": 0.2,
+    "current_density_a_cm2": 0.12,
+    "cell_count": 84,
+    "cell_area_cm2": 100,
+    "iasr_start_ohm_cm2": 1,
+    "iasr_end_reported_ohm_cm2": 1.2,
+    "iasr_increment_per_half_hour": 0.00001,
+    "oxygen_nernst_voltage_v": 0.96,
+    "carbon_formation_nernst_voltage_v": 1.13,
+    "adaptive_control": {
+      "density_kg_m3": [
+        0.0153,
+        0.0188,
+        0.0226
+      ],
+      "rpm": [
+        3325,
+        2706,
+        2251
+      ],
+      "oxygen_rate_kg_h": [
+        3,
+        3,
+        3
+      ],
+      "feed_kg_h": [
+        14.25,
+        14.25,
+        14.25
+      ],
+      "cell_voltage_v": {
+        "min": 1.036,
+        "mean": 1.048,
+        "max": 1.06
+      },
+      "total_power_kw": {
+        "min": 23.95,
+        "mean": 24.15,
+        "max": 24.4
+      },
+      "compressor_power_kw": {
+        "min": 1.1,
+        "mean": 1.3,
+        "max": 1.55
+      },
+      "soxe_power_kw": 15.45,
+      "liquefaction_power_kw": 7.4
+    },
+    "fixed_rpm_option_2a": {
+      "oxygen_rate_kg_h": {
+        "min": 2.393,
+        "mean": 3,
+        "max": 3.542
+      },
+      "cell_voltage_v": {
+        "min": 1.037,
+        "mean": 1.078,
+        "max": 1.114
+      },
+      "total_power_kw": {
+        "min": 23.75,
+        "mean": 20.03,
+        "max": 27.81
+      },
+      "paper_assessment": "unacceptable_near_carbon_formation_potential"
+    },
+    "fixed_rpm_option_2b": {
+      "oxygen_rate_kg_h": {
+        "min": 2.441,
+        "mean": 3,
+        "max": 3.614
+      },
+      "cell_voltage_v": {
+        "min": 1.014,
+        "mean": 1.048,
+        "max": 1.077
+      },
+      "total_power_kw": {
+        "min": 24.17,
+        "mean": 20.38,
+        "max": 28.32
+      },
+      "compressor_power_kw": {
+        "min": 1.29,
+        "mean": 1.24,
+        "max": 1.35
+      }
+    },
+    "fixed_rpm_option_2c": {
+      "oxygen_rate_kg_h": {
+        "min": 2.441,
+        "mean": 3,
+        "max": 3.614
+      },
+      "cell_voltage_v": {
+        "min": 1.014,
+        "mean": 1.048,
+        "max": 1.077
+      },
+      "total_power_kw": {
+        "min": 24.17,
+        "mean": 20.37,
+        "max": 28.31
+      }
+    },
+    "source_data_status": "20_164_bin_MEDA_spreadsheet_not_bundled_source_paper_says_available_on_request",
+    "evidence_class": "published_full_scale_model_not_flight_demonstration"
+  },
+  "proposed_targets": {
+    "reduce_peak_power_vs_24_40_kw_by_at_least_percent": 5,
+    "mean_power_ceiling_kw": 24.8745,
+    "oxygen_service_tracking_percent": 99,
+    "robust_carbon_voltage_margin_mv": 50,
+    "held_out_time_ordered_environment_fraction": 0.2,
+    "zero_accepted_voltage_boundary_violations": true,
+    "status": "research_targets_not_achieved_results"
+  },
+  "acceptance_policy": {
+    "moxie_mass_balance_exact": true,
+    "preserve_26_percent_moxie_utilization": true,
+    "preserve_distinct_power_source_contexts": true,
+    "preserve_adaptive_fixed_power_tradeoff": true,
+    "prohibit_full_meda_replay_claim_without_source_series": true,
+    "prohibit_claim_adaptive_minimizes_average_energy": true,
+    "prohibit_flight_qualification_claim": true
+  },
+  "claim_ceiling": "published_operating_point_and_published_control_regression_only_not_new_full_scale_design_or_physical_qualification"
+}
