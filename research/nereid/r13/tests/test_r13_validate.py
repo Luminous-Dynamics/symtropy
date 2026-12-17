@@ -16,6 +16,12 @@ class Contracts(unittest.TestCase):
     def test_mode_a_37_rejected(self):
         c=load("fixtures/synthetic_mode_a_contract.json"); c["passengers"]=37
         with self.assertRaisesRegex(v.Invalid, "1..36"): v.validate_contract(c, True)
+    def test_fractional_passengers_rejected(self):
+        c=load("fixtures/synthetic_mode_a_contract.json"); c["passengers"]=4.5
+        with self.assertRaisesRegex(v.Invalid, "integer"): v.validate_contract(c, True)
+    def test_fractional_revision_rejected(self):
+        c=load("fixtures/synthetic_mode_a_contract.json"); c["revision"]=1.5
+        with self.assertRaisesRegex(v.Invalid, "integer"): v.validate_contract(c, True)
     def test_mode_b_12_rejected(self):
         c=load("fixtures/synthetic_mode_a_contract.json")
         c["branch"]="mode_b_passenger_ship"; c["passengers"]=12
@@ -44,7 +50,11 @@ class Ledgers(unittest.TestCase):
     def test_avoided_energy_cannot_be_source(self):
         e=load("fixtures/synthetic_ledgers.json")["energy_ledger"]
         e["external_sources_kwh"]["avoided_propulsion_kwh"]=35
-        with self.assertRaisesRegex(v.Invalid,"not generation"): v.validate_energy(e)
+        with self.assertRaisesRegex(v.Invalid,"separate accounting categories"): v.validate_energy(e)
+    def test_battery_discharge_cannot_be_double_counted(self):
+        e=load("fixtures/synthetic_ledgers.json")["energy_ledger"]
+        e["external_sources_kwh"]["battery_discharge_kwh"]=50
+        with self.assertRaisesRegex(v.Invalid,"separate accounting categories"): v.validate_energy(e)
     def test_energy_imbalance_rejected(self):
         e=load("fixtures/synthetic_ledgers.json")["energy_ledger"]; e["loads_kwh"]["hotel_bus"]=300
         with self.assertRaisesRegex(v.Invalid,"imbalance"): v.validate_energy(e)
@@ -57,9 +67,12 @@ class Comparisons(unittest.TestCase):
         return base,other
     def test_overlapping_intervals_incomparable(self):
         a,b=self.pair(); self.assertEqual(v.compare(a,b)["result"],"INCOMPARABLE")
+    def test_malformed_digest_rejected(self):
+        a,b=self.pair(); a["service_contract_digest"]="not-a-digest"
+        with self.assertRaisesRegex(v.Invalid,"valid SHA-256"): v.compare(a,b)
     def test_contract_mismatch_rejected(self):
         a,b=self.pair(); b["service_contract_digest"]="b"*64
-        with self.assertRaisesRegex(v.Invalid,"digests differ"): v.compare(a,b)
+        with self.assertRaisesRegex(v.Invalid,"digests differ|identical valid"): v.compare(a,b)
     def test_unit_mismatch_rejected(self):
         a,b=self.pair(); b["objectives"]["energy"]["unit"]="MJ"
         with self.assertRaisesRegex(v.Invalid,"unit/direction"): v.compare(a,b)
