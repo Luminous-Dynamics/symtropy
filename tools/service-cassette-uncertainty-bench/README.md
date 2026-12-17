@@ -11,6 +11,8 @@ It then returns a per-axis interval decision:
 
 The reference does not authenticate correlation evidence, establish calibration or coverage probability, prove physical conformity, or authorize work. It covers translation axes only; rotation and cross-axis covariance are not included.
 
+The benchmark also runs a seeded Gaussian Monte Carlo cross-check against the analytic covariance formula for independent and partially correlated synthetic inputs. It is a formula-level software check, not a calibration or coverage validation.
+
 Run:
 - python -m pip install jsonschema==4.26.0
 - python -m unittest discover -s tools/service-cassette-uncertainty-bench/tests -v
