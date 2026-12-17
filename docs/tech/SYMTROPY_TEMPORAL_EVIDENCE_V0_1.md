@@ -86,3 +86,10 @@ The platform comparison must distinguish:
 - Native-resolution and spatial/temporal baselines.
 
 Every run records the selected implementation, model/effect version, driver, API, hardware and SDK. SDK version alone is not sufficient to identify the effective path.
+
+
+## Updated RTX 2070 Linux baseline
+
+For this target, use direct NGX/DLSS Vulkan integration rather than assuming Streamline. Query effective runtime support and record the selected preset. DLSS 4.5 Super Resolution supports all GeForce RTX generations; Model M/L's second-generation transformer has a greater performance impact on RTX 20/30 because they lack native FP8. Preserve Model K as the first-generation transformer baseline. Do not mix Frame Generation into the SR lane.
+
+AMD ML FSR Upscaling 4.1.2 is not the RTX 2070 path; the SDK falls back to analytical FSR 3.1.6 on unsupported hardware. Benchmark ML FSR 4 on an eligible AMD GPU separately.
