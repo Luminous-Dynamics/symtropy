@@ -31,6 +31,8 @@ def parse_record(line: str, line_no: int) -> dict:
         raise RecordError(f"line {line_no}: non-ASCII input") from exc
     if len(row) < 40:
         raise RecordError(f"line {line_no}: expected 40 columns, got {len(row)}")
+    if len(row) > 40:
+        raise RecordError(f"line {line_no}: unexpected trailing data beyond column 40")
     if row[9:10].strip() or row[29:31].strip():
         raise RecordError(f"line {line_no}: unexpected data in separator columns")
 
@@ -58,7 +60,8 @@ def parse_record(line: str, line_no: int) -> dict:
         "gravity_reduction_status": "UNKNOWN",
         "gravity_offset_status": "UNKNOWN",
         "source_sha256": None,
-        "raw_record_sha256": None,
+        "raw_record_ascii": row,
+        "raw_record_sha256": hashlib.sha256(row.encode("ascii")).hexdigest(),
         "source_uri": SOURCE_URI
     }
 
