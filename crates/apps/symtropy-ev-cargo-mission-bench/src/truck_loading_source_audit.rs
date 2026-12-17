@@ -559,6 +559,39 @@ mod tests {
     }
 
     #[test]
+    fn local_audit_reports_incomplete_inventory_and_raw_sha_without_semantic_promotion() {
+        let root = std::env::temp_dir().join(format!(
+            "truck-loading-source-audit-{}",
+            std::process::id()
+        ));
+        let light = root.join("light");
+        let heavy = root.join("heavy");
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(&light).unwrap();
+        fs::create_dir_all(&heavy).unwrap();
+        fs::write(light.join("inst3d_0.csv"), SAMPLE).unwrap();
+        fs::write(heavy.join("inst3d_0.csv"), SAMPLE).unwrap();
+
+        let report = audit_external_truck_loading_dataset(
+            &light,
+            &heavy,
+            PINNED_UPSTREAM_COMMIT,
+        ).unwrap();
+
+        assert_eq!(report.total_instance_count, 2);
+        assert!(!report.inventory_complete);
+        assert!(!report.structural_audit_clean);
+        assert_eq!(report.light.missing_instance_ids.len(), 149);
+        assert_eq!(report.heavy.missing_instance_ids.len(), 149);
+        assert_eq!(report.light.instances[0].raw_sha256.len(), 64);
+        assert!(!report.raw_source_files_embedded);
+        assert!(!report.redistribution_authorized);
+        assert!(report.semantic_mapping_status.contains("unmapped_columns"));
+
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
     fn commit_id_must_be_exact_git_sha_length() {
         assert!(git_commit_is_valid(
             "a90cae3e04b1d136d7e64bb0dc8b59c4923205c6"
