@@ -90,5 +90,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: culina-reference-kitchen-contract-receipt
-          path: |\n            culina-reference-kitchen-contract-receipt.json\n            culina-lifecycle-service-fu-contract-receipt.json\n          if-no-files-found: error
+          path: |
+            culina-reference-kitchen-contract-receipt.json
+            culina-lifecycle-service-fu-contract-receipt.json
+          if-no-files-found: error
           retention-days: 90
