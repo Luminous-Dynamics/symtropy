@@ -1,0 +1,56 @@
+{
+  "contract_version": "symtropy.spatial-observation/0.1",
+  "now_ns": 10000000000,
+  "observations": [
+    {
+      "schema_version": "symtropy.spatial-observation/0.1",
+      "observation_id": "measured-camera-001",
+      "producer_id": "device:headset-01",
+      "sample_sequence": 1,
+      "provenance_class": "MEASURED",
+      "sensor": {"sensor_id": "camera-left", "acquisition_id": "capture-001", "sensor_kind": "CAMERA"},
+      "calibration_ref": "calibration://headset-01/camera-left/v3",
+      "frame": {"parent_frame_id": "world:room-A", "child_frame_id": "camera-left", "frame_epoch": 7, "coordinate_convention": "ENU_RH", "meters_per_unit": 1.0, "transform_semantics": "PARENT_FROM_CHILD"},
+      "time": {"clock_domain_id": "device-clock:monotonic-01", "capture_time_ns": 9990000000, "clock_mapping": {"status": "VERIFIED", "mapping_id": "map-001", "mapped_runtime_time_ns": 9990000000, "uncertainty_ns": 100000, "verification_ref": "clock-evidence://map-001"}},
+      "pose": {"translation": [1.0, 2.0, 1.5], "quaternion_xyzw": [0.0, 0.0, 0.0, 1.0]},
+      "uncertainty": {"representation": "COVARIANCE_6X6", "ordering": ["TX", "TY", "TZ", "RX", "RY", "RZ"], "perturbation_convention": "RIGHT_BODY", "matrix": [[0.0001,0,0,0,0,0],[0,0.0001,0,0,0,0],[0,0,0.0001,0,0,0],[0,0,0,0.0001,0,0],[0,0,0,0,0.0001,0],[0,0,0,0,0,0.0001]]},
+      "tracking_status": "TRACKING", "evidence_refs": ["capture://capture-001/frame-0001"]
+    },
+    {
+      "schema_version": "symtropy.spatial-observation/0.1",
+      "observation_id": "measured-camera-stale",
+      "producer_id": "device:headset-01",
+      "sample_sequence": 2,
+      "provenance_class": "MEASURED",
+      "sensor": {"sensor_id": "camera-left", "acquisition_id": "capture-001", "sensor_kind": "CAMERA"},
+      "calibration_ref": "calibration://headset-01/camera-left/v3",
+      "frame": {"parent_frame_id": "world:room-A", "child_frame_id": "camera-left", "frame_epoch": 7, "coordinate_convention": "ENU_RH", "meters_per_unit": 1.0, "transform_semantics": "PARENT_FROM_CHILD"},
+      "time": {"clock_domain_id": "device-clock:monotonic-01", "capture_time_ns": 1000000000, "clock_mapping": {"status": "VERIFIED", "mapping_id": "map-001", "mapped_runtime_time_ns": 1000000000, "uncertainty_ns": 100000, "verification_ref": "clock-evidence://map-001"}},
+      "pose": {"translation": [1.1, 2.0, 1.5], "quaternion_xyzw": [0.0, 0.0, 0.0, 1.0]},
+      "uncertainty": {"representation": "COVARIANCE_6X6", "ordering": ["TX", "TY", "TZ", "RX", "RY", "RZ"], "perturbation_convention": "RIGHT_BODY", "matrix": [[0.0001,0,0,0,0,0],[0,0.0001,0,0,0,0],[0,0,0.0001,0,0,0],[0,0,0,0.0001,0,0],[0,0,0,0,0.0001,0],[0,0,0,0,0,0.0001]]},
+      "tracking_status": "TRACKING", "evidence_refs": ["capture://capture-001/frame-0002"]
+    },
+    {
+      "schema_version": "symtropy.spatial-observation/0.1",
+      "observation_id": "simulated-object-001", "producer_id": "sim:workshop", "sample_sequence": 1,
+      "provenance_class": "SIMULATED",
+      "frame": {"parent_frame_id": "world:sim", "child_frame_id": "object-001", "frame_epoch": 1, "coordinate_convention": "ENU_RH", "meters_per_unit": 1.0, "transform_semantics": "PARENT_FROM_CHILD"},
+      "time": {"clock_domain_id": "sim-clock:fixed-step", "capture_time_ns": 9995000000, "clock_mapping": {"status": "UNMAPPED"}},
+      "pose": {"translation": [0.0, 0.0, 0.0], "quaternion_xyzw": [0.0, 0.0, 0.0, 1.0]},
+      "uncertainty": {"representation": "COVARIANCE_6X6", "ordering": ["TX", "TY", "TZ", "RX", "RY", "RZ"], "perturbation_convention": "RIGHT_BODY", "matrix": [[0.0001,0,0,0,0,0],[0,0.0001,0,0,0,0],[0,0,0.0001,0,0,0],[0,0,0,0.0001,0,0],[0,0,0,0,0.0001,0],[0,0,0,0,0,0.0001]]},
+      "tracking_status": "TRACKING", "evidence_refs": ["sim://workshop/run-001/object-001"]
+    },
+    {
+      "schema_version": "symtropy.spatial-observation/0.1",
+      "observation_id": "limited-depth-001", "producer_id": "device:headset-02", "sample_sequence": 1,
+      "provenance_class": "MEASURED",
+      "sensor": {"sensor_id": "depth-01", "acquisition_id": "capture-002", "sensor_kind": "DEPTH"},
+      "calibration_ref": "calibration://headset-02/depth-01/v1",
+      "frame": {"parent_frame_id": "world:room-A", "child_frame_id": "depth-01", "frame_epoch": 4, "coordinate_convention": "ENU_RH", "meters_per_unit": 1.0, "transform_semantics": "PARENT_FROM_CHILD"},
+      "time": {"clock_domain_id": "device-clock:monotonic-02", "capture_time_ns": 9999000000, "clock_mapping": {"status": "VERIFIED", "mapping_id": "map-002", "mapped_runtime_time_ns": 9999000000, "uncertainty_ns": 200000, "verification_ref": "clock-evidence://map-002"}},
+      "pose": {"translation": [0.0, 0.0, 0.0], "quaternion_xyzw": [0.0, 0.0, 0.0, 1.0]},
+      "uncertainty": {"representation": "COVARIANCE_6X6", "ordering": ["TX", "TY", "TZ", "RX", "RY", "RZ"], "perturbation_convention": "RIGHT_BODY", "matrix": [[0.0001,0,0,0,0,0],[0,0.0001,0,0,0,0],[0,0,0.0001,0,0,0],[0,0,0,0.0001,0,0],[0,0,0,0,0.0001,0],[0,0,0,0,0,0.0001]]},
+      "tracking_status": "LIMITED", "evidence_refs": ["capture://capture-002/depth-frame-0001"]
+    }
+  ]
+}

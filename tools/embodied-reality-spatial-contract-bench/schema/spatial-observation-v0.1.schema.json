@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Luminous-Dynamics/symtropy/main/tools/embodied-reality-spatial-contract-bench/schema/spatial-observation-v0.1.schema.json",
+  "title": "Symtropy Spatial Observation v0.1",
+  "description": "A provenance-bound spatial observation. Schema conformance is not source authentication, physical truth, calibration verification, or action authorization.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "observation_id", "producer_id", "sample_sequence", "provenance_class", "frame", "time", "pose", "uncertainty", "tracking_status", "evidence_refs"],
+  "properties": {
+    "schema_version": {"const": "symtropy.spatial-observation/0.1"},
+    "observation_id": {"type": "string", "minLength": 1},
+    "producer_id": {"type": "string", "minLength": 1},
+    "sample_sequence": {"type": "integer", "minimum": 0},
+    "provenance_class": {"enum": ["MEASURED", "AUTHORED", "SIMULATED", "INFERRED"]},
+    "sensor": {
+      "type": "object", "additionalProperties": false,
+      "required": ["sensor_id", "acquisition_id", "sensor_kind"],
+      "properties": {
+        "sensor_id": {"type": "string", "minLength": 1},
+        "acquisition_id": {"type": "string", "minLength": 1},
+        "sensor_kind": {"enum": ["CAMERA", "IMU", "DEPTH", "XR_RUNTIME", "LIDAR", "EXTERNAL_TRACKER"]}
+      }
+    },
+    "calibration_ref": {"type": "string", "minLength": 1},
+    "frame": {
+      "type": "object", "additionalProperties": false,
+      "required": ["parent_frame_id", "child_frame_id", "frame_epoch", "coordinate_convention", "meters_per_unit", "transform_semantics"],
+      "properties": {
+        "parent_frame_id": {"type": "string", "minLength": 1},
+        "child_frame_id": {"type": "string", "minLength": 1},
+        "frame_epoch": {"type": "integer", "minimum": 0},
+        "coordinate_convention": {"enum": ["ENU_RH", "NED_RH", "OPENCV_RH", "BLENDER_RH", "UNITY_LH", "BEVY_RH"]},
+        "meters_per_unit": {"oneOf": [{"type": "number", "exclusiveMinimum": 0}, {"type": "null"}]},
+        "transform_semantics": {"const": "PARENT_FROM_CHILD"}
+      }
+    },
+    "time": {
+      "type": "object", "additionalProperties": false,
+      "required": ["clock_domain_id", "capture_time_ns", "clock_mapping"],
+      "properties": {
+        "clock_domain_id": {"type": "string", "minLength": 1},
+        "capture_time_ns": {"type": "integer", "minimum": 0},
+        "clock_mapping": {
+          "type": "object", "additionalProperties": false,
+          "required": ["status"],
+          "properties": {
+            "status": {"enum": ["VERIFIED", "UNMAPPED"]},
+            "mapping_id": {"type": "string", "minLength": 1},
+            "mapped_runtime_time_ns": {"type": "integer", "minimum": 0},
+            "uncertainty_ns": {"type": "integer", "minimum": 0},
+            "verification_ref": {"type": "string", "minLength": 1}
+          },
+          "allOf": [{
+            "if": {"properties": {"status": {"const": "VERIFIED"}}, "required": ["status"]},
+            "then": {"required": ["mapping_id", "mapped_runtime_time_ns", "uncertainty_ns", "verification_ref"]}
+          }]
+        }
+      }
+    },
+    "pose": {
+      "type": "object", "additionalProperties": false,
+      "required": ["translation", "quaternion_xyzw"],
+      "properties": {
+        "translation": {"type": "array", "prefixItems": [{"type": "number"}, {"type": "number"}, {"type": "number"}], "minItems": 3, "maxItems": 3},
+        "quaternion_xyzw": {"type": "array", "prefixItems": [{"type": "number"}, {"type": "number"}, {"type": "number"}, {"type": "number"}], "minItems": 4, "maxItems": 4}
+      }
+    },
+    "uncertainty": {
+      "type": "object", "additionalProperties": false,
+      "required": ["representation", "ordering", "perturbation_convention", "matrix"],
+      "properties": {
+        "representation": {"const": "COVARIANCE_6X6"},
+        "ordering": {"const": ["TX", "TY", "TZ", "RX", "RY", "RZ"]},
+        "perturbation_convention": {"enum": ["RIGHT_BODY", "LEFT_PARENT"]},
+        "matrix": {
+          "type": "array", "minItems": 6, "maxItems": 6,
+          "items": {"type": "array", "minItems": 6, "maxItems": 6, "items": {"type": "number"}}
+        }
+      }
+    },
+    "tracking_status": {"enum": ["TRACKING", "LIMITED", "LOST"]},
+    "evidence_refs": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+  },
+  "allOf": [{
+    "if": {
+      "properties": {"provenance_class": {"const": "MEASURED"}},
+      "required": ["provenance_class"]
+    },
+    "then": {"required": ["sensor", "calibration_ref"]}
+  }]
+}
