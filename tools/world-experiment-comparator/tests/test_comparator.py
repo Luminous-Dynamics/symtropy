@@ -409,6 +409,72 @@ class ComparatorTests(unittest.TestCase):
         self.assertEqual(result["disposition"], "NON_COMPARABLE")
         self.assertTrue(any("action-space" in reason for reason in result["reasons"]))
 
+    def test_action_utility_rejects_sequential_prng_even_with_shared_coupling_label(self) -> None:
+        left, right = self.manifest("left", intervention=True), self.manifest("right", intervention=True)
+        action_space = self.artifact("action_schema", b"same candidate action interface", visibility="candidate_visible")
+        causal = self.artifact("causal_contract", b"same causal contract")
+        coupling = self.artifact("randomness_coupling", b"claimed shared coupling")
+        draw_ledger = self.artifact("randomness_draw_ledger", b"shared-looking sequential draw ledger")
+        for item, payload in ((left, b"action-left"), (right, b"action-right")):
+            item["intervention"]["kind"] = "action"
+            item["intervention"]["declaration_ref"] = self.artifact("intervention", payload)
+            item["intervention"]["changed_input_digest"] = hashlib.sha256(payload).hexdigest()
+            item["intervention"]["causal_contract_ref"] = causal
+            item["intervention"]["action_space_ref"] = action_space
+            item["randomness"] = {
+                "mode": "sequential_stream", "namespace": "same-seed",
+                "coupling_status": "qualified_shared", "coupling_profile_ref": coupling,
+                "draw_ledger_ref": draw_ledger,
+            }
+        result = self.compare(left, right, "action-utility")["metrics"][0]
+        self.assertEqual(result["disposition"], "UNSUPPORTED")
+        self.assertTrue(any("Sequential PRNG streams" in reason for reason in result["reasons"]))
+
+    def test_physical_fidelity_requires_same_declared_budget_profile(self) -> None:
+        left, right = self.manifest("left"), self.manifest("right")
+        fidelity_profile = self.artifact("fidelity_profile", b"qualified profile")
+        domain = self.artifact("fidelity_domain", b"declared rigid-body domain")
+        measurement = self.artifact("measurement", b"same held-out physical trial", "application/octet-stream", "evaluator_only")
+        for item, engine in ((left, "Isaac Sim"), (right, "Genesis")):
+            item["fidelity"] = {
+                "status": "qualified", "profile_ref": fidelity_profile,
+                "validity_domain_ref": domain, "out_of_domain_policy": "reject",
+            }
+            item["artifacts"].append(measurement)
+            item["artifacts"].append(self.artifact("simulation_output", (engine + " output").encode(), "application/octet-stream"))
+            item["build"]["engine"]["name"] = engine
+        right["budget"]["profile_ref"] = self.artifact("budget_profile", b"different calibration/resource budget")
+        result = self.compare(left, right, "physical-fidelity")["metrics"][0]
+        self.assertEqual(result["disposition"], "NON_COMPARABLE")
+        self.assertTrue(any("budget.profile_ref.sha256" in reason for reason in result["reasons"]))
+
+    def test_replay_equivalence_requires_matching_action_space_schema(self) -> None:
+        left, right = self.manifest("left"), self.manifest("right")
+        action_payload = b"same action event"
+        action_digest = hashlib.sha256(action_payload).hexdigest()
+        declaration = self.artifact("intervention", action_payload)
+        causal = self.artifact("causal_contract", b"same replay causal contract")
+        coupling = self.artifact("randomness_coupling", b"same event-addressed coupling")
+        draws = self.artifact("randomness_draw_ledger", b"same event-addressed draw ledger")
+        trace = self.artifact("execution_trace", b"same replay trace")
+        for item in (left, right):
+            item["intervention"] = {
+                "kind": "action", "declaration_ref": declaration,
+                "changed_input_digest": action_digest, "causal_contract_ref": causal,
+                "action_space_ref": None,
+            }
+            item["randomness"] = {
+                "mode": "event_addressed", "namespace": "world-exo-v1",
+                "coupling_status": "qualified_shared", "coupling_profile_ref": coupling,
+                "draw_ledger_ref": draws,
+            }
+            item["artifacts"].append(trace)
+        left["intervention"]["action_space_ref"] = self.artifact("action_schema", b"action interface A", visibility="candidate_visible")
+        right["intervention"]["action_space_ref"] = self.artifact("action_schema", b"action interface B", visibility="candidate_visible")
+        result = self.compare(left, right, "replay-equivalence")["metrics"][0]
+        self.assertEqual(result["disposition"], "NON_COMPARABLE")
+        self.assertTrue(any("intervention.action_space_ref.sha256" in reason for reason in result["reasons"]))
+
     def test_pair_report_is_deterministic_for_identical_manifest_bytes(self) -> None:
         left, right = self.manifest("left"), self.manifest("right")
         l = self.write_manifest("runs/left.json", left)
