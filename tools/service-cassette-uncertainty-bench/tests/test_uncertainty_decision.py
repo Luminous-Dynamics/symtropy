@@ -97,6 +97,14 @@ class CorrelationAggregationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "UNCERTAINTY_INVALID"):
             aggregate_standard_uncertainty([0.1, True, 0.2], {"policy":"UNKNOWN_USE_CAUCHY_UPPER_BOUND"})
 
+    def test_aggregated_uncertainty_overflow_rejected(self):
+        with self.assertRaisesRegex(ValueError, "AGGREGATED_UNCERTAINTY_NONFINITE"):
+            aggregate_standard_uncertainty([1e308, 1e308, 1e308], {"policy":"UNKNOWN_USE_CAUCHY_UPPER_BOUND"})
+
+    def test_expanded_interval_overflow_rejected(self):
+        with self.assertRaisesRegex(ValueError, "DECISION_INTERVAL_NONFINITE"):
+            conformity_interval_decision(1e308, 1e308, 1e308)
+
 
 class ConformityIntervalTests(unittest.TestCase):
     def test_confirmed_conforming_with_guard_band(self):
