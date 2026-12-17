@@ -27,7 +27,7 @@ def fake_validator(record, *, now_ns):
     return FakeReceipt(admission, reasons)
 
 
-def observation(oid, child, x, *, convention="LEFT_PARENT", provenance="MEASURED", scale=1.0, epoch=7):
+def observation(oid, child, x, *, sample_sequence=1, convention="LEFT_PARENT", provenance="MEASURED", scale=1.0, epoch=7):
     matrix = [[0.0 for _ in range(6)] for _ in range(6)]
     for i in range(3): matrix[i][i] = 1e-8
     for i in range(3, 6): matrix[i][i] = 1e-8
@@ -35,7 +35,7 @@ def observation(oid, child, x, *, convention="LEFT_PARENT", provenance="MEASURED
         "schema_version": "symtropy.spatial-observation/0.1",
         "observation_id": oid,
         "producer_id": "metrology:station-01",
-        "sample_sequence": 1,
+        "sample_sequence": sample_sequence,
         "provenance_class": provenance,
         "sensor": {"sensor_id": "tracker-01", "acquisition_id": f"acq-{oid}", "sensor_kind": "EXTERNAL_TRACKER"},
         "calibration_ref": "calibration://tracker-01/v1",
@@ -68,7 +68,7 @@ def fixture():
     ]
     for i, (stage, child, x) in enumerate(stages):
         oid = f"obs-{stage.lower()}"
-        observations.append(observation(oid, child, x))
+        observations.append(observation(oid, child, x, sample_sequence=i + 1))
         contributors.append({
             "stage": stage, "observation_id": oid, "child_frame_id": child,
             "nominal_translation_m": [0.0, 0.0, 0.0],
@@ -77,7 +77,7 @@ def fixture():
             "allocated_translation_tolerance_m": [0.003, 0.003, 0.003],
             "allocated_rotation_tolerance_rad": 0.002,
         })
-    observations.append(observation("obs-final", "cassette-port-final", 0.0031))
+    observations.append(observation("obs-final", "cassette-port-final", 0.0031, sample_sequence=4))
     manifest = {
         "schema_version": "symtropy.service-cassette-tolerance-chain/0.1",
         "case_id": "SCTC-POS-001", "uncertainty_guard_factor": 2.0,
@@ -290,6 +290,31 @@ class ToleranceChainTests(unittest.TestCase):
         o[-1]["pose"]["translation"][0] = -0.0001
         result = self.evaluate(m, o)
         self.assertEqual(result.disposition, "ACCEPT")
+
+
+    def test_batch_validator_receipt_count_mismatch_rejects(self):
+        manifest, observations = fixture()
+        result = evaluate_chain(
+            manifest,
+            observations,
+            now_ns=NOW,
+            observation_batch_validator=lambda records, *, now_ns: [],
+        )
+        self.assertEqual(result.disposition, "REJECT")
+        self.assertIn("OBSERVATION_BATCH_RECEIPT_COUNT_INVALID", result.reason_codes)
+
+    def test_batch_validator_exception_rejects(self):
+        manifest, observations = fixture()
+        def broken_batch(records, *, now_ns):
+            raise RuntimeError("validator unavailable")
+        result = evaluate_chain(
+            manifest,
+            observations,
+            now_ns=NOW,
+            observation_batch_validator=broken_batch,
+        )
+        self.assertEqual(result.disposition, "REJECT")
+        self.assertIn("OBSERVATION_BATCH_VALIDATOR_ERROR", result.reason_codes)
 
     def test_output_never_authorizes_action(self):
         result = self.evaluate()
