@@ -1,0 +1,137 @@
+{
+  "schema": "symtropy.render-scenario/1",
+  "scenario_id": "ROOM-TWIN-01",
+  "version": "0.1.0",
+  "purpose": "Test whether two indoor worlds remain observationally indistinguishable from a shared corridor view until the camera crosses the side-room threshold and faces a variant-only far-door panel.",
+  "source": {
+    "repository": "Luminous-Dynamics/symtropy",
+    "commit": "d7edd79cb8bc33f257115c72858b3034c9f72f99",
+    "entrypoint": "crates/apps/symtropy-render-benchmark/src/bin/room-twin.rs",
+    "capture_scheduler": "crates/apps/symtropy-demo-capture/src/lib.rs"
+  },
+  "variants": [
+    {
+      "id": "A",
+      "description": "AOpen: far-door opening remains open."
+    },
+    {
+      "id": "B",
+      "description": "BClosed: one accent panel closes the far-door opening."
+    }
+  ],
+  "variant_delta": [
+    {
+      "id": "far-door-panel",
+      "description": "Only variant-dependent geometry: one panel inserted in the far doorway in variant B.",
+      "center_m": [
+        9.2,
+        1.5,
+        2
+      ],
+      "size_m": [
+        0.2,
+        3,
+        3
+      ],
+      "variant": "B"
+    }
+  ],
+  "camera_path": {
+    "camera_id": "room-twin-camera-v1",
+    "waypoints": [
+      {
+        "id": "corridor-start",
+        "at_seconds": 0,
+        "pose_id": "corridor-view"
+      },
+      {
+        "id": "corridor-hold-end",
+        "at_seconds": 4.5,
+        "pose_id": "corridor-view"
+      },
+      {
+        "id": "corridor-exit",
+        "at_seconds": 5.7,
+        "pose_id": "corridor-exit"
+      },
+      {
+        "id": "inner-room",
+        "at_seconds": 6.4,
+        "pose_id": "inner-room"
+      },
+      {
+        "id": "reveal-facing",
+        "at_seconds": 6.8,
+        "pose_id": "reveal"
+      }
+    ]
+  },
+  "capture_schedule": {
+    "source_default_times_seconds": [
+      1.5,
+      4,
+      7
+    ],
+    "captures": [
+      {
+        "id": "prefix-1",
+        "at_seconds": 1.5,
+        "filename": "room-twin_t1.5.png"
+      },
+      {
+        "id": "prefix-2",
+        "at_seconds": 4,
+        "filename": "room-twin_t4.0.png"
+      },
+      {
+        "id": "reveal-1",
+        "at_seconds": 7,
+        "filename": "room-twin_t7.0.png"
+      }
+    ],
+    "exit_at_seconds": 8.5,
+    "filename_pattern": "room-twin_t{time_seconds_one_decimal}.png",
+    "environment_variables": {
+      "SYMTROPY_ROOM_TWIN_VARIANT": "A or B (required)",
+      "SYMTROPY_ROOM_TWIN_PROFILE": "low-power-720p (default) or balanced-1080p",
+      "SYMTROPY_DEMO_CAPTURE_DIR": "required output directory",
+      "SYMTROPY_DEMO_CAPTURE_TIMES": "must remain unset for frozen default schedule",
+      "SYMTROPY_DEMO_CAPTURE_EXIT_AT": "must remain unset for frozen default exit"
+    }
+  },
+  "output_profiles": [
+    {
+      "id": "low-power-720p",
+      "width_px": 1280,
+      "height_px": 720,
+      "default": true
+    },
+    {
+      "id": "balanced-1080p",
+      "width_px": 1920,
+      "height_px": 1080,
+      "default": false
+    }
+  ],
+  "observability": {
+    "shared_prefix_capture_ids": [
+      "prefix-1",
+      "prefix-2"
+    ],
+    "reveal_capture_id": "reveal-1",
+    "shared_prefix_expected": "same_observation",
+    "reveal_expected": "distinguish_variants",
+    "comparison_note": "The first two captures occur while both variants share the same camera pose and the variant-only panel is outside the observable corridor view. The 7.0 s capture occurs after the camera rail reaches the reveal-facing pose. Image comparison must declare color space, tolerance and any temporal jitter policy."
+  },
+  "negative_controls": [
+    "A-versus-A repeated run must not produce a variant difference at the reveal capture beyond the declared render tolerance.",
+    "B-versus-B repeated run must not produce a variant difference at the reveal capture beyond the declared render tolerance.",
+    "The shared-prefix observations must not reveal the hidden far-door panel.",
+    "Missing capture, mismatched camera ID, altered capture schedule or altered scenario manifest digest must fail the benchmark receipt."
+  ],
+  "notes": [
+    "The capture scheduler source defaults to 1.5, 4.0 and 7.0 seconds and exits at the last scheduled capture plus 1.5 seconds.",
+    "This manifest records source-defined facts; no GPU performance or renderer-quality result is asserted.",
+    "The scenario source commit is the exact Bevy migration candidate head used for this manifest."
+  ]
+}

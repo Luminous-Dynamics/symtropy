@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:symtropy:render-frame-provenance:1",
+  "title": "Symtropy Render Frame Provenance v1",
+  "description": "Per-displayed-frame provenance. Generated presentation frames reference source simulation ticks but are not new simulation observations.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "frames"
+  ],
+  "properties": {
+    "schema": {
+      "const": "symtropy.render-frame-provenance/1"
+    },
+    "frames": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "frame_index",
+          "role"
+        ],
+        "properties": {
+          "frame_index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "role": {
+            "enum": [
+              "native_render",
+              "upscaled_native_render",
+              "generated_presentation_frame"
+            ]
+          },
+          "simulation_tick_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_simulation_tick_ids": {
+            "type": "array",
+            "minItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "role": {
+                  "const": "generated_presentation_frame"
+                }
+              },
+              "required": [
+                "role"
+              ]
+            },
+            "then": {
+              "required": [
+                "source_simulation_tick_ids"
+              ],
+              "not": {
+                "required": [
+                  "simulation_tick_id"
+                ]
+              }
+            },
+            "else": {
+              "required": [
+                "simulation_tick_id"
+              ],
+              "not": {
+                "required": [
+                  "source_simulation_tick_ids"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

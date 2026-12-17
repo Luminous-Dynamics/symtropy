@@ -1,0 +1,55 @@
+name: Render Evidence Contract
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/render-evidence-contract.yml
+      - docs/schemas/render-evidence-receipt-v1.schema.json
+      - docs/schemas/render-frame-provenance-v1.schema.json
+      - docs/schemas/render-scenario-v1.schema.json
+      - docs/schemas/render-comparison-v1.schema.json
+      - docs/schemas/render-comparison-v1.schema.json
+      - docs/tech/SYMTROPY_RENDER_EVIDENCE_CONTRACT_V0_1.md
+      - docs/tech/SYMTROPY_RENDER_BEVY_ADAPTER_V0_1.md
+      - benchmarks/rendering/fixtures/room-twin-not-run.example.json
+      - benchmarks/rendering/fixtures/render-frame-provenance-v1.example.json
+      - benchmarks/rendering/scenarios/room-twin-01-v0.1.json
+      - tools/rendering/validate_render_evidence_contract.py
+      - tools/rendering/analyze_paired_comparison.py
+  push:
+    branches:
+      - main
+      - research/render-evidence-contract-v0.1
+    paths:
+      - .github/workflows/render-evidence-contract.yml
+      - docs/schemas/render-evidence-receipt-v1.schema.json
+      - docs/schemas/render-frame-provenance-v1.schema.json
+      - docs/schemas/render-scenario-v1.schema.json
+      - docs/schemas/render-comparison-v1.schema.json
+      - docs/tech/SYMTROPY_RENDER_EVIDENCE_CONTRACT_V0_1.md
+      - docs/tech/SYMTROPY_RENDER_BEVY_ADAPTER_V0_1.md
+      - benchmarks/rendering/fixtures/room-twin-not-run.example.json
+      - benchmarks/rendering/fixtures/render-frame-provenance-v1.example.json
+      - benchmarks/rendering/scenarios/room-twin-01-v0.1.json
+      - tools/rendering/validate_render_evidence_contract.py
+      - tools/rendering/analyze_paired_comparison.py
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate render evidence schema and negative controls
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned schema validator
+        run: python -m pip install --disable-pip-version-check "jsonschema==4.23.0" "blake3==1.0.12"
+      - name: Validate schemas, fixtures and negative controls
+        run: python tools/rendering/validate_render_evidence_contract.py
+      - name: Validate paired-run performance comparison protocol
+        run: python tools/rendering/analyze_paired_comparison.py

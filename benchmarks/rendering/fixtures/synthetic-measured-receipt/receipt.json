@@ -1,0 +1,139 @@
+{
+  "schema": "symtropy.render-evidence-receipt/1",
+  "receipt_id": "synthetic-room-twin-measurement/math-test-only",
+  "scenario": {
+    "id": "ROOM-TWIN-01",
+    "version": "0.1.0",
+    "manifest_digest": {
+      "algorithm": "sha-256",
+      "hex": "1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "scene_digest": {
+      "algorithm": "sha-256",
+      "hex": "2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    "asset_manifest_digest": {
+      "algorithm": "sha-256",
+      "hex": "3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    "camera_path_digest": {
+      "algorithm": "sha-256",
+      "hex": "4444444444444444444444444444444444444444444444444444444444444444"
+    },
+    "seed": 0
+  },
+  "intent": {
+    "profile_id": "desktop-balanced-1080p60",
+    "profile_fingerprint": "5555555555555555555555555555555555555555555555555555555555555555",
+    "plan_fingerprint": "6666666666666666666666666666666666666666666666666666666666666666"
+  },
+  "build": {
+    "repository": "Luminous-Dynamics/symtropy",
+    "commit": "1111111111111111111111111111111111111111",
+    "dirty_tree": false,
+    "source_tree_digest": {
+      "algorithm": "sha-256",
+      "hex": "7777777777777777777777777777777777777777777777777777777777777777"
+    },
+    "rustc_version": "synthetic-fixture-not-a-build",
+    "target_triple": "x86_64-unknown-linux-gnu",
+    "optimization": "release",
+    "feature_set_digest": {
+      "algorithm": "sha-256",
+      "hex": "8888888888888888888888888888888888888888888888888888888888888888"
+    },
+    "renderer_name": "synthetic-fixture",
+    "renderer_version": "0.0.0-fixture",
+    "shader_manifest_digest": {
+      "algorithm": "sha-256",
+      "hex": "9999999999999999999999999999999999999999999999999999999999999999"
+    }
+  },
+  "device": {
+    "platform": "desktop",
+    "os": "linux-synthetic",
+    "architecture": "x86_64",
+    "cpu_model": "synthetic-cpu-not-hardware",
+    "gpu_model": "synthetic-gpu-not-hardware",
+    "graphics_api": "vulkan",
+    "driver_version": "synthetic-driver-not-hardware",
+    "device_id": "synthetic-device-not-hardware",
+    "ram_bytes": 8589934592,
+    "gpu_memory_budget_bytes": 2147483648,
+    "display": {
+      "width_px": 1920,
+      "height_px": 1080,
+      "refresh_hz": 60,
+      "vsync": "off"
+    }
+  },
+  "measurement": {
+    "started_at_utc": "2026-12-16T00:00:00Z",
+    "ended_at_utc": "2026-12-16T00:00:02Z",
+    "warmup_frames": 20,
+    "measured_frames": 100,
+    "iteration_index": 1,
+    "sample_method": "per_frame",
+    "percentile_method": "nearest_rank",
+    "cpu_timer": "synthetic-monotonic-clock",
+    "gpu_timer": "unavailable",
+    "power_mode": "synthetic-fixture",
+    "thermal_state": "unknown",
+    "background_load": "unknown",
+    "notes": "Synthetic sample series for validator arithmetic only; not a renderer run."
+  },
+  "metrics": {
+    "cpu_frame_time_ms": {
+      "sample_count": 100,
+      "p50": 14.9,
+      "p95": 19.4,
+      "p99": 19.8,
+      "maximum": 19.9,
+      "raw_samples_artifact_id": "cpu-frame-samples"
+    },
+    "gpu_memory_peak_bytes": 536870912
+  },
+  "run_state": "completed",
+  "measurement_state": "measured",
+  "qualification_state": "unqualified",
+  "artifacts": [
+    {
+      "id": "cpu-frame-samples",
+      "kind": "frame_samples",
+      "uri": "artifacts/cpu-frame-samples.json",
+      "media_type": "application/json",
+      "size_bytes": 1110,
+      "digest": {
+        "algorithm": "sha-256",
+        "hex": "01b93025dd4e7cd3ebbd8495d91b8975d3d5b063f4c61192bec69a6d8bea9192"
+      }
+    },
+    {
+      "id": "blake3-empty-file-self-test",
+      "kind": "other",
+      "uri": "artifacts/blake3-empty.bin",
+      "media_type": "application/octet-stream",
+      "size_bytes": 0,
+      "digest": {
+        "algorithm": "blake3-256",
+        "hex": "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
+      }
+    }
+  ],
+  "validation": {
+    "status": "not_validated",
+    "checks": []
+  },
+  "notes": [
+    "SYNTHETIC VALIDATOR FIXTURE ONLY. No Bevy renderer, GPU, or Symtropy scene was executed.",
+    "The sample values are generated test data and must never be reported as benchmark results.",
+    "This fixture tests artifact resolution, byte length, SHA-256 integrity, sample-count integrity, and nearest-rank percentile recomputation."
+  ],
+  "render_mode": "native",
+  "frame_clock": {
+    "simulation_ticks": 100,
+    "native_rendered_frames": 100,
+    "displayed_frames": 100,
+    "generated_presentation_frames": 0
+  }
+}

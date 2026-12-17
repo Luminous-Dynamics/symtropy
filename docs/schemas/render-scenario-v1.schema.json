@@ -1,0 +1,338 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:symtropy:render-scenario:1",
+  "title": "Symtropy Render Scenario Manifest v1",
+  "description": "Frozen, engine-neutral scene and observation contract for a rendering benchmark scenario.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "scenario_id",
+    "version",
+    "purpose",
+    "source",
+    "variants",
+    "variant_delta",
+    "camera_path",
+    "capture_schedule",
+    "output_profiles",
+    "observability",
+    "negative_controls"
+  ],
+  "properties": {
+    "schema": {
+      "const": "symtropy.render-scenario/1"
+    },
+    "scenario_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "commit",
+        "entrypoint",
+        "capture_scheduler"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "entrypoint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "capture_scheduler": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "variants": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "description"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "variant_delta": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "description",
+          "center_m",
+          "size_m",
+          "variant"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "center_m": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "size_m": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            ],
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "variant": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "camera_path": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "camera_id",
+        "waypoints"
+      ],
+      "properties": {
+        "camera_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "waypoints": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "at_seconds",
+              "pose_id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "at_seconds": {
+                "type": "number",
+                "minimum": 0
+              },
+              "pose_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "capture_schedule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_default_times_seconds",
+        "captures",
+        "exit_at_seconds",
+        "filename_pattern"
+      ],
+      "properties": {
+        "source_default_times_seconds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "captures": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "at_seconds",
+              "filename"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "at_seconds": {
+                "type": "number",
+                "minimum": 0
+              },
+              "filename": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "exit_at_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "filename_pattern": {
+          "type": "string",
+          "minLength": 1
+        },
+        "environment_variables": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "output_profiles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "width_px",
+          "height_px",
+          "default"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "width_px": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "height_px": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "default": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "observability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shared_prefix_capture_ids",
+        "reveal_capture_id",
+        "shared_prefix_expected",
+        "reveal_expected"
+      ],
+      "properties": {
+        "shared_prefix_capture_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "reveal_capture_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "shared_prefix_expected": {
+          "enum": [
+            "same_observation",
+            "same_camera_pose_only"
+          ]
+        },
+        "reveal_expected": {
+          "enum": [
+            "distinguish_variants"
+          ]
+        },
+        "comparison_note": {
+          "type": "string"
+        }
+      }
+    },
+    "negative_controls": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
