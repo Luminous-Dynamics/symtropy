@@ -212,12 +212,19 @@ pub fn static_support_state_with_ballonets(
     positive(ballonet_air_density_kg_m3, "ballonet_air_density_kg_m3")?;
 
     let external_volume = helium_volume_m3 + ballonet_air_volume_m3;
+    finite(external_volume, "external_displacement_volume_m3")?;
     let gas_mass = cell_density_kg_m3 * helium_volume_m3;
     let ballonet_mass = ballonet_air_density_kg_m3 * ballonet_air_volume_m3;
     let gross_mass = dry_mass_kg + gas_mass + ballonet_mass;
     let displaced_air = ambient_density_kg_m3 * external_volume;
     let net_support = displaced_air - gas_mass - ballonet_mass;
     let residual = dry_mass_kg - net_support;
+    finite(gas_mass, "helium gas mass")?;
+    finite(ballonet_mass, "ballonet air mass")?;
+    finite(gross_mass, "gross mass")?;
+    finite(displaced_air, "displaced air mass")?;
+    finite(net_support, "net static support")?;
+    finite(residual, "residual heaviness")?;
 
     Ok(StaticSupportState {
         helium_volume_m3,
@@ -350,6 +357,10 @@ pub fn mass_properties(elements: &[MassElement]) -> Result<MassProperties, Model
         for axis in 0..3 {
             first_moment[axis] += element.mass_kg * element.position_m[axis];
         }
+        finite(total, "mass-property total mass")?;
+        for axis in 0..3 {
+            finite(first_moment[axis], "mass-property first moment")?;
+        }
     }
     if !total.is_finite() || total <= 0.0 {
         return Err(ModelError::EmptyMassSet);
@@ -376,6 +387,11 @@ pub fn mass_properties(elements: &[MassElement]) -> Result<MassProperties, Model
         inertia[2][0] -= m * d[0] * d[2];
         inertia[1][2] -= m * d[1] * d[2];
         inertia[2][1] -= m * d[1] * d[2];
+    }
+    for row in &inertia {
+        for value in row {
+            finite(*value, "mass-property inertia tensor")?;
+        }
     }
     Ok(MassProperties {
         total_mass_kg: total,
@@ -561,5 +577,21 @@ mod tests {
         assert!(static_support_state_with_ballonets(
             100_000.0, 80_000.0, 1_000.0, 1.2, 0.18, 0.0,
         ).is_err());
+    }
+
+    #[test]
+    fn ballonet_overflow_fails_closed() {
+        assert!(static_support_state_with_ballonets(
+            100_000.0, 80_000.0, f64::MAX, 1.2, 0.18, 1.2,
+        ).is_err());
+    }
+
+    #[test]
+    fn mass_property_overflow_fails_closed() {
+        let items = [
+            MassElement { mass_kg: 1.0e308, position_m: [0.0, 0.0, 0.0] },
+            MassElement { mass_kg: 1.0e308, position_m: [0.0, 0.0, 0.0] },
+        ];
+        assert!(mass_properties(&items).is_err());
     }
 }
