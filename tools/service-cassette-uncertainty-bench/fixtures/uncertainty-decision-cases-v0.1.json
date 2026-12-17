@@ -1,0 +1,452 @@
+{
+  "benchmark_id": "SERVICE-CASSETTE-UNCERTAINTY-DECISION-001",
+  "classification": "synthetic_reference_only",
+  "cases": [
+    {
+      "schema_version": "symtropy.measurement-uncertainty-decision/0.1",
+      "case_id": "UNKNOWN-CORRELATION",
+      "decision_profile": {
+        "rule": "SYMMETRIC_INTERVAL_GUARDBAND_V0_1",
+        "expansion_factor": 2,
+        "basis": "REFERENCE_MULTIPLIER_NOT_COVERAGE"
+      },
+      "axes": [
+        {
+          "axis": "X",
+          "tolerance": 0.0013,
+          "stages": [
+            {
+              "stage": "HOST_AS_BUILT",
+              "deviation": 0.0002,
+              "standard_uncertainty": 0.0001
+            },
+            {
+              "stage": "MODULE_FACTORY",
+              "deviation": 0,
+              "standard_uncertainty": 0.0002
+            },
+            {
+              "stage": "INSTALLATION",
+              "deviation": 0,
+              "standard_uncertainty": 0.0003
+            }
+          ],
+          "correlation_model": {
+            "policy": "UNKNOWN_USE_CAUCHY_UPPER_BOUND"
+          }
+        },
+        {
+          "axis": "Y",
+          "tolerance": 0.0013,
+          "stages": [
+            {
+              "stage": "HOST_AS_BUILT",
+              "deviation": 0,
+              "standard_uncertainty": 0.0001
+            },
+            {
+              "stage": "MODULE_FACTORY",
+              "deviation": 0,
+              "standard_uncertainty": 0.0002
+            },
+            {
+              "stage": "INSTALLATION",
+              "deviation": 0,
+              "standard_uncertainty": 0.0003
+            }
+          ],
+          "correlation_model": {
+            "policy": "UNKNOWN_USE_CAUCHY_UPPER_BOUND"
+          }
+        },
+        {
+          "axis": "Z",
+          "tolerance": 0.0013,
+          "stages": [
+            {
+              "stage": "HOST_AS_BUILT",
+              "deviation": 0,
+              "standard_uncertainty": 0.0001
+            },
+            {
+              "stage": "MODULE_FACTORY",
+              "deviation": 0,
+              "standard_uncertainty": 0.0002
+            },
+            {
+              "stage": "INSTALLATION",
+              "deviation": 0,
+              "standard_uncertainty": 0.0003
+            }
+          ],
+          "correlation_model": {
+            "policy": "UNKNOWN_USE_CAUCHY_UPPER_BOUND"
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "symtropy.measurement-uncertainty-decision/0.1",
+      "case_id": "DECLARED-INDEPENDENT",
+      "decision_profile": {
+        "rule": "SYMMETRIC_INTERVAL_GUARDBAND_V0_1",
+        "expansion_factor": 2,
+        "basis": "REFERENCE_MULTIPLIER_NOT_COVERAGE"
+      },
+      "axes": [
+        {
+          "axis": "X",
+          "tolerance": 0.0013,
+          "stages": [
+            {
+              "stage": "HOST_AS_BUILT",
+              "deviation": 0.0002,
+              "standard_uncertainty": 0.0001
+            },
+            {
+              "stage": "MODULE_FACTORY",
+              "deviation": 0,
+              "standard_uncertainty": 0.0002
+            },
+            {
+              "stage": "INSTALLATION",
+              "deviation": 0,
+              "standard_uncertainty": 0.0003
+            }
+          ],
+          "correlation_model": {
+            "policy": "DECLARED_CORRELATION_MATRIX",
+            "matrix": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ],
+            "evidence_ref": "synthetic://correlation/independent",
+            "model_revision": "synthetic-v1"
+          }
+        },
+        {
+          "axis": "Y",
+          "tolerance": 0.0013,
+          "stages": [
+            {
+              "stage": "HOST_AS_BUILT",
+              "deviation": 0,
+              "standard_uncertainty": 0.0001
+            },
+            {
+              "stage": "MODULE_FACTORY",
+              "deviation": 0,
+              "standard_uncertainty": 0.0002
+            },
+            {
+              "stage": "INSTALLATION",
+              "deviation": 0,
+              "standard_uncertainty": 0.0003
+            }
+          ],
+          "correlation_model": {
+            "policy": "DECLARED_CORRELATION_MATRIX",
+            "matrix": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ],
+            "evidence_ref": "synthetic://correlation/independent",
+            "model_revision": "synthetic-v1"
+          }
+        },
+        {
+          "axis": "Z",
+          "tolerance": 0.0013,
+          "stages": [
+            {
+              "stage": "HOST_AS_BUILT",
+              "deviation": 0,
+              "standard_uncertainty": 0.0001
+            },
+            {
+              "stage": "MODULE_FACTORY",
+              "deviation": 0,
+              "standard_uncertainty": 0.0002
+            },
+            {
+              "stage": "INSTALLATION",
+              "deviation": 0,
+              "standard_uncertainty": 0.0003
+            }
+          ],
+          "correlation_model": {
+            "policy": "DECLARED_CORRELATION_MATRIX",
+            "matrix": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ],
+            "evidence_ref": "synthetic://correlation/independent",
+            "model_revision": "synthetic-v1"
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "symtropy.measurement-uncertainty-decision/0.1",
+      "case_id": "DECLARED-PERFECT-POSITIVE",
+      "decision_profile": {
+        "rule": "SYMMETRIC_INTERVAL_GUARDBAND_V0_1",
+        "expansion_factor": 2,
+        "basis": "REFERENCE_MULTIPLIER_NOT_COVERAGE"
+      },
+      "axes": [
+        {
+          "axis": "X",
+          "tolerance": 0.0013,
+          "stages": [
+            {
+              "stage": "HOST_AS_BUILT",
+              "deviation": 0.0002,
+              "standard_uncertainty": 0.0001
+            },
+            {
+              "stage": "MODULE_FACTORY",
+              "deviation": 0,
+              "standard_uncertainty": 0.0002
+            },
+            {
+              "stage": "INSTALLATION",
+              "deviation": 0,
+              "standard_uncertainty": 0.0003
+            }
+          ],
+          "correlation_model": {
+            "policy": "DECLARED_CORRELATION_MATRIX",
+            "matrix": [
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                1
+              ]
+            ],
+            "evidence_ref": "synthetic://correlation/perfect-positive",
+            "model_revision": "synthetic-v1"
+          }
+        },
+        {
+          "axis": "Y",
+          "tolerance": 0.0013,
+          "stages": [
+            {
+              "stage": "HOST_AS_BUILT",
+              "deviation": 0,
+              "standard_uncertainty": 0.0001
+            },
+            {
+              "stage": "MODULE_FACTORY",
+              "deviation": 0,
+              "standard_uncertainty": 0.0002
+            },
+            {
+              "stage": "INSTALLATION",
+              "deviation": 0,
+              "standard_uncertainty": 0.0003
+            }
+          ],
+          "correlation_model": {
+            "policy": "DECLARED_CORRELATION_MATRIX",
+            "matrix": [
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                1
+              ]
+            ],
+            "evidence_ref": "synthetic://correlation/perfect-positive",
+            "model_revision": "synthetic-v1"
+          }
+        },
+        {
+          "axis": "Z",
+          "tolerance": 0.0013,
+          "stages": [
+            {
+              "stage": "HOST_AS_BUILT",
+              "deviation": 0,
+              "standard_uncertainty": 0.0001
+            },
+            {
+              "stage": "MODULE_FACTORY",
+              "deviation": 0,
+              "standard_uncertainty": 0.0002
+            },
+            {
+              "stage": "INSTALLATION",
+              "deviation": 0,
+              "standard_uncertainty": 0.0003
+            }
+          ],
+          "correlation_model": {
+            "policy": "DECLARED_CORRELATION_MATRIX",
+            "matrix": [
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                1
+              ]
+            ],
+            "evidence_ref": "synthetic://correlation/perfect-positive",
+            "model_revision": "synthetic-v1"
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "symtropy.measurement-uncertainty-decision/0.1",
+      "case_id": "CLEAR-NONCONFORMANCE",
+      "decision_profile": {
+        "rule": "SYMMETRIC_INTERVAL_GUARDBAND_V0_1",
+        "expansion_factor": 2,
+        "basis": "REFERENCE_MULTIPLIER_NOT_COVERAGE"
+      },
+      "axes": [
+        {
+          "axis": "X",
+          "tolerance": 0.0013,
+          "stages": [
+            {
+              "stage": "HOST_AS_BUILT",
+              "deviation": 0.0026,
+              "standard_uncertainty": 0.0001
+            },
+            {
+              "stage": "MODULE_FACTORY",
+              "deviation": 0,
+              "standard_uncertainty": 0.0002
+            },
+            {
+              "stage": "INSTALLATION",
+              "deviation": 0,
+              "standard_uncertainty": 0.0003
+            }
+          ],
+          "correlation_model": {
+            "policy": "UNKNOWN_USE_CAUCHY_UPPER_BOUND"
+          }
+        },
+        {
+          "axis": "Y",
+          "tolerance": 0.0013,
+          "stages": [
+            {
+              "stage": "HOST_AS_BUILT",
+              "deviation": 0,
+              "standard_uncertainty": 0.0001
+            },
+            {
+              "stage": "MODULE_FACTORY",
+              "deviation": 0,
+              "standard_uncertainty": 0.0002
+            },
+            {
+              "stage": "INSTALLATION",
+              "deviation": 0,
+              "standard_uncertainty": 0.0003
+            }
+          ],
+          "correlation_model": {
+            "policy": "UNKNOWN_USE_CAUCHY_UPPER_BOUND"
+          }
+        },
+        {
+          "axis": "Z",
+          "tolerance": 0.0013,
+          "stages": [
+            {
+              "stage": "HOST_AS_BUILT",
+              "deviation": 0,
+              "standard_uncertainty": 0.0001
+            },
+            {
+              "stage": "MODULE_FACTORY",
+              "deviation": 0,
+              "standard_uncertainty": 0.0002
+            },
+            {
+              "stage": "INSTALLATION",
+              "deviation": 0,
+              "standard_uncertainty": 0.0003
+            }
+          ],
+          "correlation_model": {
+            "policy": "UNKNOWN_USE_CAUCHY_UPPER_BOUND"
+          }
+        }
+      ]
+    }
+  ]
+}
