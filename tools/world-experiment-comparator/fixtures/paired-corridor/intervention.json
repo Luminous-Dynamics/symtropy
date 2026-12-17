@@ -1,0 +1,214 @@
+{
+  "schema_version": "0.1",
+  "experiment_id": "paired-corridor-demo",
+  "run_id": "paired-corridor-intervention",
+  "parent_run_id": null,
+  "scenario": {
+    "scenario_id": "paired-corridor-demo",
+    "revision": "1",
+    "family_id": "synthetic-corridor",
+    "content_digest": "e4b5bb1ff8018fd96c9cddfde2c7316810a2058f8821fe6018054d81cb6ba33c",
+    "generator_digest": null
+  },
+  "execution": {
+    "status": "complete",
+    "started_at": null,
+    "finished_at": null,
+    "exit_code": 0,
+    "disposition_reason": null
+  },
+  "build": {
+    "source_commit": "3f32cc3daea5adde43c921f316ed2889a78d5823",
+    "build_digest": "cf3ce155d86324d4bfb1321074e337435b6eca96598760ff1e1dd367affe1465",
+    "target": "x86_64-unknown-linux-gnu",
+    "engine": {
+      "name": "Bevy",
+      "version": "0.19.0"
+    },
+    "physics": {
+      "name": "Symtropy-static-fixture",
+      "version": "0.1",
+      "settings_digest": "87d88d346baace1702af333a820a90a09f6f722689a98fb4aedbdbafddefe71b"
+    },
+    "toolchain": {
+      "compiler": "rustc",
+      "version": "1.96.0",
+      "lockfile_digest": "8c44b8a09198e94a8ba65f45719ea6172a47c50129c6ddebb791ccd01ac31c51"
+    }
+  },
+  "initial_state": {
+    "mode": "checkpoint",
+    "identity": "paired-corridor/initial",
+    "state_digest": "3c9473205488e746fd90f93628559a46a54191343ba0995549024422b838ce02",
+    "qualification_status": "qualified",
+    "qualification_ref": {
+      "artifact_id": "checkpoint",
+      "kind": "checkpoint",
+      "uri": "evidence/checkpoint.json",
+      "sha256": "9a0068653229330748365521a2353ea43c19863c6d1eff274fc740c44ecda174",
+      "media_type": "application/json",
+      "visibility": "owner_internal"
+    }
+  },
+  "policy": {
+    "kind": "none",
+    "revision": "no-policy-fixture",
+    "policy_artifact_ref": null,
+    "recurrent_state_digest": null,
+    "candidate_input_privileges": [
+      "declared_observations",
+      "public_action_schema"
+    ]
+  },
+  "observation": {
+    "profile_ref": {
+      "artifact_id": "observation-profile",
+      "kind": "observation_profile",
+      "uri": "evidence/observation-profile.json",
+      "sha256": "5816c86079c7bc6ee9e55b1e38f58d913cc4bac766feb15e06a481f8d9e65700",
+      "media_type": "application/json",
+      "visibility": "public_metadata"
+    },
+    "schedule_digest": "45932ec11d3dbecb2bcb76d47b41347a40d76b20061167eb37777b0adce7e0b3",
+    "candidate_input_refs": [
+      {
+        "artifact_id": "candidate-observations",
+        "kind": "other",
+        "uri": "evidence/candidate-observations.json",
+        "sha256": "b49a957c83bd9e960d18351cf63fd4a04b79a245f5be388ea98bf380873381e0",
+        "media_type": "application/json",
+        "visibility": "candidate_visible"
+      }
+    ],
+    "evaluator_only_refs": []
+  },
+  "intervention": {
+    "kind": "environment",
+    "declaration_ref": {
+      "artifact_id": "environment-intervention",
+      "kind": "intervention",
+      "uri": "evidence/intervention.json",
+      "sha256": "9a10a1037f30aaeb23983f813753aa65dc4b22a48827fed874955749c773e631",
+      "media_type": "application/json",
+      "visibility": "owner_internal"
+    },
+    "changed_input_digest": "9a10a1037f30aaeb23983f813753aa65dc4b22a48827fed874955749c773e631",
+    "causal_contract_ref": {
+      "artifact_id": "causal-contract",
+      "kind": "causal_contract",
+      "uri": "evidence/causal-contract.json",
+      "sha256": "8138b2a5f9315581c10bad7e8050f574ab4cf9e184381fce59a8be641d062baf",
+      "media_type": "application/json",
+      "visibility": "owner_internal"
+    },
+    "action_space_ref": null
+  },
+  "randomness": {
+    "mode": "none",
+    "namespace": null,
+    "coupling_status": "not_paired",
+    "coupling_profile_ref": null,
+    "draw_ledger_ref": null
+  },
+  "fidelity": {
+    "status": "unknown",
+    "profile_ref": null,
+    "validity_domain_ref": null,
+    "out_of_domain_policy": "flag"
+  },
+  "budget": {
+    "profile_ref": {
+      "artifact_id": "budget-profile",
+      "kind": "budget_profile",
+      "uri": "evidence/budget-profile.json",
+      "sha256": "a29399cc67d5dbc997e8aabfce9ed2f99af3a506db025652d71aaf59879d3913",
+      "media_type": "application/json",
+      "visibility": "public_metadata"
+    },
+    "training_data_ref": null,
+    "resource_receipt_ref": null
+  },
+  "artifacts": [
+    {
+      "artifact_id": "scenario",
+      "kind": "scenario",
+      "uri": "evidence/scenario.json",
+      "sha256": "e4b5bb1ff8018fd96c9cddfde2c7316810a2058f8821fe6018054d81cb6ba33c",
+      "media_type": "application/json",
+      "visibility": "public_metadata"
+    },
+    {
+      "artifact_id": "initial-state",
+      "kind": "initial_state",
+      "uri": "evidence/initial-state.json",
+      "sha256": "3c9473205488e746fd90f93628559a46a54191343ba0995549024422b838ce02",
+      "media_type": "application/json",
+      "visibility": "owner_internal"
+    },
+    {
+      "artifact_id": "build",
+      "kind": "build",
+      "uri": "evidence/build.json",
+      "sha256": "cf3ce155d86324d4bfb1321074e337435b6eca96598760ff1e1dd367affe1465",
+      "media_type": "application/json",
+      "visibility": "owner_internal"
+    },
+    {
+      "artifact_id": "physics-profile",
+      "kind": "physics_profile",
+      "uri": "evidence/physics-settings.json",
+      "sha256": "87d88d346baace1702af333a820a90a09f6f722689a98fb4aedbdbafddefe71b",
+      "media_type": "application/json",
+      "visibility": "public_metadata"
+    },
+    {
+      "artifact_id": "toolchain-lock",
+      "kind": "toolchain_lock",
+      "uri": "evidence/toolchain-lock.json",
+      "sha256": "8c44b8a09198e94a8ba65f45719ea6172a47c50129c6ddebb791ccd01ac31c51",
+      "media_type": "application/json",
+      "visibility": "public_metadata"
+    },
+    {
+      "artifact_id": "observation-schedule",
+      "kind": "observation_schedule",
+      "uri": "evidence/observation-schedule.json",
+      "sha256": "45932ec11d3dbecb2bcb76d47b41347a40d76b20061167eb37777b0adce7e0b3",
+      "media_type": "application/json",
+      "visibility": "public_metadata"
+    },
+    {
+      "artifact_id": "observation-profile",
+      "kind": "observation_profile",
+      "uri": "evidence/observation-profile.json",
+      "sha256": "5816c86079c7bc6ee9e55b1e38f58d913cc4bac766feb15e06a481f8d9e65700",
+      "media_type": "application/json",
+      "visibility": "public_metadata"
+    },
+    {
+      "artifact_id": "candidate-observations",
+      "kind": "other",
+      "uri": "evidence/candidate-observations.json",
+      "sha256": "b49a957c83bd9e960d18351cf63fd4a04b79a245f5be388ea98bf380873381e0",
+      "media_type": "application/json",
+      "visibility": "candidate_visible"
+    },
+    {
+      "artifact_id": "budget-profile",
+      "kind": "budget_profile",
+      "uri": "evidence/budget-profile.json",
+      "sha256": "a29399cc67d5dbc997e8aabfce9ed2f99af3a506db025652d71aaf59879d3913",
+      "media_type": "application/json",
+      "visibility": "public_metadata"
+    },
+    {
+      "artifact_id": "evaluation-report",
+      "kind": "evaluation_report",
+      "uri": "evidence/evaluation-intervention.json",
+      "sha256": "566a70c4aa536cc25a5ad5b46d59a71e1c95c05e1a406778e4b18ed49e72c5c6",
+      "media_type": "application/json",
+      "visibility": "owner_internal"
+    }
+  ],
+  "claims": []
+}

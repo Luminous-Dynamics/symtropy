@@ -73,6 +73,22 @@ def main() -> int:
     require_invalid(manifest_validator, bad, "action intervention without declaration/digest")
 
     bad = copy.deepcopy(manifest)
+    bad["intervention"]["kind"] = "action"
+    bad["intervention"]["declaration_ref"] = {"artifact_id": "i", "kind": "intervention", "uri": "urn:example:i", "sha256": "0" * 64, "media_type": "application/json", "visibility": "owner_internal"}
+    bad["intervention"]["changed_input_digest"] = "1" * 64
+    bad["intervention"]["causal_contract_ref"] = {"artifact_id": "c", "kind": "causal_contract", "uri": "urn:example:c", "sha256": "2" * 64, "media_type": "application/json", "visibility": "owner_internal"}
+    require_invalid(manifest_validator, bad, "action intervention without action-space schema")
+
+    bad = copy.deepcopy(manifest)
+    bad["intervention"]["kind"] = "action"
+    bad["intervention"]["declaration_ref"] = {
+        "artifact_id": "intervention", "kind": "intervention", "uri": "urn:example:intervention",
+        "sha256": "0" * 64, "media_type": "application/json", "visibility": "owner_internal"
+    }
+    bad["intervention"]["changed_input_digest"] = "1" * 64
+    require_invalid(manifest_validator, bad, "intervention without source-owned causal contract")
+
+    bad = copy.deepcopy(manifest)
     bad["initial_state"]["qualification_status"] = "qualified"
     require_invalid(manifest_validator, bad, "qualified checkpoint without qualification receipt")
 
@@ -132,7 +148,7 @@ def main() -> int:
     if dispositions.get("raw-pixel-equality") != "NON_COMPARABLE":
         raise AssertionError("raw-pixel-equality fixture must remain NON_COMPARABLE")
 
-    print("WORLD-EXPERIMENT-CONTRACT-001: schemas, positive fixtures, and 15 negative mutations passed.")
+    print("WORLD-EXPERIMENT-CONTRACT-001: schemas, positive fixtures, and 17 negative mutations passed.")
     print("Scope: JSON shape only; artifact existence, digest bytes, causal validity and semantic comparability are not tested.")
     return 0
 

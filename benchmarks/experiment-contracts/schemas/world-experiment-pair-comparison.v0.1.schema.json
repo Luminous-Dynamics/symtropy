@@ -267,7 +267,8 @@
             "measurement",
             "evaluation_report",
             "uncertainty",
-            "other"
+            "other",
+            "intervention"
           ]
         },
         "uri": {

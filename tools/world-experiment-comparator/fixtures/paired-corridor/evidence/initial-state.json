@@ -1,0 +1,17 @@
+{
+  "actors": [
+    {
+      "id": "agent",
+      "location": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "door",
+      "state": "closed"
+    }
+  ],
+  "fixture_only": true,
+  "world_id": "paired-corridor/initial"
+}

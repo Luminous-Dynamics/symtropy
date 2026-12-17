@@ -2,9 +2,10 @@ name: CI
 
 on:
   push:
-    branches: [ "main", "stabilize/*" ]
+    branches: [ "main", "stabilize/*", "feat/world-experiment-semantic-comparator-v0.1" ]
   pull_request:
-    branches: [ "main" ]
+    branches: [ "main", "research/world-experiment-contract-v0.1" ]
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -79,6 +80,8 @@ jobs:
       run: |
         python3 -m pip install --disable-pip-version-check "jsonschema>=4.18,<5"
         python3 scripts/check-world-experiment-contract.py
+        python3 -m py_compile tools/world-experiment-comparator/*.py tools/world-experiment-comparator/tests/test_comparator.py
+        python3 -m unittest discover -s tools/world-experiment-comparator/tests -v
 
     - name: Run Clippy
       run: cargo clippy --workspace --all-targets --all-features -- -D warnings

@@ -1,0 +1,5 @@
+{
+  "description": "Synthetic checkpoint qualification receipt for comparator integration tests.",
+  "fixture_only": true,
+  "kind": "qualified_initial_state_fixture"
+}
