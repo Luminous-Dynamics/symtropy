@@ -1,6 +1,4 @@
-use symtropy_ev_depot_ac_screen::{
-    solve, Branch, Bus, RadialNetwork, SolverOptions,
-};
+use symtropy_ev_depot_ac_screen::{Branch, Bus, RadialNetwork, SolverOptions, solve};
 
 fn main() {
     let network = RadialNetwork {
@@ -10,9 +8,21 @@ fn main() {
         slack_bus: "source".to_owned(),
         slack_voltage_pu: 1.0,
         buses: vec![
-            Bus { id: "source".to_owned(), p_mw: 0.0, q_mvar: 0.0 },
-            Bus { id: "depot".to_owned(), p_mw: 0.2, q_mvar: 0.1 },
-            Bus { id: "remote".to_owned(), p_mw: 0.2, q_mvar: 0.1 },
+            Bus {
+                id: "source".to_owned(),
+                p_mw: 0.0,
+                q_mvar: 0.0,
+            },
+            Bus {
+                id: "depot".to_owned(),
+                p_mw: 0.2,
+                q_mvar: 0.1,
+            },
+            Bus {
+                id: "remote".to_owned(),
+                p_mw: 0.2,
+                q_mvar: 0.1,
+            },
         ],
         branches: vec![
             Branch {
@@ -40,7 +50,8 @@ fn main() {
             max_iterations: 500,
             tolerance_pu: 1.0e-10,
         },
-    ).expect("synthetic reference case must solve");
+    )
+    .expect("synthetic reference case must solve");
     println!("{{");
     println!("  \"case_id\": \"{}\",", result.case_id);
     println!("  \"converged\": {},", result.converged);
