@@ -97,6 +97,9 @@ pub struct ChargeSession {
 #[derive(Clone, Debug, PartialEq)]
 pub struct ReservePolicy {
     pub max_site_import_w: u64,
+    /// Allowed reverse active-power flow at the site point of connection.
+    /// Zero means that any net export is a hard violation.
+    pub max_site_export_w: u64,
     pub max_branch_loading_percent: f64,
     pub max_transformer_loading_percent: f64,
     /// Minimum margin to both declared voltage-band edges, in per-unit.
@@ -122,6 +125,7 @@ pub struct IntervalNetworkAudit {
     pub source_q_mvar: f64,
     pub source_s_mva: f64,
     pub source_import_w: f64,
+    pub source_export_w: f64,
     pub network_losses_mw: f64,
     pub bus_voltage_pu: BTreeMap<String, f64>,
     pub branch_loading_percent: BTreeMap<String, f64>,
@@ -554,6 +558,7 @@ fn summarize_network(
                     source_q_mvar: 0.0,
                     source_s_mva: 0.0,
                     source_import_w: 0.0,
+                    source_export_w: 0.0,
                     network_losses_mw: 0.0,
                     bus_voltage_pu: BTreeMap::new(),
                     branch_loading_percent: BTreeMap::new(),
@@ -570,6 +575,7 @@ fn summarize_network(
     };
 
     let source_import_w = result.source_p_mw.max(0.0) * 1_000_000.0;
+    let source_export_w = (-result.source_p_mw).max(0.0) * 1_000_000.0;
     let mut violations = Vec::new();
     if !result.converged {
         violations.push("network power flow did not converge".to_owned());
@@ -587,6 +593,12 @@ fn summarize_network(
         violations.push(format!(
             "site import {:.3} W exceeds {} W",
             source_import_w, policy.max_site_import_w
+        ));
+    }
+    if source_export_w > policy.max_site_export_w as f64 + 1.0e-6 {
+        violations.push(format!(
+            "site export {:.3} W exceeds {} W",
+            source_export_w, policy.max_site_export_w
         ));
     }
     if result.transformer_loading_percent > policy.max_transformer_loading_percent + 1.0e-9 {
@@ -633,6 +645,7 @@ fn summarize_network(
             source_q_mvar: result.source_q_mvar,
             source_s_mva: result.source_s_mva,
             source_import_w,
+            source_export_w,
             network_losses_mw: result.network_losses_mw,
             bus_voltage_pu,
             branch_loading_percent,
@@ -867,6 +880,7 @@ mod tests {
             }],
             reserve_policy: ReservePolicy {
                 max_site_import_w: 100_000,
+                max_site_export_w: 0,
                 max_branch_loading_percent: 90.0,
                 max_transformer_loading_percent: 90.0,
                 voltage_headroom_pu: 0.01,
@@ -1077,6 +1091,25 @@ mod tests {
             .violations
             .iter()
             .any(|violation| violation.contains("site import")));
+    }
+
+    #[test]
+    fn reverse_power_flow_obeys_an_explicit_export_limit() {
+        let mut input = valid_input();
+        input.intervals[0].network.buses[1].p_mw = -0.05;
+        input.intervals[0].network.buses[1].q_mvar = 0.0;
+        let report = evaluate_schedule(&input).unwrap();
+        assert_eq!(report.disposition, ScheduleDisposition::Fail);
+        assert!(report.intervals[0]
+            .network
+            .as_ref()
+            .unwrap()
+            .source_export_w
+            > 0.0);
+        assert!(report.intervals[0]
+            .violations
+            .iter()
+            .any(|violation| violation.contains("site export")));
     }
 
     #[test]
