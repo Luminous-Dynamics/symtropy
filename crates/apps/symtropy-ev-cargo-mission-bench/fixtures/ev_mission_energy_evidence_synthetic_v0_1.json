@@ -1,0 +1,218 @@
+{
+  "schema_version": "ev-mission-energy-evidence-v0.1",
+  "evaluation_mode": "validated_state_handoff_segments",
+  "energy_boundary": "model_battery_terminal",
+  "identity": {
+    "mission_id": "synthetic-last-mile-route-001",
+    "vehicle_id": "lc02-reference-mule",
+    "variant_id": "panel-van-v0.1",
+    "vehicle_configuration_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "body_configuration_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "pack_configuration_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+    "bms_firmware_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+    "software_build_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+    "tyre_configuration_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+    "route_manifest_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+  },
+  "mission": {
+    "mission_contract_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+    "fixed_payload_chronology_sha256": "359b0f0027acd814fbbf38d6eeec21c6d509772888f5aa5d8f9687fcf3916237",
+    "route_profile_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+    "route_segment_sha256s": [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    ],
+    "payload_manifest_sha256s": [
+      "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    ],
+    "payload_segment_mass_gs": [
+      1000000,
+      600000
+    ],
+    "environment_profile_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "auxiliary_configuration_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "initial_state_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "required_reserve_soc_bps": 1500,
+    "time_basis_id": "unix_milliseconds_utc",
+    "time_alignment_id": "synthetic-shared-clock-zero-error",
+    "time_alignment_artifact_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "time_alignment_method": "synthetic_shared_clock",
+    "max_relative_clock_error_ms": 0,
+    "alignment_uncertainty_preapplied": true,
+    "maximum_allowed_clock_error_ms": 0
+  },
+  "producer": {
+    "producer_family": "fast_sim_3_standalone",
+    "producer_version": "3.0.0",
+    "run_id": "synthetic-fast-sim3-run-001",
+    "source_revision": "0123456789abcdef0123456789abcdef01234567",
+    "dependency_lock_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "runtime_environment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "vehicle_configuration_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "vehicle_model_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+    "drive_cycle_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+    "producer_configuration_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+    "raw_output_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+    "normalized_output_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+    "completed": true,
+    "evidence_tier": "modelled",
+    "unsupported_features": []
+  },
+  "segments": [
+    {
+      "sequence_index": 0,
+      "segment_id": "route-leg-001",
+      "segment_kind": "driving",
+      "route_segment_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "payload_manifest_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "candidate_loading_map_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+      "payload_mass_g": 1000000,
+      "distance_m": 18000,
+      "start_time_ms": 0,
+      "end_time_ms": 60000,
+      "state_before_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "state_after_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "soc_before_bps": 9000,
+      "soc_after_bps": 8500,
+      "pack_temp_before_millic": 25000,
+      "pack_temp_after_millic": 26000,
+      "energy_channels": [
+        {
+          "channel": "traction",
+          "draw_upper_bound_wh": 600,
+          "evidence_tier": "modelled",
+          "evidence_ref": "synthetic-output-seg-001",
+          "source_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+        },
+        {
+          "channel": "cabin_hvac",
+          "draw_upper_bound_wh": 100,
+          "evidence_tier": "modelled",
+          "evidence_ref": "synthetic-output-seg-001",
+          "source_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+        },
+        {
+          "channel": "cargo_thermal",
+          "draw_upper_bound_wh": 50,
+          "evidence_tier": "modelled",
+          "evidence_ref": "synthetic-output-seg-001",
+          "source_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+        },
+        {
+          "channel": "liftgate_pto",
+          "draw_upper_bound_wh": 100,
+          "evidence_tier": "modelled",
+          "evidence_ref": "synthetic-output-seg-001",
+          "source_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+        },
+        {
+          "channel": "body_auxiliary",
+          "draw_upper_bound_wh": 100,
+          "evidence_tier": "modelled",
+          "evidence_ref": "synthetic-output-seg-001",
+          "source_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+        },
+        {
+          "channel": "standby",
+          "draw_upper_bound_wh": 50,
+          "evidence_tier": "modelled",
+          "evidence_ref": "synthetic-output-seg-001",
+          "source_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+        }
+      ],
+      "regeneration_credit_lower_bound_wh": 100,
+      "regeneration_evidence_tier": "modelled",
+      "regeneration_evidence_ref": "synthetic-regeneration-lower-bound-001",
+      "regeneration_source_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+      "state_evidence_tier": "modelled",
+      "state_evidence_ref": "synthetic-state-observation-seg-001"
+    },
+    {
+      "sequence_index": 1,
+      "segment_id": "route-leg-002",
+      "segment_kind": "driving",
+      "route_segment_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "payload_manifest_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "candidate_loading_map_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+      "payload_mass_g": 600000,
+      "distance_m": 12000,
+      "start_time_ms": 60000,
+      "end_time_ms": 120000,
+      "state_before_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "state_after_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "soc_before_bps": 8500,
+      "soc_after_bps": 8000,
+      "pack_temp_before_millic": 26000,
+      "pack_temp_after_millic": 27000,
+      "energy_channels": [
+        {
+          "channel": "traction",
+          "draw_upper_bound_wh": 500,
+          "evidence_tier": "modelled",
+          "evidence_ref": "synthetic-output-seg-002",
+          "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "channel": "cabin_hvac",
+          "draw_upper_bound_wh": 80,
+          "evidence_tier": "modelled",
+          "evidence_ref": "synthetic-output-seg-002",
+          "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "channel": "cargo_thermal",
+          "draw_upper_bound_wh": 20,
+          "evidence_tier": "modelled",
+          "evidence_ref": "synthetic-output-seg-002",
+          "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "channel": "liftgate_pto",
+          "draw_upper_bound_wh": 100,
+          "evidence_tier": "modelled",
+          "evidence_ref": "synthetic-output-seg-002",
+          "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "channel": "body_auxiliary",
+          "draw_upper_bound_wh": 100,
+          "evidence_tier": "modelled",
+          "evidence_ref": "synthetic-output-seg-002",
+          "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "channel": "standby",
+          "draw_upper_bound_wh": 100,
+          "evidence_tier": "modelled",
+          "evidence_ref": "synthetic-output-seg-002",
+          "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "regeneration_credit_lower_bound_wh": 100,
+      "regeneration_evidence_tier": "modelled",
+      "regeneration_evidence_ref": "synthetic-regeneration-lower-bound-002",
+      "regeneration_source_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "state_evidence_tier": "modelled",
+      "state_evidence_ref": "synthetic-state-observation-seg-002"
+    }
+  ],
+  "transitions": [
+    {
+      "after_segment_index": 0,
+      "transition_sequence": 0,
+      "kind": "delivery",
+      "event_time_ms": 60000,
+      "before_state_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "after_state_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "payload_manifest_sha256_after": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "payload_mass_g_after": 600000,
+      "soc_bps_after": 8500,
+      "pack_temp_millic_after": 26000,
+      "event_digest_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "charge_session_sha256": null,
+      "evidence_tier": "synthetic",
+      "evidence_ref": "synthetic-stop-unload-event-001"
+    }
+  ]
+}
