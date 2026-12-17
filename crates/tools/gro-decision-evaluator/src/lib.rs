@@ -12,6 +12,8 @@ use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::{Display, Formatter};
 
+pub mod viability;
+
 pub const EVALUATOR_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const EXPECTED_SCHEMA_VERSION: &str = "GRO-DECISION-ORACLE-V0.1";
 pub const EXPECTED_FIXTURE_STATUS: &str = "synthetic_fixture";
