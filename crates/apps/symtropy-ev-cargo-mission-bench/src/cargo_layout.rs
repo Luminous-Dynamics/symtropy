@@ -1463,6 +1463,7 @@ mod tests {
 
     const FIXTURE: &str = include_str!("../fixtures/cargo_layout_3d_synthetic_v0_1.json");
     const TOURNAMENT_FIXTURE: &str = include_str!("../fixtures/cargo_layout_tournament_3d_synthetic_v0_1.json");
+    const AXLE_PROJECTION_FIXTURE: &str = include_str!("../fixtures/cargo_layout_axle_projection_synthetic_v0_1.json");
 
     fn fixture_value() -> Value {
         serde_json::from_str(FIXTURE).expect("cargo layout fixture must parse")
@@ -1755,6 +1756,53 @@ mod tests {
         value["candidates"].as_array_mut().unwrap().pop();
         assert!(evaluate_cargo_layout_tournament_json(&serde_json::to_string(&value).unwrap())
             .unwrap_err().contains("candidate count must be in 2..="));
+    }
+
+    #[test]
+    fn spatial_cargo_projects_half_mm_centres_to_conservative_axle_envelopes() {
+        let report = evaluate_cargo_layout_axle_projection_json(AXLE_PROJECTION_FIXTURE).unwrap();
+        assert_eq!(report.segment_id, "segment-001");
+        assert_eq!(report.cargo_mass_g, 500_000);
+        assert_eq!(report.total_mass_g, 3_100_000);
+        assert!(report.within_gvm);
+        assert_eq!(report.front_axle_worst_case.rounded_up_g, 1_563_334);
+        assert_eq!(report.rear_axle_worst_case.rounded_up_g, 1_536_667);
+        assert_eq!(report.all_items_at_x_floor.mass.front_axle.rounded_up_g, 1_563_334);
+        assert_eq!(report.all_items_at_x_ceil.mass.rear_axle.rounded_up_g, 1_536_667);
+        assert_eq!(report.projection_status, Feasibility::Feasible);
+        assert!(report.authority.static_longitudinal_two_axle_projection_claim);
+        assert!(!report.authority.individual_wheel_load_claim);
+        assert!(!report.authority.dynamic_load_transfer_claim);
+        assert!(!report.authority.restraint_adequacy_claim);
+        assert!(!report.authority.structural_qualification_claim);
+        assert!(!report.authority.field_validation_claim);
+    }
+
+    #[test]
+    fn spatial_projection_fails_when_worst_case_axle_exceeds_limit() {
+        let mut value: Value = serde_json::from_str(AXLE_PROJECTION_FIXTURE).unwrap();
+        value["base_vehicle_mass_model"]["front_axle_limit_g"] = serde_json::json!(1_560_000);
+        let report = evaluate_cargo_layout_axle_projection_json(&serde_json::to_string(&value).unwrap()).unwrap();
+        assert_eq!(report.projection_status, Feasibility::Infeasible);
+        assert!(!report.front_axle_worst_case.within_limit);
+        assert!(report.within_gvm);
+    }
+
+    #[test]
+    fn spatial_projection_rejects_configuration_and_duplicate_cargo_mass() {
+        let mut value: Value = serde_json::from_str(AXLE_PROJECTION_FIXTURE).unwrap();
+        value["base_vehicle_mass_configuration_sha256"] =
+            serde_json::json!("dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd");
+        assert!(evaluate_cargo_layout_axle_projection_json(&serde_json::to_string(&value).unwrap())
+            .unwrap_err().contains("configuration digest does not match"));
+
+        let mut value: Value = serde_json::from_str(AXLE_PROJECTION_FIXTURE).unwrap();
+        value["base_vehicle_mass_model"]["loads"] = serde_json::json!([{
+            "id":"preexisting-cargo","kind":"cargo_payload","mass_g":1,
+            "x_from_front_axle_mm":1000,"evidence_tier":"synthetic","evidence_ref":"synthetic:wrong"
+        }]);
+        assert!(evaluate_cargo_layout_axle_projection_json(&serde_json::to_string(&value).unwrap())
+            .unwrap_err().contains("must not already contain cargo loads"));
     }
 
     #[test]
