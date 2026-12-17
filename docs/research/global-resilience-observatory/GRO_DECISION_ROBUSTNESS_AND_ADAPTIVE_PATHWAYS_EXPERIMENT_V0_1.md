@@ -127,6 +127,65 @@ This extends static robust optimization with dynamic adaptive policy pathways. I
 
 A plan that works only if the predicted future arrives on schedule is not robust.
 
+
+### 3.1 Robust viability as a complementary primary object
+
+Static loss and regret compare outcomes. A further question is whether the system can remain inside a declared set of minimum acceptable conditions at all.
+
+Represent the system state at time t as x_t. It may include:
+- delivered service capacities and queues;
+- water, energy, food, medical and spare-part reserves;
+- infrastructure condition and dependency state;
+- ecological state variables and thresholds;
+- workforce, institutional authority and financial liquidity;
+- evidence freshness, observability and available sensing;
+- recovery capacity and time remaining before an irreversible threshold.
+
+Let K_t be the admissible state set at time t. It contains the non-compensable service floors, rights constraints, ecological boundaries, physical limits and valid-authority requirements.
+
+For a finite horizon T, a robust viability set can be defined as:
+
+```
+V[0:T] = {
+  x0 :
+  there exists one non-anticipative policy pi,
+  such that for every qualified model m,
+  and every disturbance sequence w in W[m],
+  x[t; m, pi, w] is in K[t] for every t in [0,T]
+}
+```
+
+The same policy must work across the qualified model set. It may adapt to observations that would actually be available at each time, but it cannot see the latent true model or future disturbances. This prevents a common modeling error: giving the controller perfect hindsight about which model is correct.
+
+The disturbance set W[m] must be bounded and declared. An unbounded adversary can make every system non-viable; an artificially narrow set can make a brittle system appear safe. Publish how the set was constructed, which hazards and common-cause failures it contains, and which omissions remain.
+
+If no admissible policy can keep the state inside K, the result is not a low resilience score. It is **not robustly viable under the declared assumptions**. GRO-Bench should then identify the smallest feasible augmentation or legitimate constraint change needed to restore viability, such as additional reserve, independent logistics, observation, capacity, staffing or valid alternate authority. Rights and ecological constraints cannot be silently relaxed to manufacture viability.
+
+### Viability metrics
+
+Report:
+- robust-viability disposition by initial state, model structure and horizon;
+- estimated fraction of a declared initial-state sample inside the approximated viability set;
+- minimum reserve or resource augmentation required to restore viability;
+- time-to-first-floor breach under the best admissible policy;
+- minimum slack to each service, ecological and authority constraint;
+- number of model structures for which one common policy remains feasible;
+- recovery time back into the viable region after disruption;
+- uncertainty and numerical error in the viability approximation.
+
+A kernel's geometric volume is not automatically meaningful: it depends on state scaling, dimensions and the measure used. Prefer interpretable constraint slack and normalized, declared initial-state sampling. If a volume or fraction is reported, publish the state normalization, sampling measure and approximation error.
+
+### How this differs from ordinary robust optimization
+
+Robust optimization normally compares objectives over an uncertainty set. Viability analysis asks whether a policy can prevent constraint failure over time. Both are needed:
+- viability is a feasibility gate;
+- robust regret compares choices within the feasible region;
+- lifecycle cost and distributional analysis rank feasible pathways;
+- adaptive triggers preserve or restore future viability.
+
+This should be treated as an extension and integration of established viability/control theory, not a claim of new foundational mathematics. Related literature discusses viability kernels as sustainable regions and as a formal way to reason about resilience under radical uncertainty.
+
+
 ## 4. Service capability: a vector with non-compensable floors
 
 Resilience must be measured at the level of service actually delivered to people and ecological systems, not only at the level of asset uptime or installed capacity.
