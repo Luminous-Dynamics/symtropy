@@ -1,14 +1,14 @@
-mod feasibility;
-mod spatial;
-
-pub use feasibility::*;
-pub use spatial::*;
-
 //! Deterministic, fail-closed calculation primitives for household garden planning.
 //!
 //! This crate is deliberately small and has no plant-growth or food-safety model.
 //! Unknown inputs remain errors or None values; no local crop coefficients are
 //! silently supplied.
+
+mod feasibility;
+mod spatial;
+
+pub use feasibility::*;
+pub use spatial::*;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum ModelError {
