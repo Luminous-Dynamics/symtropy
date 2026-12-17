@@ -1,0 +1,141 @@
+{
+  "schema_version": "0.1.0",
+  "case_id": "JONKERSHOEK-PAIRED-CATCHMENT-001",
+  "as_of": "2026-12-17",
+  "overall_status": "METADATA_VERIFIED_RAW_NOT_ACQUIRED",
+  "historical_study": {
+    "citation": "Slingsby et al. (2021), Jonkershoek: Africa's oldest catchment experiment — 80 years and counting, Hydrological Processes",
+    "doi": "10.1002/hyp.14101",
+    "url": "https://doi.org/10.1002/hyp.14101",
+    "site_experiment_established_year": 1935,
+    "catchment_summary": {
+      "total_catchments": 6,
+      "successively_afforested": 5,
+      "retained_fynbos_control": 1,
+      "reported_afforestation_period": "1940-1980",
+      "reported_interval_years": 8,
+      "exact_catchment_to_treatment_mapping_verified": false
+    },
+    "historical_raw_archive_acquired": false,
+    "historical_data_license_verified": false,
+    "status": "REFERENCE_IDENTIFIED_PRIMARY_ARCHIVE_AND_CATCHMENT_MAPPING_PENDING"
+  },
+  "saeon_modern_observations": [
+    {
+      "dataset_id": "obsdb.0000.0057",
+      "doi": "10.15493/obsdb.0000.0057",
+      "url": "https://doi.org/10.15493/obsdb.0000.0057",
+      "site": "Jonkershoek",
+      "station": "Langrivier g2m07a Weir",
+      "phenomenon": "Streamflow volume",
+      "offering": "Average",
+      "unit": "Cubic meters per second",
+      "coverage_start": "2011-08-24",
+      "coverage_end": "2026-10-15",
+      "latitude": -33.987644,
+      "longitude": 18.970358,
+      "license": "CC-BY-SA-4.0",
+      "attribution_required": true,
+      "raw_payload_url_verified": false,
+      "raw_payload_acquired": false,
+      "status": "METADATA_VERIFIED_RAW_NOT_ACQUIRED"
+    },
+    {
+      "dataset_id": "obsdb.0000.005a",
+      "doi": "10.15493/obsdb.0000.005A",
+      "url": "https://doi.org/10.15493/obsdb.0000.005A",
+      "site": "Jonkershoek",
+      "station": "Langrivier Weir 8B rain gauge",
+      "phenomenon": "Rainfall",
+      "offering": "Total rainfall",
+      "unit": "Millimeter",
+      "coverage_start": "2011-06-20",
+      "coverage_end": "2026-10-13",
+      "license": "CC-BY-SA-4.0",
+      "attribution_required": true,
+      "raw_payload_url_verified": false,
+      "raw_payload_acquired": false,
+      "status": "METADATA_VERIFIED_RAW_NOT_ACQUIRED"
+    },
+    {
+      "dataset_id": "obsdb.0000.002d",
+      "doi": "10.15493/obsdb.0000.002D",
+      "url": "https://doi.org/10.15493/obsdb.0000.002D",
+      "site": "Jonkershoek",
+      "station": "Dwarsberg automated weather station",
+      "phenomenon": "Rainfall",
+      "offering": "Total hourly rainfall",
+      "unit": "Millimeter",
+      "coverage_start": "2013-03-03",
+      "coverage_end": "2026-07-03",
+      "latitude": -33.999667,
+      "longitude": 19.012972,
+      "license": "CC-BY-SA-4.0",
+      "attribution_required": true,
+      "raw_payload_url_verified": false,
+      "raw_payload_acquired": false,
+      "status": "METADATA_VERIFIED_RAW_NOT_ACQUIRED"
+    }
+  ],
+  "external_processed_comparator": {
+    "repository": "https://github.com/ecoforecast-africa/streamflow_jonkershoek",
+    "license": "MIT",
+    "license_scope_note": "MIT license describes repository code; it does not replace the SAEON dataset license for source observations or settle redistribution rights for all derivatives.",
+    "pinned_commit": "78dd4a990a041ce9dd82a855bd2c2673bc94b034",
+    "commit_date": "2025-07-09T17:26:51Z",
+    "git_tree_sha": "8b761544591e85c324381d386db775a8ee493745",
+    "readme_url": "https://github.com/ecoforecast-africa/streamflow_jonkershoek/blob/78dd4a990a041ce9dd82a855bd2c2673bc94b034/README.md",
+    "readme_reported_event_proxy": {
+      "threshold": 4.076,
+      "unit": "m3/s",
+      "source_description": "flow exceeding the V-notch weir wall",
+      "operational_warning_threshold_validated": false
+    },
+    "files": [
+      {
+        "path": "data/data_hourly_2025-07-09.csv",
+        "bytes": 8286941,
+        "git_blob_sha1": "270b31542e23f68883b8e3777ba3467ce178d5c4",
+        "readme_reported_rows": 115413,
+        "payload_acquired_into_this_project": false,
+        "local_sha256": null
+      },
+      {
+        "path": "data/data_daily_2025-07-09.csv",
+        "bytes": 501270,
+        "git_blob_sha1": "8e2c8dbd302fbaf548d61ecb429cfcb084c269bc",
+        "readme_reported_rows": 4839,
+        "payload_acquired_into_this_project": false,
+        "local_sha256": null
+      },
+      {
+        "path": "data/metadata_hourly_2025-07-09.csv",
+        "bytes": 309,
+        "git_blob_sha1": "1d96b19afc0498ecb62c05de03a9e3601c049369",
+        "payload_acquired_into_this_project": false,
+        "local_sha256": null
+      },
+      {
+        "path": "data/metadata_daily_2025-07-09.csv",
+        "bytes": 668,
+        "git_blob_sha1": "b936a04475257552f0eb7eb171960cbac278edd5",
+        "payload_acquired_into_this_project": false,
+        "local_sha256": null
+      }
+    ],
+    "readme_reported_rows_removed_by_plotting": {
+      "hourly": 12478,
+      "daily": 527,
+      "interpretation": "README-reported rows removed by plot scale warnings; not independently reproduced."
+    },
+    "status": "PUBLIC_PROCESSED_SNAPSHOT_PINNED_NOT_LOCALLY_ACQUIRED_OR_REPRODUCED"
+  },
+  "retrieval": {
+    "saeon_catalogue_pages_are_query_interfaces": true,
+    "supported_authenticated_export_required": true,
+    "secrets_must_not_be_committed": true,
+    "raw_data_storage_policy": "outside_git_unless_explicit_rights_and_review_allow",
+    "timezone_candidate_from_comparator": "Africa/Johannesburg",
+    "timezone_verified_from_raw_export": false
+  }
+}
