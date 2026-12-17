@@ -72,10 +72,11 @@ pub struct ChargeCurveInput {
     pub temperature_acceptance_factor_bps: u16,
     /// Pack temperature in milli-degrees Celsius.
     pub pack_temperature_millideg_c: i32,
-    /// SOC is defined against effective capacity after SOH and temperature factors.
+    /// SOC is defined against effective electrochemically available capacity
+    /// after SOH and temperature-capacity factors.
     pub initial_soc_bps: u16,
     pub target_soc_bps: u16,
-    /// Ordered, contiguous, piecewise-constant battery-side acceptance curve.
+    /// Ordered, contiguous, piecewise-constant pack-terminal DC acceptance curve.
     /// It must cover the complete domain [0, 10,000], even for a partial charge.
     pub soc_acceptance_curve: Vec<SocAcceptanceBand>,
     /// AC active-power ceiling at the EVSE inlet.
@@ -86,7 +87,7 @@ pub struct ChargeCurveInput {
     pub connector_dc_output_limit_w: u64,
     /// AC EVSE input -> DC connector output efficiency.
     pub ac_to_connector_efficiency_bps: u16,
-    /// DC connector output -> DC power reaching the battery pack terminals.
+    /// DC connector output -> DC energy reaching the battery pack terminals.
     pub connector_to_pack_efficiency_bps: u16,
     /// Battery pack-terminal DC energy -> electrochemically stored energy.
     pub pack_to_stored_efficiency_bps: u16,
