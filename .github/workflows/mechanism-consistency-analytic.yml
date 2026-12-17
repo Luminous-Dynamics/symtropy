@@ -1,0 +1,39 @@
+name: Mechanism consistency analytic corpus
+on:
+  pull_request:
+    paths:
+      - "benchmarks/action-utility/mechanism-consistency-v0.1/**"
+      - "tools/mechanism-consistency-bench/**"
+      - "tests/test_mechanism_consistency.py"
+      - ".github/workflows/mechanism-consistency-analytic.yml"
+  push:
+    branches:
+      - "research/mechanism-consistency-analytic-corpus-v0.1"
+permissions:
+  contents: read
+jobs:
+  analytic-corpus:
+    name: Exact-head analytic corpus tests
+    runs-on: ubuntu-latest
+    env:
+      EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - name: Checkout exact candidate head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Assert exact head
+        shell: bash
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "$EXPECTED_SHA"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile evaluator and tests
+        run: python -m py_compile tools/mechanism-consistency-bench/evaluate.py tests/test_mechanism_consistency.py
+      - name: Validate corpus JSON
+        run: python -m json.tool benchmarks/action-utility/mechanism-consistency-v0.1/cases.json >/dev/null
+      - name: Run analytic evaluator tests
+        run: python -m unittest discover -s tests -p "test_mechanism_consistency.py" -v
