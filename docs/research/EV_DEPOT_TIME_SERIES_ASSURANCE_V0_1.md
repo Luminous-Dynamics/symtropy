@@ -2,7 +2,7 @@
 
 ## Research/engineering decision
 
-A fleet schedule is not qualified by checking only total daily energy, a charger-nameplate sum or one AC operating point. Charging sessions, battery departure requirements, shared EVSE resources, site import and feeder constraints must be evaluated over the same explicit timeline.
+A fleet schedule is not qualified by checking only total daily energy, a charger-nameplate sum or one AC operating point. Charging sessions, battery departure requirements, shared EVSE resources, site import/export and feeder constraints must be evaluated over the same explicit timeline.
 
 This first implementation composes the Rust balanced radial AC reference from
 [#8126](https://github.com/Luminous-Dynamics/symtropy/pull/8126) and advances
@@ -28,9 +28,10 @@ The dependency-free Rust crate at
    energy and SOC carry-over model.
 6. Mission energy at exact departure boundaries. Every mission is reported,
    even when it misses. Charging after its departure does not count.
-7. A balanced feeder screen for every interval, including source import,
-   per-bus voltage and per-branch loading. Site import, equipment limits and
-   explicit reserve margins are non-compensatory.
+7. A balanced feeder screen for every interval, including signed source
+   import/export, per-bus voltage and per-branch loading. Import and export
+   ceilings, equipment limits and explicit reserve margins are separate
+   non-compensatory gates. Zero export is the default; no V2G authority follows.
 
 Malformed schedules return typed errors. A power-flow non-convergence yields
 INDETERMINATE, never PASS. A known voltage/current/transformer/site/departure
@@ -44,7 +45,7 @@ violation yields FAIL.
 | Session occupancy | FCFS/EDF schedule traces from #2115 | No EVSE, connector or vehicle double-booking |
 | Battery energy | Hand calculation | Exact integer energy and conservative rounding |
 | Departure service | Same fleet jobs and deadlines | All jobs retained; no hidden dropped mission |
-| Site import | Unmanaged charging and scalar-cap screen | PCC import under exact interval load |
+| PCC import/export | Unmanaged charging and scalar-cap screen | Signed source flow under exact interval load |
 | Feeder feasibility | Balanced radial reference plus independent engine | Every interval, not daily average |
 | Uncertainty/recourse | Deterministic scenario set first | Report worst interval and every missed job |
 | Scalability | 30 vehicles × 24 h, then 100/500 vehicle cases | p50/p95 runtime, memory and objective/service parity |
