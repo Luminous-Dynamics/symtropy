@@ -168,11 +168,14 @@
                   "maxLength": 2048
                 },
                 "evidence_ref": {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
-                  "maxLength": 2048
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/evidenceRef"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               }
             }
