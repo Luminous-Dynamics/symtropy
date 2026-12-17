@@ -55,3 +55,44 @@ The pairing design and seed correspondence are protocol assertions supplied to t
 The `temporal_graph` module requires the zero-lag graph to be acyclic while permitting explicit delayed feedback loops. Each edge declares a mechanism ID and, when units change, a unit-transformation ID. This makes temporal feedback and dimensional changes visible rather than silently flattening them into a static DAG.
 
 These modules strengthen computational conformance; they do not establish real-world causal identification, rule out unmeasured confounding or validate the model's causal assumptions.
+
+## Independent exogenous snapshot and output-artifact receipt
+
+The snapshot-integrity extension emits the complete exogenous input profile on each of the four arm rows. The profile includes:
+
+- schema/scenario identity and one-discrete-tick time basis;
+- initial tick and resource units;
+- both region IDs, populations, opening water/energy/food stocks and per-capita demands;
+- per-region exogenous production;
+- transfer policy and step count.
+
+The Rust producer derives the emitted stock, demand, production and policy values from the same named constants/configuration used to construct `World` and `StepInput`. Treatment-mediated transfer requests are excluded from the shared exogenous snapshot because they are downstream actions in the declared mechanism path.
+
+A separate, dependency-free Python CI verifier:
+
+1. Requires exactly four unique arm records.
+2. Requires every declared snapshot field on each arm.
+3. Compares the complete field mapping across control, treatment, negative-control and mediator-ablation arms.
+4. Compares the mapping with the frozen synthetic fixture.
+5. Canonicalizes the all-string payload as sorted-key, compact UTF-8 JSON and computes SHA-256 independently of the Rust producer.
+6. Computes SHA-256 over the exact emitted CSV bytes.
+7. Emits `causal-path.receipt.json`, binding both digests to the exact source commit, verifier digest, row/column counts and claim ceiling.
+
+Run locally after producing `causal-path.csv`:
+
+```sh
+python3 -m unittest discover -s research/civdyn-causal-path/tests/python -p 'test_*.py' -v
+python3 research/civdyn-causal-path/tools/verify_snapshot_receipt.py \
+  --csv target/civdyn-causal-path-evidence/causal-path.csv \
+  --receipt target/civdyn-causal-path-evidence/causal-path.receipt.json \
+  --source-commit <40-character-source-commit>
+```
+
+Receipt shape: `causal-path-integrity-receipt.schema.json`.
+
+Important limits:
+
+- SHA-256 proves byte identity, not publisher identity, authorization or truth.
+- The Python verifier independently checks the emitted input values and output bytes; it does not independently execute the Rust model.
+- The legacy in-memory `exogenous_snapshot_id` remains an opaque protocol assertion used by the Rust causal-path checker. The new receipt adds a separate evaluator-computed digest; it does not silently relabel the old field as authenticated.
+- The frozen one-tick water scenario remains synthetic. This is model-conformance evidence, not empirical causal identification, hydrological calibration or a regional water-system forecast.
