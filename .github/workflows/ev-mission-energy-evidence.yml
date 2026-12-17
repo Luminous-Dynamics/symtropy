@@ -17,7 +17,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ev-mission-energy-evidence-\${{ github.ref }}
+  group: ev-mission-energy-evidence
   cancel-in-progress: true
 
 jobs:
