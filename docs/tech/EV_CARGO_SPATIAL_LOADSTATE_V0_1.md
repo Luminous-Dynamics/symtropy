@@ -109,6 +109,8 @@ The Rust evaluator currently:
 
 For each candidate × route segment, the report includes:
 - exact loaded item IDs and cargo mass;
+- ordered load/unload event records and full restraint declarations with anchor IDs, method, capacity/evidence references and installation references;
+- each placed item's box origin and oriented dimensions, exact CoM point, mass and source references;
 - occupied and obstruction-adjusted usable volume;
 - volume utilization;
 - exact payload work numerator in gram-metres;
