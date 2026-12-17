@@ -1,0 +1,53 @@
+# Symtropy World Experiment Comparator v0.1
+
+A fail-closed, metric-specific run-comparability validator for WORLD-EXPERIMENT-CONTRACT-001.
+
+## Scope and claim ceiling
+
+The tool validates both run manifests against the repository's Draft 2020-12 schema, verifies locally referenced artifact bytes against declared SHA-256 digests, and checks metric-specific prerequisites. It does not calculate task success, action regret, physical error, infer causal descendants, attest receipt issuers, prove actual process isolation, or decode and compare pixels.
+
+- `COMPARABLE`: declared v0.1 prerequisites matched and all referenced local artifact byte streams were verified. It does **not** mean the metric score was computed.
+- `NON_COMPARABLE`: at least one required declared field differs.
+- `INVALID`: malformed schema, failed execution, unsafe path, missing artifact, conflicting reference, or byte-integrity failure.
+- `UNSUPPORTED`: a required qualification is absent, requested scope exceeds v0.1, or an artifact URI is not locally resolvable.
+
+No network access is performed. Artifact URIs must be root-relative local files. Absolute paths, URI schemes, traversal, Windows path separators/drives, and symlinked evidence paths are rejected. The verifier enforces per-file and total-artifact size limits.
+
+`render-context` only qualifies a matched render context with candidate-visible image references; it does not prove pixel equality. Use the independent capture/pixel auditor (#1999/#2008). `physical-fidelity` checks the existence and scope of matched evaluator-held measurement references and simulator outputs; it does not score physical error.
+
+## Run
+
+From the repository root, prepare a directory containing both manifests and every local artifact they reference:
+
+```bash
+python3 -m pip install 'jsonschema>=4.18,<5'
+python3 tools/world-experiment-comparator/compare.py \
+  --evidence-root /path/to/evidence-root \
+  --left runs/control.json \
+  --right runs/intervention.json \
+  --metric task-success \
+  --metric action-utility \
+  --out comparison.json
+```
+
+Optional scope override: `--scope task-success=same_build_cross_process`. The v0.1 tool deliberately rejects unsupported cross-platform and real-world deployment claims.
+
+The report binds exact left and right manifest byte streams via SHA-256 references and includes field-level metric results. SHA-256 establishes byte identity; it does not authenticate who issued a receipt or verify issuer signatures. Source-owner qualification remains a separate trust boundary.
+
+Exit code: 0 only when every requested metric is `COMPARABLE`; 1 for `NON_COMPARABLE` or `UNSUPPORTED`; 2 for invalid input/evidence. Output ordering is deterministic for identical manifest bytes, requested metrics, scope overrides, and comparator source.
+
+## Metric contracts
+
+- `task-success`: validates prerequisites for comparing task-evaluation reports under matching scenario, qualified initial state, build, policy, observation, and budget. It does not read or score outcome reports.
+- `render-context`: validates same-build renderer/observation context and candidate-visible image captures. It does not assert equality of decoded image data.
+- `action-utility`: validates comparable candidate-visible action-utility reports under matched observations, candidate action-space schema, scenario, initial state, simulator configuration, and budget. Policy/model identities may differ by design; evaluator, hidden-state, future, and post-intervention privileges are unsupported. It does not calculate regret or utility.
+- `physical-fidelity`: validates simulator outputs against matched evaluator-held physical measurement artifacts in a qualified domain. Engine identity may vary as the system under test. It does not calculate physical error.
+- `replay-equivalence`: requires matching build, qualified initial state, policy, intervention, execution-trace bytes, and appropriate event-addressed/recorded draw-ledger evidence. A scalar seed or sequential PRNG namespace alone does not qualify replay.
+
+## Tests
+
+```bash
+python3 -m unittest discover -s tools/world-experiment-comparator/tests -v
+```
+
+Tests use temporary evidence roots and deliberately exercise digest corruption, traversal, symlinks, non-local URIs, build mismatch, missing qualification, privilege leakage, missing captures, physics-measurement scope, action-space mismatch, and sequential-randomness limitations.

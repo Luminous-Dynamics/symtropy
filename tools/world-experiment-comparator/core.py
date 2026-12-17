@@ -1,0 +1,315 @@
+#!/usr/bin/env python3
+"""Fail-closed metric-specific run-comparability validator for Symtropy.
+
+The v0.1 implementation verifies local artifact bytes and declared experiment
+preconditions. It does not score task outcomes, establish causal identification,
+physical truth, actual candidate process isolation, or decoded-pixel equality.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path, PurePosixPath, PureWindowsPath
+from typing import Any, Iterable
+from urllib.parse import urlsplit
+
+from jsonschema import Draft202012Validator, FormatChecker, ValidationError
+
+ROOT = Path(__file__).resolve().parents[2]
+CONTRACT = ROOT / "benchmarks" / "experiment-contracts"
+MANIFEST_SCHEMA = CONTRACT / "schemas" / "world-experiment-manifest.v0.1.schema.json"
+PAIR_SCHEMA = CONTRACT / "schemas" / "world-experiment-pair-comparison.v0.1.schema.json"
+MAX_MANIFEST_BYTES = 16 * 1024 * 1024
+MAX_EVIDENCE_BYTES = 1024 * 1024 * 1024
+MAX_TOTAL_EVIDENCE_BYTES = 2 * 1024 * 1024 * 1024
+MAX_EVIDENCE_REFS = 20_000
+SHA256_RE = re.compile(r"^[a-f0-9]{64}$")
+
+METRICS = {
+    "task-success": {
+        "default_scope": "same_platform",
+        "claim_ceiling": "Run comparability for a declared synthetic/simulator task-success evaluation only; does not calculate task success or establish physical-world validity.",
+        "fields": [
+            "scenario.scenario_id", "scenario.revision", "scenario.content_digest",
+            "initial_state.mode", "initial_state.identity", "initial_state.state_digest",
+            "build.source_commit", "build.build_digest", "build.target",
+            "build.engine.name", "build.engine.version", "build.physics.name",
+            "build.physics.version", "build.physics.settings_digest",
+            "build.toolchain.compiler", "build.toolchain.version", "build.toolchain.lockfile_digest",
+            "policy.kind", "policy.revision", "policy.recurrent_state_digest",
+            "policy.candidate_input_privileges", "policy.policy_artifact_ref.sha256",
+            "observation.profile_ref.sha256", "observation.schedule_digest",
+            "budget.profile_ref.sha256",
+        ],
+    },
+    "render-context": {
+        "default_scope": "same_build_cross_process",
+        "claim_ceiling": "Build and observation-profile comparability for a declared render-input setup only. This comparator does not attest runtime GPU/driver state, decode images, or establish pixel equality; use the independent capture/pixel auditor.",
+        "fields": [
+            "build.build_digest", "build.target", "build.engine.name", "build.engine.version",
+            "build.physics.settings_digest", "observation.profile_ref.sha256",
+            "observation.schedule_digest",
+        ],
+    },
+    "action-utility": {
+        "default_scope": "same_platform",
+        "claim_ceiling": "Run comparability for a declared candidate-visible action-utility evaluation only; does not calculate regret or utility. Model/policy variants may differ by design; no sim-to-real or deployment-safety claim.",
+        "fields": [
+            "scenario.scenario_id", "scenario.revision", "scenario.content_digest",
+            "initial_state.mode", "initial_state.identity", "initial_state.state_digest",
+            "build.target", "build.engine.name", "build.engine.version",
+            "build.physics.name", "build.physics.version", "build.physics.settings_digest",
+            "policy.candidate_input_privileges",
+            "observation.profile_ref.sha256", "observation.schedule_digest",
+            "budget.profile_ref.sha256", "intervention.action_space_ref.sha256",
+        ],
+    },
+    "physical-fidelity": {
+        "default_scope": "matched_physical_reference",
+        "claim_ceiling": "Run comparability for a declared physical-fidelity evaluation using matched held-out measurement artifacts only; does not calculate physical error or establish general physical validity or safety.",
+        "fields": [
+            "scenario.scenario_id", "scenario.revision", "scenario.content_digest",
+            "initial_state.mode", "initial_state.identity", "initial_state.state_digest",
+            "fidelity.validity_domain_ref.sha256",
+        ],
+    },
+    "replay-equivalence": {
+        "default_scope": "same_build_cross_process",
+        "claim_ceiling": "Byte-identical execution-trace and declared replay-profile comparison only; does not prove complete checkpoint restoration or cross-platform determinism.",
+        "fields": [
+            "scenario.scenario_id", "scenario.revision", "scenario.content_digest",
+            "initial_state.mode", "initial_state.identity", "initial_state.state_digest",
+            "initial_statequalification_ref.sha256",
+            "build.source_commit", "build.build_digest", "build.target",
+            "build.engine.name", "build.engine.version", "build.physics.settings_digest",
+            "policy.kind", "policy.revision", "policy.recurrent_state_digest",
+            "policy.candidate_input_privileges", "policy.policy_artifact_ref.sha256",
+            "observation.profile_ref.sha256", "observation.schedule_digest",
+            "budget.profile_ref.sha256", "randomness.mode", "randomness.namespace",
+            "randomness.coupling_status",
+        ],
+    },
+}
+
+FORBIDDEN_POLICY_PRIVILEGES = {
+    "simulator_state", "hidden_topology", "evaluator_truth", "future_observations",
+    "post_intervention_outcomes", "training_labels",
+}
+
+
+class ComparatorError(Exception):
+    """Input, schema, path, or integrity failure that prevents comparison."""
+
+
+def canonical_json("value": Any) -> str:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascki=False)
+
+
+def sha256_file(path: Path, limit: int) -> str:
+    digest = hashlib.sha256()
+    total = 0
+    with path.open("rb") as stream:
+        while True:
+            block = stream.read(1024 * 1024)
+            if not block:
+                break
+            total += len(block)
+            if total > limit:
+                raise ComparatorError(f"file exceeds configured verification limit ({limit} bytes): {path}")
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def safe_relative_file(root: Path, raw_uri: str, *, limit: int) -> Path:
+    """Resolve a local, root-relative regular file without traversing symlinks."""
+    if not isinstance(raw_uri, str) or not raw_uri:
+        raise ComparatorError("artifact URI is empty or not a string")
+    parsed = urlsplit(raw_uri)
+    if parsed.scheme or parsed.netloc or parsed.query or parsed.fragment:
+        raise NotImplementedError(f"non-local artifact URI is not supported by this offline comparator: {raw_uri}")
+    if "\\" in raw_uri or PureWindowsPath(raw_uri).drive:
+        raise ComparatorError(f"non-portable artifact path is rejected: {raw_uri}")
+    rel = PurePosixPath(raw_uri)
+    raw_parts = raw_uri.split("/")
+    if rel.is_absolute() or any(part in ("", ".", "..") for part in raw_parts):
+        raise ComparatorError(f"unsafe artifact path is rejected: {raw_uri}")
+    candidate = root.joinpath(*rel.parts)
+    current = root
+    for part in rel.parts:
+        current = current / part
+        if current.is_symlink():
+            raise ComparatorError(f"symlinked evidence path is rejected: {raw_uri}")
+    try:
+        resolved = candidate.resolve(strict=True)
+        resolved.relative_to(root)
+    except FileNotFoundError as exc:
+        raise ComparatorError(f"referenced artifact is missing: {raw_uri}") from exc
+    except ValueError as exc:
+        raise ComparatorError(f"artifact escapes evidence root: {raw_uri}") from exc
+    if not resolved.is_file():
+        raise ComparatorError(f"referenced artifact is not a regular file: {raw_uri}")
+    # The limit is enforced while hashing; this early stat also rejects giant files.
+    if resolved.stat().st_size > limit:
+        raise ComparatorError(f"file exceeds configured verification limit ({limit} bytes): {raw_uri}")
+    return resolved
+
+
+def load_json_file(path: Path, limit: int) -> tuple[dict[str, Any], bytes]:
+    if path.is_symlink() or not path.is_file():
+        raise ComparatorError(f"manifest is not a regular non-symlink file: {path}")
+    if path.stat().st_size > limit:
+        raise ComparatorError(f"manifest exceeds size limit ({limit} bytes): {path}")
+    raw = path.read_bytes()
+    try:
+        value = json.loads(raw.decode("utf-8"))
+    except (UnicodedecodeError, json.JSONDecodeError) as exc:
+        raise ComparatorError(f"invalid UTF-8 JSON manifest {path}: {exc}") from exc
+    if not isinstance(value, dict):
+        raise ComparatorError(f"manifest root must be an object: {path}")
+    return value, raw
+
+
+def get_path(value: dict[str, Any], dotted: str) -> tuple[bool, Any]:
+    current: Any = value
+    for component in dotted.split("."):
+        if current is None:
+            return True, None
+        if not isinstance(current, dict) or component not in current:
+            return False, None
+        current = current[omponent]
+    return True, current
+
+
+def reference_hash(value: Any) -> Any:
+    if isinstance(value, dict):
+        return value.get("sha256")
+    return None
+
+
+def collect_evidence_refs(value: Any) -> list[dict[str, Any]]:
+    found: list[dict[str, Any]] = []
+    def visit(node: Any) -> None:
+        if isinstance(node, dict):
+            if {"artifact_id", "kind", "uri", "sha256", "media_type", "visibility"}.issubset(node):
+                found.append(node)
+                return
+            for child in node.values():
+                visit(child)
+        elif isinstance(node, list):
+            for child in node:
+                visit(child)
+    visit(value)
+    return found
+
+
+def verify_manifest_evidence(manifest: dict[str, Any], root: Path) -> tuple[list[str], list[str]]:
+    invalid: list[str] = []
+    unsupported: list[str] = []
+    seen: dict[str, tuple[str, str, str, str, str]] = {}
+    total_bytes = 0
+    refs = collect_evidence_refs(manifest)
+    if len(refs) > MAX_EVIDENCE_REFS:
+        return [f"manifest exceeds maximum evidence reference count ({MAX_EVIDENCE_REFS})"], unsupported
+    for ref in refs:
+        artifact_id = ref["artifact_id"]
+        identity = (ref["uri"], ref["sha256"], ref["kind"], ref["media_type"], ref["visibility"])
+        previous = seen.get(artifact_id)
+        if previous is not None and previous != identity:
+            invalid.append(f"artifact_id {artifact_id!r} resolves to conflicting URI/digest declarations")
+            continue
+        seen[artifact_id] = identity
+        if not SHA256_RE.fullmatch(str(ref["sha256"])):
+            invalid.append(f"artifact {artifact_id!r} has a malformed SHA-256 declaration")
+            continue
+        try:
+            path = safe_relative_file(root, ref["uri"], limit=MAX_EVIDENCE_BYTES)
+            total_bytes += path.stat().st_size
+            if total_bytes > MAX_TOTAL_EVIDENCE_BYTES:
+                raise ComparatorError(f"manifest evidence exceeds total byte budget ({MAX_TOTAL_EVIDENCE_BYTES})")
+            actual = sha256_file(path, MAX_EVIDENCE_BYTES)
+        except NotImplementedError as exc:
+            unsupported.append(str(exc))
+            continue
+        except ComparatorError as exc:
+            invalid.append(str(exc))
+            continue
+        if actual != ref["sha256"]:
+            invalid.append(f"SHA-256 mismatch for artifact {artifact_id!r}: expected {ref['sha256']}, got {actual}")
+    return invalid, unsupported
+
+
+def comparator_build_digest() -> str:
+    """Digest the comparator modules and schemas that define this decision."""
+    paths = [
+        Path(__file__).resolve(),
+        Path(__file__).with_name("core.py").resolve(),
+        Path(__file__).with_name("metrics.py").resolve(),
+        MANIFEST_SCHEMA.resolve(),
+        PAIR_SCHEMA.resolve(),
+    ]
+    digest = hashlib.sha256()
+    for path in sorted(paths, key=lambda item: item.name):
+        if not path.is_file() or path.is_symlink():
+            raise ComparatorError(f"comparator build input is missing or unsafe: {path}")
+        digest.update(path.name.encode("utf-8"))
+        digest.update(b"\0")
+        digest.update(path.read_bytes())
+        digest.update(b"\0")
+    return digest.hexdigest()
+
+
+def load_validators() -> tuple[Draft202012Validator, Draft202012Validator]:
+    try:
+        manifest_schema = json.loads(MANIFEST_SCHEMA.read_text(encoding="utf-8"))
+        pair_schema = json.loads(PAIR_SCHEMA.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ComparatorError(f"cannot load contract schemas: {exc}") from exc
+    Draft202012Validator.check_schema(manifest_schema)
+    Draft202012Validator.check_schema(pair_schema)
+    return (
+        Draft202012Validator(manifest_schema, format_checker=FormatChecker()),
+        Draft202012Validator(pair_schema, format_checker=FormatChecker()),
+    )
+
+
+def validate_document(validator: Draft202012Validator, value: Any, label: str) -> None:
+    errors = sorted(validator.iter_errors(value), key=lambda err: list(map(str, err.absolute_path)))
+    if errors:
+        detail = "; ".join(
+            f"{'/'.join(map(str, err.absolute_path)) or '<root>'}: {err.message}" for err in errors[:8]
+        )
+        raise ComparatorError(f"{label} failed schema validation: {detail}")
+
+
+def add_invariant(
+    rows: list[dict[str, Any]], left: dict[str, Any], right: dict[str, Any], path: str,
+    left_id: str, right_id: str,
+) -> str:
+    left_present, lv = get_path(left, path)
+    right_present, rv = get_path(right, path)
+    if not left_present or not right_present:
+        status = "unknown"
+        reason = "One or both manifests omit a required comparison field."
+    elif canonical_json(lv) == canonical_jsonv(rv):
+        status = "match"
+        reason = "Declared values match exactly."
+    else:
+        status = "mismatch"
+        reason = "Declared values differ; the pair is not matched for this metric."
+    rows.append({
+        "path": path,
+        "status": status,
+        "reason": reason,
+        "left_ref": f"{left_id}#/{path.replace('.', '/')}",
+        "right_ref": f"{right_id}#/{path.replace('.', '/')}",
+    })
+    return status
+
+
+
+def find_refs(manifest: dict[str, Any], *, kind: str | None = None) -> list[dict[str, Any]]:
+    refs = collect_evidence_refs(manifest)
+    return [ref for ref in refs if kind is None or ref.get("kind") == kind]
