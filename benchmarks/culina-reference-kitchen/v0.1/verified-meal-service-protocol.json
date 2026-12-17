@@ -100,15 +100,22 @@
         "air_temperature_c",
         "mean_radiant_temperature_c",
         "relative_humidity_percent",
-        "air_speed_m_s",
-        "noise_dba"
+        "air_speed_m_s"
       ],
       "owner": "KITCHEN-AIR-EXPOSURE-001 / KITCHEN-METROLOGY-001",
       "measurement_boundary": {
         "source_capture_efficiency_fraction": "A separate method-specific measurement under an applicable reproduced hood-capture protocol. It is not currently calculated by the KITCHEN-AIR-EXPOSURE-001 v1.2 oracle.",
-        "zone_metrics": "zone_level_mean_peak_p95_and_concentration_time and occupied_zone_concentration_time_proxy are the two outputs declared by the pinned air-oracle contract.",
-        "environment": "Temperature, mean radiant temperature, humidity and air-speed measures require independently admitted instruments/methods and are not oracle-generated."
-      }
+        "zone_metrics": "The two pinned air-oracle outputs are zone_level_mean_peak_p95_and_concentration_time and occupied_zone_concentration_time_proxy.",
+        "environment": "Temperature, mean radiant temperature, humidity and air-speed measures require independently admitted instruments/methods and are not oracle-generated.",
+        "noise": "noise_dba is a workcell catalogue metric measured under its own method; it is not an air-oracle output."
+      },
+      "workcell_metric_ids": [
+        "noise_dba"
+      ],
+      "oracle_output_ids": [
+        "zone_level_mean_peak_p95_and_concentration_time",
+        "occupied_zone_concentration_time_proxy"
+      ]
     },
     {
       "dimension": "safety",
