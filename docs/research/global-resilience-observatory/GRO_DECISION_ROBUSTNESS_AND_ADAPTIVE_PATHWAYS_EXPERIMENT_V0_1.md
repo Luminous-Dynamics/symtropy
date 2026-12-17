@@ -454,7 +454,7 @@ The following are foundational comparators, not endorsements or claims that GRO-
 - NIST Community Resilience Planning Guide, SP 1190: https://www.nist.gov/community-resilience
 - IPCC AR6 WGII Chapter 17, decision-making under risk and deep uncertainty: https://www.ipcc.ch/report/ar6/wg2/chapter/chapter-17/
 - ISO 14090 and ISO 14091: https://www.iso.org/
-- Dynamic Adaptive Policy Pathways research: https://doi.org/10.1016/j.gloenvcha.2012.07.002
+- Dynamic Adaptive Policy Pathways research: https://doi.org/10.1016/j.gloenvcha.2012.12.006
 - Decision-making under deep uncertainty for wastewater infrastructure: https://doi.org/10.3389/fclim.2024.1355446
 
 The CLIMAAX project and FEMA RAPT are evolving programmes. Before using them in a publication or external comparison, pin the exact release, documentation version, data snapshot and access date.
