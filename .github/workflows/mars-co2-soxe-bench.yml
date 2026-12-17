@@ -1,0 +1,85 @@
+name: Mars Ambient CO2 to SOXE Reference
+
+on:
+  push:
+    branches: ["feat/space-economy-benchmark-suite-v0-1"]
+    paths:
+      - "docs/research/fixtures/mars_co2_soxe_reference_v0_1.json"
+      - "tools/space-economy-bench/examples/mars_co2_soxe_reference.rs"
+      - ".github/workflows/mars-co2-soxe-bench.yml"
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "docs/research/fixtures/mars_co2_soxe_reference_v0_1.json"
+      - "tools/space-economy-bench/examples/mars_co2_soxe_reference.rs"
+      - ".github/workflows/mars-co2-soxe-bench.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mars-co2-soxe-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Install pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.96.0
+
+      - name: Resolve standalone benchmark lockfile
+        run: cargo generate-lockfile --manifest-path tools/space-economy-bench/Cargo.toml
+
+      - name: Test source-separated Mars SOXE reference
+        run: cargo test --locked --manifest-path tools/space-economy-bench/Cargo.toml --example mars_co2_soxe_reference
+
+      - name: Execute reference and emit deterministic receipt
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_commit="$(git rev-parse HEAD)"
+          test "$source_commit" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          cargo run --locked --quiet --manifest-path tools/space-economy-bench/Cargo.toml --example mars_co2_soxe_reference -- --source-commit "$source_commit" > mars-co2-soxe-reference-receipt.json
+          jq -e --arg source_commit "$source_commit" '
+            .result == "pass"
+            and .source_commit == $source_commit
+            and (.fixture_sha256 | test("^[0-9a-f]{64}$"))
+            and .fixture_id == "MARS_CO2_SOXE_REFERENCE_V0_1"
+            and .source_separation.cabin_co2_used_as_soxe_feed == false
+            and .source_separation.soxe_source_kind == "mars_ambient_atmosphere"
+            and .source_separation.cabin_source_kind == "crew_cabin_metabolic_co2"
+            and .four_crew.oxygen_demand_kg_day == 3.28
+            and .four_crew.cabin_co2_eclss_kg_day_separate == 4.16
+            and (.four_crew.raw_atmosphere_m3_day_mean_density > 585 and .four_crew.raw_atmosphere_m3_day_mean_density < 587)
+            and (.four_crew.co2_reacted_kg_day > 9.02 and .four_crew.co2_reacted_kg_day < 9.03)
+            and (.four_crew.co_coproduct_kg_day > 5.74 and .four_crew.co_coproduct_kg_day < 5.75)
+            and .four_crew.mass_balance_pass == true
+            and .four_crew.firm_product_credit == false
+            and .moxie_rate_discrepancy.technical_table_rate_g_h == 10
+            and .moxie_rate_discrepancy.mission_summary_best_rate_g_h == 12
+            and (.density_sensitivity | length == 3)
+            and (.negative_controls.cabin_as_ambient_feed_rejected == true)
+            and (.claim_ceiling | contains("not_a_calibrated_reactor_model"))
+          ' mars-co2-soxe-reference-receipt.json
+          sha256sum docs/research/fixtures/mars_co2_soxe_reference_v0_1.json > mars-co2-soxe-fixture.sha256
+
+      - name: Upload deterministic reference receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: mars-co2-soxe-reference-receipt
+          path: |
+            mars-co2-soxe-reference-receipt.json
+            mars-co2-soxe-fixture.sha256
+            tools/space-economy-bench/Cargo.lock
+          if-no-files-found: error
+          retention-days: 90
