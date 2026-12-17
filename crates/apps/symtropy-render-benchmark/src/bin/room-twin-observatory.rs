@@ -593,23 +593,41 @@ fn load_view(report_override: Option<PathBuf>) -> Result<ObservatoryView, String
                             "The report failed fixture, receipt, or export checks.".to_owned(),
                             "A source receipt or raw RGBA artifact failed verification.".to_owned(),
                         ),
-                        Ok(()) => (
-                            "DEVELOPMENT PIXEL AUDIT VERIFIED".to_owned(),
-                            format!(
-                                "Verified against {}. Prefix frames match; final frame differs.",
-                                report_path.display()
-                            ),
-                            concat!(
-                                "Prefix equality: 2 / 2. Within-world stability: 2 / 2. ",
-                                "Final observation distinguishes the pair: yes.",
+                        Ok(()) => {
+                            let (_, verified_receipt) = read_json(
+                                &run_root
+                                    .join("world-a")
+                                    .join("room-twin.capture-receipt.json"),
+                            )?;
+                            let metadata = &verified_receipt["metadata"];
+                            let capture_context = format!(
+                                "Source commit: {}\\nGPU: {} / {}\\nBackend: {}\\nOS: {}\\nToolchain: {}",
+                                metadata["source_commit"].as_str().unwrap_or("unknown"),
+                                metadata["gpu_adapter"].as_str().unwrap_or("unknown"),
+                                metadata["gpu_driver"].as_str().unwrap_or("unknown"),
+                                metadata["render_backend"].as_str().unwrap_or("unknown"),
+                                metadata["operating_system"].as_str().unwrap_or("unknown"),
+                                metadata["rustc_version"].as_str().unwrap_or("unknown"),
+                            );
+                            (
+                                "DEVELOPMENT PIXEL AUDIT VERIFIED".to_owned(),
+                                format!(
+                                    "Verified against {}. Prefix frames match; final frame differs.\\n{}",
+                                    report_path.display(),
+                                    capture_context
+                                ),
+                                concat!(
+                                    "Prefix equality: 2 / 2. Within-world stability: 2 / 2. ",
+                                    "Final observation distinguishes the pair: yes.",
+                                )
+                                .to_owned(),
+                                concat!(
+                                    "All six raw RGBA8 exports and original PNG decodes match ",
+                                    "their receipt/report-bound digests and byte lengths.",
+                                )
+                                .to_owned(),
                             )
-                            .to_owned(),
-                            concat!(
-                                "All six raw RGBA8 exports match their report-bound ",
-                                "SHA-256 digests and byte lengths.",
-                            )
-                            .to_owned(),
-                        ),
+                        },
                     }
                 }
             },
@@ -635,7 +653,8 @@ fn load_view(report_override: Option<PathBuf>) -> Result<ObservatoryView, String
         claim_ceiling: concat!(
             "Synthetic topology-identifiability fixture only. ",
             "Not blind custody, physical camera calibration, real-world SLAM, ",
-            "map accuracy, or model-performance evidence.",
+            "map accuracy, or model-performance evidence. GPU metadata is caller-declared, ",
+            "not hardware-attested.",
         )
         .to_owned(),
     })
