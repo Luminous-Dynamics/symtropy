@@ -4,6 +4,7 @@
 
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use std::{
+    collections::BTreeSet,
     error::Error,
     fmt,
     fs::{self, File, OpenOptions},
@@ -112,22 +113,68 @@ impl SaveStore {
         Ok(snapshot)
     }
 
-    /// Appends one already-hashed event and synchronizes it before returning.
-    pub fn append_event<T: Serialize>(
+    /// Appends one event only when its predecessor matches the verified durable journal head.
+    ///
+    /// Writers using this API are serialized by an exclusive OS file lock. The
+    /// lock is advisory: tools or processes that modify journal.jsonl without
+    /// using SaveStore do not participate in this coordination protocol.
+    ///
+    /// A journal ending in an incomplete record is rejected. Callers must run
+    /// the explicit recovery path before appending; this method never appends
+    /// after an ignored crash tail.
+    pub fn append_event<T: Serialize + DeserializeOwned>(
         &self,
         event: &EventEnvelope<T>,
     ) -> Result<(), PersistenceError> {
         event.verify_hash().map_err(PersistenceError::State)?;
-        let file = OpenOptions::new()
+
+        // Serialize before taking the lock. No bytes reach the journal if the
+        // caller's payload cannot be encoded.
+        let mut record = serde_json::to_vec(event).map_err(PersistenceError::Json)?;
+        record.push(b'\\n');
+
+        let mut file = OpenOptions::new()
             .create(true)
+            .read(true)
             .append(true)
             .open(self.root.join("journal.jsonl"))
             .map_err(PersistenceError::Io)?;
-        let mut writer = BufWriter::new(file);
-        serde_json::to_writer(&mut writer, event).map_err(PersistenceError::Json)?;
-        writer.write_all(b"\n").map_err(PersistenceError::Io)?;
-        writer.flush().map_err(PersistenceError::Io)?;
-        writer.get_ref().sync_data().map_err(PersistenceError::Io)?;
+
+        file.lock().map_err(PersistenceError::Io)?;
+
+        let mut existing = Vec::new();
+        file.read_to_end(&mut existing)
+            .map_err(PersistenceError::Io)?;
+        let head = verify_journal_contents::<T>(&existing)?;
+
+        if event.previous_hash != head.hash {
+            return Err(PersistenceError::JournalHeadMismatch {
+                durable_head: head.hash,
+                incoming_previous: event.previous_hash.clone(),
+            });
+        }
+        if let Some(previous_tick) = head.last_tick {
+            if event.simulation_tick < previous_tick {
+                return Err(PersistenceError::JournalTickMovedBackward {
+                    previous: previous_tick,
+                    actual: event.simulation_tick,
+                });
+            }
+        }
+
+        validate_causal_parents(event, &head.event_ids)?;
+        let event_id = event.event_id.as_str().to_owned();
+        if head.event_ids.contains(&event_id) {
+            return Err(PersistenceError::DuplicateJournalEventId(event_id));
+        }
+
+        // The file is still exclusively locked here. O_APPEND ensures this
+        // write lands at EOF even though the preceding read ended at EOF.
+        file.write_all(&record).map_err(PersistenceError::Io)?;
+        file.sync_data().map_err(PersistenceError::Io)?;
+        // Persist the directory entry when the journal was created. On
+        // Windows sync_directory is explicitly best-effort/no-op per its docs.
+        sync_directory(&self.root)?;
         Ok(())
     }
 
@@ -207,6 +254,107 @@ impl SaveStore {
     }
 }
 
+
+/// Verified metadata accumulated while inspecting a durable journal.
+#[derive(Debug, Default)]
+struct VerifiedJournalHead {
+    hash: String,
+    last_tick: Option<u64>,
+    event_ids: BTreeSet<String>,
+}
+
+/// Verifies every complete journal record before a new append is permitted.
+/// An incomplete final line is not silently skipped here: append must not
+/// convert a recoverable crash tail into a malformed middle-of-file record.
+fn verify_journal_contents<T: Serialize + DeserializeOwned>(
+    bytes: &[u8],
+) -> Result<VerifiedJournalHead, PersistenceError> {
+    let mut head = VerifiedJournalHead {
+        hash: "GENESIS".to_owned(),
+        last_tick: None,
+        event_ids: BTreeSet::new(),
+    };
+    if bytes.is_empty() {
+        return Ok(head);
+    }
+    if bytes.last() != Some(&b'\\n') {
+        let tail_start = bytes
+            .iter()
+            .rposition(|byte| *byte == b'\\n')
+            .map_or(0, |position| position + 1);
+        return Err(PersistenceError::IncompleteJournalTail {
+            bytes: bytes.len() - tail_start,
+        });
+    }
+
+    let mut offset = 0usize;
+    for segment in bytes.split_inclusive(|byte| *byte == b'\\n') {
+        let line = segment.strip_suffix(b"\\n").unwrap_or(segment);
+        if line.is_empty() {
+            offset += segment.len();
+            continue;
+        }
+        let event = serde_json::from_slice::<EventEnvelope<T>>(line)
+            .map_err(|source| PersistenceError::InvalidJournalRecord {
+                byte_offset: offset,
+                source,
+            })?;
+        event.verify_hash().map_err(PersistenceError::State)?;
+        if event.previous_hash != head.hash {
+            return Err(PersistenceError::JournalChainMismatch {
+                event_id: event.event_id.as_str().to_owned(),
+                expected: head.hash,
+                actual: event.previous_hash,
+            });
+        }
+        if let Some(previous_tick) = head.last_tick {
+            if event.simulation_tick < previous_tick {
+                return Err(PersistenceError::JournalTickMovedBackward {
+                    previous: previous_tick,
+                    actual: event.simulation_tick,
+                });
+            }
+        }
+        let event_id = event.event_id.as_str().to_owned();
+        if head.event_ids.contains(&event_id) {
+            return Err(PersistenceError::DuplicateJournalEventId(event_id));
+        }
+        validate_causal_parents(&event, &head.event_ids)?;
+        head.event_ids.insert(event_id);
+        head.last_tick = Some(event.simulation_tick);
+        head.hash = event.event_hash;
+        offset += segment.len();
+    }
+    Ok(head)
+}
+
+fn validate_causal_parents<T>(
+    event: &EventEnvelope<T>,
+    prior_event_ids: &BTreeSet<String>,
+) -> Result<(), PersistenceError> {
+    let event_id = event.event_id.as_str().to_owned();
+    let mut unique = BTreeSet::new();
+    for parent in &event.causal_parents {
+        let parent_id = parent.as_str().to_owned();
+        if parent_id == event_id {
+            return Err(PersistenceError::SelfCausalParent(event_id));
+        }
+        if !unique.insert(parent_id.clone()) {
+            return Err(PersistenceError::DuplicateCausalParent {
+                event_id,
+                parent_id,
+            });
+        }
+        if !prior_event_ids.contains(&parent_id) {
+            return Err(PersistenceError::UnresolvedCausalParent {
+                event_id,
+                parent_id,
+            });
+        }
+    }
+    Ok(())
+}
+
 /// Flush directory metadata so that a create/rename inside it survives a crash.
 ///
 /// **Unix only — on Windows this is deliberately a no-op**, and callers do not
@@ -253,6 +401,40 @@ pub enum PersistenceError {
     },
     /// Snapshot refers to an event not present in the recovered journal.
     MissingSnapshotAnchor(String),
+    /// The new event was authored against a stale journal head.
+    JournalHeadMismatch {
+        durable_head: String,
+        incoming_previous: String,
+    },
+    /// A journal ends with a record lacking its terminating newline.
+    IncompleteJournalTail {
+        bytes: usize,
+    },
+    /// A complete record does not link to the previously verified hash.
+    JournalChainMismatch {
+        event_id: String,
+        expected: String,
+        actual: String,
+    },
+    /// Event ticks moved backward in the durable journal.
+    JournalTickMovedBackward {
+        previous: u64,
+        actual: u64,
+    },
+    /// An event ID already exists in the durable journal.
+    DuplicateJournalEventId(String),
+    /// An event declared itself as a direct causal parent.
+    SelfCausalParent(String),
+    /// An event declared the same direct causal parent multiple times.
+    DuplicateCausalParent {
+        event_id: String,
+        parent_id: String,
+    },
+    /// A direct causal parent is not present earlier in this journal.
+    UnresolvedCausalParent {
+        event_id: String,
+        parent_id: String,
+    },
 }
 
 impl fmt::Display for PersistenceError {
@@ -274,6 +456,39 @@ impl fmt::Display for PersistenceError {
             Self::MissingSnapshotAnchor(hash) => {
                 write!(formatter, "snapshot anchor is absent from journal: {hash}")
             }
+            Self::JournalHeadMismatch {
+                durable_head,
+                incoming_previous,
+            } => write!(
+                formatter,
+                "stale journal append: durable head is {durable_head}, incoming event expects {incoming_previous}"
+            ),
+            Self::IncompleteJournalTail { bytes } => write!(
+                formatter,
+                "journal has an incomplete final record ({bytes} bytes); recover before appending"
+            ),
+            Self::JournalChainMismatch { event_id, expected, actual } => write!(
+                formatter,
+                "journal event {event_id} links to {actual}, expected {expected}"
+            ),
+            Self::JournalTickMovedBackward { previous, actual } => write!(
+                formatter,
+                "journal tick moved backward from {previous} to {actual}"
+            ),
+            Self::DuplicateJournalEventId(event_id) => {
+                write!(formatter, "duplicate journal event ID: {event_id}")
+            }
+            Self::SelfCausalParent(event_id) => {
+                write!(formatter, "event {event_id} declares itself as a causal parent")
+            }
+            Self::DuplicateCausalParent { event_id, parent_id } => write!(
+                formatter,
+                "event {event_id} declares causal parent {parent_id} more than once"
+            ),
+            Self::UnresolvedCausalParent { event_id, parent_id } => write!(
+                formatter,
+                "event {event_id} has missing or forward causal parent {parent_id}"
+            ),
         }
     }
 }
@@ -285,7 +500,16 @@ impl Error for PersistenceError {
             Self::Json(error) => Some(error),
             Self::State(error) => Some(error),
             Self::InvalidJournalRecord { source, .. } => Some(source),
-            Self::UnsupportedSchema(_) | Self::MissingSnapshotAnchor(_) => None,
+            Self::UnsupportedSchema(_)
+            | Self::MissingSnapshotAnchor(_)
+            | Self::JournalHeadMismatch { .. }
+            | Self::IncompleteJournalTail { .. }
+            | Self::JournalChainMismatch { .. }
+            | Self::JournalTickMovedBackward { .. }
+            | Self::DuplicateJournalEventId(_)
+            | Self::SelfCausalParent(_)
+            | Self::DuplicateCausalParent { .. }
+            | Self::UnresolvedCausalParent { .. } => None,
         }
     }
 }
