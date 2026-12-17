@@ -8,7 +8,7 @@ use std::{
     error::Error,
     fmt,
     fs::{self, File, OpenOptions},
-    io::{self, BufReader, BufWriter, Read, Write},
+    io::{self, BufReader, BufWriter, Read, Seek, SeekFrom, Write},
     path::{Path, PathBuf},
 };
 use symtropy_game_state::{EventChain, EventEnvelope, StableId, StateError};
@@ -51,6 +51,20 @@ impl<S> SaveSnapshot<S> {
             state,
         }
     }
+}
+
+/// Result of explicitly recovering the final journal record boundary.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum JournalTailRecovery {
+    /// The journal was empty or already ended at a verified record boundary.
+    None,
+    /// A valid final event was present but lacked its trailing newline.
+    CompletedRecordDelimiter,
+    /// An invalid unterminated final segment was truncated.
+    DiscardedIncompleteRecord {
+        /// Number of bytes removed from the final incomplete segment.
+        bytes: usize,
+    },
 }
 
 /// Result of reading an append-only journal after a possible process crash.
@@ -186,6 +200,91 @@ impl SaveStore {
         // Windows sync_directory is explicitly best-effort/no-op per its docs.
         sync_directory(&self.root)?;
         Ok(())
+    }
+
+    /// Explicitly recovers a final journal tail while holding the journal's exclusive lock.
+    ///
+    /// A complete valid JSON event without its newline is finalized by adding the
+    /// delimiter. A malformed unterminated final record is truncated back to the
+    /// last complete newline, matching load_journal's crash-tail policy. Complete
+    /// malformed records and valid-JSON events with invalid hashes/links are never
+    /// silently discarded.
+    pub fn recover_journal_tail<T: Serialize + DeserializeOwned>(
+        &self,
+    ) -> Result<JournalTailRecovery, PersistenceError> {
+        let path = self.root.join("journal.jsonl");
+        if !path.exists() {
+            return Ok(JournalTailRecovery::None);
+        }
+        let mut file = OpenOptions::new()
+            .read(true)
+            .write(true)
+            .open(path)
+            .map_err(PersistenceError::Io)?;
+        file.lock().map_err(PersistenceError::Io)?;
+
+        let mut bytes = Vec::new();
+        file.read_to_end(&mut bytes)
+            .map_err(PersistenceError::Io)?;
+        if bytes.is_empty() || bytes.last() == Some(&b'\n') {
+            verify_journal_contents::<T>(&bytes)?;
+            return Ok(JournalTailRecovery::None);
+        }
+
+        let tail_start = bytes
+            .iter()
+            .rposition(|byte| *byte == b'\n')
+            .map_or(0, |position| position + 1);
+        let mut head = verify_journal_contents::<T>(&bytes[..tail_start])?;
+        let tail = &bytes[tail_start..];
+
+        match serde_json::from_slice::<EventEnvelope<T>>(tail) {
+            Ok(event) => {
+                event.verify_hash().map_err(PersistenceError::State)?;
+                if event.previous_hash != head.hash {
+                    return Err(PersistenceError::JournalChainMismatch {
+                        event_id: event.event_id.as_str().to_owned(),
+                        expected: head.hash,
+                        actual: event.previous_hash,
+                    });
+                }
+                if let Some(previous_tick) = head.last_tick {
+                    if event.simulation_tick < previous_tick {
+                        return Err(PersistenceError::JournalTickMovedBackward {
+                            previous: previous_tick,
+                            actual: event.simulation_tick,
+                        });
+                    }
+                }
+                let event_id = event.event_id.as_str().to_owned();
+                if head.event_ids.contains(&event_id) {
+                    return Err(PersistenceError::DuplicateJournalEventId(event_id));
+                }
+                validate_causal_parents(&event, &head.event_ids)?;
+
+                // The record is valid and hash-linked; only its final delimiter
+                // was missing. Finish that record instead of discarding it.
+                file.seek(SeekFrom::End(0))
+                    .map_err(PersistenceError::Io)?;
+                file.write_all(b"\n").map_err(PersistenceError::Io)?;
+                file.sync_data().map_err(PersistenceError::Io)?;
+                sync_directory(&self.root)?;
+                head.event_ids.insert(event_id);
+                Ok(JournalTailRecovery::CompletedRecordDelimiter)
+            }
+            Err(_) => {
+                // Only the unterminated final segment is discarded. Every
+                // preceding complete record has already passed full validation.
+                let discarded_bytes = tail.len();
+                file.set_len(tail_start as u64)
+                    .map_err(PersistenceError::Io)?;
+                file.sync_data().map_err(PersistenceError::Io)?;
+                sync_directory(&self.root)?;
+                Ok(JournalTailRecovery::DiscardedIncompleteRecord {
+                    bytes: discarded_bytes,
+                })
+            }
+        }
     }
 
     /// Loads complete journal records and discards only a malformed final partial line.
@@ -801,4 +900,105 @@ mod tests {
         ));
         fs::remove_dir_all(store.root()).expect("remove temporary store");
     }
+
+    #[test]
+    fn recover_final_valid_record_without_newline_adds_delimiter() {
+        let store = temporary_store("recover-valid-tail");
+        let mut chain = EventChain::new("journal", 21);
+        chain
+            .append(1, "repair", None, None, Vec::new(), TestEvent { action: "isolate".into() })
+            .expect("event");
+        let bytes = serde_json::to_vec(&chain.events()[0]).expect("serialize event");
+        fs::write(store.root().join("journal.jsonl"), bytes).expect("write complete event without delimiter");
+
+        assert_eq!(
+            store.recover_journal_tail::<TestEvent>().expect("recover valid tail"),
+            JournalTailRecovery::CompletedRecordDelimiter
+        );
+        let journal: JournalLoad<TestEvent> =
+            store.load_journal("journal", 21).expect("load recovered journal");
+        assert_eq!(journal.chain.events().len(), 1);
+        assert_eq!(journal.discarded_tail_bytes, 0);
+        fs::remove_dir_all(store.root()).expect("remove temporary store");
+    }
+
+    #[test]
+    fn recover_incomplete_tail_truncates_only_final_segment() {
+        let store = temporary_store("recover-partial-tail");
+        let mut chain = EventChain::new("journal", 22);
+        chain
+            .append(1, "repair", None, None, Vec::new(), TestEvent { action: "isolate".into() })
+            .expect("event");
+        store.append_event(&chain.events()[0]).expect("append complete event");
+        let before = fs::read(store.root().join("journal.jsonl")).expect("read complete journal");
+        let mut expected = before.clone();
+        expected.extend_from_slice(b"{\"partial\":");
+        fs::write(store.root().join("journal.jsonl"), &expected).expect("append partial tail");
+
+        assert_eq!(
+            store.recover_journal_tail::<TestEvent>().expect("recover partial tail"),
+            JournalTailRecovery::DiscardedIncompleteRecord { bytes: 11 }
+        );
+        let after = fs::read(store.root().join("journal.jsonl")).expect("read recovered journal");
+        assert_eq!(after, before);
+        fs::remove_dir_all(store.root()).expect("remove temporary store");
+    }
+
+    #[test]
+    fn recovery_does_not_discard_malformed_complete_record() {
+        let store = temporary_store("recover-malformed-complete");
+        let malformed = b"not-json\n";
+        fs::write(store.root().join("journal.jsonl"), malformed).expect("write malformed complete record");
+        assert!(matches!(
+            store.recover_journal_tail::<TestEvent>(),
+            Err(PersistenceError::InvalidJournalRecord { .. })
+        ));
+        assert_eq!(
+            fs::read(store.root().join("journal.jsonl")).expect("read unchanged journal"),
+            malformed
+        );
+        fs::remove_dir_all(store.root()).expect("remove temporary store");
+    }
+
+    #[test]
+    fn recovery_does_not_discard_valid_json_with_bad_event_hash() {
+        let store = temporary_store("recover-bad-hash");
+        let mut chain = EventChain::new("journal", 23);
+        chain
+            .append(1, "repair", None, None, Vec::new(), TestEvent { action: "isolate".into() })
+            .expect("event");
+        let mut value = serde_json::to_value(&chain.events()[0]).expect("event JSON");
+        value["event_hash"] = serde_json::Value::String("bad-hash".into());
+        let bytes = serde_json::to_vec(&value).expect("serialize altered event");
+        fs::write(store.root().join("journal.jsonl"), &bytes).expect("write altered event without delimiter");
+        assert!(matches!(
+            store.recover_journal_tail::<TestEvent>(),
+            Err(PersistenceError::State(StateError::EventHashMismatch { .. }))
+        ));
+        assert_eq!(
+            fs::read(store.root().join("journal.jsonl")).expect("read unchanged journal"),
+            bytes
+        );
+        fs::remove_dir_all(store.root()).expect("remove temporary store");
+    }
+
+    #[test]
+    fn recovery_of_absent_or_already_complete_journal_is_noop() {
+        let store = temporary_store("recover-noop");
+        assert_eq!(
+            store.recover_journal_tail::<TestEvent>().expect("absent journal"),
+            JournalTailRecovery::None
+        );
+        let mut chain = EventChain::new("journal", 24);
+        chain
+            .append(1, "repair", None, None, Vec::new(), TestEvent { action: "isolate".into() })
+            .expect("event");
+        store.append_event(&chain.events()[0]).expect("append event");
+        assert_eq!(
+            store.recover_journal_tail::<TestEvent>().expect("complete journal"),
+            JournalTailRecovery::None
+        );
+        fs::remove_dir_all(store.root()).expect("remove temporary store");
+    }
+
 }
