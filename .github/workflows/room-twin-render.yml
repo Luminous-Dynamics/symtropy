@@ -103,6 +103,9 @@ jobs:
       - name: Run decoded-pixel auditor tests
         run: cargo test --locked -p symtropy-render-benchmark --bin room-twin-pair-audit
 
+      - name: Run Observatory viewer tests
+        run: cargo test --locked -p symtropy-render-benchmark --bin room-twin-observatory
+
       - name: Strict Clippy for benchmark crate
         run: cargo clippy --locked -p symtropy-render-benchmark --all-targets -- -D warnings
 
