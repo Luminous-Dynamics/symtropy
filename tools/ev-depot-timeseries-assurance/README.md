@@ -17,15 +17,19 @@ vehicle departure-energy contracts. It is the first executable slice of
 - v0.1 permits one active session per EVSE, connector and vehicle. This is
   deliberately conservative until shared-output charger power allocation is
   modelled.
-- Battery-side energy is calculated from integer site watts, integer seconds
-  and efficiency basis points. Rounding is downward and therefore conservative.
+- Session power is the EVSE AC-input active power at the charging bus, before
+  conversion losses. Battery-side energy is calculated from integer watts,
+  seconds and efficiency basis points; rounding is downward and conservative.
 - v0.1 permits one mission contract per vehicle per schedule. Sequential missions
   require an explicit SOC carry-over and route-energy transition model, so they
   are rejected rather than evaluated as independent battery ledgers.
 - Every mission is checked at its departure boundary. A departure energy miss,
   over-capacity result, site import/export overrun, site apparent-power ceiling,
-  feeder violation or reserve-margin breach blocks PASS. Zero export is the default policy; a
-  nonzero export ceiling is only an analytical input, not V2G authority.
+  feeder violation or reserve-margin breach blocks PASS. Zero export is the
+  default policy; a nonzero export ceiling is only an analytical input, not
+  V2G authority.
+- The source-bus audit reports signed active import/export and apparent power.
+  Separate active-power and kVA limits are enforced at the point of connection.
 - The full interval report retains per-bus voltage and per-branch loading
   results from the balanced feeder screen.
 
