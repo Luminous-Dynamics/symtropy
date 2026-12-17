@@ -33,6 +33,7 @@ A descriptive audit of the pinned Ecoforecast hourly/daily processed CSVs is rec
 
 - [Case-study contract](./CASE_STUDY_CONTRACT_V0_1.md)
 - [Benchmark matrix](./BENCHMARK_MATRIX_V0_1.md)
+- [Advanced hydrological method comparators](./ADVANCED_METHOD_COMPARATORS_V0_1.md)
 - [Acquisition and reproduction protocol](./DATA_ACQUISITION_AND_REPRODUCTION_PROTOCOL.md)
 - [Run manifest schema](./run_manifest.schema.v0.1.json)
 - [Example metadata-only run manifest](./run_manifest.example.v0.1.json)
