@@ -308,7 +308,10 @@ fn load_view(report_override: Option<PathBuf>) -> Result<ObservatoryView, String
         .collect::<Result<Vec<_>, _>>()?
         .join("  ·  ");
     let shared_cutoff = value_f64(&fixture["capture"], "shared_prefix_cutoff_secs")?;
-    let first_distinguishing = value_f64(\n        &fixture["capture"],\n        "first_distinguishing_observation_secs",\n    )?;
+    let first_distinguishing = value_f64(
+        &fixture["capture"],
+        "first_distinguishing_observation_secs",
+    )?;
     let calibration = camera["calibration"]["status"]
         .as_str()
         .unwrap_or("unknown")
@@ -331,7 +334,10 @@ fn load_view(report_override: Option<PathBuf>) -> Result<ObservatoryView, String
         match fs::read(&report_path) {
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => (
                 "FIXTURE LOADED · AUDIT NOT RUN".to_owned(),
-                format!(\n                    "No audit report found at {}. Run the pair capture first.",\n                    report_path.display()\n                ),
+                format!(
+                    "No audit report found at {}. Run the pair capture first.",
+                    report_path.display()
+                ),
                 "Expected observations: two identical prefix captures, followed by one distinguishing capture.".to_owned(),
                 "No captured artifacts have been verified by this viewer.".to_owned(),
             ),
@@ -370,7 +376,10 @@ fn load_view(report_override: Option<PathBuf>) -> Result<ObservatoryView, String
                         ),
                         Ok(()) => (
                             "DEVELOPMENT PIXEL AUDIT VERIFIED".to_owned(),
-                            format!(\n                                "Verified against {}. Prefix frames match; final frame differs.",\n                                report_path.display()\n                            ),
+                            format!(
+                                "Verified against {}. Prefix frames match; final frame differs.",
+                                report_path.display()
+                            ),
                             "Prefix byte equality: 2 / 2. Within-world prefix stability: 2 / 2. Final observation distinguishes the pair: yes.".to_owned(),
                             "All six raw RGBA8 exports match their report-bound SHA-256 digests and byte lengths.".to_owned(),
                         ),
@@ -396,7 +405,12 @@ fn load_view(report_override: Option<PathBuf>) -> Result<ObservatoryView, String
         artifact_detail,
         fixture_digest,
         camera_digest,
-        claim_ceiling: concat!(\n            "Synthetic topology-identifiability fixture only. ",\n            "Not blind custody, physical camera calibration, real-world SLAM, ",\n            "map accuracy, or model-performance evidence.",\n        )\n        .to_owned(),
+        claim_ceiling: concat!(
+            "Synthetic topology-identifiability fixture only. ",
+            "Not blind custody, physical camera calibration, real-world SLAM, ",
+            "map accuracy, or model-performance evidence.",
+        )
+        .to_owned(),
     })
 }
 
