@@ -24,5 +24,7 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
       - name: Run unit tests
         run: cargo test --manifest-path research/nereid/screening/Cargo.toml
-      - name: Run reproducible example
+      - name: Run nominal example
         run: cargo run --manifest-path research/nereid/screening/Cargo.toml
+      - name: Run robust corner sweep
+        run: cargo run --manifest-path research/nereid/screening/Cargo.toml --example robust_sweep
