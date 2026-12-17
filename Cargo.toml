@@ -121,6 +121,9 @@ bytemuck = { version = "1.18", features = ["derive"] }
 resolver = "2"
 exclude = [
     "crates/bridges/symtropy-robotics-bridge",
+    # Independent research reference: keeps its no-dependency lockfile and CI
+    # isolated from the larger workspace until the external-engine parity gate.
+    "tools/ev-depot-ac-screen",
 ]
 members = [
     ".",
