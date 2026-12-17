@@ -38,3 +38,22 @@ jobs:
         run: cargo test --manifest-path tools/ev-depot-ac-screen/Cargo.toml --locked --all-targets
       - name: Run warnings-denied Clippy
         run: cargo clippy --manifest-path tools/ev-depot-ac-screen/Cargo.toml --locked --all-targets -- -D warnings
+
+  balanced-engine-crosscheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.96.0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned independent power-flow engine
+        run: python -m pip install --disable-pip-version-check -r tools/ev-depot-ac-screen/requirements-crosscheck.txt
+      - name: Solve balanced feeder with Rust reference
+        run: cargo run --quiet --locked --manifest-path tools/ev-depot-ac-screen/Cargo.toml --example base_case > "$RUNNER_TEMP/ev-depot-rust-result.json"
+      - name: Compare Rust reference with pandapower
+        run: python tools/ev-depot-ac-screen/scripts/crosscheck_pandapower.py --rust-result "$RUNNER_TEMP/ev-depot-rust-result.json"
