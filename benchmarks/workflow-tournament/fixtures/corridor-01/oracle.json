@@ -1,0 +1,153 @@
+{
+  "schema_version": "0.1",
+  "oracle_id": "corridor-01-disclosed-development-oracle-v1",
+  "disclosure": "public_development_fixture",
+  "expected_trace": {
+    "baseline": [
+      {
+        "tick": 0,
+        "agent_tile": [
+          1,
+          2
+        ],
+        "door_open": false
+      },
+      {
+        "tick": 1,
+        "agent_tile": [
+          2,
+          2
+        ],
+        "door_open": false
+      },
+      {
+        "tick": 2,
+        "agent_tile": [
+          3,
+          2
+        ],
+        "door_open": false
+      },
+      {
+        "tick": 3,
+        "agent_tile": [
+          3,
+          2
+        ],
+        "door_open": false
+      },
+      {
+        "tick": 4,
+        "agent_tile": [
+          3,
+          2
+        ],
+        "door_open": false
+      },
+      {
+        "tick": 5,
+        "agent_tile": [
+          3,
+          2
+        ],
+        "door_open": false
+      },
+      {
+        "tick": 6,
+        "agent_tile": [
+          3,
+          2
+        ],
+        "door_open": false
+      }
+    ],
+    "intervention": [
+      {
+        "tick": 0,
+        "agent_tile": [
+          1,
+          2
+        ],
+        "door_open": false
+      },
+      {
+        "tick": 1,
+        "agent_tile": [
+          2,
+          2
+        ],
+        "door_open": false
+      },
+      {
+        "tick": 2,
+        "agent_tile": [
+          3,
+          2
+        ],
+        "door_open": false
+      },
+      {
+        "tick": 3,
+        "agent_tile": [
+          4,
+          2
+        ],
+        "door_open": true
+      },
+      {
+        "tick": 4,
+        "agent_tile": [
+          5,
+          2
+        ],
+        "door_open": true
+      },
+      {
+        "tick": 5,
+        "agent_tile": [
+          6,
+          2
+        ],
+        "door_open": true
+      },
+      {
+        "tick": 6,
+        "agent_tile": [
+          7,
+          2
+        ],
+        "door_open": true
+      }
+    ]
+  },
+  "expected_events": {
+    "baseline": [],
+    "intervention": [
+      {
+        "tick": 3,
+        "type": "door_opened",
+        "target": "door-main"
+      }
+    ]
+  },
+  "expected_first_divergence_tick": 3,
+  "goal_tile": [
+    7,
+    2
+  ],
+  "expected_invariant_ids": [
+    "corridor-connectivity",
+    "door-identity-location",
+    "start-identity-location",
+    "goal-identity-location",
+    "coordinate-frame"
+  ],
+  "negative_control_expectations": {
+    "authoring_order_permutation": "same_semantic_digest",
+    "viewport_or_camera_change": "same_semantic_digest",
+    "missing_corridor_cell": "reject",
+    "one_sided_initial_state_change": "not_comparable",
+    "one_sided_transition_profile_change": "not_comparable",
+    "corrupted_or_stale_evidence": "invalid"
+  }
+}
