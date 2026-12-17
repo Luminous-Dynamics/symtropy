@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/schemas/transport/ev-mission-energy-evidence/0.1",
+  "title": "Mission-bound EV energy evidence bundle v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "evaluation_mode", "energy_boundary", "identity", "mission", "producer", "segments", "transitions"],
+  "properties": {
+    "schema_version": {"const": "ev-mission-energy-evidence-v0.1"},
+    "evaluation_mode": {"enum": ["continuous_mission", "validated_state_handoff_segments", "independent_segment_sensitivity"]},
+    "energy_boundary": {"enum": ["model_battery_terminal", "instrumented_battery_terminal"]},
+    "identity": {"$ref": "#/$defs/identity"},
+    "mission": {"$ref": "#/$defs/mission"},
+    "producer": {"$ref": "#/$defs/producer"},
+    "segments": {"type": "array", "minItems": 1, "maxItems": 10000, "items": {"$ref": "#/$defs/segment"}},
+    "transitions": {"type": "array", "maxItems": 10000, "items": {"$ref": "#/$defs/transition"}}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "text": {"type": "string", "minLength": 1, "maxLength": 512},
+    "evidence_tier": {"enum": ["synthetic", "modelled", "supplier_declared", "laboratory", "instrumented_prototype", "fleet_operational", "certified_test"]},
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mission_id", "vehicle_id", "variant_id", "vehicle_configuration_sha256", "body_configuration_sha256", "pack_configuration_sha256", "bms_firmware_sha256", "software_build_sha256", "tyre_configuration_sha256", "route_manifest_sha256"],
+      "properties": {
+        "mission_id": {"$ref": "#/$defs/text"},
+        "vehicle_id": {"$ref": "#/$defs/text"},
+        "variant_id": {"$ref": "#/$defs/text"},
+        "vehicle_configuration_sha256": {"$ref": "#/$defs/digest"},
+        "body_configuration_sha256": {"$ref": "#/$defs/digest"},
+        "pack_configuration_sha256": {"$ref": "#/$defs/digest"},
+        "bms_firmware_sha256": {"$ref": "#/$defs/digest"},
+        "software_build_sha256": {"$ref": "#/$defs/digest"},
+        "tyre_configuration_sha256": {"$ref": "#/$defs/digest"},
+        "route_manifest_sha256": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "mission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mission_contract_sha256", "fixed_payload_chronology_sha256", "route_profile_sha256", "route_segment_sha256s", "payload_manifest_sha256s", "payload_segment_mass_gs", "environment_profile_sha256", "auxiliary_configuration_sha256", "initial_state_sha256", "required_reserve_soc_bps"],
+      "properties": {
+        "mission_contract_sha256": {"$ref": "#/$defs/digest"},
+        "fixed_payload_chronology_sha256": {"$ref": "#/$defs/digest"},
+        "route_profile_sha256": {"$ref": "#/$defs/digest"},
+        "route_segment_sha256s": {"type": "array", "minItems": 1, "maxItems": 10000, "items": {"$ref": "#/$defs/digest"}},
+        "payload_manifest_sha256s": {"type": "array", "minItems": 1, "maxItems": 10000, "items": {"$ref": "#/$defs/digest"}},
+        "payload_segment_mass_gs": {"type": "array", "minItems": 1, "maxItems": 10000, "items": {"type": "integer", "minimum": 0}},
+        "environment_profile_sha256": {"$ref": "#/$defs/digest"},
+        "auxiliary_configuration_sha256": {"$ref": "#/$defs/digest"},
+        "initial_state_sha256": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+        "required_reserve_soc_bps": {"type": "integer", "minimum": 0, "maximum": 10000}
+      }
+    },
+    "producer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["producer_family", "producer_version", "run_id", "source_revision", "dependency_lock_sha256", "runtime_environment_sha256", "vehicle_configuration_sha256", "vehicle_model_sha256", "drive_cycle_sha256", "producer_configuration_sha256", "raw_output_sha256", "normalized_output_sha256", "completed", "evidence_tier", "unsupported_features"],
+      "properties": {
+        "producer_family": {"enum": ["t3co_without_fast_sim", "t3co_with_fast_sim2", "fast_sim2_standalone", "fast_sim3_standalone", "other_model", "instrumented_physical_measurement"]},
+        "producer_version": {"$ref": "#/$defs/text"},
+        "run_id": {"$ref": "#/$defs/text"},
+        "source_revision": {"$ref": "#/$defs/text"},
+        "dependency_lock_sha256": {"$ref": "#/$defs/digest"},
+        "runtime_environment_sha256": {"$ref": "#/$defs/digest"},
+        "vehicle_configuration_sha256": {"$ref": "#/$defs/digest"},
+        "vehicle_model_sha256": {"$ref": "#/$defs/digest"},
+        "drive_cycle_sha256": {"$ref": "#/$defs/digest"},
+        "producer_configuration_sha256": {"$ref": "#/$defs/digest"},
+        "raw_output_sha256": {"$ref": "#/$defs/digest"},
+        "normalized_output_sha256": {"$ref": "#/$defs/digest"},
+        "completed": {"const": true},
+        "evidence_tier": {"$ref": "#/$defs/evidence_tier"},
+        "unsupported_features": {"type": "array", "maxItems": 64, "items": {"$ref": "#/$defs/text"}}
+      }
+    },
+    "segment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sequence_index", "segment_id", "segment_kind", "route_segment_sha256", "payload_manifest_sha256", "candidate_loading_map_sha256", "payload_mass_g", "distance_m", "start_time_ms", "end_time_ms", "state_before_sha256", "state_after_sha256", "soc_before_bps", "soc_after_bps", "pack_temp_before_millic", "pack_temp_after_millic", "energy_channels", "regeneration_credit_lower_bound_wh", "regeneration_evidence_tier", "regeneration_evidence_ref", "regeneration_source_sha256"],
+      "properties": {
+        "sequence_index": {"type": "integer", "minimum": 0, "maximum": 9999},
+        "segment_id": {"$ref": "#/$defs/text"},
+        "segment_kind": {"enum": ["driving", "stationary_dwell"]},
+        "route_segment_sha256": {"$ref": "#/$defs/digest"},
+        "payload_manifest_sha256": {"$ref": "#/$defs/digest"},
+        "candidate_loading_map_sha256": {"$ref": "#/$defs/digest"},
+        "payload_mass_g": {"type": "integer", "minimum": 0},
+        "distance_m": {"type": "integer", "minimum": 0},
+        "start_time_ms": {"type": "integer", "minimum": 0},
+        "end_time_ms": {"type": "integer", "minimum": 1},
+        "state_before_sha256": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+        "state_after_sha256": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+        "soc_before_bps": {"oneOf": [{"type": "integer", "minimum": 0, "maximum": 10000}, {"type": "null"}]},
+        "soc_after_bps": {"oneOf": [{"type": "integer", "minimum": 0, "maximum": 10000}, {"type": "null"}]},
+        "pack_temp_before_millic": {"oneOf": [{"type": "integer"}, {"type": "null"}]},
+        "pack_temp_after_millic": {"oneOf": [{"type": "integer"}, {"type": "null"}]},
+        "energy_channels": {"type": "array", "minItems": 6, "maxItems": 6, "items": {"$ref": "#/$defs/energy_channel"}},
+        "regeneration_credit_lower_bound_wh": {"type": "integer", "minimum": 0},
+        "regeneration_evidence_tier": {"$ref": "#/$defs/evidence_tier"},
+        "regeneration_evidence_ref": {"$ref": "#/$defs/text"},
+        "regeneration_source_sha256": {"$ref": "#/$defs/digest"}
+      },
+      "allOf": [
+        {"if": {"properties": {"segment_kind": {"const": "driving"}}, "required": ["segment_kind"]}, "then": {"properties": {"distance_m": {"minimum": 1}}}},
+        {"if": {"properties": {"segment_kind": {"const": "stationary_dwell"}}, "required": ["segment_kind"]}, "then": {"properties": {"distance_m": {"const": 0}}}}
+      ]
+    },
+    "energy_channel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["channel", "draw_upper_bound_wh", "evidence_tier", "evidence_ref", "source_sha256"],
+      "properties": {
+        "channel": {"enum": ["traction", "cabin_hvac", "cargo_thermal", "liftgate_pto", "body_auxiliary", "standby"]},
+        "draw_upper_bound_wh": {"type": "integer", "minimum": 0},
+        "evidence_tier": {"$ref": "#/$defs/evidence_tier"},
+        "evidence_ref": {"$ref": "#/$defs/text"},
+        "source_sha256": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "transition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["after_segment_index", "transition_sequence", "kind", "event_time_ms", "before_state_sha256", "after_state_sha256", "payload_manifest_sha256_after", "payload_mass_g_after", "soc_bps_after", "pack_temp_millic_after", "event_digest_sha256", "charge_session_sha256", "evidence_tier", "evidence_ref"],
+      "properties": {
+        "after_segment_index": {"type": "integer", "minimum": 0, "maximum": 9998},
+        "transition_sequence": {"type": "integer", "minimum": 0},
+        "kind": {"enum": ["delivery", "collection", "charge", "thermal_conditioning", "other"]},
+        "event_time_ms": {"type": "integer", "minimum": 0},
+        "before_state_sha256": {"$ref": "#/$defs/digest"},
+        "after_state_sha256": {"$ref": "#/$defs/digest"},
+        "payload_manifest_sha256_after": {"$ref": "#/$defs/digest"},
+        "payload_mass_g_after": {"type": "integer", "minimum": 0},
+        "soc_bps_after": {"type": "integer", "minimum": 0, "maximum": 10000},
+        "pack_temp_millic_after": {"type": "integer"},
+        "event_digest_sha256": {"$ref": "#/$defs/digest"},
+        "charge_session_sha256": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+        "evidence_tier": {"$ref": "#/$defs/evidence_tier"},
+        "evidence_ref": {"$ref": "#/$defs/text"}
+      },
+      "allOf": [
+        {"if": {"properties": {"kind": {"const": "charge"}}, "required": ["kind"]}, "then": {"properties": {"charge_session_sha256": {"$ref": "#/$defs/digest"}}}},
+        {"if": {"properties": {"kind": {"not": {"const": "charge"}}}, "required": ["kind"]}, "then": {"properties": {"charge_session_sha256": {"type": "null"}}}}
+      ]
+    }
+  }
+}
