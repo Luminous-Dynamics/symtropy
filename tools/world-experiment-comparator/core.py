@@ -218,8 +218,11 @@ def verify_manifest_evidence(manifest: dict[str, Any], root: Path) -> tuple[list
         artifact_id = ref["artifact_id"]
         identity = (ref["uri"], ref["sha256"], ref["kind"], ref["media_type"], ref["visibility"])
         previous = seen.get(artifact_id)
-        if previous is not None and previous != identity:
-            invalid.append(f"artifact_id {artifact_id!r} resolves to conflicting URI/digest declarations")
+        if previous is not None:
+            if previous != identity:
+                invalid.append(f"artifact_id {artifact_id!r} resolves to conflicting URI/digest declarations")
+            # Repeated references to the same artifact identity are one byte
+            # stream, not additional evidence and not additional budget usage.
             continue
         seen[artifact_id] = identity
         if not SHA256_RE.fullmatch(str(ref["sha256"])):

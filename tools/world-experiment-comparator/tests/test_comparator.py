@@ -11,6 +11,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import core
 import compare
 
 PNG_1X1 = (
@@ -166,6 +167,18 @@ class ComparatorTests(unittest.TestCase):
         left["initial_state"]["qualification_ref"] = None
         result = self.compare(left, right)["metrics"][0]
         self.assertEqual(result["disposition"], "UNSUPPORTED")
+
+    def test_duplicate_reference_does_not_hash_or_budget_the_same_artifact_twice(self) -> None:
+        left, right = self.manifest("left"), self.manifest("right")
+        original = core.sha256_file
+        with patch("core.sha256_file", wraps=original) as baseline_hasher:
+            self.compare(left, right)
+        baseline_calls = baseline_hasher.call_count
+
+        left["artifacts"].append(left["budget"]["profile_ref"])
+        with patch("core.sha256_file", wraps=original) as duplicate_hasher:
+            self.compare(left, right)
+        self.assertEqual(duplicate_hasher.call_count, baseline_calls)
 
     def test_corrupt_artifact_digest_is_invalid(self) -> None:
         left, right = self.manifest("left"), self.manifest("right")
