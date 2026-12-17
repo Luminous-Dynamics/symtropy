@@ -308,6 +308,21 @@ fn validate_common_identity(
     }
 }
 
+fn add_imported_mass(
+    total: &mut u64,
+    mass_g: u64,
+    reasons: &mut BTreeSet<Reason>,
+    insufficient: &mut bool,
+) {
+    match total.checked_add(mass_g) {
+        Some(value) => *total = value,
+        None => {
+            reasons.insert(Reason::MassAccountingOverflow);
+            *insufficient = true;
+        }
+    }
+}
+
 fn validate_common_resources(
     plan: &RepairPlan,
     resources: &ResourceState,
@@ -439,7 +454,7 @@ pub fn evaluate_restoration(
                 &mut hard_unqualified,
                 &mut insufficient,
             );
-            imported_mass_g = plan.part_mass_g;
+            add_imported_mass(&mut imported_mass_g, plan.part_mass_g, &mut reasons, &mut insufficient);
         }
         SourceRoute::LocalManufacture(route) => {
             if !nonempty(&route.machine_id)
@@ -464,7 +479,7 @@ pub fn evaluate_restoration(
                 infeasible = true;
             }
             if route.material_origin == SupplyOrigin::Imported {
-                imported_mass_g += route.material_mass_g;
+                add_imported_mass(&mut imported_mass_g, route.material_mass_g, &mut reasons, &mut insufficient);
             }
             let machine_scope = format!(
                 "machine-capability:{}:{}:{}",
@@ -526,7 +541,7 @@ pub fn evaluate_restoration(
                 &mut insufficient,
             );
             for need in &route.consumables {
-                if !nonempty(&need.inventory_key) || need.quantity == 0 {
+                if !nonempty(&need.inventory_key) || need.quantity == 0 || need.mass_g == 0 {
                     reasons.insert(Reason::MissingRouteIdentity);
                     insufficient = true;
                     continue;
@@ -536,7 +551,7 @@ pub fn evaluate_restoration(
                     infeasible = true;
                 }
                 if need.origin == SupplyOrigin::Imported {
-                    imported_mass_g += need.mass_g;
+                    add_imported_mass(&mut imported_mass_g, need.mass_g, &mut reasons, &mut insufficient);
                 }
             }
         }
@@ -558,7 +573,7 @@ pub fn evaluate_restoration(
     } else if infeasible {
         Disposition::ResourceInfeasible
     } else {
-        match plan.source {
+        match &plan.source {
             SourceRoute::ImportedSpare(_) => Disposition::QualifiedImportedSpareCandidate,
             SourceRoute::LocalManufacture(_) => Disposition::QualifiedLocalRestorationCandidate,
         }
@@ -936,7 +951,7 @@ mod tests {
     }
 
     #[test]
-    fn evidence_arrival_order_does_not_change_the_result() {
+    fn consumable_input_order_does_not_change_the_result() {
         let mut first = local_plan();
         let mut second = local_plan();
         if let SourceRoute::LocalManufacture(route) = &mut first.source {
