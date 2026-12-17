@@ -1,0 +1,1085 @@
+use super::{EvidenceTier, Feasibility, sha256_hex};
+use serde::{Deserialize, Serialize};
+use std::collections::{BTreeMap, BTreeSet};
+
+pub const CARGO_LAYOUT_SCHEMA_VERSION: &str = "ev-cargo-spatial-loadstate-v0.1";
+pub const MAX_CARGO_LAYOUT_INPUT_BYTES: usize = 16 * 1024 * 1024;
+const MAX_CARGO_ITEMS: usize = 4096;
+const MAX_ROUTE_SEGMENTS: usize = 10_000;
+const MAX_PLACEMENTS_PER_SEGMENT: usize = 256;
+const MAX_EVENTS_PER_SEGMENT: usize = 512;
+const MAX_APERTURES: usize = 32;
+const MAX_OBSTRUCTIONS: usize = 256;
+const MAX_ANCHORS: usize = 1024;
+const MAX_RESTRAINTS_PER_SEGMENT: usize = 1024;
+
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LoadingFace {
+    Rear,
+    LeftSide,
+    RightSide,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CargoEventKind {
+    Load,
+    Unload,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct CargoLayoutIdentity {
+    pub candidate_id: String,
+    pub configuration_sha256: String,
+    pub cargo_geometry_sha256: String,
+    pub route_manifest_sha256: String,
+    pub datum_id: String,
+    pub datum_evidence_ref: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct CargoBayGeometry {
+    /// Clear internal cargo-bay length, longitudinally from the front bulkhead.
+    pub length_mm: u64,
+    /// Clear lateral bounds measured from the vehicle centreline; normally negative to positive.
+    pub lateral_min_from_centerline_mm: i64,
+    pub lateral_max_from_centerline_mm: i64,
+    /// Cargo-floor elevation in the declared vehicle datum frame.
+    pub floor_z_mm: i64,
+    pub clear_height_mm: u64,
+    /// Longitudinal location of the cargo-bay front datum from the front axle.
+    pub x0_from_front_axle_mm: i64,
+    pub evidence_tier: EvidenceTier,
+    pub evidence_ref: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct LoadingAperture {
+    pub aperture_id: String,
+    pub face: LoadingFace,
+    pub clear_width_mm: u64,
+    pub clear_height_mm: u64,
+    pub evidence_tier: EvidenceTier,
+    pub evidence_ref: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct CargoBox {
+    pub box_id: String,
+    pub x_min_mm: u64,
+    pub y_min_from_centerline_mm: i64,
+    pub z_min_from_floor_mm: u64,
+    pub length_mm: u64,
+    pub width_mm: u64,
+    pub height_mm: u64,
+    pub evidence_tier: EvidenceTier,
+    pub evidence_ref: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct CargoAnchorPoint {
+    pub anchor_id: String,
+    pub x_mm: u64,
+    pub y_from_centerline_mm: i64,
+    pub z_from_floor_mm: u64,
+    pub evidence_tier: EvidenceTier,
+    pub evidence_ref: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct CargoItem {
+    pub item_id: String,
+    pub mass_g: u64,
+    /// Oriented dimensions in the vehicle frame; rotation is not inferred.
+    pub length_mm: u64,
+    pub width_mm: u64,
+    pub height_mm: u64,
+    /// CoM offsets from the geometric box centre, in the declared vehicle axes.
+    pub com_offset_x_mm: i64,
+    pub com_offset_y_mm: i64,
+    pub com_offset_z_mm: i64,
+    pub evidence_tier: EvidenceTier,
+    pub evidence_ref: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct CargoLoadEvent {
+    pub event_index: u32,
+    pub kind: CargoEventKind,
+    pub item_id: String,
+    pub aperture_id: String,
+    pub evidence_tier: EvidenceTier,
+    pub evidence_ref: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct CargoPlacement {
+    pub item_id: String,
+    pub x_min_mm: u64,
+    pub y_min_from_centerline_mm: i64,
+    pub z_min_from_floor_mm: u64,
+    pub evidence_tier: EvidenceTier,
+    pub evidence_ref: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct RestraintDeclaration {
+    pub restraint_id: String,
+    pub item_id: String,
+    pub method: String,
+    /// Optional physical anchor reference. A missing anchor is recorded, not inferred.
+    pub anchor_id: Option<String>,
+    /// Optional source-declared capacity. It is not assessed against vehicle load cases.
+    pub rated_capacity_n: Option<u64>,
+    pub rated_capacity_evidence_ref: Option<String>,
+    pub installation_evidence_ref: String,
+    pub evidence_tier: EvidenceTier,
+    pub evidence_ref: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct CargoRouteSegment {
+    pub sequence_index: u32,
+    pub segment_id: String,
+    pub distance_m: u64,
+    /// Applied in listed event_index order before this route segment begins.
+    /// Segment zero contains depot loading events.
+    pub events_before: Vec<CargoLoadEvent>,
+    pub placements: Vec<CargoPlacement>,
+    pub restraint_declarations: Vec<RestraintDeclaration>,
+    pub evidence_tier: EvidenceTier,
+    pub evidence_ref: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct CargoLayoutInput {
+    pub schema_version: String,
+    pub identity: CargoLayoutIdentity,
+    pub cargo_bay: CargoBayGeometry,
+    pub apertures: Vec<LoadingAperture>,
+    /// Fixed cuboidal intrusions (wheelhouses, evaporators, cabinets, etc.).
+    pub obstructions: Vec<CargoBox>,
+    pub anchor_points: Vec<CargoAnchorPoint>,
+    pub cargo_items: Vec<CargoItem>,
+    pub route_segments: Vec<CargoRouteSegment>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ExactCoordinate {
+    /// Exact centre-of-mass coordinate = numerator_g_twice_mm / denominator_2g.
+    pub numerator_g_twice_mm: String,
+    pub denominator_2g: String,
+    pub unit: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct CargoMassPoint {
+    pub item_id: String,
+    pub mass_g: u64,
+    /// Exact centre coordinate in half-millimetre units.
+    pub x_center_twice_mm_from_front_axle: String,
+    pub y_center_twice_mm_from_vehicle_centerline: String,
+    pub z_center_twice_mm_from_vehicle_datum: String,
+    /// Integer-mm enclosure for downstream tools that do not accept rational coordinates.
+    pub x_center_floor_mm_from_front_axle: i64,
+    pub x_center_ceil_mm_from_front_axle: i64,
+    pub evidence_tier: EvidenceTier,
+    pub evidence_ref: String,
+    pub placement_evidence_ref: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct CargoLayoutSegmentReport {
+    pub sequence_index: u32,
+    pub segment_id: String,
+    pub distance_m: u64,
+    pub loaded_item_ids: Vec<String>,
+    pub cargo_mass_g: u64,
+    pub cargo_volume_mm3: String,
+    pub usable_volume_mm3: String,
+    pub volume_utilization_bps: u32,
+    pub payload_work_numerator_g_m: String,
+    pub cargo_centroid_x_from_front_axle_mm: Option<ExactCoordinate>,
+    pub cargo_centroid_y_from_vehicle_centerline_mm: Option<ExactCoordinate>,
+    pub cargo_centroid_z_from_vehicle_datum_mm: Option<ExactCoordinate>,
+    pub mass_points: Vec<CargoMassPoint>,
+    pub restraint_declaration_count: u64,
+    pub restraint_records_without_capacity_reference: u64,
+    /// Presence of declarations is not restraint adequacy or regulatory compliance.
+    pub restraint_declarations_present: bool,
+    pub geometry_status: Feasibility,
+    pub claim_ceiling: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct CargoLayoutAuthority {
+    pub restraint_adequacy_claim: bool,
+    pub wheel_load_qualification_claim: bool,
+    pub dynamic_load_qualification_claim: bool,
+    pub structural_qualification_claim: bool,
+    pub road_use_approval_claim: bool,
+    pub homologation_claim: bool,
+    pub field_validation_claim: bool,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct CargoLayoutReport {
+    pub schema_version: String,
+    pub input_sha256: String,
+    pub identity: CargoLayoutIdentity,
+    pub route_segment_reports: Vec<CargoLayoutSegmentReport>,
+    pub total_route_distance_m: u64,
+    pub payload_tonne_km_numerator_g_m: String,
+    pub payload_tonne_km_denominator_g_m: String,
+    pub authority: CargoLayoutAuthority,
+    pub report_sha256: String,
+}
+
+/// Evaluates a declared, event-indexed 3D cargo state.
+///
+/// This validates axis-aligned box fit, collision-free placement, manifest transitions,
+/// door-aperture cross-section fit, exact mass/volume accounting and CoM moments.
+/// It does not infer cargo restraint capacity, swept loading paths, wheel loads,
+/// structural adequacy, dynamic vehicle response or road safety.
+pub fn evaluate_cargo_layout_json(raw: &str) -> Result<CargoLayoutReport, String> {
+    if raw.len() > MAX_CARGO_LAYOUT_INPUT_BYTES {
+        return Err(format!(
+            "cargo-layout input exceeds {MAX_CARGO_LAYOUT_INPUT_BYTES} bytes"
+        ));
+    }
+    let mut input: CargoLayoutInput =
+        serde_json::from_str(raw).map_err(|error| format!("invalid cargo-layout JSON: {error}"))?;
+    normalize(&mut input);
+    validate_static_geometry(&input)?;
+
+    let normalized = serde_json::to_vec(&input)
+        .map_err(|error| format!("cannot canonicalize cargo-layout input: {error}"))?;
+    let input_sha256 = sha256_hex(&normalized);
+
+    let items: BTreeMap<&str, &CargoItem> = input
+        .cargo_items
+        .iter()
+        .map(|item| (item.item_id.as_str(), item))
+        .collect();
+    let apertures: BTreeMap<&str, &LoadingAperture> = input
+        .apertures
+        .iter()
+        .map(|aperture| (aperture.aperture_id.as_str(), aperture))
+        .collect();
+    let anchors: BTreeMap<&str, &CargoAnchorPoint> = input
+        .anchor_points
+        .iter()
+        .map(|anchor| (anchor.anchor_id.as_str(), anchor))
+        .collect();
+
+    let mut onboard = BTreeSet::<String>::new();
+    let mut reports = Vec::with_capacity(input.route_segments.len());
+    let mut total_route_distance_m = 0_u64;
+    let mut payload_work_numerator = 0_u128;
+
+    for segment in &input.route_segments {
+        apply_events(&segment.events_before, &mut onboard, &items, &apertures)?;
+        let placements: BTreeMap<&str, &CargoPlacement> = segment
+            .placements
+            .iter()
+            .map(|placement| (placement.item_id.as_str(), placement))
+            .collect();
+        let placed_ids: BTreeSet<String> =
+            placements.keys().map(|item_id| (*item_id).to_string()).collect();
+        if placed_ids != onboard {
+            return Err(format!(
+                "segment {} placements do not exactly match the event-derived onboard manifest",
+                segment.segment_id
+            ));
+        }
+
+        let mut boxes = Vec::with_capacity(segment.placements.len());
+        let mut mass_points = Vec::with_capacity(segment.placements.len());
+        let mut cargo_mass_g = 0_u64;
+        let mut cargo_volume_mm3 = 0_u128;
+        let mut x_moment = 0_i128;
+        let mut y_moment = 0_i128;
+        let mut z_moment = 0_i128;
+
+        for placement in &segment.placements {
+            let item = items
+                .get(placement.item_id.as_str())
+                .copied()
+                .ok_or_else(|| format!("unknown cargo item {}", placement.item_id))?;
+            let bounds = item_bounds(item, placement)?;
+            validate_item_in_bay(item, placement, &bounds, &input.cargo_bay, &segment.segment_id)?;
+            for obstruction in &input.obstructions {
+                let obstruction_bounds = box_bounds(obstruction)?;
+                if overlaps(&bounds, &obstruction_bounds) {
+                    return Err(format!(
+                        "segment {} item {} overlaps obstruction {}",
+                        segment.segment_id, item.item_id, obstruction.box_id
+                    ));
+                }
+            }
+            for other in &boxes {
+                if overlaps(&bounds, other) {
+                    return Err(format!(
+                        "segment {} item {} overlaps another cargo item",
+                        segment.segment_id, item.item_id
+                    ));
+                }
+            }
+            boxes.push(bounds);
+
+            cargo_mass_g = cargo_mass_g
+                .checked_add(item.mass_g)
+                .ok_or_else(|| "segment cargo mass overflow".to_string())?;
+            let volume = box_volume(item.length_mm, item.width_mm, item.height_mm)?;
+            cargo_volume_mm3 = cargo_volume_mm3
+                .checked_add(volume)
+                .ok_or_else(|| "segment cargo volume overflow".to_string())?;
+
+            let x_twice = centre_twice_x(&input.cargo_bay, item, placement)?;
+            let y_twice = centre_twice_y(item, placement)?;
+            let z_twice = centre_twice_z(&input.cargo_bay, item, placement)?;
+            x_moment = add_moment(x_moment, item.mass_g, x_twice)?;
+            y_moment = add_moment(y_moment, item.mass_g, y_twice)?;
+            z_moment = add_moment(z_moment, item.mass_g, z_twice)?;
+
+            mass_points.push(CargoMassPoint {
+                item_id: item.item_id.clone(),
+                mass_g: item.mass_g,
+                x_center_twice_mm_from_front_axle: x_twice.to_string(),
+                y_center_twice_mm_from_vehicle_centerline: y_twice.to_string(),
+                z_center_twice_mm_from_vehicle_datum: z_twice.to_string(),
+                x_center_floor_mm_from_front_axle: div_floor_two(x_twice)?,
+                x_center_ceil_mm_from_front_axle: div_ceil_two(x_twice)?,
+                evidence_tier: item.evidence_tier,
+                evidence_ref: item.evidence_ref.clone(),
+                placement_evidence_ref: placement.evidence_ref.clone(),
+            });
+        }
+
+        mass_points.sort_by(|left, right| left.item_id.cmp(&right.item_id));
+        let restraint_report = validate_restraint_declarations(
+            &segment.restraint_declarations,
+            &onboard,
+            &items,
+            &anchors,
+        )?;
+        let bay_volume = box_volume(
+            input.cargo_bay.length_mm,
+            u64::try_from(input.cargo_bay.lateral_max_from_centerline_mm as i128
+                - input.cargo_bay.lateral_min_from_centerline_mm as i128)
+                .map_err(|_| "cargo bay lateral width is invalid".to_string())?,
+            input.cargo_bay.clear_height_mm,
+        )?;
+        let obstruction_volume = input.obstructions.iter().try_fold(0_u128, |sum, obstruction| {
+            sum.checked_add(box_volume(
+                obstruction.length_mm,
+                obstruction.width_mm,
+                obstruction.height_mm,
+            )?)
+            .ok_or_else(|| "obstruction volume sum overflow".to_string())
+        })?;
+        let usable_volume = bay_volume
+            .checked_sub(obstruction_volume)
+            .ok_or_else(|| "obstruction volume exceeds cargo-bay volume".to_string())?;
+        if cargo_volume_mm3 > usable_volume {
+            return Err(format!("segment {} cargo volume exceeds usable bay volume", segment.segment_id));
+        }
+
+        let volume_utilization_bps = if usable_volume == 0 {
+            return Err("usable cargo-bay volume must be positive".to_string());
+        } else {
+            u32::try_from(
+                cargo_volume_mm3
+                    .checked_mul(10_000)
+                    .ok_or_else(|| "cargo volume utilization overflow".to_string())?
+                    / usable_volume,
+            )
+            .map_err(|_| "cargo volume utilization does not fit u32".to_string())?
+        };
+
+        total_route_distance_m = total_route_distance_m
+            .checked_add(segment.distance_m)
+            .ok_or_else(|| "total route distance overflow".to_string())?;
+        payload_work_numerator = payload_work_numerator
+            .checked_add(
+                (cargo_mass_g as u128)
+                    .checked_mul(segment.distance_m as u128)
+                    .ok_or_else(|| "segment payload work overflow".to_string())?,
+            )
+            .ok_or_else(|| "payload work sum overflow".to_string())?;
+
+        let denominator = cargo_mass_g.checked_mul(2);
+        let coordinate = |numerator: i128, unit: &str| -> Option<ExactCoordinate> {
+            denominator.map(|denominator| ExactCoordinate {
+                numerator_g_twice_mm: numerator.to_string(),
+                denominator_2g: denominator.to_string(),
+                unit: unit.to_string(),
+            })
+        };
+        reports.push(CargoLayoutSegmentReport {
+            sequence_index: segment.sequence_index,
+            segment_id: segment.segment_id.clone(),
+            distance_m: segment.distance_m,
+            loaded_item_ids: onboard.iter().cloned().collect(),
+            cargo_mass_g,
+            cargo_volume_mm3: cargo_volume_mm3.to_string(),
+            usable_volume_mm3: usable_volume.to_string(),
+            volume_utilization_bps,
+            payload_work_numerator_g_m: ((cargo_mass_g as u128) * (segment.distance_m as u128)).to_string(),
+            cargo_centroid_x_from_front_axle_mm: coordinate(x_moment, "mm_from_front_axle"),
+            cargo_centroid_y_from_vehicle_centerline_mm: coordinate(y_moment, "mm_from_vehicle_centerline"),
+            cargo_centroid_z_from_vehicle_datum_mm: coordinate(z_moment, "mm_from_vehicle_datum"),
+            mass_points,
+            restraint_declaration_count: restraint_report.declaration_count,
+            restraint_records_without_capacity_reference: restraint_report.without_capacity_reference,
+            restraint_declarations_present: restraint_report.all_items_have_declarations,
+            geometry_status: Feasibility::Feasible,
+            claim_ceiling: "Axis-aligned 3D cargo-bay placement, manifest-state, aperture cross-section, mass, volume and CoM-moment bookkeeping only. No swept loading path, securement adequacy, wheel load, dynamic, structural, braking, handling, crash, homologation or field claim.".to_string(),
+        });
+    }
+
+    let mut report = CargoLayoutReport {
+        schema_version: CARGO_LAYOUT_SCHEMA_VERSION.to_string(),
+        input_sha256,
+        identity: input.identity,
+        route_segment_reports: reports,
+        total_route_distance_m,
+        payload_tonne_km_numerator_g_m: payload_work_numerator.to_string(),
+        payload_tonne_km_denominator_g_m: "1000000000".to_string(),
+        authority: CargoLayoutAuthority {
+            restraint_adequacy_claim: false,
+            wheel_load_qualification_claim: false,
+            dynamic_load_qualification_claim: false,
+            structural_qualification_claim: false,
+            road_use_approval_claim: false,
+            homologation_claim: false,
+            field_validation_claim: false,
+        },
+        report_sha256: String::new(),
+    };
+    let report_bytes = serde_json::to_vec(&report)
+        .map_err(|error| format!("cannot serialize cargo-layout report: {error}"))?;
+    report.report_sha256 = sha256_hex(&report_bytes);
+    Ok(report)
+}
+
+struct RestraintSummary {
+    declaration_count: u64,
+    without_capacity_reference: u64,
+    all_items_have_declarations: bool,
+}
+
+#[derive(Clone, Copy)]
+struct BoxBounds {
+    x_min: u64,
+    x_max: u64,
+    y_min: i64,
+    y_max: i64,
+    z_min: u64,
+    z_max: u64,
+}
+
+fn normalize(input: &mut CargoLayoutInput) {
+    input.apertures.sort_by(|a, b| a.aperture_id.cmp(&b.aperture_id));
+    input.obstructions.sort_by(|a, b| a.box_id.cmp(&b.box_id));
+    input.anchor_points.sort_by(|a, b| a.anchor_id.cmp(&b.anchor_id));
+    input.cargo_items.sort_by(|a, b| a.item_id.cmp(&b.item_id));
+    input.route_segments.sort_by_key(|segment| segment.sequence_index);
+    for segment in &mut input.route_segments {
+        segment.placements.sort_by(|a, b| a.item_id.cmp(&b.item_id));
+        segment.restraint_declarations.sort_by(|a, b| a.restraint_id.cmp(&b.restraint_id));
+        // events_before retain their explicit event_index order; they are semantic, not a set.
+    }
+}
+
+fn validate_static_geometry(input: &CargoLayoutInput) -> Result<(), String> {
+    if input.schema_version != CARGO_LAYOUT_SCHEMA_VERSION {
+        return Err(format!("unsupported schema_version: expected {CARGO_LAYOUT_SCHEMA_VERSION}"));
+    }
+    validate_text("candidate_id", &input.identity.candidate_id)?;
+    validate_text("datum_id", &input.identity.datum_id)?;
+    validate_text("datum_evidence_ref", &input.identity.datum_evidence_ref)?;
+    validate_sha256("configuration_sha256", &input.identity.configuration_sha256)?;
+    validate_sha256("cargo_geometry_sha256", &input.identity.cargo_geometry_sha256)?;
+    validate_sha256("route_manifest_sha256", &input.identity.route_manifest_sha256)?;
+
+    let bay = &input.cargo_bay;
+    if bay.length_mm == 0 || bay.clear_height_mm == 0
+        || bay.lateral_max_from_centerline_mm <= bay.lateral_min_from_centerline_mm
+    {
+        return Err("cargo-bay dimensions and lateral interval must be positive".to_string());
+    }
+    validate_text("cargo bay evidence_ref", &bay.evidence_ref)?;
+    let bay_width = u64::try_from(
+        bay.lateral_max_from_centerline_mm as i128 - bay.lateral_min_from_centerline_mm as i128,
+    )
+    .map_err(|_| "cargo-bay lateral width does not fit u64".to_string())?;
+    box_volume(bay.length_mm, bay_width, bay.clear_height_mm)?;
+
+    if input.apertures.is_empty() || input.apertures.len() > MAX_APERTURES {
+        return Err(format!("aperture count must be in 1..={MAX_APERTURES}"));
+    }
+    if input.obstructions.len() > MAX_OBSTRUCTIONS {
+        return Err(format!("obstruction count exceeds {MAX_OBSTRUCTIONS}"));
+    }
+    if input.anchor_points.len() > MAX_ANCHORS {
+        return Err(format!("anchor point count exceeds {MAX_ANCHORS}"));
+    }
+    if input.cargo_items.is_empty() || input.cargo_items.len() > MAX_CARGO_ITEMS {
+        return Err(format!("cargo item count must be in 1..={MAX_CARGO_ITEMS}"));
+    }
+    if input.route_segments.is_empty() || input.route_segments.len() > MAX_ROUTE_SEGMENTS {
+        return Err(format!("route segment count must be in 1..={MAX_ROUTE_SEGMENTS}"));
+    }
+
+    let mut aperture_ids = BTreeSet::new();
+    for aperture in &input.apertures {
+        validate_text("aperture_id", &aperture.aperture_id)?;
+        validate_text("aperture evidence_ref", &aperture.evidence_ref)?;
+        if !aperture_ids.insert(aperture.aperture_id.as_str()) {
+            return Err(format!("duplicate aperture_id: {}", aperture.aperture_id));
+        }
+        if aperture.clear_width_mm == 0 || aperture.clear_height_mm == 0 {
+            return Err(format!("aperture {} has zero clear dimension", aperture.aperture_id));
+        }
+    }
+
+    let mut obstruction_ids = BTreeSet::new();
+    let mut obstruction_boxes = Vec::with_capacity(input.obstructions.len());
+    for obstruction in &input.obstructions {
+        validate_text("obstruction box_id", &obstruction.box_id)?;
+        validate_text("obstruction evidence_ref", &obstruction.evidence_ref)?;
+        if !obstruction_ids.insert(obstruction.box_id.as_str()) {
+            return Err(format!("duplicate obstruction box_id: {}", obstruction.box_id));
+        }
+        let bounds = box_bounds(obstruction)?;
+        validate_bounds_in_bay(&bounds, bay, &obstruction.box_id)?;
+        for other in &obstruction_boxes {
+            if overlaps(&bounds, other) {
+                return Err(format!("obstructions overlap at {}", obstruction.box_id));
+            }
+        }
+        obstruction_boxes.push(bounds);
+    }
+
+    let mut anchor_ids = BTreeSet::new();
+    for anchor in &input.anchor_points {
+        validate_text("anchor_id", &anchor.anchor_id)?;
+        validate_text("anchor evidence_ref", &anchor.evidence_ref)?;
+        if !anchor_ids.insert(anchor.anchor_id.as_str()) {
+            return Err(format!("duplicate anchor_id: {}", anchor.anchor_id));
+        }
+        if anchor.x_mm > bay.length_mm
+            || anchor.y_from_centerline_mm < bay.lateral_min_from_centerline_mm
+            || anchor.y_from_centerline_mm > bay.lateral_max_from_centerline_mm
+            || anchor.z_from_floor_mm > bay.clear_height_mm
+        {
+            return Err(format!("anchor {} lies outside cargo-bay datum envelope", anchor.anchor_id));
+        }
+    }
+
+    let mut item_ids = BTreeSet::new();
+    for item in &input.cargo_items {
+        validate_text("cargo item_id", &item.item_id)?;
+        validate_text("cargo item evidence_ref", &item.evidence_ref)?;
+        if !item_ids.insert(item.item_id.as_str()) {
+            return Err(format!("duplicate cargo item_id: {}", item.item_id));
+        }
+        if item.mass_g == 0 || item.length_mm == 0 || item.width_mm == 0 || item.height_mm == 0 {
+            return Err(format!("cargo item {} has zero mass or dimension", item.item_id));
+        }
+        box_volume(item.length_mm, item.width_mm, item.height_mm)?;
+        check_com_offset("x", item.com_offset_x_mm, item.length_mm, &item.item_id)?;
+        check_com_offset("y", item.com_offset_y_mm, item.width_mm, &item.item_id)?;
+        check_com_offset("z", item.com_offset_z_mm, item.height_mm, &item.item_id)?;
+    }
+
+    let mut segment_ids = BTreeSet::new();
+    let mut sequence_ids = BTreeSet::new();
+    for segment in &input.route_segments {
+        validate_text("segment_id", &segment.segment_id)?;
+        validate_text("segment evidence_ref", &segment.evidence_ref)?;
+        if segment.distance_m == 0 {
+            return Err(format!("segment {} distance_m must be positive", segment.segment_id));
+        }
+        if segment.placements.len() > MAX_PLACEMENTS_PER_SEGMENT {
+            return Err(format!("segment {} placement count exceeds {MAX_PLACEMENTS_PER_SEGMENT}", segment.segment_id));
+        }
+        if segment.events_before.len() > MAX_EVENTS_PER_SEGMENT {
+            return Err(format!("segment {} event count exceeds {MAX_EVENTS_PER_SEGMENT}", segment.segment_id));
+        }
+        if segment.restraint_declarations.len() > MAX_RESTRAINTS_PER_SEGMENT {
+            return Err(format!("segment {} restraint count exceeds {MAX_RESTRAINTS_PER_SEGMENT}", segment.segment_id));
+        }
+        if !segment_ids.insert(segment.segment_id.as_str()) {
+            return Err(format!("duplicate segment_id: {}", segment.segment_id));
+        }
+        if !sequence_ids.insert(segment.sequence_index) {
+            return Err(format!("duplicate sequence_index: {}", segment.sequence_index));
+        }
+        let event_indices: BTreeSet<u32> =
+            segment.events_before.iter().map(|event| event.event_index).collect();
+        if event_indices.len() != segment.events_before.len() {
+            return Err(format!("segment {} has duplicate event_index", segment.segment_id));
+        }
+        for (expected, actual) in event_indices.iter().enumerate() {
+            if *actual as usize != expected {
+                return Err(format!("segment {} event indices must be contiguous from zero", segment.segment_id));
+            }
+        }
+        for event in &segment.events_before {
+            validate_text("event evidence_ref", &event.evidence_ref)?;
+            validate_text("event item_id", &event.item_id)?;
+            validate_text("event aperture_id", &event.aperture_id)?;
+        }
+    }
+    for (expected, actual) in sequence_ids.iter().enumerate() {
+        if *actual as usize != expected {
+            return Err("route segment sequence indices must be contiguous from zero".to_string());
+        }
+    }
+    Ok(())
+}
+
+fn validate_text(name: &str, value: &str) -> Result<(), String> {
+    if value.trim().is_empty() || value.len() > 512 {
+        return Err(format!("{name} must be non-empty and at most 512 bytes"));
+    }
+    Ok(())
+}
+
+fn validate_sha256(name: &str, value: &str) -> Result<(), String> {
+    if value.len() != 64 || !value.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+        return Err(format!("{name} must be 64 hexadecimal characters"));
+    }
+    Ok(())
+}
+
+fn check_com_offset(axis: &str, offset: i64, dimension: u64, item_id: &str) -> Result<(), String> {
+    let twice_offset = (offset as i128).abs().checked_mul(2)
+        .ok_or_else(|| format!("cargo item {item_id} CoM offset overflow"))?;
+    if twice_offset > dimension as i128 {
+        return Err(format!("cargo item {item_id} CoM {axis} offset lies outside its box"));
+    }
+    Ok(())
+}
+
+fn box_volume(length: u64, width: u64, height: u64) -> Result<u128, String> {
+    (length as u128)
+        .checked_mul(width as u128)
+        .and_then(|value| value.checked_mul(height as u128))
+        .ok_or_else(|| "cuboid volume overflow".to_string())
+}
+
+fn box_bounds(obstruction: &CargoBox) -> Result<BoxBounds, String> {
+    if obstruction.length_mm == 0 || obstruction.width_mm == 0 || obstruction.height_mm == 0 {
+        return Err(format!("obstruction {} has zero dimension", obstruction.box_id));
+    }
+    Ok(BoxBounds {
+        x_min: obstruction.x_min_mm,
+        x_max: obstruction.x_min_mm.checked_add(obstruction.length_mm)
+            .ok_or_else(|| "obstruction longitudinal bound overflow".to_string())?,
+        y_min: obstruction.y_min_from_centerline_mm,
+        y_max: obstruction.y_min_from_centerline_mm.checked_add(
+            i64::try_from(obstruction.width_mm).map_err(|_| "obstruction width exceeds signed range".to_string())?
+        ).ok_or_else(|| "obstruction lateral bound overflow".to_string())?,
+        z_min: obstruction.z_min_from_floor_mm,
+        z_max: obstruction.z_min_from_floor_mm.checked_add(obstruction.height_mm)
+            .ok_or_else(|| "obstruction vertical bound overflow".to_string())?,
+    })
+}
+
+fn item_bounds(item: &CargoItem, placement: &CargoPlacement) -> Result<BoxBounds, String> {
+    Ok(BoxBounds {
+        x_min: placement.x_min_mm,
+        x_max: placement.x_min_mm.checked_add(item.length_mm)
+            .ok_or_else(|| "cargo item longitudinal bound overflow".to_string())?,
+        y_min: placement.y_min_from_centerline_mm,
+        y_max: placement.y_min_from_centerline_mm.checked_add(
+            i64::try_from(item.width_mm).map_err(|_| "cargo width exceeds signed range".to_string())?
+        ).ok_or_else(|| "cargo item lateral bound overflow".to_string())?,
+        z_min: placement.z_min_from_floor_mm,
+        z_max: placement.z_min_from_floor_mm.checked_add(item.height_mm)
+            .ok_or_else(|| "cargo item vertical bound overflow".to_string())?,
+    })
+}
+
+fn validate_bounds_in_bay(
+    bounds: &BoxBounds,
+    bay: &CargoBayGeometry,
+    item_id: &str,
+) -> Result<(), String> {
+    let bay_width_valid = bounds.y_min >= bay.lateral_min_from_centerline_mm
+        && bounds.y_max <= bay.lateral_max_from_centerline_mm;
+    let height_valid = bounds.z_max <= bay.clear_height_mm;
+    if bounds.x_max > bay.length_mm || !bay_width_valid || !height_valid {
+        return Err(format!("box {item_id} lies outside cargo-bay geometry"));
+    }
+    Ok(())
+}
+
+fn validate_item_in_bay(
+    item: &CargoItem,
+    placement: &CargoPlacement,
+    bounds: &BoxBounds,
+    bay: &CargoBayGeometry,
+    segment_id: &str,
+) -> Result<(), String> {
+    validate_text("placement evidence_ref", &placement.evidence_ref)?;
+    validate_bounds_in_bay(bounds, bay, &item.item_id)
+        .map_err(|error| format!("segment {segment_id}: {error}"))?;
+    Ok(())
+}
+
+fn overlaps(left: &BoxBounds, right: &BoxBounds) -> bool {
+    left.x_min < right.x_max
+        && right.x_min < left.x_max
+        && left.y_min < right.y_max
+        && right.y_min < left.y_max
+        && left.z_min < right.z_max
+        && right.z_min < left.z_max
+}
+
+fn apply_events(
+    events: &[CargoLoadEvent],
+    onboard: &mut BTreeSet<String>,
+    items: &BTreeMap<&str, &CargoItem>,
+    apertures: &BTreeMap<&str, &LoadingAperture>,
+) -> Result<(), String> {
+    for event in events {
+        let item = items.get(event.item_id.as_str())
+            .copied()
+            .ok_or_else(|| format!("event references unknown cargo item {}", event.item_id))?;
+        let aperture = apertures.get(event.aperture_id.as_str())
+            .copied()
+            .ok_or_else(|| format!("event references unknown aperture {}", event.aperture_id))?;
+        validate_aperture_fit(item, aperture)?;
+        match event.kind {
+            CargoEventKind::Load => {
+                if !onboard.insert(item.item_id.clone()) {
+                    return Err(format!("load event duplicates already-onboard item {}", item.item_id));
+                }
+            }
+            CargoEventKind::Unload => {
+                if !onboard.remove(&item.item_id) {
+                    return Err(format!("unload event references item not onboard: {}", item.item_id));
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+fn validate_aperture_fit(item: &CargoItem, aperture: &LoadingAperture) -> Result<(), String> {
+    let required_width = match aperture.face {
+        LoadingFace::Rear => item.width_mm,
+        LoadingFace::LeftSide | LoadingFace::RightSide => item.length_mm,
+    };
+    if required_width > aperture.clear_width_mm || item.height_mm > aperture.clear_height_mm {
+        return Err(format!(
+            "cargo item {} does not fit loading aperture {} cross-section",
+            item.item_id, aperture.aperture_id
+        ));
+    }
+    Ok(())
+}
+
+fn validate_restraint_declarations(
+    declarations: &[RestraintDeclaration],
+    onboard: &BTreeSet<String>,
+    items: &BTreeMap<&str, &CargoItem>,
+    anchors: &BTreeMap<&str, &CargoAnchorPoint>,
+) -> Result<RestraintSummary, String> {
+    let mut restraint_ids = BTreeSet::new();
+    let mut declared_items = BTreeSet::new();
+    let mut without_capacity_reference = 0_u64;
+    for declaration in declarations {
+        validate_text("restraint_id", &declaration.restraint_id)?;
+        validate_text("restraint method", &declaration.method)?;
+        validate_text("restraint evidence_ref", &declaration.evidence_ref)?;
+        validate_text("restraint installation_evidence_ref", &declaration.installation_evidence_ref)?;
+        if !restraint_ids.insert(declaration.restraint_id.as_str()) {
+            return Err(format!("duplicate restraint_id: {}", declaration.restraint_id));
+        }
+        if !onboard.contains(&declaration.item_id) || !items.contains_key(declaration.item_id.as_str()) {
+            return Err(format!("restraint {} references item not onboard", declaration.restraint_id));
+        }
+        declared_items.insert(declaration.item_id.as_str());
+        if let Some(anchor_id) = declaration.anchor_id.as_deref() {
+            if !anchors.contains_key(anchor_id) {
+                return Err(format!("restraint {} references unknown anchor {}", declaration.restraint_id, anchor_id));
+            }
+        }
+        match (declaration.rated_capacity_n, declaration.rated_capacity_evidence_ref.as_deref()) {
+            (Some(capacity), Some(reference)) if capacity > 0 => validate_text("restraint capacity evidence_ref", reference)?,
+            (None, None) => without_capacity_reference += 1,
+            _ => return Err(format!("restraint {} capacity and capacity evidence must be supplied together and positive", declaration.restraint_id)),
+        }
+    }
+    let all_items_have_declarations = onboard.iter().all(|item_id| declared_items.contains(item_id.as_str()));
+    if !all_items_have_declarations {
+        return Err("every loaded cargo item requires at least one restraint declaration record".to_string());
+    }
+    Ok(RestraintSummary {
+        declaration_count: u64::try_from(declarations.len())
+            .map_err(|_| "restraint declaration count does not fit u64".to_string())?,
+        without_capacity_reference,
+        all_items_have_declarations,
+    })
+}
+
+fn centre_twice_x(
+    bay: &CargoBayGeometry,
+    item: &CargoItem,
+    placement: &CargoPlacement,
+) -> Result<i128, String> {
+    (bay.x0_from_front_axle_mm as i128)
+        .checked_mul(2)
+        .and_then(|value| value.checked_add((placement.x_min_mm as i128) * 2))
+        .and_then(|value| value.checked_add(item.length_mm as i128))
+        .and_then(|value| value.checked_add((item.com_offset_x_mm as i128) * 2))
+        .ok_or_else(|| "cargo item x CoM coordinate overflow".to_string())
+}
+
+fn centre_twice_y(item: &CargoItem, placement: &CargoPlacement) -> Result<i128, String> {
+    (placement.y_min_from_centerline_mm as i128)
+        .checked_mul(2)
+        .and_then(|value| value.checked_add(item.width_mm as i128))
+        .and_then(|value| value.checked_add((item.com_offset_y_mm as i128) * 2))
+        .ok_or_else(|| "cargo item y CoM coordinate overflow".to_string())
+}
+
+fn centre_twice_z(
+    bay: &CargoBayGeometry,
+    item: &CargoItem,
+    placement: &CargoPlacement,
+) -> Result<i128, String> {
+    (bay.floor_z_mm as i128)
+        .checked_mul(2)
+        .and_then(|value| value.checked_add((placement.z_min_from_floor_mm as i128) * 2))
+        .and_then(|value| value.checked_add(item.height_mm as i128))
+        .and_then(|value| value.checked_add((item.com_offset_z_mm as i128) * 2))
+        .ok_or_else(|| "cargo item z CoM coordinate overflow".to_string())
+}
+
+fn add_moment(current: i128, mass_g: u64, centre_twice_mm: i128) -> Result<i128, String> {
+    let moment = (mass_g as i128)
+        .checked_mul(centre_twice_mm)
+        .ok_or_else(|| "cargo CoM moment multiplication overflow".to_string())?;
+    current.checked_add(moment).ok_or_else(|| "cargo CoM moment sum overflow".to_string())
+}
+
+fn div_floor_two(value: i128) -> Result<i64, String> {
+    i64::try_from(value.div_euclid(2))
+        .map_err(|_| "integer CoM coordinate does not fit i64".to_string())
+}
+
+fn div_ceil_two(value: i128) -> Result<i64, String> {
+    let floor = value.div_euclid(2);
+    let rounded = if value.rem_euclid(2) == 0 { floor } else { floor + 1 };
+    i64::try_from(rounded).map_err(|_| "integer CoM coordinate does not fit i64".to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::Value;
+
+    const FIXTURE: &str = include_str!("../fixtures/cargo_layout_3d_synthetic_v0_1.json");
+
+    fn fixture_value() -> Value {
+        serde_json::from_str(FIXTURE).expect("cargo layout fixture must parse")
+    }
+
+    #[test]
+    fn synthetic_route_has_exact_manifest_mass_volume_moments_and_payload_work() {
+        let report = evaluate_cargo_layout_json(FIXTURE).unwrap();
+        assert_eq!(report.route_segment_reports.len(), 2);
+        let first = &report.route_segment_reports[0];
+        assert_eq!(first.cargo_mass_g, 500_000);
+        assert_eq!(first.cargo_volume_mm3, "192000000000");
+        assert_eq!(first.usable_volume_mm3, "4980000000000");
+        assert_eq!(first.volume_utilization_bps, 385);
+        assert_eq!(first.cargo_centroid_x_from_front_axle_mm.as_ref().unwrap().numerator_g_twice_mm, "1420000000000");
+        assert_eq!(first.cargo_centroid_y_from_vehicle_centerline_mm.as_ref().unwrap().numerator_g_twice_mm, "100000000000");
+        assert_eq!(first.cargo_centroid_z_from_vehicle_datum_mm.as_ref().unwrap().numerator_g_twice_mm, "300000000000");
+        assert_eq!(first.cargo_centroid_x_from_front_axle_mm.as_ref().unwrap().denominator_2g, "1000000");
+        assert_eq!(report.route_segment_reports[1].cargo_mass_g, 300_000);
+        assert_eq!(report.payload_tonne_km_numerator_g_m, "6500000000");
+        assert!(!report.authority.restraint_adequacy_claim);
+    }
+
+    #[test]
+    fn item_overlap_is_rejected() {
+        let mut value = fixture_value();
+        value["route_segments"][0]["placements"][1]["x_min_mm"] = serde_json::json!(500);
+        let raw = serde_json::to_string(&value).unwrap();
+        assert!(evaluate_cargo_layout_json(&raw).unwrap_err().contains("overlaps another cargo item"));
+    }
+
+    #[test]
+    fn cargo_outside_bay_and_obstruction_overlap_are_rejected() {
+        let mut value = fixture_value();
+        value["route_segments"][0]["placements"][0]["z_min_from_floor_mm"] = serde_json::json!(1200);
+        let raw = serde_json::to_string(&value).unwrap();
+        assert!(evaluate_cargo_layout_json(&raw).unwrap_err().contains("outside cargo-bay geometry"));
+
+        let mut value = fixture_value();
+        value["obstructions"][0]["x_min_mm"] = serde_json::json!(100);
+        value["obstructions"][0]["y_min_from_centerline_mm"] = serde_json::json!(-200);
+        let raw = serde_json::to_string(&value).unwrap();
+        assert!(evaluate_cargo_layout_json(&raw).unwrap_err().contains("overlaps another cargo item"));
+    }
+
+    #[test]
+    fn door_aperture_cross_section_is_checked_for_load_and_unload_events() {
+        let mut value = fixture_value();
+        value["route_segments"][0]["events_before"][0]["aperture_id"] = serde_json::json!("too-narrow");
+        value["apertures"].as_array_mut().unwrap().push(serde_json::json!({
+            "aperture_id":"too-narrow","face":"rear","clear_width_mm":300,
+            "clear_height_mm":500,"evidence_tier":"synthetic","evidence_ref":"synthetic:door"
+        }));
+        let raw = serde_json::to_string(&value).unwrap();
+        assert!(evaluate_cargo_layout_json(&raw).unwrap_err().contains("does not fit loading aperture"));
+    }
+
+    #[test]
+    fn event_state_must_match_each_segment_manifest() {
+        let mut value = fixture_value();
+        value["route_segments"][1]["events_before"] = serde_json::json!([]);
+        let raw = serde_json::to_string(&value).unwrap();
+        assert!(evaluate_cargo_layout_json(&raw).unwrap_err().contains("do not exactly match"));
+    }
+
+    #[test]
+    fn duplicate_load_or_unload_events_fail_closed() {
+        let mut value = fixture_value();
+        value["route_segments"][0]["events_before"].as_array_mut().unwrap().push(
+            value["route_segments"][0]["events_before"][0].clone()
+        );
+        let raw = serde_json::to_string(&value).unwrap();
+        assert!(evaluate_cargo_layout_json(&raw).unwrap_err().contains("duplicate event_index"));
+
+        let mut value = fixture_value();
+        value["route_segments"][1]["events_before"][0]["kind"] = serde_json::json!("unload");
+        value["route_segments"][1]["events_before"][0]["item_id"] = serde_json::json!("case-a");
+        let raw = serde_json::to_string(&value).unwrap();
+        assert!(evaluate_cargo_layout_json(&raw).unwrap_err().contains("unload event references item not onboard"));
+    }
+
+    #[test]
+    fn every_loaded_item_requires_a_restraint_declaration_but_adequacy_is_not_claimed() {
+        let mut value = fixture_value();
+        value["route_segments"][0]["restraint_declarations"].as_array_mut().unwrap().pop();
+        let raw = serde_json::to_string(&value).unwrap();
+        assert!(evaluate_cargo_layout_json(&raw).unwrap_err().contains("requires at least one restraint declaration"));
+
+        let report = evaluate_cargo_layout_json(FIXTURE).unwrap();
+        assert!(report.route_segment_reports[0].restraint_declarations_present);
+        assert_eq!(report.route_segment_reports[0].restraint_records_without_capacity_reference, 0);
+        assert!(!report.authority.restraint_adequacy_claim);
+    }
+
+    #[test]
+    fn unknown_anchor_and_capacity_without_evidence_are_rejected() {
+        let mut value = fixture_value();
+        value["route_segments"][0]["restraint_declarations"][0]["anchor_id"] = serde_json::json!("unknown");
+        let raw = serde_json::to_string(&value).unwrap();
+        assert!(evaluate_cargo_layout_json(&raw).unwrap_err().contains("unknown anchor"));
+
+        let mut value = fixture_value();
+        value["route_segments"][0]["restraint_declarations"][0]["rated_capacity_n"] = serde_json::json!(5000);
+        value["route_segments"][0]["restraint_declarations"][0]["rated_capacity_evidence_ref"] = serde_json::Value::Null;
+        let raw = serde_json::to_string(&value).unwrap();
+        assert!(evaluate_cargo_layout_json(&raw).unwrap_err().contains("capacity and capacity evidence"));
+    }
+
+    #[test]
+    fn bay_datum_changes_replayable_com_centroids_and_hashes() {
+        let first = evaluate_cargo_layout_json(FIXTURE).unwrap();
+        let mut value = fixture_value();
+        value["cargo_bay"]["x0_from_front_axle_mm"] = serde_json::json!(650);
+        let second = evaluate_cargo_layout_json(&serde_json::to_string(&value).unwrap()).unwrap();
+        assert_ne!(first.report_sha256, second.report_sha256);
+        assert_ne!(
+            first.route_segment_reports[0].cargo_centroid_x_from_front_axle_mm.as_ref().unwrap().numerator_g_twice_mm,
+            second.route_segment_reports[0].cargo_centroid_x_from_front_axle_mm.as_ref().unwrap().numerator_g_twice_mm
+        );
+    }
+
+    #[test]
+    fn item_com_offsets_are_bounded_by_declared_box_dimensions() {
+        let mut value = fixture_value();
+        value["cargo_items"][0]["com_offset_x_mm"] = serde_json::json!(301);
+        let raw = serde_json::to_string(&value).unwrap();
+        assert!(evaluate_cargo_layout_json(&raw).unwrap_err().contains("CoM x offset lies outside its box"));
+    }
+
+    #[test]
+    fn input_array_permutations_have_identical_canonical_digests() {
+        let first = evaluate_cargo_layout_json(FIXTURE).unwrap();
+        for iteration in 0..100 {
+            let mut value = fixture_value();
+            value["cargo_items"].as_array_mut().unwrap().rotate_left(iteration % 2);
+            value["apertures"].as_array_mut().unwrap().reverse();
+            value["obstructions"].as_array_mut().unwrap().reverse();
+            value["anchor_points"].as_array_mut().unwrap().reverse();
+            value["route_segments"][0]["placements"].as_array_mut().unwrap().reverse();
+            value["route_segments"][0]["restraint_declarations"].as_array_mut().unwrap().reverse();
+            let raw = serde_json::to_string(&value).unwrap();
+            let next = evaluate_cargo_layout_json(&raw).unwrap();
+            assert_eq!(first.input_sha256, next.input_sha256);
+            assert_eq!(first.report_sha256, next.report_sha256);
+        }
+    }
+
+    #[test]
+    fn zero_dimensions_missing_items_and_unknown_fields_fail_closed() {
+        let mut value = fixture_value();
+        value["cargo_items"][0]["length_mm"] = serde_json::json!(0);
+        let raw = serde_json::to_string(&value).unwrap();
+        assert!(evaluate_cargo_layout_json(&raw).unwrap_err().contains("zero mass or dimension"));
+
+        let mut value = fixture_value();
+        value["route_segments"][0]["placements"][0]["item_id"] = serde_json::json!("not-in-manifest");
+        let raw = serde_json::to_string(&value).unwrap();
+        assert!(evaluate_cargo_layout_json(&raw).unwrap_err().contains("unknown cargo item"));
+
+        let mut value = fixture_value();
+        value["surprise"] = serde_json::json!(true);
+        let raw = serde_json::to_string(&value).unwrap();
+        assert!(evaluate_cargo_layout_json(&raw).unwrap_err().contains("unknown field"));
+    }
+
+    #[test]
+    fn empty_segment_has_no_centroid_and_preserves_route_distance() {
+        let mut value = fixture_value();
+        value["route_segments"][1]["events_before"] = serde_json::json!([
+            {"event_index":0,"kind":"unload","item_id":"case-b","aperture_id":"rear-door","evidence_tier":"synthetic","evidence_ref":"synthetic:unload-b"}
+        ]);
+        value["route_segments"][1]["placements"] = serde_json::json!([]);
+        value["route_segments"][1]["restraint_declarations"] = serde_json::json!([]);
+        let raw = serde_json::to_string(&value).unwrap();
+        let report = evaluate_cargo_layout_json(&raw).unwrap();
+        assert_eq!(report.route_segment_reports[1].cargo_mass_g, 0);
+        assert!(report.route_segment_reports[1].cargo_centroid_x_from_front_axle_mm.is_none());
+        assert_eq!(report.payload_tonne_km_numerator_g_m, "5000000000");
+    }
+}
