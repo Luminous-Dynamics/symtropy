@@ -98,7 +98,7 @@ The result can be negative for a net charging segment, but this is only a bound 
 
 ### 6.1 Safe export to the cargo mission evaluator
 
-For a valid continuous/handoff report, `gross_candidate_energy_channels()` exports the six aggregated **gross** battery-terminal channels in the exact `EnergyChannel` type accepted by #7950's `DesignCandidate`. It first recomputes the report digest, checks the six canonical channel identities and source-manifest digests, and binds references to the validated input SHA-256.
+For a valid continuous/handoff report, `gross_candidate_energy_channels()` exports the six aggregated **gross** battery-terminal channels in the exact `EnergyChannel` type accepted by #7950's `DesignCandidate`. It first recomputes the report digest, checks the six canonical channel identities and source-manifest digests, and binds references to the validated input SHA-256. The report separately exposes mission-wide gross draw, total regeneration lower-bound credit and net upper-bound energy, and the adapter verifies that the channel sum and `gross - regeneration = net` reconcile before export. The bundle-level evidence tier is the least-trusted tier among the producer, segment state, segment energy, regeneration and transition evidence.
 
 The adapter intentionally does not net regeneration. Therefore the parent's energy budget is conservative by ignoring any regeneration credit while the report separately retains its substantiated lower bound and net-energy arithmetic. This avoids silently treating a model-estimated regeneration value as a guaranteed energy reduction. A future parent-contract revision may add an explicit, evidence-bearing regeneration input and reconcile SOC/pack-energy limits before such credit is consumed.
 
