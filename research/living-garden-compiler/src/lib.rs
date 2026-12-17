@@ -1,6 +1,8 @@
 mod feasibility;
+mod spatial;
 
 pub use feasibility::*;
+pub use spatial::*;
 
 //! Deterministic, fail-closed calculation primitives for household garden planning.
 //!
