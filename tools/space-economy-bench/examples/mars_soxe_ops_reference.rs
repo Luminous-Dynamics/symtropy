@@ -236,7 +236,9 @@ mod tests {
 
     #[test]
     fn altered_moxie_mass_flow_is_rejected() {
-        let mutated = FIXTURE.replace("\\\"oxygen_product_g_h\\\": 6.0", "\\\"oxygen_product_g_h\\\": 7.0");
+        let mut fixture: Value = serde_json::from_str(FIXTURE).unwrap();
+        fixture["moxie_reference"]["oxygen_product_g_h"] = json!(7.0);
+        let mutated = serde_json::to_string(&fixture).unwrap();
         assert!(run(&mutated, SHA).is_err());
     }
 }
