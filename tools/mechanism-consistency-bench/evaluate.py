@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import sys
@@ -50,6 +51,17 @@ def finite_number(value: Any, label: str) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(float(value)):
         raise EvaluationError(f"{label} must be a finite number")
     return float(value)
+
+
+def canonical_digest(value: Any) -> str:
+    try:
+        encoded = json.dumps(
+            value, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+            allow_nan=False,
+        ).encode("utf-8")
+    except (TypeError, ValueError) as exc:
+        raise EvaluationError(f"value cannot be canonically encoded: {exc}") from exc
+    return hashlib.sha256(encoded).hexdigest()
 
 
 def direction(value: float, tolerance: float) -> int:
@@ -118,13 +130,31 @@ def evaluate(cases: dict[str, Any], submission: dict[str, Any]) -> dict[str, Any
 
     for case_id, case in case_by_id.items():
         pred = predictions[case_id]
-        predicted_delta = pred["predicted_high"] - pred["predicted_low"]
-        true_delta = finite_number(case.get("true_delta"), f"{case_id}.true_delta")
+        action_low = finite_number(case.get("action_low"), f"{case_id}.action_low")
+        action_high = finite_number(case.get("action_high"), f"{case_id}.action_high")
+        if action_low == action_high:
+            raise EvaluationError(f"{case_id}: action_low and action_high must differ")
+        if case.get("action_type") not in ("continuous", "mode", "event"):
+            raise EvaluationError(f"{case_id}: unsupported action_type")
+
+        oracle_low = finite_number(case.get("outcome_low"), f"{case_id}.outcome_low")
+        oracle_high = finite_number(case.get("outcome_high"), f"{case_id}.outcome_high")
+        true_delta = oracle_high - oracle_low
+        declared_delta = finite_number(case.get("true_delta"), f"{case_id}.true_delta")
+        if not math.isclose(declared_delta, true_delta, rel_tol=1e-12, abs_tol=tolerance):
+            raise EvaluationError(f"{case_id}: declared true_delta disagrees with oracle outcomes")
+
         expected_sign = case.get("expected_sign")
         if type(expected_sign) is not int or expected_sign not in (-1, 0, 1):
             raise EvaluationError(f"{case_id}.expected_sign must be integer -1, 0 or 1")
+        if expected_sign != direction(true_delta, tolerance):
+            raise EvaluationError(f"{case_id}: expected_sign disagrees with oracle action contrast")
+
+        predicted_delta = pred["predicted_high"] - pred["predicted_low"]
         predicted_sign = direction(predicted_delta, tolerance)
         null_tolerance = finite_number(case.get("null_tolerance", 0.0), f"{case_id}.null_tolerance")
+        if null_tolerance < 0:
+            raise EvaluationError(f"{case_id}.null_tolerance must be non-negative")
         non_null = expected_sign != 0
 
         direction_correct = predicted_sign == expected_sign if non_null else None
@@ -178,6 +208,8 @@ def evaluate(cases: dict[str, Any], submission: dict[str, Any]) -> dict[str, Any
         "schema_version": "0.1",
         "model_id": model_id,
         "corpus_id": cases.get("corpus_id"),
+        "corpus_digest": canonical_digest(cases),
+        "submission_digest": canonical_digest(submission),
         "disposition": "COMPLETE",
         "metrics": {
             "case_count": len(case_by_id),
