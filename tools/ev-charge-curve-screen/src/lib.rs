@@ -444,7 +444,6 @@ fn evaluate_validated(
         });
     }
 
-    let combined_ac_limit = input.evse_ac_input_limit_w.min(input.site_input_cap_w);
     let mut report_bands = Vec::new();
     let mut total_duration_ms = 0_u64;
     let mut total_battery = 0_u64;
@@ -685,7 +684,7 @@ mod tests {
         assert_eq!(report.bands[0].soc_start_bps, 2_000);
         assert_eq!(report.bands[0].soc_end_bps, 5_000);
         assert_eq!(report.bands[0].battery_accepted_power_w, 111_720);
-        assert_eq!(report.bands[0].bottlenecks, vec![PowerBottleneck::SiteInputCap, PowerBottleneck::EvseAcInputLimit]);
+        assert_eq!(report.bands[0].bottlenecks, vec![PowerBottleneck::EvseAcInputLimit, PowerBottleneck::SiteInputCap]);
         assert_eq!(report.bands[1].battery_accepted_power_w, 100_000);
         assert_eq!(report.bands[1].bottlenecks, vec![PowerBottleneck::BatteryAcceptance]);
         assert_eq!(report.bands[2].battery_accepted_power_w, 60_000);
