@@ -1,0 +1,100 @@
+{
+  "schema_version": "sa-lifeline-source-availability/0.1",
+  "bundle_id": "SA-GAUTENG-BULK-POWER-WATER-2026-09-28-29-v0.1",
+  "timezone": "Africa/Johannesburg",
+  "availability_basis": "PUBLICATION_DATE_ONLY_OR_UNKNOWN",
+  "actor_receipt_claimed": false,
+  "sources": [
+    {
+      "source_id": "rw_archive",
+      "source_family_id": "rw_event_a",
+      "publication_status": "UNKNOWN",
+      "published_date": null,
+      "basis_url": "https://www.randwater.co.za/mediastatements.php",
+      "basis_locator": "Original source bundle records catalog-only; no publication timestamp or source-byte capture supplied.",
+      "limitations": [
+        "Do not infer publication availability from the event date."
+      ],
+      "source_version_id": "rand-water-archive-catalog-version-unresolved"
+    },
+    {
+      "source_id": "parys_republication",
+      "source_family_id": "rw_event_a",
+      "publication_status": "DATE_ONLY",
+      "published_date": "2026-09-28",
+      "basis_url": "https://www.citizen.co.za/parys-gazette/uncategorized/2026/09/28/power-outage-disrupts-water-pumping-operations-to-these-areas/",
+      "basis_locator": "Article displays September 28, 2026; no time of day is supplied.",
+      "limitations": [
+        "Date-only publication window; this is a republication of the Rand Water statement, not independent primary corroboration."
+      ],
+      "source_version_id": "parys-gazette-article-2026-09-28"
+    },
+    {
+      "source_id": "myjhb_event_b",
+      "source_family_id": "myjhb_event_b",
+      "publication_status": "DATE_ONLY",
+      "published_date": "2026-09-30",
+      "basis_url": "https://myjhb.co.za/city-power-outage-at-orlando-station/",
+      "basis_locator": "Article displays 30 September 2026; the described Eikenhof event time is approximately 01:20 on 29 September.",
+      "limitations": [
+        "Publication date is not the event date; no publication time of day is supplied."
+      ],
+      "source_version_id": "myjhb-article-2026-09-30"
+    },
+    {
+      "source_id": "mogale_spokesperson",
+      "source_family_id": "mogale_spokesperson",
+      "publication_status": "DATE_ONLY",
+      "published_date": "2026-09-29",
+      "basis_url": "https://www.citizen.co.za/krugersdorp-news/news-headlines/local-municipal-news/2026/09/29/eikenhof-pump-station-power-outage-threatens-mogale-water-supply/",
+      "basis_locator": "Article displays September 29, 2026; no publication time of day is supplied.",
+      "limitations": [
+        "Date-only publication window; quoted restoration and recovery expectation are not measured service telemetry."
+      ],
+      "source_version_id": "krugersdorp-news-article-2026-09-29"
+    },
+    {
+      "source_id": "watersearch_snapshot",
+      "source_family_id": "watersearch_board_2026_09_29",
+      "publication_status": "DATE_ONLY",
+      "published_date": "2026-10-27",
+      "basis_url": "https://watersearch.co.za/reservoir/honeydew-tower?day=2026-09-29",
+      "basis_locator": "Original bundle identifies release 2026-10-27-cd911249; page presents the historical 29 September board entries and current page reports a 27 October 2026 update.",
+      "limitations": [
+        "27 October is the source-release/publication boundary, not the 29 September board observation time; third-party board transcription is not tap-level measurement."
+      ],
+      "source_version_id": "watersearch-release-2026-10-27-cd911249"
+    },
+    {
+      "source_id": "watersearch_method",
+      "source_family_id": "watersearch_methodology",
+      "publication_status": "UNKNOWN",
+      "published_date": null,
+      "basis_url": "https://watersearch.co.za/method",
+      "basis_locator": "Methodology page has no publication timestamp in the admitted bundle.",
+      "limitations": [
+        "Do not infer first availability from the historical observations or current retrieval date."
+      ],
+      "source_version_id": "watersearch-method-page-version-unresolved"
+    }
+  ],
+  "manifest_observed_at": "2026-12-18",
+  "superseding_revisions": [
+    {
+      "source_id": "watersearch_snapshot",
+      "source_family_id": "watersearch_board_2026_09_29",
+      "source_version_id": "watersearch-release-2026-12-17-41991fa1",
+      "published_date": "2026-12-17",
+      "observed_at": "2026-12-18",
+      "basis_url": "https://watersearch.co.za/reservoir/honeydew-tower?day=2026-09-29",
+      "basis_locator": "Current page states data as of Johannesburg Water board printed 17 December 2026 at 14:15, version 2026-12-17-41991fa1; historical 29 September 2026 board data is also present.",
+      "binding_status": "SUPPLEMENTAL_REVISION_NOT_BOUND_TO_FROZEN_BUNDLE_CLAIMS",
+      "limitations": [
+        "This is a later source revision, not the pinned 2026-10-27-cd911249 release in the existing event fixture.",
+        "Do not rewrite the older release or silently use this newer version for a historical decision before its availability.",
+        "The exact raw source bytes are not captured or hashed.",
+        "Reported reservoir/tower status is not point-of-use tap measurement."
+      ]
+    }
+  ]
+}
