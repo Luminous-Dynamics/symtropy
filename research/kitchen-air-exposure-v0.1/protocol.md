@@ -65,11 +65,11 @@ An instrument certificate does not by itself prove that sensor placement or meth
 
 Oracle contract version 1.2.0 accepts interval-mean zone concentration and one declared zone per occupant per interval. It emits both per-zone summaries and occupant-path proxies. It:
 - rejects missing pollutant × zone × interval data;
-- requires calibration-verified instruments for physical observations;
+- requires calibration-verified physical instruments with model, serial number, calibration reference and trial-time validity;
 - requires matching protocol, controlled context, occupancy traces, pollutant/zone lists, method and instrument identity for a paired comparison;
 - requires distinct baseline and candidate intervention states;
 - records canonical input SHA-256 digests;
-- keeps evidence class and uncertainty interpretation explicit.
+- requires a randomization reference and distinct baseline/candidate run-order values;\n- keeps evidence class and uncertainty interpretation explicit;
 
 The current uncertainty aggregation linearly sums per-interval expanded uncertainty contributions into a conservative arithmetic envelope. This is not a combined statistical confidence interval. The stated coverage factor and uncertainty model must be justified by the metrology plan.
 
@@ -102,7 +102,7 @@ Initial acceptance objectives, not achieved results or standards:
 
 - **ANSI/ASHRAE 62.2-2025:** current published residential ventilation standard reference for this research baseline. Confirm local adoption and applicable clauses.
 - **ASTM E3087-18R26:** active capture-efficiency method for externally exhausting, wall-mounted domestic range hoods within its declared test chamber, width and airflow scope. It is not universal for island, downdraft or recirculating systems.
-- **South African SANS 10400-S, fourth edition (2026):** accessibility reference where applicable; acquire current licensed text and obtain competent professional review.
+- **South African SANS 10400-S, fourth edition:** accessibility reference where applicable; acquire current licensed text and obtain competent professional review.
 - Identify other South African building, ventilation, electrical and fire requirements per project and approval route. This protocol is not a compliance determination.
 
 ## 10. Stop/go
