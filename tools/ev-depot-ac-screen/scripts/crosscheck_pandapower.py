@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare the Rust balanced radial reference against pandapower 4.0.0.
+"""Compare the Rust balanced radial reference against pandapower 3.5.6.
 
 The external solver is independent of the Rust implementation. This is a
 balanced constant-PQ three-phase network only; the fixture has no transformer
