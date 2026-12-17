@@ -203,7 +203,9 @@
     "human-factors-accessibility-agency",
     "hygiene-cleanability-and-cross-contact",
     "workflow-interruption-recovery",
-    "meal-intent-adjudication"
+    "meal-intent-adjudication",
+    "cleaning-processor",
+    "workflow-module-capability-conformance"
   ],
   "workcell_metric_ids": [
     "energy_wh_per_accepted_serving",
@@ -228,7 +230,8 @@
     "manual_override_success_rate",
     "replan_success_rate_under_disturbance",
     "kitchen_r_recovery_latency_s",
-    "task_graph_feasibility_rate"
+    "task_graph_feasibility_rate",
+    "module_exact_revision_rejection_rate"
   ],
   "profile_metrics": [
     {
