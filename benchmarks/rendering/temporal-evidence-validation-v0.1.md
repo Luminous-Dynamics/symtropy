@@ -11,8 +11,8 @@
 ## Rust model
 
 - Engine-neutral package: symtropy-temporal-evidence, edition 2024, Apache-2.0 OR MIT.
-- 19 authored unit tests across the base model and advanced module.
-- Includes covariance/observation-noise validation (including zero-variance cross-covariance rejection), calibrated mean and covariance, conformal finite-sample rank, Hessian moment propagation and history-weight response.
+- 27 authored unit tests across the base model and advanced module.
+- Includes covariance/observation-noise validation (including zero-variance cross-covariance rejection), calibrated mean and covariance, conformal finite-sample rank, Hessian moment propagation, multimodal mixture priors, surface-identity posterior and midpoint rejection.
 - Rust unit tests are not claimed compiled or executed locally. The branch adds a focused workflow and a root CI test step to compile and run them with Rust 1.96.0.
 
 ## Joint correspondence/noise C++ reference
@@ -35,3 +35,15 @@
 ## Claim boundary
 
 These are deterministic statistical CPU experiments with synthetic residuals, known local derivatives and controlled current/history noise moments. They do not establish renderer integration, GPU cost, image quality on game captures, or superiority to DLSS/FSR/XeSS/STAR-NT. The conformal result assumes exchangeability, and the second-order result assumes a local quadratic radiance response with approximately Gaussian coordinate error.
+
+
+## Multimodal correspondence reference
+
+- Two- and three-mode synthetic residual populations; 8,192 model-fit samples, 8,192 independent score-calibration samples, and 32,768 evaluation samples per scenario.
+- The single global Gaussian accepts the deliberately unsupported midpoint between two surface modes in 100% of the test cases.
+- The mode-preserving mixture rejects the midpoint by mixture-density score; the expected-surface posterior independently rejects it.
+- Genuine mode acceptance after the conformal score and 0.90 identity-posterior gates: 98.98% (bimodal) and 98.92% (trimodal).
+- Wrong identity acceptance on genuine samples: 0% in both controlled scenarios.
+- GCC/Clang strict C++20 output is byte-identical to the checked-in fixture.
+- GCC and Clang reduced ASan/UBSan runs passed separately.
+- This does not estimate mixture count or fit modes from renderer data; modes and identities are supplied to the scorer. GPU cost and candidate overflow are not measured.
