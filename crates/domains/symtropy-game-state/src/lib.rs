@@ -4,7 +4,7 @@
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use std::{error::Error, fmt};
+use std::{collections::BTreeSet, error::Error, fmt};
 
 /// Schema version emitted by the first product-state implementation.
 pub const GAME_STATE_SCHEMA_VERSION: u32 = 1;
@@ -120,7 +120,7 @@ pub struct EventEnvelope<T> {
     pub actor_id: Option<StableId>,
     /// Observer or instrument that produced the claim, when relevant.
     pub observer_id: Option<StableId>,
-    /// Direct causal parents preserved for explanation and replay.
+    /// Direct parents must resolve to earlier events in this chain; cross-chain parents need a separate typed reference.
     pub causal_parents: Vec<StableId>,
     /// Typed event payload.
     pub payload: T,
@@ -220,7 +220,7 @@ impl<T> EventChain<T> {
 }
 
 impl<T: Serialize> EventChain<T> {
-    /// Appends a typed event and returns its stable identity.
+    /// Appends a typed event after validating its direct parents, then returns its stable identity.
     #[allow(clippy::too_many_arguments)]
     pub fn append(
         &mut self,
@@ -233,6 +233,26 @@ impl<T: Serialize> EventChain<T> {
     ) -> Result<StableId, StateError> {
         let ordinal = u64::try_from(self.events.len()).map_err(|_| StateError::EventOverflow)?;
         let event_id = StableId::derive(&self.namespace, self.seed, ordinal);
+        let mut unique_parents = BTreeSet::new();
+        for parent_id in &causal_parents {
+            if parent_id == &event_id {
+                return Err(StateError::SelfCausalParent {
+                    event_id: event_id.clone(),
+                });
+            }
+            if !unique_parents.insert(parent_id.clone()) {
+                return Err(StateError::DuplicateCausalParent {
+                    event_id: event_id.clone(),
+                    parent_id: parent_id.clone(),
+                });
+            }
+            if !self.events.iter().any(|event| &event.event_id == parent_id) {
+                return Err(StateError::UnresolvedCausalParent {
+                    event_id: event_id.clone(),
+                    parent_id: parent_id.clone(),
+                });
+            }
+        }
         let previous_hash = self.head_hash().to_owned();
         let mut envelope = EventEnvelope {
             schema_version: GAME_STATE_SCHEMA_VERSION,
@@ -251,10 +271,11 @@ impl<T: Serialize> EventChain<T> {
         Ok(event_id)
     }
 
-    /// Verifies hashes, causal order, identifiers, and monotonic simulation time.
+    /// Verifies hashes, identifiers, monotonic time, and same-chain causal-parent closure.
     pub fn verify(&self) -> Result<(), StateError> {
         let mut previous_hash = "GENESIS";
         let mut previous_tick = 0;
+        let mut prior_event_ids = BTreeSet::new();
         for (index, event) in self.events.iter().enumerate() {
             let ordinal = u64::try_from(index).map_err(|_| StateError::EventOverflow)?;
             let expected_id = StableId::derive(&self.namespace, self.seed, ordinal);
@@ -278,7 +299,28 @@ impl<T: Serialize> EventChain<T> {
                     actual: event.simulation_tick,
                 });
             }
+            let mut unique_parents = BTreeSet::new();
+            for parent_id in &event.causal_parents {
+                if parent_id == &event.event_id {
+                    return Err(StateError::SelfCausalParent {
+                        event_id: event.event_id.clone(),
+                    });
+                }
+                if !unique_parents.insert(parent_id.clone()) {
+                    return Err(StateError::DuplicateCausalParent {
+                        event_id: event.event_id.clone(),
+                        parent_id: parent_id.clone(),
+                    });
+                }
+                if !prior_event_ids.contains(parent_id) {
+                    return Err(StateError::UnresolvedCausalParent {
+                        event_id: event.event_id.clone(),
+                        parent_id: parent_id.clone(),
+                    });
+                }
+            }
             event.verify_hash()?;
+            prior_event_ids.insert(event.event_id.clone());
             previous_tick = event.simulation_tick;
             previous_hash = &event.event_hash;
         }
@@ -322,6 +364,18 @@ pub enum StateError {
         expected: String,
         actual: String,
     },
+    /// An event declared itself as a causal parent.
+    SelfCausalParent { event_id: StableId },
+    /// An event declared the same causal parent more than once.
+    DuplicateCausalParent {
+        event_id: StableId,
+        parent_id: StableId,
+    },
+    /// A causal parent is missing or does not precede the event in this chain.
+    UnresolvedCausalParent {
+        event_id: StableId,
+        parent_id: StableId,
+    },
 }
 
 impl fmt::Display for StateError {
@@ -364,6 +418,26 @@ impl fmt::Display for StateError {
             } => write!(
                 formatter,
                 "event {event_id} hash mismatch: expected {expected}, got {actual}"
+            ),
+            Self::SelfCausalParent { event_id } => {
+                write!(
+                    formatter,
+                    "event {event_id} declares itself as a causal parent"
+                )
+            }
+            Self::DuplicateCausalParent {
+                event_id,
+                parent_id,
+            } => write!(
+                formatter,
+                "event {event_id} declares causal parent {parent_id} more than once"
+            ),
+            Self::UnresolvedCausalParent {
+                event_id,
+                parent_id,
+            } => write!(
+                formatter,
+                "event {event_id} has missing or forward causal parent {parent_id}"
             ),
         }
     }
@@ -448,6 +522,151 @@ mod tests {
         assert!(matches!(
             chain.verify(),
             Err(StateError::EventHashMismatch { .. })
+        ));
+    }
+
+    #[test]
+    fn same_chain_prior_causal_parent_is_valid() {
+        let mut chain = EventChain::new("firstlight", 100);
+        let observation = chain
+            .append(
+                1,
+                "observation",
+                None,
+                None,
+                Vec::new(),
+                TestPayload { value: 5 },
+            )
+            .expect("append observation");
+        chain
+            .append(
+                2,
+                "repair",
+                None,
+                None,
+                vec![observation],
+                TestPayload { value: 8 },
+            )
+            .expect("append repair with direct parent");
+        chain.verify().expect("causal chain verifies");
+    }
+
+    #[test]
+    fn append_rejects_missing_parent_without_mutating_chain() {
+        let mut chain = EventChain::new("firstlight", 101);
+        let missing = StableId::derive("elsewhere", 1, 0);
+        let result = chain.append(
+            1,
+            "repair",
+            None,
+            None,
+            vec![missing],
+            TestPayload { value: 8 },
+        );
+        assert!(matches!(
+            result,
+            Err(StateError::UnresolvedCausalParent { .. })
+        ));
+        assert!(chain.events().is_empty());
+    }
+
+    #[test]
+    fn append_rejects_self_parent() {
+        let mut chain = EventChain::new("firstlight", 102);
+        let own_id = StableId::derive("firstlight", 102, 0);
+        let result = chain.append(
+            1,
+            "repair",
+            None,
+            None,
+            vec![own_id],
+            TestPayload { value: 8 },
+        );
+        assert!(matches!(result, Err(StateError::SelfCausalParent { .. })));
+    }
+
+    #[test]
+    fn append_rejects_duplicate_parent() {
+        let mut chain = EventChain::new("firstlight", 103);
+        let parent = chain
+            .append(
+                1,
+                "observation",
+                None,
+                None,
+                Vec::new(),
+                TestPayload { value: 5 },
+            )
+            .expect("append observation");
+        let result = chain.append(
+            2,
+            "repair",
+            None,
+            None,
+            vec![parent.clone(), parent],
+            TestPayload { value: 8 },
+        );
+        assert!(matches!(
+            result,
+            Err(StateError::DuplicateCausalParent { .. })
+        ));
+        assert_eq!(chain.events().len(), 1);
+    }
+
+    #[test]
+    fn imported_chain_rejects_forward_parent_even_when_hashes_match() {
+        let mut chain = EventChain::new("firstlight", 104);
+        chain
+            .append(1, "first", None, None, Vec::new(), TestPayload { value: 1 })
+            .expect("append first");
+        chain
+            .append(
+                2,
+                "second",
+                None,
+                None,
+                Vec::new(),
+                TestPayload { value: 2 },
+            )
+            .expect("append second");
+        let future_id = chain.events[1].event_id.clone();
+        chain.events[0].causal_parents.push(future_id);
+        chain.events[0].event_hash = chain.events[0]
+            .calculate_hash()
+            .expect("rehash modified first event");
+        chain.events[1].previous_hash = chain.events[0].event_hash.clone();
+        chain.events[1].event_hash = chain.events[1]
+            .calculate_hash()
+            .expect("rehash second event");
+        assert!(matches!(
+            chain.verify(),
+            Err(StateError::UnresolvedCausalParent { .. })
+        ));
+    }
+
+    #[test]
+    fn imported_chain_rejects_duplicate_parent() {
+        let mut chain = EventChain::new("firstlight", 105);
+        let parent = chain
+            .append(1, "first", None, None, Vec::new(), TestPayload { value: 1 })
+            .expect("append first");
+        chain
+            .append(
+                2,
+                "second",
+                None,
+                None,
+                Vec::new(),
+                TestPayload { value: 2 },
+            )
+            .expect("append second");
+        chain.events[1].causal_parents = vec![parent.clone(), parent];
+        chain.events[1].event_hash = chain.events[1]
+            .calculate_hash()
+            .expect("rehash modified event");
+        assert!(matches!(
+            chain.verify(),
+            Err(StateError::DuplicateCausalParent { .. })
         ));
     }
 }
