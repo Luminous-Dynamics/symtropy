@@ -76,17 +76,22 @@ def canonical_scenario_digest(world: dict[str, Any]) -> str:
     topology = projection["topology"]
     if not isinstance(topology, dict) or not isinstance(topology.get("walkable_cells"), list):
         raise VerificationError("scenario topology.walkable_cells must be an array")
+    topology = dict(topology)
     topology["walkable_cells"] = sorted(
         topology["walkable_cells"],
         key=lambda cell: (cell[0], cell[1]),
     )
+    projection["topology"] = topology
 
     objects = projection["semantic_objects"]
     if not isinstance(objects, list):
         raise VerificationError("scenario semantic_objects must be an array")
     if any(not isinstance(item, dict) or not isinstance(item.get("semantic_id"), str) for item in objects):
         raise VerificationError("every semantic object must have a string semantic_id")
-    projection["semantic_objects"] = sorted(objects, key=lambda item: item["semantic_id"])
+    projection["semantic_objects"] = sorted(
+        (dict(item) for item in objects),
+        key=lambda item: item["semantic_id"],
+    )
     return canonical_digest(projection)
 
 
