@@ -26,6 +26,7 @@ pub enum ScheduleDisposition {
 pub enum ScheduleError {
     EmptyScheduleId,
     EmptyIntervals,
+    EmptyMissionSet,
     TooManyIntervals,
     TooManySessions,
     TooManyMissions,
@@ -236,6 +237,9 @@ fn validate_input(input: &ScheduleInput) -> Result<(), ScheduleError> {
     }
     if input.intervals.is_empty() {
         return Err(ScheduleError::EmptyIntervals);
+    }
+    if input.missions.is_empty() {
+        return Err(ScheduleError::EmptyMissionSet);
     }
     if input.intervals.len() > MAX_INTERVALS {
         return Err(ScheduleError::TooManyIntervals);
@@ -713,6 +717,9 @@ pub fn evaluate_schedule(input: &ScheduleInput) -> Result<ScheduleReport, Schedu
             &input.reserve_policy,
             input.solver_options,
         )?;
+        if !network.converged {
+            unresolved_interval_count += 1;
+        }
         let known_hard_violation = violations.iter().any(|violation| {
             violation != "network power flow did not converge"
                 && violation != "network solver returned a numerical failure"
@@ -722,7 +729,6 @@ pub fn evaluate_schedule(input: &ScheduleInput) -> Result<ScheduleReport, Schedu
             ScheduleDisposition::Fail
         } else if !network.converged {
             overall_indeterminate = true;
-            unresolved_interval_count += 1;
             ScheduleDisposition::Indeterminate
         } else if !violations.is_empty() || !network.network_feasible {
             overall_failed = true;
@@ -916,6 +922,27 @@ mod tests {
             39_000
         );
         assert_eq!(report.unresolved_interval_count, 0);
+    }
+
+    #[test]
+    fn empty_mission_set_cannot_pass() {
+        let mut input = valid_input();
+        input.missions.clear();
+        assert_eq!(
+            evaluate_schedule(&input),
+            Err(ScheduleError::EmptyMissionSet)
+        );
+    }
+
+    #[test]
+    fn nonconverged_interval_is_indeterminate_and_counted() {
+        let mut input = valid_input();
+        input.solver_options.max_iterations = 1;
+        input.solver_options.tolerance_pu = 1.0e-12;
+        let report = evaluate_schedule(&input).unwrap();
+        assert_eq!(report.disposition, ScheduleDisposition::Indeterminate);
+        assert_eq!(report.intervals[0].disposition, ScheduleDisposition::Indeterminate);
+        assert_eq!(report.unresolved_interval_count, 1);
     }
 
     #[test]
