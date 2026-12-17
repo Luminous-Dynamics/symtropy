@@ -929,5 +929,39 @@
     "energisation_authority": false,
     "occupied_trial_authority": false,
     "status": "hypotheses_and_contract_only"
-  }
+  },
+  "standards_applicability": [
+    {
+      "standard_id": "ANSI/ASHRAE 62.2",
+      "edition": "2025",
+      "use": "Residential ventilation, local exhaust and source control",
+      "scope_gate": "Minimum ventilation is not pollutant-specific exposure performance or a kitchen hood capture rating; confirm jurisdictional adoption and exact clauses.",
+      "source_url": "https://www.ashrae.org/technical-resources/bookstore/standards-62-1-62-2",
+      "status": "applicability_reference_only"
+    },
+    {
+      "standard_id": "ASTM E3087",
+      "edition": "18R26",
+      "use": "Domestic range hood capture efficiency",
+      "scope_gate": "Only wall-mounted domestic hoods exhausting outdoors under prescribed chamber conditions, up to 200 L/s and 0.91 m width; excludes recirculating hoods. Verify complete method scope before use.",
+      "source_url": "https://store.astm.org/e3087-18r26.html",
+      "status": "scope_limited_method_reference"
+    },
+    {
+      "standard_id": "ANSI/ASHRAE 55",
+      "edition": "2023",
+      "use": "Thermal environmental conditions for human occupancy",
+      "scope_gate": "Apply temperature, radiant temperature, humidity, air speed, activity and clothing together; does not address IAQ, acoustics, lighting or contaminant safety.",
+      "source_url": "https://www.ashrae.org/technical-resources/bookstore/standard-55-thermal-environmental-conditions-for-human-occupancy",
+      "status": "applicability_reference_only"
+    },
+    {
+      "standard_id": "ISO 16000-9",
+      "edition": "2024",
+      "use": "VOC emissions from building products and furnishings in an emission test chamber",
+      "scope_gate": "Not a cooking-emissions or range-hood capture test method.",
+      "source_url": "https://www.iso.org/standard/79022.html",
+      "status": "scope_limited_method_reference"
+    }
+  ]
 }
