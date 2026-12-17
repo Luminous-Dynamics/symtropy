@@ -1,0 +1,787 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/main/schemas/ev-sa-duty-cycle-observation-v0.1.schema.json",
+  "title": "South African Commercial Vehicle Duty-Cycle Observation v0.1",
+  "description": "Strict metadata and sample/event envelope for privacy-controlled commercial vehicle mission observations. Semantics such as temporal ordering, calibration validity and physical reconciliation require a separate validator.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_id",
+    "evidence_class",
+    "source",
+    "vehicle",
+    "mission",
+    "clock",
+    "sensors",
+    "samples",
+    "events",
+    "spatial",
+    "privacy",
+    "quality"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "ev-sa-duty-cycle-v0.1"
+    },
+    "record_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "evidence_class": {
+      "enum": [
+        "measured",
+        "supplier_declared",
+        "inferred",
+        "modelled",
+        "synthetic"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider_token",
+        "raw_artifact_sha256",
+        "permission_record_id",
+        "license_or_terms"
+      ],
+      "properties": {
+        "provider_token": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "raw_artifact_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "permission_record_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "license_or_terms": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "source_uri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "retrieved_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "transform_revision": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "transform_parameters_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "parent_artifact_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "vehicle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "vehicle_token",
+        "fleet_token",
+        "vehicle_class",
+        "vocation",
+        "configuration_sha256",
+        "body_type",
+        "battery_pack_token",
+        "software_revision",
+        "tyre_configuration_token",
+        "gvm_limit_g",
+        "front_axle_limit_g",
+        "rear_axle_limit_g"
+      ],
+      "properties": {
+        "vehicle_token": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "fleet_token": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "vehicle_class": {
+          "enum": [
+            "N1",
+            "N2",
+            "other_unresolved"
+          ]
+        },
+        "vocation": {
+          "enum": [
+            "urban_parcel",
+            "refrigerated_delivery",
+            "municipal_utility",
+            "maintenance_service",
+            "construction_supply",
+            "regional_freight",
+            "other_declared"
+          ]
+        },
+        "vocation_description": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "make_model_variant": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "model_year": {
+          "type": "integer",
+          "minimum": 1900,
+          "maximum": 2200
+        },
+        "configuration_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "body_type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "body_conversion_token": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "battery_pack_token": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "software_revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "tyre_configuration_token": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "gvm_limit_g": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "front_axle_limit_g": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rear_axle_limit_g": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tyre_limits_evidence_ref": {
+          "type": "string",
+          "maxLength": 256
+        }
+      }
+    },
+    "mission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mission_id",
+        "route_manifest_sha256",
+        "mission_start_utc",
+        "mission_end_utc",
+        "committed_missions",
+        "outcome"
+      ],
+      "properties": {
+        "mission_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "route_manifest_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "mission_start_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "mission_end_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "committed_missions": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "outcome": {
+          "enum": [
+            "completed_on_time",
+            "completed_late",
+            "cancelled",
+            "unserved",
+            "unresolved"
+          ]
+        },
+        "route_surface_class": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "payload_unit_policy": {
+          "enum": [
+            "segment_mass_measured",
+            "segment_mass_declared",
+            "unknown"
+          ]
+        },
+        "occupant_mass_g": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "equipment_mass_g": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "trailer_mass_g": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "trailer_towball_download_g": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "return_soc_bps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "reserve_soc_bps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "cost_scope": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "cost_currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      }
+    },
+    "clock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "timezone",
+        "timestamp_basis",
+        "clock_source",
+        "max_alignment_uncertainty_ms"
+      ],
+      "properties": {
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "timestamp_basis": {
+          "const": "UTC"
+        },
+        "clock_source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "max_alignment_uncertainty_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "synchronization_method": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "drift_correction_applied": {
+          "type": "boolean"
+        }
+      }
+    },
+    "sensors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sensor_token",
+          "channel",
+          "unit",
+          "sampling_hz",
+          "calibration_status",
+          "evidence_ref"
+        ],
+        "properties": {
+          "sensor_token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "channel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "sampling_hz": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "calibration_status": {
+            "enum": [
+              "valid_for_range",
+              "expired",
+              "not_calibrated",
+              "not_applicable",
+              "unknown"
+            ]
+          },
+          "calibration_reference": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "calibration_valid_until_utc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "uncertainty": {
+            "$ref": "#/$defs/uncertainty"
+          },
+          "evidence_ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        }
+      }
+    },
+    "samples": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sequence",
+          "timestamp_utc",
+          "quality",
+          "signals"
+        ],
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "timestamp_utc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "quality": {
+            "enum": [
+              "valid",
+              "missing_channel",
+              "clock_uncertain",
+              "sensor_saturated",
+              "out_of_range",
+              "invalid",
+              "interpolated"
+            ]
+          },
+          "signals": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "odometer_m": {
+                "$ref": "#/$defs/observation"
+              },
+              "speed_mps": {
+                "$ref": "#/$defs/observation"
+              },
+              "acceleration_mps2": {
+                "$ref": "#/$defs/observation"
+              },
+              "grade_permille": {
+                "$ref": "#/$defs/observation"
+              },
+              "ambient_temperature_c": {
+                "$ref": "#/$defs/observation"
+              },
+              "ambient_relative_humidity_pct": {
+                "$ref": "#/$defs/observation"
+              },
+              "battery_voltage_v": {
+                "$ref": "#/$defs/observation"
+              },
+              "battery_current_a": {
+                "$ref": "#/$defs/observation"
+              },
+              "battery_power_w": {
+                "$ref": "#/$defs/observation"
+              },
+              "battery_soc_bps": {
+                "$ref": "#/$defs/observation"
+              },
+              "battery_temperature_c": {
+                "$ref": "#/$defs/observation"
+              },
+              "traction_energy_increment_wh": {
+                "$ref": "#/$defs/observation"
+              },
+              "cabin_hvac_energy_increment_wh": {
+                "$ref": "#/$defs/observation"
+              },
+              "cargo_thermal_energy_increment_wh": {
+                "$ref": "#/$defs/observation"
+              },
+              "liftgate_pto_energy_increment_wh": {
+                "$ref": "#/$defs/observation"
+              },
+              "body_auxiliary_energy_increment_wh": {
+                "$ref": "#/$defs/observation"
+              },
+              "standby_energy_increment_wh": {
+                "$ref": "#/$defs/observation"
+              },
+              "charger_input_energy_increment_wh": {
+                "$ref": "#/$defs/observation"
+              },
+              "site_import_energy_increment_wh": {
+                "$ref": "#/$defs/observation"
+              },
+              "cargo_zone_air_temperature_c": {
+                "$ref": "#/$defs/observation"
+              },
+              "cargo_product_core_temperature_c": {
+                "$ref": "#/$defs/observation"
+              },
+              "pcm_state_bps": {
+                "$ref": "#/$defs/observation"
+              }
+            }
+          }
+        }
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sequence",
+          "timestamp_utc",
+          "event_type",
+          "evidence_ref"
+        ],
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "timestamp_utc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "event_type": {
+            "enum": [
+              "mission_departure",
+              "mission_arrival",
+              "stop_start",
+              "stop_end",
+              "payload_load",
+              "payload_unload",
+              "delivery_complete",
+              "door_open",
+              "door_close",
+              "liftgate_start",
+              "liftgate_end",
+              "pto_start",
+              "pto_end",
+              "refrigeration_setpoint_change",
+              "charge_start",
+              "charge_end",
+              "fault",
+              "maintenance_start",
+              "maintenance_end",
+              "trailer_attach",
+              "trailer_detach",
+              "temperature_excursion",
+              "other_declared"
+            ]
+          },
+          "payload_delta_g": {
+            "type": "integer"
+          },
+          "payload_mass_after_g": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "service_outcome": {
+            "enum": [
+              "completed_on_time",
+              "completed_late",
+              "cancelled",
+              "unserved",
+              "unresolved"
+            ]
+          },
+          "duration_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "setpoint_c": {
+            "type": "number"
+          },
+          "fault_code": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "evidence_ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        }
+      }
+    },
+    "spatial": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "route_token",
+        "raw_geometry_access_tier",
+        "public_spatial_release"
+      ],
+      "properties": {
+        "route_token": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "raw_geometry_artifact_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "raw_geometry_access_tier": {
+          "enum": [
+            "restricted",
+            "controlled",
+            "not_retained"
+          ]
+        },
+        "public_spatial_release": {
+          "type": "boolean"
+        },
+        "public_generalization_method": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "elevation_source": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "map_matching_revision": {
+          "type": "string",
+          "maxLength": 128
+        }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "access_tier",
+        "popia_review_status",
+        "authorization_record_id",
+        "retention_policy_id"
+      ],
+      "properties": {
+        "access_tier": {
+          "enum": [
+            "restricted_raw",
+            "controlled_research",
+            "public_aggregate",
+            "synthetic_only"
+          ]
+        },
+        "popia_review_status": {
+          "enum": [
+            "approved",
+            "blocked",
+            "pending_review",
+            "not_applicable_with_rationale"
+          ]
+        },
+        "authorization_record_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "retention_policy_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "driver_linkage_retained": {
+          "type": "boolean"
+        },
+        "customer_location_linkage_retained": {
+          "type": "boolean"
+        }
+      }
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "missing_sample_count",
+        "invalid_sample_count",
+        "clock_reconciled",
+        "distance_reconciled",
+        "energy_reconciled",
+        "payload_reconciled",
+        "review_status"
+      ],
+      "properties": {
+        "missing_sample_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid_sample_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "clock_reconciled": {
+          "type": "boolean"
+        },
+        "distance_reconciled": {
+          "type": "boolean"
+        },
+        "energy_reconciled": {
+          "type": "boolean"
+        },
+        "payload_reconciled": {
+          "type": "boolean"
+        },
+        "review_status": {
+          "enum": [
+            "accepted",
+            "rejected",
+            "indeterminate",
+            "not_reviewed"
+          ]
+        },
+        "quality_report_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 512
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{64}$"
+    },
+    "uncertainty": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "unit",
+        "coverage_or_confidence_note"
+      ],
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "coverage_or_confidence_note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "unit",
+        "evidence_class",
+        "evidence_ref",
+        "quality"
+      ],
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "evidence_class": {
+          "enum": [
+            "measured",
+            "supplier_declared",
+            "inferred",
+            "modelled",
+            "synthetic"
+          ]
+        },
+        "evidence_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "quality": {
+          "enum": [
+            "valid",
+            "missing",
+            "clock_uncertain",
+            "sensor_saturated",
+            "out_of_range",
+            "invalid",
+            "interpolated"
+          ]
+        },
+        "uncertainty": {
+          "$ref": "#/$defs/uncertainty"
+        }
+      }
+    }
+  }
+}
