@@ -266,18 +266,10 @@ fn parse_instance_bytes(
         }
     }
 
-    let section_audit = |section: Section| -> SectionAudit {
-        let accumulator = parsed.sections.get(&section);
-        let widths = accumulator
-            .map(|value| value.widths.clone())
-            .unwrap_or_default();
-        SectionAudit {
-            marker_count: accumulator.and_then(|value| value.marker_count),
-            observed_record_count: accumulator.map_or(0, |value| value.record_count),
-            field_widths_consistent: widths.len() <= 1,
-            field_width_histogram: widths,
-        }
-    };
+    let truck = make_section_audit(&parsed, Section::Truck);
+    let pallet = make_section_audit(&parsed, Section::Pallet);
+    let product = make_section_audit(&parsed, Section::Product);
+    let errors = parsed.errors;
 
     InstanceAudit {
         class: class.to_string(),
@@ -285,10 +277,23 @@ fn parse_instance_bytes(
         relative_path,
         byte_count: bytes.len() as u64,
         raw_sha256: sha256_hex(bytes),
-        truck: section_audit(Section::Truck),
-        pallet: section_audit(Section::Pallet),
-        product: section_audit(Section::Product),
-        errors: parsed.errors,
+        truck,
+        pallet,
+        product,
+        errors,
+    }
+}
+
+fn make_section_audit(parsed: &ParsedInstance, section: Section) -> SectionAudit {
+    let accumulator = parsed.sections.get(&section);
+    let widths = accumulator
+        .map(|value| value.widths.clone())
+        .unwrap_or_default();
+    SectionAudit {
+        marker_count: accumulator.and_then(|value| value.marker_count),
+        observed_record_count: accumulator.map_or(0, |value| value.record_count),
+        field_widths_consistent: widths.len() <= 1,
+        field_width_histogram: widths,
     }
 }
 
