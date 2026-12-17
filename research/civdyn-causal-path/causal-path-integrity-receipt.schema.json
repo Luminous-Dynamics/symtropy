@@ -51,154 +51,184 @@
           "const": 34
         },
         "fields": {
-          "type": "array",
-          "minItems": 34,
-          "maxItems": 34,
-          "uniqueItems": true,
-          "items": {
-            "type": "string"
-          }
+          "const": [
+            "snapshot_schema_version",
+            "snapshot_scenario_id",
+            "snapshot_time_basis",
+            "snapshot_initial_tick",
+            "snapshot_region_count",
+            "snapshot_water_unit",
+            "snapshot_energy_unit",
+            "snapshot_food_unit",
+            "snapshot_region_0_id",
+            "snapshot_region_0_population",
+            "snapshot_region_0_opening_water_m3",
+            "snapshot_region_0_opening_energy_kwh",
+            "snapshot_region_0_opening_food_kg",
+            "snapshot_region_0_demand_water_m3_per_capita",
+            "snapshot_region_0_demand_energy_kwh_per_capita",
+            "snapshot_region_0_demand_food_kg_per_capita",
+            "snapshot_region_1_id",
+            "snapshot_region_1_population",
+            "snapshot_region_1_opening_water_m3",
+            "snapshot_region_1_opening_energy_kwh",
+            "snapshot_region_1_opening_food_kg",
+            "snapshot_region_1_demand_water_m3_per_capita",
+            "snapshot_region_1_demand_energy_kwh_per_capita",
+            "snapshot_region_1_demand_food_kg_per_capita",
+            "snapshot_production_region_0_id",
+            "snapshot_production_region_0_water_m3",
+            "snapshot_production_region_0_energy_kwh",
+            "snapshot_production_region_0_food_kg",
+            "snapshot_production_region_1_id",
+            "snapshot_production_region_1_water_m3",
+            "snapshot_production_region_1_energy_kwh",
+            "snapshot_production_region_1_food_kg",
+            "snapshot_transfer_policy",
+            "snapshot_step_count"
+          ]
         },
         "payload": {
           "type": "object",
           "additionalProperties": false,
-          "required": [],
+          "required": [
+            "snapshot_schema_version",
+            "snapshot_scenario_id",
+            "snapshot_time_basis",
+            "snapshot_initial_tick",
+            "snapshot_region_count",
+            "snapshot_water_unit",
+            "snapshot_energy_unit",
+            "snapshot_food_unit",
+            "snapshot_region_0_id",
+            "snapshot_region_0_population",
+            "snapshot_region_0_opening_water_m3",
+            "snapshot_region_0_opening_energy_kwh",
+            "snapshot_region_0_opening_food_kg",
+            "snapshot_region_0_demand_water_m3_per_capita",
+            "snapshot_region_0_demand_energy_kwh_per_capita",
+            "snapshot_region_0_demand_food_kg_per_capita",
+            "snapshot_region_1_id",
+            "snapshot_region_1_population",
+            "snapshot_region_1_opening_water_m3",
+            "snapshot_region_1_opening_energy_kwh",
+            "snapshot_region_1_opening_food_kg",
+            "snapshot_region_1_demand_water_m3_per_capita",
+            "snapshot_region_1_demand_energy_kwh_per_capita",
+            "snapshot_region_1_demand_food_kg_per_capita",
+            "snapshot_production_region_0_id",
+            "snapshot_production_region_0_water_m3",
+            "snapshot_production_region_0_energy_kwh",
+            "snapshot_production_region_0_food_kg",
+            "snapshot_production_region_1_id",
+            "snapshot_production_region_1_water_m3",
+            "snapshot_production_region_1_energy_kwh",
+            "snapshot_production_region_1_food_kg",
+            "snapshot_transfer_policy",
+            "snapshot_step_count"
+          ],
           "properties": {
             "snapshot_schema_version": {
-              "type": "string",
-              "minLength": 1
+              "const": "civdyn-water-exogenous-v1"
             },
             "snapshot_scenario_id": {
-              "type": "string",
-              "minLength": 1
+              "const": "water-safeguard-one-tick-v1"
             },
             "snapshot_time_basis": {
-              "type": "string",
-              "minLength": 1
+              "const": "one_discrete_ledger_tick"
             },
             "snapshot_initial_tick": {
-              "type": "string",
-              "minLength": 1
+              "const": "0"
             },
             "snapshot_region_count": {
-              "type": "string",
-              "minLength": 1
+              "const": "2"
             },
             "snapshot_water_unit": {
-              "type": "string",
-              "minLength": 1
+              "const": "m3"
             },
             "snapshot_energy_unit": {
-              "type": "string",
-              "minLength": 1
+              "const": "kWh"
             },
             "snapshot_food_unit": {
-              "type": "string",
-              "minLength": 1
+              "const": "kg"
             },
             "snapshot_region_0_id": {
-              "type": "string",
-              "minLength": 1
+              "const": "regional_reservoir"
             },
             "snapshot_region_0_population": {
-              "type": "string",
-              "minLength": 1
+              "const": "0.000000"
             },
             "snapshot_region_0_opening_water_m3": {
-              "type": "string",
-              "minLength": 1
+              "const": "20.000000"
             },
             "snapshot_region_0_opening_energy_kwh": {
-              "type": "string",
-              "minLength": 1
+              "const": "0.000000"
             },
             "snapshot_region_0_opening_food_kg": {
-              "type": "string",
-              "minLength": 1
+              "const": "0.000000"
             },
             "snapshot_region_0_demand_water_m3_per_capita": {
-              "type": "string",
-              "minLength": 1
+              "const": "0.000000"
             },
             "snapshot_region_0_demand_energy_kwh_per_capita": {
-              "type": "string",
-              "minLength": 1
+              "const": "0.000000"
             },
             "snapshot_region_0_demand_food_kg_per_capita": {
-              "type": "string",
-              "minLength": 1
+              "const": "0.000000"
             },
             "snapshot_region_1_id": {
-              "type": "string",
-              "minLength": 1
+              "const": "household_1"
             },
             "snapshot_region_1_population": {
-              "type": "string",
-              "minLength": 1
+              "const": "1.000000"
             },
             "snapshot_region_1_opening_water_m3": {
-              "type": "string",
-              "minLength": 1
+              "const": "0.000000"
             },
             "snapshot_region_1_opening_energy_kwh": {
-              "type": "string",
-              "minLength": 1
+              "const": "0.000000"
             },
             "snapshot_region_1_opening_food_kg": {
-              "type": "string",
-              "minLength": 1
+              "const": "0.000000"
             },
             "snapshot_region_1_demand_water_m3_per_capita": {
-              "type": "string",
-              "minLength": 1
+              "const": "10.000000"
             },
             "snapshot_region_1_demand_energy_kwh_per_capita": {
-              "type": "string",
-              "minLength": 1
+              "const": "0.000000"
             },
             "snapshot_region_1_demand_food_kg_per_capita": {
-              "type": "string",
-              "minLength": 1
+              "const": "0.000000"
             },
             "snapshot_production_region_0_id": {
-              "type": "string",
-              "minLength": 1
+              "const": "regional_reservoir"
             },
             "snapshot_production_region_0_water_m3": {
-              "type": "string",
-              "minLength": 1
+              "const": "0.000000"
             },
             "snapshot_production_region_0_energy_kwh": {
-              "type": "string",
-              "minLength": 1
+              "const": "0.000000"
             },
             "snapshot_production_region_0_food_kg": {
-              "type": "string",
-              "minLength": 1
+              "const": "0.000000"
             },
             "snapshot_production_region_1_id": {
-              "type": "string",
-              "minLength": 1
+              "const": "household_1"
             },
             "snapshot_production_region_1_water_m3": {
-              "type": "string",
-              "minLength": 1
+              "const": "0.000000"
             },
             "snapshot_production_region_1_energy_kwh": {
-              "type": "string",
-              "minLength": 1
+              "const": "0.000000"
             },
             "snapshot_production_region_1_food_kg": {
-              "type": "string",
-              "minLength": 1
+              "const": "0.000000"
             },
             "snapshot_transfer_policy": {
-              "type": "string",
-              "minLength": 1
+              "const": "unrestricted"
             },
             "snapshot_step_count": {
-              "type": "string",
-              "minLength": 1
+              "const": "1"
             }
           }
         }
