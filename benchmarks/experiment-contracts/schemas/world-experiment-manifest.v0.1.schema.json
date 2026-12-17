@@ -268,7 +268,31 @@
             }
           ]
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "qualification_status": {
+                "const": "qualified"
+              }
+            },
+            "required": [
+              "qualification_status"
+            ]
+          },
+          "then": {
+            "required": [
+              "qualification_ref"
+            ],
+            "properties": {
+              "qualification_ref": {
+                "$ref": "#/$defs/evidenceRef"
+              }
+            }
+          }
+        }
+      ]
     },
     "policy": {
       "type": "object",
@@ -330,7 +354,41 @@
             ]
           }
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "none"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "policy_artifact_ref"
+            ],
+            "properties": {
+              "policy_artifact_ref": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "required": [
+              "policy_artifact_ref"
+            ],
+            "properties": {
+              "policy_artifact_ref": {
+                "$ref": "#/$defs/evidenceRef"
+              }
+            }
+          }
+        }
+      ]
     },
     "observation": {
       "type": "object",
@@ -497,7 +555,57 @@
             }
           ]
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "coupling_status": {
+                "const": "qualified_shared"
+              }
+            },
+            "required": [
+              "coupling_status"
+            ]
+          },
+          "then": {
+            "required": [
+              "coupling_profile_ref",
+              "draw_ledger_ref"
+            ],
+            "properties": {
+              "coupling_profile_ref": {
+                "$ref": "#/$defs/evidenceRef"
+              },
+              "draw_ledger_ref": {
+                "$ref": "#/$defs/evidenceRef"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "none"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "namespace": {
+                "type": "null"
+              },
+              "coupling_status": {
+                "const": "not_paired"
+              }
+            }
+          }
+        }
+      ]
     },
     "fidelity": {
       "type": "object",
@@ -544,7 +652,35 @@
             "unknown"
           ]
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "qualified"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "profile_ref",
+              "validity_domain_ref"
+            ],
+            "properties": {
+              "profile_ref": {
+                "$ref": "#/$defs/evidenceRef"
+              },
+              "validity_domain_ref": {
+                "$ref": "#/$defs/evidenceRef"
+              }
+            }
+          }
+        }
+      ]
     },
     "budget": {
       "type": "object",
