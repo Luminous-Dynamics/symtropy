@@ -47,7 +47,7 @@ def main() -> int:
     pp.create_load(net, remote, p_mw=0.2, q_mvar=0.1, name="remote-load")
     pp.runpp(
         net, algorithm="nr", calculate_voltage_angles=True,
-        init="flat", tolerance_mva=1e-10, max_iteration=100,
+        init="flat", tolerance_mva=1e-10, max_iteration=100, numba=False,
     )
     if not bool(net.converged):
         print(json.dumps({"status": "INDETERMINATE_PANDAPOWER_NONCONVERGENCE"}, indent=2))
@@ -58,12 +58,12 @@ def main() -> int:
 
     bus_map = {"source": source, "depot": depot, "remote": remote}
     voltage_delta = {
-        name: float(net.res_bus.vm_pu.at(idx)) - float(rust["bus_voltage_pu"][name])
+        name: float(net.res_bus.vm_pu.at[idx]) - float(rust["bus_voltage_pu"][name])
         for name, idx in bus_map.items()
     }
     current_map = {
-        "depot": float(net.res_line.i_from_ka.at(line_1)) * 1000.0,
-        "remote": float(net.res_line.i_from_ka.at(line_2)) * 1000.0,
+        "depot": float(net.res_line.i_from_ka.at[line_1]) * 1000.0,
+        "remote": float(net.res_line.i_from_ka.at[line_2]) * 1000.0,
     }
     current_delta = {
         name: current_map[name] - float(rust["branch_current_a"][name])
