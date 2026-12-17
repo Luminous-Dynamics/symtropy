@@ -88,11 +88,11 @@
       "artifact_id": "environment-intervention",
       "kind": "intervention",
       "uri": "evidence/intervention.json",
-      "sha256": "9a10a1037f30aaeb23983f813753aa65dc4b22a48827fed874955749c773e631",
+      "sha256": "3b14b0c07793db9da7f14e7b3281cf0ce05b64d113a0b9c19074049fd64de4e1",
       "media_type": "application/json",
       "visibility": "owner_internal"
     },
-    "changed_input_digest": "9a10a1037f30aaeb23983f813753aa65dc4b22a48827fed874955749c773e631",
+    "changed_input_digest": "3b14b0c07793db9da7f14e7b3281cf0ce05b64d113a0b9c19074049fd64de4e1",
     "causal_contract_ref": {
       "artifact_id": "causal-contract",
       "kind": "causal_contract",
