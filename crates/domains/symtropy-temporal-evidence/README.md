@@ -15,7 +15,7 @@ w = (Vc - C) / (Vc + Vh + Vm + B2 - 2C)
 
 The implementation validates covariance positive-definiteness and observation-noise positive-semidefiniteness, estimates residual moments from a calibration cohort, rejects Mahalanobis outliers, and clamps accepted history weight to an explicit policy ceiling.
 
-The coefficient is optimal only under its stated local-linear moment model. It is not universally optimal under unmodelled dependence, heavy tails, nonstationarity, nonlinear radiance variation or calibration shift.
+The first-order coefficient is optimal only under its local-linear moment model. The advanced second-order API adds curvature terms under an approximately Gaussian coordinate-error model. Neither model is universally optimal under unmodelled dependence, distribution shift, higher-order radiance variation or calibration drift.
 
 ## Important integration contract
 
