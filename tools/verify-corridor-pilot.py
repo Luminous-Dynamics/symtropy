@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import json
 import sys
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -52,6 +53,84 @@ def read_json(path: Path) -> dict[str, Any]:
     if not isinstance(value, dict):
         raise VerificationError(f"JSON root must be an object: {path}")
     return value
+
+
+def validate_operator_event_ledger(ledger: dict[str, Any]) -> dict[str, Any]:
+    require(ledger.get("schema_version") == "0.1", "unsupported operator event-ledger schema")
+    require(ledger.get("task_id") == "corridor-author-branch-verify-v1", "operator event ledger has the wrong task id")
+    events = ledger.get("events")
+    require(isinstance(events, list) and events, "operator event ledger must contain events")
+
+    attempts: dict[str, list[dict[str, Any]]] = {}
+    for event in events:
+        require(isinstance(event, dict), "every operator event must be an object")
+        attempt_id = event.get("attempt_id")
+        require(isinstance(attempt_id, str) and attempt_id, "operator event lacks attempt_id")
+        attempts.setdefault(attempt_id, []).append(event)
+
+    outcomes: dict[str, str] = {}
+    durations: dict[str, int] = {}
+    for attempt_id, rows in attempts.items():
+        first, last = rows[0], rows[-1]
+        require(first.get("event_type") == "task_attempt_started", f"{attempt_id}: first event must start the attempt")
+        require(last.get("event_type") == "task_attempt_finished", f"{attempt_id}: last event must finish the attempt")
+        operator_id = first.get("operator_id")
+        clock_domain = first.get("clock_domain_id")
+        engine_context = (first.get("engine"), first.get("engine_version"), first.get("adapter_version"))
+        require(isinstance(operator_id, str) and operator_id, f"{attempt_id}: missing pseudonymous operator id")
+        require(isinstance(clock_domain, str) and clock_domain, f"{attempt_id}: missing clock domain")
+        active_stage: str | None = None
+        previous_seq = -1
+        previous_time = -1
+        for index, event in enumerate(rows):
+            require(event.get("operator_id") == operator_id, f"{attempt_id}: operator id changed within attempt")
+            require(event.get("clock_domain_id") == clock_domain, f"{attempt_id}: monotonic clock domain changed")
+            require(
+                (event.get("engine"), event.get("engine_version"), event.get("adapter_version")) == engine_context,
+                f"{attempt_id}: engine/adapter identity changed within attempt",
+            )
+            seq = event.get("event_seq")
+            monotonic = event.get("monotonic_ns")
+            require(type(seq) is int and seq > previous_seq, f"{attempt_id}: event_seq is not strictly increasing")
+            require(type(monotonic) is int and monotonic > previous_time, f"{attempt_id}: monotonic_ns is not strictly increasing")
+            previous_seq, previous_time = seq, monotonic
+            try:
+                stamp = datetime.fromisoformat(str(event.get("timestamp_utc")).replace("Z", "+00:00"))
+                require(stamp.tzinfo is not None, f"{attempt_id}: timestamp_utc must include timezone")
+            except ValueError as exc:
+                raise VerificationError(f"{attempt_id}: invalid timestamp_utc") from exc
+
+            event_type = event.get("event_type")
+            stage = event.get("stage")
+            if event_type == "stage_started":
+                require(active_stage is None, f"{attempt_id}: overlapping stages are not allowed")
+                active_stage = stage
+            elif event_type == "stage_completed":
+                require(active_stage == stage, f"{attempt_id}: stage completion does not match active stage")
+                active_stage = None
+            if event_type == "task_attempt_started":
+                require(index == 0 and event.get("outcome") is None, f"{attempt_id}: invalid attempt start")
+            if event_type == "task_attempt_finished":
+                require(index == len(rows) - 1, f"{attempt_id}: attempt finish must be terminal")
+                require(active_stage is None, f"{attempt_id}: attempt finished with an active stage")
+                outcome = event.get("outcome")
+                require(outcome in ("complete", "failed", "incomplete", "abandoned"), f"{attempt_id}: missing terminal outcome")
+                outcomes[attempt_id] = outcome
+            elif event.get("outcome") is not None:
+                raise VerificationError(f"{attempt_id}: non-terminal event carries an attempt outcome")
+            if event_type == "error_observed":
+                require(isinstance(event.get("error_code"), str) and event["error_code"], f"{attempt_id}: error event has no error_code")
+            if event_type == "operation_performed":
+                require(isinstance(event.get("operation_class"), str) and event["operation_class"], f"{attempt_id}: operation lacks operation_class")
+        durations[attempt_id] = last["monotonic_ns"] - first["monotonic_ns"]
+
+    counts = {outcome: sum(value == outcome for value in outcomes.values()) for outcome in ("complete", "failed", "incomplete", "abandoned")}
+    return {
+        "attempt_count": len(attempts),
+        "outcome_counts": counts,
+        "elapsed_ns_by_attempt": durations,
+        "all_attempts_terminal": True,
+    }
 
 
 def canonical_digest(value: Any) -> str:
@@ -139,6 +218,7 @@ def main() -> int:
     parser.add_argument("--baseline", required=True, type=Path)
     parser.add_argument("--intervention", required=True, type=Path)
     parser.add_argument("--comparison", required=True, type=Path)
+    parser.add_argument("--attempt-ledger", required=True, type=Path)
     parser.add_argument("--fixture", type=Path, default=FIXTURE)
     args = parser.parse_args()
 
@@ -150,6 +230,8 @@ def main() -> int:
         baseline = read_json(args.baseline)
         intervention = read_json(args.intervention)
         comparison = read_json(args.comparison)
+        attempt_ledger = read_json(args.attempt_ledger)
+        attempt_summary = validate_operator_event_ledger(attempt_ledger)
 
         expected_digest = {
             "scenario_digest": canonical_scenario_digest(world),
@@ -210,6 +292,7 @@ def main() -> int:
             "goal_reached_in_intervention": True,
             "goal_reached_in_baseline": False,
             "comparator_task_success_disposition": report_metric["disposition"],
+            "attempt_ledger": attempt_summary,
             "claim_ceiling": "discrete symbolic transition and workflow conformance only"
         }, sort_keys=True, indent=2))
         return 0
