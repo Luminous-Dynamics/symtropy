@@ -14,7 +14,7 @@ use crate::experience::ExperienceRegistry;
 use crate::resources::{DungeonSeed, GamePhase};
 use crate::systems::nexus_settings::LauncherSettings;
 
-/// Marker for Nexus UI entities (despawned on transition).
+/// Marker for the top-level Nexus UI root and camera; descendants despawn with the root.
 #[derive(Component)]
 pub struct MenuUi;
 
@@ -133,7 +133,6 @@ pub fn setup_menu(
                 },
                 Visibility::Visible,
                 NexusPageRoot(NexusPage::Home),
-                MenuUi,
             ))
             .with_children(|home| {
                 home.spawn((
@@ -191,7 +190,6 @@ pub fn setup_menu(
                         BackgroundColor(tint),
                         NexusAction::Launch(index),
                         ExperienceButton(index),
-                        MenuUi,
                     ))
                     .with_children(|button| {
                         button.spawn((
@@ -233,7 +231,6 @@ pub fn setup_menu(
                     },
                     BackgroundColor(Color::srgba(0.15, 0.32, 0.36, 0.55)),
                     NexusAction::OpenSettings,
-                    MenuUi,
                 ))
                 .with_children(|button| {
                     button.spawn((
@@ -258,7 +255,6 @@ pub fn setup_menu(
                     },
                     BackgroundColor(Color::srgba(0.16, 0.19, 0.23, 0.35)),
                     NexusAction::Quit,
-                    MenuUi,
                 ))
                 .with_children(|button| {
                     button.spawn((
@@ -298,7 +294,6 @@ pub fn setup_menu(
                 },
                 Visibility::Hidden,
                 NexusPageRoot(NexusPage::Settings),
-                MenuUi,
             ))
             .with_children(|settings_root| {
                 settings_root.spawn((
@@ -363,7 +358,6 @@ pub fn setup_menu(
                             },
                             BackgroundColor(Color::srgba(0.12, 0.22, 0.27, 0.72)),
                             action,
-                            MenuUi,
                         ))
                         .with_children(|button| {
                             button.spawn((
@@ -399,7 +393,6 @@ pub fn setup_menu(
                         },
                         BackgroundColor(Color::srgba(0.25, 0.22, 0.18, 0.55)),
                         SettingsAction::ResetDefaults,
-                        MenuUi,
                     ))
                     .with_children(|button| {
                         button.spawn((
@@ -425,7 +418,6 @@ pub fn setup_menu(
                         },
                         BackgroundColor(Color::srgba(0.15, 0.32, 0.36, 0.65)),
                         NexusAction::BackToHome,
-                        MenuUi,
                     ))
                     .with_children(|button| {
                         button.spawn((
@@ -466,7 +458,7 @@ pub fn setup_menu(
 pub(crate) fn menu_button_system(
     interactions: Query<
         (&Interaction, &NexusAction),
-        (Changed<Interaction>, With<Button>, With<MenuUi>),
+        (Changed<Interaction>, With<Button>),
     >,
     mut page: ResMut<NexusPage>,
     mut registry: ResMut<ExperienceRegistry>,
@@ -494,7 +486,7 @@ pub(crate) fn menu_button_system(
 pub(crate) fn settings_button_system(
     interactions: Query<
         (&Interaction, &SettingsAction),
-        (Changed<Interaction>, With<Button>, With<MenuUi>),
+        (Changed<Interaction>, With<Button>),
     >,
     mut settings: ResMut<LauncherSettings>,
 ) {
