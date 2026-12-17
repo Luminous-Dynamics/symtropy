@@ -30,7 +30,7 @@ Sources:
 - https://www.vectorworks.net/en-US/landmark/capabilities
 - https://www.vectorworks.net/en-US/start/landscape-cad
 
-This is a strong professional comparator for site geometry, visualization, documentation and landscape construction. LGC should not rebuild a full CAD/BIM/3D authoring environment in v0.x.
+This is a strong professional comparator for site geometry, visualization, documentation, irrigation and environmental/site-performance analysis. LGC should not rebuild a full CAD/BIM/3D authoring environment in v0.x. Benchmark on integration and measured household outcomes, not on CAD feature count.
 
 ### AR and consumer landscape visualization
 iScape publicly describes photo-based 2D/3D augmented-reality landscape visualization, object libraries, design sharing, inventory and proposal generation.
@@ -286,7 +286,7 @@ Keep core computation local/offline-capable. Do not require a proprietary cloud 
 
 ## 13. Sources
 
-- GrowVeg Garden Planner official capabilities: https://www.growveg.com/garden-planner-intro.aspx
+- GrowVeg Garden Planner official capabilities and vendor-described companion-planting method: https://www.growveg.com/garden-planner-intro.aspx\n- GrowVeg companion-planting methodology statement: https://www.growveg.com/garden-planner-intro.aspx/gardenplanner/
 - Vectorworks Landmark official capabilities: https://www.vectorworks.net/en-US/landmark/capabilities
 - Vectorworks landscape CAD overview: https://www.vectorworks.net/en-US/start/landscape-cad
 - iScape official product capabilities: https://www.iscapeit.com/
