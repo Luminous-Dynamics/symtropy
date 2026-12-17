@@ -243,22 +243,23 @@ def verify_manifest_evidence(manifest: dict[str, Any], root: Path) -> tuple[list
 
 
 def comparator_build_digest() -> str:
-    """Digest the comparator modules and schemas that define this decision."""
+    """Digest every executable comparator module and both normative schemas."""
     paths = [
-        Path(__file__).resolve(),
         Path(__file__).with_name("core.py").resolve(),
         Path(__file__).with_name("metrics.py").resolve(),
+        Path(__file__).with_name("compare.py").resolve(),
         MANIFEST_SCHEMA.resolve(),
         PAIR_SCHEMA.resolve(),
     ]
     digest = hashlib.sha256()
-    for path in sorted(paths, key=lambda item: item.name):
+    for path in sorted(paths, key=lambda item: item.relative_to(ROOT).as_posix()):
         if not path.is_file() or path.is_symlink():
             raise ComparatorError(f"comparator build input is missing or unsafe: {path}")
-        digest.update(path.name.encode("utf-8"))
-        digest.update(b"\0")
+        relative_name = path.relative_to(ROOT).as_posix()
+        digest.update(relative_name.encode("utf-8"))
+        digest.update(b"\\0")
         digest.update(path.read_bytes())
-        digest.update(b"\0")
+        digest.update(b"\\0")
     return digest.hexdigest()
 
 
