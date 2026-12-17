@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Luminous-Dynamics/symtropy/research/service-cassette-spatial-tolerance-v0-1/tools/service-cassette-spatial-tolerance-bench/schema/service-cassette-tolerance-chain-v0.1.schema.json",
+  "title": "Service cassette spatial tolerance chain v0.1",
+  "description": "Composes spatial observation candidates into a bounded tolerance-chain and installed-interface reconciliation. Conformance is not metrology, fit/function acceptance, safety qualification or action authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "case_id", "uncertainty_guard_factor", "reference_frame", "interfaces"],
+  "properties": {
+    "schema_version": {"const": "symtropy.service-cassette-tolerance-chain/0.1"},
+    "case_id": {"type": "string", "minLength": 1},
+    "uncertainty_guard_factor": {"type": "number", "minimum": 0},
+    "reference_frame": {
+      "type": "object", "additionalProperties": false,
+      "required": ["parent_frame_id", "frame_epoch", "coordinate_convention", "meters_per_unit"],
+      "properties": {
+        "parent_frame_id": {"type": "string", "minLength": 1},
+        "frame_epoch": {"type": "integer", "minimum": 0},
+        "coordinate_convention": {"enum": ["ENU_RH", "NED_RH", "OPENCV_RH", "BLENDER_RH", "UNITY_LH", "BEVY_RH"]},
+        "meters_per_unit": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "interfaces": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["interface_id", "stack_method", "total_translation_tolerance_m", "total_rotation_tolerance_rad", "reconciliation_translation_tolerance_m", "reconciliation_rotation_tolerance_rad", "contributors", "installed_measurement"],
+        "properties": {
+          "interface_id": {"type": "string", "minLength": 1},
+          "stack_method": {"const": "WORST_CASE_LINEAR_ORDERED_QUATERNION"},
+          "total_translation_tolerance_m": {"$ref": "#/$defs/positiveVec3"},
+          "total_rotation_tolerance_rad": {"type": "number", "exclusiveMinimum": 0},
+          "reconciliation_translation_tolerance_m": {"$ref": "#/$defs/nonnegativeVec3"},
+          "reconciliation_rotation_tolerance_rad": {"type": "number", "minimum": 0},
+          "contributors": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"$ref": "#/$defs/contributor"}},
+          "installed_measurement": {"$ref": "#/$defs/installedMeasurement"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "positiveVec3": {"type": "array", "prefixItems": [{"type": "number", "exclusiveMinimum": 0}, {"type": "number", "exclusiveMinimum": 0}, {"type": "number", "exclusiveMinimum": 0}], "minItems": 3, "maxItems": 3},
+    "nonnegativeVec3": {"type": "array", "prefixItems": [{"type": "number", "minimum": 0}, {"type": "number", "minimum": 0}, {"type": "number", "minimum": 0}], "minItems": 3, "maxItems": 3},
+    "vec3": {"type": "array", "prefixItems": [{"type": "number"}, {"type": "number"}, {"type": "number"}], "minItems": 3, "maxItems": 3},
+    "quat": {"type": "array", "prefixItems": [{"type": "number"}, {"type": "number"}, {"type": "number"}, {"type": "number"}], "minItems": 4, "maxItems": 4},
+    "contributor": {
+      "type": "object", "additionalProperties": false,
+      "required": ["stage", "observation_id", "child_frame_id", "nominal_translation_m", "nominal_quaternion_xyzw", "translation_sign", "rotation_sign", "allocated_translation_tolerance_m", "allocated_rotation_tolerance_rad"],
+      "properties": {
+        "stage": {"enum": ["HOST_AS_BUILT", "MODULE_FACTORY", "INSTALLATION"]},
+        "observation_id": {"type": "string", "minLength": 1},
+        "child_frame_id": {"type": "string", "minLength": 1},
+        "nominal_translation_m": {"$ref": "#/$defs/vec3"},
+        "nominal_quaternion_xyzw": {"$ref": "#/$defs/quat"},
+        "translation_sign": {"enum": [-1, 1]},
+        "rotation_sign": {"enum": [-1, 1]},
+        "allocated_translation_tolerance_m": {"$ref": "#/$defs/positiveVec3"},
+        "allocated_rotation_tolerance_rad": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "installedMeasurement": {
+      "type": "object", "additionalProperties": false,
+      "required": ["observation_id", "child_frame_id", "nominal_translation_m", "nominal_quaternion_xyzw"],
+      "properties": {
+        "observation_id": {"type": "string", "minLength": 1},
+        "child_frame_id": {"type": "string", "minLength": 1},
+        "nominal_translation_m": {"$ref": "#/$defs/vec3"},
+        "nominal_quaternion_xyzw": {"$ref": "#/$defs/quat"}
+      }
+    }
+  }
+}
