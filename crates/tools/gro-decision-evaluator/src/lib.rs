@@ -49,6 +49,7 @@ pub struct DecisionOracle {
     units: Units,
     model_probability_assumption: ModelProbabilityAssumption,
     constraints: Constraints,
+    cost_budget_envelopes_units: Vec<f64>,
     population_slices: Vec<String>,
     models: Vec<Model>,
     actions: Vec<Action>,
@@ -119,6 +120,7 @@ pub struct EvaluationReceipt {
     pub probability_warning: String,
     pub counts: EvaluationCounts,
     pub robust_feasible_actions: Vec<String>,
+    pub budgeted_decisions: Vec<BudgetDecisionResult>,
     pub non_robust_actions: Vec<NonRobustAction>,
     pub per_model_feasible_actions: BTreeMap<String, Vec<String>>,
     pub action_summaries: Vec<ActionSummary>,
@@ -134,6 +136,7 @@ pub struct EvaluationCounts {
     pub model_action_pairs_evaluated: usize,
     pub population_slice_count: usize,
     pub essential_service_count: usize,
+    pub cost_budget_envelope_count: usize,
 }
 
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
@@ -151,6 +154,15 @@ pub struct ActionSummary {
     pub worst_case_loss: f64,
     pub maximum_model_regret: f64,
     pub illustrative_expected_loss_only: f64,
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq)]
+pub struct BudgetDecisionResult {
+    pub lifecycle_cost_budget_units: f64,
+    pub eligible_robust_actions: Vec<String>,
+    pub expected_loss_demonstration_only: Option<String>,
+    pub minimax_loss: Option<String>,
+    pub minimax_regret: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
@@ -320,6 +332,31 @@ pub fn evaluate_oracle(
     let minimax_loss = best_action(&action_summaries, |summary| summary.worst_case_loss);
     let minimax_regret = best_action(&action_summaries, |summary| summary.maximum_model_regret);
 
+    let budgeted_decisions: Vec<BudgetDecisionResult> = oracle
+        .cost_budget_envelopes_units
+        .iter()
+        .map(|budget| {
+            let eligible: Vec<ActionSummary> = action_summaries
+                .iter()
+                .filter(|summary| summary.lifecycle_cost_units <= *budget + NUMERIC_TOLERANCE)
+                .cloned()
+                .collect();
+            BudgetDecisionResult {
+                lifecycle_cost_budget_units: *budget,
+                eligible_robust_actions: eligible
+                    .iter()
+                    .map(|summary| summary.action_id.clone())
+                    .collect(),
+                expected_loss_demonstration_only: best_action(
+                    &eligible,
+                    |summary| summary.illustrative_expected_loss_only,
+                ),
+                minimax_loss: best_action(&eligible, |summary| summary.worst_case_loss),
+                minimax_regret: best_action(&eligible, |summary| summary.maximum_model_regret),
+            }
+        })
+        .collect();
+
     let expected_pairs = models.len() * actions.len();
     let limitations = vec![
         "Synthetic fixture only; not a geographic, climate, engineering, field, or institutional assessment."
@@ -355,8 +392,10 @@ pub fn evaluate_oracle(
                 .constraints
                 .minimum_service_availability_by_service
                 .len(),
+            cost_budget_envelope_count: oracle.cost_budget_envelopes_units.len(),
         },
         robust_feasible_actions,
+        budgeted_decisions,
         non_robust_actions,
         per_model_feasible_actions,
         action_summaries,
@@ -428,6 +467,19 @@ fn validate_oracle(oracle: &DecisionOracle) -> EvaluationResult<()> {
     }
     if oracle.actions.iter().any(|action| action.description.trim().is_empty()) {
         return Err(EvaluationError::new("GRO-ACTION-DESCRIPTION-EMPTY"));
+    }
+
+    if oracle.cost_budget_envelopes_units.is_empty() {
+        return Err(EvaluationError::new("GRO-COST-BUDGETS-EMPTY"));
+    }
+    let mut previous_budget = -1.0_f64;
+    for budget in &oracle.cost_budget_envelopes_units {
+        if !budget.is_finite() || *budget < 0.0 || *budget <= previous_budget {
+            return Err(EvaluationError::new(
+                "GRO-COST-BUDGETS: budgets must be finite, non-negative, unique, and strictly increasing",
+            ));
+        }
+        previous_budget = *budget;
     }
 
     let floors = &oracle.constraints.minimum_service_availability_by_service;
@@ -640,6 +692,7 @@ mod tests {
         assert_eq!(receipt.counts.action_count, 5);
         assert_eq!(receipt.counts.model_action_pairs_expected, 15);
         assert_eq!(receipt.counts.model_action_pairs_evaluated, 15);
+        assert_eq!(receipt.counts.cost_budget_envelope_count, 3);
         assert_eq!(
             receipt.robust_feasible_actions,
             vec![
@@ -659,6 +712,19 @@ mod tests {
         assert_eq!(
             receipt.decisions.minimax_regret.as_deref(),
             Some("adaptive_portfolio")
+        );
+        assert_eq!(receipt.budgeted_decisions.len(), 3);
+        assert_eq!(
+            receipt.budgeted_decisions[0].eligible_robust_actions,
+            vec!["distributed_reserve".to_string()]
+        );
+        assert_eq!(
+            receipt.budgeted_decisions[1].minimax_loss.as_deref(),
+            Some("adaptive_portfolio")
+        );
+        assert_eq!(
+            receipt.budgeted_decisions[2].minimax_loss.as_deref(),
+            Some("diversified_reserve")
         );
         assert!(!receipt.recommendation_authorized);
         assert_eq!(receipt.claim_ceiling, EXPECTED_CLAIM_CEILING.to_string());
