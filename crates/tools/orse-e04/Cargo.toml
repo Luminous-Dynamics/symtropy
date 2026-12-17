@@ -1,0 +1,10 @@
+[package]
+name = "orse-e04"
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+publish = false
+description = "Deterministic ORSE E04 predictive-sufficiency memory-retention benchmark"
+
+# Isolated from the Symtropy engine workspace: no Bevy or consciousness features.
+[workspace]

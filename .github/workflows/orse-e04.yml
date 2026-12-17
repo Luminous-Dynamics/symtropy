@@ -1,0 +1,85 @@
+name: ORSE E04 Memory Sufficiency
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/orse-e04.yml"
+      - "crates/tools/orse-e04/**"
+      - "docs/research/ORSE_E04_MEMORY_FIXTURE_V0_1.json"
+      - "docs/research/ORSE_E04_MEMORY_PROTOCOL_V0_1.md"
+  push:
+    branches: ["main"]
+    paths:
+      - "crates/tools/orse-e04/**"
+      - "docs/research/ORSE_E04_MEMORY_FIXTURE_V0_1.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orse-e04-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  fixture:
+    name: Reproduce deterministic E04 memory benchmark
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+
+      - name: Install pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.96.0
+          components: rustfmt
+
+      - name: Record toolchain and source identity
+        run: |
+          mkdir -p target/orse-e04-receipt
+          {
+            echo "workflow_commit=${GITHUB_SHA}"
+            echo "checkout_commit=$(git rev-parse HEAD)"
+            echo "ref=${GITHUB_REF}"
+            if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+              echo "pr_head_sha=${{ github.event.pull_request.head.sha }}"
+              echo "pr_base_sha=${{ github.event.pull_request.base.sha }}"
+            else
+              echo "pr_head_sha=not_applicable"
+              echo "pr_base_sha=not_applicable"
+            fi
+            rustc -Vv
+            cargo -V
+            sha256sum crates/tools/orse-e04/Cargo.toml
+            sha256sum crates/tools/orse-e04/README.md
+            sha256sum crates/tools/orse-e04/src/main.rs
+            sha256sum docs/research/ORSE_E04_MEMORY_FIXTURE_V0_1.json
+            sha256sum docs/research/ORSE_E04_MEMORY_PROTOCOL_V0_1.md
+            sha256sum .github/workflows/orse-e04.yml
+          } | tee target/orse-e04-receipt/source-manifest.txt
+
+      - name: Check formatting
+        run: cargo fmt --manifest-path crates/tools/orse-e04/Cargo.toml -- --check
+
+      - name: Run unit tests
+        run: cargo test --manifest-path crates/tools/orse-e04/Cargo.toml
+
+      - name: Run fixture and capture CSV
+        run: |
+          set -o pipefail
+          cargo run --release --manifest-path crates/tools/orse-e04/Cargo.toml | tee target/orse-e04-receipt/results.csv
+
+      - name: Digest result receipt
+        run: |
+          sha256sum target/orse-e04-receipt/results.csv | tee target/orse-e04-receipt/results.sha256
+          cat target/orse-e04-receipt/source-manifest.txt
+
+      - name: Upload reproducibility receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: orse-e04-receipt-${{ github.sha }}
+          path: target/orse-e04-receipt/
+          if-no-files-found: error
+          retention-days: 90
