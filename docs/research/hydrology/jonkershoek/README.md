@@ -27,7 +27,7 @@ The historical and modern series are related parts of one research site, but the
 
 ## Processed snapshot audit
 
-A descriptive audit of the pinned Ecoforecast hourly/daily processed CSVs is recorded in [PROCESSED_SNAPSHOT_AUDIT_2025_07_09.md](./PROCESSED_SNAPSHOT_AUDIT_2025_07_09.md). The audit read the public processed file contents through GitHub and computed timestamp, missingness, gap and threshold-proxy summaries. It does not mean raw SAEON files were acquired into this repository or that a forecast was reproduced. The standard-library audit script and synthetic tests are provided under `analysis/` and `tests/`.
+A descriptive audit of the pinned Ecoforecast hourly/daily processed CSVs is recorded in [PROCESSED_SNAPSHOT_AUDIT_2025_07_09.md](./PROCESSED_SNAPSHOT_AUDIT_2025_07_09.md). The audit read the public processed file contents through GitHub and computed timestamp, missingness, gap and threshold-proxy summaries. It does not mean raw SAEON files were acquired into this repository or that a forecast was reproduced. The standard-library audit script and synthetic tests are provided under `analysis/` and `tests/`. A chronological one-hour-ahead baseline tournament is also documented in [ONE_STEP_BASELINE_AUDIT_2025_07_09.md](./ONE_STEP_BASELINE_AUDIT_2025_07_09.md), with code in `analysis/jonkershoek_one_step_baselines.py` and machine-readable results in `ONE_STEP_BASELINE_RESULTS.json`.
 
 ## Start here
 
