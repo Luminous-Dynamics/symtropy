@@ -278,6 +278,7 @@ pub enum EvidenceError {
     EmptyMotionMixture,
     InvalidHypothesisPrior,
     InvalidIdentityPosteriorThreshold,
+    TooManyMotionHypotheses,
     InvalidObservationNoise,
     NonPositiveSemidefiniteObservationNoise,
     InvalidMahalanobisLimit,
@@ -371,7 +372,7 @@ pub use advanced::{
 };
 pub use mixture::{
     CorrespondenceDecision, MixtureAssessment, MotionHypothesis,
-    MotionHypothesisSet,
+    MotionHypothesisSet, MAX_MOTION_HYPOTHESES,
 };
 
 #[cfg(test)]
