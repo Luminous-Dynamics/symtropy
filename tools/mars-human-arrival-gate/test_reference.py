@@ -5,7 +5,7 @@ H = "a" * 64
 SCOPE = "candidate-hebes-district-01"
 
 def contract(reqs=None):
-    return {"gate_id":"MARS_HUMAN_ARRIVAL_V0_1","requirements":reqs or [{
+    return {"gate_id":"MARS_HUMAN_ARRIVAL_V0_1","requirements":reqs if reqs is not None else [{
         "requirement_id":"structure",
         "accepted_evidence_classes":["integrated_uncrewed_test"],
         "claim_ceiling":"district_structure_test_only",
