@@ -18,10 +18,10 @@ pub struct MotionHypothesis {
     pub covariance: Covariance2,
 }
 
-#[derive(Clone, Debug, PartialEq)]
 /// Conservative reference ceiling; renderer adapters may choose a smaller per-pixel budget.
 pub const MAX_MOTION_HYPOTHESES: usize = 16;
 
+#[derive(Clone, Debug, PartialEq)]
 pub struct MotionHypothesisSet {
     hypotheses: Vec<MotionHypothesis>,
 }
