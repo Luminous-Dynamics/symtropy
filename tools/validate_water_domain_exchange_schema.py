@@ -91,7 +91,7 @@ def main() -> int:
     )
     expect_invalid(
         validator,
-        "potable class without profile and release",
+        "WEX-008 potable class without profile and release",
         lambda value: value["medium"].update(
             {
                 "consumer_class": "potable_water",
@@ -136,26 +136,45 @@ def main() -> int:
     ids = [case.get("case_id") for case in cases if isinstance(case, dict)]
     if len(ids) != 12 or len(set(ids)) != 12 or any(not isinstance(value, str) for value in ids):
         raise AssertionError("frozen challenge case IDs must be 12 unique strings")
-    allowed_stages = {"rust_receipt", "rust_bundle", "schema_and_rust", "deferred"}
-    allowed_outcomes = {
-        "assessable_synthetic",
-        "invalid",
-        "not_assessable",
-        "deferred_v0_2",
+    expected_cases = {
+        "WEX-001": ("rust_receipt", "assessable_synthetic", False),
+        "WEX-002": ("rust_receipt", "invalid", True),
+        "WEX-003": ("rust_receipt", "invalid", True),
+        "WEX-004": ("rust_receipt", "invalid", True),
+        "WEX-005": ("rust_receipt", "not_assessable", True),
+        "WEX-006": ("rust_receipt", "not_assessable", True),
+        "WEX-007": ("rust_receipt", "invalid", True),
+        "WEX-008": ("schema_and_rust", "invalid", True),
+        "WEX-009": ("rust_bundle", "invalid", True),
+        "WEX-010": ("rust_receipt", "invalid", True),
+        "WEX-011": ("rust_receipt", "assessable_synthetic", False),
+        "WEX-012": ("deferred", "deferred_v0_2", False),
     }
+    if set(ids) != set(expected_cases):
+        raise AssertionError("challenge IDs differ from the frozen v0.1 ID set")
+
     for case in cases:
         if not isinstance(case, dict):
             raise AssertionError("every challenge entry must be an object")
-        if case.get("validation_stage") not in allowed_stages:
-            raise AssertionError(f"{case.get('case_id')}: unknown validation_stage")
-        if case.get("expected_outcome") not in allowed_outcomes:
-            raise AssertionError(f"{case.get('case_id')}: unknown expected_outcome")
-        if not isinstance(case.get("negative_control"), bool):
-            raise AssertionError(f"{case.get('case_id')}: negative_control must be boolean")
+        case_id = case["case_id"]
+        actual = (
+            case.get("validation_stage"),
+            case.get("expected_outcome"),
+            case.get("negative_control"),
+        )
+        if actual != expected_cases[case_id]:
+            raise AssertionError(
+                f"{case_id}: stage/outcome/negative-control tuple {actual!r} "
+                f"does not match the frozen contract {expected_cases[case_id]!r}"
+            )
         if case["validation_stage"] == "deferred":
-            if case.get("expected_outcome") != "deferred_v0_2" or not case.get("owner_issue") or not case.get("defer_reason"):
-                raise AssertionError(f"{case.get('case_id')}: deferred challenge must name an owner and reason")
-    print("PASS frozen challenge catalogue contains 12 unique, typed cases")
+            if case.get("owner_issue") != "Luminous-Dynamics/symtropy#8048":
+                raise AssertionError(f"{case_id}: deferred geometry case must name #8048")
+            if not isinstance(case.get("defer_reason"), str) or not case["defer_reason"].strip():
+                raise AssertionError(f"{case_id}: deferred challenge must explain the missing representation")
+        elif "owner_issue" in case or "defer_reason" in case:
+            raise AssertionError(f"{case_id}: an executable v0.1 case cannot be silently marked deferred")
+    print("PASS frozen challenge catalogue matches all 12 stage/outcome/control contracts")
 
     print("PASS Water Domain Exchange Draft 2020-12 structural checks")
     return 0
