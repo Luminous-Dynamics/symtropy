@@ -148,7 +148,7 @@ pub fn conformal_upper_threshold(
     }
     if scores
         .iter()
-        .any(|score| !score.is_finite() || *score < 0.0)
+        .any(|score| !score.is_finite())
     {
         return Err(EvidenceError::InvalidConformalScore);
     }
