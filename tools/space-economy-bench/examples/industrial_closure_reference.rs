@@ -360,11 +360,11 @@ mod tests {
 
     #[test]
     fn duplicate_capability_ids_are_rejected() {
-        let duplicate: [Capability; 2] = [
+        static DUPLICATE_CAPABILITIES: [Capability; 2] = [
             Capability { id: "same", reported_operational_now: true, evidence_verified: true, locally_operated: true, recurring_import_dependency: false, dependencies: &POWER_DEPS },
             Capability { id: "same", reported_operational_now: true, evidence_verified: true, locally_operated: true, recurring_import_dependency: false, dependencies: &POWER_DEPS },
         ];
-        let portfolio = Portfolio { id: "duplicate", claimed_local_content_percent: 50, lifecycle_cost_scu: 10, target_capability_id: "same", capabilities: &duplicate };
+        let portfolio = Portfolio { id: "duplicate", claimed_local_content_percent: 50, lifecycle_cost_scu: 10, target_capability_id: "same", capabilities: &DUPLICATE_CAPABILITIES };
         assert!(validate_portfolio(&portfolio).is_err());
     }
 
