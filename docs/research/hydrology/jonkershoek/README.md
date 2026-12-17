@@ -25,6 +25,10 @@ The historical and modern series are related parts of one research site, but the
 - The SAEON catalogue “download” pages are query interfaces. Do not assume their URLs are direct file-download URLs.
 - Do not commit SAEON API credentials, tokens, raw observations or restricted archives.
 
+## Processed snapshot audit
+
+A descriptive audit of the pinned Ecoforecast hourly/daily processed CSVs is recorded in [PROCESSED_SNAPSHOT_AUDIT_2025_07_09.md](./PROCESSED_SNAPSHOT_AUDIT_2025_07_09.md). The audit read the public processed file contents through GitHub and computed timestamp, missingness, gap and threshold-proxy summaries. It does not mean raw SAEON files were acquired into this repository or that a forecast was reproduced. The standard-library audit script and synthetic tests are provided under `analysis/` and `tests/`.
+
 ## Start here
 
 - [Case-study contract](./CASE_STUDY_CONTRACT_V0_1.md)
