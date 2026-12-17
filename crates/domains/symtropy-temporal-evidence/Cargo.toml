@@ -1,0 +1,10 @@
+[package]
+name = "symtropy-temporal-evidence"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0 OR MIT"
+description = "Calibrated temporal correspondence and correlated-history weighting reference"
+repository = "https://github.com/Luminous-Dynamics/symtropy"
+
+[lib]
+path = "src/lib.rs"
