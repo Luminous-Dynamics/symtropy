@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Raw-preserving gravity station observation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "dataset_id", "source_line_number", "latitude_deg_raw", "longitude_deg_raw",
+    "vertical_field_name_raw", "vertical_ordinate_raw_m", "vertical_semantics_status",
+    "vertical_crs_declared", "horizontal_crs", "observed_gravity_raw_mgal",
+    "gravity_reference", "gravity_reduction_status", "source_sha256"
+  ],
+  "properties": {
+    "dataset_id": {"type": "string", "minLength": 1},
+    "source_line_number": {"type": "integer", "minimum": 1},
+    "latitude_deg_raw": {"type": "number", "minimum": -90, "maximum": 90},
+    "longitude_deg_raw": {"type": "number", "minimum": -180, "maximum": 180},
+    "vertical_field_name_raw": {"const": "sea_level_elev_m"},
+    "vertical_ordinate_raw_m": {"type": "number"},
+    "vertical_semantics_status": {"enum": ["UNRESOLVED_CONFLICT", "RESOLVED_BY_SOURCE", "UNKNOWN"]},
+    "vertical_crs_declared": {"type": ["string", "null"]},
+    "horizontal_crs": {"type": ["string", "null"]},
+    "observed_gravity_raw_mgal": {"type": "number"},
+    "gravity_reference": {"type": ["string", "null"]},
+    "gravity_reduction_status": {"enum": ["UNKNOWN", "RAW_OBSERVED", "DOCUMENTED_REDUCTIONS"]},
+    "gravity_offset_status": {"enum": ["UNKNOWN", "NO_OFFSET", "OFFSET_DOCUMENTED"]},
+    "source_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "raw_record_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "source_uri": {"type": "string", "format": "uri"}
+  }
+}
