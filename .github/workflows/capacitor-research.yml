@@ -5,12 +5,6 @@ on:
     paths:
       - 'research/capacitor-systems-v0.1/**'
       - '.github/workflows/capacitor-research.yml'
-  push:
-    branches:
-      - 'research/capacitor-systems-v0.1'
-    paths:
-      - 'research/capacitor-systems-v0.1/**'
-      - '.github/workflows/capacitor-research.yml'
 
 permissions:
   contents: read
