@@ -272,7 +272,7 @@ pub fn setup_menu(
                 });
 
                 home.spawn((
-                    Text::new("↑ / ↓ SELECT     ENTER PLAY     S SETTINGS"),
+                    Text::new("↑ / ↓ SELECT     ENTER PLAY     R REPLAY     S SETTINGS"),
                     TextFont {
                         font_size: FontSize::Px(10.0),
                         ..default()
