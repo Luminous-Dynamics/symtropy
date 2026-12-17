@@ -1,0 +1,60 @@
+name: EV Charge Curve Screen
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "tools/ev-charge-curve-screen/**"
+      - "schemas/ev-charge-curve-scenario-v0.1.schema.json"
+      - "fixtures/ev-charge-curve-synthetic-v0.1.json"
+      - ".github/workflows/ev-charge-curve-screen.yml"
+  push:
+    branches: ["research/ev-global-charge-curve-screen-v0-1"]
+    paths:
+      - "tools/ev-charge-curve-screen/**"
+      - "schemas/ev-charge-curve-scenario-v0.1.schema.json"
+      - "fixtures/ev-charge-curve-synthetic-v0.1.json"
+      - ".github/workflows/ev-charge-curve-screen.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ev-charge-curve-screen-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust-reference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.96.0
+          components: rustfmt, clippy
+      - name: Check formatting
+        run: cargo fmt --manifest-path tools/ev-charge-curve-screen/Cargo.toml -- --check
+      - name: Run charge-curve and energy-boundary tests
+        run: cargo test --manifest-path tools/ev-charge-curve-screen/Cargo.toml --locked --all-targets
+      - name: Run warnings-denied Clippy
+        run: cargo clippy --manifest-path tools/ev-charge-curve-screen/Cargo.toml --locked --all-targets -- -D warnings
+      - name: Validate frozen scenario against JSON Schema
+        run: |
+          python -m pip install --disable-pip-version-check "jsonschema==4.26.0"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from jsonschema import Draft202012Validator
+
+          schema = json.loads(Path("schemas/ev-charge-curve-scenario-v0.1.schema.json").read_text())
+          fixture = json.loads(Path("fixtures/ev-charge-curve-synthetic-v0.1.json").read_text())
+          Draft202012Validator.check_schema(schema)
+          errors = sorted(Draft202012Validator(schema).iter_errors(fixture), key=lambda e: list(map(str, e.absolute_path)))
+          if errors:
+              for error in errors:
+                  print(list(error.absolute_path), error.message)
+              raise SystemExit(1)
+          print("VALID Draft 2020-12: ev-charge-curve-synthetic-v0.1.json")
+          PY
