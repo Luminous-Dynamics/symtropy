@@ -1,0 +1,38 @@
+{
+  "schema_version": "0.1.0",
+  "case_id": "JONKERSHOEK-PAIRED-CATCHMENT-001",
+  "run_id": "jonkershoek-modern-streamflow-metadata-audit-001",
+  "track": "MODERN_DETERMINISTIC_FORECAST",
+  "status": "METADATA_VERIFIED",
+  "source_commit": "16e823acab71ed3b99ac720f58735e1320941e30",
+  "dataset_register_path": "dataset_register.v0.1.json",
+  "data_assets": [
+    {
+      "dataset_id": "obsdb.0000.0057",
+      "asset_path": null,
+      "sha256": null,
+      "status": "METADATA_ONLY"
+    },
+    {
+      "dataset_id": "obsdb.0000.002d",
+      "asset_path": null,
+      "sha256": null,
+      "status": "METADATA_ONLY"
+    }
+  ],
+  "target": {
+    "variable": "Langrivier average streamflow",
+    "unit": "m3/s",
+    "temporal_support": "native source cadence not yet independently audited",
+    "lead_time": null
+  },
+  "split": {
+    "method": "ROLLING_ORIGIN",
+    "train_cutoff": null,
+    "test_windows": [],
+    "event_grouping": "not run; event definitions and cadence require raw-data audit"
+  },
+  "baseline_ids": ["persistence", "train_only_climatology"],
+  "metrics": ["MAE", "RMSE", "bias", "CRPS", "Brier"],
+  "claim_ceiling": "Metadata/source inventory only. No raw observations were acquired, no model was run, and no forecasting skill or flood-warning validity is claimed."
+}
