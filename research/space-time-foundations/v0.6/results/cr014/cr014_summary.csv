@@ -1,0 +1,11 @@
+feature_set,split,family,cases,covered_or_compatible,rate,one_sided_95pct_upper_rate
+mm_only,positive_test,all_positive_dimensions,192,192,1.0,0.01548167961867405
+mm_only,held_out_negative,all_held_out_families,576,576,1.0,1.0
+interval_profile,positive_test,all_positive_dimensions,192,191,0.9947916666666666,0.02446803967495611
+interval_profile,held_out_negative,all_held_out_families,576,11,0.019097222222222224,0.03141246143589972
+shape_only,positive_test,all_positive_dimensions,192,182,0.9479166666666666,0.08674338972820873
+shape_only,held_out_negative,all_held_out_families,576,16,0.027777777777777776,0.04188504593513777
+joint_all,positive_test,all_positive_dimensions,192,187,0.9739583333333334,0.053972267025076126
+joint_all,held_out_negative,all_held_out_families,576,0,0.0,0.005187422697064389
+joint_without_mm,positive_test,all_positive_dimensions,192,186,0.96875,0.06074369464762565
+joint_without_mm,held_out_negative,all_held_out_families,576,2,0.003472222222222222,0.010889510020797575

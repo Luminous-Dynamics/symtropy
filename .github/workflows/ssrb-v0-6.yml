@@ -1,4 +1,4 @@
-name: SSRB v0.6 causal-set research benchmarks
+name: SSRB causal-set research benchmarks
 
 on:
   pull_request:
@@ -16,9 +16,9 @@ permissions:
 
 jobs:
   python-benchmarks:
-    name: Python formulas, exact-link oracles and smoke replays
+    name: Python formulas, order oracles and calibrated inference
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: research/space-time-foundations/v0.6
@@ -31,9 +31,11 @@ jobs:
           python-version: "3.13"
           cache: pip
           cache-dependency-path: research/space-time-foundations/v0.6/requirements.txt
-      - name: Install benchmark dependencies
+      - name: Install research dependencies
         run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
-      - name: Run focused analytic and oracle tests
+      - name: Unpack CR-014 reference source
+        run: gzip -dc benchmarks/cr014_joint_order_inference.py.gz > benchmarks/cr014_joint_order_inference.py
+      - name: Run focused analytic, oracle and inference tests
         run: python -m pytest -q tests
       - name: Compile all benchmark and test modules
         run: python -m py_compile benchmarks/*.py tests/*.py
@@ -45,3 +47,5 @@ jobs:
         run: python benchmarks/finite_window_link_bias_1plus1_v06.py --replicates 2 --thats 3 5 8 10 --bootstrap-draws 40 --out-dir /tmp/ssrb-v06-1p1
       - name: Execute coordinate-firewalled order-only link smoke benchmark
         run: python benchmarks/coordinate_firewalled_links_v06.py --reps 1 --expected-n 32 64 --out-dir /tmp/ssrb-v06-cr013
+      - name: Execute calibrated CR-014 smoke challenge
+        run: python benchmarks/cr014_joint_order_inference.py --train-reps 8 --cal-reps 24 --test-reps 4 --negative-reps 4 --out-dir /tmp/ssrb-v06-cr014

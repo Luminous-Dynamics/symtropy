@@ -1,0 +1,38 @@
+{
+  "benchmark": "CR-014 joint order-only observable inference and held-out-family challenge",
+  "status": "executed_python_reference",
+  "source_sha256": "8dba22193add71f4203eda966cc03b9ae961bd8efcda94ba12928c3c6b0e28ca",
+  "feature_count": 21,
+  "feature_input_contract": "strict transitive-closure relation matrix only; no coordinates or generator labels enter feature extraction",
+  "positive_sampling": "fixed-cardinality iid uniform binomial sprinkling into flat Minkowski Alexandrov diamonds",
+  "dimensions": [2, 3, 4],
+  "event_counts": [128, 256],
+  "train_replicates_per_dimension_size": 32,
+  "calibration_replicates_per_dimension_size": 32,
+  "positive_test_replicates_per_dimension_size": 32,
+  "held_out_negative_replicates_per_family_dimension_size": 24,
+  "unique_positive_train_cases": 192,
+  "unique_positive_calibration_cases": 192,
+  "unique_positive_test_cases": 192,
+  "unique_held_out_negative_cases": 576,
+  "source_manifest_rows": 1236,
+  "feature_set_evaluations_total": 3840,
+  "negative_families": ["kr3_random_layered", "random4_layered", "random_unit_interval_order", "profile_matched_layered5"],
+  "alpha": 0.05,
+  "outputs_sha256": {
+    "cr014_adversary_tuning.csv": "b0012b385d8f949e0ee69e8497c20fd132d5db781e1e5b2bcd05f8cb863f424b",
+    "cr014_conformal_p_values.csv": "c80f264d1b960fa1e0bd38ce8308b2048b9bfc73ac647a29af4583783cae0806",
+    "cr014_evaluation_replicates.csv": "c85f66cba7b1073c0210002d1038b87ab396009ba057a6eb478542c48c09efb5",
+    "cr014_metrics.csv": "b17f2f723a5edaf9491822f452ba9767d870b341830784d7e04a6cf450f07941",
+    "cr014_split_manifest.csv": "19ecacd7b3c4dbf9e922bc1f3ce889e5fa648e2ded3072709bdd3b92bc1b0e45",
+    "cr014_summary.csv": "3c8f6c7126cd9af3265ede5f82fac758f81aac95720b4041983a08bb2a8f522b"
+  },
+  "claim_boundary": [
+    "Candidate-set compatibility is not proof of manifold-likeness.",
+    "Negative challenge families are synthetic and do not exhaust non-manifoldlike causal sets.",
+    "Split-conformal validity is marginal under exchangeability within fixed-cardinality positive (dimension,N) strata.",
+    "Four generator definitions are known; challenge instances use independent held-out seeds, not leave-one-family-out splits.",
+    "The height exponent log(longest-chain length)/log(N) is independent of MM.",
+    "The five-layer profile-matched family retains measurable N0/R and N1/R mismatch."
+  ]
+}
