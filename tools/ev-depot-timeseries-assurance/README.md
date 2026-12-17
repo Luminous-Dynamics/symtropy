@@ -23,8 +23,8 @@ vehicle departure-energy contracts. It is the first executable slice of
   require an explicit SOC carry-over and route-energy transition model, so they
   are rejected rather than evaluated as independent battery ledgers.
 - Every mission is checked at its departure boundary. A departure energy miss,
-  over-capacity result, site import/export overrun, feeder violation or
-  reserve-margin breach blocks PASS. Zero export is the default policy; a
+  over-capacity result, site import/export overrun, site apparent-power ceiling,
+  feeder violation or reserve-margin breach blocks PASS. Zero export is the default policy; a
   nonzero export ceiling is only an analytical input, not V2G authority.
 - The full interval report retains per-bus voltage and per-branch loading
   results from the balanced feeder screen.
