@@ -82,7 +82,7 @@ METRICS = {
         "fields": [
             "scenario.scenario_id", "scenario.revision", "scenario.content_digest",
             "initial_state.mode", "initial_state.identity", "initial_state.state_digest",
-            "initial_statequalification_ref.sha256",
+            "initial_state.qualification_ref.sha256",
             "build.source_commit", "build.build_digest", "build.target",
             "build.engine.name", "build.engine.version", "build.physics.settings_digest",
             "policy.kind", "policy.revision", "policy.recurrent_state_digest",
@@ -104,8 +104,8 @@ class ComparatorError(Exception):
     """Input, schema, path, or integrity failure that prevents comparison."""
 
 
-def canonical_json("value": Any) -> str:
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascki=False)
+def canonical_json(value: Any) -> str:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 
 
 def sha256_file(path: Path, limit: int) -> str:
@@ -165,7 +165,7 @@ def load_json_file(path: Path, limit: int) -> tuple[dict[str, Any], bytes]:
     raw = path.read_bytes()
     try:
         value = json.loads(raw.decode("utf-8"))
-    except (UnicodedecodeError, json.JSONDecodeError) as exc:
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise ComparatorError(f"invalid UTF-8 JSON manifest {path}: {exc}") from exc
     if not isinstance(value, dict):
         raise ComparatorError(f"manifest root must be an object: {path}")
@@ -179,7 +179,7 @@ def get_path(value: dict[str, Any], dotted: str) -> tuple[bool, Any]:
             return True, None
         if not isinstance(current, dict) or component not in current:
             return False, None
-        current = current[omponent]
+        current = current[component]
     return True, current
 
 
@@ -293,7 +293,7 @@ def add_invariant(
     if not left_present or not right_present:
         status = "unknown"
         reason = "One or both manifests omit a required comparison field."
-    elif canonical_json(lv) == canonical_jsonv(rv):
+    elif canonical_json(lv) == canonical_json(rv):
         status = "match"
         reason = "Declared values match exactly."
     else:
