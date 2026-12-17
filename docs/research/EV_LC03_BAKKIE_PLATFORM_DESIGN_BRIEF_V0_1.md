@@ -41,7 +41,7 @@ The Riddara RD6 makes the payload-first challenge immediate in South Africa. Gee
 
 Therefore LC-03 must not set 800–1,000 kg as its only ambition. That is insufficient as a stretch target against the published KOVA claim. The design challenge is to match the payload benchmark in a useful work configuration while outperforming on a *matched, independently measured* set of route efficiency, mission completion, repairability, availability, depot charging and lifecycle cost.
 
-A claimed payload-to-battery ratio is only a screening metric. For illustration, 1,200 kg / 88 kWh is 13.6 kg/kWh for KOVA's stated figures, while 620 kg / 102.2 kWh is 6.1 kg/kWh for eTerron 9. These ratios do not account for occupants, options, body, axle limits, GCM, payload definition or test conditions; they are not proof of energy efficiency.
+A claimed payload-to-battery ratio is only a screening metric. For illustration, the local RD6 Apex gives 1,030 kg / 73 kWh ≈14.1 kg/kWh; KOVA gives 1,200 kg / 88 kWh ≈13.6 kg/kWh; eTerron 9 gives 620 kg / 102.2 kWh ≈6.1 kg/kWh from the cited OEM figures. These ratios do not account for occupants, options, body, axle limits, GCM, payload definition, pack usable energy, thermal reserve or test conditions; they are not a performance ranking or proof of energy efficiency. Use them only to identify candidate mass/packaging trade-offs.
 
 ## 3. First-pass product targets
 
