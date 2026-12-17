@@ -23,6 +23,7 @@ This contract consumes, but does not replace:
 
 - #4687 — action-conditioned world-model decision utility.
 - #6670 — physical-fidelity and decision-transfer tournament.
+- #6806 — anytime-valid statistical certification of paired policy comparisons and Pareto frontiers.
 - #8075 — replay determinism and checkpoint qualification.
 - #3543 — event-addressed exogenous randomness and coupling.
 - #8069 / #8070 / #8135 — causal parents, replay/snapshot equivalence and durable journals.
@@ -69,6 +70,18 @@ The comparator emits one of four dispositions **for each metric**:
 It must return field-level invariant outcomes and reasons. A caller cannot set a boolean such as `comparable=true` to bypass it.
 
 A pair may be comparable for task completion while not comparable for pixel equality. Same-build replay does not establish cross-platform determinism. A renderer configuration mismatch invalidates a pixel-equivalence claim, but does not automatically invalidate every task-outcome comparison.
+
+### Statistical handoff
+
+The pair comparator is a **single-pair evidence/eligibility gate**, not an estimator or leaderboard. The statistical tournament in #6806 consumes metric-specific pair reports and the underlying evaluator-owned per-run metric records:
+
+- Only `COMPARABLE` pairs may enter the corresponding paired estimand.
+- `NON_COMPARABLE`, `INVALID`, and `UNSUPPORTED` remain visible in the attempt ledger with their reason and are never silently dropped or converted to zero-valued successes.
+- A `COMPARABLE` pair does not prove independence, sample size, power, uncertainty calibration, superiority, non-inferiority, equivalence, or Pareto dominance.
+- #6806 owns sampling-unit/cluster independence, preregistered estimands and margins, alpha/error allocation, simultaneous or time-uniform confidence sequences, repeated-look control, stopping rules, and frontier certification.
+- #6754 continues to own sealed confirmatory cohort custody, candidate isolation, complete attempt accounting, and trust boundaries.
+
+Do not use a count of comparable run pairs as an effective sample size without the source-specific cluster and dependence contract. Shared seeds or adjacent episodes do not automatically create independent units.
 
 ## Causal-delta classes
 
