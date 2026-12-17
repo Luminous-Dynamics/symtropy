@@ -7,6 +7,8 @@ on:
       - "tools/ev-charge-curve-screen/**"
       - "schemas/ev-charge-curve-scenario-v0.1.schema.json"
       - "fixtures/ev-charge-curve-synthetic-v0.1.json"
+      - "schemas/ev-market-profile-v0.1.schema.json"
+      - "fixtures/ev-market-profile-south-africa-draft-v0.1.json"
       - ".github/workflows/ev-charge-curve-screen.yml"
   push:
     branches: ["research/ev-global-charge-curve-screen-v0-1"]
@@ -46,15 +48,21 @@ jobs:
           python - <<'PY'
           import json
           from pathlib import Path
-          from jsonschema import Draft202012Validator
+          from jsonschema import Draft202012Validator, FormatChecker
 
-          schema = json.loads(Path("schemas/ev-charge-curve-scenario-v0.1.schema.json").read_text())
-          fixture = json.loads(Path("fixtures/ev-charge-curve-synthetic-v0.1.json").read_text())
-          Draft202012Validator.check_schema(schema)
-          errors = sorted(Draft202012Validator(schema).iter_errors(fixture), key=lambda e: list(map(str, e.absolute_path)))
-          if errors:
-              for error in errors:
-                  print(list(error.absolute_path), error.message)
-              raise SystemExit(1)
-          print("VALID Draft 2020-12: ev-charge-curve-synthetic-v0.1.json")
+          pairs = [
+              ("schemas/ev-charge-curve-scenario-v0.1.schema.json", "fixtures/ev-charge-curve-synthetic-v0.1.json"),
+              ("schemas/ev-market-profile-v0.1.schema.json", "fixtures/ev-market-profile-south-africa-draft-v0.1.json"),
+          ]
+          for schema_path, fixture_path in pairs:
+              schema = json.loads(Path(schema_path).read_text())
+              fixture = json.loads(Path(fixture_path).read_text())
+              Draft202012Validator.check_schema(schema)
+              validator = Draft202012Validator(schema, format_checker=FormatChecker())
+              errors = sorted(validator.iter_errors(fixture), key=lambda e: list(map(str, e.absolute_path)))
+              if errors:
+                  for error in errors:
+                      print(f"{fixture_path}: {list(error.absolute_path)}: {error.message}")
+                  raise SystemExit(1)
+              print(f"VALID Draft 2020-12: {fixture_path}")
           PY
