@@ -9,18 +9,20 @@ on:
       - research/aero-state-vector-source-binding-v0.1
       - research/aero-obligation-evidence-binding-v0.1
     paths:
-      - .github/workflows/aero-independent-assurance-benchmark.yml
+      # Run only when the AERO assurance subject or its evidence corpus changes.
+      # Workspace-wide Cargo.toml/Cargo.lock edits are covered by repository CI;
+      # they must not invoke this AERO-only job on unrelated PRs whose merge
+      # checkout does not contain the AERO subject or its validator scripts.
       - crates/domains/symtropy-aero-material-qual/**
-      - Cargo.toml
-      - Cargo.lock
       - docs/research/aviation/**
       - tools/aero/**
   pull_request:
     paths:
-      - .github/workflows/aero-independent-assurance-benchmark.yml
+      # Run only when the AERO assurance subject or its evidence corpus changes.
+      # Workspace-wide Cargo.toml/Cargo.lock edits are covered by repository CI;
+      # they must not invoke this AERO-only job on unrelated PRs whose merge
+      # checkout does not contain the AERO subject or its validator scripts.
       - crates/domains/symtropy-aero-material-qual/**
-      - Cargo.toml
-      - Cargo.lock
       - docs/research/aviation/**
       - tools/aero/**
   workflow_dispatch: {}
