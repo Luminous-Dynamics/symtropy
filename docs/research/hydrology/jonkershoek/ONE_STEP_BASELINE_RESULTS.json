@@ -1,0 +1,73 @@
+{
+  "benchmark": "JONKERSHOEK_ONE_STEP_AHEAD_BASELINES_V0_1",
+  "source_commit": "78dd4a990a041ce9dd82a855bd2c2673bc94b034",
+  "split": {
+    "method": "single_chronological_holdout",
+    "training_before": "2022-01-01T00:00:00+02:00",
+    "test_at_or_after": "2022-01-01T00:00:00+02:00",
+    "valid_training_flow_count": 87012,
+    "valid_test_flow_rows": 28370
+  },
+  "target": "Langrivier streamflow at next observed hourly timestamp",
+  "issue_time_rule": "Only preceding exact timestamp and training-only statistics are used; missing intervals break pairs.",
+  "threshold_proxy_m3s": 4.076,
+  "training_reference": {
+    "mean_flow_m3s": 0.09156781593343212,
+    "proxy_event_count": 12,
+    "proxy_event_rate": 0.00013791201213625708
+  },
+  "baselines": {
+    "persistence_1h": {
+      "n": 28370,
+      "mae_m3s": 0.012605745505815858,
+      "rmse_m3s": 0.09233371128133487,
+      "bias_m3s_forecast_minus_observation": -0.00000673246387028526,
+      "observed_proxy_exceedances": 8,
+      "observed_proxy_event_rate": 0.0002819880155093409,
+      "brier_score_proxy_event": 0.00035248501938667606,
+      "brier_score_training_climatology_reference": 0.00028192925616300714,
+      "brier_skill_vs_training_climatology": -0.2502605234515807,
+      "binary_confusion_at_probability_0_5": {
+        "tp": 3,
+        "fp": 5,
+        "fn": 5,
+        "tn": 28357
+      }
+    },
+    "training_mean": {
+      "n": 28370,
+      "mae_m3s": 0.10774902528566249,
+      "rmse_m3s": 0.2703384719586546,
+      "bias_m3s_forecast_minus_observation": -0.02595826443315363,
+      "observed_proxy_exceedances": 8,
+      "observed_proxy_event_rate": 0.0002819880155093409,
+      "brier_score_proxy_event": 0.00028192925616300714,
+      "brier_score_training_climatology_reference": 0.00028192925616300714,
+      "brier_skill_vs_training_climatology": 0,
+      "binary_confusion_at_probability_0_5": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 8,
+        "tn": 28362
+      }
+    },
+    "seasonal_naive_24h": {
+      "n": 28244,
+      "mae_m3s": 0.07298390808667557,
+      "rmse_m3s": 0.2917005340394723,
+      "bias_m3s_forecast_minus_observation": -0.0004032183826653624,
+      "observed_proxy_exceedances": 8,
+      "observed_proxy_event_rate": 0.000283245999150262,
+      "brier_score_proxy_event": 0.000566491998300524,
+      "brier_score_training_climatology_reference": 0.000283363146747767,
+      "brier_skill_vs_training_climatology": -1.000417436893743,
+      "binary_confusion_at_probability_0_5": {
+        "tp": 0,
+        "fp": 8,
+        "fn": 8,
+        "tn": 28228
+      }
+    }
+  },
+  "claim_ceiling": "Exploratory one-step hindcast on processed third-party snapshot, not raw SAEON reproduction, operational forecast, validated warning system or SOTA result."
+}
