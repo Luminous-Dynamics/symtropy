@@ -1772,8 +1772,8 @@ mod tests {
         assert!(report.within_gvm);
         assert_eq!(report.front_axle_worst_case.rounded_up_g, 1_563_334);
         assert_eq!(report.rear_axle_worst_case.rounded_up_g, 1_536_734);
-        assert_eq!(report.all_items_at_x_floor.mass.front_axle.rounded_up_g, 1_563_334);
-        assert_eq!(report.all_items_at_x_ceil.mass.rear_axle.rounded_up_g, 1_536_734);
+        assert_eq!(report.all_items_at_x_floor.front_axle.rounded_up_g, 1_563_334);
+        assert_eq!(report.all_items_at_x_ceil.rear_axle.rounded_up_g, 1_536_734);
         assert_eq!(report.projection_status, Feasibility::Feasible);
         assert!(report.authority.static_longitudinal_two_axle_projection_claim);
         assert!(!report.authority.individual_wheel_load_claim);
@@ -1809,8 +1809,8 @@ mod tests {
         let report = evaluate_cargo_layout_axle_projection_json(
             &serde_json::to_string(&value).unwrap()
         ).unwrap();
-        assert!(report.all_items_at_x_floor.mass.front_axle.within_limit);
-        assert!(!report.all_items_at_x_ceil.mass.front_axle.within_limit);
+        assert!(report.all_items_at_x_floor.front_axle.within_limit);
+        assert!(!report.all_items_at_x_ceil.front_axle.within_limit);
         assert_eq!(report.projection_status, Feasibility::Infeasible);
         assert!(report.within_gvm);
     }
