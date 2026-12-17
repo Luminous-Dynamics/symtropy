@@ -31,3 +31,9 @@ The crate is an independent nested Cargo workspace. It does not modify the Symtr
 5. The ideal-gas and prolate-spheroid models are screening approximations only.
 6. Unknown, non-finite, or physically invalid inputs fail closed.
 7. Permanent installed mass, removable mission payload, consumables, occupants, and transferable payload must be accounted exactly once.
+
+## Robust-envelope screen
+
+`screening/src/robust.rs` evaluates a deterministic 128-corner envelope over dry mass and atmospheric/cell bounds, sizes a fixed helium volume to the largest corner requirement, then reports the resulting support, free-lift and ground-reaction range. It is not Monte Carlo reliability analysis and does not model correlated weather or unmodelled nonlinear physics.
+
+See `RESEARCH_UPDATE_2026-12-17.md` for recent literature translation and current programme decisions.
