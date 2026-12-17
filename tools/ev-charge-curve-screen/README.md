@@ -10,7 +10,7 @@ This isolated Rust crate implements the first executable slice of EV-CHARGE-CURV
 - Three conversion efficiencies are separate: AC-to-connector, connector-to-pack-terminal and pack-terminal-to-stored-energy.
 - The usable stored-energy rate in each SOC band is bounded by the pack-terminal acceptance curve, connector DC ceiling, EVSE AC-input ceiling and site AC-input cap. The algorithm converts those limits across each boundary with conservative integer rounding.
 - Each band reports pack-terminal and stored-energy power, all active physical bottlenecks, duration, energy at every boundary and losses at all three conversion stages.
-- Per-band energy is computed from absolute SOC boundary energies in integer mWh, so adjacent bands sum exactly to the requested SOC transition. Charging duration is rounded upward to milliseconds; this is a conservative time bound and does not silently raise the requested final SOC.
+- Per-band stored energy is computed from absolute SOC boundary energies in integer mWh, so adjacent bands sum exactly to the requested SOC transition. Pack-terminal, connector and EVSE energy are then derived stage-by-stage. Charging duration is rounded upward to milliseconds; this is a conservative time bound and does not silently raise the requested final SOC.
 - Curves must be ordered, contiguous and cover the full [0, 100%] SOC domain even for a partial charge.
 - Battery capacity/SOH, the SOC acceptance curve, temperature/derating factors and charging equipment each bind to a distinct evidence record. Evidence IDs are resolved, duplicates rejected, and report records sorted by ID for deterministic output.
 
