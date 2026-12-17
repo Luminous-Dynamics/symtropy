@@ -67,8 +67,8 @@ def validate(protocol: dict) -> list[str]:
         if not unit.get("acceptance_evidence"):
             errors.append(f"{unit.get('id')}: acceptance evidence required")
         prohibited = set(unit.get("prohibited_denominators", []))
-        if any("planned" in x or "nominal" in x for x in prohibited) is False:
-            errors.append(f"{unit.get('id')}: planned/nominal denominator exclusions required")
+        if not prohibited or not any(any(term in x for term in ("planned", "nominal", "assumed", "raw")) for x in prohibited):
+            errors.append(f"{unit.get('id')}: non-accepted denominator exclusions required")
 
     eq = protocol.get("equivalence_requirements", {})
     if eq.get("no_global_weighted_score") is not True:
