@@ -1,0 +1,9 @@
+# conformal residual calibration
+conformal_scenario,fit_samples,score_samples,eval_samples,gaussian_chi2_threshold,conformal_threshold,gaussian_coverage,conformal_coverage,gaussian_contaminant_accept_fraction,conformal_contaminant_accept_fraction,conformal_rejection_fraction
+gaussian,4096,4096,32768,9.21034,9.41369,0.989075,0.989868,0,0,0.0101318
+five_percent_contamination,4096,4096,32768,9.21034,40.9755,0.968719,0.992432,0.372705,0.848225,0.00756836
+# second-order curvature propagation
+curvature_scenario,samples,current_mse,fixed_072_mse,first_order_mse,second_order_mse,empirical_moments_opt_mse,first_order_weight,second_order_weight,empirical_moments_weight,predicted_second_order_bias,predicted_second_order_variance
+gradient_dominated,500000,0.00250372,0.00729172,0.00227872,0.00227852,0.00227852,0.12972,0.126605,0.125968,0.016131,0.0103572
+curvature_dominated,500000,0.00249968,0.0121402,0.00521663,0.00236316,0.00236316,0.423952,0.0759691,0.0760086,0.09207,0.011617
+mixed_anisotropic,500000,0.00249828,0.0577161,0.00309698,0.00246808,0.00246807,0.0915169,0.0161061,0.0163368,0.18532,0.0738152
