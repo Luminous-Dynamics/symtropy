@@ -94,7 +94,7 @@ cargo run -p symtropy-ev-cargo-mission-bench --bin cargo_layout_axle_projection 
 
 Input schema: `schemas/ev-cargo-spatial-axle-projection-v0.1.schema.json`.
 
-The fixture's conservative axle results are 1,563,334 g front and 1,536,667 g rear (3,100,000 g total including the 2,600,000 g synthetic base vehicle). These are exact arithmetic fixture values, not real LC-02 measurements.
+The fixture's conservative axle results are 1,563,334 g front and 1,536,734 g rear (3,100,000 g total including the 2,600,000 g synthetic base vehicle). These are exact arithmetic fixture values, not real LC-02 measurements.
 
 ## Fixed-manifest 3D cargo layout tournament v0.1
 
