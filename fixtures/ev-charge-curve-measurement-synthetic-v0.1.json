@@ -56,7 +56,9 @@
       "calibration_date": "2026-01-01",
       "calibration_valid_to": "2027-01-01",
       "relative_uncertainty_ppm": 10000,
-      "measurement_boundary": "evse_ac_input"
+      "measurement_boundary": "evse_ac_input",
+      "calibration_certificate_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "physical_plane": "EVSE AC input terminals"
     },
     "connector_meter": {
       "instrument_id": "SYNTHETIC-DC-CONNECTOR-METER",
@@ -64,7 +66,9 @@
       "calibration_date": "2026-01-01",
       "calibration_valid_to": "2027-01-01",
       "relative_uncertainty_ppm": 10000,
-      "measurement_boundary": "dc_connector_output"
+      "measurement_boundary": "dc_connector_output",
+      "calibration_certificate_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "physical_plane": "Vehicle inlet connector DC terminals"
     },
     "pack_terminal_meter": {
       "instrument_id": "SYNTHETIC-PACK-TERMINAL-METER",
@@ -72,7 +76,9 @@
       "calibration_date": "2026-01-01",
       "calibration_valid_to": "2027-01-01",
       "relative_uncertainty_ppm": 10000,
-      "measurement_boundary": "battery_pack_dc_terminal"
+      "measurement_boundary": "battery_pack_dc_terminal",
+      "calibration_certificate_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "physical_plane": "Battery pack DC terminals after contactor"
     }
   },
   "samples": [
@@ -144,5 +150,7 @@
     "Synthetic sample values do not validate any vehicle, EVSE, connector, meter or test method.",
     "Two seconds of synthetic data do not establish a representative charge curve or a standards-compliant test."
   ],
-  "claim_ceiling": "Schema and software fixture only. No instrumented charging result, standards compliance, battery performance, safety or market approval is claimed."
+  "claim_ceiling": "Schema and software fixture only. No instrumented charging result, standards compliance, battery performance, safety or market approval is claimed.",
+  "test_started_at": "2026-12-17T12:00:00+02:00",
+  "test_ended_at": "2026-12-17T12:00:02+02:00"
 }
