@@ -189,6 +189,26 @@ Primary references:
 - SCALAR / CORDIS: https://cordis.europa.eu/project/id/101306614
 - Antarctic multi-robot field study: https://www.mdpi.com/2076-3417/15/18/10086
 
+
+### Commercial industry baseline
+
+Commercial construction robotics already demonstrates that narrow, digitally integrated tasks can deliver practical value. These are function-specific comparators, not general autonomous construction systems.
+
+| System | Publicly reported capability | What LITHOS should learn | Important limit |
+|---|---|---|---|
+| Dusty Robotics FieldPrinter | Vendor reports 1/16-inch layout accuracy and deployment across 1,000+ buildings / 300M+ square feet | BIM-to-field traceability, site-control registration, single-operator workflow, repeatable layout | Vendor-reported figures; operates on suitable hard floor surfaces, not rough terrain or structural assembly |
+| Hilti Jaibot | Semi-autonomous BIM-driven overhead drilling; Hilti reports up to 8 hours per charge | Automate repetitive, ergonomically hazardous installation tasks and preserve digital progress records | Task-specific drilling system, not a general manipulator or construction fleet |
+| Built Robotics Exosystem | Autonomous excavation / trenching retrofit; vendor publishes 180 ft/hour maximum trenching rate and 0.1 ft digging accuracy | Retrofit existing heavy equipment, keep human workflows and equipment ecosystems in view | Vendor-published maximums are not directly comparable with Antarctic site preparation |
+| Built Robotics Gen 1 piling pilot | Australian Renewable Energy Agency lesson report records 1,723 piles installed during a 2025 pilot deployment | A meaningful field deployment comparator for repetitive outdoor installation | Solar-farm piling is a narrow, prepared-site task, not modular habitat construction |
+
+Sources:
+- Dusty FieldPrinter: https://www.dustyrobotics.com/discover/construction-robot and https://support.dustyrobotics.com/hc/en-us/articles/53228299459355-What-Is-the-Dusty-FieldPrinter-An-Overview-of-the-Layout-Printing-Robot-and-System
+- Hilti Jaibot: https://www.hilti.co.za/content/hilti/META/ZA/en/business/business/trends/jaibot-semi-autonomous-drilling-robot.html
+- Built Robotics trenching: https://www.builtrobotics.com/solutions/trenching
+- Australian Renewable Energy Agency piling pilot lessons report: https://arena.gov.au/assets/2025/06/Built-Robotics-Australian-Robotic-Piling-Deployment-for-Large-Scale-Solar%E2%80%AF-Lesson-Learnt-Report-1.pdf
+
+**Competitive interpretation:** industry is strongest where the task is narrow, repetitive, well-surveyed, and supported by a digital plan. LITHOS should not try to beat these products at their own specialized tasks without evidence. Its proposed differentiation is the verified handoff between heterogeneous machines, structural assembly and disassembly, independent inspection, fault recovery, and component lifecycle records across an entire worksite.
+
 Safety standards to assess for applicability include ISO 10218-1:2025, ISO 10218-2:2025, and ISO 3691-4:2023. Applicability, harmonization, and jurisdictional requirements must be determined by qualified safety engineers; citing a standard is not evidence of compliance.
 
 ## 7. Antarctic-specific constraints
