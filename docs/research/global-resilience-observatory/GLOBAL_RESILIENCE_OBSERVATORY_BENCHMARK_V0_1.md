@@ -413,5 +413,23 @@ The following files extend this research proposal with testable protocols and sy
 - [Synthetic oracle results](GRO_SYNTHETIC_DECISION_ORACLE_RESULTS_V0_1.md): prototype consistency checks and decision-rule sensitivity calculations.
 - [Manifest semantic-validation contract](GRO_MANIFEST_SEMANTIC_VALIDATION_V0_1.md): cross-field rules beyond JSON Schema.
 - [Manifest semantic-validation cases](GRO_MANIFEST_SEMANTIC_VALIDATION_CASES_V0_1.json): one positive and twelve negative synthetic test vectors.
+- [Finite-horizon robust viability oracle](GRO_ROBUST_VIABILITY_ORACLE_SYNTHETIC_V0_1.json): explicit finite state, action, model and disturbance transitions.
+- [Robust viability oracle results](GRO_ROBUST_VIABILITY_ORACLE_RESULTS_V0_1.md): known-answer result and a common-cause counterexample.
+- [Evaluator crate README](../../../crates/tools/gro-decision-evaluator/README.md): commands, receipt semantics and claim limits.
+- [Decision evaluator source](../../../crates/tools/gro-decision-evaluator/src/lib.rs) and [viability evaluator source](../../../crates/tools/gro-decision-evaluator/src/viability.rs): deterministic Rust implementations with adversarial unit tests.
 
-The oracle's probability weights are illustrative and unqualified. The semantic test vectors have been checked with a prototype rule evaluator, not yet a production Rust validator or full JSON Schema Draft 2020-12 test harness.
+The decision oracle's model weights are illustrative and unqualified. Budgeted comparisons use explicit lifecycle-cost ceilings. The manifest semantic test vectors have been checked with a prototype rule evaluator, not yet a production Rust manifest validator or full JSON Schema Draft 2020-12 test harness.
+
+## 18. Executable prototype status
+
+A Rust workspace crate now implements:
+- strict deserialization of the static synthetic decision oracle;
+- completeness checks for the model/action matrix and population/service coverage;
+- recomputation of service-floor feasibility and violation sets rather than trusting fixture flags;
+- per-model loss and regret, minimax loss and minimax regret;
+- explicitly labelled expected-loss sensitivity under unqualified weights;
+- matched lifecycle-cost envelopes;
+- finite-horizon robust viability with one action per observed state, tested across every registered model and disturbance;
+- deterministic SHA-256-bound JSON receipts.
+
+The targeted crate test command is registered in the repository CI workflow. Source and test cases are committed, but this response does not claim that the Rust crate has compiled or that any test job has passed. The first executable gate is still runner or local-toolchain confirmation. Synthetic tests do not establish physical or field validity.
