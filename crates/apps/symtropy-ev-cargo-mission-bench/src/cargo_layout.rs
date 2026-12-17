@@ -5,6 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 pub const CARGO_LAYOUT_SCHEMA_VERSION: &str = "ev-cargo-spatial-loadstate-v0.1";
 pub const CARGO_LAYOUT_TOURNAMENT_SCHEMA_VERSION: &str = "ev-cargo-spatial-tournament-v0.1";
 pub const MAX_CARGO_LAYOUT_INPUT_BYTES: usize = 16 * 1024 * 1024;
+pub const MAX_CARGO_LAYOUT_TOURNAMENT_INPUT_BYTES: usize = 64 * 1024 * 1024;
 const MAX_CARGO_ITEMS: usize = 4096;
 const MAX_ROUTE_SEGMENTS: usize = 10_000;
 const MAX_PLACEMENTS_PER_SEGMENT: usize = 256;
@@ -310,10 +311,9 @@ pub struct CargoLayoutReport {
 pub fn evaluate_cargo_layout_tournament_json(
     raw: &str,
 ) -> Result<CargoLayoutTournamentReport, String> {
-    const MAX_TOURNAMENT_BYTES: usize = 64 * 1024 * 1024;
     const MAX_TOURNAMENT_CANDIDATES: usize = 32;
-    if raw.len() > MAX_TOURNAMENT_BYTES {
-        return Err(format!("cargo-layout tournament input exceeds {MAX_TOURNAMENT_BYTES} bytes"));
+    if raw.len() > MAX_CARGO_LAYOUT_TOURNAMENT_INPUT_BYTES {
+        return Err(format!("cargo-layout tournament input exceeds {MAX_CARGO_LAYOUT_TOURNAMENT_INPUT_BYTES} bytes"));
     }
 
     let mut input: CargoLayoutTournamentInput =
