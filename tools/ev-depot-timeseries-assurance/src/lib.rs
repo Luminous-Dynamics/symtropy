@@ -969,12 +969,15 @@ mod tests {
         let report = evaluate_schedule(&valid_input()).unwrap();
         assert_eq!(report.disposition, ScheduleDisposition::Pass);
         assert_eq!(report.total_evse_input_energy_wh, 20_000);
-        assert_eq!(report.total_battery_energy_delivered_wh, 19_000);
-        assert_eq!(report.total_conversion_loss_wh, 1_000);
+        assert_eq!(report.total_connector_output_energy_wh, 19_000);
+        assert_eq!(report.total_battery_energy_delivered_wh, 18_810);
+        assert_eq!(report.total_evse_conversion_loss_wh, 1_000);
+        assert_eq!(report.total_battery_conversion_loss_wh, 190);
+        assert_eq!(report.total_conversion_loss_wh, 1_190);
         assert_eq!(report.total_mission_contract_failures, 0);
         assert_eq!(
             report.missions[0].predicted_departure_energy_wh,
-            39_000
+            38_810
         );
         assert_eq!(report.unresolved_interval_count, 0);
     }
@@ -1081,7 +1084,24 @@ mod tests {
     #[test]
     fn session_power_must_respect_connector_and_vehicle_limits() {
         let mut input = valid_input();
-        input.sessions[0].connector_limit_w = 19_999;
+        input.sessions[0].connector_limit_w = 18_999;
+        assert!(matches!(
+            evaluate_schedule(&input),
+            Err(ScheduleError::InvalidSession(_))
+        ));
+
+        let mut input = valid_input();
+        input.sessions[0].vehicle_acceptance_limit_w = 18_999;
+        assert!(matches!(
+            evaluate_schedule(&input),
+            Err(ScheduleError::InvalidSession(_))
+        ));
+    }
+
+    #[test]
+    fn ac_input_power_must_respect_the_evse_input_limit() {
+        let mut input = valid_input();
+        input.sessions[0].evse_ac_input_limit_w = 19_999;
         assert!(matches!(
             evaluate_schedule(&input),
             Err(ScheduleError::InvalidSession(_))
@@ -1171,11 +1191,16 @@ mod tests {
         assert_eq!(report.intervals.len(), 2);
         assert_eq!(report.intervals[0].evse_input_energy_wh, 10_000);
         assert_eq!(report.intervals[1].evse_input_energy_wh, 10_000);
-        assert_eq!(report.intervals[0].battery_energy_delivered_wh, 9_500);
-        assert_eq!(report.intervals[1].battery_energy_delivered_wh, 9_500);
+        assert_eq!(report.intervals[0].connector_output_energy_wh, 9_500);
+        assert_eq!(report.intervals[1].connector_output_energy_wh, 9_500);
+        assert_eq!(report.intervals[0].battery_energy_delivered_wh, 9_405);
+        assert_eq!(report.intervals[1].battery_energy_delivered_wh, 9_405);
         assert_eq!(report.total_evse_input_energy_wh, 20_000);
-        assert_eq!(report.total_battery_energy_delivered_wh, 19_000);
-        assert_eq!(report.total_conversion_loss_wh, 1_000);
+        assert_eq!(report.total_connector_output_energy_wh, 19_000);
+        assert_eq!(report.total_battery_energy_delivered_wh, 18_810);
+        assert_eq!(report.total_evse_conversion_loss_wh, 1_000);
+        assert_eq!(report.total_battery_conversion_loss_wh, 190);
+        assert_eq!(report.total_conversion_loss_wh, 1_190);
     }
 
     #[test]
