@@ -6,10 +6,12 @@
 //! electrochemical model, certification tool or field-performance claim.
 
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeSet;
 
 const BASIS_POINTS: u128 = 10_000;
 const MS_PER_MWH_PER_W: u128 = 3_600;
 const MAX_CURVE_BANDS: usize = 1_000;
+const MAX_EVIDENCE_RECORDS: usize = 64;
 const MAX_EVIDENCE_LIMITATIONS: usize = 64;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -26,11 +28,21 @@ pub enum EvidenceClass {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Evidence {
+    pub evidence_id: String,
     pub evidence_class: EvidenceClass,
     pub source_id: String,
     pub source_url: Option<String>,
     pub source_sha256: Option<String>,
     pub limitations: Vec<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EvidenceBindings {
+    pub battery_parameters_evidence_id: String,
+    pub charge_curve_evidence_id: String,
+    pub temperature_derating_evidence_id: String,
+    pub charging_equipment_evidence_id: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -75,7 +87,8 @@ pub struct ChargeCurveInput {
     pub ac_to_connector_efficiency_bps: u16,
     /// DC connector output -> stored battery energy efficiency.
     pub connector_to_battery_efficiency_bps: u16,
-    pub evidence: Evidence,
+    pub evidence_bindings: EvidenceBindings,
+    pub evidence_records: Vec<Evidence>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -137,7 +150,8 @@ pub struct ChargeCurveReport {
     pub total_battery_conversion_loss_mwh: u64,
     pub total_evse_conversion_loss_mwh: u64,
     pub bands: Vec<ChargeBandReport>,
-    pub evidence: Evidence,
+    pub evidence_bindings: EvidenceBindings,
+    pub evidence_records: Vec<Evidence>,
     pub claim_ceiling: String,
 }
 
@@ -163,8 +177,12 @@ pub enum ChargeCurveError {
     ZeroBatteryAcceptance(usize),
     InvalidPowerLimit(&'static str),
     InvalidEfficiency(&'static str),
+    EmptyEvidenceId,
+    DuplicateEvidenceId(String),
     EmptyEvidenceSource,
     EmptyEvidenceLimitations,
+    InvalidEvidenceBinding(&'static str),
+    UnknownEvidenceBinding { binding: &'static str, evidence_id: String },
     TooManyEvidenceLimitations,
     InvalidEvidenceUrl,
     InvalidEvidenceSha256,
@@ -285,26 +303,70 @@ fn validate_input(input: &ChargeCurveInput) -> Result<u64, ChargeCurveError> {
         }
     }
 
-    if input.evidence.source_id.trim().is_empty() {
-        return Err(ChargeCurveError::EmptyEvidenceSource);
+    if input.evidence_records.is_empty() {
+        return Err(ChargeCurveError::EmptyEvidenceId);
     }
-    if input.evidence.limitations.is_empty() {
-        return Err(ChargeCurveError::EmptyEvidenceLimitations);
-    }
-    if input.evidence.limitations.len() > MAX_EVIDENCE_LIMITATIONS {
+    if input.evidence_records.len() > MAX_EVIDENCE_RECORDS {
         return Err(ChargeCurveError::TooManyEvidenceLimitations);
     }
-    if input.evidence.limitations.iter().any(|item| item.trim().is_empty()) {
-        return Err(ChargeCurveError::EmptyEvidenceLimitations);
-    }
-    if let Some(url) = &input.evidence.source_url {
-        if !(url.starts_with("https://") || url.starts_with("http://")) {
-            return Err(ChargeCurveError::InvalidEvidenceUrl);
+    let mut evidence_ids = BTreeSet::new();
+    for evidence in &input.evidence_records {
+        if evidence.evidence_id.trim().is_empty() {
+            return Err(ChargeCurveError::EmptyEvidenceId);
+        }
+        if !evidence_ids.insert(evidence.evidence_id.clone()) {
+            return Err(ChargeCurveError::DuplicateEvidenceId(evidence.evidence_id.clone()));
+        }
+        if evidence.source_id.trim().is_empty() {
+            return Err(ChargeCurveError::EmptyEvidenceSource);
+        }
+        if evidence.limitations.is_empty() {
+            return Err(ChargeCurveError::EmptyEvidenceLimitations);
+        }
+        if evidence.limitations.len() > MAX_EVIDENCE_LIMITATIONS {
+            return Err(ChargeCurveError::TooManyEvidenceLimitations);
+        }
+        if evidence.limitations.iter().any(|item| item.trim().is_empty()) {
+            return Err(ChargeCurveError::EmptyEvidenceLimitations);
+        }
+        if let Some(url) = &evidence.source_url {
+            if !(url.starts_with("https://") || url.starts_with("http://")) {
+                return Err(ChargeCurveError::InvalidEvidenceUrl);
+            }
+        }
+        if let Some(digest) = &evidence.source_sha256 {
+            if digest.len() != 64 || !digest.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+                return Err(ChargeCurveError::InvalidEvidenceSha256);
+            }
         }
     }
-    if let Some(digest) = &input.evidence.source_sha256 {
-        if digest.len() != 64 || !digest.bytes().all(|byte| byte.is_ascii_hexdigit()) {
-            return Err(ChargeCurveError::InvalidEvidenceSha256);
+
+    for (binding, evidence_id) in [
+        (
+            "battery_parameters_evidence_id",
+            &input.evidence_bindings.battery_parameters_evidence_id,
+        ),
+        (
+            "charge_curve_evidence_id",
+            &input.evidence_bindings.charge_curve_evidence_id,
+        ),
+        (
+            "temperature_derating_evidence_id",
+            &input.evidence_bindings.temperature_derating_evidence_id,
+        ),
+        (
+            "charging_equipment_evidence_id",
+            &input.evidence_bindings.charging_equipment_evidence_id,
+        ),
+    ] {
+        if evidence_id.trim().is_empty() {
+            return Err(ChargeCurveError::InvalidEvidenceBinding(binding));
+        }
+        if !evidence_ids.contains(evidence_id) {
+            return Err(ChargeCurveError::UnknownEvidenceBinding {
+                binding,
+                evidence_id: evidence_id.clone(),
+            });
         }
     }
 
@@ -415,10 +477,17 @@ fn stage_energy_mwh(
     ))
 }
 
+fn ordered_evidence_records(input: &ChargeCurveInput) -> Vec<Evidence> {
+    let mut records = input.evidence_records.clone();
+    records.sort_by(|left, right| left.evidence_id.cmp(&right.evidence_id));
+    records
+}
+
 fn evaluate_validated(
     input: &ChargeCurveInput,
     effective_capacity_wh: u64,
 ) -> Result<ChargeCurveReport, ChargeCurveError> {
+    let evidence_records = ordered_evidence_records(input);
     let initial_energy_mwh =
         battery_energy_at_soc_mwh(effective_capacity_wh, input.initial_soc_bps)?;
     let target_energy_mwh = battery_energy_at_soc_mwh(effective_capacity_wh, input.target_soc_bps)?;
@@ -445,7 +514,8 @@ fn evaluate_validated(
             total_battery_conversion_loss_mwh: 0,
             total_evse_conversion_loss_mwh: 0,
             bands: Vec::new(),
-            evidence: input.evidence.clone(),
+            evidence_bindings: input.evidence_bindings.clone(),
+            evidence_records: evidence_records.clone(),
             claim_ceiling: concat!(
                 "Deterministic model output for the declared evidence and constraints only; ",
                 "not a measured charging-performance or safety claim."
@@ -622,7 +692,8 @@ fn evaluate_validated(
         total_battery_conversion_loss_mwh: total_battery_loss,
         total_evse_conversion_loss_mwh: total_evse_loss,
         bands: report_bands,
-        evidence: input.evidence.clone(),
+        evidence_bindings: input.evidence_bindings.clone(),
+        evidence_records,
         claim_ceiling: concat!(
             "Model result for the declared curve, derating factors, limits and evidence only; ",
             "not measured charging performance, battery life, safety or certification."
@@ -679,19 +750,52 @@ mod tests {
             connector_dc_output_limit_w: 150_000,
             ac_to_connector_efficiency_bps: 9_500,
             connector_to_battery_efficiency_bps: 9_800,
-            evidence: Evidence {
-                evidence_class: EvidenceClass::Synthetic,
-                source_id: "SYNTHETIC-HAND-CALC-001".to_owned(),
-                source_url: None,
-                source_sha256: None,
-                limitations: vec![
-                    concat!(
-                        "Synthetic curve and power limits; not a manufacturer or measured ",
-                        "battery curve."
-                    )
-                        .to_owned(),
-                ],
+            evidence_bindings: EvidenceBindings {
+                battery_parameters_evidence_id: "battery-parameters".to_owned(),
+                charge_curve_evidence_id: "charge-curve".to_owned(),
+                temperature_derating_evidence_id: "temperature-derating".to_owned(),
+                charging_equipment_evidence_id: "charging-equipment".to_owned(),
             },
+            evidence_records: vec![
+                Evidence {
+                    evidence_id: "battery-parameters".to_owned(),
+                    evidence_class: EvidenceClass::Synthetic,
+                    source_id: "SYNTHETIC-CAPACITY-001".to_owned(),
+                    source_url: None,
+                    source_sha256: None,
+                    limitations: vec!["Synthetic nameplate capacity and SOH inputs.".to_owned()],
+                },
+                Evidence {
+                    evidence_id: "charge-curve".to_owned(),
+                    evidence_class: EvidenceClass::Synthetic,
+                    source_id: "SYNTHETIC-CURVE-001".to_owned(),
+                    source_url: None,
+                    source_sha256: None,
+                    limitations: vec![
+                        "Synthetic SOC acceptance curve; not a manufacturer or measured battery curve."
+                            .to_owned(),
+                    ],
+                },
+                Evidence {
+                    evidence_id: "temperature-derating".to_owned(),
+                    evidence_class: EvidenceClass::Synthetic,
+                    source_id: "SYNTHETIC-TEMPERATURE-001".to_owned(),
+                    source_url: None,
+                    source_sha256: None,
+                    limitations: vec!["Synthetic pack temperature and static derating factors.".to_owned()],
+                },
+                Evidence {
+                    evidence_id: "charging-equipment".to_owned(),
+                    evidence_class: EvidenceClass::Synthetic,
+                    source_id: "SYNTHETIC-EQUIPMENT-001".to_owned(),
+                    source_url: None,
+                    source_sha256: None,
+                    limitations: vec![
+                        "Synthetic EVSE, connector, site limits and conversion efficiencies."
+                            .to_owned(),
+                    ],
+                },
+            ],
         }
     }
 
@@ -856,7 +960,7 @@ mod tests {
     #[test]
     fn source_evidence_is_required_and_labelled() {
         let mut input = synthetic_input();
-        input.evidence.source_id.clear();
+        input.evidence_records[0].source_id.clear();
         assert_eq!(evaluate(&input), Err(ChargeCurveError::EmptyEvidenceSource));
     }
 
@@ -897,10 +1001,32 @@ mod tests {
     }
 
     #[test]
+    fn evidence_record_order_does_not_change_report() {
+        let input = synthetic_input();
+        let mut permuted = input.clone();
+        permuted.evidence_records.reverse();
+        assert_eq!(evaluate(&input).unwrap(), evaluate(&permuted).unwrap());
+    }
+
+    #[test]
+    fn missing_evidence_binding_fails_closed() {
+        let mut input = synthetic_input();
+        input.evidence_bindings.charge_curve_evidence_id = "unbound-curve".to_owned();
+        assert!(matches!(
+            evaluate(&input),
+            Err(ChargeCurveError::UnknownEvidenceBinding {
+                binding: "charge_curve_evidence_id",
+                ..
+            })
+        ));
+    }
+
+    #[test]
     fn input_evidence_and_curve_order_are_preserved_in_reports() {
         let input = synthetic_input();
         let report = evaluate(&input).unwrap();
-        assert_eq!(report.evidence, input.evidence);
+        assert_eq!(report.evidence_records, ordered_evidence_records(&input));
+        assert_eq!(report.evidence_bindings, input.evidence_bindings);
         assert_eq!(report.bands[0].curve_band_index, 0);
         assert_eq!(report.bands[1].curve_band_index, 1);
         assert_eq!(report.bands[2].curve_band_index, 2);
