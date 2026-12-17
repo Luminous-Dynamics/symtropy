@@ -22,8 +22,12 @@ pub enum ParseError {
 }
 
 fn parse_field(bytes: &[u8], field: &'static str) -> Result<f64, ParseError> {
-    let text = std::str::from_utf8(bytes).map_err(|_| ParseError::NonAscii)?.trim();
-    let value = text.parse::<f64>().map_err(|_| ParseError::InvalidNumber { field })?;
+    let text = std::str::from_utf8(bytes)
+        .map_err(|_| ParseError::NonAscii)?
+        .trim();
+    let value = text
+        .parse::<f64>()
+        .map_err(|_| ParseError::InvalidNumber { field })?;
     if !value.is_finite() {
         return Err(ParseError::NonFinite { field });
     }
@@ -32,7 +36,10 @@ fn parse_field(bytes: &[u8], field: &'static str) -> Result<f64, ParseError> {
 
 /// Parse 1-based inclusive columns from africa.fmt:
 /// latitude 1-9, longitude 11-19, vertical ordinate 20-29, gravity 32-40.
-pub fn parse_record(line: &str, source_line_number: usize) -> Result<RawGravityStation, ParseError> {
+pub fn parse_record(
+    line: &str,
+    source_line_number: usize,
+) -> Result<RawGravityStation, ParseError> {
     let row = line.trim_end_matches(|c| c == '\r' || c == '\n');
     if !row.is_ascii() {
         return Err(ParseError::NonAscii);
@@ -79,23 +86,35 @@ mod tests {
 
     #[test]
     fn preserves_negative_vertical_value() {
-        assert_eq!(parse_record(ROW, 1).unwrap().vertical_ordinate_raw_m, -589.0);
+        assert_eq!(
+            parse_record(ROW, 1).unwrap().vertical_ordinate_raw_m,
+            -589.0
+        );
     }
 
     #[test]
     fn rejects_short_row() {
-        assert!(matches!(parse_record("-34.39150 17.71900", 2), Err(ParseError::TooShort { .. })));
+        assert!(matches!(
+            parse_record("-34.39150 17.71900", 2),
+            Err(ParseError::TooShort { .. })
+        ));
     }
 
     #[test]
     fn rejects_non_ascii() {
-        assert_eq!(parse_record(&format!("{ROW}é"), 3), Err(ParseError::NonAscii));
+        assert_eq!(
+            parse_record(&format!("{ROW}é"), 3),
+            Err(ParseError::NonAscii)
+        );
     }
 
     #[test]
     fn rejects_nan() {
         let row = format!("{:>9}{}", "NaN", &ROW[9..]);
-        assert!(matches!(parse_record(&row, 4), Err(ParseError::NonFinite { .. })));
+        assert!(matches!(
+            parse_record(&row, 4),
+            Err(ParseError::NonFinite { .. })
+        ));
     }
 
     #[test]
