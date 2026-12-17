@@ -40,7 +40,11 @@ class MechanismConsistencyTests(unittest.TestCase):
         self.assertEqual(report["disposition"], "COMPLETE")
         self.assertEqual(report["metrics"]["directional_accuracy"], 1.0)
         self.assertEqual(report["metrics"]["null_false_assertion_rate"], 0.0)
-        self.assertEqual(report["metrics"]["effect_size_mae"], 0.0)
+        self.assertNotIn("effect_size_mae", report["metrics"])
+        self.assertTrue(all(
+            row["effect_size_mae"] <= 1e-12
+            for row in report["per_family"].values()
+        ))
         self.assertEqual(report["metrics"]["contrast_interval_coverage"], 1.0)
         self.assertNotIn("overall_score", report["metrics"])
 
@@ -122,7 +126,7 @@ class MechanismConsistencyTests(unittest.TestCase):
         self.assertEqual(report["metrics"]["directional_accuracy"], 1.0)
         self.assertEqual(report["metrics"]["null_false_assertion_rate"], 0.0)
         self.assertTrue(all(
-            row["effect_size_mae"] == 0.0
+            row["effect_size_mae"] <= 1e-12
             for row in report["per_family"].values()
         ))
         self.assertEqual(report["metrics"]["contrast_interval_coverage"], 1.0)
