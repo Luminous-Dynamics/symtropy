@@ -3,10 +3,6 @@ from __future__ import annotations
 from core import *  # shared contract primitives
 
 
-def lintervention_kind(manifest: dict[str, Any]) -> bool:
-    return manifest.get("intervention", {}).get("kind") not in (None, "none")
-
-
 def metric_compare(
     metric_id: str, left: dict[str, Any], right: dict[str, Any],
     left_id: str, right_id: str, requested_scope: str | None,

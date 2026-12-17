@@ -330,7 +330,10 @@ class ComparatorTests(unittest.TestCase):
         target = self.root / "evidence" / "target.json"
         target.write_bytes(b"valid")
         link = self.root / "evidence" / "link.json"
-        link.symlink_to(target)
+        try:
+            link.symlink_to(target)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(f"symlink creation is unavailable on this runner: {exc}")
         left["budget"]["profile_ref"]["uri"] = "evidence/link.json"
         left["budget"]["profile_ref"]["sha256"] = hashlib.sha256(b"valid").hexdigest()
         result = self.compare(left, right)["metrics"][0]

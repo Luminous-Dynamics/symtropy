@@ -32,7 +32,7 @@ python3 tools/world-experiment-comparator/compare.py \
 
 Optional scope override: `--scope task-success=same_build_cross_process`. The v0.1 tool deliberately rejects unsupported cross-platform and real-world deployment claims.
 
-The report binds exact left and right manifest byte streams via SHA-256 references and includes field-level metric results. SHA-256 establishes byte identity; it does not authenticate who issued a receipt or verify issuer signatures. Source-owner qualification remains a separate trust boundary.
+The report binds exact left and right manifest byte streams via SHA-256 references and includes field-level metric results. SHA-256 establishes byte identity; it does not authenticate who issued a receipt or verify issuer signatures. Source-owner qualification remains a separate trust boundary. For multi-run effect estimates, repeated looks, confidence sequences, stopping decisions and Pareto-frontier certification, feed eligible pair evidence into the existing #6806 anytime-valid tournament. This comparator does not compute an effective sample size or statistical claim.
 
 Exit code: 0 only when every requested metric is `COMPARABLE`; 1 for `NON_COMPARABLE` or `UNSUPPORTED`; 2 for invalid input/evidence. Output ordering is deterministic for identical manifest bytes, requested metrics, scope overrides, and comparator source.
 
