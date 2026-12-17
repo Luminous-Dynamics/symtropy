@@ -2,9 +2,11 @@
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 import importlib.util
 from pathlib import Path
+import sys
 import unittest
 
 HERE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(HERE))
 spec = importlib.util.spec_from_file_location("uncertainty_benchmark", HERE / "benchmark.py")
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
