@@ -49,3 +49,13 @@ These are deterministic statistical CPU experiments with synthetic residuals, kn
 - This does not estimate mixture count or fit modes from renderer data; modes and identities are supplied to the scorer. GPU cost and candidate overflow are not measured.
 
 - The mode-preserving Rust model now rejects empty hypothesis sets and explicit overflow above 16 modes; no silent truncation is permitted in the reference API.
+
+
+## Sparse hypothesis storage estimator
+
+- C++ storage-budget estimator compiled with GCC 14.2.0 and Clang 17.0.0 using strict C++20 warnings-as-errors.
+- Outputs are byte-identical and match the checked-in 36-row fixture.
+- The model assumes 56 bytes per extra hypothesis, a 4-byte active-pixel index, and a 1-bit/pixel ambiguity mask. It excludes alignment, allocator metadata, scratch buffers, synchronization and history storage.
+- At 1080p with 10% ambiguous pixels and two extra hypotheses, the lower-bound sparse estimate is 23.19 MiB versus 221.48 MiB dense.
+- At 1440p under the same configuration, the estimate is 41.22 MiB versus 393.75 MiB dense.
+- This is arithmetic storage budgeting only, not a measured GPU allocation or bandwidth result.
