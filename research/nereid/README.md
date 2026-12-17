@@ -37,3 +37,7 @@ The crate is an independent nested Cargo workspace. It does not modify the Symtr
 `screening/src/robust.rs` evaluates a deterministic 128-corner envelope over dry mass and atmospheric/cell bounds, sizes a fixed helium volume to the largest corner requirement, then reports the resulting support, free-lift and ground-reaction range. It is not Monte Carlo reliability analysis and does not model correlated weather or unmodelled nonlinear physics.
 
 See `RESEARCH_UPDATE_2026-12-17.md` for recent literature translation and current programme decisions.
+
+## Ballonet-aware model and MDO research
+
+`static_support_state_with_ballonets` explicitly accounts for ballonet-air mass and external displacement under a simplified envelope-volume assumption. See `BALLONET_MDO_AND_MATERIALS_RESEARCH.md` for limitations, slosh model requirements, envelope coupon qualification, dynamic MDO and comfort research.
