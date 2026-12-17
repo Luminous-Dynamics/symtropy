@@ -895,7 +895,9 @@
             "evaluation_report",
             "uncertainty",
             "other",
-            "run_manifest"
+            "run_manifest",
+            "toolchain_lock",
+            "observation_schedule"
           ]
         },
         "uri": {
