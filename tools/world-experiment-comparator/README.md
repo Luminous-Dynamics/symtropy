@@ -36,6 +36,23 @@ The report binds exact left and right manifest byte streams via SHA-256 referenc
 
 Exit code: 0 only when every requested metric is `COMPARABLE`; 1 for `NON_COMPARABLE` or `UNSUPPORTED`; 2 for invalid input/evidence. Output ordering is deterministic for identical manifest bytes, requested metrics, scope overrides, and comparator source.
 
+## End-to-end conformance fixture
+
+The directory `fixtures/paired-corridor/` contains two synthetic manifests and every local evidence file they reference. It is a comparator wiring/conformance example only: the embedded evaluation reports are fixture placeholders, not model scores or benchmark measurements.
+
+From the repository root:
+
+```bash
+python3 tools/world-experiment-comparator/compare.py \
+  --evidence-root tools/world-experiment-comparator/fixtures/paired-corridor \
+  --left control.json \
+  --right intervention.json \
+  --metric task-success \
+  --out /tmp/paired-corridor-comparison.json
+```
+
+The expected disposition is `COMPARABLE` for the task-success *inputs and evidence prerequisites*, with a `declared_intervention` causal-delta entry. This does not mean the sample's task outcome was evaluated or that the intervention caused a result. The output is intentionally outside the immutable evidence root.
+
 ## Metric contracts
 
 - `task-success`: validates prerequisites for comparing task-evaluation reports under matching scenario, qualified initial state, build, policy, observation, and budget. It does not read or score outcome reports.

@@ -1,0 +1,5 @@
+{
+  "fixture_only": true,
+  "integration": "fixture-static",
+  "step": 0.0166666667
+}

@@ -1,0 +1,7 @@
+{
+  "fixture_only": true,
+  "schedule": [
+    "corridor-left",
+    "corridor-center"
+  ]
+}

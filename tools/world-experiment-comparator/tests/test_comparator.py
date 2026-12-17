@@ -233,6 +233,17 @@ class ComparatorTests(unittest.TestCase):
         self.assertIn('with_name("compare.py")', source)
         self.assertEqual(len(compare.comparator_build_digest()), 64)
 
+    def test_demo_fixture_bundle_verifies_and_compares_end_to_end(self) -> None:
+        fixture_root = Path(compare.__file__).parent / "fixtures" / "paired-corridor"
+        report = compare.compare_files(
+            fixture_root, "control.json", "intervention.json", ["task-success"]
+        )
+        metric = report["metrics"][0]
+        self.assertEqual(metric["disposition"], "COMPARABLE")
+        self.assertEqual(metric["causal_delta"][0]["category"], "declared_intervention")
+        self.assertEqual(report["left_run_id"], "paired-corridor-control")
+        self.assertEqual(report["right_run_id"], "paired-corridor-intervention")
+
 
 
     def test_remote_artifact_uri_is_unsupported_without_network_access(self) -> None:

@@ -1,0 +1,7 @@
+{
+  "description": "Two-branch synthetic corridor comparator conformance fixture.",
+  "family_id": "synthetic-corridor",
+  "fixture_only": true,
+  "revision": "1",
+  "scenario_id": "paired-corridor-demo"
+}
