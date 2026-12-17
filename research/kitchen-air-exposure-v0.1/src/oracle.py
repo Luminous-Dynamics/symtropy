@@ -232,11 +232,26 @@ def compare(baseline: dict, candidate: dict) -> dict:
         changes.append({"pollutant_id":key[0],"occupant_id":key[1],
                         "baseline_concentration_time":a,"candidate_concentration_time":z,
                         "absolute_change":delta,"percent_change":None if a == 0 else delta/a*100.0})
+    bz = {(x["pollutant_id"], x["zone_id"]): x for x in b["zone_results"]}
+    cz = {(x["pollutant_id"], x["zone_id"]): x for x in c["zone_results"]}
+    zone_changes = []
+    for key in sorted(bz):
+        old_zone, new_zone = bz[key], cz[key]
+        delta = new_zone["concentration_time_integral"] - old_zone["concentration_time_integral"]
+        zone_changes.append({
+            "pollutant_id": key[0], "zone_id": key[1],
+            "baseline_concentration_time": old_zone["concentration_time_integral"],
+            "candidate_concentration_time": new_zone["concentration_time_integral"],
+            "absolute_change": delta,
+            "percent_change": None if old_zone["concentration_time_integral"] == 0 else delta / old_zone["concentration_time_integral"] * 100.0,
+            "baseline_peak_interval_mean": old_zone["peak_interval_mean_concentration"],
+            "candidate_peak_interval_mean": new_zone["peak_interval_mean_concentration"]
+        })
     return {"comparison_version":VERSION,"status":"comparable_descriptive_pair",
             "matched_pair_id":baseline["pairing"]["matched_pair_id"],
             "comparison_variable_id":bp["comparison_variable_id"],
             "baseline_case_sha256":b["case_sha256"],"candidate_case_sha256":c["case_sha256"],
-            "evidence_class":b["evidence_class"],"occupant_changes":changes,
+            "evidence_class":b["evidence_class"],"zone_changes":zone_changes,"occupant_changes":changes,
             "claim_limit":"Paired occupied-zone proxy only. Synthetic fixtures are contract tests, not measurements; no dose, health, compliance or causal claim."}
 
 def main():
