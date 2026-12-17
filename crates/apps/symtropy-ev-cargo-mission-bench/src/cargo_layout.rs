@@ -332,7 +332,7 @@ pub fn evaluate_cargo_layout_tournament_json(
 
     for candidate in &mut input.candidates {
         normalize(candidate);
-        validate_static_geometry(candidate)?;
+        validate_text("tournament candidate_id", &candidate.identity.candidate_id)?;
         let candidate_bytes = serde_json::to_vec(candidate)
             .map_err(|error| format!("cannot size candidate input: {error}"))?;
         if candidate_bytes.len() > MAX_CARGO_LAYOUT_INPUT_BYTES {
@@ -359,6 +359,7 @@ pub fn evaluate_cargo_layout_tournament_json(
     let first = input.candidates.first()
         .ok_or_else(|| "tournament has no candidates".to_string())?;
     let shared_route_manifest_sha256 = first.identity.route_manifest_sha256.clone();
+    validate_sha256("shared route_manifest_sha256", &shared_route_manifest_sha256)?;
     let cargo_item_manifest_bytes = serde_json::to_vec(&first.cargo_items)
         .map_err(|error| format!("cannot canonicalize shared cargo item manifest: {error}"))?;
     let shared_cargo_item_manifest_sha256 = sha256_hex(&cargo_item_manifest_bytes);
