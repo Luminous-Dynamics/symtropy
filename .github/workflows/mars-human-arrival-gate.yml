@@ -1,0 +1,37 @@
+name: Mars human-arrival gate reference
+on:
+  pull_request:
+    paths:
+      - 'tools/mars-human-arrival-gate/**'
+      - 'docs/tech/MARS_UNCREWED_COMMISSIONING_AND_HUMAN_ARRIVAL_GATE_V0_1.md'
+      - 'docs/tech/fixtures/mars_human_arrival_gate_v0_1*'
+      - '.github/workflows/mars-human-arrival-gate.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tools/mars-human-arrival-gate/**'
+      - 'docs/tech/MARS_UNCREWED_COMMISSIONING_AND_HUMAN_ARRIVAL_GATE_V0_1.md'
+      - 'docs/tech/fixtures/mars_human_arrival_gate_v0_1*'
+      - '.github/workflows/mars-human-arrival-gate.yml'
+permissions:
+  contents: read
+jobs:
+  reference-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Run reference tests
+        run: python -m unittest discover -s tools/mars-human-arrival-gate -p 'test_*.py' -v
+      - name: Empty evidence must defer
+        shell: bash
+        run: |
+          set +e
+          receipt=$(python tools/mars-human-arrival-gate/reference.py --contract docs/tech/fixtures/mars_human_arrival_gate_v0_1.json --evidence docs/tech/fixtures/mars_human_arrival_evidence_template_v0_1.json --scope-id UNASSIGNED_CANDIDATE_DISTRICT --as-of-mars-sol 0)
+          rc=$?
+          set -e
+          printf '%s\n' "$receipt"
+          test "$rc" -eq 1
+          printf '%s\n' "$receipt" | grep -q '"status": "DEFER"'
