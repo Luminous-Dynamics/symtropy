@@ -1,0 +1,123 @@
+{
+  "schema_version": "0.1",
+  "model_id": "analytic-reference-oracle",
+  "predictions": [
+    {
+      "case_id": "linear-positive-continuous",
+      "predicted_low": 1.4,
+      "predicted_high": 2.2,
+      "delta_interval": [
+        0.799999,
+        0.8000010000000001
+      ]
+    },
+    {
+      "case_id": "linear-negative-continuous",
+      "predicted_low": 4.4,
+      "predicted_high": 3.2,
+      "delta_interval": [
+        -1.2000009999999999,
+        -1.199999
+      ]
+    },
+    {
+      "case_id": "null-no-action-effect",
+      "predicted_low": 2,
+      "predicted_high": 2,
+      "delta_interval": [
+        -0.000001,
+        0.000001
+      ]
+    },
+    {
+      "case_id": "mode-switch-positive",
+      "predicted_low": 0,
+      "predicted_high": 4,
+      "delta_interval": [
+        3.999999,
+        4.000001
+      ]
+    },
+    {
+      "case_id": "event-trigger-positive",
+      "predicted_low": 0,
+      "predicted_high": 1.5,
+      "delta_interval": [
+        1.499999,
+        1.500001
+      ]
+    },
+    {
+      "case_id": "threshold-no-crossing",
+      "predicted_low": 0,
+      "predicted_high": 0,
+      "delta_interval": [
+        -0.000001,
+        0.000001
+      ]
+    },
+    {
+      "case_id": "threshold-crossing",
+      "predicted_low": 0,
+      "predicted_high": 1,
+      "delta_interval": [
+        0.999999,
+        1.000001
+      ]
+    },
+    {
+      "case_id": "delayed-effect-before-lag",
+      "predicted_low": 0,
+      "predicted_high": 0,
+      "delta_interval": [
+        -0.000001,
+        0.000001
+      ]
+    },
+    {
+      "case_id": "delayed-effect-after-lag",
+      "predicted_low": 0,
+      "predicted_high": 2,
+      "delta_interval": [
+        1.999999,
+        2.000001
+      ]
+    },
+    {
+      "case_id": "saturating-positive-response",
+      "predicted_low": 0.25,
+      "predicted_high": 0.6666666666666666,
+      "delta_interval": [
+        0.41666566666666666,
+        0.4166676666666666
+      ]
+    },
+    {
+      "case_id": "moderator-positive-regime",
+      "predicted_low": 0.2,
+      "predicted_high": 0.6,
+      "delta_interval": [
+        0.39999900000000005,
+        0.400001
+      ]
+    },
+    {
+      "case_id": "moderator-negative-regime",
+      "predicted_low": -0.2,
+      "predicted_high": -0.6,
+      "delta_interval": [
+        -0.400001,
+        -0.39999900000000005
+      ]
+    },
+    {
+      "case_id": "confounded-observational-null",
+      "predicted_low": 0.7,
+      "predicted_high": 0.7,
+      "delta_interval": [
+        -0.000001,
+        0.000001
+      ]
+    }
+  ]
+}

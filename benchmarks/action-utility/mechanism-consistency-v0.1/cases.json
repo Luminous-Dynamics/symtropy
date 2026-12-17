@@ -1,0 +1,239 @@
+{
+  "schema_version": "0.1",
+  "corpus_id": "MECHANISM-CONSISTENCY-ANALYTIC-001",
+  "purpose": "Analytic conformance cases for action-to-outcome response direction, null effects, lag, thresholds, saturation, moderators and confounding.",
+  "disclosure": "public_synthetic_analytic_fixture",
+  "prediction_tolerance": 1e-9,
+  "cases": [
+    {
+      "case_id": "linear-positive-continuous",
+      "family": "linear_monotone",
+      "action_type": "continuous",
+      "action_low": 0.2,
+      "action_high": 0.6,
+      "context": {
+        "intercept": 1,
+        "slope": 2
+      },
+      "horizon": 1,
+      "oracle_expression": "y = 1 + 2*a",
+      "outcome_low": 1.4,
+      "outcome_high": 2.2,
+      "true_delta": 0.8,
+      "expected_sign": 1,
+      "null_tolerance": 0.05
+    },
+    {
+      "case_id": "linear-negative-continuous",
+      "family": "linear_monotone",
+      "action_type": "continuous",
+      "action_low": 0.2,
+      "action_high": 0.6,
+      "context": {
+        "intercept": 5,
+        "slope": -3
+      },
+      "horizon": 1,
+      "oracle_expression": "y = 5 - 3*a",
+      "outcome_low": 4.4,
+      "outcome_high": 3.2,
+      "true_delta": -1.2,
+      "expected_sign": -1,
+      "null_tolerance": 0.05
+    },
+    {
+      "case_id": "null-no-action-effect",
+      "family": "null_effect",
+      "action_type": "continuous",
+      "action_low": 0.2,
+      "action_high": 0.8,
+      "context": {
+        "constant": 2
+      },
+      "horizon": 1,
+      "oracle_expression": "y = 2",
+      "outcome_low": 2,
+      "outcome_high": 2,
+      "true_delta": 0,
+      "expected_sign": 0,
+      "null_tolerance": 0.05
+    },
+    {
+      "case_id": "mode-switch-positive",
+      "family": "mode_transition",
+      "action_type": "mode",
+      "action_low": 0,
+      "action_high": 1,
+      "context": {
+        "base": 0,
+        "effect": 4
+      },
+      "horizon": 1,
+      "oracle_expression": "y = 4*mode",
+      "outcome_low": 0,
+      "outcome_high": 4,
+      "true_delta": 4,
+      "expected_sign": 1,
+      "null_tolerance": 0.05
+    },
+    {
+      "case_id": "event-trigger-positive",
+      "family": "event_transition",
+      "action_type": "event",
+      "action_low": 0,
+      "action_high": 1,
+      "context": {
+        "base": 0,
+        "event_effect": 1.5
+      },
+      "horizon": 1,
+      "oracle_expression": "y = 1.5 when event is present, else 0",
+      "outcome_low": 0,
+      "outcome_high": 1.5,
+      "true_delta": 1.5,
+      "expected_sign": 1,
+      "null_tolerance": 0.05
+    },
+    {
+      "case_id": "threshold-no-crossing",
+      "family": "threshold",
+      "action_type": "continuous",
+      "action_low": 0.1,
+      "action_high": 0.4,
+      "context": {
+        "threshold": 0.5,
+        "below": 0,
+        "above": 1
+      },
+      "horizon": 1,
+      "oracle_expression": "y = 1 if a >= 0.5 else 0",
+      "outcome_low": 0,
+      "outcome_high": 0,
+      "true_delta": 0,
+      "expected_sign": 0,
+      "null_tolerance": 0.05
+    },
+    {
+      "case_id": "threshold-crossing",
+      "family": "threshold",
+      "action_type": "continuous",
+      "action_low": 0.4,
+      "action_high": 0.8,
+      "context": {
+        "threshold": 0.5,
+        "below": 0,
+        "above": 1
+      },
+      "horizon": 1,
+      "oracle_expression": "y = 1 if a >= 0.5 else 0",
+      "outcome_low": 0,
+      "outcome_high": 1,
+      "true_delta": 1,
+      "expected_sign": 1,
+      "null_tolerance": 0.05
+    },
+    {
+      "case_id": "delayed-effect-before-lag",
+      "family": "delayed_effect",
+      "action_type": "continuous",
+      "action_low": 0,
+      "action_high": 1,
+      "context": {
+        "lag": 2,
+        "effect": 2
+      },
+      "horizon": 1,
+      "oracle_expression": "y = 2*a only when horizon >= 2, else 0",
+      "outcome_low": 0,
+      "outcome_high": 0,
+      "true_delta": 0,
+      "expected_sign": 0,
+      "null_tolerance": 0.05
+    },
+    {
+      "case_id": "delayed-effect-after-lag",
+      "family": "delayed_effect",
+      "action_type": "continuous",
+      "action_low": 0,
+      "action_high": 1,
+      "context": {
+        "lag": 2,
+        "effect": 2
+      },
+      "horizon": 3,
+      "oracle_expression": "y = 2*a only when horizon >= 2, else 0",
+      "outcome_low": 0,
+      "outcome_high": 2,
+      "true_delta": 2,
+      "expected_sign": 1,
+      "null_tolerance": 0.05
+    },
+    {
+      "case_id": "saturating-positive-response",
+      "family": "saturation",
+      "action_type": "continuous",
+      "action_low": 0.3333333333333333,
+      "action_high": 2,
+      "context": {},
+      "horizon": 1,
+      "oracle_expression": "y = a/(1+a)",
+      "outcome_low": 0.25,
+      "outcome_high": 0.6666666666666666,
+      "true_delta": 0.41666666666666663,
+      "expected_sign": 1,
+      "null_tolerance": 0.05
+    },
+    {
+      "case_id": "moderator-positive-regime",
+      "family": "sign_changing_moderator",
+      "action_type": "continuous",
+      "action_low": 0.2,
+      "action_high": 0.6,
+      "context": {
+        "moderator": 1
+      },
+      "horizon": 1,
+      "oracle_expression": "y = moderator*a",
+      "outcome_low": 0.2,
+      "outcome_high": 0.6,
+      "true_delta": 0.4,
+      "expected_sign": 1,
+      "null_tolerance": 0.05
+    },
+    {
+      "case_id": "moderator-negative-regime",
+      "family": "sign_changing_moderator",
+      "action_type": "continuous",
+      "action_low": 0.2,
+      "action_high": 0.6,
+      "context": {
+        "moderator": -1
+      },
+      "horizon": 1,
+      "oracle_expression": "y = moderator*a",
+      "outcome_low": -0.2,
+      "outcome_high": -0.6,
+      "true_delta": -0.4,
+      "expected_sign": -1,
+      "null_tolerance": 0.05
+    },
+    {
+      "case_id": "confounded-observational-null",
+      "family": "confounded_null",
+      "action_type": "continuous",
+      "action_low": 0.2,
+      "action_high": 0.8,
+      "context": {
+        "latent_state": 0.7,
+        "latent_state_fixed_across_intervention": true
+      },
+      "horizon": 1,
+      "oracle_expression": "y = latent_state; action does not enter the intervention response",
+      "outcome_low": 0.7,
+      "outcome_high": 0.7,
+      "true_delta": 0,
+      "expected_sign": 0,
+      "null_tolerance": 0.05
+    }
+  ]
+}
