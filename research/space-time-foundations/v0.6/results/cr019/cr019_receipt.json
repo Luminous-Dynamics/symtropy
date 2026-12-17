@@ -1,0 +1,66 @@
+{
+  "benchmark": "CR-019 matched-Kendall Archimedean copula conformal-volume battery",
+  "causets_total": 288,
+  "claim_limits": [
+    "All copulas are positive 1+1D conformal-volume controls on the open square; they are not negative/non-manifoldlike posets.",
+    "Only theoretical global Kendall tau / relation fraction is matched; full local dependence and volume profile intentionally differ.",
+    "The open-square boundary and geodesic completeness are not assessed.",
+    "Local dimension profiles do not reconstruct the copula density or conformal factor.",
+    "The Student-t tail coefficients in the comparator are asymptotic; rotated Clayton/Gumbel have opposite-tail association, not same-tail dependence.",
+    "No physical spacetime, curvature tensor, GR or quantum-gravity claim is made."
+  ],
+  "dimensions_as_global_MM_targets": [
+    2,
+    3,
+    4
+  ],
+  "events_per_causet": 512,
+  "families": [
+    "independence",
+    "gaussian",
+    "student_t3",
+    "clayton_90",
+    "gumbel_90",
+    "frank_90"
+  ],
+  "interval_bands": [
+    [
+      3,
+      9
+    ],
+    [
+      10,
+      19
+    ],
+    [
+      20,
+      39
+    ],
+    [
+      40,
+      63
+    ],
+    [
+      64,
+      100
+    ]
+  ],
+  "max_sampled_intervals_per_causet_band": 12,
+  "numpy": "2.3.5",
+  "outputs_sha256": {
+    "cr019_dimension_details.csv": "06fd475021111ffb1d515492e319d55167dd323bcde06fe2f072047fb1e109ee",
+    "cr019_dimension_summary.csv": "fd90c4d6d13f63a3f10d17ab63c9bfec562af0a46eef1cb6f94a3aaa01674423",
+    "cr019_paired_contrasts.csv": "00ffd2373a523eeae42462a8b50866be88f894ef80590f5151c5243a34de1bf1",
+    "cr019_sampling_diagnostics.csv": "54569e47960c4d2f8344a96c42f68bf8bef54338830ad8be2ab2b8e843a504ee",
+    "cr019_split_manifest.csv": "d3eb1b7cf753de4445a9173a2f6ca4c98fc490b528ded41c6222241cd70c65c2"
+  },
+  "paired_bootstrap_draws": 1500,
+  "paired_design": "all families reuse the same (u0,q0,w0) latent uniform vectors for each target/replicate; contrast bootstrap resamples paired causets",
+  "python": "3.13.5",
+  "relation_fraction_identity": "For continuous bivariate copulas, expected coordinatewise comparability fraction equals (1+Kendall_tau)/2.",
+  "replicates_per_family_target": 16,
+  "runtime_seconds": 14.246946301000207,
+  "sampling_unit": "causet; intervals aggregated within each causet",
+  "source_sha256": "6f6dbfbdcd47479f13e5cbedc9bd6da6ab14f9a1de4805e850201135831c7a8d",
+  "status": "executed_python_reference"
+}

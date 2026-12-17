@@ -27,3 +27,14 @@ All conformal-copula controls are positive 1+1D geometry controls, not negative 
 RFC 0010 proposes CR-019 copula-family battery, CR-020 full Reid Poisson reproduction, CR-021 independent matrix-level PyCauset parity and performance tests, and CR-022 order-plus-volume inference with explicit identifiability analysis.
 
 Earlier CR-010 through CR-015 evidence is retained. CR-010 remains an equation/source audit and protocol, not an implementation.
+
+
+## CR-019 — Matched-Kendall Archimedean copula family controls (v0.11)
+
+The new CR-019 pilot compares Gaussian, Student-t(3), rotated Clayton, rotated Gumbel and rotated Frank positive 1+1D conformal-volume controls. Families are paired on common latent uniforms and matched by theoretical Kendall tau / expected global relation fraction.
+
+At N=512, 16 paired causets per family and global target (288 causets total), five interval bands and causet-level paired bootstrap contrasts, local MM/midpoint profiles differ despite matched global relation fractions. For the d=4 global-order target, Frank and Student-t have the largest shifts from Gaussian; Gumbel is moderate; Clayton is not clearly separated. This is an exploratory pilot (20 contrasts not familywise controlled), not a universal family ranking.
+
+All copula samples are valid positive conformal-volume controls on the open unit square, not non-manifoldlike negative posets. Boundary completeness is not assessed; no conformal factor reconstruction, physical-spacetime or quantum-gravity claim is made. The complete local v0.11 archive contains full details and replay receipts.
+
+See CR019_ARCHIMEDEAN_COPULA_FAMILY_BATTERY.md and RFC_0011.md.
