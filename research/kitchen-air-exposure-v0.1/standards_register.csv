@@ -1,0 +1,5 @@
+reference,edition_or_revision,relevance,status_or_applicability,caveat,source
+ANSI/ASHRAE 62.2,2025,Residential ventilation,Current published edition reference as of 2026-12-17,Confirm local adoption and clauses; full standard text licensed,https://www.ashrae.org/technical-resources/bookstore/standard-62-2
+ASTM E3087,18R26 updated 2026-04-30,Range hood capture efficiency,Active method within stated scope,Externally exhausting wall-mounted domestic hoods only; width and airflow limits apply; not universal for island/downdraft/recirculating systems,https://www.astm.org/e3087-18r26.html
+SANS 10400-S,Fourth edition,South African accessibility reference,Published edition; project applicability to be confirmed,Obtain licensed text and competent professional review; do not hard-code recalled dimensions,https://www.saiat.org.za/
+South African building ventilation electrical fire requirements,Project-specific applicable editions,Building approvals and safe installation,Determine per jurisdiction and project,This package does not certify compliance,https://www.gov.za/

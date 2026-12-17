@@ -1,0 +1,21 @@
+{
+  "programme": "KITCHEN-AIR-EXPOSURE-001",
+  "version": "0.1.0",
+  "oracle_version": "1.2.0",
+  "execution_status": "local_reference_execution_passed",
+  "evidence_class": "synthetic_fixture",
+  "physical_runs": 0,
+  "real_measurements": 0,
+  "instruments_selected": 0,
+  "calibration_verified_instruments": 0,
+  "claim_limit": "Synthetic contract demonstration only; not physical kitchen performance, personal breathing-zone exposure, inhaled dose, health risk, code compliance or ventilation certification.",
+  "local_reference_test_count": 24,
+  "local_reference_test_status": "passed",
+  "repository_test_case_count": 12,
+  "repository_ci_status": "queued_or_pending_exact_head",
+  "notes": "Local reference implementation: 24 tests passed. Repository port: 12 focused tests; hosted Actions status must be checked on exact PR head. Queued or skipped is not pass. All supplied examples are synthetic fixtures.",
+  "outputs": [
+    "zone_level_mean_peak_p95_and_concentration_time",
+    "occupied_zone_concentration_time_proxy"
+  ]
+}
