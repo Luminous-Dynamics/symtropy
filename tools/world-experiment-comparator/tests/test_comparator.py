@@ -124,6 +124,16 @@ class ComparatorTests(unittest.TestCase):
         self.assertEqual(report["left_manifest_ref"]["kind"], "run_manifest")
         self.assertEqual(len(report["left_manifest_ref"]["sha256"]), 64)
 
+    def test_declared_intervention_evidence_kind_is_allowed_by_pair_schema(self) -> None:
+        schema = json.loads(compare.PAIR_SCHEMA.read_text(encoding="utf-8"))
+        allowed = schema["$defs"]["evidenceRef"]["properties"]["kind"]["enum"]
+        self.assertIn("intervention", allowed)
+        report = self.compare(self.manifest("left"), self.manifest("right", intervention=True))
+        causal_ref = report["metrics"][0]["causal_delta"][0]["evidence_ref"]
+        self.assertIsInstance(causal_ref, dict)
+        self.assertEqual(causal_ref["kind"], "intervention")
+
+
     def test_build_mismatch_is_non_comparable(self) -> None:
         left, right = self.manifest("left"), self.manifest("right")
         right["build"]["engine"]["version"] = "0.20.0"
