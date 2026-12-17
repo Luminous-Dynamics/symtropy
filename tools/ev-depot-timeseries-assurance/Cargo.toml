@@ -1,0 +1,12 @@
+[package]
+name = "symtropy-ev-depot-timeseries-assurance"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "AGPL-3.0-or-later"
+description = "Deterministic time-series charging schedule and feeder assurance reference"
+
+[dependencies]
+symtropy-ev-depot-ac-screen = { path = "../ev-depot-ac-screen" }
+
+[workspace]
