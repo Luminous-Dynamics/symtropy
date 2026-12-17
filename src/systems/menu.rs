@@ -674,11 +674,25 @@ pub(crate) fn update_settings_value_labels(
     for (label, mut text) in &mut labels {
         let value = match label {
             SettingsValueLabel::Fullscreen => {
-                if settings.fullscreen { "ON" } else { "OFF" }
+                if settings.fullscreen {
+                    "ON"
+                } else {
+                    "OFF"
+                }
             }
-            SettingsValueLabel::Vsync => if settings.vsync { "ON" } else { "OFF" },
+            SettingsValueLabel::Vsync => {
+                if settings.vsync {
+                    "ON"
+                } else {
+                    "OFF"
+                }
+            }
             SettingsValueLabel::ReduceMotion => {
-                if settings.reduce_motion { "ON" } else { "OFF" }
+                if settings.reduce_motion {
+                    "ON"
+                } else {
+                    "OFF"
+                }
             }
         };
         *text = Text::new(value);
