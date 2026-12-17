@@ -54,7 +54,7 @@ Both branches must have identical static scenario, initial-state and transition-
 ## Required operator workflow
 
 1. Create the scene using the engine's ordinary authoring path. Use only built-in primitives or symbolic objects; do not import a prebuilt engine-specific scene.
-2. Export the canonical semantic projection. Semantic object arrays and cell sets must be normalized according to the task contract. Editor selection, viewport/camera state, node insertion order, entity allocation IDs and renderer frame count are non-semantic.
+2. Export the canonical semantic projection. The semantic projection includes only scenario_id, revision, coordinate_frame, grid, topology and semantic_objects; display title and presentation fields are excluded. Canonicalization uses UTF-8 JSON with lexicographically sorted object keys, compact separators and non-finite numbers rejected. Sort topology.walkable_cells by (x,y) and semantic_objects by semantic_id; preserve ordering only for arrays whose order is semantic (for example, traces and event sequences). Editor selection, viewport/camera state, node insertion order, entity allocation IDs and renderer frame count are non-semantic.
 3. Validate the authored invariants before execution. A missing corridor cell, displaced door, changed start/goal, or unsupported coordinate frame must fail.
 4. Create baseline and intervention runs from the same exact initial state and transition profile.
 5. Export run records conforming to corridor-run-output.v0.1.schema.json plus the existing experiment manifests and evidence artifacts required by #8191/#8200.
