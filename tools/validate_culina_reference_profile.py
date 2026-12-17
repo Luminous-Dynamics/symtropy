@@ -117,7 +117,7 @@ def validate(profile: dict) -> list[str]:
         if "observed_human" in ev:
             fail(stage in {"M4", "M5"}, f"{sid}: human observation cannot begin before M4", errors)
         if "source_capture_efficiency_fraction" in metric_refs:
-            fail("capture_method_scope_verified" in scenario.get("hard_gates", []), f"{sid}: source capture requires method-scope hard gate", errors)
+            fail("method_scope_match" in scenario.get("hard_gates", []), f"{sid}: source capture requires method-scope hard gate", errors)
             fail("air_exposure" in owner_refs and "metrology" in owner_refs, f"{sid}: source capture must compose air and metrology owners", errors)
         if "food_service_separate_track" in room_refs:
             fail(False, f"{sid}: commercial food-service track is blocked in v0.1", errors)
@@ -165,7 +165,7 @@ def main() -> int:
     parser.add_argument("--test", action="store_true", help="run unit and negative-control tests")
     args = parser.parse_args()
     if args.test:
-        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tests"))
         import unittest
         from test_culina_reference_profile import ProfileTests
         suite = unittest.defaultTestLoader.loadTestsFromTestCase(ProfileTests)
