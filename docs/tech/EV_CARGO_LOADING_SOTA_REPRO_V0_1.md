@@ -269,3 +269,30 @@ These are research qualification goals, not measured achievements.
 - #7970/#7971 own admitted fleet data and mission schema.
 
 No raw data redistribution, reproduction, SOTA improvement, real-vehicle safety, restraint adequacy, road legality or physical performance is claimed by this specification.
+
+
+## 10. Local-only source audit utility
+
+PR #7950 adds a Rust input-audit utility at:
+- module: crates/apps/symtropy-ev-cargo-mission-bench/src/truck_loading_source_audit.rs
+- CLI: crates/apps/symtropy-ev-cargo-mission-bench/src/bin/truck_loading_source_audit.rs
+
+It accepts local light/ and heavy/ directory paths plus the pinned Git commit ID. It performs no network access and does not upload, vendor or embed CSV data.
+
+It checks:
+- exact numeric instance filename inventory (0..149 expected in each class);
+- missing, unexpected, duplicate-alias and unrecognized instance filenames;
+- bounded file read size;
+- section marker presence/order and declared record counts;
+- numeric token syntax;
+- per-section row-width histograms and intra-section width consistency;
+- SHA-256 over the exact local bytes for every parsed file.
+
+Run:
+
+    cargo run -p symtropy-ev-cargo-mission-bench --bin truck_loading_source_audit -- /local/path/real_truck_loading_instances/light /local/path/real_truck_loading_instances/heavy a90cae3e04b1d136d7e64bb0dc8b59c4923205c6
+
+The report deliberately labels semantic mapping as unmapped. The width histograms make the README mismatch machine-readable (sample truck rows 9 fields; pallet rows 6; product rows 12) without assigning meanings to undocumented fields. A clean structural audit is not proof that the field map or physical model is correct. A separate reviewed column-to-paper-symbol mapping and manually reconciled known-answer subset is still required before optimization input is enabled.
+
+The utility's tests are synthetic parser-contract tests. It has not been run against the external 300-file data directory in this environment, and no successful dataset audit is claimed.
+
