@@ -101,6 +101,9 @@ pub struct MissionBinding {
     pub mission_contract_sha256: String,
     pub fixed_payload_chronology_sha256: String,
     pub route_profile_sha256: String,
+    pub route_segment_sha256s: Vec<String>,
+    pub payload_manifest_sha256s: Vec<String>,
+    pub payload_segment_mass_gs: Vec<u64>,
     pub environment_profile_sha256: String,
     pub auxiliary_configuration_sha256: String,
     pub initial_state_sha256: Option<String>,
@@ -116,6 +119,7 @@ pub struct EnergyProducer {
     pub source_revision: String,
     pub dependency_lock_sha256: String,
     pub runtime_environment_sha256: String,
+    pub vehicle_configuration_sha256: String,
     pub vehicle_model_sha256: String,
     pub drive_cycle_sha256: String,
     pub producer_configuration_sha256: String,
@@ -126,11 +130,19 @@ pub struct EnergyProducer {
     pub unsupported_features: Vec<String>,
 }
 
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SegmentKind {
+    Driving,
+    StationaryDwell,
+}
+
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct EnergySegment {
     pub sequence_index: u32,
     pub segment_id: String,
+    pub segment_kind: SegmentKind,
     pub route_segment_sha256: String,
     pub payload_manifest_sha256: String,
     pub candidate_loading_map_sha256: String,
@@ -178,6 +190,7 @@ pub struct StateTransition {
     pub soc_bps_after: u16,
     pub pack_temp_millic_after: i32,
     pub event_digest_sha256: String,
+    pub charge_session_sha256: Option<String>,
     pub evidence_tier: EvidenceTier,
     pub evidence_ref: String,
 }
@@ -338,7 +351,7 @@ fn validate_bundle(bundle: &EnergyEvidenceBundle) -> Result<(), String> {
     if bundle.mission.required_reserve_soc_bps > 10_000 {
         return Err("required_reserve_soc_bps must be within 0..=10000".to_string());
     }
-    if bundle.producer.completed.not() {
+    if !bundle.producer.completed {
         return Err("producer run is not completed".to_string());
     }
     validate_text("producer_version", &bundle.producer.producer_version)?;
@@ -347,6 +360,7 @@ fn validate_bundle(bundle: &EnergyEvidenceBundle) -> Result<(), String> {
     for (name, digest) in [
         ("dependency_lock_sha256", &bundle.producer.dependency_lock_sha256),
         ("runtime_environment_sha256", &bundle.producer.runtime_environment_sha256),
+        ("vehicle_configuration_sha256", &bundle.producer.vehicle_configuration_sha256),
         ("vehicle_model_sha256", &bundle.producer.vehicle_model_sha256),
         ("drive_cycle_sha256", &bundle.producer.drive_cycle_sha256),
         ("producer_configuration_sha256", &bundle.producer.producer_configuration_sha256),
@@ -355,11 +369,19 @@ fn validate_bundle(bundle: &EnergyEvidenceBundle) -> Result<(), String> {
     ] {
         validate_digest(name, digest)?;
     }
-    if bundle.producer.vehicle_model_sha256 != bundle.identity.vehicle_configuration_sha256 {
-        return Err("producer vehicle model digest does not match exact vehicle configuration".to_string());
+    if bundle.producer.vehicle_configuration_sha256 != bundle.identity.vehicle_configuration_sha256 {
+        return Err("producer vehicle configuration digest does not match exact vehicle configuration".to_string());
     }
     if bundle.producer.drive_cycle_sha256 != bundle.mission.route_profile_sha256 {
         return Err("producer drive cycle digest does not match mission route profile".to_string());
+    }
+    match (
+        bundle.producer.producer_family == ProducerFamily::InstrumentedPhysicalMeasurement,
+        bundle.energy_boundary,
+    ) {
+        (true, EnergyBoundary::InstrumentedBatteryTerminal)
+        | (false, EnergyBoundary::ModelBatteryTerminal) => {}
+        _ => return Err("producer family and battery-terminal evidence boundary are inconsistent".to_string()),
     }
     for feature in &bundle.producer.unsupported_features {
         validate_text("unsupported feature", feature)?;
@@ -369,6 +391,16 @@ fn validate_bundle(bundle: &EnergyEvidenceBundle) -> Result<(), String> {
     }
     if bundle.segments.len() > 10_000 {
         return Err("energy segment count exceeds 10000".to_string());
+    }
+    if bundle.mission.route_segment_sha256s.len() != bundle.segments.len()
+        || bundle.mission.payload_manifest_sha256s.len() != bundle.segments.len()
+        || bundle.mission.payload_segment_mass_gs.len() != bundle.segments.len()
+    {
+        return Err("mission route/payload chronology arrays must match segment count".to_string());
+    }
+    for index in 0..bundle.mission.route_segment_sha256s.len() {
+        validate_digest("mission route segment digest", &bundle.mission.route_segment_sha256s[index])?;
+        validate_digest("mission payload segment digest", &bundle.mission.payload_manifest_sha256s[index])?;
     }
 
     let mut segment_ids = BTreeSet::new();
@@ -389,11 +421,19 @@ fn validate_bundle(bundle: &EnergyEvidenceBundle) -> Result<(), String> {
             validate_digest(name, digest)?;
         }
         validate_text("regeneration_evidence_ref", &segment.regeneration_evidence_ref)?;
-        if segment.distance_m == 0 || segment.start_time_ms >= segment.end_time_ms {
-            return Err(format!("segment {} has invalid distance or time interval", segment.segment_id));
+        if segment.start_time_ms >= segment.end_time_ms {
+            return Err(format!("segment {} has invalid time interval", segment.segment_id));
         }
-        if segment.payload_mass_g == 0 {
-            return Err(format!("segment {} payload_mass_g must be positive in v0.1", segment.segment_id));
+        if (segment.segment_kind == SegmentKind::Driving && segment.distance_m == 0)
+            || (segment.segment_kind == SegmentKind::StationaryDwell && segment.distance_m != 0)
+        {
+            return Err(format!("segment {} distance does not match segment_kind", segment.segment_id));
+        }
+        if segment.route_segment_sha256 != bundle.mission.route_segment_sha256s[expected]
+            || segment.payload_manifest_sha256 != bundle.mission.payload_manifest_sha256s[expected]
+            || segment.payload_mass_g != bundle.mission.payload_segment_mass_gs[expected]
+        {
+            return Err(format!("segment {} does not match the frozen mission route/payload chronology", segment.segment_id));
         }
         if segment.energy_channels.len() != REQUIRED_CHANNELS.len() {
             return Err(format!("segment {} must declare exactly six energy channels", segment.segment_id));
@@ -530,8 +570,13 @@ fn validate_transition(transition: &StateTransition) -> Result<(), String> {
     if transition.soc_bps_after > 10_000 {
         return Err("transition SOC must be within 0..=10000 basis points".to_string());
     }
-    if transition.payload_mass_g_after == 0 {
-        return Err("transition payload mass must be positive in v0.1".to_string());
+    if transition.kind == TransitionKind::Charge {
+        validate_digest(
+            "charge_session_sha256",
+            transition.charge_session_sha256.as_deref().unwrap_or_default(),
+        )?;
+    } else if transition.charge_session_sha256.is_some() {
+        return Err("non-charge transition cannot claim a charge session".to_string());
     }
     if transition.before_state_sha256 == transition.after_state_sha256 {
         return Err("state transition must change the state digest".to_string());
