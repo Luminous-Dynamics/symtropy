@@ -272,8 +272,12 @@ pub fn evaluate_cargo_layout_json(raw: &str) -> Result<CargoLayoutReport, String
             "cargo-layout input exceeds {MAX_CARGO_LAYOUT_INPUT_BYTES} bytes"
         ));
     }
-    let mut input: CargoLayoutInput =
+    let input: CargoLayoutInput =
         serde_json::from_str(raw).map_err(|error| format!("invalid cargo-layout JSON: {error}"))?;
+    evaluate_cargo_layout_input(input)
+}
+
+fn evaluate_cargo_layout_input(mut input: CargoLayoutInput) -> Result<CargoLayoutReport, String> {
     normalize(&mut input);
     validate_static_geometry(&input)?;
 
