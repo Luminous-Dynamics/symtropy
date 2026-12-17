@@ -10,7 +10,7 @@ This crate is intentionally isolated from the Symtropy workspace. It is not a pl
 - tank storage balance with overflow and unmet demand;
 - crop-cycle yield, irrigation and labour metrics;
 - Land Equivalent Ratio helper for matched intercrop/sole-crop data;
-- fail-closed edible-zone qualification gate.
+- fail-closed edible-zone qualification gate;\n- deterministic plant/site feasibility evaluator with reason codes;\n- separate verification of the edible species, use and plant part.
 
 ## Important boundaries
 - Inputs require explicit units in field names and caller documentation.
@@ -27,4 +27,4 @@ cargo test --manifest-path research/living-garden-compiler/Cargo.toml
 cargo fmt --manifest-path research/living-garden-compiler/Cargo.toml -- --check
 ~~~
 
-Rust compilation was not available in the authoring environment when this prototype was prepared. These commands are required validation steps before any integration claim.
+The prototype currently has 9 authored tests in the calculation core and 10 in the feasibility module (19 total). Rust compilation was not available in the authoring environment when this prototype was prepared. These commands are required validation steps before any integration claim.
