@@ -108,22 +108,24 @@ All paired comparisons must use the same functional work, payload, route/drive c
 
 The profile registry must version standards and legal applicability rather than assume one global connector or one global approval:
 
-- **ISO 15118-20:2022, Amendment 1 (2026):** vehicle/EVSE communication supporting power transfer, bidirectional-transfer sequences and newer AC DER/MCS/security concepts. The standard's existence does not grant a local utility export permission.
-- **IEC 61851-23-3:2026:** MCS DC EVSE requirements, including an EV-side rated voltage envelope up to 1,250 V DC; bidirectional-power requirements are not yet covered by that publication.
-- **SAE J3271_202503:** MCS information report covering coupler, communications/controls, cable handling/cooling, grid use cases and interoperability procedures.
+- **[ISO 15118-20:2022, Amendment 1 (2026)](https://www.iso.org/standard/77845.html):** vehicle/EVSE communication supporting power transfer, bidirectional-transfer sequences and newer AC DER/MCS/security concepts. The standard's existence does not grant a local utility export permission.
+- **[IEC 61851-23-3:2026](https://webstore.iec.ch/en/publication/69016):** MCS DC EVSE requirements, including an EV-side rated voltage envelope up to 1,250 V DC; bidirectional-power requirements are not yet covered by that publication.
+- **[SAE J3271_202503](https://saemobilus.sae.org/standards/j3271_202503-sae-megawatt-charging-system-electric-vehicles):** MCS information report covering coupler, communications/controls, cable handling/cooling, grid use cases and interoperability procedures.
 - **IEC 61851-21-1:2026:** EV charging-mode EMC requirements; the 2026 revision includes bidirectional charging mode.
-- **UNECE WP.29 / GTR 22:** global technical work on electrified-vehicle battery durability, including heavy-duty relevance. GTRs and UN Regulations require jurisdictional adoption/implementation; they are not automatically law everywhere.
+- **[UNECE WP.29 / GTR 22](https://unece.org/fr/media/press?f%5B0%5D=program%3A295&f%5B1%5D=program%3A1079%2C404%2C295&f%5B2%5D=program%3A1427&f%5B3%5D=topics%3A391&page=0):** global technical work on electrified-vehicle battery durability, including heavy-duty relevance. GTRs and UN Regulations require jurisdictional adoption/implementation; they are not automatically law everywhere.
 - **EU AFIR / EU vehicle type approval:** European-specific obligations and timelines must be separately checked for the actual vehicle class and infrastructure installation date.
 - **North American, Chinese, Indian and other national regimes:** preserve the exact national standards, authority, effective dates, connector family and vehicle-category applicability in their market profiles.
 
-The 2026 UNECE fast-and-smart-charging work is developing a harmonized fast-charge power-curve procedure for light-duty vehicles and investigating extension to heavy-duty vehicles. This creates an important research opportunity: establish independently reproducible charge-curve measurements and uncertainty reporting for commercial vehicles, while clearly separating a Symtropy benchmark proposal from an adopted international standard.
+The 2026 UNECE fast-and-smart-charging work is developing a harmonized fast-charge power-curve procedure for light-duty vehicles and investigating extension to heavy-duty vehicles ([2026 WP.29 work status](https://globalautoregs.com/rules/20/documents?year=2026)). This creates an important research opportunity: establish independently reproducible charge-curve measurements and uncertainty reporting for commercial vehicles, while clearly separating a Symtropy benchmark proposal from an adopted international standard.
+
+The market context is changing quickly but unevenly: IEA's 2026 outlook reports that electric truck sales more than doubled in 2025 to 9% of global truck sales, with China at roughly one in four trucks sold. It also reports limited global HDV charger visibility and highlights depot charging as a major infrastructure pathway ([IEA Global EV Outlook 2026](https://www.iea.org/reports/global-ev-outlook-2026)). The programme therefore needs multiple regional baselines rather than extrapolating from the fastest-adopting market.
 
 ## 7. Evidence, datasets and cross-region validation
 
 Use diverse, rights-cleared external and local evidence without treating one geography as universal:
 
-- NLR Fleet DNA / DriveCAT: useful U.S. vocational cycles and historical fleet activity, but not a substitute for local duty cycles.
-- DOE EV charging datasets: session, vehicle/charger attributes and charging data; source and measurement boundary vary by record.
+- [NLR Fleet DNA / DriveCAT](https://www.nrel.gov/transportation/drivecat.html): useful U.S. vocational cycles and historical fleet activity, but not a substitute for local duty cycles.
+- [DOE EV charging datasets](https://livewire.energy.gov/dataset-search?SearchResultsortOption=%22Last+Updated%22): session, vehicle/charger attributes and charging data; source and measurement boundary vary by record.
 - TUM/German heavy-truck datasets: useful for independent European fleet reproduction after version-specific dataset licence and privacy review.
 - EAFO / AFIR, national charging databases, utility publications and tariff books: infrastructure/market context, not vehicle performance tests.
 - Manufacturer published curves and specifications: evidence class remains manufacturer-published until independently measured.
