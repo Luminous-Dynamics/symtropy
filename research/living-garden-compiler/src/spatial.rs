@@ -21,7 +21,6 @@ pub enum GeometryError {
     EmptyCoordinateFrameId,
     EmptyFeatureId,
     DuplicateFeatureId(String),
-    ArithmeticOverflow(&'static str),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -574,5 +573,57 @@ mod tests {
         }
         let after = evaluate_spatial_layout(&original).expect("rotated geometry");
         assert_eq!(before, after);
+    }
+
+    #[test]
+    fn footprint_touching_inset_site_boundary_is_valid() {
+        let mut layout = input(vec![feature(
+            "bed",
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            0.0,
+            0.0,
+        )]);
+        layout.site_boundary_clearance_m = 0.5;
+        let result = evaluate_spatial_layout(&layout).expect("valid geometry");
+        assert_eq!(result.state, SpatialState::Clear);
+    }
+
+    #[test]
+    fn unassessed_boundary_survey_never_returns_clear() {
+        let mut layout = input(Vec::new());
+        layout.boundary_survey_review = GateState::Unassessed;
+        let result = evaluate_spatial_layout(&layout).expect("valid site bounds");
+        assert_eq!(result.state, SpatialState::Unassessed);
+    }
+
+    #[test]
+    fn failed_obstacle_inventory_blocks_layout() {
+        let mut layout = input(Vec::new());
+        layout.obstacle_inventory_review = GateState::Fail;
+        let result = evaluate_spatial_layout(&layout).expect("valid site bounds");
+        assert_eq!(result.state, SpatialState::Blocked);
+    }
+
+    #[test]
+    fn empty_coordinate_frame_id_is_rejected() {
+        let mut layout = input(Vec::new());
+        layout.coordinate_frame_id.clear();
+        assert_eq!(
+            evaluate_spatial_layout(&layout),
+            Err(GeometryError::EmptyCoordinateFrameId)
+        );
+    }
+
+    #[test]
+    fn boundary_clearance_cannot_consume_entire_site() {
+        let mut layout = input(Vec::new());
+        layout.site_boundary_clearance_m = 5.0;
+        assert_eq!(
+            evaluate_spatial_layout(&layout),
+            Err(GeometryError::BoundaryClearanceConsumesSite)
+        );
     }
 }
