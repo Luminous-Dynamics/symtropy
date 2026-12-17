@@ -154,6 +154,7 @@ pub enum Reason {
     ToolUnavailable,
     InspectionUnavailable,
     PartNotInInventory,
+    StockIdentityMismatch,
     MaterialLotUnavailable,
     ConsumableUnavailable,
     EnergyBudgetExceeded,
@@ -428,6 +429,14 @@ pub fn evaluate_restoration(
             if !nonempty(&route.stock_key) || !nonempty(&route.supplier_lot_id) {
                 reasons.insert(Reason::MissingRouteIdentity);
                 insufficient = true;
+            }
+            let expected_stock_key = format!(
+                "part:{}@{}@{}",
+                plan.part_id, plan.part_revision, route.supplier_lot_id
+            );
+            if route.stock_key != expected_stock_key {
+                reasons.insert(Reason::StockIdentityMismatch);
+                hard_unqualified = true;
             }
             if resources.items.get(&route.stock_key).copied().unwrap_or(0) == 0 {
                 reasons.insert(Reason::PartNotInInventory);
@@ -961,6 +970,22 @@ mod tests {
     }
 
     
+    #[test]
+    fn imported_stock_key_must_bind_exact_part_revision_and_supplier_lot() {
+        let mut inventory = resources();
+        let mut plan = imported_plan();
+        if let SourceRoute::ImportedSpare(route) = &mut plan.source {
+            route.stock_key = "part:other-component@part-r1@lot-import-9".to_string();
+        }
+        inventory.items.insert(
+            "part:other-component@part-r1@lot-import-9".to_string(),
+            1,
+        );
+        let result = evaluate_restoration(&current(), &plan, &inventory);
+        assert_eq!(result.disposition, Disposition::UnqualifiedRoute);
+        assert!(result.reasons.contains(&Reason::StockIdentityMismatch));
+    }
+
     #[test]
     fn missing_imported_spare_is_resource_infeasible() {
         let result = evaluate_restoration(&current(), &imported_plan(), &resources());
