@@ -135,7 +135,9 @@ The 2026 UNECE Fast & Smart Charging cluster has a particularly relevant work pr
 
 This creates an important research opportunity: establish an independently reproducible commercial-vehicle charge-curve measurement corpus whose experimental inputs and outputs are compatible where possible with emerging UNECE FCPC procedures, then validate an HDV/MCS extension. A Symtropy proposal must remain labelled as a research method until adopted by the relevant standards bodies.
 
-The market context is changing quickly but unevenly: IEA's 2026 outlook reports that electric truck sales more than doubled in 2025 to 9% of global truck sales, with China at roughly one in four trucks sold. It also reports limited global HDV charger visibility and highlights depot charging as a major infrastructure pathway ([IEA Global EV Outlook 2026](https://www.iea.org/reports/global-ev-outlook-2026)). The programme therefore needs multiple regional baselines rather than extrapolating from the fastest-adopting market.
+The initial measurement proposal is documented in `docs/research/EV_GLOBAL_CHARGE_CURVE_MEASUREMENT_PROTOCOL_V0_1.md`, with machine-readable run schema `schemas/ev-charge-curve-measurement-run-v0.1.schema.json` and a synthetic schema/replay fixture. It requires separate, calibrated meter records and raw time-series samples for EVSE AC input, connector DC output and battery pack-terminal DC input; SOC/capacity-derived stored-energy change is reported separately with its estimator and uncertainty. The protocol is a research proposal, not an adopted standard.
+
+The market context is changing quickly and asymmetrically. The IEA's 2026 outlook reports that global electric-truck sales exceeded 400,000 in 2025, doubled year-on-year and reached 9% of truck sales; China accounted for over 90% of global electric-truck sales, with roughly one in four trucks sold in China electric. The IEA estimates over 70,000 public charging points globally that could accommodate heavy-duty vehicles, but only about 1,200 verifiably truck-exclusive points. It also identifies depot charging as the attractive baseline for many fleet cases while noting the need for en-route/opportunity charging for long-distance applications. These figures show why global coverage must include China/East Asia, Europe, North America and other regions rather than extrapolate from a single market ([IEA Global EV Outlook 2026 — truck sales](https://www.iea.org/reports/global-ev-outlook-2026/trends-in-other-ev-modes), [charging infrastructure](https://www.iea.org/reports/global-ev-outlook-2026/electric-vehicle-charging-chap-6-and-10)).
 
 ## 7. Evidence, datasets and cross-region validation
 
@@ -160,7 +162,7 @@ Never randomly split adjacent telemetry samples. Hold out entire vehicles, fleet
 - Every market adapter has effective dates and explicit unresolved/applicability fields; expired rules cannot be silently treated as current.
 
 ### Cross-market validation
-- At least four distinct regulatory/charging profiles before claiming global profile coverage.
+- At least four versioned regulatory/charging profiles with current applicability evidence and `APPROVED_FOR_STATED_SCOPE` or an equivalent reviewed status before claiming global profile coverage. Draft fixtures alone do not satisfy this target.
 - At least three independently sourced regional mission datasets before claiming cross-region transfer.
 - At least four environmental/duty envelopes, including high ambient heat, cold operation, high altitude/grade and high-utilization urban stop-start.
 - At least two independently implemented feeder engines for admitted grid cases; unsupported model elements remain explicit.
