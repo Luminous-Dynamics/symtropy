@@ -14,6 +14,8 @@ GrowVeg Garden Planner publicly describes:
 - crop rotation and a companion-planting feature described by the vendor as evidence-based;
 - plant information, shopping lists and a garden journal.
 
+GrowVeg also states that its companion-planting tool was built from analysis of 502 scientific studies. Treat this as a vendor-reported methodology claim until the study corpus, inclusion criteria, effect extraction, species coverage, contradictory findings and update process are independently audited. The correct response is to benchmark our evidence records and recommendation accuracy against the same documented plant-pair cases, not to claim that evidence-based companion planting is absent from the market.
+
 Source: https://www.growveg.com/garden-planner-intro.aspx
 
 This is a strong direct comparator for usability, edible-garden planning, crop calendars and horticultural content. LGC should not claim superior crop coverage or companion-planting accuracy without auditing the plant database and testing recommendations against the same cases.
@@ -24,6 +26,7 @@ Vectorworks Landmark publicly describes:
 - 2D/3D modelling and sun/shade, slope and drainage analysis;
 - planting schedules, quantity take-offs and construction documents;
 - grading, irrigation design, water budgeting and rainwater/infiltration analysis;
+- sustainability analysis including vendor-described biodiversity-net-gain, biomass-density, urban-heat and permeability workflows;
 - quality assurance and site-condition data.
 
 Sources:
