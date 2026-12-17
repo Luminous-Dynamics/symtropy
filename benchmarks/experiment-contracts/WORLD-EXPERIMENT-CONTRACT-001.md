@@ -37,7 +37,7 @@ The manifest contains typed references to those artifacts and the identity field
 ## Files
 
 - `schemas/world-experiment-manifest.v0.1.schema.json` — per-run identity and artifact references.
-- `schemas/world-experiment-pair-comparison.v0.1.schema.json` — per-metric comparison result.
+- `schemas/world-experiment-pair-comparison.v0.1.schema.json` — per-metric comparison result pinned to exact left/right manifest references and digests.
 - `fixtures/manifest-minimal.v0.1.json` — shape example only.
 - `fixtures/pair-mixed-comparability.v0.1.json` — illustrates why comparability is metric-specific.
 
