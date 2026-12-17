@@ -1,0 +1,15 @@
+[package]
+name = "nereid-screening"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "Transparent, dependency-free preliminary physics screening models for NEREID research"
+
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "nereid-screening"
+path = "src/main.rs"
