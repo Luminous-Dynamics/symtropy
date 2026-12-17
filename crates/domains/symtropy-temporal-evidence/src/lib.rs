@@ -263,7 +263,10 @@ pub enum EvidenceError {
     NonPositiveDefiniteCovariance,
     NonFiniteResidual,
     NonFiniteGradient,
+    NonFiniteHessian,
     InsufficientCalibrationSamples,
+    InvalidConformalAlpha,
+    InvalidConformalScore,
     InvalidObservationNoise,
     NonPositiveSemidefiniteObservationNoise,
     InvalidMahalanobisLimit,
@@ -348,6 +351,12 @@ pub fn assess_history(
         unconstrained_history_weight: unconstrained,
     })
 }
+
+pub mod advanced;
+pub use advanced::{
+    assess_history_with_jet, conformal_upper_threshold, Hessian2,
+    MotionRadianceMoments, RadianceJet, RgbHessian,
+};
 
 #[cfg(test)]
 mod tests {
