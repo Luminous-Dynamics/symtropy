@@ -221,7 +221,8 @@
           "topology",
           "memory_backend",
           "matched_conditions_digest",
-          "seeds"
+          "seeds",
+          "agent_model"
         ],
         "properties": {
           "arm_id": {
@@ -249,6 +250,44 @@
             "uniqueItems": true,
             "items": {
               "type": "integer"
+            }
+          },
+          "agent_model": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "provider",
+              "model_id",
+              "model_revision",
+              "model_digest",
+              "scaffold_digest",
+              "toolset_digest"
+            ],
+            "properties": {
+              "provider": {
+                "type": "string",
+                "minLength": 1
+              },
+              "model_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "model_revision": {
+                "type": "string",
+                "minLength": 1
+              },
+              "model_digest": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              "scaffold_digest": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              "toolset_digest": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              }
             }
           }
         }
