@@ -17,7 +17,8 @@
     "excluded_charges",
     "unprovided_or_unresolved",
     "source",
-    "claim_ceiling"
+    "claim_ceiling",
+    "tariff_rules"
   ],
   "properties": {
     "schema_version": {
@@ -244,10 +245,11 @@
           "required": [
             "supply_position",
             "maximum_voltage_v",
-            "minimum_supply_capacity_kva",
             "business_customer",
             "application_required",
-            "approval_required"
+            "approval_required",
+            "supply_capacity_threshold_kva",
+            "supply_capacity_must_exceed_threshold"
           ],
           "properties": {
             "supply_position": {
@@ -255,10 +257,6 @@
             },
             "maximum_voltage_v": {
               "const": 1000
-            },
-            "minimum_supply_capacity_kva": {
-              "type": "number",
-              "minimum": 0
             },
             "business_customer": {
               "type": "boolean"
@@ -268,6 +266,13 @@
             },
             "approval_required": {
               "type": "boolean"
+            },
+            "supply_capacity_threshold_kva": {
+              "type": "number",
+              "minimum": 0
+            },
+            "supply_capacity_must_exceed_threshold": {
+              "const": true
             }
           }
         },
@@ -360,11 +365,12 @@
             "minimum_demand_kva",
             "historical_ratchet_percent",
             "historical_lookback_months",
-            "historical_reference"
+            "historical_reference",
+            "measured_demand_is_included"
           ],
           "properties": {
             "rule": {
-              "const": "greatest_of_measured_minimum_and_historical_ratchet"
+              "const": "greatest_of_measured_monthly_demand_70kva_and_historical_ratchet"
             },
             "minimum_demand_kva": {
               "type": "number",
@@ -381,6 +387,9 @@
             },
             "historical_reference": {
               "const": "average_of_three_highest_recorded_demands"
+            },
+            "measured_demand_is_included": {
+              "const": true
             }
           }
         },
