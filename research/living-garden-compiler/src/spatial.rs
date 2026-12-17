@@ -71,7 +71,7 @@ pub enum SpatialState {
     Unassessed,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub enum SpatialIssue {
     OutsideSiteClearance {
         feature_id: String,
@@ -309,13 +309,21 @@ pub fn evaluate_spatial_layout(
             let first = &input.features[first_index];
             let second = &input.features[second_index];
             if !envelopes_are_separated(first, second)? {
+                let (first_feature_id, second_feature_id) = if first.id <= second.id {
+                    (first.id.clone(), second.id.clone())
+                } else {
+                    (second.id.clone(), first.id.clone())
+                };
                 issues.push(SpatialIssue::InsufficientClearance {
-                    first_feature_id: first.id.clone(),
-                    second_feature_id: second.id.clone(),
+                    first_feature_id,
+                    second_feature_id,
                 });
             }
         }
     }
+
+    // Normalize issue order by stable IDs, independent of feature insertion order.
+    issues.sort();
 
     let evidence_failed = input.boundary_survey_review == GateState::Fail
         || input.obstacle_inventory_review == GateState::Fail;
@@ -513,5 +521,58 @@ mod tests {
             result,
             Err(GeometryError::NonFinite("feature.heading_radians"))
         );
+    }
+
+    #[test]
+    fn normalized_issue_report_is_stable_under_feature_permutation() {
+        let a = feature("a", 2.0, 2.0, 2.0, 2.0, 0.0, 0.0);
+        let b = feature("b", 2.5, 2.0, 2.0, 2.0, 0.0, 0.0);
+        let c = feature("c", 7.0, 7.0, 1.0, 1.0, 0.0, 0.0);
+        let first = evaluate_spatial_layout(&input(vec![a.clone(), b.clone(), c.clone()]))
+            .expect("valid geometry");
+        let permuted = evaluate_spatial_layout(&input(vec![c, b, a]))
+            .expect("valid geometry");
+        assert_eq!(first, permuted);
+    }
+
+    #[test]
+    fn common_translation_preserves_geometry_assessment() {
+        let mut original = input(vec![
+            feature("a", 2.0, 2.0, 2.0, 1.0, 0.2, 0.1),
+            feature("b", 2.5, 2.0, 2.0, 1.0, -0.1, 0.1),
+        ]);
+        let before = evaluate_spatial_layout(&original).expect("valid geometry");
+
+        let dx = 100.0;
+        let dy = -40.0;
+        original.site_bounds.min_x_m += dx;
+        original.site_bounds.max_x_m += dx;
+        original.site_bounds.min_y_m += dy;
+        original.site_bounds.max_y_m += dy;
+        for item in &mut original.features {
+            item.center_x_m += dx;
+            item.center_y_m += dy;
+        }
+        let after = evaluate_spatial_layout(&original).expect("translated geometry");
+        assert_eq!(before, after);
+    }
+
+    #[test]
+    fn common_quarter_turn_preserves_conflicts_on_square_site() {
+        let mut original = input(vec![
+            feature("a", 3.0, 3.0, 2.0, 1.0, 0.2, 0.0),
+            feature("b", 3.4, 3.1, 2.0, 1.0, -0.1, 0.0),
+        ]);
+        let before = evaluate_spatial_layout(&original).expect("valid geometry");
+
+        for item in &mut original.features {
+            let dx = item.center_x_m - 5.0;
+            let dy = item.center_y_m - 5.0;
+            item.center_x_m = 5.0 - dy;
+            item.center_y_m = 5.0 + dx;
+            item.heading_radians += FRAC_PI_2;
+        }
+        let after = evaluate_spatial_layout(&original).expect("rotated geometry");
+        assert_eq!(before, after);
     }
 }
