@@ -141,6 +141,20 @@ class ComparatorTests(unittest.TestCase):
         self.assertEqual(causal_ref["kind"], "intervention")
 
 
+    def test_complete_run_requires_explicit_zero_exit_code(self) -> None:
+        left, right = self.manifest("left"), self.manifest("right")
+        left["execution"]["exit_code"] = None
+        result = self.compare(left, right)["metrics"][0]
+        self.assertEqual(result["disposition"], "INVALID")
+        self.assertTrue(any("exit_code=None" in reason for reason in result["reasons"]))
+
+    def test_budget_profile_reference_requires_budget_profile_kind(self) -> None:
+        left, right = self.manifest("left"), self.manifest("right")
+        left["budget"]["profile_ref"]["kind"] = "other"
+        result = self.compare(left, right)["metrics"][0]
+        self.assertEqual(result["disposition"], "INVALID")
+        self.assertTrue(any("budget.profile_ref has evidence kind" in reason for reason in result["reasons"]))
+
     def test_scenario_digest_must_bind_to_typed_scenario_artifact(self) -> None:
         left, right = self.manifest("left"), self.manifest("right")
         left["scenario"]["content_digest"] = "0" * 64

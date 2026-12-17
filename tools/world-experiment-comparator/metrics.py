@@ -21,7 +21,7 @@ def metric_compare(
     for side, manifest in (("left", left), ("right", right)):
         status = manifest.get("execution", {}).get("status")
         code = manifest.get("execution", {}).get("exit_code")
-        if status != "complete" or (code is not None and code != 0):
+        if status != "complete" or code != 0:
             invalid.append(f"{side} run is not a clean complete execution (status={status!r}, exit_code={code!r})")
 
     allowed_scopes = {

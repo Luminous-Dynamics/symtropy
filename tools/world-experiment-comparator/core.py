@@ -267,6 +267,41 @@ def verify_manifest_evidence(manifest: dict[str, Any], root: Path) -> tuple[list
                 f"{field} does not match its {expected_kind} evidence SHA-256 "
                 f"(declared {declared}, artifact {typed_refs[0].get('sha256')})"
             )
+
+    intervention_kind = manifest.get("intervention", {}).get("kind")
+    fidelity_status = manifest.get("fidelity", {}).get("status")
+    randomness = manifest.get("randomness", {})
+    typed_reference_fields = [
+        ("observation.profile_ref", {"observation_profile"}, True),
+        ("budget.profile_ref", {"budget_profile"}, True),
+        ("initial_state.qualification_ref", {"checkpoint", "initial_state"},
+         manifest.get("initial_state", {}).get("qualification_status") == "qualified"),
+        ("policy.policy_artifact_ref", {"policy"}, manifest.get("policy", {}).get("kind") not in ("none", None)),
+        ("intervention.declaration_ref", {"intervention"}, intervention_kind not in ("none", None)),
+        ("intervention.causal_contract_ref", {"causal_contract"}, intervention_kind not in ("none", None)),
+        ("intervention.action_space_ref", {"action_schema"}, intervention_kind == "action"),
+        ("randomness.coupling_profile_ref", {"randomness_coupling"}, randomness.get("coupling_status") == "qualified_shared"),
+        ("randomness.draw_ledger_ref", {"randomness_draw_ledger"}, randomness.get("coupling_status") == "qualified_shared"),
+        ("fidelity.profile_ref", {"fidelity_profile"}, fidelity_status == "qualified"),
+        ("fidelity.validity_domain_ref", {"fidelity_domain"}, fidelity_status == "qualified"),
+        ("budget.training_data_ref", {"training_data"}, False),
+        ("budget.resource_receipt_ref", {"resource_receipt"}, False),
+    ]
+    for field, allowed_kinds, required in typed_reference_fields:
+        present, value = get_path(manifest, field)
+        if not present:
+            if required:
+                unsupported.append(f"manifest is missing required typed reference {field}")
+            continue
+        if value is None:
+            if required:
+                unsupported.append(f"manifest has no required typed reference {field}")
+            continue
+        if not isinstance(value, dict) or value.get("kind") not in allowed_kinds:
+            actual_kind = value.get("kind") if isinstance(value, dict) else None
+            invalid.append(
+                f"{field} has evidence kind {actual_kind!r}; expected one of {sorted(allowed_kinds)}"
+            )
     return invalid, unsupported
 
 
