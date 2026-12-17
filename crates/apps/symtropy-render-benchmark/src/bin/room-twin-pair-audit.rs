@@ -421,7 +421,7 @@ fn run() -> Result<(), Box<dyn Error>> {
             .open(&path)?;
         use std::io::Write;
         file.write_all(report_json.as_bytes())?;
-        file.write_all(b"\\n")?;
+        file.write_all(b"\n")?;
         file.sync_all()?;
     }
     println!("{report_json}");
