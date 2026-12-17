@@ -100,6 +100,10 @@ def main() -> int:
     bad["metrics"] = []
     require_invalid(pair_validator, bad, "empty metric comparison")
 
+    bad = copy.deepcopy(pair)
+    del bad["left_manifest_ref"]
+    require_invalid(pair_validator, bad, "comparison without exact left manifest reference")
+
     # Metric-specific outcomes are intentional: the task-success and pixel
     # metrics must not be collapsed into one pair-level boolean.
     dispositions = {item["metric_id"]: item["disposition"] for item in pair["metrics"]}
@@ -108,7 +112,7 @@ def main() -> int:
     if dispositions.get("raw-pixel-equality") != "NON_COMPARABLE":
         raise AssertionError("raw-pixel-equality fixture must remain NON_COMPARABLE")
 
-    print("WORLD-EXPERIMENT-CONTRACT-001: schemas, positive fixtures, and 10 negative mutations passed.")
+    print("WORLD-EXPERIMENT-CONTRACT-001: schemas, positive fixtures, and 11 negative mutations passed.")
     print("Scope: JSON shape only; artifact existence, digest bytes, causal validity and semantic comparability are not tested.")
     return 0
 
