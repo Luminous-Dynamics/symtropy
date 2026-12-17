@@ -194,6 +194,7 @@ fn verify_receipt_metadata(
     expected_digest: &str,
     expected_settings_digest: &str,
     fixture_digest: &str,
+    camera_digest: &str,
     camera_id: &str,
     width_px: u32,
     height_px: u32,
@@ -209,6 +210,15 @@ fn verify_receipt_metadata(
             || receipt.get("qualification_status").and_then(Value::as_str)
                 != Some("qualified_metadata")
             || receipt.get("expected_image_count").and_then(Value::as_u64) != Some(3)
+            || receipt.get("crate_name").and_then(Value::as_str)
+                != Some("symtropy-demo-capture")
+            || receipt.get("claim_ceiling").and_then(Value::as_str).is_none_or(|claim| {
+                !claim.contains("not-visual-quality-or-physical-validation")
+            })
+            || receipt
+                .get("qualification_issues")
+                .and_then(Value::as_array)
+                .is_none_or(|issues| !issues.is_empty())
         {
             return Err(format!(
                 "{name} capture receipt is incomplete or lacks qualified metadata"
@@ -242,6 +252,12 @@ fn verify_receipt_metadata(
                 return Err(format!("{name} capture receipt lacks {field}"));
             }
         }
+        let source_commit = metadata["source_commit"].as_str().unwrap_or_default();
+        if !matches!(source_commit.len(), 40 | 64)
+            || !source_commit.bytes().all(|byte| byte.is_ascii_hexdigit())
+        {
+            return Err(format!("{name} capture receipt has an invalid source commit"));
+        }
     }
 
     if receipt_a.get("metadata") != receipt_b.get("metadata") {
@@ -252,10 +268,31 @@ fn verify_receipt_metadata(
     {
         return Err("receipt metadata does not bind the report's render settings".to_owned());
     }
-    let settings_bytes = fs::read(run_root.join("render-settings.json"))
+    let settings_path = run_root.join("render-settings.json");
+    let settings_meta = fs::symlink_metadata(&settings_path)
+        .map_err(|error| format!("could not inspect render settings: {error}"))?;
+    if settings_meta.file_type().is_symlink()
+        || !settings_meta.is_file()
+        || settings_meta.len() > 1024 * 1024
+    {
+        return Err("render-settings.json is not a bounded regular file".to_owned());
+    }
+    let settings_bytes = fs::read(&settings_path)
         .map_err(|error| format!("could not read render settings: {error}"))?;
     if sha256_hex(&settings_bytes) != expected_settings_digest {
         return Err("render-settings.json digest differs from the audit report".to_owned());
+    }
+    let settings: Value = serde_json::from_slice(&settings_bytes)
+        .map_err(|error| format!("render-settings.json is invalid: {error}"))?;
+    if settings["camera_id"].as_str() != Some(camera_id)
+        || settings["camera_profile_sha256"].as_str() != Some(camera_digest)
+        || settings["renderer"].as_str() != Some("bevy-0.19.0")
+        || settings["width_px"].as_u64() != Some(u64::from(width_px))
+        || settings["height_px"].as_u64() != Some(u64::from(height_px))
+        || settings["capture_times_secs"] != serde_json::json!([1.5, 4.0, 7.0])
+        || settings["shadows_enabled"].as_bool() != Some(false)
+    {
+        return Err("render-settings.json violates the frozen camera/render contract".to_owned());
     }
     let metadata_bytes = serde_json::to_vec(&receipt_a["metadata"])
         .map_err(|error| format!("could not canonicalize receipt metadata: {error}"))?;
@@ -434,6 +471,7 @@ fn verify_report(
         metadata_digest,
         settings_digest,
         fixture_digest,
+        camera_digest,
         camera_id,
         width_px,
         height_px,
