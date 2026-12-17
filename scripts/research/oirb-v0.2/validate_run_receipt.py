@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Dependency-free OIRB run-receipt validator. Structural validity is not cryptographic attestation."""
 from __future__ import annotations
-import argparse, json, re
+import argparse, json, re, math
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -31,7 +31,7 @@ def _sha(obj: Any, key: str, errors: list[str], prefix: str = ""):
 
 
 def _nonneg(v: Any) -> bool:
-    return isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 0
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
 
 
 def validate_receipt(r: Any) -> list[str]:
@@ -66,6 +66,8 @@ def validate_receipt(r: Any) -> list[str]:
         controls = s.get("contamination_controls")
         if not isinstance(controls, list) or not controls: e.append("scenario.contamination_controls: non-empty list required")
         else:
+            names = [x.get("name") for x in controls if isinstance(x, dict)]
+            if len(names) != len(set(names)): e.append("scenario.contamination_controls: duplicate control names")
             cm = {x.get("name"): x for x in controls if isinstance(x, dict)}
             missing = sorted(CONTROLS - cm.keys())
             if r["run_class"] == "confirmatory" and missing: e.append(f"scenario.contamination_controls: missing {missing}")
@@ -110,6 +112,12 @@ def validate_receipt(r: Any) -> list[str]:
             for k in ("policy_id", "topology", "memory_backend"):
                 if not isinstance(a.get(k), str) or not a[k].strip(): e.append(p + k + " required")
             _sha(a, "policy_digest", e, p); _sha(a, "matched_conditions_digest", e, p)
+            model = a.get("agent_model")
+            if not isinstance(model, dict): e.append(p + "agent_model: object required")
+            else:
+                for k in ("provider", "model_id", "model_revision"):
+                    if not isinstance(model.get(k), str) or not model[k].strip(): e.append(p + "agent_model." + k + ": required")
+                for k in ("model_digest", "scaffold_digest", "toolset_digest"): _sha(model, k, e, p + "agent_model.")
             if isinstance(a.get("matched_conditions_digest"), str): conditions.add(a["matched_conditions_digest"])
             seeds = a.get("seeds")
             if not isinstance(seeds, list) or any(not isinstance(x, int) or isinstance(x, bool) for x in (seeds or [])): e.append(p + "seeds: integer list required")
