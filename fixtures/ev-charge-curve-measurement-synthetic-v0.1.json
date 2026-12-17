@@ -121,8 +121,8 @@
   ],
   "energy_summary": {
     "ac_input_energy_mwh": 21667,
-    "connector_output_energy_mwh": 20500,
-    "pack_terminal_input_energy_mwh": 20398,
+    "connector_output_energy_mwh": 20611,
+    "pack_terminal_input_energy_mwh": 20444,
     "stored_energy_delta_mwh": 20000,
     "stored_energy_estimation_method": "bms_soc_with_capacity_calibration",
     "stored_energy_uncertainty_ppm": 20000
