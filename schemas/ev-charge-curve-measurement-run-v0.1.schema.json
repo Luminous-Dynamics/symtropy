@@ -1,0 +1,569 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/main/schemas/ev-charge-curve-measurement-run-v0.1.schema.json",
+  "title": "Global EV charge-curve measurement run v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "measurement_class",
+    "market_profile_id",
+    "protocol",
+    "vehicle",
+    "charging_equipment",
+    "test_conditions",
+    "instrument_chain",
+    "samples",
+    "energy_summary",
+    "evidence_records",
+    "known_limitations",
+    "claim_ceiling"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "ev-charge-curve-measurement-run-v0.1"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "measurement_class": {
+      "enum": [
+        "synthetic",
+        "laboratory",
+        "field",
+        "manufacturer_published"
+      ]
+    },
+    "market_profile_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "protocol": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_id",
+        "revision",
+        "status",
+        "source_reference",
+        "deviations"
+      ],
+      "properties": {
+        "protocol_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "status": {
+          "enum": [
+            "research_proposal",
+            "existing_standard",
+            "adapted_standard"
+          ]
+        },
+        "source_reference": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 512
+        },
+        "deviations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        }
+      }
+    },
+    "vehicle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manufacturer",
+        "model",
+        "model_year",
+        "vehicle_class",
+        "configuration_sha256",
+        "battery_pack"
+      ],
+      "properties": {
+        "manufacturer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "model_year": {
+          "type": "integer",
+          "minimum": 1900,
+          "maximum": 2200
+        },
+        "vehicle_class": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "configuration_sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "battery_pack": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pack_id",
+            "nominal_capacity_wh",
+            "state_of_health_bps",
+            "state_of_health_method",
+            "bms_firmware"
+          ],
+          "properties": {
+            "pack_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "nominal_capacity_wh": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "state_of_health_bps": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            },
+            "state_of_health_method": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "bms_firmware": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        }
+      }
+    },
+    "charging_equipment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evse_manufacturer",
+        "evse_model",
+        "evse_firmware",
+        "evse_serial",
+        "connector_family",
+        "interface_standard",
+        "interface_revision",
+        "cooling_mode",
+        "rated_ac_input_power_w",
+        "rated_dc_output_power_w"
+      ],
+      "properties": {
+        "evse_manufacturer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "evse_model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "evse_firmware": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "evse_serial": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "connector_family": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "interface_standard": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "interface_revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "cooling_mode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "rated_ac_input_power_w": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rated_dc_output_power_w": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "test_conditions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "test_mode",
+        "initial_soc_bps",
+        "target_soc_bps",
+        "ambient_temperature_millideg_c",
+        "initial_pack_temperature_millideg_c",
+        "preconditioning_mode",
+        "thermal_control_mode"
+      ],
+      "properties": {
+        "test_mode": {
+          "enum": [
+            "ac",
+            "dc",
+            "megawatt_dc"
+          ]
+        },
+        "initial_soc_bps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "target_soc_bps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "ambient_temperature_millideg_c": {
+          "type": "integer",
+          "minimum": -60000,
+          "maximum": 100000
+        },
+        "initial_pack_temperature_millideg_c": {
+          "type": "integer",
+          "minimum": -60000,
+          "maximum": 100000
+        },
+        "preconditioning_mode": {
+          "enum": [
+            "none",
+            "vehicle_managed",
+            "externally_managed",
+            "unknown"
+          ]
+        },
+        "thermal_control_mode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      }
+    },
+    "instrument_chain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sample_interval_ms",
+        "time_sync_uncertainty_ms",
+        "ac_meter",
+        "connector_meter",
+        "pack_terminal_meter"
+      ],
+      "properties": {
+        "sample_interval_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "time_sync_uncertainty_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ac_meter": {
+          "$ref": "#/$defs/meter"
+        },
+        "connector_meter": {
+          "$ref": "#/$defs/meter"
+        },
+        "pack_terminal_meter": {
+          "$ref": "#/$defs/meter"
+        }
+      }
+    },
+    "samples": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "elapsed_ms",
+          "soc_bps",
+          "ambient_temperature_millideg_c",
+          "pack_temperature_min_millideg_c",
+          "pack_temperature_max_millideg_c",
+          "ac_active_power_w",
+          "ac_reactive_power_var",
+          "connector_dc_voltage_mv",
+          "connector_dc_current_ma",
+          "pack_terminal_dc_voltage_mv",
+          "pack_terminal_dc_current_ma",
+          "charging_state"
+        ],
+        "properties": {
+          "elapsed_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "soc_bps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "ambient_temperature_millideg_c": {
+            "type": "integer",
+            "minimum": -60000,
+            "maximum": 100000
+          },
+          "pack_temperature_min_millideg_c": {
+            "type": "integer",
+            "minimum": -60000,
+            "maximum": 150000
+          },
+          "pack_temperature_max_millideg_c": {
+            "type": "integer",
+            "minimum": -60000,
+            "maximum": 150000
+          },
+          "ac_active_power_w": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "ac_reactive_power_var": {
+            "type": "integer"
+          },
+          "connector_dc_voltage_mv": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "connector_dc_current_ma": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pack_terminal_dc_voltage_mv": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pack_terminal_dc_current_ma": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "charging_state": {
+            "enum": [
+              "negotiating",
+              "ramping",
+              "constant_power",
+              "tapering",
+              "paused",
+              "complete",
+              "faulted"
+            ]
+          }
+        }
+      }
+    },
+    "energy_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ac_input_energy_mwh",
+        "connector_output_energy_mwh",
+        "pack_terminal_input_energy_mwh",
+        "stored_energy_delta_mwh",
+        "stored_energy_estimation_method",
+        "stored_energy_uncertainty_ppm"
+      ],
+      "properties": {
+        "ac_input_energy_mwh": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "connector_output_energy_mwh": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pack_terminal_input_energy_mwh": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stored_energy_delta_mwh": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stored_energy_estimation_method": {
+          "enum": [
+            "bms_soc_with_capacity_calibration",
+            "coulomb_counting_with_capacity_calibration",
+            "ocv_calibrated_soc",
+            "validated_electrochemical_model",
+            "manufacturer_reported",
+            "unknown"
+          ]
+        },
+        "stored_energy_uncertainty_ppm": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        }
+      }
+    },
+    "evidence_records": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "evidence_id",
+          "evidence_class",
+          "source_id",
+          "limitations"
+        ],
+        "properties": {
+          "evidence_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "evidence_class": {
+            "enum": [
+              "synthetic",
+              "manufacturer_published",
+              "research_published",
+              "measured_lab",
+              "measured_field",
+              "derived"
+            ]
+          },
+          "source_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "source_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "source_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-fA-F0-9]{64}$"
+          },
+          "limitations": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            }
+          },
+          "data_rights_note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        }
+      }
+    },
+    "known_limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      }
+    },
+    "claim_ceiling": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
+    }
+  },
+  "$defs": {
+    "meter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "instrument_id",
+        "calibration_certificate_id",
+        "calibration_date",
+        "calibration_valid_to",
+        "relative_uncertainty_ppm",
+        "measurement_boundary"
+      ],
+      "properties": {
+        "instrument_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "calibration_certificate_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "calibration_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "calibration_valid_to": {
+          "type": "string",
+          "format": "date"
+        },
+        "relative_uncertainty_ppm": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "measurement_boundary": {
+          "enum": [
+            "evse_ac_input",
+            "dc_connector_output",
+            "battery_pack_dc_terminal"
+          ]
+        }
+      }
+    }
+  }
+}
