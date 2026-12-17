@@ -124,7 +124,15 @@ mod tests {
     #[test]
     fn plasma_nox_is_never_credited_as_oxygen() { assert_eq!(run(FIXTURE, SHA).unwrap()["plasma"]["nox_is_not_o2"], true); }
     #[test]
-    fn rapp_mean_screen_is_8_05() { assert_eq!(run(FIXTURE, SHA).unwrap()["rapp_hinterman"]["mean_specific_energy_kwh_kg"], 8.05); }
+    fn rapp_mean_screen_is_8_05() {
+        let actual = run(FIXTURE, SHA).unwrap()["rapp_hinterman"]["mean_specific_energy_kwh_kg"]
+            .as_f64()
+            .unwrap();
+        assert!(
+            (actual - 8.05).abs() < 1.0e-9,
+            "mean specific energy {actual} differs from the 8.05 kWh/kg reference"
+        );
+    }
     #[test]
     fn compressor_measurement_and_projection_are_distinct() {
         let r=run(FIXTURE,SHA).unwrap();
