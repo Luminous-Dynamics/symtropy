@@ -50,6 +50,45 @@ class CorridorPilotVerifierTests(unittest.TestCase):
             ],
         }
 
+    def test_operator_event_example_preserves_failed_and_complete_attempts(self) -> None:
+        ledger_path = FIXTURE / "operator-events-example.json"
+        summary = verifier.validate_operator_event_ledger(verifier.read_json(ledger_path))
+        self.assertEqual(summary["attempt_count"], 2)
+        self.assertEqual(summary["outcome_counts"]["failed"], 1)
+        self.assertEqual(summary["outcome_counts"]["complete"], 1)
+        self.assertTrue(summary["all_attempts_terminal"])
+
+    def test_operator_event_ledger_rejects_missing_terminal_attempt(self) -> None:
+        ledger = verifier.read_json(FIXTURE / "operator-events-example.json")
+        ledger["events"] = [
+            event for event in ledger["events"]
+            if not (
+                event["attempt_id"] == "pilot-attempt-failed-001"
+                and event["event_type"] == "task_attempt_finished"
+            )
+        ]
+        with self.assertRaises(verifier.VerificationError):
+            verifier.validate_operator_event_ledger(ledger)
+
+    def test_operator_event_ledger_rejects_nonmonotonic_sequence(self) -> None:
+        ledger = verifier.read_json(FIXTURE / "operator-events-example.json")
+        ledger["events"][1]["event_seq"] = ledger["events"][0]["event_seq"]
+        with self.assertRaises(verifier.VerificationError):
+            verifier.validate_operator_event_ledger(ledger)
+
+    def test_operator_event_ledger_rejects_unclosed_stage(self) -> None:
+        ledger = verifier.read_json(FIXTURE / "operator-events-example.json")
+        ledger["events"] = [
+            event for event in ledger["events"]
+            if not (
+                event["attempt_id"] == "pilot-attempt-complete-002"
+                and event["event_type"] == "stage_completed"
+                and event["stage"] == "reproduce"
+            )
+        ]
+        with self.assertRaises(verifier.VerificationError):
+            verifier.validate_operator_event_ledger(ledger)
+
     def test_semantic_digest_ignores_presentation_and_unordered_array_order(self) -> None:
         changed = json.loads(json.dumps(self.world))
         changed["title"] = "A different presentation title"
