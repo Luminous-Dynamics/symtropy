@@ -60,6 +60,10 @@ Engineering method and limitations: `docs/tech/EV_CARGO_SPATIAL_LOADSTATE_V0_1.m
 
 The fixture is wholly synthetic. It proves only deterministic software arithmetic and contract behaviour; it does not represent CAD, an actual pallet, a real restraint system, a homologated vehicle or physical test data.
 
+## 2026 truck-loading SOTA reproduction track
+
+The 2026 integrated pallet-selection / truck-loading ILP and its 300-instance external dataset are now specified separately in docs/tech/EV_CARGO_LOADING_SOTA_REPRO_V0_1.md and child issue #8201. The benchmark preserves the paper's own objective, constraint semantics, solver environment and time budgets before introducing EV/multi-drop extensions. Its external dataset repository reports no declared licence; no raw benchmark files are vendored or redistributed. The EV geometry validator/tournament here is not an ILP or branch-and-price replacement.
+
 ## Fixed-manifest 3D cargo layout tournament v0.1
 
 A tournament wrapper compares two to 32 candidate vehicle/body layouts against one identical customer cargo item manifest and one ordered route/load-unload event sequence. Candidate geometry, datum, apertures, obstructions, placements, anchors and restraint declarations may differ.
