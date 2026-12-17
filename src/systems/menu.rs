@@ -456,10 +456,7 @@ pub fn setup_menu(
 
 /// Pointer actions for Home and Settings navigation.
 pub(crate) fn menu_button_system(
-    interactions: Query<
-        (&Interaction, &NexusAction),
-        (Changed<Interaction>, With<Button>),
-    >,
+    interactions: Query<(&Interaction, &NexusAction), (Changed<Interaction>, With<Button>)>,
     mut page: ResMut<NexusPage>,
     mut registry: ResMut<ExperienceRegistry>,
     mut seed: ResMut<DungeonSeed>,
@@ -484,10 +481,7 @@ pub(crate) fn menu_button_system(
 
 /// Pointer actions for application-level settings.
 pub(crate) fn settings_button_system(
-    interactions: Query<
-        (&Interaction, &SettingsAction),
-        (Changed<Interaction>, With<Button>),
-    >,
+    interactions: Query<(&Interaction, &SettingsAction), (Changed<Interaction>, With<Button>)>,
     mut settings: ResMut<LauncherSettings>,
 ) {
     for (interaction, action) in &interactions {
