@@ -1,5 +1,9 @@
 name: Service-cassette uncertainty decision reference
 
+concurrency:
+  group: service-cassette-uncertainty-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   pull_request:
     paths:
