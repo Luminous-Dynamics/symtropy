@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mars oxygen architecture comparison fixture",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "fixture_id",
+    "scope",
+    "comparison_rule",
+    "ambient_isru_candidates",
+    "subsystem_and_separate_service_references",
+    "acceptance_policy",
+    "claim_ceiling"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "fixture_id": {
+      "const": "MARS_OXYGEN_ARCHITECTURE_COMPARISON_V0_1"
+    },
+    "scope": {
+      "type": "string"
+    },
+    "comparison_rule": {
+      "type": "string"
+    },
+    "ambient_isru_candidates": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "pathway",
+          "evidence_class",
+          "source",
+          "operating_point",
+          "power_boundary",
+          "boundary_includes",
+          "missing_for_matched_comparison"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "pathway": {
+            "type": "string"
+          },
+          "evidence_class": {
+            "type": "string"
+          },
+          "source": {
+            "type": "object"
+          },
+          "operating_point": {
+            "type": "object"
+          },
+          "power_boundary": {
+            "type": "object"
+          },
+          "reported_specific_energy_kwh_kg_o2": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "derived_screen": {
+            "type": "object"
+          },
+          "boundary_includes": {
+            "type": "string"
+          },
+          "missing_for_matched_comparison": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "subsystem_and_separate_service_references": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "pathway",
+          "evidence_class",
+          "source",
+          "operating_point",
+          "boundary_includes",
+          "missing_for_matched_comparison"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "pathway": {
+            "type": "string"
+          },
+          "evidence_class": {
+            "type": "string"
+          },
+          "source": {
+            "type": "object"
+          },
+          "operating_point": {
+            "type": "object"
+          },
+          "boundary_includes": {
+            "type": "string"
+          },
+          "missing_for_matched_comparison": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "acceptance_policy": {
+      "type": "object",
+      "required": [
+        "do_not_scalar_rank_unmatched_boundaries",
+        "do_not_convert_compressor_efficiency_to_system_o2_efficiency",
+        "do_not_credit_nox_as_oxygen",
+        "do_not_treat_cabin_co2_as_ambient_mars_feed",
+        "do_not_treat_projected_soce_cfr_conversion_as_measured_oxygen_recovery",
+        "do_not_treat_2023_model_as_full_meda_replay",
+        "unknown_system_loads_remain_unknown_not_zero"
+      ],
+      "properties": {
+        "do_not_scalar_rank_unmatched_boundaries": {
+          "const": true
+        },
+        "do_not_convert_compressor_efficiency_to_system_o2_efficiency": {
+          "const": true
+        },
+        "do_not_credit_nox_as_oxygen": {
+          "const": true
+        },
+        "do_not_treat_cabin_co2_as_ambient_mars_feed": {
+          "const": true
+        },
+        "do_not_treat_projected_soce_cfr_conversion_as_measured_oxygen_recovery": {
+          "const": true
+        },
+        "do_not_treat_2023_model_as_full_meda_replay": {
+          "const": true
+        },
+        "unknown_system_loads_remain_unknown_not_zero": {
+          "const": true
+        }
+      }
+    },
+    "claim_ceiling": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}
