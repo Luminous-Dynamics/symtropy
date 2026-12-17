@@ -47,3 +47,6 @@ For a sampled residual, the module computes a log-sum-exp mixture-density score 
 This matters at occlusion boundaries and repeated textures: the mean of two valid motion modes can lie between both surfaces. The mixture-density score rejects unsupported locations, while the identity posterior prevents one surface from borrowing another surface's history.
 
 The synthetic bimodal/trimodal probe retained 98.98% / 98.92% of genuine mode samples while a single Gaussian accepted the impossible midpoint in 100% of the test cases. The mixture rejected those midpoints. This is a constructed proof-of-mechanism, not a real-renderer quality or GPU-cost result.
+
+
+The reference hypothesis set is bounded to 16 modes per sample. Higher candidate counts return an explicit overflow error; adapters must not silently drop or merge different surface identities. The production renderer may use a smaller adaptive budget and record overflow frequency.
