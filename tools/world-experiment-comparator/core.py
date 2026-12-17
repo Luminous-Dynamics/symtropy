@@ -10,7 +10,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
+import stat
 import sys
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any, Iterable
@@ -109,19 +111,104 @@ def canonical_json(value: Any) -> str:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 
 
-def sha256_file(path: Path, limit: int) -> str:
+def _stat_identity(info: os.stat_result) -> tuple[int, int]:
+    return info.st_dev, info.st_ino
+
+
+def _stat_snapshot(info: os.stat_result) -> tuple[int, int, int, int, int]:
+    return (
+        info.st_dev,
+        info.st_ino,
+        info.st_size,
+        getattr(info, "st_mtime_ns", int(info.st_mtime * 1_000_000_000)),
+        getattr(info, "st_ctime_ns", int(info.st_ctime * 1_000_000_000)),
+    )
+
+
+def _verify_open_path(path: Path, root: Path, opened: os.stat_result) -> None:
+    """Re-check containment and path identity after opening, not just before it."""
+    try:
+        resolved = path.resolve(strict=True)
+        resolved.relative_to(root)
+        relative = path.relative_to(root)
+        current = root
+        for component in relative.parts:
+            current = current / component
+            if current.is_symlink():
+                raise ComparatorError(f"symlinked evidence path is rejected: {path}")
+        current_info = path.stat()
+    except FileNotFoundError as exc:
+        raise ComparatorError(f"evidence path changed while being read: {path}") from exc
+    except ValueError as exc:
+        raise ComparatorError(f"artifact escapes evidence root: {path}") from exc
+    if resolved != path or not stat.S_ISREG(current_info.st_mode):
+        raise ComparatorError(f"evidence path is no longer a regular file beneath the evidence root: {path}")
+    if _stat_identity(current_info) != _stat_identity(opened):
+        raise ComparatorError(f"evidence path was replaced while being read: {path}")
+
+
+def _open_verified_file(path: Path, root: Path, limit: int) -> tuple[int, os.stat_result]:
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0)
+    if hasattr(os, "O_NOFOLLOW"):
+        flags |= os.O_NOFOLLOW
+    try:
+        descriptor = os.open(path, flags)
+    except OSError as exc:
+        raise ComparatorError(f"cannot safely open evidence file {path}: {exc}") from exc
+    try:
+        opened = os.fstat(descriptor)
+        if not stat.S_ISREG(opened.st_mode):
+            raise ComparatorError(f"evidence path is not a regular file: {path}")
+        if opened.st_size > limit:
+            raise ComparatorError(f"file exceeds configured verification limit ({limit} bytes): {path}")
+        _verify_open_path(path, root, opened)
+        return descriptor, opened
+    except Exception:
+        os.close(descriptor)
+        raise
+
+
+def sha256_file(path: Path, limit: int, root: Path) -> tuple[str, int]:
+    descriptor, before = _open_verified_file(path, root, limit)
     digest = hashlib.sha256()
     total = 0
-    with path.open("rb") as stream:
-        while True:
-            block = stream.read(1024 * 1024)
-            if not block:
-                break
-            total += len(block)
-            if total > limit:
+    try:
+        with os.fdopen(descriptor, "rb") as stream:
+            descriptor = -1
+            while True:
+                block = stream.read(1024 * 1024)
+                if not block:
+                    break
+                total += len(block)
+                if total > limit:
+                    raise ComparatorError(f"file exceeds configured verification limit ({limit} bytes): {path}")
+                digest.update(block)
+            after = os.fstat(stream.fileno())
+            if _stat_snapshot(before) != _stat_snapshot(after) or total != before.st_size:
+                raise ComparatorError(f"evidence file changed while being hashed: {path}")
+            _verify_open_path(path, root, after)
+        return digest.hexdigest(), total
+    finally:
+        if descriptor >= 0:
+            os.close(descriptor)
+
+
+def read_verified_file(path: Path, root: Path, limit: int) -> bytes:
+    descriptor, before = _open_verified_file(path, root, limit)
+    try:
+        with os.fdopen(descriptor, "rb") as stream:
+            descriptor = -1
+            raw = stream.read(limit + 1)
+            if len(raw) > limit:
                 raise ComparatorError(f"file exceeds configured verification limit ({limit} bytes): {path}")
-            digest.update(block)
-    return digest.hexdigest()
+            after = os.fstat(stream.fileno())
+            if _stat_snapshot(before) != _stat_snapshot(after) or len(raw) != before.st_size:
+                raise ComparatorError(f"evidence file changed while being read: {path}")
+            _verify_open_path(path, root, after)
+            return raw
+    finally:
+        if descriptor >= 0:
+            os.close(descriptor)
 
 
 def safe_relative_file(root: Path, raw_uri: str, *, limit: int) -> Path:
@@ -158,12 +245,8 @@ def safe_relative_file(root: Path, raw_uri: str, *, limit: int) -> Path:
     return resolved
 
 
-def load_json_file(path: Path, limit: int) -> tuple[dict[str, Any], bytes]:
-    if path.is_symlink() or not path.is_file():
-        raise ComparatorError(f"manifest is not a regular non-symlink file: {path}")
-    if path.stat().st_size > limit:
-        raise ComparatorError(f"manifest exceeds size limit ({limit} bytes): {path}")
-    raw = path.read_bytes()
+def load_json_file(path: Path, limit: int, root: Path) -> tuple[dict[str, Any], bytes]:
+    raw = read_verified_file(path, root, limit)
     try:
         value = json.loads(raw.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
@@ -230,10 +313,11 @@ def verify_manifest_evidence(manifest: dict[str, Any], root: Path) -> tuple[list
             continue
         try:
             path = safe_relative_file(root, ref["uri"], limit=MAX_EVIDENCE_BYTES)
-            total_bytes += path.stat().st_size
-            if total_bytes > MAX_TOTAL_EVIDENCE_BYTES:
+            remaining_bytes = MAX_TOTAL_EVIDENCE_BYTES - total_bytes
+            if remaining_bytes < 0:
                 raise ComparatorError(f"manifest evidence exceeds total byte budget ({MAX_TOTAL_EVIDENCE_BYTES})")
-            actual = sha256_file(path, MAX_EVIDENCE_BYTES)
+            actual, verified_bytes = sha256_file(path, min(MAX_EVIDENCE_BYTES, remaining_bytes), root)
+            total_bytes += verified_bytes
         except NotImplementedError as exc:
             unsupported.append(str(exc))
             continue
