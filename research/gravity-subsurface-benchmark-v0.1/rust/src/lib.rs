@@ -8,12 +8,15 @@ pub struct RawGravityStation {
     pub longitude_deg_raw: f64,
     pub vertical_ordinate_raw_m: f64,
     pub observed_gravity_raw_mgal: f64,
+    /// Exact 40-column ASCII record, excluding the line terminator.
+    pub raw_record_ascii: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ParseError {
     NonAscii,
     TooShort { actual: usize },
+    UnexpectedTrailingData { actual: usize },
     UnexpectedSeparatorData,
     InvalidNumber { field: &'static str },
     NonFinite { field: &'static str },
@@ -67,6 +70,7 @@ pub fn parse_record(
         longitude_deg_raw: lon,
         vertical_ordinate_raw_m: vertical,
         observed_gravity_raw_mgal: gravity,
+        raw_record_ascii: row.to_string(),
     })
 }
 

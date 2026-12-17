@@ -2,6 +2,7 @@
 """Raw-preserving parser for the NOAA Africa fixed-width gravity station file."""
 from __future__ import annotations
 import argparse
+import hashlib
 import json
 import math
 import sys
