@@ -252,7 +252,7 @@ mod tests {
     fn impossible_midpoint_has_low_identity_posterior() {
         let set = two_modes();
         assert!((set.posterior_for_surface(Vec2::new(0.0, 0.0), 11).unwrap() - 0.5).abs() < 1.0e-12);
-        let assessed = set.assess_surface(Vec2::new(0.0, 0.0), 11, 20.0, 0.9).unwrap();
+        let assessed = set.assess_surface(Vec2::new(0.0, 0.0), 11, f64::INFINITY, 0.9).unwrap();
         assert_eq!(assessed.decision, CorrespondenceDecision::RejectSurfaceIdentityPosterior);
     }
 
