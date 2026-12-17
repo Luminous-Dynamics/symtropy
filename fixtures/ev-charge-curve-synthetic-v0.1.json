@@ -1,0 +1,40 @@
+{
+  "schema_version": "ev-charge-curve-scenario-v0.1",
+  "scenario_id": "synthetic-100kwh-warm-pack",
+  "nominal_battery_capacity_wh": 100000,
+  "state_of_health_capacity_bps": 10000,
+  "temperature_capacity_factor_bps": 10000,
+  "temperature_acceptance_factor_bps": 10000,
+  "pack_temperature_millideg_c": 25000,
+  "initial_soc_bps": 2000,
+  "target_soc_bps": 9000,
+  "soc_acceptance_curve": [
+    {
+      "soc_start_bps": 0,
+      "soc_end_bps": 5000,
+      "battery_acceptance_limit_w": 150000
+    },
+    {
+      "soc_start_bps": 5000,
+      "soc_end_bps": 8000,
+      "battery_acceptance_limit_w": 100000
+    },
+    {
+      "soc_start_bps": 8000,
+      "soc_end_bps": 10000,
+      "battery_acceptance_limit_w": 60000
+    }
+  ],
+  "evse_ac_input_limit_w": 120000,
+  "site_input_cap_w": 120000,
+  "connector_dc_output_limit_w": 150000,
+  "ac_to_connector_efficiency_bps": 9500,
+  "connector_to_battery_efficiency_bps": 9800,
+  "evidence": {
+    "evidence_class": "synthetic",
+    "source_id": "SYNTHETIC-HAND-CALC-001",
+    "limitations": [
+      "Synthetic curve and power limits; not a manufacturer or measured battery curve."
+    ]
+  }
+}
