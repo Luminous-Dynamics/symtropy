@@ -240,5 +240,5 @@ cargo run -p symtropy-ev-cargo-mission-bench --bin cargo_layout_axle_projection 
 
 Input schema: `schemas/ev-cargo-spatial-axle-projection-v0.1.schema.json`.
 
-The synthetic fixture has a 2,600 kg base vehicle with 1,300 kg static front and rear loads, and 500 kg of cargo. One item has a half-millimetre CoM coordinate, so the endpoint scenarios differ slightly. The expected conservative reactions are 1,563,334 g front and 1,536,667 g rear, with 3,100,000 g total mass. These are arithmetic test values, not vehicle data.
+The synthetic fixture has a 2,600 kg base vehicle with 1,300 kg static front and rear loads, and 500 kg of cargo. One item has a half-millimetre CoM coordinate, so the endpoint scenarios differ slightly. The expected conservative reactions are 1,563,334 g front and 1,536,734 g rear, with 3,100,000 g total mass. These are arithmetic test values, not vehicle data.
 
