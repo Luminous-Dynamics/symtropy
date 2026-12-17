@@ -1,0 +1,46 @@
+name: orbital-fragment-ancestry-bench
+
+on:
+  push:
+    paths:
+      - "tools/orbital-fragment-ancestry-bench/**"
+      - ".github/workflows/orbital-fragment-ancestry-bench.yml"
+  pull_request:
+    paths:
+      - "tools/orbital-fragment-ancestry-bench/**"
+      - ".github/workflows/orbital-fragment-ancestry-bench.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: tools/orbital-fragment-ancestry-bench
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install schema validator
+        run: python -m pip install --disable-pip-version-check -r requirements-dev.txt
+      - name: Run dependency-light tests
+        run: python -m unittest discover -s tests -v
+      - name: Validate schemas and frozen corpus
+        run: python scripts/validate_schemas.py
+      - name: Generate checksum-bound synthetic receipt
+        run: >-
+          python scripts/validate_corpus.py fixtures/v0.1/cases.json
+          --source-commit "$GITHUB_SHA"
+          --evaluation-split test
+          --receipt-out "$RUNNER_TEMP/orbital-fragment-ancestry-receipt.json"
+      - name: Upload synthetic receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: orbital-fragment-ancestry-synthetic-receipt
+          path: "${{ runner.temp }}/orbital-fragment-ancestry-receipt.json"
+          if-no-files-found: error
+          retention-days: 30
