@@ -65,6 +65,7 @@ pub enum FeasibilityReason {
     SoilSafetyNotPassed,
     IrrigationWaterNotPassed,
     HarvestHygieneNotPassed,
+    EdibleUseNotVerified,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -88,6 +89,8 @@ pub struct CandidateReviews {
     pub botanical_identity: GateState,
     pub legal_status: LegalSpeciesStatus,
     pub site_fit: SiteFitReviews,
+    /// PASS only when the edible species, part, and use have been verified.
+    pub edible_use_verified: GateState,
     pub edible: EdibleReviews,
 }
 
@@ -210,6 +213,10 @@ pub fn evaluate_candidate(
         EdibleHarvestQualification::NotApplicable
     } else {
         let mut edible_blocked = false;
+        if reviews.edible_use_verified != GateState::Pass {
+            edible_blocked = true;
+            reasons.push(FeasibilityReason::EdibleUseNotVerified);
+        }
         if design_eligibility != DesignEligibility::Eligible {
             edible_blocked = true;
             reasons.push(FeasibilityReason::EdibleHarvestRequiresEligibleDesign);
@@ -256,6 +263,7 @@ mod tests {
                 soil_or_drainage: GateState::Pass,
                 mature_size_and_space: GateState::Pass,
             },
+            edible_use_verified: GateState::Pass,
             edible: EdibleReviews {
                 soil_safety: GateState::Pass,
                 irrigation_water: GateState::Pass,
@@ -339,6 +347,17 @@ mod tests {
         assert!(report
             .reasons
             .contains(&FeasibilityReason::IrrigationWaterNotPassed));
+    }
+
+
+    #[test]
+    fn edible_harvest_remains_blocked_when_edible_use_or_part_is_unverified() {
+        let mut input = fully_passed();
+        input.edible_use_verified = GateState::Unassessed;
+        let report = evaluate_candidate(IntendedPlantUse::Food, input);
+        assert_eq!(report.design_eligibility, DesignEligibility::Eligible);
+        assert_eq!(report.edible_harvest, EdibleHarvestQualification::Blocked);
+        assert!(report.reasons.contains(&FeasibilityReason::EdibleUseNotVerified));
     }
 
     #[test]
