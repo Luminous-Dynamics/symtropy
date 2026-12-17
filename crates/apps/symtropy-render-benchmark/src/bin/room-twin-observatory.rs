@@ -118,6 +118,13 @@ fn verify_export_set(
         ));
     }
 
+    let world_path = run_root.join(world_directory);
+    let world_meta = fs::symlink_metadata(&world_path)
+        .map_err(|error| format!("{}: {error}", world_path.display()))?;
+    if world_meta.file_type().is_symlink() || !world_meta.is_dir() {
+        return Err(format!("{world_directory} is not a regular directory"));
+    }
+
     let expected_len = u64::from(width_px)
         .checked_mul(u64::from(height_px))
         .and_then(|pixels| pixels.checked_mul(4))
@@ -132,9 +139,19 @@ fn verify_export_set(
             .and_then(Value::as_str)
             .ok_or_else(|| format!("{world_directory} export {index} has no relative path"))?;
         let relative = require_safe_relative_path(relative)?;
-        let path = run_root.join(world_directory).join(relative);
-        let metadata = fs::metadata(&path)
+        let path = world_path.join(relative);
+        if let Some(parent) = path.parent() {
+            let parent_meta = fs::symlink_metadata(parent)
+                .map_err(|error| format!("{}: {error}", parent.display()))?;
+            if parent_meta.file_type().is_symlink() || !parent_meta.is_dir() {
+                return Err(format!("{} is not a regular export directory", parent.display()));
+            }
+        }
+        let metadata = fs::symlink_metadata(&path)
             .map_err(|error| format!("{}: {error}", path.display()))?;
+        if metadata.file_type().is_symlink() || !metadata.is_file() {
+            return Err(format!("{} is not a regular export file", path.display()));
+        }
         if metadata.len() != expected_len
             || export.get("byte_len").and_then(Value::as_u64) != Some(expected_len)
         {
@@ -250,6 +267,118 @@ fn verify_receipt_metadata(
     Ok((receipt_a, receipt_b))
 }
 
+fn verify_png_set(
+    run_root: &Path,
+    world_directory: &str,
+    receipt: &Value,
+    decoded_exports: &[Vec<u8>],
+    width_px: u32,
+    height_px: u32,
+) -> Result<(), String> {
+    const MAX_PNG_BYTES: u64 = 256 * 1024 * 1024;
+    const MAX_PIXELS: u64 = 20_000_000;
+    const CAPTURE_TIMES: [f64; 3] = [1.5, 4.0, 7.0];
+
+    let images = receipt
+        .get("images")
+        .and_then(Value::as_array)
+        .ok_or_else(|| format!("{world_directory} receipt has no image records"))?;
+    if images.len() != CAPTURE_TIMES.len() || decoded_exports.len() != CAPTURE_TIMES.len() {
+        return Err(format!("{world_directory} must contain exactly three PNG/export pairs"));
+    }
+
+    let directory = run_root.join(world_directory);
+    let directory_meta = fs::symlink_metadata(&directory)
+        .map_err(|error| format!("{}: {error}", directory.display()))?;
+    if directory_meta.file_type().is_symlink() || !directory_meta.is_dir() {
+        return Err(format!("{world_directory} capture directory is not a regular directory"));
+    }
+
+    for (index, ((image_record, expected_time), decoded_export)) in images
+        .iter()
+        .zip(CAPTURE_TIMES)
+        .zip(decoded_exports)
+        .enumerate()
+    {
+        if image_record.get("status").and_then(Value::as_str) != Some("verified_png") {
+            return Err(format!("{world_directory} PNG {index} was not receipt-verified"));
+        }
+        let scheduled_time = image_record
+            .get("scheduled_time_secs")
+            .and_then(Value::as_f64)
+            .ok_or_else(|| format!("{world_directory} PNG {index} has no scheduled time"))?;
+        if (scheduled_time - expected_time).abs() > 0.01 {
+            return Err(format!("{world_directory} PNG {index} has the wrong scheduled time"));
+        }
+
+        let expected_name = format!("room-twin_t{expected_time:.1}.png");
+        let receipt_path = image_record
+            .get("path")
+            .and_then(Value::as_str)
+            .ok_or_else(|| format!("{world_directory} PNG {index} has no receipt path"))?;
+        if Path::new(receipt_path)
+            .file_name()
+            .and_then(|name| name.to_str())
+            != Some(expected_name.as_str())
+        {
+            return Err(format!("{world_directory} PNG {index} receipt path is unexpected"));
+        }
+
+        let path = directory.join(expected_name);
+        let metadata = fs::symlink_metadata(&path)
+            .map_err(|error| format!("{}: {error}", path.display()))?;
+        if metadata.file_type().is_symlink() || !metadata.is_file() {
+            return Err(format!("{} is not a regular PNG file", path.display()));
+        }
+        if metadata.len() == 0 || metadata.len() > MAX_PNG_BYTES {
+            return Err(format!("{} has an invalid PNG byte length", path.display()));
+        }
+
+        let png_bytes = fs::read(&path).map_err(|error| format!("{}: {error}", path.display()))?;
+        if u64::try_from(png_bytes.len()).ok() != Some(metadata.len()) {
+            return Err(format!("{} changed while being read", path.display()));
+        }
+        if image_record.get("byte_len").and_then(Value::as_u64) != Some(metadata.len()) {
+            return Err(format!("{world_directory} PNG {index} length differs from its receipt"));
+        }
+        let png_digest = sha256_hex(&png_bytes);
+        if image_record.get("sha256").and_then(Value::as_str) != Some(png_digest.as_str()) {
+            return Err(format!("{world_directory} PNG {index} digest differs from its receipt"));
+        }
+
+        let dimensions = ImageReader::with_format(
+            Cursor::new(png_bytes.as_slice()),
+            ImageFormat::Png,
+        )
+        .into_dimensions()
+        .map_err(|error| format!("{world_directory} PNG {index} dimensions: {error}"))?;
+        let pixel_count = u64::from(dimensions.0)
+            .checked_mul(u64::from(dimensions.1))
+            .ok_or_else(|| format!("{world_directory} PNG {index} pixel count overflow"))?;
+        if pixel_count == 0
+            || pixel_count > MAX_PIXELS
+            || dimensions != (width_px, height_px)
+            || image_record.get("width_px").and_then(Value::as_u64)
+                != Some(u64::from(width_px))
+            || image_record.get("height_px").and_then(Value::as_u64)
+                != Some(u64::from(height_px))
+        {
+            return Err(format!("{world_directory} PNG {index} dimensions differ from the fixture"));
+        }
+
+        let decoded = image::load_from_memory_with_format(&png_bytes, ImageFormat::Png)
+            .map_err(|error| format!("{world_directory} PNG {index} decode failed: {error}"))?
+            .to_rgba8()
+            .into_raw();
+        if &decoded != decoded_export {
+            return Err(format!(
+                "{world_directory} PNG {index} decoded bytes differ from the raw RGBA8 export"
+            ));
+        }
+    }
+    Ok(())
+}
+
 fn verify_report(
     report: &Value,
     run_root: &Path,
@@ -300,7 +429,15 @@ fn verify_report(
         .get("render_settings_sha256")
         .and_then(Value::as_str)
         .ok_or_else(|| "audit report has no render-settings digest".to_owned())?;
-    verify_receipt_metadata(run_root, metadata_digest, settings_digest)?;
+    let (receipt_a, receipt_b) = verify_receipt_metadata(
+        run_root,
+        metadata_digest,
+        settings_digest,
+        fixture_digest,
+        camera_id,
+        width_px,
+        height_px,
+    )?;
 
     let world_a_frames = verify_export_set(
         run_root,
@@ -328,6 +465,22 @@ fn verify_report(
             "raw RGBA bytes do not independently reproduce the reported pair assertions".to_owned(),
         );
     }
+    verify_png_set(
+        run_root,
+        "world-a",
+        &receipt_a,
+        &world_a_frames,
+        width_px,
+        height_px,
+    )?;
+    verify_png_set(
+        run_root,
+        "world-b",
+        &receipt_b,
+        &world_b_frames,
+        width_px,
+        height_px,
+    )?;
     Ok(())
 }
 
