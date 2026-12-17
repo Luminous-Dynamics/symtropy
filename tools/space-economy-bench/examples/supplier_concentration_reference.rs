@@ -11,10 +11,10 @@ struct Provider {
 }
 
 #[derive(Clone, Copy, Debug)]
-struct Portfolio {
+struct Portfolio<'a> {
     id: &'static str,
     lifecycle_cost_scu: u64,
-    providers: &'static [Provider],
+    providers: &'a [Provider],
 }
 
 const DEMAND_UNITS: u64 = 70;
@@ -43,7 +43,7 @@ const PORTFOLIOS: [Portfolio; 2] = [
     },
 ];
 
-fn validate_portfolio(portfolio: &Portfolio) -> Result<(), String> {
+fn validate_portfolio(portfolio: &Portfolio<'_>) -> Result<(), String> {
     if portfolio.lifecycle_cost_scu == 0 || portfolio.providers.is_empty() {
         return Err(format!("{}: cost and provider set must be non-empty", portfolio.id));
     }
@@ -67,7 +67,7 @@ fn validate_portfolio(portfolio: &Portfolio) -> Result<(), String> {
 
 // Capacity inputs are normalized shares summing to 100. This returns the
 // conventional HHI sum of squared percentage shares, without floating point.
-fn hhi(portfolio: &Portfolio) -> Result<u64, String> {
+fn hhi(portfolio: &Portfolio<'_>) -> Result<u64, String> {
     validate_portfolio(portfolio)?;
     portfolio.providers.iter().try_fold(0_u64, |sum, provider| {
         sum.checked_add(provider.capacity_units * provider.capacity_units)
@@ -75,7 +75,7 @@ fn hhi(portfolio: &Portfolio) -> Result<u64, String> {
     })
 }
 
-fn evaluate(portfolio: &Portfolio, demand: u64) -> Result<Value, String> {
+fn evaluate(portfolio: &Portfolio<'_>, demand: u64) -> Result<Value, String> {
     validate_portfolio(portfolio)?;
     if demand == 0 {
         return Err("service demand must be positive".to_owned());
