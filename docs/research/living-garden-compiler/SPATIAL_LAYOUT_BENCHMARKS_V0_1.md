@@ -19,7 +19,7 @@ Measure geometry correctness and planner quality independently. A solver that re
 | SPATIAL-HARD-CLEAR | Hand-authored disjoint and exactly-touching expanded envelopes | 100% correct | Any false BLOCKED is a failure for the declared model |
 | SPATIAL-UNKNOWN | Missing/unreviewed boundary or obstacle inventory | 100% non-CLEAR | Unknown cannot collapse into empty |
 | SPATIAL-ROTATION | Rotated/near-parallel rectangles and corner cases | 100% against independent oracle | Report by fixture class |
-| SPATIAL-DETERMINISM | Same fixture repeated and permuted | Identical normalized result | Include issue IDs and ordering contract |
+| SPATIAL-DETERMINISM | Same fixture repeated and permuted | Identical normalized result | Issue ordering is by stable IDs |
 | SPATIAL-METAMORPHIC | Common translation and common rotation | Invariant topology | Tolerance bounded by declared numeric epsilon |
 
 The initial acceptance criterion is zero false-safe outcomes on the complete frozen negative corpus. This does not imply zero risk for unsurveyed sites or unsupported shapes.
