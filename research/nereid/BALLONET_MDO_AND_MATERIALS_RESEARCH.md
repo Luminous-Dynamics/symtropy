@@ -98,3 +98,9 @@ NEREID translation:
 ## 7. Maturity and claims discipline
 
 All listed studies are related-work inputs. They do not demonstrate an integrated NEREID system. Keep evidence labels explicit: literature result, analytical screening, simulation, calibrated simulation, hardware test, model-scale experiment, full-scale test, certification evidence, operational service.
+
+## 8. Equivalent slosh-mode software building block
+
+The crate includes `BallonetSloshMode`, a single-degree-of-freedom linear oscillator driven by constant base acceleration and integrated with RK4 at 50 substeps per undamped natural period. Effective modal mass, damping and stiffness are calibration inputs. It exposes modal displacement, velocity, natural frequency and stored energy.
+
+It is deliberately not a fluid solver or coupled aircraft model. Future work must identify modes and parameters per compartment/fill state, include cross-coupling, airflow/pressure control and fill-dependent geometry, then couple modal forces/moments to airship 6-DOF dynamics. Tests verify numerical properties, not physical calibration.
