@@ -1,0 +1,191 @@
+{
+  "schema_version": "ev-sa-tariff-scenario-v0.1",
+  "scenario_id": "city-of-johannesburg-2026-27-large-customer-tou-lv",
+  "evidence_class": "published_budget_tariff_schedule",
+  "geography": {
+    "country": "South Africa",
+    "municipality": "City of Johannesburg"
+  },
+  "financial_year": "2026/27",
+  "tariff_class": "Large Customer - TOU - Low Voltage (qualifying business supply >100 kVA; application/approval required)",
+  "currency": "ZAR",
+  "energy_rates_cents_per_kwh": {
+    "summer": {
+      "peak": 322,
+      "standard": 242.42,
+      "off_peak": 186.35
+    },
+    "winter": {
+      "peak": 766.24,
+      "standard": 292.56,
+      "off_peak": 200.44
+    }
+  },
+  "monthly_charges": {
+    "maximum_demand_zar_per_kva": 461.28,
+    "service_charge_zar_per_month": 2444.32,
+    "capacity_charge_zar_per_month": 2185.32
+  },
+  "excluded_charges": {
+    "network_surcharge_cents_per_kwh": 6,
+    "business_and_large_power_user_surcharge_percent": 2,
+    "vat": true
+  },
+  "unprovided_or_unresolved": [
+    "actual tariff eligibility and written City Power approval for a specific depot connection",
+    "the meter demand integration interval and account-specific measured demand",
+    "the depot's contracted notified maximum demand and any connection/capacity upgrade quotation",
+    "the applicable municipal public-holiday calendar and any account-specific exception-day treatment",
+    "actual invoice treatment and calculation base for the 6 c/kWh network surcharge, 2% business/large-power-user surcharge and VAT",
+    "the depot's measured power factor and reactive-energy consumption under the applicable meter boundary",
+    "embedded-generation registration, export limits and compensation if on-site generation is installed",
+    "actual account bill reconciliation"
+  ],
+  "source": {
+    "publisher": "City of Johannesburg",
+    "document_title": "Medium-Term Budget 2026/27–2028/29: Final Budget Book",
+    "section": "Annexure B LV Large Customer-TOU schedule (printed pp. 78-79); Industrial TOU eligibility, clock periods and billing rules (printed pp. 95-96)",
+    "printed_pages": "78-79, 95-96",
+    "source_url": "https://joburg.org.za/documents_/Documents/2026-27-Final-Medium-Budget-Reports/2026-27-FINAL-BUDGET-BOOK.pdf",
+    "accessed_date": "2026-12-17",
+    "sha256": null
+  },
+  "claim_ceiling": "Published 2026/27 City of Johannesburg tariff schedule and associated industrial TOU rules for a qualifying large-customer LV case only; application/approval required, not proof of tariff eligibility for any actual depot, and excludes the stated network/business surcharges and VAT.",
+  "tariff_rules": {
+    "eligibility": {
+      "supply_position": "LV",
+      "maximum_voltage_v": 1000,
+      "business_customer": true,
+      "application_required": true,
+      "approval_required": true,
+      "supply_capacity_threshold_kva": 100,
+      "supply_capacity_must_exceed_threshold": true
+    },
+    "season_months": {
+      "summer": [
+        9,
+        10,
+        11,
+        12,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "winter": [
+        6,
+        7,
+        8
+      ]
+    },
+    "clock_periods": {
+      "timezone": "Africa/Johannesburg",
+      "periods": [
+        {
+          "day_type": "weekday",
+          "category": "peak",
+          "start_local": "07:00",
+          "end_local": "10:00"
+        },
+        {
+          "day_type": "weekday",
+          "category": "peak",
+          "start_local": "18:00",
+          "end_local": "20:00"
+        },
+        {
+          "day_type": "weekday",
+          "category": "standard",
+          "start_local": "06:00",
+          "end_local": "07:00"
+        },
+        {
+          "day_type": "weekday",
+          "category": "standard",
+          "start_local": "10:00",
+          "end_local": "18:00"
+        },
+        {
+          "day_type": "weekday",
+          "category": "standard",
+          "start_local": "20:00",
+          "end_local": "22:00"
+        },
+        {
+          "day_type": "weekday",
+          "category": "off_peak",
+          "start_local": "00:00",
+          "end_local": "06:00"
+        },
+        {
+          "day_type": "weekday",
+          "category": "off_peak",
+          "start_local": "22:00",
+          "end_local": "24:00"
+        },
+        {
+          "day_type": "saturday_or_public_holiday",
+          "category": "standard",
+          "start_local": "07:00",
+          "end_local": "12:00"
+        },
+        {
+          "day_type": "saturday_or_public_holiday",
+          "category": "standard",
+          "start_local": "18:00",
+          "end_local": "20:00"
+        },
+        {
+          "day_type": "saturday_or_public_holiday",
+          "category": "off_peak",
+          "start_local": "00:00",
+          "end_local": "07:00"
+        },
+        {
+          "day_type": "saturday_or_public_holiday",
+          "category": "off_peak",
+          "start_local": "12:00",
+          "end_local": "18:00"
+        },
+        {
+          "day_type": "saturday_or_public_holiday",
+          "category": "off_peak",
+          "start_local": "20:00",
+          "end_local": "24:00"
+        },
+        {
+          "day_type": "sunday",
+          "category": "standard",
+          "start_local": "17:00",
+          "end_local": "19:00"
+        },
+        {
+          "day_type": "sunday",
+          "category": "off_peak",
+          "start_local": "00:00",
+          "end_local": "17:00"
+        },
+        {
+          "day_type": "sunday",
+          "category": "off_peak",
+          "start_local": "19:00",
+          "end_local": "24:00"
+        }
+      ]
+    },
+    "minimum_billable_demand": {
+      "rule": "greatest_of_measured_monthly_demand_70kva_and_historical_ratchet",
+      "minimum_demand_kva": 70,
+      "historical_ratchet_percent": 80,
+      "historical_lookback_months": 12,
+      "historical_reference": "average_of_three_highest_recorded_demands",
+      "measured_demand_is_included": true
+    },
+    "reactive_energy": {
+      "charge_cents_per_kvarh": 46.25,
+      "power_factor_trigger_below": 0.96,
+      "charge_threshold_kvarh_per_kwh": 0.3
+    }
+  }
+}
