@@ -194,10 +194,19 @@ def metric_compare(
         if lint != rint:
             reasons.append("Replay equivalence requires identical intervention declarations")
         if lrand.get("mode") in ("event_addressed", "externally_recorded", "mixed"):
-            ldraw = reference_hash(lrand.get("draw_ledger_ref"))
-            rdraw = reference_hash(rrand.get("draw_ledger_ref"))
+            if lrand.get("coupling_status") not in ("qualified_shared", "branch_local"):
+                unsupported.append("Replay requires qualified shared or branch-local recorded randomness")
+            ldraw_ref = lrand.get("draw_ledger_ref")
+            rdraw_ref = rrand.get("draw_ledger_ref")
+            ldraw = reference_hash(ldraw_ref)
+            rdraw = reference_hash(rdraw_ref)
             if not ldraw or not rdraw:
                 unsupported.append("Replay equivalence requires a draw-ledger receipt for recorded randomness")
+            elif any(
+                ref.get("visibility") not in ("evaluator_only", "owner_internal")
+                for ref in (ldraw_ref, rdraw_ref)
+            ):
+                unsupported.append("Replay draw ledgers must remain evaluator/owner-internal")
             elif ldraw != rdraw:
                 reasons.append("Random draw-ledger digests differ")
 
