@@ -540,9 +540,11 @@ fn evaluate_validated(
             requested_battery_energy_mwh: 0,
             total_duration_ms: 0,
             total_battery_stored_energy_mwh: 0,
+            total_pack_terminal_energy_mwh: 0,
             total_connector_energy_mwh: 0,
             total_evse_input_energy_mwh: 0,
-            total_battery_conversion_loss_mwh: 0,
+            total_pack_conversion_loss_mwh: 0,
+            total_connector_to_pack_conversion_loss_mwh: 0,
             total_evse_conversion_loss_mwh: 0,
             bands: Vec::new(),
             evidence_bindings: input.evidence_bindings.clone(),
@@ -907,9 +909,9 @@ mod tests {
         assert_eq!(report.bands.len(), 3);
         assert_eq!(report.bands[0].soc_start_bps, 2_000);
         assert_eq!(report.bands[0].soc_end_bps, 5_000);
-        assert_eq!(report.bands[0].battery_stored_power_w, 110_622);
-        assert_eq!(report.bands[0].pack_terminal_input_power_w, 112_880);
-        assert_eq!(report.bands[0].connector_dc_output_power_w, 114_020);
+        assert_eq!(report.bands[0].battery_stored_power_w, 110_602);
+        assert_eq!(report.bands[0].pack_terminal_input_power_w, 112_860);
+        assert_eq!(report.bands[0].connector_dc_output_power_w, 114_000);
         assert_eq!(report.bands[0].evse_ac_input_power_w, 120_000);
         assert_eq!(
             report.bands[0].bottlenecks,
@@ -924,7 +926,21 @@ mod tests {
             vec![PowerBottleneck::BatteryAcceptance]
         );
         assert_eq!(report.bands[2].battery_stored_power_w, 58_800);
+        assert_eq!(
+            report.bands[2].bottlenecks,
+            vec![PowerBottleneck::BatteryAcceptance]
+        );
+        assert_eq!(report.bands[0].duration_ms, 976_475);
+        assert_eq!(report.bands[1].duration_ms, 1_102_041);
+        assert_eq!(report.bands[2].duration_ms, 612_245);
+        assert_eq!(report.total_duration_ms, 2_690_761);
         assert_eq!(report.total_battery_stored_energy_mwh, 70_000_000);
+        assert_eq!(report.total_pack_terminal_energy_mwh, 71_428_572);
+        assert_eq!(report.total_connector_energy_mwh, 72_150_074);
+        assert_eq!(report.total_evse_input_energy_mwh, 75_947_448);
+        assert_eq!(report.total_pack_conversion_loss_mwh, 1_428_572);
+        assert_eq!(report.total_connector_to_pack_conversion_loss_mwh, 721_502);
+        assert_eq!(report.total_evse_conversion_loss_mwh, 3_797_374);
         assert_eq!(
             report.total_pack_terminal_energy_mwh,
             report.total_battery_stored_energy_mwh + report.total_pack_conversion_loss_mwh
