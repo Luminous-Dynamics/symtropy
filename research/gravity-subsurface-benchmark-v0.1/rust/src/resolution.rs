@@ -113,7 +113,10 @@ mod tests {
         assert_eq!(
             resolve_vertical_to_height_up(
                 -589.0,
-                &evidence(AxisDirection::Unresolved, ResolutionBasis::SourceSpecificDocumentation)
+                &evidence(
+                    AxisDirection::Unresolved,
+                    ResolutionBasis::SourceSpecificDocumentation
+                )
             ),
             Err(ResolutionError::UnresolvedAxis)
         );
@@ -134,7 +137,10 @@ mod tests {
     fn source_specific_down_axis_is_explicitly_converted() {
         let resolved = resolve_vertical_to_height_up(
             -589.0,
-            &evidence(AxisDirection::Down, ResolutionBasis::OriginatorWrittenClarification),
+            &evidence(
+                AxisDirection::Down,
+                ResolutionBasis::OriginatorWrittenClarification,
+            ),
         )
         .unwrap();
         assert_eq!(resolved.height_m_up, 589.0);
@@ -145,7 +151,10 @@ mod tests {
     fn source_specific_up_axis_is_preserved() {
         let resolved = resolve_vertical_to_height_up(
             589.0,
-            &evidence(AxisDirection::Up, ResolutionBasis::SourceSpecificDocumentation),
+            &evidence(
+                AxisDirection::Up,
+                ResolutionBasis::SourceSpecificDocumentation,
+            ),
         )
         .unwrap();
         assert_eq!(resolved.height_m_up, 589.0);
@@ -153,7 +162,10 @@ mod tests {
 
     #[test]
     fn invalid_or_missing_evidence_is_blocked() {
-        let mut e = evidence(AxisDirection::Up, ResolutionBasis::SourceSpecificDocumentation);
+        let mut e = evidence(
+            AxisDirection::Up,
+            ResolutionBasis::SourceSpecificDocumentation,
+        );
         e.evidence_sha256 = "not-a-digest".to_string();
         assert_eq!(
             resolve_vertical_to_height_up(1.0, &e),
