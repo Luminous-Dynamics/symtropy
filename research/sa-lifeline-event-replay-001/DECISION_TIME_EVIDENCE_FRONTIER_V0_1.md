@@ -18,15 +18,15 @@ The Krugersdorp News page displays 29 September 2026 and quotes a municipal spok
 
 ## Source revision identity matters too
 
-The frozen event-bundle fixture identifies the WaterSearch snapshot as release `2026-10-27-cd911249`. The current live page now reports a later release, `2026-12-17-41991fa1`, and includes the historical 29 September Honeydew Tower board observations. It still explicitly says that these are Johannesburg Water board statuses, not measurements at household taps. [Current page and revision identity](https://watersearch.co.za/reservoir/honeydew-tower?day=2026-09-29).
+The frozen event-bundle fixture identifies the WaterSearch snapshot as release `2026-10-27-cd911249`. The live page now reports a later release, `2026-12-17-41991fa1`, and still includes the historical 29 September Honeydew Tower board observations. The current page states that its data are from Johannesburg Water boards, not measurements at household taps. [Current page and revision identity](https://watersearch.co.za/reservoir/honeydew-tower?day=2026-09-29).
 
-These are two different source revisions. The December release must not silently replace the October revision when reconstructing what was publicly available in October. The October revision remains the version pinned by the existing event fixture; the December revision is recorded as supplemental and is not bound to the frozen claims. No exact raw source bytes are claimed captured or hashed.
+These are two different source revisions. The December release must not silently replace the October revision when reconstructing what was publicly available in October. The October version ID/date is inherited from the existing event fixture, but its raw bytes and historical release page were not captured; therefore its publication date is a source-bundle metadata claim, not independently byte-verified source availability. The December release is recorded as supplemental and is not bound to the frozen claims. Neither revision is claimed byte-authentic by this adapter.
 
 This yields a versioned frontier rather than a URL-only frontier:
 
 `(source_id, source_family_id, source_version_id, publication_window, claims)`
 
-A changed source revision changes the observable-history identity, even when the URL and event-time claims appear unchanged.
+A changed source revision changes the observable-history identity, even when the URL and event-time claims appear unchanged. A `source_version_id` is a version locator, not a substitute for capturing and hashing the underlying source bytes.
 
 ## Date-only availability semantics
 
