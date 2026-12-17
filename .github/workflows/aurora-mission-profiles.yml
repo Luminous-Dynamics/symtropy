@@ -7,7 +7,7 @@ on:
       - "docs/tech/aurora-mission-profiles-v0.1.json"
       - "schemas/aurora-mission-profiles-v0.1.schema.json"
       - "tools/aurora_integration/**"
-      - "tests/test_aurora_profiles.py"
+      - "tests/**"
       - ".github/workflows/aurora-mission-profiles.yml"
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -15,7 +15,7 @@ on:
       - "docs/tech/aurora-mission-profiles-v0.1.json"
       - "schemas/aurora-mission-profiles-v0.1.schema.json"
       - "tools/aurora_integration/**"
-      - "tests/test_aurora_profiles.py"
+      - "tests/**"
       - ".github/workflows/aurora-mission-profiles.yml"
   workflow_dispatch:
 
@@ -35,6 +35,8 @@ jobs:
           python-version: "3.12"
       - name: Validate mission profile invariants
         run: python tools/aurora_integration/validate.py
+      - name: Validate canonical owner registry
+        run: python tools/aurora_integration/validate_owner_registry.py
       - name: Run negative-control unit tests
         run: python -m unittest discover -s tests -v
       - name: Parse JSON inputs
