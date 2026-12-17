@@ -138,6 +138,8 @@ impl SaveStore {
     /// after an ignored crash tail.
     pub fn append_event<T: Serialize + DeserializeOwned>(
         &self,
+        namespace: impl Into<String>,
+        seed: u64,
         event: &EventEnvelope<T>,
     ) -> Result<(), PersistenceError> {
         event.verify_hash().map_err(PersistenceError::State)?;
@@ -156,9 +158,19 @@ impl SaveStore {
 
         file.lock().map_err(PersistenceError::Io)?;
 
+        let namespace = namespace.into();
         let mut existing = Vec::new();
         file.read_to_end(&mut existing).map_err(PersistenceError::Io)?;
-        let head = verify_journal_contents::<T>(&existing)?;
+        let head = verify_journal_contents::<T>(&existing, &namespace, seed)?;
+        let ordinal = u64::try_from(head.event_ids.len())
+            .map_err(|_| PersistenceError::State(StateError::EventOverflow))?;
+        let expected_id = StableId::derive(&namespace, seed, ordinal);
+        if event.event_id != expected_id {
+            return Err(PersistenceError::JournalEventIdMismatch {
+                expected: expected_id.as_str().to_owned(),
+                actual: event.event_id.as_str().to_owned(),
+            });
+        }
         let event_id = event.event_id.as_str().to_owned();
 
         if head.last_event_id.as_deref() == Some(event_id.as_str()) && head.hash == event.event_hash
@@ -209,22 +221,24 @@ impl SaveStore {
     /// silently discarded.
     pub fn recover_journal_tail<T: Serialize + DeserializeOwned>(
         &self,
+        namespace: impl Into<String>,
+        seed: u64,
     ) -> Result<JournalTailRecovery, PersistenceError> {
         let path = self.root.join("journal.jsonl");
-        if !path.exists() {
-            return Ok(JournalTailRecovery::None);
-        }
-        let mut file = OpenOptions::new()
-            .read(true)
-            .write(true)
-            .open(path)
-            .map_err(PersistenceError::Io)?;
+        let mut file = match OpenOptions::new().read(true).write(true).open(path) {
+            Ok(file) => file,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {
+                return Ok(JournalTailRecovery::None);
+            }
+            Err(error) => return Err(PersistenceError::Io(error)),
+        };
         file.lock().map_err(PersistenceError::Io)?;
 
+        let namespace = namespace.into();
         let mut bytes = Vec::new();
         file.read_to_end(&mut bytes).map_err(PersistenceError::Io)?;
         if bytes.is_empty() || bytes.last() == Some(&b'\n') {
-            verify_journal_contents::<T>(&bytes)?;
+            verify_journal_contents::<T>(&bytes, &namespace, seed)?;
             return Ok(JournalTailRecovery::None);
         }
 
@@ -232,12 +246,21 @@ impl SaveStore {
             .iter()
             .rposition(|byte| *byte == b'\n')
             .map_or(0, |position| position + 1);
-        let mut head = verify_journal_contents::<T>(&bytes[..tail_start])?;
+        let mut head = verify_journal_contents::<T>(&bytes[..tail_start], &namespace, seed)?;
         let tail = &bytes[tail_start..];
 
         match serde_json::from_slice::<EventEnvelope<T>>(tail) {
             Ok(event) => {
                 event.verify_hash().map_err(PersistenceError::State)?;
+                let ordinal = u64::try_from(head.event_ids.len())
+                    .map_err(|_| PersistenceError::State(StateError::EventOverflow))?;
+                let expected_id = StableId::derive(&namespace, seed, ordinal);
+                if event.event_id != expected_id {
+                    return Err(PersistenceError::JournalEventIdMismatch {
+                        expected: expected_id.as_str().to_owned(),
+                        actual: event.event_id.as_str().to_owned(),
+                    });
+                }
                 if event.previous_hash != head.hash {
                     return Err(PersistenceError::JournalChainMismatch {
                         event_id: event.event_id.as_str().to_owned(),
@@ -378,6 +401,8 @@ struct VerifiedJournalHead {
 /// convert a recoverable crash tail into a malformed middle-of-file record.
 fn verify_journal_contents<T: Serialize + DeserializeOwned>(
     bytes: &[u8],
+    namespace: &str,
+    seed: u64,
 ) -> Result<VerifiedJournalHead, PersistenceError> {
     let mut head = VerifiedJournalHead {
         hash: "GENESIS".to_owned(),
@@ -412,6 +437,15 @@ fn verify_journal_contents<T: Serialize + DeserializeOwned>(
             }
         })?;
         event.verify_hash().map_err(PersistenceError::State)?;
+        let ordinal = u64::try_from(head.event_ids.len())
+            .map_err(|_| PersistenceError::State(StateError::EventOverflow))?;
+        let expected_id = StableId::derive(namespace, seed, ordinal);
+        if event.event_id != expected_id {
+            return Err(PersistenceError::JournalEventIdMismatch {
+                expected: expected_id.as_str().to_owned(),
+                actual: event.event_id.as_str().to_owned(),
+            });
+        }
         if event.previous_hash != head.hash {
             return Err(PersistenceError::JournalChainMismatch {
                 event_id: event.event_id.as_str().to_owned(),
@@ -514,6 +548,11 @@ pub enum PersistenceError {
     },
     /// Snapshot refers to an event not present in the recovered journal.
     MissingSnapshotAnchor(String),
+    /// A journal event ID does not match the declared namespace/seed/ordinal.
+    JournalEventIdMismatch {
+        expected: String,
+        actual: String,
+    },
     /// The new event was authored against a stale journal head.
     JournalHeadMismatch {
         durable_head: String,
@@ -558,6 +597,10 @@ impl fmt::Display for PersistenceError {
             Self::MissingSnapshotAnchor(hash) => {
                 write!(formatter, "snapshot anchor is absent from journal: {hash}")
             }
+            Self::JournalEventIdMismatch { expected, actual } => write!(
+                formatter,
+                "journal event ID mismatch: expected {expected}, got {actual}"
+            ),
             Self::JournalHeadMismatch {
                 durable_head,
                 incoming_previous,
@@ -617,6 +660,7 @@ impl Error for PersistenceError {
             Self::InvalidJournalRecord { source, .. } => Some(source),
             Self::UnsupportedSchema(_)
             | Self::MissingSnapshotAnchor(_)
+            | Self::JournalEventIdMismatch { .. }
             | Self::JournalHeadMismatch { .. }
             | Self::IncompleteJournalTail { .. }
             | Self::JournalChainMismatch { .. }
