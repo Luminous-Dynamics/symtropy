@@ -1,6 +1,6 @@
 # OIRB v0.2 — Benchmark Assurance Tooling
 
-This folder contains a standard-library Python validator, a Draft 2020-12 run-receipt schema, adversarial tests and an illustrative fixture.
+This folder contains a standard-library Python validator, a Draft 2020-12 run-receipt schema, adversarial tests and an illustrative fixture. Each arm records provider/model revision plus model, scaffold and toolset digests so comparisons are interpretable and auditable.
 
 ## Run locally
 
