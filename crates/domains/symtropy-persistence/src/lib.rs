@@ -719,6 +719,13 @@ mod append_guard_tests {
             store.append_event("journal", 17, &wrong_chain.events()[0]),
             Err(PersistenceError::JournalEventIdMismatch { .. })
         ));
+
+        let mut wrong_seed_chain = EventChain::new("journal", 999);
+        append_test_event(&mut wrong_seed_chain, 1, "isolate", Vec::new());
+        assert!(matches!(
+            store.append_event("journal", 17, &wrong_seed_chain.events()[0]),
+            Err(PersistenceError::JournalEventIdMismatch { .. })
+        ));
         assert!(
             !store.root().join("journal.jsonl").exists()
                 || fs::metadata(store.root().join("journal.jsonl"))
