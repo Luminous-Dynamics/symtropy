@@ -9,6 +9,8 @@ pub const CARGO_LAYOUT_SCHEMA_VERSION: &str = "ev-cargo-spatial-loadstate-v0.1";
 pub const CARGO_LAYOUT_TOURNAMENT_SCHEMA_VERSION: &str = "ev-cargo-spatial-tournament-v0.1";
 pub const MAX_CARGO_LAYOUT_INPUT_BYTES: usize = 16 * 1024 * 1024;
 pub const MAX_CARGO_LAYOUT_TOURNAMENT_INPUT_BYTES: usize = 64 * 1024 * 1024;
+pub const CARGO_LAYOUT_AXLE_PROJECTION_SCHEMA_VERSION: &str = "ev-cargo-spatial-axle-projection-v0.1";
+pub const MAX_CARGO_LAYOUT_AXLE_PROJECTION_INPUT_BYTES: usize = 32 * 1024 * 1024;
 const MAX_CARGO_ITEMS: usize = 4096;
 const MAX_ROUTE_SEGMENTS: usize = 10_000;
 const MAX_PLACEMENTS_PER_SEGMENT: usize = 256;
@@ -606,15 +608,13 @@ fn canonical_route_state_bytes(input: &CargoLayoutInput) -> Result<Vec<u8>, Stri
 pub fn evaluate_cargo_layout_axle_projection_json(
     raw: &str,
 ) -> Result<CargoLayoutAxleProjectionReport, String> {
-    const MAX_INPUT_BYTES: usize = 32 * 1024 * 1024;
-    const PROJECTION_SCHEMA_VERSION: &str = "ev-cargo-spatial-axle-projection-v0.1";
-    if raw.len() > MAX_INPUT_BYTES {
-        return Err(format!("cargo axle projection input exceeds {MAX_INPUT_BYTES} bytes"));
+    if raw.len() > MAX_CARGO_LAYOUT_AXLE_PROJECTION_INPUT_BYTES {
+        return Err(format!("cargo axle projection input exceeds {MAX_CARGO_LAYOUT_AXLE_PROJECTION_INPUT_BYTES} bytes"));
     }
     let input: CargoLayoutAxleProjectionInput = serde_json::from_str(raw)
         .map_err(|error| format!("invalid cargo axle projection JSON: {error}"))?;
-    if input.schema_version != PROJECTION_SCHEMA_VERSION {
-        return Err(format!("unsupported schema_version: expected {PROJECTION_SCHEMA_VERSION}"));
+    if input.schema_version != CARGO_LAYOUT_AXLE_PROJECTION_SCHEMA_VERSION {
+        return Err(format!("unsupported schema_version: expected {CARGO_LAYOUT_AXLE_PROJECTION_SCHEMA_VERSION}"));
     }
     if input.base_vehicle_mass_configuration_sha256
         != input.cargo_layout_input.identity.configuration_sha256
@@ -649,6 +649,14 @@ pub fn evaluate_cargo_layout_axle_projection_json(
                 - i128::from(point.x_center_floor_mm_from_front_axle) > 1
         {
             return Err(format!("cargo item {} has an invalid CoM integer enclosure", point.item_id));
+        }
+        let wheelbase = i128::from(base.wheelbase_mm);
+        let minimum_x = -i128::from(base.front_overhang_limit_mm);
+        let maximum_x = wheelbase + i128::from(base.rear_overhang_limit_mm);
+        if i128::from(point.x_center_floor_mm_from_front_axle) < minimum_x
+            || i128::from(point.x_center_ceil_mm_from_front_axle) > maximum_x
+        {
+            return Err(format!("cargo item {} CoM enclosure lies outside the declared vehicle overhang limits", point.item_id));
         }
         observed_cargo_mass = observed_cargo_mass.checked_add(point.mass_g)
             .ok_or_else(|| "cargo mass point sum overflow".to_string())?;
@@ -709,7 +717,7 @@ pub fn evaluate_cargo_layout_axle_projection_json(
     };
 
     let mut report = CargoLayoutAxleProjectionReport {
-        schema_version: PROJECTION_SCHEMA_VERSION.to_string(),
+        schema_version: CARGO_LAYOUT_AXLE_PROJECTION_SCHEMA_VERSION.to_string(),
         input_sha256: sha256_hex(raw.as_bytes()),
         source_cargo_layout_input_sha256: layout_report.input_sha256.clone(),
         source_cargo_layout_report_sha256: layout_report.report_sha256.clone(),
