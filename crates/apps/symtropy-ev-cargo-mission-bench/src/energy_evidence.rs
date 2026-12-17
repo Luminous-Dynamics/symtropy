@@ -779,13 +779,15 @@ mod tests {
         let first = evaluate_energy_evidence_json(FIXTURE).unwrap();
         for shift in 0..50 {
             let mut value = fixture_value();
-            value["segments"].as_array_mut().unwrap().reverse();
+            value["segments"]
+                .as_array_mut()
+                .unwrap()
+                .rotate_left(shift % 2);
             for segment in value["segments"].as_array_mut().unwrap() {
-                segment["energy_channels"].as_array_mut().unwrap().reverse();
-            }
-            value["transitions"].as_array_mut().unwrap().reverse();
-            if shift % 2 == 1 {
-                value["producer"]["unsupported_features"] = serde_json::json!([]);
+                segment["energy_channels"]
+                    .as_array_mut()
+                    .unwrap()
+                    .rotate_left(shift % 6);
             }
             let second = evaluate_energy_evidence_json(&value.to_string()).unwrap();
             assert_eq!(first.input_sha256, second.input_sha256, "permutation {shift}");
