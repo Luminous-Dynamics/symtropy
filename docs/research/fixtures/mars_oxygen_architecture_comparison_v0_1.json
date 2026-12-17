@@ -1,0 +1,210 @@
+{
+  "schema_version": "0.1.0",
+  "fixture_id": "MARS_OXYGEN_ARCHITECTURE_COMPARISON_V0_1",
+  "scope": "source_bounded_reported_operating_point_comparison_not_matched_system_trial",
+  "comparison_rule": "Only compare specific-energy values inside their declared source boundary; do not scalar-rank unmatched systems.",
+  "ambient_isru_candidates": [
+    {
+      "id": "moxie_soxe_table_point",
+      "pathway": "Mars ambient CO2 -> compressor -> SOXE -> O2",
+      "evidence_class": "published_Mars_mission_instrument_operating_reference",
+      "source": {
+        "authors": "Hecht et al.",
+        "year": 2021,
+        "doi": "10.1007/s11214-020-00782-0"
+      },
+      "operating_point": {
+        "ambient_pressure_torr": 5.4,
+        "inlet_pressure_torr": 5,
+        "temperature_k": 240,
+        "compressor_rpm": 3000,
+        "mars_feed_g_h": 66.7,
+        "oxygen_g_h": 6,
+        "co2_exhaust_g_h": 47.2,
+        "co_exhaust_g_h": 10.5,
+        "inert_g_h": 3,
+        "co2_utilization_fraction": 0.26
+      },
+      "power_boundary": {
+        "power_w": 250.4,
+        "power_source_context": "Table 3-6 production-step total"
+      },
+      "derived_screen": {
+        "specific_energy_kwh_kg_o2": 41.7333333333
+      },
+      "boundary_includes": "MOXIE production-step table power divided by anode O2 output; start-up, complete plant redesign, storage and delivery qualification not included.",
+      "missing_for_matched_comparison": [
+        "industrial intake compressor map",
+        "full plant heat/startup/standby",
+        "oxygen purification and storage",
+        "long-duration degradation and service availability"
+      ]
+    },
+    {
+      "id": "moxie_narrative_order_point",
+      "pathway": "Mars ambient CO2 -> compressor -> SOXE -> O2",
+      "evidence_class": "published_engineering_discussion_order_of_magnitude",
+      "source": {
+        "authors": "Hecht et al.",
+        "year": 2021,
+        "doi": "10.1007/s11214-020-00782-0"
+      },
+      "operating_point": {
+        "oxygen_g_h": 6
+      },
+      "power_boundary": {
+        "power_w": 300,
+        "power_source_context": "narrative whole-system order-of-magnitude statement"
+      },
+      "derived_screen": {
+        "specific_energy_kwh_kg_o2": 50
+      },
+      "boundary_includes": "Approximate narrative whole-system order divided by nominal 6 g/h output; distinct from Table 3-6 250.4 W production point.",
+      "missing_for_matched_comparison": [
+        "industrial compressor map",
+        "accepted product quality",
+        "storage/delivery and mission availability"
+      ]
+    },
+    {
+      "id": "microwave_plasma_lab_point",
+      "pathway": "Mars-like CO2 mixture -> low-pressure microwave plasma -> O2 + nitrogen oxides/coproduct streams",
+      "evidence_class": "laboratory_experimental_result_at_Mars_relevant_pressure_not_Mars_deployment",
+      "source": {
+        "authors": "Kelly et al.",
+        "year": 2024,
+        "doi": "10.1016/j.jcou.2024.102668"
+      },
+      "operating_point": {
+        "microwave_frequency_ghz": 2.45,
+        "reactor_pressure_mbar": 25,
+        "gas_flow_normal_l_min": 10,
+        "oxygen_g_h": 76,
+        "nox_g_h": 3
+      },
+      "power_boundary": {
+        "power_w": 1000,
+        "power_source_context": "reported 1 kW plasma reactor operating point"
+      },
+      "reported_specific_energy_kwh_kg_o2": 13,
+      "derived_screen": {
+        "specific_energy_kwh_kg_o2": 13.1578947368
+      },
+      "boundary_includes": "Reported plasma reactor power/output at 25 mbar; pressure-conditioning, purification, storage and long-duration availability are not shown as a matched full plant boundary in this comparison.",
+      "missing_for_matched_comparison": [
+        "Mars ambient intake and compression energy",
+        "gas purity and product O2 acceptance",
+        "NOx/coproduct treatment",
+        "thermal management",
+        "long-duration source life and fouling",
+        "oxygen compression, storage and delivery"
+      ]
+    },
+    {
+      "id": "rapp_hinterman_adaptive_full_system",
+      "pathway": "Mars atmosphere -> mechanical compressor -> SOXE -> LOX liquefaction",
+      "evidence_class": "published_full_scale_time_resolved_simulation_not_flight_demonstration",
+      "source": {
+        "authors": "Rapp and Hinterman",
+        "year": 2023,
+        "doi": "10.34133/space.0041"
+      },
+      "operating_point": {
+        "duration_sols": 420,
+        "half_hour_intervals": 20164,
+        "oxygen_kg_h": 3,
+        "mars_feed_kg_h": 14.25,
+        "co2_utilization_fraction": 0.6,
+        "adaptive_rpm": [
+          3325,
+          2706,
+          2251
+        ],
+        "density_kg_m3": [
+          0.0153,
+          0.0188,
+          0.0226
+        ]
+      },
+      "power_boundary": {
+        "mean_power_kw": 24.15,
+        "peak_power_kw": 24.4,
+        "includes": [
+          "SOXE",
+          "compressor",
+          "LOX liquefaction"
+        ]
+      },
+      "derived_screen": {
+        "mean_specific_energy_kwh_kg_o2": 8.05,
+        "peak_specific_energy_kwh_kg_o2": 8.1333333333
+      },
+      "boundary_includes": "Full modeled SOXE + compressor + LOX liquefaction total-system power divided by constant 3 kg/h modeled LOX target.",
+      "missing_for_matched_comparison": [
+        "original 20,164-point MEDA spreadsheet in public artifact",
+        "empirical flight system validation",
+        "measured compressor map and lifetime"
+      ]
+    }
+  ],
+  "subsystem_and_separate_service_references": [
+    {
+      "id": "low_pressure_reciprocating_compressor",
+      "pathway": "Mars-like low-pressure mechanical compression subsystem",
+      "evidence_class": "Mars_analogue_single_stage_experiment_plus_optimized_model_projection",
+      "source": {
+        "authors": "Veismann and Tosi",
+        "year": 2025,
+        "doi": "10.1016/j.actaastro.2024.12.020"
+      },
+      "operating_point": {
+        "inlet_pressure_kpa": 1.2,
+        "outlet_pressure_kpa_approx": 6,
+        "measured_single_stage_efficiency_fraction_approx": 0.35,
+        "optimized_model_efficiency_fraction_up_to": 0.74
+      },
+      "boundary_includes": "Compressor subsystem only; no oxygen production, product purity or delivery metric.",
+      "missing_for_matched_comparison": [
+        "matched Mars SOXE or plasma feed flow",
+        "complete motor/controller/thermal/filtration map",
+        "durability, dust and lubricant behaviour over mission life"
+      ]
+    },
+    {
+      "id": "cabin_soce_cfr",
+      "pathway": "crew cabin metabolic CO2 -> SOCE -> carbon formation/recovery route -> O2 recovery",
+      "evidence_class": "NASA_technology_survey_projection_TRL2_not_flight_qualified",
+      "source": {
+        "authors": "Priebe et al.",
+        "year": 2026,
+        "report": "NASA NTRS 20260002849 / ICES-2026-161"
+      },
+      "operating_point": {
+        "crew_co2_feed_kg_day": 4.16,
+        "co2_conversion_fraction_up_to": 0.9,
+        "projected_power_kw": 1.607,
+        "projected_cooling_w": 951,
+        "projected_mass_kg": 112,
+        "projected_volume_m3": 0.245,
+        "catalyst_kg_year": 4,
+        "trl": 2
+      },
+      "boundary_includes": "Separate cabin ECLSS CO2 recovery technology projection; must not be counted as Mars ambient atmosphere intake or as a delivered O2 service without a full recovery mass balance.",
+      "missing_for_matched_comparison": [
+        "accepted recovered O2 output rate and purity at system boundary",
+        "actual long-duration reliability and catalyst replacement data",
+        "Mars ambient SOXE parity in pressure and service boundary"
+      ]
+    }
+  ],
+  "acceptance_policy": {
+    "do_not_scalar_rank_unmatched_boundaries": true,
+    "do_not_convert_compressor_efficiency_to_system_o2_efficiency": true,
+    "do_not_credit_nox_as_oxygen": true,
+    "do_not_treat_cabin_co2_as_ambient_mars_feed": true,
+    "do_not_treat_projected_soce_cfr_conversion_as_measured_oxygen_recovery": true,
+    "do_not_treat_2023_model_as_full_meda_replay": true,
+    "unknown_system_loads_remain_unknown_not_zero": true
+  },
+  "claim_ceiling": "source_bounded_reported_boundary_screens_only_no_matched_system_winner_no_physical_or_flight_qualification"
+}
