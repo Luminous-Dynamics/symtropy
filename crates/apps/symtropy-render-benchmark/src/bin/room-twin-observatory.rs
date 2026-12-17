@@ -335,7 +335,11 @@ fn load_view(report_override: Option<PathBuf>) -> Result<ObservatoryView, String
                     "No audit report found at {}. Run the pair capture first.",
                     report_path.display()
                 ),
-                concat!(\n                    "Expected observations: two identical prefix captures, ",\n                    "followed by one distinguishing capture.",\n                )\n                .to_owned(),
+                concat!(
+                    "Expected observations: two identical prefix captures, ",
+                    "followed by one distinguishing capture.",
+                )
+                .to_owned(),
                 "No captured artifacts have been verified by this viewer.".to_owned(),
             ),
             Err(error) => (
@@ -377,8 +381,16 @@ fn load_view(report_override: Option<PathBuf>) -> Result<ObservatoryView, String
                                 "Verified against {}. Prefix frames match; final frame differs.",
                                 report_path.display()
                             ),
-                            concat!(\n                                "Prefix equality: 2 / 2. Within-world stability: 2 / 2. ",\n                                "Final observation distinguishes the pair: yes.",\n                            )\n                            .to_owned(),
-                            concat!(\n                                "All six raw RGBA8 exports match their report-bound ",\n                                "SHA-256 digests and byte lengths.",\n                            )\n                            .to_owned(),
+                            concat!(
+                                "Prefix equality: 2 / 2. Within-world stability: 2 / 2. ",
+                                "Final observation distinguishes the pair: yes.",
+                            )
+                            .to_owned(),
+                            concat!(
+                                "All six raw RGBA8 exports match their report-bound ",
+                                "SHA-256 digests and byte lengths.",
+                            )
+                            .to_owned(),
                         ),
                     }
                 }
