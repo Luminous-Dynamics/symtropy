@@ -244,8 +244,14 @@ mod tests {
     #[test]
     fn posterior_selects_the_matching_surface_mode() {
         let set = two_modes();
-        assert!(set.posterior_for_surface(Vec2::new(-2.0, 0.0), 11).unwrap() > 0.999);
-        assert!(set.posterior_for_surface(Vec2::new(2.0, 0.0), 22).unwrap() > 0.999);
+        assert!(set
+            .posterior_for_surface(Vec2::new(-2.0, 0.0), 11)
+            .unwrap()
+            > 0.999);
+        assert!(set
+            .posterior_for_surface(Vec2::new(2.0, 0.0), 22)
+            .unwrap()
+            > 0.999);
     }
 
     #[test]
@@ -260,7 +266,9 @@ mod tests {
     fn real_mode_is_accepted_with_calibrated_score() {
         let set = two_modes();
         let score = set.nonconformity_score(Vec2::new(-2.0, 0.0)).unwrap();
-        let assessed = set.assess_surface(Vec2::new(-2.0, 0.0), 11, score + 0.1, 0.9).unwrap();
+        let assessed = set
+            .assess_surface(Vec2::new(-2.0, 0.0), 11, score + 0.1, 0.9)
+            .unwrap();
         assert_eq!(assessed.decision, CorrespondenceDecision::Reuse);
     }
 
@@ -287,12 +295,20 @@ mod tests {
             },
         ])
         .unwrap();
-        assert!(set.posterior_for_surface(Vec2::new(-2.0, 0.0), 11).unwrap() > 0.999);
+        assert!(set
+            .posterior_for_surface(Vec2::new(-2.0, 0.0), 11)
+            .unwrap()
+            > 0.999);
     }
 
     #[test]
     fn nonexistent_surface_has_zero_posterior() {
-        assert_eq!(two_modes().posterior_for_surface(Vec2::new(0.0, 0.0), 999).unwrap(), 0.0);
+        assert_eq!(
+            two_modes()
+                .posterior_for_surface(Vec2::new(0.0, 0.0), 999)
+                .unwrap(),
+            0.0
+        );
     }
 
     #[test]
@@ -303,7 +319,10 @@ mod tests {
             mean_residual: Vec2::new(0.0, 0.0),
             covariance: Covariance2::new(1.0, 0.0, 1.0),
         }]);
-        assert_eq!(invalid, Err(EvidenceError::InvalidHypothesisPrior));
+        assert_eq!(
+            invalid,
+            Err(EvidenceError::InvalidHypothesisPrior)
+        );
     }
 
     #[test]
