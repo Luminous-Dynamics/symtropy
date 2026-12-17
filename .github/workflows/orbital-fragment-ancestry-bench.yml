@@ -41,6 +41,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: orbital-fragment-ancestry-synthetic-receipt
-          path: "\${{ runner.temp }}/orbital-fragment-ancestry-receipt.json"
+          path: "${{ runner.temp }}/orbital-fragment-ancestry-receipt.json"
           if-no-files-found: error
           retention-days: 30
