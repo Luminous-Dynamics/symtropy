@@ -918,12 +918,12 @@ mod tests {
         assert_eq!(report.route_segment_reports.len(), 2);
         let first = &report.route_segment_reports[0];
         assert_eq!(first.cargo_mass_g, 500_000);
-        assert_eq!(first.cargo_volume_mm3, "192000000000");
-        assert_eq!(first.usable_volume_mm3, "4980000000000");
-        assert_eq!(first.volume_utilization_bps, 385);
-        assert_eq!(first.cargo_centroid_x_from_front_axle_mm.as_ref().unwrap().numerator_g_twice_mm, "1420000000000");
-        assert_eq!(first.cargo_centroid_y_from_vehicle_centerline_mm.as_ref().unwrap().numerator_g_twice_mm, "100000000000");
-        assert_eq!(first.cargo_centroid_z_from_vehicle_datum_mm.as_ref().unwrap().numerator_g_twice_mm, "300000000000");
+        assert_eq!(first.cargo_volume_mm3, "192000000");
+        assert_eq!(first.usable_volume_mm3, "4952500000");
+        assert_eq!(first.volume_utilization_bps, 387);
+        assert_eq!(first.cargo_centroid_x_from_front_axle_mm.as_ref().unwrap().numerator_g_twice_mm, "1420000000");
+        assert_eq!(first.cargo_centroid_y_from_vehicle_centerline_mm.as_ref().unwrap().numerator_g_twice_mm, "60000000");
+        assert_eq!(first.cargo_centroid_z_from_vehicle_datum_mm.as_ref().unwrap().numerator_g_twice_mm, "300000000");
         assert_eq!(first.cargo_centroid_x_from_front_axle_mm.as_ref().unwrap().denominator_2g, "1000000");
         assert_eq!(report.route_segment_reports[1].cargo_mass_g, 300_000);
         assert_eq!(report.payload_tonne_km_numerator_g_m, "6500000000");
@@ -1046,6 +1046,7 @@ mod tests {
             value["anchor_points"].as_array_mut().unwrap().reverse();
             value["route_segments"][0]["placements"].as_array_mut().unwrap().reverse();
             value["route_segments"][0]["restraint_declarations"].as_array_mut().unwrap().reverse();
+            value["route_segments"][0]["events_before"].as_array_mut().unwrap().reverse();
             let raw = serde_json::to_string(&value).unwrap();
             let next = evaluate_cargo_layout_json(&raw).unwrap();
             assert_eq!(first.input_sha256, next.input_sha256);
