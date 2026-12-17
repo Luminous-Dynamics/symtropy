@@ -73,3 +73,16 @@ Do not promote this model if:
 - the additional statistics increase p99 latency or memory pressure beyond the target budget.
 
 The correct result may be to use the simpler first-order model or no additional history model for a given scene class.
+
+
+## Linux RTX 2070 benchmark path
+
+The target Linux renderer should not assume Streamline is its DLSS path. NVIDIA's DLSS SDK/NGX programming guide documents Linux loading and Vulkan integration; Streamline 2.14.16's guide specifies Windows as its host environment. Investigate direct NGX DLSS Super Resolution in the Vulkan renderer and verify feature availability at run time. Benchmark Super Resolution only on RTX 2070; do not include Frame Generation or Multi Frame Generation.
+
+The platform comparison must distinguish:
+- Native NGX DLSS Super Resolution, when the driver/runtime query confirms support.
+- XeSS-SR cross-vendor shader implementation, where the GPU/runtime supports the required path.
+- AMD FSR 4.1.2 ML path only on supported AMD hardware. On the RTX 2070 API fallback is analytical FSR 3.1.6, and must be labelled accordingly.
+- Native-resolution and spatial/temporal baselines.
+
+Every run records the selected implementation, model/effect version, driver, API, hardware and SDK. SDK version alone is not sufficient to identify the effective path.
