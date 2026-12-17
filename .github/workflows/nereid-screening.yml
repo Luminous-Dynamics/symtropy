@@ -30,3 +30,5 @@ jobs:
         run: cargo run --manifest-path research/nereid/screening/Cargo.toml --example robust_sweep
       - name: Run ballonet slosh example
         run: cargo run --manifest-path research/nereid/screening/Cargo.toml --example ballonet_slosh
+      - name: Run coupled 6DOF example
+        run: cargo run --manifest-path research/nereid/screening/Cargo.toml --example coupled_6dof
