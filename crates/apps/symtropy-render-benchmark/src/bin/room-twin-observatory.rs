@@ -91,7 +91,9 @@ fn require_safe_relative_path(value: &str) -> Result<PathBuf, String> {
 fn true_pair(value: &Value) -> bool {
     value
         .as_array()
-        .is_some_and(|items| {\n            items.len() == 2 && items.iter().all(|item| item.as_bool() == Some(true))\n        })
+        .is_some_and(|items| {
+            items.len() == 2 && items.iter().all(|item| item.as_bool() == Some(true))
+        })
 }
 
 fn verify_export_set(
