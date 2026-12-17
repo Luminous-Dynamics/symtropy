@@ -209,7 +209,7 @@ fn evaluate_problem(
                         table
                             .get(&(
                                 state.state_id.as_str(),
-                                action_id,
+                                *action_id,
                                 disturbance_id.as_str(),
                             ))
                             .is_some_and(|next_state_id| viable_next.contains(*next_state_id))
