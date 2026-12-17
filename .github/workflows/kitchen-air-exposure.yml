@@ -1,0 +1,66 @@
+name: Kitchen Air Exposure Oracle Contract
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "research/kitchen-air-exposure-v0.1/**"
+      - ".github/workflows/kitchen-air-exposure.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kitchen-air-exposure-\${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact tested commit
+        uses: actions/checkout@v4
+        with:
+          ref: \${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Assert checkout matches event SHA
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected="\${{ github.event.pull_request.head.sha || github.sha }}"
+          test "$(git rev-parse HEAD)" = "$expected"
+
+      - name: Run positive and negative-control tests
+        run: python research/kitchen-air-exposure-v0.1/src/oracle.py --test
+
+      - name: Reproduce synthetic contract receipt
+        shell: bash
+        run: |
+          set -euo pipefail
+          python research/kitchen-air-exposure-v0.1/src/oracle.py --compare \
+            research/kitchen-air-exposure-v0.1/fixtures/baseline.json \
+            research/kitchen-air-exposure-v0.1/fixtures/candidate.json \
+            --output kitchen-air-synthetic-receipt.json
+          jq -e '
+            .status == "comparable_descriptive_pair"
+            and .evidence_class == "synthetic_fixture"
+            and (.claim_limit | type == "string")
+          ' kitchen-air-synthetic-receipt.json
+          jq -e '.physical_runs == 0 and .real_measurements == 0' \
+            research/kitchen-air-exposure-v0.1/results/experiment_manifest.json
+
+      - name: Upload contract receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: kitchen-air-exposure-contract-receipt
+          path: kitchen-air-synthetic-receipt.json
+          if-no-files-found: error
+          retention-days: 90
