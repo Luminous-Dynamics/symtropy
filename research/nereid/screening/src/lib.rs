@@ -4,6 +4,9 @@
 
 use std::fmt;
 
+pub mod robust;
+pub use robust::{evaluate_corner_envelope, RobustEnvelope, RobustInputBounds, ScalarBounds};
+
 const R_UNIVERSAL: f64 = 8.314_462_618;
 const M_DRY_AIR: f64 = 0.028_965_46;
 const M_WATER: f64 = 0.018_015_28;
