@@ -1,0 +1,567 @@
+{
+  "now_ns": 10000000000,
+  "manifest": {
+    "schema_version": "symtropy.service-cassette-tolerance-chain/0.1",
+    "case_id": "SCTC-POS-001",
+    "uncertainty_guard_factor": 2,
+    "reference_frame": {
+      "parent_frame_id": "metrology:bench-01",
+      "frame_epoch": 7,
+      "coordinate_convention": "ENU_RH",
+      "meters_per_unit": 1
+    },
+    "interfaces": [
+      {
+        "interface_id": "water-loop-inlet",
+        "stack_method": "WORST_CASE_LINEAR_ORDERED_QUATERNION",
+        "total_translation_tolerance_m": [
+          0.01,
+          0.01,
+          0.01
+        ],
+        "total_rotation_tolerance_rad": 0.008,
+        "reconciliation_translation_tolerance_m": [
+          0.0015,
+          0.0015,
+          0.0015
+        ],
+        "reconciliation_rotation_tolerance_rad": 0.002,
+        "contributors": [
+          {
+            "stage": "HOST_AS_BUILT",
+            "observation_id": "obs-host_as_built",
+            "child_frame_id": "host-datum",
+            "nominal_translation_m": [
+              0,
+              0,
+              0
+            ],
+            "nominal_quaternion_xyzw": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "translation_sign": 1,
+            "rotation_sign": 1,
+            "allocated_translation_tolerance_m": [
+              0.003,
+              0.003,
+              0.003
+            ],
+            "allocated_rotation_tolerance_rad": 0.002
+          },
+          {
+            "stage": "MODULE_FACTORY",
+            "observation_id": "obs-module_factory",
+            "child_frame_id": "module-port",
+            "nominal_translation_m": [
+              0,
+              0,
+              0
+            ],
+            "nominal_quaternion_xyzw": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "translation_sign": 1,
+            "rotation_sign": 1,
+            "allocated_translation_tolerance_m": [
+              0.003,
+              0.003,
+              0.003
+            ],
+            "allocated_rotation_tolerance_rad": 0.002
+          },
+          {
+            "stage": "INSTALLATION",
+            "observation_id": "obs-installation",
+            "child_frame_id": "installed-reference",
+            "nominal_translation_m": [
+              0,
+              0,
+              0
+            ],
+            "nominal_quaternion_xyzw": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "translation_sign": 1,
+            "rotation_sign": 1,
+            "allocated_translation_tolerance_m": [
+              0.003,
+              0.003,
+              0.003
+            ],
+            "allocated_rotation_tolerance_rad": 0.002
+          }
+        ],
+        "installed_measurement": {
+          "observation_id": "obs-final",
+          "child_frame_id": "cassette-port-final",
+          "nominal_translation_m": [
+            0,
+            0,
+            0
+          ],
+          "nominal_quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      }
+    ]
+  },
+  "observations": [
+    {
+      "schema_version": "symtropy.spatial-observation/0.1",
+      "observation_id": "obs-host_as_built",
+      "producer_id": "metrology:station-01",
+      "sample_sequence": 1,
+      "provenance_class": "MEASURED",
+      "sensor": {
+        "sensor_id": "tracker-01",
+        "acquisition_id": "acq-obs-host_as_built",
+        "sensor_kind": "EXTERNAL_TRACKER"
+      },
+      "calibration_ref": "calibration://tracker-01/v1",
+      "frame": {
+        "parent_frame_id": "metrology:bench-01",
+        "child_frame_id": "host-datum",
+        "frame_epoch": 7,
+        "coordinate_convention": "ENU_RH",
+        "meters_per_unit": 1,
+        "transform_semantics": "PARENT_FROM_CHILD"
+      },
+      "time": {
+        "clock_domain_id": "clock:bench",
+        "capture_time_ns": 9990000000,
+        "clock_mapping": {
+          "status": "VERIFIED",
+          "mapping_id": "map-01",
+          "mapped_runtime_time_ns": 9990000000,
+          "uncertainty_ns": 1000,
+          "verification_ref": "clock://map-01"
+        }
+      },
+      "pose": {
+        "translation": [
+          0.001,
+          0,
+          0
+        ],
+        "quaternion_xyzw": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "uncertainty": {
+        "representation": "COVARIANCE_6X6",
+        "ordering": [
+          "TX",
+          "TY",
+          "TZ",
+          "RX",
+          "RY",
+          "RZ"
+        ],
+        "perturbation_convention": "LEFT_PARENT",
+        "matrix": [
+          [
+            1e-8,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1e-8,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1e-8,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1e-8,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1e-8,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1e-8
+          ]
+        ]
+      },
+      "tracking_status": "TRACKING",
+      "evidence_refs": [
+        "capture://obs-host_as_built"
+      ]
+    },
+    {
+      "schema_version": "symtropy.spatial-observation/0.1",
+      "observation_id": "obs-module_factory",
+      "producer_id": "metrology:station-01",
+      "sample_sequence": 2,
+      "provenance_class": "MEASURED",
+      "sensor": {
+        "sensor_id": "tracker-01",
+        "acquisition_id": "acq-obs-module_factory",
+        "sensor_kind": "EXTERNAL_TRACKER"
+      },
+      "calibration_ref": "calibration://tracker-01/v1",
+      "frame": {
+        "parent_frame_id": "metrology:bench-01",
+        "child_frame_id": "module-port",
+        "frame_epoch": 7,
+        "coordinate_convention": "ENU_RH",
+        "meters_per_unit": 1,
+        "transform_semantics": "PARENT_FROM_CHILD"
+      },
+      "time": {
+        "clock_domain_id": "clock:bench",
+        "capture_time_ns": 9990000000,
+        "clock_mapping": {
+          "status": "VERIFIED",
+          "mapping_id": "map-01",
+          "mapped_runtime_time_ns": 9990000000,
+          "uncertainty_ns": 1000,
+          "verification_ref": "clock://map-01"
+        }
+      },
+      "pose": {
+        "translation": [
+          0.0015,
+          0,
+          0
+        ],
+        "quaternion_xyzw": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "uncertainty": {
+        "representation": "COVARIANCE_6X6",
+        "ordering": [
+          "TX",
+          "TY",
+          "TZ",
+          "RX",
+          "RY",
+          "RZ"
+        ],
+        "perturbation_convention": "LEFT_PARENT",
+        "matrix": [
+          [
+            1e-8,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1e-8,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1e-8,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1e-8,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1e-8,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1e-8
+          ]
+        ]
+      },
+      "tracking_status": "TRACKING",
+      "evidence_refs": [
+        "capture://obs-module_factory"
+      ]
+    },
+    {
+      "schema_version": "symtropy.spatial-observation/0.1",
+      "observation_id": "obs-installation",
+      "producer_id": "metrology:station-01",
+      "sample_sequence": 3,
+      "provenance_class": "MEASURED",
+      "sensor": {
+        "sensor_id": "tracker-01",
+        "acquisition_id": "acq-obs-installation",
+        "sensor_kind": "EXTERNAL_TRACKER"
+      },
+      "calibration_ref": "calibration://tracker-01/v1",
+      "frame": {
+        "parent_frame_id": "metrology:bench-01",
+        "child_frame_id": "installed-reference",
+        "frame_epoch": 7,
+        "coordinate_convention": "ENU_RH",
+        "meters_per_unit": 1,
+        "transform_semantics": "PARENT_FROM_CHILD"
+      },
+      "time": {
+        "clock_domain_id": "clock:bench",
+        "capture_time_ns": 9990000000,
+        "clock_mapping": {
+          "status": "VERIFIED",
+          "mapping_id": "map-01",
+          "mapped_runtime_time_ns": 9990000000,
+          "uncertainty_ns": 1000,
+          "verification_ref": "clock://map-01"
+        }
+      },
+      "pose": {
+        "translation": [
+          0.0005,
+          0,
+          0
+        ],
+        "quaternion_xyzw": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "uncertainty": {
+        "representation": "COVARIANCE_6X6",
+        "ordering": [
+          "TX",
+          "TY",
+          "TZ",
+          "RX",
+          "RY",
+          "RZ"
+        ],
+        "perturbation_convention": "LEFT_PARENT",
+        "matrix": [
+          [
+            1e-8,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1e-8,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1e-8,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1e-8,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1e-8,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1e-8
+          ]
+        ]
+      },
+      "tracking_status": "TRACKING",
+      "evidence_refs": [
+        "capture://obs-installation"
+      ]
+    },
+    {
+      "schema_version": "symtropy.spatial-observation/0.1",
+      "observation_id": "obs-final",
+      "producer_id": "metrology:station-01",
+      "sample_sequence": 4,
+      "provenance_class": "MEASURED",
+      "sensor": {
+        "sensor_id": "tracker-01",
+        "acquisition_id": "acq-obs-final",
+        "sensor_kind": "EXTERNAL_TRACKER"
+      },
+      "calibration_ref": "calibration://tracker-01/v1",
+      "frame": {
+        "parent_frame_id": "metrology:bench-01",
+        "child_frame_id": "cassette-port-final",
+        "frame_epoch": 7,
+        "coordinate_convention": "ENU_RH",
+        "meters_per_unit": 1,
+        "transform_semantics": "PARENT_FROM_CHILD"
+      },
+      "time": {
+        "clock_domain_id": "clock:bench",
+        "capture_time_ns": 9990000000,
+        "clock_mapping": {
+          "status": "VERIFIED",
+          "mapping_id": "map-01",
+          "mapped_runtime_time_ns": 9990000000,
+          "uncertainty_ns": 1000,
+          "verification_ref": "clock://map-01"
+        }
+      },
+      "pose": {
+        "translation": [
+          0.0031,
+          0,
+          0
+        ],
+        "quaternion_xyzw": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "uncertainty": {
+        "representation": "COVARIANCE_6X6",
+        "ordering": [
+          "TX",
+          "TY",
+          "TZ",
+          "RX",
+          "RY",
+          "RZ"
+        ],
+        "perturbation_convention": "LEFT_PARENT",
+        "matrix": [
+          [
+            1e-8,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1e-8,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1e-8,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1e-8,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1e-8,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1e-8
+          ]
+        ]
+      },
+      "tracking_status": "TRACKING",
+      "evidence_refs": [
+        "capture://obs-final"
+      ]
+    }
+  ]
+}
