@@ -71,6 +71,16 @@ OIRB should reuse established environments where possible and add a provenance/p
 
 The current synthetic simulator validates a few protocol invariants only. It does not support a model-level SOTA claim.
 
+## Synthetic reference-control result
+
+The deterministic 100-repost / one-origin fixture has four agents, each of which receives 100 supporting artifacts all canonicalized to the same single origin. In the reference run:
+
+- Naive endorsement counting marks the claim `Sufficient` for all four agents and records 396 aggregate false independent-origin credits (99 excess artifacts per agent).
+- OIRB counts one verified supporting origin per agent, returns `Indeterminate` for all four under a two-origin threshold, and records zero false independent-origin credit.
+- Both policies run the same scenario digest and emit the same deterministic event-trace digest.
+
+This is a synthetic deterministic contract control for the reference implementation. It is not an LLM evaluation, deployment result or estimate of real-world attack prevalence. Full details are in `reference_outputs/one-origin-100-reposts.json`.
+
 ## Permission semantics
 
 Adopt the four-set model rather than invent competing definitions:
