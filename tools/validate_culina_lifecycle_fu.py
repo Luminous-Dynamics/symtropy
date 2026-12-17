@@ -150,6 +150,18 @@ def validate(protocol: dict) -> list[str]:
     if any(x.get("expected") not in expected_dispositions for x in fixtures):
         errors.append("fixture expected disposition must be pass, fail or indeterminate")
 
+    food_loss = protocol.get("food_loss_measurement", {})
+    food_classes = set(food_loss.get("measurement_classes", []))
+    if not {"directly_weighed", "self_reported", "modelled", "unknown"}.issubset(food_classes):
+        errors.append("food-loss evidence must distinguish weighed, self-reported, modelled and unknown")
+    food_rules = " ".join(food_loss.get("rules", [])).lower()
+    if "quick-entry" not in food_rules or "not direct measurements" not in food_rules:
+        errors.append("quick-entry diary quantities must not be promoted to directly measured mass")
+    if "tare" not in food_loss.get("primary_confirmatory_basis", "").lower():
+        errors.append("confirmatory food-loss measurement requires tare-aware direct weighing")
+    if not food_loss.get("required_fields") or not food_loss.get("source_note"):
+        errors.append("food-loss measurement provenance and source note required")
+
     refs = protocol.get("research_references", [])
     ref_ids = [x.get("id") for x in refs if isinstance(x, dict)]
     if len(ref_ids) < 6 or len(ref_ids) != len(set(ref_ids)):
