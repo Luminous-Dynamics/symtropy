@@ -55,6 +55,7 @@ jobs:
           python -m pip install --disable-pip-version-check "jsonschema==4.26.0"
           python - <<'PY'
           import json
+          from datetime import datetime
           from fractions import Fraction
           from pathlib import Path
           from jsonschema import Draft202012Validator, FormatChecker
@@ -89,7 +90,25 @@ jobs:
           ).read_text())
           samples = run["samples"]
           interval_ms = run["instrument_chain"]["sample_interval_ms"]
+          test_start = datetime.fromisoformat(run["test_started_at"].replace("Z", "+00:00"))
+          test_end = datetime.fromisoformat(run["test_ended_at"].replace("Z", "+00:00"))
+          assert test_end > test_start
+          declared_duration_ms = int((test_end - test_start).total_seconds() * 1000)
           assert samples[0]["elapsed_ms"] == 0
+          assert samples[-1]["elapsed_ms"] == declared_duration_ms
+
+          expected_planes = {
+              "ac_meter": ("evse_ac_input", "EVSE AC input terminals"),
+              "connector_meter": ("dc_connector_output", "Vehicle inlet connector DC terminals"),
+              "pack_terminal_meter": ("battery_pack_dc_terminal", "Battery pack DC terminals after contactor"),
+          }
+          for meter_key, (boundary, physical_plane) in expected_planes.items():
+              meter = run["instrument_chain"][meter_key]
+              assert meter["measurement_boundary"] == boundary
+              assert meter["physical_plane"] == physical_plane
+              assert meter["calibration_date"] <= test_start.date().isoformat()
+              assert test_end.date().isoformat() <= meter["calibration_valid_to"]
+              assert len(meter["calibration_certificate_sha256"]) == 64
           for left, right in zip(samples, samples[1:]):
               assert right["elapsed_ms"] > left["elapsed_ms"]
               assert right["elapsed_ms"] - left["elapsed_ms"] == interval_ms
