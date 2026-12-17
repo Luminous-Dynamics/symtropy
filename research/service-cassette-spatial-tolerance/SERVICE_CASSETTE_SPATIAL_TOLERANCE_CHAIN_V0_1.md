@@ -36,7 +36,7 @@ The guard factor is an engineering multiplier, **not** a probability, confidence
 
 ## Admission and frame requirements
 
-Every consumed observation must pass the parent validate_observation function as METRIC_OBSERVATION_CANDIDATE, be marked MEASURED, and match:
+The complete observation set first passes the parent validate_batch function. This preserves duplicate observation-ID and (producer, sensor, sample-sequence) checks across the batch. Each consumed observation must then have a METRIC_OBSERVATION_CANDIDATE receipt, be marked MEASURED, and match:
 
 - exact parent frame ID and frame epoch;
 - coordinate convention and metres-per-unit;
@@ -47,7 +47,7 @@ Every consumed observation must pass the parent validate_observation function as
 
 No coordinate conversion, frame graph traversal or RIGHT_BODY covariance transport is attempted. A mismatch defers the interface rather than guessing.
 
-Each observation ID may be consumed exactly once. Duplicate IDs, cross-interface reuse, unreferenced observations and malformed interface entries reject the case. Chain-closure residuals are not evaluated from an incomplete or deferred contributor stack.
+The parent batch validator is authoritative for observation-ID and per-source sample-sequence uniqueness. Each observation ID may additionally be consumed exactly once in the tolerance chain. Duplicate IDs, cross-interface reuse, unreferenced observations and malformed interface entries reject the case. Chain-closure residuals are not evaluated from an incomplete or deferred contributor stack.
 
 ## Dispositions
 
