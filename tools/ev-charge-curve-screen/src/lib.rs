@@ -727,7 +727,10 @@ fn evaluate_validated(
             pack_terminal_acceptance_before_temperature_w: band.pack_terminal_acceptance_limit_w,
             pack_terminal_acceptance_after_temperature_w,
             battery_stored_power_w: actual_stored_battery_power,
-            pack_terminal_input_power_w: checked_u64(pack_terminal_power, "pack-terminal input power")?,
+            pack_terminal_input_power_w: checked_u64(
+                pack_terminal_power,
+                "pack-terminal input power",
+            )?,
             connector_dc_output_power_w: checked_u64(connector_power, "connector output power")?,
             evse_ac_input_power_w: checked_u64(evse_power, "EVSE input power")?,
             duration_ms: band_duration,
@@ -750,7 +753,9 @@ fn evaluate_validated(
         || total_connector
             != total_pack_terminal
                 .checked_add(total_connector_to_pack_loss)
-                .ok_or(ChargeCurveError::ArithmeticOverflow("connector-to-pack energy reconciliation"))?
+                .ok_or(ChargeCurveError::ArithmeticOverflow(
+                    "connector-to-pack energy reconciliation",
+                ))?
         || total_evse
             != total_connector
                 .checked_add(total_evse_loss)
