@@ -121,7 +121,10 @@ class MechanismConsistencyTests(unittest.TestCase):
         self.assertEqual(report["model_id"], "analytic-reference-oracle")
         self.assertEqual(report["metrics"]["directional_accuracy"], 1.0)
         self.assertEqual(report["metrics"]["null_false_assertion_rate"], 0.0)
-        self.assertEqual(report["metrics"]["effect_size_mae"] if "effect_size_mae" in report["metrics"] else 0.0, 0.0)
+        self.assertTrue(all(
+            row["effect_size_mae"] == 0.0
+            for row in report["per_family"].values()
+        ))
         self.assertEqual(report["metrics"]["contrast_interval_coverage"], 1.0)
 
     def test_report_binds_exact_corpus_and_submission(self) -> None:
