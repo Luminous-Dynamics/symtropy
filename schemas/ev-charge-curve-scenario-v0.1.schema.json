@@ -20,7 +20,8 @@
     "connector_dc_output_limit_w",
     "ac_to_connector_efficiency_bps",
     "connector_to_battery_efficiency_bps",
-    "evidence"
+    "evidence_bindings",
+    "evidence_records"
   ],
   "properties": {
     "schema_version": {
@@ -117,52 +118,95 @@
       "minimum": 1,
       "maximum": 10000
     },
-    "evidence": {
+    "evidence_bindings": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "evidence_class",
-        "source_id",
-        "limitations"
+        "battery_parameters_evidence_id",
+        "charge_curve_evidence_id",
+        "temperature_derating_evidence_id",
+        "charging_equipment_evidence_id"
       ],
       "properties": {
-        "evidence_class": {
-          "enum": [
-            "synthetic",
-            "manufacturer_published",
-            "research_published",
-            "measured_lab",
-            "measured_field",
-            "derived"
-          ]
-        },
-        "source_id": {
+        "battery_parameters_evidence_id": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 256
+          "maxLength": 128
         },
-        "source_url": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "format": "uri"
+        "charge_curve_evidence_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
         },
-        "source_sha256": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "pattern": "^[a-fA-F0-9]{64}$"
+        "temperature_derating_evidence_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
         },
-        "limitations": {
-          "type": "array",
-          "minItems": 1,
-          "maxItems": 64,
-          "items": {
+        "charging_equipment_evidence_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      }
+    },
+    "evidence_records": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "evidence_id",
+          "evidence_class",
+          "source_id",
+          "limitations"
+        ],
+        "properties": {
+          "evidence_id": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 1024
+            "maxLength": 128
+          },
+          "evidence_class": {
+            "enum": [
+              "synthetic",
+              "manufacturer_published",
+              "research_published",
+              "measured_lab",
+              "measured_field",
+              "derived"
+            ]
+          },
+          "source_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "source_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "source_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-fA-F0-9]{64}$"
+          },
+          "limitations": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 64,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            }
           }
         }
       }
