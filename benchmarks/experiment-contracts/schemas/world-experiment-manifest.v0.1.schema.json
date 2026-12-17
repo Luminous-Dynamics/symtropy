@@ -524,16 +524,27 @@
               },
               "changed_input_digest": {
                 "type": "null"
+              },
+              "causal_contract_ref": {
+                "type": "null"
               }
             }
           },
           "else": {
+            "required": [
+              "declaration_ref",
+              "changed_input_digest",
+              "causal_contract_ref"
+            ],
             "properties": {
               "declaration_ref": {
                 "$ref": "#/$defs/evidenceRef"
               },
               "changed_input_digest": {
                 "$ref": "#/$defs/sha256"
+              },
+              "causal_contract_ref": {
+                "$ref": "#/$defs/evidenceRef"
               }
             }
           }
