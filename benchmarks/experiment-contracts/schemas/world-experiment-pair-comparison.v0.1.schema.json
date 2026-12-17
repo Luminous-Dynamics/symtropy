@@ -199,10 +199,38 @@
       }
     },
     "left_manifest_ref": {
-      "$ref": "#/$defs/evidenceRef"
+      "allOf": [
+        {
+          "$ref": "#/$defs/evidenceRef"
+        },
+        {
+          "properties": {
+            "visibility": {
+              "enum": [
+                "evaluator_only",
+                "owner_internal"
+              ]
+            }
+          }
+        }
+      ]
     },
     "right_manifest_ref": {
-      "$ref": "#/$defs/evidenceRef"
+      "allOf": [
+        {
+          "$ref": "#/$defs/evidenceRef"
+        },
+        {
+          "properties": {
+            "visibility": {
+              "enum": [
+                "evaluator_only",
+                "owner_internal"
+              ]
+            }
+          }
+        }
+      ]
     }
   },
   "$defs": {
