@@ -146,6 +146,20 @@ impl SaveStore {
         file.read_to_end(&mut existing)
             .map_err(PersistenceError::Io)?;
         let head = verify_journal_contents::<T>(&existing)?;
+        let event_id = event.event_id.as_str().to_owned();
+
+        if head.last_event_id.as_deref() == Some(event_id.as_str())
+            && head.hash == event.event_hash
+        {
+            // Reconcile an unknown acknowledgement after the record reached disk.
+            // Repeat the durability barriers before reporting idempotent success.
+            file.sync_data().map_err(PersistenceError::Io)?;
+            sync_directory(&self.root)?;
+            return Ok(());
+        }
+        if head.event_ids.contains(&event_id) {
+            return Err(PersistenceError::DuplicateJournalEventId(event_id));
+        }
 
         if event.previous_hash != head.hash {
             return Err(PersistenceError::JournalHeadMismatch {
@@ -163,10 +177,6 @@ impl SaveStore {
         }
 
         validate_causal_parents(event, &head.event_ids)?;
-        let event_id = event.event_id.as_str().to_owned();
-        if head.event_ids.contains(&event_id) {
-            return Err(PersistenceError::DuplicateJournalEventId(event_id));
-        }
 
         // The file is still exclusively locked here. O_APPEND ensures this
         // write lands at EOF even though the preceding read ended at EOF.
@@ -260,6 +270,7 @@ impl SaveStore {
 struct VerifiedJournalHead {
     hash: String,
     last_tick: Option<u64>,
+    last_event_id: Option<String>,
     event_ids: BTreeSet<String>,
 }
 
@@ -272,6 +283,7 @@ fn verify_journal_contents<T: Serialize + DeserializeOwned>(
     let mut head = VerifiedJournalHead {
         hash: "GENESIS".to_owned(),
         last_tick: None,
+        last_event_id: None,
         event_ids: BTreeSet::new(),
     };
     if bytes.is_empty() {
@@ -320,7 +332,8 @@ fn verify_journal_contents<T: Serialize + DeserializeOwned>(
             return Err(PersistenceError::DuplicateJournalEventId(event_id));
         }
         validate_causal_parents(&event, &head.event_ids)?;
-        head.event_ids.insert(event_id);
+        head.event_ids.insert(event_id.clone());
+        head.last_event_id = Some(event_id);
         head.last_tick = Some(event.simulation_tick);
         head.hash = event.event_hash;
         offset += segment.len();
@@ -512,6 +525,184 @@ impl Error for PersistenceError {
             | Self::UnresolvedCausalParent { .. } => None,
         }
     }
+
+    #[test]
+    fn append_accepts_only_the_durable_previous_hash() {
+        let store = temporary_store("append-head");
+        let mut first_chain = EventChain::new("journal", 11);
+        first_chain
+            .append(1, "repair", None, None, Vec::new(), TestEvent { action: "isolate".into() })
+            .expect("first event");
+        store.append_event(&first_chain.events()[0]).expect("append first event");
+
+        let mut second_chain = EventChain::new("journal", 11);
+        second_chain
+            .append(1, "repair", None, None, Vec::new(), TestEvent { action: "isolate".into() })
+            .expect("same deterministic first event");
+        second_chain
+            .append(2, "repair", None, None, Vec::new(), TestEvent { action: "brace".into() })
+            .expect("second event");
+        store.append_event(&second_chain.events()[1]).expect("append successor");
+
+        let loaded: JournalLoad<TestEvent> =
+            store.load_journal("journal", 11).expect("load journal");
+        assert_eq!(loaded.chain.events().len(), 2);
+        fs::remove_dir_all(store.root()).expect("remove temporary store");
+    }
+
+    #[test]
+    fn stale_append_is_rejected_without_changing_journal_bytes() {
+        let store = temporary_store("stale-append");
+        let mut first_chain = EventChain::new("journal", 12);
+        first_chain
+            .append(1, "repair", None, None, Vec::new(), TestEvent { action: "isolate".into() })
+            .expect("first event");
+        store.append_event(&first_chain.events()[0]).expect("append first");
+
+        let mut stale_chain = EventChain::new("journal", 12);
+        stale_chain
+            .append(1, "repair", None, None, Vec::new(), TestEvent { action: "isolate".into() })
+            .expect("same first");
+        stale_chain
+            .append(2, "repair", None, None, Vec::new(), TestEvent { action: "alternate".into() })
+            .expect("stale successor");
+        let before = fs::read(store.root().join("journal.jsonl")).expect("read before");
+        assert!(matches!(
+            store.append_event(&stale_chain.events()[1]),
+            Err(PersistenceError::JournalHeadMismatch { .. })
+        ));
+        let after = fs::read(store.root().join("journal.jsonl")).expect("read after");
+        assert_eq!(before, after);
+        fs::remove_dir_all(store.root()).expect("remove temporary store");
+    }
+
+    #[test]
+    fn exact_retry_is_idempotent() {
+        let store = temporary_store("append-retry");
+        let mut chain = EventChain::new("journal", 13);
+        chain
+            .append(1, "repair", None, None, Vec::new(), TestEvent { action: "isolate".into() })
+            .expect("first event");
+        let event = &chain.events()[0];
+        store.append_event(event).expect("first append");
+        store.append_event(event).expect("exact retry");
+        let bytes = fs::read(store.root().join("journal.jsonl")).expect("read journal");
+        assert_eq!(bytes.split(|byte| *byte == b'\n').filter(|line| !line.is_empty()).count(), 1);
+        fs::remove_dir_all(store.root()).expect("remove temporary store");
+    }
+
+    #[test]
+    fn append_refuses_incomplete_crash_tail() {
+        let store = temporary_store("append-tail");
+        fs::write(store.root().join("journal.jsonl"), b"{\"partial\":").expect("write tail");
+        let mut chain = EventChain::new("journal", 14);
+        chain
+            .append(1, "repair", None, None, Vec::new(), TestEvent { action: "isolate".into() })
+            .expect("event");
+        assert!(matches!(
+            store.append_event(&chain.events()[0]),
+            Err(PersistenceError::IncompleteJournalTail { .. })
+        ));
+        let bytes = fs::read(store.root().join("journal.jsonl")).expect("read tail");
+        assert_eq!(bytes, b"{\"partial\":");
+        fs::remove_dir_all(store.root()).expect("remove temporary store");
+    }
+
+    #[test]
+    fn append_rejects_malformed_complete_record() {
+        let store = temporary_store("append-malformed");
+        fs::write(store.root().join("journal.jsonl"), b"not-json\n").expect("write malformed");
+        let mut chain = EventChain::new("journal", 15);
+        chain
+            .append(1, "repair", None, None, Vec::new(), TestEvent { action: "isolate".into() })
+            .expect("event");
+        assert!(matches!(
+            store.append_event(&chain.events()[0]),
+            Err(PersistenceError::InvalidJournalRecord { .. })
+        ));
+        fs::remove_dir_all(store.root()).expect("remove temporary store");
+    }
+
+    #[test]
+    fn append_rejects_unresolved_causal_parent() {
+        let store = temporary_store("append-parent");
+        let mut chain = EventChain::new("journal", 16);
+        let missing = StableId::derive("missing", 1, 0);
+        chain
+            .append(1, "repair", None, None, vec![missing], TestEvent { action: "isolate".into() })
+            .expect("in-memory event created");
+        assert!(matches!(
+            store.append_event(&chain.events()[0]),
+            Err(PersistenceError::UnresolvedCausalParent { .. })
+        ));
+        assert!(!store.root().join("journal.jsonl").exists()
+            || fs::metadata(store.root().join("journal.jsonl")).expect("metadata").len() == 0);
+        fs::remove_dir_all(store.root()).expect("remove temporary store");
+    }
+
+    #[test]
+    fn append_rejects_duplicate_causal_parent() {
+        let store = temporary_store("append-duplicate-parent");
+        let mut chain = EventChain::new("journal", 17);
+        let parent = chain
+            .append(1, "observation", None, None, Vec::new(), TestEvent { action: "measure".into() })
+            .expect("parent event");
+        chain
+            .append(2, "repair", None, None, vec![parent.clone(), parent], TestEvent { action: "brace".into() })
+            .expect("child event");
+        store.append_event(&chain.events()[0]).expect("append parent");
+        assert!(matches!(
+            store.append_event(&chain.events()[1]),
+            Err(PersistenceError::DuplicateCausalParent { .. })
+        ));
+        let loaded: JournalLoad<TestEvent> =
+            store.load_journal("journal", 17).expect("load only parent");
+        assert_eq!(loaded.chain.events().len(), 1);
+        fs::remove_dir_all(store.root()).expect("remove temporary store");
+    }
+
+    #[test]
+    fn append_serializes_competing_writers_under_file_lock() {
+        use std::sync::{Arc, Barrier};
+        use std::thread;
+
+        let store = temporary_store("append-concurrent");
+        let mut first_chain = EventChain::new("writer-a", 18);
+        first_chain
+            .append(1, "repair", None, None, Vec::new(), TestEvent { action: "a".into() })
+            .expect("first writer event");
+        let mut second_chain = EventChain::new("writer-b", 19);
+        second_chain
+            .append(1, "repair", None, None, Vec::new(), TestEvent { action: "b".into() })
+            .expect("second writer event");
+
+        let barrier = Arc::new(Barrier::new(2));
+        let store_a = store.clone();
+        let barrier_a = Arc::clone(&barrier);
+        let event_a = first_chain.events()[0].clone();
+        let thread_a = thread::spawn(move || {
+            barrier_a.wait();
+            store_a.append_event(&event_a)
+        });
+        let store_b = store.clone();
+        let barrier_b = Arc::clone(&barrier);
+        let event_b = second_chain.events()[0].clone();
+        let thread_b = thread::spawn(move || {
+            barrier_b.wait();
+            store_b.append_event(&event_b)
+        });
+
+        let result_a = thread_a.join().expect("writer A joined");
+        let result_b = thread_b.join().expect("writer B joined");
+        assert_ne!(result_a.is_ok(), result_b.is_ok());
+        assert!(matches!(
+            (result_a, result_b),
+            (Err(PersistenceError::JournalHeadMismatch { .. }), Ok(()))
+                | (Ok(()), Err(PersistenceError::JournalHeadMismatch { .. }))
+        ));
+        fs::remove_dir_all(store.root()).expect("remove temporary store");
+    }
+
 }
 
 #[cfg(test)]
