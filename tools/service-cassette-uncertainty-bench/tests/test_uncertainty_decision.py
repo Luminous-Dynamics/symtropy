@@ -2,7 +2,12 @@
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 import copy
 import math
+import pathlib
+import sys
 import unittest
+
+HERE = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(HERE))
 
 from uncertainty_decision import (
     aggregate_standard_uncertainty,
