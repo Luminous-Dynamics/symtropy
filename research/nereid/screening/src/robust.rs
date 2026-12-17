@@ -254,4 +254,23 @@ mod tests {
         };
         assert!(evaluate_corner_envelope(bounds).is_err());
     }
+
+    #[test]
+    fn robust_sweep_matches_independent_python_golden_vector() {
+        let bounds = RobustInputBounds {
+            dry_mass_kg: ScalarBounds { min: 95_000.0, max: 105_000.0 },
+            ambient_pressure_pa: ScalarBounds { min: 95_000.0, max: 103_000.0 },
+            ambient_temperature_k: ScalarBounds { min: 278.15, max: 308.15 },
+            relative_humidity: ScalarBounds { min: 0.10, max: 0.95 },
+            cell_overpressure_pa: ScalarBounds { min: 100.0, max: 300.0 },
+            cell_temperature_k: ScalarBounds { min: 278.15, max: 308.15 },
+            helium_mole_fraction: ScalarBounds { min: 0.98, max: 0.999 },
+            target_support_fraction: 0.80,
+        };
+        let result = evaluate_corner_envelope(bounds).unwrap();
+        assert!((result.design_helium_volume_m3 - 97_036.81926303737).abs() < 0.01);
+        assert!((result.max_free_lift_at_design_volume_n - 141_360.99645506352).abs() < 0.1);
+        assert!((result.max_achieved_support_fraction - 1.1517348420715197).abs() < 1.0e-9);
+    }
+
 }
