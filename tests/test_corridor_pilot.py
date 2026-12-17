@@ -1,0 +1,122 @@
+from __future__ import annotations
+
+import importlib.util
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "tools" / "verify-corridor-pilot.py"
+SPEC = importlib.util.spec_from_file_location("corridor_pilot_verifier", SCRIPT)
+assert SPEC is not None and SPEC.loader is not None
+verifier = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(verifier)
+
+FIXTURE = ROOT / "benchmarks" / "workflow-tournament" / "fixtures" / "corridor-01"
+
+
+class CorridorPilotVerifierTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.world = verifier.read_json(FIXTURE / "world.json")
+        cls.initial = verifier.read_json(FIXTURE / "initial-state.json")
+        cls.transition = verifier.read_json(FIXTURE / "transition-profile.json")
+        cls.oracle = verifier.read_json(FIXTURE / "oracle.json")
+        cls.identities = {
+            "scenario_digest": verifier.canonical_scenario_digest(cls.world),
+            "initial_state_digest": verifier.canonical_digest(cls.initial),
+            "transition_profile_digest": verifier.canonical_digest(cls.transition),
+        }
+
+    def make_run(self, role: str) -> dict:
+        return {
+            "schema_version": "0.1",
+            "run_id": f"run-{role}",
+            "branch_role": role,
+            "execution": {"status": "complete", "exit_code": 0},
+            "identities": dict(self.identities),
+            "intervention": (
+                {"kind": "none", "target": None, "tick": None, "value": None}
+                if role == "baseline"
+                else {"kind": "set_door_open", "target": "door-main", "tick": 3, "value": True}
+            ),
+            "events": self.oracle["expected_events"][role],
+            "trace": self.oracle["expected_trace"][role],
+            "invariant_results": [
+                {"invariant_id": item, "status": "pass"}
+                for item in self.oracle["expected_invariant_ids"]
+            ],
+        }
+
+    def test_semantic_digest_ignores_presentation_and_unordered_array_order(self) -> None:
+        changed = json.loads(json.dumps(self.world))
+        changed["title"] = "A different presentation title"
+        changed["topology"]["walkable_cells"].reverse()
+        changed["semantic_objects"].reverse()
+        original_digest = verifier.canonical_scenario_digest(self.world)
+        changed_digest = verifier.canonical_scenario_digest(changed)
+        self.assertEqual(original_digest, changed_digest)
+        self.assertEqual(
+            changed["topology"]["walkable_cells"][0],
+            self.world["topology"]["walkable_cells"][-1],
+            "canonicalization must not mutate caller-owned input",
+        )
+
+    def test_semantic_digest_changes_when_semantic_object_moves(self) -> None:
+        changed = json.loads(json.dumps(self.world))
+        door = next(item for item in changed["semantic_objects"] if item["semantic_id"] == "door-main")
+        door["tile"] = [5, 2]
+        self.assertNotEqual(
+            verifier.canonical_scenario_digest(self.world),
+            verifier.canonical_scenario_digest(changed),
+        )
+
+    def test_disclosed_oracle_first_divergence_is_tick_three(self) -> None:
+        baseline = self.oracle["expected_trace"]["baseline"]
+        intervention = self.oracle["expected_trace"]["intervention"]
+        first = next(index for index, (left, right) in enumerate(zip(baseline, intervention)) if left != right)
+        self.assertEqual(first, 3)
+        self.assertNotEqual(baseline[-1]["agent_tile"], self.oracle["goal_tile"])
+        self.assertEqual(intervention[-1]["agent_tile"], self.oracle["goal_tile"])
+
+    def test_verify_run_accepts_both_frozen_branches(self) -> None:
+        verifier.verify_run(self.make_run("baseline"), "baseline", self.identities, self.oracle)
+        verifier.verify_run(self.make_run("intervention"), "intervention", self.identities, self.oracle)
+
+    def test_verify_run_rejects_nonzero_or_missing_exit_code(self) -> None:
+        run = self.make_run("baseline")
+        run["execution"]["exit_code"] = None
+        with self.assertRaises(verifier.VerificationError):
+            verifier.verify_run(run, "baseline", self.identities, self.oracle)
+
+    def test_verify_run_rejects_changed_transition_profile_identity(self) -> None:
+        run = self.make_run("intervention")
+        run["identities"]["transition_profile_digest"] = "0" * 64
+        with self.assertRaises(verifier.VerificationError):
+            verifier.verify_run(run, "intervention", self.identities, self.oracle)
+
+    def test_verify_run_rejects_failed_authored_invariant(self) -> None:
+        run = self.make_run("baseline")
+        run["invariant_results"][0]["status"] = "unsupported"
+        with self.assertRaises(verifier.VerificationError):
+            verifier.verify_run(run, "baseline", self.identities, self.oracle)
+
+    def test_read_json_rejects_duplicate_keys(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "duplicate.json"
+            path.write_text('{"run_id":"one","run_id":"two"}', encoding="utf-8")
+            with self.assertRaises(verifier.VerificationError):
+                verifier.read_json(path)
+
+    def test_read_json_rejects_non_finite_numbers(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "non-finite.json"
+            path.write_text('{"score":NaN}', encoding="utf-8")
+            with self.assertRaises(verifier.VerificationError):
+                verifier.read_json(path)
+
+
+if __name__ == "__main__":
+    unittest.main()
