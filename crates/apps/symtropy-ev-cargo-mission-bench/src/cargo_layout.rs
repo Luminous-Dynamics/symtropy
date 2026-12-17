@@ -417,15 +417,19 @@ pub fn evaluate_cargo_layout_json(raw: &str) -> Result<CargoLayoutReport, String
         total_route_distance_m = total_route_distance_m
             .checked_add(segment.distance_m)
             .ok_or_else(|| "total route distance overflow".to_string())?;
+        let segment_work = (cargo_mass_g as u128)
+            .checked_mul(segment.distance_m as u128)
+            .ok_or_else(|| "segment payload work overflow".to_string())?;
         payload_work_numerator = payload_work_numerator
-            .checked_add(
-                (cargo_mass_g as u128)
-                    .checked_mul(segment.distance_m as u128)
-                    .ok_or_else(|| "segment payload work overflow".to_string())?,
-            )
+            .checked_add(segment_work)
             .ok_or_else(|| "payload work sum overflow".to_string())?;
 
-        let denominator = cargo_mass_g.checked_mul(2);
+        let denominator = if cargo_mass_g == 0 {
+            None
+        } else {
+            Some(cargo_mass_g.checked_mul(2)
+                .ok_or_else(|| "cargo centroid denominator overflow".to_string())?)
+        };
         let coordinate = |numerator: i128, unit: &str| -> Option<ExactCoordinate> {
             denominator.map(|denominator| ExactCoordinate {
                 numerator_g_twice_mm: numerator.to_string(),
@@ -442,7 +446,7 @@ pub fn evaluate_cargo_layout_json(raw: &str) -> Result<CargoLayoutReport, String
             cargo_volume_mm3: cargo_volume_mm3.to_string(),
             usable_volume_mm3: usable_volume.to_string(),
             volume_utilization_bps,
-            payload_work_numerator_g_m: ((cargo_mass_g as u128) * (segment.distance_m as u128)).to_string(),
+            payload_work_numerator_g_m: segment_work.to_string(),
             cargo_centroid_x_from_front_axle_mm: coordinate(x_moment, "mm_from_front_axle"),
             cargo_centroid_y_from_vehicle_centerline_mm: coordinate(y_moment, "mm_from_vehicle_centerline"),
             cargo_centroid_z_from_vehicle_datum_mm: coordinate(z_moment, "mm_from_vehicle_datum"),
@@ -505,7 +509,7 @@ fn normalize(input: &mut CargoLayoutInput) {
     for segment in &mut input.route_segments {
         segment.placements.sort_by(|a, b| a.item_id.cmp(&b.item_id));
         segment.restraint_declarations.sort_by(|a, b| a.restraint_id.cmp(&b.restraint_id));
-        // events_before retain their explicit event_index order; they are semantic, not a set.
+        segment.events_before.sort_by_key(|event| event.event_index);
     }
 }
 
@@ -971,9 +975,8 @@ mod tests {
     #[test]
     fn duplicate_load_or_unload_events_fail_closed() {
         let mut value = fixture_value();
-        value["route_segments"][0]["events_before"].as_array_mut().unwrap().push(
-            value["route_segments"][0]["events_before"][0].clone()
-        );
+        let duplicate_event = value["route_segments"][0]["events_before"][0].clone();
+        value["route_segments"][0]["events_before"].as_array_mut().unwrap().push(duplicate_event);
         let raw = serde_json::to_string(&value).unwrap();
         assert!(evaluate_cargo_layout_json(&raw).unwrap_err().contains("duplicate event_index"));
 
@@ -1058,7 +1061,7 @@ mod tests {
         assert!(evaluate_cargo_layout_json(&raw).unwrap_err().contains("zero mass or dimension"));
 
         let mut value = fixture_value();
-        value["route_segments"][0]["placements"][0]["item_id"] = serde_json::json!("not-in-manifest");
+        value["route_segments"][0]["events_before"][0]["item_id"] = serde_json::json!("not-in-manifest");
         let raw = serde_json::to_string(&value).unwrap();
         assert!(evaluate_cargo_layout_json(&raw).unwrap_err().contains("unknown cargo item"));
 
@@ -1072,7 +1075,8 @@ mod tests {
     fn empty_segment_has_no_centroid_and_preserves_route_distance() {
         let mut value = fixture_value();
         value["route_segments"][1]["events_before"] = serde_json::json!([
-            {"event_index":0,"kind":"unload","item_id":"case-b","aperture_id":"rear-door","evidence_tier":"synthetic","evidence_ref":"synthetic:unload-b"}
+            {"event_index":0,"kind":"unload","item_id":"case-a","aperture_id":"rear-door","evidence_tier":"synthetic","evidence_ref":"synthetic:unload-a"},
+            {"event_index":1,"kind":"unload","item_id":"case-b","aperture_id":"left-door","evidence_tier":"synthetic","evidence_ref":"synthetic:unload-b"}
         ]);
         value["route_segments"][1]["placements"] = serde_json::json!([]);
         value["route_segments"][1]["restraint_declarations"] = serde_json::json!([]);
