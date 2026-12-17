@@ -1784,6 +1784,23 @@ mod tests {
     }
 
     #[test]
+    fn spatial_projection_uses_the_selected_post_delivery_manifest_state() {
+        let mut value: Value = serde_json::from_str(AXLE_PROJECTION_FIXTURE).unwrap();
+        value["route_sequence_index"] = serde_json::json!(1);
+        let report = evaluate_cargo_layout_axle_projection_json(
+            &serde_json::to_string(&value).unwrap()
+        ).unwrap();
+        assert_eq!(report.segment_id, "segment-002");
+        assert_eq!(report.sequence_index, 1);
+        assert_eq!(report.cargo_mass_g, 300_000);
+        assert_eq!(report.total_mass_g, 2_900_000);
+        assert_eq!(report.front_axle_worst_case.rounded_up_g, 1_430_000);
+        assert_eq!(report.rear_axle_worst_case.rounded_up_g, 1_470_000);
+        assert_eq!(report.all_items_at_x_floor.actual_cargo_payload_g, 300_000);
+        assert_eq!(report.projection_status, Feasibility::Feasible);
+    }
+
+    #[test]
     fn spatial_projection_fails_when_worst_case_axle_exceeds_limit() {
         let mut value: Value = serde_json::from_str(AXLE_PROJECTION_FIXTURE).unwrap();
         value["base_vehicle_mass_model"]["front_axle_limit_g"] = serde_json::json!(1_560_000);
