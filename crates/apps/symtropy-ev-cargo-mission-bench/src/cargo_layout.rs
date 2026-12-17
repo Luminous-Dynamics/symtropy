@@ -708,8 +708,13 @@ pub fn evaluate_cargo_layout_axle_projection_json(
     }
 
     let within_gvm = floor_report.within_gvm && ceil_report.within_gvm;
-    let front_ok = floor_report.front_axle.within_limit;
-    let rear_ok = ceil_report.rear_axle.within_limit;
+    // Both endpoints are checked: floor maximizes front / minimizes rear; ceiling
+    // minimizes front / maximizes rear. This catches static wheel-lift reactions as well
+    // as upper axle overloads across the whole half-millimetre coordinate enclosure.
+    let front_ok = floor_report.front_axle.within_limit
+        && ceil_report.front_axle.within_limit;
+    let rear_ok = floor_report.rear_axle.within_limit
+        && ceil_report.rear_axle.within_limit;
     let projection_status = if within_gvm && front_ok && rear_ok {
         Feasibility::Feasible
     } else {
