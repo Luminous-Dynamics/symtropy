@@ -12,8 +12,56 @@ use civdyn_resource_ledger::{
 };
 use std::collections::BTreeMap;
 
-const CSV_COLUMNS: usize = 29;
+const SNAPSHOT_COLUMNS: [&str; 34] = [
+    "snapshot_schema_version",
+    "snapshot_scenario_id",
+    "snapshot_time_basis",
+    "snapshot_initial_tick",
+    "snapshot_region_count",
+    "snapshot_water_unit",
+    "snapshot_energy_unit",
+    "snapshot_food_unit",
+    "snapshot_region_0_id",
+    "snapshot_region_0_population",
+    "snapshot_region_0_opening_water_m3",
+    "snapshot_region_0_opening_energy_kwh",
+    "snapshot_region_0_opening_food_kg",
+    "snapshot_region_0_demand_water_m3_per_capita",
+    "snapshot_region_0_demand_energy_kwh_per_capita",
+    "snapshot_region_0_demand_food_kg_per_capita",
+    "snapshot_region_1_id",
+    "snapshot_region_1_population",
+    "snapshot_region_1_opening_water_m3",
+    "snapshot_region_1_opening_energy_kwh",
+    "snapshot_region_1_opening_food_kg",
+    "snapshot_region_1_demand_water_m3_per_capita",
+    "snapshot_region_1_demand_energy_kwh_per_capita",
+    "snapshot_region_1_demand_food_kg_per_capita",
+    "snapshot_production_region_0_id",
+    "snapshot_production_region_0_water_m3",
+    "snapshot_production_region_0_energy_kwh",
+    "snapshot_production_region_0_food_kg",
+    "snapshot_production_region_1_id",
+    "snapshot_production_region_1_water_m3",
+    "snapshot_production_region_1_energy_kwh",
+    "snapshot_production_region_1_food_kg",
+    "snapshot_transfer_policy",
+    "snapshot_step_count",
+];
+
+const BASE_CSV_COLUMNS: usize = 29;
+const CSV_COLUMNS: usize = BASE_CSV_COLUMNS + SNAPSHOT_COLUMNS.len();
 const EXOGENOUS_SNAPSHOT: &str = "fixture:reservoir20m3_household_demand10m3_production0";
+const RESERVOIR_INITIAL_WATER_M3: f64 = 20.0;
+const HOUSEHOLD_POPULATION: f64 = 1.0;
+const HOUSEHOLD_WATER_DEMAND_M3_PER_CAPITA: f64 = 10.0;
+const RESERVOIR_PRODUCTION_WATER_M3: f64 = 0.0;
+const RESERVOIR_PRODUCTION_ENERGY_KWH: f64 = 0.0;
+const RESERVOIR_PRODUCTION_FOOD_KG: f64 = 0.0;
+const HOUSEHOLD_PRODUCTION_WATER_M3: f64 = 0.0;
+const HOUSEHOLD_PRODUCTION_ENERGY_KWH: f64 = 0.0;
+const HOUSEHOLD_PRODUCTION_FOOD_KG: f64 = 0.0;
+const EXOGENOUS_TRANSFER_POLICY: TransferPolicy = TransferPolicy::Unrestricted;
 
 #[derive(Debug)]
 struct ArmDiagnostics {
@@ -103,14 +151,18 @@ fn execute_arm(
         Region {
             id: "regional_reservoir".into(),
             population: 0.0,
-            opening_stock: ResourceVector::new(20.0, 0.0, 0.0),
+            opening_stock: ResourceVector::new(RESERVOIR_INITIAL_WATER_M3, 0.0, 0.0),
             essential_demand_per_capita: ResourceVector::default(),
         },
         Region {
             id: "household_1".into(),
-            population: 1.0,
+            population: HOUSEHOLD_POPULATION,
             opening_stock: ResourceVector::default(),
-            essential_demand_per_capita: ResourceVector::new(10.0, 0.0, 0.0),
+            essential_demand_per_capita: ResourceVector::new(
+                HOUSEHOLD_WATER_DEMAND_M3_PER_CAPITA,
+                0.0,
+                0.0,
+            ),
         },
     ];
     let mut world = World::new(regions).expect("synthetic resource ledger world must validate");
@@ -129,10 +181,10 @@ fn execute_arm(
     let report = world
         .step(
             &StepInput {
-                production: vec![Production::default(); 2],
+                production: exogenous_production(),
                 transfers,
             },
-            TransferPolicy::Unrestricted,
+            EXOGENOUS_TRANSFER_POLICY,
         )
         .expect("declared one-tick ledger scenario must conserve resources");
 
@@ -258,6 +310,77 @@ fn fmt(value: f64) -> String {
     format!("{value:.6}")
 }
 
+fn exogenous_production() -> Vec<Production> {
+    vec![
+        Production {
+            resources: ResourceVector::new(
+                RESERVOIR_PRODUCTION_WATER_M3,
+                RESERVOIR_PRODUCTION_ENERGY_KWH,
+                RESERVOIR_PRODUCTION_FOOD_KG,
+            ),
+        },
+        Production {
+            resources: ResourceVector::new(
+                HOUSEHOLD_PRODUCTION_WATER_M3,
+                HOUSEHOLD_PRODUCTION_ENERGY_KWH,
+                HOUSEHOLD_PRODUCTION_FOOD_KG,
+            ),
+        },
+    ]
+}
+
+fn transfer_policy_name() -> &'static str {
+    match EXOGENOUS_TRANSFER_POLICY {
+        TransferPolicy::Unrestricted => "unrestricted",
+        TransferPolicy::PreserveOpeningReserve { .. } => "preserve_opening_reserve",
+    }
+}
+
+/// Explicit exogenous inputs passed to World::new and World::step.
+///
+/// Treatment-mediated transfers are deliberately excluded: they are the
+/// intervention's downstream action, not a shared exogenous condition.
+fn exogenous_snapshot_fields() -> Vec<String> {
+    let fields = vec![
+        "civdyn-water-exogenous-v1".into(),
+        "water-safeguard-one-tick-v1".into(),
+        "one_discrete_ledger_tick".into(),
+        "0".into(),
+        "2".into(),
+        "m3".into(),
+        "kWh".into(),
+        "kg".into(),
+        "regional_reservoir".into(),
+        fmt(0.0),
+        fmt(RESERVOIR_INITIAL_WATER_M3),
+        fmt(0.0),
+        fmt(0.0),
+        fmt(0.0),
+        fmt(0.0),
+        fmt(0.0),
+        "household_1".into(),
+        fmt(HOUSEHOLD_POPULATION),
+        fmt(0.0),
+        fmt(0.0),
+        fmt(0.0),
+        fmt(HOUSEHOLD_WATER_DEMAND_M3_PER_CAPITA),
+        fmt(0.0),
+        fmt(0.0),
+        "regional_reservoir".into(),
+        fmt(RESERVOIR_PRODUCTION_WATER_M3),
+        fmt(RESERVOIR_PRODUCTION_ENERGY_KWH),
+        fmt(RESERVOIR_PRODUCTION_FOOD_KG),
+        "household_1".into(),
+        fmt(HOUSEHOLD_PRODUCTION_WATER_M3),
+        fmt(HOUSEHOLD_PRODUCTION_ENERGY_KWH),
+        fmt(HOUSEHOLD_PRODUCTION_FOOD_KG),
+        transfer_policy_name().into(),
+        "1".into(),
+    ];
+    assert_eq!(fields.len(), SNAPSHOT_COLUMNS.len());
+    fields
+}
+
 fn emit(fields: Vec<String>) {
     assert_eq!(
         fields.len(),
@@ -268,43 +391,18 @@ fn emit(fields: Vec<String>) {
 }
 
 fn empty_row(record_type: &str, arm_id: &str) -> Vec<String> {
-    vec![
-        record_type.into(),
-        arm_id.into(),
-        String::new(),
-        String::new(),
-        String::new(),
-        String::new(),
-        String::new(),
-        String::new(),
-        String::new(),
-        String::new(),
-        String::new(),
-        String::new(),
-        String::new(),
-        String::new(),
-        String::new(),
-        String::new(),
-        String::new(),
-        String::new(),
-        String::new(),
-        String::new(),
-        String::new(),
-        String::new(),
-        String::new(),
-        String::new(),
-        String::new(),
-        String::new(),
-        String::new(),
-        String::new(),
-        String::new(),
-    ]
+    let mut fields = vec![record_type.into(), arm_id.into()];
+    fields.resize(CSV_COLUMNS, String::new());
+    fields
 }
 
 fn main() {
-    println!(
-        "record_type,arm_id,metric,value,unit,ledger_record_key,exogenous_snapshot_id,qualified,path_complete,first_broken_edge,transition_applied,control_outcome,treatment_outcome,reservoir_closing_water_m3,household_served_water_m3,max_water_conservation_residual_m3,treatment_source_value,control_source_value,source_changed,ablation_block_variable_id,ablation_block_switch_changed,ablation_primary_intervention_preserved,ablation_blocked_mediator_variable_id,ablation_mediator_suppressed,ablation_protocol_valid,mechanism_necessity_supported,ablation_outcome,ablation_effect,observed_treatment_effect"
-    );
+    let mut header = "record_type,arm_id,metric,value,unit,ledger_record_key,exogenous_snapshot_id,qualified,path_complete,first_broken_edge,transition_applied,control_outcome,treatment_outcome,reservoir_closing_water_m3,household_served_water_m3,max_water_conservation_residual_m3,treatment_source_value,control_source_value,source_changed,ablation_block_variable_id,ablation_block_switch_changed,ablation_primary_intervention_preserved,ablation_blocked_mediator_variable_id,ablation_mediator_suppressed,ablation_protocol_valid,mechanism_necessity_supported,ablation_outcome,ablation_effect,observed_treatment_effect".to_string();
+    for column in SNAPSHOT_COLUMNS {
+        header.push(',');
+        header.push_str(column);
+    }
+    println!("{header}");
 
     let (experiment, arms) = reference_experiment();
     let result = experiment
@@ -321,6 +419,8 @@ fn main() {
         row[13] = fmt(arm.reservoir_closing_water_m3);
         row[14] = fmt(arm.household_served_water_m3);
         row[15] = fmt(arm.max_water_conservation_residual_m3);
+        let snapshot = exogenous_snapshot_fields();
+        row[BASE_CSV_COLUMNS..].clone_from_slice(&snapshot);
         emit(row);
     }
 
@@ -408,5 +508,25 @@ mod tests {
             arms.iter()
                 .all(|arm| arm.max_water_conservation_residual_m3 < 1e-9)
         );
+    }
+
+    #[test]
+    fn emitted_snapshot_fields_match_the_world_and_step_inputs() {
+        let fields = exogenous_snapshot_fields();
+        let production = exogenous_production();
+
+        assert_eq!(fields.len(), SNAPSHOT_COLUMNS.len());
+        assert_eq!(fields[10], fmt(RESERVOIR_INITIAL_WATER_M3));
+        assert_eq!(fields[17], fmt(HOUSEHOLD_POPULATION));
+        assert_eq!(fields[21], fmt(HOUSEHOLD_WATER_DEMAND_M3_PER_CAPITA));
+
+        assert_eq!(fields[25], fmt(production[0].resources.water_m3));
+        assert_eq!(fields[26], fmt(production[0].resources.energy_kwh));
+        assert_eq!(fields[27], fmt(production[0].resources.food_kg));
+        assert_eq!(fields[29], fmt(production[1].resources.water_m3));
+        assert_eq!(fields[30], fmt(production[1].resources.energy_kwh));
+        assert_eq!(fields[31], fmt(production[1].resources.food_kg));
+        assert_eq!(fields[32], transfer_policy_name());
+        assert_eq!(fields[33], "1");
     }
 }

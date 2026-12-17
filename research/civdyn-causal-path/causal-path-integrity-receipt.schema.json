@@ -1,0 +1,350 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/main/research/civdyn-causal-path/causal-path-integrity-receipt.schema.json",
+  "title": "CivDyn causal-path integrity receipt v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "receipt_schema",
+    "claim_ceiling",
+    "source_commit",
+    "experiment_id",
+    "canonicalization",
+    "arms",
+    "output_artifact",
+    "verifier",
+    "limitations"
+  ],
+  "properties": {
+    "receipt_schema": {
+      "const": "civdyn-causal-path-integrity-receipt-v1"
+    },
+    "claim_ceiling": {
+      "const": "synthetic_model_path_conformance_only"
+    },
+    "source_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "experiment_id": {
+      "const": "CIVDYN-CAUSAL-PATH-001-water-safeguard"
+    },
+    "canonicalization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile",
+        "sha256",
+        "field_count",
+        "fields",
+        "payload"
+      ],
+      "properties": {
+        "profile": {
+          "const": "sorted-key-compact-utf8-json-string-values-v1"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "field_count": {
+          "const": 34
+        },
+        "fields": {
+          "const": [
+            "snapshot_schema_version",
+            "snapshot_scenario_id",
+            "snapshot_time_basis",
+            "snapshot_initial_tick",
+            "snapshot_region_count",
+            "snapshot_water_unit",
+            "snapshot_energy_unit",
+            "snapshot_food_unit",
+            "snapshot_region_0_id",
+            "snapshot_region_0_population",
+            "snapshot_region_0_opening_water_m3",
+            "snapshot_region_0_opening_energy_kwh",
+            "snapshot_region_0_opening_food_kg",
+            "snapshot_region_0_demand_water_m3_per_capita",
+            "snapshot_region_0_demand_energy_kwh_per_capita",
+            "snapshot_region_0_demand_food_kg_per_capita",
+            "snapshot_region_1_id",
+            "snapshot_region_1_population",
+            "snapshot_region_1_opening_water_m3",
+            "snapshot_region_1_opening_energy_kwh",
+            "snapshot_region_1_opening_food_kg",
+            "snapshot_region_1_demand_water_m3_per_capita",
+            "snapshot_region_1_demand_energy_kwh_per_capita",
+            "snapshot_region_1_demand_food_kg_per_capita",
+            "snapshot_production_region_0_id",
+            "snapshot_production_region_0_water_m3",
+            "snapshot_production_region_0_energy_kwh",
+            "snapshot_production_region_0_food_kg",
+            "snapshot_production_region_1_id",
+            "snapshot_production_region_1_water_m3",
+            "snapshot_production_region_1_energy_kwh",
+            "snapshot_production_region_1_food_kg",
+            "snapshot_transfer_policy",
+            "snapshot_step_count"
+          ]
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "snapshot_schema_version",
+            "snapshot_scenario_id",
+            "snapshot_time_basis",
+            "snapshot_initial_tick",
+            "snapshot_region_count",
+            "snapshot_water_unit",
+            "snapshot_energy_unit",
+            "snapshot_food_unit",
+            "snapshot_region_0_id",
+            "snapshot_region_0_population",
+            "snapshot_region_0_opening_water_m3",
+            "snapshot_region_0_opening_energy_kwh",
+            "snapshot_region_0_opening_food_kg",
+            "snapshot_region_0_demand_water_m3_per_capita",
+            "snapshot_region_0_demand_energy_kwh_per_capita",
+            "snapshot_region_0_demand_food_kg_per_capita",
+            "snapshot_region_1_id",
+            "snapshot_region_1_population",
+            "snapshot_region_1_opening_water_m3",
+            "snapshot_region_1_opening_energy_kwh",
+            "snapshot_region_1_opening_food_kg",
+            "snapshot_region_1_demand_water_m3_per_capita",
+            "snapshot_region_1_demand_energy_kwh_per_capita",
+            "snapshot_region_1_demand_food_kg_per_capita",
+            "snapshot_production_region_0_id",
+            "snapshot_production_region_0_water_m3",
+            "snapshot_production_region_0_energy_kwh",
+            "snapshot_production_region_0_food_kg",
+            "snapshot_production_region_1_id",
+            "snapshot_production_region_1_water_m3",
+            "snapshot_production_region_1_energy_kwh",
+            "snapshot_production_region_1_food_kg",
+            "snapshot_transfer_policy",
+            "snapshot_step_count"
+          ],
+          "properties": {
+            "snapshot_schema_version": {
+              "const": "civdyn-water-exogenous-v1"
+            },
+            "snapshot_scenario_id": {
+              "const": "water-safeguard-one-tick-v1"
+            },
+            "snapshot_time_basis": {
+              "const": "one_discrete_ledger_tick"
+            },
+            "snapshot_initial_tick": {
+              "const": "0"
+            },
+            "snapshot_region_count": {
+              "const": "2"
+            },
+            "snapshot_water_unit": {
+              "const": "m3"
+            },
+            "snapshot_energy_unit": {
+              "const": "kWh"
+            },
+            "snapshot_food_unit": {
+              "const": "kg"
+            },
+            "snapshot_region_0_id": {
+              "const": "regional_reservoir"
+            },
+            "snapshot_region_0_population": {
+              "const": "0.000000"
+            },
+            "snapshot_region_0_opening_water_m3": {
+              "const": "20.000000"
+            },
+            "snapshot_region_0_opening_energy_kwh": {
+              "const": "0.000000"
+            },
+            "snapshot_region_0_opening_food_kg": {
+              "const": "0.000000"
+            },
+            "snapshot_region_0_demand_water_m3_per_capita": {
+              "const": "0.000000"
+            },
+            "snapshot_region_0_demand_energy_kwh_per_capita": {
+              "const": "0.000000"
+            },
+            "snapshot_region_0_demand_food_kg_per_capita": {
+              "const": "0.000000"
+            },
+            "snapshot_region_1_id": {
+              "const": "household_1"
+            },
+            "snapshot_region_1_population": {
+              "const": "1.000000"
+            },
+            "snapshot_region_1_opening_water_m3": {
+              "const": "0.000000"
+            },
+            "snapshot_region_1_opening_energy_kwh": {
+              "const": "0.000000"
+            },
+            "snapshot_region_1_opening_food_kg": {
+              "const": "0.000000"
+            },
+            "snapshot_region_1_demand_water_m3_per_capita": {
+              "const": "10.000000"
+            },
+            "snapshot_region_1_demand_energy_kwh_per_capita": {
+              "const": "0.000000"
+            },
+            "snapshot_region_1_demand_food_kg_per_capita": {
+              "const": "0.000000"
+            },
+            "snapshot_production_region_0_id": {
+              "const": "regional_reservoir"
+            },
+            "snapshot_production_region_0_water_m3": {
+              "const": "0.000000"
+            },
+            "snapshot_production_region_0_energy_kwh": {
+              "const": "0.000000"
+            },
+            "snapshot_production_region_0_food_kg": {
+              "const": "0.000000"
+            },
+            "snapshot_production_region_1_id": {
+              "const": "household_1"
+            },
+            "snapshot_production_region_1_water_m3": {
+              "const": "0.000000"
+            },
+            "snapshot_production_region_1_energy_kwh": {
+              "const": "0.000000"
+            },
+            "snapshot_production_region_1_food_kg": {
+              "const": "0.000000"
+            },
+            "snapshot_transfer_policy": {
+              "const": "unrestricted"
+            },
+            "snapshot_step_count": {
+              "const": "1"
+            }
+          }
+        }
+      }
+    },
+    "arms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "count",
+        "ids",
+        "identical_exogenous_snapshot"
+      ],
+      "properties": {
+        "count": {
+          "const": 4
+        },
+        "ids": {
+          "const": [
+            "control",
+            "mechanism_ablation",
+            "negative_control",
+            "treatment"
+          ]
+        },
+        "identical_exogenous_snapshot": {
+          "const": true
+        }
+      }
+    },
+    "output_artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "media_type",
+        "byte_size",
+        "sha256",
+        "record_count",
+        "column_count",
+        "record_type_counts"
+      ],
+      "properties": {
+        "path": {
+          "const": "causal-path.csv"
+        },
+        "media_type": {
+          "const": "text/csv; charset=utf-8"
+        },
+        "byte_size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "record_count": {
+          "const": 11
+        },
+        "column_count": {
+          "const": 63
+        },
+        "record_type_counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "arm_outcome",
+            "mechanism_ablation",
+            "negative_control",
+            "paired_effect",
+            "path_edge"
+          ],
+          "properties": {
+            "arm_outcome": {
+              "const": 4
+            },
+            "path_edge": {
+              "const": 4
+            },
+            "paired_effect": {
+              "const": 1
+            },
+            "negative_control": {
+              "const": 1
+            },
+            "mechanism_ablation": {
+              "const": 1
+            }
+          }
+        }
+      }
+    },
+    "verifier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "const": "verify_snapshot_receipt.py"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
