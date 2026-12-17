@@ -10,5 +10,10 @@
   "real_measurements": 0,
   "instruments_selected": 0,
   "calibration_verified_instruments": 0,
-  "claim_limit": "Synthetic contract demonstration only; not physical kitchen performance, personal breathing-zone exposure, inhaled dose, health risk, code compliance or ventilation certification."
+  "claim_limit": "Synthetic contract demonstration only; not physical kitchen performance, personal breathing-zone exposure, inhaled dose, health risk, code compliance or ventilation certification.",
+  "local_reference_test_count": 22,
+  "local_reference_test_status": "passed",
+  "repository_test_case_count": 10,
+  "repository_ci_status": "pending_after_PR_creation",
+  "notes": "The 22-test local reference implementation and the 10-case repository port are separate code snapshots. Do not treat GitHub CI as passed until an exact-head run is green."
 }
