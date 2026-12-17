@@ -72,6 +72,17 @@ The programme's initial reference-market matrix should cover:
 
 This table is a coverage plan, not a claim that every regional profile or dataset has already been admitted. Additional markets are added by evidence availability and operational importance, not by treating continent-level averages as representative data.
 
+### Current global market signal (IEA 2026, observations for 2025)
+
+The programme's market weighting should reflect the actual transition, not a North-American/European-only reference set:
+
+- Global electric-truck sales exceeded 400,000 in 2025, doubled year-on-year and reached 9% of global truck sales. China accounted for over 90% of those sales; roughly one in four trucks sold in China was electric.
+- The IEA estimated more than 70,000 public charging points globally that could accommodate heavy-duty vehicles in 2025, but only around 1,200 could be verified as truck-exclusive. It estimated those accessible chargers were shared by more than seven electric heavy-duty trucks on average.
+- The IEA reports that shifting part of depot charging load can reduce maximum depot power demand by up to 60% in some cases. This is a modeled/context-specific upper result, not a universal savings target.
+- Public charging infrastructure exceeded 7 million points globally across all vehicle classes at end-2025; this number must not be confused with the far smaller HDV-accessible subset.
+
+These observations support an initial emphasis on China/East Asia, EU/EEA, North America and South Africa/Southern Africa, while the global corpus still needs independently admitted mission and utility data from additional markets.
+
 ## 4. Vehicle classes: mission families, not one universal skateboard
 
 The portfolio in #2112 remains mission-specific. At minimum, the global qualification framework should support:
@@ -120,7 +131,9 @@ The profile registry must version standards and legal applicability rather than 
 - **EU AFIR / EU vehicle type approval:** European-specific obligations and timelines must be separately checked for the actual vehicle class and infrastructure installation date.
 - **North American, Chinese, Indian and other national regimes:** preserve the exact national standards, authority, effective dates, connector family and vehicle-category applicability in their market profiles.
 
-The 2026 UNECE fast-and-smart-charging work is developing a harmonized fast-charge power-curve procedure for light-duty vehicles and investigating extension to heavy-duty vehicles ([2026 WP.29 work status](https://globalautoregs.com/rules/20/documents?year=2026)). This creates an important research opportunity: establish independently reproducible charge-curve measurements and uncertainty reporting for commercial vehicles, while clearly separating a Symtropy benchmark proposal from an adopted international standard.
+The 2026 UNECE Fast & Smart Charging cluster has a particularly relevant work programme. Its Fast Charge Power Curve (FCPC) is being developed as a harmonized DC fast-charging test procedure for M1, M2 and N1 vehicles, with later phases for consumer KPIs and investigation of heavy-duty extension. An October 2026 status report recorded eight open points requiring validation/verification and a smart/bidirectional-charging roadmap targeted for publication in Q1 2027. This is active standardization work, not an already adopted universal heavy-duty protocol. ([GRPE-94 FCPC explanatory note](https://unece.org/sites/default/files/2026-03/GRPE-94-09e.pdf), [GRPE-95-40 status report](https://globalautoregs.com/documents/43902), [EVE-100-05 revised terms](https://globalautoregs.com/documents/43808)).
+
+This creates an important research opportunity: establish an independently reproducible commercial-vehicle charge-curve measurement corpus whose experimental inputs and outputs are compatible where possible with emerging UNECE FCPC procedures, then validate an HDV/MCS extension. A Symtropy proposal must remain labelled as a research method until adopted by the relevant standards bodies.
 
 The market context is changing quickly but unevenly: IEA's 2026 outlook reports that electric truck sales more than doubled in 2025 to 9% of global truck sales, with China at roughly one in four trucks sold. It also reports limited global HDV charger visibility and highlights depot charging as a major infrastructure pathway ([IEA Global EV Outlook 2026](https://www.iea.org/reports/global-ev-outlook-2026)). The programme therefore needs multiple regional baselines rather than extrapolating from the fastest-adopting market.
 
