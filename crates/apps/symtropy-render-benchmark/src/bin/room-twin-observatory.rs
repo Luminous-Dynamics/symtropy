@@ -1,0 +1,605 @@
+// Copyright (C) 2024-2026 Tristan Stoltz / Luminous Dynamics
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//! Read-only, local Observatory view for the ROOM-TWIN-01 development fixture.
+//!
+//! This viewer never loads the evaluator truth crosswalk. It displays the
+//! candidate-visible fixture contract and, when supplied, verifies the
+//! development audit report against exact fixture/profile bytes and the
+//! report-bound raw RGBA exports. It is not a blind evaluation interface.
+
+use bevy::prelude::*;
+use serde_json::Value;
+use sha2::{Digest, Sha256};
+use std::{
+    env, fs,
+    path::{Component, Path, PathBuf},
+};
+
+const FIXTURE_PATH: &str = "benchmarks/render/ROOM-TWIN-01.json";
+const CAMERA_PROFILE_PATH: &str = "benchmarks/render/ROOM-TWIN-01.camera-profile.json";
+const DEFAULT_REPORT_PATH: &str = "target/room-twin/pair-audit.json";
+
+#[derive(Resource)]
+struct ObservatoryView {
+    fixture_id: String,
+    title: String,
+    renderer: String,
+    camera_id: String,
+    width_px: u32,
+    height_px: u32,
+    capture_times: String,
+    shared_cutoff: String,
+    first_distinguishing: String,
+    calibration: String,
+    audit_status: String,
+    audit_detail: String,
+    prefix_detail: String,
+    artifact_detail: String,
+    fixture_digest: String,
+    camera_digest: String,
+    claim_ceiling: String,
+}
+
+fn sha256_hex(bytes: &[u8]) -> String {
+    format!("{:x}", Sha256::digest(bytes))
+}
+
+fn read_json(path: &Path) -> Result<(Vec<u8>, Value), String> {
+    let bytes = fs::read(path).map_err(|error| format!("{}: {error}", path.display()))?;
+    let value = serde_json::from_slice(&bytes)
+        .map_err(|error| format!("{}: invalid JSON: {error}", path.display()))?;
+    Ok((bytes, value))
+}
+
+fn value_string(value: &Value, key: &str) -> Result<String, String> {
+    value
+        .get(key)
+        .and_then(Value::as_str)
+        .map(str::to_owned)
+        .ok_or_else(|| format!("manifest field {key} is missing or not a string"))
+}
+
+fn value_u32(value: &Value, key: &str) -> Result<u32, String> {
+    value
+        .get(key)
+        .and_then(Value::as_u64)
+        .and_then(|number| u32::try_from(number).ok())
+        .ok_or_else(|| format!("manifest field {key} is missing or not a u32"))
+}
+
+fn value_f64(value: &Value, key: &str) -> Result<f64, String> {
+    value
+        .get(key)
+        .and_then(Value::as_f64)
+        .ok_or_else(|| format!("manifest field {key} is missing or not numeric"))
+}
+
+fn require_safe_relative_path(value: &str) -> Result<PathBuf, String> {
+    let path = Path::new(value);
+    if path.as_os_str().is_empty() || path.is_absolute() {
+        return Err("artifact path must be a non-empty relative path".to_owned());
+    }
+    for component in path.components() {
+        if !matches!(component, Component::Normal(_)) {
+            return Err(format!("unsafe artifact path: {value}"));
+        }
+    }
+    Ok(path.to_path_buf())
+}
+
+fn true_pair(value: &Value) -> bool {
+    value
+        .as_array()
+        .is_some_and(|items| items.len() == 2 && items.iter().all(|item| item == true))
+}
+
+fn verify_export_set(
+    run_root: &Path,
+    world_directory: &str,
+    exports: &Value,
+    decoded_digests: &Value,
+    width_px: u32,
+    height_px: u32,
+) -> Result<(), String> {
+    let exports = exports
+        .as_array()
+        .ok_or_else(|| format!("{world_directory} raw RGBA exports are missing"))?;
+    let decoded_digests = decoded_digests
+        .as_array()
+        .ok_or_else(|| format!("{world_directory} decoded digest list is missing"))?;
+    if exports.len() != 3 || decoded_digests.len() != 3 {
+        return Err(format!(
+            "{world_directory} must contain exactly three decoded captures"
+        ));
+    }
+
+    let expected_len = u64::from(width_px)
+        .checked_mul(u64::from(height_px))
+        .and_then(|pixels| pixels.checked_mul(4))
+        .ok_or_else(|| "RGBA dimensions overflow".to_owned())?;
+
+    for (index, (export, decoded_digest)) in
+        exports.iter().zip(decoded_digests.iter()).enumerate()
+    {
+        let relative = export
+            .get("relative_path")
+            .and_then(Value::as_str)
+            .ok_or_else(|| format!("{world_directory} export {index} has no relative path"))?;
+        let relative = require_safe_relative_path(relative)?;
+        let path = run_root.join(world_directory).join(relative);
+        let metadata = fs::metadata(&path)
+            .map_err(|error| format!("{}: {error}", path.display()))?;
+        if metadata.len() != expected_len
+            || export.get("byte_len").and_then(Value::as_u64) != Some(expected_len)
+        {
+            return Err(format!(
+                "{world_directory} export {index} has an unexpected RGBA byte length"
+            ));
+        }
+
+        if export.get("width_px").and_then(Value::as_u64) != Some(u64::from(width_px))
+            || export.get("height_px").and_then(Value::as_u64) != Some(u64::from(height_px))
+            || export.get("pixel_format").and_then(Value::as_str) != Some("rgba8")
+            || export.get("color_space").and_then(Value::as_str) != Some("srgb")
+            || export.get("color_range").and_then(Value::as_str) != Some("full")
+        {
+            return Err(format!(
+                "{world_directory} export {index} has incompatible pixel semantics"
+            ));
+        }
+
+        let bytes = fs::read(&path).map_err(|error| format!("{}: {error}", path.display()))?;
+        let actual_digest = sha256_hex(&bytes);
+        let expected_digest = export
+            .get("sha256")
+            .and_then(Value::as_str)
+            .ok_or_else(|| format!("{world_directory} export {index} lacks SHA-256"))?;
+        if actual_digest != expected_digest
+            || decoded_digest.as_str() != Some(expected_digest)
+        {
+            return Err(format!(
+                "{world_directory} export {index} digest does not match the audit report"
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn verify_receipt_metadata(run_root: &Path, expected_digest: &str) -> Result<(), String> {
+    let receipt_path = "room-twin.capture-receipt.json";
+    let (a_bytes, receipt_a) = read_json(&run_root.join("world-a").join(receipt_path))?;
+    let (_, receipt_b) = read_json(&run_root.join("world-b").join(receipt_path))?;
+
+    for (name, receipt) in [("world A", &receipt_a), ("world B", &receipt_b)] {
+        if receipt.get("schema_version").and_then(Value::as_u64) != Some(1)
+            || receipt.get("capture_status").and_then(Value::as_str) != Some("complete")
+            || receipt.get("capture_complete").and_then(Value::as_bool) != Some(true)
+            || receipt.get("expected_image_count").and_then(Value::as_u64) != Some(3)
+        {
+            return Err(format!("{name} capture receipt is not complete and version 1"));
+        }
+        if receipt.get("metadata").and_then(|metadata| metadata.get("fixture_id"))
+            .and_then(Value::as_str) != Some("ROOM-TWIN-01")
+        {
+            return Err(format!("{name} receipt has the wrong fixture identity"));
+        }
+    }
+
+    if receipt_a.get("metadata") != receipt_b.get("metadata") {
+        return Err("candidate-visible A/B receipt metadata differs".to_owned());
+    }
+    let metadata_bytes = serde_json::to_vec(&receipt_a["metadata"])
+        .map_err(|error| format!("could not canonicalize receipt metadata: {error}"))?;
+    let metadata_digest = sha256_hex(&metadata_bytes);
+    if metadata_digest != expected_digest {
+        return Err("receipt metadata digest differs from the audit report".to_owned());
+    }
+
+    // The bytes are deliberately read above to ensure both receipts are
+    // present; equality is checked on their parsed metadata payloads.
+    let _ = a_bytes;
+    Ok(())
+}
+
+fn verify_report(
+    report: &Value,
+    run_root: &Path,
+    fixture_digest: &str,
+    camera_digest: &str,
+    width_px: u32,
+    height_px: u32,
+    camera_id: &str,
+) -> Result<(), String> {
+    if report.get("schema_version").and_then(Value::as_u64) != Some(1)
+        || report.get("fixture_id").and_then(Value::as_str) != Some("ROOM-TWIN-01")
+        || report.get("camera_id").and_then(Value::as_str) != Some(camera_id)
+        || report.get("result").and_then(Value::as_str) != Some("DEVELOPMENT_PIXEL_AUDIT_PASS")
+    {
+        return Err("audit report identity, schema or result is not qualified".to_owned());
+    }
+
+    if report.get("fixture_sha256").and_then(Value::as_str) != Some(fixture_digest)
+        || report.get("camera_profile_sha256").and_then(Value::as_str) != Some(camera_digest)
+    {
+        return Err("audit report does not bind the exact current fixture and camera profile".to_owned());
+    }
+
+    let dimensions = report
+        .get("dimensions_px")
+        .and_then(Value::as_array)
+        .ok_or_else(|| "audit report has no dimensions".to_owned())?;
+    if dimensions.len() != 2
+        || dimensions[0].as_u64() != Some(u64::from(width_px))
+        || dimensions[1].as_u64() != Some(u64::from(height_px))
+    {
+        return Err("audit report dimensions differ from the frozen fixture".to_owned());
+    }
+
+    if !true_pair(&report["prefix_byte_equivalence"])
+        || !true_pair(&report["within_world_prefix_stability"])
+        || report.get("final_observation_distinguishes_worlds").and_then(Value::as_bool)
+            != Some(true)
+    {
+        return Err("audit report does not establish the expected identical-prefix/different-reveal checks".to_owned());
+    }
+
+    let metadata_digest = report
+        .get("candidate_visible_metadata_sha256")
+        .and_then(Value::as_str)
+        .ok_or_else(|| "audit report has no candidate-visible metadata digest".to_owned())?;
+    verify_receipt_metadata(run_root, metadata_digest)?;
+
+    verify_export_set(
+        run_root,
+        "world-a",
+        &report["world_a_raw_rgba_exports"],
+        &report["world_a_decoded_rgba_sha256"],
+        width_px,
+        height_px,
+    )?;
+    verify_export_set(
+        run_root,
+        "world-b",
+        &report["world_b_raw_rgba_exports"],
+        &report["world_b_decoded_rgba_sha256"],
+        width_px,
+        height_px,
+    )?;
+    Ok(())
+}
+
+fn load_view(report_override: Option<PathBuf>) -> Result<ObservatoryView, String> {
+    let repository_root = env::current_dir().map_err(|error| error.to_string())?;
+    let fixture_path = repository_root.join(FIXTURE_PATH);
+    let camera_path = repository_root.join(CAMERA_PROFILE_PATH);
+
+    let (fixture_bytes, fixture) = read_json(&fixture_path)?;
+    let (camera_bytes, camera) = read_json(&camera_path)?;
+    let fixture_digest = sha256_hex(&fixture_bytes);
+    let camera_digest = sha256_hex(&camera_bytes);
+
+    let fixture_id = value_string(&fixture, "fixture_id")?;
+    if fixture_id != "ROOM-TWIN-01" {
+        return Err(format!("unsupported fixture id: {fixture_id}"));
+    }
+    if value_u32(&fixture, "schema_version")? != 1
+        || value_u32(&camera, "schema_version")? != 1
+        || value_string(&camera, "fixture_id")? != fixture_id
+    {
+        return Err("fixture/camera profile schema or identity mismatch".to_owned());
+    }
+
+    let title = value_string(&fixture, "title")?;
+    let renderer = value_string(&fixture["render"], "engine")?;
+    let camera_id = value_string(&fixture["camera"], "camera_id")?;
+    let width_px = value_u32(&fixture["render"], "width_px")?;
+    let height_px = value_u32(&fixture["render"], "height_px")?;
+    let capture_times = fixture["capture"]["schedule_secs"]
+        .as_array()
+        .ok_or_else(|| "fixture capture schedule is missing".to_owned())?
+        .iter()
+        .map(|value| {
+            value
+                .as_f64()
+                .map(|number| format!("{number:.1}s"))
+                .ok_or_else(|| "fixture capture schedule contains a non-number".to_owned())
+        })
+        .collect::<Result<Vec<_>, _>>()?
+        .join("  ·  ");
+    let shared_cutoff = value_f64(&fixture["capture"], "shared_prefix_cutoff_secs")?;
+    let first_distinguishing = value_f64(&fixture["capture"], "first_distinguishing_observation_secs")?;
+    let calibration = camera["calibration"]["status"]
+        .as_str()
+        .unwrap_or("unknown")
+        .to_owned();
+
+    if camera["pose_delivery"]["status"] != "not_agent_visible"
+        || camera["image"]["pixel_format"] != "rgba8"
+        || camera["image"]["width_px"] != width_px
+        || camera["image"]["height_px"] != height_px
+    {
+        return Err("camera profile violates the expected candidate-visible RGB fixture contract".to_owned());
+    }
+
+    let default_report = repository_root.join(DEFAULT_REPORT_PATH);
+    let report_path = report_override
+        .map(|path| if path.is_absolute() { path } else { repository_root.join(path) })
+        .unwrap_or(default_report);
+
+    let (audit_status, audit_detail, prefix_detail, artifact_detail) =
+        match fs::read(&report_path) {
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => (
+                "FIXTURE LOADED · AUDIT NOT RUN".to_owned(),
+                format!("No audit report found at {}. Run scripts/run-room-twin-pair.sh first.", report_path.display()),
+                "Expected observations: two identical prefix captures, followed by one distinguishing capture.".to_owned(),
+                "No captured artifacts have been verified by this viewer.".to_owned(),
+            ),
+            Err(error) => (
+                "AUDIT REPORT UNREADABLE".to_owned(),
+                format!("{}: {error}", report_path.display()),
+                "No pixel-equivalence claim is available.".to_owned(),
+                "Raw artifacts remain unverified.".to_owned(),
+            ),
+            Ok(report_bytes) => match serde_json::from_slice::<Value>(&report_bytes) {
+                Err(error) => (
+                    "AUDIT REPORT INVALID".to_owned(),
+                    format!("{}: invalid JSON: {error}", report_path.display()),
+                    "No pixel-equivalence claim is available.".to_owned(),
+                    "Raw artifacts remain unverified.".to_owned(),
+                ),
+                Ok(report) => {
+                    let run_root = report_path
+                        .parent()
+                        .filter(|parent| !parent.as_os_str().is_empty())
+                        .unwrap_or(Path::new("."));
+                    match verify_report(
+                        &report,
+                        run_root,
+                        &fixture_digest,
+                        &camera_digest,
+                        width_px,
+                        height_px,
+                        &camera_id,
+                    ) {
+                        Err(error) => (
+                            "AUDIT INVALID · NOT QUALIFIED".to_owned(),
+                            error,
+                            "The report failed one or more fixture, receipt, or pixel-export checks.".to_owned(),
+                            "At least one source receipt or raw RGBA artifact failed verification.".to_owned(),
+                        ),
+                        Ok(()) => (
+                            "DEVELOPMENT PIXEL AUDIT VERIFIED".to_owned(),
+                            format!("Verified against {}. The two prefix frames match exactly; the final frame differs.", report_path.display()),
+                            "Prefix byte equality: 2 / 2. Within-world prefix stability: 2 / 2. Final observation distinguishes the pair: yes.".to_owned(),
+                            "All six raw RGBA8 exports match their report-bound SHA-256 digests and byte lengths.".to_owned(),
+                        ),
+                    }
+                }
+            },
+        };
+
+    Ok(ObservatoryView {
+        fixture_id,
+        title,
+        renderer,
+        camera_id,
+        width_px,
+        height_px,
+        capture_times,
+        shared_cutoff: format!("{shared_cutoff:.1}s"),
+        first_distinguishing: format!("{first_distinguishing:.1}s"),
+        calibration,
+        audit_status,
+        audit_detail,
+        prefix_detail,
+        artifact_detail,
+        fixture_digest,
+        camera_digest,
+        claim_ceiling: "Synthetic topology-identifiability fixture only. This development view is not blind custody, physical camera calibration, real-world SLAM, map accuracy, or model-performance evidence.".to_owned(),
+    })
+}
+
+fn setup_ui(mut commands: Commands, view: Res<ObservatoryView>) {
+    commands.spawn(Camera2d);
+    commands
+        .spawn((
+            Node {
+                width: Val::Percent(100.0),
+                height: Val::Percent(100.0),
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::Stretch,
+                row_gap: Val::Px(14.0),
+                padding: UiRect::all(Val::Px(28.0)),
+                ..default()
+            },
+            BackgroundColor(Color::srgb(0.025, 0.035, 0.05)),
+        ))
+        .with_children(|root| {
+            root.spawn((
+                Text::new("SYMTROPY  /  OBSERVATORY"),
+                TextFont {
+                    font_size: FontSize::Px(30.0),
+                    ..default()
+                },
+                TextColor(Color::srgb(0.35, 0.90, 0.82)),
+            ));
+            root.spawn((
+                Text::new("READ-ONLY RUN INSPECTOR  ·  DEVELOPMENT FIXTURE"),
+                TextFont {
+                    font_size: FontSize::Px(12.0),
+                    ..default()
+                },
+                TextColor(Color::srgb(0.58, 0.70, 0.75)),
+            ));
+
+            root.spawn((
+                Node {
+                    width: Val::Percent(100.0),
+                    padding: UiRect::all(Val::Px(16.0)),
+                    ..default()
+                },
+                BackgroundColor(Color::srgb(0.07, 0.10, 0.14)),
+            ))
+            .with_children(|card| {
+                card.spawn((
+                    Text::new(format!(
+                        "{}  /  {}\nRenderer: {}    Camera: {}    Image: {} × {}\nCapture schedule: {}",
+                        view.fixture_id,
+                        view.title,
+                        view.renderer,
+                        view.camera_id,
+                        view.width_px,
+                        view.height_px,
+                        view.capture_times
+                    )),
+                    TextFont {
+                        font_size: FontSize::Px(16.0),
+                        ..default()
+                    },
+                    TextColor(Color::srgb(0.87, 0.91, 0.94)),
+                ));
+            });
+
+            let status_color = if view.audit_status.starts_with("DEVELOPMENT PIXEL") {
+                Color::srgb(0.35, 0.88, 0.63)
+            } else if view.audit_status.starts_with("FIXTURE LOADED") {
+                Color::srgb(0.88, 0.74, 0.39)
+            } else {
+                Color::srgb(0.92, 0.48, 0.43)
+            };
+            root.spawn((
+                Node {
+                    width: Val::Percent(100.0),
+                    padding: UiRect::all(Val::Px(16.0)),
+                    ..default()
+                },
+                BackgroundColor(Color::srgb(0.07, 0.10, 0.14)),
+            ))
+            .with_children(|card| {
+                card.spawn((
+                    Text::new(format!("{}\n{}", view.audit_status, view.audit_detail)),
+                    TextFont {
+                        font_size: FontSize::Px(16.0),
+                        ..default()
+                    },
+                    TextColor(status_color),
+                ));
+            });
+
+            root.spawn((
+                Node {
+                    width: Val::Percent(100.0),
+                    padding: UiRect::all(Val::Px(16.0)),
+                    ..default()
+                },
+                BackgroundColor(Color::srgb(0.07, 0.10, 0.14)),
+            ))
+            .with_children(|card| {
+                card.spawn((
+                    Text::new(format!(
+                        "OBSERVATION TIMELINE\nShared-prefix cutoff: {}    First distinguishing observation: {}\n{}\n{}",
+                        view.shared_cutoff,
+                        view.first_distinguishing,
+                        view.prefix_detail,
+                        view.artifact_detail
+                    )),
+                    TextFont {
+                        font_size: FontSize::Px(15.0),
+                        ..default()
+                    },
+                    TextColor(Color::srgb(0.82, 0.88, 0.91)),
+                ));
+            });
+
+            root.spawn((
+                Node {
+                    width: Val::Percent(100.0),
+                    padding: UiRect::all(Val::Px(16.0)),
+                    ..default()
+                },
+                BackgroundColor(Color::srgb(0.07, 0.10, 0.14)),
+            ))
+            .with_children(|card| {
+                card.spawn((
+                    Text::new(format!(
+                        "SOURCE IDENTITY\nFixture SHA-256: {}\nCamera-profile SHA-256: {}\nCamera calibration: {}",
+                        view.fixture_digest,
+                        view.camera_digest,
+                        view.calibration
+                    )),
+                    TextFont {
+                        font_size: FontSize::Px(13.0),
+                        ..default()
+                    },
+                    TextColor(Color::srgb(0.68, 0.78, 0.83)),
+                ));
+            });
+
+            root.spawn((
+                Node {
+                    width: Val::Percent(100.0),
+                    padding: UiRect::all(Val::Px(14.0)),
+                    ..default()
+                },
+                BackgroundColor(Color::srgb(0.12, 0.07, 0.08)),
+            ))
+            .with_children(|card| {
+                card.spawn((
+                    Text::new(format!(
+                        "CLAIM CEILING\n{}\nEvaluator-only A/B metadata is not loaded by this viewer.",
+                        view.claim_ceiling
+                    )),
+                    TextFont {
+                        font_size: FontSize::Px(12.0),
+                        ..default()
+                    },
+                    TextColor(Color::srgb(0.90, 0.75, 0.72)),
+                ));
+            });
+        });
+}
+
+fn main() {
+    let report_override = env::args_os().nth(1).map(PathBuf::from);
+    let view = match load_view(report_override) {
+        Ok(view) => view,
+        Err(error) => {
+            eprintln!("room-twin-observatory: {error}");
+            std::process::exit(1);
+        }
+    };
+
+    App::new()
+        .insert_resource(view)
+        .add_plugins(DefaultPlugins.set(WindowPlugin {
+            primary_window: Some(Window {
+                title: "Symtropy Observatory — ROOM-TWIN-01".to_owned(),
+                resolution: (1280, 820).into(),
+                ..default()
+            }),
+            ..default()
+        }))
+        .add_systems(Startup, setup_ui)
+        .run();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn artifact_paths_reject_parent_traversal_and_absolute_paths() {
+        assert!(require_safe_relative_path("decoded-rgba8/frame-0001.rgba8").is_ok());
+        assert!(require_safe_relative_path("../secret.json").is_err());
+        assert!(require_safe_relative_path("/tmp/secret.json").is_err());
+    }
+
+    #[test]
+    fn byte_equivalence_requires_both_prefix_frames() {
+        assert!(true_pair(&serde_json::json!([true, true])));
+        assert!(!true_pair(&serde_json::json!([true, false])));
+        assert!(!true_pair(&serde_json::json!([true])));
+        assert!(!true_pair(&serde_json::json!([true, true, true])));
+    }
+}
