@@ -8,3 +8,6 @@ description = "Fail-closed balanced radial AC feasibility screen for EV depot ch
 
 [lib]
 path = "src/lib.rs"
+
+# Keep this dependency-free research reference isolated from the repository workspace.
+[workspace]
