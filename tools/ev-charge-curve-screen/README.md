@@ -22,6 +22,17 @@ cargo test --manifest-path tools/ev-charge-curve-screen/Cargo.toml --locked --al
 cargo clippy --manifest-path tools/ev-charge-curve-screen/Cargo.toml --locked --all-targets -- -D warnings
 ```
 
+## Measurement contract
+
+`schemas/ev-charge-curve-measurement-run-v0.1.schema.json` and
+`docs/research/EV_GLOBAL_CHARGE_CURVE_MEASUREMENT_PROTOCOL_V0_1.md`
+define a separate, global test-run record. It preserves calibrated meter
+records and time-series samples for EVSE AC input, connector DC output and
+pack-terminal DC input, while SOC/capacity-derived stored-energy change and
+its uncertainty remain separate. The schema fixture is synthetic. The protocol
+is a research proposal that can map to adopted market/standard procedures;
+it does not claim UNECE, SAE, IEC or ISO compliance.
+
 ## Limitations
 
 Static temperature capacity and acceptance factors are used in v0.1. It is not an electrochemical model, dynamic thermal simulation, ageing estimator, battery-management-system implementation, charger controller, safety certification or measured performance record. Shared charger power allocation, voltage/current curves, dynamic thermal state, pack voltage windows, preconditioning, repeated-session thermal carry-over and input/output cryptographic receipts remain future work.
