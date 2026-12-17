@@ -91,7 +91,7 @@ fn require_safe_relative_path(value: &str) -> Result<PathBuf, String> {
 fn true_pair(value: &Value) -> bool {
     value
         .as_array()
-        .is_some_and(|items| items.len() == 2 && items.iter().all(|item| item == true))
+        .is_some_and(|items| items.len() == 2 && items.iter().all(|item| item.as_bool() == Some(true)))
 }
 
 fn verify_export_set(
@@ -168,7 +168,7 @@ fn verify_export_set(
 
 fn verify_receipt_metadata(run_root: &Path, expected_digest: &str) -> Result<(), String> {
     let receipt_path = "room-twin.capture-receipt.json";
-    let (a_bytes, receipt_a) = read_json(&run_root.join("world-a").join(receipt_path))?;
+    let (_, receipt_a) = read_json(&run_root.join("world-a").join(receipt_path))?;
     let (_, receipt_b) = read_json(&run_root.join("world-b").join(receipt_path))?;
 
     for (name, receipt) in [("world A", &receipt_a), ("world B", &receipt_b)] {
@@ -196,9 +196,6 @@ fn verify_receipt_metadata(run_root: &Path, expected_digest: &str) -> Result<(),
         return Err("receipt metadata digest differs from the audit report".to_owned());
     }
 
-    // The bytes are deliberately read above to ensure both receipts are
-    // present; equality is checked on their parsed metadata payloads.
-    let _ = a_bytes;
     Ok(())
 }
 
@@ -338,7 +335,7 @@ fn load_view(report_override: Option<PathBuf>) -> Result<ObservatoryView, String
                     "No audit report found at {}. Run the pair capture first.",
                     report_path.display()
                 ),
-                "Expected observations: two identical prefix captures, followed by one distinguishing capture.".to_owned(),
+                concat!(\n                    "Expected observations: two identical prefix captures, ",\n                    "followed by one distinguishing capture.",\n                )\n                .to_owned(),
                 "No captured artifacts have been verified by this viewer.".to_owned(),
             ),
             Err(error) => (
@@ -371,7 +368,7 @@ fn load_view(report_override: Option<PathBuf>) -> Result<ObservatoryView, String
                         Err(error) => (
                             "AUDIT INVALID · NOT QUALIFIED".to_owned(),
                             error,
-                            "The report failed fixture, receipt, or pixel-export checks.".to_owned(),
+                            "The report failed fixture, receipt, or export checks.".to_owned(),
                             "A source receipt or raw RGBA artifact failed verification.".to_owned(),
                         ),
                         Ok(()) => (
@@ -380,8 +377,8 @@ fn load_view(report_override: Option<PathBuf>) -> Result<ObservatoryView, String
                                 "Verified against {}. Prefix frames match; final frame differs.",
                                 report_path.display()
                             ),
-                            "Prefix byte equality: 2 / 2. Within-world prefix stability: 2 / 2. Final observation distinguishes the pair: yes.".to_owned(),
-                            "All six raw RGBA8 exports match their report-bound SHA-256 digests and byte lengths.".to_owned(),
+                            concat!(\n                                "Prefix equality: 2 / 2. Within-world stability: 2 / 2. ",\n                                "Final observation distinguishes the pair: yes.",\n                            )\n                            .to_owned(),
+                            concat!(\n                                "All six raw RGBA8 exports match their report-bound ",\n                                "SHA-256 digests and byte lengths.",\n                            )\n                            .to_owned(),
                         ),
                     }
                 }
