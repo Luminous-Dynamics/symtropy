@@ -128,6 +128,14 @@ def metric_compare(
         elif reference_hash(lintervention.get("action_space_ref")) != reference_hash(rintervention.get("action_space_ref")):
             reasons.append("Candidate action-space schema digests differ")
 
+    if metric_id == "action-utility":
+        for side, manifest in (("left", left), ("right", right)):
+            predictions = find_refs(manifest, kind="action_prediction")
+            if not predictions:
+                unsupported.append(f"{side} run has no candidate-visible action_prediction artifact")
+            elif any(ref.get("visibility") != "candidate_visible" for ref in predictions):
+                unsupported.append(f"{side} action_prediction artifacts must remain candidate-visible")
+
     if metric_id in ("task-success", "action-utility"):
         for side, manifest in (("left", left), ("right", right)):
             reports = find_refs(manifest, kind="evaluation_report")
