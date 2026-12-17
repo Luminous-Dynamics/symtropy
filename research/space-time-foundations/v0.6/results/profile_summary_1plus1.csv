@@ -1,0 +1,5 @@
+profile,that,replicates,links_pooled,TV_observed_to_exact,analytic_TV_exact_pT_to_invariant_intensity
+finite_cone,3,500,2088,0.0219198,0.1248562
+finite_cone,5,500,2516,0.0157893,0.0965196
+finite_cone,8,500,2950,0.0212409,0.0808042
+finite_cone,10,500,3299,0.0217239,0.0751339
