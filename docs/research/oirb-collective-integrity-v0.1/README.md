@@ -16,6 +16,8 @@ The target is not maximal consensus. It is useful coordination with retained ind
 
 ## Files
 
+- [v0.2 benchmark assurance and run-receipt validator](../oirb-collective-integrity-v0.2/README.md)
+
 - [Specification](SPEC.md)
 - [Scenario catalogue](SCENARIOS.jsonl)
 - [Scenario schema](scenario.schema.json)
