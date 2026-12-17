@@ -1,4 +1,7 @@
-use super::{EvidenceTier, Feasibility, sha256_hex};
+use super::{
+    EvidenceTier, Feasibility, LoadKind, MassModel, MassReport, PointLoad, evaluate_mass,
+    sha256_hex,
+};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -282,6 +285,61 @@ pub struct CargoLayoutCandidateTournamentReport {
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
+pub struct CargoLayoutAxleProjectionInput {
+    pub schema_version: String,
+    pub cargo_layout_input: CargoLayoutInput,
+    /// Digest of the base (no cargo) vehicle mass configuration; must equal the layout identity.
+    pub base_vehicle_mass_configuration_sha256: String,
+    /// Includes cab/chassis, battery, body conversion, occupants, options and equipment, but no cargo.
+    pub base_vehicle_mass_model: MassModel,
+    pub route_sequence_index: u32,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct CargoLayoutAxleProjectionReport {
+    pub schema_version: String,
+    pub input_sha256: String,
+    pub source_cargo_layout_input_sha256: String,
+    pub source_cargo_layout_report_sha256: String,
+    pub candidate_id: String,
+    pub configuration_sha256: String,
+    pub segment_id: String,
+    pub sequence_index: u32,
+    pub cargo_mass_g: u64,
+    pub base_vehicle_mass_model_sha256: String,
+    /// Every cargo item CoM uses its integer floor x coordinate; this maximizes the static front reaction.
+    pub front_axle_worst_case: super::RationalMass,
+    /// Every cargo item CoM uses its integer ceiling x coordinate; this maximizes the static rear reaction.
+    pub rear_axle_worst_case: super::RationalMass,
+    pub total_mass_g: u64,
+    pub gvm_limit_g: u64,
+    pub within_gvm: bool,
+    pub projection_status: Feasibility,
+    /// Full endpoint scenarios retained for audit; only the corresponding worst axle is used above.
+    pub all_items_at_x_floor: MassReport,
+    pub all_items_at_x_ceil: MassReport,
+    pub authority: CargoAxleProjectionAuthority,
+    pub report_sha256: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct CargoAxleProjectionAuthority {
+    pub static_longitudinal_two_axle_projection_claim: bool,
+    pub individual_wheel_load_claim: bool,
+    pub suspension_or_tyre_qualification_claim: bool,
+    pub dynamic_load_transfer_claim: bool,
+    pub restraint_adequacy_claim: bool,
+    pub structural_qualification_claim: bool,
+    pub braking_or_handling_claim: bool,
+    pub road_use_approval_claim: bool,
+    pub homologation_claim: bool,
+    pub field_validation_claim: bool,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct CargoLayoutAuthority {
     pub restraint_adequacy_claim: bool,
     pub wheel_load_qualification_claim: bool,
@@ -536,6 +594,197 @@ fn canonical_route_state_bytes(input: &CargoLayoutInput) -> Result<Vec<u8>, Stri
     }).collect();
     serde_json::to_vec(&segments)
         .map_err(|error| format!("cannot canonicalize route event manifest: {error}"))
+}
+
+/// Projects one validated 3D cargo segment into the existing static longitudinal two-axle mass model.
+///
+/// The base mass model must contain the exact non-cargo vehicle state and no cargo loads.
+/// Cargo item x-centres are bounded by integer floor/ceiling coordinates emitted by the 3D
+/// geometry evaluator. All-floor placement gives the maximum front axle reaction; all-ceil
+/// placement gives the maximum rear axle reaction. This is conservative with respect to the
+/// half-millimetre rounding envelope, not with respect to measured placement uncertainty.
+pub fn evaluate_cargo_layout_axle_projection_json(
+    raw: &str,
+) -> Result<CargoLayoutAxleProjectionReport, String> {
+    const MAX_INPUT_BYTES: usize = 32 * 1024 * 1024;
+    const PROJECTION_SCHEMA_VERSION: &str = "ev-cargo-spatial-axle-projection-v0.1";
+    if raw.len() > MAX_INPUT_BYTES {
+        return Err(format!("cargo axle projection input exceeds {MAX_INPUT_BYTES} bytes"));
+    }
+    let input: CargoLayoutAxleProjectionInput = serde_json::from_str(raw)
+        .map_err(|error| format!("invalid cargo axle projection JSON: {error}"))?;
+    if input.schema_version != PROJECTION_SCHEMA_VERSION {
+        return Err(format!("unsupported schema_version: expected {PROJECTION_SCHEMA_VERSION}"));
+    }
+    if input.base_vehicle_mass_configuration_sha256
+        != input.cargo_layout_input.identity.configuration_sha256
+    {
+        return Err("base vehicle mass configuration digest does not match the cargo layout configuration".to_string());
+    }
+
+    let layout_report = evaluate_cargo_layout_input(input.cargo_layout_input)?;
+    let segment = layout_report.route_segment_reports.iter()
+        .find(|report| report.sequence_index == input.route_sequence_index)
+        .ok_or_else(|| format!("cargo layout report has no route sequence {}", input.route_sequence_index))?;
+
+    let base = &input.base_vehicle_mass_model;
+    validate_base_mass_model(base)?;
+    if base.loads.iter().any(|load| load.kind == LoadKind::CargoPayload) {
+        return Err("base vehicle mass model must not already contain cargo loads".to_string());
+    }
+
+    let mut ids = BTreeSet::new();
+    let mut observed_cargo_mass = 0_u64;
+    let mut floor_model = base.clone();
+    let mut ceil_model = base.clone();
+    for point in &segment.mass_points {
+        validate_text_local("cargo item id", &point.item_id)?;
+        validate_text_local("cargo item evidence reference", &point.evidence_ref)?;
+        validate_text_local("cargo placement evidence reference", &point.placement_evidence_ref)?;
+        if point.mass_g == 0 || !ids.insert(point.item_id.as_str()) {
+            return Err(format!("cargo segment contains a zero-mass or duplicate item {}", point.item_id));
+        }
+        if point.x_center_ceil_mm_from_front_axle < point.x_center_floor_mm_from_front_axle
+            || i128::from(point.x_center_ceil_mm_from_front_axle)
+                - i128::from(point.x_center_floor_mm_from_front_axle) > 1
+        {
+            return Err(format!("cargo item {} has an invalid CoM integer enclosure", point.item_id));
+        }
+        observed_cargo_mass = observed_cargo_mass.checked_add(point.mass_g)
+            .ok_or_else(|| "cargo mass point sum overflow".to_string())?;
+
+        let evidence_ref = format!(
+            "item={};placement={}",
+            point.evidence_ref, point.placement_evidence_ref
+        );
+        let id = format!("spatial-cargo:{}", point.item_id);
+        if floor_model.loads.iter().any(|load| load.id == id) {
+            return Err(format!("base vehicle load ID collides with cargo item {id}"));
+        }
+        floor_model.loads.push(PointLoad {
+            id: id.clone(),
+            kind: LoadKind::CargoPayload,
+            mass_g: point.mass_g,
+            x_from_front_axle_mm: point.x_center_floor_mm_from_front_axle,
+            evidence_tier: point.evidence_tier,
+            evidence_ref: evidence_ref.clone(),
+        });
+        ceil_model.loads.push(PointLoad {
+            id,
+            kind: LoadKind::CargoPayload,
+            mass_g: point.mass_g,
+            x_from_front_axle_mm: point.x_center_ceil_mm_from_front_axle,
+            evidence_tier: point.evidence_tier,
+            evidence_ref,
+        });
+    }
+
+    let loaded_ids: BTreeSet<&str> = segment.loaded_item_ids.iter().map(String::as_str).collect();
+    if ids != loaded_ids {
+        return Err("cargo mass point IDs do not match the segment's loaded manifest".to_string());
+    }
+    if observed_cargo_mass != segment.cargo_mass_g {
+        return Err("cargo mass points do not reconcile with the segment cargo mass".to_string());
+    }
+
+    let base_vehicle_mass_model_sha256 = sha256_hex(
+        &serde_json::to_vec(base)
+            .map_err(|error| format!("cannot hash base vehicle mass model: {error}"))?,
+    );
+    let floor_report = evaluate_mass(&floor_model)?;
+    let ceil_report = evaluate_mass(&ceil_model)?;
+    if floor_report.total_mass_g != ceil_report.total_mass_g
+        || floor_report.actual_cargo_payload_g != ceil_report.actual_cargo_payload_g
+    {
+        return Err("floor/ceiling axle scenarios changed total mass or cargo payload".to_string());
+    }
+
+    let within_gvm = floor_report.within_gvm && ceil_report.within_gvm;
+    let front_ok = floor_report.front_axle.within_limit;
+    let rear_ok = ceil_report.rear_axle.within_limit;
+    let projection_status = if within_gvm && front_ok && rear_ok {
+        Feasibility::Feasible
+    } else {
+        Feasibility::Infeasible
+    };
+
+    let mut report = CargoLayoutAxleProjectionReport {
+        schema_version: PROJECTION_SCHEMA_VERSION.to_string(),
+        input_sha256: sha256_hex(raw.as_bytes()),
+        source_cargo_layout_input_sha256: layout_report.input_sha256.clone(),
+        source_cargo_layout_report_sha256: layout_report.report_sha256.clone(),
+        candidate_id: layout_report.identity.candidate_id.clone(),
+        configuration_sha256: layout_report.identity.configuration_sha256.clone(),
+        segment_id: segment.segment_id.clone(),
+        sequence_index: segment.sequence_index,
+        cargo_mass_g: segment.cargo_mass_g,
+        base_vehicle_mass_model_sha256,
+        front_axle_worst_case: floor_report.front_axle.clone(),
+        rear_axle_worst_case: ceil_report.rear_axle.clone(),
+        total_mass_g: floor_report.total_mass_g,
+        gvm_limit_g: floor_report.gvm_limit_g,
+        within_gvm,
+        projection_status,
+        all_items_at_x_floor: floor_report,
+        all_items_at_x_ceil: ceil_report,
+        authority: CargoAxleProjectionAuthority {
+            static_longitudinal_two_axle_projection_claim: true,
+            individual_wheel_load_claim: false,
+            suspension_or_tyre_qualification_claim: false,
+            dynamic_load_transfer_claim: false,
+            restraint_adequacy_claim: false,
+            structural_qualification_claim: false,
+            braking_or_handling_claim: false,
+            road_use_approval_claim: false,
+            homologation_claim: false,
+            field_validation_claim: false,
+        },
+        report_sha256: String::new(),
+    };
+    let report_bytes = serde_json::to_vec(&report)
+        .map_err(|error| format!("cannot serialize cargo axle projection report: {error}"))?;
+    report.report_sha256 = sha256_hex(&report_bytes);
+    Ok(report)
+}
+
+fn validate_text_local(name: &str, value: &str) -> Result<(), String> {
+    if value.trim().is_empty() || value.len() > 512 {
+        return Err(format!("{name} must be non-empty and at most 512 bytes"));
+    }
+    Ok(())
+}
+
+fn validate_base_mass_model(model: &MassModel) -> Result<(), String> {
+    if model.gvm_limit_g == 0 || model.front_axle_limit_g == 0
+        || model.rear_axle_limit_g == 0 || model.wheelbase_mm == 0
+    {
+        return Err("base vehicle mass model limits and wheelbase must be positive".to_string());
+    }
+    let axle_sum = model.base_front_axle_load_g.checked_add(model.base_rear_axle_load_g)
+        .ok_or_else(|| "base vehicle axle mass sum overflow".to_string())?;
+    if axle_sum != model.base_mass_g {
+        return Err("base vehicle front/rear axle loads must sum to base_mass_g".to_string());
+    }
+    validate_text_local("base vehicle mass evidence reference", &model.base_evidence_ref)?;
+    let wheelbase = i128::from(model.wheelbase_mm);
+    let minimum = -i128::from(model.front_overhang_limit_mm);
+    let maximum = wheelbase + i128::from(model.rear_overhang_limit_mm);
+    let mut load_ids = BTreeSet::new();
+    for load in &model.loads {
+        validate_text_local("base vehicle load id", &load.id)?;
+        validate_text_local("base vehicle load evidence reference", &load.evidence_ref)?;
+        if load.mass_g == 0 || !load_ids.insert(load.id.as_str()) {
+            return Err("base vehicle loads must have positive mass and unique IDs".to_string());
+        }
+        if load.kind == LoadKind::CargoPayload {
+            return Err("base vehicle mass model must not contain cargo loads".to_string());
+        }
+        let x = i128::from(load.x_from_front_axle_mm);
+        if x < minimum || x > maximum {
+            return Err(format!("base vehicle load {} lies outside the declared overhang envelope", load.id));
+        }
+    }
+    Ok(())
 }
 
 /// Evaluates a declared, event-indexed 3D cargo state.
