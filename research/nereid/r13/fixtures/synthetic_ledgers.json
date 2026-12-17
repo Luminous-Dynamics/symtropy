@@ -1,0 +1,20 @@
+{
+  "mass_ledger": {
+    "completeness": "COMPLETE",
+    "items": [
+      {"item_id":"hull-shell","mass_kg":100000,"x_m":0,"y_m":0,"z_m":2,"mass_sigma_kg":1000},
+      {"item_id":"machinery","mass_kg":20000,"x_m":-5,"y_m":0,"z_m":1,"mass_sigma_kg":400},
+      {"item_id":"outfit","mass_kg":10000,"x_m":2,"y_m":0,"z_m":4,"mass_sigma_kg":300}
+    ]
+  },
+  "energy_ledger": {
+    "external_sources_kwh":{"fuel_electric_kwh":435,"pv_kwh":40,"shore_kwh":0},
+    "loads_kwh":{"propulsion_bus":300,"hotel_bus":120},
+    "battery_discharge_kwh":50,
+    "battery_charge_kwh":80,
+    "conversion_losses_kwh":25,
+    "export_kwh":0,
+    "residual_tolerance_kwh":0.001,
+    "avoided_propulsion_kwh":35
+  }
+}
