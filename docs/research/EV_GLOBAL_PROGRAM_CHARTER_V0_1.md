@@ -47,6 +47,8 @@ Every deployment or comparison binds a versioned profile with at least:
 
 A profile can be `DRAFT`, `PARTIALLY_SUPPORTED`, `APPROVED_FOR_STATED_SCOPE` or `EXPIRED`. A profile's approval never transfers to a different jurisdiction, vehicle category, model year, charger, tariff class or configuration without a documented applicability decision.
 
+The machine-readable contract is `schemas/ev-market-profile-v0.1.schema.json`. The draft example `fixtures/ev-market-profile-south-africa-draft-v0.1.json` deliberately leaves regulatory adapters, charging interfaces, grid data, climate envelope and service network unresolved while referencing the existing Johannesburg tariff fixture. It demonstrates that a profile can be structurally valid without pretending to be approved or complete.
+
 ### 2.3 Localization is not a fork
 
 Regional differences should be expressed as declarative profile data and adapters around the same global contracts. Do not fork mission mathematics, energy accounting or evidence semantics per country. A local rule that changes a physical or safety requirement remains explicit and versioned; do not force it into a generic scalar.
