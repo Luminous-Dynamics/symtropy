@@ -1,20 +1,15 @@
 """Integration test: this must execute against the parent PR's real validator."""
-import json
 import pathlib
 import sys
 import unittest
 
 HERE = pathlib.Path(__file__).resolve().parents[1]
-REPO_ROOT = HERE.parents[2]
+REPO_ROOT = HERE.parents[1]
 PARENT = REPO_ROOT / "tools" / "embodied-reality-spatial-contract-bench"
 sys.path.insert(0, str(PARENT))
 sys.path.insert(0, str(HERE))
 
-try:
-    from spatial_contract import validate_observation
-except ImportError:
-    validate_observation = None
-
+from spatial_contract import validate_observation
 from tolerance_chain import evaluate_chain
 from test_tolerance_chain import fixture, NOW
 
@@ -30,7 +25,6 @@ class ParentSpatialContractIntegrationTests(unittest.TestCase):
         self.assertFalse(result.action_authorized)
 
     def test_parent_preflight_rejects_authored_as_measured(self):
-        self.assertIsNotNone(validate_observation)
         manifest, observations = fixture()
         record = dict(observations[0])
         record["provenance_class"] = "AUTHORED"
