@@ -914,7 +914,8 @@ mod tests {
 
         let final_png = world.join("room-twin_t7.0.png");
         let mut corrupted = fs::read(&final_png).expect("PNG should be readable");
-        corrupted[corrupted.len() - 1] ^= 1;
+        let final_index = corrupted.len().saturating_sub(1);
+        corrupted[final_index] ^= 1;
         fs::write(&final_png, corrupted).expect("tampered PNG should be written");
         assert!(
             verify_png_set(&root, "world-a", &receipt, &decoded_exports, 1, 1).is_err()
