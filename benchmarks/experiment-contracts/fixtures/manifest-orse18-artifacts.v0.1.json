@@ -1,0 +1,167 @@
+{
+  "schema_version": "0.1",
+  "experiment_id": "ROOM-TWIN-01",
+  "run_id": "ROOM-TWIN-01-ORSE18-FIXTURE",
+  "parent_run_id": null,
+  "scenario": {
+    "scenario_id": "ROOM-TWIN-01",
+    "revision": "0.1",
+    "family_id": "synthetic-corridor",
+    "content_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+    "generator_digest": null
+  },
+  "execution": {
+    "status": "complete",
+    "started_at": null,
+    "finished_at": null,
+    "exit_code": 0,
+    "disposition_reason": null
+  },
+  "build": {
+    "source_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "build_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+    "target": "x86_64-unknown-linux-gnu",
+    "engine": {
+      "name": "Bevy",
+      "version": "0.19.0"
+    },
+    "physics": {
+      "name": "ROOM-TWIN-static-fixture",
+      "version": "0.1",
+      "settings_digest": "3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    "toolchain": {
+      "compiler": "rustc",
+      "version": "fixture-only",
+      "lockfile_digest": "4444444444444444444444444444444444444444444444444444444444444444"
+    }
+  },
+  "initial_state": {
+    "mode": "fresh_reset",
+    "identity": "ROOM-TWIN-01/A/initial",
+    "state_digest": "5555555555555555555555555555555555555555555555555555555555555555",
+    "qualification_status": "unknown",
+    "qualification_ref": null
+  },
+  "policy": {
+    "kind": "none",
+    "revision": "no-policy-fixture",
+    "policy_artifact_ref": null,
+    "recurrent_state_digest": null,
+    "candidate_input_privileges": [
+      "declared_observations",
+      "public_action_schema"
+    ]
+  },
+  "observation": {
+    "profile_ref": {
+      "artifact_id": "camera-profile",
+      "kind": "observation_profile",
+      "uri": "urn:example:room-twin-camera-profile",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "media_type": "application/json",
+      "visibility": "public_metadata"
+    },
+    "schedule_digest": "6666666666666666666666666666666666666666666666666666666666666666",
+    "candidate_input_refs": [
+      {
+        "artifact_id": "frame-1",
+        "kind": "render_capture",
+        "uri": "urn:example:frame-1",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "media_type": "application/json",
+        "visibility": "candidate_visible"
+      }
+    ],
+    "evaluator_only_refs": []
+  },
+  "intervention": {
+    "kind": "none",
+    "declaration_ref": null,
+    "changed_input_digest": null,
+    "causal_contract_ref": null
+  },
+  "randomness": {
+    "mode": "none",
+    "namespace": null,
+    "coupling_status": "not_paired",
+    "coupling_profile_ref": null,
+    "draw_ledger_ref": null
+  },
+  "fidelity": {
+    "status": "unknown",
+    "profile_ref": null,
+    "validity_domain_ref": null,
+    "out_of_domain_policy": "flag"
+  },
+  "budget": {
+    "profile_ref": {
+      "artifact_id": "budget-profile",
+      "kind": "budget_profile",
+      "uri": "urn:example:budget",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "media_type": "application/json",
+      "visibility": "public_metadata"
+    }
+  },
+  "artifacts": [
+    {
+      "artifact_id": "run-receipt",
+      "kind": "evaluation_report",
+      "uri": "urn:example:run-receipt",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "media_type": "application/json",
+      "visibility": "owner_internal"
+    },
+    {
+      "artifact_id": "mycelix-oirb-profile-v1",
+      "kind": "evidence_independence_profile",
+      "uri": "urn:example:mycelix:oirb-profile:v1",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "media_type": "application/json",
+      "visibility": "owner_internal",
+      "authority_id": "mycelix"
+    },
+    {
+      "artifact_id": "mycelix-orse18-assessment-v1",
+      "kind": "typed_dependency_assessment",
+      "uri": "urn:example:mycelix:orse18-assessment:v1",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "media_type": "application/json",
+      "visibility": "owner_internal",
+      "authority_id": "mycelix"
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "claim-orse18-fixture",
+      "metric_id": "typed_dependency_assessment_available",
+      "status": "not_evaluated",
+      "scope": "software_ci",
+      "evidence_refs": [
+        {
+          "artifact_id": "mycelix-oirb-profile-v1",
+          "kind": "evidence_independence_profile",
+          "uri": "urn:example:mycelix:oirb-profile:v1",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "media_type": "application/json",
+          "visibility": "owner_internal",
+          "authority_id": "mycelix"
+        },
+        {
+          "artifact_id": "mycelix-orse18-assessment-v1",
+          "kind": "typed_dependency_assessment",
+          "uri": "urn:example:mycelix:orse18-assessment:v1",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "media_type": "application/json",
+          "visibility": "owner_internal",
+          "authority_id": "mycelix"
+        }
+      ],
+      "exclusions": [
+        "Illustrative schema fixture only; placeholder digests are not content hashes.",
+        "No cryptographic verification, production qualification, or industrial outcome is claimed."
+      ]
+    }
+  ]
+}

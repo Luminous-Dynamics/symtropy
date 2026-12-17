@@ -895,7 +895,9 @@
             "evaluation_report",
             "uncertainty",
             "other",
-            "run_manifest"
+            "run_manifest",
+            "evidence_independence_profile",
+            "typed_dependency_assessment"
           ]
         },
         "uri": {

@@ -53,12 +53,22 @@ def main() -> int:
     manifest_schema = CONTRACT / "schemas" / "world-experiment-manifest.v0.1.schema.json"
     pair_schema = CONTRACT / "schemas" / "world-experiment-pair-comparison.v0.1.schema.json"
     manifest = load_json(CONTRACT / "fixtures" / "manifest-minimal.v0.1.json")
+    orse18_manifest = load_json(CONTRACT / "fixtures" / "manifest-orse18-artifacts.v0.1.json")
     pair = load_json(CONTRACT / "fixtures" / "pair-mixed-comparability.v0.1.json")
 
     manifest_validator = validator_for(manifest_schema)
     pair_validator = validator_for(pair_schema)
     require_valid(manifest_validator, manifest, "minimal manifest fixture")
+    require_valid(manifest_validator, orse18_manifest, "OIRB and ORSE-18 owner-artifact manifest fixture")
     require_valid(pair_validator, pair, "mixed-comparability pair fixture")
+
+    artifact_kinds = {item["kind"] for item in orse18_manifest["artifacts"]}
+    if not {"evidence_independence_profile", "typed_dependency_assessment"}.issubset(artifact_kinds):
+        raise AssertionError("ORSE-18 fixture must reference both owner-native Mycelix artifacts")
+
+    bad = copy.deepcopy(orse18_manifest)
+    next(item for item in bad["artifacts"] if item["kind"] == "typed_dependency_assessment")["kind"] = "unknown_dependency_payload"
+    require_invalid(manifest_validator, bad, "unknown typed-dependency artifact kind")
 
     bad = copy.deepcopy(manifest)
     bad["schema_version"] = "0.2"
@@ -132,7 +142,7 @@ def main() -> int:
     if dispositions.get("raw-pixel-equality") != "NON_COMPARABLE":
         raise AssertionError("raw-pixel-equality fixture must remain NON_COMPARABLE")
 
-    print("WORLD-EXPERIMENT-CONTRACT-001: schemas, positive fixtures, and 15 negative mutations passed.")
+    print("WORLD-EXPERIMENT-CONTRACT-001: schemas, positive fixtures, OIRB/ORSE-18 artifact integration, and 16 negative mutations passed.")
     print("Scope: JSON shape only; artifact existence, digest bytes, causal validity and semantic comparability are not tested.")
     return 0
 
