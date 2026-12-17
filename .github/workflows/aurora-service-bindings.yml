@@ -1,0 +1,46 @@
+name: AURORA mission service bindings
+on:
+  push:
+    branches: ["feat/aurora-mission-service-bindings-v0-1"]
+    paths:
+      - "docs/tech/aurora-mission-service-bindings-v0.1.json"
+      - "docs/tech/aurora-canonical-owner-registry-v0.1.json"
+      - "docs/tech/aurora-mission-profiles-v0.1.json"
+      - "schemas/aurora-mission-service-bindings-v0.1.schema.json"
+      - "tools/aurora_integration/validate_service_bindings.py"
+      - "tests/test_aurora_service_bindings.py"
+      - ".github/workflows/aurora-service-bindings.yml"
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "docs/tech/aurora-mission-service-bindings-v0.1.json"
+      - "docs/tech/aurora-canonical-owner-registry-v0.1.json"
+      - "docs/tech/aurora-mission-profiles-v0.1.json"
+      - "schemas/aurora-mission-service-bindings-v0.1.schema.json"
+      - "tools/aurora_integration/validate_service_bindings.py"
+      - "tests/test_aurora_service_bindings.py"
+      - ".github/workflows/aurora-service-bindings.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install JSON Schema validator
+        run: python -m pip install 'jsonschema>=4.23,<5'
+      - name: Validate service binding contract
+        run: python tools/aurora_integration/validate_service_bindings.py
+      - name: Run service binding negative controls
+        run: python -m unittest discover -s tests -p 'test_aurora_*.py' -v
+      - name: Parse machine-readable inputs
+        run: |
+          python -m json.tool docs/tech/aurora-mission-service-bindings-v0.1.json >/dev/null
+          python -m json.tool schemas/aurora-mission-service-bindings-v0.1.schema.json >/dev/null
