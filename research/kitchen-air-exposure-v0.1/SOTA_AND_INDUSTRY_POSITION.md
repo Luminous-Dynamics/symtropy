@@ -63,8 +63,9 @@ Potential adapters: IFC/BIM geometry, CAD exports, manufacturer equipment schedu
 
 ### Performance aspirations after metrology baseline
 - Compare at least three system families where access permits.
-- Aspirational capture: ≥90% median, with ≥95% stretch for configurations and methods that support it. These are proposed targets, not standards; research systems have already reported values in this range in specific test conditions.
-- Aspirational occupied-zone concentration-time proxy: ≥20% reduction versus matched baseline, without worsening peak/p95 in any declared zone. This is not a dose or health claim.
+- Development gate: ≥90% capture under an applicable method; engineering target: ≥95%. Neither is sufficient to claim superiority over the reported 2026 push-pull result.
+- Direct source-capture SOTA challenge: exceed the reported 97.1% upper result in a genuinely method-aligned, same-boundary comparison, with uncertainty and independent repeats reported. If methods or configurations are not aligned, report results separately and do not rank them.
+- Primary system-level objective: reduce the matched occupied-zone concentration-time proxy by ≥20% while not worsening the pre-registered peak/p95 outcome in any monitored zone, and report power, noise and thermal comfort as co-equal trade-offs. These are proposed research targets, not standards or achieved results.
 - Report fan/auxiliary energy, noise, thermal comfort, make-up air, installed pressure loss and operating burden alongside pollutant metrics.
 - Establish repeatability and uncertainty before freezing superiority margins; do not invent a generic tolerance.
 
