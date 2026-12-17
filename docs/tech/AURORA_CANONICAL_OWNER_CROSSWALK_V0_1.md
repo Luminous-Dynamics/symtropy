@@ -47,3 +47,7 @@ These statuses are snapshots from the exact head SHAs returned by GitHub checks 
 - A child branch can compile only if every referenced parent example/module exists in its exact base. Parent CI must not run child-only example targets.
 - Do not infer complete platform qualification from one green OS or a cancelled matrix job.
 - Do not treat issue text, code presence, draft PRs or queued workflows as demonstrated hardware capability.
+
+## Cross-system evidence and autonomy owners
+
+AURORA also consumes Mycelix OIRB #7000, manufacturing temporal-capacity #6993 and feasibility schema #7011, plus Symthaea SystemStateGraph #1102, durable state identity #2688 and safe active-diagnosis oracle #2043. Their scope and current exact-head limits are recorded in `AURORA_EVIDENCE_AND_AUTONOMY_BINDING_V0_1.md`.
