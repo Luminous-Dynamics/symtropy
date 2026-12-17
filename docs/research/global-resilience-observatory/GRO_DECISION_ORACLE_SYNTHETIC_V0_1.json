@@ -81,7 +81,11 @@
       "loss_units": 100,
       "hard_feasible": false,
       "violations": [
-        "water_floor"
+        "water_floor",
+        "healthcare_floor",
+        "power_floor",
+        "food_floor",
+        "communications_floor"
       ],
       "service_availability_by_group": {
         "general_access": {
@@ -235,7 +239,9 @@
       "violations": [
         "water_floor",
         "power_floor",
-        "healthcare_floor"
+        "healthcare_floor",
+        "food_floor",
+        "communications_floor"
       ],
       "service_availability_by_group": {
         "general_access": {
@@ -428,7 +434,9 @@
       "violations": [
         "water_floor",
         "power_floor",
-        "healthcare_floor"
+        "healthcare_floor",
+        "food_floor",
+        "communications_floor"
       ],
       "service_availability_by_group": {
         "general_access": {
