@@ -10,7 +10,8 @@ use symtropy_ev_depot_ac_screen::{
     Branch, ModelError, RadialNetwork, SolverOptions, solve,
 };
 
-const ENERGY_NUMERATOR_DENOMINATOR: u128 = 3_600 * 10_000;
+const CONNECTOR_ENERGY_NUMERATOR_DENOMINATOR: u128 = 3_600 * 10_000;
+const ENERGY_NUMERATOR_DENOMINATOR: u128 = 3_600 * 10_000 * 10_000;
 const MAX_INTERVALS: usize = 100_000;
 const MAX_SESSIONS: usize = 10_000;
 const MAX_MISSIONS: usize = 10_000;
@@ -85,13 +86,19 @@ pub struct ChargeSession {
     /// Half-open schedule window [start_s, end_s), aligned to interval edges.
     pub start_s: u64,
     pub end_s: u64,
-    /// Constant active power at the EVSE AC input/bus, in integer watts, before conversion losses.
+    /// Active power at the EVSE AC input/bus, before conversion losses.
     pub site_power_w: u64,
-    /// Lagging power factor in basis points: 9,500 means 0.95.
+    /// EVSE AC-input ceiling at the same boundary, in watts.
+    pub evse_ac_input_limit_w: u64,
+    /// Lagging AC-side power factor in basis points: 9,500 means 0.95.
     pub power_factor_bps: u16,
-    /// Site-to-battery efficiency in basis points: 9,600 means 96%.
-    pub efficiency_bps: u16,
+    /// AC-inlet to DC-connector efficiency in basis points.
+    pub site_to_connector_efficiency_bps: u16,
+    /// DC-connector to stored-battery-energy efficiency in basis points.
+    pub connector_to_battery_efficiency_bps: u16,
+    /// DC output limit at the charging connector, in watts.
     pub connector_limit_w: u64,
+    /// Vehicle's instantaneous DC acceptance ceiling at the connector, in watts.
     pub vehicle_acceptance_limit_w: u64,
 }
 
@@ -141,7 +148,10 @@ pub struct IntervalReport {
     pub end_s: u64,
     pub active_session_ids: Vec<String>,
     pub evse_input_energy_wh: u64,
+    pub connector_output_energy_wh: u64,
     pub battery_energy_delivered_wh: u64,
+    pub evse_conversion_loss_wh: u64,
+    pub battery_conversion_loss_wh: u64,
     pub conversion_loss_wh: u64,
     pub network: Option<IntervalNetworkAudit>,
     pub violations: Vec<String>,
@@ -169,7 +179,10 @@ pub struct ScheduleReport {
     pub intervals: Vec<IntervalReport>,
     pub missions: Vec<MissionReport>,
     pub total_evse_input_energy_wh: u64,
+    pub total_connector_output_energy_wh: u64,
     pub total_battery_energy_delivered_wh: u64,
+    pub total_evse_conversion_loss_wh: u64,
+    pub total_battery_conversion_loss_wh: u64,
     pub total_conversion_loss_wh: u64,
     pub total_mission_contract_failures: usize,
     pub unresolved_interval_count: usize,
@@ -187,14 +200,17 @@ fn checked_add_u128(
 fn checked_session_energy_numerator(
     session: &ChargeSession,
     duration_s: u64,
-) -> Result<(u128, u128), ScheduleError> {
+) -> Result<(u128, u128, u128), ScheduleError> {
     let site = u128::from(session.site_power_w)
         .checked_mul(u128::from(duration_s))
         .ok_or(ScheduleError::ArithmeticOverflow("site energy numerator"))?;
-    let battery = site
-        .checked_mul(u128::from(session.efficiency_bps))
+    let connector = site
+        .checked_mul(u128::from(session.site_to_connector_efficiency_bps))
+        .ok_or(ScheduleError::ArithmeticOverflow("connector energy numerator"))?;
+    let battery = connector
+        .checked_mul(u128::from(session.connector_to_battery_efficiency_bps))
         .ok_or(ScheduleError::ArithmeticOverflow("battery energy numerator"))?;
-    Ok((site, battery))
+    Ok((site, connector, battery))
 }
 
 fn network_identity_matches(reference: &RadialNetwork, candidate: &RadialNetwork) -> bool {
@@ -379,14 +395,22 @@ fn validate_input(input: &ScheduleInput) -> Result<(), ScheduleError> {
         }
         if session.start_s >= session.end_s
             || session.site_power_w == 0
+            || session.evse_ac_input_limit_w == 0
+            || session.site_power_w > session.evse_ac_input_limit_w
             || session.connector_limit_w == 0
             || session.vehicle_acceptance_limit_w == 0
-            || session.site_power_w > session.connector_limit_w
-            || session.site_power_w > session.vehicle_acceptance_limit_w
             || session.power_factor_bps == 0
             || session.power_factor_bps > 10_000
-            || session.efficiency_bps == 0
-            || session.efficiency_bps > 10_000
+            || session.site_to_connector_efficiency_bps == 0
+            || session.site_to_connector_efficiency_bps > 10_000
+            || session.connector_to_battery_efficiency_bps == 0
+            || session.connector_to_battery_efficiency_bps > 10_000
+            || u128::from(session.site_power_w)
+                * u128::from(session.site_to_connector_efficiency_bps)
+                > u128::from(session.connector_limit_w) * 10_000
+            || u128::from(session.site_power_w)
+                * u128::from(session.site_to_connector_efficiency_bps)
+                > u128::from(session.vehicle_acceptance_limit_w) * 10_000
         {
             return Err(ScheduleError::InvalidSession(session.session_id.clone()));
         }
@@ -477,7 +501,7 @@ fn mission_energy_numerators(
     sessions.sort_by(|a, b| a.session_id.cmp(&b.session_id));
     for session in sessions {
         let duration_s = session.end_s - session.start_s;
-        let (_, battery_numerator) =
+        let (_, _, battery_numerator) =
             checked_session_energy_numerator(session, duration_s)?;
         let current = *totals
             .get(&session.mission_id)
@@ -497,20 +521,26 @@ fn mission_energy_numerators(
 fn interval_energy_numerators(
     sessions: &[&ChargeSession],
     duration_s: u64,
-) -> Result<(u128, u128), ScheduleError> {
+) -> Result<(u128, u128, u128), ScheduleError> {
     let mut site_total = 0_u128;
+    let mut connector_total = 0_u128;
     let mut battery_total = 0_u128;
     for session in sessions {
-        let (site, battery) =
+        let (site, connector, battery) =
             checked_session_energy_numerator(session, duration_s)?;
         site_total = checked_add_u128(site_total, site, "interval EVSE energy")?;
+        connector_total = checked_add_u128(
+            connector_total,
+            connector,
+            "interval connector energy",
+        )?;
         battery_total = checked_add_u128(
             battery_total,
             battery,
             "interval battery energy",
         )?;
     }
-    Ok((site_total, battery_total))
+    Ok((site_total, connector_total, battery_total))
 }
 
 fn rounded_energy_wh(numerator: u128) -> Result<u64, ScheduleError> {
@@ -521,6 +551,12 @@ fn rounded_energy_wh(numerator: u128) -> Result<u64, ScheduleError> {
 fn rounded_site_energy_wh(numerator: u128) -> Result<u64, ScheduleError> {
     let wh = numerator / 3_600;
     u64::try_from(wh).map_err(|_| ScheduleError::ArithmeticOverflow("site energy Wh output"))
+}
+
+fn rounded_connector_energy_wh(numerator: u128) -> Result<u64, ScheduleError> {
+    let wh = numerator / CONNECTOR_ENERGY_NUMERATOR_DENOMINATOR;
+    u64::try_from(wh)
+        .map_err(|_| ScheduleError::ArithmeticOverflow("connector energy Wh output"))
 }
 
 fn summarize_network(
@@ -681,6 +717,7 @@ pub fn evaluate_schedule(input: &ScheduleInput) -> Result<ScheduleReport, Schedu
     let mut overall_failed = false;
     let mut overall_indeterminate = false;
     let mut total_site_numerator = 0_u128;
+    let mut total_connector_numerator = 0_u128;
     let mut total_battery_numerator = 0_u128;
     let total_mission_energy = mission_energy_numerators(input)?;
     let mut unresolved_interval_count = 0_usize;
@@ -698,12 +735,17 @@ pub fn evaluate_schedule(input: &ScheduleInput) -> Result<ScheduleReport, Schedu
             })
             .collect();
 
-        let (site_numerator, battery_numerator) =
+        let (site_numerator, connector_numerator, battery_numerator) =
             interval_energy_numerators(&active, duration_s)?;
         total_site_numerator = checked_add_u128(
             total_site_numerator,
             site_numerator,
             "schedule EVSE energy",
+        )?;
+        total_connector_numerator = checked_add_u128(
+            total_connector_numerator,
+            connector_numerator,
+            "schedule connector energy",
         )?;
         total_battery_numerator = checked_add_u128(
             total_battery_numerator,
@@ -739,6 +781,9 @@ pub fn evaluate_schedule(input: &ScheduleInput) -> Result<ScheduleReport, Schedu
 
         // Keep this vector explicitly sorted for reproducible output.
         violations.sort();
+        let site_wh = rounded_site_energy_wh(site_numerator)?;
+        let connector_wh = rounded_connector_energy_wh(connector_numerator)?;
+        let battery_wh = rounded_energy_wh(battery_numerator)?;
         interval_reports.push(IntervalReport {
             interval_id: interval.interval_id.clone(),
             start_s: interval.start_s,
@@ -747,10 +792,12 @@ pub fn evaluate_schedule(input: &ScheduleInput) -> Result<ScheduleReport, Schedu
                 .iter()
                 .map(|session| session.session_id.clone())
                 .collect(),
-            evse_input_energy_wh: rounded_site_energy_wh(site_numerator)?,
-            battery_energy_delivered_wh: rounded_energy_wh(battery_numerator)?,
-            conversion_loss_wh: rounded_site_energy_wh(site_numerator)?
-                .saturating_sub(rounded_energy_wh(battery_numerator)?),
+            evse_input_energy_wh: site_wh,
+            connector_output_energy_wh: connector_wh,
+            battery_energy_delivered_wh: battery_wh,
+            evse_conversion_loss_wh: site_wh.saturating_sub(connector_wh),
+            battery_conversion_loss_wh: connector_wh.saturating_sub(battery_wh),
+            conversion_loss_wh: site_wh.saturating_sub(battery_wh),
             network: Some(network),
             violations,
             disposition,
@@ -803,7 +850,10 @@ pub fn evaluate_schedule(input: &ScheduleInput) -> Result<ScheduleReport, Schedu
     }
 
     let total_site_wh = rounded_site_energy_wh(total_site_numerator)?;
+    let total_connector_wh = rounded_connector_energy_wh(total_connector_numerator)?;
     let total_battery_wh = rounded_energy_wh(total_battery_numerator)?;
+    let total_evse_loss_wh = total_site_wh.saturating_sub(total_connector_wh);
+    let total_battery_loss_wh = total_connector_wh.saturating_sub(total_battery_wh);
     let total_loss_wh = total_site_wh.saturating_sub(total_battery_wh);
     let disposition = if overall_failed {
         ScheduleDisposition::Fail
@@ -819,7 +869,10 @@ pub fn evaluate_schedule(input: &ScheduleInput) -> Result<ScheduleReport, Schedu
         intervals: interval_reports,
         missions: mission_reports,
         total_evse_input_energy_wh: total_site_wh,
+        total_connector_output_energy_wh: total_connector_wh,
         total_battery_energy_delivered_wh: total_battery_wh,
+        total_evse_conversion_loss_wh: total_evse_loss_wh,
+        total_battery_conversion_loss_wh: total_battery_loss_wh,
         total_conversion_loss_wh: total_loss_wh,
         total_mission_contract_failures: mission_contract_failures,
         unresolved_interval_count,
@@ -882,7 +935,9 @@ mod tests {
                 end_s: 3_600,
                 site_power_w: 20_000,
                 power_factor_bps: 9_500,
-                efficiency_bps: 9_500,
+                evse_ac_input_limit_w: 22_000,
+                site_to_connector_efficiency_bps: 9_500,
+                connector_to_battery_efficiency_bps: 9_900,
                 connector_limit_w: 22_000,
                 vehicle_acceptance_limit_w: 25_000,
             }],
@@ -970,7 +1025,9 @@ mod tests {
             end_s: 3_600,
             site_power_w: 10_000,
             power_factor_bps: 10_000,
-            efficiency_bps: 10_000,
+            evse_ac_input_limit_w: 22_000,
+            site_to_connector_efficiency_bps: 10_000,
+            connector_to_battery_efficiency_bps: 10_000,
             connector_limit_w: 22_000,
             vehicle_acceptance_limit_w: 22_000,
         });
@@ -1063,7 +1120,9 @@ mod tests {
             end_s: 3_600,
             site_power_w: 10_000,
             power_factor_bps: 10_000,
-            efficiency_bps: 10_000,
+            evse_ac_input_limit_w: 22_000,
+            site_to_connector_efficiency_bps: 10_000,
+            connector_to_battery_efficiency_bps: 10_000,
             connector_limit_w: 22_000,
             vehicle_acceptance_limit_w: 22_000,
         });
