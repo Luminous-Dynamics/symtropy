@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.org/symtropy/schemas/world-experiment-pair-comparison.v0.1.schema.json",
+  "title": "Symtropy World Experiment Pair Comparison v0.1",
+  "description": "Auditor output for metric-specific comparison of two manifest identities. Cross-field semantics remain the comparator's responsibility.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "comparison_id",
+    "left_run_id",
+    "right_run_id",
+    "auditor",
+    "metrics"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "comparison_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "left_run_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "right_run_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "auditor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version",
+        "build_digest"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "build_digest": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "metrics": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "metric_id",
+          "disposition",
+          "scope",
+          "invariants",
+          "causal_delta",
+          "reasons"
+        ],
+        "properties": {
+          "metric_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "disposition": {
+            "enum": [
+              "COMPARABLE",
+              "NON_COMPARABLE",
+              "INVALID",
+              "UNSUPPORTED"
+            ]
+          },
+          "scope": {
+            "enum": [
+              "same_process",
+              "same_build_cross_process",
+              "same_platform",
+              "cross_platform",
+              "matched_physical_reference",
+              "real_world_deployment"
+            ]
+          },
+          "invariants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "status",
+                "reason"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                },
+                "status": {
+                  "enum": [
+                    "match",
+                    "mismatch",
+                    "unknown",
+                    "not_applicable"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2048
+                },
+                "left_ref": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 2048
+                },
+                "right_ref": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 2048
+                }
+              }
+            }
+          },
+          "causal_delta": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "category",
+                "description"
+              ],
+              "properties": {
+                "category": {
+                  "enum": [
+                    "declared_intervention",
+                    "recomputed_descendant",
+                    "qualified_shared_exogenous",
+                    "branch_local_exogenous",
+                    "numerical_or_scheduling_variation",
+                    "unknown"
+                  ]
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2048
+                },
+                "evidence_ref": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 2048
+                }
+              }
+            }
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            }
+          },
+          "claim_ceiling": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2048
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}
