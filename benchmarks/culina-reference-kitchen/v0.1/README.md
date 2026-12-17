@@ -50,3 +50,5 @@ python3 tools/validate_culina_lifecycle_fu.py --validate benchmarks/culina-refer
 ```
 
 A passing validator proves protocol structure and fail-closed semantics only. It does not compute an LCA, assert service life, supply missing inventory data, demonstrate repairability or support an environmental superiority claim. The PR workflow now parses these artifacts and executes the lifecycle validator alongside the profile validator on the exact head.
+Food-loss and waste records are separated into directly weighed, assay-derived, self-reported, modelled and unknown classes. Confirmatory mass-loss comparisons require balance identity, tare, range/resolution, calibration or check-weight evidence, and stage/disposition identity. Quick-entry diary quantities are not directly measured mass unless a validated conversion method is supplied. This responds to the 2026 DiFo 2.0 finding that interface-provided quantity options can affect reported household food-waste quantities; it does not define a universal correction factor.
+
