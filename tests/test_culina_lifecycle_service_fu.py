@@ -59,6 +59,14 @@ class LifecycleFuTests(unittest.TestCase):
         p=self.clone(); p["synthetic_test_cases"][1]["id"]=p["synthetic_test_cases"][0]["id"]
         self.assertTrue(any("12 unique synthetic" in e for e in validate(p)))
 
+    def test_food_loss_separates_weighed_and_self_reported_values(self):
+        p=self.clone(); p["food_loss_measurement"]["measurement_classes"]=["self_reported","modelled","unknown"]
+        self.assertTrue(any("distinguish weighed" in e for e in validate(p)))
+
+    def test_quick_entry_bucket_cannot_be_promoted_to_measured_mass(self):
+        p=self.clone(); p["food_loss_measurement"]["rules"]=[]
+        self.assertTrue(any("quick-entry diary quantities" in e for e in validate(p)))
+
     def test_unpinned_workcell_source_rejected(self):
         p=self.clone(); p["source_bindings"]["kitchen_workcell_manifest"]["commit"]="main"
         self.assertTrue(any("commit must be pinned" in e for e in validate(p)))
