@@ -862,4 +862,64 @@ mod tests {
         assert!(!true_pair(&serde_json::json!([true])));
         assert!(!true_pair(&serde_json::json!([true, true, true])));
     }
+
+    #[test]
+    fn png_receipts_and_raw_exports_must_match_decoded_png_bytes() {
+        use image::ImageEncoder;
+        use std::time::{SystemTime, UNIX_EPOCH};
+
+        let nonce = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .expect("clock should be after epoch")
+            .as_nanos();
+        let root = std::env::temp_dir().join(format!(
+            "room-twin-observatory-{}-{nonce}",
+            std::process::id()
+        ));
+        let world = root.join("world-a");
+        fs::create_dir_all(&world).expect("fixture directory should be created");
+
+        let mut image_records = Vec::new();
+        let mut decoded_exports = Vec::new();
+        for (index, scheduled_time) in [1.5_f64, 4.0, 7.0].into_iter().enumerate() {
+            let rgba = [index as u8, 20, 30, 255];
+            let mut png_bytes = Vec::new();
+            image::codecs::png::PngEncoder::new(&mut png_bytes)
+                .write_image(&rgba, 1, 1, image::ExtendedColorType::Rgba8)
+                .expect("tiny PNG should encode");
+
+            let file_name = format!("room-twin_t{scheduled_time:.1}.png");
+            fs::write(world.join(&file_name), &png_bytes).expect("PNG should be written");
+            image_records.push(serde_json::json!({
+                "scheduled_time_secs": scheduled_time,
+                "path": format!("target/room-twin/world-a/{file_name}"),
+                "status": "verified_png",
+                "byte_len": png_bytes.len(),
+                "sha256": sha256_hex(&png_bytes),
+                "width_px": 1,
+                "height_px": 1
+            }));
+            decoded_exports.push(
+                image::load_from_memory_with_format(&png_bytes, ImageFormat::Png)
+                    .expect("tiny PNG should decode")
+                    .to_rgba8()
+                    .into_raw(),
+            );
+        }
+
+        let receipt = serde_json::json!({ "images": image_records });
+        assert!(
+            verify_png_set(&root, "world-a", &receipt, &decoded_exports, 1, 1).is_ok()
+        );
+
+        let final_png = world.join("room-twin_t7.0.png");
+        let mut corrupted = fs::read(&final_png).expect("PNG should be readable");
+        corrupted[corrupted.len() - 1] ^= 1;
+        fs::write(&final_png, corrupted).expect("tampered PNG should be written");
+        assert!(
+            verify_png_set(&root, "world-a", &receipt, &decoded_exports, 1, 1).is_err()
+        );
+
+        let _ = fs::remove_dir_all(root);
+    }
 }
