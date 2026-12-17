@@ -158,7 +158,8 @@
           "minimum": 0
         },
         "vat": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "true means the published line-item rates exclude VAT, which must be added separately."
         }
       }
     },
@@ -225,6 +226,189 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 512
+    },
+    "tariff_rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eligibility",
+        "season_months",
+        "clock_periods",
+        "minimum_billable_demand",
+        "reactive_energy"
+      ],
+      "properties": {
+        "eligibility": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "supply_position",
+            "maximum_voltage_v",
+            "minimum_supply_capacity_kva",
+            "business_customer",
+            "application_required",
+            "approval_required"
+          ],
+          "properties": {
+            "supply_position": {
+              "const": "LV"
+            },
+            "maximum_voltage_v": {
+              "const": 1000
+            },
+            "minimum_supply_capacity_kva": {
+              "type": "number",
+              "minimum": 0
+            },
+            "business_customer": {
+              "type": "boolean"
+            },
+            "application_required": {
+              "type": "boolean"
+            },
+            "approval_required": {
+              "type": "boolean"
+            }
+          }
+        },
+        "season_months": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "summer",
+            "winter"
+          ],
+          "properties": {
+            "summer": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12
+              }
+            },
+            "winter": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12
+              }
+            }
+          }
+        },
+        "clock_periods": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "timezone",
+            "periods"
+          ],
+          "properties": {
+            "timezone": {
+              "const": "Africa/Johannesburg"
+            },
+            "periods": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "day_type",
+                  "category",
+                  "start_local",
+                  "end_local"
+                ],
+                "properties": {
+                  "day_type": {
+                    "enum": [
+                      "weekday",
+                      "saturday_or_public_holiday",
+                      "sunday"
+                    ]
+                  },
+                  "category": {
+                    "enum": [
+                      "peak",
+                      "standard",
+                      "off_peak"
+                    ]
+                  },
+                  "start_local": {
+                    "type": "string",
+                    "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                  },
+                  "end_local": {
+                    "type": "string",
+                    "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$|^24:00$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "minimum_billable_demand": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rule",
+            "minimum_demand_kva",
+            "historical_ratchet_percent",
+            "historical_lookback_months",
+            "historical_reference"
+          ],
+          "properties": {
+            "rule": {
+              "const": "greatest_of_measured_minimum_and_historical_ratchet"
+            },
+            "minimum_demand_kva": {
+              "type": "number",
+              "minimum": 0
+            },
+            "historical_ratchet_percent": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "historical_lookback_months": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "historical_reference": {
+              "const": "average_of_three_highest_recorded_demands"
+            }
+          }
+        },
+        "reactive_energy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "charge_cents_per_kvarh",
+            "power_factor_trigger_below",
+            "charge_threshold_kvarh_per_kwh"
+          ],
+          "properties": {
+            "charge_cents_per_kvarh": {
+              "type": "number",
+              "minimum": 0
+            },
+            "power_factor_trigger_below": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "charge_threshold_kvarh_per_kwh": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
     }
   }
 }
