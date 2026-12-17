@@ -49,10 +49,13 @@ fn sha256_hex(bytes: &[u8]) -> String {
 
 fn read_json(path: &Path) -> Result<(Vec<u8>, Value), String> {
     const MAX_JSON_BYTES: u64 = 8 * 1024 * 1024;
-    let metadata = fs::symlink_metadata(path)
-        .map_err(|error| format!("{}: {error}", path.display()))?;
+    let metadata =
+        fs::symlink_metadata(path).map_err(|error| format!("{}: {error}", path.display()))?;
     if metadata.file_type().is_symlink() || !metadata.is_file() || metadata.len() > MAX_JSON_BYTES {
-        return Err(format!("{} is not a bounded regular JSON file", path.display()));
+        return Err(format!(
+            "{} is not a bounded regular JSON file",
+            path.display()
+        ));
     }
     let bytes = fs::read(path).map_err(|error| format!("{}: {error}", path.display()))?;
     if u64::try_from(bytes.len()).ok() != Some(metadata.len()) {
@@ -100,11 +103,9 @@ fn require_safe_relative_path(value: &str) -> Result<PathBuf, String> {
 }
 
 fn true_pair(value: &Value) -> bool {
-    value
-        .as_array()
-        .is_some_and(|items| {
-            items.len() == 2 && items.iter().all(|item| item.as_bool() == Some(true))
-        })
+    value.as_array().is_some_and(|items| {
+        items.len() == 2 && items.iter().all(|item| item.as_bool() == Some(true))
+    })
 }
 
 fn verify_export_set(
@@ -140,8 +141,7 @@ fn verify_export_set(
         .ok_or_else(|| "RGBA dimensions overflow".to_owned())?;
 
     let mut verified_frames = Vec::with_capacity(3);
-    for (index, (export, decoded_digest)) in
-        exports.iter().zip(decoded_digests.iter()).enumerate()
+    for (index, (export, decoded_digest)) in exports.iter().zip(decoded_digests.iter()).enumerate()
     {
         let relative = export
             .get("relative_path")
@@ -153,11 +153,14 @@ fn verify_export_set(
             let parent_meta = fs::symlink_metadata(parent)
                 .map_err(|error| format!("{}: {error}", parent.display()))?;
             if parent_meta.file_type().is_symlink() || !parent_meta.is_dir() {
-                return Err(format!("{} is not a regular export directory", parent.display()));
+                return Err(format!(
+                    "{} is not a regular export directory",
+                    parent.display()
+                ));
             }
         }
-        let metadata = fs::symlink_metadata(&path)
-            .map_err(|error| format!("{}: {error}", path.display()))?;
+        let metadata =
+            fs::symlink_metadata(&path).map_err(|error| format!("{}: {error}", path.display()))?;
         if metadata.file_type().is_symlink() || !metadata.is_file() {
             return Err(format!("{} is not a regular export file", path.display()));
         }
@@ -186,9 +189,7 @@ fn verify_export_set(
             .get("sha256")
             .and_then(Value::as_str)
             .ok_or_else(|| format!("{world_directory} export {index} lacks SHA-256"))?;
-        if actual_digest != expected_digest
-            || decoded_digest.as_str() != Some(expected_digest)
-        {
+        if actual_digest != expected_digest || decoded_digest.as_str() != Some(expected_digest) {
             return Err(format!(
                 "{world_directory} export {index} digest does not match the audit report"
             ));
@@ -219,11 +220,11 @@ fn verify_receipt_metadata(
             || receipt.get("qualification_status").and_then(Value::as_str)
                 != Some("qualified_metadata")
             || receipt.get("expected_image_count").and_then(Value::as_u64) != Some(3)
-            || receipt.get("crate_name").and_then(Value::as_str)
-                != Some("symtropy-demo-capture")
-            || receipt.get("claim_ceiling").and_then(Value::as_str).is_none_or(|claim| {
-                !claim.contains("not-visual-quality-or-physical-validation")
-            })
+            || receipt.get("crate_name").and_then(Value::as_str) != Some("symtropy-demo-capture")
+            || receipt
+                .get("claim_ceiling")
+                .and_then(Value::as_str)
+                .is_none_or(|claim| !claim.contains("not-visual-quality-or-physical-validation"))
             || receipt
                 .get("qualification_issues")
                 .and_then(Value::as_array)
@@ -257,7 +258,10 @@ fn verify_receipt_metadata(
             "operating_system",
             "rustc_version",
         ] {
-            if metadata[field].as_str().is_none_or(|value| value.trim().is_empty()) {
+            if metadata[field]
+                .as_str()
+                .is_none_or(|value| value.trim().is_empty())
+            {
                 return Err(format!("{name} capture receipt lacks {field}"));
             }
         }
@@ -265,16 +269,16 @@ fn verify_receipt_metadata(
         if !matches!(source_commit.len(), 40 | 64)
             || !source_commit.bytes().all(|byte| byte.is_ascii_hexdigit())
         {
-            return Err(format!("{name} capture receipt has an invalid source commit"));
+            return Err(format!(
+                "{name} capture receipt has an invalid source commit"
+            ));
         }
     }
 
     if receipt_a.get("metadata") != receipt_b.get("metadata") {
         return Err("candidate-visible A/B receipt metadata differs".to_owned());
     }
-    if receipt_a["metadata"]["render_settings_sha256"].as_str()
-        != Some(expected_settings_digest)
-    {
+    if receipt_a["metadata"]["render_settings_sha256"].as_str() != Some(expected_settings_digest) {
         return Err("receipt metadata does not bind the report's render settings".to_owned());
     }
     let settings_path = run_root.join("render-settings.json");
@@ -330,14 +334,18 @@ fn verify_png_set(
         .and_then(Value::as_array)
         .ok_or_else(|| format!("{world_directory} receipt has no image records"))?;
     if images.len() != CAPTURE_TIMES.len() || decoded_exports.len() != CAPTURE_TIMES.len() {
-        return Err(format!("{world_directory} must contain exactly three PNG/export pairs"));
+        return Err(format!(
+            "{world_directory} must contain exactly three PNG/export pairs"
+        ));
     }
 
     let directory = run_root.join(world_directory);
     let directory_meta = fs::symlink_metadata(&directory)
         .map_err(|error| format!("{}: {error}", directory.display()))?;
     if directory_meta.file_type().is_symlink() || !directory_meta.is_dir() {
-        return Err(format!("{world_directory} capture directory is not a regular directory"));
+        return Err(format!(
+            "{world_directory} capture directory is not a regular directory"
+        ));
     }
 
     for (index, ((image_record, expected_time), decoded_export)) in images
@@ -347,14 +355,18 @@ fn verify_png_set(
         .enumerate()
     {
         if image_record.get("status").and_then(Value::as_str) != Some("verified_png") {
-            return Err(format!("{world_directory} PNG {index} was not receipt-verified"));
+            return Err(format!(
+                "{world_directory} PNG {index} was not receipt-verified"
+            ));
         }
         let scheduled_time = image_record
             .get("scheduled_time_secs")
             .and_then(Value::as_f64)
             .ok_or_else(|| format!("{world_directory} PNG {index} has no scheduled time"))?;
         if (scheduled_time - expected_time).abs() > 0.01 {
-            return Err(format!("{world_directory} PNG {index} has the wrong scheduled time"));
+            return Err(format!(
+                "{world_directory} PNG {index} has the wrong scheduled time"
+            ));
         }
 
         let expected_name = format!("room-twin_t{expected_time:.1}.png");
@@ -367,12 +379,14 @@ fn verify_png_set(
             .and_then(|name| name.to_str())
             != Some(expected_name.as_str())
         {
-            return Err(format!("{world_directory} PNG {index} receipt path is unexpected"));
+            return Err(format!(
+                "{world_directory} PNG {index} receipt path is unexpected"
+            ));
         }
 
         let path = directory.join(expected_name);
-        let metadata = fs::symlink_metadata(&path)
-            .map_err(|error| format!("{}: {error}", path.display()))?;
+        let metadata =
+            fs::symlink_metadata(&path).map_err(|error| format!("{}: {error}", path.display()))?;
         if metadata.file_type().is_symlink() || !metadata.is_file() {
             return Err(format!("{} is not a regular PNG file", path.display()));
         }
@@ -385,31 +399,33 @@ fn verify_png_set(
             return Err(format!("{} changed while being read", path.display()));
         }
         if image_record.get("byte_len").and_then(Value::as_u64) != Some(metadata.len()) {
-            return Err(format!("{world_directory} PNG {index} length differs from its receipt"));
+            return Err(format!(
+                "{world_directory} PNG {index} length differs from its receipt"
+            ));
         }
         let png_digest = sha256_hex(&png_bytes);
         if image_record.get("sha256").and_then(Value::as_str) != Some(png_digest.as_str()) {
-            return Err(format!("{world_directory} PNG {index} digest differs from its receipt"));
+            return Err(format!(
+                "{world_directory} PNG {index} digest differs from its receipt"
+            ));
         }
 
-        let dimensions = ImageReader::with_format(
-            Cursor::new(png_bytes.as_slice()),
-            ImageFormat::Png,
-        )
-        .into_dimensions()
-        .map_err(|error| format!("{world_directory} PNG {index} dimensions: {error}"))?;
+        let dimensions =
+            ImageReader::with_format(Cursor::new(png_bytes.as_slice()), ImageFormat::Png)
+                .into_dimensions()
+                .map_err(|error| format!("{world_directory} PNG {index} dimensions: {error}"))?;
         let pixel_count = u64::from(dimensions.0)
             .checked_mul(u64::from(dimensions.1))
             .ok_or_else(|| format!("{world_directory} PNG {index} pixel count overflow"))?;
         if pixel_count == 0
             || pixel_count > MAX_PIXELS
             || dimensions != (width_px, height_px)
-            || image_record.get("width_px").and_then(Value::as_u64)
-                != Some(u64::from(width_px))
-            || image_record.get("height_px").and_then(Value::as_u64)
-                != Some(u64::from(height_px))
+            || image_record.get("width_px").and_then(Value::as_u64) != Some(u64::from(width_px))
+            || image_record.get("height_px").and_then(Value::as_u64) != Some(u64::from(height_px))
         {
-            return Err(format!("{world_directory} PNG {index} dimensions differ from the fixture"));
+            return Err(format!(
+                "{world_directory} PNG {index} dimensions differ from the fixture"
+            ));
         }
 
         let decoded = image::load_from_memory_with_format(&png_bytes, ImageFormat::Png)
@@ -461,7 +477,9 @@ fn verify_report(
 
     if !true_pair(&report["prefix_byte_equivalence"])
         || !true_pair(&report["within_world_prefix_stability"])
-        || report.get("final_observation_distinguishes_worlds").and_then(Value::as_bool)
+        || report
+            .get("final_observation_distinguishes_worlds")
+            .and_then(Value::as_bool)
             != Some(true)
     {
         return Err("audit report failed the prefix/reveal assertions".to_owned());
@@ -570,10 +588,8 @@ fn load_view(report_override: Option<PathBuf>) -> Result<ObservatoryView, String
         .collect::<Result<Vec<_>, _>>()?
         .join("  ·  ");
     let shared_cutoff = value_f64(&fixture["capture"], "shared_prefix_cutoff_secs")?;
-    let first_distinguishing = value_f64(
-        &fixture["capture"],
-        "first_distinguishing_observation_secs",
-    )?;
+    let first_distinguishing =
+        value_f64(&fixture["capture"], "first_distinguishing_observation_secs")?;
     let calibration = camera["calibration"]["status"]
         .as_str()
         .unwrap_or("unknown")
@@ -589,96 +605,102 @@ fn load_view(report_override: Option<PathBuf>) -> Result<ObservatoryView, String
 
     let default_report = repository_root.join(DEFAULT_REPORT_PATH);
     let report_path = report_override
-        .map(|path| if path.is_absolute() { path } else { repository_root.join(path) })
+        .map(|path| {
+            if path.is_absolute() {
+                path
+            } else {
+                repository_root.join(path)
+            }
+        })
         .unwrap_or(default_report);
 
-    let (audit_status, audit_detail, prefix_detail, artifact_detail) =
-        match fs::read(&report_path) {
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => (
-                "FIXTURE LOADED · AUDIT NOT RUN".to_owned(),
-                format!(
-                    "No audit report found at {}. Run the pair capture first.",
-                    report_path.display()
-                ),
-                concat!(
-                    "Expected observations: two identical prefix captures, ",
-                    "followed by one distinguishing capture.",
-                )
-                .to_owned(),
-                "No captured artifacts have been verified by this viewer.".to_owned(),
+    let (audit_status, audit_detail, prefix_detail, artifact_detail) = match fs::read(&report_path)
+    {
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => (
+            "FIXTURE LOADED · AUDIT NOT RUN".to_owned(),
+            format!(
+                "No audit report found at {}. Run the pair capture first.",
+                report_path.display()
             ),
+            concat!(
+                "Expected observations: two identical prefix captures, ",
+                "followed by one distinguishing capture.",
+            )
+            .to_owned(),
+            "No captured artifacts have been verified by this viewer.".to_owned(),
+        ),
+        Err(error) => (
+            "AUDIT REPORT UNREADABLE".to_owned(),
+            format!("{}: {error}", report_path.display()),
+            "No pixel-equivalence claim is available.".to_owned(),
+            "Raw artifacts remain unverified.".to_owned(),
+        ),
+        Ok(report_bytes) => match serde_json::from_slice::<Value>(&report_bytes) {
             Err(error) => (
-                "AUDIT REPORT UNREADABLE".to_owned(),
-                format!("{}: {error}", report_path.display()),
+                "AUDIT REPORT INVALID".to_owned(),
+                format!("{}: invalid JSON: {error}", report_path.display()),
                 "No pixel-equivalence claim is available.".to_owned(),
                 "Raw artifacts remain unverified.".to_owned(),
             ),
-            Ok(report_bytes) => match serde_json::from_slice::<Value>(&report_bytes) {
-                Err(error) => (
-                    "AUDIT REPORT INVALID".to_owned(),
-                    format!("{}: invalid JSON: {error}", report_path.display()),
-                    "No pixel-equivalence claim is available.".to_owned(),
-                    "Raw artifacts remain unverified.".to_owned(),
-                ),
-                Ok(report) => {
-                    let run_root = report_path
-                        .parent()
-                        .filter(|parent| !parent.as_os_str().is_empty())
-                        .unwrap_or(Path::new("."));
-                    match verify_report(
-                        &report,
-                        run_root,
-                        &fixture_digest,
-                        &camera_digest,
-                        width_px,
-                        height_px,
-                        &camera_id,
-                    ) {
-                        Err(error) => (
-                            "AUDIT INVALID · NOT QUALIFIED".to_owned(),
-                            error,
-                            "The report failed fixture, receipt, or export checks.".to_owned(),
-                            "A source receipt or raw RGBA artifact failed verification.".to_owned(),
-                        ),
-                        Ok(()) => {
-                            let (_, verified_receipt) = read_json(
-                                &run_root
-                                    .join("world-a")
-                                    .join("room-twin.capture-receipt.json"),
-                            )?;
-                            let metadata = &verified_receipt["metadata"];
-                            let capture_context = format!(
-                                "Source commit: {}\nGPU: {} / {}\nBackend: {}\nOS: {}\nToolchain: {}",
-                                metadata["source_commit"].as_str().unwrap_or("unknown"),
-                                metadata["gpu_adapter"].as_str().unwrap_or("unknown"),
-                                metadata["gpu_driver"].as_str().unwrap_or("unknown"),
-                                metadata["render_backend"].as_str().unwrap_or("unknown"),
-                                metadata["operating_system"].as_str().unwrap_or("unknown"),
-                                metadata["rustc_version"].as_str().unwrap_or("unknown"),
-                            );
-                            (
-                                "DEVELOPMENT PIXEL AUDIT VERIFIED".to_owned(),
-                                format!(
-                                    "Verified against {}. Prefix frames match; final frame differs.\n{}",
-                                    report_path.display(),
-                                    capture_context
-                                ),
-                                concat!(
-                                    "Prefix equality: 2 / 2. Within-world stability: 2 / 2. ",
-                                    "Final observation distinguishes the pair: yes.",
-                                )
-                                .to_owned(),
-                                concat!(
-                                    "All six raw RGBA8 exports and original PNG decodes match ",
-                                    "their receipt/report-bound digests and byte lengths.",
-                                )
-                                .to_owned(),
+            Ok(report) => {
+                let run_root = report_path
+                    .parent()
+                    .filter(|parent| !parent.as_os_str().is_empty())
+                    .unwrap_or(Path::new("."));
+                match verify_report(
+                    &report,
+                    run_root,
+                    &fixture_digest,
+                    &camera_digest,
+                    width_px,
+                    height_px,
+                    &camera_id,
+                ) {
+                    Err(error) => (
+                        "AUDIT INVALID · NOT QUALIFIED".to_owned(),
+                        error,
+                        "The report failed fixture, receipt, or export checks.".to_owned(),
+                        "A source receipt or raw RGBA artifact failed verification.".to_owned(),
+                    ),
+                    Ok(()) => {
+                        let (_, verified_receipt) = read_json(
+                            &run_root
+                                .join("world-a")
+                                .join("room-twin.capture-receipt.json"),
+                        )?;
+                        let metadata = &verified_receipt["metadata"];
+                        let capture_context = format!(
+                            "Source commit: {}\nGPU: {} / {}\nBackend: {}\nOS: {}\nToolchain: {}",
+                            metadata["source_commit"].as_str().unwrap_or("unknown"),
+                            metadata["gpu_adapter"].as_str().unwrap_or("unknown"),
+                            metadata["gpu_driver"].as_str().unwrap_or("unknown"),
+                            metadata["render_backend"].as_str().unwrap_or("unknown"),
+                            metadata["operating_system"].as_str().unwrap_or("unknown"),
+                            metadata["rustc_version"].as_str().unwrap_or("unknown"),
+                        );
+                        (
+                            "DEVELOPMENT PIXEL AUDIT VERIFIED".to_owned(),
+                            format!(
+                                "Verified against {}. Prefix frames match; final frame differs.\n{}",
+                                report_path.display(),
+                                capture_context
+                            ),
+                            concat!(
+                                "Prefix equality: 2 / 2. Within-world stability: 2 / 2. ",
+                                "Final observation distinguishes the pair: yes.",
                             )
-                        },
+                            .to_owned(),
+                            concat!(
+                                "All six raw RGBA8 exports and original PNG decodes match ",
+                                "their receipt/report-bound digests and byte lengths.",
+                            )
+                            .to_owned(),
+                        )
                     }
                 }
-            },
-        };
+            }
+        },
+    };
 
     Ok(ObservatoryView {
         fixture_id,
@@ -955,18 +977,14 @@ mod tests {
         }
 
         let receipt = serde_json::json!({ "images": image_records });
-        assert!(
-            verify_png_set(&root, "world-a", &receipt, &decoded_exports, 1, 1).is_ok()
-        );
+        assert!(verify_png_set(&root, "world-a", &receipt, &decoded_exports, 1, 1).is_ok());
 
         let final_png = world.join("room-twin_t7.0.png");
         let mut corrupted = fs::read(&final_png).expect("PNG should be readable");
         let final_index = corrupted.len().saturating_sub(1);
         corrupted[final_index] ^= 1;
         fs::write(&final_png, corrupted).expect("tampered PNG should be written");
-        assert!(
-            verify_png_set(&root, "world-a", &receipt, &decoded_exports, 1, 1).is_err()
-        );
+        assert!(verify_png_set(&root, "world-a", &receipt, &decoded_exports, 1, 1).is_err());
 
         let _ = fs::remove_dir_all(root);
     }
