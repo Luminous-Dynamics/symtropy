@@ -33,7 +33,7 @@ fn parse_field(bytes: &[u8], field: &'static str) -> Result<f64, ParseError> {
 /// Parse 1-based inclusive columns from africa.fmt:
 /// latitude 1-9, longitude 11-19, vertical ordinate 20-29, gravity 32-40.
 pub fn parse_record(line: &str, source_line_number: usize) -> Result<RawGravityStation, ParseError> {
-    let row = line.trim_end_matches(['\r', '\n']);
+    let row = line.trim_end_matches(|c| c == '\r' || c == '\n');
     if !row.is_ascii() {
         return Err(ParseError::NonAscii);
     }
