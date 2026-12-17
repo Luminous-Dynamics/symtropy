@@ -49,6 +49,8 @@ A profile can be `DRAFT`, `PARTIALLY_SUPPORTED`, `APPROVED_FOR_STATED_SCOPE` or 
 
 The machine-readable contract is `schemas/ev-market-profile-v0.1.schema.json`. The draft example `fixtures/ev-market-profile-south-africa-draft-v0.1.json` deliberately leaves regulatory adapters, charging interfaces, grid data, climate envelope and service network unresolved while referencing the existing Johannesburg tariff fixture. It demonstrates that a profile can be structurally valid without pretending to be approved or complete.
 
+The initial fixture set now includes draft profiles for South Africa/Johannesburg, Germany, California/United States and China. These are deliberately sparse jurisdictional starting points with official source portals/legislation identified and vehicle approval, charging interfaces, grid, tariffs, climate and service details marked unresolved. Their presence does **not** mean those markets are qualified; the workflow validates their structure while their evidence status remains `draft`.
+
 ### 2.3 Localization is not a fork
 
 Regional differences should be expressed as declarative profile data and adapters around the same global contracts. Do not fork mission mathematics, energy accounting or evidence semantics per country. A local rule that changes a physical or safety requirement remains explicit and versioned; do not force it into a generic scalar.
