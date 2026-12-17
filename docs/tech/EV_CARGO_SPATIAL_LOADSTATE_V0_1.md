@@ -170,3 +170,44 @@ Recommended future stages:
 ## 9. Claim ceiling
 
 A valid report means only that the declared axis-aligned cuboids fit the declared geometry, do not collide under the v0.1 AABB model, route manifest transitions reconcile, declared restraint records exist, and mass/volume/moments are arithmetically consistent. It does not mean cargo is safely restrained, the body is structurally capable, the vehicle's wheels/axles are safe, the vehicle is dynamically stable, the load is road-legal, or the vehicle has been physically tested or homologated.
+
+
+## 10. Fixed-manifest multi-candidate tournament v0.1
+
+A single candidate report is not sufficient for a fair product comparison. The tournament wrapper accepts two or more candidate-specific CargoLayoutInput objects and refuses to compare them unless they share:
+- the exact route_manifest_sha256;
+- the identical vehicle-independent cargo item manifest (IDs, mass, dimensions, CoM offsets, evidence tier and references);
+- the same ordered route segments, distances, load/unload item events and event evidence.
+
+Candidate-specific details may legitimately differ:
+- cargo-bay geometry and datum;
+- door/aperture identities and clear dimensions;
+- obstructions and anchor points;
+- item placement coordinates;
+- restraint declarations and their source records.
+
+Loading-aperture choice is deliberately excluded from the shared route-state signature because each body may load the same item through a different door. The candidate evaluator then validates that its chosen aperture actually fits the item.
+
+The wrapper computes a shared cargo-item-manifest digest and route-state digest in addition to the externally supplied route-manifest digest. This protects against two candidate inputs accidentally reusing the same claimed route digest while changing actual item mass or route event order.
+
+Candidate outcomes are retained individually:
+- geometry_valid: the v0.1 declared cuboids, apertures, events, placements and records pass this evaluator;
+- rejected: the candidate-specific geometry/state evaluator returned a reason.
+
+A rejected candidate is not silently dropped. Other candidates can still be reported, with geometry_valid_candidate_count and rejected_candidate_count. This is not a statement of total vehicle feasibility or safety. A layout may be geometry-valid while axle, tyre, restraint, dynamic, structural, thermal or regulatory qualification remains unknown or fails elsewhere.
+
+Run the two-candidate synthetic fixture:
+
+    cargo run -p symtropy-ev-cargo-mission-bench --bin cargo_layout_tournament < crates/apps/symtropy-ev-cargo-mission-bench/fixtures/cargo_layout_tournament_3d_synthetic_v0_1.json
+
+Schema: schemas/ev-cargo-spatial-tournament-v0.1.schema.json.
+
+The fixture intentionally uses two different candidate datums and placements and different aperture choices, but an identical item manifest and route/load/unload sequence. Its common payload work is 6.5 tonne-km. It is wholly synthetic.
+
+Additional tests reject:
+- altered mass/dimensions in one candidate's customer manifest;
+- route distance or event-sequence drift across candidates;
+- duplicate candidate IDs and one-candidate tournaments;
+- a geometrically rejected candidate silently disappearing from output.
+
+They also run 100 candidate/nested-array order permutations and require identical tournament input/report digests.
