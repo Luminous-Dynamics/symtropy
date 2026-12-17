@@ -1,0 +1,162 @@
+{
+  "schema_version": "1.1.0",
+  "case_id": "KITCHEN-AIR-BASELINE-SYNTH-001",
+  "protocol": {
+    "protocol_id": "KITCHEN-AIR-PAIRED-001",
+    "comparison_group_id": "two-zone-pan-fry-demo-001",
+    "occupancy_profile_id": "two-person-occupancy-001",
+    "boundary_id": "cooktop-on-through-50-minute-observation",
+    "interval_s": 600,
+    "interval_count": 5,
+    "sample_semantics": "interval_mean",
+    "alignment_anchor": "first_pan_fry_task_start",
+    "comparison_variable_id": "hood_strategy",
+    "uncertainty_aggregation": "linear_sum_conservative_envelope",
+    "uncertainty_coverage_factor": 2
+  },
+  "pairing": {
+    "matched_pair_id": "PAIR-SYNTH-001",
+    "case_role": "baseline",
+    "run_order": 1,
+    "order_randomized": true
+  },
+  "evidence": {
+    "class": "synthetic_fixture",
+    "source_description": "Illustrative values generated only to exercise the accounting contract.",
+    "claim_limit": "No measured or predicted product performance; no health or compliance claim."
+  },
+  "zones": [
+    "kitchen",
+    "living"
+  ],
+  "pollutants": [
+    {
+      "id": "pm25",
+      "unit": "ug/m3"
+    }
+  ],
+  "occupants": [
+    {
+      "occupant_id": "cook",
+      "zone_by_interval": [
+        "kitchen",
+        "kitchen",
+        "kitchen",
+        "kitchen",
+        "kitchen"
+      ]
+    },
+    {
+      "occupant_id": "resident",
+      "zone_by_interval": [
+        "living",
+        "living",
+        "living",
+        "living",
+        "living"
+      ]
+    }
+  ],
+  "controlled_context_by_interval": [
+    {
+      "cooking": "pan_fry",
+      "window": "closed",
+      "door": "open",
+      "room_mode": "natural_ventilation",
+      "outdoor_pm25_reference": "synthetic_equal"
+    },
+    {
+      "cooking": "pan_fry",
+      "window": "closed",
+      "door": "open",
+      "room_mode": "natural_ventilation",
+      "outdoor_pm25_reference": "synthetic_equal"
+    },
+    {
+      "cooking": "pan_fry",
+      "window": "closed",
+      "door": "open",
+      "room_mode": "natural_ventilation",
+      "outdoor_pm25_reference": "synthetic_equal"
+    },
+    {
+      "cooking": "off",
+      "window": "closed",
+      "door": "open",
+      "room_mode": "natural_ventilation",
+      "outdoor_pm25_reference": "synthetic_equal"
+    },
+    {
+      "cooking": "off",
+      "window": "closed",
+      "door": "open",
+      "room_mode": "natural_ventilation",
+      "outdoor_pm25_reference": "synthetic_equal"
+    }
+  ],
+  "intervention_state_by_interval": [
+    {
+      "hood_strategy": "off",
+      "hood_flow_setting": "declared_synthetic"
+    },
+    {
+      "hood_strategy": "off",
+      "hood_flow_setting": "declared_synthetic"
+    },
+    {
+      "hood_strategy": "off",
+      "hood_flow_setting": "declared_synthetic"
+    },
+    {
+      "hood_strategy": "off",
+      "hood_flow_setting": "declared_synthetic"
+    },
+    {
+      "hood_strategy": "off",
+      "hood_flow_setting": "declared_synthetic"
+    }
+  ],
+  "instrument_registry": [],
+  "measurements": [
+    {
+      "pollutant_id": "pm25",
+      "zone_id": "kitchen",
+      "instrument_ref": null,
+      "measurement_method": "synthetic_interval_mean_fixture",
+      "interval_means": [
+        30,
+        60,
+        120,
+        110,
+        50
+      ],
+      "expanded_uncertainty": [
+        2,
+        2,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "pollutant_id": "pm25",
+      "zone_id": "living",
+      "instrument_ref": null,
+      "measurement_method": "synthetic_interval_mean_fixture",
+      "interval_means": [
+        10,
+        30,
+        50,
+        45,
+        25
+      ],
+      "expanded_uncertainty": [
+        1,
+        1,
+        2,
+        2,
+        1
+      ]
+    }
+  ]
+}
