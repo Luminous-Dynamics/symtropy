@@ -56,3 +56,13 @@ A 2025 experimental study on a 2.5 m model of a 112 m high-speed catamaran evalu
 - Add ballonet air mass at actual 3D centroid to the separate mass-properties model.
 - Dynamic qualification must include compartment asymmetry, fill fraction, slosh, pressure regulation, compressor/valve transients and compartment failures.
 - Model-scale or analytical equivalence is not flight validation.
+
+## Equivalent slosh-mode verification additions
+
+- Zero state plus zero excitation remains zero.
+- Positive damping reduces stored modal energy for free decay.
+- Base-acceleration sign produces the expected initial displacement direction.
+- Identical state and input produce deterministic results on the same build/target.
+- Undamped one-period integration returns close to the initial state under the documented timestep rule.
+- Reject negative damping, invalid stiffness/mass, non-finite forcing, non-positive duration, excessive substep counts and non-finite output.
+- Modal parameters require calibration against compartment geometry and higher-fidelity modelling/experiment before physical prediction.
