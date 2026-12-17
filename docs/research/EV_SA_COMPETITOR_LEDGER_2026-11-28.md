@@ -242,3 +242,57 @@ The local benchmark should now use a dated range:
 - eDeliver 5 L2H2 is advertised at R849,850 incl. VAT in one Pretoria listing and has OEM-published up to 8.7 m³ / up to 1,265 kg.
 
 This strengthens the urgency of a package-plus-economics comparison. The Luminous LC-02 cannot claim price, payload or energy superiority from these advertised figures alone; it must compare exact finished-body configurations and obtain written quotes and matched mission evidence.
+
+
+## 10. Competitive bar reset — 17 December 2026
+
+The original LC-02 design-study floor of **7.0 m³ / 1,150 kg** should not be described as a market-leading target. Current local OEM specifications already reach or exceed it:
+
+| Exact market reference | Battery | OEM-reported cargo volume | OEM-reported payload | OEM range / energy / charge claims |
+|---|---:|---:|---:|---|
+| Farizon V7E 50 kWh | 50 kWh | 6.95 m³ | 1,338 kg | 240 km WLTP combined; 20–80% DC up to 18 min |
+| Farizon V7E 67 kWh | 67 kWh | 6.95 m³ | 1,208 kg | 328 km WLTP combined; 20–80% DC up to 30 min |
+| MAXUS eDeliver 5 Panel Van | 64 kWh | Up to 8.7 m³ | 1,220–1,265 kg | 301 km WLTP combined; 23.9 kWh/100 km; 20–80% DC 36 min |
+
+The Farizon South African OEM page reports both battery options at the same 3,150 kg GVM, with a 130 kg kerb-mass increase and 130 kg payload reduction for the 67 kWh variant, while the cargo volume remains 6.95 m³. This is a useful variant-level mass/payload trade, not a direct measurement of pack mass.
+
+MAXUS South Africa's eDeliver 5 Panel Van page advertises the 8.7 m³ maximum cargo volume and 1,220–1,265 kg payload range. The exact local body/seat/trim combination corresponding to each maximum must be pinned before treating both headline maxima as simultaneous values on one VIN/variant. Do not mix a high-roof body volume with payload from another derivative.
+
+Sources checked 17 December 2026:
+- Farizon South Africa, V7E: https://www.farizon.co.za/v7e
+- MAXUS South Africa, eDeliver 5 Panel Van: https://maxus.co.za/edeliver5-panel-van/
+
+### 10.1 Reframe the engineering win condition
+
+The 7.0 m³ / 1,150 kg floor is a **minimum study gate**, not differentiation. The 8.0–8.7 m³ / 1,200–1,250 kg stretch band is also already represented by a local OEM's advertised envelope. LC-02 should not proceed on the assumption that increasing either headline number automatically creates a competitive vehicle.
+
+The new primary challenge is to demonstrate a **higher serviceable-work frontier** on the same customer manifest and route:
+
+1. Retain both Farizon V7E battery variants and the exact MAXUS eDeliver 5 Panel Van derivative as the first physical comparator set.
+2. Match GVM category, exact body/battery variant, occupants/equipment, tyre and axle limits, load distribution, ambient, route, driver policy, HVAC and charging boundary.
+3. Measure *finished* payload after all production body, battery, conversion, occupant, option and equipment masses. Measure the usable cargo envelope and access apertures; do not substitute nominal catalogue volume.
+4. Reproduce the same multi-drop item manifest with identical stop sequence and item masses. Measure direct-extraction rate, rehandles, unload labour time, missed service windows, cargo restraint, and mass/axle state after every delivery.
+5. Meter battery-terminal Wh per payload tonne-km and Wh per on-time delivery on the same route. Report reserve at return and actual 20–80% charge curves at matched pack temperature and EVSE power.
+6. Compare lifecycle cost per completed on-time delivery, including vehicle/body cost, energy, labour, downtime, maintenance, charging installation and residual value.
+
+### 10.2 Proposed stretch hypotheses — not achieved results
+
+- At least **10% lower battery-terminal Wh per payload tonne-km** than the best matched physical comparator, without losing reserve or on-time performance.
+- At least **20% lower cargo-access/rehandling labour time** on a preregistered multi-drop manifest, with 100% manifest mass reconciliation and no added safety/qualification failures.
+- At least **5% lower cost per completed on-time delivery** on a disclosed fleet TCO boundary.
+- No regression in hard GVM, axle, tyre, restraint, body structural and approval gates.
+
+All percentages are research hypotheses. The baseline must be measured first, and uncertainty/confidence intervals must be reported. No value here is a prediction of LC-02 capability or a superiority claim.
+
+### 10.3 Architecture consequence
+
+This pushes the differentiator away from a simple battery-and-cube race toward a vehicle-plus-operations system:
+- body/bay geometry and doors optimized for stop order;
+- layouts planned for extraction, not just static utilization;
+- lightweight body/fit-out with measured structural and restraint load paths;
+- load-state sensors and payload/axle-margin awareness;
+- mission-specific smaller pack when route reserve supports it;
+- high-efficiency thermal/body auxiliaries and predictable charging;
+- serviceable modular components, repairability and low downtime.
+
+The optimizer must not trade away hard safety or approval gates to improve utilization, energy or cost.
