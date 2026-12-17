@@ -1,0 +1,20 @@
+{
+  "snapshot_note": "Local validator fixture only. GitHub CI reads the live mission profile registry from the parent branch.",
+  "profiles": [
+    {
+      "mission_id": "M0"
+    },
+    {
+      "mission_id": "M1"
+    },
+    {
+      "mission_id": "M2"
+    },
+    {
+      "mission_id": "M3"
+    },
+    {
+      "mission_id": "M4"
+    }
+  ]
+}
