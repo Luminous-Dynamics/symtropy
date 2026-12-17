@@ -106,7 +106,21 @@ The expected-loss ranking changes when the illustrative weights change:
 
 This demonstrates why a model ensemble must not acquire implicit weights merely because an implementation needs a single number. A decision can reverse when the weighting assumption changes.
 
-## 6. What this fixture does not yet evaluate
+## 6. Matched lifecycle-cost envelopes
+
+The oracle now declares three synthetic lifecycle-cost ceilings: 40, 50 and 65 cost units. Each method is evaluated against the same robust-feasible action set eligible under that ceiling.
+
+| Cost ceiling | Eligible robust-feasible actions | Expected-loss demonstration only | Minimax loss | Minimax regret |
+|---:|---|---|---|---|
+| 40 | distributed_reserve | distributed_reserve | distributed_reserve | distributed_reserve |
+| 50 | distributed_reserve; adaptive_portfolio | distributed_reserve | adaptive_portfolio | adaptive_portfolio |
+| 65 | distributed_reserve; diversified_reserve; adaptive_portfolio | distributed_reserve | diversified_reserve | adaptive_portfolio |
+
+This is a more defensible comparison than ranking options with different lifecycle costs and no common budget. The ceiling defines eligibility; it does not imply that every eligible action spends the full budget. Costs remain synthetic units, not currency.
+
+The raw, unbudgeted method results earlier in this report are retained only to illustrate the decision criteria over the full robust-feasible set. For any comparative claim, use the matched-budget rows and report the selected action's actual lifecycle cost.
+
+## 7. What this fixture does not yet evaluate
 
 The current fixture is a static outcome matrix. It does not yet simulate:
 - within-model aleatory distributions or CVaR;
@@ -119,7 +133,7 @@ The current fixture is a static outcome matrix. It does not yet simulate:
 
 These are explicit next implementation requirements, not implied successes.
 
-## 7. Next executable increment
+## 8. Next executable increment
 
 Implement a Rust decision evaluator that reads this fixture and independently reproduces:
 1. hard-feasibility checks from service floors;
