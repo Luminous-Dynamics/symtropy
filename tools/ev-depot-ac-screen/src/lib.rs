@@ -425,12 +425,7 @@ pub fn solve(
         .rev()
         .map(String::as_str)
         .collect();
-    let forward_order: Vec<&str> = topology
-        .order
-        .iter()
-        .skip(1)
-        .map(String::as_str)
-        .collect();
+    let forward_order: Vec<&str> = topology.order.iter().skip(1).map(String::as_str).collect();
     let slack = network.slack_bus.as_str();
 
     for iteration in 1..=options.max_iterations {
@@ -672,9 +667,7 @@ pub fn select_max_feasible_charge(
     {
         return Err(ModelError::InvalidReservePolicy);
     }
-    if !finite(request.power_factor)
-        || !(0.0 < request.power_factor && request.power_factor <= 1.0)
-    {
+    if !finite(request.power_factor) || !(0.0 < request.power_factor && request.power_factor <= 1.0) {
         return Err(ModelError::InvalidPowerFactor);
     }
     if !network.buses.iter().any(|bus| bus.id == request.bus_id) {
@@ -823,11 +816,7 @@ mod tests {
         }
     }
 
-    fn charging_request(
-        bus_id: &str,
-        requested_p_mw: f64,
-        step_mw: f64,
-    ) -> ChargingRequest {
+    fn charging_request(bus_id: &str, requested_p_mw: f64, step_mw: f64) -> ChargingRequest {
         ChargingRequest {
             bus_id: bus_id.to_owned(),
             requested_p_mw,
@@ -853,9 +842,8 @@ mod tests {
         assert!(result.network_losses_mw > 0.0);
         assert!((result.source_p_mw - 0.4004141135).abs() < 1.0e-8);
         assert!((result.network_losses_mw - 0.0004141135).abs() < 1.0e-8);
-        let accounted_source_mw = result.total_consumption_mw
-            - result.total_generation_mw
-            + result.network_losses_mw;
+        let accounted_source_mw =
+            result.total_consumption_mw - result.total_generation_mw + result.network_losses_mw;
         assert!((result.source_p_mw - accounted_source_mw).abs() < 1.0e-8);
         assert!(result.bus_voltage_pu["remote"] < result.bus_voltage_pu["depot"]);
     }
@@ -863,14 +851,8 @@ mod tests {
     #[test]
     fn higher_load_increases_source_power_and_losses() {
         let base = solve(&fixture(), solver_options()).unwrap();
-        let loaded = solve_with_ev_charging(
-            &fixture(),
-            "remote",
-            0.2,
-            0.98,
-            solver_options(),
-        )
-        .unwrap();
+        let loaded =
+            solve_with_ev_charging(&fixture(), "remote", 0.2, 0.98, solver_options()).unwrap();
         assert!(loaded.source_p_mw > base.source_p_mw);
         assert!(loaded.network_losses_mw > base.network_losses_mw);
         assert!(loaded.bus_voltage_pu["remote"] < base.bus_voltage_pu["remote"]);
@@ -881,14 +863,8 @@ mod tests {
         let mut network = fixture();
         network.transformer_rating_mva = 0.45;
         network.branches[1].ampacity_a = 25.0;
-        let result = solve_with_ev_charging(
-            &network,
-            "remote",
-            0.4,
-            0.98,
-            solver_options(),
-        )
-        .unwrap();
+        let result =
+            solve_with_ev_charging(&network, "remote", 0.4, 0.98, solver_options()).unwrap();
         assert!(!result.feasible);
         assert!(!result.branch_thermal_violations.is_empty());
         assert!(result.transformer_violated);
@@ -993,7 +969,10 @@ mod tests {
             &policy(90.0, 90.0),
             solver_options(),
         );
-        assert_eq!(result.unwrap_err(), ModelError::ChargingCandidateGridTooLarge);
+        assert_eq!(
+            result.unwrap_err(),
+            ModelError::ChargingCandidateGridTooLarge
+        );
     }
 
     #[test]
@@ -1008,7 +987,10 @@ mod tests {
         .unwrap();
         assert!(!result.converged);
         assert!(!result.feasible);
-        assert_eq!(result.disposition(), Disposition::IndeterminateNonConvergence);
+        assert_eq!(
+            result.disposition(),
+            Disposition::IndeterminateNonConvergence
+        );
     }
 
     #[test]
@@ -1155,13 +1137,7 @@ mod tests {
 
     #[test]
     fn unknown_charger_bus_is_rejected() {
-        let result = solve_with_ev_charging(
-            &fixture(),
-            "missing",
-            0.1,
-            0.98,
-            solver_options(),
-        );
+        let result = solve_with_ev_charging(&fixture(), "missing", 0.1, 0.98, solver_options());
         assert_eq!(
             result.unwrap_err(),
             ModelError::UnknownChargingBus("missing".to_owned())
