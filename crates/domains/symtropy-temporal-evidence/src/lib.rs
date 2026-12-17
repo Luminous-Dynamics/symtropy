@@ -243,7 +243,9 @@ pub struct HistoryAssessment {
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct AssessmentConfig {
-    /// 9.21034 is the 99th percentile of chi-square(2) for Gaussian residuals.
+    /// Calibrated squared-residual score threshold. 9.21034 is the chi-square(2)
+    /// 99th percentile only under a Gaussian residual model; the advanced API
+    /// also accepts a split-conformal score quantile from a disjoint cohort.
     pub mahalanobis_limit: f64,
     pub maximum_history_weight: f64,
 }
