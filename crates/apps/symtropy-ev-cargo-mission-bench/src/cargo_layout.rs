@@ -252,10 +252,31 @@ pub struct CargoLayoutTournamentReport {
     pub shared_route_manifest_sha256: String,
     pub shared_cargo_item_manifest_sha256: String,
     pub shared_route_state_sha256: String,
+    pub total_route_distance_m: u64,
     pub payload_tonne_km_numerator_g_m: String,
     pub payload_tonne_km_denominator_g_m: String,
-    pub candidate_reports: Vec<CargoLayoutReport>,
+    pub feasible_candidate_count: u64,
+    pub rejected_candidate_count: u64,
+    pub candidate_reports: Vec<CargoLayoutCandidateTournamentReport>,
     pub report_sha256: String,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CargoLayoutCandidateDisposition {
+    GeometryValid,
+    Rejected,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct CargoLayoutCandidateTournamentReport {
+    pub candidate_id: String,
+    pub configuration_sha256: String,
+    pub candidate_input_sha256: String,
+    pub disposition: CargoLayoutCandidateDisposition,
+    pub rejection_reason: Option<String>,
+    pub report: Option<CargoLayoutReport>,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -363,29 +384,47 @@ pub fn evaluate_cargo_layout_tournament_json(
     let normalized_input = serde_json::to_vec(&input)
         .map_err(|error| format!("cannot canonicalize cargo-layout tournament: {error}"))?;
     let input_sha256 = sha256_hex(&normalized_input);
+    let (common_total_distance, common_payload_work) = calculate_manifest_payload_work(first)?;
 
     let mut candidate_reports = Vec::with_capacity(input.candidates.len());
+    let mut feasible_candidate_count = 0_u64;
+    let mut rejected_candidate_count = 0_u64;
     for candidate in input.candidates {
         let candidate_id = candidate.identity.candidate_id.clone();
-        let report = evaluate_cargo_layout_input(candidate)
-            .map_err(|error| format!("candidate {candidate_id} rejected: {error}"))?;
-        candidate_reports.push(report);
-    }
-
-    let common_payload_work = candidate_reports.first()
-        .ok_or_else(|| "tournament produced no candidate reports".to_string())?
-        .payload_tonne_km_numerator_g_m.clone();
-    let common_total_distance = candidate_reports.first()
-        .ok_or_else(|| "tournament produced no candidate reports".to_string())?
-        .total_route_distance_m;
-    for report in &candidate_reports {
-        if report.payload_tonne_km_numerator_g_m != common_payload_work
-            || report.total_route_distance_m != common_total_distance
-        {
-            return Err(format!(
-                "candidate {} did not preserve common payload work and route distance",
-                report.identity.candidate_id
-            ));
+        let configuration_sha256 = candidate.identity.configuration_sha256.clone();
+        let candidate_bytes = serde_json::to_vec(&candidate)
+            .map_err(|error| format!("cannot canonicalize candidate input: {error}"))?;
+        let candidate_input_sha256 = sha256_hex(&candidate_bytes);
+        match evaluate_cargo_layout_input(candidate) {
+            Ok(report) => {
+                if report.payload_tonne_km_numerator_g_m != common_payload_work
+                    || report.total_route_distance_m != common_total_distance
+                {
+                    return Err(format!(
+                        "candidate {candidate_id} did not preserve common payload work and route distance"
+                    ));
+                }
+                feasible_candidate_count += 1;
+                candidate_reports.push(CargoLayoutCandidateTournamentReport {
+                    candidate_id,
+                    configuration_sha256,
+                    candidate_input_sha256,
+                    disposition: CargoLayoutCandidateDisposition::GeometryValid,
+                    rejection_reason: None,
+                    report: Some(report),
+                });
+            }
+            Err(error) => {
+                rejected_candidate_count += 1;
+                candidate_reports.push(CargoLayoutCandidateTournamentReport {
+                    candidate_id,
+                    configuration_sha256,
+                    candidate_input_sha256,
+                    disposition: CargoLayoutCandidateDisposition::Rejected,
+                    rejection_reason: Some(error),
+                    report: None,
+                });
+            }
         }
     }
 
@@ -395,8 +434,11 @@ pub fn evaluate_cargo_layout_tournament_json(
         shared_route_manifest_sha256,
         shared_cargo_item_manifest_sha256,
         shared_route_state_sha256,
+        total_route_distance_m: common_total_distance,
         payload_tonne_km_numerator_g_m: common_payload_work,
         payload_tonne_km_denominator_g_m: "1000000000".to_string(),
+        feasible_candidate_count,
+        rejected_candidate_count,
         candidate_reports,
         report_sha256: String::new(),
     };
@@ -404,6 +446,46 @@ pub fn evaluate_cargo_layout_tournament_json(
         .map_err(|error| format!("cannot serialize cargo-layout tournament report: {error}"))?;
     tournament.report_sha256 = sha256_hex(&report_bytes);
     Ok(tournament)
+}
+
+fn calculate_manifest_payload_work(input: &CargoLayoutInput) -> Result<(u64, String), String> {
+    let items: BTreeMap<&str, &CargoItem> = input.cargo_items.iter()
+        .map(|item| (item.item_id.as_str(), item))
+        .collect();
+    let mut onboard = BTreeSet::<String>::new();
+    let mut total_distance_m = 0_u64;
+    let mut payload_work = 0_u128;
+    for segment in &input.route_segments {
+        for event in &segment.events_before {
+            let item = items.get(event.item_id.as_str()).copied()
+                .ok_or_else(|| format!("shared route event references unknown item {}", event.item_id))?;
+            match event.kind {
+                CargoEventKind::Load => {
+                    if !onboard.insert(item.item_id.clone()) {
+                        return Err(format!("shared route event loads item twice: {}", item.item_id));
+                    }
+                }
+                CargoEventKind::Unload => {
+                    if !onboard.remove(&item.item_id) {
+                        return Err(format!("shared route event unloads item not onboard: {}", item.item_id));
+                    }
+                }
+            }
+        }
+        let segment_mass = onboard.iter().try_fold(0_u64, |sum, item_id| {
+            let item = items.get(item_id.as_str()).copied()
+                .ok_or_else(|| format!("shared route state references unknown item {item_id}"))?;
+            sum.checked_add(item.mass_g)
+                .ok_or_else(|| "shared route segment cargo mass overflow".to_string())
+        })?;
+        total_distance_m = total_distance_m.checked_add(segment.distance_m)
+            .ok_or_else(|| "shared route total distance overflow".to_string())?;
+        let segment_work = (segment_mass as u128).checked_mul(segment.distance_m as u128)
+            .ok_or_else(|| "shared route payload work multiplication overflow".to_string())?;
+        payload_work = payload_work.checked_add(segment_work)
+            .ok_or_else(|| "shared route payload work sum overflow".to_string())?;
+    }
+    Ok((total_distance_m, payload_work.to_string()))
 }
 
 #[derive(Serialize)]
