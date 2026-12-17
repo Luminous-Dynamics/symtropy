@@ -10,7 +10,7 @@ import argparse,csv,hashlib,json,math,platform,time
 from pathlib import Path
 import numpy as np
 
-SEED=20391217
+SEED=150261217  # exact seed base used by the complete local release
 DIMS=(1,2,3)
 DEFAULT_N=(64,128,256,512)
 
