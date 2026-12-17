@@ -45,6 +45,12 @@ class TestSALifelineEventBundle(unittest.TestCase):
     def test_timezone_offset_is_required(self):
         x=copy.deepcopy(VALID); x["claims"][1]["time"]["timestamp"]="2026-09-28T09:45:00Z"
         with self.assertRaisesRegex(BundleError,r"UTC\+02:00"): validate(x)
+    def test_missing_scope_is_rejected(self):
+        x=copy.deepcopy(VALID); x["claims"][1].pop("scope")
+        with self.assertRaisesRegex(BundleError,"explicit scope required"): validate(x)
+    def test_missing_evidence_class_is_rejected(self):
+        x=copy.deepcopy(VALID); x["claims"][1].pop("evidence_class")
+        with self.assertRaisesRegex(BundleError,"evidence class required"): validate(x)
     def test_deterministic_receipt(self):
         self.assertEqual(validate(VALID),validate(copy.deepcopy(VALID)))
 
