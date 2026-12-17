@@ -9,6 +9,8 @@
     "run_id",
     "measurement_class",
     "market_profile_id",
+    "test_started_at",
+    "test_ended_at",
     "protocol",
     "vehicle",
     "charging_equipment",
@@ -518,6 +520,14 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 1024
+    },
+    "test_started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "test_ended_at": {
+      "type": "string",
+      "format": "date-time"
     }
   },
   "$defs": {
@@ -530,7 +540,9 @@
         "calibration_date",
         "calibration_valid_to",
         "relative_uncertainty_ppm",
-        "measurement_boundary"
+        "measurement_boundary",
+        "calibration_certificate_sha256",
+        "physical_plane"
       ],
       "properties": {
         "instrument_id": {
@@ -562,6 +574,15 @@
             "dc_connector_output",
             "battery_pack_dc_terminal"
           ]
+        },
+        "calibration_certificate_sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "physical_plane": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
         }
       }
     }
