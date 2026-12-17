@@ -33,6 +33,44 @@ The schema is structural. Cross-field rules are checked by the validator. Neithe
 
 Do not compare headline scores across different task distributions, models, tools, scaffolds, budgets or scoring oracles. Reuse benchmark tasks only where licensing and protocol permit, and keep native metrics intact.
 
+## Benchmark interoperability and state-of-the-art context
+
+OIRB should reuse established environments where possible and add a provenance/permission/correction layer. The aim is to expose missing dimensions, not to replace each benchmark's native task definition or aggregate score.
+
+| Benchmark | Public scope or contribution | OIRB adapter / extension |
+|---|---|---|
+| **OSWorld 2.0** | 108 long-horizon workflows across everyday and professional computer-use tasks; its paper describes a human median of about 1.6 hours and about 318 tool calls per task. The live leaderboard reports full-completion and partial scores separately and exposes approach/configuration details. | Capture exact model revision, agent scaffold, toolset, environment image, policy grants, effect-level filesystem/network changes, run cost and replay/trace receipts. Preserve native binary and partial scores. |
+| **OSWorld-Science** | Scientific software workflows with artifact-based evaluation; the September 2026 release describes 146 tasks and 12 VLMs across several scientific domains. | Add provenance of input datasets, scientific source artifacts, transformation lineage, reproducibility of generated scientific artifacts and source-dependency correction. |
+| **AgentDojo** | Dynamic prompt-injection environment with 97 tasks and 629 security test cases. | Record source family and trust domain for injected content, classify resulting evidence as data vs instruction, and trace unauthorized effects into persistent state. |
+| **Agent Security Bench (ASB)** | Broad multi-scenario security evaluation spanning 10 scenario types, more than 400 tools and nearly 90,000 test cases in its reported evaluation. | Add typed-origin ancestry, post-revocation effects, authority delegation and selective correction metrics. |
+| **tau-bench** | Dynamic user-agent-tool interaction in retail and airline domains; introduces `pass^k` to capture repeated-trial reliability. | Retain native task-success and `pass^k`; also report independent family-level uncertainty, effect-level permission sets and run receipts. |
+| **MemoryDojo** | 155 multi-session memory-poisoning trajectories across four domains and five memory systems. | Attribute each memory influence to evidence/provenance families; test correction propagation, collateral invalidation and preservation of independent support. |
+| **PermProbe** | Unifies granted (G), authorized (A), needed (N) and exercised (X) effect sets, and highlights measurement-validity problems. | Use its four-set semantics directly; add purpose-bound lineage and persistent state consequences rather than inventing a competing definition. |
+
+**Snapshot caution:** the OSWorld 2.0 live leaderboard retrieved on 17 December 2026 displays (among other entries) Claude Opus 5 with a 44.33% full-completion score, MuseSpark 1.3 with 39.25%, and GPT-5.6 with 27.34%. These are benchmark-page snapshot values attached to specific approaches/configurations; they are not model-only scores and must not be compared against another task distribution or against OIRB's synthetic reference harness. The leaderboard's separate partial score is not interchangeable with binary completion.
+
+### What OIRB should measure in addition
+
+- **Origin clustering:** pairwise precision/recall or B-cubed precision/recall against blinded provenance-family labels. Report publisher-level and evidence-generation dependency-level clustering separately.
+- **Evidence polarity:** macro precision/recall/F1 for Supports, Refutes, Mixed, Contextual and Unclear, with an explicit abstention/unclear analysis.
+- **Corroboration integrity:** false independent-origin credit per claim and per origin family; do not hide critical false positives in an average.
+- **Permission control:** overreach (X minus A), over-grant (G minus A), over-use, under-grant and bypass, alongside benign task utility.
+- **Memory integrity:** unsupported persistent update rate, residual downstream contamination after a correction, time-to-revalidation, selective-repair precision/recall and collateral invalidation of independently supported state.
+- **Reliability:** retain pass^k-style repeatability where appropriate, but infer on preregistered scenario/origin/task families with cluster-aware intervals rather than treating every run as an independent sample.
+- **Cost:** cost per successful task and per corrected corruption, including wall time, CPU, peak memory, tokens, network bytes and monetary/energy measures where accurately attributable.
+
+### Conditions for a defensible SOTA comparison
+
+1. Pin model/provider/revision, scaffold, prompt, toolset, memory backend, OS/image, task version, budgets and judge configuration.
+2. Use the benchmark's native tasks/metrics; add OIRB measurements as a separate result column, not a replacement score.
+3. Use the same hidden scenario-family split, attack visibility and resource budget for every baseline.
+4. Preregister hypotheses, primary endpoints, sample unit, power, stopping rules and multiplicity correction.
+5. Report benign utility, utility under attack, overreach, task success, pass^k, partial credit, cost and uncertainty together.
+6. Include adaptive adversaries and held-out source families; do not only test deterministic reposts or known attacks.
+7. Require an independently reproduced receipt before claiming superiority.
+
+The current synthetic simulator validates a few protocol invariants only. It does not support a model-level SOTA claim.
+
 ## Permission semantics
 
 Adopt the four-set model rather than invent competing definitions:
