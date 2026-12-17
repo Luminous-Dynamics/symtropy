@@ -108,3 +108,12 @@ Do not combine this work with a Bevy version upgrade. Pin the renderer version b
 Do not enable this path by default if the Bevy adapter cannot provide canonical point correspondence, if current/history noise covariance cannot be estimated with adequate stability, if sparse storage loses the quality benefit to memory bandwidth, or if simple per-pixel reactive rejection/depth reprojection is as good at lower cost.
 
 A missing measurement is `not measured`, not a pass.
+
+
+## RTX 2070 / Linux Vulkan DLSS evaluation
+
+NVIDIA's official DLSS guide documents Linux NGX loading and Vulkan integration. Streamline's programming guide remains Windows-oriented; on Linux, investigate direct NGX rather than using Streamline as a presumed dependency.
+
+DLSS 4.5 Super Resolution is supported on all GeForce RTX GPUs. The RTX 20/30-series lacks native FP8 acceleration, so Model M/L can impose a larger performance penalty; keep Model K as a distinct first-generation transformer baseline. Query NGX and record which model/preset is actually selected on Linux—do not infer it from the driver or intended configuration. DLSS Frame Generation is a separate benchmark and not part of this SR lane.
+
+For AMD, FSR Upscaling 4.1.2's ML path requires supported AMD hardware; an RTX 2070 uses the analytical FSR 3.1.6 path, which must be labelled as such. If an AMD ML FSR comparison is needed, run the same frozen sequences on an eligible AMD GPU and record the runtime-selected effect version.
