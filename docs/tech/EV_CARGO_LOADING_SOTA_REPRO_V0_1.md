@@ -277,7 +277,7 @@ PR #7950 adds a Rust input-audit utility at:
 - module: crates/apps/symtropy-ev-cargo-mission-bench/src/truck_loading_source_audit.rs
 - CLI: crates/apps/symtropy-ev-cargo-mission-bench/src/bin/truck_loading_source_audit.rs
 
-It accepts local light/ and heavy/ directory paths plus the pinned Git commit ID. It performs no network access and does not upload, vendor or embed CSV data.
+It accepts local light/ and heavy/ directory paths plus the pinned Git commit ID. v0.1 accepts only commit a90cae3e04b1d136d7e64bb0dc8b59c4923205c6 and explicitly labels the commit as caller-declared; the tool does not verify each local byte stream against the upstream Git blob. It performs no network access and does not upload, vendor or embed CSV data.
 
 It checks:
 - exact numeric instance filename inventory (0..149 expected in each class);
