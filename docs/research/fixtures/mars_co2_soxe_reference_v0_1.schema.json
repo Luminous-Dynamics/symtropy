@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mars ambient CO2 SOXE reference fixture",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "fixture_id",
+    "evidence_class",
+    "ambient_atmosphere",
+    "crew_cabin_metabolic_stream",
+    "reaction",
+    "moxie_reference",
+    "screening_assumptions",
+    "claim_ceiling"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "fixture_id": {
+      "const": "MARS_CO2_SOXE_REFERENCE_V0_1"
+    },
+    "evidence_class": {
+      "type": "string"
+    },
+    "ambient_atmosphere": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_id",
+        "source_kind",
+        "density_kg_m3",
+        "density_sensitivity_kg_m3",
+        "co2_mole_fraction",
+        "mean_molar_mass_kg_kmol",
+        "mean_surface_pressure_mbar",
+        "seasonal_pressure_range_mbar"
+      ],
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_kind": {
+          "const": "mars_ambient_atmosphere"
+        },
+        "density_kg_m3": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "density_sensitivity_kg_m3": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "co2_mole_fraction": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "mean_molar_mass_kg_kmol": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "mean_surface_pressure_mbar": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "seasonal_pressure_range_mbar": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        }
+      }
+    },
+    "crew_cabin_metabolic_stream": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_id",
+        "source_kind",
+        "crew_count",
+        "o2_consumption_kg_person_day",
+        "co2_generation_kg_person_day"
+      ],
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_kind": {
+          "const": "crew_cabin_metabolic_co2"
+        },
+        "crew_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "o2_consumption_kg_person_day": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "co2_generation_kg_person_day": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "reaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "equation",
+        "molecular_mass_g_mol"
+      ],
+      "properties": {
+        "equation": {
+          "const": "2 CO2 -> 2 CO + O2"
+        },
+        "molecular_mass_g_mol": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "co2",
+            "o2",
+            "co"
+          ],
+          "properties": {
+            "co2": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "o2": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "co": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        }
+      }
+    },
+    "moxie_reference": {
+      "type": "object"
+    },
+    "screening_assumptions": {
+      "type": "object",
+      "required": [
+        "intake_co2_capture_fraction",
+        "single_pass_soxe_conversion_fraction",
+        "availability_fraction",
+        "feedstock_verified",
+        "process_qualified",
+        "storage_delivery_qualified"
+      ],
+      "properties": {
+        "intake_co2_capture_fraction": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "single_pass_soxe_conversion_fraction": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "availability_fraction": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "product_purity_fraction": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "required_product_purity_fraction": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "feedstock_verified": {
+          "type": "boolean"
+        },
+        "process_qualified": {
+          "type": "boolean"
+        },
+        "storage_delivery_qualified": {
+          "type": "boolean"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "claim_ceiling": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}
