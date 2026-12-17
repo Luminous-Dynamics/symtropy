@@ -112,6 +112,12 @@ Input schema: schemas/ev-cargo-spatial-tournament-v0.1.schema.json.
 
 The fixture preserves 6.5 payload tonne-kilometres across two different candidate datums/placements and distinct loading-aperture choices. It is synthetic only. The evaluator is not a packing optimizer, route optimizer, axle/tyre/suspension/structure solver, restraint-force evaluator or vehicle-safety qualifier.
 
+## Cargo restraint and occupant protection qualification
+
+A separate qualification contract is tracked by #8202 and documented in docs/tech/EV_CARGO_SECUREMENT_QUALIFICATION_V0_1.md. It distinguishes delivery-van equipment requirements from heavy-vehicle lashing-force calculations. ISO 27956:2009 is the primary delivery-van reference to assess for N1/N2 cargo partitions and lashing points; EN 12195-1:2010 explicitly excludes vehicles with total weight at or below 3,500 kg, so it must not be applied blindly to LC-02. South African NRTA Regulations 246 and 330A–C require safe containment/secure fastening and load/payload/mass record duties; exact legal applicability still needs qualified review.
+
+The current 3D cargo module records restraint declarations, anchor IDs, capacity sources and installation evidence only. It does not calculate securement forces, prove lashing-point or partition strength, protect occupant zones, or grant compliance. No proof-load values are inferred in software. Those require current controlled standards, a physical test plan and independent technical-service review.
+
 ## Evidence and claim limits
 
 Synthetic input only tests deterministic arithmetic and contract behavior. The output is not a road-use authorization, safety acceptance, wheel/tyre qualification, structural analysis, braking/handling validation, range claim, TCO result, homologation, NRCS Letter of Authority or field result. All physical limits and source values must be admitted against an exact configuration, and the separate engineering/regulatory evidence owners remain authoritative.
