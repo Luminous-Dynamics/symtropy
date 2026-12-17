@@ -66,3 +66,15 @@ A 2025 experimental study on a 2.5 m model of a 112 m high-speed catamaran evalu
 - Undamped one-period integration returns close to the initial state under the documented timestep rule.
 - Reject negative damping, invalid stiffness/mass, non-finite forcing, non-positive duration, excessive substep counts and non-finite output.
 - Modal parameters require calibration against compartment geometry and higher-fidelity modelling/experiment before physical prediction.
+
+## Coupled 6-DOF / multi-ballonet acceleration-kernel verification
+
+- Verify the no-modal case reproduces the direct 6x6 SPD mass-matrix solution.
+- Verify one modal spring force produces the analytical translational coupled acceleration.
+- Verify a displaced compartment station produces the expected lever-arm angular acceleration.
+- Verify symmetric off-diagonal added-mass terms are accepted and produce cross-axis response.
+- Verify multiple compartment modes are solved simultaneously.
+- Reject non-symmetric, indefinite, singular/ill-conditioned, non-finite or dimensionally invalid systems.
+- Require each mode axis to be unit length and each modal mass/stiffness positive; damping must be nonnegative.
+- The body mass matrix must include all physical mass/inertia with ballonet modal masses locked at their nominal stations; modal effective mass is not added again as a second rigid mass.
+- This is an instantaneous linearized acceleration kernel, not a fully integrated nonlinear 6-DOF model. External wrench, state integration, variable-mass derivatives, Coriolis/gyroscopic terms, aero/hydro model, and physical parameter identification remain future work.
