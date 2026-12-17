@@ -82,6 +82,11 @@ class MechanismConsistencyTests(unittest.TestCase):
         with self.assertRaises(evaluator.EvaluationError):
             evaluator.evaluate(self.cases, submission)
 
+    def test_effect_size_error_is_not_pooled_across_heterogeneous_scales(self) -> None:
+        report = evaluator.evaluate(self.cases, self.perfect_submission())
+        self.assertNotIn("effect_size_mae", report["metrics"])
+        self.assertIn("effect_size_mae", report["per_family"]["linear_monotone"])
+
     def test_public_case_ids_are_unique(self) -> None:
         case_ids = [row["case_id"] for row in self.cases["cases"]]
         self.assertEqual(len(case_ids), len(set(case_ids)))
