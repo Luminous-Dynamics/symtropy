@@ -14,6 +14,11 @@ def num(v, name, minimum=None, strict=False):
         raise Invalid(f"{name}: lower bound violated")
     return float(v)
 
+def integer(v, name, minimum=0):
+    if isinstance(v, bool) or not isinstance(v, int) or v < minimum:
+        raise Invalid(f"{name}: integer >= {minimum} required")
+    return v
+
 def text(v, name):
     if not isinstance(v, str) or not v.strip():
         raise Invalid(f"{name}: non-empty string required")
@@ -25,12 +30,13 @@ def validate_contract(c, allow_synthetic=False):
     missing = [k for k in required if c.get(k) is None]
     if missing: raise Invalid("unresolved: " + ", ".join(missing))
     text(c["contract_id"], "contract_id")
+    integer(c["revision"], "revision", 1)
     if c["status"] != "frozen": raise Invalid("contract must be frozen")
     branch = c["branch"]
     if branch not in ("mode_a_yacht","mode_b_passenger_ship","expedition_science"):
         raise Invalid("unknown design branch")
-    pax = int(num(c["passengers"], "passengers", 0))
-    crew = int(num(c["crew"], "crew", 1))
+    pax = integer(c["passengers"], "passengers")
+    crew = integer(c["crew"], "crew", 1)
     num(c["design_life_years"], "design_life_years", 0, True)
     if branch == "mode_a_yacht" and not 1 <= pax <= 36:
         raise Invalid("Mode A passenger count must be 1..36")
@@ -78,8 +84,9 @@ def validate_energy(e):
     src=e.get("external_sources_kwh"); loads=e.get("loads_kwh")
     if not isinstance(src,dict) or not isinstance(loads,dict):
         raise Invalid("external_sources_kwh and loads_kwh required")
-    if "avoided_propulsion_kwh" in src or "avoided_propulsion_kwh" in loads:
-        raise Invalid("avoided propulsion is not generation/load; keep as separate metric")
+    forbidden={"avoided_propulsion_kwh","battery_discharge_kwh","battery_charge_kwh"}
+    if forbidden.intersection(src) or forbidden.intersection(loads):
+        raise Invalid("battery flows and avoided propulsion must remain separate accounting categories")
     external=sum(num(v,"external source",0) for v in src.values())
     demand=sum(num(v,"load",0) for v in loads.values())
     discharge=num(e.get("battery_discharge_kwh"),"battery discharge",0)
@@ -94,8 +101,9 @@ def validate_energy(e):
             "losses_kwh":loss,"export_kwh":export,"residual_kwh":residual}
 
 def compare(a,b):
-    if a.get("service_contract_digest") != b.get("service_contract_digest"):
-        raise Invalid("service-contract digests differ")
+    digest=a.get("service_contract_digest")
+    if not isinstance(digest,str) or not HEX64.fullmatch(digest) or digest != b.get("service_contract_digest"):
+        raise Invalid("candidate comparison requires identical valid SHA-256 service_contract_digest")
     if a.get("eligibility") != "PASS" or b.get("eligibility") != "PASS":
         raise Invalid("both candidates require eligibility=PASS")
     oa,ob=a.get("objectives",{}),b.get("objectives",{})
