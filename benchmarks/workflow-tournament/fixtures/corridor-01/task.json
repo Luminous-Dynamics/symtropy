@@ -1,0 +1,66 @@
+{
+  "schema_version": "0.1",
+  "task_id": "corridor-author-branch-verify-v1",
+  "scenario_id": "corridor-01",
+  "objective": "Construct the specified corridor, preserve its authored invariants, execute one baseline and one intervention branch from the same initial state, and export independently verifiable run records.",
+  "authored_invariants": [
+    {
+      "id": "corridor-connectivity",
+      "description": "All seven walkable cells from [1,2] through [7,2] remain connected in order."
+    },
+    {
+      "id": "door-identity-location",
+      "description": "Exactly one semantic object door-main exists at [4,2]."
+    },
+    {
+      "id": "start-identity-location",
+      "description": "agent-start remains at [1,2]."
+    },
+    {
+      "id": "goal-identity-location",
+      "description": "goal-main remains at [7,2]."
+    },
+    {
+      "id": "coordinate-frame",
+      "description": "Use the declared 2D lower-left origin, east/north axes and metre units."
+    }
+  ],
+  "branches": {
+    "baseline": {
+      "role": "baseline",
+      "intervention": {
+        "kind": "none",
+        "target": null,
+        "tick": null,
+        "value": null
+      }
+    },
+    "intervention": {
+      "role": "intervention",
+      "intervention": {
+        "kind": "set_door_open",
+        "target": "door-main",
+        "tick": 3,
+        "value": true
+      }
+    }
+  },
+  "required_outputs": [
+    "canonical scenario semantic digest",
+    "initial-state digest",
+    "transition-profile digest",
+    "baseline run output",
+    "intervention run output",
+    "experiment manifests and referenced evidence",
+    "task-success pair comparison report",
+    "attempt ledger including failures and incomplete runs"
+  ],
+  "non_semantic_inputs": [
+    "editor node insertion order",
+    "editor selection",
+    "viewport and camera pose",
+    "renderer frame count",
+    "engine entity allocation ids"
+  ],
+  "claim_ceiling": "Discrete symbolic transition conformance and creator workflow reproducibility only; not rigid-body physical fidelity, visual quality, physical causality or sim-to-real transfer."
+}
