@@ -1,0 +1,935 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.org/symtropy/schemas/world-experiment-manifest.v0.1.schema.json",
+  "title": "Symtropy World Experiment Manifest v0.1",
+  "description": "A typed composition record. It references authoritative artifacts owned by their source systems; it is not a parallel event store or evidence authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "experiment_id",
+    "run_id",
+    "scenario",
+    "execution",
+    "build",
+    "initial_state",
+    "policy",
+    "observation",
+    "intervention",
+    "randomness",
+    "fidelity",
+    "budget",
+    "artifacts"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "experiment_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "parent_run_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scenario_id",
+        "revision",
+        "content_digest"
+      ],
+      "properties": {
+        "scenario_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "family_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "content_digest": {
+          "$ref": "#/$defs/sha256"
+        },
+        "generator_digest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "complete",
+            "failed",
+            "incomplete",
+            "invalid",
+            "unsupported"
+          ]
+        },
+        "started_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "finished_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "exit_code": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "disposition_reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 2048
+        }
+      }
+    },
+    "build": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_commit",
+        "build_digest",
+        "target",
+        "engine",
+        "physics",
+        "toolchain"
+      ],
+      "properties": {
+        "source_commit": {
+          "type": "string",
+          "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+        },
+        "build_digest": {
+          "$ref": "#/$defs/sha256"
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "engine": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "version"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        },
+        "physics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "version",
+            "settings_digest"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "settings_digest": {
+              "$ref": "#/$defs/sha256"
+            }
+          }
+        },
+        "toolchain": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "compiler",
+            "version",
+            "lockfile_digest"
+          ],
+          "properties": {
+            "compiler": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "lockfile_digest": {
+              "$ref": "#/$defs/sha256"
+            }
+          }
+        }
+      }
+    },
+    "initial_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "identity",
+        "state_digest",
+        "qualification_status"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "fresh_reset",
+            "snapshot",
+            "checkpoint",
+            "external_state"
+          ]
+        },
+        "identity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "state_digest": {
+          "$ref": "#/$defs/sha256"
+        },
+        "qualification_status": {
+          "enum": [
+            "qualified",
+            "unknown",
+            "unqualified",
+            "not_applicable"
+          ]
+        },
+        "qualification_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/evidenceRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "qualification_status": {
+                "const": "qualified"
+              }
+            },
+            "required": [
+              "qualification_status"
+            ]
+          },
+          "then": {
+            "required": [
+              "qualification_ref"
+            ],
+            "properties": {
+              "qualification_ref": {
+                "$ref": "#/$defs/evidenceRef"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "revision",
+        "candidate_input_privileges"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "none",
+            "scripted",
+            "learned",
+            "human",
+            "hybrid"
+          ]
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "policy_artifact_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/evidenceRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "recurrent_state_digest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "candidate_input_privileges": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "declared_observations",
+              "public_scenario_metadata",
+              "public_action_schema",
+              "simulator_state",
+              "hidden_topology",
+              "evaluator_truth",
+              "future_observations",
+              "post_intervention_outcomes",
+              "training_labels"
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "none"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "policy_artifact_ref"
+            ],
+            "properties": {
+              "policy_artifact_ref": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "required": [
+              "policy_artifact_ref"
+            ],
+            "properties": {
+              "policy_artifact_ref": {
+                "$ref": "#/$defs/evidenceRef"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_ref",
+        "schedule_digest",
+        "candidate_input_refs"
+      ],
+      "properties": {
+        "profile_ref": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/evidenceRef"
+            },
+            {
+              "properties": {
+                "visibility": {
+                  "enum": [
+                    "candidate_visible",
+                    "public_metadata"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "schedule_digest": {
+          "$ref": "#/$defs/sha256"
+        },
+        "candidate_input_refs": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/evidenceRef"
+              },
+              {
+                "properties": {
+                  "visibility": {
+                    "enum": [
+                      "candidate_visible",
+                      "public_metadata"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "evaluator_only_refs": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/evidenceRef"
+              },
+              {
+                "properties": {
+                  "visibility": {
+                    "const": "evaluator_only"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "intervention": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "declaration_ref",
+        "changed_input_digest"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "none",
+            "action",
+            "parameter",
+            "policy",
+            "environment",
+            "multi_factor"
+          ]
+        },
+        "declaration_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/evidenceRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "changed_input_digest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "causal_contract_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/evidenceRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "none"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "declaration_ref": {
+                "type": "null"
+              },
+              "changed_input_digest": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "declaration_ref": {
+                "$ref": "#/$defs/evidenceRef"
+              },
+              "changed_input_digest": {
+                "$ref": "#/$defs/sha256"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "randomness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "namespace",
+        "coupling_status"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "none",
+            "sequential_stream",
+            "event_addressed",
+            "externally_recorded",
+            "mixed"
+          ]
+        },
+        "namespace": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 256
+        },
+        "coupling_status": {
+          "enum": [
+            "not_paired",
+            "qualified_shared",
+            "branch_local",
+            "unknown",
+            "unqualified"
+          ]
+        },
+        "coupling_profile_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/evidenceRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "draw_ledger_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/evidenceRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "coupling_status": {
+                "const": "qualified_shared"
+              }
+            },
+            "required": [
+              "coupling_status"
+            ]
+          },
+          "then": {
+            "required": [
+              "coupling_profile_ref",
+              "draw_ledger_ref"
+            ],
+            "properties": {
+              "coupling_profile_ref": {
+                "$ref": "#/$defs/evidenceRef"
+              },
+              "draw_ledger_ref": {
+                "$ref": "#/$defs/evidenceRef"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "none"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "namespace": {
+                "type": "null"
+              },
+              "coupling_status": {
+                "const": "not_paired"
+              },
+              "coupling_profile_ref": {
+                "type": "null"
+              },
+              "draw_ledger_ref": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "required": [
+              "namespace"
+            ],
+            "properties": {
+              "namespace": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "fidelity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "out_of_domain_policy"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "qualified",
+            "unknown",
+            "out_of_domain",
+            "unqualified",
+            "not_applicable"
+          ]
+        },
+        "profile_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/evidenceRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "validity_domain_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/evidenceRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "out_of_domain_policy": {
+          "enum": [
+            "reject",
+            "escalate",
+            "flag",
+            "unknown"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "qualified"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "profile_ref",
+              "validity_domain_ref"
+            ],
+            "properties": {
+              "profile_ref": {
+                "$ref": "#/$defs/evidenceRef"
+              },
+              "validity_domain_ref": {
+                "$ref": "#/$defs/evidenceRef"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_ref"
+      ],
+      "properties": {
+        "profile_ref": {
+          "$ref": "#/$defs/evidenceRef"
+        },
+        "training_data_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/evidenceRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resource_receipt_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/evidenceRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidenceRef"
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "claim_id",
+          "metric_id",
+          "status",
+          "scope",
+          "evidence_refs",
+          "exclusions"
+        ],
+        "properties": {
+          "claim_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "metric_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "status": {
+            "enum": [
+              "supported",
+              "unsupported",
+              "not_evaluated",
+              "inconclusive"
+            ]
+          },
+          "scope": {
+            "enum": [
+              "software_ci",
+              "same_process",
+              "same_build_cross_process",
+              "same_platform",
+              "cross_platform",
+              "matched_physical_reference",
+              "real_world_deployment"
+            ]
+          },
+          "evidence_refs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/evidenceRef"
+            }
+          },
+          "uncertainty_ref": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/evidenceRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "exclusions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 512
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "evidenceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_id",
+        "kind",
+        "uri",
+        "sha256",
+        "media_type",
+        "visibility"
+      ],
+      "properties": {
+        "artifact_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "kind": {
+          "enum": [
+            "scenario",
+            "initial_state",
+            "checkpoint",
+            "build",
+            "physics_profile",
+            "policy",
+            "observation_profile",
+            "action_prediction",
+            "action_schema",
+            "intervention",
+            "causal_contract",
+            "randomness_coupling",
+            "randomness_draw_ledger",
+            "fidelity_profile",
+            "fidelity_domain",
+            "budget_profile",
+            "training_data",
+            "resource_receipt",
+            "execution_trace",
+            "render_capture",
+            "simulation_output",
+            "measurement",
+            "evaluation_report",
+            "uncertainty",
+            "other",
+            "run_manifest",
+            "toolchain_lock",
+            "observation_schedule"
+          ]
+        },
+        "uri": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "media_type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "visibility": {
+          "enum": [
+            "candidate_visible",
+            "evaluator_only",
+            "owner_internal",
+            "public_metadata"
+          ]
+        },
+        "authority_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 128
+        }
+      }
+    }
+  }
+}
