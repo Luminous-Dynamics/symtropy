@@ -1,0 +1,69 @@
+name: EV Mission Energy Evidence v0.1
+
+on:
+  push:
+    branches:
+      - research/ev-mission-energy-evidence-executable-v0-1
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "crates/apps/symtropy-ev-cargo-mission-bench/**"
+      - "schemas/ev-mission-energy-evidence-v0.1.schema.json"
+      - "docs/tech/EV_MISSION_ENERGY_EVIDENCE_EXECUTABLE_V0_1.md"
+      - ".github/workflows/ev-mission-energy-evidence.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ev-mission-energy-evidence-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Mission energy evidence validator
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+
+      - name: Install Rust 1.96.0
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.96.0
+          components: clippy, rustfmt
+
+      - name: Check repository formatting
+        run: cargo fmt --all -- --check
+
+      - name: Clippy mission evidence crate
+        run: cargo clippy -p symtropy-ev-cargo-mission-bench --all-targets -- -D warnings
+
+      - name: Run mission evidence tests
+        run: cargo test -p symtropy-ev-cargo-mission-bench
+
+      - name: Run known-answer mission evidence fixture
+        run: cargo run -p symtropy-ev-cargo-mission-bench --bin energy_evidence < crates/apps/symtropy-ev-cargo-mission-bench/fixtures/ev_mission_energy_evidence_synthetic_v0_1.json
+
+      - name: Set up Python for schema validation
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate schema and synthetic fixture
+        run: |
+          python -m pip install --disable-pip-version-check jsonschema==4.26.0
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from jsonschema import Draft202012Validator
+
+          schema_path = Path("schemas/ev-mission-energy-evidence-v0.1.schema.json")
+          fixture_path = Path("crates/apps/symtropy-ev-cargo-mission-bench/fixtures/ev_mission_energy_evidence_synthetic_v0_1.json")
+          schema = json.loads(schema_path.read_text(encoding="utf-8"))
+          fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+          Draft202012Validator.check_schema(schema)
+          Draft202012Validator(schema).validate(fixture)
+          print("mission energy evidence schema and fixture: valid")
+          PY
