@@ -136,10 +136,6 @@ impl EnergyMvPlan {
         self.method
     }
 
-    pub const fn prediction_basis(&self) -> EnergyMvBaselinePredictionBasis {
-        self.prediction_basis
-    }
-
     pub fn baseline_digest(&self) -> &str {
         &self.baseline_digest
     }
@@ -1069,6 +1065,14 @@ mod tests {
             EnergyMvMethod::WholeFacility, EnergyMvBaselinePredictionBasis::BaselinePeriodConditions,
             BASELINE, MODEL, 3, 2.0, 5.0,
         ).unwrap()
+    }
+
+    #[test]
+    fn plan_exposes_the_declared_prediction_basis() {
+        assert_eq!(
+            plan().prediction_basis(),
+            EnergyMvBaselinePredictionBasis::BaselinePeriodConditions
+        );
     }
 
     fn validation_point(id: &str, start: i64, observed: f64, predicted: f64) -> EnergyMvValidationPoint {
