@@ -11,8 +11,8 @@
 ## Rust model
 
 - Engine-neutral package: symtropy-temporal-evidence, edition 2024, Apache-2.0 OR MIT.
-- 18 authored unit tests across the base model and advanced module.
-- Includes covariance/observation-noise validation, calibrated mean and covariance, conformal finite-sample rank, Hessian moment propagation and history-weight response.
+- 19 authored unit tests across the base model and advanced module.
+- Includes covariance/observation-noise validation (including zero-variance cross-covariance rejection), calibrated mean and covariance, conformal finite-sample rank, Hessian moment propagation and history-weight response.
 - Rust unit tests are not claimed compiled or executed locally. The branch adds a focused workflow and a root CI test step to compile and run them with Rust 1.96.0.
 
 ## Joint correspondence/noise C++ reference
