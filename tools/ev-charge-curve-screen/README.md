@@ -11,7 +11,7 @@ This isolated Rust crate implements the first executable slice of EV-CHARGE-CURV
 - Each band reports every binding limit, duration, and battery/connector/EVSE energy.
 - Per-band energy is computed from absolute SOC boundary energies in integer mWh, so adjacent bands sum exactly to the requested SOC transition. Charging duration is rounded upward to milliseconds; this is a conservative time bound and does not silently raise the requested final SOC.
 - Curves must be ordered, contiguous and cover the full [0, 100%] SOC domain even for a partial charge.
-- Inputs require evidence class, source identity and explicit limitations.
+- Battery capacity/SOH, the SOC acceptance curve, temperature/derating factors and charging equipment each bind to a distinct evidence record. Evidence IDs are resolved, duplicates rejected, and report records sorted by ID for deterministic output.
 
 ## Run
 
