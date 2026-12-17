@@ -1,0 +1,47 @@
+name: Temporal Evidence Reference
+
+on:
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - "crates/domains/symtropy-temporal-evidence/**"
+      - "benchmarks/rendering/**"
+      - "scripts/run-temporal-evidence-*.sh"
+      - ".github/workflows/temporal-evidence-reference.yml"
+  push:
+    branches: [ "research/temporal-evidence-joint-error-v0.1" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    name: Rust model tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.96.0
+          components: rustfmt, clippy
+      - name: Format
+        run: cargo fmt -p symtropy-temporal-evidence -- --check
+      - name: Test
+        run: cargo test -p symtropy-temporal-evidence --locked
+
+  cpp:
+    name: Independent C++ references
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GCC and Clang
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++ clang
+      - name: Strict GCC/Clang parity
+        run: bash scripts/run-temporal-evidence-reference.sh
+      - name: ASan/UBSan smoke — GCC
+        run: CXX=g++ bash scripts/run-temporal-evidence-sanitizers.sh
+      - name: ASan/UBSan smoke — Clang
+        run: CXX=clang++ bash scripts/run-temporal-evidence-sanitizers.sh
