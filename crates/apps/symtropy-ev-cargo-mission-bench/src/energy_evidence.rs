@@ -1,4 +1,7 @@
-use super::{EvidenceTier, sha256_hex};
+use super::{
+    EnergyChannel as CandidateEnergyChannel, EnergyChannelKind as CandidateEnergyChannelKind,
+    EvidenceTier, sha256_hex,
+};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
@@ -226,6 +229,18 @@ pub struct SegmentEnergyReport {
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
+pub struct MissionEnergyChannelReport {
+    pub channel: EnergyChannelKind,
+    /// Gross battery-terminal energy draw; regeneration is deliberately excluded.
+    pub gross_draw_upper_bound_wh: u64,
+    /// Least-trusted tier across producer and contributing segment-channel evidence.
+    pub evidence_tier: EvidenceTier,
+    pub evidence_ref: String,
+    pub source_manifest_sha256: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct EnergyEvidenceReport {
     pub schema_version: String,
     pub required_reserve_soc_bps: u16,
@@ -239,10 +254,56 @@ pub struct EnergyEvidenceReport {
     pub evidence_tier: EvidenceTier,
     pub segment_count: usize,
     pub segment_reports: Vec<SegmentEnergyReport>,
+    /// Present only for a comparable, state-continuous mission. These are gross
+    /// per-channel bounds; regeneration remains separate and is not subtracted.
+    pub gross_mission_energy_channels: Option<Vec<MissionEnergyChannelReport>>,
     /// Present only when continuity is explicitly validated.
     pub continuous_mission_energy_upper_bound_wh: Option<i64>,
     pub claim_ceiling: String,
     pub report_sha256: String,
+}
+
+impl EnergyEvidenceReport {
+    /// Convert validated gross mission channels into the existing #7950
+    /// DesignCandidate energy-channel contract. Regeneration is intentionally
+    /// not netted here; the parent evaluator receives a conservative gross
+    /// energy bound until it has an explicit regeneration-credit field.
+    pub fn gross_candidate_energy_channels(
+        &self,
+    ) -> Result<Vec<CandidateEnergyChannel>, String> {
+        if self.disposition != EvidenceDisposition::ValidContinuousMissionEnergy {
+            return Err("candidate energy channels require a valid continuous mission disposition".to_string());
+        }
+        let channels = self
+            .gross_mission_energy_channels
+            .as_ref()
+            .ok_or_else(|| "continuous mission report is missing gross channel aggregates".to_string())?;
+        if channels.len() != REQUIRED_CHANNELS.len() {
+            return Err("continuous mission report does not contain exactly six gross energy channels".to_string());
+        }
+        channels
+            .iter()
+            .map(|report| {
+                let channel = match report.channel {
+                    EnergyChannelKind::Traction => CandidateEnergyChannelKind::Traction,
+                    EnergyChannelKind::CabinHvac => CandidateEnergyChannelKind::CabinHvac,
+                    EnergyChannelKind::CargoThermal => CandidateEnergyChannelKind::CargoThermal,
+                    EnergyChannelKind::LiftgatePto => CandidateEnergyChannelKind::LiftgatePto,
+                    EnergyChannelKind::BodyAuxiliary => CandidateEnergyChannelKind::BodyAuxiliary,
+                    EnergyChannelKind::Standby => CandidateEnergyChannelKind::Standby,
+                };
+                Ok(CandidateEnergyChannel {
+                    channel,
+                    upper_bound_wh: report.gross_draw_upper_bound_wh,
+                    evidence_tier: report.evidence_tier,
+                    evidence_ref: format!(
+                        "mission-energy-evidence:{}:channel-source:{}",
+                        self.input_sha256, report.source_manifest_sha256
+                    ),
+                })
+            })
+            .collect()
+    }
 }
 
 /// Validate the evidence joins and state chronology for one energy bundle.
@@ -291,6 +352,14 @@ pub fn evaluate_energy_evidence_json(raw: &str) -> Result<EnergyEvidenceReport, 
     } else {
         EvidenceDisposition::ValidContinuousMissionEnergy
     };
+    let gross_mission_energy_channels = if disposition
+        == EvidenceDisposition::ValidContinuousMissionEnergy
+    {
+        Some(aggregate_gross_mission_energy_channels(&bundle, &input_sha256)?)
+    } else {
+        None
+    };
+
     let continuous_mission_energy_upper_bound_wh =
         if disposition == EvidenceDisposition::ValidContinuousMissionEnergy {
             Some(
@@ -321,6 +390,7 @@ pub fn evaluate_energy_evidence_json(raw: &str) -> Result<EnergyEvidenceReport, 
         evidence_tier: bundle.producer.evidence_tier,
         segment_count: bundle.segments.len(),
         segment_reports,
+        gross_mission_energy_channels,
         continuous_mission_energy_upper_bound_wh,
         claim_ceiling: match disposition {
             EvidenceDisposition::ValidContinuousMissionEnergy => {
@@ -339,6 +409,59 @@ pub fn evaluate_energy_evidence_json(raw: &str) -> Result<EnergyEvidenceReport, 
         .map_err(|error| format!("cannot serialize energy evidence report: {error}"))?;
     report.report_sha256 = sha256_hex(&report_bytes);
     Ok(report)
+}
+
+fn aggregate_gross_mission_energy_channels(
+    bundle: &EnergyEvidenceBundle,
+    input_sha256: &str,
+) -> Result<Vec<MissionEnergyChannelReport>, String> {
+    #[derive(Serialize)]
+    struct ChannelSourceEntry<'a> {
+        sequence_index: u32,
+        segment_id: &'a str,
+        draw_upper_bound_wh: u64,
+        evidence_ref: &'a str,
+        source_sha256: &'a str,
+    }
+
+    let mut reports = Vec::with_capacity(REQUIRED_CHANNELS.len());
+    for required in REQUIRED_CHANNELS {
+        let mut total = 0_u64;
+        let mut evidence_tier = bundle.producer.evidence_tier;
+        let mut source_entries = Vec::with_capacity(bundle.segments.len());
+
+        for segment in &bundle.segments {
+            let channel = segment
+                .energy_channels
+                .iter()
+                .find(|item| item.channel == required)
+                .ok_or_else(|| format!("segment {} is missing channel {:?}", segment.segment_id, required))?;
+            total = total
+                .checked_add(channel.draw_upper_bound_wh)
+                .ok_or_else(|| format!("mission gross {:?} energy upper-bound overflow", required))?;
+            if channel.evidence_tier < evidence_tier {
+                evidence_tier = channel.evidence_tier;
+            }
+            source_entries.push(ChannelSourceEntry {
+                sequence_index: segment.sequence_index,
+                segment_id: &segment.segment_id,
+                draw_upper_bound_wh: channel.draw_upper_bound_wh,
+                evidence_ref: &channel.evidence_ref,
+                source_sha256: &channel.source_sha256,
+            });
+        }
+
+        let source_bytes = serde_json::to_vec(&source_entries)
+            .map_err(|error| format!("cannot serialize {:?} source manifest: {error}", required))?;
+        reports.push(MissionEnergyChannelReport {
+            channel: required,
+            gross_draw_upper_bound_wh: total,
+            evidence_tier,
+            evidence_ref: format!("mission-energy-evidence-input:{input_sha256}"),
+            source_manifest_sha256: sha256_hex(&source_bytes),
+        });
+    }
+    Ok(reports)
 }
 
 fn normalize_bundle(bundle: &mut EnergyEvidenceBundle) {
@@ -704,6 +827,46 @@ mod tests {
         assert_eq!(report.segment_reports[0].net_draw_upper_bound_wh, 900);
         assert_eq!(report.continuous_mission_energy_upper_bound_wh, Some(1_700));
         assert!(!report.report_sha256.is_empty());
+    }
+
+    #[test]
+    fn parent_candidate_adapter_exports_gross_channels_without_regeneration_netting() {
+        let report = evaluate_energy_evidence_json(FIXTURE).unwrap();
+        let channels = report.gross_candidate_energy_channels().unwrap();
+        assert_eq!(channels.len(), 6);
+        let gross_total: u64 = channels.iter().map(|channel| channel.upper_bound_wh).sum();
+        assert_eq!(gross_total, 1_900);
+        let traction = channels
+            .iter()
+            .find(|channel| channel.channel == CandidateEnergyChannelKind::Traction)
+            .unwrap();
+        assert_eq!(traction.upper_bound_wh, 1_100);
+        assert_eq!(traction.evidence_tier, EvidenceTier::Modelled);
+        assert!(traction.evidence_ref.contains(&report.input_sha256));
+        assert_eq!(report.continuous_mission_energy_upper_bound_wh, Some(1_700));
+    }
+
+    #[test]
+    fn parent_candidate_adapter_rejects_independent_segments() {
+        let mut value = fixture_value();
+        value["evaluation_mode"] = serde_json::json!("independent_segment_sensitivity");
+        value["mission"]["initial_state_sha256"] = Value::Null;
+        value["transitions"] = serde_json::json!([]);
+        for segment in value["segments"].as_array_mut().unwrap() {
+            for field in [
+                "state_before_sha256",
+                "state_after_sha256",
+                "soc_before_bps",
+                "soc_after_bps",
+                "pack_temp_before_millic",
+                "pack_temp_after_millic",
+            ] {
+                segment[field] = Value::Null;
+            }
+        }
+        let report = evaluate_energy_evidence_json(&value.to_string()).unwrap();
+        assert!(report.gross_candidate_energy_channels().is_err());
+        assert!(report.gross_mission_energy_channels.is_none());
     }
 
     #[test]
