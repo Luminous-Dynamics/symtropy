@@ -41,3 +41,7 @@ See `RESEARCH_UPDATE_2026-12-17.md` for recent literature translation and curren
 ## Ballonet-aware model and MDO research
 
 `static_support_state_with_ballonets` explicitly accounts for ballonet-air mass and external displacement under a simplified envelope-volume assumption. See `BALLONET_MDO_AND_MATERIALS_RESEARCH.md` for limitations, slosh model requirements, envelope coupon qualification, dynamic MDO and comfort research.
+
+## Equivalent ballonet slosh mode
+
+`screening/src/slosh.rs` adds a single-degree-of-freedom linear equivalent slosh mode using an RK4 integrator with 50 substeps per undamped natural period. Effective mass, damping and stiffness are calibration inputs. This is a modal building block only: not a nonlinear free-surface model, not a multi-compartment coupling model, and not coupled to airship 6-DOF dynamics.
