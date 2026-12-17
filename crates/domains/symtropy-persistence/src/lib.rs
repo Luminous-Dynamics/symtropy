@@ -181,15 +181,14 @@ impl SaveStore {
             sync_directory(&self.root)?;
             return Ok(());
         }
-        if head.event_ids.contains(&event_id) {
-            return Err(PersistenceError::DuplicateJournalEventId(event_id));
-        }
-
         if event.previous_hash != head.hash {
             return Err(PersistenceError::JournalHeadMismatch {
                 durable_head: head.hash,
                 incoming_previous: event.previous_hash.clone(),
             });
+        }
+        if head.event_ids.contains(&event_id) {
+            return Err(PersistenceError::DuplicateJournalEventId(event_id));
         }
         if let Some(previous_tick) = head.last_tick {
             if event.simulation_tick < previous_tick {
@@ -720,14 +719,14 @@ mod append_guard_tests {
         let mut first_chain = EventChain::new("journal", 11);
         append_test_event(&mut first_chain, 1, "isolate", Vec::new());
         store
-            .append_event(&first_chain.events()[0])
+            .append_event("journal", 11, &first_chain.events()[0])
             .expect("append first event");
 
         let mut second_chain = EventChain::new("journal", 11);
         append_test_event(&mut second_chain, 1, "isolate", Vec::new());
         append_test_event(&mut second_chain, 2, "brace", Vec::new());
         store
-            .append_event(&second_chain.events()[1])
+            .append_event("journal", 11, &second_chain.events()[1])
             .expect("append successor");
 
         let loaded: JournalLoad<TestEvent> = store
@@ -743,16 +742,21 @@ mod append_guard_tests {
         let mut first_chain = EventChain::new("journal", 12);
         append_test_event(&mut first_chain, 1, "isolate", Vec::new());
         store
-            .append_event(&first_chain.events()[0])
+            .append_event("journal", 12, &first_chain.events()[0])
             .expect("append first");
+        append_test_event(&mut first_chain, 2, "settled", Vec::new());
+        store
+            .append_event("journal", 12, &first_chain.events()[1])
+            .expect("append current head");
 
         // This fork was authored from GENESIS rather than the current durable
         // head, and uses a distinct event identity to isolate head mismatch.
-        let mut stale_chain = EventChain::new("stale-journal", 99);
+        let mut stale_chain = EventChain::new("journal", 12);
+        append_test_event(&mut stale_chain, 1, "isolate", Vec::new());
         append_test_event(&mut stale_chain, 2, "alternate", Vec::new());
         let before = fs::read(store.root().join("journal.jsonl")).expect("read before");
         assert!(matches!(
-            store.append_event(&stale_chain.events()[0]),
+            store.append_event("journal", 12, &stale_chain.events()[1]),
             Err(PersistenceError::JournalHeadMismatch { .. })
         ));
         let after = fs::read(store.root().join("journal.jsonl")).expect("read after");
@@ -766,8 +770,12 @@ mod append_guard_tests {
         let mut chain = EventChain::new("journal", 13);
         append_test_event(&mut chain, 1, "isolate", Vec::new());
         let event = &chain.events()[0];
-        store.append_event(event).expect("first append");
-        store.append_event(event).expect("exact retry");
+        store
+            .append_event("journal", 13, event)
+            .expect("first append");
+        store
+            .append_event("journal", 13, event)
+            .expect("exact retry");
         let bytes = fs::read(store.root().join("journal.jsonl")).expect("read journal");
         assert_eq!(
             bytes
@@ -786,7 +794,7 @@ mod append_guard_tests {
         let mut chain = EventChain::new("journal", 14);
         append_test_event(&mut chain, 1, "isolate", Vec::new());
         assert!(matches!(
-            store.append_event(&chain.events()[0]),
+            store.append_event("journal", 14, &chain.events()[0]),
             Err(PersistenceError::IncompleteJournalTail { .. })
         ));
         let bytes = fs::read(store.root().join("journal.jsonl")).expect("read tail");
@@ -801,7 +809,7 @@ mod append_guard_tests {
         let mut chain = EventChain::new("journal", 15);
         append_test_event(&mut chain, 1, "isolate", Vec::new());
         assert!(matches!(
-            store.append_event(&chain.events()[0]),
+            store.append_event("journal", 15, &chain.events()[0]),
             Err(PersistenceError::InvalidJournalRecord { .. })
         ));
         fs::remove_dir_all(store.root()).expect("remove temporary store");
@@ -814,7 +822,7 @@ mod append_guard_tests {
         let missing = StableId::derive("missing", 1, 0);
         append_test_event(&mut chain, 1, "isolate", vec![missing]);
         assert!(matches!(
-            store.append_event(&chain.events()[0]),
+            store.append_event("journal", 16, &chain.events()[0]),
             Err(PersistenceError::UnresolvedCausalParent { .. })
         ));
         assert!(
@@ -834,10 +842,10 @@ mod append_guard_tests {
         let parent = append_test_event(&mut chain, 1, "measure", Vec::new());
         append_test_event(&mut chain, 2, "brace", vec![parent.clone(), parent]);
         store
-            .append_event(&chain.events()[0])
+            .append_event("journal", 17, &chain.events()[0])
             .expect("append parent");
         assert!(matches!(
-            store.append_event(&chain.events()[1]),
+            store.append_event("journal", 17, &chain.events()[1]),
             Err(PersistenceError::DuplicateCausalParent { .. })
         ));
         let loaded: JournalLoad<TestEvent> =
@@ -854,7 +862,7 @@ mod append_guard_tests {
         let store = temporary_store("append-concurrent");
         let mut first_chain = EventChain::new("writer-a", 18);
         append_test_event(&mut first_chain, 1, "a", Vec::new());
-        let mut second_chain = EventChain::new("writer-b", 19);
+        let mut second_chain = EventChain::new("journal", 18);
         append_test_event(&mut second_chain, 1, "b", Vec::new());
 
         let barrier = Arc::new(Barrier::new(2));
@@ -863,14 +871,14 @@ mod append_guard_tests {
         let event_a = first_chain.events()[0].clone();
         let thread_a = thread::spawn(move || {
             barrier_a.wait();
-            store_a.append_event(&event_a)
+            store_a.append_event("journal", 18, &event_a)
         });
         let store_b = store.clone();
         let barrier_b = Arc::clone(&barrier);
         let event_b = second_chain.events()[0].clone();
         let thread_b = thread::spawn(move || {
             barrier_b.wait();
-            store_b.append_event(&event_b)
+            store_b.append_event("journal", 18, &event_b)
         });
 
         let result_a = thread_a.join().expect("writer A joined");
@@ -1012,7 +1020,7 @@ mod tests {
 
         assert_eq!(
             store
-                .recover_journal_tail::<TestEvent>()
+                .recover_journal_tail::<TestEvent>("journal", 21)
                 .expect("recover valid tail"),
             JournalTailRecovery::CompletedRecordDelimiter
         );
@@ -1030,7 +1038,7 @@ mod tests {
         let mut chain = EventChain::new("journal", 22);
         append_recovery_test_event(&mut chain, 1, "isolate");
         store
-            .append_event(&chain.events()[0])
+            .append_event("journal", 22, &chain.events()[0])
             .expect("append complete event");
         let before = fs::read(store.root().join("journal.jsonl")).expect("read complete journal");
         let mut expected = before.clone();
@@ -1039,7 +1047,7 @@ mod tests {
 
         assert_eq!(
             store
-                .recover_journal_tail::<TestEvent>()
+                .recover_journal_tail::<TestEvent>("journal", 22)
                 .expect("recover partial tail"),
             JournalTailRecovery::DiscardedIncompleteRecord { bytes: 11 }
         );
@@ -1054,7 +1062,7 @@ mod tests {
         let malformed = b"not-json\n";
         fs::write(store.root().join("journal.jsonl"), malformed).expect("write malformed complete record");
         assert!(matches!(
-            store.recover_journal_tail::<TestEvent>(),
+            store.recover_journal_tail::<TestEvent>("journal", 22),
             Err(PersistenceError::InvalidJournalRecord { .. })
         ));
         assert_eq!(
@@ -1074,7 +1082,7 @@ mod tests {
         let bytes = serde_json::to_vec(&value).expect("serialize altered event");
         fs::write(store.root().join("journal.jsonl"), &bytes).expect("write altered event without delimiter");
         assert!(matches!(
-            store.recover_journal_tail::<TestEvent>(),
+            store.recover_journal_tail::<TestEvent>("journal", 23),
             Err(PersistenceError::State(
                 StateError::EventHashMismatch { .. }
             ))
@@ -1091,18 +1099,18 @@ mod tests {
         let store = temporary_store("recover-noop");
         assert_eq!(
             store
-                .recover_journal_tail::<TestEvent>()
+                .recover_journal_tail::<TestEvent>("journal", 24)
                 .expect("absent journal"),
             JournalTailRecovery::None
         );
         let mut chain = EventChain::new("journal", 24);
         append_recovery_test_event(&mut chain, 1, "isolate");
         store
-            .append_event(&chain.events()[0])
+            .append_event("journal", 24, &chain.events()[0])
             .expect("append event");
         assert_eq!(
             store
-                .recover_journal_tail::<TestEvent>()
+                .recover_journal_tail::<TestEvent>("journal", 24)
                 .expect("complete journal"),
             JournalTailRecovery::None
         );
