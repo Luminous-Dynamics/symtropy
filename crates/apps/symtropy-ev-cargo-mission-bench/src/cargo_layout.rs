@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
 pub const CARGO_LAYOUT_SCHEMA_VERSION: &str = "ev-cargo-spatial-loadstate-v0.1";
+pub const CARGO_LAYOUT_TOURNAMENT_SCHEMA_VERSION: &str = "ev-cargo-spatial-tournament-v0.1";
 pub const MAX_CARGO_LAYOUT_INPUT_BYTES: usize = 16 * 1024 * 1024;
 const MAX_CARGO_ITEMS: usize = 4096;
 const MAX_ROUTE_SEGMENTS: usize = 10_000;
@@ -236,6 +237,29 @@ pub struct CargoLayoutSegmentReport {
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
+pub struct CargoLayoutTournamentInput {
+    pub schema_version: String,
+    /// Each candidate has its own vehicle/body datum and loading/restraint map.
+    /// The customer cargo item manifest and route/load-unload event identity must match.
+    pub candidates: Vec<CargoLayoutInput>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct CargoLayoutTournamentReport {
+    pub schema_version: String,
+    pub input_sha256: String,
+    pub shared_route_manifest_sha256: String,
+    pub shared_cargo_item_manifest_sha256: String,
+    pub shared_route_state_sha256: String,
+    pub payload_tonne_km_numerator_g_m: String,
+    pub payload_tonne_km_denominator_g_m: String,
+    pub candidate_reports: Vec<CargoLayoutReport>,
+    pub report_sha256: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct CargoLayoutAuthority {
     pub restraint_adequacy_claim: bool,
     pub wheel_load_qualification_claim: bool,
@@ -258,6 +282,169 @@ pub struct CargoLayoutReport {
     pub payload_tonne_km_denominator_g_m: String,
     pub authority: CargoLayoutAuthority,
     pub report_sha256: String,
+}
+
+/// Evaluates multiple exact vehicle/body layouts against one invariant customer manifest
+/// and route/event sequence. Candidate-specific apertures and placements may differ.
+pub fn evaluate_cargo_layout_tournament_json(
+    raw: &str,
+) -> Result<CargoLayoutTournamentReport, String> {
+    const MAX_TOURNAMENT_BYTES: usize = 64 * 1024 * 1024;
+    const MAX_TOURNAMENT_CANDIDATES: usize = 32;
+    if raw.len() > MAX_TOURNAMENT_BYTES {
+        return Err(format!("cargo-layout tournament input exceeds {MAX_TOURNAMENT_BYTES} bytes"));
+    }
+
+    let mut input: CargoLayoutTournamentInput =
+        serde_json::from_str(raw)
+            .map_err(|error| format!("invalid cargo-layout tournament JSON: {error}"))?;
+    if input.schema_version != CARGO_LAYOUT_TOURNAMENT_SCHEMA_VERSION {
+        return Err(format!(
+            "unsupported tournament schema_version: expected {CARGO_LAYOUT_TOURNAMENT_SCHEMA_VERSION}"
+        ));
+    }
+    if input.candidates.len() < 2 || input.candidates.len() > MAX_TOURNAMENT_CANDIDATES {
+        return Err(format!(
+            "tournament candidate count must be in 2..={MAX_TOURNAMENT_CANDIDATES}"
+        ));
+    }
+
+    for candidate in &mut input.candidates {
+        normalize(candidate);
+        validate_static_geometry(candidate)?;
+    }
+    input.candidates.sort_by(|left, right| {
+        left.identity.candidate_id.cmp(&right.identity.candidate_id)
+    });
+
+    let mut candidate_ids = BTreeSet::new();
+    for candidate in &input.candidates {
+        if !candidate_ids.insert(candidate.identity.candidate_id.as_str()) {
+            return Err(format!(
+                "duplicate tournament candidate_id: {}",
+                candidate.identity.candidate_id
+            ));
+        }
+    }
+
+    let first = input.candidates.first()
+        .ok_or_else(|| "tournament has no candidates".to_string())?;
+    let shared_route_manifest_sha256 = first.identity.route_manifest_sha256.clone();
+    let cargo_item_manifest_bytes = serde_json::to_vec(&first.cargo_items)
+        .map_err(|error| format!("cannot canonicalize shared cargo item manifest: {error}"))?;
+    let shared_cargo_item_manifest_sha256 = sha256_hex(&cargo_item_manifest_bytes);
+    let route_state_bytes = canonical_route_state_bytes(first)?;
+    let shared_route_state_sha256 = sha256_hex(&route_state_bytes);
+
+    for candidate in &input.candidates {
+        if candidate.identity.route_manifest_sha256 != shared_route_manifest_sha256 {
+            return Err(format!(
+                "candidate {} has a different route_manifest_sha256",
+                candidate.identity.candidate_id
+            ));
+        }
+        let item_bytes = serde_json::to_vec(&candidate.cargo_items)
+            .map_err(|error| format!("cannot canonicalize cargo item manifest: {error}"))?;
+        if sha256_hex(&item_bytes) != shared_cargo_item_manifest_sha256 {
+            return Err(format!(
+                "candidate {} changes the shared customer cargo item manifest",
+                candidate.identity.candidate_id
+            ));
+        }
+        let route_bytes = canonical_route_state_bytes(candidate)?;
+        if sha256_hex(&route_bytes) != shared_route_state_sha256 {
+            return Err(format!(
+                "candidate {} changes the shared route/load-unload event sequence",
+                candidate.identity.candidate_id
+            ));
+        }
+    }
+
+    let normalized_input = serde_json::to_vec(&input)
+        .map_err(|error| format!("cannot canonicalize cargo-layout tournament: {error}"))?;
+    let input_sha256 = sha256_hex(&normalized_input);
+
+    let mut candidate_reports = Vec::with_capacity(input.candidates.len());
+    for candidate in input.candidates {
+        let candidate_id = candidate.identity.candidate_id.clone();
+        let report = evaluate_cargo_layout_input(candidate)
+            .map_err(|error| format!("candidate {candidate_id} rejected: {error}"))?;
+        candidate_reports.push(report);
+    }
+
+    let common_payload_work = candidate_reports.first()
+        .ok_or_else(|| "tournament produced no candidate reports".to_string())?
+        .payload_tonne_km_numerator_g_m.clone();
+    let common_total_distance = candidate_reports.first()
+        .ok_or_else(|| "tournament produced no candidate reports".to_string())?
+        .total_route_distance_m;
+    for report in &candidate_reports {
+        if report.payload_tonne_km_numerator_g_m != common_payload_work
+            || report.total_route_distance_m != common_total_distance
+        {
+            return Err(format!(
+                "candidate {} did not preserve common payload work and route distance",
+                report.identity.candidate_id
+            ));
+        }
+    }
+
+    let mut tournament = CargoLayoutTournamentReport {
+        schema_version: CARGO_LAYOUT_TOURNAMENT_SCHEMA_VERSION.to_string(),
+        input_sha256,
+        shared_route_manifest_sha256,
+        shared_cargo_item_manifest_sha256,
+        shared_route_state_sha256,
+        payload_tonne_km_numerator_g_m: common_payload_work,
+        payload_tonne_km_denominator_g_m: "1000000000".to_string(),
+        candidate_reports,
+        report_sha256: String::new(),
+    };
+    let report_bytes = serde_json::to_vec(&tournament)
+        .map_err(|error| format!("cannot serialize cargo-layout tournament report: {error}"))?;
+    tournament.report_sha256 = sha256_hex(&report_bytes);
+    Ok(tournament)
+}
+
+#[derive(Serialize)]
+struct ManifestEvent<'a> {
+    event_index: u32,
+    kind: CargoEventKind,
+    item_id: &'a str,
+    evidence_tier: EvidenceTier,
+    evidence_ref: &'a str,
+}
+
+#[derive(Serialize)]
+struct ManifestSegment<'a> {
+    sequence_index: u32,
+    segment_id: &'a str,
+    distance_m: u64,
+    events: Vec<ManifestEvent<'a>>,
+    evidence_tier: EvidenceTier,
+    evidence_ref: &'a str,
+}
+
+fn canonical_route_state_bytes(input: &CargoLayoutInput) -> Result<Vec<u8>, String> {
+    let segments: Vec<ManifestSegment<'_>> = input.route_segments.iter().map(|segment| {
+        let events = segment.events_before.iter().map(|event| ManifestEvent {
+            event_index: event.event_index,
+            kind: event.kind,
+            item_id: event.item_id.as_str(),
+            evidence_tier: event.evidence_tier,
+            evidence_ref: event.evidence_ref.as_str(),
+        }).collect();
+        ManifestSegment {
+            sequence_index: segment.sequence_index,
+            segment_id: segment.segment_id.as_str(),
+            distance_m: segment.distance_m,
+            events,
+            evidence_tier: segment.evidence_tier,
+            evidence_ref: segment.evidence_ref.as_str(),
+        }
+    }).collect();
+    serde_json::to_vec(&segments)
+        .map_err(|error| format!("cannot canonicalize route event manifest: {error}"))
 }
 
 /// Evaluates a declared, event-indexed 3D cargo state.
