@@ -1,7 +1,7 @@
 use std::io::{self, Read};
 
 use symtropy_ev_cargo_mission_bench::design_space::{
-    evaluate_design_space_json, MAX_DESIGN_SPACE_INPUT_BYTES,
+    MAX_DESIGN_SPACE_INPUT_BYTES, evaluate_design_space_json,
 };
 
 fn main() {
