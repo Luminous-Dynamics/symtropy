@@ -101,7 +101,7 @@ fn verify_export_set(
     decoded_digests: &Value,
     width_px: u32,
     height_px: u32,
-) -> Result<(), String> {
+) -> Result<Vec<Vec<u8>>, String> {
     let exports = exports
         .as_array()
         .ok_or_else(|| format!("{world_directory} raw RGBA exports are missing"))?;
@@ -119,6 +119,7 @@ fn verify_export_set(
         .and_then(|pixels| pixels.checked_mul(4))
         .ok_or_else(|| "RGBA dimensions overflow".to_owned())?;
 
+    let mut verified_frames = Vec::with_capacity(3);
     for (index, (export, decoded_digest)) in
         exports.iter().zip(decoded_digests.iter()).enumerate()
     {
@@ -162,11 +163,16 @@ fn verify_export_set(
                 "{world_directory} export {index} digest does not match the audit report"
             ));
         }
+        verified_frames.push(bytes);
     }
-    Ok(())
+    Ok(verified_frames)
 }
 
-fn verify_receipt_metadata(run_root: &Path, expected_digest: &str) -> Result<(), String> {
+fn verify_receipt_metadata(
+    run_root: &Path,
+    expected_digest: &str,
+    expected_settings_digest: &str,
+) -> Result<(), String> {
     let receipt_path = "room-twin.capture-receipt.json";
     let (_, receipt_a) = read_json(&run_root.join("world-a").join(receipt_path))?;
     let (_, receipt_b) = read_json(&run_root.join("world-b").join(receipt_path))?;
@@ -188,6 +194,16 @@ fn verify_receipt_metadata(run_root: &Path, expected_digest: &str) -> Result<(),
 
     if receipt_a.get("metadata") != receipt_b.get("metadata") {
         return Err("candidate-visible A/B receipt metadata differs".to_owned());
+    }
+    if receipt_a["metadata"]["render_settings_sha256"].as_str()
+        != Some(expected_settings_digest)
+    {
+        return Err("receipt metadata does not bind the report's render settings".to_owned());
+    }
+    let settings_bytes = fs::read(run_root.join("render-settings.json"))
+        .map_err(|error| format!("could not read render settings: {error}"))?;
+    if sha256_hex(&settings_bytes) != expected_settings_digest {
+        return Err("render-settings.json digest differs from the audit report".to_owned());
     }
     let metadata_bytes = serde_json::to_vec(&receipt_a["metadata"])
         .map_err(|error| format!("could not canonicalize receipt metadata: {error}"))?;
@@ -245,9 +261,13 @@ fn verify_report(
         .get("candidate_visible_metadata_sha256")
         .and_then(Value::as_str)
         .ok_or_else(|| "audit report has no candidate-visible metadata digest".to_owned())?;
-    verify_receipt_metadata(run_root, metadata_digest)?;
+    let settings_digest = report
+        .get("render_settings_sha256")
+        .and_then(Value::as_str)
+        .ok_or_else(|| "audit report has no render-settings digest".to_owned())?;
+    verify_receipt_metadata(run_root, metadata_digest, settings_digest)?;
 
-    verify_export_set(
+    let world_a_frames = verify_export_set(
         run_root,
         "world-a",
         &report["world_a_raw_rgba_exports"],
@@ -255,7 +275,7 @@ fn verify_report(
         width_px,
         height_px,
     )?;
-    verify_export_set(
+    let world_b_frames = verify_export_set(
         run_root,
         "world-b",
         &report["world_b_raw_rgba_exports"],
@@ -263,6 +283,14 @@ fn verify_report(
         width_px,
         height_px,
     )?;
+    if world_a_frames[0] != world_a_frames[1]
+        || world_b_frames[0] != world_b_frames[1]
+        || world_a_frames[0] != world_b_frames[0]
+        || world_a_frames[1] != world_b_frames[1]
+        || world_a_frames[2] == world_b_frames[2]
+    {
+        return Err("raw RGBA bytes do not independently reproduce the reported pair assertions".to_owned());
+    }
     Ok(())
 }
 
