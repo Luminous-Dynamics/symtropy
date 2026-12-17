@@ -422,5 +422,40 @@
       "publication": "ISO/TS 14074:2022",
       "relevance": "Normalization, weighting, interpretation and documentation; weighting remains a value choice."
     }
-  ]
+  ],
+  "source_bindings": {
+    "kitchen_workcell_manifest": {
+      "issue": "https://github.com/Luminous-Dynamics/symtropy/issues/5618",
+      "pr": "https://github.com/Luminous-Dynamics/symtropy/pull/5621",
+      "branch": "research/kitchen-workcell-v0-1-20261116",
+      "commit": "5320e55b8c0851b2139f3da631353cc28ba030c4",
+      "blob_sha": "605bb2eb47f14f03f39fb45d832f36001bf9fd79",
+      "metric_count": 134
+    },
+    "kitchen_outcome_oracle": {
+      "issue": "https://github.com/Luminous-Dynamics/symtropy/issues/5919",
+      "metric_ids": [
+        "energy_wh_per_accepted_serving",
+        "water_l_per_accepted_serving",
+        "mass_balance_unaccounted_fraction"
+      ]
+    },
+    "native_metric_catalogue": {
+      "metric_ids": [
+        "accepted_servings",
+        "accepted_edible_yield_g",
+        "energy_wh_per_accepted_serving",
+        "water_l_per_accepted_serving",
+        "mass_balance_unaccounted_fraction",
+        "avoidable_prep_loss_fraction",
+        "service_module_replacement_time_s",
+        "post_service_functional_verification_rate",
+        "module_exact_revision_rejection_rate",
+        "meal_actual_cost_per_accepted_serving",
+        "meal_budget_false_within_budget_rate",
+        "meal_price_evidence_freshness_rate"
+      ],
+      "scope": "Exact workcell metric identifiers from the pinned 134-metric catalogue; impact indicators newly proposed by this protocol are not represented as already implemented metrics."
+    }
+  }
 }
