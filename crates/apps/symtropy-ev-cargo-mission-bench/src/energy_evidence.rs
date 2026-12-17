@@ -951,6 +951,19 @@ mod tests {
     }
 
     #[test]
+    fn parent_candidate_adapter_rejects_gross_regeneration_net_mismatch() {
+        let mut report = evaluate_energy_evidence_json(FIXTURE).unwrap();
+        report.continuous_regeneration_credit_lower_bound_wh = Some(201);
+        report.report_sha256.clear();
+        let bytes = serde_json::to_vec(&report).unwrap();
+        report.report_sha256 = sha256_hex(&bytes);
+        assert!(report
+            .gross_candidate_energy_channels()
+            .unwrap_err()
+            .contains("gross and regeneration totals do not reconcile"));
+    }
+
+    #[test]
     fn parent_candidate_adapter_rejects_tampered_report_content() {
         let mut report = evaluate_energy_evidence_json(FIXTURE).unwrap();
         report.gross_mission_energy_channels.as_mut().unwrap()[0].gross_draw_upper_bound_wh += 1;
