@@ -54,7 +54,7 @@ PASS must mean a reviewer has checked the actual survey/inventory and its proven
 - Build the four corners of each clearance-expanded oriented rectangle.
 - Check every corner against the site's inset boundary rectangle.
 - Compare every pair of expanded oriented rectangles with the separating-axis theorem (four local rectangle axes).
-- Preserve deterministic issue order: input feature order for boundary issues, then pair traversal by input indices.
+- Normalize issues by stable feature IDs so the report is invariant to input feature insertion order.
 - Use a 1e-9 m tolerance only for floating-point roundoff. This is not a statement about survey accuracy.
 
 The pairwise phase is O(n²). This is appropriate for small household layouts; spatial indexing is a later optimization and must preserve exact results.
