@@ -144,7 +144,8 @@
         "environment_profile_sha256",
         "auxiliary_configuration_sha256",
         "initial_state_sha256",
-        "required_reserve_soc_bps"
+        "required_reserve_soc_bps",
+        "maximum_allowed_clock_error_ms"
       ],
       "properties": {
         "mission_contract_sha256": {
@@ -226,6 +227,10 @@
         },
         "alignment_uncertainty_preapplied": {
           "const": true
+        },
+        "maximum_allowed_clock_error_ms": {
+          "type": "integer",
+          "minimum": 0
         }
       }
     },
