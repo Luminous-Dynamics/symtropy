@@ -1,0 +1,33 @@
+# NEREID preliminary engineering research
+
+This directory contains a deliberately scope-limited, reproducible screening model and architecture records for NEREID SKYSEA: a proposed system comprising HAVEN (ocean-going residential vessel), AETHER (hybrid airship), SWIFT (local VTOL) and SKYPORT (prepared-site/service network).
+
+## Important status
+
+This is a research package, not a vehicle design, flight-control system, stability analysis, certification substantiation, or manufacturing definition. All geometry and mass inputs marked as illustrative are hypotheses. No CAD, CFD, FEA, wave-basin, flight, or certification results are implied.
+
+## Package
+
+- `screening/`: dependency-free Rust library for transparent first-order physics calculations.
+- `ARCHITECTURE_AND_DECISIONS.md`: system boundary and architecture decision records.
+- `BENCHMARKS_AND_VERIFICATION.md`: comparable metrics and verification gates.
+- `SOURCES_AND_OPEN_QUESTIONS.md`: references, evidence caveats, and unresolved design questions.
+
+## Run
+
+```bash
+cargo test --manifest-path research/nereid/screening/Cargo.toml
+cargo run --manifest-path research/nereid/screening/Cargo.toml
+```
+
+The crate is an independent nested Cargo workspace. It does not modify the Symtropy root workspace or engine crates.
+
+## Governing rules
+
+1. A unit test establishes code behaviour for that test; it does not validate physical fidelity.
+2. Aerostatic support is calculated against dry vehicle mass using the density difference between displaced ambient air and lifting gas.
+3. Gas mass is reported separately and included in gross mass. It must not be subtracted twice.
+4. Atmospheric inputs include pressure, temperature, humidity, cell temperature/pressure and helium mole fraction.
+5. The ideal-gas and prolate-spheroid models are screening approximations only.
+6. Unknown, non-finite, or physically invalid inputs fail closed.
+7. Permanent installed mass, removable mission payload, consumables, occupants, and transferable payload must be accounted exactly once.
