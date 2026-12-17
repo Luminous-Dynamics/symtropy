@@ -60,7 +60,9 @@ impl fmt::Display for MimeticError {
             Self::InvalidRectilinearCoordinates => {
                 "rectilinear coordinate edges must be finite, strictly increasing and have finite widths"
             }
-            Self::GridSizeOverflow => "rectilinear grid dimensions overflow the addressable mesh size",
+            Self::GridSizeOverflow => {
+                "rectilinear grid dimensions overflow the addressable mesh size"
+            }
             Self::FaceIndexOutOfRange => "face index is outside the rectilinear mesh",
         };
         f.write_str(message)
@@ -263,11 +265,7 @@ impl RectilinearGrid2d {
                 } else if column == nx {
                     OrientedFace2d::boundary(dy, row * nx + nx - 1, -1)
                 } else {
-                    OrientedFace2d::interior(
-                        dy,
-                        row * nx + column - 1,
-                        row * nx + column,
-                    )
+                    OrientedFace2d::interior(dy, row * nx + column - 1, row * nx + column)
                 };
                 faces.push(face);
                 face_geometry.push(FaceGeometry2d {
@@ -289,11 +287,7 @@ impl RectilinearGrid2d {
                 } else if row == ny {
                     OrientedFace2d::boundary(dx, (ny - 1) * nx + column, -1)
                 } else {
-                    OrientedFace2d::interior(
-                        dx,
-                        (row - 1) * nx + column,
-                        row * nx + column,
-                    )
+                    OrientedFace2d::interior(dx, (row - 1) * nx + column, row * nx + column)
                 };
                 faces.push(face);
                 face_geometry.push(FaceGeometry2d {
@@ -909,9 +903,7 @@ mod tests {
                     })
                     .collect();
                 face_key(
-                    face["length_m"]
-                        .as_f64()
-                        .expect("face length is numeric"),
+                    face["length_m"].as_f64().expect("face length is numeric"),
                     incidences,
                 )
             })
@@ -930,7 +922,12 @@ mod tests {
                 1.0,
                 1e-14,
             );
-            assert!(geometry.center_m.iter().all(|coordinate| coordinate.is_finite()));
+            assert!(
+                geometry
+                    .center_m
+                    .iter()
+                    .all(|coordinate| coordinate.is_finite())
+            );
             assert!(geometry.length_m.is_finite() && geometry.length_m > 0.0);
         }
     }
@@ -1220,8 +1217,7 @@ mod tests {
 
     #[test]
     fn rectilinear_builder_derives_nonuniform_metrics_and_canonical_normals() {
-        let grid =
-            RectilinearGrid2d::new(vec![0.0, 1.0, 3.0], vec![0.0, 0.5, 2.0]).unwrap();
+        let grid = RectilinearGrid2d::new(vec![0.0, 1.0, 3.0], vec![0.0, 0.5, 2.0]).unwrap();
         assert_eq!(grid.mesh().cell_areas_m2(), &[0.5, 1.0, 1.5, 3.0]);
         assert_eq!(grid.mesh().cell_count(), 4);
         assert_eq!(grid.mesh().face_count(), 12);
@@ -1248,33 +1244,25 @@ mod tests {
 
     #[test]
     fn rectilinear_builder_produces_uniform_x_throughflow_on_nonuniform_cells() {
-        let grid =
-            RectilinearGrid2d::new(vec![0.0, 1.0, 3.0], vec![0.0, 0.5, 2.0]).unwrap();
+        let grid = RectilinearGrid2d::new(vec![0.0, 1.0, 3.0], vec![0.0, 0.5, 2.0]).unwrap();
         let mut transports = vec![0.25; 6];
         transports.extend([0.0; 6]);
         let divergence = divergence_mimetic_2d(grid.mesh(), &transports).unwrap();
         for value in divergence {
             close(value, 0.0, 1e-14);
         }
-        let report =
-            advance_mimetic_2d(grid.mesh(), &[1.2; 4], &transports, 0.5).unwrap();
+        let report = advance_mimetic_2d(grid.mesh(), &[1.2; 4], &transports, 0.5).unwrap();
         assert_eq!(report.water_depths_after_m, vec![1.2; 4]);
         close(report.closure_residual_m3, 0.0, 1e-14);
     }
 
     #[test]
     fn rectilinear_geometry_orientation_reversal_preserves_solution() {
-        let original = RectilinearGrid2d::new(
-            vec![0.0, 1.0, 3.0],
-            vec![0.0, 0.5, 2.0],
-        )
-        .unwrap();
+        let original = RectilinearGrid2d::new(vec![0.0, 1.0, 3.0], vec![0.0, 0.5, 2.0]).unwrap();
         let mut reversed = original.clone();
         let face_index = 1;
         let original_normal = original.face_geometry()[face_index].normal_xy;
-        reversed
-            .reverse_face_orientation(face_index)
-            .unwrap();
+        reversed.reverse_face_orientation(face_index).unwrap();
         assert_eq!(
             reversed.face_geometry()[face_index].normal_xy,
             [-original_normal[0], -original_normal[1]]
@@ -1322,8 +1310,7 @@ mod tests {
 
     #[test]
     fn rectilinear_builder_rejects_face_orientation_index_out_of_range() {
-        let mut grid =
-            RectilinearGrid2d::new(vec![0.0, 1.0], vec![0.0, 1.0]).unwrap();
+        let mut grid = RectilinearGrid2d::new(vec![0.0, 1.0], vec![0.0, 1.0]).unwrap();
         assert_eq!(
             grid.reverse_face_orientation(grid.mesh().face_count())
                 .unwrap_err(),
