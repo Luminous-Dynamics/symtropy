@@ -1,0 +1,64 @@
+name: NEREID R1.3 reference validation
+
+on:
+  pull_request:
+    paths:
+      - "research/nereid/r13/**"
+      - ".github/workflows/nereid-r13-reference.yml"
+  push:
+    branches:
+      - "research/nereid-r13-first-four-lab"
+    paths:
+      - "research/nereid/r13/**"
+      - ".github/workflows/nereid-r13-reference.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nereid-r13-reference-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  reference-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout exact branch head
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run R1.3 adversarial tests
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s research/nereid/r13/tests -v
+      - name: Validate synthetic contract (synthetic scope only)
+        run: >-
+          python research/nereid/r13/tools/r13_validate.py
+          research/nereid/r13/fixtures/synthetic_mode_a_contract.json
+          --synthetic
+      - name: Validate candidate interval fixture
+        run: >-
+          python research/nereid/r13/tools/r13_validate.py
+          research/nereid/r13/fixtures/synthetic_candidate_pair.json
+          --compare
+      - name: Check JSON and benchmark catalogue structure
+        run: |
+          python - <<'PY'
+          import csv, json
+          from pathlib import Path
+          root = Path("research/nereid/r13")
+          json_files = sorted(root.rglob("*.json"))
+          for path in json_files:
+              json.loads(path.read_text(encoding="utf-8"))
+          rows = list(csv.DictReader((root / "R13_BENCHMARK_CATALOG.csv").open(newline="", encoding="utf-8")))
+          assert len(rows) == 32, f"expected 32 benchmark rows, got {len(rows)}"
+          ids = [row["benchmark_id"] for row in rows]
+          assert len(ids) == len(set(ids)), "duplicate benchmark IDs"
+          assert all(len(row) == 6 for row in rows), "inconsistent catalogue columns"
+          print(f"JSON files parsed: {len(json_files)}")
+          print(f"Benchmark rows: {len(rows)}; unique IDs: {len(set(ids))}")
+          PY
