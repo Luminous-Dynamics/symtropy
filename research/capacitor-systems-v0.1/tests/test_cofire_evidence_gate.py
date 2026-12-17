@@ -71,7 +71,11 @@ class CofireGateTests(unittest.TestCase):
         cand = make_traceable_measured(copy.deepcopy(FIXTURE["candidate_bme"]))
         result = audit_pair(ref, cand)
         self.assertTrue(result["paired_comparison_eligible"])
-        self.assertAlmostEqual(result["candidate_minus_reference"]["wrec_j_cm3"], -0.5)
+        delta = result["candidate_minus_reference"]["wrec_j_cm3"]
+        self.assertAlmostEqual(delta["value"], -0.5)
+        self.assertEqual(delta["unit"], "J/cm3")
+        self.assertAlmostEqual(delta["conservative_difference_interval"][0], -1.1)
+        self.assertAlmostEqual(delta["conservative_difference_interval"][1], 0.1)
 
     def test_different_batch_rejects_pair(self):
         ref = make_traceable_measured(copy.deepcopy(FIXTURE["reference_pt"]))
@@ -100,6 +104,21 @@ class CofireGateTests(unittest.TestCase):
         cand = make_traceable_measured(copy.deepcopy(FIXTURE["candidate_bme"]))
         del cand["measurements"]["wrec_j_cm3"]["raw_data_sha256"]
         self.assertFalse(audit_pair(ref, cand)["paired_comparison_eligible"])
+
+    def test_mismatched_paired_metric_units_reject_comparison(self):
+        ref = make_traceable_measured(copy.deepcopy(FIXTURE["reference_pt"]))
+        cand = make_traceable_measured(copy.deepcopy(FIXTURE["candidate_bme"]))
+        cand["measurements"]["wrec_j_cm3"]["unit"] = "Wh/kg"
+        result = audit_pair(ref, cand)
+        self.assertFalse(result["paired_comparison_eligible"])
+        self.assertTrue(any("unit mismatch" in x for x in result["mismatches"]))
+
+    def test_boolean_numeric_value_is_not_traceable(self):
+        ref = make_traceable_measured(copy.deepcopy(FIXTURE["reference_pt"]))
+        cand = make_traceable_measured(copy.deepcopy(FIXTURE["candidate_bme"]))
+        cand["measurements"]["wrec_j_cm3"]["value"] = True
+        result = audit_pair(ref, cand)
+        self.assertFalse(result["paired_comparison_eligible"])
 
 
 if __name__ == "__main__":
