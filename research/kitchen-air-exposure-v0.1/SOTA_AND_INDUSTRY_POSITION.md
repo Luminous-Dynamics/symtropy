@@ -89,3 +89,24 @@ The plausible contribution is not “AI kitchen layout”; it is traceable coupl
 ## Claim boundaries
 
 This oracle does not perform CFD, source-capture testing, personal sampling, dose calculation, health-risk assessment, code checking, equipment actuation or ventilation certification. Its uncertainty envelope is an arithmetic conservative envelope, not a statistical confidence interval. It reports declared-zone summaries, not a continuous 3D concentration field.
+
+## Current product landscape (official product descriptions, checked 17 December 2026)
+
+| Platform | Documented strengths | Culina relationship |
+|---|---|---|
+| Cyncly Design Flex / kitchen portfolio | Professional kitchen and bath design, manufacturer catalogues, 3D renderings, project management, quote/order and connected manufacturing/install workflows; AI capabilities are rolling out in stages. | Integrate catalogue-accurate geometry and product data; provide independent environmental, accessibility, repair and installed-performance assurance. |
+| HomeByMe Kitchen Planner | Consumer 2D floorplan with dimensions, 3D kitchen visualization, catalog customization, layout variants and 4K rendering. | Offer a validation/export bridge, not a competing renderer. |
+| Autodesk Revit | Parametric building components, BIM documentation/schedules, CAD/IFC interoperability, developer APIs and building performance analysis features. | Consume building context and return requirement/evidence overlays; do not become a BIM authoring replacement. |
+| SketchUp + EasySketch extension | Parametric cabinet geometry, configurable modules, finishes, reusable variants and kitchen-specific visualization. | Import component envelopes/door swings and test access, spatial and maintenance constraints. |
+
+Vendor product descriptions are not independent proof of product performance. This is a positioning comparison, not a feature-by-feature teardown or a claim that other tools lack any particular assurance capability.
+
+## Revised strategic moat
+
+Culina's strongest potential advantage is a cross-platform, versioned **design-to-as-installed evidence graph**:
+
+`requirements → exact geometry/product configuration → predicted performance → installed configuration → calibrated observations → deviations/maintenance → requalification`
+
+A rendering tool represents intended appearance. A BIM model represents structured design information. A simulation represents a model prediction. An instrument reports a measurement within its uncertainty and sampling boundary. Culina's job is to preserve those distinctions and connect them without silently upgrading one evidence type into another.
+
+This could create value in procurement, commissioning, retrofits, accessibility adaptation, maintenance and warranty investigations—provided the connectors and independent test procedures are built and validated.
