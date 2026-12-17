@@ -275,6 +275,9 @@ pub enum EvidenceError {
     InsufficientCalibrationSamples,
     InvalidConformalAlpha,
     InvalidConformalScore,
+    EmptyMotionMixture,
+    InvalidHypothesisPrior,
+    InvalidIdentityPosteriorThreshold,
     InvalidObservationNoise,
     NonPositiveSemidefiniteObservationNoise,
     InvalidMahalanobisLimit,
@@ -361,9 +364,14 @@ pub fn assess_history(
 }
 
 pub mod advanced;
+pub mod mixture;
 pub use advanced::{
     assess_history_with_jet, conformal_upper_threshold, Hessian2,
     MotionRadianceMoments, RadianceJet, RgbHessian,
+};
+pub use mixture::{
+    CorrespondenceDecision, MixtureAssessment, MotionHypothesis,
+    MotionHypothesisSet,
 };
 
 #[cfg(test)]
