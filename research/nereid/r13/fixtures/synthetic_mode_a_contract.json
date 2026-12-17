@@ -1,0 +1,25 @@
+{
+  "contract_id": "SYNTH-NEREID-MODE-A-001",
+  "revision": 1,
+  "branch": "mode_a_yacht",
+  "status": "frozen",
+  "synthetic": true,
+  "passengers": 4,
+  "crew": 3,
+  "design_life_years": 25,
+  "design_speed_kn": 14,
+  "cruise_speed_kn": 11,
+  "range_nm": 3500,
+  "endurance_days": 30,
+  "max_draft_m": 4.5,
+  "max_air_draft_m": 28,
+  "max_loa_m": 92,
+  "max_beam_m": 15,
+  "route_ensemble_ref": "synthetic://route-ensemble-001",
+  "missions": [
+    {"mission_id":"passage","service_level":"synthetic-ocean-passage","mandatory":true,"route_distribution_ref":"synthetic://metocean-001"},
+    {"mission_id":"anchorage","service_level":"synthetic-quiet-anchorage","mandatory":true,"route_distribution_ref":"synthetic://metocean-002"}
+  ],
+  "regulatory_basis_ref": "synthetic://not-an-approved-basis",
+  "requirements_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+}
