@@ -738,8 +738,7 @@ mod append_guard_tests {
     #[test]
     fn append_refuses_incomplete_crash_tail() {
         let store = temporary_store("append-tail");
-        fs::write(store.root().join("journal.jsonl"), b"{\"partial\":")
-            .expect("write tail");
+        fs::write(store.root().join("journal.jsonl"), b"{\"partial\":").expect("write tail");
         let mut chain = EventChain::new("journal", 14);
         append_test_event(&mut chain, 1, "isolate", Vec::new());
         assert!(matches!(
@@ -754,8 +753,7 @@ mod append_guard_tests {
     #[test]
     fn append_rejects_malformed_complete_record() {
         let store = temporary_store("append-malformed");
-        fs::write(store.root().join("journal.jsonl"), b"not-json\n")
-            .expect("write malformed");
+        fs::write(store.root().join("journal.jsonl"), b"not-json\n").expect("write malformed");
         let mut chain = EventChain::new("journal", 15);
         append_test_event(&mut chain, 1, "isolate", Vec::new());
         assert!(matches!(
@@ -790,12 +788,7 @@ mod append_guard_tests {
         let store = temporary_store("append-duplicate-parent");
         let mut chain = EventChain::new("journal", 17);
         let parent = append_test_event(&mut chain, 1, "measure", Vec::new());
-        append_test_event(
-            &mut chain,
-            2,
-            "brace",
-            vec![parent.clone(), parent],
-        );
+        append_test_event(&mut chain, 2, "brace", vec![parent.clone(), parent]);
         store
             .append_event(&chain.events()[0])
             .expect("append parent");
@@ -803,9 +796,8 @@ mod append_guard_tests {
             store.append_event(&chain.events()[1]),
             Err(PersistenceError::DuplicateCausalParent { .. })
         ));
-        let loaded: JournalLoad<TestEvent> = store
-            .load_journal("journal", 17)
-            .expect("load only parent");
+        let loaded: JournalLoad<TestEvent> =
+            store.load_journal("journal", 17).expect("load only parent");
         assert_eq!(loaded.chain.events().len(), 1);
         fs::remove_dir_all(store.root()).expect("remove temporary store");
     }
@@ -996,12 +988,10 @@ mod tests {
         store
             .append_event(&chain.events()[0])
             .expect("append complete event");
-        let before = fs::read(store.root().join("journal.jsonl"))
-            .expect("read complete journal");
+        let before = fs::read(store.root().join("journal.jsonl")).expect("read complete journal");
         let mut expected = before.clone();
         expected.extend_from_slice(b"{\"partial\":");
-        fs::write(store.root().join("journal.jsonl"), &expected)
-            .expect("append partial tail");
+        fs::write(store.root().join("journal.jsonl"), &expected).expect("append partial tail");
 
         assert_eq!(
             store
@@ -1009,8 +999,7 @@ mod tests {
                 .expect("recover partial tail"),
             JournalTailRecovery::DiscardedIncompleteRecord { bytes: 11 }
         );
-        let after = fs::read(store.root().join("journal.jsonl"))
-            .expect("read recovered journal");
+        let after = fs::read(store.root().join("journal.jsonl")).expect("read recovered journal");
         assert_eq!(after, before);
         fs::remove_dir_all(store.root()).expect("remove temporary store");
     }
@@ -1026,8 +1015,7 @@ mod tests {
             Err(PersistenceError::InvalidJournalRecord { .. })
         ));
         assert_eq!(
-            fs::read(store.root().join("journal.jsonl"))
-                .expect("read unchanged journal"),
+            fs::read(store.root().join("journal.jsonl")).expect("read unchanged journal"),
             malformed
         );
         fs::remove_dir_all(store.root()).expect("remove temporary store");
@@ -1079,5 +1067,4 @@ mod tests {
         );
         fs::remove_dir_all(store.root()).expect("remove temporary store");
     }
-
 }
