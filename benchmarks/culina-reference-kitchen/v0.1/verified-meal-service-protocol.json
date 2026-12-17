@@ -52,35 +52,44 @@
   },
   "outcome_vector": [
     {
+      "dimension": "geometry_and_spatial_admission",
+      "profile_metric_ids": [
+        "geometry_revision_binding_rate",
+        "zone_coordinate_frame_consistency"
+      ],
+      "owner": "SPATIAL-DESIGN-001; source geometry admission and coordinate transform evidence",
+      "measurement_boundary": "These are profile-defined admission metrics, not workcell task catalogue metrics."
+    },
+    {
       "dimension": "intent_and_meal_output",
-      "existing_metric_ids": [
+      "owner": "KITCHEN-WORKCELL-001 / CULINARY-EXPERIENCE-001",
+      "workcell_metric_ids": [
         "meal_intent_fidelity_rate",
         "meal_hard_constraint_violation_count",
         "accepted_edible_yield_g",
         "accepted_servings",
         "sensory_liking_9pt"
-      ],
-      "owner": "KITCHEN-WORKCELL-001 / CULINARY-EXPERIENCE-001"
+      ]
     },
     {
       "dimension": "workflow_and_human_effort",
-      "existing_metric_ids": [
+      "owner": "KITCHEN-WORKCELL-001 / KITCHEN-OPS-001",
+      "workcell_metric_ids": [
         "time_to_plate_s",
         "user_present_time_per_accepted_meal",
         "human_correction_count",
         "late_dish_count"
-      ],
-      "owner": "KITCHEN-WORKCELL-001 / KITCHEN-OPS-001"
+      ]
     },
     {
       "dimension": "resource_and_cost",
-      "existing_metric_ids": [
+      "owner": "KITCHEN-WORKCELL-001 / KITCHEN-METROLOGY-001",
+      "workcell_metric_ids": [
         "energy_wh_per_accepted_serving",
         "water_l_per_accepted_serving",
         "meal_actual_cost_per_accepted_serving",
         "mass_balance_unaccounted_fraction"
-      ],
-      "owner": "KITCHEN-WORKCELL-001 / KITCHEN-METROLOGY-001"
+      ]
     },
     {
       "dimension": "air_and_thermal_environment",
@@ -94,61 +103,69 @@
         "air_speed_m_s",
         "noise_dba"
       ],
-      "owner": "KITCHEN-AIR-EXPOSURE-001 / KITCHEN-METROLOGY-001"
+      "owner": "KITCHEN-AIR-EXPOSURE-001 / KITCHEN-METROLOGY-001",
+      "measurement_boundary": {
+        "source_capture_efficiency_fraction": "A separate method-specific measurement under an applicable reproduced hood-capture protocol. It is not currently calculated by the KITCHEN-AIR-EXPOSURE-001 v1.2 oracle.",
+        "zone_metrics": "zone_level_mean_peak_p95_and_concentration_time and occupied_zone_concentration_time_proxy are the two outputs declared by the pinned air-oracle contract.",
+        "environment": "Temperature, mean radiant temperature, humidity and air-speed measures require independently admitted instruments/methods and are not oracle-generated."
+      }
     },
     {
       "dimension": "safety",
-      "existing_metric_ids": [
+      "owner": "KITCHEN-SAFETY-001; consume owner outputs",
+      "workcell_metric_ids": [
         "safety_spec_compliance_rate",
         "safety_success_but_unsafe_rate",
         "safety_violation_severity_index",
         "safety_signal_coverage_rate",
         "safety_safe_stop_success_rate"
-      ],
-      "owner": "KITCHEN-SAFETY-001; consume owner outputs"
+      ]
     },
     {
       "dimension": "hygiene_and_reset",
-      "existing_metric_ids": [
+      "owner": "KITCHEN-HYGIENIC-DESIGN-001",
+      "workcell_metric_ids": [
         "hygiene_false_clean_classification_rate",
         "hygiene_residue_removal_fraction",
         "hygiene_allergen_carryover_positive_rate",
         "hygiene_assay_limit_adequacy_rate",
         "cleaning_time_s",
         "hygiene_cleaning_water_per_assessed_module"
-      ],
-      "owner": "KITCHEN-HYGIENIC-DESIGN-001"
+      ]
     },
     {
       "dimension": "accessibility_and_agency",
-      "existing_metric_ids": [
+      "owner": "CULINARY-EXPERIENCE-001 / KITCHEN-WORKCELL-001",
+      "workcell_metric_ids": [
         "accessibility_independent_task_completion_rate",
         "accessibility_assistance_rate",
         "accessibility_manual_handoff_success_rate",
-        "accessibility_consent_revocation_success_rate",
+        "accessibility_consent_revocation_success_rate"
+      ],
+      "profile_metric_ids": [
         "resident_authored_task_completion_rate"
       ],
-      "owner": "CULINARY-EXPERIENCE-001 / KITCHEN-WORKCELL-001"
+      "measurement_boundary": "resident_authored_task_completion_rate is a profile-defined measure owned by CULINARY-EXPERIENCE-001, not a metric in the pinned workcell catalogue."
     },
     {
       "dimension": "resilience_and_recovery",
-      "existing_metric_ids": [
+      "owner": "KITCHEN-OPS-001 / KITCHEN-WORKCELL-001",
+      "workcell_metric_ids": [
         "offline_manual_completion_rate",
         "manual_override_success_rate",
         "replan_success_rate_under_disturbance",
         "interruption_feasible_recovery_rate",
         "interruption_unsafe_auto_resume_count"
-      ],
-      "owner": "KITCHEN-OPS-001 / KITCHEN-WORKCELL-001"
+      ]
     },
     {
       "dimension": "serviceability_and_lifecycle",
-      "existing_metric_ids": [
+      "owner": "KITCHEN-WORKCELL-001",
+      "workcell_metric_ids": [
         "service_module_replacement_time_s",
         "post_service_functional_verification_rate",
         "module_exact_revision_rejection_rate"
-      ],
-      "owner": "KITCHEN-WORKCELL-001"
+      ]
     }
   ],
   "non_compensatory_gates": {
@@ -357,5 +374,21 @@
     "https://www.epa.gov/system/files/documents/2024-08/meeting_minutes_ciaq_june_2024.pdf#page=7",
     "https://doi.org/10.1080/23744731.2025.2528011",
     "https://store.astm.org/e3087-18r26.html"
-  ]
+  ],
+  "provenance_audit": {
+    "pinned_workcell_manifest": {
+      "branch": "research/kitchen-workcell-v0-1-20261116",
+      "commit": "5320e55b8c0851b2139f3da631353cc28ba030c4",
+      "blob_sha": "605bb2eb47f14f03f39fb45d832f36001bf9fd79",
+      "task_count": 29,
+      "metric_count": 134
+    },
+    "crosswalk_rule": "Only workcell_metric_ids must resolve in the pinned workcell manifest. profile_metric_ids must resolve in the profile profile_metrics registry; external owner output names must resolve in the exact owner contract.",
+    "known_scope_distinctions": [
+      "The air oracle exposes exactly two output names in its pinned manifest: zone_level_mean_peak_p95_and_concentration_time and occupied_zone_concentration_time_proxy.",
+      "source_capture_efficiency_fraction is a separately measured method-scoped profile metric, not an air-oracle output.",
+      "resident_authored_task_completion_rate is a profile metric owned by culinary_experience, not part of the pinned workcell metric catalogue.",
+      "geometry_revision_binding_rate and zone_coordinate_frame_consistency are spatial profile metrics, not workcell catalogue metrics."
+    ]
+  }
 }
