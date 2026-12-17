@@ -492,7 +492,12 @@ fn interval_energy_numerators(
 
 fn rounded_energy_wh(numerator: u128) -> Result<u64, ScheduleError> {
     let wh = numerator / ENERGY_NUMERATOR_DENOMINATOR;
-    u64::try_from(wh).map_err(|_| ScheduleError::ArithmeticOverflow("energy Wh output"))
+    u64::try_from(wh).map_err(|_| ScheduleError::ArithmeticOverflow("battery energy Wh output"))
+}
+
+fn rounded_site_energy_wh(numerator: u128) -> Result<u64, ScheduleError> {
+    let wh = numerator / 3_600;
+    u64::try_from(wh).map_err(|_| ScheduleError::ArithmeticOverflow("site energy Wh output"))
 }
 
 fn summarize_network(
@@ -634,7 +639,7 @@ pub fn evaluate_schedule(input: &ScheduleInput) -> Result<ScheduleReport, Schedu
     let mut overall_indeterminate = false;
     let mut total_site_numerator = 0_u128;
     let mut total_battery_numerator = 0_u128;
-    let mut total_mission_energy = mission_energy_numerators(input)?;
+    let total_mission_energy = mission_energy_numerators(input)?;
     let mut unresolved_interval_count = 0_usize;
 
     let mut ordered_sessions: Vec<&ChargeSession> = input.sessions.iter().collect();
@@ -669,7 +674,14 @@ pub fn evaluate_schedule(input: &ScheduleInput) -> Result<ScheduleReport, Schedu
             &input.reserve_policy,
             input.solver_options,
         )?;
-        let disposition = if !network.converged {
+        let known_hard_violation = violations.iter().any(|violation| {
+            violation != "network power flow did not converge"
+                && violation != "network solver returned a numerical failure"
+        }) || (network.converged && !network.network_feasible);
+        let disposition = if known_hard_violation {
+            overall_failed = true;
+            ScheduleDisposition::Fail
+        } else if !network.converged {
             overall_indeterminate = true;
             unresolved_interval_count += 1;
             ScheduleDisposition::Indeterminate
@@ -690,9 +702,9 @@ pub fn evaluate_schedule(input: &ScheduleInput) -> Result<ScheduleReport, Schedu
                 .iter()
                 .map(|session| session.session_id.clone())
                 .collect(),
-            evse_input_energy_wh: rounded_energy_wh(site_numerator)?,
+            evse_input_energy_wh: rounded_site_energy_wh(site_numerator)?,
             battery_energy_delivered_wh: rounded_energy_wh(battery_numerator)?,
-            conversion_loss_wh: rounded_energy_wh(site_numerator)?
+            conversion_loss_wh: rounded_site_energy_wh(site_numerator)?
                 .saturating_sub(rounded_energy_wh(battery_numerator)?),
             network: Some(network),
             violations,
@@ -745,7 +757,7 @@ pub fn evaluate_schedule(input: &ScheduleInput) -> Result<ScheduleReport, Schedu
         });
     }
 
-    let total_site_wh = rounded_energy_wh(total_site_numerator)?;
+    let total_site_wh = rounded_site_energy_wh(total_site_numerator)?;
     let total_battery_wh = rounded_energy_wh(total_battery_numerator)?;
     let total_loss_wh = total_site_wh.saturating_sub(total_battery_wh);
     let disposition = if overall_failed {
@@ -971,14 +983,12 @@ mod tests {
 
     #[test]
     fn input_session_order_does_not_change_report() {
-        let mut input = valid_input();
+        let input = valid_input();
         let mut other = input.clone();
         other.sessions.reverse();
         let first = evaluate_schedule(&input).unwrap();
         let second = evaluate_schedule(&other).unwrap();
         assert_eq!(first, second);
-        // Keep mutation in scope for the compile-time check that the input is owned.
-        input.sessions.reverse();
     }
 
     #[test]
