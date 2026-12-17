@@ -40,7 +40,7 @@ pub fn parse_record(
     line: &str,
     source_line_number: usize,
 ) -> Result<RawGravityStation, ParseError> {
-    let row = line.trim_end_matches(|c| c == '\r' || c == '\n');
+    let row = line.trim_end_matches(['\r', '\n']);
     if !row.is_ascii() {
         return Err(ParseError::NonAscii);
     }
