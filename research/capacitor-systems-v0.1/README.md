@@ -42,3 +42,5 @@ No third-party Python dependencies are required.
 - No duplicate workload scheduler, grid adequacy model, power meter, or energy accounting engine.
 - No automatic physical equipment actuation.
 - No claim of IEC/UL qualification, commercial readiness or BME compatibility.
+
+The CAP-Q unit tests include negative controls for incompatible units and boolean-as-number inputs. Paired comparison outputs include a conservative worst-case difference interval from the two supplied expanded uncertainty bounds; this is not a formal confidence interval and does not assume independent errors. The JSON Schema conditional requires a VALID calibration, UTC timestamp and SHA-256 raw-data digest for MEASURED observations.
