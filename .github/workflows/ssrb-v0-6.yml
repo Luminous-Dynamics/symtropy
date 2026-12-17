@@ -1,0 +1,43 @@
+name: SSRB v0.6 causal-set research benchmarks
+
+on:
+  pull_request:
+    paths:
+      - "research/space-time-foundations/v0.6/**"
+      - ".github/workflows/ssrb-v0-6.yml"
+  push:
+    branches: [main]
+    paths:
+      - "research/space-time-foundations/v0.6/**"
+      - ".github/workflows/ssrb-v0-6.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  python-benchmarks:
+    name: Python formulas, exact-link oracles and smoke replays
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: research/space-time-foundations/v0.6
+    steps:
+      - name: Checkout exact source revision
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: research/space-time-foundations/v0.6/requirements.txt
+      - name: Install benchmark dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
+      - name: Run focused analytic and oracle tests
+        run: python -m pytest -q tests
+      - name: Compile all benchmark and test modules
+        run: python -m py_compile benchmarks/*.py tests/*.py
+      - name: Execute deterministic 2+1D smoke campaign
+        run: python benchmarks/finite_window_link_bias_v06.py --replicates 2 --thats 3 5 8 10 --bootstrap-draws 40 --out-dir /tmp/ssrb-v06-2p1
+      - name: Execute deterministic 3+1D smoke campaign
+        run: python benchmarks/finite_window_link_bias_3plus1_pilot_v06.py --replicates 2 --thats 3 4 5 --bootstrap-draws 40 --out-dir /tmp/ssrb-v06-3p1
