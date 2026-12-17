@@ -137,9 +137,9 @@ jobs:
           SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
-          python3 research/civdyn-causal-path/tools/verify_snapshot_receipt.py \\
-            --csv target/civdyn-causal-path-evidence/causal-path.csv \\
-            --receipt target/civdyn-causal-path-evidence/causal-path.receipt.json \\
+          python3 research/civdyn-causal-path/tools/verify_snapshot_receipt.py \
+            --csv target/civdyn-causal-path-evidence/causal-path.csv \
+            --receipt target/civdyn-causal-path-evidence/causal-path.receipt.json \
             --source-commit "$SOURCE_COMMIT"
           {
             echo "## Independent snapshot and output integrity"
