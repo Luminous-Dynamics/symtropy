@@ -1,0 +1,379 @@
+---
+title: Global Resilience Observatory Benchmark
+version: 0.1
+status: research-proposal
+scope: climate and multi-hazard resilience, critical infrastructure, institutional continuity, site selection, robust decisions, adaptation outcomes
+owner: research/resilience/simulation
+evidence_class: proposal_and_benchmark_contract
+related:
+  - ../canon/PLANETARY_CLIMATE_ADAPTATION_AND_ECOLOGICAL_COORDINATION_CONTRACT_V0_1.md
+  - ../tech/REGIONAL_PLANETARY_CIVILIZATION_SIMULATION_ARCHITECTURE_V0_1.md
+  - ../tech/EMERGENCY_COORDINATION_EVACUATION_AND_RECOVERY_RUNTIME_V0_1.md
+  - ../research/civbench-jhb-water/localization_observability.v0.1.md
+  - ../research/water-observability/WATER_PLATFORM_2026_SOTA_GAP_AND_BENCHMARK_MATRIX_V0_1.md
+---
+
+# Global Resilience Observatory Benchmark (GRO-Bench) V0.1
+
+**Status:** Research proposal and benchmark contract; no empirical performance claim.  
+**Purpose:** Evaluate whether a place, infrastructure network, community, or institution can preserve essential functions and adapt under uncertain, interacting disruptions.  
+**Initial decision use:** Luminous Foundation institutional geography and continuity planning.  
+**Initial research use:** Reusable open benchmark for climate-to-service-to-decision evaluation.
+
+## 0. Executive thesis
+
+Climate-risk maps, country indices, climate projections, infrastructure models, and emergency plans answer different questions. They are useful inputs, but none alone establishes that a proposed site or institution can continue to function through compound disruption.
+
+GRO-Bench evaluates the complete evidence-to-outcome chain:
+
+`source observations -> hazard/model set -> exposure and dependencies -> service impacts -> candidate actions -> constrained decisions -> intervention -> observed outcome -> independent verification`
+
+The benchmark is not a new climate model and must not claim to outperform Earth-system models at climate prediction. It evaluates the quality, robustness, traceability, and realized effectiveness of decisions made using climate and infrastructure evidence.
+
+**Core hypothesis:** A system that exposes observability limits, structural model disagreement, service dependencies, distributional impacts, and post-intervention outcomes will support more defensible resilience decisions than a static risk score or a single expected-loss optimization, under matched information and resource budgets.
+
+This hypothesis must be tested against strong baselines. It is not an achieved result.
+
+## 1. Design principles and paradigm shifts
+
+1. **Country ranking -> site- and function-specific assessment.** A country score is a screening prior, not a property-level decision. Evaluate exact sites, watersheds, infrastructure catchments, and institutional dependencies.
+2. **Single forecast -> explicit plausible model set.** Preserve scenario, model, parameter, observation, and socioeconomic uncertainty separately. Never hide sign reversals or multimodal outcomes behind an ensemble mean.
+3. **Hazard-by-hazard -> compound and cascading failure.** Model dependencies and feedbacks among water, energy, food, health, communications, transport, ecology, finance, and governance.
+4. **Risk score -> essential-function continuity.** Measure which services remain available, to whom, at what quality, for how long, and with what recovery burden.
+5. **Passive assessment -> value-of-information and active observability.** Determine which missing observations or field inspections could change the decision. Recommend sensing only where it is safe, feasible, and decision-relevant.
+6. **Expected-value optimization -> robust, constrained decisions.** Report expected loss, worst-case loss, tail risk, per-model regret, model-weight sensitivity, and feasibility under hard constraints.
+7. **Recovery to baseline -> adaptation and transformation.** A return to the prior state is not always possible or desirable. Track adaptation, restoration, transformation, maladaptation, and irreversible loss separately.
+8. **Institutional survival -> equitable human and ecological flourishing.** Aggregate economic output cannot compensate for failure of water, health, shelter, access, agency, or ecological functions.
+9. **One digital twin -> separated physical and evidence twins.** Physical simulation owns its physical state; an independent evidence layer owns provenance, uncertainty, permissions, qualification, and claim limits. Disagreement widens uncertainty or triggers abstention; it does not silently overwrite either side.
+10. **Static plan -> continuously reviewable continuity contract.** Plans have owners, triggers, expiry/review dates, alternate modes, resource requirements, drills, and evidence of execution.
+
+## 2. Scope and non-goals
+
+### In scope
+
+- Climate hazards and climate-conditioned geophysical hazards.
+- Compound events and cascading service failures.
+- Water, energy, food, health, shelter, transport, communications, ecological and institutional functions.
+- Site suitability and distributed institutional geography.
+- Adaptation portfolios and intervention sequencing.
+- Human distributional impacts, accessibility, rights, and ecological externalities.
+- Continuity, recovery, adaptation, and verified outcomes.
+- Reproducible evidence, provenance, uncertainty and audit.
+
+### Out of scope for V0.1
+
+- Replacing CMIP, CORDEX, national meteorological services, operational weather forecasting, or hydrological authorities.
+- Producing parcel-level engineering certification from coarse climate grids.
+- Claiming a site is “safe for 100 years.”
+- Treating synthetic scenarios as observed events or field validation.
+- Reducing social or ecological outcomes to one universal utility function.
+- Autonomous execution of high-consequence interventions.
+
+## 3. System boundaries and ownership
+
+| Concern | Primary owner | GRO-Bench role |
+|---|---|---|
+| Spatial geometry, terrain, hydrology, exposure, sensor provenance | Sol-Atlas / spatial evidence owner | Consume versioned spatial evidence and expose coverage limits |
+| Deterministic physical and network simulation | Symtropy | Execute registered scenarios, constraints, interventions and replay |
+| Identity, authority, consent, provenance and governance | Mycelix | Bind who may observe, decide, approve, execute and contest |
+| Forecast interpretation, hypothesis generation and planning support | Symthaea | Propose analyses and candidate actions; never self-authorize mutation |
+| Physical inspection, sensing, repair and response | Robotics / field partners | Supply calibrated observations and independently verified action receipts |
+| Institutional location and continuity decisions | Luminous Foundation (if established) | Use benchmark outputs as decision support, not as automatic site approval |
+
+No component may claim more than its evidence supports. A simulated result is not a measurement; a model forecast is not an observation; a consensus is not truth; a completed work order is not proof of service restoration.
+
+## 4. Evidence and data architecture
+
+### 4.1 Evidence classes
+
+Every input and result must carry one of these explicit classes:
+
+- `observed_field`: measured by an identified instrument or documented field process.
+- `observed_remote`: satellite or remote-sensing observation with product and processing provenance.
+- `reanalysis`: model-assimilated reconstruction, not a direct observation.
+- `climate_projection`: conditional model output under a specified scenario.
+- `derived`: deterministic transformation of identified inputs.
+- `modelled`: simulation output under a registered model/configuration.
+- `synthetic`: generated fixture used for contract and stress testing.
+- `expert_judgement`: structured qualitative assessment with author, method and date.
+- `unknown`, `withheld`, `not_measured`, `not_applicable`: explicit missingness states; never coerce to zero.
+
+### 4.2 Core public data sources
+
+Initial data sources to integrate, subject to licensing, spatial coverage, version and quality review:
+
+- Copernicus Climate Data Store: CMIP6 and CORDEX projections, plus ERA5/ERA5-Land reanalysis.
+- IPCC Interactive Atlas / C3S Atlas products for standardized climate-impact indicators.
+- National authoritative products: MeteoSwiss Climate CH2025; Norway's 2025 climate assessment and national hazard services; Finland's National Climate Change Adaptation Plan 2030 and Finnish Meteorological Institute products.
+- Public hydrology, elevation, land-cover, soil, wildfire, flood, transport, energy and population datasets from authoritative national or regional custodians.
+- ND-GAIN, INFORM Risk and other country-level indices as coarse screening comparators only.
+- Utility- and municipality-supplied network topology, asset condition, service-level, outage, maintenance and repair evidence where permissions allow.
+
+Reanalysis is not a future projection. Climate projections are conditional, not forecasts of one inevitable future. Downscaling adds useful local detail but does not eliminate structural uncertainty or justify false precision. Preserve source model identity and ensemble spread.
+
+### 4.3 Mandatory provenance record
+
+Every result must bind:
+
+- source URI, publisher, product/version and retrieval timestamp;
+- licence and permitted-use classification;
+- spatial/temporal coverage, coordinate reference system and resolution;
+- variable definitions, units, aggregation and transformations;
+- quality flags, missingness and known limitations;
+- source checksum or immutable digest where available;
+- model structure/configuration digest;
+- calibration, validation and held-out dataset identities;
+- evaluator version, scenario seed and compute budget;
+- evidence class and claim ceiling.
+
+A digest proves identity of bytes only when the bytes and verification procedure are available; it does not prove source truth or instrument calibration.
+
+## 5. Benchmark tiers
+
+### T0 — Evidence integrity and observability
+
+Test source completeness, freshness, sensor coverage, calibration status, topology revision, spatial registration, temporal alignment, missingness, lineage and replay.
+
+Required outputs: source coverage; stale/invalid evidence counts; observability ceiling; unresolved dependencies; provenance completeness; claim eligibility.
+
+### T1 — Hazard and model-set adequacy
+
+Assess hazard relevance, historical fidelity, process validity, scenario coverage, structural diversity, parameter uncertainty, observation uncertainty, and model omissions.
+
+Retain per-model forecasts. Separate aleatoric, parameter, structural/model, observation/state and scenario uncertainty. Model weights must be justified independently of held-out test outcomes. If no defensible weights exist, report unweighted model-wise results rather than invented probabilities.
+
+### T2 — Compound hazards
+
+Test concurrent and sequential events, including heat+drought, drought+power constraint, extreme precipitation+river flooding, wildfire+smoke+transport interruption, freeze-thaw+infrastructure degradation, and hazard+communications outage.
+
+Include event timing, duration, spatial correlation, antecedent conditions, recovery lag, and repeated-event sequences. Do not assume independent hazards unless the fixture explicitly defines that assumption.
+
+### T3 — Infrastructure and service cascades
+
+Represent directed and/or multiplex dependency graphs for water, power, food, health, shelter, transport, communications, finance, ecological services and institutional functions.
+
+Test capacity constraints, common-cause failures, correlated dependencies, backup duration, fuel and spare-part logistics, repair crews, maintenance debt, cyber/communications loss, and cross-boundary externalities.
+
+### T4 — Decision robustness and value of information
+
+Compare decisions under matched information, action, time and compute budgets. Report:
+
+- expected loss only where weights are defensible;
+- worst-case loss and per-model regret;
+- tail loss / CVaR with declared confidence level and sample limitations;
+- model-weight sensitivity and decision-flip regions;
+- hard-constraint feasibility per model;
+- value of information for candidate observations;
+- abstention and escalation quality;
+- distributional outcomes by population/group and geography.
+
+A policy that violates a hard safety or rights constraint in one qualified model cannot be described as robust merely because its average score is high.
+
+### T5 — Human, distributional and ecological outcomes
+
+Track access to safe water, energy, food, healthcare, shelter, mobility, education, communications and participation. Report who receives protection, who bears cost, who is displaced, whose access is reduced, and which ecological functions are impaired.
+
+Do not collapse these outcomes into GDP or one weighted score. Any composite score must publish its weights, sensitivity, non-compensable constraints and disaggregated components.
+
+### T6 — Recovery, adaptation and verified intervention
+
+Measure service restoration, recovery time, residual loss, repair recurrence, adaptation burden, maintenance burden, future hazard exposure, ecological recovery and unintended consequences.
+
+A work order closed is not a verified repair. An installed adaptation is not evidence of reduced risk. Use matched controls or credible counterfactual designs where feasible, with uncertainty and attribution limits explicit.
+
+## 6. Initial location-study design
+
+### Candidate regions
+
+The first screening set is:
+
+- Switzerland: Geneva for institutional/legal feasibility; separately test candidate inland sites and Alpine/plateau hazard contexts.
+- Norway: compare inland eastern/south-eastern candidates with wetter western/coastal and northern contexts; do not generalize from Oslo or a national mean.
+- Finland: compare inland lake-region candidates with southern/coastal and northern contexts.
+- Ireland: inland and coastal contrasts, with flood and storm exposure.
+- New Zealand: South Island inland candidates and coastal contrasts, with earthquake, landslide, flood and infrastructure access included.
+- Canada: select specific inland regions only after wildfire, water, heat, permafrost and access screening.
+- South Africa: include Johannesburg and other relevant inland regions as operational and comparative cases, not automatically as Foundation legal-headquarters candidates.
+
+The shortlist is a research design, not a ranked recommendation. No site should be approved from national index values alone.
+
+### Time horizons and scenarios
+
+Use decision horizons of 2030, 2050, 2075 and 2100. Report global warming levels (at minimum 1.5°C, 2°C and 3°C where source products support them) alongside SSP-based model projections. For shorter-lived assets, use recent observed/reanalysis climate baselines and current hazard maps; do not overinterpret long-range climate projections at annual precision.
+
+### Site-selection rule
+
+A candidate site is assessed as a vector:
+
+`S = (hazard, water, energy, food, ecology, access, infrastructure, institutions, finance, rights, adaptability, evidence_quality)`
+
+No universal scalar ranking is permitted by default. First apply non-compensable exclusion/constraint gates (e.g. legally prohibited, unacceptable flood/landslide exposure, no viable water source, no safe access, unacceptable rights/ecological impact). Then compare feasible candidates using published preference weights and sensitivity analysis.
+
+For a legal headquarters, add: governing-law feasibility, supervisory jurisdiction, tax residency/substance, banking, donor access, language, staffing, and continuity of Swiss decision-making where Swiss domicile is intended. These are separate from physical climate suitability.
+
+## 7. Baselines and state-of-practice comparison
+
+GRO-Bench must compare against the strongest applicable baseline, not a weak straw man:
+
+1. National climate risk and adaptation assessments.
+2. ND-GAIN / INFORM-style country screening.
+3. World Bank Climate and Disaster Risk Screening exposure-impact-adaptive-capacity workflow.
+4. CLIMAAX-style regional risk assessment and monitoring cycle.
+5. ISO 14090 and ISO 14091-aligned organizational adaptation/risk assessment.
+6. Static hazard overlays and expected annual damage / return-period analysis where suitable.
+7. Network centrality, cut-set, reliability and percolation baselines for critical infrastructure.
+8. Monte Carlo scenario analysis and conventional expected-value optimization.
+9. Robust optimization baselines: minimax, minimax regret, CVaR and distributionally robust optimization where assumptions can be stated.
+10. Expert-led continuity planning and tabletop exercises.
+11. Domain-specific physical solvers and authoritative forecasts; GRO-Bench must not replace them.
+
+Comparisons must match input data, geography, forecast horizon, information access, intervention set, compute budget and evaluation split. A higher-resolution map is not automatically a more accurate risk estimate. A larger model is not automatically a better decision system.
+
+## 8. Benchmark metrics and proposed research gates
+
+All numerical values below are **proposed targets for benchmark qualification**, not achieved performance or universal scientific thresholds. Thresholds must be preregistered per task and calibrated to consequence severity.
+
+| Dimension | Metric | Initial target / gate |
+|---|---|---|
+| Evidence | Required provenance-field completeness | 100% for evidence used in a qualified claim |
+| Evidence | Silent missingness or stale-source acceptance | 0 in hard-negative fixtures |
+| Replay | Deterministic replay of deterministic stages | 100% identical result digest under pinned environment |
+| Physics | Mass/energy/water accounting residual | Zero unexplained violation; numerical tolerance declared per solver |
+| Model integrity | Test-set leakage into calibration/weights | 0 confirmatory runs accepted |
+| Model integrity | Missing preregistered model member | Ensemble marked incomplete or explicit frozen missing-member policy applied |
+| Calibration | Probabilistic coverage and sharpness | Report both; target 90% interval coverage within preregistered tolerance on adequate held-out sample |
+| Decision | False-safe rate on hard catastrophic/constraint negatives | 0 accepted false-safe claims in the frozen adversarial suite |
+| Decision | Decision regret | At least 20% lower than strongest matched baseline on held-out cases, at matched resource/information budget; report uncertainty |
+| Robustness | Model-weight sensitivity | All action-ranking flips and infeasibility regions disclosed |
+| Service | Essential-function continuity | Report time-integrated service deficit and population-weighted service availability, disaggregated |
+| Recovery | Recovery time and residual loss | Improve versus matched baseline without worsening rights/ecological constraints |
+| Equity | Protected-group service shortfall | No aggregate score may conceal a preregistered critical-group failure |
+| Efficiency | Runtime and memory | Report p50/p95 and cost per evaluated scenario; initial engineering target ≤10% overhead for evidence bookkeeping, subject to measurement |
+
+Do not claim statistical superiority from a small fixture suite. For field claims, preregister sample size, independent unit, effect size, confidence intervals, missing-data policy and external validation partner.
+
+## 9. Experimental design and anti-gaming rules
+
+- Split by geography, watershed/network, time block, event family and model structure—not random pixels or adjacent time windows.
+- Freeze test data and evaluation rules before model tuning.
+- Use held-out regions and unseen compound-event combinations.
+- Preserve paired exogenous randomness within a model where scientifically appropriate; do not demand pathwise equality between genuinely different structures.
+- Include negative controls: no intervention, placebo intervention, corrupted provenance, stale sensor, missing model, wrong topology, impossible water/energy balance, hidden-state leakage, and intervention that shifts harm downstream.
+- Include ablations: remove one data source, remove active sensing, remove structural alternatives, remove dependency edges, remove equity constraints, and remove post-intervention verification.
+- Keep selected failures in denominators. Missing metrics are incomplete/not assessed, never zero.
+- Publish per-model and per-region results, not only global averages.
+- Separate synthetic contract success, retrospective hindcast skill, prospective field validation and demonstrated real-world outcome.
+
+## 10. Initial benchmark scenarios
+
+1. **Swiss Alpine compound stress:** heat, summer drought, reduced snow/ice storage, water competition, hydropower constraints, heavy precipitation and slope hazards. Use CH2025 and Swiss national risk products; distinguish local site hazards.
+2. **Norwegian inland/coastal contrast:** extreme precipitation, runoff/flooding, landslide exposure, changing snow season, hydropower and road access. Use the 2025 national climate assessment and authoritative hazard layers.
+3. **Finnish inland/coastal contrast:** heat, drought, forest fire, heavy precipitation, catchment variability, ecosystem and energy effects. Use Finland's NAP2030 and FMI datasets.
+4. **Johannesburg water-energy service continuity:** water-network observability, loss diagnosis, repair verification, power interruptions, pumping constraints and service equity. Reuse CivBench and verified water-loss recovery research; do not fabricate utility field outcomes.
+5. **Distributed institution continuity:** simultaneous loss of primary site, communications, power, staff availability and one data/compute region; test alternate authority, backup duration, data integrity and recovery.
+6. **Common-cause supply-chain shock:** simultaneous spare-part, fuel, medicine and transport constraints; test whether apparently redundant systems share hidden dependencies.
+7. **Adaptation externality:** intervention reduces risk in one district while increasing downstream, ecological or access burdens elsewhere; fail any recommendation that omits the shifted burden.
+
+Each scenario must have an explicit evidence class, independent unit, source manifest, model-set manifest, hard constraints, decision loss, intervention options, held-out perturbations and claim ceiling.
+
+## 11. Architecture and implementation sequence
+
+### Phase A — Evidence contract and site registry
+
+Create a versioned site registry and evidence manifest. Do not compute rankings yet. Validate coordinate reference systems, time alignment, licenses, source freshness, spatial resolution and missingness.
+
+### Phase B — Hazard and model-set registry
+
+Integrate authoritative datasets and the existing Symtropy model-structure uncertainty machinery. Store each model's identity, structure digest, calibration domain, known omissions and forecast horizon.
+
+### Phase C — Critical-service graph
+
+Represent dependencies as versioned graphs with capacity, direction, delay, common-cause groups, maintenance state, access policy and recovery resource requirements.
+
+### Phase D — Decision evaluator
+
+Reuse robust decision analysis primitives where available. Add explicit service constraints, rights/ecological constraints, value-of-information and intervention externality checks.
+
+### Phase E — Scenario harness
+
+Create deterministic synthetic fixtures first. Add retrospective public-data cases second. Add prospective field cases only with data agreements and independent measurement.
+
+### Phase F — Site comparison
+
+Only after data qualification, compare Geneva, selected Swiss inland sites, Norwegian inland candidates, Finnish inland candidates, and selected South African/New Zealand/Irish/Canadian comparators.
+
+### Phase G — Field validation
+
+Partner with a municipality, utility, university or civil-protection organization. Run tabletop and instrumented pilots. A pilot is not validation unless the independent unit, ground truth, counterfactual and measurement boundary are defensible.
+
+## 12. Cross-project integration
+
+- **Sol-Atlas:** spatial evidence, site geometry, terrain, hydrology, asset exposure, observation coverage and provenance.
+- **Symtropy:** deterministic simulation, resource accounting, causal networks, structural uncertainty, replay, decision-regret and benchmark execution.
+- **Mycelix:** identity, permissions, consent, source authority, institutional obligations, audit, appeals and cross-organization coordination.
+- **Symthaea:** anomaly discovery, hypothesis generation, model-set exploration, value-of-information proposals and human-readable explanations. It cannot authorize or execute consequential interventions.
+- **Robotics:** field sensing, inspection, environmental monitoring, repair support and verified physical observations.
+- **Luminous Foundation:** independent research, open benchmark stewardship, grants, public reporting and potential institutional geography decisions.
+
+## 13. Relationship to existing Symtropy work
+
+GRO-Bench is an integration and extension, not a replacement for existing work:
+
+- `docs/canon/PLANETARY_CLIMATE_ADAPTATION_AND_ECOLOGICAL_COORDINATION_CONTRACT_V0_1.md`: planetary and cross-boundary environmental authority, adaptation burden and ecological justice.
+- `docs/living-world/ANIMAL_FLOOD_FORAGE_RISK_PILOT_V0.json` on its research branch: synthetic compound flood/resource-shortage scenario and bounded sensing.
+- `docs/living-world/ANIMAL_MODEL_STRUCTURE_UNCERTAINTY_BENCHMARK_V0.md` on its research branch: structural uncertainty, weight sensitivity, decision regret and model disagreement.
+- `docs/research/civbench-jhb-water/localization_observability.v0.1.md`: observability-qualified localization, abstention and evidence ceilings.
+- `docs/research/water-observability/WATER_PLATFORM_2026_SOTA_GAP_AND_BENCHMARK_MATRIX_V0_1.md`: evidence-qualified water operations and verified service outcomes.
+- `docs/research/water-verified-loss-recovery/`: synthetic repair and loss-recovery contract fixtures.
+- `docs/tech/REGIONAL_PLANETARY_CIVILIZATION_SIMULATION_ARCHITECTURE_V0_1.md`: multi-scale simulation and causal state.
+- `docs/tech/EMERGENCY_COORDINATION_EVACUATION_AND_RECOVERY_RUNTIME_V0_1.md`: warnings, continuity, evacuation, service restoration and recovery.
+
+Do not create a second water observability kernel, generic climate forecast model, or duplicate model-uncertainty implementation. Reuse the existing owners and add explicit cross-domain contracts.
+
+## 14. Related work and standards
+
+- ClimateBench v1.0, *Journal of Advances in Modeling Earth Systems* (2022), DOI: 10.1029/2021MS002954.
+- ClimateBench v2.0 preprint (October 2026), arXiv:2610.04558; probabilistic climate-model benchmarking with physical, observational and out-of-distribution evaluation.
+- WeatherBench 2 (2023), arXiv:2308.15560; standardized 1–14 day global weather forecast evaluation.
+- Copernicus Climate Data Store CMIP6 and CORDEX projections; ERA5-Land documentation.
+- CLIMAAX Climate Risk Assessment Framework and Toolbox; regional, inclusive, iterative assessment and monitoring.
+- World Bank Climate and Disaster Risk Screening Tools; exposure, impact, adaptive capacity and screening limitations.
+- ISO 14090:2019, confirmed current in 2026; organizational adaptation principles and requirements.
+- ISO 14091:2021; climate vulnerability, impacts and risk assessment guidance.
+- ND-GAIN methodology; country-level vulnerability and readiness indicators.
+
+## 15. Publication and claim policy
+
+A GRO-Bench report must state:
+- what was evaluated and what was not;
+- exact data/model/evaluator versions;
+- independent unit and split design;
+- whether results are synthetic, retrospective or prospective;
+- per-model disagreement and missingness;
+- baseline parity and compute/resource budget;
+- confidence intervals and sample limitations;
+- rights, equity and ecological impacts;
+- all known failure modes and claim ceilings.
+
+Allowed claims progress through explicit gates:
+
+1. **Contract-consistent:** synthetic fixture passes.
+2. **Reproducible:** independent replay reproduces the result.
+3. **Retrospectively evaluated:** held-out historical data are evaluated without leakage.
+4. **Prospectively evaluated:** predictions are timestamped before outcomes.
+5. **Field-validated:** independent ground truth and operational context support the claim.
+6. **Outcome-demonstrated:** intervention effects are measured against a credible counterfactual over a suitable follow-up horizon.
+
+Passing a lower gate never implies a higher one.
+
+## 16. Immediate next actions
+
+1. Preserve this document as a research proposal; do not mark it canonical or validated.
+2. Map the existing water, flood-forage, model-set uncertainty and emergency continuity contracts into a crosswalk.
+3. Define a site/evidence manifest schema with explicit provenance and evidence classes.
+4. Create a small synthetic scenario suite for service cascades and institutional continuity.
+5. Reproduce one existing public climate benchmark and one public infrastructure benchmark before proposing model superiority.
+6. Build the first site comparison only after selecting candidate coordinates and acquiring versioned authoritative data.
+7. Seek one independent research or municipal/utility validation partner before making real-world performance claims.
+
+**Success condition for V0.1:** a reviewer can reproduce the input lineage, identify every uncertainty and model disagreement, replay the deterministic analysis, see why a decision is or is not admissible, and distinguish a synthetic result from an observed or field-validated outcome.
