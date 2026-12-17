@@ -78,3 +78,11 @@ A 2025 experimental study on a 2.5 m model of a 112 m high-speed catamaran evalu
 - Require each mode axis to be unit length and each modal mass/stiffness positive; damping must be nonnegative.
 - The body mass matrix must include all physical mass/inertia with ballonet modal masses locked at their nominal stations; modal effective mass is not added again as a second rigid mass.
 - This is an instantaneous linearized acceleration kernel, not a fully integrated nonlinear 6-DOF model. External wrench, state integration, variable-mass derivatives, Coriolis/gyroscopic terms, aero/hydro model, and physical parameter identification remain future work.
+
+## Competitive reference-case gates
+
+- Reproduce at least one published/reference ADaPT airship sizing case using matched mission, atmosphere and reserve assumptions; report mass, buoyancy, power/energy and payload-range discrepancies.
+- Where STRATOS source/results are available, compare geometry volume, 6x6 added-mass matrix, thermal/aerostatic state and manufacturing petal area. Confirm source license before code reuse.
+- Compare NEREID multi-ballonet slosh modes and stability trends against Ge et al. 2026 under a matched geometry/compartment assumption before making design claims.
+- Compare variable-mass ballast terms against the 2026 Drones variable-mass 6-DOF study; distinguish numerical simulation correlation from experimental validation.
+- Compare thermal sensitivity trends against published thermal-MDO cases only under matched boundary conditions; no percentage improvement transfers automatically.
