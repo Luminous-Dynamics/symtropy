@@ -400,7 +400,21 @@
       ],
       "properties": {
         "profile_ref": {
-          "$ref": "#/$defs/evidenceRef"
+          "allOf": [
+            {
+              "$ref": "#/$defs/evidenceRef"
+            },
+            {
+              "properties": {
+                "visibility": {
+                  "enum": [
+                    "candidate_visible",
+                    "public_metadata"
+                  ]
+                }
+              }
+            }
+          ]
         },
         "schedule_digest": {
           "$ref": "#/$defs/sha256"
@@ -408,13 +422,38 @@
         "candidate_input_refs": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/evidenceRef"
+            "allOf": [
+              {
+                "$ref": "#/$defs/evidenceRef"
+              },
+              {
+                "properties": {
+                  "visibility": {
+                    "enum": [
+                      "candidate_visible",
+                      "public_metadata"
+                    ]
+                  }
+                }
+              }
+            ]
           }
         },
         "evaluator_only_refs": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/evidenceRef"
+            "allOf": [
+              {
+                "$ref": "#/$defs/evidenceRef"
+              },
+              {
+                "properties": {
+                  "visibility": {
+                    "const": "evaluator_only"
+                  }
+                }
+              }
+            ]
           }
         }
       }
