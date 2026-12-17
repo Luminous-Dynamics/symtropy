@@ -464,7 +464,12 @@ pub fn evaluate_restoration(
                 &mut hard_unqualified,
                 &mut insufficient,
             );
-            add_imported_mass(&mut imported_mass_g, plan.part_mass_g, &mut reasons, &mut insufficient);
+            add_imported_mass(
+                &mut imported_mass_g,
+                plan.part_mass_g,
+                &mut reasons,
+                &mut insufficient,
+            );
         }
         SourceRoute::LocalManufacture(route) => {
             if !nonempty(&route.machine_id)
@@ -489,7 +494,12 @@ pub fn evaluate_restoration(
                 infeasible = true;
             }
             if route.material_origin == SupplyOrigin::Imported {
-                add_imported_mass(&mut imported_mass_g, route.material_mass_g, &mut reasons, &mut insufficient);
+                add_imported_mass(
+                    &mut imported_mass_g,
+                    route.material_mass_g,
+                    &mut reasons,
+                    &mut insufficient,
+                );
             }
             let machine_scope = format!(
                 "machine-capability:{}:{}:{}",
@@ -524,10 +534,7 @@ pub fn evaluate_restoration(
                 &mut hard_unqualified,
                 &mut insufficient,
             );
-            let material_scope = format!(
-                "material-grade:{}:{}",
-                plan.part_id, route.process_id
-            );
+            let material_scope = format!("material-grade:{}:{}", plan.part_id, route.process_id);
             validate_evidence(
                 &route.material_lot_evidence,
                 &route.material_lot_id,
@@ -556,12 +563,23 @@ pub fn evaluate_restoration(
                     insufficient = true;
                     continue;
                 }
-                if resources.items.get(&need.inventory_key).copied().unwrap_or(0) < need.quantity {
+                if resources
+                    .items
+                    .get(&need.inventory_key)
+                    .copied()
+                    .unwrap_or(0)
+                    < need.quantity
+                {
                     reasons.insert(Reason::ConsumableUnavailable);
                     infeasible = true;
                 }
                 if need.origin == SupplyOrigin::Imported {
-                    add_imported_mass(&mut imported_mass_g, need.mass_g, &mut reasons, &mut insufficient);
+                    add_imported_mass(
+                        &mut imported_mass_g,
+                        need.mass_g,
+                        &mut reasons,
+                        &mut insufficient,
+                    );
                 }
             }
         }
@@ -605,12 +623,7 @@ mod tests {
 
     const NOW: u64 = 100;
 
-    fn evidence(
-        id: &str,
-        subject: &str,
-        revision: &str,
-        scope: &str,
-    ) -> EvidenceRecord {
+    fn evidence(id: &str, subject: &str, revision: &str, scope: &str) -> EvidenceRecord {
         EvidenceRecord {
             evidence_id: id.to_string(),
             status: EvidenceStatus::VerifiedPass,
@@ -666,7 +679,10 @@ mod tests {
             part_revision: part_revision.to_string(),
             part_mass_g: 280,
             repair_procedure_id: procedure.to_string(),
-            required_tools: vec!["fixture-valve-seat".to_string(), "metrology-kit".to_string()],
+            required_tools: vec![
+                "fixture-valve-seat".to_string(),
+                "metrology-kit".to_string(),
+            ],
             inspection_profile_id: inspection.to_string(),
             post_repair_test_id: "pressure-hold-acceptance".to_string(),
             energy_wh: 420,
@@ -686,7 +702,10 @@ mod tests {
                     "ev-machine",
                     machine_id,
                     machine_revision,
-                    &format!("machine-capability:{}:{}:{}", process_id, material_grade, environment),
+                    &format!(
+                        "machine-capability:{}:{}:{}",
+                        process_id, material_grade, environment
+                    ),
                 ),
                 process_qualification_evidence: evidence(
                     "ev-process",
@@ -724,12 +743,7 @@ mod tests {
                     },
                 ],
             }),
-            repair_receipt: evidence(
-                "ev-repair",
-                "district-pump-1",
-                after_asset,
-                &repair_scope,
-            ),
+            repair_receipt: evidence("ev-repair", "district-pump-1", after_asset, &repair_scope),
             post_repair_test: evidence(
                 "ev-system-test",
                 "district-pump-1",
@@ -751,9 +765,9 @@ mod tests {
                 "metrology-kit".to_string(),
             ]),
             available_machines: BTreeSet::from(["mill-1".to_string()]),
-            available_inspection_profiles: BTreeSet::from([
-                "dimensional-plus-material".to_string(),
-            ]),
+            available_inspection_profiles: BTreeSet::from(
+                ["dimensional-plus-material".to_string()],
+            ),
             available_energy_wh: 1_000,
             available_robot_minutes: 120,
             available_elapsed_minutes: 180,
@@ -856,8 +870,7 @@ mod tests {
     fn process_qualification_for_wrong_machine_revision_defers() {
         let mut plan = local_plan();
         if let SourceRoute::LocalManufacture(route) = &mut plan.source {
-            route.process_qualification_evidence.subject_revision =
-                "old-recipe-r2".to_string();
+            route.process_qualification_evidence.subject_revision = "old-recipe-r2".to_string();
         }
         let result = evaluate_restoration(&current(), &plan, &resources());
         assert_eq!(result.disposition, Disposition::InsufficientEvidence);
@@ -915,8 +928,7 @@ mod tests {
     #[test]
     fn producer_and_verifier_must_be_distinct() {
         let mut plan = local_plan();
-        plan.repair_receipt.verifier_org_id =
-            plan.repair_receipt.issuer_org_id.clone();
+        plan.repair_receipt.verifier_org_id = plan.repair_receipt.issuer_org_id.clone();
         let result = evaluate_restoration(&current(), &plan, &resources());
         assert_eq!(result.disposition, Disposition::InsufficientEvidence);
         assert!(result.reasons.contains(&Reason::ReviewerNotIndependent));
@@ -969,7 +981,6 @@ mod tests {
         assert_eq!(result.required_elapsed_minutes, 95);
     }
 
-    
     #[test]
     fn imported_stock_key_must_bind_exact_part_revision_and_supplier_lot() {
         let mut inventory = resources();
@@ -977,10 +988,9 @@ mod tests {
         if let SourceRoute::ImportedSpare(route) = &mut plan.source {
             route.stock_key = "part:other-component@part-r1@lot-import-9".to_string();
         }
-        inventory.items.insert(
-            "part:other-component@part-r1@lot-import-9".to_string(),
-            1,
-        );
+        inventory
+            .items
+            .insert("part:other-component@part-r1@lot-import-9".to_string(), 1);
         let result = evaluate_restoration(&current(), &plan, &inventory);
         assert_eq!(result.disposition, Disposition::UnqualifiedRoute);
         assert!(result.reasons.contains(&Reason::StockIdentityMismatch));
