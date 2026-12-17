@@ -77,7 +77,7 @@
         "required": [
           "soc_start_bps",
           "soc_end_bps",
-          "battery_acceptance_limit_w"
+          "pack_terminal_acceptance_limit_w"
         ],
         "properties": {
           "soc_start_bps": {
