@@ -38,6 +38,28 @@ The v0.3 fixtures contain four synthetic package candidates in 3,150/3,500 kg GV
 
 The crate still accepts the v0.2 schema and fixtures. v0.2 has no segment loading maps and retains one candidate-level cargo centroid across route states. Use v0.3 for any new package or competitor study.
 
+
+
+## Event-indexed 3D cargo spatial load-state v0.1
+
+The cargo-layout evaluator adds a geometry and manifest-replay layer for one exact candidate/body configuration. It binds the vehicle datum and cargo geometry digest, models a clear cargo-bay cuboid, fixed obstructions, rear/side aperture cross-sections, cargo item identity/mass/dimensions/CoM offsets, route-indexed load/unload events and candidate-specific 3D placements.
+
+It rejects unknown/duplicate items, impossible event transitions, placement/manifest mismatch, out-of-bay boxes, item/item collisions, item/obstruction collisions, loading-aperture cross-section failures, invalid CoM offsets and missing restraint declaration records. It calculates exact segment mass, occupied/usable cargo volume, volume utilization, payload tonne-kilometres and rational x/y/z cargo CoM first moments. It emits per-item mass points with exact half-millimetre coordinates plus floor/ceiling integer x bounds.
+
+Restraint declarations and anchor/capacity source references are recorded and checked for referential integrity. Their adequacy is not assessed. The module does not check swept loading paths, rotations, stack/support mechanics, restraint forces, friction, load cases, wheel loads, dynamics, body structure or safety.
+
+Run the synthetic fixture:
+
+```sh
+cargo test -p symtropy-ev-cargo-mission-bench
+cargo run -p symtropy-ev-cargo-mission-bench --bin cargo_layout < crates/apps/symtropy-ev-cargo-mission-bench/fixtures/cargo_layout_3d_synthetic_v0_1.json
+```
+
+Input schema: `schemas/ev-cargo-spatial-loadstate-v0.1.schema.json`  
+Engineering method and limitations: `docs/tech/EV_CARGO_SPATIAL_LOADSTATE_V0_1.md`
+
+The fixture is wholly synthetic. It proves only deterministic software arithmetic and contract behaviour; it does not represent CAD, an actual pallet, a real restraint system, a homologated vehicle or physical test data.
+
 ## Evidence and claim limits
 
 Synthetic input only tests deterministic arithmetic and contract behavior. The output is not a road-use authorization, safety acceptance, wheel/tyre qualification, structural analysis, braking/handling validation, range claim, TCO result, homologation, NRCS Letter of Authority or field result. All physical limits and source values must be admitted against an exact configuration, and the separate engineering/regulatory evidence owners remain authoritative.
