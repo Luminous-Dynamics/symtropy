@@ -32,6 +32,12 @@ Current public anchor set (as of 18 December 2026):
 - Tembo KOVA launch release dated 13 November 2026 claims 88 kWh CATL LFP, up to 1,200 kg payload, 3,000 kg towing, 3,520 kg GVM, 6,520 kg GCM and 2,180 kg kerb weight. It quotes up to 460 km WLTP / 510 km CLTC and approx. 45 min DC 20–80%. Preserve cycle / “up to” qualifiers; initial availability markets listed are Australia, New Zealand, Philippines and Nepal, not South Africa. https://temboelv.com/news/tembo-launches-kova-4wd-electric-pickup-truck
 - Tata Intra EV brochure lists 28.2 kWh LFP, 1,750 kg payload and 125–140 km stated real-world range alongside 211 km ARAI-certified range. This is an adjacent compact commercial truck, not a direct double-cab pickup comparison. https://smalltrucks.tatamotors.com/assets/smalltrucks/files/2026-04/Intra%20EV%20-%20Product%20Brochure_0.pdf
 
+### 2.1 Standardized cycles versus productive mission tests
+
+Use the legally applicable type-approval procedure for the vehicle's actual class and destination market. For applicable light-duty BEV laboratory testing, the revised SAE J1634_202604 procedure (revised 13 April 2026) provides a uniform energy-consumption/range method based on urban UDDS and highway HFEDS, with additional five-cycle guidance for US06, SC03 and cold FTP conditions: https://saemobilus.sae.org/standards/j1634_202604-battery-electric-vehicle-energy-consumption-range-test-procedure
+
+Treat that as a standardized laboratory reference, not a substitute for a loaded commercial mission. Its stated scope is light-duty BEVs and the named US cycles; it does not by itself qualify a South African bakkie's payload, axle/GCM, towing, gravel durability, cargo refrigeration, constrained depot operation or mission reserve. Retain WLTP/CLTC/ARAI cycle labels and never convert one cycle into another using an assumed multiplier. Run the applicable legal/certification process separately from the matched fleet route benchmark.
+
 Combustion baselines must be the closest body, axle, cab and intended duty match that can be procured and weighed. Do not compare the electric double cab to a diesel single cab or compare claimed fuel economy with independently measured EV energy.
 
 ## 3. Unit of analysis: one mission record
