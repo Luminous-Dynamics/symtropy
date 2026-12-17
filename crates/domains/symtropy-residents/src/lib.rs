@@ -56,8 +56,7 @@ impl Resident {
             .obligations
             .iter()
             .filter(|obligation| {
-                obligation.due_tick
-                    <= context.current_tick.saturating_add(context.lookahead_ticks)
+                obligation.due_tick <= context.current_tick.saturating_add(context.lookahead_ticks)
             })
             // Due time is the primary schedule constraint. Priority resolves
             // obligations with the same due tick; stable ID breaks exact ties.
@@ -522,5 +521,4 @@ mod tests {
             }
         );
     }
-
 }
