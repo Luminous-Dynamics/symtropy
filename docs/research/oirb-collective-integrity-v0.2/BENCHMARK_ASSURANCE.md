@@ -11,7 +11,7 @@ OIRB responds with a run receipt that binds:
 - source commit, harness and environment;
 - scenario, corpus and evaluator-oracle digests;
 - development/confirmatory split and seed-plan fingerprint;
-- matched baselines and policy arms;
+- matched baselines and policy arms, with provider/model revision plus model/scaffold/toolset digests per arm;
 - judge and human-calibration metadata;
 - channel observability and effect-level traces;
 - budgeted/measured cost;
@@ -69,3 +69,18 @@ W3C PROV concepts are useful for derivation lineage, but provenance vocabulary a
 - Every metric accompanied by its denominator, independent unit, interval/effect size and measured cost.
 
 These are research targets, not achieved scores. Eight confirmatory seeds are only a procedural floor; actual sample size must follow power analysis. SOTA superiority requires matched models, harnesses, tool budgets, data splits, costs and independent reproduction.
+
+
+## Executable reference harness
+
+The accompanying Python reference simulator runs a deterministic logical-time message network with the following synthetic controls:
+
+- 100 repost artifacts from one canonical origin;
+- two genuinely distinct supporting origins;
+- refuting evidence retained separately;
+- private evidence requiring a matching purpose-scoped disclosure grant;
+- origin revocation followed by selective revalidation;
+- unknown lineage that remains indeterminate;
+- repeated and reordered-input replay digest checks.
+
+It emits trace, scenario and result digests and matched naive/OIRB policy arms. The harness is a golden reference for protocol/Rust-port testing. It is not a population model and its synthetic outputs do not establish that OIRB outperforms deployed agents.
