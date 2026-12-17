@@ -51,6 +51,9 @@ pub fn parse_record(
     if b.len() < 40 {
         return Err(ParseError::TooShort { actual: b.len() });
     }
+    if b.len() > 40 {
+        return Err(ParseError::UnexpectedTrailingData { actual: b.len() });
+    }
     if !b[9].is_ascii_whitespace() || b[29..31].iter().any(|x| !x.is_ascii_whitespace()) {
         return Err(ParseError::UnexpectedSeparatorData);
     }
@@ -136,6 +139,21 @@ mod tests {
     #[test]
     fn retains_line_number() {
         assert_eq!(parse_record(ROW, 42).unwrap().source_line_number, 42);
+    }
+
+    #[test]
+    fn rejects_trailing_columns() {
+        let row = format!("{ROW}X");
+        assert!(matches!(
+            parse_record(&row, 9),
+            Err(ParseError::UnexpectedTrailingData { actual: 41 })
+        ));
+    }
+
+    #[test]
+    fn preserves_raw_record_exactly() {
+        let row = parse_record(ROW, 10).unwrap();
+        assert_eq!(row.raw_record_ascii, ROW);
     }
 }
 
