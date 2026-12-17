@@ -147,9 +147,9 @@ pub struct ChargeCurveReport {
     pub effective_battery_capacity_wh: u64,
     pub initial_soc_bps: u16,
     pub target_soc_bps: u16,
-    pub initial_battery_energy_mwh: u64,
-    pub target_battery_energy_mwh: u64,
-    pub requested_battery_energy_mwh: u64,
+    pub initial_stored_energy_mwh: u64,
+    pub target_stored_energy_mwh: u64,
+    pub requested_stored_energy_mwh: u64,
     pub total_duration_ms: u64,
     pub total_battery_stored_energy_mwh: u64,
     pub total_pack_terminal_energy_mwh: u64,
@@ -536,9 +536,9 @@ fn evaluate_validated(
             effective_battery_capacity_wh: effective_capacity_wh,
             initial_soc_bps: input.initial_soc_bps,
             target_soc_bps: input.target_soc_bps,
-            initial_battery_energy_mwh: initial_energy_mwh,
-            target_battery_energy_mwh: target_energy_mwh,
-            requested_battery_energy_mwh: 0,
+            initial_stored_energy_mwh: initial_energy_mwh,
+            target_stored_energy_mwh: target_energy_mwh,
+            requested_stored_energy_mwh: 0,
             total_duration_ms: 0,
             total_battery_stored_energy_mwh: 0,
             total_pack_terminal_energy_mwh: 0,
@@ -772,9 +772,9 @@ fn evaluate_validated(
         effective_battery_capacity_wh: effective_capacity_wh,
         initial_soc_bps: input.initial_soc_bps,
         target_soc_bps: input.target_soc_bps,
-        initial_battery_energy_mwh: initial_energy_mwh,
-        target_battery_energy_mwh: target_energy_mwh,
-        requested_battery_energy_mwh: requested_energy_mwh,
+        initial_stored_energy_mwh: initial_energy_mwh,
+        target_stored_energy_mwh: target_energy_mwh,
+        requested_stored_energy_mwh: requested_energy_mwh,
         total_duration_ms,
         total_battery_stored_energy_mwh: total_stored_battery,
         total_pack_terminal_energy_mwh: total_pack_terminal,
@@ -911,7 +911,7 @@ mod tests {
         let report = evaluate(&synthetic_input()).unwrap();
         assert_eq!(report.disposition, ChargeCurveDisposition::Feasible);
         assert_eq!(report.effective_battery_capacity_wh, 100_000);
-        assert_eq!(report.requested_battery_energy_mwh, 70_000_000);
+        assert_eq!(report.requested_stored_energy_mwh, 70_000_000);
         assert_eq!(report.bands.len(), 3);
         assert_eq!(report.bands[0].soc_start_bps, 2_000);
         assert_eq!(report.bands[0].soc_end_bps, 5_000);
@@ -932,10 +932,6 @@ mod tests {
             vec![PowerBottleneck::PackTerminalAcceptance]
         );
         assert_eq!(report.bands[2].battery_stored_power_w, 58_800);
-        assert_eq!(
-            report.bands[2].bottlenecks,
-            vec![PowerBottleneck::PackTerminalAcceptance]
-        );
         assert_eq!(
             report.bands[2].bottlenecks,
             vec![PowerBottleneck::PackTerminalAcceptance]
@@ -973,7 +969,7 @@ mod tests {
         input.temperature_capacity_factor_bps = 8_000;
         let report = evaluate(&input).unwrap();
         assert_eq!(report.effective_battery_capacity_wh, 72_000);
-        assert_eq!(report.requested_battery_energy_mwh, 50_400_000);
+        assert_eq!(report.requested_stored_energy_mwh, 50_400_000);
     }
 
     #[test]
@@ -1132,7 +1128,7 @@ mod tests {
         let input = synthetic_input();
         let serialized = serde_json::to_string(&input).unwrap();
         let report = evaluate_json(&serialized).unwrap();
-        assert_eq!(report.requested_battery_energy_mwh, 70_000_000);
+        assert_eq!(report.requested_stored_energy_mwh, 70_000_000);
         assert_eq!(report.bands.len(), 3);
     }
 
