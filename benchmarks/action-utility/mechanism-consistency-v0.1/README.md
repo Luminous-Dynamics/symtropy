@@ -56,7 +56,9 @@ The pilot corpus is public and small. It is suitable for software conformance, n
 
     python3 tools/mechanism-consistency-bench/evaluate.py \
       --cases benchmarks/action-utility/mechanism-consistency-v0.1/cases.json \
-      --predictions /path/to/predictions.json
+      --predictions benchmarks/action-utility/mechanism-consistency-v0.1/examples/oracle-predictions.json
+
+Replace the example submission with a model's own prediction file when scoring it. The included oracle submission is a wiring test and must not be treated as a model benchmark result.
 
 The evaluator uses only the Python standard library. Its output is a per-metric report with no aggregate leaderboard score.
 
