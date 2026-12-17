@@ -1,0 +1,296 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.github.io/reverie/schemas/exposure-record-v1.1.schema.json",
+  "title": "REVERIE Exposure Record",
+  "description": "A time-bounded environmental measurement or explicitly marked missing/invalid observation. Application-level validation must additionally enforce end_utc > start_utc and stream overlap rules.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "record_id",
+    "run_id",
+    "zone",
+    "channel",
+    "unit",
+    "sensor_id",
+    "start_utc",
+    "end_utc",
+    "quality",
+    "configuration_digest"
+  ],
+  "properties": {
+    "record_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "zone": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "channel": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "unit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "sensor_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "sensor_hardware_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sensor_firmware_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "start_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "end_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "aggregation": {
+      "type": "string",
+      "enum": [
+        "instant",
+        "mean",
+        "median",
+        "minimum",
+        "maximum",
+        "integral",
+        "count",
+        "other"
+      ]
+    },
+    "value": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "quality": {
+      "type": "string",
+      "enum": [
+        "valid",
+        "suspect",
+        "invalid",
+        "missing",
+        "estimated"
+      ]
+    },
+    "uncertainty": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "measurement_range": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "minimum",
+        "maximum"
+      ],
+      "properties": {
+        "minimum": {
+          "type": "number"
+        },
+        "maximum": {
+          "type": "number"
+        }
+      }
+    },
+    "calibration_reference": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "configuration_digest": {
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{64}$"
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "estimation_method": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_record_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "quality": {
+            "const": "valid"
+          }
+        },
+        "required": [
+          "quality"
+        ]
+      },
+      "then": {
+        "required": [
+          "value",
+          "uncertainty",
+          "calibration_reference"
+        ],
+        "properties": {
+          "value": {
+            "type": "number"
+          },
+          "uncertainty": {
+            "type": "number"
+          },
+          "calibration_reference": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "quality": {
+            "const": "suspect"
+          }
+        },
+        "required": [
+          "quality"
+        ]
+      },
+      "then": {
+        "required": [
+          "value",
+          "reason"
+        ],
+        "properties": {
+          "value": {
+            "type": "number"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "quality": {
+            "const": "invalid"
+          }
+        },
+        "required": [
+          "quality"
+        ]
+      },
+      "then": {
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "quality": {
+            "const": "missing"
+          }
+        },
+        "required": [
+          "quality"
+        ]
+      },
+      "then": {
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "value": {
+            "type": "null"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "quality": {
+            "const": "estimated"
+          }
+        },
+        "required": [
+          "quality"
+        ]
+      },
+      "then": {
+        "required": [
+          "value",
+          "estimation_method",
+          "source_record_ids"
+        ],
+        "properties": {
+          "value": {
+            "type": "number"
+          },
+          "estimation_method": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_record_ids": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
+}
