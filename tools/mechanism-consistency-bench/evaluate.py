@@ -106,9 +106,7 @@ def evaluate(cases: dict[str, Any], submission: dict[str, Any]) -> dict[str, Any
 
     direction_rows = []
     null_rows = []
-    effect_errors = []
     interval_coverages = []
-    interval_widths = []
     families: dict[str, list[dict[str, Any]]] = defaultdict(list)
     tolerance = finite_number(cases.get("prediction_tolerance", 1e-9), "prediction_tolerance")
 
@@ -143,9 +141,7 @@ def evaluate(cases: dict[str, Any], submission: dict[str, Any]) -> dict[str, Any
             "interval_width": interval_width,
         }
         families[row["family"]].append(row)
-        effect_errors.append(effect_error)
         interval_coverages.append(interval_covers)
-        interval_widths.append(interval_width)
         if non_null:
             direction_rows.append(direction_correct)
         else:
@@ -183,9 +179,7 @@ def evaluate(cases: dict[str, Any], submission: dict[str, Any]) -> dict[str, Any
             "directional_accuracy": sum(bool(value) for value in direction_rows) / len(direction_rows) if direction_rows else None,
             "null_count": len(null_rows),
             "null_false_assertion_rate": sum(bool(value) for value in null_rows) / len(null_rows) if null_rows else None,
-            "effect_size_mae": sum(effect_errors) / len(effect_errors),
             "contrast_interval_coverage": sum(interval_coverages) / len(interval_coverages),
-            "mean_contrast_interval_width": sum(interval_widths) / len(interval_widths),
         },
         "per_family": family_report,
         "per_case": [
