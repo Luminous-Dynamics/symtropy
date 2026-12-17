@@ -46,6 +46,7 @@ This hypothesis must be tested against strong baselines. It is not an achieved r
 8. **Institutional survival -> equitable human and ecological flourishing.** Aggregate economic output cannot compensate for failure of water, health, shelter, access, agency, or ecological functions.
 9. **One digital twin -> separated physical and evidence twins.** Physical simulation owns its physical state; an independent evidence layer owns provenance, uncertainty, permissions, qualification, and claim limits. Disagreement widens uncertainty or triggers abstention; it does not silently overwrite either side.
 10. **Static plan -> continuously reviewable continuity contract.** Plans have owners, triggers, expiry/review dates, alternate modes, resource requirements, drills, and evidence of execution.
+11. **Resilience score -> robust viability envelope.** Determine whether one non-anticipative policy can preserve essential service, rights, ecological and authority constraints across the declared model and disturbance sets over time. Report viability and the additional resources needed to restore it; use costs and regret only after feasibility is established.
 
 ## 2. Scope and non-goals
 
@@ -352,6 +353,10 @@ Do not create a second water observability kernel, generic climate forecast mode
 - ISO 14090:2019, confirmed current in 2026; organizational adaptation principles and requirements.
 - ISO 14091:2021; climate vulnerability, impacts and risk assessment guidance.
 - ND-GAIN methodology; country-level vulnerability and readiness indicators.
+
+
+- Karacaoglu and Krawczyk (2021), “Public policy, systemic resilience and viability theory,” *Metroeconomica* 72(4), 826–848. DOI: https://doi.org/10.1111/meca.12349.
+- Hoekstra et al. (2018), “The control versus resilience rationale for managing systems under uncertainty,” *Environmental Research Letters* 13, 103002. DOI: https://doi.org/10.1088/1748-9326/aadf95.
 
 ## 15. Publication and claim policy
 
