@@ -1,0 +1,28 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"Culina Air Exposure Oracle Case 1.1.0",
+  "type":"object",
+  "required":["schema_version","case_id","protocol","pairing","evidence","zones","pollutants","occupants","controlled_context_by_interval","intervention_state_by_interval","instrument_registry","measurements"],
+  "properties":{
+    "schema_version":{"const":"1.1.0"},
+    "case_id":{"type":"string","minLength":1},
+    "protocol":{"type":"object","required":["protocol_id","comparison_group_id","occupancy_profile_id","boundary_id","alignment_anchor","comparison_variable_id","interval_s","interval_count","sample_semantics","uncertainty_aggregation","uncertainty_coverage_factor"],"properties":{
+      "protocol_id":{"type":"string"},"comparison_group_id":{"type":"string"},"occupancy_profile_id":{"type":"string"},"boundary_id":{"type":"string"},"alignment_anchor":{"type":"string"},"comparison_variable_id":{"type":"string"},
+      "interval_s":{"type":"integer","minimum":1},"interval_count":{"type":"integer","minimum":2},"sample_semantics":{"const":"interval_mean"},
+      "uncertainty_aggregation":{"const":"linear_sum_conservative_envelope"},"uncertainty_coverage_factor":{"type":"number","exclusiveMinimum":0}
+    }},
+    "pairing":{"type":"object","required":["matched_pair_id","case_role","run_order","order_randomized"],"properties":{"matched_pair_id":{"type":"string"},"case_role":{"enum":["baseline","candidate"]},"run_order":{"type":"integer","minimum":1},"order_randomized":{"const":true}}},
+    "evidence":{"type":"object","required":["class","source_description","claim_limit"],"properties":{"class":{"enum":["observed_physical","simulation","synthetic_fixture","literature","unknown"]},"source_description":{"type":"string"},"claim_limit":{"type":"string"}}},
+    "zones":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string"}},
+    "pollutants":{"type":"array","minItems":1,"items":{"type":"object","required":["id","unit"],"properties":{"id":{"type":"string"},"unit":{"type":"string"}}}},
+    "occupants":{"type":"array","minItems":1,"items":{"type":"object","required":["occupant_id","zone_by_interval"],"properties":{"occupant_id":{"type":"string"},"zone_by_interval":{"type":"array","minItems":2,"items":{"type":"string"}}}}},
+    "controlled_context_by_interval":{"type":"array","minItems":2,"items":{"type":"object"}},
+    "intervention_state_by_interval":{"type":"array","minItems":2,"items":{"type":"object"}},
+    "instrument_registry":{"type":"array","items":{"type":"object"}},
+    "measurements":{"type":"array","minItems":1,"items":{"type":"object","required":["pollutant_id","zone_id","measurement_method","instrument_ref","interval_means","expanded_uncertainty"],"properties":{
+      "pollutant_id":{"type":"string"},"zone_id":{"type":"string"},"measurement_method":{"type":"string"},"instrument_ref":{"type":["string","null"]},
+      "interval_means":{"type":"array","minItems":2,"items":{"type":"number","minimum":0}},
+      "expanded_uncertainty":{"type":"array","minItems":2,"items":{"type":"number","minimum":0}}
+    }}}
+  }
+}
