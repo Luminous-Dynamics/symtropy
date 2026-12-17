@@ -46,3 +46,13 @@ A 2025 experimental study on a 2.5 m model of a 112 m high-speed catamaran evalu
 - Preserve negative controls for invalid humidity, pressure, temperature, gas purity, mass stations and aircraft-lock states.
 - Unit tests validate code behaviour, not the physical adequacy of the model.
 - Never label simulated, queued, skipped or unexecuted checks as passes.
+
+## Ballonet-aware verification additions
+
+- Verify helium-only special case reproduces previous outputs.
+- Verify ambient-density ballonet air increases gross mass but cancels in net static support under the simplified equal-density assumption.
+- Verify denser ballonet air reduces support.
+- Reject negative ballonet volume and non-positive ballonet-air density.
+- Add ballonet air mass at actual 3D centroid to the separate mass-properties model.
+- Dynamic qualification must include compartment asymmetry, fill fraction, slosh, pressure regulation, compressor/valve transients and compartment failures.
+- Model-scale or analytical equivalence is not flight validation.
