@@ -700,12 +700,20 @@ mod tests {
                     part_revision,
                     &format!("part-acceptance:{}", inspection),
                 ),
-                consumables: vec![SupplyNeed {
-                    inventory_key: "consumable:cutting-insert-lot-8".to_string(),
-                    quantity: 1,
-                    mass_g: 12,
-                    origin: SupplyOrigin::Imported,
-                }],
+                consumables: vec![
+                    SupplyNeed {
+                        inventory_key: "consumable:cutting-insert-lot-8".to_string(),
+                        quantity: 1,
+                        mass_g: 12,
+                        origin: SupplyOrigin::Imported,
+                    },
+                    SupplyNeed {
+                        inventory_key: "consumable:filter-cartridge-lot-2".to_string(),
+                        quantity: 1,
+                        mass_g: 5,
+                        origin: SupplyOrigin::Imported,
+                    },
+                ],
             }),
             repair_receipt: evidence(
                 "ev-repair",
@@ -727,6 +735,7 @@ mod tests {
             items: BTreeMap::from([
                 ("material:steel-lot-77".to_string(), 500),
                 ("consumable:cutting-insert-lot-8".to_string(), 2),
+                ("consumable:filter-cartridge-lot-2".to_string(), 1),
             ]),
             available_tools: BTreeSet::from([
                 "fixture-valve-seat".to_string(),
@@ -771,7 +780,7 @@ mod tests {
             result.disposition,
             Disposition::QualifiedLocalRestorationCandidate
         );
-        assert_eq!(result.imported_mass_g, 12);
+        assert_eq!(result.imported_mass_g, 17);
     }
 
     #[test]
@@ -970,7 +979,7 @@ mod tests {
             result.disposition,
             Disposition::QualifiedLocalRestorationCandidate
         );
-        assert_eq!(result.imported_mass_g, 362);
+        assert_eq!(result.imported_mass_g, 367);
     }
 
     #[test]
@@ -1001,9 +1010,6 @@ mod tests {
     fn consumable_input_order_does_not_change_the_result() {
         let mut first = local_plan();
         let mut second = local_plan();
-        if let SourceRoute::LocalManufacture(route) = &mut first.source {
-            route.consumables.reverse();
-        }
         if let SourceRoute::LocalManufacture(route) = &mut second.source {
             route.consumables.reverse();
         }
