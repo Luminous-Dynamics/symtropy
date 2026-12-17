@@ -108,8 +108,8 @@ def traceable_measured_record(record: Any) -> bool:
     if not isinstance(record,dict) or record.get("calibration_status") != "VALID": return False
     if not isinstance(record.get("calibration_id"),str) or not record["calibration_id"].strip(): return False
     if not isinstance(record.get("unit"),str) or not record["unit"]: return False
-    if not isinstance(record.get("value"),(int,float)) or not isfinite(float(record["value"])): return False
-    if not isinstance(record.get("u95"),(int,float)) or not isfinite(float(record["u95"])) or float(record["u95"]) < 0: return False
+    if isinstance(record.get("value"),bool) or not isinstance(record.get("value"),(int,float)) or not isfinite(float(record["value"])): return False
+    if isinstance(record.get("u95"),bool) or not isinstance(record.get("u95"),(int,float)) or not isfinite(float(record["u95"])) or float(record["u95"]) < 0: return False
     stamp, expiry, digest = record.get("timestamp_utc"), record.get("calibration_valid_until_utc"), record.get("raw_data_sha256")
     try:
         measured_at = datetime.fromisoformat(stamp.replace("Z","+00:00"))
@@ -135,15 +135,40 @@ def audit_pair(reference: dict[str, Any], candidate: dict[str, Any]) -> dict[str
         for metric in PAIR_METRICS:
             if not traceable_measured_record(measures.get(metric)):
                 mismatches.append(f"{role}.{metric}: missing or untraceable record")
+    # Never subtract unlike units. No implicit conversion is attempted:
+    # the measurement protocol must normalize units before this audit.
+    for metric in PAIR_METRICS:
+        a_record = reference.get("measurements", {}).get(metric, {})
+        b_record = candidate.get("measurements", {}).get(metric, {})
+        if isinstance(a_record, dict) and isinstance(b_record, dict):
+            if a_record.get("unit") != b_record.get("unit"):
+                mismatches.append(
+                    f"{metric}: unit mismatch reference={a_record.get('unit')!r}, candidate={b_record.get('unit')!r}"
+                )
     eligible = not mismatches
     deltas = {}
     if eligible:
         for metric in PAIR_METRICS:
-            deltas[metric] = float(candidate["measurements"][metric]["value"])-float(reference["measurements"][metric]["value"])
+            a_record = reference["measurements"][metric]
+            b_record = candidate["measurements"][metric]
+            a = float(a_record["value"])
+            b = float(b_record["value"])
+            ua = float(a_record["u95"])
+            ub = float(b_record["u95"])
+            delta = b - a
+            # Worst-case sum of input expanded uncertainty bounds. This
+            # does not assume independence or claim a formal CI for delta.
+            bound = ua + ub
+            deltas[metric] = {
+                "value": delta,
+                "unit": a_record["unit"],
+                "conservative_difference_interval": [delta - bound, delta + bound],
+                "uncertainty_method": "worst_case_sum_of_input_u95_bounds; no_independence_assumption",
+            }
     return {"paired_comparison_eligible":eligible,"reference_trial_id":reference.get("trial_id"),
             "candidate_trial_id":candidate.get("trial_id"),"mismatches":mismatches,
             "candidate_minus_reference":deltas,
-            "claim_ceiling":"paired trial contrast only; causal attribution requires randomization, replication and process design"}
+            "claim_ceiling":"paired trial contrast only; conservative uncertainty bounds are not product qualification; causality additionally requires randomized replication and process design"}
 
 def main() -> int:
     parser=argparse.ArgumentParser(description="Audit CAP-Q co-firing evidence")
