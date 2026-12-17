@@ -50,3 +50,6 @@ Do not silently merge modes when capacity is exceeded. Preserve identity, or fal
 - Calibration/evaluation sequence shift.
 
 The synthetic benchmark shows the global Gaussian accepts the deliberately impossible midpoint while the mode-preserving model rejects it. That is a controlled demonstration, not a production result.
+
+
+The initial CPU reference is bounded to 16 hypotheses per sample. If the renderer sees more candidates, it must report overflow and use an explicit conservative fallback. It must not silently merge different contributor identities.
