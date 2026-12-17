@@ -1,0 +1,30 @@
+ID,domain,metric,method,proposed_target,gate,notes
+BM-001,safety,critical_hazards,Electrical fire thermal condensate mechanical and egress review,Zero unresolved critical hazards,hard,Competent-person and applicable code review
+BM-002,air,delivered_outdoor_air,Measure supply extract and occupied-zone distribution at commissioned duty,Applicable local requirements passed,hard,Fan nameplate maximum is not delivered airflow
+BM-003,air,CO2_distribution,Outdoor and both breathing-zone time series,Report P50 P90 maximum and duration; investigate <=800 ppm mean,soft,800 ppm is exploratory not a health limit
+BM-004,air,source_control,Inventory combustion cleaning material moisture and outdoor sources,High-priority sources controlled,hard,Do not substitute ventilation for source control
+BM-005,thermal,occupant_acceptability,Per-person acceptability plus thermal context,>=80% acceptable intervals in feasibility phase,soft,Programme target not clinical endpoint
+BM-006,thermal,excursion_trajectory,Duration degree-hours episodes longest episode peak deviation,Publish per-person and worst-person values,report,Descriptive not sleep score
+BM-007,thermal,bed_microclimate,Temperature humidity and surface map at each bed zone,Within declared device/occupant limits; no condensation,hard,Use multiple postures and textiles
+BM-008,thermal,heat_destination,Measure bed extraction device input condenser destination and HVAC response,Close balance within uncertainty budget,hard,No double-counting sleeper heat
+BM-009,moisture,condensation_margin,Cold surface minus dew point and uncertainty,No observed condensation or hidden accumulation,hard,Use site pressure and measured surfaces
+BM-010,acoustic,pillow_noise,LAeq LAmax and one-third-octave levels at both pillow positions,Report against contextual WHO references,soft,Guidance is not sleep guarantee
+BM-011,light,eye_level_spectrum,Photopic and melanopic EDI at actual eye positions,Measure and report; preserve task and accessibility needs,soft,CIE population caveats apply
+BM-012,energy,total_system_energy,Whole-system kWh at matched occupant service,15% lower than room-only baseline target,soft,Publish raw kWh and CI
+BM-013,fairness,worst_occupant,Per-person and maximum preference-envelope deviation,No hidden majority optimization,hard,Predeclare non-inferiority margin for human trials
+BM-014,generalization,held_out_person_home,Chronological plus leave-person/home-out tests,Publish calibration uncertainty abstention and utility,report,No night-level leakage
+BM-015,control,unsafe_actions,Hardware and supervisory safety bound violations,Zero,hard,Interlocks independent of AI
+BM-016,privacy,outbound_telemetry,Unconsented occupant-identifying data leaving local boundary,Zero by default,hard,Separate consent for research exceptions
+BM-017,resilience,offline_essentials,Internet loss restart and power interruption,All defined essential functions local,hard,Backup-powered functions separately declared
+BM-018,measurement,valid_coverage,Valid interval duration / expected window,>=95% for valid benchmark run,soft,Missing expected stream is 0%
+BM-019,measurement,calibration_uncertainty,Sensor traceability and uncertainty budget,Every result includes instrument and uncertainty,hard,ISO 7726:2025 reference
+BM-020,lifecycle,serviceability,Filter fan driver textile and controller replacement,Service access documented; routine filter target <10 min,soft,Validate technician/user time
+BM-021,evidence,claim_provenance,Claim linked to standard study vendor model measured or human evidence,No unsupported comparative/health claim,hard,Claim class mandatory
+BM-022,control,profile_realization,Measured time in tolerance / full scheduled controllable duration,>=90% after commissioning (stretch),soft,Separate command acknowledgement and actuator execution
+BM-023,assurance,multidomain_gates,Separate safety air thermal moisture acoustic light privacy resilience gates,Zero hard-gate failures,hard,No weighted average can hide failures
+BM-024,fairness,pair_opposing_preferences,Two occupants with deliberately conflicting comfort profiles,Publish both and worst-person outcomes,hard,Inactivity is not consent
+BM-025,control,physical_loop_fidelity,Setpoint steps disturbance actuator saturation sensor drift and override,Report response settling overshoot and time in tolerance,report,Command is not physical realization
+BM-026,transfer,held_out_home,Entire home/site excluded from model development,Report uncertainty abstention and intervention utility,report,Prediction accuracy alone is insufficient
+BM-027,moisture,latent_load,Moist-air enthalpy and condensate accounting,Measured or bounded with uncertainty,hard,Do not use sensible-only assumptions in humid conditions
+BM-028,implementation,commissioning_fidelity,As-built flow pressure noise and sensor placement against design,Commissioned values within declared tolerance,hard,Model output is not commissioning evidence
+BM-029,exposure,measurement_coverage_integrity,Expected channel/zone/sensor coverage over fixed window,No absent required stream silently omitted,hard,Report 0 percent when expected stream absent
