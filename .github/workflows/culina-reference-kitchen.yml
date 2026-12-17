@@ -85,6 +85,10 @@ jobs:
             '. + {source_commit:$source_commit, receipt_kind:"profile_contract_consistency_only"}' \
             culina-reference-kitchen-contract-receipt.json > receipt.tmp
           mv receipt.tmp culina-reference-kitchen-contract-receipt.json
+          jq --arg source_commit "$source_commit" \\
+            '. + {source_commit:$source_commit, receipt_kind:"lifecycle_functional_unit_contract_consistency_only"}' \\
+            culina-lifecycle-service-fu-contract-receipt.json > lifecycle-receipt.tmp
+          mv lifecycle-receipt.tmp culina-lifecycle-service-fu-contract-receipt.json
 
       - name: Upload profile contract receipt
         uses: actions/upload-artifact@v4
