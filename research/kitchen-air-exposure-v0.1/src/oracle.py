@@ -134,6 +134,7 @@ def validate(case: dict) -> None:
             need(inst.get("calibration_valid_at_trial") is True, f"{ref}: calibration not valid at trial time")
             need(isinstance(inst.get("calibration_reference"), str) and inst["calibration_reference"], f"{ref}: calibration reference required")
             need(isinstance(inst.get("model"), str) and inst["model"], f"{ref}: model required")
+            need(isinstance(inst.get("serial_number"), str) and inst["serial_number"], f"{ref}: serial_number required")
         else:
             need(ref is None or isinstance(ref, str), f"{key}: instrument_ref must be null or string")
     expected = {(pid, z) for pid in pids for z in zones}
@@ -184,6 +185,7 @@ def compare(baseline: dict, candidate: dict) -> dict:
     need(baseline["pairing"]["case_role"] == "baseline", "first case must be baseline")
     need(candidate["pairing"]["case_role"] == "candidate", "second case must be candidate")
     need(baseline["pairing"]["matched_pair_id"] == candidate["pairing"]["matched_pair_id"], "matched pair ID mismatch")
+    need(baseline["pairing"]["run_order"] != candidate["pairing"]["run_order"], "paired run_order values must differ")
     bp, cp = baseline["protocol"], candidate["protocol"]
     fields = ("protocol_id","comparison_group_id","occupancy_profile_id","boundary_id","alignment_anchor",
               "comparison_variable_id","interval_s","interval_count","sample_semantics",
