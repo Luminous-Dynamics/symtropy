@@ -1,3 +1,4 @@
+pub mod cargo_layout;
 pub mod design_space;
 
 use serde::{Deserialize, Serialize};
