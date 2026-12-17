@@ -1,0 +1,3 @@
+scenario,modes,fit_samples,score_samples,eval_samples,global_chi2_accept_true,mixture_accept_true,global_accept_impossible_midpoint,mixture_density_accept_midpoint,mixture_identity_accept_midpoint,conformal_threshold,wrong_identity_accept_fraction
+bimodal_symmetric,2,8192,8192,32768,0.995941162109,0.989807128906,1,0,0,7.85734556163,0
+trimodal_unequal,3,8192,8192,32768,0.965911865234,0.989166259766,1,0,0,9.03389674764,0
