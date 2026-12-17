@@ -72,3 +72,15 @@ See:
 - `docs/VALIDATION_V0_2.md`
 
 Claim boundary: a forward-kernel regression is not inversion qualification, geological identification or field accuracy.
+
+
+## v0.3 — Dual-observable synthetic identifiability prototype
+
+A separate sensor-research increment adds a reproducible two-prism example where two distinct density/geometry hypotheses are matched to identical gravity at one station but differ in vertical gravity gradient. The gradient contract is explicitly `d(g_down)/d(elevation_up)`, reported in Eotvos; do not silently map it to another instrument's `Gzz` sign convention.
+
+- Result: 1.01293991 mGal for both hypotheses at the reference point (matched by construction).
+- 1 m vertical baseline: −92.94 E for the shallow compact model and −32.91 E for the deep broad model; absolute separation 60.03 E.
+- A 0.25–5 m baseline sweep and hypothetical noise-sensitivity arithmetic are included.
+- Four unit tests cover the matched-gravity construction, gradient separation, baseline convergence and invalid-baseline rejection.
+
+This is a two-model noiseless synthetic identifiability example, not an instrument specification or field detection claim. Multiple gravity stations may also distinguish the hypotheses. See issue [#8154](https://github.com/Luminous-Dynamics/symtropy/issues/8154) for the separate quantum-hybrid calibration and robotic multi-physics benchmark.
