@@ -97,7 +97,7 @@ pub struct ChargeCurveInput {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PowerBottleneck {
-    BatteryAcceptance,
+    PackTerminalAcceptance,
     ConnectorDcLimit,
     EvseAcInputLimit,
     SiteInputCap,
@@ -182,7 +182,7 @@ pub enum ChargeCurveError {
         expected_start_bps: u16,
         actual_start_bps: u16,
     },
-    ZeroBatteryAcceptance(usize),
+    ZeroPackTerminalAcceptance(usize),
     InvalidPowerLimit(&'static str),
     InvalidEfficiency(&'static str),
     EmptyEvidenceRecords,
@@ -290,7 +290,7 @@ fn validate_input(input: &ChargeCurveInput) -> Result<u64, ChargeCurveError> {
             return Err(ChargeCurveError::InvalidCurveBand(index));
         }
         if band.pack_terminal_acceptance_limit_w == 0 {
-            return Err(ChargeCurveError::ZeroBatteryAcceptance(index));
+            return Err(ChargeCurveError::ZeroPackTerminalAcceptance(index));
         }
         expected_start = band.soc_end_bps;
     }
@@ -658,7 +658,7 @@ fn evaluate_validated(
         // capped search result that may equal the curve maximum without binding.
         let mut bottlenecks = Vec::new();
         if pack_terminal_power == u128::from(pack_terminal_acceptance_after_temperature) {
-            bottlenecks.push(PowerBottleneck::BatteryAcceptance);
+            bottlenecks.push(PowerBottleneck::PackTerminalAcceptance);
         }
         if connector_power == u128::from(input.connector_dc_output_limit_w) {
             bottlenecks.push(PowerBottleneck::ConnectorDcLimit);
@@ -923,12 +923,16 @@ mod tests {
         assert_eq!(report.bands[1].battery_stored_power_w, 98_000);
         assert_eq!(
             report.bands[1].bottlenecks,
-            vec![PowerBottleneck::BatteryAcceptance]
+            vec![PowerBottleneck::PackTerminalAcceptance]
         );
         assert_eq!(report.bands[2].battery_stored_power_w, 58_800);
         assert_eq!(
             report.bands[2].bottlenecks,
-            vec![PowerBottleneck::BatteryAcceptance]
+            vec![PowerBottleneck::PackTerminalAcceptance]
+        );
+        assert_eq!(
+            report.bands[2].bottlenecks,
+            vec![PowerBottleneck::PackTerminalAcceptance]
         );
         assert_eq!(report.bands[0].duration_ms, 976_475);
         assert_eq!(report.bands[1].duration_ms, 1_102_041);
@@ -1162,6 +1166,6 @@ mod tests {
     fn zero_acceptance_band_cannot_be_treated_as_free_infinite_time() {
         let mut input = synthetic_input();
         input.soc_acceptance_curve[1].pack_terminal_acceptance_limit_w = 0;
-        assert_eq!(evaluate(&input), Err(ChargeCurveError::ZeroBatteryAcceptance(1)));
+        assert_eq!(evaluate(&input), Err(ChargeCurveError::ZeroPackTerminalAcceptance(1)));
     }
 }
