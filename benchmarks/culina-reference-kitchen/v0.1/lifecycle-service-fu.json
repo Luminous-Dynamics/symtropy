@@ -322,7 +322,7 @@
       "id": "FU-003",
       "name": "rejected_food_not_hidden",
       "expected": "pass",
-      "purpose": "Keep trim, rejected output, residue, drainage and unknown mass visible."
+      "purpose": "Keep all food-flow dispositions visible and reject quick-entry bucket values as directly measured mass without a validated weighing conversion."
     },
     {
       "id": "FU-004",
@@ -421,6 +421,12 @@
       "url": "https://committee.iso.org/standard/61117.html",
       "publication": "ISO/TS 14074:2022",
       "relevance": "Normalization, weighting, interpretation and documentation; weighting remains a value choice."
+    },
+    {
+      "id": "household_food_waste_diary_measurement_2026",
+      "url": "https://www.tu.berlin/en/news/press-release/weniger-lebensmittelabfaelle-und-neue-fragen-fuer-die-forschung",
+      "publication": "TU Berlin / DiFo 2.0 press release, 2026-09-28",
+      "relevance": "Household diary interface and predefined quantity options can influence reported waste quantities; direct measurement classes and entry-method provenance matter."
     }
   ],
   "source_bindings": {
@@ -457,5 +463,50 @@
       ],
       "scope": "Exact workcell metric identifiers from the pinned 134-metric catalogue; impact indicators newly proposed by this protocol are not represented as already implemented metrics."
     }
+  },
+  "food_loss_measurement": {
+    "primary_confirmatory_basis": "Direct mass observation by meal-service stage and disposition using an identified, suitably ranged and calibration-checked balance with recorded tare and resolution.",
+    "measurement_classes": [
+      "directly_weighed",
+      "assay_derived",
+      "self_reported",
+      "modelled",
+      "unknown"
+    ],
+    "dispositions": [
+      "edible_input",
+      "accepted_output",
+      "edible_surplus",
+      "trim_or_peel",
+      "inedible_fraction",
+      "spoiled_or_expired",
+      "contaminated_or_rejected",
+      "residue_or_stickage",
+      "drainage_or_evaporation",
+      "unaccounted_residual"
+    ],
+    "required_fields": [
+      "stage_id",
+      "material_or_food_identity",
+      "disposition",
+      "gross_mass",
+      "tare_mass",
+      "net_mass",
+      "unit",
+      "balance_identity",
+      "calibration_or_check_weight_ref",
+      "measurement_time",
+      "operator_or_observation_method",
+      "evidence_class"
+    ],
+    "rules": [
+      "Directly weighed, assay-derived, self-reported, modelled and unknown records remain separate; do not silently promote one class into another.",
+      "Predefined quick-entry quantity buckets are not direct measurements. They may be used for explicitly self-reported or exploratory records, never as measured mass without a separate validated conversion method.",
+      "Confirmatory mass-loss claims require a declared weighing method, tare, balance range/resolution, calibration or check-weight evidence, and stage/disposition identity.",
+      "Retain the total attempted/allocated meal denominator and distinguish rejected/partial/aborted meals from accepted meals.",
+      "Record measurement reactivity and data-entry method because tracking interfaces can alter both recorded quantities and household behaviour.",
+      "Missing or unweighed waste remains unknown; do not infer zero waste from an empty diary entry."
+    ],
+    "source_note": "A 28 September 2026 TU Berlin DiFo 2.0 report found that almost 30% of household diary entries matched one of four quick-entry quantities (5, 15, 150 or 240 g), illustrating entry heaping and measurement-interface effects. This is a method-bias warning, not a universal correction factor."
   }
 }
