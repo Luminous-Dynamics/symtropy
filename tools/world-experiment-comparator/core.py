@@ -245,10 +245,27 @@ def safe_relative_file(root: Path, raw_uri: str, *, limit: int) -> Path:
     return resolved
 
 
+def _unique_json_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ComparatorError(f"duplicate JSON object key is rejected: {key!r}")
+        result[key] = value
+    return result
+
+
+def _reject_non_json_constant(value: str) -> None:
+    raise ComparatorError(f"non-standard JSON numeric constant is rejected: {value}")
+
+
 def load_json_file(path: Path, limit: int, root: Path) -> tuple[dict[str, Any], bytes]:
     raw = read_verified_file(path, root, limit)
     try:
-        value = json.loads(raw.decode("utf-8"))
+        value = json.loads(
+            raw.decode("utf-8"),
+            object_pairs_hook=_unique_json_object,
+            parse_constant=_reject_non_json_constant,
+        )
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise ComparatorError(f"invalid UTF-8 JSON manifest {path}: {exc}") from exc
     if not isinstance(value, dict):
