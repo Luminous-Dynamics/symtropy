@@ -1,4 +1,5 @@
 pub mod cargo_layout;
+pub mod truck_loading_source_audit;
 pub mod design_space;
 
 use serde::{Deserialize, Serialize};
