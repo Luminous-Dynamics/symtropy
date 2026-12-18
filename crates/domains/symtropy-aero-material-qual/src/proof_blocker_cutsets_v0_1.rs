@@ -83,6 +83,17 @@ pub struct CompletionWitness {
     pub graph_sha256: String,
     pub completion_set: Vec<String>,
     pub derivation: ProofDerivationWitness,
+    /// One private cutset per completion blocker, proving this completion
+    /// family is itself inclusion-minimal as a transversal of the cutsets.
+    pub private_cutsets: Vec<PrivateCutsetWitness>,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PrivateCutsetWitness {
+    pub blocker_id: String,
+    pub cutset: Vec<String>,
+    pub no_path: NoPathWitness,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -430,6 +441,718 @@ fn minimal_hitting_sets(paths: &[IdSet], limit: usize) -> Result<SetFamily, Cuts
 /// The graph must be a well-formed monotone AND/OR DAG. Unsupported cycles,
 /// malformed references, impossible roots and enumeration-bound exhaustion
 /// return an error so callers can abstain. This function is state-pure.
+
+fn sha256_hex(bytes: &[u8]) -> String {
+    Sha256::digest(bytes)
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect()
+}
+
+fn canonical_graph(graph: &ProofGraph) -> ProofGraph {
+    let mut canonical = graph.clone();
+    canonical.nodes.sort_by(|left, right| left.node_id.cmp(&right.node_id));
+    for node in &mut canonical.nodes {
+        match &mut node.proposition {
+            Proposition::All { children } | Proposition::Any { children } => {
+                children.sort();
+            }
+            Proposition::Satisfied
+            | Proposition::Blocked { .. }
+            | Proposition::Ineligible { .. } => {}
+        }
+    }
+    canonical
+}
+
+fn graph_commitment(graph: &ProofGraph) -> Result<String, CutsetError> {
+    let canonical = canonical_graph(graph);
+    let bytes = serde_json::to_vec(&canonical)
+        .map_err(|error| CutsetError::CertificateInvalid(format!("graph serialization: {error}")))?;
+    Ok(sha256_hex(&bytes))
+}
+
+fn derivation_node_id(witness: &ProofDerivationWitness) -> &str {
+    match witness {
+        ProofDerivationWitness::Satisfied { node_id }
+        | ProofDerivationWitness::Blocked { node_id, .. }
+        | ProofDerivationWitness::All { node_id, .. }
+        | ProofDerivationWitness::Any { node_id, .. } => node_id,
+    }
+}
+
+fn no_path_node_id(witness: &NoPathWitness) -> &str {
+    match witness {
+        NoPathWitness::RemovedBlocker { node_id, .. }
+        | NoPathWitness::Ineligible { node_id, .. }
+        | NoPathWitness::All { node_id, .. }
+        | NoPathWitness::Any { node_id, .. } => node_id,
+    }
+}
+
+fn certificate_tick(steps: &mut usize, limit: usize) -> Result<(), CutsetError> {
+    *steps = steps.saturating_add(1);
+    if *steps > limit {
+        return Err(CutsetError::CertificateSearchLimitExceeded { limit });
+    }
+    Ok(())
+}
+
+fn build_completion_derivation(
+    node_id: &str,
+    target: &IdSet,
+    nodes: &BTreeMap<String, Proposition>,
+    cache: &BTreeMap<String, SetFamily>,
+    steps: &mut usize,
+    limit: usize,
+) -> Result<Option<ProofDerivationWitness>, CutsetError> {
+    certificate_tick(steps, limit)?;
+    let proposition = nodes
+        .get(node_id)
+        .expect("graph references are validated before certificate generation");
+    match proposition {
+        Proposition::Satisfied => {
+            if target.is_empty() {
+                Ok(Some(ProofDerivationWitness::Satisfied {
+                    node_id: node_id.to_owned(),
+                }))
+            } else {
+                Ok(None)
+            }
+        }
+        Proposition::Blocked { class } => {
+            let singleton = BTreeSet::from([node_id.to_owned()]);
+            if &singleton == target {
+                Ok(Some(ProofDerivationWitness::Blocked {
+                    node_id: node_id.to_owned(),
+                    blocker_class: class.clone(),
+                }))
+            } else {
+                Ok(None)
+            }
+        }
+        Proposition::Ineligible { .. } => Ok(None),
+        Proposition::Any { children } => {
+            for child_id in children {
+                let child_has_target = cache
+                    .get(child_id)
+                    .is_some_and(|family| family.iter().any(|candidate| candidate == target));
+                if child_has_target {
+                    if let Some(child) = build_completion_derivation(
+                        child_id, target, nodes, cache, steps, limit,
+                    )? {
+                        return Ok(Some(ProofDerivationWitness::Any {
+                            node_id: node_id.to_owned(),
+                            selected_child_id: child_id.clone(),
+                            child: Box::new(child),
+                        }));
+                    }
+                }
+            }
+            Ok(None)
+        }
+        Proposition::All { children } => {
+            fn choose_children(
+                node_id: &str,
+                children: &[String],
+                index: usize,
+                current: &IdSet,
+                target: &IdSet,
+                selected: &mut Vec<ProofDerivationWitness>,
+                nodes: &BTreeMap<String, Proposition>,
+                cache: &BTreeMap<String, SetFamily>,
+                steps: &mut usize,
+                limit: usize,
+            ) -> Result<Option<Vec<ProofDerivationWitness>>, CutsetError> {
+                certificate_tick(steps, limit)?;
+                if index == children.len() {
+                    return Ok((current == target).then(|| selected.clone()));
+                }
+                let child_id = &children[index];
+                let Some(family) = cache.get(child_id) else {
+                    return Ok(None);
+                };
+                for candidate in family {
+                    certificate_tick(steps, limit)?;
+                    if !candidate.is_subset(target) {
+                        continue;
+                    }
+                    let mut merged = current.clone();
+                    merged.extend(candidate.iter().cloned());
+                    if !merged.is_subset(target) {
+                        continue;
+                    }
+                    let Some(child_witness) = build_completion_derivation(
+                        child_id, candidate, nodes, cache, steps, limit,
+                    )? else {
+                        continue;
+                    };
+                    selected.push(child_witness);
+                    if let Some(result) = choose_children(
+                        node_id,
+                        children,
+                        index + 1,
+                        &merged,
+                        target,
+                        selected,
+                        nodes,
+                        cache,
+                        steps,
+                        limit,
+                    )? {
+                        return Ok(Some(result));
+                    }
+                    selected.pop();
+                }
+                Ok(None)
+            }
+
+            let mut selected = Vec::new();
+            let children_witnesses = choose_children(
+                node_id,
+                children,
+                0,
+                &IdSet::new(),
+                target,
+                &mut selected,
+                nodes,
+                cache,
+                steps,
+                limit,
+            )?;
+            Ok(children_witnesses.map(|children| ProofDerivationWitness::All {
+                node_id: node_id.to_owned(),
+                children,
+            }))
+        }
+    }
+}
+
+fn build_no_path_witness(
+    node_id: &str,
+    nodes: &BTreeMap<String, Proposition>,
+    cutset: &IdSet,
+    steps: &mut usize,
+    limit: usize,
+) -> Result<Option<NoPathWitness>, CutsetError> {
+    certificate_tick(steps, limit)?;
+    let proposition = nodes
+        .get(node_id)
+        .expect("graph references are validated before certificate generation");
+    match proposition {
+        Proposition::Satisfied => Ok(None),
+        Proposition::Blocked { class } => {
+            if cutset.contains(node_id) {
+                Ok(Some(NoPathWitness::RemovedBlocker {
+                    node_id: node_id.to_owned(),
+                    blocker_class: class.clone(),
+                }))
+            } else {
+                Ok(None)
+            }
+        }
+        Proposition::Ineligible { reason } => Ok(Some(NoPathWitness::Ineligible {
+            node_id: node_id.to_owned(),
+            reason: reason.clone(),
+        })),
+        Proposition::All { children } => {
+            for child in children {
+                if let Some(blocked_child) =
+                    build_no_path_witness(child, nodes, cutset, steps, limit)?
+                {
+                    return Ok(Some(NoPathWitness::All {
+                        node_id: node_id.to_owned(),
+                        blocked_child: Box::new(blocked_child),
+                    }));
+                }
+            }
+            Ok(None)
+        }
+        Proposition::Any { children } => {
+            let mut witnesses = Vec::with_capacity(children.len());
+            for child in children {
+                let Some(witness) =
+                    build_no_path_witness(child, nodes, cutset, steps, limit)?
+                else {
+                    return Ok(None);
+                };
+                witnesses.push(witness);
+            }
+            Ok(Some(NoPathWitness::Any {
+                node_id: node_id.to_owned(),
+                children: witnesses,
+            }))
+        }
+    }
+}
+
+fn verify_completion_derivation(
+    expected_node_id: &str,
+    witness: &ProofDerivationWitness,
+    nodes: &BTreeMap<String, Proposition>,
+) -> Result<IdSet, CutsetError> {
+    if derivation_node_id(witness) != expected_node_id {
+        return Err(CutsetError::CertificateInvalid(
+            "completion witness node identity mismatch".to_owned(),
+        ));
+    }
+    let proposition = nodes
+        .get(expected_node_id)
+        .ok_or_else(|| CutsetError::CertificateInvalid("unknown completion node".to_owned()))?;
+    match (proposition, witness) {
+        (Proposition::Satisfied, ProofDerivationWitness::Satisfied { .. }) => Ok(IdSet::new()),
+        (
+            Proposition::Blocked { class },
+            ProofDerivationWitness::Blocked {
+                blocker_class, ..
+            },
+        ) if class == blocker_class => Ok(BTreeSet::from([expected_node_id.to_owned()])),
+        (
+            Proposition::All { children },
+            ProofDerivationWitness::All {
+                children: child_witnesses,
+                ..
+            },
+        ) => {
+            let mut expected_children = children.clone();
+            expected_children.sort();
+            let actual_children = child_witnesses
+                .iter()
+                .map(|child| derivation_node_id(child).to_owned())
+                .collect::<Vec<_>>();
+            if actual_children != expected_children {
+                return Err(CutsetError::CertificateInvalid(
+                    "AND completion witness does not cover each child exactly once".to_owned(),
+                ));
+            }
+            let mut leaves = IdSet::new();
+            for child in child_witnesses {
+                leaves.extend(verify_completion_derivation(
+                    derivation_node_id(child),
+                    child,
+                    nodes,
+                )?);
+            }
+            Ok(leaves)
+        }
+        (
+            Proposition::Any { children },
+            ProofDerivationWitness::Any {
+                selected_child_id,
+                child,
+                ..
+            },
+        ) if children.contains(selected_child_id)
+            && derivation_node_id(child) == selected_child_id =>
+        {
+            verify_completion_derivation(selected_child_id, child, nodes)
+        }
+        _ => Err(CutsetError::CertificateInvalid(
+            "completion witness does not match graph proposition".to_owned(),
+        )),
+    }
+}
+
+fn verify_no_path_witness(
+    expected_node_id: &str,
+    witness: &NoPathWitness,
+    nodes: &BTreeMap<String, Proposition>,
+    cutset: &IdSet,
+) -> Result<(), CutsetError> {
+    if no_path_node_id(witness) != expected_node_id {
+        return Err(CutsetError::CertificateInvalid(
+            "no-path witness node identity mismatch".to_owned(),
+        ));
+    }
+    let proposition = nodes
+        .get(expected_node_id)
+        .ok_or_else(|| CutsetError::CertificateInvalid("unknown no-path node".to_owned()))?;
+    match (proposition, witness) {
+        (
+            Proposition::Blocked { class },
+            NoPathWitness::RemovedBlocker {
+                blocker_class, ..
+            },
+        ) if class == blocker_class && cutset.contains(expected_node_id) => Ok(()),
+        (
+            Proposition::Ineligible { reason },
+            NoPathWitness::Ineligible {
+                reason: witness_reason,
+                ..
+            },
+        ) if reason == witness_reason => Ok(()),
+        (
+            Proposition::All { children },
+            NoPathWitness::All { blocked_child, .. },
+        ) if children.contains(&no_path_node_id(blocked_child).to_owned()) => {
+            verify_no_path_witness(no_path_node_id(blocked_child), blocked_child, nodes, cutset)
+        }
+        (
+            Proposition::Any { children },
+            NoPathWitness::Any {
+                children: child_witnesses,
+                ..
+            },
+        ) => {
+            let mut expected_children = children.clone();
+            expected_children.sort();
+            let actual_children = child_witnesses
+                .iter()
+                .map(|child| no_path_node_id(child).to_owned())
+                .collect::<Vec<_>>();
+            if actual_children != expected_children {
+                return Err(CutsetError::CertificateInvalid(
+                    "OR no-path witness does not cover each child exactly once".to_owned(),
+                ));
+            }
+            for child in child_witnesses {
+                verify_no_path_witness(no_path_node_id(child), child, nodes, cutset)?;
+            }
+            Ok(())
+        }
+        _ => Err(CutsetError::CertificateInvalid(
+            "no-path witness does not match graph proposition".to_owned(),
+        )),
+    }
+}
+
+/// Derive minimal completion and blocker families together with proof objects.
+///
+/// Every completion carries a recursive AND/OR derivation. Every cutset carries
+/// a structural proof that it blocks every branch and a private completion path
+/// for each blocker. Conversely every completion carries a private cutset per
+/// member. The two mutual private-witness families certify the finite
+/// transversal duality, not merely the correctness of the enumerator output.
+pub fn derive_certified_proof_plan(
+    graph: &ProofGraph,
+    max_sets: usize,
+) -> Result<CertifiedProofPlan, CutsetError> {
+    let plan = derive_proof_plan(graph, max_sets)?;
+    let canonical = canonical_graph(graph);
+    let graph_sha256 = graph_commitment(graph)?;
+    let nodes = index_graph(&canonical)?;
+    let mut reachability_stack = BTreeSet::new();
+    let mut reachable = BTreeSet::new();
+    validate_reachable_dag(
+        &canonical.root_id,
+        &nodes,
+        &mut reachability_stack,
+        &mut reachable,
+    )?;
+    let mut visiting = BTreeSet::new();
+    let mut cache = BTreeMap::new();
+    let _ = completion_sets(
+        &canonical.root_id,
+        &nodes,
+        &mut visiting,
+        &mut cache,
+        max_sets,
+    )?;
+
+    let completion_sets = plan
+        .proof_completion_sets
+        .iter()
+        .map(|items| items.iter().cloned().collect::<IdSet>())
+        .collect::<Vec<_>>();
+    let cutset_sets = plan
+        .blocker_cutsets
+        .iter()
+        .map(|items| items.iter().cloned().collect::<IdSet>())
+        .collect::<Vec<_>>();
+    let search_limit = max_sets.saturating_mul(256).max(256);
+    let mut search_steps = 0usize;
+
+    let mut completion_witnesses = Vec::with_capacity(completion_sets.len());
+    for completion_set in &completion_sets {
+        let derivation = build_completion_derivation(
+            &canonical.root_id,
+            completion_set,
+            &nodes,
+            &cache,
+            &mut search_steps,
+            search_limit,
+        )?
+        .ok_or_else(|| {
+            CutsetError::CertificateInvalid(
+                "enumerated completion set has no derivation witness".to_owned(),
+            )
+        })?;
+        let mut private_cutsets = Vec::with_capacity(completion_set.len());
+        for blocker_id in completion_set {
+            let private = cutset_sets.iter().find(|cutset| {
+                let intersection = completion_set.intersection(cutset).cloned().collect::<IdSet>();
+                intersection == BTreeSet::from([blocker_id.clone()])
+            });
+            let Some(cutset) = private else {
+                return Err(CutsetError::CertificateInvalid(
+                    "completion blocker has no private dual cutset".to_owned(),
+                ));
+            };
+            let no_path = build_no_path_witness(
+                &canonical.root_id,
+                &nodes,
+                cutset,
+                &mut search_steps,
+                search_limit,
+            )?
+            .ok_or_else(|| {
+                CutsetError::CertificateInvalid(
+                    "private cutset does not block every graph path".to_owned(),
+                )
+            })?;
+            private_cutsets.push(PrivateCutsetWitness {
+                blocker_id: blocker_id.clone(),
+                cutset: cutset.iter().cloned().collect(),
+                no_path,
+            });
+        }
+        completion_witnesses.push(CompletionWitness {
+            graph_sha256: graph_sha256.clone(),
+            completion_set: completion_set.iter().cloned().collect(),
+            derivation,
+            private_cutsets,
+        });
+    }
+
+    let mut cutset_witnesses = Vec::with_capacity(cutset_sets.len());
+    for cutset in &cutset_sets {
+        let no_path = build_no_path_witness(
+            &canonical.root_id,
+            &nodes,
+            cutset,
+            &mut search_steps,
+            search_limit,
+        )?
+        .ok_or_else(|| {
+            CutsetError::CertificateInvalid(
+                "enumerated cutset does not block every graph path".to_owned(),
+            )
+        })?;
+        let mut private_paths = Vec::with_capacity(cutset.len());
+        for blocker_id in cutset {
+            let private = completion_sets.iter().find(|completion| {
+                let intersection = cutset.intersection(completion).cloned().collect::<IdSet>();
+                intersection == BTreeSet::from([blocker_id.clone()])
+            });
+            let Some(completion) = private else {
+                return Err(CutsetError::CertificateInvalid(
+                    "cutset blocker has no private completion path".to_owned(),
+                ));
+            };
+            let derivation = build_completion_derivation(
+                &canonical.root_id,
+                completion,
+                &nodes,
+                &cache,
+                &mut search_steps,
+                search_limit,
+            )?
+            .ok_or_else(|| {
+                CutsetError::CertificateInvalid(
+                    "private completion path has no derivation witness".to_owned(),
+                )
+            })?;
+            private_paths.push(PrivatePathWitness {
+                blocker_id: blocker_id.clone(),
+                completion_set: completion.iter().cloned().collect(),
+                derivation,
+            });
+        }
+        cutset_witnesses.push(CutsetWitness {
+            graph_sha256: graph_sha256.clone(),
+            cutset: cutset.iter().cloned().collect(),
+            no_path,
+            private_paths,
+        });
+    }
+
+    Ok(CertifiedProofPlan {
+        graph_sha256,
+        plan,
+        completion_witnesses,
+        cutset_witnesses,
+    })
+}
+
+/// Verify proof-carrying output without invoking the search or minimization code.
+pub fn verify_certified_proof_plan(
+    graph: &ProofGraph,
+    certified: &CertifiedProofPlan,
+) -> Result<(), CutsetError> {
+    let canonical = canonical_graph(graph);
+    let graph_sha256 = graph_commitment(graph)?;
+    if certified.graph_sha256 != graph_sha256 {
+        return Err(CutsetError::CertificateInvalid(
+            "graph digest mismatch".to_owned(),
+        ));
+    }
+    let nodes = index_graph(&canonical)?;
+    let mut stack = BTreeSet::new();
+    let mut reachable = BTreeSet::new();
+    validate_reachable_dag(&canonical.root_id, &nodes, &mut stack, &mut reachable)?;
+    if reachable.len() != nodes.len() {
+        return Err(CutsetError::CertificateInvalid(
+            "graph contains an unreachable node".to_owned(),
+        ));
+    }
+
+    let completion_sets = &certified.plan.proof_completion_sets;
+    let cutset_sets = &certified.plan.blocker_cutsets;
+    if certified.completion_witnesses.len() != completion_sets.len()
+        || certified.cutset_witnesses.len() != cutset_sets.len()
+    {
+        return Err(CutsetError::CertificateInvalid(
+            "certificate family cardinality mismatch".to_owned(),
+        ));
+    }
+    let mut completion_ids = BTreeSet::new();
+    let mut cutset_ids = BTreeSet::new();
+    let mut parsed_completions = Vec::new();
+    let mut parsed_cutsets = Vec::new();
+    for set in completion_sets {
+        if set.windows(2).any(|pair| pair[0] >= pair[1]) {
+            return Err(CutsetError::CertificateInvalid(
+                "completion set is not canonical".to_owned(),
+            ));
+        }
+        if !completion_ids.insert(set.clone()) {
+            return Err(CutsetError::CertificateInvalid(
+                "duplicate completion set".to_owned(),
+            ));
+        }
+        parsed_completions.push(set.iter().cloned().collect::<IdSet>());
+    }
+    for set in cutset_sets {
+        if set.windows(2).any(|pair| pair[0] >= pair[1]) {
+            return Err(CutsetError::CertificateInvalid(
+                "cutset is not canonical".to_owned(),
+            ));
+        }
+        if !cutset_ids.insert(set.clone()) {
+            return Err(CutsetError::CertificateInvalid(
+                "duplicate cutset".to_owned(),
+            ));
+        }
+        parsed_cutsets.push(set.iter().cloned().collect::<IdSet>());
+    }
+
+    for (set, witness) in completion_sets.iter().zip(&certified.completion_witnesses) {
+        if witness.graph_sha256 != graph_sha256 || &witness.completion_set != set {
+            return Err(CutsetError::CertificateInvalid(
+                "completion witness digest or set mismatch".to_owned(),
+            ));
+        }
+        let leaves = verify_completion_derivation(
+            &canonical.root_id,
+            &witness.derivation,
+            &nodes,
+        )?;
+        if leaves.iter().cloned().collect::<Vec<_>>() != *set {
+            return Err(CutsetError::CertificateInvalid(
+                "completion derivation leaves differ from completion set".to_owned(),
+            ));
+        }
+        if witness.private_cutsets.len() != set.len() {
+            return Err(CutsetError::CertificateInvalid(
+                "completion private-cutset witness count mismatch".to_owned(),
+            ));
+        }
+        for (blocker_id, private) in set.iter().zip(&witness.private_cutsets) {
+            if &private.blocker_id != blocker_id
+                || !cutset_sets.contains(&private.cutset)
+                || private.cutset.windows(2).any(|pair| pair[0] >= pair[1])
+            {
+                return Err(CutsetError::CertificateInvalid(
+                    "completion private-cutset identity mismatch".to_owned(),
+                ));
+            }
+            let private_set = private.cutset.iter().cloned().collect::<IdSet>();
+            let intersection = leaves.intersection(&private_set).cloned().collect::<IdSet>();
+            if intersection != BTreeSet::from([blocker_id.clone()]) {
+                return Err(CutsetError::CertificateInvalid(
+                    "completion private cutset does not isolate its blocker".to_owned(),
+                ));
+            }
+            verify_no_path_witness(
+                &canonical.root_id,
+                &private.no_path,
+                &nodes,
+                &private_set,
+            )?;
+        }
+    }
+
+    for (set, witness) in cutset_sets.iter().zip(&certified.cutset_witnesses) {
+        if witness.graph_sha256 != graph_sha256 || &witness.cutset != set {
+            return Err(CutsetError::CertificateInvalid(
+                "cutset witness digest or set mismatch".to_owned(),
+            ));
+        }
+        let cutset = set.iter().cloned().collect::<IdSet>();
+        verify_no_path_witness(&canonical.root_id, &witness.no_path, &nodes, &cutset)?;
+        if witness.private_paths.len() != set.len() {
+            return Err(CutsetError::CertificateInvalid(
+                "cutset private-path witness count mismatch".to_owned(),
+            ));
+        }
+        for (blocker_id, private) in set.iter().zip(&witness.private_paths) {
+            if &private.blocker_id != blocker_id
+                || !completion_sets.contains(&private.completion_set)
+                || private.completion_set.windows(2).any(|pair| pair[0] >= pair[1])
+            {
+                return Err(CutsetError::CertificateInvalid(
+                    "cutset private-path identity mismatch".to_owned(),
+                ));
+            }
+            let completion = private
+                .completion_set
+                .iter()
+                .cloned()
+                .collect::<IdSet>();
+            let intersection = cutset.intersection(&completion).cloned().collect::<IdSet>();
+            if intersection != BTreeSet::from([blocker_id.clone()]) {
+                return Err(CutsetError::CertificateInvalid(
+                    "cutset private path does not isolate its blocker".to_owned(),
+                ));
+            }
+            let leaves = verify_completion_derivation(
+                &canonical.root_id,
+                &private.derivation,
+                &nodes,
+            )?;
+            if leaves != completion {
+                return Err(CutsetError::CertificateInvalid(
+                    "cutset private-path derivation leaves mismatch".to_owned(),
+                ));
+            }
+        }
+    }
+
+    // Mutual minimal-transversal relations establish finite blocker duality:
+    // every completion hits every cutset, and each member has a private edge.
+    for completion in &parsed_completions {
+        for cutset in &parsed_cutsets {
+            if completion.is_disjoint(cutset) {
+                return Err(CutsetError::CertificateInvalid(
+                    "completion does not hit every blocker cutset".to_owned(),
+                ));
+            }
+        }
+    }
+
+    // Every cutset element must be an actual unresolved blocker in the graph.
+    for cutset in &parsed_cutsets {
+        for blocker in cutset {
+            if !matches!(nodes.get(blocker), Some(Proposition::Blocked { .. })) {
+                return Err(CutsetError::CertificateInvalid(
+                    "cutset contains a non-blocker node".to_owned(),
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
 pub fn derive_proof_plan(graph: &ProofGraph, max_sets: usize) -> Result<ProofPlan, CutsetError> {
     if max_sets == 0 {
         return Err(CutsetError::InvalidEnumerationLimit);
