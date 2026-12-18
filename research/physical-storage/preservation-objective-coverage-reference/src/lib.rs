@@ -457,7 +457,11 @@ fn evaluate_obligation(
         .get(obligation.id.as_str())
         .map(|item| item.status)
         .unwrap_or(Status::Incomplete);
-    let status = aggregate(&[path.status, obligation.method_status, scenario_status]);
+    let status = if scenario_status == Status::NotEvaluated {
+        Status::NotEvaluated
+    } else {
+        aggregate(&[path.status, obligation.method_status, scenario_status])
+    };
     let mut evidence = Vec::new();
     if let Some(item) = obligation_observations.get(obligation.id.as_str()) {
         evidence.push(item.evidence.clone());
