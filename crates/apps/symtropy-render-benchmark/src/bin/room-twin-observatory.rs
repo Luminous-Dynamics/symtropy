@@ -1202,6 +1202,102 @@ mod tests {
     }
 
     #[test]
+    fn comparator_report_is_rendered_per_metric_without_global_disposition() {
+        let report = serde_json::json!({
+            "schema_version": "0.1",
+            "comparison_id": "comparison-001",
+            "left_run_id": "baseline-001",
+            "right_run_id": "intervention-001",
+            "auditor": {
+                "name": "symtropy-world-experiment-comparator",
+                "version": "0.1",
+                "build_digest": "a".repeat(64)
+            },
+            "left_manifest_ref": {
+                "artifact_id": "left-manifest",
+                "kind": "run_manifest",
+                "sha256": "b".repeat(64),
+                "visibility": "owner_internal"
+            },
+            "right_manifest_ref": {
+                "artifact_id": "right-manifest",
+                "kind": "run_manifest",
+                "sha256": "c".repeat(64),
+                "visibility": "owner_internal"
+            },
+            "metrics": [
+                {
+                    "metric_id": "task-success",
+                    "disposition": "COMPARABLE",
+                    "scope": "same_platform",
+                    "invariants": [{
+                        "path": "scenario.content_digest",
+                        "status": "match",
+                        "reason": "Exact scenario bytes match."
+                    }],
+                    "causal_delta": [{
+                        "category": "declared_intervention",
+                        "description": "The intervention branch opens door-main.",
+                        "evidence_ref": {
+                            "artifact_id": "intervention-001",
+                            "kind": "intervention",
+                            "sha256": "d".repeat(64),
+                            "visibility": "owner_internal"
+                        }
+                    }],
+                    "reasons": [],
+                    "claim_ceiling": "Input comparability only."
+                },
+                {
+                    "metric_id": "action-utility",
+                    "disposition": "UNSUPPORTED",
+                    "scope": "same_platform",
+                    "invariants": [],
+                    "causal_delta": [],
+                    "reasons": ["No candidate-visible action_prediction artifact."],
+                    "claim_ceiling": "No action-utility comparison is qualified."
+                }
+            ]
+        });
+        let bytes = serde_json::to_vec(&report).expect("report fixture should serialize");
+        let (header, sections) =
+            parse_comparator_report(&bytes, "fixture.json").expect("report should be displayable");
+
+        assert!(header.contains("PRESENTATION ONLY"));
+        assert!(header.contains("baseline-001"));
+        assert_eq!(sections.len(), 2);
+        assert!(sections[0].heading.contains("task-success"));
+        assert!(sections[0].heading.contains("COMPARABLE"));
+        assert!(sections[0].details.contains("scenario.content_digest"));
+        assert!(sections[0].details.contains("declared_intervention"));
+        assert!(sections[0].details.contains("intervention-001"));
+        assert!(sections[1].heading.contains("action-utility"));
+        assert!(sections[1].heading.contains("UNSUPPORTED"));
+        assert!(sections[1].details.contains("No candidate-visible action_prediction"));
+    }
+
+    #[test]
+    fn comparator_report_rejects_unknown_schema_version_for_display() {
+        let report = serde_json::json!({
+            "schema_version": "2.0",
+            "metrics": []
+        });
+        let bytes = serde_json::to_vec(&report).expect("report fixture should serialize");
+        assert!(parse_comparator_report(&bytes, "future-report.json").is_err());
+    }
+
+    #[test]
+    fn comparator_report_requires_metric_records_for_display() {
+        let report = serde_json::json!({
+            "schema_version": "0.1",
+            "comparison_id": "empty-comparison",
+            "metrics": []
+        });
+        let bytes = serde_json::to_vec(&report).expect("report fixture should serialize");
+        assert!(parse_comparator_report(&bytes, "empty-report.json").is_err());
+    }
+
+    #[test]
     fn png_receipts_and_raw_exports_must_match_decoded_png_bytes() {
         use image::ImageEncoder;
         use std::time::{SystemTime, UNIX_EPOCH};
