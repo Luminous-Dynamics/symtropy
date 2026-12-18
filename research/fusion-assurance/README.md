@@ -80,3 +80,14 @@ A second, narrower data track is registered for the MIT PSFC Open Density Limit 
 - Temporal/leakage controls: ../../docs/research/fusion/precursor_negative_controls.csv
 
 This initial Alcator C-Mod release is a subset intended primarily for pedagogical use. The label is a density-limit precursor phase, not a confirmed disruption outcome. Evaluation must split by discharge and report warning lead time and false alarms per discharge-hour.
+
+
+## Current industry and SOTA synthesis
+
+See ../../docs/research/fusion/2026_STATE_OF_FIELD_AND_SOTA.md for:
+- DOE roadmap and existing availability-centric metrics;
+- NIF experimental data operations and access boundaries;
+- DOE Fusion Data Platform / TokSearch / CMF prior art;
+- Fusion Equilibrium Challenge 2026 leaderboard and benchmark strategy;
+- C-Mod density-limit precursor and MAST/LHD extension tracks;
+- staged promotion gates from dataset registration through plant/commercial claims.
