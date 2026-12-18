@@ -12,23 +12,17 @@
 use super::assurance_disposition_v0_1::ObligationKindV0_1;
 use super::claim_assurance_gate_v0_1::AssessmentBinding;
 use super::claim_obligation_evidence_binding_v0_1::{
-    bind_claim_obligation_evidence_v0_1,
+    ClaimObligationEvidenceBindingDispositionV0_1, ClaimObligationEvidenceBindingInputV0_1,
+    EvidenceBindingReceiptStatusV0_1, bind_claim_obligation_evidence_v0_1,
     compute_owner_evidence_source_receipt_manifest_sha256_v0_1,
-    ClaimObligationEvidenceBindingDispositionV0_1,
-    ClaimObligationEvidenceBindingInputV0_1,
-    EvidenceBindingReceiptStatusV0_1,
 };
 use super::claim_obligation_profile_v0_1::{
-    derive_claim_obligation_profile_v0_1, DerivedClaimObligationProfileV0_1,
-    RegisteredClaimRequirementProfileV0_1,
+    DerivedClaimObligationProfileV0_1, RegisteredClaimRequirementProfileV0_1,
+    derive_claim_obligation_profile_v0_1,
 };
 use super::decision_context_v0_1::DecisionContextV0_1;
-use super::observer_coverage_v0_1::{
-    CoverageAssessment, CoverageStatus, ReplayConsequence,
-};
-use super::owner_evidence_cut_v0_1::{
-    OwnerEvidenceCutV0_1, OwnerObserverCoverageStatus,
-};
+use super::observer_coverage_v0_1::{CoverageAssessment, CoverageStatus, ReplayConsequence};
+use super::owner_evidence_cut_v0_1::{OwnerEvidenceCutV0_1, OwnerObserverCoverageStatus};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
@@ -184,7 +178,9 @@ fn valid_identifier(value: &str) -> bool {
 
 fn valid_sha256(value: &str) -> bool {
     value.len() == 64
-        && value.bytes().all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+        && value
+            .bytes()
+            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
 }
 
 fn effective_at(from: u64, until: u64, cutoff: u64) -> bool {
@@ -195,7 +191,10 @@ fn obligation<'a>(
     profile: &'a DerivedClaimObligationProfileV0_1,
     id: &str,
 ) -> Option<&'a super::claim_obligation_profile_v0_1::DerivedClaimObligationV0_1> {
-    profile.obligations.iter().find(|item| item.obligation_id == id)
+    profile
+        .obligations
+        .iter()
+        .find(|item| item.obligation_id == id)
 }
 
 fn disposition_for_receipt(
@@ -203,7 +202,9 @@ fn disposition_for_receipt(
 ) -> ClaimSourceObligationDispositionV0_1 {
     match status {
         EvidenceBindingReceiptStatusV0_1::Verified => ClaimSourceObligationDispositionV0_1::Bound,
-        EvidenceBindingReceiptStatusV0_1::Unverified => ClaimSourceObligationDispositionV0_1::Unverified,
+        EvidenceBindingReceiptStatusV0_1::Unverified => {
+            ClaimSourceObligationDispositionV0_1::Unverified
+        }
         EvidenceBindingReceiptStatusV0_1::Failed => ClaimSourceObligationDispositionV0_1::Rejected,
     }
 }
@@ -257,7 +258,11 @@ fn validate_authority_receipt(
         reason = Some("CLAIM_ACCEPTANCE_AUTHORITY_SCOPE_OR_COMMITMENT_MISMATCH".to_owned());
     } else if receipt.receiver_first_seen_at_unix_ms > cutoff {
         reason = Some("CLAIM_ACCEPTANCE_AUTHORITY_NOT_KNOWN_AT_CUTOFF".to_owned());
-    } else if !effective_at(receipt.effective_from_unix_ms, receipt.effective_until_unix_ms, cutoff) {
+    } else if !effective_at(
+        receipt.effective_from_unix_ms,
+        receipt.effective_until_unix_ms,
+        cutoff,
+    ) {
         reason = Some("CLAIM_ACCEPTANCE_AUTHORITY_NOT_EFFECTIVE_AT_CUTOFF".to_owned());
     }
     let disposition = if reason.as_deref().is_some_and(|r| r.contains("MISMATCH")) {
@@ -303,10 +308,11 @@ fn validate_observer_receipt(
         || receipt.acquisition_time_latest_unix_ms != context.acquisition_time_latest_unix_ms
         || receipt.observer_coverage_profile_id != owner_cut.observer_coverage_profile_id
         || receipt.owner_observer_coverage_status != owner_cut.observer_coverage_status
-        || receipt.owner_observer_coverage_receipt_sha256 != owner_cut.observer_coverage_receipt_sha256
+        || receipt.owner_observer_coverage_receipt_sha256
+            != owner_cut.observer_coverage_receipt_sha256
         || (assessment.status == CoverageStatus::QualifiedCompleteForScope
-            && owner_cut.observer_coverage_status != OwnerObserverCoverageStatus::QualifiedCompleteForScope)
-
+            && owner_cut.observer_coverage_status
+                != OwnerObserverCoverageStatus::QualifiedCompleteForScope)
         || receipt.coverage_report_sha256 != binding.report_sha256
         || receipt.coverage_status != assessment.status
         || receipt.replay_consequence != assessment.replay_consequence
@@ -338,7 +344,9 @@ fn validate_observer_receipt(
                 ClaimSourceObligationDispositionV0_1::Unverified
             }
             EvidenceBindingReceiptStatusV0_1::Verified => match assessment.status {
-                CoverageStatus::QualifiedCompleteForScope => ClaimSourceObligationDispositionV0_1::Bound,
+                CoverageStatus::QualifiedCompleteForScope => {
+                    ClaimSourceObligationDispositionV0_1::Bound
+                }
                 CoverageStatus::Incomplete => ClaimSourceObligationDispositionV0_1::Incomplete,
                 CoverageStatus::Unverified => ClaimSourceObligationDispositionV0_1::Unverified,
                 CoverageStatus::Invalid => ClaimSourceObligationDispositionV0_1::Rejected,
@@ -384,7 +392,11 @@ fn validate_temporal_receipt(
         || receipt.receiver_watermark_unix_ms > cutoff
     {
         reason = Some("CLAIM_TEMPORAL_KNOWLEDGE_NOT_KNOWN_AT_CUTOFF".to_owned());
-    } else if !effective_at(receipt.effective_from_unix_ms, receipt.effective_until_unix_ms, cutoff) {
+    } else if !effective_at(
+        receipt.effective_from_unix_ms,
+        receipt.effective_until_unix_ms,
+        cutoff,
+    ) {
         reason = Some("CLAIM_TEMPORAL_KNOWLEDGE_NOT_EFFECTIVE_AT_CUTOFF".to_owned());
     }
     let disposition = if reason.as_deref().is_some_and(|r| r.contains("MISMATCH")) {
@@ -456,36 +468,46 @@ pub fn bind_claim_authority_observer_temporal_v0_1(
     }
 
     let owner_cut_sha = owner_cut.compute_sha256().unwrap_or_default();
-    let source_receipt_manifest_sha =
-        compute_owner_evidence_source_receipt_manifest_sha256_v0_1(
-            input.evidence_binding_input.source_receipts,
-        )
-        .unwrap_or_default();
+    let source_receipt_manifest_sha = compute_owner_evidence_source_receipt_manifest_sha256_v0_1(
+        input.evidence_binding_input.source_receipts,
+    )
+    .unwrap_or_default();
 
     let upstream_claim_disposition = match evidence.disposition {
-        ClaimObligationEvidenceBindingDispositionV0_1::Bound => ClaimSourceObligationDispositionV0_1::Bound,
-        ClaimObligationEvidenceBindingDispositionV0_1::Incomplete => ClaimSourceObligationDispositionV0_1::Incomplete,
-        ClaimObligationEvidenceBindingDispositionV0_1::Unverified => ClaimSourceObligationDispositionV0_1::Unverified,
-        ClaimObligationEvidenceBindingDispositionV0_1::Rejected => ClaimSourceObligationDispositionV0_1::Rejected,
+        ClaimObligationEvidenceBindingDispositionV0_1::Bound => {
+            ClaimSourceObligationDispositionV0_1::Bound
+        }
+        ClaimObligationEvidenceBindingDispositionV0_1::Incomplete => {
+            ClaimSourceObligationDispositionV0_1::Incomplete
+        }
+        ClaimObligationEvidenceBindingDispositionV0_1::Unverified => {
+            ClaimSourceObligationDispositionV0_1::Unverified
+        }
+        ClaimObligationEvidenceBindingDispositionV0_1::Rejected => {
+            ClaimSourceObligationDispositionV0_1::Rejected
+        }
     };
-    let upstream_claim_reason = (upstream_claim_disposition != ClaimSourceObligationDispositionV0_1::Bound)
+    let upstream_claim_reason = (upstream_claim_disposition
+        != ClaimSourceObligationDispositionV0_1::Bound)
         .then(|| "CLAIM_SPECIFICATION_OR_EVIDENCE_BINDING_NOT_BOUND".to_owned());
-    let claim_identity = obligation(&profile, "claim-identity")
-        .map(|item| make_obligation(
+    let claim_identity = obligation(&profile, "claim-identity").map(|item| {
+        make_obligation(
             &item.obligation_id,
             "CLAIM_IDENTITY",
             upstream_claim_disposition,
             semantic_sha.clone(),
             upstream_claim_reason.clone(),
-        ));
-    let semantic_validity = obligation(&profile, "semantic-validity")
-        .map(|item| make_obligation(
+        )
+    });
+    let semantic_validity = obligation(&profile, "semantic-validity").map(|item| {
+        make_obligation(
             &item.obligation_id,
             "SEMANTIC_VALIDITY",
             upstream_claim_disposition,
             semantic_sha.clone(),
             upstream_claim_reason.clone(),
-        ));
+        )
+    });
 
     let authority = validate_authority_receipt(
         input.authority_receipt,
@@ -513,8 +535,12 @@ pub fn bind_claim_authority_observer_temporal_v0_1(
     );
 
     let mut bound_obligations = Vec::new();
-    if let Some(item) = claim_identity { bound_obligations.push(item); }
-    if let Some(item) = semantic_validity { bound_obligations.push(item); }
+    if let Some(item) = claim_identity {
+        bound_obligations.push(item);
+    }
+    if let Some(item) = semantic_validity {
+        bound_obligations.push(item);
+    }
     if let Some(profile_obligation) = obligation(&profile, "producer-authority") {
         bound_obligations.push(make_obligation(
             &profile_obligation.obligation_id,
@@ -548,7 +574,10 @@ pub fn bind_claim_authority_observer_temporal_v0_1(
         if item.disposition != ClaimSourceObligationDispositionV0_1::Bound {
             reasons.extend(item.reason_codes.iter().cloned());
             if item.reason_codes.is_empty() {
-                reasons.insert(format!("CLAIM_SOURCE_OBLIGATION_NOT_BOUND:{}", item.obligation_id));
+                reasons.insert(format!(
+                    "CLAIM_SOURCE_OBLIGATION_NOT_BOUND:{}",
+                    item.obligation_id
+                ));
             }
         }
     }
@@ -561,14 +590,19 @@ pub fn bind_claim_authority_observer_temporal_v0_1(
         reasons.insert("CLAIM_SOURCE_OWNER_CUTOFF_AFTER_AS_KNOWN".to_owned());
     }
 
-    let mut unassessed = profile.obligations.iter()
-        .filter(|item| ![
-            "claim-identity",
-            "semantic-validity",
-            "producer-authority",
-            "dependency-observation",
-            "temporal-knowledge",
-        ].contains(&item.obligation_id.as_str()))
+    let mut unassessed = profile
+        .obligations
+        .iter()
+        .filter(|item| {
+            ![
+                "claim-identity",
+                "semantic-validity",
+                "producer-authority",
+                "dependency-observation",
+                "temporal-knowledge",
+            ]
+            .contains(&item.obligation_id.as_str())
+        })
         .map(|item| item.obligation_id.clone())
         .collect::<Vec<_>>();
     unassessed.sort();
@@ -576,11 +610,21 @@ pub fn bind_claim_authority_observer_temporal_v0_1(
         reasons.insert("OTHER_DERIVED_OBLIGATIONS_REMAIN_UNASSESSED".to_owned());
     }
 
-    let has_rejected = bound_obligations.iter().any(|item| item.disposition == ClaimSourceObligationDispositionV0_1::Rejected)
-        || reasons.iter().any(|reason| reason.contains("MISMATCH") || reason.contains("INVALID"));
-    let has_out_of_scope = bound_obligations.iter().any(|item| item.disposition == ClaimSourceObligationDispositionV0_1::OutOfScope);
-    let has_unverified = bound_obligations.iter().any(|item| item.disposition == ClaimSourceObligationDispositionV0_1::Unverified);
-    let has_incomplete = bound_obligations.iter().any(|item| item.disposition == ClaimSourceObligationDispositionV0_1::Incomplete);
+    let has_rejected = bound_obligations
+        .iter()
+        .any(|item| item.disposition == ClaimSourceObligationDispositionV0_1::Rejected)
+        || reasons
+            .iter()
+            .any(|reason| reason.contains("MISMATCH") || reason.contains("INVALID"));
+    let has_out_of_scope = bound_obligations
+        .iter()
+        .any(|item| item.disposition == ClaimSourceObligationDispositionV0_1::OutOfScope);
+    let has_unverified = bound_obligations
+        .iter()
+        .any(|item| item.disposition == ClaimSourceObligationDispositionV0_1::Unverified);
+    let has_incomplete = bound_obligations
+        .iter()
+        .any(|item| item.disposition == ClaimSourceObligationDispositionV0_1::Incomplete);
     let disposition = if has_rejected {
         ClaimSourceObligationDispositionV0_1::Rejected
     } else if has_out_of_scope {
@@ -623,7 +667,10 @@ mod tests {
     const CUTOFF: u64 = 1_795_516_800_000;
 
     fn sha256(bytes: &[u8]) -> String {
-        Sha256::digest(bytes).iter().map(|b| format!("{b:02x}")).collect()
+        Sha256::digest(bytes)
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect()
     }
 
     struct Case {
@@ -643,12 +690,21 @@ mod tests {
     }
 
     fn build_case() -> Case {
-        let (raw, spec, context, owner_cut, admissions, evidence_entries, evidence_approval, source_receipts) =
-            build_evidence_case();
+        let (
+            raw,
+            spec,
+            context,
+            owner_cut,
+            admissions,
+            evidence_entries,
+            evidence_approval,
+            source_receipts,
+        ) = build_evidence_case();
         let context_sha = context.compute_sha256().expect("context SHA");
         let owner_cut_sha = owner_cut.compute_sha256().expect("owner cut SHA");
-        let source_manifest_sha = compute_owner_evidence_source_receipt_manifest_sha256_v0_1(&source_receipts)
-            .expect("source receipt manifest");
+        let source_manifest_sha =
+            compute_owner_evidence_source_receipt_manifest_sha256_v0_1(&source_receipts)
+                .expect("source receipt manifest");
         let coverage = CoverageAssessment {
             status: CoverageStatus::QualifiedCompleteForScope,
             replay_consequence: ReplayConsequence::AllowScopedAbsenceInference,
@@ -689,7 +745,9 @@ mod tests {
             acquisition_time_latest_unix_ms: context.acquisition_time_latest_unix_ms,
             observer_coverage_profile_id: owner_cut.observer_coverage_profile_id.clone(),
             owner_observer_coverage_status: owner_cut.observer_coverage_status.clone(),
-            owner_observer_coverage_receipt_sha256: owner_cut.observer_coverage_receipt_sha256.clone(),
+            owner_observer_coverage_receipt_sha256: owner_cut
+                .observer_coverage_receipt_sha256
+                .clone(),
             coverage_report_sha256: observer_binding.report_sha256.clone(),
             coverage_status: coverage.status.clone(),
             replay_consequence: ReplayConsequence::AllowScopedAbsenceInference,
@@ -755,7 +813,8 @@ mod tests {
             bind_claim_authority_observer_temporal_v0_1(
                 ClaimAuthorityObserverTemporalBindingInputV0_1 {
                     schema: CLAIM_AUTHORITY_OBSERVER_TEMPORAL_SCHEMA_V0_1.to_owned(),
-                    requirement_profile: RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
+                    requirement_profile:
+                        RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
                     evidence_binding_input: &evidence_input,
                     observer_assessment_binding: &self.observer_binding,
                     observer_coverage: &self.coverage,
@@ -771,9 +830,17 @@ mod tests {
     fn binds_claim_identity_semantics_authority_observation_and_temporal_snapshot() {
         let case = build_case();
         let result = case.evaluate();
-        assert_eq!(result.disposition, ClaimSourceObligationDispositionV0_1::Incomplete);
+        assert_eq!(
+            result.disposition,
+            ClaimSourceObligationDispositionV0_1::Incomplete
+        );
         assert_eq!(result.obligations.len(), 5);
-        assert!(result.unassessed_obligation_ids.iter().any(|id| id == "model-applicability"));
+        assert!(
+            result
+                .unassessed_obligation_ids
+                .iter()
+                .any(|id| id == "model-applicability")
+        );
         assert!(!result.complete_claim_assurance_state);
         assert!(!result.assurance_state_mutated);
         assert!(!result.physical_truth_established);
@@ -786,8 +853,15 @@ mod tests {
         let mut case = build_case();
         case.authority.receiver_first_seen_at_unix_ms = CUTOFF + 1;
         let result = case.evaluate();
-        assert_eq!(result.disposition, ClaimSourceObligationDispositionV0_1::Unverified);
-        assert!(result.reason_codes.contains(&"CLAIM_ACCEPTANCE_AUTHORITY_NOT_KNOWN_AT_CUTOFF".to_owned()));
+        assert_eq!(
+            result.disposition,
+            ClaimSourceObligationDispositionV0_1::Unverified
+        );
+        assert!(
+            result
+                .reason_codes
+                .contains(&"CLAIM_ACCEPTANCE_AUTHORITY_NOT_KNOWN_AT_CUTOFF".to_owned())
+        );
     }
 
     #[test]
@@ -795,7 +869,10 @@ mod tests {
         let mut case = build_case();
         case.authority.authority_role_ref = "role:unrelated".to_owned();
         let result = case.evaluate();
-        assert_eq!(result.disposition, ClaimSourceObligationDispositionV0_1::Rejected);
+        assert_eq!(
+            result.disposition,
+            ClaimSourceObligationDispositionV0_1::Rejected
+        );
     }
 
     #[test]
@@ -806,7 +883,10 @@ mod tests {
         case.observer.coverage_status = CoverageStatus::OutOfScope;
         case.observer.replay_consequence = ReplayConsequence::Abstain;
         let result = case.evaluate();
-        assert_eq!(result.disposition, ClaimSourceObligationDispositionV0_1::OutOfScope);
+        assert_eq!(
+            result.disposition,
+            ClaimSourceObligationDispositionV0_1::OutOfScope
+        );
     }
 
     #[test]
@@ -814,7 +894,10 @@ mod tests {
         let mut case = build_case();
         case.observer.verification_status = EvidenceBindingReceiptStatusV0_1::Unverified;
         let result = case.evaluate();
-        assert_eq!(result.disposition, ClaimSourceObligationDispositionV0_1::Unverified);
+        assert_eq!(
+            result.disposition,
+            ClaimSourceObligationDispositionV0_1::Unverified
+        );
     }
 
     #[test]
@@ -822,7 +905,10 @@ mod tests {
         let mut case = build_case();
         case.temporal.verification_status = EvidenceBindingReceiptStatusV0_1::Failed;
         let result = case.evaluate();
-        assert_eq!(result.disposition, ClaimSourceObligationDispositionV0_1::Rejected);
+        assert_eq!(
+            result.disposition,
+            ClaimSourceObligationDispositionV0_1::Rejected
+        );
     }
 
     #[test]
@@ -830,7 +916,10 @@ mod tests {
         let mut case = build_case();
         case.observer.coverage_report_sha256 = "0".repeat(64);
         let result = case.evaluate();
-        assert_eq!(result.disposition, ClaimSourceObligationDispositionV0_1::Rejected);
+        assert_eq!(
+            result.disposition,
+            ClaimSourceObligationDispositionV0_1::Rejected
+        );
     }
 
     #[test]
@@ -838,8 +927,15 @@ mod tests {
         let mut case = build_case();
         case.temporal.receiver_first_seen_at_unix_ms = CUTOFF + 1;
         let result = case.evaluate();
-        assert_eq!(result.disposition, ClaimSourceObligationDispositionV0_1::Unverified);
-        assert!(result.reason_codes.contains(&"CLAIM_TEMPORAL_KNOWLEDGE_NOT_KNOWN_AT_CUTOFF".to_owned()));
+        assert_eq!(
+            result.disposition,
+            ClaimSourceObligationDispositionV0_1::Unverified
+        );
+        assert!(
+            result
+                .reason_codes
+                .contains(&"CLAIM_TEMPORAL_KNOWLEDGE_NOT_KNOWN_AT_CUTOFF".to_owned())
+        );
     }
 
     #[test]
@@ -850,7 +946,10 @@ mod tests {
         case.temporal.receiver_watermark_unix_ms = CUTOFF + 1;
         case.owner_cut.receiver_receipt_watermark_unix_ms = CUTOFF + 1;
         let result = case.evaluate();
-        assert_eq!(result.disposition, ClaimSourceObligationDispositionV0_1::Rejected);
+        assert_eq!(
+            result.disposition,
+            ClaimSourceObligationDispositionV0_1::Rejected
+        );
     }
 
     #[test]
@@ -873,7 +972,8 @@ mod tests {
         let result = bind_claim_authority_observer_temporal_v0_1(
             ClaimAuthorityObserverTemporalBindingInputV0_1 {
                 schema: CLAIM_AUTHORITY_OBSERVER_TEMPORAL_SCHEMA_V0_1.to_owned(),
-                requirement_profile: RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
+                requirement_profile:
+                    RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
                 evidence_binding_input: &evidence_input,
                 observer_assessment_binding: &case.observer_binding,
                 observer_coverage: &case.coverage,
@@ -882,7 +982,14 @@ mod tests {
                 temporal_receipt: Some(&case.temporal),
             },
         );
-        assert_eq!(result.disposition, ClaimSourceObligationDispositionV0_1::Incomplete);
-        assert!(result.reason_codes.contains(&"CLAIM_OBSERVER_COVERAGE_RECEIPT_MISSING".to_owned()));
+        assert_eq!(
+            result.disposition,
+            ClaimSourceObligationDispositionV0_1::Incomplete
+        );
+        assert!(
+            result
+                .reason_codes
+                .contains(&"CLAIM_OBSERVER_COVERAGE_RECEIPT_MISSING".to_owned())
+        );
     }
 }
