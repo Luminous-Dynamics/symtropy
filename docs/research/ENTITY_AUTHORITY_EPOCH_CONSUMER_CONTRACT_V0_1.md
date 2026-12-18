@@ -61,11 +61,12 @@ The networking layer defines an additive, versioned entity-authority envelope in
 - protocol version (currently 1);
 - non-zero world ID;
 - typed message: prepare, commit, abort, lease renewal or entity mutation receipt;
+- a 64 KiB maximum encoded frame size checked before MessagePack decoding; and
 - carried on the existing reliable channel.
 
 The old `AuthorityMessage` (`body_ids: Vec<u32>`) is unchanged and remains the legacy BodyHandle/proximity protocol. The new frame is explicitly discriminated so a malformed new frame is not reinterpreted as a legacy claim.
 
-`NetworkSession` records the transport-level sender separately from the envelope and drops malformed, unsupported-version and zero-world frames. Decoding is not authentication. The receiver must also compare the envelope world ID against the active world before processing it, then verify the trusted receipt issuer/signature/scope/revocation/finality. The transport sender ID is not a cryptographic principal and payload fields such as `source_owner` or `actor` are not proof of identity.
+`NetworkSession` records the transport-level sender separately from the envelope and drops malformed, oversized, unsupported-version and zero-world frames. Decoding is not authentication. The receiver must also compare the envelope world ID against the active world before processing it, then verify the trusted receipt issuer/signature/scope/revocation/finality. The transport sender ID is not a cryptographic principal and payload fields such as `source_owner` or `actor` are not proof of identity.
 
 The reliable channel is an ordered transport facility, not a distributed authority service. Per-entity epochs, generations, state versions and idempotency receipts remain mandatory even on reliable transport.
 
