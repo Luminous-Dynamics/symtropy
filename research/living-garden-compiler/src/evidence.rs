@@ -312,9 +312,7 @@ pub fn qualify_evidence(
             EvidenceReason::SourceIdentityMissing,
         );
     }
-    if !receipt.source.sha256.trim().is_empty()
-        && !is_sha256_hex(&receipt.source.sha256)
-    {
+    if !receipt.source.sha256.trim().is_empty() && !is_sha256_hex(&receipt.source.sha256) {
         mark_rejected(
             &mut reasons,
             &mut rejected,
