@@ -143,6 +143,10 @@ class RunDispositionOracleTests(unittest.TestCase):
             self.receipt["canonicalization_profile"],
             self.fixture["canonicalization_profile"],
         )
+        self.assertEqual(
+            set(self.receipt),
+            set(self.receipt_schema["required"]),
+        )
         self.assertEqual(self.receipt["run_id"], self.fixture["run_id"])
         self.assertEqual(
             self.receipt["disposition"],
