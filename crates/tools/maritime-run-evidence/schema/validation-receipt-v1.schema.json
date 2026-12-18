@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:luminous:symtropy:maritime-run-evidence-validation-receipt:1",
+  "title": "Symtropy Maritime Run Evidence Validation Receipt v1",
+  "description": "Read-only local validation output. It records a model-result disposition and does not establish source authenticity, physical truth, authority, reservation, execution or service delivery.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "receipt_schema_id",
+    "receipt_schema_version",
+    "run_evidence_schema_id",
+    "run_evidence_schema_version",
+    "canonicalization_profile",
+    "run_id",
+    "disposition",
+    "run_evidence_sha256",
+    "claim_ceiling"
+  ],
+  "properties": {
+    "receipt_schema_id": {
+      "const": "urn:luminous:symtropy:maritime-run-evidence-validation-receipt:1"
+    },
+    "receipt_schema_version": { "const": 1 },
+    "run_evidence_schema_id": {
+      "const": "urn:luminous:symtropy:maritime-run-evidence:1"
+    },
+    "run_evidence_schema_version": { "const": 1 },
+    "canonicalization_profile": {
+      "const": "rfc8785-jcs-safe-integer-subset-v1"
+    },
+    "run_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{0,127}$" },
+    "disposition": {
+      "enum": [
+        "model_feasible_within_declared_envelope",
+        "model_infeasible_within_declared_envelope",
+        "incomplete",
+        "outside_declared_envelope",
+        "invalid_input"
+      ]
+    },
+    "run_evidence_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "claim_ceiling": { "const": "MODEL_RESULT_ONLY_NO_ACTION_AUTHORITY" }
+  }
+}
