@@ -588,7 +588,7 @@ mod tests {
     #[test]
     fn calibration_must_cover_the_entire_run() {
         let mut value = fixture_value();
-        value["calibrations"][0]["valid_until_unix_ms"] = json!(1_800_000_003_600);
+        value["calibrations"][0]["valid_until_unix_ms"] = json!(1_800_003_600_000);
         let bytes = serde_json::to_vec(&value).expect("mutated JSON");
         assert!(evaluate_run_json(&bytes).unwrap_err().contains("calibration_validity_does_not_cover_run"));
     }
@@ -717,7 +717,7 @@ mod tests {
             {"phase":"charge","start_sample_index":0,"end_sample_index":4}
         ]);
         for calibration in value["calibrations"].as_array_mut().expect("calibration array") {
-            calibration["valid_until_unix_ms"] = json!(1_800_000_010_000);
+            calibration["valid_until_unix_ms"] = json!(1_800_004_000_000);
         }
         let bytes = serde_json::to_vec(&value).expect("subdivided run");
         let report = evaluate_run_json(&bytes).expect("subdivided run accepted");
