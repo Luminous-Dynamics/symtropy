@@ -35,6 +35,26 @@ jobs:
         env:
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -m unittest discover -s research/nereid/r13/tests -v
+      - name: Install JSON Schema validator
+        run: python -m pip install --disable-pip-version-check jsonschema==4.26.0
+      - name: Validate Draft 2020-12 schema and draft/frozen fixtures
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from jsonschema import Draft202012Validator
+          root = Path("research/nereid/r13")
+          schema = json.loads((root / "service-contract.schema.json").read_text(encoding="utf-8"))
+          Draft202012Validator.check_schema(schema)
+          validator = Draft202012Validator(schema)
+          fixtures = list(sorted((root / "contracts").glob("*.template.json")))
+          fixtures.append(root / "fixtures/synthetic_mode_a_contract.json")
+          for path in fixtures:
+              data = json.loads(path.read_text(encoding="utf-8"))
+              errors = list(validator.iter_errors(data))
+              assert not errors, (path, [error.message for error in errors])
+              print(f"VALID Draft 2020-12: {path}")
+          PY
       - name: Validate synthetic contract (synthetic scope only)
         run: >-
           python research/nereid/r13/tools/r13_validate.py
