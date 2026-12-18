@@ -80,7 +80,7 @@ Transformation closure must preserve—not replace—the physical measurement ch
 
 For physical observations, the upstream input cut should bind the exact raw bytes, instrument/channel identity, measurand/unit/frame, acquisition time, calibration certificate and validity-at-acquisition result, uncertainty budget, observation-operator identity, mask/registration, processing lineage and claim/configuration. If any mandatory upstream qualification is absent, the transformation output may be internally consistent while the physical-evidence claim remains UNVERIFIED or INCOMPLETE.
 
-Do not turn a self-declared calibration or boundary reference in a transformation manifest into an authenticated calibration result. The present evaluator only checks that a boundary or policy reference is a well-formed identifier; the owner-specific adapters and responsible authorities must prove its contents and applicability.
+Do not turn a self-declared calibration, boundary or policy reference in a transformation manifest into an authenticated qualification. The present evaluator only checks that a boundary or policy reference is a well-formed identifier. Its `empty_input_permitted_by_contract` and `empty_output_permitted_by_contract` booleans are receipt-bound assertions, not proof that the referenced versioned transformation contract actually permits emptiness. The owner-specific adapters and responsible authorities must verify the contract, policy and calibration contents and their applicability before those assertions can support an engineering claim.
 
 ## 6. Independent verification
 
