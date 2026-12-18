@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import re
 import stat
@@ -366,6 +367,7 @@ def verify_manifest_evidence(manifest: dict[str, Any], root: Path) -> tuple[list
                     payload,
                     f"action_prediction artifact {artifact_id!r}",
                 )
+                validate_action_prediction_semantics(payload, artifact_id)
                 if payload.get("run_id") != manifest.get("run_id"):
                     raise ComparatorError(f"action_prediction artifact {artifact_id!r} is bound to a different run_id")
                 action_space = manifest.get("intervention", {}).get("action_space_ref")
@@ -457,6 +459,47 @@ def comparator_build_digest() -> str:
         digest.update(path.read_bytes())
         digest.update(b"\\0")
     return digest.hexdigest()
+
+
+def validate_action_prediction_semantics(payload: dict[str, Any], artifact_id: str) -> None:
+    """Reject prediction documents with duplicate identities or non-finite/invalid intervals."""
+    decisions = payload.get("decisions")
+    decision_ids: set[str] = set()
+    for decision in decisions:
+        decision_id = decision["decision_id"]
+        if decision_id in decision_ids:
+            raise ComparatorError(f"action_prediction artifact {artifact_id!r} has duplicate decision_id {decision_id!r}")
+        decision_ids.add(decision_id)
+
+        action_ids: set[str] = set()
+        for action in decision["actions"]:
+            action_id = action["action_id"]
+            if action_id in action_ids:
+                raise ComparatorError(f"action_prediction artifact {artifact_id!r} has duplicate action_id {action_id!r}")
+            action_ids.add(action_id)
+
+            utility = action["predicted_utility"]
+            if isinstance(utility, bool) or not isinstance(utility, (int, float)) or not math.isfinite(float(utility)):
+                raise ComparatorError(f"action_prediction artifact {artifact_id!r} has non-finite predicted utility")
+            utility_interval = action.get("utility_interval")
+            if utility_interval is not None:
+                lower, upper = utility_interval
+                if not math.isfinite(float(lower)) or not math.isfinite(float(upper)) or lower > upper:
+                    raise ComparatorError(f"action_prediction artifact {artifact_id!r} has invalid utility interval")
+            outcome_ids: set[str] = set()
+            for outcome in action.get("predicted_outcomes", []):
+                outcome_id = outcome["outcome_id"]
+                if outcome_id in outcome_ids:
+                    raise ComparatorError(f"action_prediction artifact {artifact_id!r} has duplicate outcome_id {outcome_id!r}")
+                outcome_ids.add(outcome_id)
+                value = outcome["predicted_value"]
+                if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(float(value)):
+                    raise ComparatorError(f"action_prediction artifact {artifact_id!r} has non-finite predicted outcome")
+                interval = outcome.get("prediction_interval")
+                if interval is not None:
+                    lower, upper = interval
+                    if not math.isfinite(float(lower)) or not math.isfinite(float(upper)) or lower > upper:
+                        raise ComparatorError(f"action_prediction artifact {artifact_id!r} has invalid outcome interval")
 
 
 @lru_cache(maxsize=1)
