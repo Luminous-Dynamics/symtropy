@@ -17,6 +17,7 @@ use crate::transport::{
     decode_entity_authority_frame, encode_entity_authority_frame, AuthorityMessage,
     BodyStateUpdate, Channel, EntityAuthorityEnvelope, PhysicsSync, Transport, TransportEvent,
     ENTITY_AUTHORITY_FRAME_MAGIC, ENTITY_AUTHORITY_PROTOCOL_VERSION,
+    MAX_ENTITY_AUTHORITY_FRAME_BYTES,
 };
 
 /// An entity-authority envelope received from a transport peer.
@@ -119,6 +120,12 @@ impl<T: Transport> NetworkSession<T> {
                             // New NetId authority frames have an explicit magic prefix so
                             // they cannot be confused with legacy BodyHandle authority enums.
                             if msg.data.starts_with(ENTITY_AUTHORITY_FRAME_MAGIC) {
+                                if msg.data.len() > MAX_ENTITY_AUTHORITY_FRAME_BYTES {
+                                    self.rejected_entity_authority_frames = self
+                                        .rejected_entity_authority_frames
+                                        .saturating_add(1);
+                                    continue;
+                                }
                                 match decode_entity_authority_frame(&msg.data) {
                                     Ok(Some(envelope))
                                         if envelope.protocol_version
