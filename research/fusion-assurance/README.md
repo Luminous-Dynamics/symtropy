@@ -12,3 +12,16 @@ See:
 - ../../docs/research/fusion/input_channel_basis_negative_controls.csv
 
 The active rows passed to the constructor must already have explicit, qualified current conventions. Exclude passive/blank geometry rows, ambiguous plain-kA solenoid/ECOILA signals, toroidal field coils and plasma current until they have separate source models. Never infer equal current sharing from repeated row count.
+
+
+## December 2026 frontier and temporal equilibrium research
+
+The competitive assessment now includes the December 11, 2026 Euler–Lagrange cross-tokamak method (G=0.9223, tied second in FEC Challenge 2), the TCV real-time PINO deployment (20±1 microseconds Turbo, 78±5 microseconds Small, 10 kHz control target), and FGE/GSPulse prior art.
+
+See:
+- ../../docs/research/fusion/DECEMBER_2026_FRONTIER_COMPARISON.md
+- ../../docs/research/fusion/TEMPORAL_EQUILIBRIUM_AND_REALTIME_BENCHMARK_V0_1.md
+- ../../docs/research/fusion/temporal_equilibrium_benchmarks.csv
+- ../../docs/research/fusion/temporal_equilibrium_negative_controls.csv
+
+The current research bet is to learn transferable, machine-normalized plasma state/current-diffusion behaviour while deterministic geometry and a validated solver own the external coils, boundaries and equilibrium solve. The channel-aggregated Green operator is one reusable machine-specific component, not a claim of a novel equilibrium solver.
