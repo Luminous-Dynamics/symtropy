@@ -1,0 +1,219 @@
+{
+  "schema": "AeroProofBlockerCutsetsFixtureV0_1",
+  "profile": "monotone-and-or-dag-v0.1",
+  "cases": [
+    {
+      "case_id": "or-of-ands",
+      "graph": {
+        "root_id": "root",
+        "nodes": [
+          {
+            "node_id": "root",
+            "proposition": {
+              "kind": "ANY",
+              "children": [
+                "left",
+                "right"
+              ]
+            }
+          },
+          {
+            "node_id": "left",
+            "proposition": {
+              "kind": "ALL",
+              "children": [
+                "a",
+                "b"
+              ]
+            }
+          },
+          {
+            "node_id": "right",
+            "proposition": {
+              "kind": "ALL",
+              "children": [
+                "c",
+                "d"
+              ]
+            }
+          },
+          {
+            "node_id": "a",
+            "proposition": {
+              "kind": "BLOCKED",
+              "class": "MISSING"
+            }
+          },
+          {
+            "node_id": "b",
+            "proposition": {
+              "kind": "BLOCKED",
+              "class": "INCOMPLETE"
+            }
+          },
+          {
+            "node_id": "c",
+            "proposition": {
+              "kind": "BLOCKED",
+              "class": "UNVERIFIED"
+            }
+          },
+          {
+            "node_id": "d",
+            "proposition": {
+              "kind": "BLOCKED",
+              "class": "STALE"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "proof_completion_sets": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "c",
+            "d"
+          ]
+        ],
+        "blocker_cutsets": [
+          [
+            "a",
+            "c"
+          ],
+          [
+            "a",
+            "d"
+          ],
+          [
+            "b",
+            "c"
+          ],
+          [
+            "b",
+            "d"
+          ]
+        ]
+      }
+    },
+    {
+      "case_id": "shared-common-cause",
+      "graph": {
+        "root_id": "root",
+        "nodes": [
+          {
+            "node_id": "root",
+            "proposition": {
+              "kind": "ANY",
+              "children": [
+                "path_a",
+                "path_b"
+              ]
+            }
+          },
+          {
+            "node_id": "path_a",
+            "proposition": {
+              "kind": "ALL",
+              "children": [
+                "a",
+                "shared"
+              ]
+            }
+          },
+          {
+            "node_id": "path_b",
+            "proposition": {
+              "kind": "ALL",
+              "children": [
+                "b",
+                "shared"
+              ]
+            }
+          },
+          {
+            "node_id": "a",
+            "proposition": {
+              "kind": "BLOCKED",
+              "class": "MISSING"
+            }
+          },
+          {
+            "node_id": "b",
+            "proposition": {
+              "kind": "BLOCKED",
+              "class": "MISSING"
+            }
+          },
+          {
+            "node_id": "shared",
+            "proposition": {
+              "kind": "BLOCKED",
+              "class": "UNVERIFIED"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "proof_completion_sets": [
+          [
+            "a",
+            "shared"
+          ],
+          [
+            "b",
+            "shared"
+          ]
+        ],
+        "blocker_cutsets": [
+          [
+            "shared"
+          ],
+          [
+            "a",
+            "b"
+          ]
+        ]
+      }
+    },
+    {
+      "case_id": "already-satisfied-alternative",
+      "graph": {
+        "root_id": "root",
+        "nodes": [
+          {
+            "node_id": "root",
+            "proposition": {
+              "kind": "ANY",
+              "children": [
+                "verified",
+                "missing"
+              ]
+            }
+          },
+          {
+            "node_id": "verified",
+            "proposition": {
+              "kind": "SATISFIED"
+            }
+          },
+          {
+            "node_id": "missing",
+            "proposition": {
+              "kind": "BLOCKED",
+              "class": "MISSING"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "proof_completion_sets": [
+          []
+        ],
+        "blocker_cutsets": []
+      }
+    }
+  ]
+}
