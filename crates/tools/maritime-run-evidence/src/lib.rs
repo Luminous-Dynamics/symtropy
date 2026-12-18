@@ -83,9 +83,9 @@ impl ArtifactRef {
         nonempty(&self.owner, "artifact.owner")?;
         nonempty(&self.repository, "artifact.repository")?;
         let safe_component = |value: &str| {
-            value.bytes().all(|byte| {
-                byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'_' | b'-')
-            })
+            value
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'_' | b'-'))
         };
         if !safe_component(&self.owner) || !safe_component(&self.repository) {
             return Err(ValidationError::new(
