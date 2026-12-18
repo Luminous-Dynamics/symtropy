@@ -1,0 +1,61 @@
+{
+  "schema": "LWA_CLIMATE_ROBUST_SELECTION_MANIFEST_V0_1",
+  "issue": "https://github.com/Luminous-Dynamics/symtropy/issues/8239",
+  "parent": "https://github.com/Luminous-Dynamics/symtropy/issues/4958",
+  "quality_authority": "https://github.com/Luminous-Dynamics/mycelix/issues/6100",
+  "accounting_authority": "https://github.com/Luminous-Dynamics/symtropy/issues/2152",
+  "status": "PREREGISTRATION_ONLY_NO_TREATMENT_QUALIFICATION",
+  "scenario_families": [
+    "hot_arid",
+    "tropical_wet_season",
+    "seasonal_temperate",
+    "cold_freeze_where_relevant",
+    "intermittent_grid",
+    "intermittent_or_low_pressure_feed_restart",
+    "source_quality_shock",
+    "constrained_skills_lab_turnaround_spares",
+    "household_community_municipal_duty"
+  ],
+  "comparison_arms": [
+    "approved_manual_operator_selection",
+    "static_product_lookup",
+    "single_scenario_cost_removal_matrix",
+    "rule_based_source_property_screening",
+    "process_model_informed_composition",
+    "multiobjective_pareto_with_hard_gates",
+    "robust_multiscenario_selection",
+    "matched_human_expert_panel"
+  ],
+  "hard_gates": [
+    "exact_scenario_source_climate_use_jurisdiction_binding",
+    "complete_scenario_coverage",
+    "minimum_service_volume",
+    "minimum_availability",
+    "energy_budget",
+    "lifecycle_cost_budget",
+    "reject_residual_limit",
+    "operator_capacity",
+    "downtime_limit",
+    "independent_owner_quality_assessment_required",
+    "no_release_authority_in_selector"
+  ],
+  "minimize_metrics": [
+    "energy_kwh_per_1000l_upper",
+    "lifecycle_cost_per_1000l_upper_same_currency",
+    "reject_l_per_1000l_upper",
+    "operator_hours_per_1000l_upper",
+    "downtime_hours_per_month_upper"
+  ],
+  "maximize_metrics": [
+    "service_volume_l_day_lower",
+    "availability_pct_lower"
+  ],
+  "claim_ceiling": "ENGINEERING_SELECTION_SCREENING_ONLY_NOT_WATER_QUALITY_ASSESSMENT_NOT_PRODUCT_QUALIFICATION",
+  "proposed_targets_not_achieved": {
+    "false_safe_accepts": 0,
+    "profile_digest_mutation_undetected": 0,
+    "hard_gate_tradeoffs": 0,
+    "deterministic_replay": 1.0,
+    "lifecycle_cost_improvement_percent_in_one_matched_context": 20
+  }
+}
