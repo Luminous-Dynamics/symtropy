@@ -954,7 +954,7 @@ mod tests {
 
     #[test]
     fn missing_observer_receipt_never_infers_scoped_absence() {
-        let mut case = build_case();
+        let case = build_case();
         let raw_sha = sha256(&case.raw);
         let evidence_input = ClaimObligationEvidenceBindingInputV0_1 {
             schema: super::super::claim_obligation_evidence_binding_v0_1::CLAIM_OBLIGATION_EVIDENCE_BINDING_SCHEMA_V0_1.to_owned(),
