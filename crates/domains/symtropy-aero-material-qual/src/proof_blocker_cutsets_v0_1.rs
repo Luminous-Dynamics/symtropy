@@ -253,8 +253,12 @@ fn check_limit(items: &SetFamily, limit: usize) -> Result<(), CutsetError> {
     Ok(())
 }
 
+const MAX_PROOF_NODE_ID_BYTES_V0_1: usize = 256;
+const MAX_INELIGIBILITY_REASON_BYTES_V0_1: usize = 4096;
+
 fn valid_node_id(value: &str) -> bool {
     !value.trim().is_empty()
+        && value.len() <= MAX_PROOF_NODE_ID_BYTES_V0_1
         && value == value.trim()
         && value.bytes().all(|byte| byte.is_ascii_graphic())
 }
@@ -284,7 +288,9 @@ fn index_graph(graph: &ProofGraph) -> Result<BTreeMap<String, Proposition>, Cuts
             Proposition::All { children } | Proposition::Any { children } => children,
             Proposition::Satisfied | Proposition::Blocked { .. } => continue,
             Proposition::Ineligible { reason } => {
-                if reason.trim().is_empty() {
+                if reason.trim().is_empty()
+                    || reason.len() > MAX_INELIGIBILITY_REASON_BYTES_V0_1
+                {
                     return Err(CutsetError::EmptyIneligibilityReason(parent.clone()));
                 }
                 continue;
@@ -1160,10 +1166,18 @@ pub fn verify_certified_proof_plan_with_limit(
     // One unit is charged per declared node and per child edge.
     for node in &graph.nodes {
         budget.tick()?;
-        if let Proposition::All { children } | Proposition::Any { children } =
-            &node.proposition
-        {
-            budget.consume(children.len())?;
+        budget.consume(node.node_id.len())?;
+        match &node.proposition {
+            Proposition::All { children } | Proposition::Any { children } => {
+                budget.consume(children.len())?;
+                for child in children {
+                    budget.consume(child.len())?;
+                }
+            }
+            Proposition::Ineligible { reason } => {
+                budget.consume(reason.len())?;
+            }
+            Proposition::Satisfied | Proposition::Blocked { .. } => {}
         }
     }
     let canonical = canonical_graph(graph);
@@ -1280,6 +1294,7 @@ pub fn verify_certified_proof_plan_with_limit(
     for set in completion_sets {
         budget.tick()?;
         budget.consume(set.len())?;
+        budget.consume(set.iter().map(String::len).sum())?;
         if set.windows(2).any(|pair| pair[0] >= pair[1]) {
             return Err(CutsetError::CertificateInvalid(
                 "completion set is not canonical".to_owned(),
@@ -1703,6 +1718,38 @@ mod tests {
         let plan = derive_proof_plan(&graph, 16).unwrap();
         assert_eq!(plan.proof_completion_sets, vec![Vec::<String>::new()]);
         assert!(plan.blocker_cutsets.is_empty());
+    }
+
+    #[test]
+    fn rejects_oversized_node_ids_and_ineligibility_reasons() {
+        let oversized_id = "x".repeat(MAX_PROOF_NODE_ID_BYTES_V0_1 + 1);
+        let graph = ProofGraph {
+            root_id: oversized_id.clone(),
+            nodes: vec![node(
+                &oversized_id,
+                Proposition::Blocked {
+                    class: BlockerClass::Missing,
+                },
+            )],
+        };
+        assert!(matches!(
+            derive_proof_plan(&graph, 16),
+            Err(CutsetError::EmptyNodeId)
+        ));
+
+        let graph = ProofGraph {
+            root_id: "root".into(),
+            nodes: vec![node(
+                "root",
+                Proposition::Ineligible {
+                    reason: "x".repeat(MAX_INELIGIBILITY_REASON_BYTES_V0_1 + 1),
+                },
+            )],
+        };
+        assert!(matches!(
+            derive_proof_plan(&graph, 16),
+            Err(CutsetError::EmptyIneligibilityReason(id)) if id == "root"
+        ));
     }
 
     #[test]
