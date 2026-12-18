@@ -120,8 +120,12 @@ impl ArtifactRef {
                 "must be a 64-character lowercase SHA-256 digest",
             ));
         }
-        nonempty(&self.schema_id, "artifact.schema_id")?;
-        nonempty(&self.schema_version, "artifact.schema_version")?;
+        if !valid_identifier(&self.schema_id) || !valid_identifier(&self.schema_version) {
+            return Err(ValidationError::new(
+                "artifact.schema_id",
+                "schema identity and version must be normalized ASCII identifiers",
+            ));
+        }
         Ok(())
     }
 }
