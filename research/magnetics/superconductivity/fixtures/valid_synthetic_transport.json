@@ -1,0 +1,15 @@
+{
+  "schema_version": "0.1.0", "record_id": "sc-synthetic-transport-001", "record_kind": "synthetic_fixture",
+  "specimen": {"material_family": "MgB2", "route_id": "MgB2_IMD_demo", "source_lot_id": "synthetic-source", "independent_batch_id": "synthetic-batch", "wire_lot_id": "synthetic-wire", "specimen_id": "synthetic-specimen"},
+  "route": {"process_route": "MgB2_IMD", "precursor_route": "synthetic-Mg-rod-B-shell", "process_revision_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+  "geometry": {"geometry_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "superconducting_area_mm2": 0.1, "engineering_area_mm2": 0.95, "fill_fraction": 0.1052631579, "geometry_class": "synthetic-19-filament", "filament_count": 19, "effective_filament_diameter_um": 80.0, "twist_pitch_mm": 5.0},
+  "conditions": {"temperature_k": 4.2, "field_t": 6.5, "field_angle_deg": 0.0, "field_angle_reference": "parallel_to_wire_axis", "axial_strain_percent": 0.0, "electric_field_criterion_microvolt_per_cm": 1.0, "voltage_tap_length_cm": 5.0},
+  "transport": {"critical_current_a": 100.0, "critical_current_standard_uncertainty_a": 1.0, "n_value": 25.0, "current_density_reports": [
+    {"metric": "Jc", "basis": "superconducting_cross_section", "current_a": 100.0, "area_mm2": 0.1, "reported_a_per_mm2": 1000.0, "source_definition_ref": null},
+    {"metric": "Je", "basis": "engineering_cross_section", "current_a": 100.0, "area_mm2": 0.95, "reported_a_per_mm2": 105.2631579, "source_definition_ref": null}
+  ]},
+  "ac_loss": null,
+  "provenance": {"source_uri": "synthetic://known-answer", "source_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "method_id": "synthetic-four-probe", "instrument_id": null, "calibration_record_id": null, "raw_data_uri": null, "raw_data_sha256": null, "uncertainty_record_id": null},
+  "claim": {"disposition": "CANDIDATE", "statement": "Synthetic fixture validates Jc/Je denominator arithmetic only."},
+  "limitations": ["Synthetic software fixture, not a physical measurement.", "No physical specimen, wire, cable, joint or coil is represented."]
+}

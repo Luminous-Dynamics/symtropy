@@ -1,0 +1,10 @@
+{
+  "schema_version": "0.1.0", "record_id": "sc-invalid-physical-001", "record_kind": "physical_measurement",
+  "specimen": {"material_family": "MgB2", "route_id": "MgB2_IMD", "source_lot_id": "lot-A", "independent_batch_id": "batch-A", "wire_lot_id": "wire-A", "specimen_id": "sample-A"},
+  "route": {"process_route": "MgB2_IMD", "precursor_route": "IMD", "process_revision_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+  "geometry": {"geometry_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "superconducting_area_mm2": 0.1, "engineering_area_mm2": 0.8, "fill_fraction": 0.125, "geometry_class": "round-multifilament", "filament_count": 19, "effective_filament_diameter_um": 50.0, "twist_pitch_mm": 5.0},
+  "conditions": {"temperature_k": 4.2, "field_t": 6.5, "field_angle_deg": 0.0, "field_angle_reference": "parallel", "axial_strain_percent": 0.0, "electric_field_criterion_microvolt_per_cm": 1.0, "voltage_tap_length_cm": 5.0},
+  "transport": null, "ac_loss": null,
+  "provenance": {"source_uri": "lab://record-A", "source_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "method_id": "four-probe", "instrument_id": "instrument-A", "calibration_record_id": null, "raw_data_uri": "lab://raw-A", "raw_data_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd", "uncertainty_record_id": "uncertainty-A"},
+  "claim": {"disposition": "CANDIDATE", "statement": "Invalid: missing calibration."}, "limitations": ["Calibration record intentionally missing."]
+}
