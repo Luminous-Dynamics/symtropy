@@ -13,15 +13,30 @@ FIXTURE = pathlib.Path(__file__).parents[1] / "fixtures" / "positive.json"
 
 def derive_disposition(run):
     """Small test-only oracle, intentionally independent of the Rust reducer."""
+    if run.get("schema_id") != "urn:luminous:symtropy:maritime-run-evidence:1":
+        return "invalid_input"
+    if run.get("schema_version") != 1:
+        return "invalid_input"
+    if run.get("canonicalization_profile") != "rfc8785-jcs-safe-integer-subset-v1":
+        return "invalid_input"
+    if run.get("claim_ceiling") != "MODEL_RESULT_ONLY_NO_ACTION_AUTHORITY":
+        return "invalid_input"
+
+    required = [item for item in run["constraints"] if item["required"]]
+    if not required:
+        return "invalid_input"
+    for item in run["constraints"]:
+        if item["outcome"] in ("satisfied_within_model", "violated_within_model"):
+            if item["result_artifact_ref"] is None:
+                return "invalid_input"
+        elif not item["reason_code"]:
+            return "invalid_input"
+
     applicability = run["applicability"]
     if applicability == "outside_declared_envelope":
         return "outside_declared_envelope"
     if applicability != "within_declared_envelope":
         return "incomplete"
-
-    required = [item for item in run["constraints"] if item["required"]]
-    if not required:
-        return "invalid_input"
     if any(item["outcome"] == "violated_within_model" for item in required):
         return "model_infeasible_within_declared_envelope"
     if all(item["outcome"] == "satisfied_within_model" for item in required):
