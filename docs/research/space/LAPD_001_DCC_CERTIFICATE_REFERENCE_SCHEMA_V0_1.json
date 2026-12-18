@@ -361,5 +361,45 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "release_channel": {
+            "const": "STABLE"
+          }
+        },
+        "required": [
+          "release_channel"
+        ]
+      },
+      "then": {
+        "properties": {
+          "dcc_schema_version": {
+            "const": "3.3.0"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "release_channel": {
+            "const": "PRE_RELEASE"
+          }
+        },
+        "required": [
+          "release_channel"
+        ]
+      },
+      "then": {
+        "properties": {
+          "dcc_schema_version": {
+            "const": "3.4.0-rc.3"
+          }
+        }
+      }
+    }
+  ]
 }
