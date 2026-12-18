@@ -227,6 +227,37 @@ mod tests {
     }
 
     #[test]
+    fn observer_coverage_enums_round_trip_through_serde() {
+        let coverage_statuses = [
+            CoverageStatus::QualifiedCompleteForScope,
+            CoverageStatus::Incomplete,
+            CoverageStatus::Unverified,
+            CoverageStatus::Invalid,
+            CoverageStatus::OutOfScope,
+        ];
+        for status in coverage_statuses {
+            let encoded = serde_json::to_string(&status).expect("serialize coverage status");
+            let decoded: CoverageStatus =
+                serde_json::from_str(&encoded).expect("deserialize coverage status");
+            assert_eq!(decoded, status);
+        }
+
+        let replay_consequences = [
+            ReplayConsequence::AllowScopedAbsenceInference,
+            ReplayConsequence::Abstain,
+            ReplayConsequence::TrustUnresolved,
+            ReplayConsequence::Reject,
+        ];
+        for consequence in replay_consequences {
+            let encoded =
+                serde_json::to_string(&consequence).expect("serialize replay consequence");
+            let decoded: ReplayConsequence =
+                serde_json::from_str(&encoded).expect("deserialize replay consequence");
+            assert_eq!(decoded, consequence);
+        }
+    }
+
+    #[test]
     fn frozen_observer_coverage_corpus_matches_rust_reference_evaluator() {
         let corpus = corpus();
         assert_eq!(
