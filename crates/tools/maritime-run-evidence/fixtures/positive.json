@@ -1,7 +1,7 @@
 {
   "schema_id": "urn:luminous:symtropy:maritime-run-evidence:1",
   "schema_version": 1,
-  "canonicalization_profile": "symtropy-run-evidence-json-v1",
+  "canonicalization_profile": "rfc8785-jcs-safe-integer-subset-v1",
   "run_id": "synthetic-port-call-001",
   "run_class": "synthetic_fixture",
   "scenario_ref": {
