@@ -18,6 +18,7 @@ PINNED_COMMIT = "823f6eef1f527e1b5566a8fc1e952da6e2fadf43"
 
 TEXT_BLOBS = {
     "README.md": "1df99e0712fcefb974a33f933335848ddf688cec",
+    "LICENSE": "dc8c86e74ead049856cc29729c4469bc38f91792",
     "data_fixes.py": "0bde4e84ce12cc6373fbe4d185fa9a820638e504",
     "local_score.py": "cbd366b9732cb35f059932e28e2fbc99befe14d4",
     "experiments.py": "e6ae3e367755a237d4ad37defabb608ec88295ba",
