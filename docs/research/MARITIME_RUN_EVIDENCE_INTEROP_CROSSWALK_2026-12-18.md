@@ -118,6 +118,8 @@ Report separate measures: false accepted malformed links, false hash acceptance,
 
 ## 4. V0.1 coverage and explicit gaps
 
+A current-main Symtropy repository tree audit on 18 December 2026 found no path named for maritime, port-call, berth or resource-oracle work. The generic luminous-sim-core report is not a qualified maritime run-result producer. The exact resource oracle in #7519 / draft PR #7521 remains unmerged and based on an older main. This explains why v0.1 is a contract/validator with a synthetic fixture rather than an owner-produced maritime simulation output. The missing producer is an explicit integration dependency, not hidden by this adapter.
+
 The current crate binds:
 
 - exact repository, commit, path, SHA-256 and schema references;
