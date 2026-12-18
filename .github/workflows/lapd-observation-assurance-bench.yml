@@ -54,5 +54,4 @@ jobs:
           cargo run --manifest-path tools/lapd-observation-assurance-bench/Cargo.toml -- \
             --source-commit "$SOURCE_COMMIT" \
             --corpus docs/research/space/LAPD_001_OBSERVATION_EVIDENCE_CORPUS_V0_1.json \
-            --artifact-root . \
             --artifact-root .
