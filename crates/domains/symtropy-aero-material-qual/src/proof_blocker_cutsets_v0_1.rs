@@ -1129,7 +1129,8 @@ fn exact_minimal_cutsets_by_bounded_powerset(
     Ok(minimal)
 }
 
-/// Verify proof-carrying output without invoking the search or minimization code.
+/// Verify proof-carrying output without invoking the reference generator/minimizer.
+/// a larger blocker universe returns an explicit verification-budget abstention.
 pub fn verify_certified_proof_plan(
     graph: &ProofGraph,
     certified: &CertifiedProofPlan,
