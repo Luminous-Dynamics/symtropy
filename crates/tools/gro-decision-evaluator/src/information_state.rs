@@ -20,7 +20,7 @@ use std::fmt::{Display, Formatter};
 const EXPECTED_SCHEMA_VERSION: &str = "GRO-PARTIAL-OBSERVABILITY-VIABILITY-ORACLE-V0.1";
 const EXPECTED_STATUS: &str = "synthetic_fixture";
 const EXPECTED_CLAIM_CEILING: &str = "synthetic_contract_consistency";
-const MAX_LATENT_MODEL_STATE_PAIRS: usize = 16;
+const MAX_LATENT_MODEL_STATE_PAIRS: usize = 12;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct InformationStateError(String);
@@ -530,8 +530,8 @@ fn validate_problem(problem: &Problem) -> InformationStateResult<()> {
     {
         return Err(InformationStateError::new("GRO-INFO-STATE-MISSING-METADATA"));
     }
-    if !(1..=50).contains(&problem.horizon_steps) {
-        return Err(InformationStateError::new("GRO-INFO-STATE-HORIZON"));
+    if !(1..=20).contains(&problem.horizon_steps) {
+        return Err(InformationStateError::new("GRO-INFO-STATE-HORIZON: expected 1..=20 steps"));
     }
     if problem.states.is_empty()
         || problem.actions.is_empty()
@@ -603,6 +603,7 @@ fn validate_problem(problem: &Problem) -> InformationStateResult<()> {
     }
 
     let mut initial_pairs = BTreeSet::new();
+    let mut initial_model_ids = BTreeSet::new();
     for pair in &problem.initial_latent_pairs {
         if !model_ids.contains(pair.model_id.as_str()) || !state_ids.contains(pair.state_id.as_str()) {
             return Err(InformationStateError::new("GRO-INFO-STATE-UNKNOWN-INITIAL-PAIR"));
@@ -610,6 +611,12 @@ fn validate_problem(problem: &Problem) -> InformationStateResult<()> {
         if !initial_pairs.insert((pair.model_id.as_str(), pair.state_id.as_str())) {
             return Err(InformationStateError::new("GRO-INFO-STATE-DUPLICATE-INITIAL-PAIR"));
         }
+        initial_model_ids.insert(pair.model_id.as_str());
+    }
+    if initial_model_ids != model_ids {
+        return Err(InformationStateError::new(
+            "GRO-INFO-STATE-INITIAL-MODEL-COVERAGE",
+        ));
     }
 
     for model in &problem.models {
