@@ -29,7 +29,7 @@ The source commit argument is shape-checked and recorded; v0.1 does not query Gi
 ## Current limitations
 
 - The synthetic corpus is intentionally small (6 positive and 24 negative controls); it is a regression oracle, not a statistically representative operational risk estimate.
-- The covariance checker supports the 2×2 covariance profile in v0.1. Extend the schema and evaluator together before accepting larger matrices.
+- Covariance is a declared 2×2 profile in v0.1 and is explicitly ordered by `covariance_sample_ids`; the evaluator rejects an ordering mismatch. Extend the schema and evaluator together before accepting larger matrices.
 - The runner compares declared and observed digest strings; source-byte hashing is separate. It does not authenticate signatures, issuers, calibration laboratories or hardware.
 - A PASS means only that this evaluator matched the frozen synthetic oracle. It does not prove instrument accuracy or regulatory/ECSS/flight compliance.
 - No local Rust compiler is available in the authoring environment. Source has not been compiled, formatted, linted or executed here; the scoped workflow is intended to provide those independent checks.
