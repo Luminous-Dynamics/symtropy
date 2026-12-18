@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.github.io/symtropy/research/physical-storage/preservation_objective_coverage_cases_v0_1.schema.json",
+  "title": "Preservation Objective Coverage Cases v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "cases"],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "cases": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/case"}}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 160, "pattern": "^[A-Za-z0-9._:/-]+$"},
+    "digest": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
+    "status": {"enum": ["pass", "fail", "incomplete", "not_evaluated"]},
+    "domain": {"enum": ["semantic_preservation", "authenticity_provenance", "format_conformance", "operational_closure", "accessibility"]},
+    "completeness": {"enum": ["complete", "partial", "unknown"]},
+    "evidence": {
+      "type": "object", "additionalProperties": false, "required": ["id", "sha256"],
+      "properties": {"id": {"$ref": "#/$defs/id"}, "sha256": {"$ref": "#/$defs/digest"}}
+    },
+    "projection": {
+      "type": "object", "additionalProperties": false,
+      "required": ["owner_id", "adapter_contract_id", "projection_id", "projection_sha256", "graph_snapshot_id", "graph_snapshot_sha256", "claim_id", "profile_id", "profile_sha256", "object_id", "object_sha256", "as_of_unix", "closure_status"],
+      "properties": {
+        "owner_id": {"const": "mycelix.lex-net-030"},
+        "adapter_contract_id": {"const": "mycelix.assure-dependency-projection-001/v0.1-proposed"},
+        "projection_id": {"$ref": "#/$defs/id"}, "projection_sha256": {"$ref": "#/$defs/digest"},
+        "graph_snapshot_id": {"$ref": "#/$defs/id"}, "graph_snapshot_sha256": {"$ref": "#/$defs/digest"},
+        "claim_id": {"$ref": "#/$defs/id"}, "profile_id": {"$ref": "#/$defs/id"}, "profile_sha256": {"$ref": "#/$defs/digest"},
+        "object_id": {"$ref": "#/$defs/id"}, "object_sha256": {"$ref": "#/$defs/digest"},
+        "as_of_unix": {"type": "integer", "minimum": 0}, "closure_status": {"$ref": "#/$defs/completeness"}
+      }
+    },
+    "dependency": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "dimension", "identity_sha256", "effect", "currentness", "source_evidence", "closure_witnesses"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "dimension": {"$ref": "#/$defs/id"}, "identity_sha256": {"$ref": "#/$defs/digest"},
+        "effect": {"enum": ["claim_critical", "evidentiary_lineage", "optional", "redundant_or_fallback"]},
+        "currentness": {"enum": ["current", "stale", "revoked", "unknown"]},
+        "source_evidence": {"$ref": "#/$defs/evidence"},
+        "closure_witnesses": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/evidence"}}
+      }
+    },
+    "alternative": {
+      "type": "object", "additionalProperties": false, "required": ["assessment_id", "assessment_sha256", "status"],
+      "properties": {"assessment_id": {"$ref": "#/$defs/id"}, "assessment_sha256": {"$ref": "#/$defs/digest"}, "status": {"$ref": "#/$defs/status"}}
+    },
+    "path": {
+      "type": "object", "additionalProperties": false, "required": ["id", "dependency_ids", "qualification"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "dependency_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "qualification": {"enum": ["qualified", "disqualified", "unknown"]}
+      }
+    },
+    "obligation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "claim_domain", "method_id", "method_status", "dependency_completeness", "on_loss", "path_mode", "paths", "alternatives"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "claim_domain": {"$ref": "#/$defs/domain"}, "method_id": {"$ref": "#/$defs/id"},
+        "method_status": {"$ref": "#/$defs/status"}, "dependency_completeness": {"$ref": "#/$defs/completeness"},
+        "on_loss": {"enum": ["fail", "incomplete"]}, "path_mode": {"enum": ["all_required", "owner_qualified_alternatives"]},
+        "paths": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/path"}},
+        "alternatives": {"oneOf": [{"$ref": "#/$defs/alternative"}, {"type": "null"}]}
+      },
+      "allOf": [
+        {"if": {"properties": {"path_mode": {"const": "all_required"}}, "required": ["path_mode"]},
+         "then": {"properties": {"paths": {"minItems": 1, "maxItems": 1}, "alternatives": {"type": "null"}}}},
+        {"if": {"properties": {"path_mode": {"const": "owner_qualified_alternatives"}}, "required": ["path_mode"]},
+         "then": {"properties": {"paths": {"minItems": 2}, "alternatives": {"$ref": "#/$defs/alternative"}}}}
+      ]
+    },
+    "property": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "requirement_id", "significance_rationale", "required_domains", "obligations"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "requirement_id": {"$ref": "#/$defs/id"},
+        "significance_rationale": {"type": "string", "minLength": 1},
+        "required_domains": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/domain"}},
+        "obligations": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/obligation"}}
+      }
+    },
+    "dependency_observation": {
+      "type": "object", "additionalProperties": false, "required": ["dependency_id", "state", "evidence"],
+      "properties": {
+        "dependency_id": {"$ref": "#/$defs/id"},
+        "state": {"enum": ["available", "lost", "stale", "unknown", "not_evaluated"]},
+        "evidence": {"$ref": "#/$defs/evidence"}
+      }
+    },
+    "obligation_observation": {
+      "type": "object", "additionalProperties": false, "required": ["obligation_id", "status", "evidence"],
+      "properties": {"obligation_id": {"$ref": "#/$defs/id"}, "status": {"$ref": "#/$defs/status"}, "evidence": {"$ref": "#/$defs/evidence"}}
+    },
+    "scenario": {
+      "type": "object", "additionalProperties": false,
+      "required": ["catalog_id", "catalog_sha256", "id", "sha256", "state", "dependencies", "obligations"],
+      "properties": {
+        "catalog_id": {"$ref": "#/$defs/id"}, "catalog_sha256": {"$ref": "#/$defs/digest"},
+        "id": {"$ref": "#/$defs/id"}, "sha256": {"$ref": "#/$defs/digest"},
+        "state": {"enum": ["evaluated", "not_evaluated"]},
+        "dependencies": {"type": "array", "items": {"$ref": "#/$defs/dependency_observation"}},
+        "obligations": {"type": "array", "items": {"$ref": "#/$defs/obligation_observation"}}
+      }
+    },
+    "request": {
+      "type": "object", "additionalProperties": false,
+      "required": ["profile_id", "profile_sha256", "object_id", "object_sha256", "owner_projection", "dependencies", "properties", "scenario"],
+      "properties": {
+        "profile_id": {"$ref": "#/$defs/id"}, "profile_sha256": {"$ref": "#/$defs/digest"},
+        "object_id": {"$ref": "#/$defs/id"}, "object_sha256": {"$ref": "#/$defs/digest"},
+        "owner_projection": {"$ref": "#/$defs/projection"},
+        "dependencies": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/dependency"}},
+        "properties": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/property"}},
+        "scenario": {"$ref": "#/$defs/scenario"}
+      }
+    },
+    "expected_claim": {
+      "type": "object", "additionalProperties": false, "required": ["property_id", "domain", "status"],
+      "properties": {"property_id": {"$ref": "#/$defs/id"}, "domain": {"$ref": "#/$defs/domain"}, "status": {"$ref": "#/$defs/status"}}
+    },
+    "case": {
+      "type": "object", "additionalProperties": false, "required": ["case_id", "input", "expected"],
+      "properties": {
+        "case_id": {"$ref": "#/$defs/id"}, "input": {"$ref": "#/$defs/request"},
+        "expected": {
+          "type": "object", "additionalProperties": false, "required": ["claims", "contract_error"],
+          "properties": {
+            "claims": {"type": "array", "items": {"$ref": "#/$defs/expected_claim"}},
+            "contract_error": {"type": ["string", "null"]}
+          }
+        }
+      }
+    }
+  }
+}

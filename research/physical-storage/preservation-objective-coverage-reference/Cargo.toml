@@ -1,0 +1,14 @@
+[package]
+name = "preservation-objective-coverage-reference"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+description = "Property-specific preservation impact projection over owner-produced dependency closures"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+
+[workspace]
