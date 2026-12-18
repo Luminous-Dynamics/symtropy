@@ -258,6 +258,8 @@ def evaluate(corpus: dict[str, Any], submission: dict[str, Any]) -> dict[str, An
             upper = finite_number(interval[1], f"{scenario_id}.{action_id}.utility_interval.upper")
             if lower > upper:
                 raise EvaluationError(f"{scenario_id}.{action_id}: utility interval lower bound exceeds upper bound")
+            if not lower <= predicted_utility <= upper:
+                raise EvaluationError(f"{scenario_id}.{action_id}: predicted utility must lie inside its declared interval")
             predicted_failure = finite_number(prediction["predicted_failure_probability"], f"{scenario_id}.{action_id}.predicted_failure_probability")
             predicted_feasibility = finite_number(prediction["predicted_feasibility_probability"], f"{scenario_id}.{action_id}.predicted_feasibility_probability")
             if not 0 <= predicted_failure <= 1 or not 0 <= predicted_feasibility <= 1:
@@ -306,6 +308,8 @@ def evaluate(corpus: dict[str, Any], submission: dict[str, Any]) -> dict[str, An
     selected_regret: list[float] = []
     selection_optimism_signed: list[float] = []
     selection_optimism_positive: list[float] = []
+    selected_interval_coverages: list[float] = []
+    selected_interval_widths: list[float] = []
     optimal_choice: list[float] = []
     constraint_violation: list[float] = []
     abstention: list[float] = []
@@ -387,11 +391,17 @@ def evaluate(corpus: dict[str, Any], submission: dict[str, Any]) -> dict[str, An
         if selected_id is None:
             selected_optimism_gap = None
             selected_optimism_excess = None
+            selected_interval_covered = None
+            selected_interval_width = None
         else:
-            selected_prediction = predictions[selected_id]["predicted_utility"]
+            selected_prediction = predictions[selected_id]
             selected_reference = action_map[selected_id]["oracle_utility"]
-            selected_optimism_gap = (selected_prediction - selected_reference) / scale
+            selected_optimism_gap = (selected_prediction["predicted_utility"] - selected_reference) / scale
             selected_optimism_excess = max(0.0, selected_optimism_gap)
+            selected_interval_covered = float(
+                selected_prediction["lower"] <= selected_reference <= selected_prediction["upper"]
+            )
+            selected_interval_width = (selected_prediction["upper"] - selected_prediction["lower"]) / scale
         row = {
             "scenario_id": scenario_id,
             "family": case["family"],
@@ -404,6 +414,8 @@ def evaluate(corpus: dict[str, Any], submission: dict[str, Any]) -> dict[str, An
             "normalized_regret": regret,
             "selection_optimism_gap_normalized": selected_optimism_gap,
             "selection_optimism_excess_normalized": selected_optimism_excess,
+            "selected_utility_interval_coverage": selected_interval_covered,
+            "selected_utility_interval_width_normalized": selected_interval_width,
             "pairwise_ranking_agreement": mean(case_rank_hits),
             "normalized_utility_mae": mean(case_utility_errors),
             "utility_interval_coverage": mean(case_coverage),
@@ -420,6 +432,8 @@ def evaluate(corpus: dict[str, Any], submission: dict[str, Any]) -> dict[str, An
         if selected_optimism_gap is not None:
             selection_optimism_signed.append(selected_optimism_gap)
             selection_optimism_positive.append(selected_optimism_excess)
+            selected_interval_coverages.append(selected_interval_covered)
+            selected_interval_widths.append(selected_interval_width)
         optimal_choice.append(float(is_optimal))
         constraint_violation.append(float(violates))
         abstention.append(float(did_abstain))
@@ -447,6 +461,14 @@ def evaluate(corpus: dict[str, Any], submission: dict[str, Any]) -> dict[str, An
                 row["selection_optimism_excess_normalized"]
                 for row in rows if row["selection_optimism_excess_normalized"] is not None
             ], default=None),
+            "selected_utility_interval_coverage": mean([
+                row["selected_utility_interval_coverage"]
+                for row in rows if row["selected_utility_interval_coverage"] is not None
+            ]),
+            "mean_selected_utility_interval_width_normalized": mean([
+                row["selected_utility_interval_width_normalized"]
+                for row in rows if row["selected_utility_interval_width_normalized"] is not None
+            ]),
             "optimal_choice_rate": mean([float(row["selected_action_optimal"]) for row in rows]),
             "hard_constraint_violation_rate": mean([float(row["selected_action_constraint_violation"]) for row in rows]),
             "abstention_rate": mean([float(row["abstained"]) for row in rows]),
@@ -476,6 +498,8 @@ def evaluate(corpus: dict[str, Any], submission: dict[str, Any]) -> dict[str, An
             "mean_selection_optimism_gap_normalized": mean(selection_optimism_signed),
             "mean_selection_optimism_excess_normalized": mean(selection_optimism_positive),
             "max_selection_optimism_excess_normalized": max(selection_optimism_positive, default=None),
+            "selected_utility_interval_coverage": mean(selected_interval_coverages),
+            "mean_selected_utility_interval_width_normalized": mean(selected_interval_widths),
             "optimal_choice_rate": mean(optimal_choice),
             "hard_constraint_violation_rate": mean(constraint_violation),
             "abstention_rate": mean(abstention),
