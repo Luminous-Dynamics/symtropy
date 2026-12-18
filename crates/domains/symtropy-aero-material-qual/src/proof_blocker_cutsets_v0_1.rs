@@ -60,6 +60,7 @@ pub enum CutsetError {
     MissingRoot(String),
     MissingChild { parent: String, child: String },
     EmptyOperator(String),
+    EmptyIneligibilityReason(String),
     DuplicateChild { parent: String, child: String },
     Cycle(String),
     UnreachableNode(String),
@@ -78,6 +79,7 @@ impl std::fmt::Display for CutsetError {
                 write!(formatter, "node {parent} references missing child {child}")
             }
             Self::EmptyOperator(id) => write!(formatter, "AND/OR node has no children: {id}"),
+            Self::EmptyIneligibilityReason(id) => write!(formatter, "ineligible node has no reason: {id}"),
             Self::DuplicateChild { parent, child } => {
                 write!(formatter, "node {parent} repeats child {child}")
             }
@@ -158,7 +160,7 @@ fn index_graph(graph: &ProofGraph) -> Result<BTreeMap<String, Proposition>, Cuts
             Proposition::Satisfied | Proposition::Blocked { .. } => continue,
             Proposition::Ineligible { reason } => {
                 if reason.trim().is_empty() {
-                    return Err(CutsetError::EmptyOperator(parent.clone()));
+                    return Err(CutsetError::EmptyIneligibilityReason(parent.clone()));
                 }
                 continue;
             }
@@ -186,6 +188,36 @@ fn index_graph(graph: &ProofGraph) -> Result<BTreeMap<String, Proposition>, Cuts
         }
     }
     Ok(indexed)
+}
+
+fn validate_reachable_dag(
+    node_id: &str,
+    nodes: &BTreeMap<String, Proposition>,
+    visiting: &mut BTreeSet<String>,
+    visited: &mut BTreeSet<String>,
+) -> Result<(), CutsetError> {
+    if visited.contains(node_id) {
+        return Ok(());
+    }
+    if !visiting.insert(node_id.to_owned()) {
+        return Err(CutsetError::Cycle(node_id.to_owned()));
+    }
+    match nodes
+        .get(node_id)
+        .expect("all graph references are indexed before reachability traversal")
+    {
+        Proposition::All { children } | Proposition::Any { children } => {
+            for child in children {
+                validate_reachable_dag(child, nodes, visiting, visited)?;
+            }
+        }
+        Proposition::Satisfied
+        | Proposition::Blocked { .. }
+        | Proposition::Ineligible { .. } => {}
+    }
+    visiting.remove(node_id);
+    visited.insert(node_id.to_owned());
+    Ok(())
 }
 
 fn completion_sets(
@@ -308,6 +340,18 @@ pub fn derive_proof_plan(
         return Err(CutsetError::InvalidEnumerationLimit);
     }
     let nodes = index_graph(graph)?;
+    let mut reachability_stack = BTreeSet::new();
+    let mut reachable = BTreeSet::new();
+    validate_reachable_dag(
+        &graph.root_id,
+        &nodes,
+        &mut reachability_stack,
+        &mut reachable,
+    )?;
+    if let Some(unreachable) = nodes.keys().find(|node_id| !reachable.contains(*node_id)) {
+        return Err(CutsetError::UnreachableNode(unreachable.clone()));
+    }
+
     let mut visiting = BTreeSet::new();
     let mut cache = BTreeMap::new();
     let completions = completion_sets(
@@ -317,9 +361,6 @@ pub fn derive_proof_plan(
         &mut cache,
         max_sets,
     )?;
-    if let Some(unreachable) = nodes.keys().find(|node_id| !cache.contains_key(*node_id)) {
-        return Err(CutsetError::UnreachableNode(unreachable.clone()));
-    }
     if completions.is_empty() {
         return Err(CutsetError::NoAdmissibleProofPath);
     }
@@ -551,6 +592,49 @@ mod tests {
             ],
         };
         assert!(matches!(derive_proof_plan(&duplicate, 16), Err(CutsetError::DuplicateNodeId(_))));
+    }
+
+    #[test]
+    fn validates_reachable_cycles_even_in_semantically_impossible_branches() {
+        let graph = ProofGraph {
+            root_id: "root".into(),
+            nodes: vec![
+                node(
+                    "root",
+                    Proposition::All {
+                        children: vec!["impossible".into(), "cycle-a".into()],
+                    },
+                ),
+                node("impossible", Proposition::Ineligible { reason: "not applicable".into() }),
+                node("cycle-a", Proposition::Any { children: vec!["cycle-b".into()] }),
+                node("cycle-b", Proposition::All { children: vec!["cycle-a".into()] }),
+            ],
+        };
+        assert!(matches!(
+            derive_proof_plan(&graph, 32),
+            Err(CutsetError::Cycle(_))
+        ));
+    }
+
+    #[test]
+    fn structurally_reachable_nodes_are_not_called_orphans_after_impossible_and_child() {
+        let graph = ProofGraph {
+            root_id: "root".into(),
+            nodes: vec![
+                node(
+                    "root",
+                    Proposition::All {
+                        children: vec!["impossible".into(), "later".into()],
+                    },
+                ),
+                node("impossible", Proposition::Ineligible { reason: "out of scope".into() }),
+                node("later", Proposition::Blocked { class: BlockerClass::Missing }),
+            ],
+        };
+        assert!(matches!(
+            derive_proof_plan(&graph, 16),
+            Err(CutsetError::NoAdmissibleProofPath)
+        ));
     }
 
     #[test]
