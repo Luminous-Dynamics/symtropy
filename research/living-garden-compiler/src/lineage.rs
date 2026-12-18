@@ -437,10 +437,15 @@ mod tests {
     };
 
     fn receipt(id: &str, origin: EvidenceOrigin) -> EvidenceReceipt {
+        let (metric, unit) = match id {
+            "harvest" => ("edible_harvest", "kg"),
+            "irrigation" => ("irrigation_volume", "L"),
+            _ => ("water_productivity", "kg/L"),
+        };
         EvidenceReceipt {
             evidence_id: id.to_owned(),
-            metric: "water_productivity".to_owned(),
-            unit: "kg/L".to_owned(),
+            metric: metric.to_owned(),
+            unit: unit.to_owned(),
             origin,
             source: EvidenceSource {
                 source_id: format!("source-{id}"),
@@ -458,18 +463,23 @@ mod tests {
             calibration: CalibrationState::NotRequired,
             uncertainty: Some(EvidenceUncertainty {
                 value: 0.1,
-                unit: "kg/L".to_owned(),
+                unit: unit.to_owned(),
                 coverage_level: Some(0.95),
             }),
         }
     }
 
     fn input(id: &str, origin: EvidenceOrigin) -> EvidenceDerivationInput {
+        let (metric, unit) = match id {
+            "harvest" => ("edible_harvest", "kg"),
+            "irrigation" => ("irrigation_volume", "L"),
+            _ => ("water_productivity", "kg/L"),
+        };
         EvidenceDerivationInput {
             evidence_id: id.to_owned(),
             requirement: EvidenceRequirement {
-                metric: "water_productivity".to_owned(),
-                unit: "kg/L".to_owned(),
+                metric: metric.to_owned(),
+                unit: unit.to_owned(),
                 allowed_origins: vec![origin],
                 coordinate_frame_id: None,
                 minimum_spatial_coverage_m2: None,
@@ -614,7 +624,7 @@ mod tests {
     #[test]
     fn parent_receipt_must_satisfy_its_declared_metric_and_unit() {
         let mut item = derivation("ratio", &["harvest"]);
-        item.inputs[0].requirement.metric = "edible_harvest".to_owned();
+        item.inputs[0].requirement.metric = "incorrect_harvest_metric".to_owned();
         item.inputs[0].requirement.unit = "kg".to_owned();
         let result = qualify_evidence_lineage(
             &[
