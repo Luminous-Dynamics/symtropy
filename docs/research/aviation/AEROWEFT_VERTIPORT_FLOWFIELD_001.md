@@ -34,7 +34,7 @@ The current frontier is not simply creating a CFD picture. It is the scarcity an
 
 The initial contract is documented in benchmarks/aero/vertiport-flowfield/README.md, with a synthetic fixture and a pure-Python exact-grid scorer. The scorer requires exact context digest, sample ID, timestamp and XYZ match. It does not interpolate. It reports vector component RMSE, speed MAE and maximum underprediction, mean vector-direction error, measurement/prediction coverage, false-safe threshold classifications using uncertainty bounds, and unassessed measured exceedances.
 
-The 34.5 mph / 15.42288 m/s criterion is a named FAA design-caution trigger where applicable, not an injury threshold or universal safe/unsafe boundary. A predicted interval straddling the trigger is ambiguous. A missing prediction is unassessed, not safe.
+The 34.5 mph / 15.42288 m/s criterion is a named FAA design-caution trigger where applicable, not an injury threshold or universal safe/unsafe boundary. A measured or predicted interval straddling the trigger is ambiguous and fails the hard gate. A missing prediction is unassessed, not safe.
 
 ## Benchmarks and targets
 
