@@ -16,13 +16,14 @@ on:
       - docs/research/aviation/**
       - tools/aero/**
   pull_request:
+    # The validator scripts currently live on the AERO research branches rather
+    # than main. Run this check on main-targeted PRs only when the AERO evaluator
+    # or its required validator scripts are included. Broad Cargo/aviation-doc
+    # filters caused unrelated Bevy PRs to invoke missing scripts.
     paths:
-      - .github/workflows/aero-independent-assurance-benchmark.yml
       - crates/domains/symtropy-aero-material-qual/**
-      - Cargo.toml
-      - Cargo.lock
-      - docs/research/aviation/**
-      - tools/aero/**
+      - tools/aero/validate_independent_assurance_benchmark.py
+      - tools/aero/validate_claim_obligation_evidence_binding.py
   workflow_dispatch: {}
 
 permissions:
