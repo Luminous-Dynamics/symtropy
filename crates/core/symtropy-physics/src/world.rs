@@ -45,8 +45,10 @@ const MAX_BIAS_VELOCITY: f64 = 10.0;
 
 /// Quantize a float to Q16.16 fixed-point (range ±32768, resolution 1/65536).
 ///
-/// Used by the `deterministic-net` feature to guarantee bit-identical simulation
-/// across heterogeneous hardware for P2P multiplayer and replay files.
+/// Used by the `deterministic-net` feature to quantize selected linear-state
+/// values. This is a repeatability aid, not a complete fixed-point solver and
+/// not a guarantee of cross-platform bitwise determinism. Angular state,
+/// collision/constraint solving, and other floating-point paths remain active.
 #[cfg(feature = "deterministic-net")]
 #[inline]
 fn quantize_q16_16(v: f64) -> f64 {
@@ -440,8 +442,9 @@ impl<const D: usize> PhysicsWorld<D> {
 
         #[cfg(feature = "deterministic-net")]
         for body in &mut self.bodies {
-            // Snap accumulated forces to Q16.16 before integration for
-            // bit-identical simulation across platforms (P2P / replay).
+            // Quantize accumulated force inputs to Q16.16. This does not
+            // make subsequent floating-point integration/solver paths
+            // cross-platform bitwise deterministic.
             if !body.sleeping {
                 for i in 0..D {
                     body.force_accumulator[i] = quantize_q16_16(body.force_accumulator[i]);
@@ -457,7 +460,8 @@ impl<const D: usize> PhysicsWorld<D> {
         }
         #[cfg(feature = "deterministic-net")]
         for body in &mut self.bodies {
-            // Snap positions and velocities after integration.
+            // Quantize selected linear outputs after integration. Angular
+            // state and later CCD/contact/constraint updates are not snapped.
             for i in 0..D {
                 body.transform.translation.0[i] = quantize_q16_16(body.transform.translation.0[i]);
                 body.linear_velocity[i] = quantize_q16_16(body.linear_velocity[i]);
