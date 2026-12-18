@@ -101,13 +101,16 @@
       },
       "raw_dataset": {
         "artifact_id": "RAW-001",
-        "declared_digest": "3333333333333333333333333333333333333333333333333333333333333333",
-        "observed_digest": "3333333333333333333333333333333333333333333333333333333333333333",
+        "artifact_path": "tools/lapd-observation-assurance-bench/fixtures/raw-observation-001.csv",
+        "declared_digest": "c6d07450565c3465f53fe2a224c9d283feb8313149d80caef2a470afac1bd03b",
         "digest_algorithm": "sha256",
-        "byte_count": 2048,
+        "byte_count": 84,
         "representation": "RAW",
         "preprocessing_pipeline_digest": null,
         "raw_parent_artifact_id": null,
+        "raw_parent_path": null,
+        "raw_parent_digest": null,
+        "raw_parent_byte_count": null,
         "sample_ids": [
           "S-001",
           "S-002"
@@ -332,6 +335,26 @@
       "mutations": [
         {
           "op": "replace",
+          "path": "/raw_dataset/artifact_id",
+          "value": "PROC-001"
+        },
+        {
+          "op": "replace",
+          "path": "/raw_dataset/artifact_path",
+          "value": "tools/lapd-observation-assurance-bench/fixtures/processed-observation-001.csv"
+        },
+        {
+          "op": "replace",
+          "path": "/raw_dataset/declared_digest",
+          "value": "c452af8917f757516172b86065ac83fac990a485d842d132c83a76e8c168e995"
+        },
+        {
+          "op": "replace",
+          "path": "/raw_dataset/byte_count",
+          "value": 104
+        },
+        {
+          "op": "replace",
           "path": "/raw_dataset/representation",
           "value": "PROCESSED"
         },
@@ -343,14 +366,29 @@
         {
           "op": "replace",
           "path": "/raw_dataset/raw_parent_artifact_id",
-          "value": "RAW-001-PARENT"
+          "value": "RAW-001"
+        },
+        {
+          "op": "replace",
+          "path": "/raw_dataset/raw_parent_path",
+          "value": "tools/lapd-observation-assurance-bench/fixtures/raw-observation-001.csv"
+        },
+        {
+          "op": "replace",
+          "path": "/raw_dataset/raw_parent_digest",
+          "value": "c6d07450565c3465f53fe2a224c9d283feb8313149d80caef2a470afac1bd03b"
+        },
+        {
+          "op": "replace",
+          "path": "/raw_dataset/raw_parent_byte_count",
+          "value": 84
         }
       ],
       "expected": {
         "admission": "ACCEPTED",
         "allowed_claim": "bounded_multisensor_fusion"
       },
-      "rationale": "Processed data remain linked to an exact preprocessing identity and retained raw parent."
+      "rationale": "The processed artifact is hashed from its exact bytes and retains a verified parent raw artifact plus pipeline identity."
     },
     {
       "case_id": "NEG-001",
@@ -617,7 +655,7 @@
       "mutations": [
         {
           "op": "replace",
-          "path": "/raw_dataset/observed_digest",
+          "path": "/raw_dataset/declared_digest",
           "value": "7777777777777777777777777777777777777777777777777777777777777777"
         }
       ],
@@ -625,7 +663,7 @@
         "admission": "REJECTED",
         "allowed_claim": "none"
       },
-      "rationale": "Observed raw bytes do not match the declared artifact digest."
+      "rationale": "Declared SHA-256 does not match the actual raw artifact bytes."
     },
     {
       "case_id": "NEG-015",
