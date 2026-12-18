@@ -15,7 +15,8 @@ This crate is intentionally isolated from the Symtropy workspace. It is not a pl
 - adaptive-precision orientation predicates for polygon topology;
 - typed evidence receipts and fail-closed support qualification;
 - composite claim graphs with explicit requirement-to-receipt links;
-- derivation lineage for derived measurements and model estimates, including method/software/parameter identity, parent receipts, cycle detection and integrity propagation;
+- derivation lineage for derived measurements and model estimates, including method/software/parameter identity, accountable agent, typed parent policies, cycle detection and integrity propagation;
+- hard-gated interval-aware Pareto selection that excludes failed/unknown candidates and preserves non-dominated trade-offs without weighted score collapse;
 - independent Shapely/GEOS fixture verification for rectangular and polygonal geometry.
 
 ## Important boundaries
@@ -35,6 +36,7 @@ This crate is intentionally isolated from the Symtropy workspace. It is not a pl
 python -m pip install shapely==2.1.2
 python tools/living-garden-compiler/generate_spatial_random_corpus.py --seed 20261218 --cases 256
 python tools/living-garden-compiler/generate_polygon_random_corpus.py --seed 20261218 --cases 256
+python tools/living-garden-compiler/generate_pareto_random_corpus.py --seed 20261218 --cases 512
 cargo fmt --manifest-path research/living-garden-compiler/Cargo.toml -- --check
 cargo test --locked --manifest-path research/living-garden-compiler/Cargo.toml --all-targets
 python tools/living-garden-compiler/verify_spatial_oracle.py
@@ -44,3 +46,5 @@ python tools/living-garden-compiler/verify_polygonal_oracle.py
 At the previously validated code commit 605d4d62beae9bea82385fbbb7b24ddf73c87552, the crate passed 83 unit tests and four fixture integration tests. Rectangular geometry matched GEOS in 277/277 cases; polygonal topology matched in 270/270 cases, with three additional Rust input-contract rejection cases. The new evidence-lineage module adds 14 unit tests, bringing the expected unit-test total to 97. The exact code has not yet been included in a successful CI result; do not treat it as validated until the workflow passes on the exact commit. Do not treat it as validated until a workflow run tests the exact new code commit.
 
 CI pins Rust 1.96.0, Python 3.12, Shapely 2.1.2 and GEOS 3.13.1. See [the current standalone validation report](../../docs/research/living-garden-compiler/STANDALONE_VALIDATION_REPORT_V0_3.md), [evidence lineage contract](../../docs/research/living-garden-compiler/EVIDENCE_DERIVATION_LINEAGE_V0_1.md) and [lineage benchmarks](../../docs/research/living-garden-compiler/LINEAGE_BENCHMARKS_V0_1.md).
+
+See also [Pareto contract](../../docs/research/living-garden-compiler/PARETO_OPTIMIZATION_CONTRACT_V0_1.md), [Pareto benchmarks](../../docs/research/living-garden-compiler/PARETO_BENCHMARKS_V0_1.md), [field sampling design](../../docs/research/living-garden-compiler/FIELD_SAMPLING_DESIGN_V0_1.md), and [field-trial benchmarks](../../docs/research/living-garden-compiler/FIELD_TRIAL_BENCHMARKS_V0_1.md).
