@@ -1,0 +1,76 @@
+name: preservation-objective-coverage-reference
+
+on:
+  pull_request:
+    paths:
+      - 'research/physical-storage/preservation-objective-coverage-reference/**'
+      - 'research/physical-storage/PRESERVATION_OBJECTIVE_COVERAGE_001.md'
+      - 'research/physical-storage/preservation_objective_coverage_cases_v0_1.schema.json'
+      - 'research/physical-storage/fixtures/preservation_objective_coverage_cases_v0_1.json'
+      - 'research/physical-storage/verify_preservation_objective_coverage_cases.py'
+      - '.github/workflows/preservation-objective-coverage-reference.yml'
+  push:
+    branches: ["main"]
+    paths:
+      - 'research/physical-storage/preservation-objective-coverage-reference/**'
+      - 'research/physical-storage/PRESERVATION_OBJECTIVE_COVERAGE_001.md'
+      - 'research/physical-storage/preservation_objective_coverage_cases_v0_1.schema.json'
+      - 'research/physical-storage/fixtures/preservation_objective_coverage_cases_v0_1.json'
+      - 'research/physical-storage/verify_preservation_objective_coverage_cases.py'
+      - '.github/workflows/preservation-objective-coverage-reference.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    name: objective coverage reference (Rust 1.96.0)
+    runs-on: ubuntu-latest
+    env:
+      MANIFEST: research/physical-storage/preservation-objective-coverage-reference/Cargo.toml
+      FIXTURE: research/physical-storage/fixtures/preservation_objective_coverage_cases_v0_1.json
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Verify exact tested commit
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "$EXPECTED_HEAD"
+          echo "Exact tested commit: $actual"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.96.0
+          components: clippy, rustfmt
+      - name: Check formatting
+        run: cargo fmt --manifest-path "$MANIFEST" -- --check
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate Draft 2020-12 schema and independent oracle
+        run: |
+          python -m pip install --disable-pip-version-check jsonschema==4.26.0
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from jsonschema import Draft202012Validator
+          schema = json.loads(Path("research/physical-storage/preservation_objective_coverage_cases_v0_1.schema.json").read_text())
+          fixture = json.loads(Path("research/physical-storage/fixtures/preservation_objective_coverage_cases_v0_1.json").read_text())
+          assert schema.get("$schema") == "https://json-schema.org/draft/2020-12/schema"
+          Draft202012Validator.check_schema(schema)
+          errors = sorted(Draft202012Validator(schema).iter_errors(fixture), key=lambda e: list(map(str, e.absolute_path)))
+          if errors:
+              for error in errors:
+                  print(f"{list(error.absolute_path)}: {error.message}")
+              raise SystemExit(1)
+          print(f"VALID Draft 2020-12: {len(fixture['cases'])} cases")
+          PY
+          python research/physical-storage/verify_preservation_objective_coverage_cases.py "$FIXTURE"
+      - name: Run strict Clippy
+        run: cargo clippy --locked --manifest-path "$MANIFEST" --all-targets -- -D warnings
+      - name: Run Rust tests
+        run: cargo test --locked --manifest-path "$MANIFEST" --all-targets
