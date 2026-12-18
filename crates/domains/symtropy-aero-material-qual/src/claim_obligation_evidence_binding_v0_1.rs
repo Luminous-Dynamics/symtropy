@@ -12,24 +12,21 @@
 //! Those remain explicitly unassessed, and this module can never declare the
 //! complete claim assurance state or grant engineering/physical authority.
 
-use super::claim_specification_binding_v0_1::{
-    bind_claim_specification_v0_1, ClaimSpecificationBindingDispositionV0_1,
-    ClaimSpecificationBindingInputV0_1,
-};
+use super::claim_assurance_gate_v0_1::{EvidenceAdmissionState, RequiredEvidenceAdmission};
 use super::claim_obligation_profile_v0_1::{
-    derive_claim_obligation_profile_v0_1, DerivedClaimObligationProfileV0_1,
-    RegisteredClaimRequirementProfileV0_1,
+    DerivedClaimObligationProfileV0_1, RegisteredClaimRequirementProfileV0_1,
+    derive_claim_obligation_profile_v0_1,
+};
+use super::claim_specification_binding_v0_1::{
+    ClaimSpecificationBindingDispositionV0_1, ClaimSpecificationBindingInputV0_1,
+    bind_claim_specification_v0_1,
 };
 use super::claim_specification_v0_1::ClaimSpecificationV0_1;
 use super::decision_context_v0_1::{
-    compute_required_evidence_manifest_sha256, DecisionContextV0_1,
+    DecisionContextV0_1, compute_required_evidence_manifest_sha256,
 };
 use super::owner_evidence_cut_v0_1::{
-    OwnerDependencyCoverage, OwnerEvidenceCutV0_1, OwnerEvidenceFreshness,
-    OwnerEvidenceLifecycle,
-};
-use super::claim_assurance_gate_v0_1::{
-    EvidenceAdmissionState, RequiredEvidenceAdmission,
+    OwnerDependencyCoverage, OwnerEvidenceCutV0_1, OwnerEvidenceFreshness, OwnerEvidenceLifecycle,
 };
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -327,9 +324,16 @@ fn assessment_shell(
         raw_claim_specification_sha256: raw_sha,
         claim_specification_semantic_sha256: semantic_sha,
         decision_context_sha256: context_sha,
-        obligation_profile_sha256: profile.map(|item| item.profile_sha256.clone()).unwrap_or_default(),
-        obligation_manifest_sha256: profile.map(|item| item.obligation_manifest_sha256.clone()).unwrap_or_default(),
-        required_evidence_manifest_sha256: input.decision_context.required_evidence_manifest_sha256.clone(),
+        obligation_profile_sha256: profile
+            .map(|item| item.profile_sha256.clone())
+            .unwrap_or_default(),
+        obligation_manifest_sha256: profile
+            .map(|item| item.obligation_manifest_sha256.clone())
+            .unwrap_or_default(),
+        required_evidence_manifest_sha256: input
+            .decision_context
+            .required_evidence_manifest_sha256
+            .clone(),
         owner_evidence_cut_sha256: owner_cut_sha,
         mapping_manifest_sha256: mapping_sha,
         mapping_receipt_sha256: mapping_receipt_sha,
@@ -384,7 +388,11 @@ pub fn compute_evidence_mapping_manifest_sha256_v0_1(
     let envelope_entries = ordered
         .into_iter()
         .map(|entry| {
-            let mut refs = entry.evidence_refs.iter().map(String::as_str).collect::<Vec<_>>();
+            let mut refs = entry
+                .evidence_refs
+                .iter()
+                .map(String::as_str)
+                .collect::<Vec<_>>();
             refs.sort_unstable();
             EvidenceMappingEntryEnvelopeV0_1 {
                 obligation_id: &entry.obligation_id,
@@ -439,7 +447,8 @@ fn evidence_class_obligations<'a>(
         .obligations
         .iter()
         .filter(|obligation| {
-            obligation.kind == super::assurance_disposition_v0_1::ObligationKindV0_1::EvidenceIntegrity
+            obligation.kind
+                == super::assurance_disposition_v0_1::ObligationKindV0_1::EvidenceIntegrity
         })
         .collect()
 }
@@ -599,7 +608,8 @@ fn evaluate_source_record(
         Some(admission) => {
             admission_state = admission.state.as_str().to_owned();
             if admission.evidence_ref != evidence_ref
-                || admission.decision_context_sha256 != decision_context.compute_sha256().unwrap_or_default()
+                || admission.decision_context_sha256
+                    != decision_context.compute_sha256().unwrap_or_default()
             {
                 reasons.insert("REQUIRED_EVIDENCE_ADMISSION_SCOPE_MISMATCH".to_owned());
             }
@@ -627,7 +637,8 @@ fn evaluate_source_record(
             if record.subject_ref != decision_context.subject_ref
                 || record.configuration_ref != decision_context.configuration_ref
             {
-                reasons.insert("OWNER_EVIDENCE_RECORD_SUBJECT_OR_CONFIGURATION_MISMATCH".to_owned());
+                reasons
+                    .insert("OWNER_EVIDENCE_RECORD_SUBJECT_OR_CONFIGURATION_MISMATCH".to_owned());
             }
             if matches!(
                 record.lifecycle,
@@ -647,7 +658,9 @@ fn evaluate_source_record(
                 || record.requires_reverification
                 || !record.eligible_under_declared_coverage
             {
-                reasons.insert("OWNER_EVIDENCE_RECORD_DEPENDENCY_OR_REVERIFICATION_BLOCKER".to_owned());
+                reasons.insert(
+                    "OWNER_EVIDENCE_RECORD_DEPENDENCY_OR_REVERIFICATION_BLOCKER".to_owned(),
+                );
             }
         }
     }
@@ -672,7 +685,8 @@ fn evaluate_source_record(
             match receipt.verification_status {
                 EvidenceBindingReceiptStatusV0_1::Verified => {}
                 EvidenceBindingReceiptStatusV0_1::Unverified => {
-                    reasons.insert("OWNER_EVIDENCE_SOURCE_RECEIPT_NOT_UPSTREAM_VERIFIED".to_owned());
+                    reasons
+                        .insert("OWNER_EVIDENCE_SOURCE_RECEIPT_NOT_UPSTREAM_VERIFIED".to_owned());
                 }
                 EvidenceBindingReceiptStatusV0_1::Failed => {
                     reasons.insert("OWNER_EVIDENCE_SOURCE_RECEIPT_VERIFICATION_FAILED".to_owned());
@@ -693,23 +707,26 @@ fn evaluate_source_record(
             }
             if let Some(record) = record {
                 if receipt.evidence_record_sha256 != record.record_sha256 {
-                    reasons.insert("OWNER_EVIDENCE_SOURCE_RECEIPT_RECORD_DIGEST_MISMATCH".to_owned());
+                    reasons
+                        .insert("OWNER_EVIDENCE_SOURCE_RECEIPT_RECORD_DIGEST_MISMATCH".to_owned());
                 }
             }
-            if receipt.receiver_first_seen_at_unix_ms
-                > owner_cut.receiver_receipt_watermark_unix_ms
+            if receipt.receiver_first_seen_at_unix_ms > owner_cut.receiver_receipt_watermark_unix_ms
             {
-                reasons.insert("OWNER_EVIDENCE_RECEIPT_AFTER_OWNER_CUT_WATERMARK_MISMATCH".to_owned());
+                reasons
+                    .insert("OWNER_EVIDENCE_RECEIPT_AFTER_OWNER_CUT_WATERMARK_MISMATCH".to_owned());
             }
-            temporal = if receipt.receiver_first_seen_at_unix_ms <= decision_context.as_known_at_unix_ms {
-                EvidenceTemporalStateV0_1::KnownAtCutoff
-            } else {
-                EvidenceTemporalStateV0_1::NotKnownAtCutoff
-            };
+            temporal =
+                if receipt.receiver_first_seen_at_unix_ms <= decision_context.as_known_at_unix_ms {
+                    EvidenceTemporalStateV0_1::KnownAtCutoff
+                } else {
+                    EvidenceTemporalStateV0_1::NotKnownAtCutoff
+                };
             if temporal != EvidenceTemporalStateV0_1::KnownAtCutoff {
                 reasons.insert("OWNER_EVIDENCE_NOT_KNOWN_AT_CUTOFF".to_owned());
             }
-            if receipt.authority_effective_from_unix_ms >= receipt.authority_effective_until_unix_ms {
+            if receipt.authority_effective_from_unix_ms >= receipt.authority_effective_until_unix_ms
+            {
                 reasons.insert("OWNER_EVIDENCE_AUTHORITY_INTERVAL_INVALID".to_owned());
             } else if !interval_contains_instant(
                 receipt.authority_effective_from_unix_ms,
@@ -717,7 +734,8 @@ fn evaluate_source_record(
                 decision_context.as_known_at_unix_ms,
             ) {
                 authority = EvidenceProducerAuthorityStateV0_1::Denied;
-                reasons.insert("OWNER_EVIDENCE_PRODUCER_AUTHORITY_NOT_EFFECTIVE_AT_CUTOFF".to_owned());
+                reasons
+                    .insert("OWNER_EVIDENCE_PRODUCER_AUTHORITY_NOT_EFFECTIVE_AT_CUTOFF".to_owned());
             }
             effectivity = if interval_contains(
                 receipt.evidence_effective_from_unix_ms,
@@ -789,7 +807,10 @@ fn disposition_for_reasons(
         }) {
             return ClaimObligationEvidenceBindingDispositionV0_1::Rejected;
         }
-        if mapping_errors.iter().any(|reason| reason.contains("NOT_UPSTREAM_VERIFIED")) {
+        if mapping_errors
+            .iter()
+            .any(|reason| reason.contains("NOT_UPSTREAM_VERIFIED"))
+        {
             return ClaimObligationEvidenceBindingDispositionV0_1::Unverified;
         }
         return ClaimObligationEvidenceBindingDispositionV0_1::Incomplete;
@@ -842,18 +863,13 @@ pub fn bind_claim_obligation_evidence_v0_1(
         decision_context: input.decision_context,
     });
     if binding.disposition != ClaimSpecificationBindingDispositionV0_1::Bound {
-        return invalid_shell(
-            &input,
-            binding.reason_codes.into_iter().collect(),
-        );
+        return invalid_shell(&input, binding.reason_codes.into_iter().collect());
     }
     let semantic_sha = binding.semantic_sha256.clone().unwrap_or_default();
     let context_sha = binding.decision_context_sha256.clone().unwrap_or_default();
 
-    let profile_assessment = derive_claim_obligation_profile_v0_1(
-        input.claim_specification,
-        input.requirement_profile,
-    );
+    let profile_assessment =
+        derive_claim_obligation_profile_v0_1(input.claim_specification, input.requirement_profile);
     let Some(profile) = profile_assessment.profile else {
         return assessment_shell(
             &input,
@@ -892,20 +908,22 @@ pub fn bind_claim_obligation_evidence_v0_1(
         .iter()
         .map(|entry| entry.evidence_ref.clone())
         .collect::<Vec<_>>();
-    let required_manifest = compute_required_evidence_manifest_sha256(&required_refs)
-        .unwrap_or_default();
+    let required_manifest =
+        compute_required_evidence_manifest_sha256(&required_refs).unwrap_or_default();
     if required_manifest != input.decision_context.required_evidence_manifest_sha256 {
         reasons.insert("EVIDENCE_BINDING_REQUIRED_EVIDENCE_MANIFEST_MISMATCH".to_owned());
     }
-    let admission_ids = required_refs.iter().map(String::as_str).collect::<BTreeSet<_>>();
+    let admission_ids = required_refs
+        .iter()
+        .map(String::as_str)
+        .collect::<BTreeSet<_>>();
     if admission_ids.len() != required_refs.len() {
         reasons.insert("EVIDENCE_BINDING_REQUIRED_EVIDENCE_DUPLICATE".to_owned());
     }
 
-    let source_receipt_manifest_sha = compute_owner_evidence_source_receipt_manifest_sha256_v0_1(
-        input.source_receipts,
-    )
-    .unwrap_or_default();
+    let source_receipt_manifest_sha =
+        compute_owner_evidence_source_receipt_manifest_sha256_v0_1(input.source_receipts)
+            .unwrap_or_default();
     if source_receipt_manifest_sha != input.owner_evidence_cut.receiver_receipt_manifest_sha256 {
         reasons.insert("EVIDENCE_BINDING_SOURCE_RECEIPT_MANIFEST_MISMATCH".to_owned());
     }
@@ -971,13 +989,19 @@ pub fn bind_claim_obligation_evidence_v0_1(
 
     let mut admissions = BTreeMap::new();
     for admission in input.required_evidence_admissions {
-        if admissions.insert(admission.evidence_ref.as_str(), admission).is_some() {
+        if admissions
+            .insert(admission.evidence_ref.as_str(), admission)
+            .is_some()
+        {
             reasons.insert("EVIDENCE_BINDING_REQUIRED_EVIDENCE_DUPLICATE".to_owned());
         }
     }
     let mut source_receipts = BTreeMap::new();
     for receipt in input.source_receipts {
-        if source_receipts.insert(receipt.evidence_ref.as_str(), receipt).is_some() {
+        if source_receipts
+            .insert(receipt.evidence_ref.as_str(), receipt)
+            .is_some()
+        {
             reasons.insert("EVIDENCE_BINDING_SOURCE_RECEIPT_DUPLICATE".to_owned());
         }
     }
@@ -1048,7 +1072,10 @@ pub fn bind_claim_obligation_evidence_v0_1(
     let mut unassessed = profile
         .obligations
         .iter()
-        .filter(|obligation| obligation.kind != super::assurance_disposition_v0_1::ObligationKindV0_1::EvidenceIntegrity)
+        .filter(|obligation| {
+            obligation.kind
+                != super::assurance_disposition_v0_1::ObligationKindV0_1::EvidenceIntegrity
+        })
         .map(|obligation| obligation.obligation_id.clone())
         .collect::<Vec<_>>();
     unassessed.sort();
@@ -1119,9 +1146,7 @@ pub fn bind_claim_obligation_evidence_v0_1(
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
-    use crate::claim_assurance_gate_v0_1::{
-        EvidenceAdmissionState, RequiredEvidenceAdmission,
-    };
+    use crate::claim_assurance_gate_v0_1::{EvidenceAdmissionState, RequiredEvidenceAdmission};
     use crate::decision_context_v0_1::DecisionContextV0_1;
     use crate::owner_evidence_cut_v0_1::{
         OwnerDependencyCoverage, OwnerEvidenceCutV0_1, OwnerEvidenceFreshness,
@@ -1207,10 +1232,9 @@ pub(crate) mod tests {
                 receipt_sha256: sha256(format!("receipt:{reference}").as_bytes()),
             })
             .collect::<Vec<_>>();
-        let receipt_manifest_sha = compute_owner_evidence_source_receipt_manifest_sha256_v0_1(
-            &source_receipts,
-        )
-        .expect("source receipt manifest");
+        let receipt_manifest_sha =
+            compute_owner_evidence_source_receipt_manifest_sha256_v0_1(&source_receipts)
+                .expect("source receipt manifest");
         let owner_cut = OwnerEvidenceCutV0_1 {
             schema: "AeroOwnerEvidenceCutV0_1".to_owned(),
             owner_namespace: "owner:materials-authority".to_owned(),
@@ -1263,12 +1287,16 @@ pub(crate) mod tests {
             .required_evidence_classes
             .iter()
             .zip(required_refs.iter())
-            .map(|(class, evidence_ref)| ClaimObligationEvidenceMappingEntryV0_1 {
-                obligation_id: format!("evidence-integrity:{class}"),
-                requirement_source_ref: format!("claim-spec:/required_evidence_classes/{class}"),
-                evidence_class: class.clone(),
-                evidence_refs: vec![evidence_ref.clone()],
-            })
+            .map(
+                |(class, evidence_ref)| ClaimObligationEvidenceMappingEntryV0_1 {
+                    obligation_id: format!("evidence-integrity:{class}"),
+                    requirement_source_ref: format!(
+                        "claim-spec:/required_evidence_classes/{class}"
+                    ),
+                    evidence_class: class.clone(),
+                    evidence_refs: vec![evidence_ref.clone()],
+                },
+            )
             .collect::<Vec<_>>();
         let mapping_sha = compute_evidence_mapping_manifest_sha256_v0_1(
             &spec.claim_id,
@@ -1337,7 +1365,8 @@ pub(crate) mod tests {
             expected_raw_claim_specification_sha256: &raw_sha,
             claim_specification: spec,
             decision_context: context,
-            requirement_profile: RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
+            requirement_profile:
+                RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
             owner_evidence_cut: owner_cut,
             required_evidence_admissions: admissions,
             mapping_entries: entries,
@@ -1360,13 +1389,21 @@ pub(crate) mod tests {
             Some(&receipt),
             &source_receipts,
         );
-        assert_eq!(result.disposition, ClaimObligationEvidenceBindingDispositionV0_1::Bound);
-        assert_eq!(result.evidence_class_obligations.len(), spec.required_evidence_classes.len());
+        assert_eq!(
+            result.disposition,
+            ClaimObligationEvidenceBindingDispositionV0_1::Bound
+        );
+        assert_eq!(
+            result.evidence_class_obligations.len(),
+            spec.required_evidence_classes.len()
+        );
         assert!(!result.unassessed_obligation_ids.is_empty());
         assert!(!result.complete_claim_assurance_state);
-        assert!(result.reason_codes.contains(
-            &"NON_EVIDENCE_CLASS_OBLIGATIONS_REMAIN_UNASSESSED".to_owned()
-        ));
+        assert!(
+            result
+                .reason_codes
+                .contains(&"NON_EVIDENCE_CLASS_OBLIGATIONS_REMAIN_UNASSESSED".to_owned())
+        );
         assert!(!result.assurance_state_mutated);
         assert!(!result.physical_truth_established);
         assert!(!result.engineering_acceptance_granted);
@@ -1388,10 +1425,16 @@ pub(crate) mod tests {
             Some(&receipt),
             &source_receipts,
         );
-        assert_ne!(result.disposition, ClaimObligationEvidenceBindingDispositionV0_1::Bound);
-        assert!(result.reason_codes.iter().any(|reason| {
-            reason == "EVIDENCE_MAPPING_DERIVED_OBLIGATION_SET_INCOMPLETE"
-        }));
+        assert_ne!(
+            result.disposition,
+            ClaimObligationEvidenceBindingDispositionV0_1::Bound
+        );
+        assert!(
+            result
+                .reason_codes
+                .iter()
+                .any(|reason| { reason == "EVIDENCE_MAPPING_DERIVED_OBLIGATION_SET_INCOMPLETE" })
+        );
     }
 
     #[test]
@@ -1409,18 +1452,23 @@ pub(crate) mod tests {
             Some(&receipt),
             &source_receipts,
         );
-        assert_eq!(result.disposition, ClaimObligationEvidenceBindingDispositionV0_1::Rejected);
+        assert_eq!(
+            result.disposition,
+            ClaimObligationEvidenceBindingDispositionV0_1::Rejected
+        );
         assert!(result.evidence_class_obligations.iter().any(|entry| {
             entry.evidence_records.iter().any(|record| {
                 record.temporal_state == EvidenceTemporalStateV0_1::NotKnownAtCutoff
                     && record.reason_codes.contains(
-                        &"OWNER_EVIDENCE_RECEIPT_AFTER_OWNER_CUT_WATERMARK_MISMATCH".to_owned()
+                        &"OWNER_EVIDENCE_RECEIPT_AFTER_OWNER_CUT_WATERMARK_MISMATCH".to_owned(),
                     )
             })
         }));
-        assert!(result.reason_codes.contains(
-            &"EVIDENCE_BINDING_SOURCE_RECEIPT_MANIFEST_MISMATCH".to_owned()
-        ));
+        assert!(
+            result
+                .reason_codes
+                .contains(&"EVIDENCE_BINDING_SOURCE_RECEIPT_MANIFEST_MISMATCH".to_owned())
+        );
     }
 
     #[test]
@@ -1442,9 +1490,11 @@ pub(crate) mod tests {
             result.disposition,
             ClaimObligationEvidenceBindingDispositionV0_1::Unverified
         );
-        assert!(result.reason_codes.contains(
-            &"EVIDENCE_MAPPING_APPROVAL_NOT_KNOWN_AT_CUTOFF".to_owned()
-        ));
+        assert!(
+            result
+                .reason_codes
+                .contains(&"EVIDENCE_MAPPING_APPROVAL_NOT_KNOWN_AT_CUTOFF".to_owned())
+        );
     }
 
     #[test]
@@ -1468,9 +1518,9 @@ pub(crate) mod tests {
         );
         assert!(result.evidence_class_obligations.iter().any(|entry| {
             entry.evidence_records.iter().any(|record| {
-                record.reason_codes.contains(
-                    &"REQUIRED_EVIDENCE_ADMISSION_NOT_RECEIVED".to_owned()
-                )
+                record
+                    .reason_codes
+                    .contains(&"REQUIRED_EVIDENCE_ADMISSION_NOT_RECEIVED".to_owned())
             })
         }));
     }
@@ -1490,7 +1540,10 @@ pub(crate) mod tests {
             Some(&receipt),
             &source_receipts,
         );
-        assert_eq!(result.disposition, ClaimObligationEvidenceBindingDispositionV0_1::Rejected);
+        assert_eq!(
+            result.disposition,
+            ClaimObligationEvidenceBindingDispositionV0_1::Rejected
+        );
     }
 
     #[test]
@@ -1508,7 +1561,10 @@ pub(crate) mod tests {
             Some(&receipt),
             &source_receipts,
         );
-        assert_eq!(result.disposition, ClaimObligationEvidenceBindingDispositionV0_1::Rejected);
+        assert_eq!(
+            result.disposition,
+            ClaimObligationEvidenceBindingDispositionV0_1::Rejected
+        );
     }
 
     #[test]
@@ -1526,7 +1582,10 @@ pub(crate) mod tests {
             Some(&receipt),
             &source_receipts,
         );
-        assert_eq!(result.disposition, ClaimObligationEvidenceBindingDispositionV0_1::Rejected);
+        assert_eq!(
+            result.disposition,
+            ClaimObligationEvidenceBindingDispositionV0_1::Rejected
+        );
     }
 
     #[test]
