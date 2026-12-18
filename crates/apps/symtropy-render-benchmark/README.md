@@ -157,3 +157,17 @@ The evaluation stages, hidden-state boundary, baseline tournament, metric
 definitions, promotion gates and claim ceilings are specified in
 [`ROOM-TWIN-01-OBSERVATORY-PROTOCOL.md`](../../../benchmarks/render/ROOM-TWIN-01-OBSERVATORY-PROTOCOL.md).
 Treat its targets as prospective research goals, not achieved benchmark results.
+
+## Observatory: ROOM-TWIN and world-experiment report display
+
+The read-only Bevy Observatory can display the existing ROOM-TWIN audit and an optional v0.1 world-experiment comparator pair report. The first argument remains the ROOM-TWIN audit report; the second argument is the comparator report:
+
+```sh
+cargo run -p symtropy-render-benchmark --bin room-twin-observatory -- \
+  target/room-twin/pair-audit.json \
+  target/world-experiments/pair-comparison.json
+```
+
+The comparator panel displays the comparison ID, run IDs, auditor/build identity and manifest references, then a separate section for each metric disposition, scope, invariant status/reasons, causal-delta entries/evidence refs and claim ceiling.
+
+**Authority boundary:** this panel is presentation-only. It does not rerun comparator validation, verify evidence bytes, calculate statistics, change dispositions or collapse them into a global pass/fail indicator. The comparator report remains the source of metric eligibility. The viewer checks bounded JSON/display structure only; visibility in the UI is not proof that the report is authentic or qualified. No evaluator truth crosswalk is loaded by this view.
