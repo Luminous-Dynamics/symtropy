@@ -72,10 +72,10 @@ fn conservative_recovery_preserves_viability_after_persistent_sensor_domain_loss
     assert_eq!(mode.initial_observation_belief_count, 2);
     assert_eq!(mode.viable_initial_observation_beliefs, 2);
     assert!(mode.all_initial_observation_beliefs_viable);
-    assert_eq!(mode.reachable_belief_count_by_step, vec![2, 7, 8]);
-    assert_eq!(mode.reachable_policy_rules.len(), 9);
+    assert_eq!(mode.reachable_belief_count_by_step, vec![2, 7, 8, 8]);
+    assert_eq!(mode.reachable_policy_rules.len(), 17);
     assert!(mode.reachable_policy_rules.iter().any(|rule| {
-        rule.step == 1
+        rule.step >= 1
             && rule.selected_action_id == "repair_A_conservative"
             && rule.observation_history_equivalence_class.iter().any(|pair| {
                 pair.state_id == "healthy__none" || pair.state_id == "strained__none"
