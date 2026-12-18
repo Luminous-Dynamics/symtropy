@@ -52,7 +52,8 @@ Report independently:
 6. Brier loss for feasibility-probability estimates;
 7. expected-utility interval coverage and width normalized by each case's feasible utility range;
 8. normalized expected-utility MAE, per case and per family;
-9. all per-family / per-regime breakdowns and complete denominators.
+9. mean decision latency as a separate resource dimension;
+10. per-failure-family failure-probability Brier / MAE, plus per-family / per-regime breakdowns and complete denominators.
 
 The evaluator does not pool raw reward MAE across heterogeneous utility scales. It also does not collapse quality into an overall score.
 
