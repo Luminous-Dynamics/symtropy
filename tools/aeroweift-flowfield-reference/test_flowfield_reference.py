@@ -78,6 +78,15 @@ class FlowfieldReferenceTests(unittest.TestCase):
         result = score_case(case)
         self.assertEqual(result["criterion"]["prediction_ambiguous_count"], 1)
         self.assertEqual(result["criterion"]["false_safe_count"], 0)
+        self.assertFalse(result["hard_gate_pass"])
+
+    def test_measurement_interval_straddling_threshold_fails_hard_gate(self):
+        case = base_case()
+        case["measurements"][0]["velocity_mps"] = [15.4, 0.0, 0.0]
+        case["measurements"][0]["uncertainty_mps"] = 0.2
+        result = score_case(case)
+        self.assertEqual(result["criterion"]["measurement_ambiguous_count"], 1)
+        self.assertFalse(result["hard_gate_pass"])
 
     def test_mismatched_context_digest_is_rejected(self):
         case = base_case()
