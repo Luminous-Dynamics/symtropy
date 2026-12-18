@@ -515,55 +515,17 @@ fn evaluate(e: &EvidenceRecord) -> Decision {
         let Some(disposition) = ledger.get(sample.sample_id.as_str()) else {
             return decision(Admission::Incomplete, "none");
         };
-        match sample.quality.as_str() {
-            "VALID" if *disposition != "ACCEPTED" => {
-                return decision(Admission::Rejected, "none");
-            }
-            "SATURATED" if *disposition != "SATURATED_EXCLUDED" => {
-                return decision(Admission::Incomplete, "none");
-            }
-            "INVALID" if *disposition != "INVALID_EXCLUDED" => {
-                return decision(Admission::Incomplete, "none");
-            }
-            "MISSING" if *disposition != "MISSING_DECLARED" => {
-                return decision(Admission::Incomplete, "none");
-            }
-            "VALID" | "SATURATED" | "INVALID" | "MISSING" => {}
-            _ => return decision(Admission::Rejected, "none"),
-        }
         if sample.sample_id.trim().is_empty()
             || sample.unit.trim().is_empty()
             || sample.frame_id.trim().is_empty()
         {
             return decision(Admission::Rejected, "none");
         }
-        match sample.statistical_semantics.as_str() {
-            "OBSERVED" => {
-                if sample.value.is_none()
-                    || sample.censoring.r#type != "NONE"
-                    || sample.censoring.limit.is_some()
-                {
-                    return decision(Admission::Rejected, "none");
-                }
-            }
-            "MISSING" => {
-                if sample.value.is_some()
-                    || sample.quality != "MISSING"
-                    || sample.censoring.r#type != "NONE"
-                    || sample.censoring.limit.is_some()
-                {
-                    return decision(Admission::Rejected, "none");
-                }
-            }
-            "CENSORED" => {
-                if !matches!(sample.censoring.r#type.as_str(), "LOWER_CENSORED" | "UPPER_CENSORED")
-                    || sample.censoring.limit.is_none()
-                    || sample.censoring.limit.is_some_and(|limit| !limit.is_finite())
-                {
-                    return decision(Admission::Rejected, "none");
-                }
-            }
-            _ => return decision(Admission::Rejected, "none"),
+        if !matches!(
+            sample.quality.as_str(),
+            "VALID" | "SATURATED" | "INVALID" | "MISSING"
+        ) {
+            return decision(Admission::Rejected, "none");
         }
         if sample.unit != e.measurand.unit {
             return decision(Admission::Rejected, "none");
@@ -571,18 +533,57 @@ fn evaluate(e: &EvidenceRecord) -> Decision {
         if sample.frame_id != e.measurand.reference_frame_id {
             return decision(Admission::Indeterminate, "none");
         }
-        if sample.censoring.r#type != "NONE"
-            && sample.statistical_semantics != "CENSORED"
-        {
-            return decision(Admission::Rejected, "none");
-        }
-        if sample.statistical_semantics == "CENSORED"
-            && *disposition != "CENSORED_RETAINED"
-        {
-            return decision(Admission::Incomplete, "none");
+        match sample.statistical_semantics.as_str() {
+            "OBSERVED" => {
+                if sample.value.is_none()
+                    || sample.quality == "SATURATED"
+                    || sample.censoring.r#type != "NONE"
+                    || sample.censoring.limit.is_some()
+                {
+                    return decision(Admission::Rejected, "none");
+                }
+                let expected_disposition = match sample.quality.as_str() {
+                    "VALID" => "ACCEPTED",
+                    "INVALID" => "INVALID_EXCLUDED",
+                    _ => return decision(Admission::Rejected, "none"),
+                };
+                if *disposition != expected_disposition {
+                    return decision(Admission::Incomplete, "none");
+                }
+            }
+            "MISSING" => {
+                if sample.value.is_some()
+                    || sample.quality != "MISSING"
+                    || sample.censoring.r#type != "NONE"
+                    || sample.censoring.limit.is_some()
+                    || *disposition != "MISSING_DECLARED"
+                {
+                    return decision(Admission::Rejected, "none");
+                }
+            }
+            "CENSORED" => {
+                if !matches!(sample.quality.as_str(), "VALID" | "SATURATED")
+                    || sample.value.is_some()
+                    || !matches!(
+                        sample.censoring.r#type.as_str(),
+                        "LOWER_CENSORED" | "UPPER_CENSORED"
+                    )
+                    || sample.censoring.limit.is_none()
+                    || sample.censoring.limit.is_some_and(|limit| !limit.is_finite())
+                    || *disposition != "CENSORED_RETAINED"
+                {
+                    return decision(Admission::Rejected, "none");
+                }
+            }
+            _ => return decision(Admission::Rejected, "none"),
         }
         if let Some(value) = sample.value {
             if value < e.calibration.range_lower || value > e.calibration.range_upper {
+                return decision(Admission::Rejected, "none");
+            }
+        }
+        if let Some(limit) = sample.censoring.limit {
+            if limit < e.calibration.range_lower || limit > e.calibration.range_upper {
                 return decision(Admission::Rejected, "none");
             }
         }
