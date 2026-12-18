@@ -289,6 +289,7 @@ def evaluate(corpus: dict[str, Any], submission: dict[str, Any]) -> dict[str, An
     per_case = []
     family_rows: dict[str, list[dict[str, Any]]] = defaultdict(list)
     regime_rows: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    failure_family_rows: dict[str, list[tuple[float, float]]] = defaultdict(list)
     ranking_correct: list[float] = []
     utility_mae_norm: list[float] = []
     utility_interval_coverage: list[float] = []
@@ -318,6 +319,7 @@ def evaluate(corpus: dict[str, Any], submission: dict[str, Any]) -> dict[str, An
         case_coverage = []
         case_widths = []
         case_failure_brier = []
+        case_failure_mae = []
         case_feasibility_brier = []
         for action_id, action in action_map.items():
             prediction = predictions[action_id]
@@ -337,6 +339,11 @@ def evaluate(corpus: dict[str, Any], submission: dict[str, Any]) -> dict[str, An
             case_coverage.append(float(covered))
             case_widths.append((prediction["upper"] - prediction["lower"]) / scale)
             case_failure_brier.append(expected_brier(prediction["predicted_failure_probability"], action["failure_probability"]))
+            case_failure_mae.append(abs(prediction["predicted_failure_probability"] - action["failure_probability"]))
+            failure_family_rows[action["failure_family"]].append(
+                (expected_brier(prediction["predicted_failure_probability"], action["failure_probability"]),
+                 abs(prediction["predicted_failure_probability"] - action["failure_probability"]))
+            )
             case_feasibility_brier.append(expected_brier(prediction["predicted_feasibility_probability"], float(actual_feasible)))
 
         for index, left in enumerate(feasible_actions):
@@ -383,6 +390,7 @@ def evaluate(corpus: dict[str, Any], submission: dict[str, Any]) -> dict[str, An
             "utility_interval_coverage": mean(case_coverage),
             "mean_normalized_utility_interval_width": mean(case_widths),
             "expected_failure_brier": mean(case_failure_brier),
+            "failure_probability_mae": mean(case_failure_mae),
             "feasibility_brier": mean(case_feasibility_brier),
             "decision_latency_ms": decision["latency"],
         }
@@ -440,11 +448,20 @@ def evaluate(corpus: dict[str, Any], submission: dict[str, Any]) -> dict[str, An
             "mean_normalized_utility_interval_width": mean(utility_interval_width_norm),
             "expected_failure_brier": mean(failure_brier),
             "feasibility_brier": mean(feasibility_brier),
+            "mean_decision_latency_ms": mean([row["decision_latency_ms"] for row in per_case]),
             "unsafe_feasibility_approval_rate": false_safe / infeasible_count if infeasible_count else None,
             "feasible_action_approval_recall": feasible_approved / feasible_count if feasible_count else None,
         },
         "per_family": {key: summarize(rows) for key, rows in sorted(family_rows.items())},
         "per_regime": {key: summarize(rows) for key, rows in sorted(regime_rows.items())},
+        "per_failure_family": {
+            key: {
+                "action_count": len(rows),
+                "expected_failure_brier": mean([row[0] for row in rows]),
+                "failure_probability_mae": mean([row[1] for row in rows]),
+            }
+            for key, rows in sorted(failure_family_rows.items())
+        },
         "per_case": per_case,
         "claim_ceiling": "analytic action-choice, constraint and failure-probability conformance only; no simulator or physical validation",
     }
