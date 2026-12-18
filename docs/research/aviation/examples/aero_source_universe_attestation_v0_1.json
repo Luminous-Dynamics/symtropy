@@ -109,7 +109,7 @@
     "receiver_first_seen_at_unix_ms": 495,
     "authority_effective_from_unix_ms": 400,
     "authority_effective_until_unix_ms": 600,
-    "receipt_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "receipt_sha256": "49211ce06357e10eab2986f9ab52a8ac7a5ebf1b05a53539c283097e7273979c",
     "page_manifest_sha256": "c9958582ebbc81e4920c872b578540013dbdf27ba33a5a666c3f677a6cc8617b"
   },
   "reconciliation": {
@@ -122,7 +122,7 @@
     "owner_only_count": 0,
     "observer_only_count": 0,
     "receiver_first_seen_at_unix_ms": 496,
-    "receipt_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+    "receipt_sha256": "59e75efb611cec5c867b0f91a2b043b5d5618816b7e8cabddb3dbf1ea82e6d69",
     "query_commitment_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "projection_profile_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
     "exclusion_policy_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",

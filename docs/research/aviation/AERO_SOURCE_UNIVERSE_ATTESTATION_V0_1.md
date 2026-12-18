@@ -44,6 +44,8 @@ Inventory and exclusion manifests use deterministic JSON serialization with the 
 
 The CI-only Python oracle independently reconstructs the page, inventory, exclusion and Merkle commitments. Rust unit tests and the Python oracle exercise the synthetic case and mutation controls. A matching digest establishes byte/semantic commitment under this profile; it does not authenticate a signature or prove a measurement.
 
+The owner and observer receipt bodies are also explicitly serialized and hashed, excluding only their own `receipt_sha256` field and including a receipt-specific schema identifier plus canonicalization profile. The evaluator recomputes both hashes before consuming receipt status, authority, chronology, observer identity or reconciliation counts. See [AERO Source Receipt Content Commitment v0.1](AERO_SOURCE_RECEIPT_COMMITMENT_V0_1.md) for field order, golden vectors and stale-digest controls. This content commitment still does not authenticate the issuer or authorize the receipt; that remains a separate trust-admission requirement.
+
 ## Adversarial controls
 
 The baseline and controls cover open cursors, missing pages, disconnected cursor chains, page-digest mutation, sequence gaps, late owner receipts, wrong query commitments, record mutation without receipt refresh, omitted records detected by a distinct observer, missing required reconciliation and order-only permutation.
