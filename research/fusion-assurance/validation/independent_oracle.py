@@ -97,6 +97,60 @@ def one_experiment_evsi() -> dict[str, float]:
     return {"gross_evsi": gross, "net_evsi": net, "net_evsi_per_hour": net / 2.0}
 
 
+
+def elliptic_k_e(m: float) -> tuple[float, float]:
+    if not math.isfinite(m) or not 0.0 <= m < 1.0:
+        raise ValueError("elliptic parameter must be in [0,1)")
+    if m == 0.0:
+        return math.pi / 2.0, math.pi / 2.0
+    a, b = 1.0, math.sqrt(1.0 - m)
+    correction, weight = 0.5 * m, 1.0
+    converged = False
+    for _ in range(64):
+        c = 0.5 * (a - b)
+        if abs(c) <= 2.0 * math.ulp(1.0) * a:
+            converged = True
+            break
+        correction += weight * c * c
+        weight *= 2.0
+        a, b = 0.5 * (a + b), math.sqrt(a * b)
+    if not converged:
+        raise ValueError("AGM failed to converge")
+    k = math.pi / (2.0 * a)
+    e = k * (1.0 - correction)
+    if not all(math.isfinite(x) and x > 0 for x in (k, e)):
+        raise ValueError("invalid elliptic integral")
+    return k, e
+
+
+def circular_loop_flux(r: float, z: float, a: float, zc: float,
+                       current: float, turns: int = 1) -> float:
+    mu0 = 4.0e-7 * math.pi
+    if not all(math.isfinite(x) for x in (r, z, a, zc, current)):
+        raise ValueError("non-finite loop input")
+    if r < 0.0 or a <= 0.0 or turns <= 0:
+        raise ValueError("invalid loop geometry or turns")
+    if r == 0.0 or current == 0.0:
+        return 0.0
+    denominator = (a + r) ** 2 + (z - zc) ** 2
+    m = 4.0 * a * r / denominator
+    if not math.isfinite(m) or not 0.0 <= m < 1.0:
+        raise ValueError("singular or invalid filament evaluation")
+    if m == 0.0:
+        return 0.0
+    if m < 1.0e-5:
+        bracket = math.pi * m * m * (
+            1.0 / 16.0 + m * (3.0 / 64.0 + m * (75.0 / 2048.0))
+        )
+    else:
+        k, e = elliptic_k_e(m)
+        bracket = (2.0 - m) * k - 2.0 * e
+    result = mu0 * current * turns * math.sqrt(a * r) * bracket / math.sqrt(m)
+    if not math.isfinite(result):
+        raise ValueError("non-finite loop flux")
+    return result
+
+
 class GoldenCases(unittest.TestCase):
     def test_energy_and_failed_attempt_charges(self) -> None:
         low = annual_energy(yield_mj=100.0)
