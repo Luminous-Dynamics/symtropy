@@ -18,7 +18,7 @@ This experiment extends the preceding static sensor bit-fault benchmark. It reus
 - When at least one domain remains powered, the surviving sensors report the plant condition exactly. When both are down, the only observation is `no_signal`, which cannot distinguish healthy from strained.
 - Ordinary control has `healthy_mode` and `strained_mode`. The extended controller additionally has `repair_A_conservative` and `repair_B_conservative`. A repair consumes one decision step and moves the non-failed plant to a conservative strained state while restoring one selected power domain, unless the same-step disturbance re-fails it.
 
-The state is the product of three plant conditions and four domain configurations: both up, A only, B only and neither. This gives 12 states, 384 complete transition rows, eight disturbance scenarios, four actions, one model structure and a two-step horizon.
+The state is the product of three plant conditions and four domain configurations: both up, A only, B only and neither. This gives 12 states, 384 complete transition rows, eight disturbance scenarios, four actions, one model structure and a three-step horizon.
 
 ## Independent reference result
 
@@ -27,7 +27,7 @@ An independent JavaScript replay of the finite-set dynamic program yields:
 | Policy/action set | Initial observation groups viable | Reachable belief counts by step | Policy rules |
 |---|---:|---|---:|
 | Ordinary control only | 0 / 2 | 0 / 0 / 0 | 0 |
-| Ordinary control + conservative domain repair | 2 / 2 | 2 / 7 / 8 | 9 |
+| Ordinary control + conservative domain repair | 2 / 2 | 2 / 7 / 8 / 8 | 17 |
 
 The initial observations are exact: `healthy_A_B` and `strained_A_B`. The result is not due to poor initial sensor placement. It arises because the controller must account for all possible next-step disturbances. After a common power failure, it can receive `no_signal`, merging healthy and strained plant states.
 
@@ -35,7 +35,7 @@ Under ordinary control, neither operating mode is safe for every state in that m
 
 With conservative recovery, the no-signal belief selects `repair_A_conservative`. The intervention deliberately sacrifices the higher-performance operating state and moves the plant to strained mode while restoring a sensor domain. This allows a common safe response without first learning whether the hidden plant was healthy or strained.
 
-The Rust integration test asserts the full 2/7/8 policy-tree result and includes a negative control that removes the two repair actions and their transition rows. **The numbers above are from the independent JavaScript reference replay; Rust execution is not claimed.**
+The Rust integration test asserts the full 2/7/8/8 policy-tree result and includes a negative control that removes the two repair actions and their transition rows. **The numbers above are from the independent JavaScript reference replay; Rust execution is not claimed.**
 
 ## Interpretation: information can be replaced by recoverability
 
@@ -51,7 +51,7 @@ It should be reported separately from sensor accuracy, availability, detection l
 - Sensor readings are exact whenever a power domain is available. Drift, bias, stuck-at faults, noise, spoofing, stale values, timestamp skew and latency are excluded here; bounded bit errors are treated in the separate Hamming-distance fixture.
 - The A/B partition captures only one common dependency. Shared communications, locations, calibration references, clocks, firmware, vendors, supply chains and cyber compromise are not represented.
 - The repair actions are abstract, consume a decision step and force a conservative plant state. Monetary cost, spare-parts inventory, maintenance crew, access constraints, repair probability and repair duration distributions are not modeled.
-- One model structure and a two-step horizon do not establish long-horizon resilience or physical performance.
+- One model structure and a three-step horizon do not establish long-horizon resilience or physical performance.
 
 ## Comparison with current research and industry practice
 
@@ -79,7 +79,7 @@ Targets for the later qualification programme:
 - 100% explicit provenance, calibration/traceability status, observation timestamp and freshness policy for measurements used in qualified decisions;
 - report conservative-recovery service penalty, repair latency, resource burden and distributional impact alongside viability.
 
-These are research targets. The current synthetic 2/2 vs 0/2 contrast is not a field result and does not establish superiority over POMDP or dynamic Bayesian network methods.
+These are research targets. The current synthetic 2/2 vs 0/2 contrast over a three-step horizon is not a field result and does not establish superiority over POMDP or dynamic Bayesian network methods.
 
 ## Reproducibility
 
