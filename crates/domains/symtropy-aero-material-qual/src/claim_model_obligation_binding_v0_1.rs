@@ -448,7 +448,8 @@ fn validate_model_receipt(
         || receipt.applicability_mapping_sha256 != applicability_sha
         || receipt.metric_strata_mapping_sha256 != metric_sha
         || receipt.uncertainty_mapping_sha256 != uncertainty_sha
-        || receipt.uncertainty_treatment != uncertainty_treatment_v0_1_as_str(spec.uncertainty.treatment)
+        || receipt.uncertainty_treatment
+            != uncertainty_treatment_v0_1_as_str(spec.uncertainty.treatment)
         || receipt.uncertainty_method_ref != spec.uncertainty.method_ref
         || receipt.uncertainty_confidence_level_ppm != spec.uncertainty.confidence_level_ppm
     {
@@ -810,7 +811,8 @@ pub fn bind_claim_model_obligations_v0_1(
                 uncertainty_entries.push(BoundModelUncertaintyV0_1 {
                     obligation_id: entry.obligation_id.clone(),
                     method_ref: spec.uncertainty.method_ref.clone(),
-                    treatment: uncertainty_treatment_v0_1_as_str(spec.uncertainty.treatment).to_owned(),
+                    treatment: uncertainty_treatment_v0_1_as_str(spec.uncertainty.treatment)
+                        .to_owned(),
                     confidence_level_ppm: spec.uncertainty.confidence_level_ppm,
                     component: uncertainty_component_name(component.component).to_owned(),
                     method_profile_sha256: component.method_profile_sha256.clone(),
@@ -1220,7 +1222,8 @@ mod tests {
             applicability_mapping_sha256: applicability_sha,
             metric_strata_mapping_sha256: metric_sha,
             uncertainty_mapping_sha256: uncertainty_sha,
-            uncertainty_treatment: uncertainty_treatment_v0_1_as_str(spec.uncertainty.treatment).to_owned(),
+            uncertainty_treatment: uncertainty_treatment_v0_1_as_str(spec.uncertainty.treatment)
+                .to_owned(),
             uncertainty_method_ref: spec.uncertainty.method_ref.clone(),
             uncertainty_confidence_level_ppm: spec.uncertainty.confidence_level_ppm,
             receipt_sha256: "8".repeat(64),
