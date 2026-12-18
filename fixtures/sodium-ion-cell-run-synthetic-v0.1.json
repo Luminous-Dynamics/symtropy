@@ -1,0 +1,118 @@
+{
+  "schema_version": "sodium-ion-cell-run/v0.1",
+  "run_id": "synthetic-known-answer-001",
+  "source": {
+    "source_id": "sodium-ion-synthetic-throughput-fixture",
+    "source_record_id": "synthetic-cell-run-001",
+    "raw_source_sha256": "32deab020579789095e274974033edd3f9fd62035256518d56975bea12f535f2",
+    "evidence_class": "synthetic_fixture",
+    "source_uri": null
+  },
+  "cell": {
+    "cell_id": "SYNTH-CELL-001",
+    "manufacturer": null,
+    "product_model": null,
+    "lot_id": null,
+    "form_factor": "cylindrical",
+    "cathode_family": "layered_oxide",
+    "cathode_description": "Synthetic layered-oxide example; no physical product represented.",
+    "anode_family": "hard_carbon",
+    "anode_description": "Synthetic hard-carbon example; no physical product represented.",
+    "nominal_capacity_m_ah": 1000,
+    "nominal_voltage_m_v": 3000,
+    "cell_mass_mg": null
+  },
+  "protocol": {
+    "run_type": "paired_charge_discharge_checkup",
+    "protocol_id": "SYNTHETIC-PAIRED-CC-CHECKUP",
+    "protocol_revision": "0.1",
+    "run_start_unix_ms": 1800000000000,
+    "run_end_unix_ms": 1800007200000,
+    "max_sample_gap_ms": 1800000,
+    "interpolation_method": "piecewise_linear_voltage_current",
+    "positive_current_is": "charge",
+    "rest_current_limit_m_a": 0,
+    "ambient_temperature_m_c": 25000
+  },
+  "clock_alignment": {
+    "evidence_id": "synthetic-clock-alignment-001",
+    "evidence_sha256": "bb6af8cad74db13945206096a97f2660ca1ea2d5ac2bd3a2ff3370c7cc8b2202",
+    "max_relative_error_ppm": 0,
+    "uncertainty_applied_to_sample_times": true
+  },
+  "calibrations": [
+    {
+      "channel": "cell_voltage",
+      "evidence_id": "synthetic-calibration-cell_voltage-001",
+      "evidence_sha256": "485806a3044898df974cf7614a1b4650fbf2b795368a39a01565d2282afdd3bc",
+      "valid_from_unix_ms": 1799999990000,
+      "valid_until_unix_ms": 1800007210000
+    },
+    {
+      "channel": "cell_current",
+      "evidence_id": "synthetic-calibration-cell_current-001",
+      "evidence_sha256": "485806a3044898df974cf7614a1b4650fbf2b795368a39a01565d2282afdd3bc",
+      "valid_from_unix_ms": 1799999990000,
+      "valid_until_unix_ms": 1800007210000
+    },
+    {
+      "channel": "cell_temperature",
+      "evidence_id": "synthetic-calibration-cell_temperature-001",
+      "evidence_sha256": "485806a3044898df974cf7614a1b4650fbf2b795368a39a01565d2282afdd3bc",
+      "valid_from_unix_ms": 1799999990000,
+      "valid_until_unix_ms": 1800007210000
+    },
+    {
+      "channel": "timebase",
+      "evidence_id": "synthetic-calibration-timebase-001",
+      "evidence_sha256": "485806a3044898df974cf7614a1b4650fbf2b795368a39a01565d2282afdd3bc",
+      "valid_from_unix_ms": 1799999990000,
+      "valid_until_unix_ms": 1800007210000
+    }
+  ],
+  "samples": [
+    {
+      "elapsed_ms": 0,
+      "cell_voltage_m_v": 3500,
+      "cell_current_m_a": 1000,
+      "cell_temperature_m_c": 25000
+    },
+    {
+      "elapsed_ms": 1800000,
+      "cell_voltage_m_v": 3600,
+      "cell_current_m_a": 1000,
+      "cell_temperature_m_c": 26000
+    },
+    {
+      "elapsed_ms": 3600000,
+      "cell_voltage_m_v": 3500,
+      "cell_current_m_a": 0,
+      "cell_temperature_m_c": 26000
+    },
+    {
+      "elapsed_ms": 5400000,
+      "cell_voltage_m_v": 3000,
+      "cell_current_m_a": -1000,
+      "cell_temperature_m_c": 27000
+    },
+    {
+      "elapsed_ms": 7200000,
+      "cell_voltage_m_v": 2800,
+      "cell_current_m_a": -1000,
+      "cell_temperature_m_c": 28000
+    }
+  ],
+  "phase_segments": [
+    {
+      "phase": "charge",
+      "start_sample_index": 0,
+      "end_sample_index": 2
+    },
+    {
+      "phase": "discharge",
+      "start_sample_index": 2,
+      "end_sample_index": 4
+    }
+  ],
+  "reference_capacity": null
+}

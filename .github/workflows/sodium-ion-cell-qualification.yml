@@ -1,0 +1,63 @@
+name: Sodium-Ion Cell Qualification v0.1
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "tools/sodium-ion-cell-qualification/**"
+      - "tools/verify_sodium_ion_report.py"
+      - "schemas/sodium-ion-cell-*.schema.json"
+      - "schemas/sodium-ion-dataset-registry-v0.1.schema.json"
+      - "fixtures/sodium-ion-*"
+      - "docs/research/SODIUM_ION_*V0_1.md"
+      - ".github/workflows/sodium-ion-cell-qualification.yml"
+  push:
+    branches: ["research/sodium-ion-cell-qualification-v0-1"]
+    paths:
+      - "tools/sodium-ion-cell-qualification/**"
+      - "tools/verify_sodium_ion_report.py"
+      - "schemas/sodium-ion-cell-*.schema.json"
+      - "schemas/sodium-ion-dataset-registry-v0.1.schema.json"
+      - "fixtures/sodium-ion-*"
+      - "docs/research/SODIUM_ION_*V0_1.md"
+      - ".github/workflows/sodium-ion-cell-qualification.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rust-reference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.96.0
+          components: rustfmt, clippy
+      - name: Check formatting
+        run: cargo fmt --manifest-path tools/sodium-ion-cell-qualification/Cargo.toml -- --check
+      - name: Run known-answer and adversarial tests
+        run: cargo test --manifest-path tools/sodium-ion-cell-qualification/Cargo.toml --all-targets
+      - name: Run warnings-denied Clippy
+        run: cargo clippy --manifest-path tools/sodium-ion-cell-qualification/Cargo.toml --all-targets -- -D warnings
+      - name: Install pinned Python schema validator
+        run: python -m pip install --disable-pip-version-check "jsonschema==4.26.0"
+      - name: Validate schemas, source bytes and independent report oracle
+        run: |
+          cargo run --manifest-path tools/sodium-ion-cell-qualification/Cargo.toml -- --run fixtures/sodium-ion-cell-run-synthetic-v0.1.json > "$RUNNER_TEMP/sodium-ion-report.json"
+          python tools/verify_sodium_ion_report.py fixtures/sodium-ion-cell-run-synthetic-v0.1.json "$RUNNER_TEMP/sodium-ion-report.json" schemas/sodium-ion-cell-run-v0.1.schema.json schemas/sodium-ion-cell-report-v0.1.schema.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from jsonschema import Draft202012Validator, FormatChecker
+
+          schema = json.loads(Path("schemas/sodium-ion-dataset-registry-v0.1.schema.json").read_text())
+          registry = json.loads(Path("fixtures/sodium-ion-dataset-registry-v0.1.json").read_text())
+          Draft202012Validator.check_schema(schema)
+          Draft202012Validator(schema, format_checker=FormatChecker()).validate(registry)
+          assert registry["policy"]["metadata_is_not_raw_data"] is True
+          assert all(item["source_snapshot_sha256"] is None for item in registry["datasets"])
+          print("PASS dataset registry: metadata-only and no implied raw-data admission")
+          PY
