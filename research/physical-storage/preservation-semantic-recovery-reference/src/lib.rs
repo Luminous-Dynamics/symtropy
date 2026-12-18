@@ -151,7 +151,13 @@ pub struct ReaderPropertyResult {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EssentialPropertyResult {
     pub property_id: String,
+    pub community_requirement_id: String,
+    pub significance_rationale: String,
+    pub verification_method_id: String,
+    pub risk_if_lost: String,
     pub unit: String,
+    pub comparator: Comparator,
+    pub expected: SemanticValue,
     pub status: EvidenceStatus,
     pub reader_results: Vec<ReaderPropertyResult>,
     pub readers_agree: EvidenceStatus,
@@ -634,7 +640,13 @@ pub fn evaluate_semantics(
         let status = property_status(&reader_results, readers_agree);
         property_results.push(EssentialPropertyResult {
             property_id: property.property_id.clone(),
+            community_requirement_id: property.community_requirement_id.clone(),
+            significance_rationale: property.significance_rationale.clone(),
+            verification_method_id: property.verification_method_id.clone(),
+            risk_if_lost: property.risk_if_lost.clone(),
             unit: property.unit.clone(),
+            comparator: property.comparator,
+            expected: property.expected.clone(),
             status,
             reader_results,
             readers_agree,
