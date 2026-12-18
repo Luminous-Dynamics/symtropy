@@ -148,18 +148,22 @@ The v0.1 schema does not yet provide typed fields for all these details. Do not 
 | GRO-SEM-EXPECTED-LOSS-WEIGHTS | Expected loss lacks qualified probabilities |
 | GRO-SEM-CVAR-DISTRIBUTION | CVaR lacks a declared probability measure |
 | GRO-SEM-FIELD-EVIDENCE | Field claim lacks independent field evidence and review |
+| GRO-SEM-DANGLING-MODEL-SET-REF | Hazard refers to an undeclared model set |
+| GRO-SEM-DUPLICATE-ENTITY-ID | Duplicate model-set, model, hazard, service or decision identifier |
 
 The validator returns all detected errors, not only the first. A manifest with any hard semantic error is not decision-eligible.
 
 ## 10. Synthetic qualification cases
 
-GRO_MANIFEST_SEMANTIC_VALIDATION_CASES_V0_1.json contains 13 test cases:
+GRO_MANIFEST_SEMANTIC_VALIDATION_CASES_V0_1.json contains 15 test cases:
 - one valid minimal synthetic manifest;
-- twelve hard-negative cases covering claim/status escalation, missing geometry provenance, checksum contradictions, dangling evidence, observed-service claims backed only by synthetic evidence, expected loss with unweighted models, missing weight references, duplicate evidence IDs, unsupported field validation and CVaR without probability support.
+- fourteen hard-negative cases covering claim/status escalation, missing geometry provenance, checksum contradictions, dangling evidence and model-set references, observed-service claims backed only by synthetic evidence, expected loss with unweighted models, missing weight references, duplicate evidence and model identifiers, unsupported field validation and CVaR without probability support.
 
-The reference check performed for this artifact evaluated all 13 cases with a local JavaScript semantic-rule prototype. The expected and actual rule-code sets matched for all cases.
+A standalone valid example is available at GRO_MANIFEST_MINIMAL_SYNTHETIC_EXAMPLE_V0_1.json.
 
-This verifies the test-vector logic against the stated semantic rules. It is not a full JSON Schema Draft 2020-12 validation, Rust test, CI result, source-authenticity check or scientific validation.
+The reference check performed for this artifact evaluated all 15 cases with an independent JavaScript semantic-rule prototype. The expected and actual rule-code sets matched for all 15 cases. The same 15 cases are now included in the Rust manifest-validator unit-test module; those Rust tests are authored but have not yet been compiled or run.
+
+This verifies the fixture expectations against the stated semantic rules. It is not a full JSON Schema Draft 2020-12 validation, completed CI result, source-authenticity check or scientific validation.
 
 ## 11. Recommended v0.2 schema additions
 
@@ -171,6 +175,14 @@ Add typed fields rather than weakening additionalProperties:false:
 - verification independent_reviewer_ref, field_protocol_ref, counterfactual_design_ref, baseline_window, followup_window, spillover_assessment_ref, adverse_event_register_ref.
 
 Do not make every field mandatory for every evidence class. Use conditional schema branches keyed to evidence_class and semantic rules for cross-record checks.
+
+## 11a. Rust semantic validator implementation
+
+The GRO evaluator crate contains a cross-field manifest semantic validator and a CLI that emits an exact-input SHA-256-bound receipt. Its disposition is explicitly semantic-only: it records that structural JSON Schema validation and source-authenticity validation were not performed.
+
+The Rust unit-test module loads all 15 frozen semantic cases and compares the returned error-code set to the expected set. The CLI requires an explicit manifest path; it does not default to a schema document. A semantic rejection exits non-zero while still returning a machine-readable receipt when an output path is supplied.
+
+The implementation is authored in crates/tools/gro-decision-evaluator/src/manifest.rs. It has not yet been compiled or run by the Rust toolchain in this environment.
 
 ## 12. Acceptance
 
