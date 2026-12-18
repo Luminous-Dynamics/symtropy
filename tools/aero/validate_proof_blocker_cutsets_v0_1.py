@@ -149,9 +149,13 @@ def derive_proof_plan(
     if max_sets <= 0:
         raise OracleError("enumeration limit must be greater than zero")
     nodes = _index_graph(graph)
+    cache: dict[str, list[frozenset[str]]] = {}
     completions = _completion_sets(
-        graph["root_id"], nodes, set(), {}, max_sets
+        graph["root_id"], nodes, set(), cache, max_sets
     )
+    unreachable = sorted(set(nodes) - set(cache))
+    if unreachable:
+        raise OracleError(f"unreachable node outside root closure: {unreachable[0]}")
     if not completions:
         raise OracleError("no admissible proof path")
     cuts = _minimal_hitting_sets(completions, max_sets)
@@ -247,6 +251,16 @@ def main() -> int:
             ],
         },
         "missing child",
+    )
+    _expect_error(
+        {
+            "root_id": "root",
+            "nodes": [
+                {"node_id": "root", "proposition": {"kind": "BLOCKED", "class": "MISSING"}},
+                {"node_id": "orphan", "proposition": {"kind": "BLOCKED", "class": "STALE"}},
+            ],
+        },
+        "unreachable node",
     )
     _expect_error(
         {
