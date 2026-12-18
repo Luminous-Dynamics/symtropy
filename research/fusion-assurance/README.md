@@ -91,3 +91,25 @@ See ../../docs/research/fusion/2026_STATE_OF_FIELD_AND_SOTA.md for:
 - Fusion Equilibrium Challenge 2026 leaderboard and benchmark strategy;
 - C-Mod density-limit precursor and MAST/LHD extension tracks;
 - staged promotion gates from dataset registration through plant/commercial claims.
+
+
+## Pinned Fusion Equilibrium Challenge starter
+
+The benchmark track now pins the upstream starter commit and six Git LFS sample objects:
+- Exact starter + LFS manifest: ../../docs/research/fusion/fec_starter_kit_manifest.json
+- Starter baseline audit and next model bets: ../../docs/research/fusion/FEC_STARTER_BASELINE_AUDIT_V0_1.md
+- Checkout validator: validation/validate_fec_starter_checkout.py
+- Reference workflow: .github/workflows/fusion-equilibrium-reference.yml
+
+The starter-kit code is MIT licensed. The challenge dataset has its own CC BY 4.0 terms; the two licenses must not be conflated.
+
+From a local checkout of the pinned starter, materialize Git LFS data, install the exact upstream lockfile and run:
+
+~~~bash
+uv sync --locked
+python /path/to/symtropy/research/fusion-assurance/validation/validate_fec_starter_checkout.py --starter-dir . --require-lfs
+python local_score.py --mode perfect --n-shots 2
+python local_score.py --mode zeros --n-shots 2
+~~~
+
+The first command validates six real Parquet samples and invokes the upstream DIII-D Ip / MAST Thomson correction helpers. The perfect/zero controls exercise the official local DIII-D scorer. They do not evaluate a learned model or a MAST score.
