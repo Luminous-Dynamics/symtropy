@@ -1,0 +1,14 @@
+[package]
+name = "preservation-semantic-recovery-reference"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+description = "Fail-closed comparison of declared preservation essential properties across independent readers"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+
+[workspace]
