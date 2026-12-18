@@ -19,7 +19,7 @@ The adapter contract ID is explicitly marked proposed. This PR does not claim th
 
 PASS means every mandatory obligation in a property/claim domain has current evidence and a viable qualified path. FAIL requires a known loss and a profile-declared failure consequence. INCOMPLETE represents missing or unresolved evidence. NOT_EVALUATED is preserved at obligation level and cannot be promoted by available dependencies.
 
-Authenticity/provenance, semantic preservation, format conformance, operational closure and accessibility remain separate. Alternative paths require an external owner qualification assessment. Optional/fallback paths are not treated as mandatory single points.
+Authenticity/provenance, semantic preservation, format conformance, operational closure and accessibility remain separate. Alternative paths require an external owner qualification assessment. Optional/fallback paths are not treated as mandatory single points. For an owner-qualified alternative (OR) group, one passing viable path is sufficient; FAIL is allowed only when every candidate path is explicitly disqualified or known to fail. Any unresolved candidate keeps the group INCOMPLETE until it is ruled out.
 
 ## Evidence boundary
 
