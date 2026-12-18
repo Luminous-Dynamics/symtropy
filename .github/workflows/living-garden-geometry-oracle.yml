@@ -1,0 +1,66 @@
+name: Living Garden Compiler Independent Oracles
+
+on:
+  push:
+    branches:
+      - research/living-garden-compiler-v0-1
+    paths:
+      - ".github/workflows/living-garden-geometry-oracle.yml"
+      - "research/living-garden-compiler/**"
+      - "tools/living-garden-compiler/**"
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/living-garden-geometry-oracle.yml"
+      - "research/living-garden-compiler/**"
+      - "tools/living-garden-compiler/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: living-garden-geometry-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  rust-kernel-and-independent-oracle:
+    name: Rust fixtures + GEOS + Pareto reference oracle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.96.0
+          components: rustfmt
+
+      - name: Check formatting
+        run: cargo fmt --manifest-path research/living-garden-compiler/Cargo.toml -- --check
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install independent geometry oracle
+        run: python -m pip install --disable-pip-version-check shapely==2.1.2
+
+      - name: Generate deterministic randomized rectangle corpus
+        run: python tools/living-garden-compiler/generate_spatial_random_corpus.py --seed 20261218 --cases 256
+
+      - name: Generate deterministic randomized polygon corpus
+        run: python tools/living-garden-compiler/generate_polygon_random_corpus.py --seed 20261218 --cases 256
+
+      - name: Generate deterministic independent Pareto reference corpus
+        run: python tools/living-garden-compiler/generate_pareto_random_corpus.py --seed 20261218 --cases 512
+
+      - name: Run standalone Rust crate and frozen fixtures
+        run: cargo test --locked --manifest-path research/living-garden-compiler/Cargo.toml --all-targets
+
+      - name: Verify static and randomized rectangle corpora against GEOS
+        run: python tools/living-garden-compiler/verify_spatial_oracle.py
+
+      - name: Verify polygonal corpus against GEOS
+        run: python tools/living-garden-compiler/verify_polygonal_oracle.py

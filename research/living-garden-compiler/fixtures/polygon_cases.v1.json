@@ -1,0 +1,204 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Hand-authored polygonal parcel, holes, multipart and keep-out cases; coordinates are site-local metres.",
+  "cases": [
+    {
+      "id": "concave-lot-interior-clear",
+      "coordinate_frame_id": "site-local-v1",
+      "site": [{"exterior": [[0,0],[6,0],[6,2],[2,2],[2,6],[0,6],[0,0]], "holes": []}],
+      "boundary_survey_review": "pass",
+      "obstacle_inventory_review": "pass",
+      "features": [{"id":"bed","envelope":[[0.25,0.25],[1.75,0.25],[1.75,1.75],[0.25,1.75],[0.25,0.25]]}],
+      "keep_outs": [],
+      "expected_state": "clear",
+      "expected_issues": []
+    },
+    {
+      "id": "concave-notch-bridge-outside",
+      "coordinate_frame_id": "site-local-v1",
+      "site": [{"exterior": [[0,0],[6,0],[6,2],[2,2],[2,6],[0,6],[0,0]], "holes": []}],
+      "boundary_survey_review": "pass",
+      "obstacle_inventory_review": "pass",
+      "features": [{"id":"bridge","envelope":[[0.5,0.5],[5.5,0.5],[5.5,1.5],[3,1.5],[3,5.5],[1.5,5.5],[1.5,3],[0.5,3],[0.5,0.5]]}],
+      "keep_outs": [],
+      "expected_state": "blocked",
+      "expected_issues": [{"kind":"feature_outside_site","feature_id":"bridge"}]
+    },
+    {
+      "id": "parcel-hole-contained-feature-blocked",
+      "coordinate_frame_id": "site-local-v1",
+      "site": [{"exterior": [[0,0],[10,0],[10,10],[0,10],[0,0]], "holes": [[[4,4],[6,4],[6,6],[4,6],[4,4]]]}],
+      "boundary_survey_review": "pass",
+      "obstacle_inventory_review": "pass",
+      "features": [{"id":"bed","envelope":[[4.25,4.25],[5.75,4.25],[5.75,5.75],[4.25,5.75],[4.25,4.25]]}],
+      "keep_outs": [],
+      "expected_state": "blocked",
+      "expected_issues": [{"kind":"feature_outside_site","feature_id":"bed"}]
+    },
+    {
+      "id": "parcel-hole-enclosed-by-feature-blocked",
+      "coordinate_frame_id": "site-local-v1",
+      "site": [{"exterior": [[0,0],[10,0],[10,10],[0,10],[0,0]], "holes": [[[4,4],[6,4],[6,6],[4,6],[4,4]]]}],
+      "boundary_survey_review": "pass",
+      "obstacle_inventory_review": "pass",
+      "features": [{"id":"large-bed","envelope":[[2,2],[8,2],[8,8],[2,8],[2,2]]}],
+      "keep_outs": [],
+      "expected_state": "blocked",
+      "expected_issues": [{"kind":"feature_outside_site","feature_id":"large-bed"}]
+    },
+    {
+      "id": "multipart-second-component-clear",
+      "coordinate_frame_id": "site-local-v1",
+      "site": [
+        {"exterior": [[0,0],[4,0],[4,4],[0,4],[0,0]], "holes": []},
+        {"exterior": [[8,0],[12,0],[12,4],[8,4],[8,0]], "holes": []}
+      ],
+      "boundary_survey_review": "pass",
+      "obstacle_inventory_review": "pass",
+      "features": [{"id":"bed","envelope":[[9,1],[11,1],[11,3],[9,3],[9,1]]}],
+      "keep_outs": [],
+      "expected_state": "clear",
+      "expected_issues": []
+    },
+    {
+      "id": "multipart-component-bridge-blocked",
+      "coordinate_frame_id": "site-local-v1",
+      "site": [
+        {"exterior": [[0,0],[4,0],[4,4],[0,4],[0,0]], "holes": []},
+        {"exterior": [[8,0],[12,0],[12,4],[8,4],[8,0]], "holes": []}
+      ],
+      "boundary_survey_review": "pass",
+      "obstacle_inventory_review": "pass",
+      "features": [{"id":"bridge","envelope":[[2,1],[10,1],[10,3],[2,3],[2,1]]}],
+      "keep_outs": [],
+      "expected_state": "blocked",
+      "expected_issues": [{"kind":"feature_outside_site","feature_id":"bridge"}]
+    },
+    {
+      "id": "shared-feature-edge-is-clear",
+      "coordinate_frame_id": "site-local-v1",
+      "site": [{"exterior": [[0,0],[10,0],[10,10],[0,10],[0,0]], "holes": []}],
+      "boundary_survey_review": "pass",
+      "obstacle_inventory_review": "pass",
+      "features": [
+        {"id":"a","envelope":[[1,1],[3,1],[3,3],[1,3],[1,1]]},
+        {"id":"b","envelope":[[3,1],[5,1],[5,3],[3,3],[3,1]]}
+      ],
+      "keep_outs": [],
+      "expected_state": "clear",
+      "expected_issues": []
+    },
+    {
+      "id": "positive-area-feature-overlap-blocked",
+      "coordinate_frame_id": "site-local-v1",
+      "site": [{"exterior": [[0,0],[10,0],[10,10],[0,10],[0,0]], "holes": []}],
+      "boundary_survey_review": "pass",
+      "obstacle_inventory_review": "pass",
+      "features": [
+        {"id":"a","envelope":[[1,1],[4,1],[4,4],[1,4],[1,1]]},
+        {"id":"b","envelope":[[3,3],[6,3],[6,6],[3,6],[3,3]]}
+      ],
+      "keep_outs": [],
+      "expected_state": "blocked",
+      "expected_issues": [{"kind":"feature_overlap","first_feature_id":"a","second_feature_id":"b"}]
+    },
+    {
+      "id": "keepout-intrusion-blocked",
+      "coordinate_frame_id": "site-local-v1",
+      "site": [{"exterior": [[0,0],[10,0],[10,10],[0,10],[0,0]], "holes": []}],
+      "boundary_survey_review": "pass",
+      "obstacle_inventory_review": "pass",
+      "features": [{"id":"bed","envelope":[[1,1],[4,1],[4,4],[1,4],[1,1]]}],
+      "keep_outs": [{"id":"utility","envelope":[[3,3],[5,3],[5,5],[3,5],[3,3]]}],
+      "expected_state": "blocked",
+      "expected_issues": [{"kind":"keep_out_intrusion","feature_id":"bed","keep_out_id":"utility"}]
+    },
+    {
+      "id": "unknown-obstacle-inventory-unassessed",
+      "coordinate_frame_id": "site-local-v1",
+      "site": [{"exterior": [[0,0],[10,0],[10,10],[0,10],[0,0]], "holes": []}],
+      "boundary_survey_review": "pass",
+      "obstacle_inventory_review": "unassessed",
+      "features": [],
+      "keep_outs": [],
+      "expected_state": "unassessed",
+      "expected_issues": []
+    },
+    {
+      "id": "self-intersecting-shell-rejected",
+      "coordinate_frame_id": "site-local-v1",
+      "site": [{"exterior": [[0,0],[4,4],[0,4],[4,0],[0,0]], "holes": []}],
+      "boundary_survey_review": "pass",
+      "obstacle_inventory_review": "pass",
+      "features": [],
+      "keep_outs": [],
+      "expected_error": "SelfIntersectingRing"
+    },
+    {
+      "id": "hole-outside-shell-rejected",
+      "coordinate_frame_id": "site-local-v1",
+      "site": [{"exterior": [[0,0],[10,0],[10,10],[0,10],[0,0]], "holes": [[[11,11],[12,11],[12,12],[11,12],[11,11]]]}],
+      "boundary_survey_review": "pass",
+      "obstacle_inventory_review": "pass",
+      "features": [],
+      "keep_outs": [],
+      "expected_error": "HoleOutsideShell"
+    },
+    {
+      "id": "open-ring-rejected",
+      "coordinate_frame_id": "site-local-v1",
+      "site": [{"exterior": [[0,0],[5,0],[5,5],[0,5]], "holes": []}],
+      "boundary_survey_review": "pass",
+      "obstacle_inventory_review": "pass",
+      "features": [],
+      "keep_outs": [],
+      "expected_error": "RingNotClosed"
+    },
+    {
+      "id": "duplicate-feature-and-keepout-id-rejected",
+      "coordinate_frame_id": "site-local-v1",
+      "site": [{"exterior": [[0,0],[10,0],[10,10],[0,10],[0,0]], "holes": []}],
+      "boundary_survey_review": "pass",
+      "obstacle_inventory_review": "pass",
+      "features": [{"id":"same","envelope":[[1,1],[2,1],[2,2],[1,2],[1,1]]}],
+      "keep_outs": [{"id":"same","envelope":[[5,5],[6,5],[6,6],[5,6],[5,5]]}],
+      "expected_error": "DuplicateFeatureId(\"same\")"
+    },
+    {
+      "id": "overlapping-holes-rejected",
+      "coordinate_frame_id": "site-local-v1",
+      "site": [{"exterior": [[0,0],[10,0],[10,10],[0,10],[0,0]], "holes": [
+        [[2,2],[5,2],[5,5],[2,5],[2,2]],
+        [[4,4],[7,4],[7,7],[4,7],[4,4]]
+      ]}],
+      "boundary_survey_review": "pass",
+      "obstacle_inventory_review": "pass",
+      "features": [],
+      "keep_outs": [],
+      "expected_error": "OverlappingHoles"
+    },
+    {
+      "id": "touching-multipart-components-rejected",
+      "coordinate_frame_id": "site-local-v1",
+      "site": [
+        {"exterior": [[0,0],[4,0],[4,4],[0,4],[0,0]], "holes": []},
+        {"exterior": [[4,0],[8,0],[8,4],[4,4],[4,0]], "holes": []}
+      ],
+      "boundary_survey_review": "pass",
+      "obstacle_inventory_review": "pass",
+      "features": [],
+      "keep_outs": [],
+      "expected_error": "OverlappingSiteComponents"
+    },
+    {
+      "id": "coordinate-range-rejected",
+      "coordinate_frame_id": "site-local-v1",
+      "site": [{"exterior": [[0,0],[10000001,0],[10000001,10],[0,10],[0,0]], "holes": []}],
+      "boundary_survey_review": "pass",
+      "obstacle_inventory_review": "pass",
+      "features": [],
+      "keep_outs": [],
+      "expected_error": "CoordinateOutOfSupportedRange"
+    }
+  ]
+}
