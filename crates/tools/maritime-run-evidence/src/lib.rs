@@ -123,7 +123,10 @@ fn validate_sorted_unique_refs(
     allow_empty: bool,
 ) -> Result<(), ValidationError> {
     if !allow_empty && refs.is_empty() {
-        return Err(ValidationError::new(field, "must contain at least one reference"));
+        return Err(ValidationError::new(
+            field,
+            "must contain at least one reference",
+        ));
     }
     for reference in refs {
         reference.validate()?;
@@ -143,7 +146,10 @@ fn validate_sorted_unique_identifiers(
     allow_empty: bool,
 ) -> Result<(), ValidationError> {
     if !allow_empty && values.is_empty() {
-        return Err(ValidationError::new(field, "must contain at least one value"));
+        return Err(ValidationError::new(
+            field,
+            "must contain at least one value",
+        ));
     }
     if values.iter().any(|value| !valid_identifier(value)) {
         return Err(ValidationError::new(
@@ -198,9 +204,7 @@ pub enum RunDisposition {
 impl RunDisposition {
     pub fn as_str(&self) -> &'static str {
         match self {
-            Self::ModelFeasibleWithinDeclaredEnvelope => {
-                "model_feasible_within_declared_envelope"
-            }
+            Self::ModelFeasibleWithinDeclaredEnvelope => "model_feasible_within_declared_envelope",
             Self::ModelInfeasibleWithinDeclaredEnvelope => {
                 "model_infeasible_within_declared_envelope"
             }
@@ -413,7 +417,11 @@ impl RunEvidenceV1 {
                 "constraint results must be strictly sorted and unique by constraint ID",
             ));
         }
-        if !self.constraints.iter().any(|constraint| constraint.required) {
+        if !self
+            .constraints
+            .iter()
+            .any(|constraint| constraint.required)
+        {
             return Err(ValidationError::new(
                 "constraints",
                 "at least one constraint must be required",
@@ -475,9 +483,7 @@ impl RunEvidenceV1 {
     /// Derived model disposition, never an execution or physical-truth claim.
     pub fn disposition(&self) -> RunDisposition {
         match self.applicability {
-            ModelApplicability::OutsideDeclaredEnvelope => {
-                RunDisposition::OutsideDeclaredEnvelope
-            }
+            ModelApplicability::OutsideDeclaredEnvelope => RunDisposition::OutsideDeclaredEnvelope,
             ModelApplicability::Unknown | ModelApplicability::Unsupported => {
                 RunDisposition::Incomplete
             }
@@ -532,9 +538,7 @@ mod tests {
     }
 
     fn sample() -> RunEvidenceV1 {
-        let sym = |path: &str, fill: char, schema: &str| {
-            artifact("symtropy", path, fill, schema)
-        };
+        let sym = |path: &str, fill: char, schema: &str| artifact("symtropy", path, fill, schema);
         let quantity_energy = artifact(
             "symthaea",
             "contracts/se-sem/energy-quantity.json",
@@ -560,7 +564,11 @@ mod tests {
             canonicalization_profile: CANONICALIZATION_PROFILE.to_string(),
             run_id: "synthetic-port-call-001".to_string(),
             run_class: RunClass::SyntheticFixture,
-            scenario_ref: sym("fixtures/run-001/scenario.json", '4', "urn:symtropy:scenario:v1"),
+            scenario_ref: sym(
+                "fixtures/run-001/scenario.json",
+                '4',
+                "urn:symtropy:scenario:v1",
+            ),
             configuration_ref: sym(
                 "fixtures/run-001/configuration.json",
                 '5',
@@ -663,9 +671,8 @@ mod tests {
 
     #[test]
     fn positive_fixture_parses_and_validates() {
-        let parsed: RunEvidenceV1 =
-            serde_json::from_str(include_str!("../fixtures/positive.json"))
-                .expect("fixture JSON must deserialize");
+        let parsed: RunEvidenceV1 = serde_json::from_str(include_str!("../fixtures/positive.json"))
+            .expect("fixture JSON must deserialize");
         assert!(parsed.validate().is_ok());
         assert_eq!(
             parsed.disposition(),
