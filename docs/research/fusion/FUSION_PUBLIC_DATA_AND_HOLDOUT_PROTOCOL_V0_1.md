@@ -88,7 +88,35 @@ https://www-lhd.nifs.ac.jp/pub/Repository_en.html
 The DOE Fusion Data Platform currently describes access to public FAIR MAST/MAST-U data without a token and DIII-D access for registered DIII-D users:
 https://ga-fdp.github.io/
 
-## 8. Integration design
+## 8. Secondary data track: density-limit precursor and disruption analysis
+
+The MIT PSFC Open Density Limit Database is a useful small, public, labelled prototype dataset:
+- Alcator C-Mod measurements.
+- CSV and HDF5 releases.
+- 10-ms interpolated timebase; one row per time point within a discharge.
+- Binary phase label distinguishing before versus during the density-limit precursor phase.
+- Data license: CC BY; code license: MIT.
+- The repository describes the initial release as a subset of the experimental catalogue and primarily pedagogical, not as a comprehensive research corpus.
+
+Source:
+https://github.com/MIT-PSFC/open_density_limit_database
+
+Recommended use:
+1. Treat discharge_ID as the statistical grouping unit.
+2. Split by discharge, never random rows.
+3. Add time-forward evaluation and operating-regime holdouts.
+4. Report AUPRC, Brier score, calibration, event-level recall, false alarms per discharge-hour, and warning-lead-time distributions.
+5. Do not claim disruption prediction from a precursor-phase label; the label is a density-limit precursor state, not a complete disruption outcome.
+6. Preserve the dataset's restricted scope and cite the 2025 dataset release.
+
+DisruptionPy is a useful ingestion/extraction layer for multi-device studies. Its documentation lists C-Mod, DIII-D, EAST, HBT-EP and MAST; it notes that MAST is the only listed open-access device, while other devices may require authorization. It supports MDSplus and Xarray-backed sources and builds ML-ready discharge datasets.
+
+Source:
+https://mit-psfc.github.io/disruption-py/
+
+This creates a second research track after equilibrium reconstruction: calibrated precursor detection under strict discharge-level holdouts. It is a separate scientific claim from equilibrium reconstruction and must have its own dataset manifest, labels, metrics and validity domain.
+
+## 9. Integration design
 
 Use the DOE Fusion Data Platform / TokSearch / Common Metadata Framework where appropriate rather than recreating facility adapters. Symtropy Fusion Assurance should consume a versioned dataset/run manifest and emit an evidence record that captures dataset identity, release, license, machine and split, source checksums, input signals and units, resampling policy, errata and correction versions, code commit, model configuration, runtime and hardware, calibration, uncertainty, OOD policy, scorer identity, exclusions and failed rows.
 
