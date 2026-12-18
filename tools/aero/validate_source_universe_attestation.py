@@ -30,6 +30,50 @@ def sha_json(value: Any) -> str:
     return sha_bytes(json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
 
 
+OWNER_RECEIPT_FIELDS = (
+    "status", "owner_namespace", "source_system_ref", "scope_id", "claim_id",
+    "subject_ref", "configuration_ref", "query_commitment_sha256",
+    "projection_profile_sha256", "exclusion_policy_sha256", "snapshot_ref",
+    "page_manifest_sha256", "inventory_manifest_sha256", "inventory_root_sha256",
+    "exclusion_manifest_sha256", "inventory_count", "exclusion_count",
+    "sequence_start_exclusive", "sequence_end_inclusive",
+    "receiver_first_seen_at_unix_ms", "authority_effective_from_unix_ms",
+    "authority_effective_until_unix_ms",
+)
+RECONCILIATION_FIELDS = (
+    "status", "observer_namespace", "source_system_ref", "snapshot_ref",
+    "query_commitment_sha256", "projection_profile_sha256", "exclusion_policy_sha256",
+    "page_manifest_sha256", "inventory_manifest_sha256", "exclusion_manifest_sha256",
+    "matched_count", "owner_only_count", "observer_only_count",
+    "receiver_first_seen_at_unix_ms",
+)
+
+
+def owner_receipt_body(receipt: dict[str, Any]) -> dict[str, Any]:
+    # Field order intentionally mirrors the Rust serde struct, not the input JSON key order.
+    return {
+        "schema": "AeroSourceUniverseOwnerReceiptV0_1",
+        "canonicalization_profile": CANON,
+        **{field: receipt[field] for field in OWNER_RECEIPT_FIELDS},
+    }
+
+
+def reconciliation_body(receipt: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "schema": "AeroSourceUniverseReconciliationV0_1",
+        "canonicalization_profile": CANON,
+        **{field: receipt[field] for field in RECONCILIATION_FIELDS},
+    }
+
+
+def owner_receipt_sha256(receipt: dict[str, Any]) -> str:
+    return sha_json(owner_receipt_body(receipt))
+
+
+def reconciliation_sha256(receipt: dict[str, Any]) -> str:
+    return sha_json(reconciliation_body(receipt))
+
+
 def page_body(page: dict[str, Any]) -> dict[str, Any]:
     return {
         "page_index": page["page_index"],
@@ -124,6 +168,9 @@ def evaluate(source: dict[str, Any]) -> tuple[list[str], str]:
     if any(receipt[key] != expected for key, expected in expected_receipt_pairs.items()):
         rejected = True
         errors.append("owner receipt scope mismatch")
+    if owner_receipt_sha256(receipt) != receipt["receipt_sha256"]:
+        rejected = True
+        errors.append("owner receipt commitment mismatch")
 
     if receipt["status"] == "FAILED":
         rejected = True
@@ -245,6 +292,9 @@ def evaluate(source: dict[str, Any]) -> tuple[list[str], str]:
 
     reconciliation = source["reconciliation"]
     if reconciliation is not None:
+        if reconciliation_sha256(reconciliation) != reconciliation["receipt_sha256"]:
+            rejected = True
+            errors.append("independent reconciliation commitment mismatch")
         if reconciliation["status"] == "FAILED":
             rejected = True
             errors.append("independent reconciliation failed")
@@ -318,13 +368,23 @@ def main() -> int:
     for page in case["snapshot"]["pages"]:
         page["page_sha256"] = page_sha256(page)
     case["owner_receipt"]["page_manifest_sha256"] = page_manifest(case)
+    case["owner_receipt"]["receipt_sha256"] = owner_receipt_sha256(case["owner_receipt"])
     mutations.append(("disconnected page cursor", case, "INCOMPLETE"))
     case = copy.deepcopy(source)
     case["snapshot"]["pages"][0]["page_sha256"] = "2" * 64
     mutations.append(("tampered page commitment", case, "REJECTED"))
     case = copy.deepcopy(source)
     case["owner_receipt"]["receiver_first_seen_at_unix_ms"] += 10
-    mutations.append(("late owner receipt", case, "UNVERIFIED"))
+    case["owner_receipt"]["receipt_sha256"] = owner_receipt_sha256(case["owner_receipt"])
+    mutations.append(("late owner receipt with valid commitment", case, "UNVERIFIED"))
+    case = copy.deepcopy(source)
+    case["reconciliation"]["receiver_first_seen_at_unix_ms"] = source["scope"]["as_known_at_unix_ms"] + 1
+    case["reconciliation"]["receipt_sha256"] = reconciliation_sha256(case["reconciliation"])
+    mutations.append(("late observer receipt with valid commitment", case, "UNVERIFIED"))
+    case = copy.deepcopy(source)
+    case["owner_receipt"]["status"] = "UNVERIFIED"
+    case["owner_receipt"]["receipt_sha256"] = owner_receipt_sha256(case["owner_receipt"])
+    mutations.append(("owner status unverified with valid commitment", case, "UNVERIFIED"))
     case = copy.deepcopy(source)
     case["owner_receipt"]["query_commitment_sha256"] = "7" * 64
     mutations.append(("wrong query commitment", case, "REJECTED"))
@@ -345,6 +405,33 @@ def main() -> int:
     case["reconciliation"] = None
     mutations.append(("missing required reconciliation", case, "INCOMPLETE"))
 
+    def mutate_receipt_field(value: Any) -> Any:
+        if isinstance(value, bool):
+            return not value
+        if isinstance(value, int):
+            return value + 1
+        if value in ("VERIFIED", "UNVERIFIED", "FAILED"):
+            return "UNVERIFIED" if value != "UNVERIFIED" else "FAILED"
+        if isinstance(value, str) and len(value) == 64 and all(c in "0123456789abcdef" for c in value):
+            return ("0" if value[0] != "0" else "1") + value[1:]
+        return f"{value}-tampered"
+
+    # Each body-field mutation deliberately retains the old digest.
+    for field in OWNER_RECEIPT_FIELDS:
+        case = copy.deepcopy(source)
+        case["owner_receipt"][field] = mutate_receipt_field(case["owner_receipt"][field])
+        mutations.append((f"owner receipt stale body field: {field}", case, "REJECTED"))
+    for field in RECONCILIATION_FIELDS:
+        case = copy.deepcopy(source)
+        case["reconciliation"][field] = mutate_receipt_field(case["reconciliation"][field])
+        mutations.append((f"observer receipt stale body field: {field}", case, "REJECTED"))
+    case = copy.deepcopy(source)
+    case["owner_receipt"]["receipt_sha256"] = "0" * 64
+    mutations.append(("owner receipt digest field mutation", case, "REJECTED"))
+    case = copy.deepcopy(source)
+    case["reconciliation"]["receipt_sha256"] = "0" * 64
+    mutations.append(("observer receipt digest field mutation", case, "REJECTED"))
+
     for name, mutant, expected in mutations:
         mutant_errors, mutant_result = evaluate(mutant)
         if mutant_result != expected or not mutant_errors:
@@ -360,8 +447,8 @@ def main() -> int:
     if inventory_root(permuted["snapshot"]["records"]) != inventory_root(source["snapshot"]["records"]):
         raise SystemExit("FAIL: record order changed Merkle root")
 
-    print("PASS: source-universe schema, owner receipt, inventory/exclusion commitments, Merkle root")
-    print(f"PASS: {len(mutations)} fail-closed mutations and order-invariance controls")
+    print("PASS: source-universe schema, owner/observer receipt commitments, inventory/exclusion commitments, Merkle root")
+    print(f"PASS: {len(mutations)} fail-closed and stale-receipt field mutations plus order-invariance controls")
     print("LIMIT: completeness is asserted only for the declared query; global universe and physical truth remain unproven")
     return 0
 
