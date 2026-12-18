@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/main/docs/research/space/LAPD_001_OBSERVATION_EVIDENCE_SCHEMA_V0_1.json",
+  "$id": "urn:luminous:lapd:observation-evidence:0.1",
   "title": "LAPD-001 Observation Evidence Contract v0.1",
   "description": "Synthetic engineering-unit observation evidence interchange contract. This schema is not a flight standard, qualification procedure, metrology certificate, or authority system.",
   "type": "object",
@@ -346,17 +346,28 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "owner",
+        "policy_sha256",
+        "assessment_id",
         "evidence_class",
-        "bounded",
-        "time_scale_id",
-        "clock_domain_id",
-        "reference_digest",
-        "clock_uncertainty_ns",
+        "acquisition_cycle_id",
+        "disposition",
+        "modality_count",
         "maximum_pairwise_skew_ns",
-        "allowed_pairwise_skew_ns",
-        "cycle_ids"
+        "sensor_ids",
+        "gaps",
+        "input_evidence_refs"
       ],
       "properties": {
+        "owner": {
+          "const": "tools/aeroweift-sensor-time-evidence"
+        },
+        "policy_sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "assessment_id": {
+          "$ref": "#/$defs/id"
+        },
         "evidence_class": {
           "enum": [
             "INDEPENDENT_HARDWARE_BOUNDED",
@@ -365,33 +376,19 @@
             "ORDER_ONLY_OR_UNKNOWN"
           ]
         },
-        "bounded": {
-          "type": "boolean"
+        "acquisition_cycle_id": {
+          "$ref": "#/$defs/id"
         },
-        "time_scale_id": {
-          "type": [
-            "string",
-            "null"
+        "disposition": {
+          "enum": [
+            "BOUNDED_FUSION_TIME_ELIGIBLE",
+            "PER_CYCLE_ASSOCIATION_ONLY",
+            "MODALITY_SPECIFIC_ONLY",
+            "INDETERMINATE"
           ]
         },
-        "clock_domain_id": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "reference_digest": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "pattern": "^[0-9a-f]{64}$"
-        },
-        "clock_uncertainty_ns": {
-          "type": [
-            "integer",
-            "null"
-          ],
+        "modality_count": {
+          "type": "integer",
           "minimum": 0
         },
         "maximum_pairwise_skew_ns": {
@@ -401,11 +398,34 @@
           ],
           "minimum": 0
         },
-        "allowed_pairwise_skew_ns": {
-          "type": "integer",
-          "minimum": 0
+        "sensor_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
         },
-        "cycle_ids": {
+        "gaps": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "INSUFFICIENT_SENSORS",
+              "DUPLICATE_SENSOR_ID",
+              "ACQUISITION_CYCLE_MISMATCH",
+              "TIME_SCALE_MISSING_OR_MISMATCH",
+              "CAPTURE_WINDOW_MISSING",
+              "INVALID_CAPTURE_WINDOW",
+              "HARDWARE_REFERENCE_MISSING_OR_MISMATCH",
+              "SHARED_CLOCK_MISSING_OR_MISMATCH",
+              "PAIRWISE_SKEW_EXCEEDS_BOUND",
+              "PREPROCESSING_IDENTITY_MISSING",
+              "CALIBRATION_PROFILE_MISSING",
+              "REPRESENTATION_METADATA_INVALID",
+              "TIME_RELATION_UNKNOWN"
+            ]
+          }
+        },
+        "input_evidence_refs": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/id"
