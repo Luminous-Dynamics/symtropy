@@ -205,6 +205,9 @@
                     "minimum": 0
                   }
                 }
+              },
+              "max_delta": {
+                "const": 0
               }
             }
           }
