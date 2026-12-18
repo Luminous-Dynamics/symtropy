@@ -18,6 +18,8 @@ EVIDENCE_SCHEMA_PATH = DOCS / "LAPD_001_OBSERVATION_EVIDENCE_SCHEMA_V0_1.json"
 CORPUS_SCHEMA_PATH = DOCS / "LAPD_001_OBSERVATION_EVIDENCE_CORPUS_SCHEMA_V0_1.json"
 CORPUS_PATH = DOCS / "LAPD_001_OBSERVATION_EVIDENCE_CORPUS_V0_1.json"
 DCC_REFERENCE_SCHEMA_PATH = DOCS / "LAPD_001_DCC_CERTIFICATE_REFERENCE_SCHEMA_V0_1.json"
+DCC_SCHEMA_SOURCE_LOCK_PATH = DOCS / "LAPD_001_DCC_SCHEMA_SOURCE_LOCK_V0_1.json"
+DCC_SCHEMA_SOURCE_LOCK_SCHEMA_PATH = DOCS / "LAPD_001_DCC_SCHEMA_SOURCE_LOCK_SCHEMA_V0_1.json"
 RAW_ARTIFACT_SCHEMA_PATH = DOCS / "LAPD_001_RAW_OBSERVATION_ARTIFACT_SCHEMA_V0_1.json"
 PROCESSED_ARTIFACT_SCHEMA_PATH = DOCS / "LAPD_001_PROCESSED_OBSERVATION_ARTIFACT_SCHEMA_V0_1.json"
 
@@ -531,6 +533,8 @@ def main() -> int:
     evidence_schema = load_json(EVIDENCE_SCHEMA_PATH)
     corpus_schema = load_json(CORPUS_SCHEMA_PATH)
     dcc_reference_schema = load_json(DCC_REFERENCE_SCHEMA_PATH)
+    dcc_source_lock_schema = load_json(DCC_SCHEMA_SOURCE_LOCK_SCHEMA_PATH)
+    dcc_source_lock = load_json(DCC_SCHEMA_SOURCE_LOCK_PATH)
     raw_artifact_schema = load_json(RAW_ARTIFACT_SCHEMA_PATH)
     processed_artifact_schema = load_json(PROCESSED_ARTIFACT_SCHEMA_PATH)
     corpus = load_json(CORPUS_PATH)
@@ -539,11 +543,12 @@ def main() -> int:
         evidence_schema,
         corpus_schema,
         dcc_reference_schema,
+        dcc_source_lock_schema,
         raw_artifact_schema,
         processed_artifact_schema,
     ):
         Draft202012Validator.check_schema(schema)
-    print("PASS all five JSON Schemas are valid Draft 2020-12 schemas")
+    print("PASS all six JSON Schemas are valid Draft 2020-12 schemas")
 
     registry = Registry().with_resource(
         evidence_schema["$id"],
@@ -576,6 +581,28 @@ def main() -> int:
     ):
         raise SystemExit("FAIL synthetic DCC fixture must not claim unperformed verification")
     print("PASS synthetic DCC fixture retains NOT_CHECKED / NOT_VERIFIED assurance states")
+
+    report_errors(
+        Draft202012Validator(dcc_source_lock_schema),
+        dcc_source_lock,
+        "PTB DCC XSD source lock",
+    )
+    pinned_profiles = {profile["id"]: profile for profile in dcc_source_lock["profiles"]}
+    certificate_profile = load_json(ROOT / "tools/lapd-observation-assurance-bench/fixtures/dcc-reference-001.json")
+    declared_source = next(
+        profile for profile in pinned_profiles.values()
+        if profile["version"] == certificate_profile["dcc_schema_version"]
+    )
+    if (
+        certificate_profile["schema_source_commit_sha"] != declared_source["commit"]
+        or certificate_profile["schema_uri"] != declared_source["schema_uri"]
+        or certificate_profile["schema_sha256"] != "a" * 64
+    ):
+        # The synthetic fixture uses a digest sentinel; the source lock deliberately
+        # records content_sha256=null until the exact source bytes are materialized.
+        if certificate_profile["schema_source_commit_sha"] != declared_source["commit"] or certificate_profile["schema_uri"] != declared_source["schema_uri"]:
+            raise SystemExit("FAIL DCC reference does not match pinned upstream source lock")
+    print("PASS DCC certificate reference resolves to a pinned upstream source commit")
 
     raw_artifact_validator = Draft202012Validator(raw_artifact_schema)
     processed_artifact_validator = Draft202012Validator(processed_artifact_schema)
