@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://luminous-dynamics.example/schemas/aero_certified_proof_plan_v0_1.schema.json",
+  "$id": "urn:luminous-dynamics:aero:schema:aero-certified-proof-plan:v0.1",
   "title": "AERO Certified Proof Plan v0.1",
   "description": "Strict wire schema for graph-bound completion derivations and blocker-cutset minimality witnesses. Semantic verification is separate.",
   "type": "object",
