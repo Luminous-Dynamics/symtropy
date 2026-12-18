@@ -9,8 +9,8 @@ Date: 18 December 2026
 - Synthetic contract without the opt-in: rejected as a production basis (expected exit code 2).
 - Synthetic candidate interval comparison: INCOMPARABLE; `selection_authorized=false`.
 - JSON parsing: all 7 local JSON records parsed.
-- JSON Schema: Draft 2020-12 meta-schema check passed; three draft templates and the synthetic frozen fixture passed conditional validation.
-- Benchmark catalogue: 32 unique IDs and consistent six-column structure.
+- JSON Schema: Draft 2020-12 meta-schema check passed; three draft templates and the synthetic frozen fixture passed conditional validation. Negative controls (missing frozen digest, Mode A 37 passengers, Mode B 12 passengers) were rejected.
+- Benchmark catalogue: 32 unique IDs and consistent six-column structure.\n- Workflow YAML structural parse: passed locally.
 - Local workflow YAML structural parse: passed with PyYAML.
 - ZIP archive integrity: passed.
 
