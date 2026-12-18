@@ -23,7 +23,8 @@
     "item_binding",
     "measurement_binding",
     "mapping_profile_id",
-    "mapping_profile_version"
+    "mapping_profile_version",
+    "schema_source_commit_sha"
   ],
   "properties": {
     "schema": {
@@ -371,6 +372,10 @@
           "$ref": "#/$defs/digest"
         }
       }
+    },
+    "schema_source_commit_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
     }
   },
   "$defs": {
