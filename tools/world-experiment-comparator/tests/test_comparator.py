@@ -125,7 +125,27 @@ class ComparatorTests(unittest.TestCase):
         right_name = self.write_manifest("runs/right.json", right)
         return compare.compare_files(self.root, left_name, right_name, [metric])
 
-    def add_action_prediction(self, manifest: dict[str, Any], data: bytes = b"predicted action outcomes", visibility: str = "candidate_visible") -> None:
+    def add_action_prediction(self, manifest: dict[str, Any], data: bytes | None = None, visibility: str = "candidate_visible") -> None:
+        action_space = manifest["intervention"]["action_space_ref"]
+        if data is None:
+            payload = {
+                "schema_version": "0.1",
+                "run_id": manifest["run_id"],
+                "model_id": "fixture-model",
+                "model_digest": "a" * 64,
+                "action_space_digest": action_space["sha256"],
+                "utility_metric_id": "task-utility",
+                "decisions": [{
+                    "decision_id": "decision-001",
+                    "observation_prefix_digest": "b" * 64,
+                    "candidate_set_digest": "c" * 64,
+                    "actions": [
+                        {"action_id": "action-left", "predicted_utility": 0.25},
+                        {"action_id": "action-right", "predicted_utility": 0.75},
+                    ],
+                }],
+            }
+            data = json.dumps(payload, sort_keys=True).encode("utf-8")
         manifest["artifacts"].append(
             self.artifact("action_prediction", data, "application/json", visibility)
         )
@@ -452,10 +472,10 @@ class ComparatorTests(unittest.TestCase):
             item["intervention"]["declaration_ref"] = self.artifact("intervention", payload)
             item["intervention"]["changed_input_digest"] = hashlib.sha256(payload).hexdigest()
             item["intervention"]["causal_contract_ref"] = self.artifact("causal_contract", b"shared action contract")
-            self.add_action_prediction(item)
         action_space = self.artifact("action_schema", b"same action interface", visibility="candidate_visible")
         for item in (left, right):
             item["intervention"]["action_space_ref"] = action_space
+            self.add_action_prediction(item)
         result = self.compare(left, right, "action-utility")["metrics"][0]
         self.assertEqual(result["disposition"], "COMPARABLE")
 
@@ -625,10 +645,10 @@ class ComparatorTests(unittest.TestCase):
             item["intervention"]["declaration_ref"] = self.artifact("intervention", payload)
             item["intervention"]["changed_input_digest"] = hashlib.sha256(payload).hexdigest()
             item["intervention"]["causal_contract_ref"] = self.artifact("causal_contract", b"shared causal contract")
-            self.add_action_prediction(item)
         common_action_schema = self.artifact("action_schema", b"same action space", visibility="candidate_visible")
         for item in (left, right):
             item["intervention"]["action_space_ref"] = common_action_schema
+            self.add_action_prediction(item)
         right["policy"] = {
             "kind": "learned", "revision": "candidate-model-v2",
             "policy_artifact_ref": self.artifact("policy", b"different candidate model"),
@@ -646,9 +666,10 @@ class ComparatorTests(unittest.TestCase):
             item["intervention"]["declaration_ref"] = self.artifact("intervention", payload)
             item["intervention"]["changed_input_digest"] = hashlib.sha256(payload).hexdigest()
             item["intervention"]["causal_contract_ref"] = self.artifact("causal_contract", b"shared causal contract")
-            self.add_action_prediction(item)
         left["intervention"]["action_space_ref"] = self.artifact("action_schema", b"action space A", visibility="candidate_visible")
         right["intervention"]["action_space_ref"] = self.artifact("action_schema", b"action space B", visibility="candidate_visible")
+        self.add_action_prediction(left)
+        self.add_action_prediction(right)
         result = self.compare(left, right, "action-utility")["metrics"][0]
         self.assertEqual(result["disposition"], "NON_COMPARABLE")
         self.assertTrue(any("action-space" in reason for reason in result["reasons"]))
