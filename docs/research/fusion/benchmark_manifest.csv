@@ -35,3 +35,15 @@ FA-PL-005,plant,Lifecycle economics,Include capital replacements financing and d
 FA-EN-007,Computed energy overflow,Reject non-finite derived outputs,negative_control,P0
 FA-UQ-005,Weighted accumulation overflow,Reject non-finite accumulation,negative_control,P0
 FA-EV-008,EVSI-per-hour overflow,Reject non-finite decision rate,negative_control,P0
+FA-COIL-001,physics_kernel,Elliptic K and E reference,Matches reference K(0.5) and E(0.5) within declared tolerance,analytic_golden_case,P0
+FA-COIL-002,physics_kernel,Near-axis magnetic-field limit,Flux-derived Bz converges to analytic on-axis loop field,analytic_golden_case,P0
+FA-COIL-003,physics_kernel,Current and turns linearity,Flux scales linearly with signed NI,analytic_golden_case,P0
+FA-COIL-004,physics_kernel,Coil superposition,Grid result equals sum of individual filament fluxes,analytic_golden_case,P0
+FA-COIL-005,physics_kernel,Axis flux,Flux on symmetry axis equals exactly zero,analytic_golden_case,P0
+FA-COIL-006,physics_kernel,Filament singularity,Point on zero-thickness filament is rejected,negative_control,P0
+FA-COIL-007,physics_kernel,Geometry and unit validation,Invalid radius current turns and coordinates rejected,negative_control,P0
+FA-COIL-008,physics_kernel,Finite-cross-section convergence,Filament discretization converges against rectangular-current-source reference,external_reference_required,P1
+FA-COIL-009,physics_kernel,Machine coil adapter,Every coil has source provenance units calibration and orientation,protocol_requirement,P0
+FA-COIL-010,physics_kernel,Vacuum field holdout,Independent B_R/B_Z or flux reference agrees within declared uncertainty,external_reference_required,P0
+FA-COIL-011,equilibrium,Vacuum-plus-plasma residual,Residual operator improves held-out official composite over vacuum-only and starter baseline,benchmark_result_required,P1
+FA-COIL-012,equilibrium,MAST zero-shot transfer,Absolute MAST score improves with frozen source-machine floor,blind_holdout_required,P1
