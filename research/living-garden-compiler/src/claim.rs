@@ -35,6 +35,7 @@ pub enum ClaimReason {
     EvidenceLinkMissing,
     EvidenceReceiptMissing,
     Evidence(EvidenceReason),
+    Lineage(crate::EvidenceLineageReason),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
