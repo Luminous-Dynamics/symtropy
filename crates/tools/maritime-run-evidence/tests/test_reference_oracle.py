@@ -218,7 +218,7 @@ class RunDispositionOracleTests(unittest.TestCase):
         }
         self.assertEqual(
             canonical_jcs(value),
-            "{\"😀\":2,\"items\":[{\"a\":1,\"b\":2},false],\"\":1}",
+            "{\"items\":[{\"a\":1,\"b\":2},false],\"😀\":2,\"\":1}",
         )
 
     def test_python_jcs_rejects_negative_fractional_and_unsafe_numbers(self):
