@@ -82,7 +82,17 @@ def main() -> int:
     assert report["max_observed_gap_ms"] == max(
         b["elapsed_ms"] - a["elapsed_ms"] for a, b in zip(run["samples"], run["samples"][1:])
     )
-    assert report["report_sha256"]
+    assert report["coulombic_efficiency_ppm"] == discharge_capacity_numerator * 1_000_000 // charge_capacity_numerator
+    assert report["energy_efficiency_ppm"] == discharge_energy_numerator * 1_000_000 // charge_energy_numerator
+    report_for_digest = dict(report)
+    expected_report_digest = report_for_digest["report_sha256"]
+    report_for_digest["report_sha256"] = ""
+    report_bytes = json.dumps(report_for_digest, separators=(",", ":"), ensure_ascii=False).encode()
+    assert hashlib.sha256(report_bytes).hexdigest() == expected_report_digest
+    assert report["source"]["raw_source_sha256"] == run["source"]["raw_source_sha256"]
+    assert report["cell"]["cell_id"] == run["cell"]["cell_id"]
+    assert report["protocol"]["protocol_id"] == run["protocol"]["protocol_id"]
+    assert report["clock_alignment"] == run["clock_alignment"]
     assert report["claim_ceiling"].startswith("cell_terminal_accounting_under_declared_samples")
     print("PASS: independent integer oracle, raw-source/calibration/clock hashes, schemas and report consistency")
 
