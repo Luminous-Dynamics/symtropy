@@ -430,6 +430,8 @@ Passing a lower gate never implies a higher one.
 **Success condition for V0.1:** a reviewer can reproduce the input lineage, identify every uncertainty and model disagreement, replay the deterministic analysis, see why a decision is or is not admissible, and distinguish a synthetic result from an observed or field-validated outcome.
 
  
+The historical known-future protocol gives GRO a serious external decision-science baseline; its exact reproduction and multi-service extension are specified in [GRO historical known-future and cost-efficiency benchmark](GRO_HISTORICAL_KNOWN_FUTURE_AND_COST_EFFICIENCY_BENCHMARK_V0_1.md).
+
 ## 17. Companion experiment artifacts
 
 The following files extend this research proposal with testable protocols and synthetic fixtures. They do not elevate the programme's claim ceiling:
@@ -445,6 +447,7 @@ The following files extend this research proposal with testable protocols and sy
 - [Maritime/floating-site composition](GRO_MARITIME_FLOATING_SITE_COMPOSITION_V0_1.md): scenario adapter, service-contract boundaries, baselines, evidence receipts and claim limits.
 - [Historical known-future and cost-efficiency benchmark](GRO_HISTORICAL_KNOWN_FUTURE_AND_COST_EFFICIENCY_BENCHMARK_V0_1.md): exact reproduction plan for the 2026 Luton DMDU benchmark, then multi-service, objective-regime and held-out extensions.
 - [Partial-observability viability oracle](GRO_PARTIAL_OBSERVABILITY_VIABILITY_ORACLE_SYNTHETIC_V0_1.json): finite set-valued observation and policy test fixture.
+- [Partial-observability policy-tree results](GRO_PARTIAL_OBSERVABILITY_POLICY_TREE_RESULTS_V0_1.md): passive-versus-diagnostic known-answer results and the reachable policy tree.
 - [Evaluator crate README](../../../crates/tools/gro-decision-evaluator/README.md): commands, receipt semantics and claim limits.
 - [Decision evaluator source](../../../crates/tools/gro-decision-evaluator/src/lib.rs) and [viability evaluator source](../../../crates/tools/gro-decision-evaluator/src/viability.rs): deterministic Rust implementations with adversarial unit tests. The [information-state viability evaluator](../../../crates/tools/gro-decision-evaluator/src/information_state.rs) computes set-valued observation-consistent policies without assigning probabilities to model structures.
 
@@ -460,7 +463,7 @@ A Rust workspace crate now implements:
 - explicitly labelled expected-loss sensitivity under unqualified weights;
 - matched lifecycle-cost envelopes;
 - finite-horizon robust viability with one action per observed state, tested across every registered model and disturbance;
-- partial-observation viability over model/state belief sets, with a shared observation vocabulary, bounded state/action/disturbance dimensions, complete reachable policy rules and separate reachable-versus-possible belief counts;
+- partial-observation viability over model/state belief sets, with a shared observation vocabulary, bounded state/action/disturbance dimensions, complete reachable policy rules and separate reachable-versus-possible belief counts; A JavaScript reference replay of the frozen fixture yields passive reachable counts 0/0/0 and active-diagnostic counts 2/3/4 with five reachable action rules; Rust compilation/test execution remains unverified.
 - cross-field manifest semantic validation with 21 frozen positive/negative test vectors and an explicit semantic-only receipt; v0.1 conservatively rejects decision expected-loss/CVaR, model-admissibility, field-validation and outcome-demonstration claims pending typed evidence contracts;
 - deterministic SHA-256-bound JSON receipts.
 
