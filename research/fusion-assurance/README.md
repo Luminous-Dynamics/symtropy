@@ -72,3 +72,11 @@ python research/fusion-assurance/validation/validate_public_data_manifest.py
 ~~~
 
 The Python oracle checks synthetic arithmetic independently of the Rust implementation. The manifest validator checks registry metadata, declared split counts, documented errata, published reference metrics, benchmark IDs and negative-control IDs. Neither script proves any physical model.
+
+
+A second, narrower data track is registered for the MIT PSFC Open Density Limit Database:
+- Registry: ../../docs/research/fusion/open_density_limit_dataset_manifest.json
+- Discharge-level evaluation gates: ../../docs/research/fusion/precursor_benchmarks.csv
+- Temporal/leakage controls: ../../docs/research/fusion/precursor_negative_controls.csv
+
+This initial Alcator C-Mod release is a subset intended primarily for pedagogical use. The label is a density-limit precursor phase, not a confirmed disruption outcome. Evaluation must split by discharge and report warning lead time and false alarms per discharge-hour.
