@@ -1580,9 +1580,8 @@ mod tests {
             }]
         });
         let mut duplicate = base.clone();
-        duplicate["metrics"].as_array_mut().expect("metrics array").push(
-            duplicate["metrics"][0].clone()
-        );
+        let repeated_metric = duplicate["metrics"][0].clone();
+        duplicate["metrics"].as_array_mut().expect("metrics array").push(repeated_metric);
         let bytes = serde_json::to_vec(&duplicate).expect("report should serialize");
         assert!(parse_comparator_report(&bytes, "duplicate-metric.json").is_err());
 
