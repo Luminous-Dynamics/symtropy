@@ -43,6 +43,14 @@ pub enum SemanticValue {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EssentialProperty {
     pub property_id: String,
+    /// Stable requirement in the Designated Community profile.
+    pub community_requirement_id: String,
+    /// Why this property matters to the stated purpose/use.
+    pub significance_rationale: String,
+    /// Versioned, named measurement/validation procedure.
+    pub verification_method_id: String,
+    /// Consequence if this property is not preserved.
+    pub risk_if_lost: String,
     pub unit: String,
     pub comparator: Comparator,
     pub expected: SemanticValue,
@@ -102,6 +110,10 @@ pub enum ContractError {
     InvalidPropertyId,
     DuplicatePropertyId,
     EmptyPropertyUnit,
+    InvalidCommunityRequirementId,
+    EmptySignificanceRationale,
+    InvalidVerificationMethodId,
+    EmptyRiskIfLost,
     ExpectedValueTypeMismatch,
     InvalidExpectedDigest,
     InvalidIndependenceAssessmentId,
@@ -277,6 +289,18 @@ fn validate(
             .any(|seen| seen.property_id == property.property_id)
         {
             return Err(ContractError::DuplicatePropertyId);
+        }
+        if !valid_id(&property.community_requirement_id) {
+            return Err(ContractError::InvalidCommunityRequirementId);
+        }
+        if property.significance_rationale.trim().is_empty() {
+            return Err(ContractError::EmptySignificanceRationale);
+        }
+        if !valid_id(&property.verification_method_id) {
+            return Err(ContractError::InvalidVerificationMethodId);
+        }
+        if property.risk_if_lost.trim().is_empty() {
+            return Err(ContractError::EmptyRiskIfLost);
         }
         if property.unit.trim().is_empty() {
             return Err(ContractError::EmptyPropertyUnit);
@@ -592,6 +616,10 @@ mod tests {
     fn property(property_id: &str, expected: SemanticValue, comparator: Comparator, unit: &str) -> EssentialProperty {
         EssentialProperty {
             property_id: property_id.into(),
+            community_requirement_id: format!("REQ-{property_id}"),
+            significance_rationale: format!("The designated community requires preservation of {property_id}."),
+            verification_method_id: format!("METHOD-{property_id}-V1"),
+            risk_if_lost: format!("Loss of {property_id} can impair continued use or interpretation."),
             unit: unit.into(),
             comparator,
             expected,
@@ -849,6 +877,22 @@ mod tests {
         assert_eq!(
             evaluate_semantics(&prof, &trial()),
             Err(ContractError::EmptyEssentialProperties)
+        );
+    }
+
+    #[test]
+    fn essential_properties_require_auditable_significance_rationale() {
+        let mut prof = profile();
+        prof.essential_properties[0].significance_rationale.clear();
+        assert_eq!(
+            evaluate_semantics(&prof, &trial()),
+            Err(ContractError::EmptySignificanceRationale)
+        );
+        let mut missing_method = profile();
+        missing_method.essential_properties[0].verification_method_id.clear();
+        assert_eq!(
+            evaluate_semantics(&missing_method, &trial()),
+            Err(ContractError::InvalidVerificationMethodId)
         );
     }
 
