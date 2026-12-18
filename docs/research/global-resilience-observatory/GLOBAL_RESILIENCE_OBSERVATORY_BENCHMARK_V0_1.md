@@ -437,7 +437,8 @@ The following files extend this research proposal with testable protocols and sy
 - [Synthetic decision oracle](GRO_DECISION_ORACLE_SYNTHETIC_V0_1.json): three causal structures, five intervention options and fifteen outcome pairs.
 - [Synthetic oracle results](GRO_SYNTHETIC_DECISION_ORACLE_RESULTS_V0_1.md): prototype consistency checks and decision-rule sensitivity calculations.
 - [Manifest semantic-validation contract](GRO_MANIFEST_SEMANTIC_VALIDATION_V0_1.md): cross-field rules beyond JSON Schema.
-- [Manifest semantic-validation cases](GRO_MANIFEST_SEMANTIC_VALIDATION_CASES_V0_1.json): one positive and twelve negative synthetic test vectors.
+- [Manifest semantic-validation cases](GRO_MANIFEST_SEMANTIC_VALIDATION_CASES_V0_1.json): one positive and fourteen negative synthetic test vectors.
+- [Standalone minimal synthetic manifest](GRO_MANIFEST_MINIMAL_SYNTHETIC_EXAMPLE_V0_1.json): explicit example input for semantic validation.
 - [Finite-horizon robust viability oracle](GRO_ROBUST_VIABILITY_ORACLE_SYNTHETIC_V0_1.json): explicit finite state, action, model and disturbance transitions.
 - [Robust viability oracle results](GRO_ROBUST_VIABILITY_ORACLE_RESULTS_V0_1.md): known-answer result and a common-cause counterexample.
 - [Maritime/floating-site composition](GRO_MARITIME_FLOATING_SITE_COMPOSITION_V0_1.md): scenario adapter, service-contract boundaries, baselines, evidence receipts and claim limits.
@@ -456,6 +457,7 @@ A Rust workspace crate now implements:
 - explicitly labelled expected-loss sensitivity under unqualified weights;
 - matched lifecycle-cost envelopes;
 - finite-horizon robust viability with one action per observed state, tested across every registered model and disturbance;
+- cross-field manifest semantic validation with 15 frozen positive/negative test vectors and an explicit semantic-only receipt;
 - deterministic SHA-256-bound JSON receipts.
 
-The targeted crate test command is registered in the repository CI workflow. Source and test cases are committed, but this response does not claim that the Rust crate has compiled or that any test job has passed. The first executable gate is still runner or local-toolchain confirmation. Synthetic tests do not establish physical or field validity.
+The targeted crate test command is registered in the repository CI workflow. The manifest semantic CLI does not run JSON Schema Draft 2020-12 validation or authenticate sources; those remain separate gates. Source and test cases are committed, but this response does not claim that the Rust crate has compiled or that any test job has passed. The first executable gate is still runner or local-toolchain confirmation. Synthetic tests do not establish physical or field validity.
