@@ -1,0 +1,67 @@
+name: Maritime Run Evidence Exact Head
+
+on:
+  push:
+    branches:
+      - research/maritime-run-evidence-v0-1
+    paths:
+      - "crates/tools/maritime-run-evidence/**"
+      - "docs/research/MARITIME_RUN_EVIDENCE_INTEROP_CROSSWALK_2026-12-18.md"
+      - ".github/workflows/maritime-run-evidence.yml"
+      - "Cargo.toml"
+      - "Cargo.lock"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "crates/tools/maritime-run-evidence/**"
+      - "docs/research/MARITIME_RUN_EVIDENCE_INTEROP_CROSSWALK_2026-12-18.md"
+      - ".github/workflows/maritime-run-evidence.yml"
+      - "Cargo.toml"
+      - "Cargo.lock"
+
+permissions:
+  contents: read
+
+jobs:
+  exact-head:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up pinned Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.96.0
+          components: clippy, rustfmt
+
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@v2
+
+      - name: Check formatting
+        run: cargo fmt -p maritime-run-evidence -- --check
+
+      - name: Run contract and mutation tests
+        run: cargo test --locked -p maritime-run-evidence
+
+      - name: Strict Clippy
+        run: cargo clippy --locked -p maritime-run-evidence --all-targets -- -D warnings
+
+      - name: Install pinned Draft 2020-12 validator
+        run: python3 -m pip install --disable-pip-version-check jsonschema==4.26.0
+
+      - name: Validate JSON syntax
+        run: |
+          python3 -m json.tool crates/tools/maritime-run-evidence/schema/maritime-run-evidence-v1.schema.json > /dev/null
+          python3 -m json.tool crates/tools/maritime-run-evidence/schema/validation-receipt-v1.schema.json > /dev/null
+          python3 -m json.tool crates/tools/maritime-run-evidence/fixtures/positive.json > /dev/null
+
+      - name: Emit read-only validation receipt
+        run: |
+          cargo run --locked --quiet -p maritime-run-evidence --bin validate-run-evidence -- crates/tools/maritime-run-evidence/fixtures/positive.json > run-evidence-receipt.json
+          python3 -m json.tool run-evidence-receipt.json > /dev/null
+
+      - name: Independent reference oracle
+        env:
+          RUN_EVIDENCE_RECEIPT: run-evidence-receipt.json
+        run: python3 -m unittest discover -s crates/tools/maritime-run-evidence/tests -p 'test_*.py'

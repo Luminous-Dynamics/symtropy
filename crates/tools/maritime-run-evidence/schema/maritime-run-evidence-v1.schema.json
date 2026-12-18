@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:luminous:symtropy:maritime-run-evidence:1",
+  "title": "Symtropy Maritime Run Evidence v1",
+  "description": "Effects-disabled model-run evidence. It never establishes physical truth, provider capacity, reservation, execution authority, or service delivery.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_id",
+    "schema_version",
+    "canonicalization_profile",
+    "run_id",
+    "run_class",
+    "scenario_ref",
+    "configuration_ref",
+    "execution_window_ref",
+    "parameters",
+    "engine",
+    "adapter_source_ref",
+    "source_artifacts",
+    "constraints",
+    "applicability",
+    "unsupported_physics",
+    "claim_ceiling"
+  ],
+  "properties": {
+    "schema_id": { "const": "urn:luminous:symtropy:maritime-run-evidence:1" },
+    "schema_version": { "const": 1 },
+    "canonicalization_profile": { "const": "rfc8785-jcs-safe-integer-subset-v1" },
+    "run_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{0,127}$" },
+    "run_class": { "enum": ["synthetic_fixture", "recorded_model_run"] },
+    "scenario_ref": { "$ref": "#/$defs/artifactRef" },
+    "configuration_ref": { "$ref": "#/$defs/artifactRef" },
+    "execution_window_ref": { "$ref": "#/$defs/artifactRef" },
+    "parameters": { "$ref": "#/$defs/runParameters" },
+    "engine": { "$ref": "#/$defs/engineIdentity" },
+    "adapter_source_ref": { "$ref": "#/$defs/artifactRef" },
+    "source_artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4096,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/artifactRef" }
+    },
+    "constraints": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1024,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/constraintResult" }
+    },
+    "applicability": {
+      "enum": [
+        "within_declared_envelope",
+        "outside_declared_envelope",
+        "unknown",
+        "unsupported"
+      ]
+    },
+    "unsupported_physics": {
+      "type": "array",
+      "maxItems": 1024,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/unsupportedPhysics" }
+    },
+    "claim_ceiling": { "const": "MODEL_RESULT_ONLY_NO_ACTION_AUTHORITY" }
+  },
+  "$defs": {
+    "artifactRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "owner",
+        "repository",
+        "commit",
+        "path",
+        "sha256",
+        "schema_id",
+        "schema_version"
+      ],
+      "properties": {
+        "owner": { "type": "string", "maxLength": 128, "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9_.-]+$" },
+        "repository": { "type": "string", "maxLength": 128, "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9_.-]+$" },
+        "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "path": { "type": "string", "minLength": 1, "maxLength": 1024, "pattern": "^(?!/)(?!.*//)(?!.*(?:^|/)\\.\\.?(/|$))(?!.*\\/$)[A-Za-z0-9._/-]+$" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "schema_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{0,127}$" },
+        "schema_version": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{0,127}$" }
+      }
+    },
+    "runParameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seed",
+        "step_count",
+        "time_step_quantity_ref",
+        "parameter_profile_ref"
+      ],
+      "properties": {
+        "seed": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+        "step_count": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+        "time_step_quantity_ref": { "$ref": "#/$defs/artifactRef" },
+        "parameter_profile_ref": { "$ref": "#/$defs/artifactRef" }
+      }
+    },
+    "engineIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "engine_id",
+        "engine_version",
+        "build_artifact_ref",
+        "capability_profile_ref"
+      ],
+      "properties": {
+        "engine_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{0,127}$" },
+        "engine_version": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{0,127}$" },
+        "build_artifact_ref": { "$ref": "#/$defs/artifactRef" },
+        "capability_profile_ref": { "$ref": "#/$defs/artifactRef" }
+      }
+    },
+    "constraintResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "constraint_id",
+        "required",
+        "outcome",
+        "constraint_profile_ref",
+        "result_artifact_ref",
+        "quantity_semantics_refs",
+        "reason_code"
+      ],
+      "properties": {
+        "constraint_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{0,127}$" },
+        "required": { "type": "boolean" },
+        "outcome": {
+          "enum": [
+            "satisfied_within_model",
+            "violated_within_model",
+            "unknown",
+            "unsupported",
+            "not_evaluated"
+          ]
+        },
+        "constraint_profile_ref": { "$ref": "#/$defs/artifactRef" },
+        "result_artifact_ref": {
+          "oneOf": [
+            { "$ref": "#/$defs/artifactRef" },
+            { "type": "null" }
+          ]
+        },
+        "quantity_semantics_refs": {
+          "type": "array",
+          "maxItems": 128,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/artifactRef" }
+        },
+        "reason_code": {
+          "oneOf": [
+            { "type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{0,127}$" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "unsupportedPhysics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["phenomenon_id", "reason_code", "affected_constraints"],
+      "properties": {
+        "phenomenon_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{0,127}$" },
+        "reason_code": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{0,127}$" },
+        "affected_constraints": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1024,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{0,127}$" }
+        }
+      }
+    }
+  }
+}

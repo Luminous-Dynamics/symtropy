@@ -1,0 +1,191 @@
+{
+  "schema_id": "urn:luminous:symtropy:maritime-run-evidence:1",
+  "schema_version": 1,
+  "canonicalization_profile": "rfc8785-jcs-safe-integer-subset-v1",
+  "run_id": "synthetic-port-call-001",
+  "run_class": "synthetic_fixture",
+  "scenario_ref": {
+    "owner": "Luminous-Dynamics",
+    "repository": "symtropy",
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "path": "fixtures/run-001/scenario.json",
+    "sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+    "schema_id": "urn:symtropy:scenario:v1",
+    "schema_version": "1"
+  },
+  "configuration_ref": {
+    "owner": "Luminous-Dynamics",
+    "repository": "symtropy",
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "path": "fixtures/run-001/configuration.json",
+    "sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+    "schema_id": "urn:symtropy:configuration:v1",
+    "schema_version": "1"
+  },
+  "execution_window_ref": {
+    "owner": "Luminous-Dynamics",
+    "repository": "symtropy",
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "path": "fixtures/run-001/execution-window.json",
+    "sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+    "schema_id": "urn:symtropy:execution-window:v1",
+    "schema_version": "1"
+  },
+  "parameters": {
+    "seed": 42,
+    "step_count": 120,
+    "time_step_quantity_ref": {
+      "owner": "Luminous-Dynamics",
+      "repository": "symthaea",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "path": "contracts/se-sem/time-step-quantity.json",
+      "sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+      "schema_id": "urn:symthaea:se-sem:quantity:v1",
+      "schema_version": "1"
+    },
+    "parameter_profile_ref": {
+      "owner": "Luminous-Dynamics",
+      "repository": "symtropy",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "path": "fixtures/run-001/parameters.json",
+      "sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+      "schema_id": "urn:symtropy:parameter-profile:v1",
+      "schema_version": "1"
+    }
+  },
+  "engine": {
+    "engine_id": "maritime-feasibility-oracle",
+    "engine_version": "0.1.0",
+    "build_artifact_ref": {
+      "owner": "Luminous-Dynamics",
+      "repository": "symtropy",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "path": "fixtures/run-001/engine-build.json",
+      "sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+      "schema_id": "urn:symtropy:engine-build:v1",
+      "schema_version": "1"
+    },
+    "capability_profile_ref": {
+      "owner": "Luminous-Dynamics",
+      "repository": "symtropy",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "path": "fixtures/run-001/capability-profile.json",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "schema_id": "urn:symtropy:capability-profile:v1",
+      "schema_version": "1"
+    }
+  },
+  "adapter_source_ref": {
+    "owner": "Luminous-Dynamics",
+    "repository": "symtropy",
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "path": "crates/tools/maritime-run-evidence/src/lib.rs",
+    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "schema_id": "urn:git:source-file:v1",
+    "schema_version": "1"
+  },
+  "source_artifacts": [
+    {
+      "owner": "Luminous-Dynamics",
+      "repository": "mycelix",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "path": "fixtures/provider-offer.json",
+      "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "schema_id": "urn:mycelix:resource-offer:0.1",
+      "schema_version": "0.1"
+    },
+    {
+      "owner": "Luminous-Dynamics",
+      "repository": "sol-atlas-leptos",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "path": "fixtures/maritime-context.json",
+      "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+      "schema_id": "urn:sol-atlas:maritime-context:0.1",
+      "schema_version": "0.1"
+    }
+  ],
+  "constraints": [
+    {
+      "constraint_id": "berth-clearance",
+      "required": true,
+      "outcome": "satisfied_within_model",
+      "constraint_profile_ref": {
+        "owner": "Luminous-Dynamics",
+        "repository": "symtropy",
+        "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "path": "fixtures/run-001/constraints/berth-clearance.json",
+        "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "schema_id": "urn:symtropy:constraint-profile:v1",
+        "schema_version": "1"
+      },
+      "result_artifact_ref": {
+        "owner": "Luminous-Dynamics",
+        "repository": "symtropy",
+        "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "path": "fixtures/run-001/results/berth-clearance.json",
+        "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "schema_id": "urn:symtropy:constraint-result:v1",
+        "schema_version": "1"
+      },
+      "quantity_semantics_refs": [
+        {
+          "owner": "Luminous-Dynamics",
+          "repository": "symthaea",
+          "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "path": "contracts/se-sem/length-quantity.json",
+          "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "schema_id": "urn:symthaea:se-sem:quantity:v1",
+          "schema_version": "1"
+        }
+      ],
+      "reason_code": null
+    },
+    {
+      "constraint_id": "shore-power-energy",
+      "required": true,
+      "outcome": "satisfied_within_model",
+      "constraint_profile_ref": {
+        "owner": "Luminous-Dynamics",
+        "repository": "symtropy",
+        "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "path": "fixtures/run-001/constraints/shore-power-energy.json",
+        "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "schema_id": "urn:symtropy:constraint-profile:v1",
+        "schema_version": "1"
+      },
+      "result_artifact_ref": {
+        "owner": "Luminous-Dynamics",
+        "repository": "symtropy",
+        "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "path": "fixtures/run-001/results/shore-power-energy.json",
+        "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "schema_id": "urn:symtropy:constraint-result:v1",
+        "schema_version": "1"
+      },
+      "quantity_semantics_refs": [
+        {
+          "owner": "Luminous-Dynamics",
+          "repository": "symthaea",
+          "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "path": "contracts/se-sem/energy-quantity.json",
+          "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "schema_id": "urn:symthaea:se-sem:quantity:v1",
+          "schema_version": "1"
+        },
+        {
+          "owner": "Luminous-Dynamics",
+          "repository": "symthaea",
+          "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "path": "contracts/se-sem/power-quantity.json",
+          "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "schema_id": "urn:symthaea:se-sem:quantity:v1",
+          "schema_version": "1"
+        }
+      ],
+      "reason_code": null
+    }
+  ],
+  "applicability": "within_declared_envelope",
+  "unsupported_physics": [],
+  "claim_ceiling": "MODEL_RESULT_ONLY_NO_ACTION_AUTHORITY"
+}
