@@ -27,7 +27,7 @@
     "protocol_id": "SYNTHETIC-PAIRED-CC-CHECKUP",
     "protocol_revision": "0.1",
     "run_start_unix_ms": 1800000000000,
-    "run_end_unix_ms": 1800000007200,
+    "run_end_unix_ms": 1800007200000,
     "max_sample_gap_ms": 1800000,
     "interpolation_method": "piecewise_linear",
     "positive_current_is": "charge",
@@ -44,30 +44,30 @@
     {
       "channel": "cell_voltage",
       "evidence_id": "synthetic-calibration-cell_voltage-001",
-      "evidence_sha256": "09d046a3d130768641c45482988116a33436a37f0a076fcb8b9f26a07f7d17d0",
+      "evidence_sha256": "485806a3044898df974cf7614a1b4650fbf2b795368a39a01565d2282afdd3bc",
       "valid_from_unix_ms": 1799999990000,
-      "valid_until_unix_ms": 1800000010000
+      "valid_until_unix_ms": 1800007210000
     },
     {
       "channel": "cell_current",
       "evidence_id": "synthetic-calibration-cell_current-001",
-      "evidence_sha256": "09d046a3d130768641c45482988116a33436a37f0a076fcb8b9f26a07f7d17d0",
+      "evidence_sha256": "485806a3044898df974cf7614a1b4650fbf2b795368a39a01565d2282afdd3bc",
       "valid_from_unix_ms": 1799999990000,
-      "valid_until_unix_ms": 1800000010000
+      "valid_until_unix_ms": 1800007210000
     },
     {
       "channel": "cell_temperature",
       "evidence_id": "synthetic-calibration-cell_temperature-001",
-      "evidence_sha256": "09d046a3d130768641c45482988116a33436a37f0a076fcb8b9f26a07f7d17d0",
+      "evidence_sha256": "485806a3044898df974cf7614a1b4650fbf2b795368a39a01565d2282afdd3bc",
       "valid_from_unix_ms": 1799999990000,
-      "valid_until_unix_ms": 1800000010000
+      "valid_until_unix_ms": 1800007210000
     },
     {
       "channel": "timebase",
       "evidence_id": "synthetic-calibration-timebase-001",
-      "evidence_sha256": "09d046a3d130768641c45482988116a33436a37f0a076fcb8b9f26a07f7d17d0",
+      "evidence_sha256": "485806a3044898df974cf7614a1b4650fbf2b795368a39a01565d2282afdd3bc",
       "valid_from_unix_ms": 1799999990000,
-      "valid_until_unix_ms": 1800000010000
+      "valid_until_unix_ms": 1800007210000
     }
   ],
   "samples": [
