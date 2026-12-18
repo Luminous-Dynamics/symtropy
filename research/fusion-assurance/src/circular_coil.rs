@@ -240,16 +240,32 @@ mod tests {
         let doubled_current = CircularLoop { current_a: 2.0 * coil.current_a, ..coil };
         let doubled_turns = CircularLoop { turns: 2, ..coil };
         let reversed = CircularLoop { current_a: -coil.current_a, ..coil };
-        assert!((circular_loop_psi_wb_per_rad(0.7, 0.3, doubled_current).unwrap() / base - 2.0).abs() < 1e-12);
-        assert!((circular_loop_psi_wb_per_rad(0.7, 0.3, doubled_turns).unwrap() / base - 2.0).abs() < 1e-12);
-        assert!((circular_loop_psi_wb_per_rad(0.7, 0.3, reversed).unwrap() / base + 1.0).abs() < 1e-12);
+        assert!(
+            (circular_loop_psi_wb_per_rad(0.7, 0.3, doubled_current).unwrap() / base - 2.0)
+                .abs()
+                < 1e-12
+        );
+        assert!(
+            (circular_loop_psi_wb_per_rad(0.7, 0.3, doubled_turns).unwrap() / base - 2.0)
+                .abs()
+                < 1e-12
+        );
+        assert!(
+            (circular_loop_psi_wb_per_rad(0.7, 0.3, reversed).unwrap() / base + 1.0).abs()
+                < 1e-12
+        );
     }
 
     #[test]
     fn coil_superposition_matches_single_coil_sum() {
         let first = unit_coil();
         let second = CircularLoop { radius_m: 0.6, z_m: 0.4, current_a: -40_000.0, turns: 3 };
-        let grid = circular_coil_vacuum_psi_grid_wb_per_rad(&[first, second], &[0.2, 0.5], &[-0.1, 0.4]).unwrap();
+        let grid = circular_coil_vacuum_psi_grid_wb_per_rad(
+            &[first, second],
+            &[0.2, 0.5],
+            &[-0.1, 0.4],
+        )
+        .unwrap();
         let expected = circular_loop_psi_wb_per_rad(0.5, 0.4, first).unwrap()
             + circular_loop_psi_wb_per_rad(0.5, 0.4, second).unwrap();
         assert!((grid[1][1] - expected).abs() < 1e-12 * expected.abs().max(1.0));
