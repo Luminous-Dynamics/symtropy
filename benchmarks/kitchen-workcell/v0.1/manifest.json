@@ -1409,7 +1409,7 @@
       "denominator": "all evaluated episodes across the official 50-task RoboCasa365 multi-task split, task-averaged with 18/16/16 split weighting",
       "method": "Reproduce the exact official RoboCasa365 release/evaluator and report the full 50-task score plus the three split scores; retain failed, timed-out and aborted episodes",
       "evidence_class": "simulated",
-      "notes": "Current public 16 Nov 2026 leader: 0.856 overall. The benchmark is a simulated manipulation-policy result, not an end-to-end physical kitchen outcome."
+      "notes": "Official RoboCasa365 leaderboard updated 17 Dec 2026: HexaShell (agentic) is 0.771 overall, 0.844 Atomic-Seen (18 tasks), 0.700 Composite-Seen (16 tasks), and 0.761 Composite-Unseen (16 tasks). Source: https://robocasa.ai/leaderboard.html (retrieved 18 Dec 2026). A separate HexaShell 1,500-episode pretrain50 evaluation reported 0.856/0.911/0.850/0.800; it is not the official leaderboard row and must remain a dated, non-official comparison. Simulator policy results are not whole-kitchen or physical meal-service outcomes. Current official overall value: 0.771."
     },
     {
       "metric_id": "robocasa365_atomic_seen_success_rate",
@@ -1417,7 +1417,7 @@
       "denominator": "all evaluated episodes on the 18 Atomic-Seen target tasks",
       "method": "Official RoboCasa365 Atomic-Seen split; same evaluator, horizons, initial-state distribution and episode accounting",
       "evidence_class": "simulated",
-      "notes": "Current public leader: 0.911."
+      "notes": "Official RoboCasa365 leaderboard updated 17 Dec 2026: HexaShell (agentic) is 0.771 overall, 0.844 Atomic-Seen (18 tasks), 0.700 Composite-Seen (16 tasks), and 0.761 Composite-Unseen (16 tasks). Source: https://robocasa.ai/leaderboard.html (retrieved 18 Dec 2026). A separate HexaShell 1,500-episode pretrain50 evaluation reported 0.856/0.911/0.850/0.800; it is not the official leaderboard row and must remain a dated, non-official comparison. Simulator policy results are not whole-kitchen or physical meal-service outcomes. Current official Atomic-Seen value: 0.844."
     },
     {
       "metric_id": "robocasa365_composite_seen_success_rate",
@@ -1425,7 +1425,7 @@
       "denominator": "all evaluated episodes on the 16 Composite-Seen target tasks",
       "method": "Official RoboCasa365 Composite-Seen split; same evaluator, horizons, initial-state distribution and episode accounting",
       "evidence_class": "simulated",
-      "notes": "Current public leader: 0.850."
+      "notes": "Official RoboCasa365 leaderboard updated 17 Dec 2026: HexaShell (agentic) is 0.771 overall, 0.844 Atomic-Seen (18 tasks), 0.700 Composite-Seen (16 tasks), and 0.761 Composite-Unseen (16 tasks). Source: https://robocasa.ai/leaderboard.html (retrieved 18 Dec 2026). A separate HexaShell 1,500-episode pretrain50 evaluation reported 0.856/0.911/0.850/0.800; it is not the official leaderboard row and must remain a dated, non-official comparison. Simulator policy results are not whole-kitchen or physical meal-service outcomes. Current official Composite-Seen value: 0.700."
     },
     {
       "metric_id": "robocasa365_composite_unseen_success_rate",
@@ -1433,7 +1433,7 @@
       "denominator": "all evaluated episodes on the 16 Composite-Unseen target tasks",
       "method": "Official RoboCasa365 Composite-Unseen split; tasks held out from pretraining; same evaluator and zero-shot task protocol",
       "evidence_class": "simulated",
-      "notes": "Current public leader: 0.800. Unseen composite transfer is a non-compensatory reporting dimension."
+      "notes": "Official RoboCasa365 leaderboard updated 17 Dec 2026: HexaShell (agentic) is 0.771 overall, 0.844 Atomic-Seen (18 tasks), 0.700 Composite-Seen (16 tasks), and 0.761 Composite-Unseen (16 tasks). Source: https://robocasa.ai/leaderboard.html (retrieved 18 Dec 2026). A separate HexaShell 1,500-episode pretrain50 evaluation reported 0.856/0.911/0.850/0.800; it is not the official leaderboard row and must remain a dated, non-official comparison. Simulator policy results are not whole-kitchen or physical meal-service outcomes. Current official Composite-Unseen value: 0.761."
     },
     {
       "metric_id": "behavior2026_average_bddl_task_score",
@@ -2187,35 +2187,37 @@
     {
       "hypothesis_id": "H-ROBOCASA365-OVERALL-907",
       "metric_id": "robocasa365_overall_success_rate",
-      "target": ">=0.907 on the exact official 50-task RoboCasa365 leaderboard protocol, exceeding the 16 Nov 2026 public leader's 0.856 by at least 5.1 percentage points",
+      "target": ">=0.801 on the exact official 50-task RoboCasa365 leaderboard protocol, at least 3.0 percentage points above the 17 Dec 2026 official overall result of 0.771.",
       "status": "unverified_hypothesis",
       "stop_conditions": [
         "official task set, data restrictions or evaluator version differ",
         "any split is omitted or training leakage is found",
-        "unsafe or invalid episodes are silently excluded"
+        "unsafe or invalid episodes are silently excluded",
+        "Official leaderboard, evaluator release, task IDs, split membership, or allowed training-data rules change after the baseline snapshot; freeze and refresh the source-pinned baseline before comparison."
       ]
     },
     {
       "hypothesis_id": "H-ROBOCASA365-ATOMIC-955",
       "metric_id": "robocasa365_atomic_seen_success_rate",
-      "target": ">=0.955, above the public leader's 0.911 on the 18-task Atomic-Seen split",
+      "target": ">=0.834 on the 18-task Atomic-Seen split, allowing no more than a 1.0 percentage-point regression from the 17 Dec 2026 official result of 0.844.",
       "status": "unverified_hypothesis"
     },
     {
       "hypothesis_id": "H-ROBOCASA365-COMPOSITE-SEEN-900",
       "metric_id": "robocasa365_composite_seen_success_rate",
-      "target": ">=0.900, above the public leader's 0.850 on the 16-task Composite-Seen split",
+      "target": ">=0.690 on the 16-task Composite-Seen split, allowing no more than a 1.0 percentage-point regression from the 17 Dec 2026 official result of 0.700.",
       "status": "unverified_hypothesis"
     },
     {
       "hypothesis_id": "H-ROBOCASA365-COMPOSITE-UNSEEN-860",
       "metric_id": "robocasa365_composite_unseen_success_rate",
-      "target": ">=0.860, above the public leader's 0.800 on the 16-task Composite-Unseen split",
+      "target": ">=0.751 on the 16-task Composite-Unseen split, allowing no more than a 1.0 percentage-point regression from the 17 Dec 2026 official result of 0.761.",
       "status": "unverified_hypothesis",
       "stop_conditions": [
         "unseen tasks appear in training or adaptation data",
         "policy receives privileged state or success signal",
-        "failed episodes are omitted"
+        "failed episodes are omitted",
+        "Official leaderboard, evaluator release, task IDs, split membership, or allowed training-data rules change after the baseline snapshot; freeze and refresh the source-pinned baseline before comparison."
       ]
     },
     {
@@ -2851,13 +2853,13 @@
       "evaluation_role": "Add safety auditing to matched RoboCasa-365/Kitchen-R trajectories without changing host observations, actions, seeds or native success predicates. Record SafeVLA release 2026-09-26 and spec registry; simulator safety is not real-world appliance or human safety."
     },
     {
-      "baseline_id": "robocasa365-public-leader-2026-11-16",
+      "baseline_id": "robocasa365-public-leader-2026-12-17",
       "class": "robocasa365_external",
       "status": "external_public_benchmark",
-      "description": "Official RoboCasa365 public leaderboard updated 16 Nov 2026: top agentic result 0.856 overall, 0.911 Atomic-Seen (18 tasks), 0.850 Composite-Seen (16 tasks), 0.800 Composite-Unseen (16 tasks).",
+      "description": "Official RoboCasa365 public leaderboard updated 17 Dec 2026: top displayed entry HexaShell (agentic), 0.771 overall, 0.844 Atomic-Seen (18 tasks), 0.700 Composite-Seen (16 tasks), 0.761 Composite-Unseen (16 tasks). Historical distinction: HexaShell's separate 1,500-episode pretrain50 evaluation reported 0.856 / 0.911 / 0.850 / 0.800, but that is not the official leaderboard row. Source: https://robocasa.ai/leaderboard.html; retrieved 18 Dec 2026. Results remain simulator policy metrics, not whole-kitchen outcomes.",
       "implementation_ref": "https://robocasa.ai/leaderboard",
       "dataset_ref": "https://github.com/robocasa/robocasa",
-      "evaluation_role": "External matched robot-policy/agentic benchmark. Reproduce the official 50-target task set, 1.0.1 horizon/evaluator and official training-data restriction; never compare a partial run or physical appliance result directly to this leaderboard."
+      "evaluation_role": "External matched robot-policy/agentic benchmark. Reproduce the official 50-target task set, RoboCasa 1.0.1 horizon/evaluator and official training-data restriction; report all three splits and date-stamped source snapshot. Never compare a partial run or physical appliance result directly to this leaderboard."
     },
     {
       "baseline_id": "behavior2026-public-paper-ninth-place",
