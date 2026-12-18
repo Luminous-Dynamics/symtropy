@@ -79,6 +79,18 @@ class CorridorPilotVerifierTests(unittest.TestCase):
         with self.assertRaises(verifier.VerificationError):
             verifier.validate_operator_event_ledger(ledger)
 
+    def test_operator_event_ledger_rejects_extra_fields(self) -> None:
+        ledger = verifier.read_json(FIXTURE / "operator-events-example.json")
+        ledger["events"][0]["raw_prompt"] = "not permitted"
+        with self.assertRaises(verifier.VerificationError):
+            verifier.validate_operator_event_ledger(ledger)
+
+    def test_operator_event_ledger_rejects_sequence_gaps(self) -> None:
+        ledger = verifier.read_json(FIXTURE / "operator-events-example.json")
+        ledger["events"][1]["event_seq"] = 4
+        with self.assertRaises(verifier.VerificationError):
+            verifier.validate_operator_event_ledger(ledger)
+
     def test_operator_event_ledger_rejects_unknown_event_type(self) -> None:
         ledger = verifier.read_json(FIXTURE / "operator-events-example.json")
         ledger["events"][1]["event_type"] = "keystroke_logged"
