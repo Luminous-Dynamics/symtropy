@@ -1,0 +1,34 @@
+{
+  "schema": "luminous.lapd.raw-observation.v0.1",
+  "artifact_id": "RAW-SAT-001",
+  "records": [
+    {
+      "sample_id": "S-001",
+      "sequence": 1,
+      "sequence_authenticated": true,
+      "value": 20.1,
+      "unit": "Cel",
+      "quality": "VALID",
+      "frame_id": "PAYLOAD-FRAME",
+      "statistical_semantics": "OBSERVED",
+      "censoring": {
+        "type": "NONE",
+        "limit": null
+      }
+    },
+    {
+      "sample_id": "S-002",
+      "sequence": 2,
+      "sequence_authenticated": true,
+      "value": null,
+      "unit": "Cel",
+      "quality": "SATURATED",
+      "frame_id": "PAYLOAD-FRAME",
+      "statistical_semantics": "CENSORED",
+      "censoring": {
+        "type": "UPPER_CENSORED",
+        "limit": 85
+      }
+    }
+  ]
+}
