@@ -56,4 +56,6 @@ jobs:
           python3 -m json.tool run-evidence-receipt.json > /dev/null
 
       - name: Independent reference oracle
+        env:
+          RUN_EVIDENCE_RECEIPT: run-evidence-receipt.json
         run: python3 -m unittest discover -s crates/tools/maritime-run-evidence/tests -p 'test_*.py'
