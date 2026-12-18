@@ -78,7 +78,7 @@ This increment adds no new event store, identity authority, belief solver, physi
 
 ## Benchmark targets
 
-The frozen 30-case panel and 48 local conformance tests target:
+The frozen 30-case panel and 50 local conformance tests target:
 
 - zero false confirmed-exposure results;
 - zero post-decision audit-record leakage in online mode;
@@ -105,4 +105,3 @@ A single-process Python 3.13.5 synthetic microbenchmark measured the full `build
 | 10,000 | 293.311 ms | 313.229 ms |
 
 The maximum of five is not a reliable p95 estimate. The additional decision-time safe-key derivation increases work relative to an audit-only view; this is deliberate. This is only an initial local reference measurement. It does not include durable I/O, concurrency, network delivery, signature verification or production retention, and it has not been compared with a Rust build, temporal database, symbolic method or industry platform. Full machine-readable record: `benchmarks/LOCAL_MICROBENCH_2026-12-18.json`.
-

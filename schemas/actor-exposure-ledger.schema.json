@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/main/schemas/actor-exposure-ledger.schema.json",
+  "title": "SA Lifeline Actor Exposure Ledger v0.1",
+  "type": "object",
+  "required": ["schema_version", "bundle_id", "ledger_id", "fixture_class", "actors", "events"],
+  "properties": {
+    "schema_version": {"const": "sa-lifeline-actor-exposure-ledger/0.1"},
+    "bundle_id": {"type": "string", "minLength": 1},
+    "ledger_id": {"type": "string", "minLength": 1},
+    "fixture_class": {"enum": ["SYNTHETIC_NOT_REAL_ACTOR_RECEIPT_DATA", "QUALIFIED_EVIDENCE_LEDGER"]},
+    "actors": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["actor_id", "subject_kind", "identity_resolution"],
+        "properties": {
+          "actor_id": {"type": "string", "minLength": 1},
+          "subject_kind": {"enum": ["HUMAN", "SYSTEM_ENDPOINT", "SERVICE_ACCOUNT", "SHARED_MAILBOX"]},
+          "identity_resolution": {"enum": ["VERIFIED", "UNRESOLVED", "REJECTED"]}
+        },
+        "additionalProperties": false
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["event_id", "actor_id", "source_id", "source_version_id", "claim_ids", "event_kind", "channel", "occurred_time", "recorded_time", "evidence_class", "verification_status", "identity_resolution", "evidence_proof"],
+        "properties": {
+          "event_id": {"type": "string", "minLength": 1},
+          "actor_id": {"type": "string", "minLength": 1},
+          "source_id": {"type": "string", "minLength": 1},
+          "source_version_id": {"type": "string", "minLength": 1},
+          "claim_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+          "event_kind": {"enum": ["DELIVERY_ACCEPTED", "INGESTED", "ACCESSED", "ACKNOWLEDGED", "ATTESTED_KNOWN", "ACCESS_REVOKED"]},
+          "channel": {"type": "string", "minLength": 1},
+          "occurred_time": {"$ref": "#/$defs/timeWindow"},
+          "recorded_time": {"$ref": "#/$defs/timeWindow"},
+          "evidence_class": {"type": "string", "minLength": 1},
+          "verification_status": {"enum": ["VERIFIED", "UNVERIFIED", "REJECTED"]},
+          "identity_resolution": {"enum": ["VERIFIED", "UNRESOLVED", "REJECTED"]},
+          "evidence_proof": {"type": "object"}
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "$defs": {
+    "timeWindow": {
+      "type": "object",
+      "required": ["earliest", "latest", "precision"],
+      "properties": {
+        "earliest": {"type": ["string", "null"], "format": "date-time"},
+        "latest": {"type": ["string", "null"], "format": "date-time"},
+        "precision": {"enum": ["EXACT", "INTERVAL", "UNKNOWN"]}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/main/schemas/actor-exposure-frontier.schema.json",
+  "title": "SA Lifeline Actor Exposure Frontier v0.1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "bundle_id",
+    "actor_id",
+    "subject_kind",
+    "decision_at",
+    "audit_as_of",
+    "query_mode",
+    "public_observable_history_id",
+    "actor_receipt_or_cognition_inferred",
+    "comprehension_inferred",
+    "qualified_event_count",
+    "excluded_event_count",
+    "unexposed_claim_ids",
+    "qualified_events",
+    "excluded_events",
+    "claim_exposure",
+    "actor_exposure_id",
+    "audit_receipt_sha256",
+    "decision_time_qualified_event_count",
+    "late_corroboration_event_count",
+    "ambiguous_recording_time_event_count",
+    "decision_time_unexposed_claim_ids",
+    "decision_time_observable_events",
+    "retrospective_late_corroboration",
+    "recording_time_ambiguous_events",
+    "decision_time_claim_exposure",
+    "decision_time_observable_exposure_id"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "sa-lifeline-actor-exposure-frontier/0.1"
+    },
+    "bundle_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "actor_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "subject_kind": {
+      "enum": [
+        "HUMAN",
+        "SYSTEM_ENDPOINT",
+        "SERVICE_ACCOUNT",
+        "SHARED_MAILBOX"
+      ]
+    },
+    "decision_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "audit_as_of": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "query_mode": {
+      "enum": [
+        "ONLINE_AS_KNOWN",
+        "RETROSPECTIVE_RECONSTRUCTION"
+      ]
+    },
+    "public_observable_history_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "actor_receipt_or_cognition_inferred": {
+      "const": false
+    },
+    "comprehension_inferred": {
+      "const": false
+    },
+    "qualified_event_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "excluded_event_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "unexposed_claim_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "qualified_events": {
+      "type": "array"
+    },
+    "excluded_events": {
+      "type": "array"
+    },
+    "claim_exposure": {
+      "type": "array"
+    },
+    "actor_exposure_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "audit_receipt_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "decision_time_qualified_event_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "late_corroboration_event_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "ambiguous_recording_time_event_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "decision_time_unexposed_claim_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "decision_time_observable_events": {
+      "type": "array"
+    },
+    "retrospective_late_corroboration": {
+      "type": "array"
+    },
+    "recording_time_ambiguous_events": {
+      "type": "array"
+    },
+    "decision_time_claim_exposure": {
+      "type": "array"
+    },
+    "decision_time_observable_exposure_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "additionalProperties": true
+}

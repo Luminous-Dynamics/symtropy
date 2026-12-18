@@ -1,0 +1,17 @@
+{
+  "schema_version": "sa-lifeline-observable-frontier/0.1",
+  "bundle_id": "SA-GAUTENG-BULK-POWER-WATER-2026-09-28-29-v0.1",
+  "observable_history_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "decision_at": "2026-09-29T12:00:00+02:00",
+  "source_dispositions": [
+    {"source_id":"parys_republication","source_family_id":"rw_event_a","source_version_id":"parys-gazette-article-2026-09-28","availability_disposition":"PUBLICLY_AVAILABLE_BY"},
+    {"source_id":"watersearch_snapshot","source_family_id":"watersearch_board_2026_09_29","source_version_id":"watersearch-release-2026-10-27-cd911249","availability_disposition":"NOT_YET_PUBLIC"}
+  ],
+  "visible_claims": [
+    {"claim_id":"a_start","source_id":"parys_republication","source_version_id":"parys-gazette-article-2026-09-28"},
+    {"claim_id":"a_expect","source_id":"parys_republication","source_version_id":"parys-gazette-article-2026-09-28"}
+  ],
+  "excluded_claims": [
+    {"claim_id":"tower_1318","source_id":"watersearch_snapshot","reason":"NOT_YET_PUBLIC"}
+  ]
+}
