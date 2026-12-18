@@ -129,10 +129,7 @@ fn validate(input: &SpatialLayoutInput) -> Result<(), GeometryError> {
         return Err(GeometryError::InvalidSiteBounds);
     }
 
-    non_negative(
-        "site_boundary_clearance_m",
-        input.site_boundary_clearance_m,
-    )?;
+    non_negative("site_boundary_clearance_m", input.site_boundary_clearance_m)?;
     let inner_min_x = b.min_x_m + input.site_boundary_clearance_m;
     let inner_min_y = b.min_y_m + input.site_boundary_clearance_m;
     let inner_max_x = b.max_x_m - input.site_boundary_clearance_m;
@@ -170,9 +167,7 @@ fn validate(input: &SpatialLayoutInput) -> Result<(), GeometryError> {
     Ok(())
 }
 
-fn envelope_corners(
-    feature: &SpatialFootprint,
-) -> Result<[(f64, f64); 4], GeometryError> {
+fn envelope_corners(feature: &SpatialFootprint) -> Result<[(f64, f64); 4], GeometryError> {
     let (sin_heading, cos_heading) = feature.heading_radians.sin_cos();
     let half_width = feature.width_m * 0.5 + feature.edge_clearance_m;
     let half_depth = feature.depth_m * 0.5 + feature.edge_clearance_m;
@@ -292,11 +287,7 @@ pub fn evaluate_spatial_layout(
 
     let mut issues = Vec::new();
     for feature in &input.features {
-        if !within_site_clearance(
-            feature,
-            input.site_bounds,
-            input.site_boundary_clearance_m,
-        )? {
+        if !within_site_clearance(feature, input.site_bounds, input.site_boundary_clearance_m)? {
             issues.push(SpatialIssue::OutsideSiteClearance {
                 feature_id: feature.id.clone(),
             });
@@ -490,15 +481,8 @@ mod tests {
 
     #[test]
     fn zero_sized_footprint_is_rejected() {
-        let result = evaluate_spatial_layout(&input(vec![feature(
-            "bad",
-            2.0,
-            2.0,
-            0.0,
-            1.0,
-            0.0,
-            0.0,
-        )]));
+        let result =
+            evaluate_spatial_layout(&input(vec![feature("bad", 2.0, 2.0, 0.0, 1.0, 0.0, 0.0)]));
         assert_eq!(
             result,
             Err(GeometryError::NonPositive("feature.width_m"))
@@ -529,8 +513,7 @@ mod tests {
         let c = feature("c", 7.0, 7.0, 1.0, 1.0, 0.0, 0.0);
         let first = evaluate_spatial_layout(&input(vec![a.clone(), b.clone(), c.clone()]))
             .expect("valid geometry");
-        let permuted = evaluate_spatial_layout(&input(vec![c, b, a]))
-            .expect("valid geometry");
+        let permuted = evaluate_spatial_layout(&input(vec![c, b, a])).expect("valid geometry");
         assert_eq!(first, permuted);
     }
 
@@ -577,15 +560,7 @@ mod tests {
 
     #[test]
     fn footprint_touching_inset_site_boundary_is_valid() {
-        let mut layout = input(vec![feature(
-            "bed",
-            1.0,
-            1.0,
-            1.0,
-            1.0,
-            0.0,
-            0.0,
-        )]);
+        let mut layout = input(vec![feature("bed", 1.0, 1.0, 1.0, 1.0, 0.0, 0.0)]);
         layout.site_boundary_clearance_m = 0.5;
         let result = evaluate_spatial_layout(&layout).expect("valid geometry");
         assert_eq!(result.state, SpatialState::Clear);
