@@ -156,6 +156,8 @@ Report false rejection and abstention separately, plus p50/p95/p99 latency, thro
 The first bounded implementation is in `crates/domains/symtropy-aero-material-qual/src/transformation_closure_v0_1.rs`. It verifies:
 
 - content commitments for the transformation run receipt, sorted input manifest and sorted output manifest;
+- strict unknown-field rejection at the top-level envelope, run, row and disposition layers; new fields require an explicit schema/profile version rather than being silently ignored;
+- final receipt first-seen chronology not earlier than run completion, and explicit contract permission for empty input/output manifests;
 - exact run identity fields, artifact/build/contract/configuration digests, source-cut, partition, runtime, execution principal, access-policy reference and invocation digest;
 - temporal ordering and receiver-first-seen / completed-at cutoff;
 - unique input/output identities and row digest syntax;
