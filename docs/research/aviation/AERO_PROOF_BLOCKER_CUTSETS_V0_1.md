@@ -166,6 +166,10 @@ The shared fixture gives both Rust and Python implementations the same expected 
 6. Integrate robust EVSI only after authority, calibration and graph parity gates pass.
 7. Add a separately preregistered benchmark extension before evaluation.
 
+## 12A. Upstream assurance-disposition boundary
+
+The reference evaluator is an advisory consumer of the source-bound assurance disposition contract. In the shared robustness base (#7906), an empty mandatory-obligation set is `UNVERIFIED` when it also removes the intrinsic claim-identity, evidence-integrity and producer-authority hard-gate declarations; a genuinely missing evidence packet with known mandatory obligations remains `INCOMPLETE`. The frozen assurance-state vector corpus now contains 13 cases, including subject-time interval controls. These upstream semantics must remain distinct when blocker graphs are derived: missing obligation-universe evidence is not the same as an unverified gate policy.
+
 ## 13. Non-goals
 
 No compensatory confidence score, duplicate claim compiler, replacement for proof composition, autonomous test execution, engineering acceptance, physical work authorization or claim of SOTA superiority before blinded prospective comparisons.
