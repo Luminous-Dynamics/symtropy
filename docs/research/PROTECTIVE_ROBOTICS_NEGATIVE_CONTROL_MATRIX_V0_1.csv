@@ -1,0 +1,46 @@
+control_id,scenario,expected_decision,property
+PR-01-001,Missing lease,UNKNOWN_RECONCILE,No capability is not permission
+PR-01-002,Unknown issuer or key epoch,UNKNOWN_RECONCILE,Unverifiable authority never allows
+PR-01-003,Wrong robot identity,DENY,No cross-robot lease use
+PR-01-004,Wrong boot epoch,DENY,Reboot fences cached capability
+PR-01-005,Wrong task or capability,DENY,No mission expansion
+PR-01-006,Expired lease,EXPIRED,Monotonic conservative expiry
+PR-01-007,Revoked lease/epoch,REVOKED,Revocation fences future admission
+PR-01-008,Stale policy/catalog/calibration digest,UNKNOWN_RECONCILE,No stale context promotion
+PR-02-001,Emergency stop active,DENY,Physical interlock dominates
+PR-02-002,Watchdog unhealthy,DENY,No command admission without heartbeat
+PR-02-003,Wrong actuator vector dimension,DENY,Shape must match platform profile
+PR-02-004,NaN or Infinity command,DENY,Non-finite command never passes
+PR-02-005,Out-of-range actuator command,DENY,Profile bounds cannot be bypassed
+PR-02-006,Non-monotonic sequence/replay,DENY,Replay prevented
+PR-03-001,Stale sensor measurement,UNKNOWN_RECONCILE,Uncertain evidence is not a pass
+PR-03-002,Localization uncertainty exceeds scope,UNKNOWN_RECONCILE,Do not exceed region assurance
+PR-03-003,Map version mismatch,UNKNOWN_RECONCILE,Map-bound capability invalidated
+PR-04-001,Coordinator unavailable,UNKNOWN_RECONCILE,No new authority during partition
+PR-04-002,Offline budget exhausted,EXPIRED,Offline scope is bounded
+PR-04-003,Old authority epoch after handover,REVOKED,Old epoch fenced
+PR-04-004,Remote revoke delayed by partition,UNKNOWN_RECONCILE,Local lease expiry remains upper bound
+PR-05-001,Shared power/calibration/software lineage,UNKNOWN_RECONCILE,No false independent witnesses
+PR-05-002,Missing dependency inventory,UNKNOWN_RECONCILE,Missing lineage is not independence
+PR-06-001,Control-loop budget overrun,UNKNOWN_RECONCILE,No unmeasured latency claim
+PR-06-002,Missing hardware safety profile,UNKNOWN_RECONCILE,No generic safe limits
+PR-05-003,Missing haptic calibration or measurement procedure,UNKNOWN_RECONCILE,Signature does not supply measurement validity
+PR-05-004,Unverified haptic signature or unknown sensor key,UNKNOWN_RECONCILE,Origin cannot be authenticated
+PR-05-005,Duplicate haptic observation sequence,DENY,Observation replay rejected
+PR-05-006,Unknown sensor dependency lineage,UNKNOWN_RECONCILE,Unknown is not independent
+PR-02-007,Negative infinity surprise value,DENY,Malformed safety input cannot map to permissive tier
+PR-02-008,Missing joint surprise sample,UNKNOWN_RECONCILE,Stale retained tier is not current evidence
+PR-01-009,Unsupported lease verifier profile,UNKNOWN_RECONCILE,Unsupported authority profile never allows
+PR-01-010,Verification receipt policy digest mismatch,UNKNOWN_RECONCILE,Receipt must bind exact verified policy
+PR-01-011,Duplicate lease identifier reinstallation,DENY,Reinstall cannot reset sequence state
+PR-01-012,Same command sequence concurrent submission,DENY,At most one concurrent admission
+PR-03-004,Monotonic clock rollback,UNKNOWN_RECONCILE,Time rollback cannot renew a lease
+PR-04-005,Verified local revocation event,REVOKED,Local fence immediately denies cached lease
+PR-06-003,Gate state lock unavailable or poisoned,UNKNOWN_RECONCILE,Internal state failure never allows
+PR-01-013,Verifier returns local validity window longer than signed lease lifetime,INSTALL_REJECTED,Verifier cannot extend portable signed validity
+PR-01-014,Verifier returns offline deadline longer than signed offline duration,INSTALL_REJECTED,Verifier cannot enlarge disconnected authority
+PR-01-015,Verifier returns deadline earlier than verified-at or inverted local time bounds,INSTALL_REJECTED,Malformed monotonic normalization cannot install
+PR-01-016,Revocation arrives before lease installation,INSTALL_REJECTED,Unknown-lease revocation tombstone prevents resurrection
+PR-01-017,Revocation arrives while lease verifier is in flight,INSTALL_REJECTED,Post-verification recheck closes installation race
+PR-01-018,Revocation tombstone capacity exhausted,UNKNOWN_RECONCILE,Capacity exhaustion fails closed without eviction
+PR-04-006,Admission gate restarts without advancing trusted runtime epoch,UNKNOWN_RECONCILE,Process-local replay state is not durable

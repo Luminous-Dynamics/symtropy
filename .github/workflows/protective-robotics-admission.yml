@@ -1,0 +1,41 @@
+name: Protective Robotics Admission Reference
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/protective-robotics-admission.yml"
+      - "crates/bridges/symtropy-robotics-bridge-core/src/actuation_admission.rs"
+      - "crates/tools/protective-robotics-admission/**"
+  push:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/protective-robotics-admission.yml"
+      - "crates/bridges/symtropy-robotics-bridge-core/src/actuation_admission.rs"
+      - "crates/tools/protective-robotics-admission/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: protective-robotics-admission-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  rust:
+    name: Rust admission reference (Rust 1.96.0)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.96.0
+          components: clippy, rustfmt
+      - name: Check formatting
+        run: cargo fmt --manifest-path crates/tools/protective-robotics-admission/Cargo.toml -- --check
+      - name: Run strict Clippy
+        run: cargo clippy --manifest-path crates/tools/protective-robotics-admission/Cargo.toml --all-targets -- -D warnings
+      - name: Run unit tests
+        run: cargo test --manifest-path crates/tools/protective-robotics-admission/Cargo.toml

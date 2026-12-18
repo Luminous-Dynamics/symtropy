@@ -3,6 +3,7 @@
 
 //! Core types and traits for robotic agents in Symtropy.
 
+pub mod actuation_admission;
 pub mod agent;
 pub mod haptic;
 pub mod motor;

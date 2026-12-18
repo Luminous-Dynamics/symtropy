@@ -1,0 +1,9 @@
+[package]
+name = "protective-robotics-admission"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0 OR MIT"
+publish = false
+description = "Standalone test harness for Symtropy's local non-actuating command admission core"
+
+[workspace]
