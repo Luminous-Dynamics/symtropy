@@ -1,9 +1,10 @@
 # GRO-Bench evaluators
 
-This package contains two deterministic, synthetic-only evaluators:
+This package contains three deterministic, synthetic-only evaluation modes:
 
 1. gro-decision-evaluator validates the static model/action oracle, recomputes service-floor feasibility, and emits model-wise loss, regret, minimax and explicitly unqualified illustrative expected-loss receipts.
 2. gro-viability-evaluator computes a finite-horizon robust viability kernel from a fully declared finite transition table, choosing one state-feedback action that must work across every registered model and disturbance.
+3. gro-manifest-semantic-validator checks cross-field claim, provenance, reference, checksum, evidence-class and probability-basis rules. It does not run JSON Schema validation or authenticate sources.
 
 Neither evaluator authorizes real-world actions or establishes climate, physical, field or institutional validity.
 
@@ -22,6 +23,14 @@ From the repository root:
     cargo run -p gro-decision-evaluator --bin gro-viability-evaluator -- --output /tmp/gro-viability-receipt.json
 
 Both receipts bind the exact input bytes with SHA-256 and omit wall-clock timestamps so repeated runs over identical bytes and evaluator versions are reproducible.
+
+## Validate a synthetic site manifest
+
+From the repository root:
+
+    cargo run -p gro-decision-evaluator --bin gro-manifest-semantic-validator -- --input docs/research/global-resilience-observatory/GRO_MANIFEST_MINIMAL_SYNTHETIC_EXAMPLE_V0_1.json --output /tmp/gro-manifest-semantic-receipt.json
+
+The command exits successfully only when its cross-field semantic rules pass. It explicitly records that structural JSON Schema validation and source authentication were not performed. Run a separate Draft 2020-12 validator before source qualification.
 
 ## Claim limits
 
