@@ -54,6 +54,14 @@ jobs:
               errors = list(validator.iter_errors(data))
               assert not errors, (path, [error.message for error in errors])
               print(f"VALID Draft 2020-12: {path}")
+          frozen = json.loads((root / "fixtures/synthetic_mode_a_contract.json").read_text(encoding="utf-8"))
+          invalid_cases = []
+          bad_digest = dict(frozen); bad_digest["requirements_digest"] = None; invalid_cases.append(bad_digest)
+          mode_a_37 = dict(frozen); mode_a_37["passengers"] = 37; invalid_cases.append(mode_a_37)
+          mode_b_12 = dict(frozen); mode_b_12["branch"] = "mode_b_passenger_ship"; mode_b_12["passengers"] = 12; invalid_cases.append(mode_b_12)
+          for index, candidate in enumerate(invalid_cases):
+              assert list(validator.iter_errors(candidate)), f"schema accepted adversarial frozen contract {index}"
+          print("REJECTED 3 frozen-contract negative controls")
           PY
       - name: Validate synthetic contract (synthetic scope only)
         run: >-
