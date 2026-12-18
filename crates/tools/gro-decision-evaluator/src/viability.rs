@@ -135,11 +135,6 @@ fn evaluate_problem(
 ) -> ViabilityResult<ViabilityReceipt> {
     validate_problem(problem)?;
 
-    let states: BTreeMap<&str, &State> = problem
-        .states
-        .iter()
-        .map(|state| (state.state_id.as_str(), state))
-        .collect();
     let actions: BTreeSet<&str> = problem
         .actions
         .iter()
@@ -188,10 +183,7 @@ fn evaluate_problem(
         let mut viable_now = BTreeSet::new();
         let mut policy_rules = Vec::new();
 
-        for state_id in states.keys() {
-            let state = states
-                .get(state_id)
-                .ok_or_else(|| ViabilityError::new("GRO-VIABILITY-STATE-MISSING"))?;
+        for state in &problem.states {
             if !state.inside_safe_set {
                 continue;
             }
