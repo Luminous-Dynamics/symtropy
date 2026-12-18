@@ -21,6 +21,11 @@ pub struct EvidenceDerivation {
     pub method_sha256: String,
     pub software_id: String,
     pub software_version: String,
+    /// SHA-256 of the exact executable, build or container artifact.
+    pub software_sha256: String,
+    /// Responsible human, service or agent and its role in the derivation.
+    pub agent_id: String,
+    pub agent_role: String,
     /// SHA-256 of canonicalized parameters/configuration used for this run.
     pub parameters_sha256: String,
     pub input_evidence_ids: Vec<String>,
@@ -39,6 +44,9 @@ pub enum EvidenceLineageReason {
     MethodDigestMissing,
     MethodDigestMalformed,
     SoftwareIdentityMissing,
+    SoftwareDigestMissing,
+    SoftwareDigestMalformed,
+    ResponsibleAgentMissing,
     ParametersDigestMissing,
     ParametersDigestMalformed,
     InputEvidenceListEmpty,
@@ -94,6 +102,7 @@ fn is_rejected_reason(reason: EvidenceLineageReason) -> bool {
         EvidenceLineageReason::SourceIntegrityFailed
             | EvidenceLineageReason::SourceDigestMalformed
             | EvidenceLineageReason::MethodDigestMalformed
+            | EvidenceLineageReason::SoftwareDigestMalformed
             | EvidenceLineageReason::ParametersDigestMalformed
             | EvidenceLineageReason::InputEvidenceNotSupported
     )
@@ -167,6 +176,14 @@ fn assess_one(
                     || derivation.software_version.trim().is_empty()
                 {
                     reasons.push(EvidenceLineageReason::SoftwareIdentityMissing);
+                }
+                if derivation.software_sha256.trim().is_empty() {
+                    reasons.push(EvidenceLineageReason::SoftwareDigestMissing);
+                } else if !is_sha256_hex(&derivation.software_sha256) {
+                    reasons.push(EvidenceLineageReason::SoftwareDigestMalformed);
+                }
+                if derivation.agent_id.trim().is_empty() || derivation.agent_role.trim().is_empty() {
+                    reasons.push(EvidenceLineageReason::ResponsibleAgentMissing);
                 }
                 if derivation.parameters_sha256.trim().is_empty() {
                     reasons.push(EvidenceLineageReason::ParametersDigestMissing);
@@ -429,6 +446,9 @@ mod tests {
             method_sha256: "b".repeat(64),
             software_id: "living-garden-core".to_owned(),
             software_version: "0.1.0".to_owned(),
+            software_sha256: "d".repeat(64),
+            agent_id: "lgc-test-runner".to_owned(),
+            agent_role: "measurement-analysis".to_owned(),
             parameters_sha256: "c".repeat(64),
             input_evidence_ids: inputs.iter().map(|value| (*value).to_owned()).collect(),
             executed_at_unix_seconds: Some(2_100),
