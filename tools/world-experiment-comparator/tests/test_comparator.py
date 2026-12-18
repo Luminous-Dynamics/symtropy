@@ -646,11 +646,11 @@ class ComparatorTests(unittest.TestCase):
             # Engine-specific physics settings must bind to the exact typed
             # evidence artifact, not merely replace the manifest digest.
             previous_physics = next(
-                ref for ref in item["artifacts"] if ref["kind"] == "physics_settings"
+                ref for ref in item["artifacts"] if ref["kind"] == "physics_profile"
             )
             item["artifacts"].remove(previous_physics)
             physics_settings = self.artifact(
-                "physics_settings",
+                "physics_profile",
                 (engine + " physics settings").encode(),
                 "application/octet-stream",
             )
