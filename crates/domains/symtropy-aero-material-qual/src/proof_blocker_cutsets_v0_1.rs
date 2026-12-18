@@ -5,6 +5,7 @@
 //! does not admit evidence, change assurance state, or authorize actions.
 
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Debug, Eq, PartialEq, Ord, PartialOrd, Serialize, Deserialize)]
@@ -53,6 +54,90 @@ pub struct ProofPlan {
     pub blocker_cutsets: Vec<Vec<String>>,
 }
 
+/// A machine-checkable derivation of one admissible proof-completion path.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "SCREAMING_SNAKE_CASE", deny_unknown_fields)]
+pub enum ProofDerivationWitness {
+    Satisfied {
+        node_id: String,
+    },
+    Blocked {
+        node_id: String,
+        blocker_class: BlockerClass,
+    },
+    All {
+        node_id: String,
+        children: Vec<ProofDerivationWitness>,
+    },
+    Any {
+        node_id: String,
+        selected_child_id: String,
+        child: Box<ProofDerivationWitness>,
+    },
+}
+
+/// Proof object for one completion set. The digest binds the exact canonical graph.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CompletionWitness {
+    pub graph_sha256: String,
+    pub completion_set: Vec<String>,
+    pub derivation: ProofDerivationWitness,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "SCREAMING_SNAKE_CASE", deny_unknown_fields)]
+pub enum NoPathWitness {
+    /// The blocker is explicitly removed by the proposed cutset.
+    RemovedBlocker {
+        node_id: String,
+        blocker_class: BlockerClass,
+    },
+    /// An ineligible branch cannot discharge the proposition.
+    Ineligible {
+        node_id: String,
+        reason: String,
+    },
+    /// An AND proposition is blocked if at least one child is blocked.
+    All {
+        node_id: String,
+        blocked_child: Box<NoPathWitness>,
+    },
+    /// An OR proposition is blocked only when every child is blocked.
+    Any {
+        node_id: String,
+        children: Vec<NoPathWitness>,
+    },
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PrivatePathWitness {
+    pub blocker_id: String,
+    pub completion: CompletionWitness,
+}
+
+/// A certificate that a cutset blocks every admissible path and is minimal.
+/// Each blocker has a private path whose intersection with the cutset is that
+/// blocker alone; removing it therefore opens that path.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CutsetWitness {
+    pub cutset: Vec<String>,
+    pub no_path: NoPathWitness,
+    pub private_paths: Vec<PrivatePathWitness>,
+}
+
+/// Proof-carrying output for the bounded reference enumerator.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CertifiedProofPlan {
+    pub graph_sha256: String,
+    pub plan: ProofPlan,
+    pub completion_witnesses: Vec<CompletionWitness>,
+    pub cutset_witnesses: Vec<CutsetWitness>,
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum CutsetError {
     EmptyNodeId,
@@ -67,6 +152,8 @@ pub enum CutsetError {
     NoAdmissibleProofPath,
     InvalidEnumerationLimit,
     EnumerationLimitExceeded { limit: usize },
+    CertificateSearchLimitExceeded { limit: usize },
+    CertificateInvalid(String),
 }
 
 impl std::fmt::Display for CutsetError {
@@ -104,6 +191,12 @@ impl std::fmt::Display for CutsetError {
                     formatter,
                     "minimal-set enumeration exceeded limit {limit}; abstain"
                 )
+            }
+            Self::CertificateSearchLimitExceeded { limit } => {
+                write!(formatter, "certificate witness search exceeded limit {limit}; abstain")
+            }
+            Self::CertificateInvalid(reason) => {
+                write!(formatter, "proof certificate is invalid: {reason}")
             }
         }
     }
