@@ -10,8 +10,15 @@ From the repository root:
 ```bash
 python -m pip install jsonschema==4.23.0
 python tools/lapd-observation-assurance-bench/validate_schema.py
+cargo fmt --manifest-path tools/aeroweift-sensor-time-evidence/Cargo.toml -- --check
+cargo test --manifest-path tools/aeroweift-sensor-time-evidence/Cargo.toml --all-targets
+cargo clippy --manifest-path tools/aeroweift-sensor-time-evidence/Cargo.toml --all-targets -- -D warnings
+cargo fmt --manifest-path tools/orbital-assurance-bundle-bench/Cargo.toml -- --check
+cargo test --manifest-path tools/orbital-assurance-bundle-bench/Cargo.toml --all-targets
+cargo clippy --manifest-path tools/orbital-assurance-bundle-bench/Cargo.toml --all-targets -- -D warnings
 cargo fmt --manifest-path tools/lapd-observation-assurance-bench/Cargo.toml -- --check
-cargo test --manifest-path tools/lapd-observation-assurance-bench/Cargo.toml
+cargo test --manifest-path tools/lapd-observation-assurance-bench/Cargo.toml --all-targets
+cargo clippy --manifest-path tools/lapd-observation-assurance-bench/Cargo.toml --all-targets -- -D warnings
 cargo run --manifest-path tools/lapd-observation-assurance-bench/Cargo.toml -- \
   --source-commit <40-hex-commit> \
   --corpus docs/research/space/LAPD_001_OBSERVATION_EVIDENCE_CORPUS_V0_1.json \
@@ -22,7 +29,7 @@ The runner emits a deterministic JSON receipt containing the exact corpus-byte S
 
 The runner hashes the raw and processed fixture files directly, compares SHA-256 and byte count, parses their strict JSON structures, and binds each raw sample's value, unit, quality, censoring, frame and authenticated sequence to the evidence record. It invokes AERO-WEFT's actual `evaluate_cycle` API from explicit policy and sensor-capture inputs, and evaluates each evidence record's dependency graph through the existing orbital-assurance invalidation owner. The standalone raw and processed payload schemas are versioned separately from the observation-evidence envelope. A processed artifact is tied to its pipeline digest and exact parent-raw bytes; its synthetic pass-through values are also checked against the source observation. Artifact paths must be normalized relative paths whose canonical files remain under `--artifact-root`; absolute paths, traversal components, missing files and symlinks that escape the root are rejected. The corpus-byte digest in the receipt is also computed from the exact input bytes.
 
-The DCC reference profile currently defines metadata only; DCC XSD, XMLDSig and accreditation-scope validation are tracked in #8256 and have not been implemented. The raw/processed fixture hashes are actual file hashes. Other digest-shaped values in v0.1 (calibration certificate, configuration, firmware/model references, timing policy and pipeline identity) are synthetic sentinels; they are not authenticated artifacts, signatures or certificates. The source commit argument is shape-checked and recorded, not fetched or authenticated. Direct dependencies are pinned to versions in the repository's root lockfile; this isolated crate does not yet have its own committed `Cargo.lock`, so transitive dependency resolution is not fully frozen.
+The DCC reference profile currently defines metadata only; DCC XSD, XMLDSig and accreditation-scope validation are tracked in #8256 and have not been implemented. The raw/processed fixture hashes are actual file hashes. Other digest-shaped values in v0.1 (calibration certificate, configuration, firmware/model references, timing policy and pipeline identity) are synthetic sentinels; they are not authenticated artifacts, signatures or certificates. The source commit argument is shape-checked and recorded, not fetched or authenticated. Direct dependencies use exact manifest versions, but this isolated crate does not yet have a committed `Cargo.lock`; transitive dependency resolution is not fully frozen.
 
 ## Composition boundary
 
