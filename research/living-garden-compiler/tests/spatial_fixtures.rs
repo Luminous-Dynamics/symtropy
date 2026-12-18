@@ -128,7 +128,6 @@ fn input(case: FixtureCase) -> (String, SpatialLayoutInput, SpatialState, Vec<Sp
     )
 }
 
-
 #[test]
 fn seeded_random_spatial_fixture_corpus_matches_rust_kernel() {
     let corpus: Corpus =
