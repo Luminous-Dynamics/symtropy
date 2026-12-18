@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "evidence_class": "SYNTHETIC_ONLY",
   "claim_ceiling": "synthetic-conformance-only",
-  "hash_semantics": "The 64-character digests are syntactic sentinels for fixture shape only. They are not hashes of source bytes, certificates, firmware, models, or physical articles. Digest verification is represented by equality/mismatch mutations and must be replaced by byte-backed fixtures in implementation.",
+  "hash_semantics": "The raw and processed artifact declared_digest values are SHA-256 hashes of the exact fixture file bytes and byte_count values are measured byte lengths; the processed fixture also binds the raw parent's exact path, digest and byte count. Other digest-shaped values (certificate, configuration, firmware/model references, timing policy and processing pipeline) are synthetic sentinels only and are not signatures, authenticated certificates, hashes of source artifacts or proof of authority.",
   "mutation_semantics": "Each case is applied independently to a deep copy of BASE-VALID-001 using RFC 6902 JSON Patch operations. A runner must reject unsupported operations and fail closed on unresolved paths.",
   "base_fixtures": {
     "BASE-VALID-001": {
