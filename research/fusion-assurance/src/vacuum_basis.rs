@@ -357,4 +357,59 @@ mod tests {
         assert!(VacuumFluxBasis::from_circular_geometry(&[coil], &[], &[0.0]).is_err());
         assert!(VacuumFluxBasis::from_circular_geometry(&[coil], &[0.5], &[]).is_err());
     }
+
+    #[test]
+    fn circular_cache_key_ignores_dynamic_current_but_tracks_geometry_and_grid() {
+        let first = CircularLoop { radius_m: 1.0, z_m: 0.2, current_a: 10.0, turns: 3 };
+        let same_geometry = CircularLoop { current_a: -900.0, turns: 77, ..first };
+        let moved = CircularLoop { radius_m: 1.0001, ..first };
+        let key_a = VacuumFluxBasis::from_circular_geometry(&[first], &[0.2, 0.4], &[-0.1, 0.1])
+            .unwrap().cache_key().clone();
+        let key_same = VacuumFluxBasis::from_circular_geometry(&[same_geometry], &[0.2, 0.4], &[-0.1, 0.1])
+            .unwrap().cache_key().clone();
+        let key_moved = VacuumFluxBasis::from_circular_geometry(&[moved], &[0.2, 0.4], &[-0.1, 0.1])
+            .unwrap().cache_key().clone();
+        let key_new_grid = VacuumFluxBasis::from_circular_geometry(&[first], &[0.2, 0.4001], &[-0.1, 0.1])
+            .unwrap().cache_key().clone();
+
+        assert_eq!(key_a, key_same);
+        assert_ne!(key_a, key_moved);
+        assert_ne!(key_a, key_new_grid);
+        assert_eq!(key_a.kernel_id(), "circular-loop-psi-wb-per-rad-v1");
+        assert_eq!(key_a.quadrature_order(), None);
+        assert_eq!(key_a.geometry_word_count(), 2);
+        assert_eq!(key_a.grid_shape(), (2, 2));
+    }
+
+    #[test]
+    fn rectangular_cache_key_tracks_geometry_af_and_quadrature() {
+        let base = RectangularCoil {
+            center_r_m: 1.5,
+            center_z_m: 0.0,
+            width_m: 0.3,
+            height_m: 0.2,
+            ampere_turns: 12.0,
+            angle1_deg: 30.0,
+            angle2_deg: 0.0,
+        };
+        let dynamic_current_changed = RectangularCoil { ampere_turns: -1.0e9, ..base };
+        let af_changed = RectangularCoil { angle1_deg: 31.0, ..base };
+        let key_a = VacuumFluxBasis::from_rectangular_geometry(&[base], &[0.8], &[0.1], 4)
+            .unwrap().cache_key().clone();
+        let key_same = VacuumFluxBasis::from_rectangular_geometry(
+            &[dynamic_current_changed], &[0.8], &[0.1], 4,
+        ).unwrap().cache_key().clone();
+        let key_af = VacuumFluxBasis::from_rectangular_geometry(&[af_changed], &[0.8], &[0.1], 4)
+            .unwrap().cache_key().clone();
+        let key_order = VacuumFluxBasis::from_rectangular_geometry(&[base], &[0.8], &[0.1], 8)
+            .unwrap().cache_key().clone();
+
+        assert_eq!(key_a, key_same);
+        assert_ne!(key_a, key_af);
+        assert_ne!(key_a, key_order);
+        assert_eq!(key_a.kernel_id(), "rectangular-pack-psi-wb-per-rad-v1");
+        assert_eq!(key_a.quadrature_order(), Some(4));
+        assert_eq!(key_a.geometry_word_count(), 6);
+    }
+
 }
