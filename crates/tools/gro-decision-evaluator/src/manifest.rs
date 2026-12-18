@@ -140,7 +140,6 @@ pub fn validate_manifest_value(manifest: &Value) -> Vec<String> {
     }
 
     let mut model_set_ids = BTreeSet::new();
-    let mut qualified_probability_basis_count = 0_usize;
 
     for model_set in model_sets {
         if let Some(model_set_id) = string_field(model_set, "model_set_id") {
@@ -161,9 +160,6 @@ pub fn validate_manifest_value(manifest: &Value) -> Vec<String> {
             _ => {}
         }
 
-        if has_weights_ref && weighting_policy == "posterior" {
-            qualified_probability_basis_count += 1;
-        }
 
         for model in array_field(model_set, "models") {
             if !references_resolve(model.get("source_evidence_refs"), &evidence_ids) {
@@ -221,34 +217,38 @@ pub fn validate_manifest_value(manifest: &Value) -> Vec<String> {
         if !references_resolve(decision.get("evidence_refs"), &evidence_ids) {
             errors.insert("GRO-SEM-DANGLING-EVIDENCE-REF".to_string());
         }
-        // v0.1 has no typed per-decision probability_basis_ref. Permit an
-        // expected-loss field only when exactly one posterior probability
-        // model-set is declared; fixed point weights are not automatically
-        // probabilities and multiple bases are ambiguous.
-        if decision.get("expected_loss").is_some()
-            && qualified_probability_basis_count != 1
-        {
+        // v0.1 has no decision-specific probability_basis_ref, probability
+        // measure coverage or probability qualification record. Do not turn a
+        // model-set weights_ref into permission to claim decision expected loss.
+        if decision.get("expected_loss").is_some() {
             errors.insert("GRO-SEM-EXPECTED-LOSS-WEIGHTS".to_string());
+        }
+        // v0.1 has no per-model feasibility matrix, evaluator receipt binding,
+        // or typed constraint-completeness record for decision dispositions.
+        if matches!(
+            string_field(decision, "admissibility"),
+            Some("admissible_all_qualified_models" | "conditionally_admissible")
+        ) {
+            errors.insert("GRO-SEM-MODEL-FEASIBILITY".to_string());
         }
         // v0.1 has no typed within-model stochastic distribution, CVaR alpha,
         // sample-generation method or finite-sample uncertainty record.
-        // Reject CVaR until those fields are added and independently qualified.
         if decision.get("cvar").is_some() {
             errors.insert("GRO-SEM-CVAR-DISTRIBUTION".to_string());
         }
     }
 
-    if matches!(claim_ceiling, "field_validated" | "outcome_demonstrated") {
-        let has_field_observation = evidence_classes
-            .values()
-            .any(|class| class == "observed_field");
-        let verification = manifest.get("verification").unwrap_or(&Value::Null);
-        if !has_field_observation
-            || string_field(verification, "field_validation_status") != Some("passed")
-            || string_field(verification, "independent_review_status") != Some("passed")
-        {
-            errors.insert("GRO-SEM-FIELD-EVIDENCE".to_string());
-        }
+    if claim_ceiling == "field_validated" {
+        // v0.1 has no typed instrument/calibration/measurement-boundary,
+        // independent-reviewer or field-protocol record. The current status
+        // flags and evidence class alone cannot authorize this claim.
+        errors.insert("GRO-SEM-FIELD-EVIDENCE".to_string());
+    }
+    if claim_ceiling == "outcome_demonstrated" {
+        // v0.1 has no typed counterfactual design, baseline/follow-up window,
+        // spillover assessment or adverse-event register.
+        errors.insert("GRO-SEM-FIELD-EVIDENCE".to_string());
+        errors.insert("GRO-SEM-OUTCOME-EVIDENCE".to_string());
     }
 
     errors.into_iter().collect()
