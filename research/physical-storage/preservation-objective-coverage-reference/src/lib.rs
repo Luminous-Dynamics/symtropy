@@ -446,9 +446,18 @@ fn evaluate_paths(
             }
         }
     }
-    let status = if !viable.is_empty() { Status::Pass }
-        else if statuses.is_empty() { Status::Fail }
-        else { aggregate(&statuses) };
+    let status = if !viable.is_empty() {
+        Status::Pass
+    } else if statuses.contains(&Status::Incomplete) {
+        // An unresolved candidate path means the OR-set has not been ruled
+        // out, even when another candidate is known to fail.
+        Status::Incomplete
+    } else if statuses.is_empty() {
+        // Every path was explicitly disqualified.
+        Status::Fail
+    } else {
+        aggregate(&statuses)
+    };
     PathResult {
         status,
         blockers: blockers.into_iter().collect(),
@@ -763,6 +772,44 @@ mod tests {
         let r=evaluate(&q).unwrap();
         assert_eq!(status(&r,"layout",ClaimDomain::SemanticPreservation),Status::Pass);
         assert!(r.properties[0].claims[0].obligations[0].viable_paths.contains(&"renderer-b".into()));
+    }
+    #[test]
+    fn unresolved_alternative_blocks_failure_promotion() {
+        let mut q = base();
+        {
+            let o = &mut q.properties[0].obligations[0];
+            o.path_mode = PathMode::OwnerQualifiedAlternatives;
+            o.on_loss = LossDisposition::Fail;
+            o.paths = vec![
+                Path {
+                    id: "renderer-a".into(),
+                    dependency_ids: vec!["reader-a".into(), "shared-library".into(), "font".into()],
+                    qualification: PathQualification::Qualified,
+                },
+                Path {
+                    id: "renderer-b".into(),
+                    dependency_ids: vec!["reader-b".into(), "shared-library".into(), "font".into()],
+                    qualification: PathQualification::Qualified,
+                },
+            ];
+            o.alternatives = Some(QualifiedAlternatives {
+                assessment_id: "alternative-assessment-mixed".into(),
+                assessment_sha256: digest('8'),
+                status: Status::Pass,
+            });
+        }
+        set_dep(&mut q, "reader-a", DependencyState::Lost);
+        set_dep(&mut q, "reader-b", DependencyState::Unknown);
+        let mixed = evaluate(&q).unwrap();
+        let mixed_obligation = &mixed.properties[0].claims[0].obligations[0];
+        assert_eq!(mixed_obligation.status, Status::Incomplete);
+        assert!(mixed_obligation.blockers.contains(&"reader-a".to_owned()));
+        assert!(mixed_obligation.unknowns.contains(&"reader-b".to_owned()));
+
+        // Once every owner-qualified path is observed lost, FAIL is justified.
+        set_dep(&mut q, "reader-b", DependencyState::Lost);
+        let ruled_out = evaluate(&q).unwrap();
+        assert_eq!(ruled_out.properties[0].claims[0].obligations[0].status, Status::Fail);
     }
     #[test] fn stale_or_unknown_dependency_is_incomplete() {
         let mut q=base();q.dependencies.iter_mut().find(|d|d.id=="font").unwrap().currentness=Currentness::Stale;
