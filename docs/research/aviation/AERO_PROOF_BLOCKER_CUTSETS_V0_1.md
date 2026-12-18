@@ -9,7 +9,9 @@
 
 **Prototype:** `crates/domains/symtropy-aero-material-qual/src/proof_blocker_cutsets_v0_1.rs` implements bounded exact antichain and dual hitting-set enumeration. `tools/aero/validate_proof_blocker_cutsets_v0_1.py` is an independently authored Python oracle over `docs/research/aviation/examples/aero_proof_blocker_cutsets_v0_1.json`. Tests are authored but not yet reported as run.
 
-**Certificate gap:** the current prototype returns the set families but does not yet emit full completion derivation trees or cutset private-edge/minimality certificates. That proof-carrying output and an independent certificate verifier are tracked in [#8269](https://github.com/Luminous-Dynamics/symtropy/issues/8269). Do not treat #8254's result as a certified proof object.
+**Proof-carrying extension:** draft [#8273](https://github.com/Luminous-Dynamics/symtropy/pull/8273) adds graph-bound completion derivation trees, structural no-path cutset witnesses, and reciprocal private-edge witnesses for both families. It includes three frozen synthetic cases (OR-of-ANDs, shared common cause, already-satisfied alternative), a strict Draft 2020-12 schema, and a separately authored Python verifier. This is still draft and CI pending; the fixtures are not operational reliability evidence.
+
+**Completeness boundary:** private-edge witnesses and mutual cross-hitting alone do not prove that the submitted families are complete. #8273 therefore adds a bounded brute-force powerset oracle in both Rust and Python. It independently recomputes the exact minimal completion and cutset families for small blocker universes and rejects a deliberately constructed mutually-minimal-but-incomplete cutset family. The verifier abstains when the powerset/work budget is exceeded. It also bounds IDs and ineligibility reason text (256 / 4,096 UTF-8 bytes). Do not call the result complete when the verifier has abstained; scalable completeness certificates remain future work (#8274).
 
 ## 1. Decision question
 

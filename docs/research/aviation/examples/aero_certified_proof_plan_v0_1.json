@@ -1,0 +1,1129 @@
+{
+  "schema": "AeroCertifiedProofPlanFixtureV0_1",
+  "cases": [
+    {
+      "case_id": "or-of-ands",
+      "graph": {
+        "root_id": "root",
+        "nodes": [
+          {
+            "node_id": "root",
+            "proposition": {
+              "kind": "ANY",
+              "children": [
+                "left",
+                "right"
+              ]
+            }
+          },
+          {
+            "node_id": "left",
+            "proposition": {
+              "kind": "ALL",
+              "children": [
+                "a",
+                "b"
+              ]
+            }
+          },
+          {
+            "node_id": "right",
+            "proposition": {
+              "kind": "ALL",
+              "children": [
+                "c",
+                "d"
+              ]
+            }
+          },
+          {
+            "node_id": "a",
+            "proposition": {
+              "kind": "BLOCKED",
+              "class": "MISSING"
+            }
+          },
+          {
+            "node_id": "b",
+            "proposition": {
+              "kind": "BLOCKED",
+              "class": "INCOMPLETE"
+            }
+          },
+          {
+            "node_id": "c",
+            "proposition": {
+              "kind": "BLOCKED",
+              "class": "UNVERIFIED"
+            }
+          },
+          {
+            "node_id": "d",
+            "proposition": {
+              "kind": "BLOCKED",
+              "class": "STALE"
+            }
+          }
+        ]
+      },
+      "certified": {
+        "schema": "AeroCertifiedProofPlanV0_1",
+        "canonicalization_profile": "rust-serde-json-struct-order-v1",
+        "graph_sha256": "3c794acb4295c967587775dd56c618120c85715d913eca7f2c3e0dac2af7a99a",
+        "plan": {
+          "proof_completion_sets": [
+            [
+              "a",
+              "b"
+            ],
+            [
+              "c",
+              "d"
+            ]
+          ],
+          "blocker_cutsets": [
+            [
+              "a",
+              "c"
+            ],
+            [
+              "a",
+              "d"
+            ],
+            [
+              "b",
+              "c"
+            ],
+            [
+              "b",
+              "d"
+            ]
+          ]
+        },
+        "completion_witnesses": [
+          {
+            "graph_sha256": "3c794acb4295c967587775dd56c618120c85715d913eca7f2c3e0dac2af7a99a",
+            "completion_set": [
+              "a",
+              "b"
+            ],
+            "derivation": {
+              "kind": "ANY",
+              "node_id": "root",
+              "selected_child_id": "left",
+              "child": {
+                "kind": "ALL",
+                "node_id": "left",
+                "children": [
+                  {
+                    "kind": "BLOCKED",
+                    "node_id": "a",
+                    "blocker_class": "MISSING"
+                  },
+                  {
+                    "kind": "BLOCKED",
+                    "node_id": "b",
+                    "blocker_class": "INCOMPLETE"
+                  }
+                ]
+              }
+            },
+            "private_cutsets": [
+              {
+                "blocker_id": "a",
+                "cutset": [
+                  "a",
+                  "c"
+                ],
+                "no_path": {
+                  "kind": "ANY",
+                  "node_id": "root",
+                  "children": [
+                    {
+                      "kind": "ALL",
+                      "node_id": "left",
+                      "blocked_child": {
+                        "kind": "REMOVED_BLOCKER",
+                        "node_id": "a",
+                        "blocker_class": "MISSING"
+                      }
+                    },
+                    {
+                      "kind": "ALL",
+                      "node_id": "right",
+                      "blocked_child": {
+                        "kind": "REMOVED_BLOCKER",
+                        "node_id": "c",
+                        "blocker_class": "UNVERIFIED"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "blocker_id": "b",
+                "cutset": [
+                  "b",
+                  "c"
+                ],
+                "no_path": {
+                  "kind": "ANY",
+                  "node_id": "root",
+                  "children": [
+                    {
+                      "kind": "ALL",
+                      "node_id": "left",
+                      "blocked_child": {
+                        "kind": "REMOVED_BLOCKER",
+                        "node_id": "b",
+                        "blocker_class": "INCOMPLETE"
+                      }
+                    },
+                    {
+                      "kind": "ALL",
+                      "node_id": "right",
+                      "blocked_child": {
+                        "kind": "REMOVED_BLOCKER",
+                        "node_id": "c",
+                        "blocker_class": "UNVERIFIED"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "graph_sha256": "3c794acb4295c967587775dd56c618120c85715d913eca7f2c3e0dac2af7a99a",
+            "completion_set": [
+              "c",
+              "d"
+            ],
+            "derivation": {
+              "kind": "ANY",
+              "node_id": "root",
+              "selected_child_id": "right",
+              "child": {
+                "kind": "ALL",
+                "node_id": "right",
+                "children": [
+                  {
+                    "kind": "BLOCKED",
+                    "node_id": "c",
+                    "blocker_class": "UNVERIFIED"
+                  },
+                  {
+                    "kind": "BLOCKED",
+                    "node_id": "d",
+                    "blocker_class": "STALE"
+                  }
+                ]
+              }
+            },
+            "private_cutsets": [
+              {
+                "blocker_id": "c",
+                "cutset": [
+                  "a",
+                  "c"
+                ],
+                "no_path": {
+                  "kind": "ANY",
+                  "node_id": "root",
+                  "children": [
+                    {
+                      "kind": "ALL",
+                      "node_id": "left",
+                      "blocked_child": {
+                        "kind": "REMOVED_BLOCKER",
+                        "node_id": "a",
+                        "blocker_class": "MISSING"
+                      }
+                    },
+                    {
+                      "kind": "ALL",
+                      "node_id": "right",
+                      "blocked_child": {
+                        "kind": "REMOVED_BLOCKER",
+                        "node_id": "c",
+                        "blocker_class": "UNVERIFIED"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "blocker_id": "d",
+                "cutset": [
+                  "a",
+                  "d"
+                ],
+                "no_path": {
+                  "kind": "ANY",
+                  "node_id": "root",
+                  "children": [
+                    {
+                      "kind": "ALL",
+                      "node_id": "left",
+                      "blocked_child": {
+                        "kind": "REMOVED_BLOCKER",
+                        "node_id": "a",
+                        "blocker_class": "MISSING"
+                      }
+                    },
+                    {
+                      "kind": "ALL",
+                      "node_id": "right",
+                      "blocked_child": {
+                        "kind": "REMOVED_BLOCKER",
+                        "node_id": "d",
+                        "blocker_class": "STALE"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "cutset_witnesses": [
+          {
+            "graph_sha256": "3c794acb4295c967587775dd56c618120c85715d913eca7f2c3e0dac2af7a99a",
+            "cutset": [
+              "a",
+              "c"
+            ],
+            "no_path": {
+              "kind": "ANY",
+              "node_id": "root",
+              "children": [
+                {
+                  "kind": "ALL",
+                  "node_id": "left",
+                  "blocked_child": {
+                    "kind": "REMOVED_BLOCKER",
+                    "node_id": "a",
+                    "blocker_class": "MISSING"
+                  }
+                },
+                {
+                  "kind": "ALL",
+                  "node_id": "right",
+                  "blocked_child": {
+                    "kind": "REMOVED_BLOCKER",
+                    "node_id": "c",
+                    "blocker_class": "UNVERIFIED"
+                  }
+                }
+              ]
+            },
+            "private_paths": [
+              {
+                "blocker_id": "a",
+                "completion_set": [
+                  "a",
+                  "b"
+                ],
+                "derivation": {
+                  "kind": "ANY",
+                  "node_id": "root",
+                  "selected_child_id": "left",
+                  "child": {
+                    "kind": "ALL",
+                    "node_id": "left",
+                    "children": [
+                      {
+                        "kind": "BLOCKED",
+                        "node_id": "a",
+                        "blocker_class": "MISSING"
+                      },
+                      {
+                        "kind": "BLOCKED",
+                        "node_id": "b",
+                        "blocker_class": "INCOMPLETE"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "blocker_id": "c",
+                "completion_set": [
+                  "c",
+                  "d"
+                ],
+                "derivation": {
+                  "kind": "ANY",
+                  "node_id": "root",
+                  "selected_child_id": "right",
+                  "child": {
+                    "kind": "ALL",
+                    "node_id": "right",
+                    "children": [
+                      {
+                        "kind": "BLOCKED",
+                        "node_id": "c",
+                        "blocker_class": "UNVERIFIED"
+                      },
+                      {
+                        "kind": "BLOCKED",
+                        "node_id": "d",
+                        "blocker_class": "STALE"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "graph_sha256": "3c794acb4295c967587775dd56c618120c85715d913eca7f2c3e0dac2af7a99a",
+            "cutset": [
+              "a",
+              "d"
+            ],
+            "no_path": {
+              "kind": "ANY",
+              "node_id": "root",
+              "children": [
+                {
+                  "kind": "ALL",
+                  "node_id": "left",
+                  "blocked_child": {
+                    "kind": "REMOVED_BLOCKER",
+                    "node_id": "a",
+                    "blocker_class": "MISSING"
+                  }
+                },
+                {
+                  "kind": "ALL",
+                  "node_id": "right",
+                  "blocked_child": {
+                    "kind": "REMOVED_BLOCKER",
+                    "node_id": "d",
+                    "blocker_class": "STALE"
+                  }
+                }
+              ]
+            },
+            "private_paths": [
+              {
+                "blocker_id": "a",
+                "completion_set": [
+                  "a",
+                  "b"
+                ],
+                "derivation": {
+                  "kind": "ANY",
+                  "node_id": "root",
+                  "selected_child_id": "left",
+                  "child": {
+                    "kind": "ALL",
+                    "node_id": "left",
+                    "children": [
+                      {
+                        "kind": "BLOCKED",
+                        "node_id": "a",
+                        "blocker_class": "MISSING"
+                      },
+                      {
+                        "kind": "BLOCKED",
+                        "node_id": "b",
+                        "blocker_class": "INCOMPLETE"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "blocker_id": "d",
+                "completion_set": [
+                  "c",
+                  "d"
+                ],
+                "derivation": {
+                  "kind": "ANY",
+                  "node_id": "root",
+                  "selected_child_id": "right",
+                  "child": {
+                    "kind": "ALL",
+                    "node_id": "right",
+                    "children": [
+                      {
+                        "kind": "BLOCKED",
+                        "node_id": "c",
+                        "blocker_class": "UNVERIFIED"
+                      },
+                      {
+                        "kind": "BLOCKED",
+                        "node_id": "d",
+                        "blocker_class": "STALE"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "graph_sha256": "3c794acb4295c967587775dd56c618120c85715d913eca7f2c3e0dac2af7a99a",
+            "cutset": [
+              "b",
+              "c"
+            ],
+            "no_path": {
+              "kind": "ANY",
+              "node_id": "root",
+              "children": [
+                {
+                  "kind": "ALL",
+                  "node_id": "left",
+                  "blocked_child": {
+                    "kind": "REMOVED_BLOCKER",
+                    "node_id": "b",
+                    "blocker_class": "INCOMPLETE"
+                  }
+                },
+                {
+                  "kind": "ALL",
+                  "node_id": "right",
+                  "blocked_child": {
+                    "kind": "REMOVED_BLOCKER",
+                    "node_id": "c",
+                    "blocker_class": "UNVERIFIED"
+                  }
+                }
+              ]
+            },
+            "private_paths": [
+              {
+                "blocker_id": "b",
+                "completion_set": [
+                  "a",
+                  "b"
+                ],
+                "derivation": {
+                  "kind": "ANY",
+                  "node_id": "root",
+                  "selected_child_id": "left",
+                  "child": {
+                    "kind": "ALL",
+                    "node_id": "left",
+                    "children": [
+                      {
+                        "kind": "BLOCKED",
+                        "node_id": "a",
+                        "blocker_class": "MISSING"
+                      },
+                      {
+                        "kind": "BLOCKED",
+                        "node_id": "b",
+                        "blocker_class": "INCOMPLETE"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "blocker_id": "c",
+                "completion_set": [
+                  "c",
+                  "d"
+                ],
+                "derivation": {
+                  "kind": "ANY",
+                  "node_id": "root",
+                  "selected_child_id": "right",
+                  "child": {
+                    "kind": "ALL",
+                    "node_id": "right",
+                    "children": [
+                      {
+                        "kind": "BLOCKED",
+                        "node_id": "c",
+                        "blocker_class": "UNVERIFIED"
+                      },
+                      {
+                        "kind": "BLOCKED",
+                        "node_id": "d",
+                        "blocker_class": "STALE"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "graph_sha256": "3c794acb4295c967587775dd56c618120c85715d913eca7f2c3e0dac2af7a99a",
+            "cutset": [
+              "b",
+              "d"
+            ],
+            "no_path": {
+              "kind": "ANY",
+              "node_id": "root",
+              "children": [
+                {
+                  "kind": "ALL",
+                  "node_id": "left",
+                  "blocked_child": {
+                    "kind": "REMOVED_BLOCKER",
+                    "node_id": "b",
+                    "blocker_class": "INCOMPLETE"
+                  }
+                },
+                {
+                  "kind": "ALL",
+                  "node_id": "right",
+                  "blocked_child": {
+                    "kind": "REMOVED_BLOCKER",
+                    "node_id": "d",
+                    "blocker_class": "STALE"
+                  }
+                }
+              ]
+            },
+            "private_paths": [
+              {
+                "blocker_id": "b",
+                "completion_set": [
+                  "a",
+                  "b"
+                ],
+                "derivation": {
+                  "kind": "ANY",
+                  "node_id": "root",
+                  "selected_child_id": "left",
+                  "child": {
+                    "kind": "ALL",
+                    "node_id": "left",
+                    "children": [
+                      {
+                        "kind": "BLOCKED",
+                        "node_id": "a",
+                        "blocker_class": "MISSING"
+                      },
+                      {
+                        "kind": "BLOCKED",
+                        "node_id": "b",
+                        "blocker_class": "INCOMPLETE"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "blocker_id": "d",
+                "completion_set": [
+                  "c",
+                  "d"
+                ],
+                "derivation": {
+                  "kind": "ANY",
+                  "node_id": "root",
+                  "selected_child_id": "right",
+                  "child": {
+                    "kind": "ALL",
+                    "node_id": "right",
+                    "children": [
+                      {
+                        "kind": "BLOCKED",
+                        "node_id": "c",
+                        "blocker_class": "UNVERIFIED"
+                      },
+                      {
+                        "kind": "BLOCKED",
+                        "node_id": "d",
+                        "blocker_class": "STALE"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "shared-common-cause",
+      "graph": {
+        "root_id": "root",
+        "nodes": [
+          {
+            "node_id": "root",
+            "proposition": {
+              "kind": "ANY",
+              "children": [
+                "path_a",
+                "path_b"
+              ]
+            }
+          },
+          {
+            "node_id": "path_a",
+            "proposition": {
+              "kind": "ALL",
+              "children": [
+                "a",
+                "shared"
+              ]
+            }
+          },
+          {
+            "node_id": "path_b",
+            "proposition": {
+              "kind": "ALL",
+              "children": [
+                "b",
+                "shared"
+              ]
+            }
+          },
+          {
+            "node_id": "a",
+            "proposition": {
+              "kind": "BLOCKED",
+              "class": "MISSING"
+            }
+          },
+          {
+            "node_id": "b",
+            "proposition": {
+              "kind": "BLOCKED",
+              "class": "MISSING"
+            }
+          },
+          {
+            "node_id": "shared",
+            "proposition": {
+              "kind": "BLOCKED",
+              "class": "UNVERIFIED"
+            }
+          }
+        ]
+      },
+      "certified": {
+        "schema": "AeroCertifiedProofPlanV0_1",
+        "canonicalization_profile": "rust-serde-json-struct-order-v1",
+        "graph_sha256": "72b270eb37e80eb899c186b29fb187a6980ef112c764719ae0d7023c50a0fae2",
+        "plan": {
+          "proof_completion_sets": [
+            [
+              "a",
+              "shared"
+            ],
+            [
+              "b",
+              "shared"
+            ]
+          ],
+          "blocker_cutsets": [
+            [
+              "shared"
+            ],
+            [
+              "a",
+              "b"
+            ]
+          ]
+        },
+        "completion_witnesses": [
+          {
+            "graph_sha256": "72b270eb37e80eb899c186b29fb187a6980ef112c764719ae0d7023c50a0fae2",
+            "completion_set": [
+              "a",
+              "shared"
+            ],
+            "derivation": {
+              "kind": "ANY",
+              "node_id": "root",
+              "selected_child_id": "path_a",
+              "child": {
+                "kind": "ALL",
+                "node_id": "path_a",
+                "children": [
+                  {
+                    "kind": "BLOCKED",
+                    "node_id": "a",
+                    "blocker_class": "MISSING"
+                  },
+                  {
+                    "kind": "BLOCKED",
+                    "node_id": "shared",
+                    "blocker_class": "UNVERIFIED"
+                  }
+                ]
+              }
+            },
+            "private_cutsets": [
+              {
+                "blocker_id": "a",
+                "cutset": [
+                  "a",
+                  "b"
+                ],
+                "no_path": {
+                  "kind": "ANY",
+                  "node_id": "root",
+                  "children": [
+                    {
+                      "kind": "ALL",
+                      "node_id": "path_a",
+                      "blocked_child": {
+                        "kind": "REMOVED_BLOCKER",
+                        "node_id": "a",
+                        "blocker_class": "MISSING"
+                      }
+                    },
+                    {
+                      "kind": "ALL",
+                      "node_id": "path_b",
+                      "blocked_child": {
+                        "kind": "REMOVED_BLOCKER",
+                        "node_id": "b",
+                        "blocker_class": "MISSING"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "blocker_id": "shared",
+                "cutset": [
+                  "shared"
+                ],
+                "no_path": {
+                  "kind": "ANY",
+                  "node_id": "root",
+                  "children": [
+                    {
+                      "kind": "ALL",
+                      "node_id": "path_a",
+                      "blocked_child": {
+                        "kind": "REMOVED_BLOCKER",
+                        "node_id": "shared",
+                        "blocker_class": "UNVERIFIED"
+                      }
+                    },
+                    {
+                      "kind": "ALL",
+                      "node_id": "path_b",
+                      "blocked_child": {
+                        "kind": "REMOVED_BLOCKER",
+                        "node_id": "shared",
+                        "blocker_class": "UNVERIFIED"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "graph_sha256": "72b270eb37e80eb899c186b29fb187a6980ef112c764719ae0d7023c50a0fae2",
+            "completion_set": [
+              "b",
+              "shared"
+            ],
+            "derivation": {
+              "kind": "ANY",
+              "node_id": "root",
+              "selected_child_id": "path_b",
+              "child": {
+                "kind": "ALL",
+                "node_id": "path_b",
+                "children": [
+                  {
+                    "kind": "BLOCKED",
+                    "node_id": "b",
+                    "blocker_class": "MISSING"
+                  },
+                  {
+                    "kind": "BLOCKED",
+                    "node_id": "shared",
+                    "blocker_class": "UNVERIFIED"
+                  }
+                ]
+              }
+            },
+            "private_cutsets": [
+              {
+                "blocker_id": "b",
+                "cutset": [
+                  "a",
+                  "b"
+                ],
+                "no_path": {
+                  "kind": "ANY",
+                  "node_id": "root",
+                  "children": [
+                    {
+                      "kind": "ALL",
+                      "node_id": "path_a",
+                      "blocked_child": {
+                        "kind": "REMOVED_BLOCKER",
+                        "node_id": "a",
+                        "blocker_class": "MISSING"
+                      }
+                    },
+                    {
+                      "kind": "ALL",
+                      "node_id": "path_b",
+                      "blocked_child": {
+                        "kind": "REMOVED_BLOCKER",
+                        "node_id": "b",
+                        "blocker_class": "MISSING"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "blocker_id": "shared",
+                "cutset": [
+                  "shared"
+                ],
+                "no_path": {
+                  "kind": "ANY",
+                  "node_id": "root",
+                  "children": [
+                    {
+                      "kind": "ALL",
+                      "node_id": "path_a",
+                      "blocked_child": {
+                        "kind": "REMOVED_BLOCKER",
+                        "node_id": "shared",
+                        "blocker_class": "UNVERIFIED"
+                      }
+                    },
+                    {
+                      "kind": "ALL",
+                      "node_id": "path_b",
+                      "blocked_child": {
+                        "kind": "REMOVED_BLOCKER",
+                        "node_id": "shared",
+                        "blocker_class": "UNVERIFIED"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "cutset_witnesses": [
+          {
+            "graph_sha256": "72b270eb37e80eb899c186b29fb187a6980ef112c764719ae0d7023c50a0fae2",
+            "cutset": [
+              "shared"
+            ],
+            "no_path": {
+              "kind": "ANY",
+              "node_id": "root",
+              "children": [
+                {
+                  "kind": "ALL",
+                  "node_id": "path_a",
+                  "blocked_child": {
+                    "kind": "REMOVED_BLOCKER",
+                    "node_id": "shared",
+                    "blocker_class": "UNVERIFIED"
+                  }
+                },
+                {
+                  "kind": "ALL",
+                  "node_id": "path_b",
+                  "blocked_child": {
+                    "kind": "REMOVED_BLOCKER",
+                    "node_id": "shared",
+                    "blocker_class": "UNVERIFIED"
+                  }
+                }
+              ]
+            },
+            "private_paths": [
+              {
+                "blocker_id": "shared",
+                "completion_set": [
+                  "a",
+                  "shared"
+                ],
+                "derivation": {
+                  "kind": "ANY",
+                  "node_id": "root",
+                  "selected_child_id": "path_a",
+                  "child": {
+                    "kind": "ALL",
+                    "node_id": "path_a",
+                    "children": [
+                      {
+                        "kind": "BLOCKED",
+                        "node_id": "a",
+                        "blocker_class": "MISSING"
+                      },
+                      {
+                        "kind": "BLOCKED",
+                        "node_id": "shared",
+                        "blocker_class": "UNVERIFIED"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "graph_sha256": "72b270eb37e80eb899c186b29fb187a6980ef112c764719ae0d7023c50a0fae2",
+            "cutset": [
+              "a",
+              "b"
+            ],
+            "no_path": {
+              "kind": "ANY",
+              "node_id": "root",
+              "children": [
+                {
+                  "kind": "ALL",
+                  "node_id": "path_a",
+                  "blocked_child": {
+                    "kind": "REMOVED_BLOCKER",
+                    "node_id": "a",
+                    "blocker_class": "MISSING"
+                  }
+                },
+                {
+                  "kind": "ALL",
+                  "node_id": "path_b",
+                  "blocked_child": {
+                    "kind": "REMOVED_BLOCKER",
+                    "node_id": "b",
+                    "blocker_class": "MISSING"
+                  }
+                }
+              ]
+            },
+            "private_paths": [
+              {
+                "blocker_id": "a",
+                "completion_set": [
+                  "a",
+                  "shared"
+                ],
+                "derivation": {
+                  "kind": "ANY",
+                  "node_id": "root",
+                  "selected_child_id": "path_a",
+                  "child": {
+                    "kind": "ALL",
+                    "node_id": "path_a",
+                    "children": [
+                      {
+                        "kind": "BLOCKED",
+                        "node_id": "a",
+                        "blocker_class": "MISSING"
+                      },
+                      {
+                        "kind": "BLOCKED",
+                        "node_id": "shared",
+                        "blocker_class": "UNVERIFIED"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "blocker_id": "b",
+                "completion_set": [
+                  "b",
+                  "shared"
+                ],
+                "derivation": {
+                  "kind": "ANY",
+                  "node_id": "root",
+                  "selected_child_id": "path_b",
+                  "child": {
+                    "kind": "ALL",
+                    "node_id": "path_b",
+                    "children": [
+                      {
+                        "kind": "BLOCKED",
+                        "node_id": "b",
+                        "blocker_class": "MISSING"
+                      },
+                      {
+                        "kind": "BLOCKED",
+                        "node_id": "shared",
+                        "blocker_class": "UNVERIFIED"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "already-satisfied-alternative",
+      "graph": {
+        "root_id": "root",
+        "nodes": [
+          {
+            "node_id": "root",
+            "proposition": {
+              "kind": "ANY",
+              "children": [
+                "verified",
+                "missing"
+              ]
+            }
+          },
+          {
+            "node_id": "verified",
+            "proposition": {
+              "kind": "SATISFIED"
+            }
+          },
+          {
+            "node_id": "missing",
+            "proposition": {
+              "kind": "BLOCKED",
+              "class": "MISSING"
+            }
+          }
+        ]
+      },
+      "certified": {
+        "schema": "AeroCertifiedProofPlanV0_1",
+        "canonicalization_profile": "rust-serde-json-struct-order-v1",
+        "graph_sha256": "8e4e9288434cccb7531137e688c9b57c937acc2930addcf978fffec0603171e8",
+        "plan": {
+          "proof_completion_sets": [
+            []
+          ],
+          "blocker_cutsets": []
+        },
+        "completion_witnesses": [
+          {
+            "graph_sha256": "8e4e9288434cccb7531137e688c9b57c937acc2930addcf978fffec0603171e8",
+            "completion_set": [],
+            "derivation": {
+              "kind": "ANY",
+              "node_id": "root",
+              "selected_child_id": "verified",
+              "child": {
+                "kind": "SATISFIED",
+                "node_id": "verified"
+              }
+            },
+            "private_cutsets": []
+          }
+        ],
+        "cutset_witnesses": []
+      }
+    }
+  ]
+}
