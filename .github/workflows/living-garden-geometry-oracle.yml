@@ -31,7 +31,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install pinned Rust toolchain
-        uses: dtolnay/rust-toolchain@master
+        uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: 1.96.0
           components: rustfmt
@@ -40,13 +40,12 @@ jobs:
         run: cargo fmt --manifest-path research/living-garden-compiler/Cargo.toml -- --check
 
       - name: Run standalone Rust crate and frozen fixtures
-        run: cargo test --manifest-path research/living-garden-compiler/Cargo.toml --all-targets
+        run: cargo test --locked --manifest-path research/living-garden-compiler/Cargo.toml --all-targets
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: pip
 
       - name: Install independent geometry oracle
         run: python -m pip install --disable-pip-version-check shapely==2.1.2
