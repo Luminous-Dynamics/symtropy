@@ -9,12 +9,10 @@ use std::io::{self, Write};
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-const DEFAULT_INPUT: &str =
-    "docs/research/global-resilience-observatory/SITE_EVIDENCE_MANIFEST_SCHEMA_V0_1.json";
-
 fn main() -> ExitCode {
     match run() {
         Ok(disposition) if disposition == "semantic_pass" => ExitCode::SUCCESS,
+        Ok(disposition) if disposition == "help" => ExitCode::SUCCESS,
         Ok(_) => ExitCode::FAILURE,
         Err(error) => {
             eprintln!("gro-manifest-semantic-validator: {error}");
@@ -24,7 +22,7 @@ fn main() -> ExitCode {
 }
 
 fn run() -> Result<String, Box<dyn Error>> {
-    let mut input_path = PathBuf::from(DEFAULT_INPUT);
+    let mut input_path: Option<PathBuf> = None;
     let mut output_path: Option<PathBuf> = None;
     let mut args = env::args().skip(1);
 
@@ -34,7 +32,7 @@ fn run() -> Result<String, Box<dyn Error>> {
                 let value = args.next().ok_or_else(|| {
                     io::Error::new(io::ErrorKind::InvalidInput, "--input requires a path")
                 })?;
-                input_path = PathBuf::from(value);
+                input_path = Some(PathBuf::from(value));
             }
             "--output" => {
                 let value = args.next().ok_or_else(|| {
@@ -60,6 +58,9 @@ fn run() -> Result<String, Box<dyn Error>> {
         }
     }
 
+    let input_path = input_path.ok_or_else(|| {
+        io::Error::new(io::ErrorKind::InvalidInput, "--input MANIFEST.json is required")
+    })?;
     let input = fs::read(&input_path)?;
     let receipt = validate_manifest_json(&input)?;
     let disposition = receipt.disposition.clone();
