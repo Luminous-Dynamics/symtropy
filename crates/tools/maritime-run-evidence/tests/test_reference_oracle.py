@@ -212,7 +212,7 @@ class RunDispositionOracleTests(unittest.TestCase):
 
     def test_python_jcs_orders_nested_objects_and_arrays_by_utf16_keys(self):
         value = {
-            "\\ue000": 1,
+            "\ue000": 1,
             "😀": 2,
             "items": [{"b": 2, "a": 1}, False],
         }
