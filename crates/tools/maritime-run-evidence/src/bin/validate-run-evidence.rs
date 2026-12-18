@@ -12,8 +12,11 @@ use std::process::ExitCode;
 
 #[derive(Serialize)]
 struct ValidationReceipt<'a> {
-    schema_id: &'static str,
-    schema_version: u16,
+    receipt_schema_id: &'static str,
+    receipt_schema_version: u16,
+    run_evidence_schema_id: &'static str,
+    run_evidence_schema_version: u16,
+    canonicalization_profile: &'static str,
     run_id: &'a str,
     disposition: &'static str,
     run_evidence_sha256: String,
@@ -52,8 +55,11 @@ fn run() -> Result<(), String> {
         .map_err(|error| format!("run-evidence validation failed: {error}"))?;
 
     let receipt = ValidationReceipt {
-        schema_id: maritime_run_evidence::SCHEMA_ID,
-        schema_version: maritime_run_evidence::SCHEMA_VERSION,
+        receipt_schema_id: maritime_run_evidence::RECEIPT_SCHEMA_ID,
+        receipt_schema_version: maritime_run_evidence::RECEIPT_SCHEMA_VERSION,
+        run_evidence_schema_id: maritime_run_evidence::SCHEMA_ID,
+        run_evidence_schema_version: maritime_run_evidence::SCHEMA_VERSION,
+        canonicalization_profile: maritime_run_evidence::CANONICALIZATION_PROFILE,
         run_id: &run.run_id,
         disposition: run.disposition().as_str(),
         run_evidence_sha256: run
