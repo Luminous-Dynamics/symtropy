@@ -329,8 +329,8 @@ class ComparatorTests(unittest.TestCase):
     def test_render_context_requires_candidate_visible_captures(self) -> None:
         left = self.manifest("left", image=True)
         right = self.manifest("right", image=True)
-        left["observation"]["candidate_input_refs"][0]["visibility"] = "owner_internal"
-        right["observation"]["candidate_input_refs"][0]["visibility"] = "owner_internal"
+        left["observation"]["candidate_input_refs"][0]["visibility"] = "public_metadata"
+        right["observation"]["candidate_input_refs"][0]["visibility"] = "public_metadata"
         result = self.compare(left, right, "render-context")["metrics"][0]
         self.assertEqual(result["disposition"], "UNSUPPORTED")
 
@@ -509,10 +509,22 @@ class ComparatorTests(unittest.TestCase):
             }
             item["artifacts"].append(measurement)
             item["artifacts"].append(self.artifact("simulation_output", (engine + " sim output").encode(), "application/octet-stream", "owner_internal"))
+            # Engine-specific physics settings must bind to the exact typed
+            # evidence artifact, not merely replace the manifest digest.
+            previous_physics = next(
+                ref for ref in item["artifacts"] if ref["kind"] == "physics_settings"
+            )
+            item["artifacts"].remove(previous_physics)
+            physics_settings = self.artifact(
+                "physics_settings",
+                (engine + " physics settings").encode(),
+                "application/octet-stream",
+            )
+            item["artifacts"].append(physics_settings)
             item["build"]["engine"]["name"] = engine
             item["build"]["engine"]["version"] = "pinned"
             item["build"]["physics"]["name"] = engine + " physics"
-            item["build"]["physics"]["settings_digest"] = hashlib.sha256(engine.encode()).hexdigest()
+            item["build"]["physics"]["settings_digest"] = physics_settings["sha256"]
         result = self.compare(left, right, "physical-fidelity")["metrics"][0]
         self.assertEqual(result["disposition"], "COMPARABLE")
         self.assertTrue(any(row["status"] == "not_applicable" and row["path"] == "build.engine.name" for row in result["invariants"]))
