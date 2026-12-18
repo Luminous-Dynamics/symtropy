@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:luminous-dynamics:mountainheart:benchmark-definition:0.1",
+  "title": "Mountainheart Benchmark Definition",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["benchmark_id", "name", "domain", "metric", "boundary", "method", "acceptance", "status"],
+  "properties": {
+    "benchmark_id": {"type": "string", "minLength": 1},
+    "name": {"type": "string", "minLength": 1},
+    "domain": {"enum": ["ENERGY", "WATER", "CARBON", "TERRAIN", "ECOLOGY", "COMFORT", "ACCESSIBILITY", "MAINTAINABILITY", "EVIDENCE"]},
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["formula_or_method", "unit"],
+      "properties": {
+        "formula_or_method": {"type": "string", "minLength": 1},
+        "unit": {"type": "string", "minLength": 1},
+        "aggregation": {"type": ["string", "null"]},
+        "normalization_basis": {"type": ["string", "null"]}
+      }
+    },
+    "boundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["included", "excluded", "functional_equivalent"],
+      "properties": {
+        "included": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "excluded": {"type": "array", "items": {"type": "string"}},
+        "functional_equivalent": {"type": "string", "minLength": 1},
+        "reference_period_years": {"type": ["number", "null"], "exclusiveMinimum": 0}
+      }
+    },
+    "method": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method_name", "version"],
+      "properties": {
+        "method_name": {"type": "string"},
+        "version": {"type": "string"},
+        "software": {"type": ["string", "null"]},
+        "climate_or_context": {"type": ["string", "null"]},
+        "source_refs": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "acceptance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operator", "target"],
+      "properties": {
+        "operator": {"enum": ["LT", "LTE", "EQ", "GTE", "GT", "RANGE", "REPORT_ONLY"]},
+        "target": {},
+        "tolerance": {"type": ["number", "null"]},
+        "uncertainty_required": {"type": "boolean"}
+      }
+    },
+    "status": {"enum": ["PROPOSED", "DEFINED", "FIXTURE_TESTED", "INDEPENDENTLY_REVIEWED", "FIELD_VALIDATED", "RETIRED"]},
+    "limitations": {"type": "array", "items": {"type": "string"}}
+  }
+}

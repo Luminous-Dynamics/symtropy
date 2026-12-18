@@ -1,0 +1,32 @@
+{
+  "benchmark_id": "fixture-energy-001",
+  "name": "Synthetic residential energy intensity",
+  "domain": "ENERGY",
+  "metric": {
+    "formula_or_method": "Synthetic annual delivered energy divided by treated floor area.",
+    "unit": "kWh/m2/year",
+    "aggregation": "annual",
+    "normalization_basis": "synthetic treated floor area"
+  },
+  "boundary": {
+    "included": ["space conditioning", "domestic hot water", "lighting"],
+    "excluded": ["pool", "irrigation", "workshop", "EV charging"],
+    "functional_equivalent": "Synthetic single-family residential scenario",
+    "reference_period_years": 1
+  },
+  "method": {
+    "method_name": "synthetic fixture calculation",
+    "version": "0.1",
+    "software": "none",
+    "climate_or_context": "synthetic",
+    "source_refs": []
+  },
+  "acceptance": {
+    "operator": "REPORT_ONLY",
+    "target": null,
+    "tolerance": null,
+    "uncertainty_required": true
+  },
+  "status": "PROPOSED",
+  "limitations": ["Synthetic fixture; no performance claim or SOTA comparison."]
+}

@@ -1,0 +1,41 @@
+{
+  "candidate_id": "fixture-site-001",
+  "source_status": "LISTING_LEAD",
+  "listing_source": {
+    "url": "https://example.invalid/synthetic-listing",
+    "retrieved_at": "2026-12-18T00:00:00Z",
+    "listing_id": "SYNTHETIC-ONLY",
+    "agent_confirmation": null
+  },
+  "area_ha": 12.5,
+  "asking_price": {
+    "amount": 1000000,
+    "currency": "ZAR",
+    "as_of": "2026-12-18"
+  },
+  "location": {
+    "locality": "Synthetic locality",
+    "province": "Synthetic province",
+    "country": "South Africa",
+    "parcel_reference": null,
+    "boundary_dataset_ref": null
+  },
+  "claims": [
+    {
+      "claim_id": "claim-001",
+      "claim": "Synthetic example only: seller advertises a stream.",
+      "source_class": "SELLER_OR_AGENT",
+      "verification_status": "UNVERIFIED",
+      "evidence_ref": null
+    }
+  ],
+  "hard_gates": [
+    {"gate_id": "IDENTITY", "status": "NOT_ASSESSED", "evidence_refs": [], "reviewer": null},
+    {"gate_id": "LEGAL", "status": "NOT_ASSESSED", "evidence_refs": [], "reviewer": null},
+    {"gate_id": "ENVIRONMENT", "status": "NOT_ASSESSED", "evidence_refs": [], "reviewer": null},
+    {"gate_id": "WATER", "status": "NOT_ASSESSED", "evidence_refs": [], "reviewer": null},
+    {"gate_id": "GROUND", "status": "NOT_ASSESSED", "evidence_refs": [], "reviewer": null},
+    {"gate_id": "SERVICES", "status": "NOT_ASSESSED", "evidence_refs": [], "reviewer": null}
+  ],
+  "notes": ["Entire fixture is synthetic; it is not a real property or site assessment."]
+}
