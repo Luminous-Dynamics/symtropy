@@ -713,7 +713,7 @@ fn build_no_path_witness(
     }
 }
 
-const DEFAULT_CERTIFICATE_VERIFICATION_STEPS_V0_1: usize = 1_000_000;
+const DEFAULT_CERTIFICATE_VERIFICATION_STEPS_V0_1: usize = 5_000_000;
 
 struct CertificateVerificationBudget {
     steps: usize,
