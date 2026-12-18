@@ -338,6 +338,9 @@ fn is_covariance_psd_2x2(matrix: &[Vec<f64>]) -> bool {
 }
 
 fn evaluate(e: &EvidenceRecord) -> Decision {
+    if e.schema != "luminous.lapd.observation-evidence.v0.1" || e.claim_id.trim().is_empty() {
+        return decision(Admission::Rejected, "none");
+    }
     // Missing identity fields are never interpreted as wildcards.
     let required_identities = [
         e.article.article_id.as_str(),
@@ -416,7 +419,8 @@ fn evaluate(e: &EvidenceRecord) -> Decision {
     }
 
     // Raw bytes and derived-data lineage are distinct from source authenticity.
-    if e.raw_dataset.digest_algorithm != "sha256"
+    if e.raw_dataset.byte_count == 0
+        || e.raw_dataset.digest_algorithm != "sha256"
         || !valid_digest(&e.raw_dataset.declared_digest)
         || !valid_digest(&e.raw_dataset.observed_digest)
         || e.raw_dataset.declared_digest != e.raw_dataset.observed_digest
@@ -616,7 +620,12 @@ fn evaluate(e: &EvidenceRecord) -> Decision {
         || e.timing.assessment_id.is_empty()
         || e.timing.acquisition_cycle_id.is_empty()
         || e.timing.input_evidence_refs.is_empty()
-        || e.timing.sensor_ids.len() < 1
+        || e.timing.sensor_ids.is_empty()
+        || e.timing.allowed_pairwise_skew_ns == 0
+        || e.timing.sensor_ids.iter().any(|id| id.trim().is_empty())
+        || e.timing.input_evidence_refs.iter().any(|id| id.trim().is_empty())
+        || e.timing.sensor_ids.iter().collect::<BTreeSet<_>>().len() != e.timing.sensor_ids.len()
+        || e.timing.input_evidence_refs.iter().collect::<BTreeSet<_>>().len() != e.timing.input_evidence_refs.len()
     {
         return decision(Admission::Indeterminate, "none");
     }
@@ -686,6 +695,13 @@ fn evaluate(e: &EvidenceRecord) -> Decision {
         _ => return decision(Admission::Indeterminate, "none"),
     }
 
+    if e.anomalies.iter().any(|anomaly| {
+        anomaly.anomaly_id.trim().is_empty()
+            || !matches!(anomaly.severity.as_str(), "LOW" | "MEDIUM" | "HIGH" | "CRITICAL")
+            || !matches!(anomaly.status.as_str(), "OPEN" | "CLOSED" | "ACCEPTED_DEVIATION")
+    }) {
+        return decision(Admission::Rejected, "none");
+    }
     if e.anomalies
         .iter()
         .any(|anomaly| anomaly.severity == "CRITICAL" && anomaly.status == "OPEN")
@@ -1052,6 +1068,61 @@ mod tests {
             assert_eq!(actual.admission, Admission::Accepted, "{}", case.case_id);
             assert_eq!(actual.allowed_claim, case.expected.allowed_claim, "{}", case.case_id);
         }
+    }
+
+    #[test]
+    fn malformed_identity_quality_and_duplicate_sequences_fail_closed() {
+        let corpus = embedded();
+        let base = &corpus.base_fixtures["BASE-VALID-001"];
+
+        let mut empty_identity = base.clone();
+        empty_identity.article.article_id.clear();
+        assert_eq!(evaluate(&empty_identity).admission, Admission::Rejected);
+
+        let mut unknown_quality = base.clone();
+        unknown_quality.acquisition.samples[0].quality = "UNRECOGNIZED".to_owned();
+        assert_eq!(evaluate(&unknown_quality).admission, Admission::Rejected);
+
+        let mut duplicate_packet = base.clone();
+        duplicate_packet.acquisition.expected_packet_sequences.push(2);
+        duplicate_packet.acquisition.received_packet_sequences.push(2);
+        assert_eq!(evaluate(&duplicate_packet).admission, Admission::Rejected);
+
+        let mut duplicate_sample_sequence = base.clone();
+        duplicate_sample_sequence.acquisition.samples[1].sequence = 1;
+        assert_eq!(evaluate(&duplicate_sample_sequence).admission, Admission::Rejected);
+    }
+
+    #[test]
+    fn covariance_order_and_anomaly_metadata_are_bound() {
+        let corpus = embedded();
+        let base = &corpus.base_fixtures["BASE-VALID-001"];
+
+        let mut wrong_covariance_order = base.clone();
+        wrong_covariance_order.uncertainty.covariance_sample_ids.reverse();
+        assert_eq!(evaluate(&wrong_covariance_order).admission, Admission::Rejected);
+
+        let mut malformed_anomaly = base.clone();
+        malformed_anomaly.anomalies.push(Anomaly {
+            anomaly_id: String::new(),
+            severity: "CRITICAL".to_owned(),
+            status: "OPEN".to_owned(),
+        });
+        assert_eq!(evaluate(&malformed_anomaly).admission, Admission::Rejected);
+    }
+
+    #[test]
+    fn saturation_is_retained_as_censored_evidence() {
+        let corpus = embedded();
+        let case = corpus.cases.iter().find(|case| case.case_id == "POS-005")
+            .expect("saturation positive control exists");
+        let base = &corpus.base_fixtures[&case.base_fixture];
+        let fixture = apply_mutations(base, &case.mutations).expect("saturation mutation applies");
+        let sample = &fixture.acquisition.samples[1];
+        assert_eq!(sample.quality, "SATURATED");
+        assert_eq!(sample.statistical_semantics, "CENSORED");
+        assert_eq!(sample.censoring.r#type, "UPPER_CENSORED");
+        assert_eq!(evaluate(&fixture).admission, Admission::Accepted);
     }
 
     #[test]
