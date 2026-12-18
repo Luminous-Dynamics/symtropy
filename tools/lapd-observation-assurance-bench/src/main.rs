@@ -703,13 +703,15 @@ fn evaluate_lapd_dependency_graph(e: &EvidenceRecord) -> Result<(), Admission> {
     {
         return Err(Admission::Rejected);
     }
+    let raw_manifest_digest = serialized_sha256(&e.raw_dataset)?;
+    let temporal_inputs_digest = serialized_sha256(&e.timing)?;
     let required_bindings = [
         ("article", article_digest.as_str()),
         ("configuration", configuration_digest.as_str()),
         ("calibration", calibration_digest.as_str()),
-        ("raw_observation", serialized_sha256(&e.raw_dataset)?.as_str()),
+        ("raw_observation", raw_manifest_digest.as_str()),
         ("temporal_policy", e.timing.policy.policy_sha256.as_str()),
-        ("temporal_inputs", serialized_sha256(&e.timing)?.as_str()),
+        ("temporal_inputs", temporal_inputs_digest.as_str()),
         ("uncertainty", uncertainty_digest.as_str()),
         ("model", e.model.prediction_digest.as_str()),
         ("test_procedure", e.test_execution.procedure_digest.as_str()),
