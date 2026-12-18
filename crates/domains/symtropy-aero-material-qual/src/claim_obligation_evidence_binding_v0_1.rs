@@ -1066,7 +1066,11 @@ pub fn bind_claim_obligation_evidence_v0_1(
         reasons.insert("EVIDENCE_BINDING_MAPPING_CONTRACT_INVALID".to_owned());
     }
     if !receipt_errors.is_empty() {
-        reasons.insert("EVIDENCE_BINDING_MAPPING_APPROVAL_INVALID".to_owned());
+        // The aggregate marker is deliberately severity-neutral. The typed
+        // underlying receipt errors above determine REJECTED vs UNVERIFIED vs
+        // INCOMPLETE; naming this wrapper *_INVALID would promote every late or
+        // merely missing receipt to REJECTED via the hard-error classifier.
+        reasons.insert("EVIDENCE_BINDING_MAPPING_APPROVAL_HAS_ERRORS".to_owned());
     }
 
     let mut unassessed = profile
@@ -1099,6 +1103,7 @@ pub fn bind_claim_obligation_evidence_v0_1(
     let unverified = reasons.iter().any(|reason| {
         reason.contains("NOT_UPSTREAM_VERIFIED")
             || reason.contains("NOT_KNOWN")
+            || reason.contains("NOT_EFFECTIVE")
             || reason.contains("UNVERIFIED")
     });
     let other_incomplete = reasons
@@ -1469,6 +1474,46 @@ pub(crate) mod tests {
                 .reason_codes
                 .contains(&"EVIDENCE_BINDING_SOURCE_RECEIPT_MANIFEST_MISMATCH".to_owned())
         );
+    }
+
+    #[test]
+    fn unverified_mapping_approval_receipt_is_not_promoted_to_rejected() {
+        let (raw, spec, context, owner_cut, admissions, entries, mut receipt, source_receipts) =
+            build_case();
+        receipt.verification_status = EvidenceBindingReceiptStatusV0_1::Unverified;
+        let result = run(
+            &raw, &spec, &context, &owner_cut, &admissions, &entries,
+            Some(&receipt), &source_receipts,
+        );
+        assert_eq!(result.disposition, ClaimObligationEvidenceBindingDispositionV0_1::Unverified);
+        assert!(result.reason_codes.contains(&"EVIDENCE_MAPPING_APPROVAL_NOT_UPSTREAM_VERIFIED".to_owned()));
+        assert!(result.reason_codes.contains(&"EVIDENCE_BINDING_MAPPING_APPROVAL_HAS_ERRORS".to_owned()));
+    }
+
+    #[test]
+    fn missing_mapping_approval_receipt_is_incomplete_not_rejected() {
+        let (raw, spec, context, owner_cut, admissions, entries, _receipt, source_receipts) =
+            build_case();
+        let result = run(
+            &raw, &spec, &context, &owner_cut, &admissions, &entries,
+            None, &source_receipts,
+        );
+        assert_eq!(result.disposition, ClaimObligationEvidenceBindingDispositionV0_1::Incomplete);
+        assert!(result.reason_codes.contains(&"EVIDENCE_MAPPING_APPROVAL_RECEIPT_MISSING".to_owned()));
+    }
+
+    #[test]
+    fn mapping_approval_outside_effectivity_is_unverified_not_rejected() {
+        let (raw, spec, context, owner_cut, admissions, entries, mut receipt, source_receipts) =
+            build_case();
+        receipt.effective_from_unix_ms = CUTOFF + 1;
+        receipt.effective_until_unix_ms = CUTOFF + 500;
+        let result = run(
+            &raw, &spec, &context, &owner_cut, &admissions, &entries,
+            Some(&receipt), &source_receipts,
+        );
+        assert_eq!(result.disposition, ClaimObligationEvidenceBindingDispositionV0_1::Unverified);
+        assert!(result.reason_codes.contains(&"EVIDENCE_MAPPING_APPROVAL_NOT_EFFECTIVE_AT_CUTOFF".to_owned()));
     }
 
     #[test]
