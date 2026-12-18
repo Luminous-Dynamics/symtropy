@@ -22,7 +22,9 @@
     "as_known_at_unix_ms": 250,
     "input_manifest_sha256": "4c71d2e806f91f4f2dc4bd1c6d5b353eaff7a3ff50e773f4916bef6c14bc8eb8",
     "output_manifest_sha256": "76c2a5355013315d610cec4e3d033e00dc87e02421f3a422fc9c4ada3fd34c17",
-    "receipt_sha256": "4340d703011659e625a38d1fe4b0f004813d89bf64d21190bd6ce0d553ab2018"
+    "receipt_sha256": "ea4cc4169079c33bc20a5f06e9696454dc2361df9acd94e0021597ebcaf45b5c",
+    "empty_input_permitted_by_contract": false,
+    "empty_output_permitted_by_contract": false
   },
   "inputs": [
     {
