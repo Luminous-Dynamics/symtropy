@@ -359,6 +359,20 @@ pub fn compute_model_metric_strata_mapping_sha256_v0_1(
         .map_err(|_| "MODEL_METRIC_STRATA_MAPPING_SERIALIZATION_FAILED".to_owned())
 }
 
+fn uncertainty_treatment_v0_1_as_str(
+    treatment: super::claim_specification_v0_1::UncertaintyTreatmentV0_1,
+) -> &'static str {
+    use super::claim_specification_v0_1::UncertaintyTreatmentV0_1 as Treatment;
+    match treatment {
+        Treatment::PointEstimate => "point_estimate",
+        Treatment::DeterministicUpperBound => "deterministic_upper_bound",
+        Treatment::DeterministicLowerBound => "deterministic_lower_bound",
+        Treatment::StatisticalUpperConfidenceBound => "statistical_upper_confidence_bound",
+        Treatment::StatisticalLowerConfidenceBound => "statistical_lower_confidence_bound",
+        Treatment::IntervalEnclosure => "interval_enclosure",
+    }
+}
+
 pub fn compute_model_uncertainty_mapping_sha256_v0_1(
     claim_id: &str,
     context_sha: &str,
@@ -664,14 +678,7 @@ pub fn bind_claim_model_obligations_v0_1(
     let uncertainty_sha = compute_model_uncertainty_mapping_sha256_v0_1(
         &spec.claim_id, &context_sha, &semantic_sha, &profile, &model_cut_sha,
         &spec.uncertainty.method_ref,
-        match spec.uncertainty.treatment {
-            super::claim_specification_v0_1::UncertaintyTreatmentV0_1::PointEstimate => "point_estimate",
-            super::claim_specification_v0_1::UncertaintyTreatmentV0_1::DeterministicUpperBound => "deterministic_upper_bound",
-            super::claim_specification_v0_1::UncertaintyTreatmentV0_1::DeterministicLowerBound => "deterministic_lower_bound",
-            super::claim_specification_v0_1::UncertaintyTreatmentV0_1::StatisticalUpperConfidenceBound => "statistical_upper_confidence_bound",
-            super::claim_specification_v0_1::UncertaintyTreatmentV0_1::StatisticalLowerConfidenceBound => "statistical_lower_confidence_bound",
-            super::claim_specification_v0_1::UncertaintyTreatmentV0_1::IntervalEnclosure => "interval_enclosure",
-        },
+        uncertainty_treatment_v0_1_as_str(spec.uncertainty.treatment),
         spec.uncertainty.confidence_level_ppm,
         input.uncertainty_mappings,
     ).unwrap_or_default();
@@ -1261,6 +1268,22 @@ mod tests {
                 uncertainty_mappings: &self.uncertainty_mappings,
                 mapping_receipt: Some(&self.model_mapping_receipt),
             })
+        }
+    }
+
+    #[test]
+    fn uncertainty_treatment_mapping_covers_every_v0_1_variant() {
+        use super::super::claim_specification_v0_1::UncertaintyTreatmentV0_1 as Treatment;
+        let cases = [
+            (Treatment::PointEstimate, "point_estimate"),
+            (Treatment::DeterministicUpperBound, "deterministic_upper_bound"),
+            (Treatment::DeterministicLowerBound, "deterministic_lower_bound"),
+            (Treatment::StatisticalUpperConfidenceBound, "statistical_upper_confidence_bound"),
+            (Treatment::StatisticalLowerConfidenceBound, "statistical_lower_confidence_bound"),
+            (Treatment::IntervalEnclosure, "interval_enclosure"),
+        ];
+        for (treatment, expected) in cases {
+            assert_eq!(uncertainty_treatment_v0_1_as_str(treatment), expected);
         }
     }
 
