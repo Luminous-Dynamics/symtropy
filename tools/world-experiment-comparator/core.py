@@ -49,7 +49,7 @@ METRICS = {
     },
     "render-context": {
         "default_scope": "same_build_cross_process",
-        "claim_ceiling": "Build and observation-profile comparability for a declared render-input setup only. This comparator does not attest runtime GPU/driver state, decode images, or establish pixel equality; use the independent capture/pixel auditor.",
+        "claim_ceiling": "Build and observation-profile comparability for a declared render-input setup only. This comparator does not attest runtime GPU/driver state and does not decode images or establish pixel equality; use the independent capture/pixel auditor.",
         "fields": [
             "build.build_digest", "build.target", "build.engine.name", "build.engine.version",
             "build.physics.settings_digest", "observation.profile_ref.sha256",
