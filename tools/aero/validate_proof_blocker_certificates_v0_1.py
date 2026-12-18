@@ -16,6 +16,8 @@ FIXTURE = ROOT / "docs/research/aviation/examples/aero_certified_proof_plan_v0_1
 CANON = "rust-serde-json-struct-order-v1"
 BLOCKERS = {"MISSING", "INCOMPLETE", "REJECTED", "UNVERIFIED", "OUT_OF_SCOPE",
             "CONTRADICTORY", "STALE", "UNSUPPORTED", "INVALIDATED_BY_CHANGE"}
+MAX_NODE_ID_BYTES = 256
+MAX_REASON_BYTES = 4096
 
 
 class Invalid(ValueError):
@@ -38,8 +40,12 @@ def exact(value: Any, fields: set[str], where: str) -> dict[str, Any]:
 
 
 def valid_id(value: Any) -> bool:
-    return isinstance(value, str) and bool(value.strip()) and value == value.strip() and all(
-        0x21 <= ord(char) <= 0x7E for char in value
+    return (
+        isinstance(value, str)
+        and bool(value.strip())
+        and len(value.encode("utf-8")) <= MAX_NODE_ID_BYTES
+        and value == value.strip()
+        and all(0x21 <= ord(char) <= 0x7E for char in value)
     )
 
 
@@ -66,7 +72,11 @@ def canonical_graph(raw: Any) -> tuple[dict[str, Any], dict[str, dict[str, Any]]
         prop = exact(prop, shapes[kind], f"proposition {node_id}")
         if kind == "BLOCKED" and prop["class"] not in BLOCKERS:
             raise Invalid("unsupported blocker class")
-        if kind == "INELIGIBLE" and (not isinstance(prop["reason"], str) or not prop["reason"].strip()):
+        if kind == "INELIGIBLE" and (
+            not isinstance(prop["reason"], str)
+            or not prop["reason"].strip()
+            or len(prop["reason"].encode("utf-8")) > MAX_REASON_BYTES
+        ):
             raise Invalid("empty ineligibility reason")
         if kind in {"ALL", "ANY"}:
             children = prop["children"]
@@ -356,6 +366,21 @@ def main() -> int:
         verify(case["graph"], case["certified"])
     if seen != {"or-of-ands", "shared-common-cause", "already-satisfied-alternative"}:
         raise Invalid("certificate fixture case set changed")
+    # The typed Rust and JSON-schema profiles share bounded string identities.
+    oversized_node_graph = {
+        "root_id": "x" * (MAX_NODE_ID_BYTES + 1),
+        "nodes": [{
+            "node_id": "x" * (MAX_NODE_ID_BYTES + 1),
+            "proposition": {"kind": "SATISFIED"},
+        }],
+    }
+    try:
+        canonical_graph(oversized_node_graph)
+    except Invalid:
+        pass
+    else:
+        raise Invalid("oversized graph node ID was accepted")
+
     # Mutual hitting and private-edge minimality alone do not prove family
     # completeness. Retaining only {a,c} and {b,d} remains mutually minimal
     # for {{a,b},{c,d}} but omits two valid minimal cutsets.
