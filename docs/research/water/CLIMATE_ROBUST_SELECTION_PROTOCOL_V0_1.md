@@ -1,0 +1,124 @@
+# Climate- and source-robust treatment train selection — v0.1
+
+**Parent:** #4958 POTABLE-WATER-TRAIN-BENCH-001  
+**Tracking child:** #8239 CLIMATE-ROBUST-WATER-TRAIN-PLANNING-001  
+**Quality authority:** Mycelix #6100  
+**Process closure:** Symtropy #2152
+
+## Objective
+
+Given a declared service/use profile, qualified treatment-module evidence, source/climate/utility scenarios and lifecycle constraints, identify candidate complete trains that remain engineering-feasible throughout the declared scenario set. Return Pareto alternatives and evidence gaps; do not return a treatment recipe, product endorsement, potability verdict or release authorization.
+
+## Non-duplication
+
+- #4958 owns matched treatment-train performance tests, source challenge protocols and the product-water service boundary.
+- This child owns selection/design-space semantics and robust multi-scenario comparison.
+- Mycelix #6100 owns raw sample observations and standards-/intended-use-bound assessments.
+- Symtropy #2152 owns water/material/energy/residual closure.
+- #4959 owns pump/system service; #4977 owns membrane fouling; #5364 owns service continuity.
+- Mycelix #6034/#6057/#6025/#6029 own metrology, calibration, measurand and applicability.
+- Mycelix #7017 owns global service semantics and household/utility measurement dimensions.
+
+No second quality authority, instrument passport, source registry, water ledger, hydraulic solver, tariff engine or public ledger is introduced.
+
+## Paradigm
+
+Move from `technology label -> nominal removal percentage -> size a unit` to:
+
+`declared use/service floor -> measured source and climate envelope -> qualified module portfolio -> complete train composition -> robust feasibility -> Pareto comparison -> evidence gaps -> physical qualification`
+
+The comparison unit is profile-conforming water delivered at the named service boundary over the declared operating life. Feed, gross throughput, storage inventory, product, reject, backwash, purge, unserved demand and residuals remain distinct.
+
+## Scenario portfolio
+
+Freeze separate scenario families before evaluating candidates:
+- hot-arid / high evaporation / potentially hard or saline source;
+- tropical wet-season / episodic turbidity and organic loading;
+- seasonal temperate source variability;
+- cold/freeze exposure where relevant;
+- intermittent grid / low power quality;
+- intermittent/low-pressure feed, stagnation and restart;
+- source-quality shock / out-of-envelope feed;
+- constrained operator skill, laboratory turnaround and spare-part availability;
+- household, community and municipal duty profiles.
+
+No universal numeric climate or raw-water ranges are invented. Values must be measured, taken from a qualified protocol, or explicitly marked synthetic.
+
+## Candidate and outcome contract
+
+A candidate pins its complete configuration digest and module references. It must have exactly one outcome per required scenario. Outcomes bind the exact scenario, source, climate, intended-use and jurisdiction IDs/digests, plus evidence class.
+
+Use conservative bounds:
+- lower bounds for service volume and availability;
+- upper bounds for energy, cost, reject, operator burden and downtime.
+
+A comparison run must use one currency, or an independently specified and versioned currency-conversion profile. Do not compare costs across currencies by silently assuming parity.
+
+## Hard-gate order
+
+1. Validate schema, identifiers, candidate configuration digest and module refs.
+2. Require complete scenario coverage; missing or extra outcomes produce indeterminate/incomplete status.
+3. Verify exact scenario/source/climate/use/jurisdiction identity and digest bindings.
+4. Enforce minimum service volume and availability in every scenario.
+5. Enforce energy, lifecycle-cost, reject/residual, operator-capacity and downtime bounds in every scenario.
+6. Only engineering-feasible candidates enter the Pareto set.
+7. Water quality remains a separate mandatory gate owned by Mycelix #6100 and qualified authorities. This selector never assesses quality and always returns release_authorized=false.
+
+Safety, legal applicability and service floors are non-compensatory. A lower cost or energy value cannot offset a failed or unknown critical quality claim.
+
+## Pareto dimensions
+
+Minimize worst-case upper bounds for kWh/1,000 L, lifecycle cost/1,000 L, reject/1,000 L, operator hours/1,000 L and downtime hours/month. Maximize worst-case lower bounds for profile-conforming service volume/day and availability.
+
+Do not compare candidates evaluated against different scenario-set digests or different per-scenario evidence-class vectors. Report separate Pareto fronts for distinct evidence maturity rather than pooling unlike evidence.
+
+## Industry baselines
+
+Under identical source challenges, service floors, evidence and budgets compare:
+1. current approved manual/operator selection;
+2. static product lookup/manufacturer-rated selection;
+3. conventional single-scenario cost/removal matrix;
+4. rule-based source-property screening;
+5. process-model-informed module composition;
+6. multi-objective Pareto selection with hard gates;
+7. robust source/climate/power/maintenance selection;
+8. human expert panel with the same evidence and budget.
+
+Publish ablations for source variability, held-out climate profiles, intermittent power, maintenance/spares, residual handling, uncertainty and independent quality assessment.
+
+## Required metrics
+
+Report separate quality, service, hydraulic, closure, energy, operations, economics, resilience, evidence and equity vectors. Quality includes analyte/pathogen-specific claim, method, detection/quantification limit, uncertainty, breakthrough and independent assessment coverage. Service includes point-of-use qualified litres, availability, outages, recovery and worst-served cohort. Economics use only volume that meets the exact intended-use profile.
+
+## Qualification tiers
+
+- T0: schema, synthetic scenario, hard-gate and Pareto semantics.
+- T1: clean-water/safe-surrogate component hydraulics; no contaminant or potability claim.
+- T2: approved independent laboratory challenge, qualified methods and chain of custody.
+- T3: appropriately approved supervised site pilot with independent point-of-use sampling.
+- T4: replicated sources, climates, seasons and operators with lifecycle/equity outcomes.
+
+No T0/T1 result establishes treatment efficacy, WHO Scheme performance, SANS 241 compliance or potable safety.
+
+## Proposed targets (not achieved)
+
+- Zero false-safe/false-qualified outcomes in critical negatives.
+- Zero Pareto promotion for any candidate failing a hard floor.
+- 100% detection of profile/configuration/method/currency substitution.
+- 100% reporting of unserved demand, unknown quality volume, reject/residual and unexplained closure.
+- At least three candidate train families and two appropriate reference baselines per comparison profile.
+- A possible >=20% lifecycle-cost reduction per 1,000 L of independently evidenced profile-conforming output in one matched context, without worsening safety, service, equity, worker safety or residual burden. This is a stretch target, not a result.
+- 100% deterministic replay of frozen selection requests.
+
+## Falsification
+
+The approach is not useful if a well-maintained manual/rule-based process matches or beats it under equal evidence and budget; if constraints hide uncertainty rather than produce evidence priorities; if lifecycle burdens erase nominal gains; if benefits do not transfer to held-out climates/sources; or if cost savings worsen quality, service or equity.
+
+## Research basis
+
+- WHO GDWQ, fourth edition with first, second and third addenda (17 June 2026): health-based targets, preventive Water Safety Plans, independent surveillance and stronger small-supply support. https://www.who.int/publications/i/item/9789240121225
+- WHO household treatment Scheme results (18 March 2026): 21 additional products in Rounds III–IV and 51 total evaluated; claims remain protocol-specific. https://www.who.int/publications/i/item/9789240112124
+- Ninsiima et al. (23 September 2026): systematic review of 131 empirical greywater studies, with strong source/time variability. https://doi.org/10.1007/s42452-026-09559-0
+- Residential greywater bench comparison (first published 29 October 2026): synthetic feed and trade-offs between integrated trains; not a field ranking. https://doi.org/10.1111/1752-1688.70162
+
+This document is a preregistered research protocol. It makes no product or field-performance claim.
