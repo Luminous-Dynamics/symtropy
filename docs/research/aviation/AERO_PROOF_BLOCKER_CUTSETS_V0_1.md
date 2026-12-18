@@ -150,7 +150,7 @@ Issue #8255 defines the algorithm-selection programme. Compare this Rust enumera
 
 ## 11. Prototype boundary and graph completeness
 
-The Rust primitive validates node IDs, child references, duplicate edges, empty operators and cycles reachable from the selected root. It computes exact minimal antichains only within the caller-supplied graph and configured set bound. Enumeration overflow returns an explicit error so callers can abstain. A well-formed graph is **not** proof that the graph contains every mandatory claim obligation, relation, defeater or approved alternative. The upstream claim/profile compiler must supply an authenticated, versioned and closed obligation graph; this module must not infer graph completeness from a hash or successful enumeration.
+The Rust primitive validates node IDs, child references, duplicate edges, empty operators and cycles, and rejects any declared node outside the selected root's reachable closure. It computes exact minimal antichains only within the caller-supplied graph and configured set bound. Enumeration overflow returns an explicit error so callers can abstain. A well-formed graph is **not** proof that the graph contains every mandatory claim obligation, relation, defeater or approved alternative. The upstream claim/profile compiler must supply an authenticated, versioned and closed obligation graph; this module must not infer graph completeness from a hash or successful enumeration.
 
 The shared fixture gives both Rust and Python implementations the same expected completion/cutset vectors for an OR-of-ANDs example, a shared common-cause dependency and an already-satisfied alternative. The Python checker uses its own recursive traversal and set operations; it does not call Rust or consume Rust output.
 
