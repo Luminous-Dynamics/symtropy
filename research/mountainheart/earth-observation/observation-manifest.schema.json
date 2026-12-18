@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.github.io/symtropy/research/mountainheart/earth-observation/observation-manifest.schema.json",
+  "title": "Mountainheart Earth Observation Asset Manifest",
+  "description": "Provenance contract for a satellite, aerial, LiDAR, or derived geospatial observation. A structurally valid manifest does not establish scientific validity or fitness for engineering use.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "manifest_version",
+    "asset_id",
+    "source",
+    "observation",
+    "spatial_reference",
+    "measurement",
+    "quality",
+    "lineage",
+    "claim_ceiling"
+  ],
+  "properties": {
+    "manifest_version": {
+      "const": "0.1"
+    },
+    "asset_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "platform", "sensor", "product", "product_version", "source_uri", "sha256"],
+      "properties": {
+        "provider": { "type": "string", "minLength": 1 },
+        "platform": { "type": "string", "minLength": 1 },
+        "sensor": { "type": "string", "minLength": 1 },
+        "product": { "type": "string", "minLength": 1 },
+        "product_version": { "type": "string", "minLength": 1 },
+        "source_uri": { "type": "string", "format": "uri" },
+        "catalogue_item_id": { "type": ["string", "null"] },
+        "sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["acquired_at", "processed_at", "processing_baseline"],
+      "properties": {
+        "acquired_at": { "type": "string", "format": "date-time" },
+        "processed_at": { "type": "string", "format": "date-time" },
+        "processing_baseline": { "type": "string", "minLength": 1 },
+        "orbit_direction": { "enum": ["ascending", "descending", "not_applicable", "unknown"] },
+        "relative_orbit": { "type": ["integer", "null"], "minimum": 0 },
+        "incidence_angle_degrees": { "type": ["number", "null"], "minimum": 0, "maximum": 90 },
+        "bands_or_polarisations": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        }
+      }
+    },
+    "spatial_reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["horizontal_crs", "vertical_reference", "height_type", "native_pixel_spacing_m"],
+      "properties": {
+        "horizontal_crs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["authority", "code", "wkt"],
+          "properties": {
+            "authority": { "type": "string", "minLength": 1 },
+            "code": { "type": "string", "minLength": 1 },
+            "wkt": { "type": "string", "minLength": 1 },
+            "coordinate_epoch": { "type": ["number", "null"] }
+          }
+        },
+        "vertical_reference": { "type": "string", "minLength": 1 },
+        "geoid_model": { "type": ["string", "null"] },
+        "height_type": {
+          "enum": ["ellipsoidal", "orthometric", "tidal", "relative", "not_applicable", "unknown"]
+        },
+        "native_pixel_spacing_m": {
+          "type": "array",
+          "prefixItems": [
+            { "type": "number", "exclusiveMinimum": 0 },
+            { "type": "number", "exclusiveMinimum": 0 }
+          ],
+          "items": false
+        },
+        "effective_resolution_m": {
+          "type": ["number", "null"],
+          "exclusiveMinimum": 0
+        },
+        "coverage_geometry_ref": { "type": ["string", "null"] }
+      }
+    },
+    "measurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["measurement_type", "units", "nodata_value"],
+      "properties": {
+        "measurement_type": {
+          "enum": [
+            "elevation",
+            "surface_reflectance",
+            "backscatter",
+            "coherence",
+            "surface_temperature",
+            "canopy_height",
+            "water_extent",
+            "displacement",
+            "land_cover",
+            "other"
+          ]
+        },
+        "units": { "type": "string", "minLength": 1 },
+        "nodata_value": {},
+        "vertical_accuracy_m": { "type": ["number", "null"], "minimum": 0 },
+        "accuracy_confidence_percent": {
+          "type": ["number", "null"],
+          "exclusiveMinimum": 0,
+          "maximum": 100
+        },
+        "accuracy_method": { "type": ["string", "null"] }
+      }
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["quality_masks", "known_limitations", "quantitative_use_allowed"],
+      "properties": {
+        "quality_masks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "cloud",
+              "cloud_shadow",
+              "snow",
+              "layover",
+              "radar_shadow",
+              "low_coherence",
+              "water",
+              "saturation",
+              "invalid_geolocation",
+              "unknown"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "known_limitations": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "quantitative_use_allowed": { "type": "boolean" },
+        "rejection_reasons": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "lineage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operations", "pipeline_version", "run_id"],
+      "properties": {
+        "operations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["operation", "software", "version", "parameters"],
+            "properties": {
+              "operation": { "type": "string", "minLength": 1 },
+              "software": { "type": "string", "minLength": 1 },
+              "version": { "type": "string", "minLength": 1 },
+              "parameters": { "type": "object" },
+              "input_asset_ids": {
+                "type": "array",
+                "items": { "type": "string", "minLength": 1 }
+              },
+              "output_sha256": { "type": ["string", "null"], "pattern": "^[a-fA-F0-9]{64}$" }
+            }
+          }
+        },
+        "pipeline_version": { "type": "string", "minLength": 1 },
+        "run_id": { "type": "string", "minLength": 1 }
+      }
+    },
+    "claim_ceiling": {
+      "const": "earth_observation_screening_only"
+    }
+  }
+}
