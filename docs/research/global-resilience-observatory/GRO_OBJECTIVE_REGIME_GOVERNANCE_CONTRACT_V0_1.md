@@ -16,6 +16,14 @@ related:
 
 **Status:** Proposed governance and semantic-validation contract. The nine test vectors are synthetic. This is not legal advice, a constitutional process, a digital-signature verifier or a deployed Mycelix governance module.
 
+## 0. Structural schema and runnable example
+
+- Structural contract: [GRO_OBJECTIVE_REGIME_SCHEMA_V0_1.json](GRO_OBJECTIVE_REGIME_SCHEMA_V0_1.json) (JSON Schema Draft 2020-12).
+- Minimal synthetic input: [GRO_OBJECTIVE_REGIME_MINIMAL_SYNTHETIC_EXAMPLE_V0_1.json](GRO_OBJECTIVE_REGIME_MINIMAL_SYNTHETIC_EXAMPLE_V0_1.json).
+- Semantic validator implementation: [objective_regime.rs](../../../crates/tools/gro-decision-evaluator/src/objective_regime.rs); CLI: [gro-objective-regime-validator.rs](../../../crates/tools/gro-decision-evaluator/src/bin/gro-objective-regime-validator.rs).
+
+Structural schema validation and semantic validation are separate gates. The CLI currently performs only semantic validation and says so in its receipt; run a Draft 2020-12 validator separately.
+
 ## 1. The distinction
 
 A long-lived institution may need to change what it prioritizes. For example, it may revise the sequence of capital investments, increase a noncritical service-quality target, reprioritize ecological co-benefits or alter the relative emphasis between development projects.
