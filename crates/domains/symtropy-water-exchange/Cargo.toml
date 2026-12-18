@@ -1,0 +1,13 @@
+[package]
+name = "symtropy-water-exchange"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0 OR MIT"
+description = "Deterministic semantic oracle for paired water-domain exchange receipts."
+repository = "https://github.com/Luminous-Dynamics/symtropy"
+keywords = ["water", "conservation", "evidence", "hydrology"]
+categories = ["science", "simulation"]
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
