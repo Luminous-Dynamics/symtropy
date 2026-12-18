@@ -81,6 +81,9 @@ def eval_obligation(obligation, dependencies, dep_observations, obligation_obser
                     viable.append(path["id"])
             if viable:
                 path_statuses = ["pass"]
+            elif "incomplete" in path_statuses:
+                # A remaining unresolved route prevents ruling out the OR-set.
+                path_statuses = ["incomplete"]
 
     path_status = combine(path_statuses)
     if obligation["dependency_completeness"] != "complete":
