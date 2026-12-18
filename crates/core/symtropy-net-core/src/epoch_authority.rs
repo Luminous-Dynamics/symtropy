@@ -41,7 +41,7 @@ pub type RenewalId = [u8; 16];
 pub type MutationDigest = [u8; 32];
 
 /// Inclusive simulation-tick window in which an entity lease may be used.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct SimulationTickWindow {
     pub valid_from_tick: u64,
     pub valid_through_tick: u64,
@@ -74,7 +74,7 @@ pub struct InitialEntityAuthority {
 
 /// Source-side proposal. The source must be the current owner and the entity
 /// must be at the exact version named by the proposal.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct HandoffProposal {
     pub handoff_id: HandoffId,
     pub entity: NetId,
@@ -93,7 +93,7 @@ pub struct HandoffProposal {
 /// issued it. A Mycelix/authority adapter must verify the signed source and
 /// destination receipts, quorum/finality evidence, and handoff scope before
 /// passing this value to EpochSpatialAuthority::apply_commit_receipt.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct HandoffCommitReceipt {
     pub handoff_id: HandoffId,
     pub entity: NetId,
@@ -111,7 +111,7 @@ pub struct HandoffCommitReceipt {
 /// Control-plane receipt authorizing cancellation after the source has been
 /// frozen. The source remains owner, but receives a new epoch and lease
 /// generation so its old authority token cannot be reused.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct HandoffAbortReceipt {
     pub handoff_id: HandoffId,
     pub entity: NetId,
@@ -147,7 +147,7 @@ pub enum EntityAuthorityStatus {
 ///
 /// A renewal preserves owner, ownership epoch and entity state version while
 /// advancing the lease generation and simulation-tick window.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct EntityAuthorityRenewalReceipt {
     pub renewal_id: RenewalId,
     pub entity: NetId,
@@ -164,7 +164,7 @@ pub struct EntityAuthorityRenewalReceipt {
 /// The caller must create/apply this receipt in the same durable transaction as
 /// the world-state mutation, or in the same exclusive deterministic Bevy
 /// system. This type does not itself mutate physics or persist state.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct EntityMutationCommit {
     pub mutation_id: MutationId,
     pub entity: NetId,
