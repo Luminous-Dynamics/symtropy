@@ -294,6 +294,63 @@ def grad_shafranov_residuals(psi, r_grid, z_grid, pprime, ffprime):
     return residuals
 
 
+
+def inject_channel_fault(values: list[float], *, kind: str, start: int,
+                         stop: int, magnitude: float = 0.0) -> list[float | None]:
+    """Deterministic single-channel fault injection for synthetic audit fixtures.
+
+    The helper is deliberately independent of experimental data. 'start' is
+    inclusive and 'stop' exclusive. Dropout is represented by None.
+    """
+    if not values or any(not math.isfinite(x) for x in values):
+        raise ValueError("finite non-empty source values required")
+    if not (0 <= start < stop <= len(values)):
+        raise ValueError("fault interval must be a non-empty in-range slice")
+    if not math.isfinite(magnitude):
+        raise ValueError("fault magnitude must be finite")
+    result: list[float | None] = list(values)
+    for index in range(start, stop):
+        original = values[index]
+        if kind == "gain":
+            changed = original * magnitude
+        elif kind == "offset":
+            changed = original + magnitude
+        elif kind == "drift":
+            fraction = (index - start + 1) / (stop - start)
+            changed = original + magnitude * fraction
+        elif kind == "stuck":
+            changed = magnitude
+        elif kind == "dropout":
+            result[index] = None
+            continue
+        elif kind == "replay":
+            changed = values[max(0, start - 1)]
+        else:
+            raise ValueError("unsupported fault kind")
+        if not math.isfinite(changed):
+            raise ValueError("fault injection produced non-finite sample")
+        result[index] = changed
+    return result
+
+
+def has_sustained_excursion(values: list[float | None], reference: float, *,
+                            threshold: float, min_run: int) -> bool:
+    """Simple registered threshold monitor used only by synthetic controls."""
+    if not math.isfinite(reference) or not math.isfinite(threshold) or threshold < 0:
+        raise ValueError("invalid reference or threshold")
+    if min_run <= 0:
+        raise ValueError("min_run must be positive")
+    run = 0
+    for value in values:
+        if value is not None and math.isfinite(value) and abs(value - reference) >= threshold:
+            run += 1
+            if run >= min_run:
+                return True
+        else:
+            run = 0
+    return False
+
+
 class GoldenCases(unittest.TestCase):
     def test_shot_grouped_conformal_finite_sample_rank(self) -> None:
         quantile, rank = shot_conformal_quantile([float(x) for x in range(1, 20)], 0.05)
@@ -464,6 +521,55 @@ class GoldenCases(unittest.TestCase):
                 1.1, 0.25, center_r=1.5, center_z=0.0, width=0.4, height=0.2,
                 ampere_turns=100_000.0, angle2_deg=2.0, order=8,
             )
+
+
+    def test_fault_injection_gain_offset_and_drift(self) -> None:
+        source = [1.0, 2.0, 3.0, 4.0, 5.0]
+        self.assertEqual(
+            inject_channel_fault(source, kind="gain", start=1, stop=4, magnitude=0.5),
+            [1.0, 1.0, 1.5, 2.0, 5.0],
+        )
+        self.assertEqual(
+            inject_channel_fault(source, kind="offset", start=2, stop=4, magnitude=-1.0),
+            [1.0, 2.0, 2.0, 3.0, 5.0],
+        )
+        self.assertEqual(
+            inject_channel_fault(source, kind="drift", start=1, stop=3, magnitude=2.0),
+            [1.0, 3.0, 5.0, 4.0, 5.0],
+        )
+
+    def test_fault_injection_stuck_dropout_and_replay(self) -> None:
+        source = [10.0, 20.0, 30.0, 40.0]
+        self.assertEqual(
+            inject_channel_fault(source, kind="stuck", start=1, stop=3, magnitude=7.0),
+            [10.0, 7.0, 7.0, 40.0],
+        )
+        self.assertEqual(
+            inject_channel_fault(source, kind="dropout", start=1, stop=3),
+            [10.0, None, None, 40.0],
+        )
+        self.assertEqual(
+            inject_channel_fault(source, kind="replay", start=2, stop=4),
+            [10.0, 20.0, 20.0, 20.0],
+        )
+
+    def test_fault_monitor_requires_sustained_excursion(self) -> None:
+        self.assertFalse(has_sustained_excursion(
+            [0.0, 5.0, 0.0, 5.0, 0.0], 0.0, threshold=3.0, min_run=2
+        ))
+        self.assertTrue(has_sustained_excursion(
+            [0.0, 5.0, 6.0, 0.0], 0.0, threshold=3.0, min_run=2
+        ))
+
+    def test_fault_injection_invalid_inputs_fail_closed(self) -> None:
+        with self.assertRaises(ValueError):
+            inject_channel_fault([1.0, 2.0], kind="unknown", start=0, stop=1)
+        with self.assertRaises(ValueError):
+            inject_channel_fault([1.0, 2.0], kind="gain", start=1, stop=1, magnitude=0.5)
+        with self.assertRaises(ValueError):
+            inject_channel_fault([1.0, math.nan], kind="offset", start=0, stop=1)
+        with self.assertRaises(ValueError):
+            has_sustained_excursion([0.0], 0.0, threshold=1.0, min_run=0)
 
 
 if __name__ == "__main__":
