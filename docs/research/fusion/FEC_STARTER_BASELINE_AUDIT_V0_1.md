@@ -178,3 +178,33 @@ The full 98-GB corpus is not required for gates E0-E2; the six LFS sample shots 
 ## 8. Non-claims
 
 The starter commit, Git blobs and LFS pointer metadata have been inspected remotely. The actual LFS Parquet bytes have not yet been downloaded or decoded in this environment. No official perfect/zero scorer run, starter model run, challenge score reproduction, MAST transfer result or physical validation is claimed by this audit.
+
+
+## 9. Finite-area coil prior and current allocation
+
+The pinned starter's machine geometry now makes a stronger physics prior possible than a generic current-vector model. The FEC README documents 19 lumped DIII-D rectangles and 812 MAST conductor elements, with coil_input_column linking each geometry row to a time-series current.
+
+The research crate contains:
+- circular thin-loop Green function in circular_coil.rs;
+- finite-area rectangular Green-function integration with EFIT AF skew in rectangular_coil.rs;
+- AF2 explicit rejection;
+- explicit total-kA-turn and per-turn-kA conventions;
+- mandatory per-coil distribution weights for total-kA-turn signals.
+
+**Important correction to the first naive adapter:** geometry row count is not proof of equal branch current. The FEC README notes MAST P2 inner/outer branches are parallel-fed. The public mapping does not by itself provide per-branch current measurements. The implementation therefore requires explicit distribution weights for each coil_name and rejects weights that are missing, negative, non-finite or do not sum to one per input column. It does not default to equal current split.
+
+The current dictionary says:
+- DIII-D F-coil signals and MAST P2–P6 shaping-coil signals are already kA·turn.
+- DIII-D ECOILA and bcoil are plain kA; ECOILA turn convention is ambiguous and bcoil is toroidal.
+- MAST solenoid, TF and EFPS are plain kA and are excluded from this ampere-turn adapter pending an independently justified model.
+- Plasma current is kA and requires a separate plasma-current representation; it is not a PF-coil source.
+
+The current API has a KiloamperesPerTurn option for future datasets with an explicit per-conductor-turn convention. The present FEC manifest assigns no public signal to that convention.
+
+See:
+- RECTANGULAR_COIL_GEOMETRY_AND_CURRENT_CONVENTIONS_V0_1.md
+- CIRCULAR_COIL_GREEN_FUNCTION_V0_1.md
+- rectangular_coil_benchmarks.csv
+- rectangular_coil_negative_controls.csv
+
+The next physical-data gate is to download and checksum the six exact LFS samples, inspect the geometry/current rows, apply official timebase fixes, and compare the vacuum field against an independent EFIT/finite-element reference. Until that is done, this is a source-level analytic kernel and a qualification protocol, not a validated machine vacuum-field reconstruction.
