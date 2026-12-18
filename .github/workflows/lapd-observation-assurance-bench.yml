@@ -47,6 +47,16 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy, rustfmt
+      - name: AERO-WEFT temporal evidence owner
+        run: |
+          cargo fmt --manifest-path tools/aeroweift-sensor-time-evidence/Cargo.toml -- --check
+          cargo test --manifest-path tools/aeroweift-sensor-time-evidence/Cargo.toml --all-targets
+          cargo clippy --manifest-path tools/aeroweift-sensor-time-evidence/Cargo.toml --all-targets -- -D warnings
+      - name: Orbital assurance invalidation owner
+        run: |
+          cargo fmt --manifest-path tools/orbital-assurance-bundle-bench/Cargo.toml -- --check
+          cargo test --manifest-path tools/orbital-assurance-bundle-bench/Cargo.toml --all-targets
+          cargo clippy --manifest-path tools/orbital-assurance-bundle-bench/Cargo.toml --all-targets -- -D warnings
       - name: Formatting
         run: cargo fmt --manifest-path tools/lapd-observation-assurance-bench/Cargo.toml -- --check
       - name: Tests
