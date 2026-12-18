@@ -6,6 +6,7 @@ on:
       - research/maritime-run-evidence-v0-1
     paths:
       - "crates/tools/maritime-run-evidence/**"
+      - "docs/research/MARITIME_RUN_EVIDENCE_INTEROP_CROSSWALK_2026-12-18.md"
       - ".github/workflows/maritime-run-evidence.yml"
       - "Cargo.toml"
       - "Cargo.lock"
@@ -14,6 +15,7 @@ on:
       - main
     paths:
       - "crates/tools/maritime-run-evidence/**"
+      - "docs/research/MARITIME_RUN_EVIDENCE_INTEROP_CROSSWALK_2026-12-18.md"
       - ".github/workflows/maritime-run-evidence.yml"
       - "Cargo.toml"
       - "Cargo.lock"
