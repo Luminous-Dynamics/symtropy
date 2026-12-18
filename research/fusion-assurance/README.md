@@ -25,3 +25,15 @@ See:
 - ../../docs/research/fusion/temporal_equilibrium_negative_controls.csv
 
 The current research bet is to learn transferable, machine-normalized plasma state/current-diffusion behaviour while deterministic geometry and a validated solver own the external coils, boundaries and equilibrium solve. The channel-aggregated Green operator is one reusable machine-specific component, not a claim of a novel equilibrium solver.
+
+
+## Fault-aware virtual equilibrium reconstruction
+
+The new fault-aware programme treats an equilibrium estimate as a qualified state-estimation contract rather than a clean-score-only prediction. It defines shot-grouped fault injection, independent detection/isolation/recovery metrics, abstention and calibration metrics, temporal consistency checks, and explicit MAST zero-shot restrictions.
+
+The motivation includes the December 2026 preprint reporting sharply different single-sensor fault vulnerability among virtual sensors with nearly identical clean accuracy. This is a research benchmark proposal, not a reproduced result.
+
+See:
+- ../../docs/research/fusion/FAULT_AWARE_VIRTUAL_EQUILIBRIUM_V0_1.md
+- ../../docs/research/fusion/fault_aware_benchmarks.csv
+- ../../docs/research/fusion/fault_aware_negative_controls.csv
