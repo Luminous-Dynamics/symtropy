@@ -11,6 +11,37 @@ import unittest
 ROOT = pathlib.Path(__file__).parents[1]
 FIXTURE = ROOT / "fixtures" / "positive.json"
 RECEIPT_SCHEMA = ROOT / "schema" / "validation-receipt-v1.schema.json"
+MAX_SAFE_INTEGER = 9_007_199_254_740_991
+
+
+def canonical_jcs(value):
+    """Independent RFC 8785 encoder for the schema's integer/string/array/object subset."""
+    if value is None:
+        return "null"
+    if value is True:
+        return "true"
+    if value is False:
+        return "false"
+    if isinstance(value, int):
+        if value < 0 or value > MAX_SAFE_INTEGER:
+            raise ValueError("integer outside the admitted JCS safe-integer subset")
+        return str(value)
+    if isinstance(value, float):
+        raise ValueError("floating-point values are excluded from this JCS profile")
+    if isinstance(value, str):
+        return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+    if isinstance(value, list):
+        return "[" + ",".join(canonical_jcs(item) for item in value) + "]"
+    if isinstance(value, dict):
+        if not all(isinstance(key, str) for key in value):
+            raise ValueError("object keys must be strings")
+        ordered_keys = sorted(value, key=lambda key: key.encode("utf-16-be"))
+        members = (
+            canonical_jcs(key) + ":" + canonical_jcs(value[key])
+            for key in ordered_keys
+        )
+        return "{" + ",".join(members) + "}"
+    raise ValueError(f"unsupported JCS value type: {type(value).__name__}")
 
 
 def derive_disposition(run):
@@ -179,15 +210,27 @@ class RunDispositionOracleTests(unittest.TestCase):
             },
         )
 
+    def test_python_jcs_orders_nested_objects_and_arrays_by_utf16_keys(self):
+        value = {
+            "\\ue000": 1,
+            "😀": 2,
+            "items": [{"b": 2, "a": 1}, False],
+        }
+        self.assertEqual(
+            canonical_jcs(value),
+            "{\"😀\":2,\"items\":[{\"a\":1,\"b\":2},false],\"\":1}",
+        )
+
+    def test_python_jcs_rejects_negative_fractional_and_unsafe_numbers(self):
+        for value in (-1, 1.5, 9_007_199_254_740_992):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    canonical_jcs(value)
+
     def test_cli_digest_matches_independent_compact_json_encoding(self):
         if self.receipt is None:
             self.skipTest("CLI receipt not supplied by the exact-head workflow")
-        encoded = json.dumps(
-            self.fixture,
-            ensure_ascii=False,
-            sort_keys=True,
-            separators=(",", ":"),
-        ).encode("utf-8")
+        encoded = canonical_jcs(self.fixture).encode("utf-8")
         self.assertEqual(
             self.receipt["run_evidence_sha256"],
             hashlib.sha256(encoded).hexdigest(),
