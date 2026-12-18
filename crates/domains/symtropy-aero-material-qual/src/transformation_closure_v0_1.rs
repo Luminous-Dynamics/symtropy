@@ -610,6 +610,30 @@ mod tests {
     }
 
     #[test]
+    fn rust_hashes_match_shared_python_known_answer_fixture() {
+        let input: Input = serde_json::from_str(include_str!(
+            "../../../../docs/research/aviation/examples/aero_transformation_closure_v0_1.json"
+        ))
+        .unwrap();
+        assert_eq!(
+            input_manifest_sha256(&input).unwrap(),
+            "4c71d2e806f91f4f2dc4bd1c6d5b353eaff7a3ff50e773f4916bef6c14bc8eb8"
+        );
+        assert_eq!(
+            output_manifest_sha256(&input).unwrap(),
+            "76c2a5355013315d610cec4e3d033e00dc87e02421f3a422fc9c4ada3fd34c17"
+        );
+        assert_eq!(
+            run_receipt_sha256(&input.run).unwrap(),
+            "4340d703011659e625a38d1fe4b0f004813d89bf64d21190bd6ce0d553ab2018"
+        );
+        assert_eq!(
+            evaluate(&input).disposition,
+            Disposition::ClosedForDeclaredRunManifests
+        );
+    }
+
+    #[test]
     fn closes_many_to_many_and_non_consumed_input_dispositions() {
         let report = evaluate(&sample());
         assert_eq!(report.disposition, Disposition::ClosedForDeclaredRunManifests);
