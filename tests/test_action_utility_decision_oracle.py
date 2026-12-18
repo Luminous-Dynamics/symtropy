@@ -133,6 +133,12 @@ class ActionUtilityDecisionOracleTests(unittest.TestCase):
         with self.assertRaises(evaluator.EvaluationError):
             evaluator.evaluate(self.corpus, submission)
 
+    def test_failure_family_outside_frozen_taxonomy_is_rejected(self) -> None:
+        altered = json.loads(json.dumps(self.corpus))
+        altered["cases"][0]["actions"][0]["failure_family"] = "unregistered_failure"
+        with self.assertRaises(evaluator.EvaluationError):
+            evaluator.evaluate(altered, self.oracle)
+
     def test_oracle_utility_inconsistency_is_rejected(self) -> None:
         altered = json.loads(json.dumps(self.corpus))
         altered["cases"][0]["actions"][0]["oracle_utility"] += 5.0
