@@ -124,6 +124,13 @@ def main() -> None:
     coil_ids = [row["id"] for row in coil_benchmarks]
     assert len(coil_ids) == len(set(coil_ids))
     assert {f"FA-COIL-{index:03d}" for index in range(1, 13)} <= set(coil_ids)
+    assert "FA-COIL-013" in set(coil_ids)
+    assert "FA-NC-COIL-010" in set(fusion_control_ids)
+
+    basis_benchmarks = read_csv(ROOT / "docs/research/fusion/vacuum_basis_benchmarks.csv")
+    basis_ids = [row["id"] for row in basis_benchmarks]
+    assert len(basis_ids) == len(set(basis_ids))
+    assert {f"FA-BASIS-{index:03d}" for index in range(1, 16)} <= set(basis_ids)
 
     precursor = json.loads(PRECURSOR_MANIFEST.read_text(encoding="utf-8"))
     assert precursor["dataset_id"] == "MIT-PSFC/open_density_limit_database"
@@ -147,7 +154,7 @@ def main() -> None:
     print("VALID: equilibrium + precursor registries, pinned starter/LFS metadata, splits, errata, SOTA and controls")
     print("STARTER:", starter["starter_kit"]["commit"], "sample LFS bytes:", starter["lfs_total_bytes"], "(payload not downloaded by this validator)")
     print(f"DATASET: {sum(item['shots'] for item in roles.values())} shots declared; not downloaded")
-    print(f"BENCHMARKS: {len(core_benchmarks) + len(benchmarks) + len(precursor_benchmarks) + len(coil_benchmarks) + len(rectangular_benchmarks)}; NEGATIVE_CONTROLS: {len(fusion_controls) + len(controls) + len(precursor_controls) + len(rectangular_controls)}")
+    print(f"BENCHMARKS: {len(core_benchmarks) + len(benchmarks) + len(precursor_benchmarks) + len(coil_benchmarks) + len(rectangular_benchmarks) + len(basis_benchmarks)}; NEGATIVE_CONTROLS: {len(fusion_controls) + len(controls) + len(precursor_controls) + len(rectangular_controls)}")
 
 
 if __name__ == "__main__":
