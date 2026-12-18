@@ -32,7 +32,7 @@ Therefore, the adapter requires distribution_weight_by_coil_name for every total
 
 ## Rectangular finite-area integration
 
-The thin-loop kernel is integrated over the conductor rectangle by tensor-product Gauss-Legendre quadrature of order 2, 4 or 8. The normalized quadrature weights sum to one, preserving total NI over the pack. The observation point is mapped into the pack's unsheared coordinates; if it lies inside the pack, the integration domain is split at that point so no quadrature node lands on the integrable logarithmic filament singularity. No arbitrary softening radius is introduced.
+The thin-loop kernel is integrated over the conductor rectangle by tensor-product Gauss-Legendre quadrature of order 2, 4, 8 or 16. The normalized quadrature weights sum to one, preserving total NI over the pack. The observation point is mapped into the pack's unsheared coordinates; if it lies inside the pack, the integration domain is split at that point so no quadrature node lands on the integrable logarithmic filament singularity. No arbitrary softening radius is introduced.
 
 The implemented AF convention is the documented EFIT case where left/right sides remain vertical and top/bottom sides shear. The implementation currently rejects nonzero AF2; AF2 must not be silently discarded or approximated.
 
@@ -43,7 +43,7 @@ The implemented AF convention is the documented EFIT case where left/right sides
 3. Verify signed current conventions and the supported PF coil ampere-turn mapping against the upstream EFIT/FAIR machine files.
 4. Establish explicit branch weights for parallel-fed elements from authoritative machine data; do not use equal weights by default.
 5. Validate the AF coordinate transform by comparing the resulting flux/B field against an independent EFIT or finite-element field calculation.
-6. Compare quadrature orders 2/4/8 and a refined reference mesh for each representative coil size and observation-distance regime.
+6. Compare quadrature orders 2/4/8/16 and a refined reference mesh for each representative coil size and observation-distance regime.
 7. Only after vacuum-coil qualification, add plasma-induced current/pressure residual modelling and compare the combined field against the official FEC scorer.
 
 ## Non-claims
