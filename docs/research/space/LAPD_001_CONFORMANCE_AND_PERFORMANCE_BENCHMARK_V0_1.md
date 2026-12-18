@@ -135,7 +135,21 @@ Record tool version, schemas, configuration, integration effort, data rights, ex
 
 Two new work items are directly relevant to LAPD's research direction, but are **not yet published standards**. ISO/AWI 23247-7 addresses commissioning digital twins, including connecting digital twins to digital threads and verifying frequency, latency, fidelity and operational readiness. ISO/AWI 23247-8 addresses verification, validation and uncertainty quantification (VVUQ) across the digital-twin lifecycle; it was approved and registered in October 2026 and remains under development. LAPD should monitor both, map its profile to their emerging vocabulary, and avoid claiming conformance to drafts. A distinctive research opportunity is to make every model-backed payload claim carry an explicit validity domain, calibration/validation evidence, uncertainty budget, drift history and change-triggered revalidation record.
 
-### 8.4 How LAPD can outperform without pretending to replace incumbents
+### 8.4 Digital metrology and calibration certificates
+
+The PTB Digital Calibration Certificate (DCC) ecosystem is a practical metrology interoperability target. Its XML/XSD provides structured administrative data and measurement results; optional sections can carry comments, human-readable documents and digital signatures/seals. PTB's DKD guidance stresses that domain-specific conventions are required: too much schema flexibility can weaken machine interpretability. LAPD should therefore map only agreed measurement-community vocabularies and preserve unknown refTypes rather than silently coercing them.
+
+**Version status checked 18 December 2026:** PTB's tag list shows DCC v3.3.0 as the latest stable release and v3.4.0-rc.3 (tagged 23 September 2026) as the latest pre-release. DKD-E 6-1 (June 2026) used v3.4.0-rc.2 when prepared and recommends checking the continuously updated schema. LAPD should initially pin the stable v3.3.0 XSD and run v3.4.0-rc.3 only in an explicitly experimental lane; historical replay must use the originally pinned schema and mapping profile.
+
+There is substantive metrology evidence for digital certificates:
+- NIST's July 27, 2026 publication reports a blind international comparison across three tabletop Kibble balances. Data exchange used DCCs, and automated evaluation enabled reproducible comparison with conventional calibration results.
+- A 29 October 2026 gauge-block study demonstrates DCC plus Digital Metrological Expert evaluation of an inter-laboratory comparison using simulated/artificial results. It is proof of principle, not field validation of aerospace payload sensor calibration.
+
+LAPD must separate five decisions: (1) XML/XSD conformance, (2) immutable byte identity, (3) cryptographic signature and issuer trust, (4) accreditation-body schedule scope and validity, and (5) applicability to the exact article, serial, channel, measurand, unit, range and acquisition interval. None implies the next. In particular, a DCC can be schema-valid without a signature; a valid signature does not prove the signer or lab is accredited for that measurand/range; and accreditation does not prove applicability to a specific sensor channel.
+
+The new DCC reference profile in `LAPD_001_DCC_CERTIFICATE_REFERENCE_SCHEMA_V0_1.json` defines a metadata contract only. No LAPD DCC XML parser, XSD validation, XMLDSig verifier or SANAS-scope verifier has been implemented or run yet. Work package #8256 tracks those tasks.
+
+### 8.5 How LAPD can outperform without pretending to replace incumbents
 
 The defensible competitive target is **stronger end-to-end assurance at lower evidence-closeout and requalification cost**, while preserving interoperability:
 
@@ -148,7 +162,7 @@ The defensible competitive target is **stronger end-to-end assurance at lower ev
 
 Do not report a single weighted score that hides a hard-gate failure. Report assurance correctness, metrology performance, software performance, interoperability and lifecycle economics as separate scorecards.
 
-### 8.5 Primary references
+### 8.6 Primary references
 
 - NASA Digital Engineering Acquisition Framework Handbook, NASA-HDBK-1004A, document date 26 Oct 2026: https://standards.nasa.gov/standard/nasa/nasa-hdbk-1004
 - NASA State-of-the-Art of Small Spacecraft Technology (2026), public literature current as of 1 April 2026; excludes instruments and science payloads: https://www.nasa.gov/smallsat-institute/sst-soa/
@@ -158,6 +172,9 @@ Do not report a single weighted score that hides a hard-gate failure. Report ass
 - ISO/AWI 23247-8, digital-twin VVUQ (under development): https://www.iso.org/standard/94858.html
 - NASA Payload Test Requirements, NASA-STD-7002B with Change 1: https://standards.nasa.gov/standard/NASA/NASA-STD-7002
 - NIST GCR 24-050, *Spatial and Temporal Data Alignment from Disparate Sources for Feature Association* (2024): https://nvlpubs.nist.gov/nistpubs/gcr/2024/NIST.GCR.24-050.pdf
+- PTB DCC XSD tags, including v3.3.0 stable and v3.4.0-rc.3 pre-release: https://gitlab.com/ptb/dcc/xsd-dcc/-/tags
+- PTB DKD-E 4-3, DCC implementation guidance and measurand-specific vocabulary (2024/2025): https://oar.ptb.de/resources/show/10.7795/550.20250428
+- NIST, first international comparison of three tabletop Kibble balances using DCC exchange (27 July 2026): https://www.nist.gov/publications/first-international-comparison-three-different-tabletop-kibble-balances-1-mg-10-g
 - JPL F Prime overview: https://fprime.jpl.nasa.gov/overview/
 - NASA cFS / NOS3 tools and context: https://www.nasa.gov/smallsat-institute/space-mission-design-tools/ and https://github.com/nasa/nos3/wiki/
 
