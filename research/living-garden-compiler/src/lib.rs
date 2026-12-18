@@ -6,9 +6,11 @@
 
 mod feasibility;
 mod spatial;
+mod polygonal;
 
 pub use feasibility::*;
 pub use spatial::*;
+pub use polygonal::*;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum ModelError {
