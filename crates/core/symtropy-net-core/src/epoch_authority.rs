@@ -108,11 +108,13 @@ pub struct HandoffAbortReceipt {
     pub entity: NetId,
     pub source_owner: PeerId,
     pub source_epoch: u64,
+    /// Generation of the source lease being revoked by this abort.
     pub source_lease_generation: u64,
     pub next_epoch: u64,
     pub state_version: u64,
     pub state_digest: StateDigest,
-    pub source_lease_generation: u64,
+    /// New generation issued when the source is reactivated.
+    pub resumed_source_lease_generation: u64,
     pub source_tick_window: SimulationTickWindow,
 }
 
@@ -354,12 +356,12 @@ impl EpochSpatialAuthority {
         let pending = record.pending.ok_or(EpochAuthorityError::NoPendingHandoff)?;
         validate_abort_matches(pending.proposal, receipt, *record)?;
 
-        if receipt.source_lease_generation <= record.lease_generation {
+        if receipt.resumed_source_lease_generation <= record.lease_generation {
             return Err(EpochAuthorityError::LeaseGenerationNotAdvanced);
         }
 
         record.epoch = receipt.next_epoch;
-        record.lease_generation = receipt.source_lease_generation;
+        record.lease_generation = receipt.resumed_source_lease_generation;
         record.state_version = receipt.state_version;
         record.tick_window = receipt.source_tick_window;
         record.pending = None;
