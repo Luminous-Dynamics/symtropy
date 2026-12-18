@@ -458,7 +458,8 @@
     "policy": "One action is selected for each observed belief set and time step. The policy has no access to hidden state or model identity.",
     "belief_update": "After an action, the next belief associated with observation o is the union of every (model,next_state) pair reachable from the current belief under any registered disturbance and capable of producing o under that model's observation relation.",
     "safety": "A belief is safe only when every latent (model,state) pair it contains is inside the declared safe set. Every possible next-observation belief must remain viable.",
-    "probabilities": "No probabilities are assigned to model structures, disturbances or observations. The evaluator uses set-valued possibilities only."
+    "probabilities": "No probabilities are assigned to model structures, disturbances or observations. The evaluator uses set-valued possibilities only.",
+    "observations": "Observation identifiers are drawn from the shared observation_vocabulary. The same identifier has the same controller-visible meaning across all model structures; observation identity must not encode or expose model_id."
   },
   "limitations": [
     "Synthetic finite-state example only; no physical infrastructure, climate, sensor or service-quality model is represented.",
@@ -466,5 +467,12 @@
     "The passive_aggregate profile intentionally cannot distinguish healthy from strained service states.",
     "The model set and disturbance sets are finite and do not claim completeness for real systems.",
     "The result is not a field safety guarantee, operational policy or real-world decision recommendation."
-  ]
+  ],
+  "observation_vocabulary": {
+    "service_signal_ambiguous": "Aggregate service signal that cannot distinguish healthy from strained latent service state.",
+    "service_failure_alarm": "Service-failure alarm indicating the declared failed state, without identifying the hidden model structure.",
+    "healthy_confirmed": "Diagnostic observation consistent with the healthy latent service state.",
+    "strained_confirmed": "Diagnostic observation consistent with the strained latent service state.",
+    "failed_confirmed": "Diagnostic observation consistent with the failed latent service state."
+  }
 }
