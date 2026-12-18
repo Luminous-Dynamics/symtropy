@@ -356,6 +356,27 @@ def main() -> int:
         if not list(validator.iter_errors(malformed_digest)):
             raise SystemExit(f"FAIL: schema accepted malformed {receipt_name}.receipt_sha256")
 
+    # Rust uses deny_unknown_fields on every input struct; mirror the same
+    # strictness at every JSON object boundary in this independent schema oracle.
+    unknown_paths = (
+        ("top-level", ()),
+        ("scope", ("scope",)),
+        ("snapshot", ("snapshot",)),
+        ("page", ("snapshot", "pages", 0)),
+        ("record", ("snapshot", "records", 0)),
+        ("exclusion", ("snapshot", "exclusions", 0)),
+        ("owner receipt", ("owner_receipt",)),
+        ("observer receipt", ("reconciliation",)),
+    )
+    for label, path in unknown_paths:
+        mutated = copy.deepcopy(source)
+        target = mutated
+        for part in path:
+            target = target[part]
+        target["unbound_extension"] = "not-covered-by-v0.1-commitment"
+        if not list(validator.iter_errors(mutated)):
+            raise SystemExit(f"FAIL: schema accepted unknown field at {label}")
+
     errors, result = evaluate(source)
     if errors or result != "BOUND_FOR_DECLARED_QUERY":
         for error in errors:
