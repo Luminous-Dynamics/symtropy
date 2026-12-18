@@ -192,6 +192,32 @@ class GoldenCases(unittest.TestCase):
         with self.assertRaises(ValueError):
             annual_energy(yield_mj=100.0, success=1.2)
 
+    def test_circular_loop_elliptic_reference(self) -> None:
+        k, e = elliptic_k_e(0.5)
+        self.assertAlmostEqual(k, 1.8540746773013717, places=14)
+        self.assertAlmostEqual(e, 1.3506438810476753, places=14)
+
+    def test_circular_loop_near_axis_field_limit(self) -> None:
+        r, z, a, current = 1.0e-5, 0.2, 1.0, 100_000.0
+        psi = circular_loop_flux(r, z, a, 0.0, current)
+        inferred_bz = psi / (math.pi * r * r)
+        mu0 = 4.0e-7 * math.pi
+        exact_bz = mu0 * current * a * a / (2.0 * (a * a + z * z) ** 1.5)
+        self.assertLess(abs(inferred_bz - exact_bz) / exact_bz, 2.0e-5)
+
+    def test_circular_loop_linearity_and_sign(self) -> None:
+        base = circular_loop_flux(0.7, 0.3, 1.0, 0.0, 100_000.0, 1)
+        doubled = circular_loop_flux(0.7, 0.3, 1.0, 0.0, 100_000.0, 2)
+        reversed_current = circular_loop_flux(0.7, 0.3, 1.0, 0.0, -100_000.0, 1)
+        self.assertAlmostEqual(doubled / base, 2.0, places=12)
+        self.assertAlmostEqual(reversed_current / base, -1.0, places=12)
+
+    def test_circular_loop_axis_and_filament_singularity(self) -> None:
+        self.assertEqual(circular_loop_flux(0.0, 0.25, 1.0, 0.0, 100_000.0), 0.0)
+        with self.assertRaises(ValueError):
+            circular_loop_flux(1.0, 0.0, 1.0, 0.0, 100_000.0)
+
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
