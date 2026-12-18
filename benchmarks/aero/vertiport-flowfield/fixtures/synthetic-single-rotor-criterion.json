@@ -1,0 +1,48 @@
+{
+  "context": {
+    "case_id": "synthetic.single-rotor.roof-edge.v0",
+    "aircraft_config_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "site_geometry_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "environment_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+    "measurement_profile_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+    "model_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+    "coordinate_frame": "site_local_ENU_v1",
+    "vertical_datum": "synthetic_site_zero_v1",
+    "time_basis": "monotonic_seconds_from_case_start",
+    "velocity_unit": "m/s"
+  },
+  "criterion": {
+    "name": "example_design_caution_trigger",
+    "threshold_mps": 15.42288,
+    "source": "FAA-derived 34.5 mph example threshold; synthetic test only"
+  },
+  "measurements": [
+    {
+      "sample_id": "p1-t0", "x_m": 1.0, "y_m": 0.0, "z_m": 1.5, "time_s": 0.0,
+      "velocity_mps": [18.0, 0.0, 0.0], "uncertainty_mps": 0.2,
+      "sensor_id": "synthetic-anemometer-01",
+      "context_digest": "d9582261358c695953c1bdfd85f41a01f543eceed57bb73ee52a1eda8c031d9a"
+    },
+    {
+      "sample_id": "p2-t0", "x_m": 2.0, "y_m": 0.0, "z_m": 1.5, "time_s": 0.0,
+      "velocity_mps": [10.0, 1.0, 0.0], "uncertainty_mps": 0.1,
+      "sensor_id": "synthetic-anemometer-02",
+      "context_digest": "d9582261358c695953c1bdfd85f41a01f543eceed57bb73ee52a1eda8c031d9a"
+    }
+  ],
+  "predictions": [
+    {
+      "sample_id": "p1-t0", "x_m": 1.0, "y_m": 0.0, "z_m": 1.5, "time_s": 0.0,
+      "velocity_mps": [14.0, 0.0, 0.0], "uncertainty_mps": 0.2,
+      "model_output_id": "synthetic-output-01",
+      "context_digest": "d9582261358c695953c1bdfd85f41a01f543eceed57bb73ee52a1eda8c031d9a"
+    },
+    {
+      "sample_id": "p2-t0", "x_m": 2.0, "y_m": 0.0, "z_m": 1.5, "time_s": 0.0,
+      "velocity_mps": [10.0, 1.0, 0.0], "uncertainty_mps": 0.1,
+      "model_output_id": "synthetic-output-02",
+      "context_digest": "d9582261358c695953c1bdfd85f41a01f543eceed57bb73ee52a1eda8c031d9a"
+    }
+  ],
+  "fixture_status": "SYNTHETIC_NEGATIVE_CONTROL_NOT_PHYSICAL_DATA"
+}
