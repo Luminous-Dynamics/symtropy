@@ -151,7 +151,27 @@ Report false rejection and abstention separately, plus p50/p95/p99 latency, thro
 6. Compose only with #7994 source closure, #8017 receipt authentication and #8022 independence evidence when each exact requirement is satisfied.
 7. Add a future IAB arm before collection; do not edit a frozen corpus after results are observed.
 
-## 10. Interoperability and reuse
+## 10. Executable reference prototype
+
+The first bounded implementation is in `crates/domains/symtropy-aero-material-qual/src/transformation_closure_v0_1.rs`. It verifies:
+
+- content commitments for the transformation run receipt, sorted input manifest and sorted output manifest;
+- exact run identity fields, artifact/build/contract/configuration digests, source-cut, partition, runtime, execution principal, access-policy reference and invocation digest;
+- temporal ordering and receiver-first-seen / completed-at cutoff;
+- unique input/output identities and row digest syntax;
+- reciprocal input-to-output and output-to-input lineage edges;
+- consumed, excluded, superseded and unknown input dispositions;
+- non-empty operation identities and output contributor sets.
+
+The shared synthetic fixture is `docs/research/aviation/examples/aero_transformation_closure_v0_1.json`. The Rust tests check the fixture's three fixed digest vectors and positive disposition. `tools/aero/validate_transformation_closure_v0_1.py` is a separately authored Python oracle with independent serialization and mutation controls.
+
+The maximum positive state is **CLOSED_FOR_DECLARED_RUN_MANIFESTS**. The report explicitly keeps these false: `global_input_universe_proven`, `transform_semantics_verified`, `producer_authenticated`, `authority_verified`, `physical_truth_established` and `physical_work_authorized`.
+
+This evaluator checks reciprocal consistency only inside the manifests it receives. It cannot detect an input omitted by the producer before the manifest was constructed, prove that a policy reference was authorized, authenticate the builder/runner, or independently replay the transform. Those remain upstream/next-stage work. Thus the prototype is a manifest consistency check, not yet full transformation closure in the assurance sense.
+
+Tests are authored but not executed in this authoring session. No exact-head CI pass, production connector, independent operational episode or source-owner qualification is claimed.
+
+## 11. Interoperability and reuse
 
 Do not invent a proprietary replacement for lineage or build provenance. Use existing producer formats where they preserve the needed semantics, and add AERO-specific assurance receipts as versioned extensions only for gaps that cannot be represented upstream.
 
@@ -162,6 +182,6 @@ Do not invent a proprietary replacement for lineage or build provenance. Use exi
 
 AERO should preserve native identifiers and immutable schema references, carry unknown extensions losslessly, and disclose which upstream fields are source-authored, runtime-observed, independently re-derived or merely asserted. An OpenLineage edge or SLSA attestation is input evidence to the assurance evaluation; neither is by itself a transformation-closure verdict.
 
-## 11. Non-goals
+## 12. Non-goals
 
 No generic ETL engine, message bus, warehouse, data lake, PLM/ALM replacement, global provenance registry, business-rule approval, physical measurement claim or certification credit.
