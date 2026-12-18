@@ -17,7 +17,11 @@
             "expected": {
               "integer": 12
             },
-            "max_delta": 0
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-PAGING-01",
+            "significance_rationale": "A designated reader must retain every page and page order to establish documentary completeness.",
+            "verification_method_id": "DOC-STRUCTURAL-PAGE-COUNT-V1",
+            "risk_if_lost": "Omitted or duplicated pages can change the record and its evidentiary completeness."
           },
           {
             "property_id": "normalized_text",
@@ -26,7 +30,11 @@
             "expected": {
               "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
             },
-            "max_delta": 0
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-TEXT-01",
+            "significance_rationale": "A designated reader must be able to recover complete normalized textual content for reading and search.",
+            "verification_method_id": "DOC-NORMALIZED-TEXT-DIGEST-V1",
+            "risk_if_lost": "Text loss or reordering may alter meaning or omit evidence."
           },
           {
             "property_id": "layout_delta_mpt",
@@ -35,7 +43,11 @@
             "expected": {
               "integer": 0
             },
-            "max_delta": 5
+            "max_delta": 5,
+            "community_requirement_id": "REQ-DOC-LAYOUT-01",
+            "significance_rationale": "The arrangement of forms, tables and annotations may convey relationships needed to interpret the record.",
+            "verification_method_id": "DOC-LAYOUT-GEOMETRY-DELTA-V1",
+            "risk_if_lost": "Layout drift may detach labels from values, alter reading order or obscure annotations."
           }
         ],
         "independence_assessment": {
@@ -142,7 +154,11 @@
             "expected": {
               "integer": 12
             },
-            "max_delta": 0
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-PAGING-01",
+            "significance_rationale": "A designated reader must retain every page and page order to establish documentary completeness.",
+            "verification_method_id": "DOC-STRUCTURAL-PAGE-COUNT-V1",
+            "risk_if_lost": "Omitted or duplicated pages can change the record and its evidentiary completeness."
           },
           {
             "property_id": "normalized_text",
@@ -151,7 +167,11 @@
             "expected": {
               "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
             },
-            "max_delta": 0
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-TEXT-01",
+            "significance_rationale": "A designated reader must be able to recover complete normalized textual content for reading and search.",
+            "verification_method_id": "DOC-NORMALIZED-TEXT-DIGEST-V1",
+            "risk_if_lost": "Text loss or reordering may alter meaning or omit evidence."
           },
           {
             "property_id": "layout_delta_mpt",
@@ -160,7 +180,11 @@
             "expected": {
               "integer": 0
             },
-            "max_delta": 5
+            "max_delta": 5,
+            "community_requirement_id": "REQ-DOC-LAYOUT-01",
+            "significance_rationale": "The arrangement of forms, tables and annotations may convey relationships needed to interpret the record.",
+            "verification_method_id": "DOC-LAYOUT-GEOMETRY-DELTA-V1",
+            "risk_if_lost": "Layout drift may detach labels from values, alter reading order or obscure annotations."
           }
         ],
         "independence_assessment": {
@@ -267,7 +291,11 @@
             "expected": {
               "integer": 12
             },
-            "max_delta": 0
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-PAGING-01",
+            "significance_rationale": "A designated reader must retain every page and page order to establish documentary completeness.",
+            "verification_method_id": "DOC-STRUCTURAL-PAGE-COUNT-V1",
+            "risk_if_lost": "Omitted or duplicated pages can change the record and its evidentiary completeness."
           },
           {
             "property_id": "normalized_text",
@@ -276,7 +304,11 @@
             "expected": {
               "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
             },
-            "max_delta": 0
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-TEXT-01",
+            "significance_rationale": "A designated reader must be able to recover complete normalized textual content for reading and search.",
+            "verification_method_id": "DOC-NORMALIZED-TEXT-DIGEST-V1",
+            "risk_if_lost": "Text loss or reordering may alter meaning or omit evidence."
           },
           {
             "property_id": "layout_delta_mpt",
@@ -285,7 +317,11 @@
             "expected": {
               "integer": 0
             },
-            "max_delta": 5
+            "max_delta": 5,
+            "community_requirement_id": "REQ-DOC-LAYOUT-01",
+            "significance_rationale": "The arrangement of forms, tables and annotations may convey relationships needed to interpret the record.",
+            "verification_method_id": "DOC-LAYOUT-GEOMETRY-DELTA-V1",
+            "risk_if_lost": "Layout drift may detach labels from values, alter reading order or obscure annotations."
           }
         ],
         "independence_assessment": {
@@ -392,7 +428,11 @@
             "expected": {
               "integer": 12
             },
-            "max_delta": 0
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-PAGING-01",
+            "significance_rationale": "A designated reader must retain every page and page order to establish documentary completeness.",
+            "verification_method_id": "DOC-STRUCTURAL-PAGE-COUNT-V1",
+            "risk_if_lost": "Omitted or duplicated pages can change the record and its evidentiary completeness."
           },
           {
             "property_id": "normalized_text",
@@ -401,7 +441,11 @@
             "expected": {
               "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
             },
-            "max_delta": 0
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-TEXT-01",
+            "significance_rationale": "A designated reader must be able to recover complete normalized textual content for reading and search.",
+            "verification_method_id": "DOC-NORMALIZED-TEXT-DIGEST-V1",
+            "risk_if_lost": "Text loss or reordering may alter meaning or omit evidence."
           },
           {
             "property_id": "layout_delta_mpt",
@@ -410,7 +454,11 @@
             "expected": {
               "integer": 0
             },
-            "max_delta": 5
+            "max_delta": 5,
+            "community_requirement_id": "REQ-DOC-LAYOUT-01",
+            "significance_rationale": "The arrangement of forms, tables and annotations may convey relationships needed to interpret the record.",
+            "verification_method_id": "DOC-LAYOUT-GEOMETRY-DELTA-V1",
+            "risk_if_lost": "Layout drift may detach labels from values, alter reading order or obscure annotations."
           }
         ],
         "independence_assessment": {
@@ -510,7 +558,11 @@
             "expected": {
               "integer": 12
             },
-            "max_delta": 0
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-PAGING-01",
+            "significance_rationale": "A designated reader must retain every page and page order to establish documentary completeness.",
+            "verification_method_id": "DOC-STRUCTURAL-PAGE-COUNT-V1",
+            "risk_if_lost": "Omitted or duplicated pages can change the record and its evidentiary completeness."
           },
           {
             "property_id": "normalized_text",
@@ -519,7 +571,11 @@
             "expected": {
               "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
             },
-            "max_delta": 0
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-TEXT-01",
+            "significance_rationale": "A designated reader must be able to recover complete normalized textual content for reading and search.",
+            "verification_method_id": "DOC-NORMALIZED-TEXT-DIGEST-V1",
+            "risk_if_lost": "Text loss or reordering may alter meaning or omit evidence."
           },
           {
             "property_id": "layout_delta_mpt",
@@ -528,7 +584,11 @@
             "expected": {
               "integer": 0
             },
-            "max_delta": 5
+            "max_delta": 5,
+            "community_requirement_id": "REQ-DOC-LAYOUT-01",
+            "significance_rationale": "The arrangement of forms, tables and annotations may convey relationships needed to interpret the record.",
+            "verification_method_id": "DOC-LAYOUT-GEOMETRY-DELTA-V1",
+            "risk_if_lost": "Layout drift may detach labels from values, alter reading order or obscure annotations."
           }
         ],
         "independence_assessment": {
@@ -600,7 +660,11 @@
             "expected": {
               "integer": 12
             },
-            "max_delta": 0
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-PAGING-01",
+            "significance_rationale": "A designated reader must retain every page and page order to establish documentary completeness.",
+            "verification_method_id": "DOC-STRUCTURAL-PAGE-COUNT-V1",
+            "risk_if_lost": "Omitted or duplicated pages can change the record and its evidentiary completeness."
           },
           {
             "property_id": "normalized_text",
@@ -609,7 +673,11 @@
             "expected": {
               "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
             },
-            "max_delta": 0
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-TEXT-01",
+            "significance_rationale": "A designated reader must be able to recover complete normalized textual content for reading and search.",
+            "verification_method_id": "DOC-NORMALIZED-TEXT-DIGEST-V1",
+            "risk_if_lost": "Text loss or reordering may alter meaning or omit evidence."
           },
           {
             "property_id": "layout_delta_mpt",
@@ -618,7 +686,11 @@
             "expected": {
               "integer": 0
             },
-            "max_delta": 5
+            "max_delta": 5,
+            "community_requirement_id": "REQ-DOC-LAYOUT-01",
+            "significance_rationale": "The arrangement of forms, tables and annotations may convey relationships needed to interpret the record.",
+            "verification_method_id": "DOC-LAYOUT-GEOMETRY-DELTA-V1",
+            "risk_if_lost": "Layout drift may detach labels from values, alter reading order or obscure annotations."
           }
         ],
         "independence_assessment": {
@@ -729,7 +801,11 @@
             "expected": {
               "integer": 12
             },
-            "max_delta": 0
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-PAGING-01",
+            "significance_rationale": "A designated reader must retain every page and page order to establish documentary completeness.",
+            "verification_method_id": "DOC-STRUCTURAL-PAGE-COUNT-V1",
+            "risk_if_lost": "Omitted or duplicated pages can change the record and its evidentiary completeness."
           },
           {
             "property_id": "normalized_text",
@@ -738,7 +814,11 @@
             "expected": {
               "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
             },
-            "max_delta": 0
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-TEXT-01",
+            "significance_rationale": "A designated reader must be able to recover complete normalized textual content for reading and search.",
+            "verification_method_id": "DOC-NORMALIZED-TEXT-DIGEST-V1",
+            "risk_if_lost": "Text loss or reordering may alter meaning or omit evidence."
           },
           {
             "property_id": "layout_delta_mpt",
@@ -747,7 +827,11 @@
             "expected": {
               "integer": 0
             },
-            "max_delta": 5
+            "max_delta": 5,
+            "community_requirement_id": "REQ-DOC-LAYOUT-01",
+            "significance_rationale": "The arrangement of forms, tables and annotations may convey relationships needed to interpret the record.",
+            "verification_method_id": "DOC-LAYOUT-GEOMETRY-DELTA-V1",
+            "risk_if_lost": "Layout drift may detach labels from values, alter reading order or obscure annotations."
           }
         ],
         "independence_assessment": {
@@ -854,7 +938,11 @@
             "expected": {
               "integer": 12
             },
-            "max_delta": 0
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-PAGING-01",
+            "significance_rationale": "A designated reader must retain every page and page order to establish documentary completeness.",
+            "verification_method_id": "DOC-STRUCTURAL-PAGE-COUNT-V1",
+            "risk_if_lost": "Omitted or duplicated pages can change the record and its evidentiary completeness."
           },
           {
             "property_id": "normalized_text",
@@ -863,7 +951,11 @@
             "expected": {
               "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
             },
-            "max_delta": 0
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-TEXT-01",
+            "significance_rationale": "A designated reader must be able to recover complete normalized textual content for reading and search.",
+            "verification_method_id": "DOC-NORMALIZED-TEXT-DIGEST-V1",
+            "risk_if_lost": "Text loss or reordering may alter meaning or omit evidence."
           },
           {
             "property_id": "layout_delta_mpt",
@@ -872,7 +964,11 @@
             "expected": {
               "integer": 0
             },
-            "max_delta": 5
+            "max_delta": 5,
+            "community_requirement_id": "REQ-DOC-LAYOUT-01",
+            "significance_rationale": "The arrangement of forms, tables and annotations may convey relationships needed to interpret the record.",
+            "verification_method_id": "DOC-LAYOUT-GEOMETRY-DELTA-V1",
+            "risk_if_lost": "Layout drift may detach labels from values, alter reading order or obscure annotations."
           }
         ],
         "independence_assessment": {
@@ -979,7 +1075,11 @@
             "expected": {
               "integer": 12
             },
-            "max_delta": 0
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-PAGING-01",
+            "significance_rationale": "A designated reader must retain every page and page order to establish documentary completeness.",
+            "verification_method_id": "DOC-STRUCTURAL-PAGE-COUNT-V1",
+            "risk_if_lost": "Omitted or duplicated pages can change the record and its evidentiary completeness."
           },
           {
             "property_id": "normalized_text",
@@ -988,7 +1088,11 @@
             "expected": {
               "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
             },
-            "max_delta": 0
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-TEXT-01",
+            "significance_rationale": "A designated reader must be able to recover complete normalized textual content for reading and search.",
+            "verification_method_id": "DOC-NORMALIZED-TEXT-DIGEST-V1",
+            "risk_if_lost": "Text loss or reordering may alter meaning or omit evidence."
           },
           {
             "property_id": "layout_delta_mpt",
@@ -997,7 +1101,11 @@
             "expected": {
               "integer": 0
             },
-            "max_delta": 5
+            "max_delta": 5,
+            "community_requirement_id": "REQ-DOC-LAYOUT-01",
+            "significance_rationale": "The arrangement of forms, tables and annotations may convey relationships needed to interpret the record.",
+            "verification_method_id": "DOC-LAYOUT-GEOMETRY-DELTA-V1",
+            "risk_if_lost": "Layout drift may detach labels from values, alter reading order or obscure annotations."
           }
         ],
         "independence_assessment": {
@@ -1104,7 +1212,11 @@
             "expected": {
               "integer": 12
             },
-            "max_delta": 0
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-PAGING-01",
+            "significance_rationale": "A designated reader must retain every page and page order to establish documentary completeness.",
+            "verification_method_id": "DOC-STRUCTURAL-PAGE-COUNT-V1",
+            "risk_if_lost": "Omitted or duplicated pages can change the record and its evidentiary completeness."
           },
           {
             "property_id": "normalized_text",
@@ -1113,7 +1225,11 @@
             "expected": {
               "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
             },
-            "max_delta": 0
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-TEXT-01",
+            "significance_rationale": "A designated reader must be able to recover complete normalized textual content for reading and search.",
+            "verification_method_id": "DOC-NORMALIZED-TEXT-DIGEST-V1",
+            "risk_if_lost": "Text loss or reordering may alter meaning or omit evidence."
           },
           {
             "property_id": "layout_delta_mpt",
@@ -1122,7 +1238,11 @@
             "expected": {
               "integer": 0
             },
-            "max_delta": 5
+            "max_delta": 5,
+            "community_requirement_id": "REQ-DOC-LAYOUT-01",
+            "significance_rationale": "The arrangement of forms, tables and annotations may convey relationships needed to interpret the record.",
+            "verification_method_id": "DOC-LAYOUT-GEOMETRY-DELTA-V1",
+            "risk_if_lost": "Layout drift may detach labels from values, alter reading order or obscure annotations."
           }
         ],
         "independence_assessment": {
@@ -1229,7 +1349,11 @@
             "expected": {
               "integer": 12
             },
-            "max_delta": 0
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-PAGING-01",
+            "significance_rationale": "A designated reader must retain every page and page order to establish documentary completeness.",
+            "verification_method_id": "DOC-STRUCTURAL-PAGE-COUNT-V1",
+            "risk_if_lost": "Omitted or duplicated pages can change the record and its evidentiary completeness."
           },
           {
             "property_id": "normalized_text",
@@ -1238,7 +1362,11 @@
             "expected": {
               "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
             },
-            "max_delta": 0
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-TEXT-01",
+            "significance_rationale": "A designated reader must be able to recover complete normalized textual content for reading and search.",
+            "verification_method_id": "DOC-NORMALIZED-TEXT-DIGEST-V1",
+            "risk_if_lost": "Text loss or reordering may alter meaning or omit evidence."
           },
           {
             "property_id": "layout_delta_mpt",
@@ -1247,7 +1375,11 @@
             "expected": {
               "integer": 0
             },
-            "max_delta": 5
+            "max_delta": 5,
+            "community_requirement_id": "REQ-DOC-LAYOUT-01",
+            "significance_rationale": "The arrangement of forms, tables and annotations may convey relationships needed to interpret the record.",
+            "verification_method_id": "DOC-LAYOUT-GEOMETRY-DELTA-V1",
+            "risk_if_lost": "Layout drift may detach labels from values, alter reading order or obscure annotations."
           }
         ],
         "independence_assessment": {
@@ -1342,7 +1474,11 @@
             "expected": {
               "integer": 12
             },
-            "max_delta": 0
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-PAGING-01",
+            "significance_rationale": "A designated reader must retain every page and page order to establish documentary completeness.",
+            "verification_method_id": "DOC-STRUCTURAL-PAGE-COUNT-V1",
+            "risk_if_lost": "Omitted or duplicated pages can change the record and its evidentiary completeness."
           },
           {
             "property_id": "normalized_text",
@@ -1351,7 +1487,11 @@
             "expected": {
               "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
             },
-            "max_delta": 0
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-TEXT-01",
+            "significance_rationale": "A designated reader must be able to recover complete normalized textual content for reading and search.",
+            "verification_method_id": "DOC-NORMALIZED-TEXT-DIGEST-V1",
+            "risk_if_lost": "Text loss or reordering may alter meaning or omit evidence."
           },
           {
             "property_id": "layout_delta_mpt",
@@ -1360,7 +1500,11 @@
             "expected": {
               "integer": 0
             },
-            "max_delta": 5
+            "max_delta": 5,
+            "community_requirement_id": "REQ-DOC-LAYOUT-01",
+            "significance_rationale": "The arrangement of forms, tables and annotations may convey relationships needed to interpret the record.",
+            "verification_method_id": "DOC-LAYOUT-GEOMETRY-DELTA-V1",
+            "risk_if_lost": "Layout drift may detach labels from values, alter reading order or obscure annotations."
           }
         ],
         "independence_assessment": {
@@ -1467,7 +1611,11 @@
             "expected": {
               "integer": 12
             },
-            "max_delta": 0
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-PAGING-01",
+            "significance_rationale": "A designated reader must retain every page and page order to establish documentary completeness.",
+            "verification_method_id": "DOC-STRUCTURAL-PAGE-COUNT-V1",
+            "risk_if_lost": "Omitted or duplicated pages can change the record and its evidentiary completeness."
           },
           {
             "property_id": "normalized_text",
@@ -1476,7 +1624,11 @@
             "expected": {
               "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
             },
-            "max_delta": 0
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-TEXT-01",
+            "significance_rationale": "A designated reader must be able to recover complete normalized textual content for reading and search.",
+            "verification_method_id": "DOC-NORMALIZED-TEXT-DIGEST-V1",
+            "risk_if_lost": "Text loss or reordering may alter meaning or omit evidence."
           },
           {
             "property_id": "layout_delta_mpt",
@@ -1485,7 +1637,11 @@
             "expected": {
               "integer": 0
             },
-            "max_delta": 5
+            "max_delta": 5,
+            "community_requirement_id": "REQ-DOC-LAYOUT-01",
+            "significance_rationale": "The arrangement of forms, tables and annotations may convey relationships needed to interpret the record.",
+            "verification_method_id": "DOC-LAYOUT-GEOMETRY-DELTA-V1",
+            "risk_if_lost": "Layout drift may detach labels from values, alter reading order or obscure annotations."
           }
         ],
         "independence_assessment": {
@@ -1592,7 +1748,11 @@
             "expected": {
               "integer": 12
             },
-            "max_delta": 0
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-PAGING-01",
+            "significance_rationale": "A designated reader must retain every page and page order to establish documentary completeness.",
+            "verification_method_id": "DOC-STRUCTURAL-PAGE-COUNT-V1",
+            "risk_if_lost": "Omitted or duplicated pages can change the record and its evidentiary completeness."
           },
           {
             "property_id": "normalized_text",
@@ -1601,7 +1761,11 @@
             "expected": {
               "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
             },
-            "max_delta": 0
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-TEXT-01",
+            "significance_rationale": "A designated reader must be able to recover complete normalized textual content for reading and search.",
+            "verification_method_id": "DOC-NORMALIZED-TEXT-DIGEST-V1",
+            "risk_if_lost": "Text loss or reordering may alter meaning or omit evidence."
           },
           {
             "property_id": "layout_delta_mpt",
@@ -1610,7 +1774,11 @@
             "expected": {
               "integer": 0
             },
-            "max_delta": 5
+            "max_delta": 5,
+            "community_requirement_id": "REQ-DOC-LAYOUT-01",
+            "significance_rationale": "The arrangement of forms, tables and annotations may convey relationships needed to interpret the record.",
+            "verification_method_id": "DOC-LAYOUT-GEOMETRY-DELTA-V1",
+            "risk_if_lost": "Layout drift may detach labels from values, alter reading order or obscure annotations."
           }
         ],
         "independence_assessment": {
@@ -1717,7 +1885,11 @@
             "expected": {
               "integer": 12
             },
-            "max_delta": 0
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-PAGING-01",
+            "significance_rationale": "A designated reader must retain every page and page order to establish documentary completeness.",
+            "verification_method_id": "DOC-STRUCTURAL-PAGE-COUNT-V1",
+            "risk_if_lost": "Omitted or duplicated pages can change the record and its evidentiary completeness."
           },
           {
             "property_id": "normalized_text",
@@ -1726,7 +1898,11 @@
             "expected": {
               "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
             },
-            "max_delta": 0
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-TEXT-01",
+            "significance_rationale": "A designated reader must be able to recover complete normalized textual content for reading and search.",
+            "verification_method_id": "DOC-NORMALIZED-TEXT-DIGEST-V1",
+            "risk_if_lost": "Text loss or reordering may alter meaning or omit evidence."
           },
           {
             "property_id": "layout_delta_mpt",
@@ -1735,7 +1911,11 @@
             "expected": {
               "integer": 0
             },
-            "max_delta": 5
+            "max_delta": 5,
+            "community_requirement_id": "REQ-DOC-LAYOUT-01",
+            "significance_rationale": "The arrangement of forms, tables and annotations may convey relationships needed to interpret the record.",
+            "verification_method_id": "DOC-LAYOUT-GEOMETRY-DELTA-V1",
+            "risk_if_lost": "Layout drift may detach labels from values, alter reading order or obscure annotations."
           }
         ],
         "independence_assessment": {
@@ -1842,7 +2022,11 @@
             "expected": {
               "integer": 12
             },
-            "max_delta": 0
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-PAGING-01",
+            "significance_rationale": "A designated reader must retain every page and page order to establish documentary completeness.",
+            "verification_method_id": "DOC-STRUCTURAL-PAGE-COUNT-V1",
+            "risk_if_lost": "Omitted or duplicated pages can change the record and its evidentiary completeness."
           },
           {
             "property_id": "normalized_text",
@@ -1851,7 +2035,11 @@
             "expected": {
               "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
             },
-            "max_delta": 0
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-TEXT-01",
+            "significance_rationale": "A designated reader must be able to recover complete normalized textual content for reading and search.",
+            "verification_method_id": "DOC-NORMALIZED-TEXT-DIGEST-V1",
+            "risk_if_lost": "Text loss or reordering may alter meaning or omit evidence."
           },
           {
             "property_id": "layout_delta_mpt",
@@ -1860,7 +2048,11 @@
             "expected": {
               "integer": 0
             },
-            "max_delta": 5
+            "max_delta": 5,
+            "community_requirement_id": "REQ-DOC-LAYOUT-01",
+            "significance_rationale": "The arrangement of forms, tables and annotations may convey relationships needed to interpret the record.",
+            "verification_method_id": "DOC-LAYOUT-GEOMETRY-DELTA-V1",
+            "risk_if_lost": "Layout drift may detach labels from values, alter reading order or obscure annotations."
           }
         ],
         "independence_assessment": {
@@ -1967,7 +2159,11 @@
             "expected": {
               "integer": 12
             },
-            "max_delta": 0
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-PAGING-01",
+            "significance_rationale": "A designated reader must retain every page and page order to establish documentary completeness.",
+            "verification_method_id": "DOC-STRUCTURAL-PAGE-COUNT-V1",
+            "risk_if_lost": "Omitted or duplicated pages can change the record and its evidentiary completeness."
           },
           {
             "property_id": "normalized_text",
@@ -1976,7 +2172,11 @@
             "expected": {
               "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
             },
-            "max_delta": 0
+            "max_delta": 0,
+            "community_requirement_id": "REQ-DOC-TEXT-01",
+            "significance_rationale": "A designated reader must be able to recover complete normalized textual content for reading and search.",
+            "verification_method_id": "DOC-NORMALIZED-TEXT-DIGEST-V1",
+            "risk_if_lost": "Text loss or reordering may alter meaning or omit evidence."
           },
           {
             "property_id": "layout_delta_mpt",
@@ -1985,7 +2185,11 @@
             "expected": {
               "integer": 0
             },
-            "max_delta": 5
+            "max_delta": 5,
+            "community_requirement_id": "REQ-DOC-LAYOUT-01",
+            "significance_rationale": "The arrangement of forms, tables and annotations may convey relationships needed to interpret the record.",
+            "verification_method_id": "DOC-LAYOUT-GEOMETRY-DELTA-V1",
+            "risk_if_lost": "Layout drift may detach labels from values, alter reading order or obscure annotations."
           }
         ],
         "independence_assessment": {
