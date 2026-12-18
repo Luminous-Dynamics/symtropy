@@ -85,7 +85,9 @@ The v0.1 test suite covers:
 - zero dimensions;
 - non-finite heading.
 
-Next tests should include randomized/property-based comparison against an independent geometry library, adversarial near-parallel angles, very large/small scales, and metamorphic invariants (translation, common rotation, stable input permutation). Do not claim these are complete until executed.
+The exact v0.1 validation result is recorded in [SPATIAL_GEOMETRY_VALIDATION_REPORT_V0_1.md](SPATIAL_GEOMETRY_VALIDATION_REPORT_V0_1.md): 37 Rust unit tests, two fixture integration tests, and 277/277 static plus seeded randomized cases independently matched with Shapely 2.1.2 / GEOS 3.13.1 on commit `1704df442ffb6e7e2727a96138f0eb69237b6f7c`.
+
+Further tests should expand the frozen corpus with adversarial near-tangencies, randomized near-parallel angles, extreme magnitudes, and alternate geometry classes. Translation, quarter-turn rotation, and stable feature-permutation invariants are already covered by Rust unit tests. Do not extrapolate this result beyond the rectangular v0.1 contract.
 
 ## Upgrade path
 
