@@ -492,7 +492,7 @@ mod tests {
     }
 
     #[test]
-    fn input_column_distribution_preserves_total_ampere_turns() {
+    fn explicit_total_kiloampere_turn_weights_preserve_input_total() {
         let element = |name: &str, column: &str, r: f64| CoilGeometryElement {
             coil_name: name.to_string(),
             input_column: column.to_string(),
@@ -504,19 +504,87 @@ mod tests {
             angle2_deg: 0.0,
         };
         let geometry = vec![
-            element("P2-turn-1", "magnetics_p2l_current", 1.0),
-            element("P2-turn-2", "magnetics_p2l_current", 1.01),
-            element("P2-turn-3", "magnetics_p2l_current", 1.02),
+            element("P2-inner", "magnetics_p2l_current", 1.0),
+            element("P2-outer", "magnetics_p2l_current", 1.01),
             element("F1A", "magnetics_F1A", 1.8),
         ];
         let currents = HashMap::from([
-            ("magnetics_p2l_current".to_string(), 90_000.0),
-            ("magnetics_F1A".to_string(), -55_000.0),
+            ("magnetics_p2l_current".to_string(), 90.0),
+            ("magnetics_F1A".to_string(), -55.0),
         ]);
-        let sources = distribute_ampere_turns_by_input_column(&geometry, &currents).unwrap();
-        let p2_sum = sources[..3].iter().map(|source| source.ampere_turns).sum::<f64>();
-        assert!((p2_sum - 90_000.0).abs() < 1.0e-9);
-        assert!((sources[3].ampere_turns + 55_000.0).abs() < 1.0e-9);
+        let conventions = HashMap::from([
+            ("magnetics_p2l_current".to_string(), CoilCurrentConvention::TotalKiloampereTurns),
+            ("magnetics_F1A".to_string(), CoilCurrentConvention::TotalKiloampereTurns),
+        ]);
+        let weights = HashMap::from([
+            ("P2-inner".to_string(), 0.7),
+            ("P2-outer".to_string(), 0.3),
+            ("F1A".to_string(), 1.0),
+        ]);
+        let sources = distribute_coil_currents_by_convention(
+            &geometry, &currents, &conventions, &weights,
+        ).unwrap();
+        assert!((sources[0].ampere_turns - 63_000.0).abs() < 1.0e-9);
+        assert!((sources[1].ampere_turns - 27_000.0).abs() < 1.0e-9);
+        assert!((sources[2].ampere_turns + 55_000.0).abs() < 1.0e-9);
+        assert!((sources[0].ampere_turns + sources[1].ampere_turns - 90_000.0).abs() < 1.0e-9);
+    }
+
+    #[test]
+    fn per_turn_kiloamperes_are_repeated_without_turn_multiplier() {
+        let elements = vec![
+            CoilGeometryElement {
+                coil_name: "turn-1".to_string(), input_column: "coil_current".to_string(),
+                center_r_m: 1.0, center_z_m: 0.0, width_m: 0.02, height_m: 0.02,
+                angle1_deg: 0.0, angle2_deg: 0.0,
+            },
+            CoilGeometryElement {
+                coil_name: "turn-2".to_string(), input_column: "coil_current".to_string(),
+                center_r_m: 1.01, center_z_m: 0.0, width_m: 0.02, height_m: 0.02,
+                angle1_deg: 0.0, angle2_deg: 0.0,
+            },
+        ];
+        let currents = HashMap::from([("coil_current".to_string(), 50.0)]);
+        let conventions = HashMap::from([(
+            "coil_current".to_string(), CoilCurrentConvention::KiloamperesPerTurn,
+        )]);
+        let coils = distribute_coil_currents_by_convention(
+            &elements, &currents, &conventions, &HashMap::new(),
+        ).unwrap();
+        assert!((coils[0].ampere_turns - 50_000.0).abs() < 1.0e-9);
+        assert!((coils[1].ampere_turns - 50_000.0).abs() < 1.0e-9);
+    }
+
+    #[test]
+    fn ambiguous_or_incomplete_current_allocation_fails_closed() {
+        let elements = vec![
+            CoilGeometryElement {
+                coil_name: "parallel-a".to_string(), input_column: "shared".to_string(),
+                center_r_m: 1.0, center_z_m: 0.0, width_m: 0.02, height_m: 0.02,
+                angle1_deg: 0.0, angle2_deg: 0.0,
+            },
+            CoilGeometryElement {
+                coil_name: "parallel-b".to_string(), input_column: "shared".to_string(),
+                center_r_m: 1.1, center_z_m: 0.0, width_m: 0.02, height_m: 0.02,
+                angle1_deg: 0.0, angle2_deg: 0.0,
+            },
+        ];
+        let currents = HashMap::from([("shared".to_string(), 100.0)]);
+        let conventions = HashMap::from([("shared".to_string(), CoilCurrentConvention::TotalKiloampereTurns)]);
+        assert!(distribute_coil_currents_by_convention(
+            &elements, &currents, &conventions, &HashMap::new(),
+        ).is_err());
+        let incomplete = HashMap::from([("parallel-a".to_string(), 1.0)]);
+        assert!(distribute_coil_currents_by_convention(
+            &elements, &currents, &conventions, &incomplete,
+        ).is_err());
+        let wrong_sum = HashMap::from([
+            ("parallel-a".to_string(), 0.5),
+            ("parallel-b".to_string(), 0.6),
+        ]);
+        assert!(distribute_coil_currents_by_convention(
+            &elements, &currents, &conventions, &wrong_sum,
+        ).is_err());
     }
 
     #[test]
@@ -531,7 +599,13 @@ mod tests {
             angle1_deg: 0.0,
             angle2_deg: 5.0,
         };
-        assert!(distribute_ampere_turns_by_input_column(&[element.clone()], &HashMap::new()).is_err());
+        let conventions = HashMap::from([(
+            "magnetics_F1A".to_string(), CoilCurrentConvention::TotalKiloampereTurns,
+        )]);
+        let weights = HashMap::from([("F1A".to_string(), 1.0)]);
+        assert!(distribute_coil_currents_by_convention(
+            &[element.clone()], &HashMap::new(), &conventions, &weights,
+        ).is_err());
         assert!(element.validate().is_err());
     }
 
