@@ -342,8 +342,12 @@ mod tests{
   let mut x=sample();x.snapshot.pages[1].cursor_in_sha256=Some("2".repeat(64));
   x.snapshot.pages[1].page_sha256=page_sha256(&x.snapshot.pages[1]).unwrap();
   x.owner_receipt.page_manifest_sha256=page_manifest(&x).unwrap();
+  let owner_page_digest=x.owner_receipt.page_manifest_sha256.clone();
+  x.reconciliation.as_mut().unwrap().page_manifest_sha256=owner_page_digest;
   let owner_digest=owner_receipt_sha256(&x.owner_receipt).unwrap();
   x.owner_receipt.receipt_sha256=owner_digest;
+  let observer_digest=reconciliation_sha256(x.reconciliation.as_ref().unwrap()).unwrap();
+  x.reconciliation.as_mut().unwrap().receipt_sha256=observer_digest;
   assert_eq!(evaluate(&x).disposition,Disposition::Incomplete);
  }
  #[test]fn sequence_gap_is_incomplete(){let mut x=sample();x.snapshot.sequence_range_contiguous=false;assert_eq!(evaluate(&x).disposition,Disposition::Incomplete);}
