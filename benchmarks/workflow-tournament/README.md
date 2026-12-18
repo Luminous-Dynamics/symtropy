@@ -118,6 +118,8 @@ Privacy boundary:
 
 The sample ledger includes one failed attempt and one completed attempt. It is a schema/wiring fixture, not a measured operator result.
 
+**Completeness boundary:** this validator can establish that every *recorded* attempt has a terminal event, contiguous per-attempt sequence numbers and internally consistent timing. A self-reported export cannot prove that no attempt was omitted before export. Its report therefore marks `attempt_completeness` as `UNATTESTED_WITHOUT_INDEPENDENT_CUSTODY`. Confirmatory comparisons must reconcile these records against an independent runner/operator attempt registry and custody process under #6754; otherwise attempt-denominator completeness is not qualified.
+
 ## Benchmark protocol and comparison fairness
 
 Initial comparison candidates for a pinned benchmark edition:
