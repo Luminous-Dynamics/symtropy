@@ -87,7 +87,7 @@ struct EvidenceRecord {
     calibration: Calibration,
     raw_dataset: RawDataset,
     uncertainty: Uncertainty,
-    timing: TimingAssessment,
+    timing: TimingInput,
     model: ModelEvidence,
     test_execution: TestExecution,
     anomalies: Vec<Anomaly>,
@@ -131,6 +131,7 @@ struct Acquisition {
     acquisition_id: String,
     start_tai_ns: i64,
     end_tai_ns: i64,
+    acquisition_cycle_id: String,
     expected_packet_sequences: Vec<u64>,
     received_packet_sequences: Vec<u64>,
     samples: Vec<Sample>,
@@ -238,19 +239,56 @@ struct Uncertainty {
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
-struct TimingAssessment {
+struct TimingInput {
     owner: String,
-    policy_sha256: String,
     assessment_id: String,
-    evidence_class: String,
-    acquisition_cycle_id: String,
-    disposition: String,
-    modality_count: usize,
-    maximum_pairwise_skew_ns: Option<u64>,
-    allowed_pairwise_skew_ns: u64,
-    sensor_ids: Vec<String>,
-    gaps: Vec<String>,
     input_evidence_refs: Vec<String>,
+    policy: TemporalPolicyInput,
+    sensor_captures: Vec<SensorCaptureInput>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct TemporalPolicyInput {
+    evidence_class: String,
+    policy_sha256: String,
+    time_scale_id: Option<String>,
+    shared_clock_domain_id: Option<String>,
+    shared_clock_profile_sha256: Option<String>,
+    independent_hardware_reference_sha256: Option<String>,
+    maximum_pairwise_skew_ns: u64,
+    maximum_drift_ppb: u64,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct SensorCaptureInput {
+    sensor_id: String,
+    modality: String,
+    acquisition_cycle_id: String,
+    file_sequence: u64,
+    representation: String,
+    preprocessing_sha256: Option<String>,
+    calibration_profile_sha256: Option<String>,
+    time_scale_id: Option<String>,
+    clock_domain_id: Option<String>,
+    hardware_time_reference_sha256: Option<String>,
+    clock_drift_bound_ppb: Option<u64>,
+    capture_window: Option<CaptureWindowInput>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct CaptureWindowInput {
+    start: TimeIntervalInput,
+    end: TimeIntervalInput,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct TimeIntervalInput {
+    lower_ns: i128,
+    upper_ns: i128,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -600,6 +638,98 @@ fn is_covariance_psd_2x2(matrix: &[Vec<f64>]) -> bool {
         && (a * d - b * c) >= -tolerance
 }
 
+fn evaluate_temporal_assessment(
+    timing: &TimingInput,
+) -> Result<aeroweift_sensor_time_evidence::TemporalAssessment, Admission> {
+    use aeroweift_sensor_time_evidence::{
+        CaptureWindow, DataRepresentation, SensorCapture, SensorModality,
+        TemporalAlignmentPolicy, TemporalEvidenceClass, TimeInterval,
+    };
+
+    if timing.owner != "tools/aeroweift-sensor-time-evidence"
+        || timing.assessment_id.trim().is_empty()
+        || timing.input_evidence_refs.is_empty()
+        || timing
+            .input_evidence_refs
+            .iter()
+            .any(|reference| reference.trim().is_empty())
+        || timing
+            .input_evidence_refs
+            .iter()
+            .collect::<BTreeSet<_>>()
+            .len()
+            != timing.input_evidence_refs.len()
+    {
+        return Err(Admission::Indeterminate);
+    }
+
+    let evidence_class = match timing.policy.evidence_class.as_str() {
+        "INDEPENDENT_HARDWARE_BOUNDED" => TemporalEvidenceClass::IndependentHardwareBounded,
+        "SHARED_CLOCK_BOUNDED" => TemporalEvidenceClass::SharedClockBounded,
+        "SOFTWARE_CYCLE_ASSOCIATED" => TemporalEvidenceClass::SoftwareCycleAssociated,
+        "ORDER_ONLY_OR_UNKNOWN" => TemporalEvidenceClass::OrderOnlyOrUnknown,
+        _ => return Err(Admission::Indeterminate),
+    };
+    let policy = TemporalAlignmentPolicy {
+        evidence_class,
+        policy_sha256: timing.policy.policy_sha256.clone(),
+        time_scale_id: timing.policy.time_scale_id.clone(),
+        shared_clock_domain_id: timing.policy.shared_clock_domain_id.clone(),
+        shared_clock_profile_sha256: timing.policy.shared_clock_profile_sha256.clone(),
+        independent_hardware_reference_sha256: timing
+            .policy
+            .independent_hardware_reference_sha256
+            .clone(),
+        maximum_pairwise_skew_ns: timing.policy.maximum_pairwise_skew_ns,
+        maximum_drift_ppb: timing.policy.maximum_drift_ppb,
+    };
+
+    let mut sensors = Vec::with_capacity(timing.sensor_captures.len());
+    for source in &timing.sensor_captures {
+        let modality = match source.modality.as_str() {
+            "CONTINUOUS_WAVE_RADAR" => SensorModality::ContinuousWaveRadar,
+            "FMCW_RADAR" => SensorModality::FmcwRadar,
+            "RF_RECEIVER" => SensorModality::RfReceiver,
+            "COOPERATIVE_RECEIVER" => SensorModality::CooperativeReceiver,
+            "ELECTRO_OPTICAL_INFRARED" => SensorModality::ElectroOpticalInfrared,
+            "OTHER" => SensorModality::Other,
+            _ => return Err(Admission::Indeterminate),
+        };
+        let representation = match source.representation.as_str() {
+            "RAW" => DataRepresentation::Raw,
+            "PROCESSED" => DataRepresentation::Processed,
+            _ => return Err(Admission::Indeterminate),
+        };
+        let capture_window = source.capture_window.as_ref().map(|window| CaptureWindow {
+            start: TimeInterval {
+                lower_ns: window.start.lower_ns,
+                upper_ns: window.start.upper_ns,
+            },
+            end: TimeInterval {
+                lower_ns: window.end.lower_ns,
+                upper_ns: window.end.upper_ns,
+            },
+        });
+        sensors.push(SensorCapture {
+            sensor_id: source.sensor_id.clone(),
+            modality,
+            acquisition_cycle_id: source.acquisition_cycle_id.clone(),
+            file_sequence: source.file_sequence,
+            representation,
+            preprocessing_sha256: source.preprocessing_sha256.clone(),
+            calibration_profile_sha256: source.calibration_profile_sha256.clone(),
+            time_scale_id: source.time_scale_id.clone(),
+            clock_domain_id: source.clock_domain_id.clone(),
+            hardware_time_reference_sha256: source.hardware_time_reference_sha256.clone(),
+            clock_drift_bound_ppb: source.clock_drift_bound_ppb,
+            capture_window,
+        });
+    }
+
+    aeroweift_sensor_time_evidence::evaluate_cycle(&sensors, &policy)
+        .map_err(|_| Admission::Indeterminate)
+}
+
 fn evaluate(e: &EvidenceRecord) -> Decision {
     if e.schema != "luminous.lapd.observation-evidence.v0.1" || e.claim_id.trim().is_empty() {
         return decision(Admission::Rejected, "none");
@@ -887,67 +1017,63 @@ fn evaluate(e: &EvidenceRecord) -> Decision {
         return decision(Admission::Rejected, "none");
     }
 
-    // The temporal evaluator is an existing authority. LAPD consumes its assessment;
-    // it does not reinterpret file order, cycle IDs, or create another clock model.
-    if e.timing.owner != "tools/aeroweift-sensor-time-evidence"
-        || !valid_digest(&e.timing.policy_sha256)
-        || e.timing.assessment_id.is_empty()
-        || e.timing.acquisition_cycle_id.is_empty()
-        || e.timing.input_evidence_refs.is_empty()
-        || e.timing.sensor_ids.is_empty()
-        || e.timing.allowed_pairwise_skew_ns == 0
-        || e.timing.sensor_ids.iter().any(|id| id.trim().is_empty())
-        || e.timing.input_evidence_refs.iter().any(|id| id.trim().is_empty())
-        || e.timing.sensor_ids.iter().collect::<BTreeSet<_>>().len() != e.timing.sensor_ids.len()
-        || e
-            .timing
-            .input_evidence_refs
-            .iter()
-            .collect::<BTreeSet<_>>()
-            .len()
-            != e.timing.input_evidence_refs.len()
+    // Compose the actual AERO-WEFT evaluator. No timing result is trusted merely
+    // because a caller serializes a "bounded" disposition into the evidence record.
+    let temporal = match evaluate_temporal_assessment(&e.timing) {
+        Ok(assessment) => assessment,
+        Err(admission) => return decision(admission, "none"),
+    };
+    if temporal.acquisition_cycle_id != e.acquisition.acquisition_cycle_id
+        || temporal.gaps.iter().any(|gap| {
+            matches!(
+                gap,
+                aeroweift_sensor_time_evidence::TemporalGap::CalibrationProfileMissing
+                    | aeroweift_sensor_time_evidence::TemporalGap::PreprocessingIdentityMissing
+            )
+        })
     {
         return decision(Admission::Indeterminate, "none");
     }
+
     match e.requested_claim.as_str() {
         "bounded_multisensor_fusion" => {
             if !matches!(
-                e.timing.evidence_class.as_str(),
+                e.timing.policy.evidence_class.as_str(),
                 "INDEPENDENT_HARDWARE_BOUNDED" | "SHARED_CLOCK_BOUNDED"
-            ) || e.timing.disposition != "BOUNDED_FUSION_TIME_ELIGIBLE"
-                || !e.timing.gaps.is_empty()
-                || e.timing.modality_count < 2
-                || e.timing.sensor_ids.len() < 2
-                || e
-                    .timing
-                    .maximum_pairwise_skew_ns
-                    .is_none_or(|skew| skew > e.timing.allowed_pairwise_skew_ns)
+            ) || temporal.disposition
+                != aeroweift_sensor_time_evidence::TemporalDisposition::BoundedFusionTimeEligible
+                || temporal.sensor_ids.len() < 2
+                || temporal.maximum_pairwise_skew_ns.is_none_or(|skew| {
+                    skew > u128::from(e.timing.policy.maximum_pairwise_skew_ns)
+                })
             {
                 return decision(Admission::Indeterminate, "none");
             }
         }
         "per_cycle_association" => {
-            if e.timing.evidence_class != "SOFTWARE_CYCLE_ASSOCIATED"
-                || e.timing.disposition != "PER_CYCLE_ASSOCIATION_ONLY"
-                || e.timing.maximum_pairwise_skew_ns.is_some()
-                || !e.timing.gaps.is_empty()
+            if e.timing.policy.evidence_class != "SOFTWARE_CYCLE_ASSOCIATED"
+                || temporal.disposition
+                    != aeroweift_sensor_time_evidence::TemporalDisposition::PerCycleAssociationOnly
             {
                 return decision(Admission::Indeterminate, "none");
             }
         }
         "modality_specific_only" => {
-            if e.timing.evidence_class != "ORDER_ONLY_OR_UNKNOWN"
-                || e.timing.disposition != "MODALITY_SPECIFIC_ONLY"
-                || e.timing.maximum_pairwise_skew_ns.is_some()
-                || (e.timing.gaps.len() != 1 || e.timing.gaps[0] != "TIME_RELATION_UNKNOWN")
+            if e.timing.policy.evidence_class != "ORDER_ONLY_OR_UNKNOWN"
+                || temporal.disposition
+                    != aeroweift_sensor_time_evidence::TemporalDisposition::ModalitySpecificOnly
+                || !temporal
+                    .gaps
+                    .contains(&aeroweift_sensor_time_evidence::TemporalGap::TimeRelationUnknown)
             {
                 return decision(Admission::Indeterminate, "none");
             }
         }
         "partial_observation_with_exclusions" => {
-            if e.timing.disposition != "BOUNDED_FUSION_TIME_ELIGIBLE"
-                || e.timing.evidence_class == "ORDER_ONLY_OR_UNKNOWN"
-            {
+            if !matches!(
+                temporal.disposition,
+                aeroweift_sensor_time_evidence::TemporalDisposition::BoundedFusionTimeEligible
+            ) {
                 return decision(Admission::Indeterminate, "none");
             }
             if !e.acquisition.samples.iter().any(|sample| sample.quality == "SATURATED") {
