@@ -103,6 +103,10 @@ def main() -> None:
     shot_conformal_ids = [row["id"] for row in shot_conformal_benchmarks]
     assert len(shot_conformal_ids) == len(set(shot_conformal_ids))
     assert {f"FA-UQ-{index:03d}" for index in range(6, 16)} <= set(shot_conformal_ids)
+    temporal_benchmarks = read_csv(ROOT / "docs/research/fusion/temporal_equilibrium_benchmarks.csv")
+    temporal_ids = [row["id"] for row in temporal_benchmarks]
+    assert len(temporal_ids) == len(set(temporal_ids))
+    assert {f"FA-TEMP-{index:03d}" for index in range(1, 19)} <= set(temporal_ids)
     benchmark_ids = [row["id"] for row in benchmarks]
     assert len(benchmark_ids) == len(set(benchmark_ids))
     assert {"FA-DATA-002", "FA-DATA-004", "FA-DATA-006", "FA-DATA-008"} <= set(benchmark_ids)
@@ -129,6 +133,10 @@ def main() -> None:
     shot_conformal_control_ids = [row["id"] for row in shot_conformal_controls]
     assert len(shot_conformal_control_ids) == len(set(shot_conformal_control_ids))
     assert {f"FA-NC-UQ-{index:03d}" for index in range(1, 9)} <= set(shot_conformal_control_ids)
+    temporal_controls = read_csv(ROOT / "docs/research/fusion/temporal_equilibrium_negative_controls.csv")
+    temporal_control_ids = [row["id"] for row in temporal_controls]
+    assert len(temporal_control_ids) == len(set(temporal_control_ids))
+    assert {f"FA-NC-TEMP-{index:03d}" for index in range(1, 13)} <= set(temporal_control_ids)
     assert {f"FA-NC-COIL-{index:03d}" for index in range(1, 10)} <= set(fusion_control_ids)
     rectangular_benchmarks = read_csv(ROOT / "docs/research/fusion/rectangular_coil_benchmarks.csv")
     rectangular_ids = [row["id"] for row in rectangular_benchmarks]
@@ -185,7 +193,7 @@ def main() -> None:
     print("VALID: equilibrium + precursor registries, pinned starter/LFS metadata, splits, errata, SOTA and controls")
     print("STARTER:", starter["starter_kit"]["commit"], "sample LFS bytes:", starter["lfs_total_bytes"], "(payload not downloaded by this validator)")
     print(f"DATASET: {sum(item['shots'] for item in roles.values())} shots declared; not downloaded")
-    print(f"BENCHMARKS: {len(core_benchmarks) + len(benchmarks) + len(precursor_benchmarks) + len(coil_benchmarks) + len(rectangular_benchmarks) + len(basis_benchmarks) + len(gs_benchmarks) + len(shot_conformal_benchmarks) + len(channel_basis_benchmarks)}; NEGATIVE_CONTROLS: {len(fusion_controls) + len(controls) + len(precursor_controls) + len(rectangular_controls) + len(gs_controls) + len(shot_conformal_controls) + len(channel_basis_controls)}")
+    print(f"BENCHMARKS: {len(core_benchmarks) + len(benchmarks) + len(precursor_benchmarks) + len(coil_benchmarks) + len(rectangular_benchmarks) + len(basis_benchmarks) + len(gs_benchmarks) + len(shot_conformal_benchmarks) + len(channel_basis_benchmarks) + len(temporal_benchmarks)}; NEGATIVE_CONTROLS: {len(fusion_controls) + len(controls) + len(precursor_controls) + len(rectangular_controls) + len(gs_controls) + len(shot_conformal_controls) + len(channel_basis_controls) + len(temporal_controls)}")
 
 
 if __name__ == "__main__":
