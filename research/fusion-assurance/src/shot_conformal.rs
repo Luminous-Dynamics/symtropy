@@ -133,6 +133,13 @@ impl ShotConformalCalibration {
         if self.calibration_shots == 0 || self.order_statistic_rank == 0 {
             return Err(ModelError::InvalidValue("conformal calibration metadata is invalid"));
         }
+        let expected_rank =
+            (((self.calibration_shots + 1) as f64) * (1.0 - self.alpha)).ceil() as usize;
+        if self.order_statistic_rank != expected_rank {
+            return Err(ModelError::InvalidValue(
+                "conformal rank does not match calibration size and alpha",
+            ));
+        }
         if self.quantile == f64::INFINITY {
             if self.order_statistic_rank <= self.calibration_shots {
                 return Err(ModelError::InvalidValue(
