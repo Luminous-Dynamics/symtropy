@@ -76,6 +76,8 @@ def run_receipt_body(run: dict[str, Any]) -> dict[str, Any]:
         "configuration_sha256": run["configuration_sha256"],
         "input_cut_sha256": run["input_cut_sha256"],
         "output_partition_ref": run["output_partition_ref"],
+        "empty_input_permitted_by_contract": run["empty_input_permitted_by_contract"],
+        "empty_output_permitted_by_contract": run["empty_output_permitted_by_contract"],
         "runtime_ref": run["runtime_ref"],
         "execution_identity_ref": run["execution_identity_ref"],
         "access_policy_ref": run["access_policy_ref"],
@@ -135,6 +137,13 @@ def evaluate(case: dict[str, Any]) -> tuple[str, list[str]]:
         if not _valid_sha(run.get(key)):
             rejected = True
             reasons.add("INVALID_RUN_DIGEST")
+
+    if not case.get("inputs") and not run.get("empty_input_permitted_by_contract", False):
+        incomplete = True
+        reasons.add("EMPTY_INPUT_MANIFEST_NOT_PERMITTED")
+    if not case.get("outputs") and not run.get("empty_output_permitted_by_contract", False):
+        incomplete = True
+        reasons.add("EMPTY_OUTPUT_MANIFEST_NOT_PERMITTED")
 
     if run.get("started_at_unix_ms", 0) > run.get("completed_at_unix_ms", 0):
         rejected = True
