@@ -131,6 +131,17 @@ def main() -> None:
     basis_ids = [row["id"] for row in basis_benchmarks]
     assert len(basis_ids) == len(set(basis_ids))
     assert {f"FA-BASIS-{index:03d}" for index in range(1, 16)} <= set(basis_ids)
+    assert {"FA-BASIS-011", "FA-BASIS-013", "FA-BASIS-014"} <= set(basis_ids)
+
+    gs_benchmarks = read_csv(ROOT / "docs/research/fusion/grad_shafranov_benchmarks.csv")
+    gs_ids = [row["id"] for row in gs_benchmarks]
+    assert len(gs_ids) == len(set(gs_ids))
+    assert {f"FA-GS-{index:03d}" for index in range(1, 12)} <= set(gs_ids)
+
+    gs_controls = read_csv(ROOT / "docs/research/fusion/grad_shafranov_negative_controls.csv")
+    gs_control_ids = [row["id"] for row in gs_controls]
+    assert len(gs_control_ids) == len(set(gs_control_ids))
+    assert {f"FA-NC-GS-{index:03d}" for index in range(1, 10)} <= set(gs_control_ids)
 
     precursor = json.loads(PRECURSOR_MANIFEST.read_text(encoding="utf-8"))
     assert precursor["dataset_id"] == "MIT-PSFC/open_density_limit_database"
@@ -154,7 +165,7 @@ def main() -> None:
     print("VALID: equilibrium + precursor registries, pinned starter/LFS metadata, splits, errata, SOTA and controls")
     print("STARTER:", starter["starter_kit"]["commit"], "sample LFS bytes:", starter["lfs_total_bytes"], "(payload not downloaded by this validator)")
     print(f"DATASET: {sum(item['shots'] for item in roles.values())} shots declared; not downloaded")
-    print(f"BENCHMARKS: {len(core_benchmarks) + len(benchmarks) + len(precursor_benchmarks) + len(coil_benchmarks) + len(rectangular_benchmarks) + len(basis_benchmarks)}; NEGATIVE_CONTROLS: {len(fusion_controls) + len(controls) + len(precursor_controls) + len(rectangular_controls)}")
+    print(f"BENCHMARKS: {len(core_benchmarks) + len(benchmarks) + len(precursor_benchmarks) + len(coil_benchmarks) + len(rectangular_benchmarks) + len(basis_benchmarks) + len(gs_benchmarks)}; NEGATIVE_CONTROLS: {len(fusion_controls) + len(controls) + len(precursor_controls) + len(rectangular_controls) + len(gs_controls)}")
 
 
 if __name__ == "__main__":
