@@ -260,23 +260,27 @@
       "additionalProperties": false,
       "required": [
         "artifact_id",
+        "artifact_path",
         "declared_digest",
-        "observed_digest",
         "digest_algorithm",
         "byte_count",
         "representation",
         "preprocessing_pipeline_digest",
         "raw_parent_artifact_id",
+        "raw_parent_path",
+        "raw_parent_digest",
+        "raw_parent_byte_count",
         "sample_ids"
       ],
       "properties": {
         "artifact_id": {
           "$ref": "#/$defs/id"
         },
-        "declared_digest": {
-          "$ref": "#/$defs/digest"
+        "artifact_path": {
+          "type": "string",
+          "minLength": 1
         },
-        "observed_digest": {
+        "declared_digest": {
           "$ref": "#/$defs/digest"
         },
         "digest_algorithm": {
@@ -284,7 +288,7 @@
         },
         "byte_count": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 1
         },
         "representation": {
           "enum": [
@@ -296,13 +300,34 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "pattern": "^[0-9a-f]{64}$"
         },
         "raw_parent_artifact_id": {
           "type": [
             "string",
             "null"
           ]
+        },
+        "raw_parent_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "raw_parent_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "raw_parent_byte_count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
         },
         "sample_ids": {
           "type": "array",
