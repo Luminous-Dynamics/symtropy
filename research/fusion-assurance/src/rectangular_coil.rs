@@ -624,4 +624,14 @@ mod tests {
         assert!(flux.is_finite());
     }
 
+
+    #[test]
+    fn sixteen_point_rule_converges_for_field_points_inside_the_winding() {
+        let coil = pack();
+        let q8 = rectangular_coil_psi_wb_per_rad(1.5, 0.0999, coil, 8).unwrap();
+        let q16 = rectangular_coil_psi_wb_per_rad(1.5, 0.0999, coil, 16).unwrap();
+        assert!(q16.is_finite());
+        assert!((q8 - q16).abs() / q16.abs() < 5.0e-5);
+    }
+
 }
