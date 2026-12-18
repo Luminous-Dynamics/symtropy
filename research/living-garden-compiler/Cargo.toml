@@ -11,6 +11,7 @@ description = "Deterministic, fail-closed calculation primitives for household g
 path = "src/lib.rs"
 
 [dependencies]
+robust = "=1.2.0"
 
 [dev-dependencies]
 serde = { version = "=1.0.228", features = ["derive"] }
