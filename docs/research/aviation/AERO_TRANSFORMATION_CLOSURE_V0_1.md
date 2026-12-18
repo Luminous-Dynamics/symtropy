@@ -151,6 +151,17 @@ Report false rejection and abstention separately, plus p50/p95/p99 latency, thro
 6. Compose only with #7994 source closure, #8017 receipt authentication and #8022 independence evidence when each exact requirement is satisfied.
 7. Add a future IAB arm before collection; do not edit a frozen corpus after results are observed.
 
-## 10. Non-goals
+## 10. Interoperability and reuse
+
+Do not invent a proprietary replacement for lineage or build provenance. Use existing producer formats where they preserve the needed semantics, and add AERO-specific assurance receipts as versioned extensions only for gaps that cannot be represented upstream.
+
+- **OpenLineage Run / Job / Dataset events:** use source-native run/job/dataset identities and pinned event/facet schemas for job execution and dataset boundaries. Current job lineage facets can express target-specific input-to-output edges rather than incorrectly assuming every run input feeds every output. Dataset lineage can express dataset and field derivation, including views and catalog-curated relationships. See the [Lineage Job Facet](https://openlineage.io/docs/spec/facets/job-facets/lineage/) and [Lineage Dataset Facet](https://openlineage.io/docs/spec/facets/dataset-facets/lineage/).
+- **OpenLineage explicit lineage proposal:** it is useful for per-target edge semantics and field mappings, but the published proposal is described as experimental. Pin the exact facet schema/producer and treat missing/unemitted lineage as UNKNOWN, not as an empty graph. See the [proposal](https://openlineage.io/blog/explicit-lineage/).
+- **SLSA v1.2 / in-toto build provenance:** bind deployed transformation artifact digest to its source/build provenance, builder identity and build process. SLSA distinguishes provenance completeness, authenticity and accuracy; it does not prove that a job actually executed over the declared source cut or that every input/output row was accounted for. See [SLSA build requirements](https://slsa.dev/spec/v1.2/build-requirements), [tracks](https://slsa.dev/spec/v1.2/tracks) and [provenance](https://slsa.dev/spec/v1.2/provenance).
+- **W3C PROV-O:** map Entity, Activity, Agent, derivation and delegation into portable provenance assertions. This provides interoperability vocabulary, not evidence that a source's statements are truthful. See [PROV-O](https://www.w3.org/TR/prov-o/).
+
+AERO should preserve native identifiers and immutable schema references, carry unknown extensions losslessly, and disclose which upstream fields are source-authored, runtime-observed, independently re-derived or merely asserted. An OpenLineage edge or SLSA attestation is input evidence to the assurance evaluation; neither is by itself a transformation-closure verdict.
+
+## 11. Non-goals
 
 No generic ETL engine, message bus, warehouse, data lake, PLM/ALM replacement, global provenance registry, business-rule approval, physical measurement claim or certification credit.
