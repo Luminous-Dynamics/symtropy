@@ -140,7 +140,7 @@ pub fn validate_manifest_value(manifest: &Value) -> Vec<String> {
     }
 
     let mut model_set_ids = BTreeSet::new();
-    let mut has_qualified_probability_basis = false;
+    let mut qualified_probability_basis_count = 0_usize;
 
     for model_set in model_sets {
         if let Some(model_set_id) = string_field(model_set, "model_set_id") {
@@ -161,10 +161,8 @@ pub fn validate_manifest_value(manifest: &Value) -> Vec<String> {
             _ => {}
         }
 
-        if has_weights_ref
-            && matches!(weighting_policy, "fixed_preregistered" | "posterior")
-        {
-            has_qualified_probability_basis = true;
+        if has_weights_ref && weighting_policy == "posterior" {
+            qualified_probability_basis_count += 1;
         }
 
         for model in array_field(model_set, "models") {
@@ -223,10 +221,19 @@ pub fn validate_manifest_value(manifest: &Value) -> Vec<String> {
         if !references_resolve(decision.get("evidence_refs"), &evidence_ids) {
             errors.insert("GRO-SEM-DANGLING-EVIDENCE-REF".to_string());
         }
-        if decision.get("expected_loss").is_some() && !has_qualified_probability_basis {
+        // v0.1 has no typed per-decision probability_basis_ref. Permit an
+        // expected-loss field only when exactly one posterior probability
+        // model-set is declared; fixed point weights are not automatically
+        // probabilities and multiple bases are ambiguous.
+        if decision.get("expected_loss").is_some()
+            && qualified_probability_basis_count != 1
+        {
             errors.insert("GRO-SEM-EXPECTED-LOSS-WEIGHTS".to_string());
         }
-        if decision.get("cvar").is_some() && !has_qualified_probability_basis {
+        // v0.1 has no typed within-model stochastic distribution, CVaR alpha,
+        // sample-generation method or finite-sample uncertainty record.
+        // Reject CVaR until those fields are added and independently qualified.
+        if decision.get("cvar").is_some() {
             errors.insert("GRO-SEM-CVAR-DISTRIBUTION".to_string());
         }
     }
