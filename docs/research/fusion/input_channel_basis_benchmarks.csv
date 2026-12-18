@@ -1,0 +1,13 @@
+id,category,benchmark,acceptance_rule,evidence_class,priority
+FA-CHB-001,channel_basis,Conductor aggregation equivalence,Aggregated channel map equals direct sum of every allocated conductor-row response,analytic_golden_case,P0
+FA-CHB-002,channel_basis,Current vector order,Input channel order is deterministic first occurrence in frozen geometry rows,protocol_test,P0
+FA-CHB-003,channel_basis,Allocation weight identity,Cache key changes when any row allocation weight changes,negative_control,P0
+FA-CHB-004,channel_basis,Geometry identity,Cache key changes when any geometry or AF/AF2 value changes,negative_control,P0
+FA-CHB-005,channel_basis,Convention identity,Cache key changes when channel current convention changes,negative_control,P0
+FA-CHB-006,channel_basis,Quadrature identity,Cache key changes when quadrature order changes,negative_control,P0
+FA-CHB-007,channel_basis,Dynamic current exclusion,Cache key is independent of time-varying current samples,analytic_golden_case,P0
+FA-CHB-008,channel_basis,MAST payload memory,10x65x65 Float64 response payload <= 0.35 MiB,resource_budget,P1
+FA-CHB-009,channel_basis,Runtime operation count,Per-frame synthesis scales with channel_count x grid_points rather than geometry_row_count x grid_points,implementation_invariant,P0
+FA-CHB-010,channel_basis,Latency measurement,Report p50/p95/p99 for 100-frame application on pinned CPU and compiler,performance_measurement,P1
+FA-CHB-011,channel_basis,Current topology provenance,Every row allocation weight traces to authoritative circuit/topology evidence,protocol_requirement,P0
+FA-CHB-012,channel_basis,Independent field reference,Aggregated field agrees with FreeGS/EFIT or independent Biot-Savart reference within declared uncertainty,external_reference_required,P1
