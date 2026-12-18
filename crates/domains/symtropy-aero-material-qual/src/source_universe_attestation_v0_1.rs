@@ -333,6 +333,15 @@ mod tests{
    i.reconciliation.as_mut().unwrap().receipt_sha256=observer_digest;
    i
  }
+ #[test]fn rust_receipt_hashes_match_shared_python_known_answer_fixture(){
+  let input:Input=serde_json::from_str(include_str!("../../../../docs/research/aviation/examples/aero_source_universe_attestation_v0_1.json")).unwrap();
+  assert_eq!(owner_receipt_sha256(&input.owner_receipt).unwrap(),
+   "49211ce06357e10eab2986f9ab52a8ac7a5ebf1b05a53539c283097e7273979c");
+  let observer=input.reconciliation.as_ref().unwrap();
+  assert_eq!(reconciliation_sha256(observer).unwrap(),
+   "59e75efb611cec5c867b0f91a2b043b5d5618816b7e8cabddb3dbf1ea82e6d69");
+  assert_eq!(evaluate(&input).disposition,Disposition::BoundForDeclaredQuery);
+ }
  #[test]fn binds_declared_query_only_and_never_escalates_authority(){let x=evaluate(&sample());assert_eq!(x.disposition,Disposition::BoundForDeclaredQuery);
   assert!(x.complete_for_declared_query);assert!(!x.global_dependency_universe_proven&&!x.physical_truth_established);
   assert!(!x.engineering_acceptance_granted&&!x.physical_work_authorized&&!x.assurance_state_mutated);}
