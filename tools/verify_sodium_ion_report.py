@@ -91,6 +91,14 @@ def main() -> int:
     report_bytes = json.dumps(report_for_digest, separators=(",", ":"), ensure_ascii=False).encode()
     assert hashlib.sha256(report_bytes).hexdigest() == expected_report_digest
     assert report["source"]["raw_source_sha256"] == run["source"]["raw_source_sha256"]
+    if run["reference_capacity"] is None:
+        assert report["reference_run_id"] is None
+        assert report["reference_report_sha256"] is None
+        assert report["reference_discharge_capacity_u_ah"] is None
+    else:
+        assert report["reference_run_id"] == run["reference_capacity"]["reference_run_id"]
+        assert report["reference_report_sha256"] == run["reference_capacity"]["reference_report_sha256"]
+        assert report["reference_discharge_capacity_u_ah"] == run["reference_capacity"]["reference_discharge_capacity_u_ah"]
     assert report["cell"]["cell_id"] == run["cell"]["cell_id"]
     assert report["protocol"]["protocol_id"] == run["protocol"]["protocol_id"]
     assert report["clock_alignment"] == run["clock_alignment"]
