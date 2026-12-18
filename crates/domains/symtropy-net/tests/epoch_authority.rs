@@ -38,6 +38,7 @@ fn proposal() -> HandoffProposal {
         entity: ENTITY,
         source_owner: SOURCE,
         source_epoch: 7,
+        source_lease_generation: 40,
         expected_state_version: 3,
         destination_owner: DESTINATION,
         next_epoch: 8,
@@ -51,6 +52,7 @@ fn commit_receipt(proposal: HandoffProposal) -> HandoffCommitReceipt {
         entity: proposal.entity,
         source_owner: proposal.source_owner,
         source_epoch: proposal.source_epoch,
+        source_lease_generation: proposal.source_lease_generation,
         destination_owner: proposal.destination_owner,
         destination_epoch: proposal.next_epoch,
         state_version: proposal.expected_state_version,
@@ -69,6 +71,7 @@ fn abort_receipt(proposal: HandoffProposal) -> HandoffAbortReceipt {
         entity: proposal.entity,
         source_owner: proposal.source_owner,
         source_epoch: proposal.source_epoch,
+        source_lease_generation: proposal.source_lease_generation,
         next_epoch: proposal.next_epoch,
         state_version: proposal.expected_state_version,
         state_digest: proposal.state_digest,
@@ -144,14 +147,14 @@ fn initial_grant_is_one_time_per_net_id() {
 #[test]
 fn active_owner_can_write_only_at_exact_epoch_version_and_tick() {
     let authority = initial_authority();
-    assert!(authority.authorize_write(ENTITY, SOURCE, 7, 3, 10).is_ok());
-    assert!(authority.authorize_write(ENTITY, SOURCE, 7, 3, 100).is_ok());
+    assert!(authority.authorize_write(ENTITY, SOURCE, 7, 40, 3, 10).is_ok());
+    assert!(authority.authorize_write(ENTITY, SOURCE, 7, 40, 3, 100).is_ok());
     assert_eq!(
-        authority.authorize_write(ENTITY, SOURCE, 7, 3, 9),
+        authority.authorize_write(ENTITY, SOURCE, 7, 40, 3, 9),
         Err(EpochAuthorityError::OutsideTickWindow)
     );
     assert_eq!(
-        authority.authorize_write(ENTITY, SOURCE, 7, 3, 101),
+        authority.authorize_write(ENTITY, SOURCE, 7, 40, 3, 101),
         Err(EpochAuthorityError::OutsideTickWindow)
     );
 }
@@ -160,16 +163,25 @@ fn active_owner_can_write_only_at_exact_epoch_version_and_tick() {
 fn wrong_owner_stale_epoch_and_stale_version_are_rejected() {
     let authority = initial_authority();
     assert_eq!(
-        authority.authorize_write(ENTITY, DESTINATION, 7, 3, 20),
+        authority.authorize_write(ENTITY, DESTINATION, 7, 40, 3, 20),
         Err(EpochAuthorityError::WrongOwner)
     );
     assert_eq!(
-        authority.authorize_write(ENTITY, SOURCE, 6, 3, 20),
+        authority.authorize_write(ENTITY, SOURCE, 6, 40, 3, 20),
         Err(EpochAuthorityError::StaleEpoch)
     );
     assert_eq!(
-        authority.authorize_write(ENTITY, SOURCE, 7, 4, 20),
+        authority.authorize_write(ENTITY, SOURCE, 7, 40, 4, 20),
         Err(EpochAuthorityError::StaleStateVersion)
+    );
+}
+
+#[test]
+fn stale_lease_generation_is_rejected_even_when_owner_and_epoch_match() {
+    let authority = initial_authority();
+    assert_eq!(
+        authority.authorize_write(ENTITY, SOURCE, 7, 39, 3, 20),
+        Err(EpochAuthorityError::StaleLeaseGeneration)
     );
 }
 
@@ -177,7 +189,7 @@ fn wrong_owner_stale_epoch_and_stale_version_are_rejected() {
 fn missing_entity_cannot_be_written_or_transferred() {
     let authority = EpochSpatialAuthority::new();
     assert_eq!(
-        authority.authorize_write(NetId(999), SOURCE, 1, 0, 10),
+        authority.authorize_write(NetId(999), SOURCE, 1, 1, 0, 10),
         Err(EpochAuthorityError::EntityNotFound)
     );
 
@@ -191,6 +203,17 @@ fn missing_entity_cannot_be_written_or_transferred() {
 }
 
 #[test]
+fn handoff_cannot_be_started_with_a_stale_source_generation() {
+    let mut authority = initial_authority();
+    let mut stale = proposal();
+    stale.source_lease_generation = 39;
+    assert_eq!(
+        authority.begin_handoff(stale),
+        Err(EpochAuthorityError::StaleLeaseGeneration)
+    );
+}
+
+#[test]
 fn begin_handoff_freezes_source_and_denies_destination_until_commit() {
     let mut authority = initial_authority();
     let proposal = proposal();
@@ -199,11 +222,11 @@ fn begin_handoff_freezes_source_and_denies_destination_until_commit() {
         Ok(TransitionDisposition::Applied)
     );
     assert_eq!(
-        authority.authorize_write(ENTITY, SOURCE, 7, 3, 30),
+        authority.authorize_write(ENTITY, SOURCE, 7, 40, 3, 30),
         Err(EpochAuthorityError::EntityFrozen)
     );
     assert_eq!(
-        authority.authorize_write(ENTITY, DESTINATION, 8, 3, 30),
+        authority.authorize_write(ENTITY, DESTINATION, 8, 41, 3, 30),
         Err(EpochAuthorityError::EntityFrozen)
     );
     assert_eq!(
@@ -336,13 +359,13 @@ fn commit_activates_destination_and_fences_stale_source() {
         Ok(TransitionDisposition::Applied)
     );
 
-    assert!(authority.authorize_write(ENTITY, DESTINATION, 8, 3, 20).is_ok());
+    assert!(authority.authorize_write(ENTITY, DESTINATION, 8, 41, 3, 20).is_ok());
     assert_eq!(
-        authority.authorize_write(ENTITY, SOURCE, 7, 3, 20),
+        authority.authorize_write(ENTITY, SOURCE, 7, 40, 3, 20),
         Err(EpochAuthorityError::WrongOwner)
     );
     assert_eq!(
-        authority.authorize_write(ENTITY, DESTINATION, 7, 3, 20),
+        authority.authorize_write(ENTITY, DESTINATION, 7, 41, 3, 20),
         Err(EpochAuthorityError::StaleEpoch)
     );
     let view = authority.get(ENTITY).expect("record");
@@ -403,7 +426,7 @@ fn abort_reactivates_source_only_under_new_epoch_and_generation() {
         Ok(TransitionDisposition::Applied)
     );
 
-    assert!(authority.authorize_write(ENTITY, SOURCE, 8, 3, 20).is_ok());
+    assert!(authority.authorize_write(ENTITY, SOURCE, 8, 41, 3, 20).is_ok());
     assert_eq!(
         authority.authorize_write(ENTITY, SOURCE, 7, 3, 20),
         Err(EpochAuthorityError::StaleEpoch)
@@ -468,6 +491,6 @@ fn separate_entities_have_independent_authority_state() {
     let proposal = proposal();
     authority.begin_handoff(proposal).expect("freeze first");
 
-    assert!(authority.authorize_write(other, DESTINATION, 2, 9, 30).is_ok());
+    assert!(authority.authorize_write(other, DESTINATION, 2, 3, 9, 30).is_ok());
     assert_eq!(authority.entity_count(), 2);
 }
