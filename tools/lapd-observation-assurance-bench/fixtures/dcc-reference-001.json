@@ -4,7 +4,7 @@
   "dcc_schema_version": "3.3.0",
   "release_channel": "STABLE",
   "schema_uri": "https://ptb.de/dcc/v3.3.0/dcc.xsd",
-  "schema_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "schema_sha256": null,
   "namespace": "https://ptb.de/dcc",
   "declared_schema_version": "3.3.0",
   "xml_artifact": {
@@ -78,5 +78,6 @@
   },
   "mapping_profile_id": "SYNTH-MAPPING-001",
   "mapping_profile_version": "0",
-  "schema_source_commit_sha": "8ee2c2ba3fa6fb9a72fe76d7d4c03d385d2afa43"
+  "schema_source_commit_sha": "8ee2c2ba3fa6fb9a72fe76d7d4c03d385d2afa43",
+  "schema_sha256_status": "NOT_COMPUTED"
 }
