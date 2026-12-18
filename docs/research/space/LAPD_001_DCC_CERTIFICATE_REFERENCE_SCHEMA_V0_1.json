@@ -13,6 +13,7 @@
     "schema_uri",
     "schema_sha256",
     "xml_artifact",
+    "artifact_integrity",
     "namespace",
     "declared_schema_version",
     "xsd_validation",
@@ -322,6 +323,54 @@
     "mapping_profile_version": {
       "type": "string",
       "minLength": 1
+    },
+    "artifact_integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "observed_sha256",
+        "observed_byte_count",
+        "verifier_id",
+        "evaluated_at_tai_ns",
+        "receipt_sha256"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "VERIFIED",
+            "MISMATCH",
+            "NOT_CHECKED"
+          ]
+        },
+        "observed_sha256": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observed_byte_count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "verifier_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evaluated_at_tai_ns": {
+          "type": "integer"
+        },
+        "receipt_sha256": {
+          "$ref": "#/$defs/digest"
+        }
+      }
     }
   },
   "$defs": {
