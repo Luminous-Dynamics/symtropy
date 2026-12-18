@@ -78,23 +78,31 @@
                 "status": "pass",
                 "value": {
                   "integer": 12
-                }
+                },
+                "observation_id": "positive-independent-document-reader-a-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "property_id": "normalized_text",
                 "status": "pass",
                 "value": {
                   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-                }
+                },
+                "observation_id": "positive-independent-document-reader-a-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               },
               {
                 "property_id": "layout_delta_mpt",
                 "status": "pass",
                 "value": {
                   "integer": 3
-                }
+                },
+                "observation_id": "positive-independent-document-reader-a-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
               }
-            ]
+            ],
+            "reader_receipt_id": "positive-independent-document-reader-a-receipt",
+            "reader_receipt_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
           },
           {
             "reader_id": "reader-b",
@@ -111,23 +119,31 @@
                 "status": "pass",
                 "value": {
                   "integer": 12
-                }
+                },
+                "observation_id": "positive-independent-document-reader-b-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "property_id": "normalized_text",
                 "status": "pass",
                 "value": {
                   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-                }
+                },
+                "observation_id": "positive-independent-document-reader-b-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               },
               {
                 "property_id": "layout_delta_mpt",
                 "status": "pass",
                 "value": {
                   "integer": 3
-                }
+                },
+                "observation_id": "positive-independent-document-reader-b-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
               }
-            ]
+            ],
+            "reader_receipt_id": "positive-independent-document-reader-b-receipt",
+            "reader_receipt_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
           }
         ]
       },
@@ -215,23 +231,31 @@
                 "status": "pass",
                 "value": {
                   "integer": 11
-                }
+                },
+                "observation_id": "essential-page-count-mismatch-reader-a-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "property_id": "normalized_text",
                 "status": "pass",
                 "value": {
                   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-                }
+                },
+                "observation_id": "essential-page-count-mismatch-reader-a-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               },
               {
                 "property_id": "layout_delta_mpt",
                 "status": "pass",
                 "value": {
                   "integer": 3
-                }
+                },
+                "observation_id": "essential-page-count-mismatch-reader-a-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
               }
-            ]
+            ],
+            "reader_receipt_id": "essential-page-count-mismatch-reader-a-receipt",
+            "reader_receipt_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
           },
           {
             "reader_id": "reader-b",
@@ -248,23 +272,31 @@
                 "status": "pass",
                 "value": {
                   "integer": 12
-                }
+                },
+                "observation_id": "essential-page-count-mismatch-reader-b-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "property_id": "normalized_text",
                 "status": "pass",
                 "value": {
                   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-                }
+                },
+                "observation_id": "essential-page-count-mismatch-reader-b-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               },
               {
                 "property_id": "layout_delta_mpt",
                 "status": "pass",
                 "value": {
                   "integer": 3
-                }
+                },
+                "observation_id": "essential-page-count-mismatch-reader-b-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
               }
-            ]
+            ],
+            "reader_receipt_id": "essential-page-count-mismatch-reader-b-receipt",
+            "reader_receipt_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
           }
         ]
       },
@@ -352,23 +384,31 @@
                 "status": "pass",
                 "value": {
                   "integer": 12
-                }
+                },
+                "observation_id": "normalized-text-drift-reader-a-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "property_id": "normalized_text",
                 "status": "pass",
                 "value": {
                   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-                }
+                },
+                "observation_id": "normalized-text-drift-reader-a-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               },
               {
                 "property_id": "layout_delta_mpt",
                 "status": "pass",
                 "value": {
                   "integer": 3
-                }
+                },
+                "observation_id": "normalized-text-drift-reader-a-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
               }
-            ]
+            ],
+            "reader_receipt_id": "normalized-text-drift-reader-a-receipt",
+            "reader_receipt_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
           },
           {
             "reader_id": "reader-b",
@@ -385,23 +425,31 @@
                 "status": "pass",
                 "value": {
                   "integer": 12
-                }
+                },
+                "observation_id": "normalized-text-drift-reader-b-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "property_id": "normalized_text",
                 "status": "pass",
                 "value": {
                   "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-                }
+                },
+                "observation_id": "normalized-text-drift-reader-b-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               },
               {
                 "property_id": "layout_delta_mpt",
                 "status": "pass",
                 "value": {
                   "integer": 3
-                }
+                },
+                "observation_id": "normalized-text-drift-reader-b-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
               }
-            ]
+            ],
+            "reader_receipt_id": "normalized-text-drift-reader-b-receipt",
+            "reader_receipt_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
           }
         ]
       },
@@ -489,16 +537,22 @@
                 "status": "pass",
                 "value": {
                   "integer": 12
-                }
+                },
+                "observation_id": "missing-essential-observation-reader-a-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "property_id": "normalized_text",
                 "status": "pass",
                 "value": {
                   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-                }
+                },
+                "observation_id": "missing-essential-observation-reader-a-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               }
-            ]
+            ],
+            "reader_receipt_id": "missing-essential-observation-reader-a-receipt",
+            "reader_receipt_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
           },
           {
             "reader_id": "reader-b",
@@ -515,23 +569,31 @@
                 "status": "pass",
                 "value": {
                   "integer": 12
-                }
+                },
+                "observation_id": "missing-essential-observation-reader-b-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "property_id": "normalized_text",
                 "status": "pass",
                 "value": {
                   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-                }
+                },
+                "observation_id": "missing-essential-observation-reader-b-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               },
               {
                 "property_id": "layout_delta_mpt",
                 "status": "pass",
                 "value": {
                   "integer": 3
-                }
+                },
+                "observation_id": "missing-essential-observation-reader-b-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
               }
-            ]
+            ],
+            "reader_receipt_id": "missing-essential-observation-reader-b-receipt",
+            "reader_receipt_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
           }
         ]
       },
@@ -619,23 +681,31 @@
                 "status": "pass",
                 "value": {
                   "integer": 12
-                }
+                },
+                "observation_id": "single-reader-only-reader-a-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "property_id": "normalized_text",
                 "status": "pass",
                 "value": {
                   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-                }
+                },
+                "observation_id": "single-reader-only-reader-a-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               },
               {
                 "property_id": "layout_delta_mpt",
                 "status": "pass",
                 "value": {
                   "integer": 3
-                }
+                },
+                "observation_id": "single-reader-only-reader-a-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
               }
-            ]
+            ],
+            "reader_receipt_id": "single-reader-only-reader-a-receipt",
+            "reader_receipt_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
           }
         ]
       },
@@ -722,23 +792,31 @@
                 "status": "pass",
                 "value": {
                   "integer": 12
-                }
+                },
+                "observation_id": "unassessed-shared-dependency-reader-a-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "property_id": "normalized_text",
                 "status": "pass",
                 "value": {
                   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-                }
+                },
+                "observation_id": "unassessed-shared-dependency-reader-a-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               },
               {
                 "property_id": "layout_delta_mpt",
                 "status": "pass",
                 "value": {
                   "integer": 3
-                }
+                },
+                "observation_id": "unassessed-shared-dependency-reader-a-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
               }
-            ]
+            ],
+            "reader_receipt_id": "unassessed-shared-dependency-reader-a-receipt",
+            "reader_receipt_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
           },
           {
             "reader_id": "reader-b",
@@ -757,23 +835,31 @@
                 "status": "pass",
                 "value": {
                   "integer": 12
-                }
+                },
+                "observation_id": "unassessed-shared-dependency-reader-b-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "property_id": "normalized_text",
                 "status": "pass",
                 "value": {
                   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-                }
+                },
+                "observation_id": "unassessed-shared-dependency-reader-b-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               },
               {
                 "property_id": "layout_delta_mpt",
                 "status": "pass",
                 "value": {
                   "integer": 3
-                }
+                },
+                "observation_id": "unassessed-shared-dependency-reader-b-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
               }
-            ]
+            ],
+            "reader_receipt_id": "unassessed-shared-dependency-reader-b-receipt",
+            "reader_receipt_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
           }
         ]
       },
@@ -862,23 +948,31 @@
                 "status": "pass",
                 "value": {
                   "integer": 12
-                }
+                },
+                "observation_id": "reader-agreement-within-declared-tolerance-reader-a-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "property_id": "normalized_text",
                 "status": "pass",
                 "value": {
                   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-                }
+                },
+                "observation_id": "reader-agreement-within-declared-tolerance-reader-a-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               },
               {
                 "property_id": "layout_delta_mpt",
                 "status": "pass",
                 "value": {
                   "integer": 2
-                }
+                },
+                "observation_id": "reader-agreement-within-declared-tolerance-reader-a-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
               }
-            ]
+            ],
+            "reader_receipt_id": "reader-agreement-within-declared-tolerance-reader-a-receipt",
+            "reader_receipt_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
           },
           {
             "reader_id": "reader-b",
@@ -895,23 +989,31 @@
                 "status": "pass",
                 "value": {
                   "integer": 12
-                }
+                },
+                "observation_id": "reader-agreement-within-declared-tolerance-reader-b-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "property_id": "normalized_text",
                 "status": "pass",
                 "value": {
                   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-                }
+                },
+                "observation_id": "reader-agreement-within-declared-tolerance-reader-b-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               },
               {
                 "property_id": "layout_delta_mpt",
                 "status": "pass",
                 "value": {
                   "integer": 5
-                }
+                },
+                "observation_id": "reader-agreement-within-declared-tolerance-reader-b-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
               }
-            ]
+            ],
+            "reader_receipt_id": "reader-agreement-within-declared-tolerance-reader-b-receipt",
+            "reader_receipt_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
           }
         ]
       },
@@ -999,23 +1101,31 @@
                 "status": "pass",
                 "value": {
                   "integer": 12
-                }
+                },
+                "observation_id": "reader-differential-outside-tolerance-reader-a-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "property_id": "normalized_text",
                 "status": "pass",
                 "value": {
                   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-                }
+                },
+                "observation_id": "reader-differential-outside-tolerance-reader-a-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               },
               {
                 "property_id": "layout_delta_mpt",
                 "status": "pass",
                 "value": {
                   "integer": 3
-                }
+                },
+                "observation_id": "reader-differential-outside-tolerance-reader-a-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
               }
-            ]
+            ],
+            "reader_receipt_id": "reader-differential-outside-tolerance-reader-a-receipt",
+            "reader_receipt_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
           },
           {
             "reader_id": "reader-b",
@@ -1032,23 +1142,31 @@
                 "status": "pass",
                 "value": {
                   "integer": 12
-                }
+                },
+                "observation_id": "reader-differential-outside-tolerance-reader-b-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "property_id": "normalized_text",
                 "status": "pass",
                 "value": {
                   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-                }
+                },
+                "observation_id": "reader-differential-outside-tolerance-reader-b-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               },
               {
                 "property_id": "layout_delta_mpt",
                 "status": "pass",
                 "value": {
                   "integer": 9
-                }
+                },
+                "observation_id": "reader-differential-outside-tolerance-reader-b-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
               }
-            ]
+            ],
+            "reader_receipt_id": "reader-differential-outside-tolerance-reader-b-receipt",
+            "reader_receipt_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
           }
         ]
       },
@@ -1136,23 +1254,31 @@
                 "status": "pass",
                 "value": {
                   "integer": 12
-                }
+                },
+                "observation_id": "independence-review-incomplete-reader-a-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "property_id": "normalized_text",
                 "status": "pass",
                 "value": {
                   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-                }
+                },
+                "observation_id": "independence-review-incomplete-reader-a-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               },
               {
                 "property_id": "layout_delta_mpt",
                 "status": "pass",
                 "value": {
                   "integer": 3
-                }
+                },
+                "observation_id": "independence-review-incomplete-reader-a-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
               }
-            ]
+            ],
+            "reader_receipt_id": "independence-review-incomplete-reader-a-receipt",
+            "reader_receipt_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
           },
           {
             "reader_id": "reader-b",
@@ -1169,23 +1295,31 @@
                 "status": "pass",
                 "value": {
                   "integer": 12
-                }
+                },
+                "observation_id": "independence-review-incomplete-reader-b-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "property_id": "normalized_text",
                 "status": "pass",
                 "value": {
                   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-                }
+                },
+                "observation_id": "independence-review-incomplete-reader-b-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               },
               {
                 "property_id": "layout_delta_mpt",
                 "status": "pass",
                 "value": {
                   "integer": 3
-                }
+                },
+                "observation_id": "independence-review-incomplete-reader-b-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
               }
-            ]
+            ],
+            "reader_receipt_id": "independence-review-incomplete-reader-b-receipt",
+            "reader_receipt_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
           }
         ]
       },
@@ -1273,23 +1407,31 @@
                 "status": "pass",
                 "value": {
                   "integer": 12
-                }
+                },
+                "observation_id": "independence-review-failed-reader-a-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "property_id": "normalized_text",
                 "status": "pass",
                 "value": {
                   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-                }
+                },
+                "observation_id": "independence-review-failed-reader-a-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               },
               {
                 "property_id": "layout_delta_mpt",
                 "status": "pass",
                 "value": {
                   "integer": 3
-                }
+                },
+                "observation_id": "independence-review-failed-reader-a-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
               }
-            ]
+            ],
+            "reader_receipt_id": "independence-review-failed-reader-a-receipt",
+            "reader_receipt_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
           },
           {
             "reader_id": "reader-b",
@@ -1306,23 +1448,31 @@
                 "status": "pass",
                 "value": {
                   "integer": 12
-                }
+                },
+                "observation_id": "independence-review-failed-reader-b-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "property_id": "normalized_text",
                 "status": "pass",
                 "value": {
                   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-                }
+                },
+                "observation_id": "independence-review-failed-reader-b-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               },
               {
                 "property_id": "layout_delta_mpt",
                 "status": "pass",
                 "value": {
                   "integer": 3
-                }
+                },
+                "observation_id": "independence-review-failed-reader-b-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
               }
-            ]
+            ],
+            "reader_receipt_id": "independence-review-failed-reader-b-receipt",
+            "reader_receipt_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
           }
         ]
       },
@@ -1408,19 +1558,27 @@
               {
                 "property_id": "page_count",
                 "status": "not_evaluated",
-                "value": null
+                "value": null,
+                "observation_id": "not-run-reader-a-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "property_id": "normalized_text",
                 "status": "not_evaluated",
-                "value": null
+                "value": null,
+                "observation_id": "not-run-reader-a-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               },
               {
                 "property_id": "layout_delta_mpt",
                 "status": "not_evaluated",
-                "value": null
+                "value": null,
+                "observation_id": "not-run-reader-a-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
               }
-            ]
+            ],
+            "reader_receipt_id": "not-run-reader-a-receipt",
+            "reader_receipt_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
           },
           {
             "reader_id": "reader-b",
@@ -1435,19 +1593,27 @@
               {
                 "property_id": "page_count",
                 "status": "not_evaluated",
-                "value": null
+                "value": null,
+                "observation_id": "not-run-reader-b-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "property_id": "normalized_text",
                 "status": "not_evaluated",
-                "value": null
+                "value": null,
+                "observation_id": "not-run-reader-b-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               },
               {
                 "property_id": "layout_delta_mpt",
                 "status": "not_evaluated",
-                "value": null
+                "value": null,
+                "observation_id": "not-run-reader-b-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
               }
-            ]
+            ],
+            "reader_receipt_id": "not-run-reader-b-receipt",
+            "reader_receipt_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
           }
         ]
       },
@@ -1535,23 +1701,31 @@
                 "status": "pass",
                 "value": {
                   "integer": 12
-                }
+                },
+                "observation_id": "reader-path-failed-reader-a-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "property_id": "normalized_text",
                 "status": "pass",
                 "value": {
                   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-                }
+                },
+                "observation_id": "reader-path-failed-reader-a-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               },
               {
                 "property_id": "layout_delta_mpt",
                 "status": "pass",
                 "value": {
                   "integer": 3
-                }
+                },
+                "observation_id": "reader-path-failed-reader-a-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
               }
-            ]
+            ],
+            "reader_receipt_id": "reader-path-failed-reader-a-receipt",
+            "reader_receipt_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
           },
           {
             "reader_id": "reader-b",
@@ -1568,23 +1742,31 @@
                 "status": "pass",
                 "value": {
                   "integer": 12
-                }
+                },
+                "observation_id": "reader-path-failed-reader-b-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "property_id": "normalized_text",
                 "status": "pass",
                 "value": {
                   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-                }
+                },
+                "observation_id": "reader-path-failed-reader-b-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               },
               {
                 "property_id": "layout_delta_mpt",
                 "status": "pass",
                 "value": {
                   "integer": 3
-                }
+                },
+                "observation_id": "reader-path-failed-reader-b-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
               }
-            ]
+            ],
+            "reader_receipt_id": "reader-path-failed-reader-b-receipt",
+            "reader_receipt_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
           }
         ]
       },
@@ -1672,23 +1854,31 @@
                 "status": "pass",
                 "value": {
                   "integer": 12
-                }
+                },
+                "observation_id": "reader-path-incomplete-reader-a-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "property_id": "normalized_text",
                 "status": "pass",
                 "value": {
                   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-                }
+                },
+                "observation_id": "reader-path-incomplete-reader-a-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               },
               {
                 "property_id": "layout_delta_mpt",
                 "status": "pass",
                 "value": {
                   "integer": 3
-                }
+                },
+                "observation_id": "reader-path-incomplete-reader-a-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
               }
-            ]
+            ],
+            "reader_receipt_id": "reader-path-incomplete-reader-a-receipt",
+            "reader_receipt_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
           },
           {
             "reader_id": "reader-b",
@@ -1705,23 +1895,31 @@
                 "status": "pass",
                 "value": {
                   "integer": 12
-                }
+                },
+                "observation_id": "reader-path-incomplete-reader-b-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "property_id": "normalized_text",
                 "status": "pass",
                 "value": {
                   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-                }
+                },
+                "observation_id": "reader-path-incomplete-reader-b-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               },
               {
                 "property_id": "layout_delta_mpt",
                 "status": "pass",
                 "value": {
                   "integer": 3
-                }
+                },
+                "observation_id": "reader-path-incomplete-reader-b-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
               }
-            ]
+            ],
+            "reader_receipt_id": "reader-path-incomplete-reader-b-receipt",
+            "reader_receipt_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
           }
         ]
       },
@@ -1809,23 +2007,31 @@
                 "status": "pass",
                 "value": {
                   "integer": 12
-                }
+                },
+                "observation_id": "expected-value-tolerance-boundary-reader-a-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "property_id": "normalized_text",
                 "status": "pass",
                 "value": {
                   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-                }
+                },
+                "observation_id": "expected-value-tolerance-boundary-reader-a-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               },
               {
                 "property_id": "layout_delta_mpt",
                 "status": "pass",
                 "value": {
                   "integer": 5
-                }
+                },
+                "observation_id": "expected-value-tolerance-boundary-reader-a-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
               }
-            ]
+            ],
+            "reader_receipt_id": "expected-value-tolerance-boundary-reader-a-receipt",
+            "reader_receipt_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
           },
           {
             "reader_id": "reader-b",
@@ -1842,23 +2048,31 @@
                 "status": "pass",
                 "value": {
                   "integer": 12
-                }
+                },
+                "observation_id": "expected-value-tolerance-boundary-reader-b-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "property_id": "normalized_text",
                 "status": "pass",
                 "value": {
                   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-                }
+                },
+                "observation_id": "expected-value-tolerance-boundary-reader-b-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               },
               {
                 "property_id": "layout_delta_mpt",
                 "status": "pass",
                 "value": {
                   "integer": 5
-                }
+                },
+                "observation_id": "expected-value-tolerance-boundary-reader-b-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
               }
-            ]
+            ],
+            "reader_receipt_id": "expected-value-tolerance-boundary-reader-b-receipt",
+            "reader_receipt_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
           }
         ]
       },
@@ -1946,23 +2160,31 @@
                 "status": "pass",
                 "value": {
                   "integer": 12
-                }
+                },
+                "observation_id": "expected-value-tolerance-exceeded-reader-a-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "property_id": "normalized_text",
                 "status": "pass",
                 "value": {
                   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-                }
+                },
+                "observation_id": "expected-value-tolerance-exceeded-reader-a-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               },
               {
                 "property_id": "layout_delta_mpt",
                 "status": "pass",
                 "value": {
                   "integer": 6
-                }
+                },
+                "observation_id": "expected-value-tolerance-exceeded-reader-a-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
               }
-            ]
+            ],
+            "reader_receipt_id": "expected-value-tolerance-exceeded-reader-a-receipt",
+            "reader_receipt_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
           },
           {
             "reader_id": "reader-b",
@@ -1979,23 +2201,31 @@
                 "status": "pass",
                 "value": {
                   "integer": 12
-                }
+                },
+                "observation_id": "expected-value-tolerance-exceeded-reader-b-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "property_id": "normalized_text",
                 "status": "pass",
                 "value": {
                   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-                }
+                },
+                "observation_id": "expected-value-tolerance-exceeded-reader-b-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               },
               {
                 "property_id": "layout_delta_mpt",
                 "status": "pass",
                 "value": {
                   "integer": 6
-                }
+                },
+                "observation_id": "expected-value-tolerance-exceeded-reader-b-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
               }
-            ]
+            ],
+            "reader_receipt_id": "expected-value-tolerance-exceeded-reader-b-receipt",
+            "reader_receipt_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
           }
         ]
       },
@@ -2083,23 +2313,31 @@
                 "status": "pass",
                 "value": {
                   "integer": 12
-                }
+                },
+                "observation_id": "same-implementation-is-not-independent-reader-a-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "property_id": "normalized_text",
                 "status": "pass",
                 "value": {
                   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-                }
+                },
+                "observation_id": "same-implementation-is-not-independent-reader-a-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               },
               {
                 "property_id": "layout_delta_mpt",
                 "status": "pass",
                 "value": {
                   "integer": 3
-                }
+                },
+                "observation_id": "same-implementation-is-not-independent-reader-a-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
               }
-            ]
+            ],
+            "reader_receipt_id": "same-implementation-is-not-independent-reader-a-receipt",
+            "reader_receipt_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
           },
           {
             "reader_id": "reader-b",
@@ -2116,23 +2354,31 @@
                 "status": "pass",
                 "value": {
                   "integer": 12
-                }
+                },
+                "observation_id": "same-implementation-is-not-independent-reader-b-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "property_id": "normalized_text",
                 "status": "pass",
                 "value": {
                   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-                }
+                },
+                "observation_id": "same-implementation-is-not-independent-reader-b-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               },
               {
                 "property_id": "layout_delta_mpt",
                 "status": "pass",
                 "value": {
                   "integer": 3
-                }
+                },
+                "observation_id": "same-implementation-is-not-independent-reader-b-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
               }
-            ]
+            ],
+            "reader_receipt_id": "same-implementation-is-not-independent-reader-b-receipt",
+            "reader_receipt_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
           }
         ]
       },
@@ -2220,23 +2466,31 @@
                 "status": "pass",
                 "value": {
                   "integer": 12
-                }
+                },
+                "observation_id": "same-reader-build-is-not-independent-reader-a-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "property_id": "normalized_text",
                 "status": "pass",
                 "value": {
                   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-                }
+                },
+                "observation_id": "same-reader-build-is-not-independent-reader-a-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               },
               {
                 "property_id": "layout_delta_mpt",
                 "status": "pass",
                 "value": {
                   "integer": 3
-                }
+                },
+                "observation_id": "same-reader-build-is-not-independent-reader-a-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
               }
-            ]
+            ],
+            "reader_receipt_id": "same-reader-build-is-not-independent-reader-a-receipt",
+            "reader_receipt_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
           },
           {
             "reader_id": "reader-b",
@@ -2253,23 +2507,31 @@
                 "status": "pass",
                 "value": {
                   "integer": 12
-                }
+                },
+                "observation_id": "same-reader-build-is-not-independent-reader-b-page_count-obs",
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "property_id": "normalized_text",
                 "status": "pass",
                 "value": {
                   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-                }
+                },
+                "observation_id": "same-reader-build-is-not-independent-reader-b-normalized_text-obs",
+                "evidence_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               },
               {
                 "property_id": "layout_delta_mpt",
                 "status": "pass",
                 "value": {
                   "integer": 3
-                }
+                },
+                "observation_id": "same-reader-build-is-not-independent-reader-b-layout_delta_mpt-obs",
+                "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
               }
-            ]
+            ],
+            "reader_receipt_id": "same-reader-build-is-not-independent-reader-b-receipt",
+            "reader_receipt_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
           }
         ]
       },
