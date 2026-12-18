@@ -1,0 +1,97 @@
+{
+  "manifest_version": "0.1",
+  "dataset_id": "Sophelio/fusion-equilibrium-challenge",
+  "title": "Fusion Equilibrium Challenge 2026",
+  "source_url": "https://huggingface.co/datasets/Sophelio/fusion-equilibrium-challenge",
+  "landing_page": "https://fusion-equilibrium-challenge.sophelio.io/data/",
+  "starter_kit": "https://github.com/Sophelio/fusion-equilibrium-challenge-starter",
+  "final_results": "https://fusion-equilibrium-challenge.sophelio.io/results/",
+  "final_results_published": "2026-11-14",
+  "license": "CC-BY-4.0",
+  "evidence_class": "public_experimental_derived_benchmark",
+  "ingestion_status": "registered_not_downloaded",
+  "full_corpus_size_gb": 98,
+  "split_roles": [
+    {
+      "name": "diii_d_train",
+      "machine": "DIII-D",
+      "shots": 7041,
+      "role": "train_with_targets"
+    },
+    {
+      "name": "diii_d_public_test",
+      "machine": "DIII-D",
+      "shots": 874,
+      "role": "public_test_inputs_targets_withheld"
+    },
+    {
+      "name": "mast_public_test",
+      "machine": "MAST",
+      "shots": 1206,
+      "role": "zero_shot_transfer_inputs_targets_withheld"
+    }
+  ],
+  "sample_shots": {
+    "diii_d": 3,
+    "mast": 3,
+    "source": "official_starter_kit_git_lfs"
+  },
+  "target": {
+    "name": "efit_psirz",
+    "grid": [
+      65,
+      65
+    ],
+    "coordinate_units": "m"
+  },
+  "inputs": [
+    "magnetics_coil_currents",
+    "magnetics_plasma_current",
+    "thomson_electron_temperature",
+    "thomson_electron_density",
+    "machine_geometry"
+  ],
+  "exclusions": [
+    "magnetic_diagnostic_measurements"
+  ],
+  "split_rule": "shot_level_only_never_timestep_level",
+  "resampling_rule": "resample_inputs_to_efit_times_never_interpolate_targets",
+  "documented_errata": [
+    {
+      "id": "FEC-ERRATA-D3D-IP-TIME",
+      "scope": "DIII-D",
+      "affected_train_shots": 4930,
+      "affected_public_test_shots": 586,
+      "fix": "official data_fixes.py fix_d3d_ip_times"
+    },
+    {
+      "id": "FEC-ERRATA-MAST-THOMSON-CORE",
+      "scope": "MAST",
+      "detail": "130 radii vs 131 Te/ne channels; channel 0 uncalibrated and NaN",
+      "fix": "official data_fixes.py align_mast_thomson_core"
+    }
+  ],
+  "published_sota": {
+    "d3d_composite": 0.99733,
+    "d3d_r2_psi": 0.999949,
+    "mast_composite": 0.876103,
+    "mast_associated_d3d_composite": 0.922797,
+    "caveat": "cross-machine transfer ratio may reward a lower DIII-D denominator; rank by absolute machine-specific scores with a DIII-D floor"
+  },
+  "proposed_targets": {
+    "d3d_composite": 0.9975,
+    "mast_composite": 0.9,
+    "minimum_d3d_composite_for_transfer_claim": 0.9,
+    "status": "aspirational_not_measured"
+  },
+  "limitations": [
+    "equilibrium reconstruction benchmark only",
+    "does not validate plasma stability, transport, fusion yield, fuel cycle, materials life, plant availability, or net electricity",
+    "published competition scores are external references and are not reproduced by this repository"
+  ],
+  "source_records": [
+    "https://fusion-equilibrium-challenge.sophelio.io/data/",
+    "https://fusion-equilibrium-challenge.sophelio.io/results/",
+    "https://github.com/Sophelio/fusion-equilibrium-challenge-starter"
+  ]
+}
