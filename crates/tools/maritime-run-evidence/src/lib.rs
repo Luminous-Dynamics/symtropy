@@ -939,6 +939,25 @@ mod tests {
     }
 
     #[test]
+    fn jcs_output_sorts_object_properties() {
+        let result = sample();
+        let canonical = result.canonical_json().expect("valid result canonicalizes");
+        assert!(canonical.starts_with(b"{\"adapter_source_ref\":"));
+        assert!(canonical.windows(2).any(|window| window == b"\","));
+    }
+
+    #[test]
+    fn integers_above_jcs_safe_range_are_rejected() {
+        let mut result = sample();
+        result.parameters.seed = 9_007_199_254_740_992;
+        assert!(result.validate().is_err());
+
+        let mut result = sample();
+        result.parameters.step_count = 9_007_199_254_740_992;
+        assert!(result.validate().is_err());
+    }
+
+    #[test]
     fn artifact_owner_path_components_reject_slashes_and_whitespace() {
         let mut result = sample();
         result.scenario_ref.owner = "Luminous/Dynamics".to_string();
