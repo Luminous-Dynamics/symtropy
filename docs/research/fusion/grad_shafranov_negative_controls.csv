@@ -1,0 +1,10 @@
+id,attack,expected_result,why_it_matters
+FA-NC-GS-001,Reverse sign of FFprime in manufactured source,Nonzero residual,Source sign is part of the physical equation
+FA-NC-GS-002,Replace psi=R*A_phi with 2*pi*R*A_phi,Reject unit manifest,2*pi scaling changes equation derivatives and source units
+FA-NC-GS-003,Use pprime in Pa/eV or p instead of dp/dpsi,Reject unit declaration,Equation requires a flux derivative with SI units
+FA-NC-GS-004,Use a graded grid with uniform-grid derivative stencil,Reject input,Finite-difference operator assumes uniform spacing
+FA-NC-GS-005,Derive source profiles from held-out EFIT targets and call residual independent,Reject claim,Target leakage invalidates physical validation
+FA-NC-GS-006,Report GS residual as an equilibrium solution,Reject claim,Residual evaluator does not solve the nonlinear PDE
+FA-NC-GS-007,Ignore non-finite psi or profile cells,Reject input,NaN masking can hide failed physics
+FA-NC-GS-008,Score full grid despite no centered boundary stencil,Reject metric contract,Boundary ring is excluded in v0.1
+FA-NC-GS-009,Claim safety or stability certification from small residual,Reject claim,GS equation residual alone is not a stability or licensing assessment
