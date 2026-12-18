@@ -34,6 +34,9 @@ pub type StateDigest = [u8; 32];
 /// Idempotency key for one committed entity mutation.
 pub type MutationId = [u8; 16];
 
+/// Idempotency key for one entity lease renewal.
+pub type RenewalId = [u8; 16];
+
 /// Domain-separated digest of the submitted command and its resulting effect.
 pub type MutationDigest = [u8; 32];
 
@@ -140,6 +143,22 @@ pub enum EntityAuthorityStatus {
     },
 }
 
+/// Externally authenticated renewal of the current entity lease.
+///
+/// A renewal preserves owner, ownership epoch and entity state version while
+/// advancing the lease generation and simulation-tick window.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EntityAuthorityRenewalReceipt {
+    pub renewal_id: RenewalId,
+    pub entity: NetId,
+    pub owner: PeerId,
+    pub epoch: u64,
+    pub previous_lease_generation: u64,
+    pub new_lease_generation: u64,
+    pub state_version: u64,
+    pub tick_window: SimulationTickWindow,
+}
+
 /// Commit receipt for one entity state-version transition.
 ///
 /// The caller must create/apply this receipt in the same durable transaction as
@@ -229,6 +248,7 @@ pub struct EpochSpatialAuthority {
     entities: BTreeMap<NetId, EntityAuthorityRecord>,
     terminal_handoffs: BTreeMap<HandoffId, TerminalHandoff>,
     mutation_receipts: BTreeMap<(NetId, MutationId), EntityMutationCommit>,
+    renewal_receipts: BTreeMap<(NetId, RenewalId), EntityAuthorityRenewalReceipt>,
 }
 
 impl EpochSpatialAuthority {
@@ -437,6 +457,55 @@ impl EpochSpatialAuthority {
         Ok(())
     }
 
+    /// Apply an externally authenticated lease renewal without changing
+    /// ownership epoch or entity state version. Exact retries are idempotent.
+    pub fn apply_lease_renewal(
+        &mut self,
+        receipt: EntityAuthorityRenewalReceipt,
+    ) -> Result<TransitionDisposition, EpochAuthorityError> {
+        if receipt.renewal_id == [0; 16] {
+            return Err(EpochAuthorityError::InvalidRenewalId);
+        }
+        receipt.tick_window.validate()?;
+        if receipt.new_lease_generation <= receipt.previous_lease_generation {
+            return Err(EpochAuthorityError::LeaseGenerationNotAdvanced);
+        }
+
+        let key = (receipt.entity, receipt.renewal_id);
+        if let Some(existing) = self.renewal_receipts.get(&key) {
+            return if *existing == receipt {
+                Ok(TransitionDisposition::AlreadyApplied)
+            } else {
+                Err(EpochAuthorityError::RenewalIdCollision)
+            };
+        }
+
+        let record = self
+            .entities
+            .get_mut(&receipt.entity)
+            .ok_or(EpochAuthorityError::EntityNotFound)?;
+        if record.pending.is_some() {
+            return Err(EpochAuthorityError::EntityFrozen);
+        }
+        if record.owner != receipt.owner {
+            return Err(EpochAuthorityError::WrongOwner);
+        }
+        if record.epoch != receipt.epoch {
+            return Err(EpochAuthorityError::StaleEpoch);
+        }
+        if record.lease_generation != receipt.previous_lease_generation {
+            return Err(EpochAuthorityError::StaleLeaseGeneration);
+        }
+        if record.state_version != receipt.state_version {
+            return Err(EpochAuthorityError::StaleStateVersion);
+        }
+
+        record.lease_generation = receipt.new_lease_generation;
+        record.tick_window = receipt.tick_window;
+        self.renewal_receipts.insert(key, receipt);
+        Ok(TransitionDisposition::Applied)
+    }
+
     /// Record a successful one-version mutation after the caller has applied
     /// the matching world-state change in the same transaction/single-writer
     /// critical section. Exact retries are idempotent; reused IDs with changed
@@ -634,6 +703,8 @@ pub enum EpochAuthorityError {
     LeaseGenerationNotAdvanced,
     InvalidMutationId,
     InvalidMutationDigest,
+    InvalidRenewalId,
+    RenewalIdCollision,
     NonSequentialStateVersion,
     MutationIdCollision,
     StateVersionOverflow,
