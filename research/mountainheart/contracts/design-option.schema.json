@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:luminous-dynamics:mountainheart:design-option:0.1",
+  "title": "Mountainheart Design Option",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["option_id", "strategy", "revision", "site_ref", "programme_ref", "constraints", "performance_profile", "status"],
+  "properties": {
+    "option_id": {"type": "string"},
+    "strategy": {"enum": ["TERRACED_SANCTUARY", "GEOLOGICAL_RIBBON", "CLIFFSIDE_CITADEL", "SUBTERRANEAN"]},
+    "revision": {"type": "string"},
+    "site_ref": {"type": "string"},
+    "programme_ref": {"type": "string"},
+    "geometry_ref": {"type": ["string", "null"]},
+    "constraints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["constraint_id", "class", "disposition"],
+        "properties": {
+          "constraint_id": {"type": "string"},
+          "class": {"enum": ["LEGAL", "LIFE_SAFETY", "ENVIRONMENTAL", "GEOTECHNICAL", "WATER", "ACCESS", "DESIGN_PREFERENCE"]},
+          "disposition": {"enum": ["SATISFIED_WITH_EVIDENCE", "UNRESOLVED", "VIOLATED", "NOT_APPLICABLE"]},
+          "evidence_refs": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "performance_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["terrain_intervention", "whole_life_carbon", "water", "energy", "ecology", "cost"],
+      "properties": {
+        "terrain_intervention": {"type": ["object", "null"]},
+        "whole_life_carbon": {"type": ["object", "null"]},
+        "water": {"type": ["object", "null"]},
+        "energy": {"type": ["object", "null"]},
+        "ecology": {"type": ["object", "null"]},
+        "cost": {"type": ["object", "null"]},
+        "uncertainty_refs": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "status": {"enum": ["CONCEPT", "MODELLED", "REVIEWED", "REJECTED", "SELECTED_FOR_DEVELOPMENT"]},
+    "decision_ref": {"type": ["string", "null"]},
+    "limitations": {"type": "array", "items": {"type": "string"}}
+  }
+}
