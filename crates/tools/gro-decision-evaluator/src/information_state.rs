@@ -824,6 +824,21 @@ mod tests {
     }
 
     #[test]
+    fn rejects_registered_model_missing_from_initial_belief() {
+        let mut value = fixture_value();
+        value["initial_latent_pairs"]
+            .as_array_mut()
+            .expect("initial latent pairs")
+            .retain(|pair| pair["model_id"] != "common_cause");
+        let bytes = serde_json::to_vec(&value).expect("serialize fixture");
+        let error = evaluate_information_state_viability_json(&bytes)
+            .expect_err("every registered model must be represented");
+        assert!(error
+            .to_string()
+            .starts_with("GRO-INFO-STATE-INITIAL-MODEL-COVERAGE"));
+    }
+
+    #[test]
     fn rejects_empty_observation_set() {
         let mut value = fixture_value();
         value["models"][0]["observation_profiles"][0]["state_observations"][0]
