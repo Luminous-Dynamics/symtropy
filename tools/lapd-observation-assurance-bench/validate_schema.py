@@ -126,6 +126,46 @@ def apply_json_patch(document: Any, operations: list[dict[str, Any]]) -> Any:
     return result
 
 
+def canonical_json_sha256(material: dict[str, Any]) -> str:
+    encoded = json.dumps(material, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def canonical_article_sha256(article: dict[str, Any]) -> str:
+    return canonical_json_sha256({
+        "article_id": article["article_id"],
+        "serial": article["serial"],
+        "revision": article["revision"],
+    })
+
+
+def canonical_uncertainty_sha256(uncertainty: dict[str, Any]) -> str:
+    # Rust deserializes these values into f64 before serializing the typed record;
+    # cast integer-looking JSON numbers to float to reproduce the same byte stream.
+    return canonical_json_sha256({
+        "method_id": uncertainty["method_id"],
+        "standard_uncertainty": float(uncertainty["standard_uncertainty"]),
+        "covariance_sample_ids": uncertainty["covariance_sample_ids"],
+        "covariance": [
+            [float(value) for value in row]
+            for row in uncertainty["covariance"]
+        ],
+    })
+
+
+def canonical_test_execution_sha256(test_execution: dict[str, Any]) -> str:
+    return canonical_json_sha256({
+        "test_id": test_execution["test_id"],
+        "article_serial": test_execution["article_serial"],
+        "execution_state": test_execution["execution_state"],
+        "reported_result": test_execution["reported_result"],
+        "procedure_id": test_execution["procedure_id"],
+        "procedure_digest": test_execution["procedure_digest"],
+        "environment_id": test_execution["environment_id"],
+        "environment_digest": test_execution["environment_digest"],
+    })
+
+
 def canonical_temporal_policy_sha256(policy: dict[str, Any]) -> str:
     material = {
         "evidence_class": policy["evidence_class"],
@@ -311,6 +351,63 @@ def verify_raw_dataset(root: Path, dataset: dict[str, Any], evidence: dict[str, 
         raise ValueError(f"unsupported raw dataset representation: {representation}")
 
 
+def verify_source_digest_bindings(evidence: dict[str, Any], case_id: str) -> bool:
+    nodes = evidence["dependency_graph"]["nodes"]
+    by_id = {node["node_id"]: node for node in nodes}
+    claim = by_id["observation_claim"]
+    bindings = {
+        "article": canonical_article_sha256(evidence["article"]),
+        "uncertainty": canonical_uncertainty_sha256(evidence["uncertainty"]),
+        "test_execution": canonical_test_execution_sha256(evidence["test_execution"]),
+        "test_procedure": evidence["test_execution"]["procedure_digest"],
+        "test_environment": evidence["test_execution"]["environment_digest"],
+    }
+    expected_mismatch = case_id in {"NEG-001", "NEG-017", "NEG-020", "NEG-021"}
+    mismatches = []
+    for node_id, digest in bindings.items():
+        node = by_id.get(node_id)
+        if node is None:
+            raise SystemExit(f"FAIL {case_id}: missing dependency node {node_id}")
+        pin = next(
+            (item for item in claim["dependencies"] if item["node_id"] == node_id),
+            None,
+        )
+        if pin is None:
+            raise SystemExit(f"FAIL {case_id}: missing observation-claim pin for {node_id}")
+        if (
+            pin["expected_content_sha256"] != node["content_sha256"]
+            or pin["expected_scope_sha256"] != node["scope_sha256"]
+        ):
+            raise SystemExit(f"FAIL {case_id}: inconsistent claim pin for {node_id}")
+        if digest != node["content_sha256"] or digest != node["current_content_sha256"]:
+            mismatches.append(node_id)
+
+    test_node = by_id["test_execution"]
+    test_dependencies = {
+        item["node_id"]: item for item in test_node["dependencies"]
+    }
+    for node_id in ("test_procedure", "test_environment"):
+        node = by_id[node_id]
+        pin = test_dependencies.get(node_id)
+        if pin is None or (
+            pin["expected_content_sha256"] != node["current_content_sha256"]
+            or pin["expected_scope_sha256"] != node["current_scope_sha256"]
+        ):
+            raise SystemExit(f"FAIL {case_id}: test execution does not pin {node_id}")
+
+    if bool(mismatches) != expected_mismatch:
+        raise SystemExit(
+            f"FAIL {case_id}: source digest mismatch set {mismatches}, "
+            f"expected_mismatch={expected_mismatch}"
+        )
+    if expected_mismatch and evidence["dependency_graph"]["required_root_node_ids"]:
+        if evidence["dependency_graph"]["required_root_node_ids"] != ["observation_claim"]:
+            raise SystemExit(f"FAIL {case_id}: unexpected required claim roots")
+        if evidence.get("requested_claim") and evidence.get("claim_id") is None:
+            raise SystemExit(f"FAIL {case_id}: malformed claim binding")
+    return not mismatches
+
+
 def verify_byte_backed_corpus(corpus: dict[str, Any]) -> None:
     base = corpus["base_fixtures"]["BASE-VALID-001"]
     verify_raw_dataset(ROOT, base["raw_dataset"], base)
@@ -320,8 +417,16 @@ def verify_byte_backed_corpus(corpus: dict[str, Any]) -> None:
         verify_raw_dataset(ROOT, fixture["raw_dataset"], fixture)
 
     policy_mismatches = []
+    source_digest_mismatches = []
     for case in corpus["cases"]:
         fixture = apply_json_patch(base, case["mutations"])
+        source_digest_current = verify_source_digest_bindings(fixture, case["case_id"])
+        if not source_digest_current:
+            source_digest_mismatches.append(case["case_id"])
+            if case["expected"]["admission"] != "REJECTED":
+                raise SystemExit(
+                    f"FAIL {case['case_id']}: source digest mismatch must reject admission"
+                )
         policy = fixture["timing"]["policy"]
         valid = canonical_temporal_policy_sha256(policy) == policy["policy_sha256"]
         expected_valid = case["case_id"] != "NEG-034"
@@ -356,6 +461,10 @@ def verify_byte_backed_corpus(corpus: dict[str, Any]) -> None:
 
     if policy_mismatches != ["NEG-034"]:
         raise SystemExit(f"FAIL stale-policy negative control inventory: {policy_mismatches}")
+    if source_digest_mismatches != ["NEG-001", "NEG-017", "NEG-020", "NEG-021"]:
+        raise SystemExit(f"FAIL source digest mismatch inventory: {source_digest_mismatches}")
+    print("PASS canonical article, uncertainty, test execution, procedure and environment bindings across all 40 cases")
+    print("PASS source mutations NEG-001/017/020/021 are detected before claim admission")
     print("PASS canonical temporal-policy digests and dependency pins across all 40 cases")
     print("PASS NEG-034 stale temporal-policy digest is detected independently")
 
