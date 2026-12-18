@@ -69,7 +69,7 @@ The source proposes a handoff binding:
 
 - handoff ID;
 - NetId;
-- source owner and source epoch;
+- source owner, source epoch and exact source lease generation;
 - exact expected state version;
 - destination owner;
 - exactly-next epoch; and
@@ -79,21 +79,22 @@ The source record becomes frozen. Neither source nor destination can pass `autho
 
 ### Commit
 
-Only after the upstream control plane has authenticated the final receipt may the consumer apply it. The receipt must exactly match the pending source, destination, state version, digest and next epoch. The destination lease generation must be strictly greater than the source generation.
+Only after the upstream control plane has authenticated the final receipt may the consumer apply it. The receipt must exactly match the pending source, including its current lease generation, destination, state version, digest and next epoch. The destination lease generation must be strictly greater than the source generation.
 
 The table then changes owner and epoch and activates the destination. An exact receipt retry is idempotent.
 
 ### Abort
 
-An authenticated abort also advances the epoch and lease generation while keeping the source owner. This prevents the pre-transfer source token from becoming valid again after cancellation.
+An authenticated abort names the exact source generation being revoked and advances to a strictly newer resumed-source generation while keeping the source owner. This prevents the pre-transfer source token from becoming valid again after cancellation.
 
 ## Write admission
 
-`authorize_write(NetId, actor, epoch, expected_state_version, simulation_tick)` admits only when:
+`authorize_write(NetId, actor, epoch, lease_generation, expected_state_version, simulation_tick)` admits only when:
 
 - the entity exists and is active;
 - actor equals current owner;
 - request epoch equals current epoch;
+- request lease generation equals current generation;
 - expected version equals current state version; and
 - the simulation tick is inside the inclusive admission window.
 
@@ -115,7 +116,7 @@ The integration test `crates/domains/symtropy-net/tests/epoch_authority.rs` cove
 2. invalid tick windows;
 3. duplicate initial registration;
 4. valid owner write at both tick-window boundaries;
-5. wrong owner, stale epoch and stale version;
+5. wrong owner, stale epoch, stale lease generation and stale version;
 6. missing entity rejection;
 7. freeze blocks both source and destination;
 8. exact prepare retry;
