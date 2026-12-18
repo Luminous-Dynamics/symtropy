@@ -650,6 +650,7 @@ fn validate_commit_matches(
         && receipt.state_digest == proposal.state_digest
         && record.owner == proposal.source_owner
         && record.epoch == proposal.source_epoch
+        && record.lease_generation == proposal.source_lease_generation
         && record.state_version == proposal.expected_state_version;
     if exact {
         Ok(())
@@ -673,6 +674,7 @@ fn validate_abort_matches(
         && receipt.state_digest == proposal.state_digest
         && record.owner == proposal.source_owner
         && record.epoch == proposal.source_epoch
+        && record.lease_generation == proposal.source_lease_generation
         && record.state_version == proposal.expected_state_version;
     if exact {
         Ok(())
