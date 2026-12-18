@@ -40,4 +40,11 @@ fn one_sensor_bit_fault_is_tolerated_but_two_faults_and_common_mode_are_not() {
     assert_eq!(common_mode.viable_initial_observation_beliefs, 0);
     assert!(!common_mode.all_initial_observation_beliefs_viable);
     assert!(common_mode.reachable_policy_rules.is_empty());
+
+    let five_sensor_two_faults = mode("five_sensor_at_most_two_faults");
+    assert_eq!(five_sensor_two_faults.initial_observation_belief_count, 32);
+    assert_eq!(five_sensor_two_faults.viable_initial_observation_beliefs, 32);
+    assert!(five_sensor_two_faults.all_initial_observation_beliefs_viable);
+    assert_eq!(five_sensor_two_faults.reachable_belief_count_by_step, vec![2, 3, 4]);
+    assert_eq!(five_sensor_two_faults.reachable_policy_rules.len(), 5);
 }
