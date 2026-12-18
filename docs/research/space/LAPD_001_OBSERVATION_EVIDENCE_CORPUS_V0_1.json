@@ -1774,6 +1774,23 @@
         "allowed_claim": "none"
       },
       "rationale": "Both sensors declare the same clock domain, but one sensor is bound to a different shared-clock profile digest; shared-clock timing must remain indeterminate."
+    },
+    {
+      "case_id": "NEG-034",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/timing/policy/maximum_pairwise_skew_ns",
+          "value": 101
+        }
+      ],
+      "expected": {
+        "admission": "INDETERMINATE",
+        "allowed_claim": "none"
+      },
+      "rationale": "A timing policy field changes while its canonical SHA-256 identity remains unchanged; the adapter must detect the stale policy digest before granting a temporal claim."
     }
   ]
 }
