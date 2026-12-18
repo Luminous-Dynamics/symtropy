@@ -10,7 +10,7 @@ use crate::circular_coil::{circular_loop_psi_wb_per_rad, CircularLoop};
 use crate::rectangular_coil::{rectangular_coil_psi_wb_per_rad, RectangularCoil};
 use crate::ModelError;
 
-/// Exact in-memory identity for a reusable vacuum response basis.
+/// Exact in-memory identity for a reusable vacuum psi response basis.
 ///
 /// This is not a cryptographic digest. It preserves the IEEE-754 bit patterns
 /// of geometry and grid coordinates so cache reuse is allowed only for the
@@ -48,7 +48,7 @@ impl VacuumBasisKey {
 /// and measured in Wb/rad per ampere-turn. The input current arrays supplied
 /// to apply_one / apply_history must therefore be SI ampere-turn values.
 #[derive(Debug, Clone, PartialEq)]
-pub struct VacuumFluxBasis {
+pub struct VacuumPsiBasis {
     coil_count: usize,
     r_count: usize,
     z_count: usize,
@@ -56,7 +56,7 @@ pub struct VacuumFluxBasis {
     unit_response_wb_per_rad_per_ampere_turn: Vec<Vec<f64>>,
 }
 
-impl VacuumFluxBasis {
+impl VacuumPsiBasis {
     /// Build a basis from ideal circular-loop geometry.
     ///
     /// The current and turns in the supplied CircularLoop values are ignored:
@@ -267,7 +267,7 @@ mod tests {
         ];
         let radii = [0.2, 0.5, 0.8];
         let heights = [-0.2, 0.0, 0.2];
-        let basis = VacuumFluxBasis::from_circular_geometry(&coils, &radii, &heights).unwrap();
+        let basis = VacuumPsiBasis::from_circular_geometry(&coils, &radii, &heights).unwrap();
         let currents = [120_000.0, -35_000.0];
         let grid = basis.apply_one(&currents).unwrap();
 
