@@ -37,12 +37,9 @@ fn run() -> Result<(), String> {
     }
     let run: RunEvidenceV1 = serde_json::from_slice(&bytes)
         .map_err(|error| format!("input is not a valid run-evidence record: {error}"))?;
-    run.validate()
-        .map_err(|error| format!("run-evidence validation failed: {error}"))?;
-
     let receipt: maritime_run_evidence::ValidationReceiptV1 = run
         .validation_receipt()
-        .map_err(|error| format!("could not create validation receipt: {error}"))?;
+        .map_err(|error| format!("run-evidence validation failed: {error}"))?;
 
     let output = serde_json::to_string(&receipt)
         .map_err(|error| format!("could not encode validation receipt: {error}"))?;
