@@ -2,6 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //! Deterministic identifiers, simulation time, causal events, and hash chains.
 
+pub mod input_timeline;
+
+pub use input_timeline::{
+    INPUT_TIMELINE_SCHEMA_VERSION, InitialAxisValue, InitialInputState, InputChange, InputTimeline,
+    InputTimelineError, RationalClockError, RationalSimulationClock, RationalSimulationTime,
+    RationalTickRate, TickPhase, TimedInputChange,
+};
+
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{error::Error, fmt};
