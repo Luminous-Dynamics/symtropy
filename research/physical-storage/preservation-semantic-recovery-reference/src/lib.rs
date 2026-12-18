@@ -701,6 +701,7 @@ mod tests {
     #[test]
     fn dependency_overlap_must_match_the_external_assessment() {
         let mut run = trial();
+        run.readers[0].dependency_ids.push("hidden-shared-font-library".into());
         run.readers[1].dependency_ids.push("hidden-shared-font-library".into());
         assert_eq!(
             evaluate_semantics(&profile(), &run).unwrap().disposition,
