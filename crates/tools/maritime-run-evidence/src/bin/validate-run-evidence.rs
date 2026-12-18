@@ -30,7 +30,7 @@ fn run() -> Result<(), String> {
     }
 
     const MAX_INPUT_BYTES: u64 = 16 * 1024 * 1024;
-    let mut file = File::open(&path)
+    let file = File::open(&path)
         .map_err(|error| format!("could not open input artifact: {error}"))?;
     let file_len = file
         .metadata()
