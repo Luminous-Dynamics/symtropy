@@ -110,5 +110,83 @@
     "https://github.com/Sophelio/fusion-equilibrium-challenge-starter/blob/main/local_score.py",
     "https://fusion-equilibrium-challenge.sophelio.io/results/",
     "https://huggingface.co/datasets/Sophelio/fusion-equilibrium-challenge"
-  ]
+  ],
+  "coil_geometry": {
+    "geometry_schema_version": "FEC starter pinned README at commit 823f6eef1f527e1b5566a8fc1e952da6e2fadf43",
+    "elements_by_machine": {
+      "DIII_D": {
+        "count": 19,
+        "granularity": "lumped rectangles including 18 F coils and ECOILA"
+      },
+      "MAST": {
+        "count": 812,
+        "granularity": "individual conductor elements; 656 solenoid rows; multiple elements share coil_input_column"
+      }
+    },
+    "fields": [
+      "coil_name",
+      "coil_input_column",
+      "coil_R",
+      "coil_Z",
+      "coil_width",
+      "coil_height",
+      "coil_angle1",
+      "coil_angle2"
+    ],
+    "angle_conventions": {
+      "angle1": "EFIT AF; top/bottom edge skew with left/right sides vertical; implemented mapping is a research interpretation requiring independent field validation",
+      "angle2": "EFIT AF2; currently unsupported and rejected when nonzero"
+    },
+    "current_conventions": {
+      "total_kiloampere_turns": [
+        {
+          "machine": "DIII-D",
+          "signals": "magnetics_F1A through magnetics_F9B",
+          "unit": "kA-turn",
+          "meaning": "total ampere-turns per lumped rectangle; turns already folded into signal"
+        },
+        {
+          "machine": "MAST",
+          "signals": "magnetics_p{2-6}{l,u}_current",
+          "unit": "kA-turn",
+          "meaning": "harmonized shaping-coil ampere-turn signals"
+        }
+      ],
+      "plain_kiloamperes_excluded": [
+        {
+          "machine": "DIII-D",
+          "signals": [
+            "magnetics_ECOILA",
+            "magnetics_bcoil"
+          ],
+          "reason": "ECOILA turns ambiguous; bcoil toroidal field"
+        },
+        {
+          "machine": "MAST",
+          "signals": [
+            "magnetics_sol_current",
+            "magnetics_tf_current",
+            "magnetics_efps_current"
+          ],
+          "reason": "plain kA; do not promote to kA-turn without an independently established winding/current convention"
+        }
+      ],
+      "non_coil_sources": [
+        {
+          "signals": "magnetics_plasma_current",
+          "unit": "kA",
+          "meaning": "plasma current; requires a separate plasma-current model, not a PF coil row"
+        }
+      ]
+    },
+    "ampere_turn_allocation": {
+      "required_api": "distribute_coil_currents_by_convention",
+      "total_kA_turn_rule": "Convert signal kA-turn to A-turn and distribute over geometry elements using explicit per-coil weights that sum to one for every coil_input_column.",
+      "weights_key": "coil_name",
+      "no_default_equal_split": true,
+      "parallel_branch_warning": "MAST P2 inner/outer branches are parallel-fed; public mapping alone does not establish branch-current weights. Do not assume equal split until authoritative branch-current evidence exists.",
+      "per_turn_kA_rule": "Separate KiloamperesPerTurn convention exists for future explicitly documented inputs; no current FEC signal is assigned this convention by the current manifest.",
+      "timestamp_rule": "Each current snapshot must be aligned to its EFIT target timestamp using source timebase and official corrections; never reuse one time slice for another."
+    }
+  }
 }
