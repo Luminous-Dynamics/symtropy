@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:luminous-dynamics:mountainheart:site-candidate:0.1",
+  "title": "Mountainheart Site Candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["candidate_id", "source_status", "listing_source", "area_ha", "location", "claims", "hard_gates"],
+  "properties": {
+    "candidate_id": {"type": "string", "minLength": 1},
+    "source_status": {"enum": ["LISTING_LEAD", "IDENTITY_CONFIRMED", "DUE_DILIGENCE_IN_PROGRESS", "ASSESSED", "REJECTED"]},
+    "listing_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "retrieved_at"],
+      "properties": {
+        "url": {"type": "string", "format": "uri"},
+        "retrieved_at": {"type": "string", "format": "date-time"},
+        "listing_id": {"type": ["string", "null"]},
+        "agent_confirmation": {"type": ["string", "null"]}
+      }
+    },
+    "area_ha": {"type": "number", "exclusiveMinimum": 0},
+    "asking_price": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["amount", "currency", "as_of"],
+      "properties": {
+        "amount": {"type": "number", "exclusiveMinimum": 0},
+        "currency": {"const": "ZAR"},
+        "as_of": {"type": "string", "format": "date"}
+      }
+    },
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["locality", "province", "country"],
+      "properties": {
+        "locality": {"type": "string"},
+        "province": {"type": "string"},
+        "country": {"const": "South Africa"},
+        "parcel_reference": {"type": ["string", "null"]},
+        "boundary_dataset_ref": {"type": ["string", "null"]}
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["claim_id", "claim", "source_class", "verification_status"],
+        "properties": {
+          "claim_id": {"type": "string"},
+          "claim": {"type": "string"},
+          "source_class": {"enum": ["SELLER_OR_AGENT", "LEGAL_RECORD", "SURVEY", "SPECIALIST_REPORT", "FIELD_OBSERVATION", "OTHER"]},
+          "verification_status": {"enum": ["UNVERIFIED", "CORROBORATED", "INDEPENDENTLY_VERIFIED", "CONTRADICTED"]},
+          "evidence_ref": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "hard_gates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["gate_id", "status"],
+        "properties": {
+          "gate_id": {"enum": ["IDENTITY", "LEGAL", "ENVIRONMENT", "WATER", "GROUND", "SERVICES", "FEASIBILITY", "ACQUISITION"]},
+          "status": {"enum": ["NOT_ASSESSED", "IN_PROGRESS", "PASS_WITH_EVIDENCE", "FAIL", "BLOCKED"]},
+          "evidence_refs": {"type": "array", "items": {"type": "string"}},
+          "reviewer": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "notes": {"type": "array", "items": {"type": "string"}}
+  }
+}
