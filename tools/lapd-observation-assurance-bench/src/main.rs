@@ -275,6 +275,7 @@ struct SensorCaptureInput {
     calibration_profile_sha256: Option<String>,
     time_scale_id: Option<String>,
     clock_domain_id: Option<String>,
+    clock_profile_sha256: Option<String>,
     hardware_time_reference_sha256: Option<String>,
     clock_drift_bound_ppb: Option<u64>,
     capture_window: Option<CaptureWindowInput>,
@@ -692,6 +693,33 @@ fn evaluate_lapd_dependency_graph(e: &EvidenceRecord) -> Result<(), Admission> {
     }
 }
 
+#[derive(Serialize)]
+struct TemporalPolicyDigestMaterial<'a> {
+    evidence_class: &'a str,
+    time_scale_id: Option<&'a str>,
+    shared_clock_domain_id: Option<&'a str>,
+    shared_clock_profile_sha256: Option<&'a str>,
+    independent_hardware_reference_sha256: Option<&'a str>,
+    maximum_pairwise_skew_ns: u64,
+    maximum_drift_ppb: u64,
+}
+
+fn temporal_policy_digest(policy: &TemporalPolicyInput) -> Result<String, Admission> {
+    let material = TemporalPolicyDigestMaterial {
+        evidence_class: &policy.evidence_class,
+        time_scale_id: policy.time_scale_id.as_deref(),
+        shared_clock_domain_id: policy.shared_clock_domain_id.as_deref(),
+        shared_clock_profile_sha256: policy.shared_clock_profile_sha256.as_deref(),
+        independent_hardware_reference_sha256: policy
+            .independent_hardware_reference_sha256
+            .as_deref(),
+        maximum_pairwise_skew_ns: policy.maximum_pairwise_skew_ns,
+        maximum_drift_ppb: policy.maximum_drift_ppb,
+    };
+    let bytes = serde_json::to_vec(&material).map_err(|_| Admission::Indeterminate)?;
+    Ok(format!("{:x}", Sha256::digest(bytes)))
+}
+
 fn evaluate_temporal_assessment(
     timing: &TimingInput,
 ) -> Result<aeroweift_sensor_time_evidence::TemporalAssessment, Admission> {
@@ -702,6 +730,8 @@ fn evaluate_temporal_assessment(
 
     if timing.owner != "tools/aeroweift-sensor-time-evidence"
         || timing.assessment_id.trim().is_empty()
+        || temporal_policy_digest(&timing.policy).as_deref()
+            != Ok(timing.policy.policy_sha256.as_str())
         || timing.input_evidence_refs.is_empty()
         || timing
             .input_evidence_refs
@@ -774,6 +804,7 @@ fn evaluate_temporal_assessment(
             calibration_profile_sha256: source.calibration_profile_sha256.clone(),
             time_scale_id: source.time_scale_id.clone(),
             clock_domain_id: source.clock_domain_id.clone(),
+            clock_profile_sha256: source.clock_profile_sha256.clone(),
             hardware_time_reference_sha256: source.hardware_time_reference_sha256.clone(),
             clock_drift_bound_ppb: source.clock_drift_bound_ppb,
             capture_window,
@@ -1692,6 +1723,18 @@ mod tests {
             fixture.timing.sensor_captures[0].modality;
         assert_eq!(
             evaluate_with_artifacts(&fixture, &test_artifact_root()).admission,
+            Admission::Indeterminate
+        );
+    }
+
+    #[test]
+    fn temporal_policy_digest_covers_all_policy_fields() {
+        let corpus = embedded();
+        let base = &corpus.base_fixtures["BASE-VALID-001"];
+        let mut changed = base.clone();
+        changed.timing.policy.maximum_pairwise_skew_ns += 1;
+        assert_eq!(
+            evaluate_with_artifacts(&changed, &test_artifact_root()).admission,
             Admission::Indeterminate
         );
     }
