@@ -397,11 +397,19 @@ def main() -> int:
                 f"FAIL: brute-force hypergraph family {family_mask}: "
                 f"expected {expected}, got {observed_ordered}"
             )
+        reverse = _minimal_hitting_sets(observed, limit=128)
+        expected_antichain = _minimal_antichain(paths)
+        if reverse != expected_antichain:
+            raise SystemExit(
+                f"FAIL: transversal duality family {family_mask}: "
+                f"expected {expected_antichain}, got {reverse}"
+            )
 
     print(
         f"PASS: {len(fixture['cases'])} shared proof-completion/cutset vectors "
         "and malformed graph controls"
     )
+    print("PASS: brute-force hitting-set correctness and double-transversal duality for all 127 non-empty 3-vertex hypergraphs")
     print(
         "LIMIT: planning only; no evidence admission, authority, action execution, "
         "or assurance-state mutation"
