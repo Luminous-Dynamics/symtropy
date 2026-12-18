@@ -58,3 +58,17 @@ The 34.5 mph / 15.42288 m/s criterion is a named FAA design-caution trigger wher
 ## Limits
 
 No CFD solver is implemented here. No measured aircraft/site dataset is admitted for confirmatory scoring. No facility is certified or approved. The Python scorer validates matching and metric semantics only. This work makes no operational flight, separation, injury-risk or site-safety claim.
+
+
+## SOTA and empirical-baseline update — 2026-12-18
+
+The initial benchmark should not imply that multi-rotor interference itself is unexplored. NASA's published work already includes:
+
+- Peters & Shirazi, AIAA SciTech 2025, "On the Application of an Actuator Line Model for Rotorcraft Outwash" (NASA NTRS 20240015228; DOI 10.2514/6.2025-1068). It compares an OVERFLOW actuator-line model to experimental CH-47D single-rotor OGE, single-rotor IGE and tandem-rotor IGE cases, and compares actuator-line results with blade-resolved CFD and CHARM. It reports that the actuator-line approach can reduce computational cost substantially for its studied cases; this is a task- and configuration-specific result, not a universal speedup.
+- NASA's 2023 quadrotor ground-effect simulation (NTRS 20230005883) compares OVERFLOW and a vortex-particle-mesh method and reports enhanced velocities between rotors in the quadrotor configurations.
+- NASA's November 2026 RCAS/VPM calculations of the Multirotor Test Bed (Aerospace Science and Technology 178B, 112961; DOI 10.1016/j.ast.2026.112961) study rotor spacing and rotational direction in edgewise flight.
+- NASA's Multirotor Test Bed 2 site publicly links the wind-tunnel measurement workbook, readme, rotor positions and test report. The dataset supports rotor performance/load correlation; it is not a measured spatial outwash-velocity field. Dedicated load-interaction qualification is tracked in #8247.
+
+Therefore the competitive research question is not "can we simulate rotor interaction?" It is whether AeroWeft can provide an independently reproducible, configuration-scoped validation chain that binds per-rotor loads, field measurements, site geometry, uncertainty and compute cost—and abstains where evidence is missing.
+
+The ideal hover actuator-disk reference added in v0.1 is only a conservation/dimensional baseline. It is not being represented as a CFD model, a ground-effect model or an outwash prediction.
