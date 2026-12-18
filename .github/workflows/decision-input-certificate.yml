@@ -1,0 +1,65 @@
+name: Decision Input Certificate
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'research/decision-input-certificate-8225-v0.1'
+    paths:
+      - 'tools/decision_input_certificate.py'
+      - 'tools/build_synthetic_fixture.py'
+      - 'tests/test_decision_input_certificate.py'
+      - 'schemas/decision-input-certificate.schema.json'
+      - 'fixtures/**'
+      - 'requirements.lock'
+      - 'benchmarks/bench_verify_certificate.py'
+      - '.github/workflows/decision-input-certificate.yml'
+      - 'research/DECISION_INPUT_CERTIFICATE_V0_1.md'
+      - 'research/XTDB_SNAPSHOT_ADAPTER_CONTRACT_V0_1.md'
+      - 'research/INDUSTRY_AND_SOTA_COMPARISON_V0_1.md'
+  pull_request:
+    paths:
+      - 'tools/decision_input_certificate.py'
+      - 'tools/build_synthetic_fixture.py'
+      - 'tests/test_decision_input_certificate.py'
+      - 'schemas/decision-input-certificate.schema.json'
+      - 'fixtures/**'
+      - 'requirements.lock'
+      - 'benchmarks/bench_verify_certificate.py'
+      - '.github/workflows/decision-input-certificate.yml'
+      - 'research/DECISION_INPUT_CERTIFICATE_V0_1.md'
+      - 'research/XTDB_SNAPSHOT_ADAPTER_CONTRACT_V0_1.md'
+      - 'research/INDUSTRY_AND_SOTA_COMPARISON_V0_1.md'
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned verification dependencies
+        run: python -m pip install --disable-pip-version-check -r requirements.lock
+      - name: Regenerate synthetic fixtures
+        run: python tools/build_synthetic_fixture.py
+      - name: Compile verifier and fixtures
+        run: python -m py_compile tools/decision_input_certificate.py tools/build_synthetic_fixture.py tests/test_decision_input_certificate.py
+      - name: Run adversarial verifier suite
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Validate schemas and fixtures
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from jsonschema import Draft202012Validator, FormatChecker
+          cert_schema = json.loads(Path('schemas/decision-input-certificate.schema.json').read_text())
+          trust_schema = json.loads(Path('fixtures/trust-store.schema.json').read_text())
+          cert = json.loads(Path('fixtures/synthetic-decision-input-certificate.json').read_text())
+          trust = json.loads(Path('fixtures/synthetic-trust-store.json').read_text())
+          Draft202012Validator.check_schema(cert_schema)
+          Draft202012Validator.check_schema(trust_schema)
+          Draft202012Validator(cert_schema, format_checker=FormatChecker()).validate(cert)
+          Draft202012Validator(trust_schema, format_checker=FormatChecker()).validate(trust)
+          print('Draft 2020-12 schemas and synthetic fixtures valid')
+          PY
+      - name: Verify synthetic certificate
+        run: python tools/decision_input_certificate.py --certificate fixtures/synthetic-decision-input-certificate.json --trust-store fixtures/synthetic-trust-store.json

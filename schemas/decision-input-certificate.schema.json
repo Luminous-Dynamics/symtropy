@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.github.io/symtropy/schemas/decision-input-certificate-v0.1.schema.json",
+  "title": "Symtropy Decision Input Certificate v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "certificate_id", "decision", "query", "snapshot", "policy_run", "evidence_records", "record_assessments", "certificate_digest_sha256"],
+  "properties": {
+    "schema_version": {"const": "symtropy-decision-input-certificate/0.1"},
+    "certificate_id": {"type": "string", "minLength": 1},
+    "decision": {
+      "type": "object",
+      "required": ["decision_id", "decision_at", "policy_id", "policy_version", "policy_build_sha256", "input_root_sha256"],
+      "properties": {
+        "decision_id": {"type": "string", "minLength": 1},
+        "decision_at": {"type": "string", "format": "date-time"},
+        "policy_id": {"type": "string", "minLength": 1},
+        "policy_version": {"type": "string", "minLength": 1},
+        "policy_build_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "input_root_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      },
+      "additionalProperties": false
+    },
+    "query": {
+      "type": "object",
+      "required": ["query_id", "query_sha256", "transform_sha256", "schema_sha256"],
+      "properties": {
+        "query_id": {"type": "string", "minLength": 1},
+        "query_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "transform_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "schema_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      },
+      "additionalProperties": false
+    },
+    "snapshot": {
+      "type": "object",
+      "required": ["backend", "snapshot_token", "snapshot_clock_time", "read_at", "projection_id", "projection_sha256", "manifest_records", "manifest_root_sha256", "attestation"],
+      "properties": {
+        "backend": {"type": "string", "minLength": 1},
+        "snapshot_token": {"type": "string", "minLength": 1},
+        "snapshot_clock_time": {"type": "string", "format": "date-time"},
+        "read_at": {"type": "string", "format": "date-time"},
+        "projection_id": {"type": "string", "minLength": 1},
+        "projection_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "manifest_records": {"type": "array", "items": {"$ref": "#/$defs/manifestRecord"}},
+        "manifest_root_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "attestation": {"$ref": "#/$defs/signature"}
+      },
+      "additionalProperties": false
+    },
+    "policy_run": {
+      "type": "object",
+      "required": ["solver_run_id", "executed_at", "policy_build_sha256", "snapshot_token", "input_record_ids", "input_root_sha256", "receipt"],
+      "properties": {
+        "solver_run_id": {"type": "string", "minLength": 1},
+        "executed_at": {"type": "string", "format": "date-time"},
+        "policy_build_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "snapshot_token": {"type": "string", "minLength": 1},
+        "input_record_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "input_root_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "receipt": {"$ref": "#/$defs/signature"}
+      },
+      "additionalProperties": false
+    },
+    "evidence_records": {"type": "array", "items": {"$ref": "#/$defs/evidenceRecord"}},
+    "record_assessments": {"type": "array", "items": {"$ref": "#/$defs/assessment"}},
+    "certificate_digest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "$defs": {
+    "signature": {
+      "type": "object",
+      "required": ["key_id", "signed_at", "signature_ed25519_b64"],
+      "properties": {
+        "key_id": {"type": "string", "minLength": 1},
+        "signed_at": {"type": "string", "format": "date-time"},
+        "signature_ed25519_b64": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "manifestRecord": {
+      "type": "object",
+      "required": ["record_id", "record_sha256"],
+      "properties": {"record_id": {"type": "string", "minLength": 1}, "record_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}},
+      "additionalProperties": false
+    },
+    "evidenceRecord": {
+      "type": "object",
+      "required": ["record_id", "occurred_at", "observed_at", "committed_at", "payload", "policy_input"],
+      "properties": {
+        "record_id": {"type": "string", "minLength": 1},
+        "occurred_at": {"type": ["string", "null"], "format": "date-time"},
+        "observed_at": {"type": ["string", "null"], "format": "date-time"},
+        "committed_at": {"type": ["string", "null"], "format": "date-time"},
+        "payload": {"type": "object"},
+        "policy_input": {"type": "object"}
+      },
+      "additionalProperties": false
+    },
+    "assessment": {
+      "type": "object",
+      "required": ["record_id", "record_sha256", "time_status", "time_reason", "snapshot_status", "policy_status"],
+      "properties": {
+        "record_id": {"type": "string"},
+        "record_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "time_status": {"enum": ["ELIGIBLE_BY_TIME", "LATER_CORROBORATED", "EXCLUDED", "UNRESOLVED"]},
+        "time_reason": {"type": "string"},
+        "snapshot_status": {"enum": ["PRESENT_IN_DECISION_SNAPSHOT", "ABSENT_FROM_DECISION_SNAPSHOT"]},
+        "policy_status": {"enum": ["CONSUMED_BY_POLICY", "NOT_CONSUMED_BY_POLICY"]}
+      },
+      "additionalProperties": false
+    }
+  }
+}

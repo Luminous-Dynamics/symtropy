@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Symtropy synthetic Ed25519 trust store fixture",
+  "type": "object",
+  "required": ["trust_store_version", "keys"],
+  "properties": {
+    "trust_store_version": {"type": "string"},
+    "keys": {"type": "array", "items": {
+      "type": "object",
+      "required": ["key_id", "role", "public_key_ed25519_b64", "not_before", "not_after", "revoked_at"],
+      "properties": {
+        "key_id": {"type": "string"},
+        "role": {"enum": ["snapshot_provider", "policy_runner"]},
+        "public_key_ed25519_b64": {"type": "string"},
+        "not_before": {"type": "string", "format": "date-time"},
+        "not_after": {"type": "string", "format": "date-time"},
+        "revoked_at": {"type": ["string", "null"]}
+      },
+      "additionalProperties": false
+    }}
+  },
+  "additionalProperties": false
+}
