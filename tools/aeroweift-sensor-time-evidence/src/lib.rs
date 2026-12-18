@@ -445,3 +445,203 @@ pub fn evaluate_cycle(
         policy_sha256: policy.policy_sha256.clone(),
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn digest(value: char) -> String {
+        std::iter::repeat_n(value, 64).collect()
+    }
+
+    fn interval(value: i128, uncertainty: i128) -> TimeInterval {
+        TimeInterval {
+            lower_ns: value - uncertainty,
+            upper_ns: value + uncertainty,
+        }
+    }
+
+    fn sensor(
+        id: &str,
+        modality: SensorModality,
+        start_ns: i128,
+        end_ns: i128,
+    ) -> SensorCapture {
+        SensorCapture {
+            sensor_id: id.to_owned(),
+            modality,
+            acquisition_cycle_id: "cycle-001".to_owned(),
+            file_sequence: 1,
+            representation: DataRepresentation::Raw,
+            preprocessing_sha256: None,
+            calibration_profile_sha256: Some(digest('a')),
+            time_scale_id: Some("TAI".to_owned()),
+            clock_domain_id: None,
+            hardware_time_reference_sha256: Some(digest('b')),
+            clock_drift_bound_ppb: None,
+            capture_window: Some(CaptureWindow {
+                start: interval(start_ns, 2),
+                end: interval(end_ns, 2),
+            }),
+        }
+    }
+
+    fn hardware_policy(max_skew: u64) -> TemporalAlignmentPolicy {
+        TemporalAlignmentPolicy {
+            evidence_class: TemporalEvidenceClass::IndependentHardwareBounded,
+            policy_sha256: digest('c'),
+            time_scale_id: Some("TAI".to_owned()),
+            shared_clock_domain_id: None,
+            shared_clock_profile_sha256: None,
+            independent_hardware_reference_sha256: Some(digest('b')),
+            maximum_pairwise_skew_ns: max_skew,
+            maximum_drift_ppb: 100,
+        }
+    }
+
+    #[test]
+    fn independent_hardware_bounded_cross_modal_cycle_is_eligible() {
+        let sensors = vec![
+            sensor("rf-001", SensorModality::RfReceiver, 1_000, 2_000),
+            sensor("eo-001", SensorModality::ElectroOpticalInfrared, 1_005, 2_005),
+        ];
+        let result = evaluate_cycle(&sensors, &hardware_policy(20)).unwrap();
+        assert_eq!(result.disposition, TemporalDisposition::BoundedFusionTimeEligible);
+        assert_eq!(result.modality_count, 2);
+        assert_eq!(result.maximum_pairwise_skew_ns, Some(9));
+        assert!(result.gaps.is_empty());
+    }
+
+    #[test]
+    fn shared_clock_requires_same_domain_and_drift_within_policy() {
+        let mut sensors = vec![
+            sensor("rf-001", SensorModality::RfReceiver, 1_000, 2_000),
+            sensor("eo-001", SensorModality::ElectroOpticalInfrared, 1_005, 2_005),
+        ];
+        let policy = TemporalAlignmentPolicy {
+            evidence_class: TemporalEvidenceClass::SharedClockBounded,
+            policy_sha256: digest('c'),
+            time_scale_id: Some("TAI".to_owned()),
+            shared_clock_domain_id: Some("clock-a".to_owned()),
+            shared_clock_profile_sha256: Some(digest('d')),
+            independent_hardware_reference_sha256: None,
+            maximum_pairwise_skew_ns: 20,
+            maximum_drift_ppb: 10,
+        };
+        for item in &mut sensors {
+            item.clock_domain_id = Some("clock-a".to_owned());
+            item.clock_drift_bound_ppb = Some(5);
+            item.hardware_time_reference_sha256 = None;
+        }
+        let result = evaluate_cycle(&sensors, &policy).unwrap();
+        assert_eq!(result.disposition, TemporalDisposition::BoundedFusionTimeEligible);
+
+        sensors[1].clock_domain_id = Some("clock-b".to_owned());
+        let mismatched = evaluate_cycle(&sensors, &policy).unwrap();
+        assert_eq!(mismatched.disposition, TemporalDisposition::Indeterminate);
+        assert!(mismatched.gaps.contains(&TemporalGap::SharedClockMissingOrMismatch));
+    }
+
+    #[test]
+    fn software_cycle_association_does_not_claim_bounded_time() {
+        let mut sensors = vec![
+            sensor("rf-001", SensorModality::RfReceiver, 1_000, 2_000),
+            sensor("eo-001", SensorModality::ElectroOpticalInfrared, 1_005, 2_005),
+        ];
+        for item in &mut sensors {
+            item.time_scale_id = None;
+            item.capture_window = None;
+            item.hardware_time_reference_sha256 = None;
+        }
+        let policy = TemporalAlignmentPolicy {
+            evidence_class: TemporalEvidenceClass::SoftwareCycleAssociated,
+            policy_sha256: digest('c'),
+            time_scale_id: None,
+            shared_clock_domain_id: None,
+            shared_clock_profile_sha256: None,
+            independent_hardware_reference_sha256: None,
+            maximum_pairwise_skew_ns: 20,
+            maximum_drift_ppb: 0,
+        };
+        let result = evaluate_cycle(&sensors, &policy).unwrap();
+        assert_eq!(result.disposition, TemporalDisposition::PerCycleAssociationOnly);
+        assert_eq!(result.maximum_pairwise_skew_ns, None);
+    }
+
+    #[test]
+    fn order_only_evidence_remains_modality_specific() {
+        let mut sensors = vec![sensor("rf-001", SensorModality::RfReceiver, 1_000, 2_000)];
+        sensors[0].time_scale_id = None;
+        sensors[0].capture_window = None;
+        sensors[0].hardware_time_reference_sha256 = None;
+        let policy = TemporalAlignmentPolicy {
+            evidence_class: TemporalEvidenceClass::OrderOnlyOrUnknown,
+            policy_sha256: digest('c'),
+            time_scale_id: None,
+            shared_clock_domain_id: None,
+            shared_clock_profile_sha256: None,
+            independent_hardware_reference_sha256: None,
+            maximum_pairwise_skew_ns: 20,
+            maximum_drift_ppb: 0,
+        };
+        let result = evaluate_cycle(&sensors, &policy).unwrap();
+        assert_eq!(result.disposition, TemporalDisposition::ModalitySpecificOnly);
+        assert!(result.gaps.contains(&TemporalGap::TimeRelationUnknown));
+        assert_eq!(result.maximum_pairwise_skew_ns, None);
+    }
+
+    #[test]
+    fn excessive_skew_is_indeterminate() {
+        let sensors = vec![
+            sensor("rf-001", SensorModality::RfReceiver, 1_000, 2_000),
+            sensor("eo-001", SensorModality::ElectroOpticalInfrared, 1_100, 2_100),
+        ];
+        let result = evaluate_cycle(&sensors, &hardware_policy(20)).unwrap();
+        assert_eq!(result.disposition, TemporalDisposition::Indeterminate);
+        assert!(result.gaps.contains(&TemporalGap::PairwiseSkewExceedsBound));
+    }
+
+    #[test]
+    fn mismatched_time_scale_is_indeterminate() {
+        let mut sensors = vec![
+            sensor("rf-001", SensorModality::RfReceiver, 1_000, 2_000),
+            sensor("eo-001", SensorModality::ElectroOpticalInfrared, 1_005, 2_005),
+        ];
+        sensors[1].time_scale_id = Some("UTC".to_owned());
+        let result = evaluate_cycle(&sensors, &hardware_policy(20)).unwrap();
+        assert_eq!(result.disposition, TemporalDisposition::Indeterminate);
+        assert!(result.gaps.contains(&TemporalGap::TimeScaleMissingOrMismatch));
+    }
+
+    #[test]
+    fn missing_calibration_is_visible_without_falsifying_clock_relation() {
+        let mut sensors = vec![
+            sensor("rf-001", SensorModality::RfReceiver, 1_000, 2_000),
+            sensor("eo-001", SensorModality::ElectroOpticalInfrared, 1_005, 2_005),
+        ];
+        sensors[1].calibration_profile_sha256 = None;
+        let result = evaluate_cycle(&sensors, &hardware_policy(20)).unwrap();
+        assert_eq!(result.disposition, TemporalDisposition::BoundedFusionTimeEligible);
+        assert!(result.gaps.contains(&TemporalGap::CalibrationProfileMissing));
+    }
+
+    #[test]
+    fn duplicate_sensor_ids_are_typed_errors() {
+        let sensors = vec![
+            sensor("same", SensorModality::RfReceiver, 1_000, 2_000),
+            sensor("same", SensorModality::ElectroOpticalInfrared, 1_005, 2_005),
+        ];
+        assert_eq!(
+            evaluate_cycle(&sensors, &hardware_policy(20)),
+            Err(TemporalError::DuplicateSensorId)
+        );
+    }
+
+    #[test]
+    fn empty_cycle_is_rejected() {
+        assert_eq!(
+            evaluate_cycle(&[], &hardware_policy(20)),
+            Err(TemporalError::InvalidSensorCapture)
+        );
+    }
+}
