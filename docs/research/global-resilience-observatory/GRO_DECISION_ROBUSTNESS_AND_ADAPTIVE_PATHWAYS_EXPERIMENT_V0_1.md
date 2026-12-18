@@ -186,6 +186,34 @@ Robust optimization normally compares objectives over an uncertainty set. Viabil
 This should be treated as an extension and integration of established viability/control theory, not a claim of new foundational mathematics. Related literature discusses viability kernels as sustainable regions and as a formal way to reason about resilience under radical uncertainty.
 
 
+
+### 3.2 Governed objective regimes and protection against goalpost drift
+
+A 50–100 year institution cannot assume that every development priority or preference will remain fixed. A 2026 DAPP study explicitly models changing objective regimes as well as changing policy pathways. GRO-Bench should represent this distinction, but keep normative authority outside the optimizer.
+
+Separate two classes:
+
+**Protected constraints:** fundamental rights, minimum safe essential-service floors, legal protections, and designated ecological thresholds. The decision engine cannot relax these to improve an objective score. A change to a protected constraint requires a separate, legitimate legal or public-governance process and must be reported as a change in the protection regime, not as an optimization result.
+
+**Revisable objectives:** priorities such as additional service quality, development sequencing, mitigation pace, resource allocation preferences, and relative emphasis among non-protected co-benefits. These may change through a legitimate, reviewable governance process.
+
+Every objective regime should bind:
+- a versioned objective-regime identifier;
+- the authority and decision record that adopted it;
+- effective date and review date;
+- affected communities and participation record;
+- rationale, evidence and known dissent;
+- objective weights or priority ordering, if any;
+- a comparison to the prior regime and the resulting decision changes.
+
+The benchmark must test three adversarial cases:
+1. **Retrospective goalpost change:** a target is lowered after an outcome is observed so that a failed intervention appears successful. Reject the retrospective rescoring.
+2. **Unauthorized objective mutation:** an optimizer or AI agent changes objectives or protected floors without valid authority. Reject the mutation.
+3. **Legitimate objective transition:** an authorized body changes a revisable objective regime prospectively. Preserve both versions, show how the recommended pathway changes, and do not erase prior performance under the previous regime.
+
+This creates a way to study transformation and changing public priorities without making the definition of human flourishing a hidden model parameter. It also preserves the separation between Symthaea decision proposals and Mycelix-authorized institutional changes.
+
+
 ## 4. Service capability: a vector with non-compensable floors
 
 Resilience must be measured at the level of service actually delivered to people and ecological systems, not only at the level of asset uptime or installed capacity.
@@ -383,6 +411,8 @@ The frozen suite must include at least:
 16. unavailable recovery resources counted as available;
 17. failed simulation runs excluded from reported success rates;
 18. intervention producing a favorable local score while causing an ecological threshold breach elsewhere.
+19. retrospective objective-regime change that lowers a success threshold after outcomes are observed;
+20. objective or protected-floor mutation without a valid authority and effective-date receipt.
 
 Every negative case must declare the expected disposition: reject, mark incomplete, abstain, escalate or fail a safety constraint.
 
