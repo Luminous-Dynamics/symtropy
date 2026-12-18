@@ -62,3 +62,8 @@ For later field-evidence qualification:
 - measurement freshness and traceability are evaluated at **decision time**, not only at ingestion time.
 
 These are contract targets, not field results. Schema validity does not establish measurement truth, certificate authenticity, laboratory competence, legal authority or decision safety.
+
+
+## Reference-case replay
+
+A small independent JavaScript semantic reference checker was run against the 13 frozen RFC 6902 cases. It matched all 13 expected rule-code sets, including the positive control. This checks the written rule intent against the cases only. It does **not** validate the JSON Schema with a Draft 2020-12 engine, authenticate external material, or constitute a Rust semantic validator.
