@@ -17,6 +17,7 @@ This crate is intentionally isolated from the Symtropy workspace. It is not a pl
 - concave/multipart polygonal site geometry with holes and explicit keep-out envelopes;
 - adaptive-precision orientation predicates for polygon segment and winding tests;
 - typed evidence receipts and fail-closed claim-support qualification;
+- composite claim graphs that require explicit links from claims to supporting receipts.
 - independent Shapely/GEOS fixture verification for both rectangular and polygonal geometry.
 
 ## Important boundaries
