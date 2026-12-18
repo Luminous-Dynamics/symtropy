@@ -821,7 +821,7 @@ fn evaluate(e: &EvidenceRecord) -> Decision {
         e.replay.source_configuration_id.as_str(),
         e.replay.target_configuration_id.as_str(),
         e.timing.assessment_id.as_str(),
-        e.timing.acquisition_cycle_id.as_str(),
+        e.timing.owner.as_str(),
     ];
     if required_identities.iter().any(|value| value.trim().is_empty()) {
         return decision(Admission::Rejected, "none");
