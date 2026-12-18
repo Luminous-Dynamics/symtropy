@@ -1,0 +1,84 @@
+{
+  "registry_id": "SODIUM-ION-DATASET-REGISTRY",
+  "registry_version": "0.1.0",
+  "as_of": "2026-12-18",
+  "policy": {
+    "metadata_is_not_raw_data": true,
+    "unknown_license_means_not_admitted": true,
+    "random_row_splits_prohibited": true,
+    "lithium_ion_parameter_transfer_requires_validation": true
+  },
+  "datasets": [
+    {
+      "dataset_id": "tum-commercial-sib-ageing-2026",
+      "title": "Aging data for commercial sodium-ion batteries, including check-ups and degradation mode analysis",
+      "doi": "10.14459/2026mp1840745",
+      "source_url": "https://doi.org/10.14459/2026mp1840745",
+      "paper_doi": "10.1039/D6EB00020G",
+      "evidence_class": "research_published_dataset",
+      "chemistry_scope": {
+        "cathode_family": "layered_oxide",
+        "anode_family": "hard_carbon",
+        "form_factor": "18650"
+      },
+      "publication_summary": {
+        "initially_characterized_cells": 94,
+        "aged_cells": 70,
+        "maximum_reported_equivalent_full_cycles": 5000,
+        "study_duration": "almost two years"
+      },
+      "contents": [
+        "initial electrochemical check-ups",
+        "ageing check-ups",
+        "electrochemical impedance spectroscopy",
+        "degradation-mode analysis"
+      ],
+      "admission_state": "metadata_only_not_downloaded",
+      "license_state": "not_verified_from_repository_record",
+      "source_snapshot_sha256": null,
+      "usage_note": "Primary reproduction target. Preserve exact cell/test IDs, protocols, source units, sample boundaries and the authors' degradation-mode outputs."
+    },
+    {
+      "dataset_id": "tum-commercial-sib-ageing-method-2026",
+      "title": "Aging of commercial sodium-ion batteries with layered oxides: how to measure and analyze it?",
+      "doi": "10.1039/D5EB00221D",
+      "source_url": "https://doi.org/10.1039/D5EB00221D",
+      "evidence_class": "peer_reviewed_method_reference",
+      "admission_state": "paper_reference_only",
+      "license_state": "not_applicable_to_paper",
+      "source_snapshot_sha256": null,
+      "usage_note": "Methodology comparator for three-electrode aging analysis; do not treat as an independent raw-data snapshot without checking its data availability."
+    },
+    {
+      "dataset_id": "pybamm-sodium-ion-basic-dfn",
+      "title": "PyBaMM sodium-ion BasicDFN example based on Chayambuka et al. 2022",
+      "source_url": "https://docs.pybamm.org/en/v25.10.2/source/examples/notebooks/models/sodium-ion.html",
+      "evidence_class": "open_model_baseline",
+      "admission_state": "reference_only_not_executed_here",
+      "license_state": "source_project_license_applies",
+      "source_snapshot_sha256": null,
+      "usage_note": "Existing physics-based comparator. The project should parameterize and validate against sodium-specific data rather than claim to have invented another DFN."
+    },
+    {
+      "dataset_id": "commercial-sib-ragone-2025",
+      "title": "Commercial sodium-ion cell Ragone characterization",
+      "doi": "10.17632/j44rvwcpff.2",
+      "source_url": "https://doi.org/10.17632/j44rvwcpff.2",
+      "evidence_class": "research_dataset",
+      "admission_state": "metadata_only_license_and_snapshot_not_verified",
+      "license_state": "not_verified_from_repository_record",
+      "source_snapshot_sha256": null,
+      "usage_note": "Potential rate/temperature characterization comparator; first verify download terms and cell identity."
+    },
+    {
+      "dataset_id": "hakadi-20ah-sib-aging",
+      "title": "20 Ah sodium-ion ageing dataset (Hakadi)",
+      "source_url": "https://github.com/batterylabunipi/SIB_Aging_Dataset",
+      "evidence_class": "research_dataset",
+      "admission_state": "metadata_only_license_and_snapshot_not_verified",
+      "license_state": "not_verified",
+      "source_snapshot_sha256": null,
+      "usage_note": "Potentially useful large-format comparator; do not ingest until repository licence, raw-file hashes, test semantics and cell chemistry are verified."
+    }
+  ]
+}
