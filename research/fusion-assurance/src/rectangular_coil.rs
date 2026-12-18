@@ -532,4 +532,78 @@ mod tests {
         assert!(flux.is_finite());
     }
 
+
+    fn element(name: &str, column: &str, r: f64) -> CoilGeometryElement {
+        CoilGeometryElement {
+            coil_name: name.to_string(),
+            input_column: column.to_string(),
+            center_r_m: r,
+            center_z_m: 0.0,
+            width_m: 0.02,
+            height_m: 0.02,
+            angle1_deg: 0.0,
+            angle2_deg: 0.0,
+        }
+    }
+
+    #[test]
+    fn total_kiloampere_turns_are_divided_over_geometry_rows() {
+        let elements = vec![
+            element("P2-turn-1", "magnetics_p2l_current", 1.0),
+            element("P2-turn-2", "magnetics_p2l_current", 1.01),
+            element("P2-turn-3", "magnetics_p2l_current", 1.02),
+        ];
+        let currents = HashMap::from([("magnetics_p2l_current".to_string(), 90.0)]);
+        let conventions = HashMap::from([(
+            "magnetics_p2l_current".to_string(),
+            CoilCurrentConvention::TotalKiloampereTurns,
+        )]);
+        let coils = distribute_coil_currents_by_convention(&elements, &currents, &conventions).unwrap();
+        assert_eq!(coils.len(), 3);
+        assert!(coils.iter().all(|coil| (coil.ampere_turns - 30_000.0).abs() < 1.0e-9));
+        let total = coils.iter().map(|coil| coil.ampere_turns).sum::<f64>();
+        assert!((total - 90_000.0).abs() < 1.0e-9);
+    }
+
+    #[test]
+    fn kiloamperes_per_turn_are_repeated_for_every_turn_element() {
+        let elements = vec![
+            element("Sol-turn-1", "magnetics_sol_current", 1.0),
+            element("Sol-turn-2", "magnetics_sol_current", 1.01),
+            element("Sol-turn-3", "magnetics_sol_current", 1.02),
+        ];
+        let currents = HashMap::from([("magnetics_sol_current".to_string(), 50.0)]);
+        let conventions = HashMap::from([(
+            "magnetics_sol_current".to_string(),
+            CoilCurrentConvention::KiloamperesPerTurn,
+        )]);
+        let coils = distribute_coil_currents_by_convention(&elements, &currents, &conventions).unwrap();
+        assert_eq!(coils.len(), 3);
+        assert!(coils.iter().all(|coil| (coil.ampere_turns - 50_000.0).abs() < 1.0e-9));
+        let total = coils.iter().map(|coil| coil.ampere_turns).sum::<f64>();
+        assert!((total - 150_000.0).abs() < 1.0e-9);
+    }
+
+    #[test]
+    fn current_normalization_is_never_inferred() {
+        let elements = vec![element("F1A", "magnetics_F1A", 1.8)];
+        let currents = HashMap::from([("magnetics_F1A".to_string(), 55.0)]);
+        assert!(distribute_coil_currents_by_convention(
+            &elements,
+            &currents,
+            &HashMap::new()
+        )
+        .is_err());
+        let conventions = HashMap::from([(
+            "magnetics_F1A".to_string(),
+            CoilCurrentConvention::TotalKiloampereTurns,
+        )]);
+        assert!(distribute_coil_currents_by_convention(
+            &elements,
+            &HashMap::new(),
+            &conventions
+        )
+        .is_err());
+    }
+
 }
