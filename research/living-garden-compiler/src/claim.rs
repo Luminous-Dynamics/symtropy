@@ -8,7 +8,7 @@
 
 use crate::{
     qualify_evidence, EvidenceAssessment, EvidenceReceipt, EvidenceReason,
-    EvidenceRequirement, EvidenceSupportState,
+    EvidenceModelError, EvidenceRequirement, EvidenceSupportState,
 };
 use std::collections::{HashMap, HashSet};
 
@@ -62,6 +62,7 @@ pub enum ClaimModelError {
     DuplicateEvidenceReceiptId(String),
     UnknownRequirementLink(String),
     DuplicateRequirementLink(String),
+    InvalidEvidenceRequirement(EvidenceModelError),
 }
 
 fn roll_up(states: impl Iterator<Item = EvidenceSupportState>) -> EvidenceSupportState {
@@ -170,7 +171,7 @@ pub fn qualify_claim(
                 Some(receipt) => {
                     let result: EvidenceAssessment =
                         qualify_evidence(receipt, &requirement.requirement)
-                            .map_err(|_| ClaimModelError::EmptyRequirementId)?;
+                            .map_err(ClaimModelError::InvalidEvidenceRequirement)?;
                     ClaimRequirementAssessment {
                         requirement_id: requirement.requirement_id.clone(),
                         evidence_id: Some((*evidence_id).to_owned()),
