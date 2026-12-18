@@ -79,20 +79,31 @@ impl std::fmt::Display for CutsetError {
                 write!(formatter, "node {parent} references missing child {child}")
             }
             Self::EmptyOperator(id) => write!(formatter, "AND/OR node has no children: {id}"),
-            Self::EmptyIneligibilityReason(id) => write!(formatter, "ineligible node has no reason: {id}"),
+            Self::EmptyIneligibilityReason(id) => {
+                write!(formatter, "ineligible node has no reason: {id}")
+            }
             Self::DuplicateChild { parent, child } => {
                 write!(formatter, "node {parent} repeats child {child}")
             }
             Self::Cycle(id) => write!(formatter, "unsupported proof-graph cycle at {id}"),
-            Self::UnreachableNode(id) => write!(formatter, "proof graph contains node outside the root closure: {id}"),
+            Self::UnreachableNode(id) => write!(
+                formatter,
+                "proof graph contains node outside the root closure: {id}"
+            ),
             Self::NoAdmissibleProofPath => {
-                write!(formatter, "proof graph contains no admissible completion path")
+                write!(
+                    formatter,
+                    "proof graph contains no admissible completion path"
+                )
             }
             Self::InvalidEnumerationLimit => {
                 write!(formatter, "enumeration limit must be greater than zero")
             }
             Self::EnumerationLimitExceeded { limit } => {
-                write!(formatter, "minimal-set enumeration exceeded limit {limit}; abstain")
+                write!(
+                    formatter,
+                    "minimal-set enumeration exceeded limit {limit}; abstain"
+                )
             }
         }
     }
@@ -211,9 +222,7 @@ fn validate_reachable_dag(
                 validate_reachable_dag(child, nodes, visiting, visited)?;
             }
         }
-        Proposition::Satisfied
-        | Proposition::Blocked { .. }
-        | Proposition::Ineligible { .. } => {}
+        Proposition::Satisfied | Proposition::Blocked { .. } | Proposition::Ineligible { .. } => {}
     }
     visiting.remove(node_id);
     visited.insert(node_id.to_owned());
@@ -248,9 +257,7 @@ fn completion_sets(
         Proposition::Any { children } => {
             let mut alternatives = Vec::new();
             for child in children {
-                alternatives.extend(completion_sets(
-                    child, nodes, visiting, cache, limit,
-                )?);
+                alternatives.extend(completion_sets(child, nodes, visiting, cache, limit)?);
                 alternatives = minimal_antichain(alternatives);
                 check_limit(&alternatives, limit)?;
             }
@@ -264,9 +271,7 @@ fn completion_sets(
                     combinations.clear();
                     break;
                 }
-                if combinations.len().saturating_mul(child_sets.len())
-                    > limit.saturating_mul(4)
-                {
+                if combinations.len().saturating_mul(child_sets.len()) > limit.saturating_mul(4) {
                     return Err(CutsetError::EnumerationLimitExceeded { limit });
                 }
                 let mut next = Vec::new();
@@ -332,10 +337,7 @@ fn minimal_hitting_sets(paths: &[IdSet], limit: usize) -> Result<SetFamily, Cuts
 /// The graph must be a well-formed monotone AND/OR DAG. Unsupported cycles,
 /// malformed references, impossible roots and enumeration-bound exhaustion
 /// return an error so callers can abstain. This function is state-pure.
-pub fn derive_proof_plan(
-    graph: &ProofGraph,
-    max_sets: usize,
-) -> Result<ProofPlan, CutsetError> {
+pub fn derive_proof_plan(graph: &ProofGraph, max_sets: usize) -> Result<ProofPlan, CutsetError> {
     if max_sets == 0 {
         return Err(CutsetError::InvalidEnumerationLimit);
     }
@@ -354,13 +356,7 @@ pub fn derive_proof_plan(
 
     let mut visiting = BTreeSet::new();
     let mut cache = BTreeMap::new();
-    let completions = completion_sets(
-        &graph.root_id,
-        &nodes,
-        &mut visiting,
-        &mut cache,
-        max_sets,
-    )?;
+    let completions = completion_sets(&graph.root_id, &nodes, &mut visiting, &mut cache, max_sets)?;
     if completions.is_empty() {
         return Err(CutsetError::NoAdmissibleProofPath);
     }
@@ -410,10 +406,30 @@ mod tests {
                         children: vec!["c".into(), "d".into()],
                     },
                 ),
-                node("a", Proposition::Blocked { class: BlockerClass::Missing }),
-                node("b", Proposition::Blocked { class: BlockerClass::Incomplete }),
-                node("c", Proposition::Blocked { class: BlockerClass::Unverified }),
-                node("d", Proposition::Blocked { class: BlockerClass::Stale }),
+                node(
+                    "a",
+                    Proposition::Blocked {
+                        class: BlockerClass::Missing,
+                    },
+                ),
+                node(
+                    "b",
+                    Proposition::Blocked {
+                        class: BlockerClass::Incomplete,
+                    },
+                ),
+                node(
+                    "c",
+                    Proposition::Blocked {
+                        class: BlockerClass::Unverified,
+                    },
+                ),
+                node(
+                    "d",
+                    Proposition::Blocked {
+                        class: BlockerClass::Stale,
+                    },
+                ),
             ],
         }
     }
@@ -487,7 +503,10 @@ mod tests {
         let plan = derive_proof_plan(&or_of_ands(), 32).unwrap();
         assert_eq!(
             plan.proof_completion_sets,
-            vec![vec!["a".to_owned(), "b".to_owned()], vec!["c".to_owned(), "d".to_owned()]]
+            vec![
+                vec!["a".to_owned(), "b".to_owned()],
+                vec!["c".to_owned(), "d".to_owned()]
+            ]
         );
         assert_eq!(
             plan.blocker_cutsets,
@@ -523,15 +542,33 @@ mod tests {
                         children: vec!["b".into(), "shared".into()],
                     },
                 ),
-                node("a", Proposition::Blocked { class: BlockerClass::Missing }),
-                node("b", Proposition::Blocked { class: BlockerClass::Missing }),
-                node("shared", Proposition::Blocked { class: BlockerClass::Unverified }),
+                node(
+                    "a",
+                    Proposition::Blocked {
+                        class: BlockerClass::Missing,
+                    },
+                ),
+                node(
+                    "b",
+                    Proposition::Blocked {
+                        class: BlockerClass::Missing,
+                    },
+                ),
+                node(
+                    "shared",
+                    Proposition::Blocked {
+                        class: BlockerClass::Unverified,
+                    },
+                ),
             ],
         };
         let plan = derive_proof_plan(&graph, 32).unwrap();
         assert_eq!(
             plan.proof_completion_sets,
-            vec![vec!["a".into(), "shared".into()], vec!["b".into(), "shared".into()]]
+            vec![
+                vec!["a".into(), "shared".into()],
+                vec!["b".into(), "shared".into()]
+            ]
         );
         assert!(plan.blocker_cutsets.contains(&vec!["shared".into()]));
     }
@@ -548,7 +585,12 @@ mod tests {
                     },
                 ),
                 node("verified", Proposition::Satisfied),
-                node("missing", Proposition::Blocked { class: BlockerClass::Missing }),
+                node(
+                    "missing",
+                    Proposition::Blocked {
+                        class: BlockerClass::Missing,
+                    },
+                ),
             ],
         };
         let plan = derive_proof_plan(&graph, 16).unwrap();
@@ -584,12 +626,25 @@ mod tests {
                         children: vec!["impossible".into(), "possible".into()],
                     },
                 ),
-                node("impossible", Proposition::Ineligible { reason: "out of scope".into() }),
-                node("possible", Proposition::Blocked { class: BlockerClass::Missing }),
+                node(
+                    "impossible",
+                    Proposition::Ineligible {
+                        reason: "out of scope".into(),
+                    },
+                ),
+                node(
+                    "possible",
+                    Proposition::Blocked {
+                        class: BlockerClass::Missing,
+                    },
+                ),
             ],
         };
         let plan = derive_proof_plan(&graph, 16).unwrap();
-        assert_eq!(plan.proof_completion_sets, vec![vec!["possible".to_owned()]]);
+        assert_eq!(
+            plan.proof_completion_sets,
+            vec![vec!["possible".to_owned()]]
+        );
         assert_eq!(plan.blocker_cutsets, vec![vec!["possible".to_owned()]]);
     }
 
@@ -597,18 +652,39 @@ mod tests {
     fn rejects_missing_references_cycles_and_duplicate_ids() {
         let missing = ProofGraph {
             root_id: "root".into(),
-            nodes: vec![node("root", Proposition::All { children: vec!["absent".into()] })],
+            nodes: vec![node(
+                "root",
+                Proposition::All {
+                    children: vec!["absent".into()],
+                },
+            )],
         };
-        assert!(matches!(derive_proof_plan(&missing, 16), Err(CutsetError::MissingChild { .. })));
+        assert!(matches!(
+            derive_proof_plan(&missing, 16),
+            Err(CutsetError::MissingChild { .. })
+        ));
 
         let cycle = ProofGraph {
             root_id: "root".into(),
             nodes: vec![
-                node("root", Proposition::All { children: vec!["child".into()] }),
-                node("child", Proposition::Any { children: vec!["root".into()] }),
+                node(
+                    "root",
+                    Proposition::All {
+                        children: vec!["child".into()],
+                    },
+                ),
+                node(
+                    "child",
+                    Proposition::Any {
+                        children: vec!["root".into()],
+                    },
+                ),
             ],
         };
-        assert!(matches!(derive_proof_plan(&cycle, 16), Err(CutsetError::Cycle(_))));
+        assert!(matches!(
+            derive_proof_plan(&cycle, 16),
+            Err(CutsetError::Cycle(_))
+        ));
 
         let duplicate = ProofGraph {
             root_id: "root".into(),
@@ -617,7 +693,10 @@ mod tests {
                 node("root", Proposition::Satisfied),
             ],
         };
-        assert!(matches!(derive_proof_plan(&duplicate, 16), Err(CutsetError::DuplicateNodeId(_))));
+        assert!(matches!(
+            derive_proof_plan(&duplicate, 16),
+            Err(CutsetError::DuplicateNodeId(_))
+        ));
     }
 
     #[test]
@@ -631,9 +710,24 @@ mod tests {
                         children: vec!["impossible".into(), "cycle-a".into()],
                     },
                 ),
-                node("impossible", Proposition::Ineligible { reason: "not applicable".into() }),
-                node("cycle-a", Proposition::Any { children: vec!["cycle-b".into()] }),
-                node("cycle-b", Proposition::All { children: vec!["cycle-a".into()] }),
+                node(
+                    "impossible",
+                    Proposition::Ineligible {
+                        reason: "not applicable".into(),
+                    },
+                ),
+                node(
+                    "cycle-a",
+                    Proposition::Any {
+                        children: vec!["cycle-b".into()],
+                    },
+                ),
+                node(
+                    "cycle-b",
+                    Proposition::All {
+                        children: vec!["cycle-a".into()],
+                    },
+                ),
             ],
         };
         assert!(matches!(
@@ -653,8 +747,18 @@ mod tests {
                         children: vec!["impossible".into(), "later".into()],
                     },
                 ),
-                node("impossible", Proposition::Ineligible { reason: "out of scope".into() }),
-                node("later", Proposition::Blocked { class: BlockerClass::Missing }),
+                node(
+                    "impossible",
+                    Proposition::Ineligible {
+                        reason: "out of scope".into(),
+                    },
+                ),
+                node(
+                    "later",
+                    Proposition::Blocked {
+                        class: BlockerClass::Missing,
+                    },
+                ),
             ],
         };
         assert!(matches!(
@@ -697,8 +801,18 @@ mod tests {
         let graph = ProofGraph {
             root_id: "root".into(),
             nodes: vec![
-                node("root", Proposition::Blocked { class: BlockerClass::Missing }),
-                node("orphan", Proposition::Blocked { class: BlockerClass::Stale }),
+                node(
+                    "root",
+                    Proposition::Blocked {
+                        class: BlockerClass::Missing,
+                    },
+                ),
+                node(
+                    "orphan",
+                    Proposition::Blocked {
+                        class: BlockerClass::Stale,
+                    },
+                ),
             ],
         };
         assert!(matches!(
