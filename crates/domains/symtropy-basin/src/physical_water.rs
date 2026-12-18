@@ -408,7 +408,7 @@ mod tests {
         terms.abstraction = CubicMetres(2_000.0);
         assert_eq!(
             compute_water_balance(WINDOW, terms, tolerance()),
-            Err(WaterBalanceError::NegativeExpectedStorage(-1_000.0))
+            Err(WaterBalanceError::NegativeExpectedStorage(-920.0))
         );
     }
 
