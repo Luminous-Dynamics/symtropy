@@ -32,14 +32,34 @@ Start with a document cohort. The initial profile should name:
 - Stable profile ID and SHA-256 digest.
 - Format identifier and version, including a registry reference where available (for example, PRONOM PUID).
 - Designated Community profile and the decision/use context.
-- Explicit list of essential properties, units, comparator, expected value and tolerance policy.
+- Explicit list of essential properties, each linked to a Designated Community requirement, significance rationale, verification method ID, risk-if-lost statement, units, comparator, expected value and tolerance policy.
 - Reader implementation IDs, build digests and declared transitive dependency IDs.
 - An independent common-cause assessment receipt describing the dependencies shared by reader pairs.
 - Per-reader observations, provenance/evidence state and exact profile/object binding.
 
 The Rust reference supports exact text, exact integer, exact boolean, SHA-256 values and fixed-scale integer absolute tolerance. This intentionally avoids introducing floating-point comparison, a generic image similarity score or an unqualified perceptual metric in v0.1.
 
-The initial synthetic document example declares page count, normalized-text digest and a fixed-scale layout-difference measure. It demonstrates the contract only; it is not a PDF parser, PDF/A validator, or evidence of real document preservation.
+The initial synthetic document example declares page count, normalized-text digest and a fixed-scale layout-difference measure. Each property now carries a requirement ID, rationale, method ID and risk-if-lost statement. Those values are illustrative profile metadata; they do not prove that the selected properties are sufficient for a real collection. The fixture demonstrates the contract only; it is not a PDF parser, PDF/A validator, or evidence of real document preservation.
+
+## 3.1 Significant-property selection: purpose before measurement
+
+A property is not significant merely because a parser can measure it. Significance depends on the object's function, the Designated Community, the intended decision/use and the consequences of losing a property. Different communities may reasonably preserve different properties of the same file.
+
+The InSPECT project provides a useful methodology: use a Function–Behaviour–Structure perspective to reason from an object's function and stakeholder use to the properties that need to survive. Its framework explicitly treats significance as contextual and recommends recording acceptable quantitative or qualitative thresholds. The profile must therefore preserve the *reason* for each property, not just its machine comparator.
+
+For every property, v0.1 records:
+- the stable community requirement ID that needs it;
+- the rationale linking the property to an intended use or function;
+- the versioned verification method;
+- the risk or consequence if the property is lost;
+- the expected value, units and allowed tolerance.
+
+A validator can supply a measurement, but cannot decide unilaterally that the measured property is meaningful, sufficient or acceptable to the Designated Community. Property selection and human-only judgements remain explicit governance inputs. A property that cannot be measured automatically must use an identified human review path; it must not be silently omitted or marked machine-PASS.
+
+References:
+- InSPECT methodology and final framework: https://significantproperties.kdl.king.ac.uk/methodology.html
+- InSPECT framework report: https://significantproperties.kdl.kcl.ac.uk/inspect-framework.html
+- InSPECT data dictionary and testing reports: https://significantproperties.kdl.kcl.ac.uk/testingreports.html
 
 ## 4. Independence and comparison rules
 
@@ -62,12 +82,35 @@ No average, weighted score or majority vote is allowed to hide one failed essent
 Do not rebuild the format-validation ecosystem. Compose with established tools:
 
 - **PRONOM/DROID** for format identification and registry-grounded format identity.
-- **JHOVE** for identification, validation and characterization of supported formats. Its output is an input to the profile-specific evaluation, not a universal semantic decision.
-- **veraPDF** for formal PDF/A and machine-verifiable PDF/UA checks. PDF/UA includes human checkpoints that must remain human-reviewed.
+- **JHOVE** for identification, validation and characterization of supported formats. The Open Preservation Foundation's published repository lists v1.34.0 (2025-07-03); pin the exact binary, module set and configuration used in each trial. Its output is an input to the profile-specific evaluation, not a universal semantic decision.
+- **veraPDF** for formal PDF/A and machine-verifiable PDF/UA checks. The Open Preservation Foundation lists v1.30.4 (November 2026) as the latest release at the time of this research. PDF/UA automation covers machine-verifiable checks only; human checkpoints must remain human-reviewed.
+- **PRONOM/DROID** for format identification. PRONOM documents more than 2,000 formats and exposes signatures and format records. Pin the signature-set release; identification is not content validation or semantic acceptance.
 - **PDF renderers and extractors** as separately identified reader implementations. Their outputs must be captured as evidence; shared libraries, fonts, graphics stacks and platform dependencies must be exposed.
 - **PREMIS 3.0** for Objects, Events, Rights and Agents, including environment metadata and preservation-event lineage.
 
 Do not claim that a tool's format-validity status proves a document preserved its essential properties. The profile defines which properties matter; specialist validators establish only their named conformance/characterization claims.
+
+## 5.1 Industry/SOTA comparison: complement specialists, outperform on the combined claim
+
+The target is not to replace PRONOM, JHOVE or veraPDF at their native tasks. Their validated format identification, format conformance and characterization outputs should be retained as named inputs.
+
+| Baseline | Established capability | Additional preservation claim tested here |
+|---|---|---|
+| PRONOM / DROID | Signature-based format identification and version evidence | Whether the identified representation remains interpretable under the declared recovery profile |
+| JHOVE | Format identification, validation and characterization for supported formats | Whether required object-specific properties match an independent reference across reader paths |
+| veraPDF | Formal PDF/A and machine-verifiable PDF/UA conformance rules and machine-readable reports | Whether a specific record's content, structure and layout properties remain acceptable to its Designated Community |
+| InSPECT | Stakeholder-oriented method for selecting significant properties and recording thresholds | Executable, evidence-bound comparison with explicit reader dependency and uncertainty dispositions |
+| Preservation Semantic Recovery v0.1 | Not a replacement validator; it composes the above | Separate property-level dispositions, reader agreement, dependency-overlap checks and honest abstention |
+
+A fair experiment should compare four arms on the same held-out corpus: (A) specialist validator only; (B) specialist validator plus one reader's characterization; (C) two readers compared without dependency assessment; and (D) the full profile-bound evaluator with independent dependency assessment. The proposed contribution is the incremental detection of semantic loss, parser differentials and common-cause blind spots—not a faster PDF/A parser.
+
+Report false semantic acceptance, false rejection, incomplete/abstention rate, property coverage, inter-reader disagreement, dependency overlap, human adjudication agreement, end-to-end latency and resource cost separately. Use blinded, expert-adjudicated cases and hold out document families/templates—not random pages from the same source file. Do not select the property profile or tune tolerances on the held-out set.
+
+Relevant current tool references:
+- JHOVE release information and capabilities: https://github.com/openpreserve/jhove
+- veraPDF validation profiles and rule descriptions: https://docs.verapdf.org/validation/
+- veraPDF release information: https://openpreservation.org/tools/verapdf/
+- PRONOM format registry: https://pronom.nationalarchives.gov.uk/about
 
 ## 6. Standards mapping
 
@@ -104,7 +147,14 @@ These are proposed acceptance targets, not achieved results.
 | Migration | Source retained until destination bitstream, provenance and semantic acceptance all pass independently |
 | Lifecycle | Report measured energy/cost per independently accepted, semantically qualified object; no synthetic values promoted to measurements |
 
-After the document cohort is stable, add separate still-image and audio cohorts. Their properties must be modality-specific: dimensions/color profile/geometry for images; duration/channels/sample rate/codec and declared perceptual requirements for audio. Video, structured data, CAD and geospatial content follow only when a defensible property profile and independent reference method exist.
+After the document cohort is stable, add separate still-image and audio cohorts. Their properties must be modality-specific: dimensions, embedded color space, bit depth, geometry, sampling and technical image-quality criteria for images; duration, channels, sample rate, codec/decoder identity and declared perceptual requirements for audio. Do not use a single SSIM or perceptual score as a substitute for the properties that matter to the collection.
+
+For image preservation, the Metamorfoze Preservation Imaging Guidelines v2.0 (April 2025) provide a concrete technical-quality reference including file format, technical metadata, color space, bit depth, visual artefacts, color accuracy, sampling and geometric distortion. For audio, the InSPECT audio testing report is a useful significant-property starting point. Video, structured data, CAD and geospatial content follow only when a defensible property profile and independent reference method exist.
+
+References:
+- Metamorfoze Preservation Imaging Guidelines v2.0 (April 2025): https://www.metamorfoze.nl/preservation-imaging-guidelines
+- InSPECT audio properties report: https://significantproperties.kdl.kcl.ac.uk/audio-testingreport.html
+- InSPECT structured-text properties report: https://significantproperties.kdl.kcl.ac.uk/structuredtext-testingreport.html
 
 ## 8. Adversarial and mutation suite
 
