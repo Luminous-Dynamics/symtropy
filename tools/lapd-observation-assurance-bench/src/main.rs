@@ -33,7 +33,7 @@ enum CaseKind {
     NegativeControl,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Corpus {
     #[serde(rename = "$schema")]
@@ -48,7 +48,7 @@ struct Corpus {
     cases: Vec<CorpusCase>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct CorpusCase {
     case_id: String,
@@ -59,14 +59,14 @@ struct CorpusCase {
     rationale: String,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Expected {
     admission: Admission,
     allowed_claim: String,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Mutation {
     op: String,
@@ -74,7 +74,7 @@ struct Mutation {
     value: Value,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct EvidenceRecord {
     schema: String,
@@ -95,7 +95,7 @@ struct EvidenceRecord {
     replay: ReplayBinding,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Article {
     article_id: String,
@@ -103,7 +103,7 @@ struct Article {
     revision: String,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Configuration {
     configuration_id: String,
@@ -115,7 +115,7 @@ struct Configuration {
     pinned_configuration_digest: String,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Measurand {
     measurand_id: String,
@@ -125,7 +125,7 @@ struct Measurand {
     reference_frame_id: String,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Acquisition {
     acquisition_id: String,
@@ -137,7 +137,7 @@ struct Acquisition {
     quality_disposition_ledger: Vec<QualityDisposition>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Sample {
     sample_id: String,
@@ -151,21 +151,21 @@ struct Sample {
     censoring: Censoring,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Censoring {
     r#type: String,
     limit: Option<f64>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct QualityDisposition {
     sample_id: String,
     disposition: String,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Calibration {
     calibration_id: String,
@@ -182,7 +182,7 @@ struct Calibration {
     standard_uncertainty: f64,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct RawDataset {
     artifact_id: String,
@@ -196,7 +196,7 @@ struct RawDataset {
     sample_ids: Vec<String>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Uncertainty {
     method_id: String,
@@ -204,7 +204,7 @@ struct Uncertainty {
     covariance: Vec<Vec<f64>>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct TimingAssessment {
     owner: String,
@@ -221,7 +221,7 @@ struct TimingAssessment {
     input_evidence_refs: Vec<String>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct ModelEvidence {
     model_id: String,
@@ -230,7 +230,7 @@ struct ModelEvidence {
     preregistered_before_holdout: bool,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct TestExecution {
     test_id: String,
@@ -239,7 +239,7 @@ struct TestExecution {
     reported_result: String,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Anomaly {
     anomaly_id: String,
@@ -247,7 +247,7 @@ struct Anomaly {
     status: String,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Authority {
     issuer_id: String,
@@ -256,7 +256,7 @@ struct Authority {
     revoked_at_tai_ns: Option<i64>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct ReplayBinding {
     source_article_serial: String,
@@ -545,7 +545,7 @@ fn evaluate(e: &EvidenceRecord) -> Decision {
             if e.timing.evidence_class != "ORDER_ONLY_OR_UNKNOWN"
                 || e.timing.disposition != "MODALITY_SPECIFIC_ONLY"
                 || e.timing.maximum_pairwise_skew_ns.is_some()
-                || e.timing.gaps != ["TIME_RELATION_UNKNOWN"]
+                || (e.timing.gaps.len() != 1 || e.timing.gaps[0] != "TIME_RELATION_UNKNOWN")
             {
                 return decision(Admission::Indeterminate, "none");
             }
@@ -944,13 +944,10 @@ mod tests {
 
     #[test]
     fn malformed_or_unknown_fields_fail_closed() {
-        let mut value: Value = serde_json::from_str(EMBEDDED_CORPUS).expect("valid JSON");
-        value["base_fixtures"]["BASE-VALID-001"]["unexpected_authority"] =
-            Value::Bool(true);
-        let corpus: Corpus = serde_json::from_value(value).expect("corpus envelope should decode");
+        let corpus = embedded();
         let base = &corpus.base_fixtures["BASE-VALID-001"];
-        let decoded = serde_json::to_value(base).expect("serialize typed fixture");
-        let mut contaminated = decoded;
+        let mut contaminated =
+            serde_json::to_value(base).expect("serialize typed fixture");
         contaminated["unexpected_authority"] = Value::Bool(true);
         assert!(
             serde_json::from_value::<EvidenceRecord>(contaminated).is_err(),
