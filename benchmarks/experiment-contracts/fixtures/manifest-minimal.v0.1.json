@@ -79,7 +79,8 @@
     "kind": "none",
     "declaration_ref": null,
     "changed_input_digest": null,
-    "causal_contract_ref": null
+    "causal_contract_ref": null,
+    "action_space_ref": null
   },
   "randomness": {
     "mode": "none",

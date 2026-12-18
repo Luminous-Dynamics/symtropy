@@ -506,6 +506,16 @@
               "type": "null"
             }
           ]
+        },
+        "action_space_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/evidenceRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "allOf": [
@@ -524,16 +534,73 @@
               },
               "changed_input_digest": {
                 "type": "null"
+              },
+              "causal_contract_ref": {
+                "type": "null"
               }
             }
           },
           "else": {
+            "required": [
+              "declaration_ref",
+              "changed_input_digest",
+              "causal_contract_ref"
+            ],
             "properties": {
               "declaration_ref": {
                 "$ref": "#/$defs/evidenceRef"
               },
               "changed_input_digest": {
                 "$ref": "#/$defs/sha256"
+              },
+              "causal_contract_ref": {
+                "$ref": "#/$defs/evidenceRef"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "action"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "action_space_ref"
+            ],
+            "properties": {
+              "action_space_ref": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/evidenceRef"
+                  },
+                  {
+                    "properties": {
+                      "kind": {
+                        "const": "action_schema"
+                      },
+                      "visibility": {
+                        "enum": [
+                          "candidate_visible",
+                          "public_metadata"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "action_space_ref": {
+                "type": "null"
               }
             }
           }

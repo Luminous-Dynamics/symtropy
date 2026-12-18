@@ -1,0 +1,7 @@
+{
+  "fixture_only": true,
+  "observations": [
+    "corridor-left",
+    "corridor-center"
+  ]
+}

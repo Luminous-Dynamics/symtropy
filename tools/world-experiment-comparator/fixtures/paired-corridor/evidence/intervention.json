@@ -1,0 +1,5 @@
+{
+  "change": "open synthetic corridor door",
+  "fixture_only": true,
+  "kind": "environment"
+}
