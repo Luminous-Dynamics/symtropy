@@ -26,6 +26,7 @@ pub mod evidence_action_robust_evsi_v0_1;
 pub mod evidence_gap_packet_v0_1;
 pub mod model_credibility_cut_v0_1;
 pub mod observer_coverage_v0_1;
+pub mod transformation_closure_v0_1;
 pub mod owner_evidence_cut_v0_1;
 pub mod source_query_semantic_coverage_v0_1;
 pub mod source_universe_attestation_v0_1;

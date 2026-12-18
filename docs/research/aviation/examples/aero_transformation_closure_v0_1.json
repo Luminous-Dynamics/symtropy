@@ -1,0 +1,97 @@
+{
+  "schema": "AeroTransformationClosureV0_1",
+  "run": {
+    "run_id": "run-01",
+    "transform_id": "transform-01",
+    "owner_namespace": "owner-a",
+    "source_system_ref": "source-a",
+    "transform_artifact_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "build_provenance_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "transform_contract_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "configuration_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "input_cut_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "output_partition_ref": "partition-01",
+    "runtime_ref": "runtime-01",
+    "execution_identity_ref": "principal-01",
+    "access_policy_ref": "policy-01",
+    "invocation_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "execution_status": "SUCCEEDED",
+    "started_at_unix_ms": 100,
+    "completed_at_unix_ms": 200,
+    "receiver_first_seen_at_unix_ms": 205,
+    "as_known_at_unix_ms": 250,
+    "input_manifest_sha256": "2c64e592d4e06e527bfd0a73ccdbd898a9214ddf12bb947876ecb191b69488bd",
+    "output_manifest_sha256": "76c2a5355013315d610cec4e3d033e00dc87e02421f3a422fc9c4ada3fd34c17",
+    "receipt_sha256": "7ca86d6ae027c10fe9ef34c9ffffece2a6c71d452bbbd5fc5d72cd55d20d46d8",
+    "empty_input_permitted_by_contract": false,
+    "empty_output_permitted_by_contract": false
+  },
+  "inputs": [
+    {
+      "input_ref": "in-a",
+      "record_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "disposition": {
+        "kind": "CONSUMED",
+        "output_refs": [
+          "out-a"
+        ]
+      }
+    },
+    {
+      "input_ref": "in-b",
+      "record_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "disposition": {
+        "kind": "CONSUMED",
+        "output_refs": [
+          "out-a",
+          "out-b"
+        ]
+      }
+    },
+    {
+      "input_ref": "in-c",
+      "record_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+      "disposition": {
+        "kind": "EXCLUDED",
+        "policy_rule_ref": "exclude-rule-01",
+        "reason_code": "not-applicable"
+      }
+    },
+    {
+      "input_ref": "in-d",
+      "record_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+      "disposition": {
+        "kind": "SUPERSEDED",
+        "survivor_input_ref": "in-b",
+        "policy_rule_ref": "dedupe-rule-01"
+      }
+    },
+    {
+      "input_ref": "in-e",
+      "record_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+      "disposition": {
+        "kind": "OUT_OF_SCOPE",
+        "boundary_ref": "boundary-01"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "output_ref": "out-a",
+      "record_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+      "operation_ref": "aggregate-01",
+      "input_refs": [
+        "in-a",
+        "in-b"
+      ]
+    },
+    {
+      "output_ref": "out-b",
+      "record_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+      "operation_ref": "map-01",
+      "input_refs": [
+        "in-b"
+      ]
+    }
+  ]
+}

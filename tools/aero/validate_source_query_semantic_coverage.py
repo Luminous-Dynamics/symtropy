@@ -428,8 +428,9 @@ def main() -> int:
     mutations: list[tuple[str, dict[str, Any], str]] = []
     case = copy.deepcopy(fixture)
     case["owner_query"]["query_semantics"]["scans"].pop()
+    case["owner_query"]["query_semantics"]["joins"].pop()
     case["owner_query"]["semantic_commitment_sha256"] = query_semantic_commitment(case["owner_query"]["query_semantics"])
-    mutations.append(("omitted required relation", case, "SEMANTIC_COVERAGE_GAP"))
+    mutations.append(("omitted required relation without dangling join", case, "SEMANTIC_COVERAGE_GAP"))
 
     case = copy.deepcopy(fixture)
     case["owner_query"]["query_semantics"]["joins"][0]["preservation"] = "INNER"
