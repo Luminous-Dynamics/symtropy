@@ -89,7 +89,18 @@ Use primary outcomes with clear denominator:
 
 Research target: reduce supplemental irrigation L/kg by >=10% while keeping edible yield within 5% of matched baseline. Report interval estimates and treatment adherence.
 
-## 6. Ecological performance metrics
+## 6. Field observation protocol
+
+Use the versioned [Field Measurement Protocol](FIELD_MEASUREMENT_PROTOCOL_V0_1.md) as the minimum data contract. In particular:
+- pollinator counts require transect geometry, observation duration, weather, observer/identification level and flower-resource context;
+- soil-carbon stock claims require repeatable depth intervals, sampling design and bulk-density treatment; concentration alone is not stock;
+- stormwater claims require a defined contributing area, event rainfall, flow/overflow accounting and antecedent soil condition;
+- thermal claims require paired calibrated sensors at declared heights and matched time windows;
+- edible water productivity requires separately metered irrigation and recorded edible harvest mass.
+
+Do not compare different sampling methods or effort as if they were the same measurement series.
+
+## 7. Ecological performance metrics
 
 Do not create a composite ecological score. Report separate measurements:
 - native plant establishment and survival (% by cohort / season);
@@ -101,7 +112,7 @@ Do not create a composite ecological score. Report separate measurements:
 - soil indicators (e.g., organic carbon) with sample depth, lab, bulk density where relevant, replicate and confidence interval;
 - material replacement and maintenance burden.
 
-## 7. Predictive model quality
+## 8. Predictive model quality
 
 - Hold out entire sites and seasons.
 - Report MAE/RMSE only with unit and baseline comparator.
@@ -110,7 +121,7 @@ Do not create a composite ecological score. Report separate measurements:
 - Compare against persistence, historical seasonal mean, simple ET-based and expert baseline models.
 - Report drift and abstention rate.
 
-## 8. Experiment design
+## 9. Experiment design
 
 ### Mulch × irrigation
 Randomized complete blocks, 2 × 2 factorial. Pre-register exact mulch type/depth, irrigation treatment, crop/cultivar, plot dimensions, block layout, endpoints, harvest rules, failure rules and analysis.
