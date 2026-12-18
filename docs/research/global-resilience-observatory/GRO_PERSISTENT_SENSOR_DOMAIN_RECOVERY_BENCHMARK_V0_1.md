@@ -26,12 +26,12 @@ An independent JavaScript replay of the finite-set dynamic program yields:
 
 | Policy/action set | Initial observation groups viable | Reachable belief counts by step | Policy rules |
 |---|---:|---|---:|
-| Ordinary control only | 0 / 2 | 0 / 0 / 0 | 0 |
+| Ordinary control only | 0 / 2 | 0 / 0 / 0 / 0 | 0 |
 | Ordinary control + conservative domain repair | 2 / 2 | 2 / 7 / 8 / 8 | 17 |
 
 The initial observations are exact: `healthy_A_B` and `strained_A_B`. The result is not due to poor initial sensor placement. It arises because the controller must account for all possible next-step disturbances. After a common power failure, it can receive `no_signal`, merging healthy and strained plant states.
 
-Under ordinary control, neither operating mode is safe for every state in that merged belief under the service-shock possibilities. No initial group therefore admits a robust two-step policy.
+Under ordinary control, neither operating mode is safe for every state in that merged belief under the service-shock possibilities. No initial group therefore admits a robust three-step policy.
 
 With conservative recovery, the no-signal belief selects `repair_A_conservative`. The intervention deliberately sacrifices the higher-performance operating state and moves the plant to strained mode while restoring a sensor domain. This allows a common safe response without first learning whether the hidden plant was healthy or strained.
 
