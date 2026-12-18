@@ -490,6 +490,23 @@ class ComparatorTests(unittest.TestCase):
         self.assertEqual(result["disposition"], "UNSUPPORTED")
         self.assertTrue(any("must remain candidate-visible" in reason for reason in result["reasons"]))
 
+    def test_action_utility_rejects_candidate_visible_evaluation_report(self) -> None:
+        left, right = self.manifest("left", intervention=True), self.manifest("right", intervention=True)
+        for item, payload in ((left, b"left action"), (right, b"right action")):
+            item["intervention"]["kind"] = "action"
+            item["intervention"]["declaration_ref"] = self.artifact("intervention", payload)
+            item["intervention"]["changed_input_digest"] = hashlib.sha256(payload).hexdigest()
+            item["intervention"]["causal_contract_ref"] = self.artifact("causal_contract", b"shared causal contract")
+        action_space = self.artifact("action_schema", b"same action space", visibility="candidate_visible")
+        for item in (left, right):
+            item["intervention"]["action_space_ref"] = action_space
+            self.add_action_prediction(item)
+        report = next(ref for ref in left["artifacts"] if ref["kind"] == "evaluation_report")
+        report["visibility"] = "candidate_visible"
+        result = self.compare(left, right, "action-utility")["metrics"][0]
+        self.assertEqual(result["disposition"], "UNSUPPORTED")
+        self.assertTrue(any("evaluation_report is candidate-visible/public" in reason for reason in result["reasons"]))
+
     def test_action_utility_requires_explicit_action_on_both_sides(self) -> None:
         left, right = self.manifest("left"), self.manifest("right", intervention=True)
         right["intervention"]["kind"] = "action"
