@@ -5,6 +5,8 @@
 **Branch:** `research/lapd-001-payload-engineering-unit-v0.1`  
 **Claim ceiling:** ground engineering-unit demonstrator only. No flight-readiness, environmental-qualification, science-efficacy, launch-survival, regulatory, or certification claim.
 
+**Execution owners:** [Instrument trade #8237](https://github.com/Luminous-Dynamics/symtropy/issues/8237) · [Payload evidence adapter #8238](https://github.com/Luminous-Dynamics/symtropy/issues/8238) · [Instrument trade scorecard](LAPD_001_INSTRUMENT_TRADE_TEMPLATE_V0_1.csv)
+
 ## 1. Why this work exists
 
 The 2026 NASA Small Spacecraft State-of-the-Art survey is an unusually useful baseline for spacecraft buses, power, propulsion, avionics, communications, GNC, structures, thermal control, and launch/integration. Its public-literature cutoff is 1 April 2026, and it explicitly excludes instrumentation and science-payload advances. NASA also emphasizes that maturity is mission- and configuration-specific: a component's heritage does not automatically transfer to a new platform, interface, or environment.
@@ -53,6 +55,17 @@ No orbit, launch provider, radio-frequency allocation, payload-host interface, o
 6. **Batch test reports → event-sourced observation lineage.** Preserve raw observations and all transformations, corrections, exclusions and reprocessing as separately identified events.
 7. **AI as operator → AI as experiment proposer.** Symthaea can rank information-gathering actions by expected decision value and cost. A human authority approves physical work; the system cannot promote its own recommendation to a pass.
 8. **Single TRL label → mission-specific evidence maturity.** Track what was demonstrated, on which article, under which environment, for which requirement, with which uncertainty and excluded conditions.
+
+## 4.1 Existing implementation inventory — reuse before extending
+
+A public-repository inventory identified these existing implementation owners:
+
+- `tools/aeroweift-sensor-time-evidence/src/lib.rs`: bounded sensor capture-time evidence. It distinguishes independent hardware-bounded timing, shared-clock-bounded timing, software-cycle association and order-only/unknown timing. It explicitly does not treat acquisition-cycle IDs or file sequence as timestamps. LAPD should consume its timing semantics rather than fork a second clock-alignment engine.
+- `tools/orbital-assurance-bundle-bench/src/invalidation.rs`: dependency-scoped invalidation for changed source artifacts, changed scope and dependency-version mismatches. LAPD should extend the dependency graph with payload-specific nodes rather than implement a second invalidation engine.
+- `tools/orbital-interface-conformance-bench` and the robust compatibility work under #6372: direction-aware compatibility, uncertainty margins, exact configuration/effectivity binding, frozen synthetic corpora and explicit abstention. Reuse its benchmark discipline; do not mistake interface compatibility for sensor measurement qualification.
+- `mycelix-manufacturing/crates/manufacturing_common`: current source of manufacturing work orders, BOMs, routing, machines and MRP/scheduling records. It does not, by itself, establish calibrated observations or prove that planned work was physically performed.
+
+This inventory is based on public source files fetched during this research pass. It is not a compilation, test, security or qualification result. Before adding Rust types, inspect the complete owning crates, schemas and dependency direction at the target commit.
 
 ## 5. Proposed system composition
 
