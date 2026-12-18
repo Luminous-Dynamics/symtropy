@@ -36,6 +36,7 @@ jobs:
       - name: Validate frozen corpus and schema
         run: |
           python -m json.tool benchmarks/action-utility/decision-oracle-v0.1/cases.json >/dev/null
+          python -m json.tool benchmarks/action-utility/decision-oracle-v0.1/cases.schema.json >/dev/null
           python -m json.tool benchmarks/action-utility/decision-oracle-v0.1/submission.schema.json >/dev/null
           python -m json.tool benchmarks/action-utility/decision-oracle-v0.1/examples/oracle-submission.json >/dev/null
       - name: Run decision oracle regression tests
