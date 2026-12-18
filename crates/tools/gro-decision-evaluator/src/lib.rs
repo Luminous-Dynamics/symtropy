@@ -340,6 +340,28 @@ fn evaluate_oracle(
         .cost_budget_envelopes_units
         .iter()
         .map(|budget| -> EvaluationResult<BudgetDecisionResult> {
+            let mut eligible: Vec<ActionSummary> = action_summaries
+                .iter()
+                .filter(|summary| {
+                    summary.lifecycle_cost_units <= *budget + NUMERIC_TOLERANCE
+                })
+                .cloned()
+                .collect();
+
+            // An envelope with no robust-feasible action is a valid benchmark
+            // result, not a reason to abort evaluation of other envelopes.
+            if eligible.is_empty() {
+                return Ok(BudgetDecisionResult {
+                    lifecycle_cost_budget_units: *budget,
+                    eligible_robust_actions: Vec::new(),
+                    model_best_feasible_loss_within_budget: BTreeMap::new(),
+                    maximum_model_regret_by_action: BTreeMap::new(),
+                    expected_loss_demonstration_only: None,
+                    minimax_loss: None,
+                    minimax_regret: None,
+                });
+            }
+
             // The regret comparator must obey the same cost ceiling as the
             // candidate action. Otherwise the benchmark compares a budgeted
             // policy against an infeasible, over-budget hindsight option.
@@ -367,25 +389,27 @@ fn evaluate_oracle(
                 model_best_feasible_loss_within_budget.insert(model_id.clone(), best);
             }
 
-            let mut eligible: Vec<ActionSummary> = action_summaries
-                .iter()
-                .filter(|summary| {
-                    summary.lifecycle_cost_units <= *budget + NUMERIC_TOLERANCE
-                })
-                .cloned()
-                .collect();
             for summary in &mut eligible {
-                summary.model_regrets = summary
-                    .model_losses
-                    .iter()
-                    .map(|(model_id, loss)| {
-                        let reference = model_best_feasible_loss_within_budget
-                            .get(model_id)
-                            .copied()
-                            .unwrap_or(f64::NAN);
-                        (model_id.clone(), loss - reference)
-                    })
-                    .collect();
+                let mut regrets = BTreeMap::new();
+                for (model_id, loss) in &summary.model_losses {
+                    let reference = model_best_feasible_loss_within_budget
+                        .get(model_id)
+                        .copied()
+                        .ok_or_else(|| {
+                            EvaluationError::new(format!(
+                                "GRO-BUDGET-REGRET-REFERENCE-MISSING: {model_id}"
+                            ))
+                        })?;
+                    let regret = loss - reference;
+                    if regret < -NUMERIC_TOLERANCE {
+                        return Err(EvaluationError::new(format!(
+                            "GRO-BUDGET-NEGATIVE-REGRET: {}/{}",
+                            summary.action_id, model_id
+                        )));
+                    }
+                    regrets.insert(model_id.clone(), regret.max(0.0));
+                }
+                summary.model_regrets = regrets;
                 summary.maximum_model_regret = summary
                     .model_regrets
                     .values()
@@ -393,6 +417,7 @@ fn evaluate_oracle(
                     .max_by(f64::total_cmp)
                     .ok_or_else(|| EvaluationError::new("GRO-BUDGET-EMPTY-REGRET-SET"))?;
             }
+
             let maximum_model_regret_by_action = eligible
                 .iter()
                 .map(|summary| {
@@ -811,6 +836,22 @@ mod tests {
         );
         assert!(!receipt.recommendation_authorized);
         assert_eq!(receipt.claim_ceiling, EXPECTED_CLAIM_CEILING.to_string());
+    }
+
+    #[test]
+    fn empty_robust_budget_is_reported_without_aborting_other_budgets() {
+        let mut value = oracle_value();
+        value["cost_budget_envelopes_units"] = Value::Array(vec![
+            Value::from(0.0),
+            Value::from(40.0),
+        ]);
+        let receipt = evaluate_value(&value).expect("empty budget is a valid result");
+        assert!(receipt.budgeted_decisions[0].eligible_robust_actions.is_empty());
+        assert!(receipt.budgeted_decisions[0].minimax_regret.is_none());
+        assert_eq!(
+            receipt.budgeted_decisions[1].eligible_robust_actions,
+            vec!["distributed_reserve".to_string()]
+        );
     }
 
     #[test]
