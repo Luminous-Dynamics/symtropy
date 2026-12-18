@@ -5,7 +5,156 @@
   "note": "All regimes and governance references are synthetic. These test cross-field semantic rules; they do not authenticate Mycelix credentials, signatures, public bodies or legal authority.",
   "cases": [
     {
-      "case_id": "valid_initial_regime",
+      "case_id": "ai_cannot_authorize_objective_mutation",
+      "regime": {
+        "schema_version": "GRO-OBJECTIVE-REGIME-V0.1",
+        "regime_id": "REGIME-BASE-001",
+        "regime_type": "preference_revision",
+        "status": "approved",
+        "approved_at": "2026-12-18T00:00:00Z",
+        "effective_from": "2026-12-18T00:00:00Z",
+        "review_at": "2027-12-18T00:00:00Z",
+        "previous_regime_id": "REGIME-PRIOR-000",
+        "adoption": {
+          "actor_type": "ai_agent",
+          "authority_ref": "mycelix:governance:board",
+          "decision_receipt_ref": "decision:initial-001",
+          "signature_receipt_ref": "signature:initial-001",
+          "quorum_ref": "quorum:initial-001",
+          "public_record_ref": "public:initial-001"
+        },
+        "protected_invariants": [
+          {
+            "invariant_id": "WATER-MIN",
+            "metric": "potable_litres_per_person_day",
+            "operator": "minimum",
+            "threshold": 30,
+            "unit": "litres/person/day"
+          },
+          {
+            "invariant_id": "HEALTH-POWER",
+            "metric": "critical_health_power_availability",
+            "operator": "minimum",
+            "threshold": 0.95,
+            "unit": "fraction"
+          }
+        ],
+        "revisable_objectives": [
+          {
+            "objective_id": "QUALITY-OF-LIFE",
+            "metric": "noncritical_service_quality",
+            "direction": "maximize",
+            "target": 0.9,
+            "unit": "index",
+            "priority_rank": 2
+          },
+          {
+            "objective_id": "CAPITAL-COST",
+            "metric": "lifecycle_cost",
+            "direction": "minimize",
+            "target": 100,
+            "unit": "synthetic_cost_units",
+            "priority_rank": 1
+          }
+        ],
+        "previous_protected_invariants": [
+          {
+            "invariant_id": "WATER-MIN",
+            "metric": "potable_litres_per_person_day",
+            "operator": "minimum",
+            "threshold": 30,
+            "unit": "litres/person/day"
+          },
+          {
+            "invariant_id": "HEALTH-POWER",
+            "metric": "critical_health_power_availability",
+            "operator": "minimum",
+            "threshold": 0.95,
+            "unit": "fraction"
+          }
+        ],
+        "protected_invariant_amendment": null,
+        "evaluation": {
+          "outcome_id": "OUTCOME-BASE",
+          "event_time": "2026-12-20T00:00:00Z",
+          "evaluated_at": "2026-12-21T00:00:00Z",
+          "applied_regime_id": "REGIME-BASE-001"
+        }
+      },
+      "expected_valid": false,
+      "expected_codes": [
+        "GRO-OBJ-UNAUTHORIZED-ACTOR"
+      ]
+    },
+    {
+      "case_id": "current_regime_cannot_score_pre_effective_outcome",
+      "regime": {
+        "schema_version": "GRO-OBJECTIVE-REGIME-V0.1",
+        "regime_id": "REGIME-BASE-001",
+        "regime_type": "initial",
+        "status": "approved",
+        "approved_at": "2026-12-18T00:00:00Z",
+        "effective_from": "2026-12-18T00:00:00Z",
+        "review_at": "2027-12-18T00:00:00Z",
+        "previous_regime_id": null,
+        "adoption": {
+          "actor_type": "authorized_governing_body",
+          "authority_ref": "mycelix:governance:board",
+          "decision_receipt_ref": "decision:initial-001",
+          "signature_receipt_ref": "signature:initial-001",
+          "quorum_ref": "quorum:initial-001",
+          "public_record_ref": "public:initial-001"
+        },
+        "protected_invariants": [
+          {
+            "invariant_id": "WATER-MIN",
+            "metric": "potable_litres_per_person_day",
+            "operator": "minimum",
+            "threshold": 30,
+            "unit": "litres/person/day"
+          },
+          {
+            "invariant_id": "HEALTH-POWER",
+            "metric": "critical_health_power_availability",
+            "operator": "minimum",
+            "threshold": 0.95,
+            "unit": "fraction"
+          }
+        ],
+        "revisable_objectives": [
+          {
+            "objective_id": "QUALITY-OF-LIFE",
+            "metric": "noncritical_service_quality",
+            "direction": "maximize",
+            "target": 0.8,
+            "unit": "index",
+            "priority_rank": 2
+          },
+          {
+            "objective_id": "CAPITAL-COST",
+            "metric": "lifecycle_cost",
+            "direction": "minimize",
+            "target": 100,
+            "unit": "synthetic_cost_units",
+            "priority_rank": 1
+          }
+        ],
+        "previous_protected_invariants": [],
+        "protected_invariant_amendment": null,
+        "evaluation": {
+          "outcome_id": "OUTCOME-BASE",
+          "event_time": "2026-12-17T00:00:00Z",
+          "evaluated_at": "2026-12-21T00:00:00Z",
+          "applied_regime_id": "REGIME-BASE-001"
+        }
+      },
+      "expected_valid": false,
+      "expected_codes": [
+        "GRO-OBJ-RETROSPECTIVE-SCORING"
+      ]
+    },
+    {
+      "case_id": "evaluation_timestamp_must_follow_event",
       "regime": {
         "schema_version": "GRO-OBJECTIVE-REGIME-V0.1",
         "regime_id": "REGIME-BASE-001",
@@ -62,28 +211,30 @@
         "evaluation": {
           "outcome_id": "OUTCOME-BASE",
           "event_time": "2026-12-20T00:00:00Z",
-          "evaluated_at": "2026-12-21T00:00:00Z",
+          "evaluated_at": "2026-12-19T00:00:00Z",
           "applied_regime_id": "REGIME-BASE-001"
         }
       },
-      "expected_valid": true,
-      "expected_codes": []
+      "expected_valid": false,
+      "expected_codes": [
+        "GRO-OBJ-EVALUATION-RECEIPT"
+      ]
     },
     {
-      "case_id": "ai_cannot_authorize_objective_mutation",
+      "case_id": "missing_authority_receipt_rejected",
       "regime": {
         "schema_version": "GRO-OBJECTIVE-REGIME-V0.1",
         "regime_id": "REGIME-BASE-001",
-        "regime_type": "preference_revision",
+        "regime_type": "initial",
         "status": "approved",
         "approved_at": "2026-12-18T00:00:00Z",
         "effective_from": "2026-12-18T00:00:00Z",
         "review_at": "2027-12-18T00:00:00Z",
-        "previous_regime_id": "REGIME-BASE-001",
+        "previous_regime_id": null,
         "adoption": {
-          "actor_type": "ai_agent",
+          "actor_type": "authorized_governing_body",
           "authority_ref": "mycelix:governance:board",
-          "decision_receipt_ref": "decision:initial-001",
+          "decision_receipt_ref": "",
           "signature_receipt_ref": "signature:initial-001",
           "quorum_ref": "quorum:initial-001",
           "public_record_ref": "public:initial-001"
@@ -109,7 +260,7 @@
             "objective_id": "QUALITY-OF-LIFE",
             "metric": "noncritical_service_quality",
             "direction": "maximize",
-            "target": 0.9,
+            "target": 0.8,
             "unit": "index",
             "priority_rank": 2
           },
@@ -133,20 +284,20 @@
       },
       "expected_valid": false,
       "expected_codes": [
-        "GRO-OBJ-UNAUTHORIZED-ACTOR"
+        "GRO-OBJ-AUTHORITY-RECEIPT"
       ]
     },
     {
-      "case_id": "retroactive_effective_date_rejected",
+      "case_id": "noncanonical_timestamp_rejected",
       "regime": {
         "schema_version": "GRO-OBJECTIVE-REGIME-V0.1",
         "regime_id": "REGIME-BASE-001",
-        "regime_type": "preference_revision",
+        "regime_type": "initial",
         "status": "approved",
-        "approved_at": "2026-12-18T00:00:00Z",
-        "effective_from": "2026-12-17T00:00:00Z",
+        "approved_at": "2026-12-18",
+        "effective_from": "2026-12-18T00:00:00Z",
         "review_at": "2027-12-18T00:00:00Z",
-        "previous_regime_id": "REGIME-BASE-001",
+        "previous_regime_id": null,
         "adoption": {
           "actor_type": "authorized_governing_body",
           "authority_ref": "mycelix:governance:board",
@@ -176,7 +327,7 @@
             "objective_id": "QUALITY-OF-LIFE",
             "metric": "noncritical_service_quality",
             "direction": "maximize",
-            "target": 0.5,
+            "target": 0.8,
             "unit": "index",
             "priority_rank": 2
           },
@@ -204,72 +355,7 @@
       ]
     },
     {
-      "case_id": "prospective_preference_revision_valid",
-      "regime": {
-        "schema_version": "GRO-OBJECTIVE-REGIME-V0.1",
-        "regime_id": "REGIME-2027-001",
-        "regime_type": "preference_revision",
-        "status": "approved",
-        "approved_at": "2027-01-01T00:00:00Z",
-        "effective_from": "2027-01-02T00:00:00Z",
-        "review_at": "2028-01-02T00:00:00Z",
-        "previous_regime_id": "REGIME-BASE-001",
-        "adoption": {
-          "actor_type": "authorized_governing_body",
-          "authority_ref": "mycelix:governance:board",
-          "decision_receipt_ref": "decision:initial-001",
-          "signature_receipt_ref": "signature:initial-001",
-          "quorum_ref": "quorum:initial-001",
-          "public_record_ref": "public:initial-001"
-        },
-        "protected_invariants": [
-          {
-            "invariant_id": "WATER-MIN",
-            "metric": "potable_litres_per_person_day",
-            "operator": "minimum",
-            "threshold": 30,
-            "unit": "litres/person/day"
-          },
-          {
-            "invariant_id": "HEALTH-POWER",
-            "metric": "critical_health_power_availability",
-            "operator": "minimum",
-            "threshold": 0.95,
-            "unit": "fraction"
-          }
-        ],
-        "revisable_objectives": [
-          {
-            "objective_id": "QUALITY-OF-LIFE",
-            "metric": "noncritical_service_quality",
-            "direction": "maximize",
-            "target": 0.9,
-            "unit": "index",
-            "priority_rank": 2
-          },
-          {
-            "objective_id": "CAPITAL-COST",
-            "metric": "lifecycle_cost",
-            "direction": "minimize",
-            "target": 100,
-            "unit": "synthetic_cost_units",
-            "priority_rank": 1
-          }
-        ],
-        "previous_protected_invariants": [],
-        "protected_invariant_amendment": null,
-        "evaluation": {
-          "outcome_id": "OUTCOME-2027",
-          "event_time": "2027-02-01T00:00:00Z",
-          "evaluated_at": "2027-02-02T00:00:00Z",
-          "applied_regime_id": "REGIME-2027-001"
-        }
-      },
-      "expected_valid": true,
-      "expected_codes": []
-    },
-    {
-      "case_id": "protected_floor_lowered_without_amendment",
+      "case_id": "preference_revision_cannot_change_protected_floor_even_with_partial_amendment",
       "regime": {
         "schema_version": "GRO-OBJECTIVE-REGIME-V0.1",
         "regime_id": "REGIME-BASE-001",
@@ -278,7 +364,7 @@
         "approved_at": "2026-12-18T00:00:00Z",
         "effective_from": "2026-12-18T00:00:00Z",
         "review_at": "2027-12-18T00:00:00Z",
-        "previous_regime_id": "REGIME-BASE-001",
+        "previous_regime_id": "REGIME-PRIOR-000",
         "adoption": {
           "actor_type": "authorized_governing_body",
           "authority_ref": "mycelix:governance:board",
@@ -337,7 +423,10 @@
             "unit": "fraction"
           }
         ],
-        "protected_invariant_amendment": null,
+        "protected_invariant_amendment": {
+          "amendment_authority_ref": "law:ref",
+          "decision_receipt_ref": "decision:ref"
+        },
         "evaluation": {
           "outcome_id": "OUTCOME-BASE",
           "event_time": "2026-12-20T00:00:00Z",
@@ -349,6 +438,153 @@
       "expected_codes": [
         "GRO-OBJ-PROTECTED-INVARIANT-AMENDMENT"
       ]
+    },
+    {
+      "case_id": "preference_revision_requires_prior_invariant_registry",
+      "regime": {
+        "schema_version": "GRO-OBJECTIVE-REGIME-V0.1",
+        "regime_id": "REGIME-REV-002",
+        "regime_type": "preference_revision",
+        "status": "approved",
+        "approved_at": "2027-01-01T00:00:00Z",
+        "effective_from": "2027-01-02T00:00:00Z",
+        "review_at": "2028-01-02T00:00:00Z",
+        "previous_regime_id": "REGIME-PRIOR-000",
+        "adoption": {
+          "actor_type": "authorized_governing_body",
+          "authority_ref": "mycelix:governance:board",
+          "decision_receipt_ref": "decision:initial-001",
+          "signature_receipt_ref": "signature:initial-001",
+          "quorum_ref": "quorum:initial-001",
+          "public_record_ref": "public:initial-001"
+        },
+        "protected_invariants": [
+          {
+            "invariant_id": "WATER-MIN",
+            "metric": "potable_litres_per_person_day",
+            "operator": "minimum",
+            "threshold": 30,
+            "unit": "litres/person/day"
+          },
+          {
+            "invariant_id": "HEALTH-POWER",
+            "metric": "critical_health_power_availability",
+            "operator": "minimum",
+            "threshold": 0.95,
+            "unit": "fraction"
+          }
+        ],
+        "revisable_objectives": [
+          {
+            "objective_id": "QUALITY-OF-LIFE",
+            "metric": "noncritical_service_quality",
+            "direction": "maximize",
+            "target": 0.8,
+            "unit": "index",
+            "priority_rank": 2
+          },
+          {
+            "objective_id": "CAPITAL-COST",
+            "metric": "lifecycle_cost",
+            "direction": "minimize",
+            "target": 100,
+            "unit": "synthetic_cost_units",
+            "priority_rank": 1
+          }
+        ],
+        "previous_protected_invariants": [],
+        "protected_invariant_amendment": null,
+        "evaluation": {
+          "outcome_id": "OUTCOME-2027",
+          "event_time": "2027-02-01T00:00:00Z",
+          "evaluated_at": "2027-02-02T00:00:00Z",
+          "applied_regime_id": "REGIME-REV-002"
+        }
+      },
+      "expected_valid": false,
+      "expected_codes": [
+        "GRO-OBJ-PREVIOUS-INVARIANT-REGISTRY"
+      ]
+    },
+    {
+      "case_id": "prospective_preference_revision_valid",
+      "regime": {
+        "schema_version": "GRO-OBJECTIVE-REGIME-V0.1",
+        "regime_id": "REGIME-2027-001",
+        "regime_type": "preference_revision",
+        "status": "approved",
+        "approved_at": "2027-01-01T00:00:00Z",
+        "effective_from": "2027-01-02T00:00:00Z",
+        "review_at": "2028-01-02T00:00:00Z",
+        "previous_regime_id": "REGIME-BASE-001",
+        "adoption": {
+          "actor_type": "authorized_governing_body",
+          "authority_ref": "mycelix:governance:board",
+          "decision_receipt_ref": "decision:initial-001",
+          "signature_receipt_ref": "signature:initial-001",
+          "quorum_ref": "quorum:initial-001",
+          "public_record_ref": "public:initial-001"
+        },
+        "protected_invariants": [
+          {
+            "invariant_id": "WATER-MIN",
+            "metric": "potable_litres_per_person_day",
+            "operator": "minimum",
+            "threshold": 30,
+            "unit": "litres/person/day"
+          },
+          {
+            "invariant_id": "HEALTH-POWER",
+            "metric": "critical_health_power_availability",
+            "operator": "minimum",
+            "threshold": 0.95,
+            "unit": "fraction"
+          }
+        ],
+        "revisable_objectives": [
+          {
+            "objective_id": "QUALITY-OF-LIFE",
+            "metric": "noncritical_service_quality",
+            "direction": "maximize",
+            "target": 0.9,
+            "unit": "index",
+            "priority_rank": 2
+          },
+          {
+            "objective_id": "CAPITAL-COST",
+            "metric": "lifecycle_cost",
+            "direction": "minimize",
+            "target": 100,
+            "unit": "synthetic_cost_units",
+            "priority_rank": 1
+          }
+        ],
+        "previous_protected_invariants": [
+          {
+            "invariant_id": "WATER-MIN",
+            "metric": "potable_litres_per_person_day",
+            "operator": "minimum",
+            "threshold": 30,
+            "unit": "litres/person/day"
+          },
+          {
+            "invariant_id": "HEALTH-POWER",
+            "metric": "critical_health_power_availability",
+            "operator": "minimum",
+            "threshold": 0.95,
+            "unit": "fraction"
+          }
+        ],
+        "protected_invariant_amendment": null,
+        "evaluation": {
+          "outcome_id": "OUTCOME-2027",
+          "event_time": "2027-02-01T00:00:00Z",
+          "evaluated_at": "2027-02-02T00:00:00Z",
+          "applied_regime_id": "REGIME-2027-001"
+        }
+      },
+      "expected_valid": true,
+      "expected_codes": []
     },
     {
       "case_id": "protected_floor_change_with_amendment_record",
@@ -438,16 +674,98 @@
       "expected_codes": []
     },
     {
-      "case_id": "current_regime_cannot_score_pre_effective_outcome",
+      "case_id": "protected_floor_lowered_without_amendment",
       "regime": {
         "schema_version": "GRO-OBJECTIVE-REGIME-V0.1",
         "regime_id": "REGIME-BASE-001",
-        "regime_type": "initial",
+        "regime_type": "preference_revision",
         "status": "approved",
         "approved_at": "2026-12-18T00:00:00Z",
         "effective_from": "2026-12-18T00:00:00Z",
         "review_at": "2027-12-18T00:00:00Z",
-        "previous_regime_id": null,
+        "previous_regime_id": "REGIME-PRIOR-000",
+        "adoption": {
+          "actor_type": "authorized_governing_body",
+          "authority_ref": "mycelix:governance:board",
+          "decision_receipt_ref": "decision:initial-001",
+          "signature_receipt_ref": "signature:initial-001",
+          "quorum_ref": "quorum:initial-001",
+          "public_record_ref": "public:initial-001"
+        },
+        "protected_invariants": [
+          {
+            "invariant_id": "WATER-MIN",
+            "metric": "potable_litres_per_person_day",
+            "operator": "minimum",
+            "threshold": 20,
+            "unit": "litres/person/day"
+          },
+          {
+            "invariant_id": "HEALTH-POWER",
+            "metric": "critical_health_power_availability",
+            "operator": "minimum",
+            "threshold": 0.95,
+            "unit": "fraction"
+          }
+        ],
+        "revisable_objectives": [
+          {
+            "objective_id": "QUALITY-OF-LIFE",
+            "metric": "noncritical_service_quality",
+            "direction": "maximize",
+            "target": 0.8,
+            "unit": "index",
+            "priority_rank": 2
+          },
+          {
+            "objective_id": "CAPITAL-COST",
+            "metric": "lifecycle_cost",
+            "direction": "minimize",
+            "target": 100,
+            "unit": "synthetic_cost_units",
+            "priority_rank": 1
+          }
+        ],
+        "previous_protected_invariants": [
+          {
+            "invariant_id": "WATER-MIN",
+            "metric": "potable_litres_per_person_day",
+            "operator": "minimum",
+            "threshold": 20,
+            "unit": "litres/person/day"
+          },
+          {
+            "invariant_id": "HEALTH-POWER",
+            "metric": "critical_health_power_availability",
+            "operator": "minimum",
+            "threshold": 0.95,
+            "unit": "fraction"
+          }
+        ],
+        "protected_invariant_amendment": null,
+        "evaluation": {
+          "outcome_id": "OUTCOME-BASE",
+          "event_time": "2026-12-20T00:00:00Z",
+          "evaluated_at": "2026-12-21T00:00:00Z",
+          "applied_regime_id": "REGIME-BASE-001"
+        }
+      },
+      "expected_valid": false,
+      "expected_codes": [
+        "GRO-OBJ-PROTECTED-INVARIANT-AMENDMENT"
+      ]
+    },
+    {
+      "case_id": "retroactive_effective_date_rejected",
+      "regime": {
+        "schema_version": "GRO-OBJECTIVE-REGIME-V0.1",
+        "regime_id": "REGIME-BASE-001",
+        "regime_type": "preference_revision",
+        "status": "approved",
+        "approved_at": "2026-12-18T00:00:00Z",
+        "effective_from": "2026-12-17T00:00:00Z",
+        "review_at": "2027-12-18T00:00:00Z",
+        "previous_regime_id": "REGIME-PRIOR-000",
         "adoption": {
           "actor_type": "authorized_governing_body",
           "authority_ref": "mycelix:governance:board",
@@ -477,7 +795,7 @@
             "objective_id": "QUALITY-OF-LIFE",
             "metric": "noncritical_service_quality",
             "direction": "maximize",
-            "target": 0.8,
+            "target": 0.5,
             "unit": "index",
             "priority_rank": 2
           },
@@ -490,40 +808,7 @@
             "priority_rank": 1
           }
         ],
-        "previous_protected_invariants": [],
-        "protected_invariant_amendment": null,
-        "evaluation": {
-          "outcome_id": "OUTCOME-BASE",
-          "event_time": "2026-12-17T00:00:00Z",
-          "evaluated_at": "2026-12-21T00:00:00Z",
-          "applied_regime_id": "REGIME-BASE-001"
-        }
-      },
-      "expected_valid": false,
-      "expected_codes": [
-        "GRO-OBJ-RETROSPECTIVE-SCORING"
-      ]
-    },
-    {
-      "case_id": "missing_authority_receipt_rejected",
-      "regime": {
-        "schema_version": "GRO-OBJECTIVE-REGIME-V0.1",
-        "regime_id": "REGIME-BASE-001",
-        "regime_type": "initial",
-        "status": "approved",
-        "approved_at": "2026-12-18T00:00:00Z",
-        "effective_from": "2026-12-18T00:00:00Z",
-        "review_at": "2027-12-18T00:00:00Z",
-        "previous_regime_id": null,
-        "adoption": {
-          "actor_type": "authorized_governing_body",
-          "authority_ref": "mycelix:governance:board",
-          "decision_receipt_ref": "",
-          "signature_receipt_ref": "signature:initial-001",
-          "quorum_ref": "quorum:initial-001",
-          "public_record_ref": "public:initial-001"
-        },
-        "protected_invariants": [
+        "previous_protected_invariants": [
           {
             "invariant_id": "WATER-MIN",
             "metric": "potable_litres_per_person_day",
@@ -539,25 +824,6 @@
             "unit": "fraction"
           }
         ],
-        "revisable_objectives": [
-          {
-            "objective_id": "QUALITY-OF-LIFE",
-            "metric": "noncritical_service_quality",
-            "direction": "maximize",
-            "target": 0.8,
-            "unit": "index",
-            "priority_rank": 2
-          },
-          {
-            "objective_id": "CAPITAL-COST",
-            "metric": "lifecycle_cost",
-            "direction": "minimize",
-            "target": 100,
-            "unit": "synthetic_cost_units",
-            "priority_rank": 1
-          }
-        ],
-        "previous_protected_invariants": [],
         "protected_invariant_amendment": null,
         "evaluation": {
           "outcome_id": "OUTCOME-BASE",
@@ -568,7 +834,7 @@
       },
       "expected_valid": false,
       "expected_codes": [
-        "GRO-OBJ-AUTHORITY-RECEIPT"
+        "GRO-OBJ-RETROACTIVE-EFFECTIVE-DATE"
       ]
     },
     {
@@ -637,6 +903,153 @@
       "expected_codes": [
         "GRO-OBJ-REVIEW-DATE"
       ]
+    },
+    {
+      "case_id": "revision_cannot_reuse_current_regime_id",
+      "regime": {
+        "schema_version": "GRO-OBJECTIVE-REGIME-V0.1",
+        "regime_id": "REGIME-BASE-001",
+        "regime_type": "preference_revision",
+        "status": "approved",
+        "approved_at": "2026-12-18T00:00:00Z",
+        "effective_from": "2026-12-18T00:00:00Z",
+        "review_at": "2027-12-18T00:00:00Z",
+        "previous_regime_id": "REGIME-BASE-001",
+        "adoption": {
+          "actor_type": "authorized_governing_body",
+          "authority_ref": "mycelix:governance:board",
+          "decision_receipt_ref": "decision:initial-001",
+          "signature_receipt_ref": "signature:initial-001",
+          "quorum_ref": "quorum:initial-001",
+          "public_record_ref": "public:initial-001"
+        },
+        "protected_invariants": [
+          {
+            "invariant_id": "WATER-MIN",
+            "metric": "potable_litres_per_person_day",
+            "operator": "minimum",
+            "threshold": 30,
+            "unit": "litres/person/day"
+          },
+          {
+            "invariant_id": "HEALTH-POWER",
+            "metric": "critical_health_power_availability",
+            "operator": "minimum",
+            "threshold": 0.95,
+            "unit": "fraction"
+          }
+        ],
+        "revisable_objectives": [
+          {
+            "objective_id": "QUALITY-OF-LIFE",
+            "metric": "noncritical_service_quality",
+            "direction": "maximize",
+            "target": 0.8,
+            "unit": "index",
+            "priority_rank": 2
+          },
+          {
+            "objective_id": "CAPITAL-COST",
+            "metric": "lifecycle_cost",
+            "direction": "minimize",
+            "target": 100,
+            "unit": "synthetic_cost_units",
+            "priority_rank": 1
+          }
+        ],
+        "previous_protected_invariants": [
+          {
+            "invariant_id": "WATER-MIN",
+            "metric": "potable_litres_per_person_day",
+            "operator": "minimum",
+            "threshold": 30,
+            "unit": "litres/person/day"
+          },
+          {
+            "invariant_id": "HEALTH-POWER",
+            "metric": "critical_health_power_availability",
+            "operator": "minimum",
+            "threshold": 0.95,
+            "unit": "fraction"
+          }
+        ],
+        "protected_invariant_amendment": null,
+        "evaluation": {
+          "outcome_id": "OUTCOME-BASE",
+          "event_time": "2026-12-20T00:00:00Z",
+          "evaluated_at": "2026-12-21T00:00:00Z",
+          "applied_regime_id": "REGIME-BASE-001"
+        }
+      },
+      "expected_valid": false,
+      "expected_codes": [
+        "GRO-OBJ-PREVIOUS-REGIME"
+      ]
+    },
+    {
+      "case_id": "valid_initial_regime",
+      "regime": {
+        "schema_version": "GRO-OBJECTIVE-REGIME-V0.1",
+        "regime_id": "REGIME-BASE-001",
+        "regime_type": "initial",
+        "status": "approved",
+        "approved_at": "2026-12-18T00:00:00Z",
+        "effective_from": "2026-12-18T00:00:00Z",
+        "review_at": "2027-12-18T00:00:00Z",
+        "previous_regime_id": null,
+        "adoption": {
+          "actor_type": "authorized_governing_body",
+          "authority_ref": "mycelix:governance:board",
+          "decision_receipt_ref": "decision:initial-001",
+          "signature_receipt_ref": "signature:initial-001",
+          "quorum_ref": "quorum:initial-001",
+          "public_record_ref": "public:initial-001"
+        },
+        "protected_invariants": [
+          {
+            "invariant_id": "WATER-MIN",
+            "metric": "potable_litres_per_person_day",
+            "operator": "minimum",
+            "threshold": 30,
+            "unit": "litres/person/day"
+          },
+          {
+            "invariant_id": "HEALTH-POWER",
+            "metric": "critical_health_power_availability",
+            "operator": "minimum",
+            "threshold": 0.95,
+            "unit": "fraction"
+          }
+        ],
+        "revisable_objectives": [
+          {
+            "objective_id": "QUALITY-OF-LIFE",
+            "metric": "noncritical_service_quality",
+            "direction": "maximize",
+            "target": 0.8,
+            "unit": "index",
+            "priority_rank": 2
+          },
+          {
+            "objective_id": "CAPITAL-COST",
+            "metric": "lifecycle_cost",
+            "direction": "minimize",
+            "target": 100,
+            "unit": "synthetic_cost_units",
+            "priority_rank": 1
+          }
+        ],
+        "previous_protected_invariants": [],
+        "protected_invariant_amendment": null,
+        "evaluation": {
+          "outcome_id": "OUTCOME-BASE",
+          "event_time": "2026-12-20T00:00:00Z",
+          "evaluated_at": "2026-12-21T00:00:00Z",
+          "applied_regime_id": "REGIME-BASE-001"
+        }
+      },
+      "expected_valid": true,
+      "expected_codes": []
     }
   ]
 }
