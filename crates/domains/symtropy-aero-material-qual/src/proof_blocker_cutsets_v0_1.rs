@@ -143,6 +143,8 @@ pub struct CutsetWitness {
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CertifiedProofPlan {
+    pub schema: String,
+    pub canonicalization_profile: String,
     pub graph_sha256: String,
     pub plan: ProofPlan,
     pub completion_witnesses: Vec<CompletionWitness>,
@@ -465,9 +467,24 @@ fn canonical_graph(graph: &ProofGraph) -> ProofGraph {
     canonical
 }
 
+const CERTIFIED_PLAN_SCHEMA_V0_1: &str = "AeroCertifiedProofPlanV0_1";
+const CANONICALIZATION_PROFILE_V0_1: &str = "rust-serde-json-struct-order-v1";
+
+#[derive(Serialize)]
+struct ProofGraphCommitmentEnvelopeV0_1<'a> {
+    schema: &'static str,
+    canonicalization_profile: &'static str,
+    graph: &'a ProofGraph,
+}
+
 fn graph_commitment(graph: &ProofGraph) -> Result<String, CutsetError> {
     let canonical = canonical_graph(graph);
-    let bytes = serde_json::to_vec(&canonical)
+    let envelope = ProofGraphCommitmentEnvelopeV0_1 {
+        schema: "AeroProofGraphV0_1",
+        canonicalization_profile: CANONICALIZATION_PROFILE_V0_1,
+        graph: &canonical,
+    };
+    let bytes = serde_json::to_vec(&envelope)
         .map_err(|error| CutsetError::CertificateInvalid(format!("graph serialization: {error}")))?;
     Ok(sha256_hex(&bytes))
 }
@@ -964,6 +981,8 @@ pub fn derive_certified_proof_plan(
     }
 
     Ok(CertifiedProofPlan {
+        schema: CERTIFIED_PLAN_SCHEMA_V0_1.to_owned(),
+        canonicalization_profile: CANONICALIZATION_PROFILE_V0_1.to_owned(),
         graph_sha256,
         plan,
         completion_witnesses,
@@ -978,6 +997,13 @@ pub fn verify_certified_proof_plan(
 ) -> Result<(), CutsetError> {
     let canonical = canonical_graph(graph);
     let graph_sha256 = graph_commitment(graph)?;
+    if certified.schema != CERTIFIED_PLAN_SCHEMA_V0_1
+        || certified.canonicalization_profile != CANONICALIZATION_PROFILE_V0_1
+    {
+        return Err(CutsetError::CertificateInvalid(
+            "certificate schema or canonicalization profile mismatch".to_owned(),
+        ));
+    }
     if certified.graph_sha256 != graph_sha256 {
         return Err(CutsetError::CertificateInvalid(
             "graph digest mismatch".to_owned(),
