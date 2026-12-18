@@ -322,8 +322,8 @@
           {
             "node_id": "uncertainty",
             "node_type": "source",
-            "content_sha256": "c0153ffccac73974cd8ffc9ff86d782c3499b5e1d28451d1d3df664761696f53",
-            "current_content_sha256": "c0153ffccac73974cd8ffc9ff86d782c3499b5e1d28451d1d3df664761696f53",
+            "content_sha256": "e7a3dd9383f7917800a1d60e3fbd8869d8b58ea7a2e9b5d037294bce4b0c8eb1",
+            "current_content_sha256": "e7a3dd9383f7917800a1d60e3fbd8869d8b58ea7a2e9b5d037294bce4b0c8eb1",
             "scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             "current_scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             "dependencies": [
@@ -443,7 +443,7 @@
               },
               {
                 "node_id": "uncertainty",
-                "expected_content_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+                "expected_content_sha256": "e7a3dd9383f7917800a1d60e3fbd8869d8b58ea7a2e9b5d037294bce4b0c8eb1",
                 "expected_scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
               },
               {
