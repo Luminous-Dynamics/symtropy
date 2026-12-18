@@ -83,6 +83,7 @@ For uncertainty, evaluate empirical coverage of predeclared intervals against th
 - **Proof-carrying observations:** every promoted observation includes machine-checkable links to article, configuration, calibration, units, frame, time, raw bytes, transformations, uncertainty and authority.
 - **Uncertainty as a graph:** preserve shared reference, common-clock, calibration and model covariance; do not flatten correlated uncertainty into a single scalar.
 - **Claim-scoped evidence:** a record can be valid for a modality-specific statement and invalid for a fusion, environmental or flight claim.
+- **Composition, not duplication:** LAPD consumes the AERO-WEFT `TemporalAssessment` output, binds its policy digest and input-evidence references, and preserves its disposition/gaps. It does not deserialize a second clock policy or implement another temporal evaluator. `BoundedFusionTimeEligible`, `PerCycleAssociationOnly`, `ModalitySpecificOnly` and `Indeterminate` map to explicit LAPD claim ceilings.
 - **Mutation-first assurance:** pair every hard negative with a positive control that differs in one meaningful condition; test both rejection and legitimate abstention.
 - **Change-minimal requalification:** invalidate every dependent claim that must be retested, and retain unaffected evidence. Optimize retest cost only after zero missed dependencies.
 - **Experiment value-of-information:** propose the next measurement by expected reduction in decision-relevant uncertainty per unit cost/time; an authorized human approves physical execution.
