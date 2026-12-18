@@ -31,7 +31,7 @@ pub enum Disposition {
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
-#[serde(tag = "kind", rename_all = "SCREAMING_SNAKE_CASE")]
+#[serde(tag = "kind", rename_all = "SCREAMING_SNAKE_CASE", deny_unknown_fields)]
 pub enum InputDisposition {
     Consumed { output_refs: Vec<String> },
     Excluded { policy_rule_ref: String, reason_code: String },
@@ -40,6 +40,7 @@ pub enum InputDisposition {
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct InputRecord {
     pub input_ref: String,
     pub record_sha256: String,
@@ -47,6 +48,7 @@ pub struct InputRecord {
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct OutputRecord {
     pub output_ref: String,
     pub record_sha256: String,
@@ -55,6 +57,7 @@ pub struct OutputRecord {
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct TransformationRun {
     pub run_id: String,
     pub transform_id: String,
@@ -130,6 +133,7 @@ pub struct RunReceiptBody<'a> {
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Input {
     pub schema: String,
     pub run: TransformationRun,
@@ -628,6 +632,27 @@ mod tests {
             evaluate(&input).disposition,
             Disposition::ClosedForDeclaredRunManifests
         );
+    }
+
+    #[test]
+    fn deserialization_rejects_unknown_top_level_run_and_row_fields() {
+        let input = sample();
+        let mut top = serde_json::to_value(&input).unwrap();
+        top["unbound_extension"] = serde_json::json!("not-committed");
+        assert!(serde_json::from_value::<Input>(top).is_err());
+
+        let mut run = serde_json::to_value(&input).unwrap();
+        run["run"]["unbound_extension"] = serde_json::json!("not-committed");
+        assert!(serde_json::from_value::<Input>(run).is_err());
+
+        let mut row = serde_json::to_value(&input).unwrap();
+        row["inputs"][0]["unbound_extension"] = serde_json::json!("not-committed");
+        assert!(serde_json::from_value::<Input>(row).is_err());
+
+        let mut disposition = serde_json::to_value(&input).unwrap();
+        disposition["inputs"][0]["disposition"]["unbound_extension"] =
+            serde_json::json!("not-committed");
+        assert!(serde_json::from_value::<Input>(disposition).is_err());
     }
 
     #[test]
