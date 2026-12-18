@@ -1,0 +1,647 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/main/docs/research/space/LAPD_001_OBSERVATION_EVIDENCE_SCHEMA_V0_1.json",
+  "title": "LAPD-001 Observation Evidence Contract v0.1",
+  "description": "Synthetic engineering-unit observation evidence interchange contract. This schema is not a flight standard, qualification procedure, metrology certificate, or authority system.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "claim_id",
+    "requested_claim",
+    "article",
+    "configuration",
+    "measurand",
+    "acquisition",
+    "calibration",
+    "raw_dataset",
+    "uncertainty",
+    "timing",
+    "model",
+    "test_execution",
+    "anomalies",
+    "authority",
+    "replay"
+  ],
+  "properties": {
+    "schema": {
+      "const": "luminous.lapd.observation-evidence.v0.1"
+    },
+    "claim_id": {
+      "$ref": "#/$defs/id"
+    },
+    "requested_claim": {
+      "enum": [
+        "bounded_multisensor_fusion",
+        "per_cycle_association",
+        "modality_specific_only",
+        "partial_observation_with_exclusions"
+      ]
+    },
+    "article": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "article_id",
+        "serial",
+        "revision"
+      ],
+      "properties": {
+        "article_id": {
+          "$ref": "#/$defs/id"
+        },
+        "serial": {
+          "$ref": "#/$defs/id"
+        },
+        "revision": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "configuration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "configuration_id",
+        "bom_revision",
+        "pinned_bom_revision",
+        "firmware_revision",
+        "tested_firmware_revision",
+        "configuration_digest",
+        "pinned_configuration_digest"
+      ],
+      "properties": {
+        "configuration_id": {
+          "$ref": "#/$defs/id"
+        },
+        "bom_revision": {
+          "$ref": "#/$defs/id"
+        },
+        "pinned_bom_revision": {
+          "$ref": "#/$defs/id"
+        },
+        "firmware_revision": {
+          "$ref": "#/$defs/id"
+        },
+        "tested_firmware_revision": {
+          "$ref": "#/$defs/id"
+        },
+        "configuration_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "pinned_configuration_digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "measurand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "measurand_id",
+        "unit",
+        "required_unit",
+        "channel_id",
+        "reference_frame_id"
+      ],
+      "properties": {
+        "measurand_id": {
+          "$ref": "#/$defs/id"
+        },
+        "unit": {
+          "$ref": "#/$defs/id"
+        },
+        "required_unit": {
+          "$ref": "#/$defs/id"
+        },
+        "channel_id": {
+          "$ref": "#/$defs/id"
+        },
+        "reference_frame_id": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "acquisition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "acquisition_id",
+        "start_tai_ns",
+        "end_tai_ns",
+        "expected_packet_sequences",
+        "received_packet_sequences",
+        "samples",
+        "quality_disposition_ledger"
+      ],
+      "properties": {
+        "acquisition_id": {
+          "$ref": "#/$defs/id"
+        },
+        "start_tai_ns": {
+          "type": "integer"
+        },
+        "end_tai_ns": {
+          "type": "integer"
+        },
+        "expected_packet_sequences": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "uniqueItems": true
+        },
+        "received_packet_sequences": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "uniqueItems": true
+        },
+        "samples": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sample"
+          },
+          "minItems": 1
+        },
+        "quality_disposition_ledger": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sample_id",
+              "disposition"
+            ],
+            "properties": {
+              "sample_id": {
+                "$ref": "#/$defs/id"
+              },
+              "disposition": {
+                "enum": [
+                  "ACCEPTED",
+                  "SATURATED_EXCLUDED",
+                  "INVALID_EXCLUDED",
+                  "CENSORED_RETAINED",
+                  "MISSING_DECLARED"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "calibration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "calibration_id",
+        "channel_id",
+        "measurand_id",
+        "unit",
+        "valid_from_tai_ns",
+        "valid_until_tai_ns",
+        "range_lower",
+        "range_upper",
+        "issuer_id",
+        "issuer_status",
+        "certificate_digest",
+        "standard_uncertainty"
+      ],
+      "properties": {
+        "calibration_id": {
+          "$ref": "#/$defs/id"
+        },
+        "channel_id": {
+          "$ref": "#/$defs/id"
+        },
+        "measurand_id": {
+          "$ref": "#/$defs/id"
+        },
+        "unit": {
+          "$ref": "#/$defs/id"
+        },
+        "valid_from_tai_ns": {
+          "type": "integer"
+        },
+        "valid_until_tai_ns": {
+          "type": "integer"
+        },
+        "range_lower": {
+          "type": "number"
+        },
+        "range_upper": {
+          "type": "number"
+        },
+        "issuer_id": {
+          "$ref": "#/$defs/id"
+        },
+        "issuer_status": {
+          "enum": [
+            "AUTHENTICATED",
+            "UNVERIFIED",
+            "REVOKED"
+          ]
+        },
+        "certificate_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "standard_uncertainty": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "raw_dataset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_id",
+        "declared_digest",
+        "observed_digest",
+        "digest_algorithm",
+        "byte_count",
+        "representation",
+        "preprocessing_pipeline_digest",
+        "raw_parent_artifact_id",
+        "sample_ids"
+      ],
+      "properties": {
+        "artifact_id": {
+          "$ref": "#/$defs/id"
+        },
+        "declared_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "observed_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "digest_algorithm": {
+          "const": "sha256"
+        },
+        "byte_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "representation": {
+          "enum": [
+            "RAW",
+            "PROCESSED"
+          ]
+        },
+        "preprocessing_pipeline_digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "raw_parent_artifact_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sample_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "uncertainty": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method_id",
+        "standard_uncertainty",
+        "covariance"
+      ],
+      "properties": {
+        "method_id": {
+          "$ref": "#/$defs/id"
+        },
+        "standard_uncertainty": {
+          "type": "number",
+          "minimum": 0
+        },
+        "covariance": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    "timing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_class",
+        "bounded",
+        "time_scale_id",
+        "clock_domain_id",
+        "reference_digest",
+        "clock_uncertainty_ns",
+        "maximum_pairwise_skew_ns",
+        "allowed_pairwise_skew_ns",
+        "cycle_ids"
+      ],
+      "properties": {
+        "evidence_class": {
+          "enum": [
+            "INDEPENDENT_HARDWARE_BOUNDED",
+            "SHARED_CLOCK_BOUNDED",
+            "SOFTWARE_CYCLE_ASSOCIATED",
+            "ORDER_ONLY_OR_UNKNOWN"
+          ]
+        },
+        "bounded": {
+          "type": "boolean"
+        },
+        "time_scale_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "clock_domain_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reference_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "clock_uncertainty_ns": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "maximum_pairwise_skew_ns": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "allowed_pairwise_skew_ns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cycle_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model_id",
+        "prediction_digest",
+        "within_validity_domain",
+        "preregistered_before_holdout"
+      ],
+      "properties": {
+        "model_id": {
+          "$ref": "#/$defs/id"
+        },
+        "prediction_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "within_validity_domain": {
+          "type": "boolean"
+        },
+        "preregistered_before_holdout": {
+          "type": "boolean"
+        }
+      }
+    },
+    "test_execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "test_id",
+        "article_serial",
+        "execution_state",
+        "reported_result"
+      ],
+      "properties": {
+        "test_id": {
+          "$ref": "#/$defs/id"
+        },
+        "article_serial": {
+          "$ref": "#/$defs/id"
+        },
+        "execution_state": {
+          "enum": [
+            "COMPLETED",
+            "SKIPPED",
+            "QUEUED",
+            "SIMULATED",
+            "ABORTED"
+          ]
+        },
+        "reported_result": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "UNKNOWN"
+          ]
+        }
+      }
+    },
+    "anomalies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "anomaly_id",
+          "severity",
+          "status"
+        ],
+        "properties": {
+          "anomaly_id": {
+            "$ref": "#/$defs/id"
+          },
+          "severity": {
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "CRITICAL"
+            ]
+          },
+          "status": {
+            "enum": [
+              "OPEN",
+              "CLOSED",
+              "ACCEPTED_DEVIATION"
+            ]
+          }
+        }
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "issuer_id",
+        "status",
+        "evaluation_tai_ns",
+        "revoked_at_tai_ns"
+      ],
+      "properties": {
+        "issuer_id": {
+          "$ref": "#/$defs/id"
+        },
+        "status": {
+          "enum": [
+            "ACTIVE",
+            "UNVERIFIED",
+            "REVOKED"
+          ]
+        },
+        "evaluation_tai_ns": {
+          "type": "integer"
+        },
+        "revoked_at_tai_ns": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "replay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_article_serial",
+        "target_article_serial",
+        "source_configuration_id",
+        "target_configuration_id"
+      ],
+      "properties": {
+        "source_article_serial": {
+          "$ref": "#/$defs/id"
+        },
+        "target_article_serial": {
+          "$ref": "#/$defs/id"
+        },
+        "source_configuration_id": {
+          "$ref": "#/$defs/id"
+        },
+        "target_configuration_id": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "sample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sample_id",
+        "sequence",
+        "value",
+        "unit",
+        "quality",
+        "frame_id",
+        "statistical_semantics",
+        "censoring"
+      ],
+      "properties": {
+        "sample_id": {
+          "$ref": "#/$defs/id"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unit": {
+          "$ref": "#/$defs/id"
+        },
+        "quality": {
+          "enum": [
+            "VALID",
+            "SATURATED",
+            "INVALID",
+            "MISSING"
+          ]
+        },
+        "frame_id": {
+          "$ref": "#/$defs/id"
+        },
+        "statistical_semantics": {
+          "enum": [
+            "OBSERVED",
+            "MISSING",
+            "CENSORED"
+          ]
+        },
+        "censoring": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "limit"
+          ],
+          "properties": {
+            "type": {
+              "enum": [
+                "NONE",
+                "LOWER_CENSORED",
+                "UPPER_CENSORED"
+              ]
+            },
+            "limit": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}
