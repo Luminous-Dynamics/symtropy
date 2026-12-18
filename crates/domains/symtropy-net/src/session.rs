@@ -14,8 +14,21 @@ use crate::authority::SpatialAuthority;
 use crate::config::NetworkConfig;
 use crate::peer::{PeerId, PeerState};
 use crate::transport::{
-    AuthorityMessage, BodyStateUpdate, Channel, PhysicsSync, Transport, TransportEvent,
+    decode_entity_authority_frame, encode_entity_authority_frame, AuthorityMessage,
+    BodyStateUpdate, Channel, EntityAuthorityEnvelope, PhysicsSync, Transport, TransportEvent,
+    ENTITY_AUTHORITY_FRAME_MAGIC, ENTITY_AUTHORITY_PROTOCOL_VERSION,
+    MAX_ENTITY_AUTHORITY_FRAME_BYTES,
 };
+
+/// An entity-authority envelope received from a transport peer.
+///
+/// The sender is transport metadata, not a verified cryptographic identity.
+/// The caller must authenticate the envelope and its receipt before applying it.
+#[derive(Debug, Clone)]
+pub struct RemoteEntityAuthorityMessage {
+    pub sender: PeerId,
+    pub envelope: EntityAuthorityEnvelope,
+}
 
 /// A multiplayer network session.
 pub struct NetworkSession<T: Transport> {
@@ -31,8 +44,12 @@ pub struct NetworkSession<T: Transport> {
     pub tick: u64,
     /// Received physics updates from remote peers (consumed by game loop).
     pub incoming_physics: Vec<PhysicsSync>,
-    /// Received authority messages (consumed by game loop).
+    /// Received legacy BodyHandle authority messages (consumed by game loop).
     pub incoming_authority: Vec<AuthorityMessage>,
+    /// Received versioned NetId authority envelopes (still untrusted).
+    pub incoming_entity_authority: Vec<RemoteEntityAuthorityMessage>,
+    /// Cumulative count of malformed, unsupported or invalid entity-authority frames.
+    pub rejected_entity_authority_frames: u64,
 }
 
 impl<T: Transport> NetworkSession<T> {
@@ -47,6 +64,8 @@ impl<T: Transport> NetworkSession<T> {
             tick: 0,
             incoming_physics: Vec::new(),
             incoming_authority: Vec::new(),
+            incoming_entity_authority: Vec::new(),
+            rejected_entity_authority_frames: 0,
         }
     }
 
@@ -72,6 +91,7 @@ impl<T: Transport> NetworkSession<T> {
         self.tick += 1;
         self.incoming_physics.clear();
         self.incoming_authority.clear();
+        self.incoming_entity_authority.clear();
 
         let events = self.transport.poll();
         for event in events {
@@ -97,8 +117,36 @@ impl<T: Transport> NetworkSession<T> {
                             }
                         }
                         Channel::Reliable => {
-                            // Authority message
-                            if let Ok(auth) = rmp_serde::from_slice::<AuthorityMessage>(&msg.data) {
+                            // New NetId authority frames have an explicit magic prefix so
+                            // they cannot be confused with legacy BodyHandle authority enums.
+                            if msg.data.starts_with(ENTITY_AUTHORITY_FRAME_MAGIC) {
+                                if msg.data.len() > MAX_ENTITY_AUTHORITY_FRAME_BYTES {
+                                    self.rejected_entity_authority_frames = self
+                                        .rejected_entity_authority_frames
+                                        .saturating_add(1);
+                                    continue;
+                                }
+                                match decode_entity_authority_frame(&msg.data) {
+                                    Ok(Some(envelope))
+                                        if envelope.protocol_version
+                                            == ENTITY_AUTHORITY_PROTOCOL_VERSION
+                                            && envelope.world_id != [0; 16] =>
+                                    {
+                                        self.incoming_entity_authority
+                                            .push(RemoteEntityAuthorityMessage {
+                                                sender: msg.from,
+                                                envelope,
+                                            });
+                                    }
+                                    _ => {
+                                        self.rejected_entity_authority_frames = self
+                                            .rejected_entity_authority_frames
+                                            .saturating_add(1);
+                                    }
+                                }
+                            } else if let Ok(auth) =
+                                rmp_serde::from_slice::<AuthorityMessage>(&msg.data)
+                            {
                                 self.incoming_authority.push(auth);
                             }
                         }
@@ -148,11 +196,33 @@ impl<T: Transport> NetworkSession<T> {
         }
     }
 
-    /// Send an authority message to all peers.
+    /// Send a legacy BodyHandle authority message to all peers.
     pub fn send_authority(&mut self, msg: &AuthorityMessage) {
         if let Ok(data) = rmp_serde::to_vec(msg) {
             let _ = self.transport.broadcast(Channel::Reliable, &data);
         }
+    }
+
+    /// Send a versioned NetId authority envelope to all peers.
+    ///
+    /// This only frames and transports the message. It does not sign it or
+    /// establish that its sender/receipt is trusted.
+    pub fn send_entity_authority(
+        &mut self,
+        envelope: &EntityAuthorityEnvelope,
+    ) -> Result<(), String> {
+        if envelope.protocol_version != ENTITY_AUTHORITY_PROTOCOL_VERSION {
+            return Err(format!(
+                "Unsupported entity-authority protocol version: {}",
+                envelope.protocol_version
+            ));
+        }
+        if envelope.world_id == [0; 16] {
+            return Err("Entity-authority world ID must be non-zero".to_string());
+        }
+        let frame =
+            encode_entity_authority_frame(envelope).map_err(|error| error.to_string())?;
+        self.transport.broadcast(Channel::Reliable, &frame)
     }
 
     /// Number of connected peers.
@@ -207,6 +277,145 @@ mod tests {
         assert_eq!(session_b.incoming_physics.len(), 1);
         assert_eq!(session_b.incoming_physics[0].bodies[0].body_id, 1);
         assert_eq!(session_b.incoming_physics[0].bodies[0].position[0], 10.0);
+    }
+
+    #[test]
+    fn session_send_receive_entity_authority_envelope() {
+        use crate::transport::{EntityAuthorityMessage, ENTITY_AUTHORITY_PROTOCOL_VERSION};
+        use symtropy_net_core::epoch_authority::HandoffProposal;
+        use symtropy_physics::body::NetId;
+
+        let (a_transport, b_transport) = loopback_pair();
+        let config = NetworkConfig::local_test();
+        let mut session_a = NetworkSession::new(a_transport, config.clone());
+        let mut session_b = NetworkSession::new(b_transport, config);
+        session_a.join("world-alpha").unwrap();
+        session_b.join("world-alpha").unwrap();
+
+        let envelope = EntityAuthorityEnvelope {
+            protocol_version: ENTITY_AUTHORITY_PROTOCOL_VERSION,
+            world_id: [0xA5; 16],
+            message: EntityAuthorityMessage::Prepare(HandoffProposal {
+                handoff_id: [1; 16],
+                entity: NetId(9001),
+                source_owner: PeerId(0),
+                source_epoch: 7,
+                source_lease_generation: 40,
+                expected_state_version: 3,
+                destination_owner: PeerId(1),
+                next_epoch: 8,
+                state_digest: [9; 32],
+            }),
+        };
+
+        session_a.send_entity_authority(&envelope).unwrap();
+        session_b.tick();
+
+        assert_eq!(session_b.incoming_entity_authority.len(), 1);
+        assert_eq!(session_b.incoming_authority.len(), 0);
+        assert_eq!(
+            session_b.incoming_entity_authority[0].sender,
+            PeerId(0)
+        );
+        assert_eq!(
+            session_b.incoming_entity_authority[0].envelope,
+            envelope
+        );
+        // Transport decoding is not a trust decision.
+        assert_eq!(session_b.rejected_entity_authority_frames, 0);
+    }
+
+    #[test]
+    fn session_drops_unsupported_entity_authority_version() {
+        use crate::transport::{encode_entity_authority_frame, EntityAuthorityMessage};
+        use symtropy_net_core::epoch_authority::HandoffProposal;
+        use symtropy_physics::body::NetId;
+
+        let (a_transport, b_transport) = loopback_pair();
+        let config = NetworkConfig::local_test();
+        let mut session_a = NetworkSession::new(a_transport, config.clone());
+        let mut session_b = NetworkSession::new(b_transport, config);
+        session_a.join("world-alpha").unwrap();
+        session_b.join("world-alpha").unwrap();
+
+        let envelope = EntityAuthorityEnvelope {
+            protocol_version: ENTITY_AUTHORITY_PROTOCOL_VERSION + 1,
+            world_id: [0xA5; 16],
+            message: EntityAuthorityMessage::Prepare(HandoffProposal {
+                handoff_id: [2; 16],
+                entity: NetId(9002),
+                source_owner: PeerId(0),
+                source_epoch: 1,
+                source_lease_generation: 1,
+                expected_state_version: 0,
+                destination_owner: PeerId(1),
+                next_epoch: 2,
+                state_digest: [8; 32],
+            }),
+        };
+        let frame = encode_entity_authority_frame(&envelope).unwrap();
+        session_a
+            .transport
+            .broadcast(Channel::Reliable, &frame)
+            .unwrap();
+        session_b.tick();
+
+        assert!(session_b.incoming_entity_authority.is_empty());
+        assert!(session_b.incoming_authority.is_empty());
+        assert_eq!(session_b.rejected_entity_authority_frames, 1);
+    }
+
+    #[test]
+    fn session_drops_zero_world_and_malformed_entity_authority_frames() {
+        use crate::transport::{
+            encode_entity_authority_frame, EntityAuthorityMessage, ENTITY_AUTHORITY_FRAME_MAGIC,
+            MAX_ENTITY_AUTHORITY_FRAME_BYTES,
+        };
+        use symtropy_net_core::epoch_authority::HandoffProposal;
+        use symtropy_physics::body::NetId;
+
+        let (a_transport, b_transport) = loopback_pair();
+        let config = NetworkConfig::local_test();
+        let mut session_a = NetworkSession::new(a_transport, config.clone());
+        let mut session_b = NetworkSession::new(b_transport, config);
+        session_a.join("world-alpha").unwrap();
+        session_b.join("world-alpha").unwrap();
+
+        let envelope = EntityAuthorityEnvelope {
+            protocol_version: ENTITY_AUTHORITY_PROTOCOL_VERSION,
+            world_id: [0; 16],
+            message: EntityAuthorityMessage::Prepare(HandoffProposal {
+                handoff_id: [3; 16],
+                entity: NetId(9003),
+                source_owner: PeerId(0),
+                source_epoch: 1,
+                source_lease_generation: 1,
+                expected_state_version: 0,
+                destination_owner: PeerId(1),
+                next_epoch: 2,
+                state_digest: [7; 32],
+            }),
+        };
+        let frame = encode_entity_authority_frame(&envelope).unwrap();
+        session_a
+            .transport
+            .broadcast(Channel::Reliable, &frame)
+            .unwrap();
+        session_a
+            .transport
+            .broadcast(Channel::Reliable, b"SYEA-not-a-valid-msgpack-frame")
+            .unwrap();
+        let mut oversized = ENTITY_AUTHORITY_FRAME_MAGIC.to_vec();
+        oversized.resize(MAX_ENTITY_AUTHORITY_FRAME_BYTES + 1, 0);
+        session_a
+            .transport
+            .broadcast(Channel::Reliable, &oversized)
+            .unwrap();
+        session_b.tick();
+
+        assert!(session_b.incoming_entity_authority.is_empty());
+        assert!(session_b.incoming_authority.is_empty());
+        assert_eq!(session_b.rejected_entity_authority_frames, 3);
     }
 
     #[test]
