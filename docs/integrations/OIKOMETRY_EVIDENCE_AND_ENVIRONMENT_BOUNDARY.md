@@ -129,3 +129,24 @@ The independent workbench release package is available from the conversation art
 
 
 A separate streaming-only stress probe evaluated 5,994 synthetic indexed entities × 100 rules = 599,400 pairs in 13.232 seconds total (6.490 s evaluation + 6.741 s verification), approximately 45,301 pairs/s including verification. Coverage was closed with zero dropped pairs; the temporary output bundle occupied 237,373,886 bytes. No equivalent in-memory result matrix was created, so this is not a matched speed comparison. It demonstrates only that the disk-backed stream path can evaluate and verify a larger synthetic matrix without materializing all result-row dictionaries.
+
+
+## 10. Oikometry v0.11.1: limited IFC extrusion geometry and scalar metrics (18 December 2026)
+
+A separate local Oikometry workbench now adds a deliberately narrow IFC4X3_ADD2 geometry subset:
+- selected IfcProduct placement chains using IfcLocalPlacement / IfcAxis2Placement3D;
+- IfcExtrudedAreaSolid with IfcRectangleProfileDef or IfcArbitraryClosedProfileDef whose outer boundary is a simple closed 2D IfcPolyline;
+- product/solid transform composition and SI metre normalization;
+- fail-closed statuses for invalid, partial, and unsupported representation cases;
+- conservative AABB and convex XY projection output;
+- per-solid profile-area and swept-volume scalars.
+
+For supported simple extrusions, profile area is computed from the source rectangle dimensions or polygon shoelace area. Swept volume is profile area multiplied by the absolute displacement component normal to the profile plane. For an oblique extrusion, the local-Z component of the normalized ExtrudedDirection is used. A product-level total is only the sum of individual solid volumes; no Boolean union, material intersection or overlap subtraction is performed.
+
+Local qualification snapshot:
+- 93 Python tests passed; Python compile and geometry/evidence/stream schema checks passed.
+- Seven synthetic fixture products: four approximate extractions, one partial, two not evaluated, zero invalid.
+- Five runs × 1,000 generated rectangle extrusions: 5,000/5,000 Shapely convex-projection agreements and 5,000/5,000 generator-known scalar metric agreements. Median extraction was 0.226 seconds per 1,000 products (~4,419 products/second) in this environment.
+- CLI returns exit code 3 for partial output by default and 0 only when the caller explicitly supplies the allow-partial flag.
+
+This remains a synthetic, declared-subset result. It is not an IfcOpenShell comparison, production IFC geometry result, full IFC geometry implementation, official IFC schema/EXPRESS validation, room-boundary model, accessibility decision, code-compliance or physical-performance claim. Unsupported representations remain visible as not evaluated. The source workbench is not part of the Symtropy repository; this PR documents only the optional integration boundary and its research status.
