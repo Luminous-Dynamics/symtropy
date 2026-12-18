@@ -342,6 +342,25 @@ At least four candidate portfolios should include:
 
 Each portfolio must state capital cost, operating cost, maintenance burden, resource use, lead time, dependencies and failure modes. The intervention set must be identical across baseline policies.
 
+### Regret under lifecycle-cost constraints
+
+When comparing policies at a lifecycle-cost ceiling B, the regret reference must obey the same ceiling. For model structure m:
+
+```
+R_B(a,m) = L(a,m) - min L(a',m)
+                         a' in A_feasible(m), cost(a') <= B
+```
+
+The candidate action must also belong to the robust-feasible set under B: it satisfies every declared hard constraint across every qualified model and its lifecycle cost is at most B.
+
+The budgeted minimax-regret decision is:
+
+```
+argmin over a in A_robust(B) of max over qualified m of R_B(a,m)
+```
+
+If a model has no individually feasible action within the declared budget, the evaluator must report that the budget/model combination is infeasible; it must not compare against an over-budget action. A regret reference that ignores the budget can make a constrained policy look artificially poor or good and invalidates the matched-budget comparison.
+
 ### Decision policies
 
 Run these policies against the same held-out episodes:
