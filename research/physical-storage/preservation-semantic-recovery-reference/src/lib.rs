@@ -497,31 +497,6 @@ pub fn evaluate_semantics(
         .iter()
         .all(|reader| reader.evidence_status == EvidenceStatus::NotEvaluated)
         && independence_status == EvidenceStatus::NotEvaluated;
-    if all_readers_not_evaluated {
-        return Ok(SemanticReceipt {
-            profile_id: profile.profile_id.clone(),
-            profile_sha256: profile.profile_sha256.clone(),
-            object_id: trial.object_id.clone(),
-            object_sha256: trial.object_sha256.clone(),
-            independence_assessment_id: profile.independence_assessment.assessment_id.clone(),
-            independence_assessment_sha256: profile.independence_assessment.assessment_sha256.clone(),
-            disposition: SemanticDisposition::NotEvaluated,
-            reader_ids: ordered_readers.iter().map(|reader| reader.reader_id.clone()).collect(),
-            reader_evidence: ordered_readers.iter().map(|reader| ReaderReceiptRef {
-                reader_id: reader.reader_id.clone(),
-                reader_receipt_id: reader.reader_receipt_id.clone(),
-                reader_receipt_sha256: reader.reader_receipt_sha256.clone(),
-                implementation_id: reader.implementation_id.clone(),
-                build_sha256: reader.build_sha256.clone(),
-                dependency_ids: reader.dependency_ids.clone(),
-            }).collect(),
-            observed_shared_dependency_ids: observed_shared,
-            independence_status,
-            essential_property_results: Vec::new(),
-            migration_authorized: false,
-            source_retention_required: true,
-        });
-    }
 
     let mut property_results = Vec::with_capacity(profile.essential_properties.len());
     for property in &profile.essential_properties {
@@ -662,7 +637,9 @@ pub fn evaluate_semantics(
         .map(|reader| reader.evidence_status)
         .collect();
 
-    let disposition = if independence_status == EvidenceStatus::Fail
+    let disposition = if all_readers_not_evaluated {
+        SemanticDisposition::NotEvaluated
+    } else if independence_status == EvidenceStatus::Fail
         || property_statuses.contains(&EvidenceStatus::Fail)
         || reader_statuses.contains(&EvidenceStatus::Fail)
     {
@@ -982,10 +959,12 @@ mod tests {
                 observation.value = None;
             }
         }
-        assert_eq!(
-            evaluate_semantics(&prof, &run).unwrap().disposition,
-            SemanticDisposition::NotEvaluated
-        );
+        let receipt = evaluate_semantics(&prof, &run).unwrap();
+        assert_eq!(receipt.disposition, SemanticDisposition::NotEvaluated);
+        assert_eq!(receipt.essential_property_results.len(), prof.essential_properties.len());
+        assert!(receipt.essential_property_results.iter().all(|result|
+            result.status == EvidenceStatus::NotEvaluated
+        ));
     }
 
     #[test]
