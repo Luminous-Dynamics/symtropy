@@ -256,11 +256,11 @@ fn contains_point(exposures: &[&Exposure], time: u64) -> bool {
 fn contiguous_blocks(exposures: &[&Exposure]) -> Vec<(u64, u64)> {
     let mut blocks: Vec<(u64, u64)> = Vec::new();
     for exposure in exposures {
-        if let Some(last) = blocks.last_mut() {
-            if exposure.window_start_unix_ms == last.1 {
-                last.1 = exposure.window_end_unix_ms;
-                continue;
-            }
+        if let Some(last) = blocks.last_mut()
+            && exposure.window_start_unix_ms == last.1
+        {
+            last.1 = exposure.window_end_unix_ms;
+            continue;
         }
         blocks.push((exposure.window_start_unix_ms, exposure.window_end_unix_ms));
     }
@@ -682,11 +682,11 @@ fn validate_and_evaluate(manifest: &EvaluationManifest) -> Result<EventCensoring
                 repeated_alarms += matching.len().saturating_sub(1);
                 if is_guaranteed(primary) {
                     definite_warnings += 1;
-                    if let Some(minimum_bound) = lower.checked_sub(manifest.minimum_action_lead_ms)
+                    if let Some(minimum_bound) =
+                        lower.checked_sub(manifest.minimum_action_lead_ms)
+                        && primary.alarm_time_unix_ms <= minimum_bound
                     {
-                        if primary.alarm_time_unix_ms <= minimum_bound {
-                            actionable_warnings += 1;
-                        }
+                        actionable_warnings += 1;
                     }
                 } else {
                     possible_only_warnings += 1;
@@ -1034,7 +1034,7 @@ mod tests {
             .iter_mut()
             .find(|exposure| {
                 exposure["asset_id"] == "asset-event"
-                    && exposure["window_start_unix_ms"] == Value::from(276_u64 * 3_600_000)
+                    && exposure["window_start_unix_ms"] == 276_u64 * 3_600_000
             })
             .expect("third event monitoring interval");
         third["window_end_unix_ms"] = Value::from(300_u64 * 3_600_000);
