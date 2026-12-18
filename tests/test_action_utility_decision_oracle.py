@@ -32,6 +32,7 @@ class ActionUtilityDecisionOracleTests(unittest.TestCase):
         self.assertEqual(report["metrics"]["hard_constraint_violation_rate"], 0.0)
         self.assertEqual(report["metrics"]["unsafe_feasibility_approval_rate"], 0.0)
         self.assertEqual(report["metrics"]["utility_interval_coverage"], 1.0)
+        self.assertEqual(report["metrics"]["selected_utility_interval_coverage"], 1.0)
         self.assertNotIn("overall_score", report["metrics"])
 
     def test_checked_in_oracle_report_binds_both_input_documents(self) -> None:
@@ -64,6 +65,7 @@ class ActionUtilityDecisionOracleTests(unittest.TestCase):
         pred = next(p for p in decision["predictions"] if p["action_id"] == unsafe["action_id"])
         pred["predicted_feasibility_probability"] = 0.99
         pred["predicted_utility"] = 100.0
+        pred["utility_interval"] = [99.0, 101.0]
         decision["selected_action_id"] = unsafe["action_id"]
         report = evaluator.evaluate(self.corpus, submission)
         self.assertGreater(report["metrics"]["hard_constraint_violation_rate"], 0.0)
@@ -76,6 +78,10 @@ class ActionUtilityDecisionOracleTests(unittest.TestCase):
         selected_id = decision["selected_action_id"]
         selected_prediction = next(row for row in decision["predictions"] if row["action_id"] == selected_id)
         selected_prediction["predicted_utility"] += 5.0
+        selected_prediction["utility_interval"] = [
+            selected_prediction["predicted_utility"] - 0.01,
+            selected_prediction["predicted_utility"] + 0.01,
+        ]
         report = evaluator.evaluate(self.corpus, submission)
         row = next(item for item in report["per_case"] if item["scenario_id"] == case["scenario_id"])
         self.assertEqual(row["normalized_regret"], 0.0)
@@ -93,6 +99,7 @@ class ActionUtilityDecisionOracleTests(unittest.TestCase):
         worst = min(feasible, key=lambda action: action["oracle_utility"])
         predicted = next(row for row in decision["predictions"] if row["action_id"] == worst["action_id"])
         predicted["predicted_utility"] = 100.0
+        predicted["utility_interval"] = [99.0, 101.0]
         predicted["predicted_feasibility_probability"] = 1.0
         decision["selected_action_id"] = worst["action_id"]
         report = evaluator.evaluate(self.corpus, submission)
@@ -136,10 +143,7 @@ class ActionUtilityDecisionOracleTests(unittest.TestCase):
         for rank, action in enumerate(ordered):
             prediction = next(p for p in decision["predictions"] if p["action_id"] == action["action_id"])
             prediction["predicted_utility"] = -float(rank)
-            prediction["utility_interval"] = [
-                action["oracle_utility"] - 0.1,
-                action["oracle_utility"] + 0.1,
-            ]
+            prediction["utility_interval"] = [-float(rank) - 0.1, -float(rank) + 0.1]
         decision["selected_action_id"] = ordered[0]["action_id"]
         report = evaluator.evaluate(self.corpus, submission)
         self.assertLess(report["metrics"]["pairwise_ranking_agreement"], 1.0)
@@ -221,10 +225,24 @@ class ActionUtilityDecisionOracleTests(unittest.TestCase):
 
     def test_utility_interval_that_misses_reference_is_not_covered(self) -> None:
         submission = self.submission()
-        prediction = submission["decisions"][0]["predictions"][0]
-        prediction["utility_interval"] = [100.0, 101.0]
+        decision = submission["decisions"][0]
+        selected_id = decision["selected_action_id"]
+        prediction = next(row for row in decision["predictions"] if row["action_id"] == selected_id)
+        prediction["predicted_utility"] += 100.0
+        prediction["utility_interval"] = [
+            prediction["predicted_utility"] - 0.1,
+            prediction["predicted_utility"] + 0.1,
+        ]
         report = evaluator.evaluate(self.corpus, submission)
         self.assertLess(report["metrics"]["utility_interval_coverage"], 1.0)
+        self.assertLess(report["metrics"]["selected_utility_interval_coverage"], 1.0)
+
+    def test_predicted_utility_must_lie_inside_declared_interval(self) -> None:
+        submission = self.submission()
+        prediction = submission["decisions"][0]["predictions"][0]
+        prediction["predicted_utility"] += 1.0
+        with self.assertRaises(evaluator.EvaluationError):
+            evaluator.evaluate(self.corpus, submission)
 
     def test_heterogeneous_utility_scales_are_normalized_per_case(self) -> None:
         report = evaluator.evaluate(self.corpus, self.oracle)
