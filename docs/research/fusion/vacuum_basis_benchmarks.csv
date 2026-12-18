@@ -1,0 +1,11 @@
+id,category,benchmark,acceptance_rule,evidence_class,priority
+FA-BASIS-001,CACHE,Single-frame equivalence,Basis application equals direct coil Green-function superposition within declared floating tolerance,analytic_golden_case,P0
+FA-BASIS-002,CACHE,Rectangular finite-area equivalence,Basis application matches direct rectangular-source integration,analytic_golden_case,P0
+FA-BASIS-003,CACHE,Time-history linearity,Independent frame currents preserve order and scale/sign linearly,analytic_golden_case,P0
+FA-BASIS-004,CACHE,Static geometry reuse,No elliptic-integral evaluation occurs during current-history application,implementation_invariant,P0
+FA-BASIS-005,CACHE,MAST response memory,Basis for 812 conductor rows and 65x65 grid uses <= 30 MiB of response payload,resource_budget,P1
+FA-BASIS-006,CACHE,DIII-D response memory,Basis for 19 lumped coil rows and 65x65 grid uses <= 1 MiB of response payload,resource_budget,P1
+FA-BASIS-007,CACHE,History throughput,Report time per 100 frames on pinned CPU and compiler with a fixed geometry and grid,performance_measurement,P1
+FA-BASIS-008,CACHE,Current-time alignment,Every frame current vector is sampled at its own EFIT timestamp using validated signal timebases,protocol_requirement,P0
+FA-BASIS-009,CACHE,Non-finite current,Reject NaN or infinite ampere-turn input,negative_control,P0
+FA-BASIS-010,CACHE,Geometry and current dimensions,Reject current vector whose size differs from basis coil count,negative_control,P0
