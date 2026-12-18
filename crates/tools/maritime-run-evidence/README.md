@@ -74,7 +74,8 @@ From the repository root:
 - Check formatting with: cargo fmt -p maritime-run-evidence -- --check
 - Run strict Clippy with: cargo clippy --locked -p maritime-run-evidence --all-targets -- -D warnings
 - Validate and emit a deterministic receipt with: cargo run --locked -p maritime-run-evidence --bin validate-run-evidence -- crates/tools/maritime-run-evidence/fixtures/positive.json
-- Run the independent Python disposition oracle with: python3 -m unittest discover -s crates/tools/maritime-run-evidence/tests -p 'test_*.py'
+- Install the pinned test-only JSON Schema implementation with: python3 -m pip install jsonschema==4.26.0
+- Run both the Draft 2020-12 schema adversarial suite and independent disposition/digest oracle with: python3 -m unittest discover -s crates/tools/maritime-run-evidence/tests -p 'test_*.py'
 
 The fixture is synthetic and uses fictitious source digests and commit IDs. It is a software-contract example, not a real owner artifact.
 
