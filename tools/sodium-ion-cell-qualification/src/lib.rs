@@ -610,6 +610,41 @@ mod tests {
     }
 
     #[test]
+    fn quadratic_energy_integral_captures_product_curvature_and_labels_endpoint_peak() {
+        let mut value = fixture_value();
+        value["protocol"]["run_end_unix_ms"] = json!(1_800_003_600_000);
+        value["protocol"]["max_sample_gap_ms"] = json!(3_600_000);
+        value["samples"] = json!([
+            {"elapsed_ms":0,"cell_voltage_m_v":3000,"cell_current_m_a":1000,"cell_temperature_m_c":25000},
+            {"elapsed_ms":3600000,"cell_voltage_m_v":4000,"cell_current_m_a":750,"cell_temperature_m_c":25000}
+        ]);
+        value["phase_segments"] = json!([
+            {"phase":"charge","start_sample_index":0,"end_sample_index":1}
+        ]);
+        let bytes = serde_json::to_vec(&value).expect("quadratic-power run");
+        let report = evaluate_run_json(&bytes).expect("quadratic-power run accepted");
+        // Exact integral of linearly varying V and I: 3.041666... Wh.
+        assert_eq!(report.charge_energy_u_wh, 3_041_666);
+        assert_eq!(report.charge_energy_remainder_numerator, 14_400_000);
+        // The quadratic has an inter-sample maximum of 3.0625 W, but this
+        // report deliberately states only the measured endpoint maximum.
+        assert_eq!(report.max_sampled_endpoint_charge_power_u_w, 3_000_000);
+    }
+
+    #[test]
+    fn reference_run_cannot_point_to_itself() {
+        let mut value = fixture_value();
+        value["reference_capacity"] = json!({
+            "reference_run_id":"synthetic-known-answer-001",
+            "reference_cell_id":"SYNTH-CELL-001",
+            "reference_report_sha256":"a".repeat(64),
+            "reference_discharge_capacity_u_ah":1_000_000
+        });
+        let bytes = serde_json::to_vec(&value).expect("self-referencing run");
+        assert!(evaluate_run_json(&bytes).unwrap_err().contains("reference_capacity_binding_invalid"));
+    }
+
+    #[test]
     fn malformed_raw_source_digest_is_rejected() {
         let mut value = fixture_value();
         value["source"]["raw_source_sha256"] = json!("bad");
