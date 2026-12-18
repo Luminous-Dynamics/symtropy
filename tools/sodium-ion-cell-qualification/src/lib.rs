@@ -471,12 +471,12 @@ fn integrate_run(run: &RunManifest) -> Result<RunReport, String> {
                 PhaseKind::Charge => {
                     charge_capacity_numerator = checked_add(charge_capacity_numerator, capacity_area, "charge_capacity")?;
                     charge_energy_numerator = checked_add(charge_energy_numerator, energy_area, "charge_energy")?;
-                    peak_charge_power_u_w = peak_charge_power_u_w.max(peak);
+                    max_sampled_endpoint_charge_power_u_w = max_sampled_endpoint_charge_power_u_w.max(max_sampled_endpoint_power);
                 }
                 PhaseKind::Discharge => {
                     discharge_capacity_numerator = checked_add(discharge_capacity_numerator, capacity_area, "discharge_capacity")?;
                     discharge_energy_numerator = checked_add(discharge_energy_numerator, energy_area, "discharge_energy")?;
-                    peak_discharge_power_u_w = peak_discharge_power_u_w.max(peak);
+                    max_sampled_endpoint_discharge_power_u_w = max_sampled_endpoint_discharge_power_u_w.max(max_sampled_endpoint_power);
                 }
                 PhaseKind::Rest => {}
             }
@@ -545,8 +545,10 @@ fn integrate_run(run: &RunManifest) -> Result<RunReport, String> {
         energy_efficiency_ppm,
         capacity_retention_ppm,
         reference_run_id: run.reference_capacity.as_ref().map(|reference| reference.reference_run_id.clone()),
-        peak_charge_power_u_w,
-        peak_discharge_power_u_w,
+        reference_report_sha256: run.reference_capacity.as_ref().map(|reference| reference.reference_report_sha256.to_ascii_lowercase()),
+        reference_discharge_capacity_u_ah: run.reference_capacity.as_ref().map(|reference| reference.reference_discharge_capacity_u_ah),
+        max_sampled_endpoint_charge_power_u_w,
+        max_sampled_endpoint_discharge_power_u_w,
         minimum_sampled_cell_temperature_m_c: run.samples.iter().map(|sample| sample.cell_temperature_m_c).min().unwrap_or_default(),
         maximum_sampled_cell_temperature_m_c: run.samples.iter().map(|sample| sample.cell_temperature_m_c).max().unwrap_or_default(),
         calibration_evidence_ids: run.calibrations.iter().map(|calibration| calibration.evidence_id.clone()).collect(),
@@ -600,10 +602,10 @@ mod tests {
         assert_eq!(report.discharge_energy_remainder_numerator, 14_400_000);
         assert_eq!(report.coulombic_efficiency_ppm, Some(1_000_000));
         assert_eq!(report.energy_efficiency_ppm, Some(840_625));
-        assert_eq!(report.peak_charge_power_u_w, 3_600_000);
-        assert_eq!(report.peak_discharge_power_u_w, 3_000_000);
-        assert_eq!(report.minimum_cell_temperature_m_c, 25_000);
-        assert_eq!(report.maximum_cell_temperature_m_c, 28_000);
+        assert_eq!(report.max_sampled_endpoint_charge_power_u_w, 3_600_000);
+        assert_eq!(report.max_sampled_endpoint_discharge_power_u_w, 3_000_000);
+        assert_eq!(report.minimum_sampled_cell_temperature_m_c, 25_000);
+        assert_eq!(report.maximum_sampled_cell_temperature_m_c, 28_000);
         assert!(verify_report_digest(&report));
     }
 
@@ -714,6 +716,8 @@ mod tests {
         let report = evaluate_run_json(&bytes).expect("reference-linked run");
         assert_eq!(report.capacity_retention_ppm, Some(750_000));
         assert_eq!(report.reference_run_id.as_deref(), Some("baseline-001"));
+        assert_eq!(report.reference_report_sha256.as_deref(), Some("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"));
+        assert_eq!(report.reference_discharge_capacity_u_ah, Some(1_000_000));
     }
 
     #[test]
