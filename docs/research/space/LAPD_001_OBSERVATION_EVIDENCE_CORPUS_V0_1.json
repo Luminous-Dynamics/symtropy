@@ -551,6 +551,11 @@
       "mutations": [
         {
           "op": "replace",
+          "path": "/requested_claim",
+          "value": "per_cycle_association"
+        },
+        {
+          "op": "replace",
           "path": "/timing/policy/evidence_class",
           "value": "SOFTWARE_CYCLE_ASSOCIATED"
         },
@@ -626,6 +631,11 @@
       "kind": "POSITIVE_CONTROL",
       "base_fixture": "BASE-VALID-001",
       "mutations": [
+        {
+          "op": "replace",
+          "path": "/requested_claim",
+          "value": "modality_specific_only"
+        },
         {
           "op": "replace",
           "path": "/timing/policy/evidence_class",
