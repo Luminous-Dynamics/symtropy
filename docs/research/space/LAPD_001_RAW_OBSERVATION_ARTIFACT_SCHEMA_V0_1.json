@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:luminous:lapd:raw-observation:0.1",
+  "title": "LAPD-001 Raw Observation Artifact v0.1",
+  "description": "Synthetic raw observation artifact payload schema. This is an engineering interchange fixture, not a flight data standard or authenticated sensor format.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "artifact_id",
+    "records"
+  ],
+  "properties": {
+    "schema": {
+      "const": "luminous.lapd.raw-observation.v0.1"
+    },
+    "artifact_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/sample"
+      }
+    }
+  },
+  "$defs": {
+    "sample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sample_id",
+        "sequence",
+        "sequence_authenticated",
+        "value",
+        "unit",
+        "quality",
+        "frame_id",
+        "statistical_semantics",
+        "censoring"
+      ],
+      "properties": {
+        "sample_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sequence_authenticated": {
+          "type": "boolean"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "quality": {
+          "enum": [
+            "VALID",
+            "SATURATED",
+            "INVALID",
+            "MISSING"
+          ]
+        },
+        "frame_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "statistical_semantics": {
+          "enum": [
+            "OBSERVED",
+            "MISSING",
+            "CENSORED"
+          ]
+        },
+        "censoring": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "limit"
+          ],
+          "properties": {
+            "type": {
+              "enum": [
+                "NONE",
+                "LOWER_CENSORED",
+                "UPPER_CENSORED"
+              ]
+            },
+            "limit": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}
