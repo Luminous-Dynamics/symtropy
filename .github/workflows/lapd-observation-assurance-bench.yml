@@ -5,6 +5,8 @@ on:
     paths:
       - "tools/lapd-observation-assurance-bench/**"
       - "docs/research/space/LAPD_001_*.json"
+      - "docs/research/space/LAPD_001_*.md"
+      - "docs/research/space/LAPD_001_*.csv"
       - ".github/workflows/lapd-observation-assurance-bench.yml"
   push:
     branches:
@@ -12,6 +14,8 @@ on:
     paths:
       - "tools/lapd-observation-assurance-bench/**"
       - "docs/research/space/LAPD_001_*.json"
+      - "docs/research/space/LAPD_001_*.md"
+      - "docs/research/space/LAPD_001_*.csv"
       - ".github/workflows/lapd-observation-assurance-bench.yml"
   workflow_dispatch:
 
