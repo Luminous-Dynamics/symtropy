@@ -640,7 +640,8 @@
             "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
             "dependency_ids": [
               "shared-font-parser",
-              "renderer-a"
+              "renderer-a",
+              "hidden-library"
             ],
             "evidence_status": "pass",
             "observations": [
@@ -674,6 +675,7 @@
             "dependency_ids": [
               "shared-font-parser",
               "renderer-b",
+              "hidden-library",
               "hidden-library"
             ],
             "evidence_status": "pass",
@@ -706,6 +708,7 @@
       "expected": {
         "disposition": "incomplete",
         "observed_shared_dependency_ids": [
+          "hidden-library",
           "shared-font-parser"
         ]
       }
