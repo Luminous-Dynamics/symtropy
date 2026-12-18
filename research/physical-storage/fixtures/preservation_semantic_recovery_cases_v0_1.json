@@ -1,0 +1,2080 @@
+{
+  "schema_version": "0.1.0",
+  "cases": [
+    {
+      "case_id": "positive-independent-document",
+      "profile": {
+        "profile_id": "pdf-records-v0.1",
+        "profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "format_identifier": "fmt/18",
+        "format_version": "PDF 2.0",
+        "designated_community_profile_id": "records-office-v1",
+        "essential_properties": [
+          {
+            "property_id": "page_count",
+            "unit": "pages",
+            "comparator": "exact_integer",
+            "expected": {
+              "integer": 12
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "normalized_text",
+            "unit": "sha256",
+            "comparator": "sha256",
+            "expected": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "layout_delta_mpt",
+            "unit": "millipoints",
+            "comparator": "integer_absolute_tolerance",
+            "expected": {
+              "integer": 0
+            },
+            "max_delta": 5
+          }
+        ],
+        "independence_assessment": {
+          "status": "pass",
+          "assessment_id": "independence-review-001",
+          "assessment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "assessed_shared_dependency_ids": [
+            "shared-font-parser"
+          ]
+        }
+      },
+      "trial": {
+        "object_id": "document-0001",
+        "object_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "readers": [
+          {
+            "reader_id": "reader-a",
+            "implementation_id": "implementation-a",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-a"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                }
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                }
+              }
+            ]
+          },
+          {
+            "reader_id": "reader-b",
+            "implementation_id": "implementation-b",
+            "build_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-b"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                }
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "pass",
+        "observed_shared_dependency_ids": [
+          "shared-font-parser"
+        ]
+      }
+    },
+    {
+      "case_id": "essential-page-count-mismatch",
+      "profile": {
+        "profile_id": "pdf-records-v0.1",
+        "profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "format_identifier": "fmt/18",
+        "format_version": "PDF 2.0",
+        "designated_community_profile_id": "records-office-v1",
+        "essential_properties": [
+          {
+            "property_id": "page_count",
+            "unit": "pages",
+            "comparator": "exact_integer",
+            "expected": {
+              "integer": 12
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "normalized_text",
+            "unit": "sha256",
+            "comparator": "sha256",
+            "expected": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "layout_delta_mpt",
+            "unit": "millipoints",
+            "comparator": "integer_absolute_tolerance",
+            "expected": {
+              "integer": 0
+            },
+            "max_delta": 5
+          }
+        ],
+        "independence_assessment": {
+          "status": "pass",
+          "assessment_id": "independence-review-001",
+          "assessment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "assessed_shared_dependency_ids": [
+            "shared-font-parser"
+          ]
+        }
+      },
+      "trial": {
+        "object_id": "document-0001",
+        "object_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "readers": [
+          {
+            "reader_id": "reader-a",
+            "implementation_id": "implementation-a",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-a"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 11
+                }
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                }
+              }
+            ]
+          },
+          {
+            "reader_id": "reader-b",
+            "implementation_id": "implementation-b",
+            "build_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-b"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                }
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "fail",
+        "observed_shared_dependency_ids": [
+          "shared-font-parser"
+        ]
+      }
+    },
+    {
+      "case_id": "normalized-text-drift",
+      "profile": {
+        "profile_id": "pdf-records-v0.1",
+        "profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "format_identifier": "fmt/18",
+        "format_version": "PDF 2.0",
+        "designated_community_profile_id": "records-office-v1",
+        "essential_properties": [
+          {
+            "property_id": "page_count",
+            "unit": "pages",
+            "comparator": "exact_integer",
+            "expected": {
+              "integer": 12
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "normalized_text",
+            "unit": "sha256",
+            "comparator": "sha256",
+            "expected": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "layout_delta_mpt",
+            "unit": "millipoints",
+            "comparator": "integer_absolute_tolerance",
+            "expected": {
+              "integer": 0
+            },
+            "max_delta": 5
+          }
+        ],
+        "independence_assessment": {
+          "status": "pass",
+          "assessment_id": "independence-review-001",
+          "assessment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "assessed_shared_dependency_ids": [
+            "shared-font-parser"
+          ]
+        }
+      },
+      "trial": {
+        "object_id": "document-0001",
+        "object_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "readers": [
+          {
+            "reader_id": "reader-a",
+            "implementation_id": "implementation-a",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-a"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                }
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                }
+              }
+            ]
+          },
+          {
+            "reader_id": "reader-b",
+            "implementation_id": "implementation-b",
+            "build_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-b"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                }
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                }
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "fail",
+        "observed_shared_dependency_ids": [
+          "shared-font-parser"
+        ]
+      }
+    },
+    {
+      "case_id": "missing-essential-observation",
+      "profile": {
+        "profile_id": "pdf-records-v0.1",
+        "profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "format_identifier": "fmt/18",
+        "format_version": "PDF 2.0",
+        "designated_community_profile_id": "records-office-v1",
+        "essential_properties": [
+          {
+            "property_id": "page_count",
+            "unit": "pages",
+            "comparator": "exact_integer",
+            "expected": {
+              "integer": 12
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "normalized_text",
+            "unit": "sha256",
+            "comparator": "sha256",
+            "expected": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "layout_delta_mpt",
+            "unit": "millipoints",
+            "comparator": "integer_absolute_tolerance",
+            "expected": {
+              "integer": 0
+            },
+            "max_delta": 5
+          }
+        ],
+        "independence_assessment": {
+          "status": "pass",
+          "assessment_id": "independence-review-001",
+          "assessment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "assessed_shared_dependency_ids": [
+            "shared-font-parser"
+          ]
+        }
+      },
+      "trial": {
+        "object_id": "document-0001",
+        "object_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "readers": [
+          {
+            "reader_id": "reader-a",
+            "implementation_id": "implementation-a",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-a"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                }
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              }
+            ]
+          },
+          {
+            "reader_id": "reader-b",
+            "implementation_id": "implementation-b",
+            "build_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-b"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                }
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "incomplete",
+        "observed_shared_dependency_ids": [
+          "shared-font-parser"
+        ]
+      }
+    },
+    {
+      "case_id": "single-reader-only",
+      "profile": {
+        "profile_id": "pdf-records-v0.1",
+        "profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "format_identifier": "fmt/18",
+        "format_version": "PDF 2.0",
+        "designated_community_profile_id": "records-office-v1",
+        "essential_properties": [
+          {
+            "property_id": "page_count",
+            "unit": "pages",
+            "comparator": "exact_integer",
+            "expected": {
+              "integer": 12
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "normalized_text",
+            "unit": "sha256",
+            "comparator": "sha256",
+            "expected": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "layout_delta_mpt",
+            "unit": "millipoints",
+            "comparator": "integer_absolute_tolerance",
+            "expected": {
+              "integer": 0
+            },
+            "max_delta": 5
+          }
+        ],
+        "independence_assessment": {
+          "status": "pass",
+          "assessment_id": "independence-review-001",
+          "assessment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "assessed_shared_dependency_ids": [
+            "shared-font-parser"
+          ]
+        }
+      },
+      "trial": {
+        "object_id": "document-0001",
+        "object_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "readers": [
+          {
+            "reader_id": "reader-a",
+            "implementation_id": "implementation-a",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-a"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                }
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "incomplete",
+        "observed_shared_dependency_ids": []
+      }
+    },
+    {
+      "case_id": "unassessed-shared-dependency",
+      "profile": {
+        "profile_id": "pdf-records-v0.1",
+        "profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "format_identifier": "fmt/18",
+        "format_version": "PDF 2.0",
+        "designated_community_profile_id": "records-office-v1",
+        "essential_properties": [
+          {
+            "property_id": "page_count",
+            "unit": "pages",
+            "comparator": "exact_integer",
+            "expected": {
+              "integer": 12
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "normalized_text",
+            "unit": "sha256",
+            "comparator": "sha256",
+            "expected": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "layout_delta_mpt",
+            "unit": "millipoints",
+            "comparator": "integer_absolute_tolerance",
+            "expected": {
+              "integer": 0
+            },
+            "max_delta": 5
+          }
+        ],
+        "independence_assessment": {
+          "status": "pass",
+          "assessment_id": "independence-review-001",
+          "assessment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "assessed_shared_dependency_ids": [
+            "shared-font-parser"
+          ]
+        }
+      },
+      "trial": {
+        "object_id": "document-0001",
+        "object_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "readers": [
+          {
+            "reader_id": "reader-a",
+            "implementation_id": "implementation-a",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-a",
+              "hidden-library"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                }
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                }
+              }
+            ]
+          },
+          {
+            "reader_id": "reader-b",
+            "implementation_id": "implementation-b",
+            "build_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-b",
+              "hidden-library",
+              "hidden-library"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                }
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "incomplete",
+        "observed_shared_dependency_ids": [
+          "hidden-library",
+          "shared-font-parser"
+        ]
+      }
+    },
+    {
+      "case_id": "reader-agreement-within-declared-tolerance",
+      "profile": {
+        "profile_id": "pdf-records-v0.1",
+        "profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "format_identifier": "fmt/18",
+        "format_version": "PDF 2.0",
+        "designated_community_profile_id": "records-office-v1",
+        "essential_properties": [
+          {
+            "property_id": "page_count",
+            "unit": "pages",
+            "comparator": "exact_integer",
+            "expected": {
+              "integer": 12
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "normalized_text",
+            "unit": "sha256",
+            "comparator": "sha256",
+            "expected": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "layout_delta_mpt",
+            "unit": "millipoints",
+            "comparator": "integer_absolute_tolerance",
+            "expected": {
+              "integer": 0
+            },
+            "max_delta": 5
+          }
+        ],
+        "independence_assessment": {
+          "status": "pass",
+          "assessment_id": "independence-review-001",
+          "assessment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "assessed_shared_dependency_ids": [
+            "shared-font-parser"
+          ]
+        }
+      },
+      "trial": {
+        "object_id": "document-0001",
+        "object_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "readers": [
+          {
+            "reader_id": "reader-a",
+            "implementation_id": "implementation-a",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-a"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                }
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 2
+                }
+              }
+            ]
+          },
+          {
+            "reader_id": "reader-b",
+            "implementation_id": "implementation-b",
+            "build_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-b"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                }
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 5
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "pass",
+        "observed_shared_dependency_ids": [
+          "shared-font-parser"
+        ]
+      }
+    },
+    {
+      "case_id": "reader-differential-outside-tolerance",
+      "profile": {
+        "profile_id": "pdf-records-v0.1",
+        "profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "format_identifier": "fmt/18",
+        "format_version": "PDF 2.0",
+        "designated_community_profile_id": "records-office-v1",
+        "essential_properties": [
+          {
+            "property_id": "page_count",
+            "unit": "pages",
+            "comparator": "exact_integer",
+            "expected": {
+              "integer": 12
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "normalized_text",
+            "unit": "sha256",
+            "comparator": "sha256",
+            "expected": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "layout_delta_mpt",
+            "unit": "millipoints",
+            "comparator": "integer_absolute_tolerance",
+            "expected": {
+              "integer": 0
+            },
+            "max_delta": 5
+          }
+        ],
+        "independence_assessment": {
+          "status": "pass",
+          "assessment_id": "independence-review-001",
+          "assessment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "assessed_shared_dependency_ids": [
+            "shared-font-parser"
+          ]
+        }
+      },
+      "trial": {
+        "object_id": "document-0001",
+        "object_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "readers": [
+          {
+            "reader_id": "reader-a",
+            "implementation_id": "implementation-a",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-a"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                }
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                }
+              }
+            ]
+          },
+          {
+            "reader_id": "reader-b",
+            "implementation_id": "implementation-b",
+            "build_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-b"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                }
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 9
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "fail",
+        "observed_shared_dependency_ids": [
+          "shared-font-parser"
+        ]
+      }
+    },
+    {
+      "case_id": "independence-review-incomplete",
+      "profile": {
+        "profile_id": "pdf-records-v0.1",
+        "profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "format_identifier": "fmt/18",
+        "format_version": "PDF 2.0",
+        "designated_community_profile_id": "records-office-v1",
+        "essential_properties": [
+          {
+            "property_id": "page_count",
+            "unit": "pages",
+            "comparator": "exact_integer",
+            "expected": {
+              "integer": 12
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "normalized_text",
+            "unit": "sha256",
+            "comparator": "sha256",
+            "expected": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "layout_delta_mpt",
+            "unit": "millipoints",
+            "comparator": "integer_absolute_tolerance",
+            "expected": {
+              "integer": 0
+            },
+            "max_delta": 5
+          }
+        ],
+        "independence_assessment": {
+          "status": "incomplete",
+          "assessment_id": "independence-review-001",
+          "assessment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "assessed_shared_dependency_ids": [
+            "shared-font-parser"
+          ]
+        }
+      },
+      "trial": {
+        "object_id": "document-0001",
+        "object_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "readers": [
+          {
+            "reader_id": "reader-a",
+            "implementation_id": "implementation-a",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-a"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                }
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                }
+              }
+            ]
+          },
+          {
+            "reader_id": "reader-b",
+            "implementation_id": "implementation-b",
+            "build_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-b"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                }
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "incomplete",
+        "observed_shared_dependency_ids": [
+          "shared-font-parser"
+        ]
+      }
+    },
+    {
+      "case_id": "independence-review-failed",
+      "profile": {
+        "profile_id": "pdf-records-v0.1",
+        "profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "format_identifier": "fmt/18",
+        "format_version": "PDF 2.0",
+        "designated_community_profile_id": "records-office-v1",
+        "essential_properties": [
+          {
+            "property_id": "page_count",
+            "unit": "pages",
+            "comparator": "exact_integer",
+            "expected": {
+              "integer": 12
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "normalized_text",
+            "unit": "sha256",
+            "comparator": "sha256",
+            "expected": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "layout_delta_mpt",
+            "unit": "millipoints",
+            "comparator": "integer_absolute_tolerance",
+            "expected": {
+              "integer": 0
+            },
+            "max_delta": 5
+          }
+        ],
+        "independence_assessment": {
+          "status": "fail",
+          "assessment_id": "independence-review-001",
+          "assessment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "assessed_shared_dependency_ids": [
+            "shared-font-parser"
+          ]
+        }
+      },
+      "trial": {
+        "object_id": "document-0001",
+        "object_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "readers": [
+          {
+            "reader_id": "reader-a",
+            "implementation_id": "implementation-a",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-a"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                }
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                }
+              }
+            ]
+          },
+          {
+            "reader_id": "reader-b",
+            "implementation_id": "implementation-b",
+            "build_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-b"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                }
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "fail",
+        "observed_shared_dependency_ids": [
+          "shared-font-parser"
+        ]
+      }
+    },
+    {
+      "case_id": "not-run",
+      "profile": {
+        "profile_id": "pdf-records-v0.1",
+        "profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "format_identifier": "fmt/18",
+        "format_version": "PDF 2.0",
+        "designated_community_profile_id": "records-office-v1",
+        "essential_properties": [
+          {
+            "property_id": "page_count",
+            "unit": "pages",
+            "comparator": "exact_integer",
+            "expected": {
+              "integer": 12
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "normalized_text",
+            "unit": "sha256",
+            "comparator": "sha256",
+            "expected": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "layout_delta_mpt",
+            "unit": "millipoints",
+            "comparator": "integer_absolute_tolerance",
+            "expected": {
+              "integer": 0
+            },
+            "max_delta": 5
+          }
+        ],
+        "independence_assessment": {
+          "status": "not_evaluated",
+          "assessment_id": "independence-review-001",
+          "assessment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "assessed_shared_dependency_ids": [
+            "shared-font-parser"
+          ]
+        }
+      },
+      "trial": {
+        "object_id": "document-0001",
+        "object_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "readers": [
+          {
+            "reader_id": "reader-a",
+            "implementation_id": "implementation-a",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-a"
+            ],
+            "evidence_status": "not_evaluated",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "not_evaluated",
+                "value": null
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "not_evaluated",
+                "value": null
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "not_evaluated",
+                "value": null
+              }
+            ]
+          },
+          {
+            "reader_id": "reader-b",
+            "implementation_id": "implementation-b",
+            "build_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-b"
+            ],
+            "evidence_status": "not_evaluated",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "not_evaluated",
+                "value": null
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "not_evaluated",
+                "value": null
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "not_evaluated",
+                "value": null
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "not_evaluated",
+        "observed_shared_dependency_ids": [
+          "shared-font-parser"
+        ]
+      }
+    },
+    {
+      "case_id": "reader-path-failed",
+      "profile": {
+        "profile_id": "pdf-records-v0.1",
+        "profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "format_identifier": "fmt/18",
+        "format_version": "PDF 2.0",
+        "designated_community_profile_id": "records-office-v1",
+        "essential_properties": [
+          {
+            "property_id": "page_count",
+            "unit": "pages",
+            "comparator": "exact_integer",
+            "expected": {
+              "integer": 12
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "normalized_text",
+            "unit": "sha256",
+            "comparator": "sha256",
+            "expected": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "layout_delta_mpt",
+            "unit": "millipoints",
+            "comparator": "integer_absolute_tolerance",
+            "expected": {
+              "integer": 0
+            },
+            "max_delta": 5
+          }
+        ],
+        "independence_assessment": {
+          "status": "pass",
+          "assessment_id": "independence-review-001",
+          "assessment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "assessed_shared_dependency_ids": [
+            "shared-font-parser"
+          ]
+        }
+      },
+      "trial": {
+        "object_id": "document-0001",
+        "object_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "readers": [
+          {
+            "reader_id": "reader-a",
+            "implementation_id": "implementation-a",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-a"
+            ],
+            "evidence_status": "fail",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                }
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                }
+              }
+            ]
+          },
+          {
+            "reader_id": "reader-b",
+            "implementation_id": "implementation-b",
+            "build_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-b"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                }
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "fail",
+        "observed_shared_dependency_ids": [
+          "shared-font-parser"
+        ]
+      }
+    },
+    {
+      "case_id": "reader-path-incomplete",
+      "profile": {
+        "profile_id": "pdf-records-v0.1",
+        "profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "format_identifier": "fmt/18",
+        "format_version": "PDF 2.0",
+        "designated_community_profile_id": "records-office-v1",
+        "essential_properties": [
+          {
+            "property_id": "page_count",
+            "unit": "pages",
+            "comparator": "exact_integer",
+            "expected": {
+              "integer": 12
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "normalized_text",
+            "unit": "sha256",
+            "comparator": "sha256",
+            "expected": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "layout_delta_mpt",
+            "unit": "millipoints",
+            "comparator": "integer_absolute_tolerance",
+            "expected": {
+              "integer": 0
+            },
+            "max_delta": 5
+          }
+        ],
+        "independence_assessment": {
+          "status": "pass",
+          "assessment_id": "independence-review-001",
+          "assessment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "assessed_shared_dependency_ids": [
+            "shared-font-parser"
+          ]
+        }
+      },
+      "trial": {
+        "object_id": "document-0001",
+        "object_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "readers": [
+          {
+            "reader_id": "reader-a",
+            "implementation_id": "implementation-a",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-a"
+            ],
+            "evidence_status": "incomplete",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                }
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                }
+              }
+            ]
+          },
+          {
+            "reader_id": "reader-b",
+            "implementation_id": "implementation-b",
+            "build_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-b"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                }
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "incomplete",
+        "observed_shared_dependency_ids": [
+          "shared-font-parser"
+        ]
+      }
+    },
+    {
+      "case_id": "expected-value-tolerance-boundary",
+      "profile": {
+        "profile_id": "pdf-records-v0.1",
+        "profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "format_identifier": "fmt/18",
+        "format_version": "PDF 2.0",
+        "designated_community_profile_id": "records-office-v1",
+        "essential_properties": [
+          {
+            "property_id": "page_count",
+            "unit": "pages",
+            "comparator": "exact_integer",
+            "expected": {
+              "integer": 12
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "normalized_text",
+            "unit": "sha256",
+            "comparator": "sha256",
+            "expected": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "layout_delta_mpt",
+            "unit": "millipoints",
+            "comparator": "integer_absolute_tolerance",
+            "expected": {
+              "integer": 0
+            },
+            "max_delta": 5
+          }
+        ],
+        "independence_assessment": {
+          "status": "pass",
+          "assessment_id": "independence-review-001",
+          "assessment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "assessed_shared_dependency_ids": [
+            "shared-font-parser"
+          ]
+        }
+      },
+      "trial": {
+        "object_id": "document-0001",
+        "object_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "readers": [
+          {
+            "reader_id": "reader-a",
+            "implementation_id": "implementation-a",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-a"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                }
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 5
+                }
+              }
+            ]
+          },
+          {
+            "reader_id": "reader-b",
+            "implementation_id": "implementation-b",
+            "build_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-b"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                }
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 5
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "pass",
+        "observed_shared_dependency_ids": [
+          "shared-font-parser"
+        ]
+      }
+    },
+    {
+      "case_id": "expected-value-tolerance-exceeded",
+      "profile": {
+        "profile_id": "pdf-records-v0.1",
+        "profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "format_identifier": "fmt/18",
+        "format_version": "PDF 2.0",
+        "designated_community_profile_id": "records-office-v1",
+        "essential_properties": [
+          {
+            "property_id": "page_count",
+            "unit": "pages",
+            "comparator": "exact_integer",
+            "expected": {
+              "integer": 12
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "normalized_text",
+            "unit": "sha256",
+            "comparator": "sha256",
+            "expected": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "layout_delta_mpt",
+            "unit": "millipoints",
+            "comparator": "integer_absolute_tolerance",
+            "expected": {
+              "integer": 0
+            },
+            "max_delta": 5
+          }
+        ],
+        "independence_assessment": {
+          "status": "pass",
+          "assessment_id": "independence-review-001",
+          "assessment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "assessed_shared_dependency_ids": [
+            "shared-font-parser"
+          ]
+        }
+      },
+      "trial": {
+        "object_id": "document-0001",
+        "object_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "readers": [
+          {
+            "reader_id": "reader-a",
+            "implementation_id": "implementation-a",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-a"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                }
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 6
+                }
+              }
+            ]
+          },
+          {
+            "reader_id": "reader-b",
+            "implementation_id": "implementation-b",
+            "build_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-b"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                }
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 6
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "fail",
+        "observed_shared_dependency_ids": [
+          "shared-font-parser"
+        ]
+      }
+    },
+    {
+      "case_id": "same-implementation-is-not-independent",
+      "profile": {
+        "profile_id": "pdf-records-v0.1",
+        "profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "format_identifier": "fmt/18",
+        "format_version": "PDF 2.0",
+        "designated_community_profile_id": "records-office-v1",
+        "essential_properties": [
+          {
+            "property_id": "page_count",
+            "unit": "pages",
+            "comparator": "exact_integer",
+            "expected": {
+              "integer": 12
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "normalized_text",
+            "unit": "sha256",
+            "comparator": "sha256",
+            "expected": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "layout_delta_mpt",
+            "unit": "millipoints",
+            "comparator": "integer_absolute_tolerance",
+            "expected": {
+              "integer": 0
+            },
+            "max_delta": 5
+          }
+        ],
+        "independence_assessment": {
+          "status": "pass",
+          "assessment_id": "independence-review-001",
+          "assessment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "assessed_shared_dependency_ids": [
+            "shared-font-parser"
+          ]
+        }
+      },
+      "trial": {
+        "object_id": "document-0001",
+        "object_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "readers": [
+          {
+            "reader_id": "reader-a",
+            "implementation_id": "implementation-a",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-a"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                }
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                }
+              }
+            ]
+          },
+          {
+            "reader_id": "reader-b",
+            "implementation_id": "implementation-a",
+            "build_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-b"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                }
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "fail",
+        "observed_shared_dependency_ids": [
+          "shared-font-parser"
+        ]
+      }
+    },
+    {
+      "case_id": "same-reader-build-is-not-independent",
+      "profile": {
+        "profile_id": "pdf-records-v0.1",
+        "profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "format_identifier": "fmt/18",
+        "format_version": "PDF 2.0",
+        "designated_community_profile_id": "records-office-v1",
+        "essential_properties": [
+          {
+            "property_id": "page_count",
+            "unit": "pages",
+            "comparator": "exact_integer",
+            "expected": {
+              "integer": 12
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "normalized_text",
+            "unit": "sha256",
+            "comparator": "sha256",
+            "expected": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "layout_delta_mpt",
+            "unit": "millipoints",
+            "comparator": "integer_absolute_tolerance",
+            "expected": {
+              "integer": 0
+            },
+            "max_delta": 5
+          }
+        ],
+        "independence_assessment": {
+          "status": "pass",
+          "assessment_id": "independence-review-001",
+          "assessment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "assessed_shared_dependency_ids": [
+            "shared-font-parser"
+          ]
+        }
+      },
+      "trial": {
+        "object_id": "document-0001",
+        "object_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "readers": [
+          {
+            "reader_id": "reader-a",
+            "implementation_id": "implementation-a",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-a"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                }
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                }
+              }
+            ]
+          },
+          {
+            "reader_id": "reader-b",
+            "implementation_id": "implementation-b",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-b"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                }
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "fail",
+        "observed_shared_dependency_ids": [
+          "shared-font-parser"
+        ]
+      }
+    }
+  ]
+}
