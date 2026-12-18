@@ -299,12 +299,12 @@ def main() -> int:
     ids = [case.get("case_id") for case in cases]
     positive = sum(case.get("kind") == "POSITIVE_CONTROL" for case in cases)
     negative = sum(case.get("kind") == "NEGATIVE_CONTROL" for case in cases)
-    if len(cases) != 38 or positive != 7 or negative != 31 or len(set(ids)) != len(ids):
+    if len(cases) != 39 or positive != 7 or negative != 32 or len(set(ids)) != len(ids):
         raise SystemExit(
             f"FAIL frozen corpus cardinality: cases={len(cases)}, positive={positive}, "
             f"negative={negative}, unique_ids={len(set(ids))}"
         )
-    print("PASS frozen corpus cardinality: 38 cases, 7 positive controls, 31 negative controls")
+    print("PASS frozen corpus cardinality: 39 cases, 7 positive controls, 32 negative controls")
     verify_byte_backed_corpus(corpus)
     return 0
 
