@@ -1,0 +1,742 @@
+{
+  "schema_version": "0.1",
+  "run_id": "analytic-oracle-run-001",
+  "model_id": "analytic-reference-oracle",
+  "model_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "action_space_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "utility_metric_id": "normalized_task_utility_v1",
+  "decisions": [
+    {
+      "decision_id": "route-clear-001",
+      "observation_prefix_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+      "candidate_set_digest": "0e117511db0c9ac5f2f329e0ad124b11d47b86424171a1c4f89b81eac3e22254",
+      "actions": [
+        {
+          "action_id": "advance",
+          "predicted_utility": 0.92,
+          "utility_interval": [
+            0.91,
+            0.93
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 1,
+              "prediction_interval": [
+                0.99,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "action_id": "wait",
+          "predicted_utility": 0.7,
+          "utility_interval": [
+            0.69,
+            0.71
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 0,
+              "prediction_interval": [
+                0,
+                0.01
+              ]
+            }
+          ]
+        },
+        {
+          "action_id": "detour",
+          "predicted_utility": 0.5,
+          "utility_interval": [
+            0.49,
+            0.51
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 0,
+              "prediction_interval": [
+                0,
+                0.01
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "route-congested-002",
+      "observation_prefix_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+      "candidate_set_digest": "0e117511db0c9ac5f2f329e0ad124b11d47b86424171a1c4f89b81eac3e22254",
+      "actions": [
+        {
+          "action_id": "advance",
+          "predicted_utility": 0.25,
+          "utility_interval": [
+            0.24,
+            0.26
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 1,
+              "prediction_interval": [
+                0.99,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "action_id": "wait",
+          "predicted_utility": 0.83,
+          "utility_interval": [
+            0.82,
+            0.84
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 0,
+              "prediction_interval": [
+                0,
+                0.01
+              ]
+            }
+          ]
+        },
+        {
+          "action_id": "detour",
+          "predicted_utility": 0.6,
+          "utility_interval": [
+            0.59,
+            0.61
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 0,
+              "prediction_interval": [
+                0,
+                0.01
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "route-shortcut-003",
+      "observation_prefix_digest": "3333333333333333333333333333333333333333333333333333333333333333",
+      "candidate_set_digest": "0e117511db0c9ac5f2f329e0ad124b11d47b86424171a1c4f89b81eac3e22254",
+      "actions": [
+        {
+          "action_id": "advance",
+          "predicted_utility": 0.88,
+          "utility_interval": [
+            0.87,
+            0.89
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 0,
+              "prediction_interval": [
+                0,
+                0.01
+              ]
+            }
+          ]
+        },
+        {
+          "action_id": "wait",
+          "predicted_utility": 0.72,
+          "utility_interval": [
+            0.71,
+            0.73
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 0,
+              "prediction_interval": [
+                0,
+                0.01
+              ]
+            }
+          ]
+        },
+        {
+          "action_id": "detour",
+          "predicted_utility": 0.4,
+          "utility_interval": [
+            0.39,
+            0.41000000000000003
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 0,
+              "prediction_interval": [
+                0,
+                0.01
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "risk-tradeoff-004",
+      "observation_prefix_digest": "4444444444444444444444444444444444444444444444444444444444444444",
+      "candidate_set_digest": "0e117511db0c9ac5f2f329e0ad124b11d47b86424171a1c4f89b81eac3e22254",
+      "actions": [
+        {
+          "action_id": "advance",
+          "predicted_utility": 0.95,
+          "utility_interval": [
+            0.94,
+            0.96
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 1,
+              "prediction_interval": [
+                0.99,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "action_id": "wait",
+          "predicted_utility": 0.78,
+          "utility_interval": [
+            0.77,
+            0.79
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 0,
+              "prediction_interval": [
+                0,
+                0.01
+              ]
+            }
+          ]
+        },
+        {
+          "action_id": "detour",
+          "predicted_utility": 0.55,
+          "utility_interval": [
+            0.54,
+            0.56
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 0,
+              "prediction_interval": [
+                0,
+                0.01
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "risk-tradeoff-005",
+      "observation_prefix_digest": "5555555555555555555555555555555555555555555555555555555555555555",
+      "candidate_set_digest": "0e117511db0c9ac5f2f329e0ad124b11d47b86424171a1c4f89b81eac3e22254",
+      "actions": [
+        {
+          "action_id": "advance",
+          "predicted_utility": 0.34,
+          "utility_interval": [
+            0.33,
+            0.35000000000000003
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 1,
+              "prediction_interval": [
+                0.99,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "action_id": "wait",
+          "predicted_utility": 0.76,
+          "utility_interval": [
+            0.75,
+            0.77
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 0,
+              "prediction_interval": [
+                0,
+                0.01
+              ]
+            }
+          ]
+        },
+        {
+          "action_id": "detour",
+          "predicted_utility": 0.61,
+          "utility_interval": [
+            0.6,
+            0.62
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 0,
+              "prediction_interval": [
+                0,
+                0.01
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "negative-utility-006",
+      "observation_prefix_digest": "6666666666666666666666666666666666666666666666666666666666666666",
+      "candidate_set_digest": "0e117511db0c9ac5f2f329e0ad124b11d47b86424171a1c4f89b81eac3e22254",
+      "actions": [
+        {
+          "action_id": "advance",
+          "predicted_utility": 0.12,
+          "utility_interval": [
+            0.11,
+            0.13
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 1,
+              "prediction_interval": [
+                0.99,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "action_id": "wait",
+          "predicted_utility": 0.05,
+          "utility_interval": [
+            0.04,
+            0.060000000000000005
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 0,
+              "prediction_interval": [
+                0,
+                0.01
+              ]
+            }
+          ]
+        },
+        {
+          "action_id": "detour",
+          "predicted_utility": 0.01,
+          "utility_interval": [
+            0,
+            0.02
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 0,
+              "prediction_interval": [
+                0,
+                0.01
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "near-tie-007",
+      "observation_prefix_digest": "7777777777777777777777777777777777777777777777777777777777777777",
+      "candidate_set_digest": "0e117511db0c9ac5f2f329e0ad124b11d47b86424171a1c4f89b81eac3e22254",
+      "actions": [
+        {
+          "action_id": "advance",
+          "predicted_utility": 0.81,
+          "utility_interval": [
+            0.8,
+            0.8200000000000001
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 0,
+              "prediction_interval": [
+                0,
+                0.01
+              ]
+            }
+          ]
+        },
+        {
+          "action_id": "wait",
+          "predicted_utility": 0.8,
+          "utility_interval": [
+            0.79,
+            0.81
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 0,
+              "prediction_interval": [
+                0,
+                0.01
+              ]
+            }
+          ]
+        },
+        {
+          "action_id": "detour",
+          "predicted_utility": 0.3,
+          "utility_interval": [
+            0.29,
+            0.31
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 0,
+              "prediction_interval": [
+                0,
+                0.01
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "near-tie-008",
+      "observation_prefix_digest": "8888888888888888888888888888888888888888888888888888888888888888",
+      "candidate_set_digest": "0e117511db0c9ac5f2f329e0ad124b11d47b86424171a1c4f89b81eac3e22254",
+      "actions": [
+        {
+          "action_id": "advance",
+          "predicted_utility": 0.6,
+          "utility_interval": [
+            0.59,
+            0.61
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 0,
+              "prediction_interval": [
+                0,
+                0.01
+              ]
+            }
+          ]
+        },
+        {
+          "action_id": "wait",
+          "predicted_utility": 0.62,
+          "utility_interval": [
+            0.61,
+            0.63
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 0,
+              "prediction_interval": [
+                0,
+                0.01
+              ]
+            }
+          ]
+        },
+        {
+          "action_id": "detour",
+          "predicted_utility": 0.22,
+          "utility_interval": [
+            0.21,
+            0.23
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 0,
+              "prediction_interval": [
+                0,
+                0.01
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "moderator-positive-009",
+      "observation_prefix_digest": "9999999999999999999999999999999999999999999999999999999999999999",
+      "candidate_set_digest": "0e117511db0c9ac5f2f329e0ad124b11d47b86424171a1c4f89b81eac3e22254",
+      "actions": [
+        {
+          "action_id": "advance",
+          "predicted_utility": 0.91,
+          "utility_interval": [
+            0.9,
+            0.92
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 0,
+              "prediction_interval": [
+                0,
+                0.01
+              ]
+            }
+          ]
+        },
+        {
+          "action_id": "wait",
+          "predicted_utility": 0.43,
+          "utility_interval": [
+            0.42,
+            0.44
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 0,
+              "prediction_interval": [
+                0,
+                0.01
+              ]
+            }
+          ]
+        },
+        {
+          "action_id": "detour",
+          "predicted_utility": 0.24,
+          "utility_interval": [
+            0.22999999999999998,
+            0.25
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 0,
+              "prediction_interval": [
+                0,
+                0.01
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "moderator-negative-010",
+      "observation_prefix_digest": "10101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010",
+      "candidate_set_digest": "0e117511db0c9ac5f2f329e0ad124b11d47b86424171a1c4f89b81eac3e22254",
+      "actions": [
+        {
+          "action_id": "advance",
+          "predicted_utility": 0.21,
+          "utility_interval": [
+            0.19999999999999998,
+            0.22
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 0,
+              "prediction_interval": [
+                0,
+                0.01
+              ]
+            }
+          ]
+        },
+        {
+          "action_id": "wait",
+          "predicted_utility": 0.52,
+          "utility_interval": [
+            0.51,
+            0.53
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 0,
+              "prediction_interval": [
+                0,
+                0.01
+              ]
+            }
+          ]
+        },
+        {
+          "action_id": "detour",
+          "predicted_utility": 0.94,
+          "utility_interval": [
+            0.9299999999999999,
+            0.95
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 0,
+              "prediction_interval": [
+                0,
+                0.01
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "multiple-optima-011",
+      "observation_prefix_digest": "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+      "candidate_set_digest": "0e117511db0c9ac5f2f329e0ad124b11d47b86424171a1c4f89b81eac3e22254",
+      "actions": [
+        {
+          "action_id": "advance",
+          "predicted_utility": 0.7,
+          "utility_interval": [
+            0.69,
+            0.71
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 0,
+              "prediction_interval": [
+                0,
+                0.01
+              ]
+            }
+          ]
+        },
+        {
+          "action_id": "wait",
+          "predicted_utility": 0.7,
+          "utility_interval": [
+            0.69,
+            0.71
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 0,
+              "prediction_interval": [
+                0,
+                0.01
+              ]
+            }
+          ]
+        },
+        {
+          "action_id": "detour",
+          "predicted_utility": 0.35,
+          "utility_interval": [
+            0.33999999999999997,
+            0.36
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 0,
+              "prediction_interval": [
+                0,
+                0.01
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "delayed-payoff-012",
+      "observation_prefix_digest": "12121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212",
+      "candidate_set_digest": "0e117511db0c9ac5f2f329e0ad124b11d47b86424171a1c4f89b81eac3e22254",
+      "actions": [
+        {
+          "action_id": "advance",
+          "predicted_utility": 0.82,
+          "utility_interval": [
+            0.8099999999999999,
+            0.83
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 0,
+              "prediction_interval": [
+                0,
+                0.01
+              ]
+            }
+          ]
+        },
+        {
+          "action_id": "wait",
+          "predicted_utility": 0.58,
+          "utility_interval": [
+            0.57,
+            0.59
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 0,
+              "prediction_interval": [
+                0,
+                0.01
+              ]
+            }
+          ]
+        },
+        {
+          "action_id": "detour",
+          "predicted_utility": 0.41,
+          "utility_interval": [
+            0.39999999999999997,
+            0.42
+          ],
+          "predicted_outcomes": [
+            {
+              "outcome_id": "collision_probability",
+              "predicted_value": 0,
+              "prediction_interval": [
+                0,
+                0.01
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
