@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Independent scalar oracle for the Rust fusion-assurance golden cases.
+
+Synthetic arithmetic verification only. This script does not ingest experimental
+fusion data and cannot validate a physical fusion model.
+"""
+from __future__ import annotations
+
+import math
+import unittest
+
+HOURS_PER_YEAR = 8760.0
+SECONDS_PER_HOUR = 3600.0
+MJ_PER_MWH = 3600.0
+
+
+def annual_energy(*, yield_mj: float, target_mj: float = 10.0,
+                  success: float = 0.8, capture: float = 0.9,
+                  thermal_eff: float = 0.4, export_eff: float = 1.0,
+                  driver_eff: float = 0.5, target_factory_kwh: float = 5.0,
+                  other_kwh: float = 0.0, rate_hz: float = 1.0,
+                  uptime: float = 0.5, aux_online_mwe: float = 5.0,
+                  aux_offline_mwe: float = 1.0) -> dict[str, float]:
+    vals = (yield_mj, target_mj, success, capture, thermal_eff, export_eff,
+            driver_eff, target_factory_kwh, other_kwh, rate_hz, uptime,
+            aux_online_mwe, aux_offline_mwe)
+    if not all(math.isfinite(x) for x in vals):
+        raise ValueError("non-finite input")
+    if any(x < 0 for x in (yield_mj, target_mj, target_factory_kwh,
+                           other_kwh, rate_hz, aux_online_mwe, aux_offline_mwe)):
+        raise ValueError("negative physical input")
+    if target_mj <= 0 or driver_eff <= 0:
+        raise ValueError("strictly positive target energy and driver efficiency required")
+    if not all(0 <= x <= 1 for x in
+               (success, capture, thermal_eff, export_eff, driver_eff, uptime)):
+        raise ValueError("fraction outside [0,1]")
+
+    operating_hours = HOURS_PER_YEAR * uptime
+    attempts = rate_hz * SECONDS_PER_HOUR * operating_hours
+    successful = attempts * success
+    q_success = yield_mj / target_mj
+    q_expected = success * q_success
+    fusion_mwh = successful * yield_mj / MJ_PER_MWH
+    gross_electric_mwh = fusion_mwh * capture * thermal_eff
+    delivered_mwh = gross_electric_mwh * export_eff
+    driver_mwh = attempts * (target_mj / driver_eff) / MJ_PER_MWH
+    factory_mwh = attempts * target_factory_kwh / 1000.0
+    other_mwh = attempts * other_kwh / 1000.0
+    online_aux_mwh = aux_online_mwe * operating_hours
+    offline_aux_mwh = aux_offline_mwe * (HOURS_PER_YEAR - operating_hours)
+    consumed_mwh = driver_mwh + factory_mwh + other_mwh + online_aux_mwh + offline_aux_mwh
+    net_mwh = delivered_mwh - consumed_mwh
+    values = (attempts, successful, q_success, q_expected, fusion_mwh,
+              gross_electric_mwh, delivered_mwh, driver_mwh, factory_mwh,
+              other_mwh, online_aux_mwh, offline_aux_mwh, consumed_mwh, net_mwh)
+    if not all(math.isfinite(x) for x in values):
+        raise ValueError("computed energy result overflowed")
+    return {
+        "annual_attempts": attempts,
+        "conditional_target_gain": q_success,
+        "expected_target_gain_per_attempt": q_expected,
+        "gross_electric_generation_mwh": gross_electric_mwh,
+        "driver_electricity_mwh": driver_mwh,
+        "target_factory_electricity_mwh": factory_mwh,
+        "online_auxiliary_electricity_mwh": online_aux_mwh,
+        "offline_auxiliary_electricity_mwh": offline_aux_mwh,
+        "total_electricity_consumed_mwh": consumed_mwh,
+        "net_grid_export_mwh": net_mwh,
+    }
+
+
+def beta_two_channel(lambda_per_h: float, mission_h: float, beta: float) -> float:
+    if not all(math.isfinite(x) for x in (lambda_per_h, mission_h, beta)):
+        raise ValueError("non-finite input")
+    if lambda_per_h < 0 or mission_h < 0 or not 0 <= beta <= 1:
+        raise ValueError("invalid reliability input")
+    q_independent = math.exp(-(1.0 - beta) * lambda_per_h * mission_h)
+    p_at_least_one = 2.0 * q_independent - q_independent * q_independent
+    p_no_common_shock = math.exp(-beta * lambda_per_h * mission_h)
+    return min(1.0, max(0.0, p_no_common_shock * p_at_least_one))
+
+
+def one_experiment_evsi() -> dict[str, float]:
+    prior = (0.5, 0.5)
+    utilities = ((100.0, -80.0), (0.0, 0.0))
+    likelihoods = ((0.9, 0.2), (0.1, 0.8))
+    prior_utilities = [sum(u * p for u, p in zip(action, prior)) for action in utilities]
+    prior_best = max(prior_utilities)
+    expected_post = 0.0
+    for likelihood in likelihoods:
+        p_outcome = sum(p * l for p, l in zip(prior, likelihood))
+        posterior = tuple(p * l / p_outcome for p, l in zip(prior, likelihood))
+        action_values = [sum(u * p for u, p in zip(action, posterior)) for action in utilities]
+        expected_post += p_outcome * max(action_values)
+    gross = expected_post - prior_best
+    net = gross - 5.0
+    return {"gross_evsi": gross, "net_evsi": net, "net_evsi_per_hour": net / 2.0}
+
+
+class GoldenCases(unittest.TestCase):
+    def test_energy_and_failed_attempt_charges(self) -> None:
+        low = annual_energy(yield_mj=100.0)
+        self.assertAlmostEqual(low["annual_attempts"], 15_768_000.0)
+        self.assertAlmostEqual(low["conditional_target_gain"], 10.0)
+        self.assertAlmostEqual(low["expected_target_gain_per_attempt"], 8.0)
+        self.assertAlmostEqual(low["gross_electric_generation_mwh"], 126_144.0)
+        self.assertAlmostEqual(low["driver_electricity_mwh"], 87_600.0)
+        self.assertAlmostEqual(low["target_factory_electricity_mwh"], 78_840.0)
+        self.assertAlmostEqual(low["net_grid_export_mwh"], -66_576.0)
+
+    def test_high_yield_case(self) -> None:
+        high = annual_energy(yield_mj=500.0)
+        self.assertAlmostEqual(high["net_grid_export_mwh"], 438_000.0)
+
+    def test_weighted_cvar_boundary(self) -> None:
+        low = annual_energy(yield_mj=100.0)["net_grid_export_mwh"]
+        high = annual_energy(yield_mj=500.0)["net_grid_export_mwh"]
+        cvar = (0.02 * low + 0.03 * high) / 0.05
+        self.assertAlmostEqual(cvar, 236_169.6)
+
+    def test_beta_boundaries(self) -> None:
+        lam, mission = 2.0e-5, 1000.0
+        q = math.exp(-lam * mission)
+        self.assertAlmostEqual(beta_two_channel(lam, mission, 0.0), 2*q-q*q)
+        self.assertAlmostEqual(beta_two_channel(lam, mission, 1.0), q)
+
+    def test_evsi(self) -> None:
+        result = one_experiment_evsi()
+        self.assertAlmostEqual(result["gross_evsi"], 27.0)
+        self.assertAlmostEqual(result["net_evsi"], 22.0)
+        self.assertAlmostEqual(result["net_evsi_per_hour"], 11.0)
+
+    def test_overflow_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            annual_energy(yield_mj=100.0, rate_hz=1.0e308)
+
+    def test_invalid_probability_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            annual_energy(yield_mj=100.0, success=1.2)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
