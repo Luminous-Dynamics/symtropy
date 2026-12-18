@@ -12,7 +12,7 @@ for PHYS-DIFF-FUZZ-001 #4446.
 - Typed candidate observation and metric-level discrepancy classifier.
 - Explicit missing/duplicate-event, missing-observation and non-finite-output dispositions.
 - Test-only fault injection for event-time scaling, rebound-sign reversal and duplicated events.
-- Deterministic coordinate-wise failure-preserving minimizer that retains the original discrepancy class.
+- Deterministic coordinate-wise failure-preserving minimizer that retains the complete original discrepancy signature.
 - Explicit minimization budget exhaustion; no minimality claim is made after budget exhaustion.
 - Positive controls, mutation-sensitivity tests and deterministic minimizer replay.
 
@@ -39,7 +39,7 @@ The current implementation qualifies only this analytic 1D point-impact slice an
 its test-only mutations. It does not establish cross-backend agreement, contact
 solver fidelity, physical-world validation, production robustness or SOTA advantage.
 The shrinker is deterministic and coordinate-wise; LocallyMinimal means only that
-no proposal in its declared finite proposal set preserves the selected discrepancy.
+no proposal in its declared finite proposal set preserves the complete discrepancy signature.
 It is not a globally minimal physical counterexample.
 
 ## Run
