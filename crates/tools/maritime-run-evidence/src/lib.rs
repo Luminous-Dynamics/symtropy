@@ -14,7 +14,7 @@ use std::fmt;
 
 pub const SCHEMA_ID: &str = "urn:luminous:symtropy:maritime-run-evidence:1";
 pub const SCHEMA_VERSION: u16 = 1;
-pub const CANONICALIZATION_PROFILE: &str = "symtropy-run-evidence-json-v1";
+pub const CANONICALIZATION_PROFILE: &str = "rfc8785-jcs-safe-integer-subset-v1";
 pub const CLAIM_CEILING: &str = "MODEL_RESULT_ONLY_NO_ACTION_AUTHORITY";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -263,6 +263,13 @@ impl RunParameters {
                 "must be greater than zero",
             ));
         }
+        const MAX_SAFE_INTEGER: u64 = 9_007_199_254_740_991;
+        if self.seed > MAX_SAFE_INTEGER || self.step_count > MAX_SAFE_INTEGER {
+            return Err(ValidationError::new(
+                "parameters",
+                "integer values must fit the exact RFC 8785 safe-integer subset",
+            ));
+        }
         self.time_step_quantity_ref.validate()?;
         self.parameter_profile_ref.validate()?;
         Ok(())
@@ -374,6 +381,71 @@ pub struct RunEvidenceV1 {
     pub applicability: ModelApplicability,
     pub unsupported_physics: Vec<UnsupportedPhysics>,
     pub claim_ceiling: String,
+}
+
+fn append_jcs_value(
+    value: &serde_json::Value,
+    output: &mut Vec<u8>,
+) -> Result<(), ValidationError> {
+    match value {
+        serde_json::Value::Null => output.extend_from_slice(b"null"),
+        serde_json::Value::Bool(value) => {
+            output.extend_from_slice(if *value { b"true" } else { b"false" });
+        }
+        serde_json::Value::Number(number) => {
+            const MAX_SAFE_INTEGER: u64 = 9_007_199_254_740_991;
+            let integer = number.as_u64().ok_or(ValidationError::new(
+                "serialization.number",
+                "only non-negative integer values are permitted",
+            ))?;
+            if integer > MAX_SAFE_INTEGER {
+                return Err(ValidationError::new(
+                    "serialization.number",
+                    "integer exceeds the RFC 8785 safe-integer range",
+                ));
+            }
+            output.extend_from_slice(integer.to_string().as_bytes());
+        }
+        serde_json::Value::String(value) => {
+            let encoded = serde_json::to_vec(value)
+                .map_err(|_| ValidationError::new("serialization.string", "JSON encoding failed"))?;
+            output.extend_from_slice(&encoded);
+        }
+        serde_json::Value::Array(values) => {
+            output.push(b'[');
+            for (index, item) in values.iter().enumerate() {
+                if index > 0 {
+                    output.push(b',');
+                }
+                append_jcs_value(item, output)?;
+            }
+            output.push(b']');
+        }
+        serde_json::Value::Object(values) => {
+            let mut keys: Vec<&String> = values.keys().collect();
+            keys.sort_unstable_by(|left, right| {
+                left.encode_utf16().cmp(right.encode_utf16())
+            });
+            output.push(b'{');
+            for (index, key) in keys.iter().enumerate() {
+                if index > 0 {
+                    output.push(b',');
+                }
+                let encoded_key = serde_json::to_vec(key.as_str()).map_err(|_| {
+                    ValidationError::new("serialization.key", "JSON encoding failed")
+                })?;
+                output.extend_from_slice(&encoded_key);
+                output.push(b':');
+                let child = values.get(*key).ok_or(ValidationError::new(
+                    "serialization.object",
+                    "object key lookup failed",
+                ))?;
+                append_jcs_value(child, output)?;
+            }
+            output.push(b'}');
+        }
+    }
+    Ok(())
 }
 
 impl RunEvidenceV1 {
@@ -514,13 +586,16 @@ impl RunEvidenceV1 {
         }
     }
 
-    /// Compact JSON from the typed struct profile. All identity-bearing arrays
-    /// must be sorted; free-form maps and floating-point values are excluded.
-    /// This digest is content identity, not signature or source authentication.
+    /// RFC 8785 JSON Canonicalization Scheme over this schema's safe subset:
+    /// no floating-point fields, exact safe integers, fixed schema properties,
+    /// and array order preserved after semantic sorting validation.
     pub fn canonical_json(&self) -> Result<Vec<u8>, ValidationError> {
         self.validate()?;
-        serde_json::to_vec(self)
-            .map_err(|_| ValidationError::new("serialization", "JSON encoding failed"))
+        let value = serde_json::to_value(self)
+            .map_err(|_| ValidationError::new("serialization", "JSON value conversion failed"))?;
+        let mut output = Vec::new();
+        append_jcs_value(&value, &mut output)?;
+        Ok(output)
     }
 
     pub fn digest_sha256(&self) -> Result<String, ValidationError> {
