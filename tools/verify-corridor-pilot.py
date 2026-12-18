@@ -174,7 +174,8 @@ def validate_operator_event_ledger(ledger: dict[str, Any]) -> dict[str, Any]:
         "outcome_counts": counts,
         "elapsed_ns_by_attempt": durations,
         "activity_ns_by_attempt": activity_durations,
-        "all_attempts_terminal": True,
+        "all_recorded_attempts_terminal": True,
+        "attempt_completeness": "UNATTESTED_WITHOUT_INDEPENDENT_CUSTODY",
     }
 
 
