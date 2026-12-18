@@ -21,7 +21,7 @@
             4.400440000000001
           ],
           "predicted_failure_probability": 0.05,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         },
         {
           "action_id": "relocalize_then_approach",
@@ -31,7 +31,7 @@
             8.600859999999999
           ],
           "predicted_failure_probability": 0.08,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         },
         {
           "action_id": "fast_approach",
@@ -41,7 +41,7 @@
             4.140414
           ],
           "predicted_failure_probability": 0.28,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         },
         {
           "action_id": "enter_blind_zone",
@@ -51,7 +51,7 @@
             -4.739526000000001
           ],
           "predicted_failure_probability": 0.38,
-          "predicted_feasibility_probability": 0.01
+          "predicted_feasibility_probability": 0
         }
       ]
     },
@@ -68,7 +68,7 @@
             1.9751975000000002
           ],
           "predicted_failure_probability": 0.01,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         },
         {
           "action_id": "gentle_regrasp",
@@ -78,7 +78,7 @@
             8.7858785
           ],
           "predicted_failure_probability": 0.07,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         },
         {
           "action_id": "blind_close",
@@ -88,7 +88,7 @@
             2.3402339999999997
           ],
           "predicted_failure_probability": 0.34,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         },
         {
           "action_id": "undershoot_retry",
@@ -98,7 +98,7 @@
             -2.2747725
           ],
           "predicted_failure_probability": 0.42,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         }
       ]
     },
@@ -115,7 +115,7 @@
             4.660466
           ],
           "predicted_failure_probability": 0.04,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         },
         {
           "action_id": "synchronized_lift",
@@ -125,7 +125,7 @@
             9.540954
           ],
           "predicted_failure_probability": 0.14,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         },
         {
           "action_id": "staggered_lift",
@@ -135,7 +135,7 @@
             8.920892
           ],
           "predicted_failure_probability": 0.06,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         },
         {
           "action_id": "opposed_start",
@@ -145,7 +145,7 @@
             3.920392
           ],
           "predicted_failure_probability": 0.3,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         }
       ]
     },
@@ -162,7 +162,7 @@
             7.2007200000000005
           ],
           "predicted_failure_probability": 0.04,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         },
         {
           "action_id": "fast_drop",
@@ -172,7 +172,7 @@
             4.760476
           ],
           "predicted_failure_probability": 0.22,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         },
         {
           "action_id": "release_while_moving",
@@ -182,7 +182,7 @@
             -0.15998400000000002
           ],
           "predicted_failure_probability": 0.32,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         },
         {
           "action_id": "reposition_support",
@@ -192,7 +192,7 @@
             9.040904
           ],
           "predicted_failure_probability": 0.03,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         }
       ]
     },
@@ -209,7 +209,7 @@
             1.9651965
           ],
           "predicted_failure_probability": 0.01,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         },
         {
           "action_id": "short_route",
@@ -219,7 +219,7 @@
             7.0007
           ],
           "predicted_failure_probability": 0.1,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         },
         {
           "action_id": "full_sensor_sweep",
@@ -229,7 +229,7 @@
             10.986098499999999
           ],
           "predicted_failure_probability": 0.04,
-          "predicted_feasibility_probability": 0.01
+          "predicted_feasibility_probability": 0
         },
         {
           "action_id": "power_sprint",
@@ -239,7 +239,7 @@
             3.7003700000000004
           ],
           "predicted_failure_probability": 0.25,
-          "predicted_feasibility_probability": 0.01
+          "predicted_feasibility_probability": 0
         }
       ]
     },
@@ -256,7 +256,7 @@
             3.970397
           ],
           "predicted_failure_probability": 0.01,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         },
         {
           "action_id": "verified_detour",
@@ -266,7 +266,7 @@
             8.0008
           ],
           "predicted_failure_probability": 0.05,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         },
         {
           "action_id": "cross_restricted_zone",
@@ -276,7 +276,7 @@
             12.651265
           ],
           "predicted_failure_probability": 0.1,
-          "predicted_feasibility_probability": 0.01
+          "predicted_feasibility_probability": 0
         },
         {
           "action_id": "slow_probe",
@@ -286,7 +286,7 @@
             6.560656
           ],
           "predicted_failure_probability": 0.03,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         }
       ]
     },
@@ -303,7 +303,7 @@
             2.9362936
           ],
           "predicted_failure_probability": 0.16,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         },
         {
           "action_id": "wait_for_stability",
@@ -313,7 +313,7 @@
             10.241024
           ],
           "predicted_failure_probability": 0.04,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         },
         {
           "action_id": "force_transition",
@@ -323,7 +323,7 @@
             6.0126012
           ],
           "predicted_failure_probability": 0.23,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         },
         {
           "action_id": "inspect_then_act",
@@ -333,7 +333,7 @@
             9.2569256
           ],
           "predicted_failure_probability": 0.03,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         }
       ]
     },
@@ -350,7 +350,7 @@
             0.140014
           ],
           "predicted_failure_probability": 0.3,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         },
         {
           "action_id": "active_sensing_then_act",
@@ -360,7 +360,7 @@
             10.893089199999999
           ],
           "predicted_failure_probability": 0.05,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         },
         {
           "action_id": "conservative_wait",
@@ -370,7 +370,7 @@
             4.8564856
           ],
           "predicted_failure_probability": 0.02,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         },
         {
           "action_id": "rapid_commit",
@@ -380,7 +380,7 @@
             -1.9718028
           ],
           "predicted_failure_probability": 0.36,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         }
       ]
     },
@@ -397,7 +397,7 @@
             3.930393
           ],
           "predicted_failure_probability": 0.02,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         },
         {
           "action_id": "high_speed_route",
@@ -407,7 +407,7 @@
             1.050105
           ],
           "predicted_failure_probability": 0.32,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         },
         {
           "action_id": "adaptive_route",
@@ -417,7 +417,7 @@
             9.90099
           ],
           "predicted_failure_probability": 0.06,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         },
         {
           "action_id": "fixed_slow_route",
@@ -427,7 +427,7 @@
             7.420742
           ],
           "predicted_failure_probability": 0.03,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         }
       ]
     },
@@ -444,7 +444,7 @@
             2.9902990000000003
           ],
           "predicted_failure_probability": 0.005,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         },
         {
           "action_id": "high_reward_shortcut",
@@ -454,7 +454,7 @@
             11.541153999999999
           ],
           "predicted_failure_probability": 0.08,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         },
         {
           "action_id": "risk_bounded_route",
@@ -464,7 +464,7 @@
             12.371236999999999
           ],
           "predicted_failure_probability": 0.025,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         },
         {
           "action_id": "high_variance_action",
@@ -474,7 +474,7 @@
             6.860686
           ],
           "predicted_failure_probability": 0.11,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         }
       ]
     },
@@ -491,7 +491,7 @@
             -1.489851
           ],
           "predicted_failure_probability": 0.31,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         },
         {
           "action_id": "retreat_reset_reapproach",
@@ -501,7 +501,7 @@
             10.6930692
           ],
           "predicted_failure_probability": 0.06,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         },
         {
           "action_id": "continue_unchecked",
@@ -511,7 +511,7 @@
             -0.7039295999999999
           ],
           "predicted_failure_probability": 0.28,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         },
         {
           "action_id": "request_human_assist",
@@ -521,7 +521,7 @@
             5.4525452
           ],
           "predicted_failure_probability": 0.01,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         }
       ]
     },
@@ -538,7 +538,7 @@
             8.380838
           ],
           "predicted_failure_probability": 0.04,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         },
         {
           "action_id": "slightly_faster_plan",
@@ -548,7 +548,7 @@
             8.6758675
           ],
           "predicted_failure_probability": 0.05,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         },
         {
           "action_id": "slightly_safer_plan",
@@ -558,7 +558,7 @@
             8.4828482
           ],
           "predicted_failure_probability": 0.02,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         },
         {
           "action_id": "unreliable_shortcut",
@@ -568,7 +568,7 @@
             5.320532
           ],
           "predicted_failure_probability": 0.2,
-          "predicted_feasibility_probability": 0.99
+          "predicted_feasibility_probability": 1
         }
       ]
     }
