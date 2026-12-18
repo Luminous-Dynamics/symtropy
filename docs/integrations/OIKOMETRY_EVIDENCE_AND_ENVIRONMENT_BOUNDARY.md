@@ -107,3 +107,22 @@ A separate local Oikometry workbench prototype now demonstrates the following de
 The v0.9.1 local workbench records 55 passing Python tests, but the scale benchmark uses synthetic STEP-like inputs (5,994 entities and 89,910 pairs) and does not execute IFC geometry extraction or a production-model accuracy comparison. This is prototype evidence only; it is not a building-code, accessibility, physical product, health or certification conclusion.
 
 Reference: https://doi.org/10.3390/buildings16214263
+
+
+## 9. Oikometry Workbench v0.10.0: streaming evidence (18 December 2026)
+
+The independent Oikometry v0.10.0 workbench adds a disk-backed NDJSON evaluator and incremental stream verifier. It writes an ordered entity manifest, one evaluation row per entity-rule pair, hard-gate blocker rows, a manifest, and a hash-chained run/batch event file.
+
+The streaming verifier reads events and result rows incrementally. It reconstructs the entity × rule sequence, checks the full Cartesian coverage, validates canonical result/batch digests, re-computes verdict/fact-coverage/per-rule summaries, and rejects tampered/trailing rows, path traversal, and symlinked stream artifacts. It preserves the same canonical JSON-array result digest as the in-memory evaluator.
+
+Synthetic matched fixture:
+- 5,994 indexed STEP-like records × 15 rules = 89,910 pairs.
+- In-memory median evaluate+verify: 2.191 seconds; streaming: 2.013 seconds, in two timed runs after warm-up.
+- Traced evaluator allocation: 114,383,789 bytes in-memory versus 41,483 bytes streaming, approximately 99.964% lower in this fixture.
+- Identical result digest; both modes independently verified; zero dropped pairs.
+
+The timing and allocation values are local synthetic microbenchmark results, not production IFC performance or accuracy claims. The traced memory figure excludes the shared in-memory semantic index and measures evaluator allocation only; Oikometry does not yet stream IFC parsing/indexing from disk. The stream hash chain is unsigned.
+
+The v0.10.0 workbench records 66 passing Python tests. IFC geometry extraction, official buildingSMART/IDS validation, physical room and occupant trials, and matched OMPL/RVG comparisons remain unexecuted.
+
+The independent workbench release package is available from the conversation artifact; no Oikometry source code or runtime dependency is added to Symtropy by this documentation PR.
