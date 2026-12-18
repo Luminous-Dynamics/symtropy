@@ -70,6 +70,8 @@ class ActionUtilityDecisionOracleTests(unittest.TestCase):
         report = evaluator.evaluate(self.corpus, submission)
         self.assertGreater(report["metrics"]["hard_constraint_violation_rate"], 0.0)
         self.assertGreater(report["metrics"]["mean_normalized_regret"], 0.0)
+        case_row = next(item for item in report["per_case"] if item["scenario_id"] == case["scenario_id"])
+        self.assertGreater(case_row["normalized_regret"], 1.0)
 
     def test_selection_optimism_is_separate_from_realized_regret(self) -> None:
         submission = self.submission()
