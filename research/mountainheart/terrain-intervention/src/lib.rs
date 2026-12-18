@@ -18,6 +18,7 @@ pub enum TerrainError {
     InvalidSpacing { dx: f64, dy: f64 },
     NonFiniteElevation { index: usize },
     NonFiniteDesignPlane,
+    NonFiniteDerivedValue { stage: &'static str },
 }
 
 impl fmt::Display for TerrainError {
@@ -29,6 +30,7 @@ impl fmt::Display for TerrainError {
             Self::InvalidSpacing { dx, dy } => write!(f, "grid spacing must be finite and positive; got dx={dx}, dy={dy}"),
             Self::NonFiniteElevation { index } => write!(f, "elevation at flat index {index} is not finite"),
             Self::NonFiniteDesignPlane => write!(f, "design plane coefficients must be finite"),
+            Self::NonFiniteDerivedValue { stage } => write!(f, "non-finite derived value during {stage}"),
         }
     }
 }
@@ -78,9 +80,26 @@ impl TerrainGrid {
         if !design.a.is_finite() || !design.b.is_finite() || !design.c.is_finite() {
             return Err(TerrainError::NonFiniteDesignPlane);
         }
+        let x_extent = (self.nx - 1) as f64 * self.dx_m;
+        let y_extent = (self.ny - 1) as f64 * self.dy_m;
+        let area = x_extent * y_extent;
+        if !x_extent.is_finite() || !y_extent.is_finite() || !area.is_finite() || area <= 0.0 {
+            return Err(TerrainError::NonFiniteDerivedValue { stage: "grid extent/area validation" });
+        }
         for (index, z) in self.elevations_m.iter().enumerate() {
             if !z.is_finite() {
                 return Err(TerrainError::NonFiniteElevation { index });
+            }
+        }
+        for row in 0..self.ny {
+            for col in 0..self.nx {
+                let x = col as f64 * self.dx_m;
+                let y = row as f64 * self.dy_m;
+                let z = self.elevations_m[row * self.nx + col];
+                let depth = z - design.elevation_at(x, y);
+                if !x.is_finite() || !y.is_finite() || !depth.is_finite() {
+                    return Err(TerrainError::NonFiniteDerivedValue { stage: "node coordinate/design depth validation" });
+                }
             }
         }
         Ok(())
@@ -216,6 +235,9 @@ pub fn analyze(grid: &TerrainGrid, design: DesignPlane) -> Result<EarthworkMetri
                 cut += triangle_cut;
                 fill += triangle_fill;
                 signed += triangle_signed;
+                if !cut.is_finite() || !fill.is_finite() || !signed.is_finite() {
+                    return Err(TerrainError::NonFiniteDerivedValue { stage: "earthwork integration" });
+                }
             }
         }
     }
@@ -315,6 +337,21 @@ mod tests {
     fn rejects_elevation_count_mismatch() {
         let error = analyze(&grid(2, 2, 1.0, 1.0, vec![0.0; 3]), DesignPlane::horizontal(0.0)).unwrap_err();
         assert_eq!(error, TerrainError::ElevationCount { expected: 4, actual: 3 });
+    }
+
+    #[test]
+    fn rejects_dimension_overflow() {
+        let grid = TerrainGrid { nx: usize::MAX, ny: 2, dx_m: 1.0, dy_m: 1.0, elevations_m: Vec::new() };
+        assert_eq!(analyze(&grid, DesignPlane::horizontal(0.0)).unwrap_err(), TerrainError::DimensionOverflow);
+    }
+
+    #[test]
+    fn rejects_derived_extent_overflow() {
+        let grid = TerrainGrid { nx: 2, ny: 2, dx_m: f64::MAX, dy_m: f64::MAX, elevations_m: vec![0.0; 4] };
+        assert!(matches!(
+            analyze(&grid, DesignPlane::horizontal(0.0)),
+            Err(TerrainError::NonFiniteDerivedValue { .. })
+        ));
     }
 
     #[test]
