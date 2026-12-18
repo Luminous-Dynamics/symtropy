@@ -1,4 +1,5 @@
 pub mod dataset_manifest;
+pub mod event_censoring;
 pub mod event_evaluation;
 
 use jsonschema::{Validator, draft202012};
