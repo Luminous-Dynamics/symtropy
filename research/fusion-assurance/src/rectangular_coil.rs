@@ -212,31 +212,60 @@ pub fn rectangular_coil_flux_wb(
     let half_width = 0.5 * coil.width_m;
     let half_height = 0.5 * coil.height_m;
     let shear = coil.angle1_deg.to_radians().tan();
-    let mut total_flux = 0.0;
 
-    for &(radial_node, radial_weight) in rule {
-        let source_r = coil.center_r_m + half_width * radial_node;
-        for &(vertical_node, vertical_weight) in rule {
-            let source_z = coil.center_z_m
-                + half_height * vertical_node
-                + (source_r - coil.center_r_m) * shear;
-            let filament_ampere_turns =
-                coil.ampere_turns * radial_weight * vertical_weight / 4.0;
-            let contribution = circular_loop_flux_wb(
-                evaluation_r_m,
-                evaluation_z_m,
-                CircularLoop {
-                    radius_m: source_r,
-                    z_m: source_z,
-                    current_a: filament_ampere_turns,
-                    turns: 1,
-                },
-            )?;
-            total_flux += contribution;
-            if !total_flux.is_finite() {
-                return Err(ModelError::InvalidValue(
-                    "rectangular-coil flux integration overflowed",
-                ));
+    // Transform the evaluation point into the pack's unsheared (u,v) coordinates.
+    // If the point lies inside the finite winding cross-section, split the
+    // integration rectangle at that point. Gauss nodes are interior to each
+    // subrectangle, so no thin-filament sample is placed exactly on the
+    // integrable logarithmic singularity.
+    let eval_u = evaluation_r_m - coil.center_r_m;
+    let eval_v = evaluation_z_m - coil.center_z_m - eval_u * shear;
+    let mut u_segments = vec![(-half_width, half_width)];
+    let mut v_segments = vec![(-half_height, half_height)];
+
+    if eval_u > -half_width && eval_u < half_width {
+        u_segments = vec![(-half_width, eval_u), (eval_u, half_width)];
+    }
+    if eval_v > -half_height && eval_v < half_height {
+        v_segments = vec![(-half_height, eval_v), (eval_v, half_height)];
+    }
+
+    let mut total_flux = 0.0;
+    for &(u_lo, u_hi) in &u_segments {
+        let u_mid = 0.5 * (u_lo + u_hi);
+        let u_half = 0.5 * (u_hi - u_lo);
+        for &(v_lo, v_hi) in &v_segments {
+            let v_mid = 0.5 * (v_lo + v_hi);
+            let v_half = 0.5 * (v_hi - v_lo);
+            for &(radial_node, radial_weight) in rule {
+                let u = u_mid + u_half * radial_node;
+                let source_r = coil.center_r_m + u;
+                for &(vertical_node, vertical_weight) in rule {
+                    let v = v_mid + v_half * vertical_node;
+                    let source_z = coil.center_z_m + v + u * shear;
+                    // Uniform total NI over the original area; the segment
+                    // Jacobian accounts for any subdivision around the point.
+                    let filament_ampere_turns = coil.ampere_turns
+                        * (u_half * v_half / (coil.width_m * coil.height_m))
+                        * radial_weight
+                        * vertical_weight;
+                    let contribution = circular_loop_flux_wb(
+                        evaluation_r_m,
+                        evaluation_z_m,
+                        CircularLoop {
+                            radius_m: source_r,
+                            z_m: source_z,
+                            current_a: filament_ampere_turns,
+                            turns: 1,
+                        },
+                    )?;
+                    total_flux += contribution;
+                    if !total_flux.is_finite() {
+                        return Err(ModelError::InvalidValue(
+                            "rectangular-coil flux integration overflowed",
+                        ));
+                    }
+                }
             }
         }
     }
