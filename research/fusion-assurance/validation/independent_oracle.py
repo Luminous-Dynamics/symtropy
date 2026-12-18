@@ -145,7 +145,8 @@ def circular_loop_flux(r: float, z: float, a: float, zc: float,
     else:
         k, e = elliptic_k_e(m)
         bracket = (2.0 - m) * k - 2.0 * e
-    result = mu0 * current * turns * math.sqrt(a * r) * bracket / math.sqrt(m)
+    # FEC and Grad-Shafranov use psi = R*A_phi in Wb/rad, not total linked flux.
+    result = (mu0 / (2.0 * math.pi)) * current * turns * math.sqrt(a * r) * bracket / math.sqrt(m)
     if not math.isfinite(result):
         raise ValueError("non-finite loop flux")
     return result
@@ -269,7 +270,7 @@ class GoldenCases(unittest.TestCase):
     def test_circular_loop_near_axis_field_limit(self) -> None:
         r, z, a, current = 1.0e-5, 0.2, 1.0, 100_000.0
         psi = circular_loop_flux(r, z, a, 0.0, current)
-        inferred_bz = psi / (math.pi * r * r)
+        inferred_bz = 2.0 * psi / (r * r)
         mu0 = 4.0e-7 * math.pi
         exact_bz = mu0 * current * a * a / (2.0 * (a * a + z * z) ** 1.5)
         self.assertLess(abs(inferred_bz - exact_bz) / exact_bz, 2.0e-5)
