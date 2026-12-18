@@ -571,6 +571,10 @@ Every result card must distinguish:
 
 Queued, skipped, not-run, unavailable, structurally validated and self-asserted checks are not passes.
 
+## Current base-branch verification notes
+
+The earlier exact-head formatting failures in the stacked IAB branches were inherited from the AERO v0.5 base. The six-file rustfmt cleanup is now present on the parent benchmark branch and the receipt-integrity branch; refreshed exact-head workflows are required before declaring the cleanup verified. The shared evidence-binding evaluator also distinguishes late/missing mapping approvals from scope/commitment failures: late or expired approvals remain `UNVERIFIED`, missing approval remains `INCOMPLETE`, and verified scope mismatch / failed verification remains `REJECTED`. These are disposition semantics, not compensable benchmark scores.
+
 ## 11. Release and decision gates
 
 A v0.5 benchmark result may be published only when:
