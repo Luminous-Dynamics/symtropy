@@ -288,5 +288,56 @@ class GoldenCases(unittest.TestCase):
 
 
 
+
+    def test_rectangular_coil_quadrature_convergence(self) -> None:
+        kwargs = dict(
+            center_r=1.5, center_z=0.0, width=0.4, height=0.2,
+            ampere_turns=100_000.0, angle1_deg=30.0,
+        )
+        q2 = rectangular_coil_flux(1.1, 0.2, order=2, **kwargs)
+        q4 = rectangular_coil_flux(1.1, 0.2, order=4, **kwargs)
+        q8 = rectangular_coil_flux(1.1, 0.2, order=8, **kwargs)
+        self.assertLess(abs(q4 - q8) / abs(q8), 1.0e-5)
+        self.assertLess(abs(q4 - q8), abs(q2 - q8))
+
+    def test_rectangular_coil_inside_pack_and_at_quadrature_node(self) -> None:
+        kwargs = dict(
+            center_r=1.5, center_z=0.0, width=0.4, height=0.2,
+            ampere_turns=100_000.0, angle1_deg=30.0,
+        )
+        centre = rectangular_coil_flux(1.5, 0.0, order=8, **kwargs)
+        self.assertTrue(math.isfinite(centre))
+        gx, gy = 0.3399810435848563, 0.1834346424956498
+        r = 1.5 + 0.2 * gx
+        z = 0.0 + 0.1 * gy + (r - 1.5) * math.tan(math.radians(30.0))
+        node_value = rectangular_coil_flux(r, z, order=4, **kwargs)
+        self.assertTrue(math.isfinite(node_value))
+
+    def test_rectangular_coil_converges_to_thin_loop(self) -> None:
+        r, z = 1.1, 0.25
+        width, height = 1.0e-4, 1.0e-4
+        ni = 100_000.0
+        rect = rectangular_coil_flux(
+            r, z, center_r=1.5, center_z=0.0, width=width, height=height,
+            ampere_turns=ni, order=4,
+        )
+        loop = circular_loop_flux(r, z, 1.5, 0.0, ni)
+        self.assertLess(abs(rect - loop) / abs(loop), 1.0e-6)
+
+    def test_rectangular_af_reflection_symmetry(self) -> None:
+        common = dict(center_r=1.5, center_z=0.0, width=0.4, height=0.2,
+                      ampere_turns=100_000.0)
+        upper = rectangular_coil_flux(1.1, 0.25, angle1_deg=30.0, order=8, **common)
+        reflected = rectangular_coil_flux(1.1, -0.25, angle1_deg=-30.0, order=8, **common)
+        self.assertAlmostEqual(upper, reflected, delta=1.0e-11 * max(abs(upper), 1.0))
+
+    def test_rectangular_coil_af2_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            rectangular_coil_flux(
+                1.1, 0.25, center_r=1.5, center_z=0.0, width=0.4, height=0.2,
+                ampere_turns=100_000.0, angle2_deg=2.0, order=8,
+            )
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
