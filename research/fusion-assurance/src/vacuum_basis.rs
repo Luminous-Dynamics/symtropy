@@ -2,12 +2,12 @@
 //!
 //! Coil geometry is fixed across EFIT frames. Computing every Green function
 //! for every time slice repeats the same expensive elliptic-integral work.
-//! This module separates the static response of each coil (Wb per A-turn at
+//! This module separates the static response of each coil (Wb/rad per A-turn at
 //! each grid point) from the dynamic current history, so one geometry build
 //! can be reused across all frames of a shot.
 
-use crate::circular_coil::{circular_loop_flux_wb, CircularLoop};
-use crate::rectangular_coil::{rectangular_coil_flux_wb, RectangularCoil};
+use crate::circular_coil::{circular_loop_psi_wb_per_rad, CircularLoop};
+use crate::rectangular_coil::{rectangular_coil_psi_wb_per_rad, RectangularCoil};
 use crate::ModelError;
 
 /// Static Green-function response basis.
@@ -20,7 +20,7 @@ pub struct VacuumFluxBasis {
     coil_count: usize,
     r_count: usize,
     z_count: usize,
-    unit_response_wb_per_ampere_turn: Vec<Vec<f64>>,
+    unit_response_wb_per_rad_per_ampere_turn: Vec<Vec<f64>>,
 }
 
 impl VacuumFluxBasis {
@@ -127,7 +127,7 @@ impl VacuumFluxBasis {
             .saturating_mul(std::mem::size_of::<f64>())
     }
 
-    /// Apply one frame of SI ampere-turn currents and return [z][r] flux in Wb.
+    /// Apply one frame of SI ampere-turn currents and return [z][r] psi in Wb/rad.
     pub fn apply_one(&self, ampere_turns: &[f64]) -> Result<Vec<Vec<f64>>, ModelError> {
         if ampere_turns.len() != self.coil_count {
             return Err(ModelError::DimensionMismatch("vacuum basis current count"));
@@ -145,10 +145,10 @@ impl VacuumFluxBasis {
             if *current == 0.0 {
                 continue;
             }
-            for (total, unit_flux) in flat.iter_mut().zip(response.iter()) {
+            for (total, unit_psi) in flat.iter_mut().zip(response.iter()) {
                 *total += current * unit_flux;
                 if !total.is_finite() {
-                    return Err(ModelError::InvalidValue("vacuum basis superposition overflowed"));
+                    return Err(ModelError::InvalidValue("vacuum psi basis superposition overflowed"));
                 }
             }
         }
