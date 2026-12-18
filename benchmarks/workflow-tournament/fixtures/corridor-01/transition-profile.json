@@ -1,0 +1,33 @@
+{
+  "schema_version": "0.1",
+  "profile_id": "corridor-discrete-east-v1",
+  "tick_order": [
+    "apply_interventions",
+    "attempt_movement",
+    "record_state"
+  ],
+  "ticks": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "movement": {
+    "mode": "one_cell_per_tick",
+    "direction": [
+      1,
+      0
+    ],
+    "blocked_action": "remain_in_current_cell"
+  },
+  "termination": {
+    "mode": "fixed_horizon",
+    "final_tick": 6
+  },
+  "randomness": {
+    "mode": "none"
+  }
+}

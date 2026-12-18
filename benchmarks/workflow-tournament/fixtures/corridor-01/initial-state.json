@@ -1,0 +1,17 @@
+{
+  "schema_version": "0.1",
+  "state_id": "corridor-01-initial",
+  "tick": 0,
+  "agent": {
+    "tile": [
+      1,
+      2
+    ]
+  },
+  "doors": [
+    {
+      "semantic_id": "door-main",
+      "open": false
+    }
+  ]
+}

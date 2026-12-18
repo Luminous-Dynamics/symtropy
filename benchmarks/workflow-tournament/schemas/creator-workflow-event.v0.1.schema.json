@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.org/symtropy/schemas/creator-workflow-event.v0.1.schema.json",
+  "title": "Creator Workflow Attempt Event Ledger",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_id",
+    "events"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "task_id": {
+      "const": "corridor-author-branch-verify-v1"
+    },
+    "events": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_seq",
+          "attempt_id",
+          "operator_id",
+          "clock_domain_id",
+          "timestamp_utc",
+          "monotonic_ns",
+          "event_type",
+          "stage",
+          "activity_state",
+          "interaction_source",
+          "engine",
+          "engine_version",
+          "adapter_version",
+          "operation_class",
+          "outcome",
+          "error_code",
+          "related_run_id"
+        ],
+        "properties": {
+          "event_seq": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "attempt_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "operator_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "clock_domain_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "timestamp_utc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "monotonic_ns": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "event_type": {
+            "enum": [
+              "task_attempt_started",
+              "task_attempt_finished",
+              "stage_started",
+              "stage_completed",
+              "operation_performed",
+              "error_observed",
+              "recovery_started",
+              "recovery_completed",
+              "help_requested",
+              "help_provided",
+              "manual_intervention",
+              "run_started",
+              "run_completed",
+              "comparison_completed",
+              "artifact_created",
+              "handoff_started",
+              "handoff_completed",
+              "reproduction_started",
+              "reproduction_completed",
+              "work_paused",
+              "work_resumed"
+            ]
+          },
+          "stage": {
+            "enum": [
+              "setup",
+              "construct",
+              "validate",
+              "branch",
+              "run",
+              "compare",
+              "verify",
+              "handoff",
+              "reproduce"
+            ]
+          },
+          "activity_state": {
+            "enum": [
+              "active",
+              "waiting",
+              "paused"
+            ]
+          },
+          "interaction_source": {
+            "enum": [
+              "native_ui",
+              "native_cli",
+              "script",
+              "plugin",
+              "external_tool",
+              "manual",
+              "system"
+            ]
+          },
+          "engine": {
+            "type": "string",
+            "minLength": 1
+          },
+          "engine_version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "adapter_version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "operation_class": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "outcome": {
+            "enum": [
+              "complete",
+              "failed",
+              "incomplete",
+              "abandoned",
+              null
+            ]
+          },
+          "error_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "related_run_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "event_type": {
+                  "const": "task_attempt_finished"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "outcome": {
+                  "enum": [
+                    "complete",
+                    "failed",
+                    "incomplete",
+                    "abandoned"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "event_type": {
+                  "const": "operation_performed"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "operation_class": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "event_type": {
+                  "const": "error_observed"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "error_code": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

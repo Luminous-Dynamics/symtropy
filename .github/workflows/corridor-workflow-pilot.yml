@@ -1,0 +1,49 @@
+name: Corridor workflow pilot
+on:
+  pull_request:
+    paths:
+      - "benchmarks/workflow-tournament/**"
+      - "tools/verify-corridor-pilot.py"
+      - "tests/test_corridor_pilot.py"
+      - ".github/workflows/corridor-workflow-pilot.yml"
+  push:
+    branches:
+      - "research/workflow-tournament-corridor-pilot-v0.1"
+permissions:
+  contents: read
+jobs:
+  corridor-pilot:
+    name: Exact-head pilot contract and oracle tests
+    runs-on: ubuntu-latest
+    env:
+      EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - name: Checkout exact candidate head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Assert exact head
+        shell: bash
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "$EXPECTED_SHA"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile pilot verifier
+        run: python -m py_compile tools/verify-corridor-pilot.py tests/test_corridor_pilot.py
+      - name: Validate fixture JSON
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          paths = list(Path("benchmarks/workflow-tournament").rglob("*.json"))
+          if not paths:
+              raise SystemExit("no workflow tournament JSON fixtures found")
+          for path in paths:
+              json.loads(path.read_text(encoding="utf-8"), parse_constant=lambda value: (_ for _ in ()).throw(ValueError(value)))
+          print(f"validated {len(paths)} JSON documents")
+          PY
+      - name: Run pilot oracle tests
+        run: python -m unittest discover -s tests -p "test_corridor_pilot.py" -v
