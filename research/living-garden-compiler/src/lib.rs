@@ -7,12 +7,14 @@
 mod claim;
 mod evidence;
 mod feasibility;
+mod lineage;
 mod polygonal;
 mod spatial;
 
 pub use claim::*;
 pub use evidence::*;
 pub use feasibility::*;
+pub use lineage::*;
 pub use polygonal::*;
 pub use spatial::*;
 
