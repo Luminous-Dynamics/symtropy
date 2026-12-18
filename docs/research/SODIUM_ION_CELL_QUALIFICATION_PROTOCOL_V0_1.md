@@ -32,7 +32,7 @@ Each run binds:
 - phase segments that cover every adjacent sample interval exactly once (charge, discharge or rest);
 - voltage/current/temperature calibration identities and digests whose validity covers the entire run;
 - time-alignment evidence identity/digest and a declaration that the stated timing uncertainty has already been applied to the sample timebase;
-- optional same-cell reference-run ID, report digest and capacity, required before a retention ratio is emitted.
+- optional same-cell reference-run ID, report digest and capacity, required before a retention ratio is emitted; the report preserves all three reference fields.
 
 Unknown units, sign conventions, interpolation semantics, calibration validity, timing evidence or source identity block evaluation. The evaluator rejects gaps above the declared maximum; it never fills, interpolates missing samples or extrapolates beyond exact run boundaries.
 
@@ -44,7 +44,7 @@ Raw channels are integer:
 - cell temperature: m°C;
 - elapsed time: ms.
 
-The integrator uses a piecewise-linear trapezoid between adjacent samples. Charge and discharge phases are integrated separately. Rest segments are validated against a declared current threshold and excluded from charge/discharge throughput. Current polarity must match the phase declaration; a phase boundary with opposite sign must be represented by an explicit zero-current boundary sample.
+The integrator assumes piecewise-linear voltage and current trajectories between adjacent samples, then integrates their quadratic product exactly. It does not trapezoid the endpoint power values. Charge and discharge phases are integrated separately. Rest segments are validated against a declared current threshold and excluded from charge/discharge throughput. Current polarity must match the phase declaration; a phase boundary with opposite sign must be represented by an explicit zero-current boundary sample.
 
 Capacity is reported in µAh and energy in µWh. For adjacent samples (i) and (i+1), duration (\Delta t) in ms:
 
@@ -53,7 +53,7 @@ Capacity is reported in µAh and energy in µWh. For adjacent samples (i) and (i
 \]
 
 \[
-\Delta E_{\mu Wh}=\frac{(V_i|I_i|+V_{i+1}|I_{i+1}|)\Delta t}{7{,}200{,}000}
+\Delta E_{\mu Wh}=\frac{(2V_i|I_i|+V_i|I_{i+1}|+V_{i+1}|I_i|+2V_{i+1}|I_{i+1}|)\Delta t}{21{,}600{,}000}
 \]
 
 with (V) in mV and (I) in mA. Numerators are accumulated with checked u128 arithmetic; integer results are floored and the division remainders are returned so rounding is visible. This is terminal electrical throughput, not electrochemically stored energy.
