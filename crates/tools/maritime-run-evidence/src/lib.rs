@@ -16,6 +16,9 @@ pub const SCHEMA_ID: &str = "urn:luminous:symtropy:maritime-run-evidence:1";
 pub const SCHEMA_VERSION: u16 = 1;
 pub const CANONICALIZATION_PROFILE: &str = "rfc8785-jcs-safe-integer-subset-v1";
 pub const CLAIM_CEILING: &str = "MODEL_RESULT_ONLY_NO_ACTION_AUTHORITY";
+pub const RECEIPT_SCHEMA_ID: &str =
+    "urn:luminous:symtropy:maritime-run-evidence-validation-receipt:1";
+pub const RECEIPT_SCHEMA_VERSION: u16 = 1;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ValidationError {
