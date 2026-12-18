@@ -318,7 +318,22 @@ def main() -> int:
         page["page_sha256"] = page_sha256(page)
     disconnected_page_manifest = page_manifest(case)
     case["owner_receipt"]["page_manifest_sha256"] = disconnected_page_manifest
-    case["reconciliation"]["page_manifest_sha256"] = disconnected_page_manifest
+    # Rebuild the complete independent reconciliation against the same mutated
+    # snapshot. Only the cursor-chain invariant should fail in this control.
+    case["reconciliation"].update(
+        {
+            "source_system_ref": case["scope"]["source_system_ref"],
+            "snapshot_ref": case["snapshot"]["snapshot_ref"],
+            "query_commitment_sha256": case["scope"]["query_commitment_sha256"],
+            "projection_profile_sha256": case["scope"]["projection_profile_sha256"],
+            "exclusion_policy_sha256": case["scope"]["exclusion_policy_sha256"],
+            "page_manifest_sha256": disconnected_page_manifest,
+            "inventory_manifest_sha256": inventory_manifest(case),
+            "matched_count": len(case["snapshot"]["records"]),
+            "owner_only_count": 0,
+            "observer_only_count": 0,
+        }
+    )
     mutations.append(("disconnected page cursor, independently reconciled", case, "INCOMPLETE"))
     case = copy.deepcopy(source)
     case["snapshot"]["pages"][1]["cursor_in_sha256"] = "2" * 64
