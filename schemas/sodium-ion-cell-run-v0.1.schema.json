@@ -58,7 +58,7 @@
         "run_start_unix_ms": {"type": "integer", "minimum": 0},
         "run_end_unix_ms": {"type": "integer", "minimum": 1},
         "max_sample_gap_ms": {"type": "integer", "minimum": 1},
-        "interpolation_method": {"const": "piecewise_linear"},
+        "interpolation_method": {"const": "piecewise_linear_voltage_current"},
         "positive_current_is": {"enum": ["charge", "discharge"]},
         "rest_current_limit_m_a": {"type": "integer", "minimum": 0},
         "ambient_temperature_m_c": {"type": "integer"}
