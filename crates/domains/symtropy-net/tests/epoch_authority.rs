@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use symtropy_net_core::epoch_authority::{
-    EntityAuthorityStatus, EntityMutationCommit, EpochAuthorityError, EpochSpatialAuthority,
-    HandoffAbortReceipt, HandoffCommitReceipt, HandoffProposal, InitialEntityAuthority,
-    SimulationTickWindow, TransitionDisposition,
+    EntityAuthorityRenewalReceipt, EntityAuthorityStatus, EntityMutationCommit,
+    EpochAuthorityError, EpochSpatialAuthority, HandoffAbortReceipt, HandoffCommitReceipt,
+    HandoffProposal, InitialEntityAuthority, SimulationTickWindow, TransitionDisposition,
 };
 use symtropy_net_core::PeerId;
 use symtropy_physics::body::NetId;
@@ -474,6 +474,22 @@ fn abort_rejects_generation_regression_and_wrong_digest() {
     );
 }
 
+fn renewal_receipt(id: u8, previous: u64, next: u64) -> EntityAuthorityRenewalReceipt {
+    EntityAuthorityRenewalReceipt {
+        renewal_id: [id; 16],
+        entity: ENTITY,
+        owner: SOURCE,
+        epoch: 7,
+        previous_lease_generation: previous,
+        new_lease_generation: next,
+        state_version: 3,
+        tick_window: SimulationTickWindow {
+            valid_from_tick: 101,
+            valid_through_tick: 200,
+        },
+    }
+}
+
 fn mutation_receipt(id: u8, previous: u64, next: u64) -> EntityMutationCommit {
     EntityMutationCommit {
         mutation_id: [id; 16],
@@ -575,6 +591,120 @@ fn sequential_mutation_receipts_advance_exact_versions() {
         .commit_mutation_receipt(second)
         .expect("second mutation");
     assert_eq!(authority.get(ENTITY).expect("entity").state_version, 5);
+}
+
+#[test]
+fn lease_renewal_advances_generation_without_changing_owner_epoch_or_version() {
+    let mut authority = initial_authority();
+    let receipt = renewal_receipt(1, 40, 41);
+    assert_eq!(
+        authority.apply_lease_renewal(receipt),
+        Ok(TransitionDisposition::Applied)
+    );
+    let view = authority.get(ENTITY).expect("entity");
+    assert_eq!(view.owner, SOURCE);
+    assert_eq!(view.epoch, 7);
+    assert_eq!(view.lease_generation, 41);
+    assert_eq!(view.state_version, 3);
+    assert!(authority.authorize_write(ENTITY, SOURCE, 7, 41, 3, 101).is_ok());
+    assert_eq!(
+        authority.authorize_write(ENTITY, SOURCE, 7, 40, 3, 101),
+        Err(EpochAuthorityError::StaleLeaseGeneration)
+    );
+}
+
+#[test]
+fn exact_lease_renewal_retry_is_idempotent() {
+    let mut authority = initial_authority();
+    let receipt = renewal_receipt(2, 40, 41);
+    assert_eq!(
+        authority.apply_lease_renewal(receipt),
+        Ok(TransitionDisposition::Applied)
+    );
+    assert_eq!(
+        authority.apply_lease_renewal(receipt),
+        Ok(TransitionDisposition::AlreadyApplied)
+    );
+}
+
+#[test]
+fn renewal_id_reuse_with_changed_content_is_rejected() {
+    let mut authority = initial_authority();
+    let receipt = renewal_receipt(3, 40, 41);
+    authority.apply_lease_renewal(receipt).expect("renewal");
+    let mut conflicting = receipt;
+    conflicting.new_lease_generation = 42;
+    assert_eq!(
+        authority.apply_lease_renewal(conflicting),
+        Err(EpochAuthorityError::RenewalIdCollision)
+    );
+}
+
+#[test]
+fn renewal_rejects_stale_owner_epoch_generation_and_version() {
+    let mut authority = initial_authority();
+    let mut receipt = renewal_receipt(4, 40, 41);
+    receipt.owner = DESTINATION;
+    assert_eq!(
+        authority.apply_lease_renewal(receipt),
+        Err(EpochAuthorityError::WrongOwner)
+    );
+
+    receipt = renewal_receipt(4, 40, 41);
+    receipt.epoch = 6;
+    assert_eq!(
+        authority.apply_lease_renewal(receipt),
+        Err(EpochAuthorityError::StaleEpoch)
+    );
+
+    receipt = renewal_receipt(4, 39, 41);
+    assert_eq!(
+        authority.apply_lease_renewal(receipt),
+        Err(EpochAuthorityError::StaleLeaseGeneration)
+    );
+
+    receipt = renewal_receipt(4, 40, 41);
+    receipt.state_version = 4;
+    assert_eq!(
+        authority.apply_lease_renewal(receipt),
+        Err(EpochAuthorityError::StaleStateVersion)
+    );
+}
+
+#[test]
+fn renewal_rejects_invalid_id_window_and_non_advanced_generation() {
+    let mut authority = initial_authority();
+    let mut receipt = renewal_receipt(0, 40, 41);
+    assert_eq!(
+        authority.apply_lease_renewal(receipt),
+        Err(EpochAuthorityError::InvalidRenewalId)
+    );
+
+    receipt = renewal_receipt(5, 40, 40);
+    assert_eq!(
+        authority.apply_lease_renewal(receipt),
+        Err(EpochAuthorityError::LeaseGenerationNotAdvanced)
+    );
+
+    receipt = renewal_receipt(6, 40, 41);
+    receipt.tick_window = SimulationTickWindow {
+        valid_from_tick: 10,
+        valid_through_tick: 9,
+    };
+    assert_eq!(
+        authority.apply_lease_renewal(receipt),
+        Err(EpochAuthorityError::InvalidTickWindow)
+    );
+}
+
+#[test]
+fn renewal_is_blocked_during_handoff() {
+    let mut authority = initial_authority();
+    authority.begin_handoff(proposal()).expect("freeze");
+    assert_eq!(
+        authority.apply_lease_renewal(renewal_receipt(7, 40, 41)),
+        Err(EpochAuthorityError::EntityFrozen)
+    );
 }
 
 #[test]
