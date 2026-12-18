@@ -1,0 +1,35 @@
+# LAPD-001 Observation Assurance Benchmark
+
+**Status:** source implementation and frozen synthetic test corpus. Local/CI execution must be reported separately from source creation.  
+**Claim ceiling:** synthetic observation-evidence admission only. No physical metrology, environmental qualification, flight-readiness or mission-service claim is made.
+
+## Run
+
+From the repository root:
+
+```bash
+cargo fmt --manifest-path tools/lapd-observation-assurance-bench/Cargo.toml -- --check
+cargo test --manifest-path tools/lapd-observation-assurance-bench/Cargo.toml
+cargo run --manifest-path tools/lapd-observation-assurance-bench/Cargo.toml -- \
+  --source-commit <40-hex-commit> \
+  --corpus docs/research/space/LAPD_001_OBSERVATION_EVIDENCE_CORPUS_V0_1.json
+```
+
+The runner emits a deterministic JSON receipt containing the exact corpus-byte SHA-256, the caller-supplied source commit, case-level expected/actual dispositions and the synthetic-only claim ceiling. Exit codes: 0 all expected results matched; 1 one or more case dispositions mismatched; 2 malformed arguments, corpus, fixture, mutation path or input.
+
+The source commit argument is shape-checked and recorded; v0.1 does not query GitHub or authenticate that commit. The corpus digest is computed over actual input bytes. The fixture's 64-character content-digest values are deliberately synthetic sentinels, not hashes of real files or certificates.
+
+## Composition boundary
+
+- Consumes the existing AERO-WEFT temporal-assessment result. It checks the assessment's policy digest, input evidence references, disposition, gaps and claim compatibility; it does not recreate clock synchronization or infer time from sequence/cycle IDs.
+- Enforces LAPD-specific article, configuration, calibration, measurand, raw-data, sample-disposition, uncertainty, model, test and replay bindings.
+- Does not replace the existing orbital-assurance dependency-invalidation engine. The next integration increment will pass its invalidation results through a versioned dependency-reference contract rather than copying its graph algorithm.
+- Uses strict Serde structures with unknown-field rejection. The companion JSON Schema is the interchange contract; v0.1 runner has typed structural decoding and domain checks, not a general JSON Schema engine.
+
+## Current limitations
+
+- The synthetic corpus is intentionally small (6 positive and 24 negative controls); it is a regression oracle, not a statistically representative operational risk estimate.
+- The covariance checker supports the 2×2 covariance profile in v0.1. Extend the schema and evaluator together before accepting larger matrices.
+- The runner compares declared and observed digest strings; source-byte hashing is separate. It does not authenticate signatures, issuers, calibration laboratories or hardware.
+- A PASS means only that this evaluator matched the frozen synthetic oracle. It does not prove instrument accuracy or regulatory/ECSS/flight compliance.
+- No local Rust compiler is available in the authoring environment. Source has not been compiled, formatted, linted or executed here; the scoped workflow is intended to provide those independent checks.
