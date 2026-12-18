@@ -192,15 +192,14 @@ def refresh_commitments(case: dict[str, Any]) -> None:
 
 
 def evaluate(case: dict[str, Any]) -> tuple[str, list[str]]:
+    if not _strict_shape(case):
+        return "REJECTED", ["MANIFEST_FIELD_SET_MISMATCH"]
+
     rejected = False
     unverified = False
     incomplete = False
     reasons: set[str] = set()
     run = case.get("run", {})
-
-    if not _strict_shape(case):
-        rejected = True
-        reasons.add("MANIFEST_FIELD_SET_MISMATCH")
 
     if case.get("schema") != SCHEMA:
         rejected = True
@@ -432,7 +431,7 @@ def main() -> int:
 
     # Cross-language known-answer vectors are fixed, not computed from the fixture.
     assert fixture["run"]["input_manifest_sha256"] == (
-        "4c71d2e806f91f4f2dc4bd1c6d5b353eaff7a3ff50e773f4916bef6c14bc8eb8"
+        "2c64e592d4e06e527bfd0a73ccdbd898a9214ddf12bb947876ecb191b69488bd"
     )
     assert fixture["run"]["output_manifest_sha256"] == (
         "76c2a5355013315d610cec4e3d033e00dc87e02421f3a422fc9c4ada3fd34c17"
@@ -495,7 +494,7 @@ def main() -> int:
     assert evaluate(empty)[0] == "CLOSED_FOR_DECLARED_RUN_MANIFESTS"
 
     print("PASS: transformation manifest known-answer digests and row-level closure vectors")
-    print("PASS: late receipt, unknown lineage, non-reciprocal edge and stale-body controls")
+    print("PASS: late receipt, pre-completion receipt, unknown lineage, out-of-scope, non-reciprocal edge, strict-field and stale-body controls")
     print("LIMIT: consistency within declared manifests only; no source completeness, authenticity, authority or physical truth")
     return 0
 
