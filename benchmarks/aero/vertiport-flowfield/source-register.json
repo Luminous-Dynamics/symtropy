@@ -49,6 +49,63 @@
       "raw_data_status": "SYNTHETIC_ONLY",
       "permitted_use": "software contract testing only; never physical model validation",
       "notes": "Contains intentionally false-safe underprediction and must fail the hard gate."
+    },
+    {
+      "source_id": "NASA-MTB2-SECOND-WIND-TUNNEL-ENTRY",
+      "title": "Multirotor Test Bed Second Wind Tunnel Entry Data Report and measurement dataset",
+      "source_url": "https://rotorcraft.arc.nasa.gov/Research/Programs/MTB2.html",
+      "publisher": "NASA Ames Research Center",
+      "test_year": 2022,
+      "report_year": 2025,
+      "report_id": "NASA/TM-20250004795",
+      "source_type": "wind_tunnel_rotor_load_and_performance_dataset",
+      "data_url": "https://rotorcraft.arc.nasa.gov/Research/Programs/mtbii_data_tables_v2.xlsx",
+      "metadata_url": "https://rotorcraft.arc.nasa.gov/Research/Programs/MTB2ReadMe.xlsx",
+      "rotor_positions_url": "https://rotorcraft.arc.nasa.gov/Research/Programs/MTB2_Rotor_Positions_public_v1.xlsx",
+      "report_url": "https://rotorcraft.arc.nasa.gov/Publications/files/MTB2_Data_Report_05222025.pdf",
+      "status": "CANDIDATE_PUBLIC_DOWNLOAD",
+      "raw_data_status": "PUBLIC_DOWNLOAD_LINKED_NOT_ACQUIRED",
+      "permitted_use": "NASA page publicly links test data and supporting metadata; verify reuse/redistribution terms and provenance before confirmatory admission",
+      "notes": "Measures multirotor performance/loads and configuration variables including rotor spacing, azimuthal phase, incidence, RPM, vehicle pitch and tunnel speed. This is not a spatial outwash-velocity dataset. Bytes, workbook schema and SHA-256 digests have not yet been acquired in this authoring run. See issue #8247."
+    },
+    {
+      "source_id": "NASA-ACTUATOR-LINE-OVERFLOW-OUTWASH-2025",
+      "title": "On the Application of an Actuator Line Model for Rotorcraft Outwash Predictions",
+      "source_url": "https://ntrs.nasa.gov/citations/20240015228",
+      "doi": "10.2514/6.2025-1068",
+      "publisher": "NASA Ames Research Center / AIAA SciTech 2025",
+      "publication_year": 2025,
+      "source_type": "peer_reviewed_computational_method_and_validation_study",
+      "status": "CANDIDATE",
+      "raw_data_status": "PUBLICATION_AVAILABLE_INPUTS_AND_EXECUTABLE_NOT_ADMITTED",
+      "permitted_use": "methodological and matched-baseline reference; no executable reproduction claim",
+      "notes": "Compares OVERFLOW actuator-line with experiment for CH-47D single-rotor OGE/IGE and tandem-rotor IGE, and with blade-resolved CFD and CHARM. Claims of lower compute cost apply to the specific declared cases."
+    },
+    {
+      "source_id": "NASA-QUADROTOR-ROTORWASH-GROUND-EFFECT-2023",
+      "title": "Simulation of the Rotorwash Induced by a Quadrotor Urban Air Taxi in Ground Effect",
+      "source_url": "https://ntrs.nasa.gov/citations/20230005883",
+      "publisher": "NASA Ames Research Center",
+      "publication_year": 2023,
+      "source_type": "computational_comparison",
+      "status": "CANDIDATE",
+      "raw_data_status": "PUBLICATION_AVAILABLE_INPUTS_AND_EXECUTABLE_NOT_ADMITTED",
+      "permitted_use": "methodological baseline; not independent measured site-flowfield data",
+      "notes": "Compares OVERFLOW and a vortex-particle-mesh method for single-rotor IGE and applies a medium-fidelity method to quadrotor ground-effect cases; reports increased velocities between rotors."
+    },
+    {
+      "source_id": "NASA-MTB-RCAS-VPM-MULTIROTOR-2026",
+      "title": "Rotorcraft comprehensive analysis calculations of the NASA Multirotor Test Bed",
+      "source_url": "https://doi.org/10.1016/j.ast.2026.112961",
+      "publisher": "Aerospace Science and Technology",
+      "publication_year": 2026,
+      "volume": "178B",
+      "article_number": "112961",
+      "source_type": "computational_multirotor_interaction_study",
+      "status": "CANDIDATE",
+      "raw_data_status": "PUBLICATION_AVAILABLE_INPUTS_AND_EXECUTABLE_NOT_ADMITTED",
+      "permitted_use": "methodological baseline for rotor spacing and rotational-direction effects; no reproduction claim",
+      "notes": "Couples RCAS and a viscous vortex-particle method for NASA Multirotor Test Bed configurations in edgewise flight."
     }
   ]
 }
