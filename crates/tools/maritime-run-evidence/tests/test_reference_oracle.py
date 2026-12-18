@@ -2,7 +2,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import copy
+import hashlib
 import json
+import os
 import pathlib
 import unittest
 
@@ -31,6 +33,12 @@ class RunDispositionOracleTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
+        receipt_path = os.environ.get("RUN_EVIDENCE_RECEIPT")
+        cls.receipt = (
+            json.loads(pathlib.Path(receipt_path).read_text(encoding="utf-8"))
+            if receipt_path
+            else None
+        )
 
     def test_positive_control(self):
         self.assertEqual(
@@ -51,6 +59,16 @@ class RunDispositionOracleTests(unittest.TestCase):
         value["constraints"][1]["outcome"] = "unknown"
         self.assertEqual(derive_disposition(value), "incomplete")
 
+    def test_unsupported_required_result_remains_incomplete(self):
+        value = copy.deepcopy(self.fixture)
+        value["constraints"][1]["outcome"] = "unsupported"
+        self.assertEqual(derive_disposition(value), "incomplete")
+
+    def test_not_evaluated_required_result_remains_incomplete(self):
+        value = copy.deepcopy(self.fixture)
+        value["constraints"][1]["outcome"] = "not_evaluated"
+        self.assertEqual(derive_disposition(value), "incomplete")
+
     def test_outside_envelope_is_not_feasible(self):
         value = copy.deepcopy(self.fixture)
         value["applicability"] = "outside_declared_envelope"
@@ -63,6 +81,46 @@ class RunDispositionOracleTests(unittest.TestCase):
         value = copy.deepcopy(self.fixture)
         value["applicability"] = "unknown"
         self.assertEqual(derive_disposition(value), "incomplete")
+
+    def test_unsupported_applicability_is_not_feasible(self):
+        value = copy.deepcopy(self.fixture)
+        value["applicability"] = "unsupported"
+        self.assertEqual(derive_disposition(value), "incomplete")
+
+    def test_optional_violation_does_not_override_required_results(self):
+        value = copy.deepcopy(self.fixture)
+        value["constraints"][1]["required"] = False
+        value["constraints"][1]["outcome"] = "violated_within_model"
+        self.assertEqual(
+            derive_disposition(value),
+            "model_feasible_within_declared_envelope",
+        )
+
+    def test_cli_receipt_matches_independent_disposition(self):
+        if self.receipt is None:
+            self.skipTest("CLI receipt not supplied by the exact-head workflow")
+        self.assertEqual(self.receipt["run_id"], self.fixture["run_id"])
+        self.assertEqual(
+            self.receipt["disposition"],
+            derive_disposition(self.fixture),
+        )
+        self.assertEqual(
+            self.receipt["claim_ceiling"],
+            "MODEL_RESULT_ONLY_NO_ACTION_AUTHORITY",
+        )
+
+    def test_cli_digest_matches_independent_compact_json_encoding(self):
+        if self.receipt is None:
+            self.skipTest("CLI receipt not supplied by the exact-head workflow")
+        encoded = json.dumps(
+            self.fixture,
+            ensure_ascii=False,
+            separators=(",", ":"),
+        ).encode("utf-8")
+        self.assertEqual(
+            self.receipt["run_evidence_sha256"],
+            hashlib.sha256(encoded).hexdigest(),
+        )
 
 
 if __name__ == "__main__":
