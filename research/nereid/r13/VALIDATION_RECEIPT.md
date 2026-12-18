@@ -18,10 +18,9 @@ Date: 18 December 2026
 
 - Repository: `Luminous-Dynamics/symtropy`
 - Branch: `research/nereid-r13-first-four-lab`
-- Branch head at last check: `9b03b79deaf386754ca0cb684d491708fde1fef6`
 - Draft PR: https://github.com/Luminous-Dynamics/symtropy/pull/8216
 - PR state: open, draft, unmerged.
-- The branch contains 19 authored Python unit/adversarial test methods and an isolated GitHub Actions workflow. NEREID workflow run 20 (https://github.com/Luminous-Dynamics/symtropy/actions/runs/50188689197) was pending at the last check. Pending is not a pass; inspect the final workflow conclusion separately.
+- The branch contains 19 authored Python unit/adversarial test methods and an isolated GitHub Actions workflow. The latest observed NEREID Actions state was pending. This receipt makes no claim that a GitHub run passed; use the Checks tab on the current PR head for the live conclusion.
 
 ## Rust
 
