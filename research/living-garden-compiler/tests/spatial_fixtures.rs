@@ -5,6 +5,7 @@ use living_garden_core::{
 use serde::Deserialize;
 
 const FIXTURES: &str = include_str!("../fixtures/spatial_cases.v1.json");
+const RANDOM_FIXTURES: &str = include_str!("../fixtures/spatial_random_cases.v1.json");
 
 #[derive(Debug, Deserialize)]
 struct Corpus {
@@ -125,6 +126,23 @@ fn input(case: FixtureCase) -> (String, SpatialLayoutInput, SpatialState, Vec<Sp
         state(&case.expected_state),
         issues(case.expected_issues),
     )
+}
+
+
+#[test]
+fn seeded_random_spatial_fixture_corpus_matches_rust_kernel() {
+    let corpus: Corpus =
+        serde_json::from_str(RANDOM_FIXTURES).expect("valid randomized fixture JSON");
+    assert_eq!(corpus.schema_version, "1.0.0");
+    assert_eq!(corpus.cases.len(), 256);
+
+    for fixture in corpus.cases {
+        let (id, layout, expected_state, expected_issues) = input(fixture);
+        let actual = evaluate_spatial_layout(&layout)
+            .unwrap_or_else(|error| panic!("random fixture {id} rejected unexpectedly: {error:?}"));
+        assert_eq!(actual.state, expected_state, "random fixture {id} state");
+        assert_eq!(actual.issues, expected_issues, "random fixture {id} issues");
+    }
 }
 
 #[test]
