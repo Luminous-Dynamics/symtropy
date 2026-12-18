@@ -58,7 +58,9 @@ The structural schema is GRO_OBJECTIVE_REGIME_SCHEMA_V0_1.json. Run it with a se
 
 The semantic validator does not authenticate signature references, check the actual mandate or legal jurisdiction of a governing body, verify public participation, or establish democratic legitimacy. Mycelix or another identity/governance layer must supply verifiable receipts; independent legal and community review remains a separate gate. An AI planner may propose a regime change but cannot authorize it.
 
-The three-sensor regression fixture is covered by an integration test under `tests/sensor_fault_tolerance.rs`; it tests one-fault tolerance and two-fault/common-mode fail-closed behaviour.
+The sensor fault-budget fixtures are covered by `tests/sensor_fault_tolerance.rs`; they test bounded Hamming-error tolerance, common-mode failure and persistent sensor power-domain failures.
+
+The [persistent sensor-domain fixture](../../../docs/research/global-resilience-observatory/GRO_PERSISTENT_SENSOR_DOMAIN_RECOVERY_SYNTHETIC_V0_1.json) models two sensors sharing domain A, one sensor on independent domain B, persistent outages, common power loss and conservative repair actions. Its benchmark note documents the negative control with repair actions removed.
 
 The frozen 14-case objective-regime fixture is:
 
