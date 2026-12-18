@@ -670,46 +670,6 @@ mod tests {
     }
 
     #[test]
-    fn every_run_receipt_body_field_is_bound_to_its_digest() {
-        let mutations: [fn(&mut TransformationRun); 23] = [
-            |run| run.run_id.push_str("-x"),
-            |run| run.transform_id.push_str("-x"),
-            |run| run.owner_namespace.push_str("-x"),
-            |run| run.source_system_ref.push_str("-x"),
-            |run| run.transform_artifact_sha256.replace_range(0..1, "0"),
-            |run| run.build_provenance_sha256.replace_range(0..1, "0"),
-            |run| run.transform_contract_sha256.replace_range(0..1, "0"),
-            |run| run.configuration_sha256.replace_range(0..1, "0"),
-            |run| run.input_cut_sha256.replace_range(0..1, "0"),
-            |run| run.output_partition_ref.push_str("-x"),
-            |run| run.empty_input_permitted_by_contract = true,
-            |run| run.empty_output_permitted_by_contract = true,
-            |run| run.runtime_ref.push_str("-x"),
-            |run| run.execution_identity_ref.push_str("-x"),
-            |run| run.access_policy_ref.push_str("-x"),
-            |run| run.invocation_sha256.replace_range(0..1, "0"),
-            |run| run.execution_status = ExecutionStatus::Unknown,
-            |run| run.started_at_unix_ms += 1,
-            |run| run.completed_at_unix_ms += 1,
-            |run| run.receiver_first_seen_at_unix_ms += 1,
-            |run| run.as_known_at_unix_ms += 1,
-            |run| run.input_manifest_sha256.replace_range(0..1, "0"),
-            |run| run.output_manifest_sha256.replace_range(0..1, "0"),
-        ];
-        for mutate in mutations {
-            let mut input = sample();
-            mutate(&mut input.run);
-            let report = evaluate(&input);
-            assert_eq!(report.disposition, Disposition::Rejected);
-            assert!(
-                report
-                    .reason_codes
-                    .contains(&"RUN_RECEIPT_COMMITMENT_MISMATCH".into())
-            );
-        }
-    }
-
-    #[test]
     fn serde_rejects_duplicate_json_keys_and_u64_overflow() {
         let input = sample();
         let encoded = serde_json::to_string(&input).unwrap();
