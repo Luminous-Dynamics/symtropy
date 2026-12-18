@@ -316,6 +316,41 @@ mod tests {
     }
 
     #[test]
+    fn vertical_datum_translation_preserves_volumes() {
+        let base_grid = grid(2, 2, 2.0, 3.0, vec![3.0, 4.0, 5.0, 6.0]);
+        let base_design = DesignPlane { a: 0.5, b: 0.25, c: 1.0 };
+        let base = analyze(&base_grid, base_design).unwrap();
+
+        let shifted_grid = grid(2, 2, 2.0, 3.0, vec![1003.0, 1004.0, 1005.0, 1006.0]);
+        let shifted_design = DesignPlane { a: 0.5, b: 0.25, c: 1001.0 };
+        let shifted = analyze(&shifted_grid, shifted_design).unwrap();
+
+        close(shifted.cut_volume_m3, base.cut_volume_m3);
+        close(shifted.fill_volume_m3, base.fill_volume_m3);
+    }
+
+    #[test]
+    fn planar_surface_integral_is_invariant_to_grid_refinement() {
+        // The same affine terrain and horizontal design are represented by
+        // one coarse cell and four refined cells over the same 2m x 3m area.
+        let coarse = grid(2, 2, 2.0, 3.0, vec![5.0, 7.0, 11.0, 13.0]);
+        let fine = grid(
+            3,
+            3,
+            1.0,
+            1.5,
+            vec![5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0, 13.0],
+        );
+        let design = DesignPlane::horizontal(4.0);
+        let coarse_result = analyze(&coarse, design).unwrap();
+        let fine_result = analyze(&fine, design).unwrap();
+
+        close(coarse_result.cut_volume_m3, 30.0);
+        close(fine_result.cut_volume_m3, coarse_result.cut_volume_m3);
+        close(fine_result.fill_volume_m3, 0.0);
+    }
+
+    #[test]
     fn rejects_non_finite_elevation() {
         let error = analyze(&grid(2, 2, 1.0, 1.0, vec![0.0, f64::NAN, 0.0, 0.0]), DesignPlane::horizontal(0.0)).unwrap_err();
         assert_eq!(error, TerrainError::NonFiniteElevation { index: 1 });
