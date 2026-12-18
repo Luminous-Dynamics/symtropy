@@ -2474,21 +2474,6 @@
           "op": "replace",
           "path": "/timing/sensor_captures/0/capture_window/end/upper_ns",
           "value": 2100
-        },
-        {
-          "op": "replace",
-          "path": "/dependency_graph/nodes/12/content_sha256",
-          "value": "cc31331105d8cbf2d374554098ceef813d390d6778f37d83aa9e40f830f117df"
-        },
-        {
-          "op": "replace",
-          "path": "/dependency_graph/nodes/12/current_content_sha256",
-          "value": "cc31331105d8cbf2d374554098ceef813d390d6778f37d83aa9e40f830f117df"
-        },
-        {
-          "op": "replace",
-          "path": "/dependency_graph/nodes/9/dependencies/10/expected_content_sha256",
-          "value": "cc31331105d8cbf2d374554098ceef813d390d6778f37d83aa9e40f830f117df"
         }
       ],
       "expected": {
