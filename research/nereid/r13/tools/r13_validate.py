@@ -26,7 +26,7 @@ def text(v, name):
 
 def validate_contract(c, allow_synthetic=False):
     required = ("contract_id","revision","branch","status","passengers","crew",
-                "design_life_years","route_ensemble_ref","missions","requirements_digest")
+                "design_life_years","route_ensemble_ref","regulatory_basis_ref","missions","requirements_digest")
     missing = [k for k in required if c.get(k) is None]
     if missing: raise Invalid("unresolved: " + ", ".join(missing))
     text(c["contract_id"], "contract_id")
@@ -45,6 +45,7 @@ def validate_contract(c, allow_synthetic=False):
     if not HEX64.fullmatch(str(c["requirements_digest"])):
         raise Invalid("requirements_digest must be lowercase SHA-256 hex")
     text(c["route_ensemble_ref"], "route_ensemble_ref")
+    text(c["regulatory_basis_ref"], "regulatory_basis_ref")
     for k in ("design_speed_kn","cruise_speed_kn","range_nm","endurance_days",
               "max_draft_m","max_air_draft_m","max_loa_m","max_beam_m"):
         num(c.get(k), k, 0, True)
