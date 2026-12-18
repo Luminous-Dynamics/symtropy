@@ -201,6 +201,7 @@ struct RawDataset {
 struct Uncertainty {
     method_id: String,
     standard_uncertainty: f64,
+    covariance_sample_ids: Vec<String>,
     covariance: Vec<Vec<f64>>,
 }
 
@@ -261,6 +262,8 @@ struct Authority {
 struct ReplayBinding {
     source_article_serial: String,
     target_article_serial: String,
+    source_article_revision: String,
+    target_article_revision: String,
     source_configuration_id: String,
     target_configuration_id: String,
 }
@@ -335,6 +338,42 @@ fn is_covariance_psd_2x2(matrix: &[Vec<f64>]) -> bool {
 }
 
 fn evaluate(e: &EvidenceRecord) -> Decision {
+    // Missing identity fields are never interpreted as wildcards.
+    let required_identities = [
+        e.article.article_id.as_str(),
+        e.article.serial.as_str(),
+        e.article.revision.as_str(),
+        e.configuration.configuration_id.as_str(),
+        e.configuration.bom_revision.as_str(),
+        e.configuration.pinned_bom_revision.as_str(),
+        e.configuration.firmware_revision.as_str(),
+        e.configuration.tested_firmware_revision.as_str(),
+        e.measurand.measurand_id.as_str(),
+        e.measurand.unit.as_str(),
+        e.measurand.required_unit.as_str(),
+        e.measurand.channel_id.as_str(),
+        e.measurand.reference_frame_id.as_str(),
+        e.acquisition.acquisition_id.as_str(),
+        e.calibration.calibration_id.as_str(),
+        e.calibration.issuer_id.as_str(),
+        e.raw_dataset.artifact_id.as_str(),
+        e.uncertainty.method_id.as_str(),
+        e.model.model_id.as_str(),
+        e.test_execution.test_id.as_str(),
+        e.authority.issuer_id.as_str(),
+        e.replay.source_article_serial.as_str(),
+        e.replay.target_article_serial.as_str(),
+        e.replay.source_article_revision.as_str(),
+        e.replay.target_article_revision.as_str(),
+        e.replay.source_configuration_id.as_str(),
+        e.replay.target_configuration_id.as_str(),
+        e.timing.assessment_id.as_str(),
+        e.timing.acquisition_cycle_id.as_str(),
+    ];
+    if required_identities.iter().any(|value| value.trim().is_empty()) {
+        return decision(Admission::Rejected, "none");
+    }
+
     // Physical article and exact tested configuration are hard identity gates.
     if e.article.serial != e.test_execution.article_serial {
         return decision(Admission::Rejected, "none");
@@ -429,12 +468,26 @@ fn evaluate(e: &EvidenceRecord) -> Decision {
         return decision(Admission::Rejected, "none");
     }
 
-    let mut expected_packets = e.acquisition.expected_packet_sequences.clone();
-    let mut received_packets = e.acquisition.received_packet_sequences.clone();
-    expected_packets.sort_unstable();
-    received_packets.sort_unstable();
-    if expected_packets != received_packets {
+    let expected_packet_set: BTreeSet<u64> =
+        e.acquisition.expected_packet_sequences.iter().copied().collect();
+    let received_packet_set: BTreeSet<u64> =
+        e.acquisition.received_packet_sequences.iter().copied().collect();
+    if expected_packet_set.len() != e.acquisition.expected_packet_sequences.len()
+        || received_packet_set.len() != e.acquisition.received_packet_sequences.len()
+    {
+        return decision(Admission::Rejected, "none");
+    }
+    if expected_packet_set != received_packet_set {
         return decision(Admission::Incomplete, "none");
+    }
+    let sample_sequences: BTreeSet<u64> = e
+        .acquisition
+        .samples
+        .iter()
+        .map(|sample| sample.sequence)
+        .collect();
+    if sample_sequences.len() != e.acquisition.samples.len() {
+        return decision(Admission::Rejected, "none");
     }
 
     if e.acquisition
@@ -455,6 +508,9 @@ fn evaluate(e: &EvidenceRecord) -> Decision {
             return decision(Admission::Rejected, "none");
         }
     }
+    if ledger.keys().any(|sample_id| !unique_sample_ids.contains(sample_id)) {
+        return decision(Admission::Rejected, "none");
+    }
     for sample in &e.acquisition.samples {
         let Some(disposition) = ledger.get(sample.sample_id.as_str()) else {
             return decision(Admission::Incomplete, "none");
@@ -472,7 +528,42 @@ fn evaluate(e: &EvidenceRecord) -> Decision {
             "MISSING" if *disposition != "MISSING_DECLARED" => {
                 return decision(Admission::Incomplete, "none");
             }
-            _ => {}
+            "VALID" | "SATURATED" | "INVALID" | "MISSING" => {}
+            _ => return decision(Admission::Rejected, "none"),
+        }
+        if sample.sample_id.trim().is_empty()
+            || sample.unit.trim().is_empty()
+            || sample.frame_id.trim().is_empty()
+        {
+            return decision(Admission::Rejected, "none");
+        }
+        match sample.statistical_semantics.as_str() {
+            "OBSERVED" => {
+                if sample.value.is_none()
+                    || sample.censoring.r#type != "NONE"
+                    || sample.censoring.limit.is_some()
+                {
+                    return decision(Admission::Rejected, "none");
+                }
+            }
+            "MISSING" => {
+                if sample.value.is_some()
+                    || sample.quality != "MISSING"
+                    || sample.censoring.r#type != "NONE"
+                    || sample.censoring.limit.is_some()
+                {
+                    return decision(Admission::Rejected, "none");
+                }
+            }
+            "CENSORED" => {
+                if !matches!(sample.censoring.r#type.as_str(), "LOWER_CENSORED" | "UPPER_CENSORED")
+                    || sample.censoring.limit.is_none()
+                    || sample.censoring.limit.is_some_and(|limit| !limit.is_finite())
+                {
+                    return decision(Admission::Rejected, "none");
+                }
+            }
+            _ => return decision(Admission::Rejected, "none"),
         }
         if sample.unit != e.measurand.unit {
             return decision(Admission::Rejected, "none");
@@ -497,7 +588,20 @@ fn evaluate(e: &EvidenceRecord) -> Decision {
         }
     }
 
-    if !is_covariance_psd_2x2(&e.uncertainty.covariance)
+    let covariance_sample_ids: Vec<&str> = e
+        .uncertainty
+        .covariance_sample_ids
+        .iter()
+        .map(String::as_str)
+        .collect();
+    let acquisition_sample_ids: Vec<&str> = e
+        .acquisition
+        .samples
+        .iter()
+        .map(|sample| sample.sample_id.as_str())
+        .collect();
+    if covariance_sample_ids != acquisition_sample_ids
+        || !is_covariance_psd_2x2(&e.uncertainty.covariance)
         || !e.uncertainty.standard_uncertainty.is_finite()
         || e.uncertainty.standard_uncertainty < 0.0
     {
@@ -604,6 +708,8 @@ fn evaluate(e: &EvidenceRecord) -> Decision {
 
     if e.replay.source_article_serial != e.article.serial
         || e.replay.target_article_serial != e.article.serial
+        || e.replay.source_article_revision != e.article.revision
+        || e.replay.target_article_revision != e.article.revision
         || e.replay.source_configuration_id != e.configuration.configuration_id
         || e.replay.target_configuration_id != e.configuration.configuration_id
     {
@@ -740,6 +846,11 @@ fn check_corpus(corpus: &Corpus) -> Result<(), String> {
     }
     if corpus.cases.len() != 30 {
         return Err(format!("expected exactly 30 frozen cases, found {}", corpus.cases.len()));
+    }
+    let positive_count = corpus.cases.iter().filter(|case| case.kind == CaseKind::PositiveControl).count();
+    let negative_count = corpus.cases.iter().filter(|case| case.kind == CaseKind::NegativeControl).count();
+    if positive_count != 6 || negative_count != 24 {
+        return Err(format!("expected 6 positive and 24 negative controls, found {positive_count} and {negative_count}"));
     }
     let mut ids = BTreeSet::new();
     for case in &corpus.cases {
