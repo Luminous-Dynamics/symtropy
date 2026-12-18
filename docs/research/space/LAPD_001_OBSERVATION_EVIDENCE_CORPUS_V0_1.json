@@ -155,7 +155,7 @@
         "sensor_captures": [
           {
             "sensor_id": "SENSOR-A",
-            "modality": "OTHER",
+            "modality": "RF_RECEIVER",
             "acquisition_cycle_id": "CYCLE-001",
             "file_sequence": 1,
             "representation": "RAW",
@@ -178,7 +178,7 @@
           },
           {
             "sensor_id": "SENSOR-B",
-            "modality": "OTHER",
+            "modality": "ELECTRO_OPTICAL_INFRARED",
             "acquisition_cycle_id": "CYCLE-001",
             "file_sequence": 2,
             "representation": "RAW",
@@ -516,6 +516,26 @@
           "op": "replace",
           "path": "/timing/sensor_captures/1/clock_drift_bound_ppb",
           "value": 10
+        },
+        {
+          "op": "replace",
+          "path": "/timing/policy/policy_sha256",
+          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/4/content_sha256",
+          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/4/current_content_sha256",
+          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/4/expected_content_sha256",
+          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
         }
       ],
       "expected": {
@@ -573,6 +593,26 @@
           "op": "replace",
           "path": "/timing/sensor_captures/1/capture_window",
           "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/policy/policy_sha256",
+          "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/4/content_sha256",
+          "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/4/current_content_sha256",
+          "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/4/expected_content_sha256",
+          "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
         }
       ],
       "expected": {
@@ -630,6 +670,26 @@
           "op": "replace",
           "path": "/timing/sensor_captures/1/capture_window",
           "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/policy/policy_sha256",
+          "value": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/4/content_sha256",
+          "value": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/4/current_content_sha256",
+          "value": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/4/expected_content_sha256",
+          "value": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
         }
       ],
       "expected": {
@@ -1421,6 +1481,26 @@
           "op": "replace",
           "path": "/timing/sensor_captures/1/clock_domain_id",
           "value": "CLOCK-B"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/policy/policy_sha256",
+          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/4/content_sha256",
+          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/4/current_content_sha256",
+          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/4/expected_content_sha256",
+          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
         }
       ],
       "expected": {
