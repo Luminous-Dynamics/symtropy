@@ -1,0 +1,1278 @@
+{
+  "schema": "luminous.orbital-assurance-invalidation.corpus.v0.1",
+  "evidence_class": "synthetic",
+  "claim_ceiling": "synthetic-dependency-invalidation-only",
+  "cases": [
+    {
+      "case_id": "baseline_current",
+      "required_root_node_ids": [
+        "decision_frontier"
+      ],
+      "nodes": [
+        {
+          "node_id": "domain",
+          "node_type": "source",
+          "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "current_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "current_scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "dependencies": []
+        },
+        {
+          "node_id": "closure",
+          "node_type": "derived",
+          "content_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "current_content_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "scope_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "current_scope_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "dependencies": [
+            {
+              "node_id": "domain",
+              "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "expected_scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+            }
+          ]
+        },
+        {
+          "node_id": "domain_oracle",
+          "node_type": "derived",
+          "content_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "current_content_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "scope_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "current_scope_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "dependencies": [
+            {
+              "node_id": "domain",
+              "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "expected_scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+            }
+          ]
+        },
+        {
+          "node_id": "feasibility",
+          "node_type": "claim",
+          "content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "current_content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "scope_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+          "current_scope_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+          "dependencies": [
+            {
+              "node_id": "closure",
+              "expected_content_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "expected_scope_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+            },
+            {
+              "node_id": "domain_oracle",
+              "expected_content_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "expected_scope_sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+            }
+          ]
+        },
+        {
+          "node_id": "query_policy",
+          "node_type": "derived",
+          "content_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "current_content_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "scope_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+          "current_scope_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+          "dependencies": [
+            {
+              "node_id": "domain",
+              "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "expected_scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+            }
+          ]
+        },
+        {
+          "node_id": "loss_model",
+          "node_type": "source",
+          "content_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "current_content_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "scope_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+          "current_scope_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+          "dependencies": [
+            {
+              "node_id": "domain",
+              "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "expected_scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+            }
+          ]
+        },
+        {
+          "node_id": "regret",
+          "node_type": "derived",
+          "content_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+          "current_content_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+          "scope_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+          "current_scope_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+          "dependencies": [
+            {
+              "node_id": "loss_model",
+              "expected_content_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "expected_scope_sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+            },
+            {
+              "node_id": "feasibility",
+              "expected_content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "expected_scope_sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+            }
+          ]
+        },
+        {
+          "node_id": "calibration",
+          "node_type": "derived",
+          "content_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+          "current_content_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+          "scope_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+          "current_scope_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+          "dependencies": [
+            {
+              "node_id": "loss_model",
+              "expected_content_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "expected_scope_sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+            }
+          ]
+        },
+        {
+          "node_id": "decision_frontier",
+          "node_type": "claim",
+          "content_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+          "current_content_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+          "scope_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+          "current_scope_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+          "dependencies": [
+            {
+              "node_id": "regret",
+              "expected_content_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+              "expected_scope_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+            },
+            {
+              "node_id": "calibration",
+              "expected_content_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+              "expected_scope_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+            },
+            {
+              "node_id": "feasibility",
+              "expected_content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "expected_scope_sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+            },
+            {
+              "node_id": "query_policy",
+              "expected_content_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "expected_scope_sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+            }
+          ]
+        },
+        {
+          "node_id": "unrelated_campaign",
+          "node_type": "source",
+          "content_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "current_content_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "current_scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "dependencies": []
+        }
+      ],
+      "expected_disposition": "CURRENT",
+      "expected_invalidated_node_ids": []
+    },
+    {
+      "case_id": "domain_snapshot_changed",
+      "required_root_node_ids": [
+        "decision_frontier"
+      ],
+      "nodes": [
+        {
+          "node_id": "domain",
+          "node_type": "source",
+          "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "current_content_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "current_scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "dependencies": []
+        },
+        {
+          "node_id": "closure",
+          "node_type": "derived",
+          "content_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "current_content_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "scope_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "current_scope_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "dependencies": [
+            {
+              "node_id": "domain",
+              "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "expected_scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+            }
+          ]
+        },
+        {
+          "node_id": "domain_oracle",
+          "node_type": "derived",
+          "content_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "current_content_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "scope_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "current_scope_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "dependencies": [
+            {
+              "node_id": "domain",
+              "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "expected_scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+            }
+          ]
+        },
+        {
+          "node_id": "feasibility",
+          "node_type": "claim",
+          "content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "current_content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "scope_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+          "current_scope_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+          "dependencies": [
+            {
+              "node_id": "closure",
+              "expected_content_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "expected_scope_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+            },
+            {
+              "node_id": "domain_oracle",
+              "expected_content_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "expected_scope_sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+            }
+          ]
+        },
+        {
+          "node_id": "query_policy",
+          "node_type": "derived",
+          "content_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "current_content_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "scope_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+          "current_scope_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+          "dependencies": [
+            {
+              "node_id": "domain",
+              "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "expected_scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+            }
+          ]
+        },
+        {
+          "node_id": "loss_model",
+          "node_type": "source",
+          "content_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "current_content_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "scope_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+          "current_scope_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+          "dependencies": [
+            {
+              "node_id": "domain",
+              "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "expected_scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+            }
+          ]
+        },
+        {
+          "node_id": "regret",
+          "node_type": "derived",
+          "content_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+          "current_content_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+          "scope_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+          "current_scope_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+          "dependencies": [
+            {
+              "node_id": "loss_model",
+              "expected_content_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "expected_scope_sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+            },
+            {
+              "node_id": "feasibility",
+              "expected_content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "expected_scope_sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+            }
+          ]
+        },
+        {
+          "node_id": "calibration",
+          "node_type": "derived",
+          "content_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+          "current_content_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+          "scope_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+          "current_scope_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+          "dependencies": [
+            {
+              "node_id": "loss_model",
+              "expected_content_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "expected_scope_sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+            }
+          ]
+        },
+        {
+          "node_id": "decision_frontier",
+          "node_type": "claim",
+          "content_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+          "current_content_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+          "scope_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+          "current_scope_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+          "dependencies": [
+            {
+              "node_id": "regret",
+              "expected_content_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+              "expected_scope_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+            },
+            {
+              "node_id": "calibration",
+              "expected_content_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+              "expected_scope_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+            },
+            {
+              "node_id": "feasibility",
+              "expected_content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "expected_scope_sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+            },
+            {
+              "node_id": "query_policy",
+              "expected_content_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "expected_scope_sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+            }
+          ]
+        },
+        {
+          "node_id": "unrelated_campaign",
+          "node_type": "source",
+          "content_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "current_content_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "current_scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "dependencies": []
+        }
+      ],
+      "expected_disposition": "REQUALIFICATION_REQUIRED",
+      "expected_invalidated_node_ids": [
+        "calibration",
+        "closure",
+        "decision_frontier",
+        "domain",
+        "domain_oracle",
+        "feasibility",
+        "loss_model",
+        "query_policy",
+        "regret"
+      ]
+    },
+    {
+      "case_id": "loss_model_changed",
+      "required_root_node_ids": [
+        "decision_frontier"
+      ],
+      "nodes": [
+        {
+          "node_id": "domain",
+          "node_type": "source",
+          "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "current_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "current_scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "dependencies": []
+        },
+        {
+          "node_id": "closure",
+          "node_type": "derived",
+          "content_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "current_content_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "scope_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "current_scope_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "dependencies": [
+            {
+              "node_id": "domain",
+              "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "expected_scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+            }
+          ]
+        },
+        {
+          "node_id": "domain_oracle",
+          "node_type": "derived",
+          "content_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "current_content_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "scope_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "current_scope_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "dependencies": [
+            {
+              "node_id": "domain",
+              "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "expected_scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+            }
+          ]
+        },
+        {
+          "node_id": "feasibility",
+          "node_type": "claim",
+          "content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "current_content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "scope_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+          "current_scope_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+          "dependencies": [
+            {
+              "node_id": "closure",
+              "expected_content_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "expected_scope_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+            },
+            {
+              "node_id": "domain_oracle",
+              "expected_content_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "expected_scope_sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+            }
+          ]
+        },
+        {
+          "node_id": "query_policy",
+          "node_type": "derived",
+          "content_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "current_content_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "scope_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+          "current_scope_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+          "dependencies": [
+            {
+              "node_id": "domain",
+              "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "expected_scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+            }
+          ]
+        },
+        {
+          "node_id": "loss_model",
+          "node_type": "source",
+          "content_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "current_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "scope_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+          "current_scope_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+          "dependencies": [
+            {
+              "node_id": "domain",
+              "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "expected_scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+            }
+          ]
+        },
+        {
+          "node_id": "regret",
+          "node_type": "derived",
+          "content_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+          "current_content_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+          "scope_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+          "current_scope_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+          "dependencies": [
+            {
+              "node_id": "loss_model",
+              "expected_content_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "expected_scope_sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+            },
+            {
+              "node_id": "feasibility",
+              "expected_content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "expected_scope_sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+            }
+          ]
+        },
+        {
+          "node_id": "calibration",
+          "node_type": "derived",
+          "content_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+          "current_content_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+          "scope_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+          "current_scope_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+          "dependencies": [
+            {
+              "node_id": "loss_model",
+              "expected_content_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "expected_scope_sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+            }
+          ]
+        },
+        {
+          "node_id": "decision_frontier",
+          "node_type": "claim",
+          "content_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+          "current_content_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+          "scope_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+          "current_scope_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+          "dependencies": [
+            {
+              "node_id": "regret",
+              "expected_content_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+              "expected_scope_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+            },
+            {
+              "node_id": "calibration",
+              "expected_content_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+              "expected_scope_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+            },
+            {
+              "node_id": "feasibility",
+              "expected_content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "expected_scope_sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+            },
+            {
+              "node_id": "query_policy",
+              "expected_content_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "expected_scope_sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+            }
+          ]
+        },
+        {
+          "node_id": "unrelated_campaign",
+          "node_type": "source",
+          "content_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "current_content_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "current_scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "dependencies": []
+        }
+      ],
+      "expected_disposition": "REQUALIFICATION_REQUIRED",
+      "expected_invalidated_node_ids": [
+        "calibration",
+        "decision_frontier",
+        "loss_model",
+        "regret"
+      ]
+    },
+    {
+      "case_id": "unrelated_evidence_changed",
+      "required_root_node_ids": [
+        "decision_frontier"
+      ],
+      "nodes": [
+        {
+          "node_id": "domain",
+          "node_type": "source",
+          "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "current_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "current_scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "dependencies": []
+        },
+        {
+          "node_id": "closure",
+          "node_type": "derived",
+          "content_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "current_content_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "scope_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "current_scope_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "dependencies": [
+            {
+              "node_id": "domain",
+              "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "expected_scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+            }
+          ]
+        },
+        {
+          "node_id": "domain_oracle",
+          "node_type": "derived",
+          "content_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "current_content_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "scope_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "current_scope_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "dependencies": [
+            {
+              "node_id": "domain",
+              "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "expected_scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+            }
+          ]
+        },
+        {
+          "node_id": "feasibility",
+          "node_type": "claim",
+          "content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "current_content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "scope_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+          "current_scope_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+          "dependencies": [
+            {
+              "node_id": "closure",
+              "expected_content_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "expected_scope_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+            },
+            {
+              "node_id": "domain_oracle",
+              "expected_content_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "expected_scope_sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+            }
+          ]
+        },
+        {
+          "node_id": "query_policy",
+          "node_type": "derived",
+          "content_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "current_content_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "scope_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+          "current_scope_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+          "dependencies": [
+            {
+              "node_id": "domain",
+              "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "expected_scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+            }
+          ]
+        },
+        {
+          "node_id": "loss_model",
+          "node_type": "source",
+          "content_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "current_content_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "scope_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+          "current_scope_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+          "dependencies": [
+            {
+              "node_id": "domain",
+              "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "expected_scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+            }
+          ]
+        },
+        {
+          "node_id": "regret",
+          "node_type": "derived",
+          "content_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+          "current_content_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+          "scope_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+          "current_scope_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+          "dependencies": [
+            {
+              "node_id": "loss_model",
+              "expected_content_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "expected_scope_sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+            },
+            {
+              "node_id": "feasibility",
+              "expected_content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "expected_scope_sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+            }
+          ]
+        },
+        {
+          "node_id": "calibration",
+          "node_type": "derived",
+          "content_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+          "current_content_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+          "scope_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+          "current_scope_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+          "dependencies": [
+            {
+              "node_id": "loss_model",
+              "expected_content_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "expected_scope_sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+            }
+          ]
+        },
+        {
+          "node_id": "decision_frontier",
+          "node_type": "claim",
+          "content_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+          "current_content_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+          "scope_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+          "current_scope_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+          "dependencies": [
+            {
+              "node_id": "regret",
+              "expected_content_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+              "expected_scope_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+            },
+            {
+              "node_id": "calibration",
+              "expected_content_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+              "expected_scope_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+            },
+            {
+              "node_id": "feasibility",
+              "expected_content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "expected_scope_sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+            },
+            {
+              "node_id": "query_policy",
+              "expected_content_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "expected_scope_sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+            }
+          ]
+        },
+        {
+          "node_id": "unrelated_campaign",
+          "node_type": "source",
+          "content_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "current_content_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "current_scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "dependencies": []
+        }
+      ],
+      "expected_disposition": "CURRENT",
+      "expected_invalidated_node_ids": [
+        "unrelated_campaign"
+      ]
+    },
+    {
+      "case_id": "domain_scope_changed",
+      "required_root_node_ids": [
+        "decision_frontier"
+      ],
+      "nodes": [
+        {
+          "node_id": "domain",
+          "node_type": "source",
+          "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "current_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "current_scope_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "dependencies": []
+        },
+        {
+          "node_id": "closure",
+          "node_type": "derived",
+          "content_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "current_content_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "scope_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "current_scope_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "dependencies": [
+            {
+              "node_id": "domain",
+              "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "expected_scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+            }
+          ]
+        },
+        {
+          "node_id": "domain_oracle",
+          "node_type": "derived",
+          "content_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "current_content_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "scope_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "current_scope_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "dependencies": [
+            {
+              "node_id": "domain",
+              "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "expected_scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+            }
+          ]
+        },
+        {
+          "node_id": "feasibility",
+          "node_type": "claim",
+          "content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "current_content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "scope_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+          "current_scope_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+          "dependencies": [
+            {
+              "node_id": "closure",
+              "expected_content_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "expected_scope_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+            },
+            {
+              "node_id": "domain_oracle",
+              "expected_content_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "expected_scope_sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+            }
+          ]
+        },
+        {
+          "node_id": "query_policy",
+          "node_type": "derived",
+          "content_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "current_content_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "scope_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+          "current_scope_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+          "dependencies": [
+            {
+              "node_id": "domain",
+              "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "expected_scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+            }
+          ]
+        },
+        {
+          "node_id": "loss_model",
+          "node_type": "source",
+          "content_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "current_content_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "scope_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+          "current_scope_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+          "dependencies": [
+            {
+              "node_id": "domain",
+              "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "expected_scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+            }
+          ]
+        },
+        {
+          "node_id": "regret",
+          "node_type": "derived",
+          "content_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+          "current_content_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+          "scope_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+          "current_scope_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+          "dependencies": [
+            {
+              "node_id": "loss_model",
+              "expected_content_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "expected_scope_sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+            },
+            {
+              "node_id": "feasibility",
+              "expected_content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "expected_scope_sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+            }
+          ]
+        },
+        {
+          "node_id": "calibration",
+          "node_type": "derived",
+          "content_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+          "current_content_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+          "scope_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+          "current_scope_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+          "dependencies": [
+            {
+              "node_id": "loss_model",
+              "expected_content_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "expected_scope_sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+            }
+          ]
+        },
+        {
+          "node_id": "decision_frontier",
+          "node_type": "claim",
+          "content_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+          "current_content_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+          "scope_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+          "current_scope_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+          "dependencies": [
+            {
+              "node_id": "regret",
+              "expected_content_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+              "expected_scope_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+            },
+            {
+              "node_id": "calibration",
+              "expected_content_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+              "expected_scope_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+            },
+            {
+              "node_id": "feasibility",
+              "expected_content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "expected_scope_sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+            },
+            {
+              "node_id": "query_policy",
+              "expected_content_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "expected_scope_sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+            }
+          ]
+        },
+        {
+          "node_id": "unrelated_campaign",
+          "node_type": "source",
+          "content_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "current_content_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "current_scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "dependencies": []
+        }
+      ],
+      "expected_disposition": "REQUALIFICATION_REQUIRED",
+      "expected_invalidated_node_ids": [
+        "calibration",
+        "closure",
+        "decision_frontier",
+        "domain",
+        "domain_oracle",
+        "feasibility",
+        "loss_model",
+        "query_policy",
+        "regret"
+      ]
+    },
+    {
+      "case_id": "missing_dependency",
+      "required_root_node_ids": [
+        "decision_frontier"
+      ],
+      "nodes": [
+        {
+          "node_id": "domain",
+          "node_type": "source",
+          "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "current_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "current_scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "dependencies": []
+        },
+        {
+          "node_id": "closure",
+          "node_type": "derived",
+          "content_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "current_content_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "scope_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "current_scope_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "dependencies": [
+            {
+              "node_id": "domain",
+              "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "expected_scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+            },
+            {
+              "node_id": "missing_source",
+              "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "expected_scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+            }
+          ]
+        },
+        {
+          "node_id": "domain_oracle",
+          "node_type": "derived",
+          "content_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "current_content_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "scope_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "current_scope_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "dependencies": [
+            {
+              "node_id": "domain",
+              "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "expected_scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+            }
+          ]
+        },
+        {
+          "node_id": "feasibility",
+          "node_type": "claim",
+          "content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "current_content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "scope_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+          "current_scope_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+          "dependencies": [
+            {
+              "node_id": "closure",
+              "expected_content_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "expected_scope_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+            },
+            {
+              "node_id": "domain_oracle",
+              "expected_content_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "expected_scope_sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+            }
+          ]
+        },
+        {
+          "node_id": "query_policy",
+          "node_type": "derived",
+          "content_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "current_content_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "scope_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+          "current_scope_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+          "dependencies": [
+            {
+              "node_id": "domain",
+              "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "expected_scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+            }
+          ]
+        },
+        {
+          "node_id": "loss_model",
+          "node_type": "source",
+          "content_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "current_content_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "scope_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+          "current_scope_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+          "dependencies": [
+            {
+              "node_id": "domain",
+              "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "expected_scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+            }
+          ]
+        },
+        {
+          "node_id": "regret",
+          "node_type": "derived",
+          "content_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+          "current_content_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+          "scope_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+          "current_scope_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+          "dependencies": [
+            {
+              "node_id": "loss_model",
+              "expected_content_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "expected_scope_sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+            },
+            {
+              "node_id": "feasibility",
+              "expected_content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "expected_scope_sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+            }
+          ]
+        },
+        {
+          "node_id": "calibration",
+          "node_type": "derived",
+          "content_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+          "current_content_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+          "scope_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+          "current_scope_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+          "dependencies": [
+            {
+              "node_id": "loss_model",
+              "expected_content_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "expected_scope_sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+            }
+          ]
+        },
+        {
+          "node_id": "decision_frontier",
+          "node_type": "claim",
+          "content_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+          "current_content_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+          "scope_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+          "current_scope_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+          "dependencies": [
+            {
+              "node_id": "regret",
+              "expected_content_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+              "expected_scope_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+            },
+            {
+              "node_id": "calibration",
+              "expected_content_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+              "expected_scope_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+            },
+            {
+              "node_id": "feasibility",
+              "expected_content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "expected_scope_sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+            },
+            {
+              "node_id": "query_policy",
+              "expected_content_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "expected_scope_sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+            }
+          ]
+        },
+        {
+          "node_id": "unrelated_campaign",
+          "node_type": "source",
+          "content_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "current_content_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "current_scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "dependencies": []
+        }
+      ],
+      "expected_disposition": "INVALID_GRAPH",
+      "expected_invalidated_node_ids": [
+        "calibration",
+        "closure",
+        "decision_frontier",
+        "domain",
+        "domain_oracle",
+        "feasibility",
+        "loss_model",
+        "query_policy",
+        "regret",
+        "unrelated_campaign"
+      ]
+    },
+    {
+      "case_id": "dependency_cycle",
+      "required_root_node_ids": [
+        "decision_frontier"
+      ],
+      "nodes": [
+        {
+          "node_id": "domain",
+          "node_type": "source",
+          "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "current_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "current_scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "dependencies": [
+            {
+              "node_id": "closure",
+              "expected_content_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "expected_scope_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+            }
+          ]
+        },
+        {
+          "node_id": "closure",
+          "node_type": "derived",
+          "content_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "current_content_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "scope_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "current_scope_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "dependencies": [
+            {
+              "node_id": "domain",
+              "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "expected_scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+            }
+          ]
+        },
+        {
+          "node_id": "domain_oracle",
+          "node_type": "derived",
+          "content_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "current_content_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "scope_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "current_scope_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "dependencies": [
+            {
+              "node_id": "domain",
+              "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "expected_scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+            }
+          ]
+        },
+        {
+          "node_id": "feasibility",
+          "node_type": "claim",
+          "content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "current_content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "scope_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+          "current_scope_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+          "dependencies": [
+            {
+              "node_id": "closure",
+              "expected_content_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "expected_scope_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+            },
+            {
+              "node_id": "domain_oracle",
+              "expected_content_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "expected_scope_sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+            }
+          ]
+        },
+        {
+          "node_id": "query_policy",
+          "node_type": "derived",
+          "content_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "current_content_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "scope_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+          "current_scope_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+          "dependencies": [
+            {
+              "node_id": "domain",
+              "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "expected_scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+            }
+          ]
+        },
+        {
+          "node_id": "loss_model",
+          "node_type": "source",
+          "content_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "current_content_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "scope_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+          "current_scope_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+          "dependencies": [
+            {
+              "node_id": "domain",
+              "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "expected_scope_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+            }
+          ]
+        },
+        {
+          "node_id": "regret",
+          "node_type": "derived",
+          "content_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+          "current_content_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+          "scope_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+          "current_scope_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+          "dependencies": [
+            {
+              "node_id": "loss_model",
+              "expected_content_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "expected_scope_sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+            },
+            {
+              "node_id": "feasibility",
+              "expected_content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "expected_scope_sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+            }
+          ]
+        },
+        {
+          "node_id": "calibration",
+          "node_type": "derived",
+          "content_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+          "current_content_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+          "scope_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+          "current_scope_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+          "dependencies": [
+            {
+              "node_id": "loss_model",
+              "expected_content_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "expected_scope_sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+            }
+          ]
+        },
+        {
+          "node_id": "decision_frontier",
+          "node_type": "claim",
+          "content_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+          "current_content_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+          "scope_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+          "current_scope_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+          "dependencies": [
+            {
+              "node_id": "regret",
+              "expected_content_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+              "expected_scope_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+            },
+            {
+              "node_id": "calibration",
+              "expected_content_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+              "expected_scope_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+            },
+            {
+              "node_id": "feasibility",
+              "expected_content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "expected_scope_sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+            },
+            {
+              "node_id": "query_policy",
+              "expected_content_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "expected_scope_sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+            }
+          ]
+        },
+        {
+          "node_id": "unrelated_campaign",
+          "node_type": "source",
+          "content_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "current_content_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "current_scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "dependencies": []
+        }
+      ],
+      "expected_disposition": "INVALID_GRAPH",
+      "expected_invalidated_node_ids": [
+        "calibration",
+        "closure",
+        "decision_frontier",
+        "domain",
+        "domain_oracle",
+        "feasibility",
+        "loss_model",
+        "query_policy",
+        "regret",
+        "unrelated_campaign"
+      ]
+    }
+  ]
+}
