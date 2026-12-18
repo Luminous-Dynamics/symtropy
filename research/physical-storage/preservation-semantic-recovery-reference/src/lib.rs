@@ -78,6 +78,8 @@ pub struct RepresentationProfile {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PropertyObservation {
+    pub observation_id: String,
+    pub evidence_sha256: String,
     pub property_id: String,
     pub status: EvidenceStatus,
     pub value: Option<SemanticValue>,
@@ -86,6 +88,8 @@ pub struct PropertyObservation {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ReaderEvidence {
     pub reader_id: String,
+    pub reader_receipt_id: String,
+    pub reader_receipt_sha256: String,
     pub implementation_id: String,
     pub build_sha256: String,
     pub dependency_ids: Vec<String>,
@@ -136,6 +140,9 @@ pub enum ContractError {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ReaderPropertyResult {
     pub reader_id: String,
+    pub observation_id: Option<String>,
+    pub evidence_sha256: Option<String>,
+    pub observed_value: Option<SemanticValue>,
     pub status: EvidenceStatus,
     /// None when the observation was missing, incomplete, or not evaluated.
     pub matches_expected: Option<bool>,
@@ -151,11 +158,26 @@ pub struct EssentialPropertyResult {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ReaderReceiptRef {
+    pub reader_id: String,
+    pub reader_receipt_id: String,
+    pub reader_receipt_sha256: String,
+    pub implementation_id: String,
+    pub build_sha256: String,
+    pub dependency_ids: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SemanticReceipt {
     pub profile_id: String,
+    pub profile_sha256: String,
     pub object_id: String,
+    pub object_sha256: String,
+    pub independence_assessment_id: String,
+    pub independence_assessment_sha256: String,
     pub disposition: SemanticDisposition,
     pub reader_ids: Vec<String>,
+    pub reader_evidence: Vec<ReaderReceiptRef>,
     pub observed_shared_dependency_ids: Vec<String>,
     pub independence_status: EvidenceStatus,
     pub essential_property_results: Vec<EssentialPropertyResult>,
@@ -354,6 +376,8 @@ fn validate(
         return Err(ContractError::EmptyReaderSet);
     }
 
+    let mut reader_receipt_ids = BTreeSet::new();
+    let mut observation_ids = BTreeSet::new();
     for (reader_index, reader) in trial.readers.iter().enumerate() {
         if !valid_id(&reader.reader_id) {
             return Err(ContractError::InvalidReaderId);
@@ -363,6 +387,15 @@ fn validate(
             .any(|seen| seen.reader_id == reader.reader_id)
         {
             return Err(ContractError::DuplicateReaderId);
+        }
+        if !valid_id(&reader.reader_receipt_id) {
+            return Err(ContractError::InvalidReaderReceiptId);
+        }
+        if !valid_sha256(&reader.reader_receipt_sha256) {
+            return Err(ContractError::InvalidReaderReceiptDigest);
+        }
+        if !reader_receipt_ids.insert(reader.reader_receipt_id.as_str()) {
+            return Err(ContractError::DuplicateReaderReceiptId);
         }
         if !valid_id(&reader.implementation_id) {
             return Err(ContractError::InvalidImplementationId);
@@ -377,6 +410,15 @@ fn validate(
             return Err(ContractError::DuplicateReaderDependency);
         }
         for (observation_index, observation) in reader.observations.iter().enumerate() {
+            if !valid_id(&observation.observation_id) {
+                return Err(ContractError::InvalidObservationId);
+            }
+            if !valid_sha256(&observation.evidence_sha256) {
+                return Err(ContractError::InvalidObservationDigest);
+            }
+            if !observation_ids.insert(observation.observation_id.as_str()) {
+                return Err(ContractError::DuplicateObservationId);
+            }
             if !valid_id(&observation.property_id) {
                 return Err(ContractError::InvalidObservationPropertyId);
             }
@@ -452,9 +494,21 @@ pub fn evaluate_semantics(
     if all_readers_not_evaluated {
         return Ok(SemanticReceipt {
             profile_id: profile.profile_id.clone(),
+            profile_sha256: profile.profile_sha256.clone(),
             object_id: trial.object_id.clone(),
+            object_sha256: trial.object_sha256.clone(),
+            independence_assessment_id: profile.independence_assessment.assessment_id.clone(),
+            independence_assessment_sha256: profile.independence_assessment.assessment_sha256.clone(),
             disposition: SemanticDisposition::NotEvaluated,
             reader_ids: ordered_readers.iter().map(|reader| reader.reader_id.clone()).collect(),
+            reader_evidence: ordered_readers.iter().map(|reader| ReaderReceiptRef {
+                reader_id: reader.reader_id.clone(),
+                reader_receipt_id: reader.reader_receipt_id.clone(),
+                reader_receipt_sha256: reader.reader_receipt_sha256.clone(),
+                implementation_id: reader.implementation_id.clone(),
+                build_sha256: reader.build_sha256.clone(),
+                dependency_ids: reader.dependency_ids.clone(),
+            }).collect(),
             observed_shared_dependency_ids: observed_shared,
             independence_status,
             essential_property_results: Vec::new(),
@@ -469,45 +523,65 @@ pub fn evaluate_semantics(
         let mut passing_values: Vec<(String, SemanticValue)> = Vec::new();
 
         for reader in &ordered_readers {
+            let observation = reader
+                .observations
+                .iter()
+                .find(|observation| observation.property_id == property.property_id);
+            let observation_id = observation.map(|item| item.observation_id.clone());
+            let evidence_sha256 = observation.map(|item| item.evidence_sha256.clone());
+            let observed_value = observation.and_then(|item| item.value.clone());
+
             let result = if reader.evidence_status == EvidenceStatus::Fail {
                 ReaderPropertyResult {
                     reader_id: reader.reader_id.clone(),
+                    observation_id,
+                    evidence_sha256,
+                    observed_value,
                     status: EvidenceStatus::Fail,
                     matches_expected: Some(false),
                 }
             } else if reader.evidence_status == EvidenceStatus::Incomplete {
                 ReaderPropertyResult {
                     reader_id: reader.reader_id.clone(),
+                    observation_id,
+                    evidence_sha256,
+                    observed_value,
                     status: EvidenceStatus::Incomplete,
                     matches_expected: None,
                 }
             } else if reader.evidence_status == EvidenceStatus::NotEvaluated {
                 ReaderPropertyResult {
                     reader_id: reader.reader_id.clone(),
+                    observation_id,
+                    evidence_sha256,
+                    observed_value,
                     status: EvidenceStatus::NotEvaluated,
                     matches_expected: None,
                 }
             } else {
-                match reader
-                    .observations
-                    .iter()
-                    .find(|observation| observation.property_id == property.property_id)
-                {
+                match observation {
                     None => ReaderPropertyResult {
                         reader_id: reader.reader_id.clone(),
+                        observation_id: None,
+                        evidence_sha256: None,
+                        observed_value: None,
                         status: EvidenceStatus::Incomplete,
                         matches_expected: None,
                     },
-                    Some(observation) if observation.status != EvidenceStatus::Pass => {
-                        ReaderPropertyResult {
-                            reader_id: reader.reader_id.clone(),
-                            status: observation.status,
-                            matches_expected: None,
-                        }
-                    }
-                    Some(observation) => match &observation.value {
+                    Some(item) if item.status != EvidenceStatus::Pass => ReaderPropertyResult {
+                        reader_id: reader.reader_id.clone(),
+                        observation_id,
+                        evidence_sha256,
+                        observed_value,
+                        status: item.status,
+                        matches_expected: None,
+                    },
+                    Some(item) => match &item.value {
                         None => ReaderPropertyResult {
                             reader_id: reader.reader_id.clone(),
+                            observation_id,
+                            evidence_sha256,
+                            observed_value,
                             status: EvidenceStatus::Incomplete,
                             matches_expected: None,
                         },
@@ -518,6 +592,9 @@ pub fn evaluate_semantics(
                             }
                             ReaderPropertyResult {
                                 reader_id: reader.reader_id.clone(),
+                                observation_id,
+                                evidence_sha256,
+                                observed_value,
                                 status: if matches {
                                     EvidenceStatus::Pass
                                 } else {
@@ -530,6 +607,7 @@ pub fn evaluate_semantics(
                 }
             };
             reader_results.push(result);
+        }
         }
 
         let readers_agree = if passing_values.len() < 2 {
@@ -594,9 +672,21 @@ pub fn evaluate_semantics(
 
     Ok(SemanticReceipt {
         profile_id: profile.profile_id.clone(),
+        profile_sha256: profile.profile_sha256.clone(),
         object_id: trial.object_id.clone(),
+        object_sha256: trial.object_sha256.clone(),
+        independence_assessment_id: profile.independence_assessment.assessment_id.clone(),
+        independence_assessment_sha256: profile.independence_assessment.assessment_sha256.clone(),
         disposition,
         reader_ids: ordered_readers.iter().map(|reader| reader.reader_id.clone()).collect(),
+        reader_evidence: ordered_readers.iter().map(|reader| ReaderReceiptRef {
+            reader_id: reader.reader_id.clone(),
+            reader_receipt_id: reader.reader_receipt_id.clone(),
+            reader_receipt_sha256: reader.reader_receipt_sha256.clone(),
+            implementation_id: reader.implementation_id.clone(),
+            build_sha256: reader.build_sha256.clone(),
+            dependency_ids: reader.dependency_ids.clone(),
+        }).collect(),
         observed_shared_dependency_ids: observed_shared,
         independence_status,
         essential_property_results: property_results,
@@ -626,8 +716,14 @@ mod tests {
         }
     }
 
-    fn observation(property_id: &str, value: SemanticValue) -> PropertyObservation {
+    fn observation(
+        reader_id: &str,
+        property_id: &str,
+        value: SemanticValue,
+    ) -> PropertyObservation {
         PropertyObservation {
+            observation_id: format!("{reader_id}-observation-{property_id}"),
+            evidence_sha256: digest('e'),
             property_id: property_id.into(),
             status: EvidenceStatus::Pass,
             value: Some(value),
@@ -642,14 +738,16 @@ mod tests {
     ) -> ReaderEvidence {
         ReaderEvidence {
             reader_id: reader_id.into(),
+            reader_receipt_id: format!("{reader_id}-receipt"),
+            reader_receipt_sha256: digest('f'),
             implementation_id: implementation_id.into(),
             build_sha256: digest(build),
             dependency_ids: dependencies.iter().map(|value| (*value).into()).collect(),
             evidence_status: EvidenceStatus::Pass,
             observations: vec![
-                observation("page_count", SemanticValue::Integer(12)),
-                observation("normalized_text", SemanticValue::Sha256(digest('a'))),
-                observation("layout_delta_mpt", SemanticValue::Integer(3)),
+                observation(reader_id, "page_count", SemanticValue::Integer(12)),
+                observation(reader_id, "normalized_text", SemanticValue::Sha256(digest('a'))),
+                observation(reader_id, "layout_delta_mpt", SemanticValue::Integer(3)),
             ],
         }
     }
@@ -696,6 +794,15 @@ mod tests {
         let receipt = evaluate_semantics(&profile(), &trial()).unwrap();
         assert_eq!(receipt.disposition, SemanticDisposition::Pass);
         assert_eq!(receipt.observed_shared_dependency_ids, vec!["shared-font-parser"]);
+        assert_eq!(receipt.profile_sha256, digest('1'));
+        assert_eq!(receipt.object_sha256, digest('3'));
+        assert_eq!(receipt.independence_assessment_id, "common-cause-review-001");
+        assert_eq!(receipt.reader_evidence.len(), 2);
+        let first_property = &receipt.essential_property_results[0];
+        assert_eq!(first_property.reader_results[0].observation_id.as_deref(),
+            Some("reader-a-observation-page_count"));
+        assert_eq!(first_property.reader_results[0].evidence_sha256.as_deref(), Some(digest('e').as_str()));
+        assert_eq!(first_property.reader_results[0].observed_value, Some(SemanticValue::Integer(12)));
         assert!(!receipt.migration_authorized);
         assert!(receipt.source_retention_required);
     }
@@ -815,7 +922,7 @@ mod tests {
     #[test]
     fn unknown_property_observations_are_rejected() {
         let mut run = trial();
-        run.readers[0].observations.push(observation("unknown_property", SemanticValue::Integer(1)));
+        run.readers[0].observations.push(observation("reader-a", "unknown_property", SemanticValue::Integer(1)));
         assert_eq!(
             evaluate_semantics(&profile(), &run),
             Err(ContractError::UnknownPropertyObservation)
@@ -937,6 +1044,42 @@ mod tests {
         assert_eq!(
             evaluate_semantics(&profile(), &run).unwrap().disposition,
             SemanticDisposition::Fail
+        );
+    }
+
+    #[test]
+    fn duplicate_reader_receipt_and_observation_ids_are_rejected() {
+        let mut duplicate_receipt = trial();
+        duplicate_receipt.readers[1].reader_receipt_id =
+            duplicate_receipt.readers[0].reader_receipt_id.clone();
+        assert_eq!(
+            evaluate_semantics(&profile(), &duplicate_receipt),
+            Err(ContractError::DuplicateReaderReceiptId)
+        );
+
+        let mut duplicate_observation = trial();
+        duplicate_observation.readers[1].observations[0].observation_id =
+            duplicate_observation.readers[0].observations[0].observation_id.clone();
+        assert_eq!(
+            evaluate_semantics(&profile(), &duplicate_observation),
+            Err(ContractError::DuplicateObservationId)
+        );
+    }
+
+    #[test]
+    fn malformed_reader_receipt_and_observation_digests_are_rejected() {
+        let mut invalid_receipt = trial();
+        invalid_receipt.readers[0].reader_receipt_sha256 = "not-a-digest".into();
+        assert_eq!(
+            evaluate_semantics(&profile(), &invalid_receipt),
+            Err(ContractError::InvalidReaderReceiptDigest)
+        );
+
+        let mut invalid_observation = trial();
+        invalid_observation.readers[0].observations[0].evidence_sha256 = "bad".into();
+        assert_eq!(
+            evaluate_semantics(&profile(), &invalid_observation),
+            Err(ContractError::InvalidObservationDigest)
         );
     }
 
