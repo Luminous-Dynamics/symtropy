@@ -17,12 +17,12 @@ cargo run --manifest-path tools/lapd-observation-assurance-bench/Cargo.toml -- \
 
 The runner emits a deterministic JSON receipt containing the exact corpus-byte SHA-256, the caller-supplied source commit, case-level expected/actual dispositions and the synthetic-only claim ceiling. Exit codes: 0 all expected results matched; 1 one or more case dispositions mismatched; 2 malformed arguments, corpus, fixture, mutation path or input.
 
-The source commit argument is shape-checked and recorded; v0.1 does not query GitHub or authenticate that commit. The corpus digest is computed over actual input bytes. The fixture's 64-character content-digest values are deliberately synthetic sentinels, not hashes of real files or certificates.
+The direct dependency versions are pinned to versions already present in the repository's root lockfile. This isolated crate does not yet have its own committed `Cargo.lock`, so transitive dependency resolution is not fully frozen. The source commit argument is shape-checked and recorded; v0.1 does not query GitHub or authenticate that commit. The corpus digest is computed over actual input bytes. The fixture's 64-character content-digest values are deliberately synthetic sentinels, not hashes of real files or certificates.
 
 ## Composition boundary
 
 - Consumes the existing AERO-WEFT temporal-assessment result. It checks the assessment's policy digest, input evidence references, disposition, gaps and claim compatibility; it does not recreate clock synchronization or infer time from sequence/cycle IDs.
-- Enforces LAPD-specific article serial/revision, configuration, calibration, measurand, raw-data, sample-disposition, uncertainty/covariance ordering, model, test and replay bindings. Saturation must be represented as a censored observation with a retained bound; it cannot be encoded as an exact observed value or silently discarded.
+- Enforces LAPD-specific article serial/revision, configuration, calibration, measurand, raw-data, sample-disposition, uncertainty/covariance ordering, model, test and replay bindings. Saturation must be represented as a censored observation with a retained bound; it cannot be encoded as an exact observed value or silently discarded. Required identifiers, anomaly fields, sample quality/statistical semantics and packet/sample sequence uniqueness are checked fail-closed.
 - Does not replace the existing orbital-assurance dependency-invalidation engine. The next integration increment will pass its invalidation results through a versioned dependency-reference contract rather than copying its graph algorithm.
 - Uses strict Serde structures with unknown-field rejection. The companion JSON Schema is the interchange contract; v0.1 runner has typed structural decoding and domain checks, not a general JSON Schema engine.
 
