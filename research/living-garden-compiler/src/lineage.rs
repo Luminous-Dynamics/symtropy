@@ -7,12 +7,20 @@
 //! valid; those remain responsibilities of trusted ingestion and validation.
 
 use crate::{
-    qualify_claim, ClaimAssessment, ClaimEvidenceLink, ClaimModelError, ClaimReason, EvidenceClaim,
-    EvidenceOrigin, EvidenceReceipt, EvidenceSupportState, SourceIntegrityState,
+    qualify_claim, qualify_evidence, ClaimAssessment, ClaimEvidenceLink, ClaimModelError,
+    ClaimReason, EvidenceClaim, EvidenceModelError, EvidenceOrigin, EvidenceReceipt,
+    EvidenceRequirement, EvidenceSupportState, SourceIntegrityState,
 };
 use std::collections::{HashMap, HashSet};
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
+pub struct EvidenceDerivationInput {
+    pub evidence_id: String,
+    /// Semantic and provenance policy that this parent receipt must satisfy.
+    pub requirement: EvidenceRequirement,
+}
+
+#[derive(Debug, Clone, PartialEq)]
 pub struct EvidenceDerivation {
     pub output_evidence_id: String,
     pub method_id: String,
@@ -28,7 +36,8 @@ pub struct EvidenceDerivation {
     pub agent_role: String,
     /// SHA-256 of canonicalized parameters/configuration used for this run.
     pub parameters_sha256: String,
-    pub input_evidence_ids: Vec<String>,
+    /// Every input is bound to an explicit metric, unit, origin and quality policy.
+    pub inputs: Vec<EvidenceDerivationInput>,
     /// Unix timestamp when this activity ran; absent timestamps are unassessed.
     pub executed_at_unix_seconds: Option<i64>,
 }
@@ -76,6 +85,7 @@ pub enum EvidenceLineageModelError {
         output_evidence_id: String,
         input_evidence_id: String,
     },
+    InvalidInputEvidenceRequirement(EvidenceModelError),
     CycleDetected(String),
 }
 
@@ -193,23 +203,28 @@ fn assess_one(
                 if derivation.executed_at_unix_seconds.is_none() {
                     reasons.push(EvidenceLineageReason::ExecutionTimeUnassessed);
                 }
-                if derivation.input_evidence_ids.is_empty() {
+                if derivation.inputs.is_empty() {
                     reasons.push(EvidenceLineageReason::InputEvidenceListEmpty);
                 }
 
-                for parent_id in &derivation.input_evidence_ids {
-                    if !receipt_by_id.contains_key(parent_id.as_str()) {
+                for input in &derivation.inputs {
+                    if !receipt_by_id.contains_key(input.evidence_id.as_str()) {
                         reasons.push(EvidenceLineageReason::InputEvidenceMissing);
                         continue;
                     }
-                    let parent = assess_one(
-                        parent_id,
+                    let parent_receipt = *receipt_by_id
+                        .get(input.evidence_id.as_str())
+                        .expect("parent existence checked above");
+                    let parent_lineage = assess_one(
+                        &input.evidence_id,
                         receipt_by_id,
                         derivation_by_output,
                         cache,
                         visiting,
                     )?;
-                    match parent.state {
+                    let parent_evidence = qualify_evidence(parent_receipt, &input.requirement)
+                        .map_err(EvidenceLineageModelError::InvalidInputEvidenceRequirement)?;
+                    match combine_states(parent_lineage.state, parent_evidence.state) {
                         EvidenceSupportState::Supported => {}
                         EvidenceSupportState::Unassessed => {
                             reasons.push(EvidenceLineageReason::InputEvidenceUnassessed);
@@ -287,17 +302,17 @@ pub fn qualify_evidence_lineage(
             ));
         }
 
-        let mut seen_inputs = HashSet::with_capacity(derivation.input_evidence_ids.len());
-        for input_id in &derivation.input_evidence_ids {
-            if input_id.trim().is_empty() {
+        let mut seen_inputs = HashSet::with_capacity(derivation.inputs.len());
+        for input in &derivation.inputs {
+            if input.evidence_id.trim().is_empty() {
                 return Err(EvidenceLineageModelError::EmptyInputEvidenceId(
                     derivation.output_evidence_id.clone(),
                 ));
             }
-            if !seen_inputs.insert(input_id.as_str()) {
+            if !seen_inputs.insert(input.evidence_id.as_str()) {
                 return Err(EvidenceLineageModelError::DuplicateInputEvidenceId {
                     output_evidence_id: derivation.output_evidence_id.clone(),
-                    input_evidence_id: input_id.clone(),
+                    input_evidence_id: input.evidence_id.clone(),
                 });
             }
         }
@@ -450,7 +465,7 @@ mod tests {
             agent_id: "lgc-test-runner".to_owned(),
             agent_role: "measurement-analysis".to_owned(),
             parameters_sha256: "c".repeat(64),
-            input_evidence_ids: inputs.iter().map(|value| (*value).to_owned()).collect(),
+            inputs: inputs.iter().map(|id| input(id, EvidenceOrigin::DirectMeasurement)).collect(),
             executed_at_unix_seconds: Some(2_100),
         }
     }
