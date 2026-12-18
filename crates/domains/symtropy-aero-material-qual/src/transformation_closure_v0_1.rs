@@ -598,6 +598,13 @@ mod tests {
                         policy_rule_ref: "dedupe-rule-01".into(),
                     },
                 },
+                InputRecord {
+                    input_ref: "in-e".into(),
+                    record_sha256: "7".repeat(64),
+                    disposition: InputDisposition::OutOfScope {
+                        boundary_ref: "boundary-01".into(),
+                    },
+                },
             ],
             outputs: vec![
                 OutputRecord {
@@ -628,7 +635,7 @@ mod tests {
         .unwrap();
         assert_eq!(
             input_manifest_sha256(&input).unwrap(),
-            "4c71d2e806f91f4f2dc4bd1c6d5b353eaff7a3ff50e773f4916bef6c14bc8eb8"
+            "2c64e592d4e06e527bfd0a73ccdbd898a9214ddf12bb947876ecb191b69488bd"
         );
         assert_eq!(
             output_manifest_sha256(&input).unwrap(),
@@ -636,12 +643,30 @@ mod tests {
         );
         assert_eq!(
             run_receipt_sha256(&input.run).unwrap(),
-            "ea4cc4169079c33bc20a5f06e9696454dc2361df9acd94e0021597ebcaf45b5c"
+            "7ca86d6ae027c10fe9ef34c9ffffece2a6c71d452bbbd5fc5d72cd55d20d46d8"
         );
         assert_eq!(
             evaluate(&input).disposition,
             Disposition::ClosedForDeclaredRunManifests
         );
+    }
+
+    #[test]
+    fn invalid_out_of_scope_boundary_is_rejected() {
+        let mut input = sample();
+        input.inputs.push(InputRecord {
+            input_ref: "in-e".into(),
+            record_sha256: "7".repeat(64),
+            disposition: InputDisposition::OutOfScope {
+                boundary_ref: String::new(),
+            },
+        });
+        refresh(&mut input);
+        let report = evaluate(&input);
+        assert_eq!(report.disposition, Disposition::Rejected);
+        assert!(report
+            .reason_codes
+            .contains(&"INVALID_OUT_OF_SCOPE_BOUNDARY".into()));
     }
 
     #[test]
@@ -672,6 +697,7 @@ mod tests {
         assert_eq!(report.consumed_input_count, 2);
         assert_eq!(report.excluded_input_count, 1);
         assert_eq!(report.superseded_input_count, 1);
+        assert_eq!(report.out_of_scope_input_count, 1);
         assert!(!report.global_input_universe_proven);
         assert!(!report.transform_semantics_verified);
         assert!(!report.producer_authenticated);
