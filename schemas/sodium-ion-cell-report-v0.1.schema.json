@@ -33,7 +33,7 @@
     "discharge_capacity_u_ah": {"type": "integer", "minimum": 0},
     "discharge_capacity_remainder_numerator": {"type": "integer", "minimum": 0, "maximum": 7199},
     "charge_energy_u_wh": {"type": "integer", "minimum": 0},
-    "charge_energy_remainder_numerator": {"type": "integer", "minimum": 0, "maximum": 7199999},
+    "charge_energy_remainder_numerator": {"type": "integer", "minimum": 0, "maximum": 21599999},
     "discharge_energy_u_wh": {"type": "integer", "minimum": 0},
     "discharge_energy_remainder_numerator": {"type": "integer", "minimum": 0, "maximum": 7199999},
     "coulombic_efficiency_ppm": {"type": ["integer", "null"], "minimum": 0},
