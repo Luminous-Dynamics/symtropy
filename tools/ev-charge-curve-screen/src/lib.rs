@@ -193,7 +193,10 @@ pub enum ChargeCurveError {
     EmptyEvidenceSource,
     EmptyEvidenceLimitations,
     InvalidEvidenceBinding(&'static str),
-    UnknownEvidenceBinding { binding: &'static str, evidence_id: String },
+    UnknownEvidenceBinding {
+        binding: &'static str,
+        evidence_id: String,
+    },
     TooManyEvidenceLimitations,
     InvalidEvidenceUrl,
     InvalidEvidenceSha256,
@@ -254,9 +257,18 @@ fn validate_input(input: &ChargeCurveInput) -> Result<u64, ChargeCurveError> {
     if input.nominal_battery_capacity_wh == 0 {
         return Err(ChargeCurveError::InvalidNominalCapacity);
     }
-    validate_factor(input.state_of_health_capacity_bps, "state_of_health_capacity_bps")?;
-    validate_factor(input.temperature_capacity_factor_bps, "temperature_capacity_factor_bps")?;
-    validate_factor(input.temperature_acceptance_factor_bps, "temperature_acceptance_factor_bps")?;
+    validate_factor(
+        input.state_of_health_capacity_bps,
+        "state_of_health_capacity_bps",
+    )?;
+    validate_factor(
+        input.temperature_capacity_factor_bps,
+        "temperature_capacity_factor_bps",
+    )?;
+    validate_factor(
+        input.temperature_acceptance_factor_bps,
+        "temperature_acceptance_factor_bps",
+    )?;
     if !(-60_000..=100_000).contains(&input.pack_temperature_millideg_c) {
         return Err(ChargeCurveError::InvalidTemperature);
     }
@@ -275,7 +287,12 @@ fn validate_input(input: &ChargeCurveInput) -> Result<u64, ChargeCurveError> {
     if input.soc_acceptance_curve[0].soc_start_bps != 0 {
         return Err(ChargeCurveError::CurveDoesNotStartAtZero);
     }
-    if input.soc_acceptance_curve.last().map(|band| band.soc_end_bps) != Some(10_000) {
+    if input
+        .soc_acceptance_curve
+        .last()
+        .map(|band| band.soc_end_bps)
+        != Some(10_000)
+    {
         return Err(ChargeCurveError::CurveDoesNotEndAtFullSoc);
     }
     let mut expected_start = 0_u16;
@@ -299,16 +316,28 @@ fn validate_input(input: &ChargeCurveInput) -> Result<u64, ChargeCurveError> {
     for (value, label) in [
         (input.evse_ac_input_limit_w, "evse_ac_input_limit_w"),
         (input.site_input_cap_w, "site_input_cap_w"),
-        (input.connector_dc_output_limit_w, "connector_dc_output_limit_w"),
+        (
+            input.connector_dc_output_limit_w,
+            "connector_dc_output_limit_w",
+        ),
     ] {
         if value == 0 {
             return Err(ChargeCurveError::InvalidPowerLimit(label));
         }
     }
     for (value, label) in [
-        (input.ac_to_connector_efficiency_bps, "ac_to_connector_efficiency_bps"),
-        (input.connector_to_pack_efficiency_bps, "connector_to_pack_efficiency_bps"),
-        (input.pack_to_stored_efficiency_bps, "pack_to_stored_efficiency_bps"),
+        (
+            input.ac_to_connector_efficiency_bps,
+            "ac_to_connector_efficiency_bps",
+        ),
+        (
+            input.connector_to_pack_efficiency_bps,
+            "connector_to_pack_efficiency_bps",
+        ),
+        (
+            input.pack_to_stored_efficiency_bps,
+            "pack_to_stored_efficiency_bps",
+        ),
     ] {
         if value == 0 || u128::from(value) > BASIS_POINTS {
             return Err(ChargeCurveError::InvalidEfficiency(label));
@@ -327,7 +356,9 @@ fn validate_input(input: &ChargeCurveInput) -> Result<u64, ChargeCurveError> {
             return Err(ChargeCurveError::EmptyEvidenceId);
         }
         if !evidence_ids.insert(evidence.evidence_id.clone()) {
-            return Err(ChargeCurveError::DuplicateEvidenceId(evidence.evidence_id.clone()));
+            return Err(ChargeCurveError::DuplicateEvidenceId(
+                evidence.evidence_id.clone(),
+            ));
         }
         if evidence.source_id.trim().is_empty() {
             return Err(ChargeCurveError::EmptyEvidenceSource);
@@ -338,7 +369,11 @@ fn validate_input(input: &ChargeCurveInput) -> Result<u64, ChargeCurveError> {
         if evidence.limitations.len() > MAX_EVIDENCE_LIMITATIONS {
             return Err(ChargeCurveError::TooManyEvidenceLimitations);
         }
-        if evidence.limitations.iter().any(|item| item.trim().is_empty()) {
+        if evidence
+            .limitations
+            .iter()
+            .any(|item| item.trim().is_empty())
+        {
             return Err(ChargeCurveError::EmptyEvidenceLimitations);
         }
         if let Some(url) = &evidence.source_url {
@@ -439,13 +474,12 @@ fn max_stored_power_under_limits(
     let mut high = maximum_stored_power_w;
     while low < high {
         let midpoint = low + (high - low).div_ceil(2);
-        let (pack_terminal_w, connector_w, evse_w) =
-            power_required_at_stored_energy_boundary(
-                midpoint,
-                pack_to_stored_efficiency_bps,
-                connector_to_pack_efficiency_bps,
-                ac_to_connector_efficiency_bps,
-            )?;
+        let (pack_terminal_w, connector_w, evse_w) = power_required_at_stored_energy_boundary(
+            midpoint,
+            pack_to_stored_efficiency_bps,
+            connector_to_pack_efficiency_bps,
+            ac_to_connector_efficiency_bps,
+        )?;
         if pack_terminal_w <= u128::from(pack_terminal_limit_w)
             && connector_w <= u128::from(connector_limit_w)
             && evse_w <= u128::from(evse_limit_w)
@@ -471,10 +505,7 @@ fn battery_energy_at_soc_mwh(
     checked_u64(numerator / 10, "battery energy mWh")
 }
 
-fn duration_ms_for_energy(
-    energy_mwh: u64,
-    battery_power_w: u64,
-) -> Result<u64, ChargeCurveError> {
+fn duration_ms_for_energy(energy_mwh: u64, battery_power_w: u64) -> Result<u64, ChargeCurveError> {
     let duration = ceil_div(
         u128::from(energy_mwh)
             .checked_mul(MS_PER_MWH_PER_W)
@@ -673,9 +704,9 @@ fn evaluate_validated(
 
         let band_start_energy = battery_energy_at_soc_mwh(effective_capacity_wh, start)?;
         let band_end_energy = battery_energy_at_soc_mwh(effective_capacity_wh, end)?;
-        let band_stored_energy = band_end_energy
-            .checked_sub(band_start_energy)
-            .ok_or(ChargeCurveError::ArithmeticOverflow("SOC-band stored energy"))?;
+        let band_stored_energy = band_end_energy.checked_sub(band_start_energy).ok_or(
+            ChargeCurveError::ArithmeticOverflow("SOC-band stored energy"),
+        )?;
         let (band_pack_terminal_energy, band_connector_energy, band_evse_energy) =
             stage_energy_mwh(
                 band_stored_energy,
@@ -690,7 +721,9 @@ fn evaluate_validated(
             .ok_or(ChargeCurveError::ArithmeticOverflow("pack conversion loss"))?;
         let band_connector_to_pack_loss = band_connector_energy
             .checked_sub(band_pack_terminal_energy)
-            .ok_or(ChargeCurveError::ArithmeticOverflow("connector-to-pack conversion loss"))?;
+            .ok_or(ChargeCurveError::ArithmeticOverflow(
+                "connector-to-pack conversion loss",
+            ))?;
         let band_evse_loss = band_evse_energy
             .checked_sub(band_connector_energy)
             .ok_or(ChargeCurveError::ArithmeticOverflow("EVSE conversion loss"))?;
@@ -698,24 +731,28 @@ fn evaluate_validated(
         total_duration_ms = total_duration_ms
             .checked_add(band_duration)
             .ok_or(ChargeCurveError::ArithmeticOverflow("total duration"))?;
-        total_stored_battery = total_stored_battery
-            .checked_add(band_stored_energy)
-            .ok_or(ChargeCurveError::ArithmeticOverflow("total stored battery energy"))?;
+        total_stored_battery = total_stored_battery.checked_add(band_stored_energy).ok_or(
+            ChargeCurveError::ArithmeticOverflow("total stored battery energy"),
+        )?;
         total_pack_terminal = total_pack_terminal
             .checked_add(band_pack_terminal_energy)
-            .ok_or(ChargeCurveError::ArithmeticOverflow("total pack-terminal energy"))?;
-        total_connector = total_connector
-            .checked_add(band_connector_energy)
-            .ok_or(ChargeCurveError::ArithmeticOverflow("total connector energy"))?;
+            .ok_or(ChargeCurveError::ArithmeticOverflow(
+                "total pack-terminal energy",
+            ))?;
+        total_connector = total_connector.checked_add(band_connector_energy).ok_or(
+            ChargeCurveError::ArithmeticOverflow("total connector energy"),
+        )?;
         total_evse = total_evse
             .checked_add(band_evse_energy)
             .ok_or(ChargeCurveError::ArithmeticOverflow("total EVSE energy"))?;
-        total_pack_loss = total_pack_loss
-            .checked_add(band_pack_loss)
-            .ok_or(ChargeCurveError::ArithmeticOverflow("total pack conversion loss"))?;
+        total_pack_loss = total_pack_loss.checked_add(band_pack_loss).ok_or(
+            ChargeCurveError::ArithmeticOverflow("total pack conversion loss"),
+        )?;
         total_connector_to_pack_loss = total_connector_to_pack_loss
             .checked_add(band_connector_to_pack_loss)
-            .ok_or(ChargeCurveError::ArithmeticOverflow("total connector-to-pack loss"))?;
+            .ok_or(ChargeCurveError::ArithmeticOverflow(
+                "total connector-to-pack loss",
+            ))?;
         total_evse_loss = total_evse_loss
             .checked_add(band_evse_loss)
             .ok_or(ChargeCurveError::ArithmeticOverflow("total EVSE loss"))?;
@@ -747,9 +784,9 @@ fn evaluate_validated(
 
     if total_stored_battery != requested_energy_mwh
         || total_pack_terminal
-            != total_stored_battery
-                .checked_add(total_pack_loss)
-                .ok_or(ChargeCurveError::ArithmeticOverflow("pack energy reconciliation"))?
+            != total_stored_battery.checked_add(total_pack_loss).ok_or(
+                ChargeCurveError::ArithmeticOverflow("pack energy reconciliation"),
+            )?
         || total_connector
             != total_pack_terminal
                 .checked_add(total_connector_to_pack_loss)
@@ -757,11 +794,13 @@ fn evaluate_validated(
                     "connector-to-pack energy reconciliation",
                 ))?
         || total_evse
-            != total_connector
-                .checked_add(total_evse_loss)
-                .ok_or(ChargeCurveError::ArithmeticOverflow("EVSE energy reconciliation"))?
+            != total_connector.checked_add(total_evse_loss).ok_or(
+                ChargeCurveError::ArithmeticOverflow("EVSE energy reconciliation"),
+            )?
     {
-        return Err(ChargeCurveError::ArithmeticOverflow("energy reconciliation"));
+        return Err(ChargeCurveError::ArithmeticOverflow(
+            "energy reconciliation",
+        ));
     }
 
     Ok(ChargeCurveReport {
@@ -867,8 +906,7 @@ mod tests {
                     source_sha256: None,
                     limitations: vec![
                         "Synthetic SOC acceptance curve; not a manufacturer or measured ",
-                        "battery curve."
-                            .to_owned(),
+                        "battery curve.".to_owned(),
                     ],
                 },
                 Evidence {
@@ -991,10 +1029,12 @@ mod tests {
         limited.site_input_cap_w = 60_000;
         let limited_report = evaluate(&limited).unwrap();
         assert!(limited_report.total_duration_ms >= base.total_duration_ms);
-        assert!(limited_report
-            .bands
-            .iter()
-            .all(|band| band.evse_ac_input_power_w <= 60_000));
+        assert!(
+            limited_report
+                .bands
+                .iter()
+                .all(|band| band.evse_ac_input_power_w <= 60_000)
+        );
     }
 
     #[test]
@@ -1004,10 +1044,12 @@ mod tests {
         limited.connector_dc_output_limit_w = 80_000;
         let report = evaluate(&limited).unwrap();
         assert!(report.total_duration_ms >= base.total_duration_ms);
-        assert!(report
-            .bands
-            .iter()
-            .all(|band| band.connector_dc_output_power_w <= 80_000));
+        assert!(
+            report
+                .bands
+                .iter()
+                .all(|band| band.connector_dc_output_power_w <= 80_000)
+        );
     }
 
     #[test]
@@ -1023,7 +1065,10 @@ mod tests {
     fn curve_must_cover_full_soc_domain() {
         let mut input = synthetic_input();
         input.soc_acceptance_curve[0].soc_start_bps = 100;
-        assert_eq!(evaluate(&input), Err(ChargeCurveError::CurveDoesNotStartAtZero));
+        assert_eq!(
+            evaluate(&input),
+            Err(ChargeCurveError::CurveDoesNotStartAtZero)
+        );
     }
 
     #[test]
@@ -1049,7 +1094,8 @@ mod tests {
         input.connector_dc_output_limit_w = 40_000;
         let report = evaluate(&input).unwrap();
         assert!(report.bands.iter().all(|band| {
-            band.bottlenecks.contains(&PowerBottleneck::ConnectorDcLimit)
+            band.bottlenecks
+                .contains(&PowerBottleneck::ConnectorDcLimit)
                 && band.connector_dc_output_power_w <= 40_000
         }));
     }
@@ -1059,15 +1105,19 @@ mod tests {
         let mut input = synthetic_input();
         input.site_input_cap_w = 100_000;
         let report = evaluate(&input).unwrap();
-        assert!(report.bands.iter().any(|band| {
-            band.bottlenecks.contains(&PowerBottleneck::SiteInputCap)
-        }));
+        assert!(
+            report
+                .bands
+                .iter()
+                .any(|band| { band.bottlenecks.contains(&PowerBottleneck::SiteInputCap) })
+        );
 
         let mut input = synthetic_input();
         input.evse_ac_input_limit_w = 100_000;
         let report = evaluate(&input).unwrap();
         assert!(report.bands.iter().any(|band| {
-            band.bottlenecks.contains(&PowerBottleneck::EvseAcInputLimit)
+            band.bottlenecks
+                .contains(&PowerBottleneck::EvseAcInputLimit)
         }));
     }
 
@@ -1119,7 +1169,9 @@ mod tests {
         input.ac_to_connector_efficiency_bps = 10_001;
         assert!(matches!(
             evaluate(&input),
-            Err(ChargeCurveError::InvalidEfficiency("ac_to_connector_efficiency_bps"))
+            Err(ChargeCurveError::InvalidEfficiency(
+                "ac_to_connector_efficiency_bps"
+            ))
         ));
     }
 
@@ -1168,6 +1220,9 @@ mod tests {
     fn zero_acceptance_band_cannot_be_treated_as_free_infinite_time() {
         let mut input = synthetic_input();
         input.soc_acceptance_curve[1].pack_terminal_acceptance_limit_w = 0;
-        assert_eq!(evaluate(&input), Err(ChargeCurveError::ZeroPackTerminalAcceptance(1)));
+        assert_eq!(
+            evaluate(&input),
+            Err(ChargeCurveError::ZeroPackTerminalAcceptance(1))
+        );
     }
 }
