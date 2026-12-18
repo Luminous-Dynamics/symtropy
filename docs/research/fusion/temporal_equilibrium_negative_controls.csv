@@ -1,0 +1,13 @@
+id,attack,expected_result,why_it_matters
+FA-NC-TEMP-001,Split frames of one shot randomly across train/test,Reject evaluation,Correlated temporal samples leak shot identity
+FA-NC-TEMP-002,Use bidirectional RNN or future frames in real-time score,Reject causal claim,Future data is unavailable to a deployed observer
+FA-NC-TEMP-003,Use EFIT target at t to predict same timestamp t,Reject inference receipt,Ground truth cannot be an input
+FA-NC-TEMP-004,Use post-event diagnostic sample to predict pre-event equilibrium,Reject causal evaluation,Future leakage creates impossible warning/latency claims
+FA-NC-TEMP-005,Optimize only average pooled frame error,Require transient/per-shot metrics,Short transients and failing shots disappear in pooled averages
+FA-NC-TEMP-006,Apply retrospective smoothing and label causal,Reject causal claim,Smoothing uses future context or changes event timing
+FA-NC-TEMP-007,Calibrate temporal frames as independent samples,Reject calibration manifest,Within-shot correlation invalidates naive sample size
+FA-NC-TEMP-008,Carry DIII-D calibration guarantee onto MAST,Reject MAST coverage claim,Machine-domain exchangeability is unestablished
+FA-NC-TEMP-009,Report mean latency only,Require p50/p95/p99 and worst-case behavior,Control loops are constrained by tail latency
+FA-NC-TEMP-010,Claim 10kHz control based only on offline model benchmark,Reject operational claim,Closed-loop software/hardware-in-loop evidence is required
+FA-NC-TEMP-011,Hide solver fallback activations,Reject robustness report,Fallback frequency is part of the model's operational performance
+FA-NC-TEMP-012,Use independently sampled currents that break known time correlation,Reject physical scenario construction,Temporal uncertainty must preserve joint dynamics
