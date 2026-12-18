@@ -301,7 +301,8 @@ mod entity_authority_wire_tests {
 
     #[test]
     fn decoder_rejects_truncated_entity_authority_frame() {
-        let truncated = [ENTITY_AUTHORITY_FRAME_MAGIC.as_slice(), &[0x81, 0xA4, b't']].concat();
+        let mut truncated = ENTITY_AUTHORITY_FRAME_MAGIC.to_vec();
+        truncated.extend_from_slice(&[0x81, 0xA4, b't']);
         assert!(decode_entity_authority_frame(&truncated).is_err());
     }
 }
