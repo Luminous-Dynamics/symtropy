@@ -113,7 +113,15 @@ fn expected_issues(raw: Vec<FixtureIssue>) -> Vec<PolygonIssue> {
         .collect()
 }
 
-fn layout(case: FixtureCase) -> (String, PolygonLayoutInput, Option<String>, Option<PolygonSpatialState>, Vec<PolygonIssue>) {
+fn layout(
+    case: FixtureCase,
+) -> (
+    String,
+    PolygonLayoutInput,
+    Option<String>,
+    Option<PolygonSpatialState>,
+    Vec<PolygonIssue>,
+) {
     let id = case.id;
     let input = PolygonLayoutInput {
         coordinate_frame_id: case.coordinate_frame_id,
@@ -141,7 +149,11 @@ fn static_polygon_corpus_matches_rust_kernel_or_expected_validation_errors() {
         match evaluate_polygonal_layout(&input) {
             Ok(actual) => {
                 assert!(expected_error.is_none(), "fixture {id} should have errored");
-                assert_eq!(actual.state, expected_state.expect("expected state"), "fixture {id}");
+                assert_eq!(
+                    actual.state,
+                    expected_state.expect("expected state"),
+                    "fixture {id}"
+                );
                 assert_eq!(actual.issues, expected_issues, "fixture {id} issues");
             }
             Err(error) => {
