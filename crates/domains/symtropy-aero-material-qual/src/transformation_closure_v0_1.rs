@@ -749,6 +749,31 @@ mod tests {
     }
 
     #[test]
+    fn duplicate_input_and_output_identities_are_rejected() {
+        let mut duplicate_input = sample();
+        duplicate_input.inputs.push(duplicate_input.inputs[0].clone());
+        refresh(&mut duplicate_input);
+        assert_eq!(evaluate(&duplicate_input).disposition, Disposition::Rejected);
+
+        let mut duplicate_output = sample();
+        duplicate_output.outputs.push(duplicate_output.outputs[0].clone());
+        refresh(&mut duplicate_output);
+        assert_eq!(evaluate(&duplicate_output).disposition, Disposition::Rejected);
+    }
+
+    #[test]
+    fn output_order_does_not_change_manifest_digest() {
+        let mut input = sample();
+        let original = output_manifest_sha256(&input).unwrap();
+        input.outputs.reverse();
+        assert_eq!(output_manifest_sha256(&input).unwrap(), original);
+        assert_eq!(
+            evaluate(&input).disposition,
+            Disposition::ClosedForDeclaredRunManifests
+        );
+    }
+
+    #[test]
     fn stale_run_or_manifest_commitment_is_rejected() {
         let mut run = sample();
         run.run.configuration_sha256 = "0".repeat(64);
