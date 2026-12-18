@@ -104,7 +104,10 @@ impl fmt::Display for WaterBalanceError {
                 write!(f, "arithmetic overflow while computing {name}")
             }
             Self::NegativeExpectedStorage(value) => {
-                write!(f, "water balance implies negative final storage: {value} m³")
+                write!(
+                    f,
+                    "water balance implies negative final storage: {value} m³"
+                )
             }
         }
     }
@@ -223,24 +226,17 @@ pub fn compute_water_balance(
         ));
     }
     if expected_final < 0.0 {
-        return Err(WaterBalanceError::NegativeExpectedStorage(
-            expected_final,
-        ));
+        return Err(WaterBalanceError::NegativeExpectedStorage(expected_final));
     }
 
     let residual = terms.observed_final_storage.0 - expected_final;
     if !residual.is_finite() {
-        return Err(WaterBalanceError::ArithmeticOverflow(
-            "storage residual",
-        ));
+        return Err(WaterBalanceError::ArithmeticOverflow("storage residual"));
     }
 
-    let allowed_residual =
-        tolerance.absolute_m3 + tolerance.relative_fraction * available_storage;
+    let allowed_residual = tolerance.absolute_m3 + tolerance.relative_fraction * available_storage;
     if !allowed_residual.is_finite() {
-        return Err(WaterBalanceError::ArithmeticOverflow(
-            "allowed residual",
-        ));
+        return Err(WaterBalanceError::ArithmeticOverflow("allowed residual"));
     }
 
     Ok(WaterBalanceReport {
