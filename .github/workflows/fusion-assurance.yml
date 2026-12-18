@@ -24,6 +24,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run independent arithmetic oracle
+        run: python research/fusion-assurance/validation/independent_oracle.py
+      - name: Validate public dataset manifest
+        run: python research/fusion-assurance/validation/validate_public_data_manifest.py
       - uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: 1.96.0
