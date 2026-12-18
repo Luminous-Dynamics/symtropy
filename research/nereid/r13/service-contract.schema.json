@@ -42,14 +42,14 @@
     },
     "passengers": {
       "type": [
-        "number",
+        "integer",
         "null"
       ],
       "minimum": 0
     },
     "crew": {
       "type": [
-        "number",
+        "integer",
         "null"
       ],
       "minimum": 1
