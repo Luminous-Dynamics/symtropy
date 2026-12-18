@@ -10,9 +10,10 @@ pub mod state;
 
 pub use authority::SpatialAuthority;
 pub use epoch_authority::{
-    EntityAuthorityStatus, EntityAuthorityView, EpochAuthorityError, EpochSpatialAuthority,
-    HandoffAbortReceipt, HandoffCommitReceipt, HandoffId, HandoffProposal,
-    InitialEntityAuthority, SimulationTickWindow, StateDigest, TransitionDisposition,
+    EntityAuthorityStatus, EntityAuthorityView, EntityMutationCommit, EpochAuthorityError,
+    EpochSpatialAuthority, HandoffAbortReceipt, HandoffCommitReceipt, HandoffId, HandoffProposal,
+    InitialEntityAuthority, MutationDigest, MutationId, SimulationTickWindow, StateDigest,
+    TransitionDisposition,
 };
 pub use peer::{PeerId, PeerStateCore};
 pub use state::{StateAuthority, SyncableState};
