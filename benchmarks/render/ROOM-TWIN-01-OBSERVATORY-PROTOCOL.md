@@ -168,6 +168,31 @@ A successful G1 establishes that this exact synthetic capture pair was recorded 
 
 A successful G3/G4 can establish performance only on the declared benchmark, splits, model versions, observation privileges and compute budgets.
 
+## 10. Optional world-experiment comparator report display
+
+The read-only viewer accepts an optional second input: a v0.1 pair report produced by the independent world-experiment comparator.
+
+From the repository root:
+
+```bash
+cargo run -p symtropy-render-benchmark --bin room-twin-observatory -- \
+  target/room-twin/pair-audit.json \
+  target/world-experiments/pair-comparison.json
+```
+
+The first path retains its existing meaning: the ROOM-TWIN pixel-audit report. The second path is the world-experiment pair-comparison report.
+
+The Observatory renders:
+- comparison ID, left/right run IDs, auditor identity/build digest and manifest references;
+- one separate section per metric, showing its recorded disposition and scope;
+- field-level invariant paths/status/reasons;
+- causal-delta categories and linked evidence-reference identities/digests;
+- the metric claim ceiling and recorded reasons.
+
+**Presentation-only boundary:** the viewer does not rerun the comparator, re-hash evidence artifacts, reinterpret metric outcomes, recalculate statistics, or collapse metric dispositions into one global pass/fail status. The comparator remains the validation authority for its report. The displayed report is treated as supplied data; the viewer's safe-file/JSON parsing is not an independent authenticity or qualification claim. A pair report must not be described as valid merely because it is visible in the UI.
+
+This view does not change ROOM-TWIN's existing capture/pixel claim ceiling and does not expose the public truth crosswalk.
+
 ## 9. Related owners and research context
 
 Compose rather than duplicate:
