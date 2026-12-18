@@ -63,6 +63,11 @@ def canonical_input_record(row: dict[str, Any]) -> dict[str, Any]:
             "kind": kind,
             "reason_code": disposition["reason_code"],
         }
+    elif kind == "OUT_OF_SCOPE":
+        canonical_disposition = {
+            "kind": kind,
+            "boundary_ref": disposition["boundary_ref"],
+        }
     else:
         raise ValueError(f"unsupported input disposition: {kind}")
     return {
@@ -110,6 +115,7 @@ def _strict_shape(case: dict[str, Any]) -> bool:
         "EXCLUDED": {"kind", "policy_rule_ref", "reason_code"},
         "SUPERSEDED": {"kind", "survivor_input_ref", "policy_rule_ref"},
         "UNKNOWN": {"kind", "reason_code"},
+        "OUT_OF_SCOPE": {"kind", "boundary_ref"},
     }
     for row in case["inputs"]:
         if not _exact_keys(row, input_keys):
@@ -355,6 +361,10 @@ def evaluate(case: dict[str, Any]) -> tuple[str, list[str]]:
             elif target.get("disposition", {}).get("kind") != "CONSUMED":
                 incomplete = True
                 reasons.add("SUPERSESSION_SURVIVOR_NOT_CONSUMED")
+        elif kind == "OUT_OF_SCOPE":
+            if not _valid_id(disposition.get("boundary_ref")):
+                rejected = True
+                reasons.add("INVALID_OUT_OF_SCOPE_BOUNDARY")
         elif kind == "UNKNOWN":
             incomplete = True
             reasons.add("INPUT_DISPOSITION_UNKNOWN")
@@ -428,7 +438,7 @@ def main() -> int:
         "76c2a5355013315d610cec4e3d033e00dc87e02421f3a422fc9c4ada3fd34c17"
     )
     assert fixture["run"]["receipt_sha256"] == (
-        "ea4cc4169079c33bc20a5f06e9696454dc2361df9acd94e0021597ebcaf45b5c"
+        "7ca86d6ae027c10fe9ef34c9ffffece2a6c71d452bbbd5fc5d72cd55d20d46d8"
     )
 
     unknown_top = copy.deepcopy(fixture)
@@ -450,6 +460,11 @@ def main() -> int:
     late["run"]["receiver_first_seen_at_unix_ms"] = 300
     refresh_commitments(late)
     assert evaluate(late)[0] == "UNVERIFIED"
+
+    invalid_boundary = copy.deepcopy(fixture)
+    invalid_boundary["inputs"][-1]["disposition"]["boundary_ref"] = ""
+    refresh_commitments(invalid_boundary)
+    assert evaluate(invalid_boundary)[0] == "REJECTED"
 
     unknown = copy.deepcopy(fixture)
     unknown["inputs"][0]["disposition"] = {
