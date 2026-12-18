@@ -127,6 +127,7 @@ struct Semantics {
     belief_update: String,
     safety: String,
     probabilities: String,
+    observations: String,
 }
 
 #[derive(Debug)]
@@ -638,6 +639,7 @@ fn validate_problem(problem: &Problem) -> InformationStateResult<()> {
         || problem.semantics.belief_update.trim().is_empty()
         || problem.semantics.safety.trim().is_empty()
         || problem.semantics.probabilities.trim().is_empty()
+        || problem.semantics.observations.trim().is_empty()
     {
         return Err(InformationStateError::new("GRO-INFO-STATE-MISSING-METADATA"));
     }
