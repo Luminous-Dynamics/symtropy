@@ -56,7 +56,8 @@
             "censoring": {
               "type": "NONE",
               "limit": null
-            }
+            },
+            "sequence_authenticated": true
           },
           {
             "sample_id": "S-002",
@@ -69,7 +70,8 @@
             "censoring": {
               "type": "NONE",
               "limit": null
-            }
+            },
+            "sequence_authenticated": true
           }
         ],
         "quality_disposition_ledger": [
@@ -142,7 +144,8 @@
         "input_evidence_refs": [
           "AEROWEFT-INPUT-A",
           "AEROWEFT-INPUT-B"
-        ]
+        ],
+        "allowed_pairwise_skew_ns": 100
       },
       "model": {
         "model_id": "MODEL-001",
@@ -565,6 +568,16 @@
           "op": "replace",
           "path": "/acquisition/samples/1/sequence",
           "value": 1
+        },
+        {
+          "op": "replace",
+          "path": "/acquisition/samples/0/sequence_authenticated",
+          "value": false
+        },
+        {
+          "op": "replace",
+          "path": "/acquisition/samples/1/sequence_authenticated",
+          "value": false
         }
       ],
       "expected": {
