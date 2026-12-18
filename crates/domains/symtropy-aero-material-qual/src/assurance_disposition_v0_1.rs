@@ -1009,7 +1009,14 @@ mod tests {
         for item in &mut case.obligations {
             item.mandatory = false;
         }
-        assert_eq!(disposition(&case), Disposition::Incomplete);
+        // The absence of every mandatory obligation also removes the three
+        // intrinsic hard-gate declarations. The input is structurally incomplete,
+        // and the policy basis is independently UNVERIFIED; that higher-severity
+        // disposition must not be collapsed to INCOMPLETE.
+        let result = evaluate_assurance_state_case_v0_1(&case);
+        assert_eq!(result.disposition, Disposition::Unverified);
+        assert!(result.reason_codes.contains(&"ASSURANCE_STATE_VECTOR_INPUT_INCOMPLETE".to_owned()));
+        assert!(result.reason_codes.contains(&"INTRINSIC_HARD_GATE_POLICY_MISSING_OR_DOWNGRADED".to_owned()));
     }
 
     #[test]
@@ -1124,7 +1131,7 @@ mod tests {
         let cases = fixture["cases"]
             .as_array()
             .expect("state-vector fixture contains cases");
-        assert_eq!(cases.len(), 10);
+        assert_eq!(cases.len(), 13);
 
         for value in cases {
             let mut value = value.clone();
