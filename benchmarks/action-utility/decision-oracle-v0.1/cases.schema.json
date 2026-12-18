@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.org/symtropy/schemas/action-utility-decision-corpus.v0.1.schema.json",
+  "title": "Action Utility Decision Oracle Corpus v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "corpus_id",
+    "disclosure",
+    "description",
+    "utility_definition",
+    "cases"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "corpus_id": {
+      "const": "ACTION-UTILITY-DECISION-ORACLE-001"
+    },
+    "disclosure": {
+      "const": "public_synthetic_analytic_decision_fixture"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "utility_definition": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scenario_id",
+          "family",
+          "regime",
+          "resource_budget",
+          "resource_cost_weight",
+          "feasibility_probability_threshold",
+          "abstention_utility",
+          "infeasible_selection_utility",
+          "normalized_regret_baseline_action_id",
+          "tie_tolerance",
+          "actions"
+        ],
+        "properties": {
+          "scenario_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "family": {
+            "type": "string",
+            "minLength": 1
+          },
+          "regime": {
+            "type": "string",
+            "minLength": 1
+          },
+          "resource_budget": {
+            "type": "number",
+            "minimum": 0
+          },
+          "resource_cost_weight": {
+            "type": "number",
+            "minimum": 0
+          },
+          "feasibility_probability_threshold": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "abstention_utility": {
+            "type": "number"
+          },
+          "infeasible_selection_utility": {
+            "type": "number"
+          },
+          "normalized_regret_baseline_action_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tie_tolerance": {
+            "type": "number",
+            "minimum": 0
+          },
+          "actions": {
+            "type": "array",
+            "minItems": 3,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "action_id",
+                "success_reward",
+                "failure_reward",
+                "failure_probability",
+                "resource_cost",
+                "additional_constraint_violations",
+                "failure_family",
+                "oracle_utility"
+              ],
+              "properties": {
+                "action_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "success_reward": {
+                  "type": "number"
+                },
+                "failure_reward": {
+                  "type": "number"
+                },
+                "failure_probability": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "resource_cost": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "additional_constraint_violations": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "failure_family": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "oracle_utility": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
