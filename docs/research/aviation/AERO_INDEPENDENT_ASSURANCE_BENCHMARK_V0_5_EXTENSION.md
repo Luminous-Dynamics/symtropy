@@ -258,6 +258,15 @@ The candidate contract in [#8248](https://github.com/Luminous-Dynamics/symtropy/
 Every body field should have an individual stale-digest regression control in each implementation. Also include positive controls where a legitimate field change is re-committed and then evaluated under the correct semantic rules. Keep generated field mutations distinct from independent operational episodes.
 
 **Statistical design:** Use a separately adjudicated negative corpus of independent receipt-producing and transport root-cause episodes; do not count 36 field variants of one synthetic fixture as 36 independent observations. For zero accepted failures, publish the exact one-sided 95% binomial upper bound 1 - 0.05^(1/n). A planning target of 2,995 independent negative episodes corresponds approximately to a 0.1% upper failure bound. This target is not an achieved result and does not substitute for common-cause/cluster analysis.
+## Receipt disposition precedence clarification
+
+The shared claim/evidence binding evaluator's historical mapping-approval receipt semantics are now explicit and separately challenged:
+- missing approval receipt → `INCOMPLETE`;
+- late first-seen or not-effective-at-cutoff approval → `UNVERIFIED`;
+- verified scope/commitment mismatch or failed upstream verification → `REJECTED`.
+
+The aggregate “approval has errors” reason is severity-neutral. The typed root-cause reason determines the disposition. A missing/late approval must not become a fabricated hard rejection merely because a generic wrapper reason contains the word “invalid”. Conversely, scope mismatch and verified denial remain non-compensatory hard failures.
+
 ## 4. Preregistered targets
 
 These are proposed acceptance targets, not achieved results.
