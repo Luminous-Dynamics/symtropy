@@ -5,7 +5,7 @@
   "evidence_class": "SYNTHETIC_ONLY",
   "claim_ceiling": "synthetic-conformance-only",
   "hash_semantics": "The raw and processed artifact declared_digest values are SHA-256 hashes of the exact structured JSON fixture bytes and byte_count values are measured byte lengths; the processed fixture also binds the raw parent's exact path, digest and byte count. Other digest-shaped values (certificate, configuration, firmware/model references, timing policy and processing pipeline) are synthetic sentinels only and are not signatures, authenticated certificates, hashes of source artifacts or proof of authority.",
-  "mutation_semantics": "Each case is applied independently to a deep copy of BASE-VALID-001 using RFC 6902 JSON Patch operations. A runner must reject unsupported operations and fail closed on unresolved paths.",
+  "mutation_semantics": "Each case is applied independently to a deep copy of BASE-VALID-001 using RFC 6902 JSON Patch operations. A runner must reject unsupported operations and fail closed on unresolved paths. Every evidence case with a coherent temporal-input change rebinds the dedicated temporal_inputs source node and root dependency pin; NEG-040 intentionally leaves those pins stale to prove source-change invalidation.",
   "base_fixtures": {
     "BASE-VALID-001": {
       "schema": "luminous.lapd.observation-evidence.v0.1",
@@ -465,6 +465,11 @@
                 "node_id": "test_environment",
                 "expected_content_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
                 "expected_scope_sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+              },
+              {
+                "node_id": "temporal_inputs",
+                "expected_content_sha256": "9d1a52253a4248551d351542e77b73da438a017cf751d13d2c339ac432570a40",
+                "expected_scope_sha256": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1"
               }
             ]
           },
@@ -485,6 +490,31 @@
             "scope_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
             "current_scope_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
             "dependencies": []
+          },
+          {
+            "node_id": "temporal_inputs",
+            "node_type": "source",
+            "content_sha256": "9d1a52253a4248551d351542e77b73da438a017cf751d13d2c339ac432570a40",
+            "current_content_sha256": "9d1a52253a4248551d351542e77b73da438a017cf751d13d2c339ac432570a40",
+            "scope_sha256": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+            "current_scope_sha256": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+            "dependencies": [
+              {
+                "node_id": "temporal_policy",
+                "expected_content_sha256": "a6955179dbda4afb64aa84da604f95526e66cdcede335b9257485ef5a49e196f",
+                "expected_scope_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+              },
+              {
+                "node_id": "raw_observation",
+                "expected_content_sha256": "860ef517d5aeb43911182c4a9df763133c662d4a6b7ed6ad6b530db852b3fb9c",
+                "expected_scope_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "node_id": "calibration",
+                "expected_content_sha256": "eb7688a986457356b759eedf0cb5908af3b8a27dc3406ea65cacd2b67631a36a",
+                "expected_scope_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              }
+            ]
           }
         ]
       }
@@ -576,6 +606,21 @@
           "op": "replace",
           "path": "/timing/sensor_captures/1/clock_profile_sha256",
           "value": "7777777777777777777777777777777777777777777777777777777777777777"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/content_sha256",
+          "value": "610053941e9a752237a6e5c7145dc5e1380a03b05b80a5906cca7236594d9483"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/current_content_sha256",
+          "value": "610053941e9a752237a6e5c7145dc5e1380a03b05b80a5906cca7236594d9483"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/10/expected_content_sha256",
+          "value": "610053941e9a752237a6e5c7145dc5e1380a03b05b80a5906cca7236594d9483"
         }
       ],
       "expected": {
@@ -658,6 +703,21 @@
           "op": "replace",
           "path": "/dependency_graph/nodes/9/dependencies/4/expected_content_sha256",
           "value": "cfc68fe27ed14f822a7f549ee18e994f3edc813836eb8df9e27616fa1d08bb61"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/content_sha256",
+          "value": "a1012f07719bb002369ed0c6c2017522d4a108203612d850b198835331fe2284"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/current_content_sha256",
+          "value": "a1012f07719bb002369ed0c6c2017522d4a108203612d850b198835331fe2284"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/10/expected_content_sha256",
+          "value": "a1012f07719bb002369ed0c6c2017522d4a108203612d850b198835331fe2284"
         }
       ],
       "expected": {
@@ -740,6 +800,21 @@
           "op": "replace",
           "path": "/dependency_graph/nodes/9/dependencies/4/expected_content_sha256",
           "value": "329707bd5f65b9adac283423788e1917dc1b2543ef05e9df34d4428419691bce"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/content_sha256",
+          "value": "f2ee5646bcc844d61f4622ee2b66904ae8628875752921ee52cd350995ebb722"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/current_content_sha256",
+          "value": "f2ee5646bcc844d61f4622ee2b66904ae8628875752921ee52cd350995ebb722"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/10/expected_content_sha256",
+          "value": "f2ee5646bcc844d61f4622ee2b66904ae8628875752921ee52cd350995ebb722"
         }
       ],
       "expected": {
@@ -1417,6 +1492,21 @@
           "op": "replace",
           "path": "/timing/sensor_captures/0/capture_window",
           "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/content_sha256",
+          "value": "0a26af9a63f7a2c9bfe66a10e0d2a7fae11a7c96a420eb81ba809a3010d1bc75"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/current_content_sha256",
+          "value": "0a26af9a63f7a2c9bfe66a10e0d2a7fae11a7c96a420eb81ba809a3010d1bc75"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/10/expected_content_sha256",
+          "value": "0a26af9a63f7a2c9bfe66a10e0d2a7fae11a7c96a420eb81ba809a3010d1bc75"
         }
       ],
       "expected": {
@@ -1941,6 +2031,21 @@
           "op": "replace",
           "path": "/timing/sensor_captures/1/clock_profile_sha256",
           "value": "7777777777777777777777777777777777777777777777777777777777777777"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/content_sha256",
+          "value": "26e6b2922da5e9f226c599aa0280276e57a1cb908633f18cc7080f0348a6dd5b"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/current_content_sha256",
+          "value": "26e6b2922da5e9f226c599aa0280276e57a1cb908633f18cc7080f0348a6dd5b"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/10/expected_content_sha256",
+          "value": "26e6b2922da5e9f226c599aa0280276e57a1cb908633f18cc7080f0348a6dd5b"
         }
       ],
       "expected": {
@@ -1973,6 +2078,21 @@
           "op": "replace",
           "path": "/timing/sensor_captures/1/capture_window/end/upper_ns",
           "value": 6000
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/content_sha256",
+          "value": "abf1e8f837210fde0ac80ef38fdad9ae960e65ed72c9743789d587fb28fc27b7"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/current_content_sha256",
+          "value": "abf1e8f837210fde0ac80ef38fdad9ae960e65ed72c9743789d587fb28fc27b7"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/10/expected_content_sha256",
+          "value": "abf1e8f837210fde0ac80ef38fdad9ae960e65ed72c9743789d587fb28fc27b7"
         }
       ],
       "expected": {
@@ -1995,6 +2115,21 @@
           "op": "replace",
           "path": "/timing/sensor_captures/1/capture_window/start/upper_ns",
           "value": 2000
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/content_sha256",
+          "value": "3c0c401e13ebc4b3ed8c21ba9586a374d1ed65d654036ee8f83935ce3f15573a"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/current_content_sha256",
+          "value": "3c0c401e13ebc4b3ed8c21ba9586a374d1ed65d654036ee8f83935ce3f15573a"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/10/expected_content_sha256",
+          "value": "3c0c401e13ebc4b3ed8c21ba9586a374d1ed65d654036ee8f83935ce3f15573a"
         }
       ],
       "expected": {
@@ -2012,6 +2147,21 @@
           "op": "replace",
           "path": "/timing/sensor_captures/1/sensor_id",
           "value": "SENSOR-A"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/content_sha256",
+          "value": "08ceccdb17e868e59315475eac96cde8e39f75b9c3e1f4dee4ae8ca5949cb523"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/current_content_sha256",
+          "value": "08ceccdb17e868e59315475eac96cde8e39f75b9c3e1f4dee4ae8ca5949cb523"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/10/expected_content_sha256",
+          "value": "08ceccdb17e868e59315475eac96cde8e39f75b9c3e1f4dee4ae8ca5949cb523"
         }
       ],
       "expected": {
@@ -2175,6 +2325,21 @@
           "op": "replace",
           "path": "/timing/sensor_captures/1/clock_profile_sha256",
           "value": "8888888888888888888888888888888888888888888888888888888888888888"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/content_sha256",
+          "value": "f127d963a22cb41dcdaeb1794a37855cf2f097e89fe581c0f0c4e26382f2886c"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/current_content_sha256",
+          "value": "f127d963a22cb41dcdaeb1794a37855cf2f097e89fe581c0f0c4e26382f2886c"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/10/expected_content_sha256",
+          "value": "f127d963a22cb41dcdaeb1794a37855cf2f097e89fe581c0f0c4e26382f2886c"
         }
       ],
       "expected": {
@@ -2192,6 +2357,21 @@
           "op": "replace",
           "path": "/timing/policy/maximum_pairwise_skew_ns",
           "value": 101
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/content_sha256",
+          "value": "ee6bc5fabcc74dbfb501fb4572a2441d455c9242994ccd6d4e79ddcac8a79035"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/12/current_content_sha256",
+          "value": "ee6bc5fabcc74dbfb501fb4572a2441d455c9242994ccd6d4e79ddcac8a79035"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/10/expected_content_sha256",
+          "value": "ee6bc5fabcc74dbfb501fb4572a2441d455c9242994ccd6d4e79ddcac8a79035"
         }
       ],
       "expected": {
@@ -2284,6 +2464,23 @@
         "allowed_claim": "none"
       },
       "rationale": "Unchanged configuration digest after a tested-firmware identity mutation must be rejected."
+    },
+    {
+      "case_id": "NEG-040",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/0/capture_window/end/upper_ns",
+          "value": 2100
+        }
+      ],
+      "expected": {
+        "admission": "STALE",
+        "allowed_claim": "none"
+      },
+      "rationale": "The sensor capture window changes after the temporal assessment was bound into the observation claim; without a new signed/verified temporal-input digest and dependent claim refresh, the observation claim is stale."
     }
   ]
 }
