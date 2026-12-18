@@ -66,6 +66,8 @@ pub struct TransformationRun {
     pub configuration_sha256: String,
     pub input_cut_sha256: String,
     pub output_partition_ref: String,
+    pub empty_input_permitted_by_contract: bool,
+    pub empty_output_permitted_by_contract: bool,
     pub runtime_ref: String,
     pub execution_identity_ref: String,
     pub access_policy_ref: String,
@@ -112,6 +114,8 @@ pub struct RunReceiptBody<'a> {
     pub configuration_sha256: &'a str,
     pub input_cut_sha256: &'a str,
     pub output_partition_ref: &'a str,
+    pub empty_input_permitted_by_contract: bool,
+    pub empty_output_permitted_by_contract: bool,
     pub runtime_ref: &'a str,
     pub execution_identity_ref: &'a str,
     pub access_policy_ref: &'a str,
@@ -215,6 +219,8 @@ pub fn run_receipt_sha256(run: &TransformationRun) -> Result<String, String> {
         configuration_sha256: &run.configuration_sha256,
         input_cut_sha256: &run.input_cut_sha256,
         output_partition_ref: &run.output_partition_ref,
+        empty_input_permitted_by_contract: run.empty_input_permitted_by_contract,
+        empty_output_permitted_by_contract: run.empty_output_permitted_by_contract,
         runtime_ref: &run.runtime_ref,
         execution_identity_ref: &run.execution_identity_ref,
         access_policy_ref: &run.access_policy_ref,
@@ -296,6 +302,15 @@ pub fn evaluate(input: &Input) -> Assessment {
             rejected = true;
             push(&mut reasons, "INVALID_RUN_DIGEST");
         }
+    }
+
+    if input.inputs.is_empty() && !run.empty_input_permitted_by_contract {
+        incomplete = true;
+        push(&mut reasons, "EMPTY_INPUT_MANIFEST_NOT_PERMITTED");
+    }
+    if input.outputs.is_empty() && !run.empty_output_permitted_by_contract {
+        incomplete = true;
+        push(&mut reasons, "EMPTY_OUTPUT_MANIFEST_NOT_PERMITTED");
     }
 
     if run.started_at_unix_ms > run.completed_at_unix_ms {
@@ -519,6 +534,8 @@ mod tests {
                 configuration_sha256: "d".repeat(64),
                 input_cut_sha256: "e".repeat(64),
                 output_partition_ref: "partition-01".into(),
+                empty_input_permitted_by_contract: false,
+                empty_output_permitted_by_contract: false,
                 runtime_ref: "runtime-01".into(),
                 execution_identity_ref: "principal-01".into(),
                 access_policy_ref: "policy-01".into(),
