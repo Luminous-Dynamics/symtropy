@@ -1639,7 +1639,7 @@ mod tests {
             );
             matched += 1;
         }
-        assert_eq!(matched, 30);
+        assert_eq!(matched, 40);
     }
 
     #[test]
@@ -1690,6 +1690,43 @@ mod tests {
             evaluate_with_artifacts(&duplicate_sample_sequence, &test_artifact_root()).admission,
             Admission::Rejected,
             "duplicate sample sequence"
+        );
+    }
+
+    #[test]
+    fn article_uncertainty_and_test_execution_digests_are_bound() {
+        let corpus = embedded();
+        for case_id in ["NEG-001", "NEG-017", "NEG-020", "NEG-021"] {
+            let case = corpus
+                .cases
+                .iter()
+                .find(|case| case.case_id == case_id)
+                .expect("source-binding negative control exists");
+            let base = &corpus.base_fixtures[&case.base_fixture];
+            let fixture = apply_mutations(base, &case.mutations)
+                .expect("source-binding mutation applies");
+            assert_eq!(
+                evaluate_with_artifacts(&fixture, &test_artifact_root()).admission,
+                Admission::Rejected,
+                "{case_id} must fail at the typed source-digest binding"
+            );
+        }
+
+        let base = &corpus.base_fixtures["BASE-VALID-001"];
+        let mut changed_environment = base.clone();
+        changed_environment.test_execution.environment_digest = "f".repeat(64);
+        assert_eq!(
+            evaluate_with_artifacts(&changed_environment, &test_artifact_root()).admission,
+            Admission::Rejected,
+            "changed test environment must not reuse the prior execution evidence"
+        );
+
+        let mut changed_procedure_id = base.clone();
+        changed_procedure_id.test_execution.procedure_id = "TEST-PROCEDURE-OTHER".to_owned();
+        assert_eq!(
+            evaluate_with_artifacts(&changed_procedure_id, &test_artifact_root()).admission,
+            Admission::Rejected,
+            "changed test procedure identity must invalidate the source binding"
         );
     }
 
