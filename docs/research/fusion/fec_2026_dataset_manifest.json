@@ -93,5 +93,13 @@
     "https://fusion-equilibrium-challenge.sophelio.io/data/",
     "https://fusion-equilibrium-challenge.sophelio.io/results/",
     "https://github.com/Sophelio/fusion-equilibrium-challenge-starter"
-  ]
+  ],
+  "official_scorer_version": "3.2.0",
+  "official_challenge_2_diii_d_admissibility_gate": 0.85,
+  "final_award_podium_secondary_diii_d_floor": 0.9,
+  "scorer_reference": "https://github.com/Sophelio/fusion-equilibrium-challenge-starter/blob/823f6eef1f527e1b5566a8fc1e952da6e2fadf43/fusion_scoring/common.py",
+  "starter_kit_commit": "823f6eef1f527e1b5566a8fc1e952da6e2fadf43",
+  "starter_kit_manifest": "fec_starter_kit_manifest.json",
+  "starter_baseline_audit": "FEC_STARTER_BASELINE_AUDIT_V0_1.md",
+  "lfs_sample_validation_script": "../../research/fusion-assurance/validation/validate_fec_starter_checkout.py"
 }
