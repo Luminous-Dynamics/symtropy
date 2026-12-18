@@ -368,7 +368,9 @@ def main() -> int:
     for page in case["snapshot"]["pages"]:
         page["page_sha256"] = page_sha256(page)
     case["owner_receipt"]["page_manifest_sha256"] = page_manifest(case)
+    case["reconciliation"]["page_manifest_sha256"] = case["owner_receipt"]["page_manifest_sha256"]
     case["owner_receipt"]["receipt_sha256"] = owner_receipt_sha256(case["owner_receipt"])
+    case["reconciliation"]["receipt_sha256"] = reconciliation_sha256(case["reconciliation"])
     mutations.append(("disconnected page cursor", case, "INCOMPLETE"))
     case = copy.deepcopy(source)
     case["snapshot"]["pages"][0]["page_sha256"] = "2" * 64
