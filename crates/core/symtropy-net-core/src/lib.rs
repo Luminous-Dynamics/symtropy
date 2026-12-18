@@ -4,9 +4,15 @@
 //! Core networking types and traits for Symtropy.
 
 pub mod authority;
+pub mod epoch_authority;
 pub mod peer;
 pub mod state;
 
 pub use authority::SpatialAuthority;
+pub use epoch_authority::{
+    EntityAuthorityStatus, EntityAuthorityView, EpochAuthorityError, EpochSpatialAuthority,
+    HandoffAbortReceipt, HandoffCommitReceipt, HandoffId, HandoffProposal,
+    InitialEntityAuthority, SimulationTickWindow, StateDigest, TransitionDisposition,
+};
 pub use peer::{PeerId, PeerStateCore};
 pub use state::{StateAuthority, SyncableState};
