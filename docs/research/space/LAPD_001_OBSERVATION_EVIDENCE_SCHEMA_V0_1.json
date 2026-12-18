@@ -614,7 +614,11 @@
         "test_id",
         "article_serial",
         "execution_state",
-        "reported_result"
+        "reported_result",
+        "procedure_id",
+        "procedure_digest",
+        "environment_id",
+        "environment_digest"
       ],
       "properties": {
         "test_id": {
@@ -638,6 +642,18 @@
             "FAIL",
             "UNKNOWN"
           ]
+        },
+        "procedure_id": {
+          "$ref": "#/$defs/id"
+        },
+        "procedure_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "environment_id": {
+          "$ref": "#/$defs/id"
+        },
+        "environment_digest": {
+          "$ref": "#/$defs/digest"
         }
       }
     },
