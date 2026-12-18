@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "evidence_class": "SYNTHETIC_ONLY",
   "claim_ceiling": "synthetic-conformance-only",
-  "hash_semantics": "The raw and processed artifact declared_digest values are SHA-256 hashes of the exact fixture file bytes and byte_count values are measured byte lengths; the processed fixture also binds the raw parent's exact path, digest and byte count. Other digest-shaped values (certificate, configuration, firmware/model references, timing policy and processing pipeline) are synthetic sentinels only and are not signatures, authenticated certificates, hashes of source artifacts or proof of authority.",
+  "hash_semantics": "The raw and processed artifact declared_digest values are SHA-256 hashes of the exact structured JSON fixture bytes and byte_count values are measured byte lengths; the processed fixture also binds the raw parent's exact path, digest and byte count. Other digest-shaped values (certificate, configuration, firmware/model references, timing policy and processing pipeline) are synthetic sentinels only and are not signatures, authenticated certificates, hashes of source artifacts or proof of authority.",
   "mutation_semantics": "Each case is applied independently to a deep copy of BASE-VALID-001 using RFC 6902 JSON Patch operations. A runner must reject unsupported operations and fail closed on unresolved paths.",
   "base_fixtures": {
     "BASE-VALID-001": {
@@ -101,10 +101,10 @@
       },
       "raw_dataset": {
         "artifact_id": "RAW-001",
-        "artifact_path": "tools/lapd-observation-assurance-bench/fixtures/raw-observation-001.csv",
-        "declared_digest": "c6d07450565c3465f53fe2a224c9d283feb8313149d80caef2a470afac1bd03b",
+        "artifact_path": "tools/lapd-observation-assurance-bench/fixtures/raw-observation-001.json",
+        "declared_digest": "860ef517d5aeb43911182c4a9df763133c662d4a6b7ed6ad6b530db852b3fb9c",
         "digest_algorithm": "sha256",
-        "byte_count": 84,
+        "byte_count": 742,
         "representation": "RAW",
         "preprocessing_pipeline_digest": null,
         "raw_parent_artifact_id": null,
@@ -320,6 +320,26 @@
           "op": "replace",
           "path": "/acquisition/quality_disposition_ledger/1/disposition",
           "value": "CENSORED_RETAINED"
+        },
+        {
+          "op": "replace",
+          "path": "/raw_dataset/artifact_id",
+          "value": "RAW-SAT-001"
+        },
+        {
+          "op": "replace",
+          "path": "/raw_dataset/artifact_path",
+          "value": "tools/lapd-observation-assurance-bench/fixtures/raw-saturated-observation-001.json"
+        },
+        {
+          "op": "replace",
+          "path": "/raw_dataset/declared_digest",
+          "value": "10efdd6e68d2eeee3ed40f09b0e08560123437c4d5f03289adfdac2ab0ac9cdd"
+        },
+        {
+          "op": "replace",
+          "path": "/raw_dataset/byte_count",
+          "value": 758
         }
       ],
       "expected": {
@@ -341,17 +361,17 @@
         {
           "op": "replace",
           "path": "/raw_dataset/artifact_path",
-          "value": "tools/lapd-observation-assurance-bench/fixtures/processed-observation-001.csv"
+          "value": "tools/lapd-observation-assurance-bench/fixtures/processed-observation-001.json"
         },
         {
           "op": "replace",
           "path": "/raw_dataset/declared_digest",
-          "value": "c452af8917f757516172b86065ac83fac990a485d842d132c83a76e8c168e995"
+          "value": "c7a53a88ad9eedef8b16f5eb774e20f178bbb033d3ce04032924753d421d19dd"
         },
         {
           "op": "replace",
           "path": "/raw_dataset/byte_count",
-          "value": 104
+          "value": 543
         },
         {
           "op": "replace",
@@ -371,17 +391,17 @@
         {
           "op": "replace",
           "path": "/raw_dataset/raw_parent_path",
-          "value": "tools/lapd-observation-assurance-bench/fixtures/raw-observation-001.csv"
+          "value": "tools/lapd-observation-assurance-bench/fixtures/raw-observation-001.json"
         },
         {
           "op": "replace",
           "path": "/raw_dataset/raw_parent_digest",
-          "value": "c6d07450565c3465f53fe2a224c9d283feb8313149d80caef2a470afac1bd03b"
+          "value": "860ef517d5aeb43911182c4a9df763133c662d4a6b7ed6ad6b530db852b3fb9c"
         },
         {
           "op": "replace",
           "path": "/raw_dataset/raw_parent_byte_count",
-          "value": 84
+          "value": 742
         }
       ],
       "expected": {
@@ -674,6 +694,44 @@
           "op": "replace",
           "path": "/acquisition/samples/1/quality",
           "value": "SATURATED"
+        },
+        {
+          "op": "replace",
+          "path": "/acquisition/samples/1/value",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/acquisition/samples/1/statistical_semantics",
+          "value": "CENSORED"
+        },
+        {
+          "op": "replace",
+          "path": "/acquisition/samples/1/censoring",
+          "value": {
+            "type": "UPPER_CENSORED",
+            "limit": 85
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/raw_dataset/artifact_id",
+          "value": "RAW-SAT-001"
+        },
+        {
+          "op": "replace",
+          "path": "/raw_dataset/artifact_path",
+          "value": "tools/lapd-observation-assurance-bench/fixtures/raw-saturated-observation-001.json"
+        },
+        {
+          "op": "replace",
+          "path": "/raw_dataset/declared_digest",
+          "value": "10efdd6e68d2eeee3ed40f09b0e08560123437c4d5f03289adfdac2ab0ac9cdd"
+        },
+        {
+          "op": "replace",
+          "path": "/raw_dataset/byte_count",
+          "value": 758
         },
         {
           "op": "replace",
