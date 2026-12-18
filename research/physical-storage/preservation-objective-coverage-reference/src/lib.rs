@@ -137,6 +137,11 @@ pub struct Request {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ObligationResult {
     pub obligation_id: String,
+    pub verification_method_id: String,
+    pub method_status: Status,
+    pub dependency_completeness: Completeness,
+    pub on_loss: LossDisposition,
+    pub path_mode: PathMode,
     pub status: Status,
     pub blockers: Vec<String>,
     pub unknowns: Vec<String>,
@@ -196,6 +201,8 @@ pub struct Receipt {
     pub scenario_sha256: String,
     /// Canonical owner-projected dependency identities and their source/path witnesses.
     pub dependencies: Vec<DependencyReference>,
+    pub scenario_dependency_observations: Vec<DependencyObservation>,
+    pub scenario_obligation_observations: Vec<ObligationObservation>,
     pub properties: Vec<PropertyResult>,
     /// A vector of property/claim results, not a global trust or resilience score.
     pub claim_summary: Vec<ClaimSummary>,
@@ -497,6 +504,11 @@ fn evaluate_obligation(
     evidence.dedup_by(|left, right| left.id == right.id && left.sha256 == right.sha256);
     ObligationResult {
         obligation_id: obligation.id.clone(),
+        verification_method_id: obligation.method_id.clone(),
+        method_status: obligation.method_status,
+        dependency_completeness: obligation.dependency_completeness,
+        on_loss: obligation.on_loss,
+        path_mode: obligation.path_mode,
         status,
         blockers: path.blockers,
         unknowns: path.unknowns,
@@ -526,6 +538,11 @@ pub fn evaluate(request: &Request) -> Result<Receipt, Error> {
             let results: Vec<ObligationResult> = if request.scenario.state == ScenarioState::NotEvaluated {
                 obligations.iter().map(|o| ObligationResult {
                     obligation_id: o.id.clone(),
+                    verification_method_id: o.method_id.clone(),
+                    method_status: o.method_status,
+                    dependency_completeness: o.dependency_completeness,
+                    on_loss: o.on_loss,
+                    path_mode: o.path_mode,
                     status: Status::NotEvaluated,
                     blockers: Vec::new(), unknowns: Vec::new(), viable_paths: Vec::new(),
                     evidence: o.alternatives.iter().map(|a| EvidenceRef { id: a.assessment_id.clone(), sha256: a.assessment_sha256.clone() }).collect(),
@@ -558,6 +575,10 @@ pub fn evaluate(request: &Request) -> Result<Receipt, Error> {
         }
     }).collect();
     dependency_references.sort_by(|left, right| left.id.cmp(&right.id));
+    let mut scenario_dependency_observations = request.scenario.dependencies.clone();
+    scenario_dependency_observations.sort_by(|left, right| left.dependency_id.cmp(&right.dependency_id));
+    let mut scenario_obligation_observations = request.scenario.obligations.clone();
+    scenario_obligation_observations.sort_by(|left, right| left.obligation_id.cmp(&right.obligation_id));
 
     Ok(Receipt {
         profile_id: request.profile_id.clone(),
@@ -576,6 +597,8 @@ pub fn evaluate(request: &Request) -> Result<Receipt, Error> {
         scenario_id: request.scenario.id.clone(),
         scenario_sha256: request.scenario.sha256.clone(),
         dependencies: dependency_references,
+        scenario_dependency_observations,
+        scenario_obligation_observations,
         properties: property_results,
         claim_summary,
         remediation_authorized: false,
