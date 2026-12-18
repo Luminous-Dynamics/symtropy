@@ -48,3 +48,27 @@ The EVSI model is exact for small finite-state decision problems with mutually e
 ## Evidence discipline
 
 A passing test establishes only that the implementation reproduces its declared synthetic mathematical cases. It does not validate a fusion device, establish commercial feasibility, or qualify a power plant.
+
+
+## Public experimental-data track
+
+The next validation target is the public Fusion Equilibrium Challenge 2026 dataset:
+- Dataset registry: ../../docs/research/fusion/fec_2026_dataset_manifest.json
+- Holdout and data-quality protocol: ../../docs/research/fusion/FUSION_PUBLIC_DATA_AND_HOLDOUT_PROTOCOL_V0_1.md
+- Public benchmark gates: ../../docs/research/fusion/public_data_benchmarks.csv
+- Adversarial data controls: ../../docs/research/fusion/public_data_negative_controls.csv
+
+The challenge provides DIII-D training and public-test inputs plus a MAST zero-shot transfer set under CC BY 4.0. The full dataset is 98 GB. This PR only registers the dataset and freezes the protocol; it has **not** downloaded or ingested the corpus, reproduced the challenge scorer, or trained a model.
+
+NIF raw archive access is not treated as unrestricted public data. Use the NIF user process and data-use limitations. Public MAST/LHD resources and the DOE Fusion Data Platform are documented in the protocol; use FDP/TokSearch/CMF where applicable instead of duplicating facility adapters.
+
+## Independent checks
+
+The Python oracle and public-dataset registry validator are dependency-free:
+
+~~~bash
+python research/fusion-assurance/validation/independent_oracle.py
+python research/fusion-assurance/validation/validate_public_data_manifest.py
+~~~
+
+The Python oracle checks synthetic arithmetic independently of the Rust implementation. The manifest validator checks registry metadata, declared split counts, documented errata, published reference metrics, benchmark IDs and negative-control IDs. Neither script proves any physical model.
