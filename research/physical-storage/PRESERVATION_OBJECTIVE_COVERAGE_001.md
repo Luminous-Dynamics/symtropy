@@ -70,6 +70,7 @@ The corpus covers:
 14. Unknown property-to-dependency reference is rejected.
 15. Unsupported fallback semantics cannot pass as an all-required path.
 16. Separate scenarios remain independent snapshots.
+17. A known-failed reader with another unresolved qualified reader remains INCOMPLETE; it becomes FAIL only when every candidate path is ruled out.
 
 ## Benchmarks and acceptance targets
 
