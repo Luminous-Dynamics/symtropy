@@ -43,7 +43,7 @@ This checks cross-field claim/status, geometry, checksum, evidence-reference, ev
 
 ## Validate a governed objective regime
 
-    cargo run -p gro-decision-evaluator --bin gro-objective-regime-validator -- --input PATH/TO/OBJECTIVE-REGIME.json --output /tmp/gro-objective-regime-receipt.json
+    cargo run -p gro-decision-evaluator --bin gro-objective-regime-validator -- --input docs/research/global-resilience-observatory/GRO_OBJECTIVE_REGIME_MINIMAL_SYNTHETIC_EXAMPLE_V0_1.json --output /tmp/gro-objective-regime-receipt.json
 
 This checks:
 - canonical UTC approval, effective and review timestamps;
@@ -53,6 +53,8 @@ This checks:
 - a separate amendment record when protected invariants change;
 - objective-regime effective time against the event time of each scored outcome;
 - revisable-objective identifiers and typed direction/target/priority fields.
+
+The structural schema is GRO_OBJECTIVE_REGIME_SCHEMA_V0_1.json. Run it with a separate JSON Schema Draft 2020-12 validator before running the semantic CLI; the CLI does not invoke that schema itself.
 
 The semantic validator does not authenticate signature references, check the actual mandate or legal jurisdiction of a governing body, verify public participation, or establish democratic legitimacy. Mycelix or another identity/governance layer must supply verifiable receipts; independent legal and community review remains a separate gate. An AI planner may propose a regime change but cannot authorize it.
 
