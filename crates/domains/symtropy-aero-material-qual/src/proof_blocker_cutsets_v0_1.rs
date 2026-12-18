@@ -140,11 +140,31 @@ pub struct CutsetWitness {
 }
 
 /// Proof-carrying output for the bounded reference enumerator.
+/// Exact claim/configuration/temporal/policy context to which a proof graph applies.
+/// The binding is content-integrity metadata; issuer authenticity and admission
+/// remain upstream obligations.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProofGraphBindingV0_1 {
+    pub claim_ref: String,
+    pub subject_ref: String,
+    pub configuration_ref: String,
+    pub claim_profile_sha256: String,
+    pub operating_envelope_sha256: String,
+    pub decision_context_sha256: String,
+    pub obligation_universe_sha256: String,
+    pub trust_policy_sha256: String,
+    pub authority_state_sha256: String,
+    pub source_state_sha256: String,
+    pub as_known_at_unix_ms: u64,
+}
+
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CertifiedProofPlan {
     pub schema: String,
     pub canonicalization_profile: String,
+    pub binding: ProofGraphBindingV0_1,
     pub graph_sha256: String,
     pub plan: ProofPlan,
     pub completion_witnesses: Vec<CompletionWitness>,
@@ -488,14 +508,57 @@ const CANONICALIZATION_PROFILE_V0_1: &str = "rust-serde-json-struct-order-v1";
 struct ProofGraphCommitmentEnvelopeV0_1<'a> {
     schema: &'static str,
     canonicalization_profile: &'static str,
+    binding: &'a ProofGraphBindingV0_1,
     graph: &'a ProofGraph,
 }
 
-fn graph_commitment(graph: &ProofGraph) -> Result<String, CutsetError> {
+fn valid_sha256(value: &str) -> bool {
+    value.len() == 64
+        && value
+            .bytes()
+            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+}
+
+fn validate_graph_binding(binding: &ProofGraphBindingV0_1) -> Result<(), CutsetError> {
+    for value in [
+        &binding.claim_ref,
+        &binding.subject_ref,
+        &binding.configuration_ref,
+    ] {
+        if !valid_node_id(value) {
+            return Err(CutsetError::CertificateInvalid(
+                "claim/subject/configuration binding identity is invalid".to_owned(),
+            ));
+        }
+    }
+    for digest in [
+        &binding.claim_profile_sha256,
+        &binding.operating_envelope_sha256,
+        &binding.decision_context_sha256,
+        &binding.obligation_universe_sha256,
+        &binding.trust_policy_sha256,
+        &binding.authority_state_sha256,
+        &binding.source_state_sha256,
+    ] {
+        if !valid_sha256(digest) {
+            return Err(CutsetError::CertificateInvalid(
+                "proof graph binding contains a malformed SHA-256 commitment".to_owned(),
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn graph_commitment(
+    graph: &ProofGraph,
+    binding: &ProofGraphBindingV0_1,
+) -> Result<String, CutsetError> {
+    validate_graph_binding(binding)?;
     let canonical = canonical_graph(graph);
     let envelope = ProofGraphCommitmentEnvelopeV0_1 {
         schema: "AeroProofGraphV0_1",
         canonicalization_profile: CANONICALIZATION_PROFILE_V0_1,
+        binding,
         graph: &canonical,
     };
     let bytes = serde_json::to_vec(&envelope)
@@ -880,11 +943,12 @@ fn verify_no_path_witness(
 /// transversal duality, not merely the correctness of the enumerator output.
 pub fn derive_certified_proof_plan(
     graph: &ProofGraph,
+    binding: &ProofGraphBindingV0_1,
     max_sets: usize,
 ) -> Result<CertifiedProofPlan, CutsetError> {
     let plan = derive_proof_plan(graph, max_sets)?;
     let canonical = canonical_graph(graph);
-    let graph_sha256 = graph_commitment(graph)?;
+    let graph_sha256 = graph_commitment(graph, binding)?;
     let nodes = index_graph(&canonical)?;
     let mut reachability_stack = BTreeSet::new();
     let mut reachable = BTreeSet::new();
@@ -1024,6 +1088,7 @@ pub fn derive_certified_proof_plan(
     Ok(CertifiedProofPlan {
         schema: CERTIFIED_PLAN_SCHEMA_V0_1.to_owned(),
         canonicalization_profile: CANONICALIZATION_PROFILE_V0_1.to_owned(),
+        binding: binding.clone(),
         graph_sha256,
         plan,
         completion_witnesses,
@@ -1139,10 +1204,12 @@ fn exact_minimal_cutsets_by_bounded_powerset(
 /// a larger blocker universe returns an explicit verification-budget abstention.
 pub fn verify_certified_proof_plan(
     graph: &ProofGraph,
+    binding: &ProofGraphBindingV0_1,
     certified: &CertifiedProofPlan,
 ) -> Result<(), CutsetError> {
     verify_certified_proof_plan_with_limit(
         graph,
+        binding,
         certified,
         DEFAULT_CERTIFICATE_VERIFICATION_STEPS_V0_1,
     )
@@ -1151,6 +1218,7 @@ pub fn verify_certified_proof_plan(
 /// Verify proof-carrying output with an explicit work bound. Exhaustion abstains.
 pub fn verify_certified_proof_plan_with_limit(
     graph: &ProofGraph,
+    binding: &ProofGraphBindingV0_1,
     certified: &CertifiedProofPlan,
     max_steps: usize,
 ) -> Result<(), CutsetError> {
@@ -1180,8 +1248,14 @@ pub fn verify_certified_proof_plan_with_limit(
             Proposition::Satisfied | Proposition::Blocked { .. } => {}
         }
     }
+    validate_graph_binding(binding)?;
     let canonical = canonical_graph(graph);
-    let graph_sha256 = graph_commitment(graph)?;
+    let graph_sha256 = graph_commitment(graph, binding)?;
+    if certified.binding != *binding {
+        return Err(CutsetError::CertificateInvalid(
+            "claim/configuration/decision context binding mismatch".to_owned(),
+        ));
+    }
     if certified.schema != CERTIFIED_PLAN_SCHEMA_V0_1
         || certified.canonicalization_profile != CANONICALIZATION_PROFILE_V0_1
     {
