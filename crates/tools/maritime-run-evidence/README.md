@@ -33,6 +33,10 @@ This crate supplies the first contract and deterministic validator. It does not 
 
 The generic luminous-sim-core StandardizedReport is not repurposed: its current summary fields are not a maritime physical-run contract. This crate is a narrow domain adapter, not a new generic simulation report.
 
+## Standards crosswalk
+
+See [the interoperability and benchmark crosswalk](../../../docs/research/MARITIME_RUN_EVIDENCE_INTEROP_CROSSWALK_2026-12-18.md) for the comparison against NIST IR 8536, W3C PROV-O, DCSA Port Call 2.0.0, SLSA v1.2, RFC 8785 and the proposed evaluation programme.
+
 ## Critical distinctions
 
 - Provider offer is not calendar availability.
