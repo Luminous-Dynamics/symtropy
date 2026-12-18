@@ -122,7 +122,9 @@ impl VacuumPsiBasis {
         quadrature_order: usize,
     ) -> Result<Self, ModelError> {
         if coils.is_empty() || radii_m.is_empty() || heights_m.is_empty() {
-            return Err(ModelError::InvalidValue("vacuum basis requires coils and a non-empty grid"));
+            return Err(ModelError::InvalidValue(
+                "vacuum basis requires coils and a non-empty grid",
+            ));
         }
         validate_grid(radii_m, heights_m)?;
 
