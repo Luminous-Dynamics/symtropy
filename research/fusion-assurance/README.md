@@ -125,3 +125,14 @@ This is a vacuum coil prior only. It does not solve Grad-Shafranov, include plas
 - ../../docs/research/fusion/CIRCULAR_COIL_GREEN_FUNCTION_V0_1.md
 - ../../docs/research/fusion/circular_coil_benchmarks.csv
 - ../../docs/research/fusion/circular_coil_negative_controls.csv
+
+
+## Finite-area coil geometry and explicit current conventions
+
+The physics prior now includes a finite-area rectangular PF-coil integrator with tensor-product Gauss-Legendre quadrature and EFIT AF shear. Nonzero AF2 is rejected until its geometry transform is independently validated.
+
+The current adapter requires an explicit convention for each current input and, for total kA-turn inputs, per-element branch weights keyed by coil_name. We do not infer equal current splits from conductor counts. This matters for MAST P2 inner/outer parallel-fed branches. FEC's plain-kA solenoid, ECOILA and TF/EFPS channels remain excluded pending an independently qualified winding/current model.
+
+- Geometry and unit contract: ../../docs/research/fusion/RECTANGULAR_COIL_GEOMETRY_AND_CURRENT_CONVENTIONS_V0_1.md
+- Finite-area benchmark gates: ../../docs/research/fusion/rectangular_coil_benchmarks.csv
+- Geometry/current negative controls: ../../docs/research/fusion/rectangular_coil_negative_controls.csv
