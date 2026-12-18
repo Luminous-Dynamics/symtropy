@@ -483,10 +483,7 @@ mod tests {
     fn zero_sized_footprint_is_rejected() {
         let result =
             evaluate_spatial_layout(&input(vec![feature("bad", 2.0, 2.0, 0.0, 1.0, 0.0, 0.0)]));
-        assert_eq!(
-            result,
-            Err(GeometryError::NonPositive("feature.width_m"))
-        );
+        assert_eq!(result, Err(GeometryError::NonPositive("feature.width_m")));
     }
 
     #[test]
