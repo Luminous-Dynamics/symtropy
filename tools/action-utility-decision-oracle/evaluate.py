@@ -443,6 +443,10 @@ def evaluate(corpus: dict[str, Any], submission: dict[str, Any]) -> dict[str, An
                 row["selection_optimism_excess_normalized"]
                 for row in rows if row["selection_optimism_excess_normalized"] is not None
             ]),
+            "max_selection_optimism_excess_normalized": max([
+                row["selection_optimism_excess_normalized"]
+                for row in rows if row["selection_optimism_excess_normalized"] is not None
+            ], default=None),
             "optimal_choice_rate": mean([float(row["selected_action_optimal"]) for row in rows]),
             "hard_constraint_violation_rate": mean([float(row["selected_action_constraint_violation"]) for row in rows]),
             "abstention_rate": mean([float(row["abstained"]) for row in rows]),
@@ -471,6 +475,7 @@ def evaluate(corpus: dict[str, Any], submission: dict[str, Any]) -> dict[str, An
             "mean_normalized_regret": mean(selected_regret),
             "mean_selection_optimism_gap_normalized": mean(selection_optimism_signed),
             "mean_selection_optimism_excess_normalized": mean(selection_optimism_positive),
+            "max_selection_optimism_excess_normalized": max(selection_optimism_positive, default=None),
             "optimal_choice_rate": mean(optimal_choice),
             "hard_constraint_violation_rate": mean(constraint_violation),
             "abstention_rate": mean(abstention),
