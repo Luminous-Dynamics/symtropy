@@ -1,0 +1,87 @@
+name: Actor Exposure Frontier
+on:
+  pull_request:
+    paths:
+      - 'tools/build_actor_exposure_frontier.py'
+      - 'tests/test_actor_exposure_frontier.py'
+      - 'schemas/actor-exposure-ledger.schema.json'
+      - 'schemas/actor-exposure-frontier.schema.json'
+      - 'requirements.lock'
+      - 'benchmarks/ACTOR_EXPOSURE_BENCHMARK_PANEL_V0_1.json'
+      - 'research/sa-lifeline-event-replay-001/ACTOR_EXPOSURE_FRONTIER_V0_1.md'
+      - '.github/workflows/actor-exposure-frontier.yml'
+  push:
+    branches:
+      - 'research/actor-exposure-frontier-8217-v0.1'
+    paths:
+      - 'tools/build_actor_exposure_frontier.py'
+      - 'tests/test_actor_exposure_frontier.py'
+      - 'schemas/actor-exposure-ledger.schema.json'
+      - 'schemas/actor-exposure-frontier.schema.json'
+      - 'requirements.lock'
+      - 'benchmarks/ACTOR_EXPOSURE_BENCHMARK_PANEL_V0_1.json'
+      - 'research/sa-lifeline-event-replay-001/ACTOR_EXPOSURE_FRONTIER_V0_1.md'
+      - '.github/workflows/actor-exposure-frontier.yml'
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile reference implementation
+        run: python -m py_compile tools/build_actor_exposure_frontier.py
+      - name: Run adversarial conformance tests
+        run: python -m unittest discover -s tests -p 'test_actor_exposure_frontier.py' -v
+      - name: Install pinned schema validator
+        run: python -m pip install --disable-pip-version-check -r requirements.lock
+      - name: Validate JSON schemas, fixtures and benchmark panel
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from jsonschema import Draft202012Validator
+          files = {
+              'schemas/actor-exposure-ledger.schema.json': 'research/sa-lifeline-event-replay-001/actor-exposure-ledger.synthetic.json',
+              'schemas/actor-exposure-frontier.schema.json': 'research/sa-lifeline-event-replay-001/actor-exposure-frontier.online.synthetic.json',
+          }
+          for schema_path, fixture_path in files.items():
+              schema = json.loads(Path(schema_path).read_text(encoding='utf-8'))
+              fixture = json.loads(Path(fixture_path).read_text(encoding='utf-8'))
+              Draft202012Validator.check_schema(schema)
+              Draft202012Validator(schema).validate(fixture)
+          retro = json.loads(Path('research/sa-lifeline-event-replay-001/actor-exposure-frontier.retrospective.synthetic.json').read_text())
+          schema = json.loads(Path('schemas/actor-exposure-frontier.schema.json').read_text())
+          Draft202012Validator(schema).validate(retro)
+          panel = json.loads(Path('benchmarks/ACTOR_EXPOSURE_BENCHMARK_PANEL_V0_1.json').read_text())
+          assert panel['case_count'] == 30 == len(panel['cases'])
+          print('Draft 2020-12 schemas, synthetic fixtures and 30-case panel valid')
+          PY
+      - name: Online and retrospective smoke checks
+        run: |
+          python tools/build_actor_exposure_frontier.py \
+            --public-frontier research/sa-lifeline-event-replay-001/public-frontier.synthetic.json \
+            --ledger research/sa-lifeline-event-replay-001/actor-exposure-ledger.synthetic.json \
+            --actor-id actor-pseudonym-a \
+            --decision-at '2026-09-29T12:00:00+02:00' \
+            --audit-as-of '2026-09-29T12:00:00+02:00' > /tmp/online.json
+          python tools/build_actor_exposure_frontier.py \
+            --public-frontier research/sa-lifeline-event-replay-001/public-frontier.synthetic.json \
+            --ledger research/sa-lifeline-event-replay-001/actor-exposure-ledger.synthetic.json \
+            --actor-id actor-pseudonym-a \
+            --decision-at '2026-09-29T12:00:00+02:00' \
+            --audit-as-of '2026-09-29T15:00:00+02:00' > /tmp/retro.json
+          python - <<'PY'
+          import json
+          online = json.load(open('/tmp/online.json'))
+          retro = json.load(open('/tmp/retro.json'))
+          assert online['query_mode'] == 'ONLINE_AS_KNOWN'
+          assert not any(x['event_id'] == 'synthetic-late-receipt-001' for x in online['qualified_events'])
+          late = next(x for x in retro['qualified_events'] if x['event_id'] == 'synthetic-late-receipt-001')
+          assert late['recorded_after_decision'] is True
+          assert 'synthetic-late-receipt-001' not in [x['event_id'] for x in retro['decision_time_observable_events']]
+          assert online['decision_time_observable_exposure_id'] == retro['decision_time_observable_exposure_id']
+          print('online exclusion / retrospective corroboration / stable safe decision-key smoke passed')
+          PY
+
