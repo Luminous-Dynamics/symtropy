@@ -10,7 +10,11 @@ This crate is intentionally isolated from the Symtropy workspace. It is not a pl
 - tank storage balance with overflow and unmet demand;
 - crop-cycle yield, irrigation and labour metrics;
 - Land Equivalent Ratio helper for matched intercrop/sole-crop data;
-- fail-closed edible-zone qualification gate;\n- deterministic plant/site feasibility evaluator with reason codes;\n- separate verification of the edible species, use and plant part.
+- fail-closed edible-zone qualification gate;
+- deterministic plant/site feasibility evaluator with reason codes;
+- separate verification of the edible species, use and plant part;
+- site-local oriented rectangle geometry with boundary and pairwise-clearance checks;
+- static and seeded randomized geometry fixture verification against GEOS.
 
 ## Important boundaries
 - Inputs require explicit units in field names and caller documentation.
@@ -23,8 +27,11 @@ This crate is intentionally isolated from the Symtropy workspace. It is not a pl
 ## Run
 
 ~~~sh
-cargo test --manifest-path research/living-garden-compiler/Cargo.toml
+python -m pip install shapely==2.1.2
+python tools/living-garden-compiler/generate_spatial_random_corpus.py --seed 20261218 --cases 256
 cargo fmt --manifest-path research/living-garden-compiler/Cargo.toml -- --check
+cargo test --locked --manifest-path research/living-garden-compiler/Cargo.toml --all-targets
+python tools/living-garden-compiler/verify_spatial_oracle.py
 ~~~
 
-The prototype currently has 9 authored tests in the calculation core and 10 in the feasibility module (19 total). Rust compilation was not available in the authoring environment when this prototype was prepared. These commands are required validation steps before any integration claim.
+The crate has 37 unit tests (9 calculation, 10 feasibility, 18 spatial geometry) and two fixture integration tests. The hand-authored corpus contains 21 cases. The second corpus is generated deterministically from seed 20261218 and contains 256 layouts labelled by Shapely/GEOS; the generator must run before Rust compilation because the test embeds the generated JSON with include_str!. CI pins Rust 1.96.0, Python 3.12 and Shapely 2.1.2. A green standalone job proves only the declared rectangular geometry and fixture contract, not the physical site or any unsupported geometry.
