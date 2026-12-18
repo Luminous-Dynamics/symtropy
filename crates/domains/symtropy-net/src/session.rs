@@ -367,7 +367,10 @@ mod tests {
 
     #[test]
     fn session_drops_zero_world_and_malformed_entity_authority_frames() {
-        use crate::transport::{encode_entity_authority_frame, EntityAuthorityMessage};
+        use crate::transport::{
+            encode_entity_authority_frame, EntityAuthorityMessage, ENTITY_AUTHORITY_FRAME_MAGIC,
+            MAX_ENTITY_AUTHORITY_FRAME_BYTES,
+        };
         use symtropy_net_core::epoch_authority::HandoffProposal;
         use symtropy_physics::body::NetId;
 
@@ -402,11 +405,17 @@ mod tests {
             .transport
             .broadcast(Channel::Reliable, b"SYEA-not-a-valid-msgpack-frame")
             .unwrap();
+        let mut oversized = ENTITY_AUTHORITY_FRAME_MAGIC.to_vec();
+        oversized.resize(MAX_ENTITY_AUTHORITY_FRAME_BYTES + 1, 0);
+        session_a
+            .transport
+            .broadcast(Channel::Reliable, &oversized)
+            .unwrap();
         session_b.tick();
 
         assert!(session_b.incoming_entity_authority.is_empty());
         assert!(session_b.incoming_authority.is_empty());
-        assert_eq!(session_b.rejected_entity_authority_frames, 2);
+        assert_eq!(session_b.rejected_entity_authority_frames, 3);
     }
 
     #[test]
