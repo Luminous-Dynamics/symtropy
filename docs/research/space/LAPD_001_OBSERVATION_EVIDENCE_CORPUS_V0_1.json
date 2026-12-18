@@ -259,7 +259,7 @@
             "dependencies": [
               {
                 "node_id": "article",
-                "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "expected_content_sha256": "72b42c873e28623d800a3df6424d3353e691db145fed24e12ed97436f42ed0ac",
                 "expected_scope_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
               }
             ]
@@ -274,7 +274,7 @@
             "dependencies": [
               {
                 "node_id": "article",
-                "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "expected_content_sha256": "72b42c873e28623d800a3df6424d3353e691db145fed24e12ed97436f42ed0ac",
                 "expected_scope_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
               },
               {
@@ -354,7 +354,7 @@
               },
               {
                 "node_id": "uncertainty",
-                "expected_content_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+                "expected_content_sha256": "e7a3dd9383f7917800a1d60e3fbd8869d8b58ea7a2e9b5d037294bce4b0c8eb1",
                 "expected_scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
               }
             ]
@@ -378,7 +378,7 @@
             "dependencies": [
               {
                 "node_id": "article",
-                "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "expected_content_sha256": "72b42c873e28623d800a3df6424d3353e691db145fed24e12ed97436f42ed0ac",
                 "expected_scope_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
               },
               {
@@ -418,7 +418,7 @@
             "dependencies": [
               {
                 "node_id": "article",
-                "expected_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "expected_content_sha256": "72b42c873e28623d800a3df6424d3353e691db145fed24e12ed97436f42ed0ac",
                 "expected_scope_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
               },
               {
@@ -453,7 +453,7 @@
               },
               {
                 "node_id": "test_execution",
-                "expected_content_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+                "expected_content_sha256": "1cd63df889fd6be9e744e52a7e1172aa710edba7ca81d958a293bb0ab70a880b",
                 "expected_scope_sha256": "9999999999999999999999999999999999999999999999999999999999999999"
               },
               {
