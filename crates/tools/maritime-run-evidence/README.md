@@ -58,6 +58,10 @@ The canonicalization profile is an RFC 8785 JSON Canonicalization Scheme subset.
 
 Quantity values and units are referenced through SE-SEM artifacts. The run-result schema does not copy numeric quantities into an untyped value/unit escape hatch.
 
+## Validation receipt
+
+The CLI emits a separate v1 receipt, governed by `schema/validation-receipt-v1.schema.json`. The receipt binds its own schema ID/version, the input run-evidence schema ID/version, canonicalization profile, run ID, model disposition, input digest and fixed claim ceiling. The receipt is a local validation output; it is not a signed issuer attestation, independent source verification or physical observation.
+
 ## Input bounds
 
 The validator CLI rejects files larger than 16 MiB. The contract also caps source references at 4,096, constraints at 1,024, unsupported-physics entries at 1,024, quantity-semantic references per constraint at 128, and affected-constraint references per unsupported phenomenon at 1,024. Artifact paths are limited to 1,024 bytes; owner/repository components are limited to 128 bytes. These are parser/resource limits, not evidence-quality thresholds.
