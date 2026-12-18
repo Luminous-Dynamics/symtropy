@@ -14,7 +14,7 @@ Exploit linearity instead:
 = \sum_{j=1}^{N_c} I_j(t)\,G_j(R,Z),
 \]
 
-where \(G_j\) is the flux response per ampere-turn of coil/conductor \(j\), precomputed once from its geometry.
+where \(G_j\) is the EFIT psi response in Wb/rad per ampere-turn of coil/conductor \(j\), precomputed once from its geometry.
 
 The basis stores \(G_j\) in a fixed [coil][z][r] layout. Each EFIT frame then requires only a weighted sum. The source code records no hidden current convention: current histories must already be converted to SI ampere-turn per geometry element using the explicit machine adapter.
 
