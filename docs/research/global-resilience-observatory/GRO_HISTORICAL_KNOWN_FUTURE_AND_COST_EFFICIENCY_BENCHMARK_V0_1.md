@@ -76,7 +76,7 @@ Record the exact:
 - optimization algorithm, population, generations, convergence rule and seed policy;
 - exact evaluation denominators and failed/invalid run handling.
 
-The publisher's article states that baseline model setup, data inputs and performance evaluation are summarized in supplementary material. A reproduction cannot be claimed until those exact files are obtained, pinned and independently checked. Do not reconstruct unavailable details from a prose abstract and call it an exact reproduction.
+The publisher's article states that baseline model setup, data inputs, metric equations and performance evaluation are summarized in a 2 MB supplementary Word document. The publisher link was discovered, but the document could not be retrieved in this pass. A reproduction cannot be claimed until those exact files are obtained, pinned and independently checked. Do not reconstruct unavailable details from a prose abstract and call it an exact reproduction.
 
 ### 3.2 Known-future comparator
 
@@ -104,6 +104,26 @@ Never let the known-future output influence policy tuning on the held-out evalua
 ### 3.3 Original and refined real-options reproduction
 
 Implement the original and refined real-options methods under their published rules before changing them.
+
+The paper's main-text experiment settings provide a concrete reproduction checklist:
+
+| Published component | Original real options | Refined real options |
+|---|---|---|
+| Planning stages | Four approximately ten-year stages, beginning in 1980 | Same staged structure |
+| Climate stressor | Scaled annual daily precipitation 90th percentile (SP90) | Stage maximum SP90 |
+| GCM selection / uncertainty | Select projection with lowest recent 20-year mean SP90 bias at each decision point | Use historical mean of decadal maximum SP90 to select a projection; construct a stakeholder-perceived ±0.15 uncertainty range |
+| Scenario sampling | 37 CMIP6 GCM projections in the scenario tree | 40 sampled uncertainty scenarios within the declared range |
+| Portfolio evaluation | Single-objective cost minimization per scenario subject to annual resilience threshold | Business-as-usual resilience assessment, then multi-objective cost/resilience optimization for failure scenarios |
+| Selection rule | Prioritize the portfolio from the selected most-trusted GCM | Prioritize portfolios inversely to baseline robustness |
+| Resilience threshold | 0.7 annual resilience | 0.7 annual resilience |
+| Metric aggregation | Equal weights in normalized resilience metrics | Equal weights in normalized resilience metrics |
+| Cost treatment | Undiscounted capital and operating costs in main experiment | Same in main experiment |
+| Construction time | Not explicitly simulated in the main experiment | Not explicitly simulated in the main experiment |
+
+The paper describes the ±0.15 range, 40 random scenarios, equal metric weights and 0.7 threshold as proof-of-concept settings, not universal values. The original GCM-selection rule uses a 20-year historical bias window. The refined rule focuses on stage-wide extremes, rather than assuming the single projection that best matched the preceding period will remain best in the next stage.
+
+The known-future experiment uses observed future climate, optimizes cost while meeting the threshold every year, and acts as a hindsight reference. The paper uses NSGA-II for optimization, with population size 100 and 10,000 generations for its reported known-future computation. Exact optimizer settings, convergence diagnostics, all intervention inputs and supplement-derived resilience equations must be pinned from the supplement before claiming exact replication.
+
 
 Important reproduction details include:
 - use the model-selection rule as described, not a newly invented model ranking;
