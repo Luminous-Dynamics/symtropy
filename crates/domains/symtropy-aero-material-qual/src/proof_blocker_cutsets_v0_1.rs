@@ -995,6 +995,25 @@ pub fn verify_certified_proof_plan(
 
     let completion_sets = &certified.plan.proof_completion_sets;
     let cutset_sets = &certified.plan.blocker_cutsets;
+    if completion_sets.is_empty() {
+        return Err(CutsetError::CertificateInvalid(
+            "certificate contains no admissible completion set".to_owned(),
+        ));
+    }
+    if completion_sets.iter().any(Vec::is_empty)
+        && (completion_sets.len() != 1 || !cutset_sets.is_empty())
+    {
+        return Err(CutsetError::CertificateInvalid(
+            "already-satisfied proof path must be the sole completion and have no cutsets".to_owned(),
+        ));
+    }
+    if completion_sets.iter().any(Vec::is_empty) == false
+        && cutset_sets.iter().any(Vec::is_empty)
+    {
+        return Err(CutsetError::CertificateInvalid(
+            "empty blocker cutset cannot hit a non-empty completion family".to_owned(),
+        ));
+    }
     if certified.completion_witnesses.len() != completion_sets.len()
         || certified.cutset_witnesses.len() != cutset_sets.len()
     {
@@ -1006,6 +1025,24 @@ pub fn verify_certified_proof_plan(
     let mut cutset_ids = BTreeSet::new();
     let mut parsed_completions = Vec::new();
     let mut parsed_cutsets = Vec::new();
+    for pair in completion_sets.windows(2) {
+        if pair[0].len() > pair[1].len()
+            || (pair[0].len() == pair[1].len() && pair[0] >= pair[1])
+        {
+            return Err(CutsetError::CertificateInvalid(
+                "completion family ordering is not canonical".to_owned(),
+            ));
+        }
+    }
+    for pair in cutset_sets.windows(2) {
+        if pair[0].len() > pair[1].len()
+            || (pair[0].len() == pair[1].len() && pair[0] >= pair[1])
+        {
+            return Err(CutsetError::CertificateInvalid(
+                "cutset family ordering is not canonical".to_owned(),
+            ));
+        }
+    }
     for set in completion_sets {
         if set.windows(2).any(|pair| pair[0] >= pair[1]) {
             return Err(CutsetError::CertificateInvalid(
@@ -1044,7 +1081,7 @@ pub fn verify_certified_proof_plan(
             &witness.derivation,
             &nodes,
         )?;
-        if leaves.iter().cloned().collect::<Vec<_>>() != *set {
+        if leaves.iter().cloned().collect::<Vec<_>>().as_slice() != set.as_slice() {
             return Err(CutsetError::CertificateInvalid(
                 "completion derivation leaves differ from completion set".to_owned(),
             ));
@@ -1682,6 +1719,15 @@ mod tests {
         for witness in &certified.cutset_witnesses {
             assert_eq!(witness.private_paths.len(), witness.cutset.len());
         }
+    }
+
+    #[test]
+    fn certificate_verifier_rejects_missing_completion_family() {
+        let graph = or_of_ands();
+        let mut certified = derive_certified_proof_plan(&graph, 32).unwrap();
+        certified.plan.proof_completion_sets.clear();
+        certified.completion_witnesses.clear();
+        assert!(verify_certified_proof_plan(&graph, &certified).is_err());
     }
 
     #[test]
