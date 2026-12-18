@@ -95,7 +95,7 @@
         "requirement_source_ref": "claim-spec:/required_evidence_classes/structural-test"
       }
     ],
-    "manifest_sha256": "da2efcdd1b700bc0975cc7ae37fa1f069ecb3d5b267f67b312212ef49435c676",
+    "manifest_sha256": "a66f3a4a8f1bcf326473729bbf2413b528dbf4f8d21c952081bacc10668d23d1",
     "decision_context_sha256": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"
   },
   "owner_query": {
