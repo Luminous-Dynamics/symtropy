@@ -43,6 +43,103 @@ def report_errors(validator: Draft202012Validator, instance: Any, label: str) ->
     raise SystemExit(1)
 
 
+def decode_json_pointer(pointer: str) -> list[str]:
+    if not isinstance(pointer, str) or not pointer.startswith("/"):
+        raise ValueError(f"JSON pointer must start with '/': {pointer!r}")
+    tokens: list[str] = []
+    for raw in pointer[1:].split("/"):
+        token = ""
+        index = 0
+        while index < len(raw):
+            if raw[index] != "~":
+                token += raw[index]
+                index += 1
+                continue
+            if index + 1 >= len(raw) or raw[index + 1] not in "01":
+                raise ValueError(f"invalid JSON pointer escape in {pointer!r}")
+            token += "~" if raw[index + 1] == "0" else "/"
+            index += 2
+        tokens.append(token)
+    return tokens
+
+
+def apply_json_patch(document: Any, operations: list[dict[str, Any]]) -> Any:
+    """Apply the corpus' deliberately small RFC 6902 add/replace/remove subset."""
+    result = copy.deepcopy(document)
+    for operation in operations:
+        if not isinstance(operation, dict):
+            raise ValueError("JSON patch operation must be an object")
+        action = operation.get("op")
+        tokens = decode_json_pointer(operation.get("path"))
+        if action not in {"add", "replace", "remove"} or not tokens:
+            raise ValueError(f"unsupported JSON patch operation: {action!r}")
+
+        parent: Any = result
+        for token in tokens[:-1]:
+            if isinstance(parent, dict):
+                if token not in parent:
+                    raise ValueError(f"JSON pointer object member missing: {token!r}")
+                parent = parent[token]
+            elif isinstance(parent, list):
+                if not token.isdecimal():
+                    raise ValueError(f"invalid JSON pointer array index: {token!r}")
+                index = int(token)
+                if index >= len(parent):
+                    raise ValueError(f"JSON pointer array index out of range: {index}")
+                parent = parent[index]
+            else:
+                raise ValueError(f"JSON pointer traverses a scalar at {token!r}")
+
+        leaf = tokens[-1]
+        has_value = "value" in operation
+        if action in {"add", "replace"} and not has_value:
+            raise ValueError(f"{action} operation requires a value")
+        if isinstance(parent, dict):
+            if action == "add":
+                parent[leaf] = copy.deepcopy(operation["value"])
+            elif action == "replace":
+                if leaf not in parent:
+                    raise ValueError(f"JSON pointer object member missing: {leaf!r}")
+                parent[leaf] = copy.deepcopy(operation["value"])
+            else:
+                if leaf not in parent:
+                    raise ValueError(f"JSON pointer object member missing: {leaf!r}")
+                del parent[leaf]
+        elif isinstance(parent, list):
+            if action == "add":
+                if leaf == "-":
+                    parent.append(copy.deepcopy(operation["value"]))
+                elif leaf.isdecimal() and int(leaf) <= len(parent):
+                    parent.insert(int(leaf), copy.deepcopy(operation["value"]))
+                else:
+                    raise ValueError(f"invalid JSON pointer array insertion index: {leaf!r}")
+            else:
+                if not leaf.isdecimal() or int(leaf) >= len(parent):
+                    raise ValueError(f"JSON pointer array index out of range: {leaf!r}")
+                index = int(leaf)
+                if action == "replace":
+                    parent[index] = copy.deepcopy(operation["value"])
+                else:
+                    del parent[index]
+        else:
+            raise ValueError("JSON pointer parent is not an object or array")
+    return result
+
+
+def canonical_temporal_policy_sha256(policy: dict[str, Any]) -> str:
+    material = {
+        "evidence_class": policy["evidence_class"],
+        "time_scale_id": policy["time_scale_id"],
+        "shared_clock_domain_id": policy["shared_clock_domain_id"],
+        "shared_clock_profile_sha256": policy["shared_clock_profile_sha256"],
+        "independent_hardware_reference_sha256": policy["independent_hardware_reference_sha256"],
+        "maximum_pairwise_skew_ns": policy["maximum_pairwise_skew_ns"],
+        "maximum_drift_ppb": policy["maximum_drift_ppb"],
+    }
+    encoded = json.dumps(material, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
 def safe_artifact_path(root: Path, relative_path: str) -> Path:
     if not isinstance(relative_path, str) or not relative_path.strip():
         raise ValueError("artifact path is empty")
@@ -222,6 +319,46 @@ def verify_byte_backed_corpus(corpus: dict[str, Any]) -> None:
         fixture = apply_json_patch(base, case["mutations"])
         verify_raw_dataset(ROOT, fixture["raw_dataset"], fixture)
 
+    policy_mismatches = []
+    for case in corpus["cases"]:
+        fixture = apply_json_patch(base, case["mutations"])
+        policy = fixture["timing"]["policy"]
+        valid = canonical_temporal_policy_sha256(policy) == policy["policy_sha256"]
+        expected_valid = case["case_id"] != "NEG-034"
+        if valid != expected_valid:
+            raise SystemExit(
+                f"FAIL {case['case_id']}: temporal-policy canonical digest "
+                f"valid={valid}, expected_valid={expected_valid}"
+            )
+        if not valid:
+            policy_mismatches.append(case["case_id"])
+            if case["expected"]["admission"] != "INDETERMINATE":
+                raise SystemExit(
+                    f"FAIL {case['case_id']}: stale policy digest does not map to INDETERMINATE"
+                )
+
+        nodes = fixture["dependency_graph"]["nodes"]
+        temporal = next(node for node in nodes if node["node_id"] == "temporal_policy")
+        claim = next(node for node in nodes if node["node_id"] == "observation_claim")
+        temporal_pins = [
+            pin for pin in claim["dependencies"] if pin["node_id"] == "temporal_policy"
+        ]
+        if len(temporal_pins) != 1:
+            raise SystemExit(f"FAIL {case['case_id']}: expected one temporal-policy claim pin")
+        if valid and (
+            temporal["content_sha256"] != policy["policy_sha256"]
+            or temporal["current_content_sha256"] != policy["policy_sha256"]
+            or temporal_pins[0]["expected_content_sha256"] != policy["policy_sha256"]
+        ):
+            raise SystemExit(
+                f"FAIL {case['case_id']}: temporal-policy dependency graph is not bound to canonical digest"
+            )
+
+    if policy_mismatches != ["NEG-034"]:
+        raise SystemExit(f"FAIL stale-policy negative control inventory: {policy_mismatches}")
+    print("PASS canonical temporal-policy digests and dependency pins across all 40 cases")
+    print("PASS NEG-034 stale temporal-policy digest is detected independently")
+
     raw_digest_negative = next(case for case in corpus["cases"] if case["case_id"] == "NEG-014")
     corrupted = apply_json_patch(base, raw_digest_negative["mutations"])
     try:
@@ -299,12 +436,12 @@ def main() -> int:
     ids = [case.get("case_id") for case in cases]
     positive = sum(case.get("kind") == "POSITIVE_CONTROL" for case in cases)
     negative = sum(case.get("kind") == "NEGATIVE_CONTROL" for case in cases)
-    if len(cases) != 39 or positive != 7 or negative != 32 or len(set(ids)) != len(ids):
+    if len(cases) != 40 or positive != 7 or negative != 33 or len(set(ids)) != len(ids):
         raise SystemExit(
             f"FAIL frozen corpus cardinality: cases={len(cases)}, positive={positive}, "
             f"negative={negative}, unique_ids={len(set(ids))}"
         )
-    print("PASS frozen corpus cardinality: 39 cases, 7 positive controls, 32 negative controls")
+    print("PASS frozen corpus cardinality: 40 cases, 7 positive controls, 33 negative controls")
     verify_byte_backed_corpus(corpus)
     return 0
 
