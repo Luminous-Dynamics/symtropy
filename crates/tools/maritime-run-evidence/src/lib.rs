@@ -953,14 +953,14 @@ mod tests {
     #[test]
     fn jcs_recursively_sorts_objects_and_preserves_array_order() {
         let value: serde_json::Value = serde_json::from_str(
-            r#"{\"z\":{\"y\":2,\"a\":1},\"items\":[{\"b\":2,\"a\":1},false],\"a\":true}"#,
+            r#"{"z":{"y":2,"a":1},"items":[{"b":2,"a":1},false],"a":true}"#,
         )
         .expect("valid JSON");
         let mut output = Vec::new();
         append_jcs_value(&value, &mut output).expect("canonicalization succeeds");
         assert_eq!(
             output,
-            br#"{\"a\":true,\"items\":[{\"a\":1,\"b\":2},false],\"z\":{\"a\":1,\"y\":2}}"#
+            br#"{"a":true,"items":[{"a":1,"b":2},false],"z":{"a":1,"y":2}}"#
         );
     }
 
