@@ -7,8 +7,8 @@
 //! dependence, uncertainty propagation and conflict resolution semantics.
 
 use crate::{
-    qualify_evidence, EvidenceAssessment, EvidenceReceipt, EvidenceReason,
-    EvidenceModelError, EvidenceRequirement, EvidenceSupportState,
+    qualify_evidence, EvidenceAssessment, EvidenceModelError, EvidenceReason, EvidenceReceipt,
+    EvidenceRequirement, EvidenceSupportState,
 };
 use std::collections::{HashMap, HashSet};
 
@@ -200,8 +200,7 @@ pub fn qualify_claim(
 mod tests {
     use super::*;
     use crate::{
-        CalibrationState, EvidenceOrigin, EvidenceSource, EvidenceUncertainty,
-        SourceIntegrityState,
+        CalibrationState, EvidenceOrigin, EvidenceSource, EvidenceUncertainty, SourceIntegrityState,
     };
 
     fn receipt(evidence_id: &str, metric: &str, unit: &str) -> EvidenceReceipt {
@@ -286,7 +285,10 @@ mod tests {
         let result = qualify_claim(&composite_claim(), &receipts, &links)
             .expect("well-formed composite claim");
         assert_eq!(result.state, EvidenceSupportState::Supported);
-        assert!(result.requirements.iter().all(|item| item.reasons.is_empty()));
+        assert!(result
+            .requirements
+            .iter()
+            .all(|item| item.reasons.is_empty()));
     }
 
     #[test]
