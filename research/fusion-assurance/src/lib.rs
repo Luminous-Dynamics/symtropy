@@ -1,3 +1,5 @@
+pub mod circular_coil;
+
 #![forbid(unsafe_code)]
 
 //! Dependency-free screening models for fusion-plant engineering.
