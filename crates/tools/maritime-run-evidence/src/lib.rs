@@ -244,6 +244,62 @@ impl RunDisposition {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+pub struct ValidationReceiptV1 {
+    pub receipt_schema_id: String,
+    pub receipt_schema_version: u16,
+    pub run_evidence_schema_id: String,
+    pub run_evidence_schema_version: u16,
+    pub canonicalization_profile: String,
+    pub run_id: String,
+    pub disposition: RunDisposition,
+    pub run_evidence_sha256: String,
+    pub claim_ceiling: String,
+}
+
+impl ValidationReceiptV1 {
+    pub fn validate(&self) -> Result<(), ValidationError> {
+        if self.receipt_schema_id != RECEIPT_SCHEMA_ID
+            || self.receipt_schema_version != RECEIPT_SCHEMA_VERSION
+        {
+            return Err(ValidationError::new(
+                "receipt.schema",
+                "unsupported validation receipt schema ID or version",
+            ));
+        }
+        if self.run_evidence_schema_id != SCHEMA_ID
+            || self.run_evidence_schema_version != SCHEMA_VERSION
+            || self.canonicalization_profile != CANONICALIZATION_PROFILE
+        {
+            return Err(ValidationError::new(
+                "receipt.run_evidence_schema",
+                "receipt refers to an unsupported run-evidence contract",
+            ));
+        }
+        if !valid_identifier(&self.run_id) {
+            return Err(ValidationError::new(
+                "receipt.run_id",
+                "must be a normalized identifier",
+            ));
+        }
+        if !lower_hex(&self.run_evidence_sha256, 64) {
+            return Err(ValidationError::new(
+                "receipt.run_evidence_sha256",
+                "must be a 64-character lowercase SHA-256 digest",
+            ));
+        }
+        if self.claim_ceiling != CLAIM_CEILING {
+            return Err(ValidationError::new(
+                "receipt.claim_ceiling",
+                "validation receipt cannot strengthen the run-evidence claim ceiling",
+            ));
+        }
+        Ok(())
+    }
+}
+
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct EngineIdentity {
     pub engine_id: String,
     pub engine_version: String,
@@ -639,6 +695,23 @@ impl RunEvidenceV1 {
         let digest = Sha256::digest(bytes);
         Ok(digest.iter().map(|byte| format!("{byte:02x}")).collect())
     }
+
+    pub fn validation_receipt(&self) -> Result<ValidationReceiptV1, ValidationError> {
+        self.validate()?;
+        let receipt = ValidationReceiptV1 {
+            receipt_schema_id: RECEIPT_SCHEMA_ID.to_string(),
+            receipt_schema_version: RECEIPT_SCHEMA_VERSION,
+            run_evidence_schema_id: SCHEMA_ID.to_string(),
+            run_evidence_schema_version: SCHEMA_VERSION,
+            canonicalization_profile: CANONICALIZATION_PROFILE.to_string(),
+            run_id: self.run_id.clone(),
+            disposition: self.disposition(),
+            run_evidence_sha256: self.digest_sha256()?,
+            claim_ceiling: CLAIM_CEILING.to_string(),
+        };
+        receipt.validate()?;
+        Ok(receipt)
+    }
 }
 
 #[cfg(test)]
@@ -963,6 +1036,41 @@ mod tests {
         value["physical_truth"] = serde_json::Value::Bool(true);
         let encoded = serde_json::to_string(&value).expect("value must serialize");
         assert!(serde_json::from_str::<RunEvidenceV1>(&encoded).is_err());
+    }
+
+    #[test]
+    fn validation_receipt_is_separately_versioned_and_bound() {
+        let receipt = sample()
+            .validation_receipt()
+            .expect("valid run creates validation receipt");
+        assert_eq!(receipt.receipt_schema_id, RECEIPT_SCHEMA_ID);
+        assert_eq!(receipt.receipt_schema_version, RECEIPT_SCHEMA_VERSION);
+        assert_eq!(receipt.run_evidence_schema_id, SCHEMA_ID);
+        assert_eq!(receipt.run_evidence_schema_version, SCHEMA_VERSION);
+        assert_eq!(receipt.canonicalization_profile, CANONICALIZATION_PROFILE);
+        assert_eq!(receipt.disposition, RunDisposition::ModelFeasibleWithinDeclaredEnvelope);
+        assert_eq!(receipt.claim_ceiling, CLAIM_CEILING);
+        assert!(receipt.validate().is_ok());
+    }
+
+    #[test]
+    fn validation_receipt_rejects_strengthened_claims_and_bad_digests() {
+        let mut receipt = sample().validation_receipt().expect("valid receipt");
+        receipt.claim_ceiling = "PHYSICALLY_SAFE".to_string();
+        assert!(receipt.validate().is_err());
+
+        let mut receipt = sample().validation_receipt().expect("valid receipt");
+        receipt.run_evidence_sha256 = "not-a-digest".to_string();
+        assert!(receipt.validate().is_err());
+    }
+
+    #[test]
+    fn validation_receipt_rejects_unknown_json_fields() {
+        let receipt = sample().validation_receipt().expect("valid receipt");
+        let mut value = serde_json::to_value(receipt).expect("receipt serializes");
+        value["issuer_authenticated"] = serde_json::Value::Bool(true);
+        let encoded = serde_json::to_string(&value).expect("receipt encodes");
+        assert!(serde_json::from_str::<ValidationReceiptV1>(&encoded).is_err());
     }
 
     #[test]
