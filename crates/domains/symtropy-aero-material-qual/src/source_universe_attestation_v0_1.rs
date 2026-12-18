@@ -103,12 +103,59 @@ struct PageBody<'a>{page_index:u64,cursor_in_sha256:&'a Option<String>,cursor_ou
 #[derive(Serialize)]
 struct PageManifest<'a>{schema:&'static str,canonicalization_profile:&'static str,snapshot_ref:&'a str,pages:Vec<&'a PageReceipt>}
 
+#[derive(Serialize)]
+struct OwnerReceiptBodyV0_1<'a> {
+    schema: &'static str, canonicalization_profile: &'static str, status: ReceiptStatus,
+    owner_namespace: &'a str, source_system_ref: &'a str, scope_id: &'a str, claim_id: &'a str,
+    subject_ref: &'a str, configuration_ref: &'a str, query_commitment_sha256: &'a str,
+    projection_profile_sha256: &'a str, exclusion_policy_sha256: &'a str, snapshot_ref: &'a str,
+    page_manifest_sha256: &'a str, inventory_manifest_sha256: &'a str, inventory_root_sha256: &'a str,
+    exclusion_manifest_sha256: &'a str, inventory_count: u64, exclusion_count: u64,
+    sequence_start_exclusive: u64, sequence_end_inclusive: u64, receiver_first_seen_at_unix_ms: u64,
+    authority_effective_from_unix_ms: u64, authority_effective_until_unix_ms: u64,
+}
+#[derive(Serialize)]
+struct ReconciliationBodyV0_1<'a> {
+    schema: &'static str, canonicalization_profile: &'static str, status: ReceiptStatus,
+    observer_namespace: &'a str, source_system_ref: &'a str, snapshot_ref: &'a str,
+    query_commitment_sha256: &'a str, projection_profile_sha256: &'a str, exclusion_policy_sha256: &'a str,
+    page_manifest_sha256: &'a str, inventory_manifest_sha256: &'a str, exclusion_manifest_sha256: &'a str,
+    matched_count: u64, owner_only_count: u64, observer_only_count: u64, receiver_first_seen_at_unix_ms: u64,
+}
 fn digest(bytes:&[u8])->[u8;32]{let d=Sha256::digest(bytes);let mut out=[0;32];out.copy_from_slice(&d);out}
 fn hex(bytes:&[u8])->String{bytes.iter().map(|b|format!("{b:02x}")).collect()}
 fn hash<T:Serialize>(v:&T)->Result<String,String>{serde_json::to_vec(v).map(|b|hex(&digest(&b))).map_err(|_|"AERO_SOURCE_UNIVERSE_SERIALIZATION_FAILED".into())}
 fn id(s:&str)->bool{!s.trim().is_empty()&&s==s.trim()&&s.bytes().all(|b|b.is_ascii_graphic())}
 fn sha(s:&str)->bool{s.len()==64&&s.bytes().all(|b|b.is_ascii_digit()||(b'a'..=b'f').contains(&b))}
 
+pub fn owner_receipt_sha256(receipt:&OwnerReceipt)->Result<String,String>{
+ hash(&OwnerReceiptBodyV0_1{
+  schema:"AeroSourceUniverseOwnerReceiptV0_1",canonicalization_profile:CANON,status:receipt.status,
+  owner_namespace:&receipt.owner_namespace,source_system_ref:&receipt.source_system_ref,scope_id:&receipt.scope_id,
+  claim_id:&receipt.claim_id,subject_ref:&receipt.subject_ref,configuration_ref:&receipt.configuration_ref,
+  query_commitment_sha256:&receipt.query_commitment_sha256,projection_profile_sha256:&receipt.projection_profile_sha256,
+  exclusion_policy_sha256:&receipt.exclusion_policy_sha256,snapshot_ref:&receipt.snapshot_ref,
+  page_manifest_sha256:&receipt.page_manifest_sha256,inventory_manifest_sha256:&receipt.inventory_manifest_sha256,
+  inventory_root_sha256:&receipt.inventory_root_sha256,exclusion_manifest_sha256:&receipt.exclusion_manifest_sha256,
+  inventory_count:receipt.inventory_count,exclusion_count:receipt.exclusion_count,
+  sequence_start_exclusive:receipt.sequence_start_exclusive,sequence_end_inclusive:receipt.sequence_end_inclusive,
+  receiver_first_seen_at_unix_ms:receipt.receiver_first_seen_at_unix_ms,
+  authority_effective_from_unix_ms:receipt.authority_effective_from_unix_ms,
+  authority_effective_until_unix_ms:receipt.authority_effective_until_unix_ms,
+ })
+}
+pub fn reconciliation_sha256(receipt:&Reconciliation)->Result<String,String>{
+ hash(&ReconciliationBodyV0_1{
+  schema:"AeroSourceUniverseReconciliationV0_1",canonicalization_profile:CANON,status:receipt.status,
+  observer_namespace:&receipt.observer_namespace,source_system_ref:&receipt.source_system_ref,
+  snapshot_ref:&receipt.snapshot_ref,query_commitment_sha256:&receipt.query_commitment_sha256,
+  projection_profile_sha256:&receipt.projection_profile_sha256,exclusion_policy_sha256:&receipt.exclusion_policy_sha256,
+  page_manifest_sha256:&receipt.page_manifest_sha256,inventory_manifest_sha256:&receipt.inventory_manifest_sha256,
+  exclusion_manifest_sha256:&receipt.exclusion_manifest_sha256,matched_count:receipt.matched_count,
+  owner_only_count:receipt.owner_only_count,observer_only_count:receipt.observer_only_count,
+  receiver_first_seen_at_unix_ms:receipt.receiver_first_seen_at_unix_ms,
+ })
+}
 pub fn page_sha256(page:&PageReceipt)->Result<String,String>{
  hash(&PageBody{page_index:page.page_index,cursor_in_sha256:&page.cursor_in_sha256,cursor_out_sha256:&page.cursor_out_sha256,
  sequence_start_exclusive:page.sequence_start_exclusive,sequence_end_inclusive:page.sequence_end_inclusive,record_refs:&page.record_refs})
@@ -157,6 +204,8 @@ pub fn evaluate(i:&Input)->Assessment{
  for value in [&s.query_commitment_sha256,&s.projection_profile_sha256,&s.exclusion_policy_sha256,
   &r.page_manifest_sha256,&r.inventory_manifest_sha256,&r.inventory_root_sha256,&r.exclusion_manifest_sha256,&r.receipt_sha256]{
   if !sha(value){bad=true;reasons.insert("INVALID_DIGEST".into());}}
+ if owner_receipt_sha256(r).map_or(true,|expected|expected!=r.receipt_sha256){
+  bad=true;reasons.insert("OWNER_RECEIPT_COMMITMENT_MISMATCH".into());}
  if r.status==ReceiptStatus::Failed{bad=true;reasons.insert("OWNER_RECEIPT_FAILED".into());}
  if r.status==ReceiptStatus::Unverified{unknown=true;reasons.insert("OWNER_RECEIPT_UNVERIFIED".into());}
  if r.owner_namespace!=s.owner_namespace||r.source_system_ref!=s.source_system_ref||r.scope_id!=s.scope_id||
@@ -219,6 +268,8 @@ pub fn evaluate(i:&Input)->Assessment{
     bad=true;reasons.insert("COMMITMENT_MISMATCH".into());}}
   _=>{bad=true;reasons.insert("COMMITMENT_SERIALIZATION_FAILED".into());}}
  if let Some(x)=&i.reconciliation{
+  if reconciliation_sha256(x).map_or(true,|expected|expected!=x.receipt_sha256){
+   bad=true;reasons.insert("RECONCILIATION_COMMITMENT_MISMATCH".into());}
   if x.status==ReceiptStatus::Failed{bad=true;reasons.insert("RECONCILIATION_FAILED".into());}
   if x.status==ReceiptStatus::Unverified{unknown=true;reasons.insert("RECONCILIATION_UNVERIFIED".into());}
   if x.observer_namespace==s.owner_namespace||x.source_system_ref!=s.source_system_ref||x.snapshot_ref!=p.snapshot_ref||
@@ -275,7 +326,12 @@ mod tests{
    projection_profile_sha256:s.projection_profile_sha256.clone(),exclusion_policy_sha256:s.exclusion_policy_sha256.clone(),
    page_manifest_sha256:i.owner_receipt.page_manifest_sha256.clone(),inventory_manifest_sha256:i.owner_receipt.inventory_manifest_sha256.clone(),
    exclusion_manifest_sha256:i.owner_receipt.exclusion_manifest_sha256.clone(),
-   matched_count:2,owner_only_count:0,observer_only_count:0,receiver_first_seen_at_unix_ms:496,receipt_sha256:"9".repeat(64)});i
+   matched_count:2,owner_only_count:0,observer_only_count:0,receiver_first_seen_at_unix_ms:496,receipt_sha256:"9".repeat(64)});
+   let owner_digest=owner_receipt_sha256(&i.owner_receipt).unwrap();
+   i.owner_receipt.receipt_sha256=owner_digest;
+   let observer_digest=reconciliation_sha256(i.reconciliation.as_ref().unwrap()).unwrap();
+   i.reconciliation.as_mut().unwrap().receipt_sha256=observer_digest;
+   i
  }
  #[test]fn binds_declared_query_only_and_never_escalates_authority(){let x=evaluate(&sample());assert_eq!(x.disposition,Disposition::BoundForDeclaredQuery);
   assert!(x.complete_for_declared_query);assert!(!x.global_dependency_universe_proven&&!x.physical_truth_established);
@@ -286,10 +342,13 @@ mod tests{
   let mut x=sample();x.snapshot.pages[1].cursor_in_sha256=Some("2".repeat(64));
   x.snapshot.pages[1].page_sha256=page_sha256(&x.snapshot.pages[1]).unwrap();
   x.owner_receipt.page_manifest_sha256=page_manifest(&x).unwrap();
+  x.owner_receipt.receipt_sha256=owner_receipt_sha256(&x.owner_receipt).unwrap();
   assert_eq!(evaluate(&x).disposition,Disposition::Incomplete);
  }
  #[test]fn sequence_gap_is_incomplete(){let mut x=sample();x.snapshot.sequence_range_contiguous=false;assert_eq!(evaluate(&x).disposition,Disposition::Incomplete);}
- #[test]fn late_receipt_cannot_backfill_history(){let mut x=sample();x.owner_receipt.receiver_first_seen_at_unix_ms=501;assert_eq!(evaluate(&x).disposition,Disposition::Unverified);}
+ #[test]fn late_receipt_cannot_backfill_history(){let mut x=sample();x.owner_receipt.receiver_first_seen_at_unix_ms=501;
+  x.owner_receipt.receipt_sha256=owner_receipt_sha256(&x.owner_receipt).unwrap();
+  assert_eq!(evaluate(&x).disposition,Disposition::Unverified);}
  #[test]fn mutation_without_new_owner_commitment_is_rejected(){let mut x=sample();x.snapshot.records[0].record_sha256="8".repeat(64);assert_eq!(evaluate(&x).disposition,Disposition::Rejected);}
  #[test]fn independent_reconciliation_detects_omission(){let mut x=sample();x.snapshot.records.pop();x.reconciliation.as_mut().unwrap().matched_count=1;assert_eq!(evaluate(&x).disposition,Disposition::Rejected);}
  #[test]fn observer_exclusion_manifest_must_match_owner_exclusion_manifest(){
@@ -297,6 +356,22 @@ mod tests{
   assert_eq!(evaluate(&x).disposition,Disposition::Rejected);
  }
  #[test]fn required_reconciliation_cannot_be_skipped(){let mut x=sample();x.reconciliation=None;assert_eq!(evaluate(&x).disposition,Disposition::Incomplete);}
+ #[test]fn stale_owner_receipt_body_mutation_is_rejected(){
+  let mut x=sample();x.owner_receipt.status=ReceiptStatus::Unverified;
+  let out=evaluate(&x);assert_eq!(out.disposition,Disposition::Rejected);
+  assert!(out.reason_codes.contains(&"OWNER_RECEIPT_COMMITMENT_MISMATCH".into()));
+ }
+ #[test]fn stale_observer_receipt_body_mutation_is_rejected(){
+  let mut x=sample();x.reconciliation.as_mut().unwrap().observer_namespace.push_str("-tampered");
+  let out=evaluate(&x);assert_eq!(out.disposition,Disposition::Rejected);
+  assert!(out.reason_codes.contains(&"RECONCILIATION_COMMITMENT_MISMATCH".into()));
+ }
+ #[test]fn committed_late_observer_receipt_remains_unverified(){
+  let mut x=sample();x.reconciliation.as_mut().unwrap().receiver_first_seen_at_unix_ms=501;
+  let digest=reconciliation_sha256(x.reconciliation.as_ref().unwrap()).unwrap();
+  x.reconciliation.as_mut().unwrap().receipt_sha256=digest;
+  assert_eq!(evaluate(&x).disposition,Disposition::Unverified);
+ }
  #[test]fn order_does_not_change_inventory_commitments(){let mut x=sample();let a=evaluate(&x);x.snapshot.records.reverse();x.snapshot.exclusions.reverse();let b=evaluate(&x);
   assert_eq!(a.inventory_manifest_sha256,b.inventory_manifest_sha256);assert_eq!(a.inventory_root_sha256,b.inventory_root_sha256);assert_eq!(a.exclusion_manifest_sha256,b.exclusion_manifest_sha256);}
 }
