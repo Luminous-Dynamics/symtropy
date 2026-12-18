@@ -17,6 +17,8 @@ DOCS = ROOT / "docs" / "research" / "space"
 EVIDENCE_SCHEMA_PATH = DOCS / "LAPD_001_OBSERVATION_EVIDENCE_SCHEMA_V0_1.json"
 CORPUS_SCHEMA_PATH = DOCS / "LAPD_001_OBSERVATION_EVIDENCE_CORPUS_SCHEMA_V0_1.json"
 CORPUS_PATH = DOCS / "LAPD_001_OBSERVATION_EVIDENCE_CORPUS_V0_1.json"
+RAW_ARTIFACT_SCHEMA_PATH = DOCS / "LAPD_001_RAW_OBSERVATION_ARTIFACT_SCHEMA_V0_1.json"
+PROCESSED_ARTIFACT_SCHEMA_PATH = DOCS / "LAPD_001_PROCESSED_OBSERVATION_ARTIFACT_SCHEMA_V0_1.json"
 
 
 def load_json(path: Path) -> Any:
@@ -244,11 +246,18 @@ def verify_byte_backed_corpus(corpus: dict[str, Any]) -> None:
 def main() -> int:
     evidence_schema = load_json(EVIDENCE_SCHEMA_PATH)
     corpus_schema = load_json(CORPUS_SCHEMA_PATH)
+    raw_artifact_schema = load_json(RAW_ARTIFACT_SCHEMA_PATH)
+    processed_artifact_schema = load_json(PROCESSED_ARTIFACT_SCHEMA_PATH)
     corpus = load_json(CORPUS_PATH)
 
-    Draft202012Validator.check_schema(evidence_schema)
-    Draft202012Validator.check_schema(corpus_schema)
-    print("PASS both JSON Schemas are valid Draft 2020-12 schemas")
+    for schema in (
+        evidence_schema,
+        corpus_schema,
+        raw_artifact_schema,
+        processed_artifact_schema,
+    ):
+        Draft202012Validator.check_schema(schema)
+    print("PASS all four JSON Schemas are valid Draft 2020-12 schemas")
 
     registry = Registry().with_resource(
         evidence_schema["$id"],
@@ -262,7 +271,25 @@ def main() -> int:
     report_errors(
         Draft202012Validator(corpus_schema, registry=registry),
         corpus,
-        "corpus envelope and all fixtures",
+        "corpus envelope and all evidence fixtures",
+    )
+
+    raw_artifact_validator = Draft202012Validator(raw_artifact_schema)
+    processed_artifact_validator = Draft202012Validator(processed_artifact_schema)
+    report_errors(
+        raw_artifact_validator,
+        load_json(ROOT / "tools/lapd-observation-assurance-bench/fixtures/raw-observation-001.json"),
+        "raw observation artifact",
+    )
+    report_errors(
+        raw_artifact_validator,
+        load_json(ROOT / "tools/lapd-observation-assurance-bench/fixtures/raw-saturated-observation-001.json"),
+        "saturated raw observation artifact",
+    )
+    report_errors(
+        processed_artifact_validator,
+        load_json(ROOT / "tools/lapd-observation-assurance-bench/fixtures/processed-observation-001.json"),
+        "processed observation artifact",
     )
 
     cases = corpus.get("cases", [])
