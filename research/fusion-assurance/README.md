@@ -37,3 +37,6 @@ See:
 - ../../docs/research/fusion/FAULT_AWARE_VIRTUAL_EQUILIBRIUM_V0_1.md
 - ../../docs/research/fusion/fault_aware_benchmarks.csv
 - ../../docs/research/fusion/fault_aware_negative_controls.csv
+
+
+The independent Python oracle now also contains deterministic gain, offset, drift, stuck-at, dropout and replay fault injection helpers plus a sustained-excursion monitor and negative-input tests. These are synthetic fixture utilities only; they do not establish real sensor fault distributions.
