@@ -157,3 +157,17 @@ Reference:
 - docs/research/fusion/FEC_STARTER_BASELINE_AUDIT_V0_1.md
 - docs/research/fusion/fec_starter_kit_manifest.json
 - docs/research/fusion/CIRCULAR_COIL_GREEN_FUNCTION_V0_1.md
+
+
+## Independent Grad-Shafranov residual diagnostic
+
+The new src/grad_shafranov.rs module evaluates the SI Grad-Shafranov differential operator on an EFIT-convention psi=R*A_phi (Wb/rad) map with caller-supplied pprime and FFprime source maps. It reports RMS, mean-absolute, maximum and normalized residual over the centered-stencil interior.
+
+Manufactured-solution tests cover a harmonic solution, a nonzero source with known sign, a reversed-sign negative control, nonuniform-grid rejection, shape mismatch and non-finite profiles.
+
+This is an independent physics-consistency diagnostic only. It does not solve Grad-Shafranov, infer pprime/FFprime, prove stability, or establish machine validity. Source-profile provenance must be independent of held-out EFIT labels before the residual can be described as validation.
+
+See:
+- ../../docs/research/fusion/GRAD_SHAFRANOV_RESIDUAL_DIAGNOSTICS_V0_1.md
+- ../../docs/research/fusion/grad_shafranov_benchmarks.csv
+- ../../docs/research/fusion/grad_shafranov_negative_controls.csv
