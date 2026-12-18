@@ -755,6 +755,7 @@ fn parse_comparator_report(
     }
 
     let mut sections = Vec::new();
+    let mut seen_metric_ids = std::collections::BTreeSet::new();
     for metric in metrics.iter().take(MAX_DISPLAY_METRICS) {
         if !metric.is_object() {
             return Err(format!("{source_label}: each metric display record must be an object"));
@@ -770,6 +771,20 @@ fn parse_comparator_report(
             ));
         }
         let scope = required_display_string(metric, "scope", "metric", 64)?;
+        if !matches!(
+            scope.as_str(),
+            "same_process"
+                | "same_build_cross_process"
+                | "same_platform"
+                | "cross_platform"
+                | "matched_physical_reference"
+                | "real_world_deployment"
+        ) {
+            return Err(format!("{source_label}: metric {metric_id} has an unknown display scope"));
+        }
+        if !seen_metric_ids.insert(metric_id.clone()) {
+            return Err(format!("{source_label}: duplicate metric_id {metric_id}"));
+        }
         let invariants = metric
             .get("invariants")
             .and_then(Value::as_array)
