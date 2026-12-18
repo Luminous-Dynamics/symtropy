@@ -4,14 +4,14 @@ on:
   pull_request:
     paths:
       - "tools/lapd-observation-assurance-bench/**"
-      - "docs/research/space/LAPD_001_OBSERVATION_EVIDENCE_*.json"
+      - "docs/research/space/LAPD_001_*.json"
       - ".github/workflows/lapd-observation-assurance-bench.yml"
   push:
     branches:
       - "research/lapd-001-payload-engineering-unit-v0.1"
     paths:
       - "tools/lapd-observation-assurance-bench/**"
-      - "docs/research/space/LAPD_001_OBSERVATION_EVIDENCE_*.json"
+      - "docs/research/space/LAPD_001_*.json"
       - ".github/workflows/lapd-observation-assurance-bench.yml"
   workflow_dispatch:
 
