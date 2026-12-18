@@ -651,6 +651,24 @@ fn serialized_sha256<T: Serialize>(value: &T) -> Result<String, Admission> {
     Ok(format!("{:x}", Sha256::digest(bytes)))
 }
 
+#[derive(Serialize)]
+struct ConfigurationDigestMaterial<'a> {
+    configuration_id: &'a str,
+    bom_revision: &'a str,
+    pinned_bom_revision: &'a str,
+    tested_firmware_revision: &'a str,
+}
+
+fn canonical_configuration_digest(configuration: &Configuration) -> Result<String, Admission> {
+    let material = ConfigurationDigestMaterial {
+        configuration_id: &configuration.configuration_id,
+        bom_revision: &configuration.bom_revision,
+        pinned_bom_revision: &configuration.pinned_bom_revision,
+        tested_firmware_revision: &configuration.tested_firmware_revision,
+    };
+    serialized_sha256(&material)
+}
+
 fn evaluate_lapd_dependency_graph(e: &EvidenceRecord) -> Result<(), Admission> {
     use orbital_assurance_bundle_bench::invalidation::evaluate_graph;
 
@@ -669,8 +687,15 @@ fn evaluate_lapd_dependency_graph(e: &EvidenceRecord) -> Result<(), Admission> {
         return Err(Admission::Indeterminate);
     };
     let article_digest = serialized_sha256(&e.article)?;
+    let configuration_digest = canonical_configuration_digest(&e.configuration)?;
+    let calibration_digest = serialized_sha256(&e.calibration)?;
     let uncertainty_digest = serialized_sha256(&e.uncertainty)?;
     let test_execution_digest = serialized_sha256(&e.test_execution)?;
+    if e.configuration.configuration_digest != configuration_digest
+        || e.configuration.pinned_configuration_digest != configuration_digest
+    {
+        return Err(Admission::Rejected);
+    }
     if !valid_digest(&e.test_execution.procedure_digest)
         || !valid_digest(&e.test_execution.environment_digest)
         || e.test_execution.procedure_id.trim().is_empty()
@@ -680,8 +705,8 @@ fn evaluate_lapd_dependency_graph(e: &EvidenceRecord) -> Result<(), Admission> {
     }
     let required_bindings = [
         ("article", article_digest.as_str()),
-        ("configuration", e.configuration.configuration_digest.as_str()),
-        ("calibration", e.calibration.certificate_digest.as_str()),
+        ("configuration", configuration_digest.as_str()),
+        ("calibration", calibration_digest.as_str()),
         ("raw_observation", e.raw_dataset.declared_digest.as_str()),
         ("temporal_policy", e.timing.policy.policy_sha256.as_str()),
         ("uncertainty", uncertainty_digest.as_str()),
