@@ -105,3 +105,24 @@ A single-process Python 3.13.5 synthetic microbenchmark measured the full `build
 | 10,000 | 293.311 ms | 313.229 ms |
 
 The maximum of five is not a reliable p95 estimate. The additional decision-time safe-key derivation increases work relative to an audit-only view; this is deliberate. This is only an initial local reference measurement. It does not include durable I/O, concurrency, network delivery, signature verification or production retention, and it has not been compared with a Rust build, temporal database, symbolic method or industry platform. Full machine-readable record: `benchmarks/LOCAL_MICROBENCH_2026-12-18.json`.
+
+
+## Temporal proof boundary and planned v0.2 refinement
+
+The v0.1 adapter records two time windows: event occurrence and durable audit recording. This supports a conservative time-reconstructed eligibility view, but it is not by itself proof of the exact observation set consumed by a historical policy run.
+
+Do not silently map the v0.1 durable recorded-time field to OpenTelemetry ObservedTimestamp. OpenTelemetry distinguishes origin event Timestamp from the time an OpenTelemetry collector first observed the event. A collector may receive an event before it is durably committed to the audit store. Future versions should keep these as separate fields:
+
+- `occurred_at`: origin-clock assertion about event occurrence;
+- `observed_at`: collector first-observed/received time;
+- `committed_at`: authoritative durable commit / transaction time;
+- `decision_at`: decision wall-clock time;
+- `decision_snapshot_id` or `input_observation_root`: exact consistent data snapshot or canonical observation set actually supplied to the decision consumer.
+
+There is a second distinction: a record that was durably committed before decision_at may still not have been present in the read snapshot used by a lagging replica, cache or policy process. Thus time comparison alone yields ELIGIBLE_BY_TIME, not PRESENT_IN_DECISION_SNAPSHOT or CONSUMED_BY_POLICY.
+
+For a backend such as XTDB, pin and retain its repeatable snapshot token and clock basis. Then bind the exact query, filters, source-version and claim projection, transformation/schema digest, canonical output payload root, policy/solver build, invocation identity and decision record. A database snapshot token establishes the visible database basis; the additional receipt binds that extracted information to the exact consumer input.
+
+The v0.1 field names `decision_time_observable_exposure_id` and `decision_time_claim_exposure` are retained for compatibility, but consumers must interpret them as a conservative time-reconstructed eligibility/observable-set proxy. They are not proof that a particular policy execution actually read or consumed those values. Where an immutable read snapshot or decision-input receipt is absent, preserve that lower evidence strength.
+
+Planned v0.2 dispositions: `ELIGIBLE_BY_TIME`, `PRESENT_IN_DECISION_SNAPSHOT`, `CONSUMED_BY_POLICY`, `LATER_CORROBORATED`, `EXCLUDED`, and `UNRESOLVED`. No v0.1 code capability is implied by this roadmap note.
