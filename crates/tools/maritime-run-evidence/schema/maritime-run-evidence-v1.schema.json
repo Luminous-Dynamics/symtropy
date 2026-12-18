@@ -38,12 +38,14 @@
     "source_artifacts": {
       "type": "array",
       "minItems": 1,
+      "maxItems": 4096,
       "uniqueItems": true,
       "items": { "$ref": "#/$defs/artifactRef" }
     },
     "constraints": {
       "type": "array",
       "minItems": 1,
+      "maxItems": 1024,
       "uniqueItems": true,
       "items": { "$ref": "#/$defs/constraintResult" }
     },
@@ -57,6 +59,7 @@
     },
     "unsupported_physics": {
       "type": "array",
+      "maxItems": 1024,
       "uniqueItems": true,
       "items": { "$ref": "#/$defs/unsupportedPhysics" }
     },
@@ -76,10 +79,10 @@
         "schema_version"
       ],
       "properties": {
-        "owner": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+$" },
-        "repository": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+$" },
+        "owner": { "type": "string", "maxLength": 128, "pattern": "^[A-Za-z0-9_.-]+$" },
+        "repository": { "type": "string", "maxLength": 128, "pattern": "^[A-Za-z0-9_.-]+$" },
         "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
-        "path": { "type": "string", "minLength": 1, "pattern": "^(?!/)(?!.*//)(?!.*(?:^|/)\\.\\.?(/|$))(?!.*\\/$)[A-Za-z0-9._/-]+$" },
+        "path": { "type": "string", "minLength": 1, "maxLength": 1024, "pattern": "^(?!/)(?!.*//)(?!.*(?:^|/)\\.\\.?(/|$))(?!.*\\/$)[A-Za-z0-9._/-]+$" },
         "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
         "schema_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{0,127}$" },
         "schema_version": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{0,127}$" }
@@ -150,6 +153,7 @@
         },
         "quantity_semantics_refs": {
           "type": "array",
+          "maxItems": 128,
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/artifactRef" }
         },
@@ -171,6 +175,7 @@
         "affected_constraints": {
           "type": "array",
           "minItems": 1,
+          "maxItems": 1024,
           "uniqueItems": true,
           "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{0,127}$" }
         }
