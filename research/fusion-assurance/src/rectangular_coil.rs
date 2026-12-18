@@ -325,7 +325,7 @@ pub fn rectangular_coil_psi_wb_per_rad(
         v_segments = vec![(-half_height, eval_v), (eval_v, half_height)];
     }
 
-    let mut total_flux = 0.0;
+    let mut total_psi = 0.0;
     for &(u_lo, u_hi) in &u_segments {
         let u_mid = 0.5 * (u_lo + u_hi);
         let u_half = 0.5 * (u_hi - u_lo);
@@ -354,8 +354,8 @@ pub fn rectangular_coil_psi_wb_per_rad(
                             turns: 1,
                         },
                     )?;
-                    total_flux += contribution;
-                    if !total_flux.is_finite() {
+                    total_psi += contribution;
+                    if !total_psi.is_finite() {
                         return Err(ModelError::InvalidValue(
                             "rectangular-coil psi integration overflowed",
                         ));
@@ -364,7 +364,7 @@ pub fn rectangular_coil_psi_wb_per_rad(
             }
         }
     }
-    Ok(total_flux)
+    Ok(total_psi)
 }
 
 /// Superpose finite-area coil psi over a grid with layout [z_index][r_index].
