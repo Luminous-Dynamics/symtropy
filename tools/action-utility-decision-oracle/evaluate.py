@@ -300,6 +300,8 @@ def evaluate(corpus: dict[str, Any], submission: dict[str, Any]) -> dict[str, An
     failure_brier: list[float] = []
     feasibility_brier: list[float] = []
     selected_regret: list[float] = []
+    selection_optimism_signed: list[float] = []
+    selection_optimism_positive: list[float] = []
     optimal_choice: list[float] = []
     constraint_violation: list[float] = []
     abstention: list[float] = []
@@ -378,6 +380,14 @@ def evaluate(corpus: dict[str, Any], submission: dict[str, Any]) -> dict[str, An
             violates = not selected_action["actual_feasible"]
             did_abstain = False
         regret = (case["best_utility"] - chosen_utility) / (case["best_utility"] - case["baseline_utility"])
+        if selected_id is None:
+            selected_optimism_gap = None
+            selected_optimism_excess = None
+        else:
+            selected_prediction = predictions[selected_id]["predicted_utility"]
+            selected_reference = action_map[selected_id]["oracle_utility"]
+            selected_optimism_gap = (selected_prediction - selected_reference) / scale
+            selected_optimism_excess = max(0.0, selected_optimism_gap)
         row = {
             "scenario_id": scenario_id,
             "family": case["family"],
@@ -388,6 +398,8 @@ def evaluate(corpus: dict[str, Any], submission: dict[str, Any]) -> dict[str, An
             "selected_action_constraint_violation": violates,
             "abstained": did_abstain,
             "normalized_regret": regret,
+            "selection_optimism_gap_normalized": selected_optimism_gap,
+            "selection_optimism_excess_normalized": selected_optimism_excess,
             "pairwise_ranking_agreement": mean(case_rank_hits),
             "normalized_utility_mae": mean(case_utility_errors),
             "utility_interval_coverage": mean(case_coverage),
@@ -401,6 +413,9 @@ def evaluate(corpus: dict[str, Any], submission: dict[str, Any]) -> dict[str, An
         family_rows[row["family"]].append(row)
         regime_rows[row["regime"]].append(row)
         selected_regret.append(regret)
+        if selected_optimism_gap is not None:
+            selection_optimism_signed.append(selected_optimism_gap)
+            selection_optimism_positive.append(selected_optimism_excess)
         optimal_choice.append(float(is_optimal))
         constraint_violation.append(float(violates))
         abstention.append(float(did_abstain))
@@ -416,6 +431,14 @@ def evaluate(corpus: dict[str, Any], submission: dict[str, Any]) -> dict[str, An
         return {
             "case_count": len(rows),
             "mean_normalized_regret": mean([row["normalized_regret"] for row in rows]),
+            "mean_selection_optimism_gap_normalized": mean([
+                row["selection_optimism_gap_normalized"]
+                for row in rows if row["selection_optimism_gap_normalized"] is not None
+            ]),
+            "mean_selection_optimism_excess_normalized": mean([
+                row["selection_optimism_excess_normalized"]
+                for row in rows if row["selection_optimism_excess_normalized"] is not None
+            ]),
             "optimal_choice_rate": mean([float(row["selected_action_optimal"]) for row in rows]),
             "hard_constraint_violation_rate": mean([float(row["selected_action_constraint_violation"]) for row in rows]),
             "abstention_rate": mean([float(row["abstained"]) for row in rows]),
@@ -442,6 +465,8 @@ def evaluate(corpus: dict[str, Any], submission: dict[str, Any]) -> dict[str, An
             "scenario_count": len(cases),
             "candidate_action_count": sum(len(case["actions_by_id"]) for case in cases.values()),
             "mean_normalized_regret": mean(selected_regret),
+            "mean_selection_optimism_gap_normalized": mean(selection_optimism_signed),
+            "mean_selection_optimism_excess_normalized": mean(selection_optimism_positive),
             "optimal_choice_rate": mean(optimal_choice),
             "hard_constraint_violation_rate": mean(constraint_violation),
             "abstention_rate": mean(abstention),
