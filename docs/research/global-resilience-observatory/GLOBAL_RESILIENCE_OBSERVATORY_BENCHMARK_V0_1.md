@@ -453,6 +453,8 @@ The following files extend this research proposal with testable protocols and sy
 - [Historical known-future and cost-efficiency benchmark](GRO_HISTORICAL_KNOWN_FUTURE_AND_COST_EFFICIENCY_BENCHMARK_V0_1.md): exact reproduction plan for the 2026 Luton DMDU benchmark, then multi-service, objective-regime and held-out extensions.
 - [Partial-observability viability oracle](GRO_PARTIAL_OBSERVABILITY_VIABILITY_ORACLE_SYNTHETIC_V0_1.json): finite set-valued observation and policy test fixture.
 - [Partial-observability policy-tree results](GRO_PARTIAL_OBSERVABILITY_POLICY_TREE_RESULTS_V0_1.md): passive-versus-diagnostic known-answer results and the reachable policy tree.
+- [Governed objective-regime contract](GRO_OBJECTIVE_REGIME_GOVERNANCE_CONTRACT_V0_1.md): authorized prospective priority changes, protected-invariant amendments and historical scoring rules.
+- [Objective-regime adversarial cases](GRO_OBJECTIVE_REGIME_VALIDATION_CASES_V0_1.json): nine synthetic positive and negative governance cases.
 - [Evaluator crate README](../../../crates/tools/gro-decision-evaluator/README.md): commands, receipt semantics and claim limits.
 - [Decision evaluator source](../../../crates/tools/gro-decision-evaluator/src/lib.rs) and [viability evaluator source](../../../crates/tools/gro-decision-evaluator/src/viability.rs): deterministic Rust implementations with adversarial unit tests. The [information-state viability evaluator](../../../crates/tools/gro-decision-evaluator/src/information_state.rs) computes set-valued observation-consistent policies without assigning probabilities to model structures.
 
