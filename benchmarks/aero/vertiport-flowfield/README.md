@@ -29,7 +29,7 @@ Samples match only by exact sample ID, timestamp and spatial coordinates. No imp
 
 Preserve raw 3D velocity components in m/s and raw timestamps. Store sensor uncertainty, sensor identity, sensor placement/orientation and calibration provenance. Derived values such as instantaneous maxima, moving means, moving 95th-percentile values and time-integrated quantities are separate named outputs. Do not substitute a 3-second moving 95th percentile for an instantaneous peak.
 
-The 34.5 mph / 15.42288 m/s value is only an explicitly named FAA design-caution trigger when the relevant guidance says it applies. It is not a universal injury threshold. A model prediction whose uncertainty interval overlaps the trigger is ambiguous, not safe.
+The 34.5 mph / 15.42288 m/s value is only an explicitly named FAA design-caution trigger when the relevant guidance says it applies. It is not a universal injury threshold. A measured or predicted uncertainty interval crossing the trigger is ambiguous and fails the threshold-completeness gate.
 
 ## Scoring oracle
 
