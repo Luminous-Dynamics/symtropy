@@ -286,8 +286,13 @@ mod tests {
         input.botanical_identity = GateState::Unassessed;
         let report = evaluate_candidate(IntendedPlantUse::Ornamental, input);
         assert_eq!(report.design_eligibility, DesignEligibility::Blocked);
-        assert!(report.reasons.contains(&FeasibilityReason::IdentityUnassessed));
-        assert_eq!(report.edible_harvest, EdibleHarvestQualification::NotApplicable);
+        assert!(report
+            .reasons
+            .contains(&FeasibilityReason::IdentityUnassessed));
+        assert_eq!(
+            report.edible_harvest,
+            EdibleHarvestQualification::NotApplicable
+        );
     }
 
     #[test]
@@ -296,7 +301,9 @@ mod tests {
         input.legal_status = LegalSpeciesStatus::Unassessed;
         let report = evaluate_candidate(IntendedPlantUse::Food, input);
         assert_eq!(report.design_eligibility, DesignEligibility::Blocked);
-        assert!(report.reasons.contains(&FeasibilityReason::LegalStatusUnassessed));
+        assert!(report
+            .reasons
+            .contains(&FeasibilityReason::LegalStatusUnassessed));
     }
 
     #[test]
@@ -305,7 +312,9 @@ mod tests {
         input.legal_status = LegalSpeciesStatus::Prohibited;
         let report = evaluate_candidate(IntendedPlantUse::Ornamental, input);
         assert_eq!(report.design_eligibility, DesignEligibility::Blocked);
-        assert!(report.reasons.contains(&FeasibilityReason::SpeciesProhibited));
+        assert!(report
+            .reasons
+            .contains(&FeasibilityReason::SpeciesProhibited));
     }
 
     #[test]
@@ -335,7 +344,9 @@ mod tests {
         let report = evaluate_candidate(IntendedPlantUse::Food, input);
         assert_eq!(report.design_eligibility, DesignEligibility::Eligible);
         assert_eq!(report.edible_harvest, EdibleHarvestQualification::Blocked);
-        assert!(report.reasons.contains(&FeasibilityReason::SoilSafetyNotPassed));
+        assert!(report
+            .reasons
+            .contains(&FeasibilityReason::SoilSafetyNotPassed));
     }
 
     #[test]
@@ -349,7 +360,6 @@ mod tests {
             .contains(&FeasibilityReason::IrrigationWaterNotPassed));
     }
 
-
     #[test]
     fn edible_harvest_remains_blocked_when_edible_use_or_part_is_unverified() {
         let mut input = fully_passed();
@@ -357,12 +367,17 @@ mod tests {
         let report = evaluate_candidate(IntendedPlantUse::Food, input);
         assert_eq!(report.design_eligibility, DesignEligibility::Eligible);
         assert_eq!(report.edible_harvest, EdibleHarvestQualification::Blocked);
-        assert!(report.reasons.contains(&FeasibilityReason::EdibleUseNotVerified));
+        assert!(report
+            .reasons
+            .contains(&FeasibilityReason::EdibleUseNotVerified));
     }
 
     #[test]
     fn non_edible_use_does_not_claim_harvest_qualification() {
         let report = evaluate_candidate(IntendedPlantUse::BotanicalStudy, fully_passed());
-        assert_eq!(report.edible_harvest, EdibleHarvestQualification::NotApplicable);
+        assert_eq!(
+            report.edible_harvest,
+            EdibleHarvestQualification::NotApplicable
+        );
     }
 }
