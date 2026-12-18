@@ -1299,6 +1299,56 @@ mod tests {
     }
 
     #[test]
+    fn raw_artifact_bytes_parent_lineage_and_path_confinement_are_verified() {
+        let corpus = embedded();
+        let base = &corpus.base_fixtures["BASE-VALID-001"];
+        let artifact_root = test_artifact_root();
+
+        assert!(verify_raw_artifacts(base, &artifact_root).is_ok());
+        assert_eq!(
+            evaluate_with_artifacts(base, &artifact_root).admission,
+            Admission::Accepted
+        );
+
+        let mut corrupted_digest = base.clone();
+        corrupted_digest.raw_dataset.declared_digest = "7".repeat(64);
+        assert_eq!(
+            evaluate_with_artifacts(&corrupted_digest, &artifact_root).admission,
+            Admission::Rejected
+        );
+
+        let processed_case = corpus
+            .cases
+            .iter()
+            .find(|case| case.case_id == "POS-006")
+            .expect("processed positive control exists");
+        let processed = apply_mutations(
+            base,
+            &processed_case.mutations,
+        )
+        .expect("processed artifact mutations apply");
+        assert!(verify_raw_artifacts(&processed, &artifact_root).is_ok());
+        assert_eq!(
+            evaluate_with_artifacts(&processed, &artifact_root).admission,
+            Admission::Accepted
+        );
+
+        let mut bad_parent = processed.clone();
+        bad_parent.raw_dataset.raw_parent_digest = Some("7".repeat(64));
+        assert_eq!(
+            evaluate_with_artifacts(&bad_parent, &artifact_root).admission,
+            Admission::Rejected
+        );
+
+        let mut traversal = base.clone();
+        traversal.raw_dataset.artifact_path = "../Cargo.toml".to_owned();
+        assert!(
+            verify_raw_artifacts(&traversal, &artifact_root).is_err(),
+            "path traversal must not escape the artifact root"
+        );
+    }
+
+    #[test]
     fn malformed_or_unknown_fields_fail_closed() {
         let corpus = embedded();
         let base = &corpus.base_fixtures["BASE-VALID-001"];
