@@ -144,7 +144,7 @@
         ],
         "policy": {
           "evidence_class": "INDEPENDENT_HARDWARE_BOUNDED",
-          "policy_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+          "policy_sha256": "a6955179dbda4afb64aa84da604f95526e66cdcede335b9257485ef5a49e196f",
           "time_scale_id": "TAI",
           "shared_clock_domain_id": null,
           "shared_clock_profile_sha256": null,
@@ -174,7 +174,8 @@
                 "lower_ns": 2000,
                 "upper_ns": 2000
               }
-            }
+            },
+            "clock_profile_sha256": null
           },
           {
             "sensor_id": "SENSOR-B",
@@ -197,7 +198,8 @@
                 "lower_ns": 2010,
                 "upper_ns": 2010
               }
-            }
+            },
+            "clock_profile_sha256": null
           }
         ]
       },
@@ -301,8 +303,8 @@
           {
             "node_id": "temporal_policy",
             "node_type": "source",
-            "content_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
-            "current_content_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "content_sha256": "a6955179dbda4afb64aa84da604f95526e66cdcede335b9257485ef5a49e196f",
+            "current_content_sha256": "a6955179dbda4afb64aa84da604f95526e66cdcede335b9257485ef5a49e196f",
             "scope_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
             "current_scope_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
             "dependencies": [
@@ -427,7 +429,7 @@
               },
               {
                 "node_id": "temporal_policy",
-                "expected_content_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+                "expected_content_sha256": "a6955179dbda4afb64aa84da604f95526e66cdcede335b9257485ef5a49e196f",
                 "expected_scope_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
               },
               {
@@ -520,22 +522,32 @@
         {
           "op": "replace",
           "path": "/timing/policy/policy_sha256",
-          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          "value": "0f2d9d2d5c64ff7791897a438248d10eb19d78894f4d75f935e8485f20bcb4a3"
         },
         {
           "op": "replace",
           "path": "/dependency_graph/nodes/4/content_sha256",
-          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          "value": "0f2d9d2d5c64ff7791897a438248d10eb19d78894f4d75f935e8485f20bcb4a3"
         },
         {
           "op": "replace",
           "path": "/dependency_graph/nodes/4/current_content_sha256",
-          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          "value": "0f2d9d2d5c64ff7791897a438248d10eb19d78894f4d75f935e8485f20bcb4a3"
         },
         {
           "op": "replace",
           "path": "/dependency_graph/nodes/9/dependencies/4/expected_content_sha256",
-          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          "value": "0f2d9d2d5c64ff7791897a438248d10eb19d78894f4d75f935e8485f20bcb4a3"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/0/clock_profile_sha256",
+          "value": "7777777777777777777777777777777777777777777777777777777777777777"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/clock_profile_sha256",
+          "value": "7777777777777777777777777777777777777777777777777777777777777777"
         }
       ],
       "expected": {
@@ -602,22 +614,22 @@
         {
           "op": "replace",
           "path": "/timing/policy/policy_sha256",
-          "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          "value": "cfc68fe27ed14f822a7f549ee18e994f3edc813836eb8df9e27616fa1d08bb61"
         },
         {
           "op": "replace",
           "path": "/dependency_graph/nodes/4/content_sha256",
-          "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          "value": "cfc68fe27ed14f822a7f549ee18e994f3edc813836eb8df9e27616fa1d08bb61"
         },
         {
           "op": "replace",
           "path": "/dependency_graph/nodes/4/current_content_sha256",
-          "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          "value": "cfc68fe27ed14f822a7f549ee18e994f3edc813836eb8df9e27616fa1d08bb61"
         },
         {
           "op": "replace",
           "path": "/dependency_graph/nodes/9/dependencies/4/expected_content_sha256",
-          "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          "value": "cfc68fe27ed14f822a7f549ee18e994f3edc813836eb8df9e27616fa1d08bb61"
         }
       ],
       "expected": {
@@ -684,22 +696,22 @@
         {
           "op": "replace",
           "path": "/timing/policy/policy_sha256",
-          "value": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+          "value": "329707bd5f65b9adac283423788e1917dc1b2543ef05e9df34d4428419691bce"
         },
         {
           "op": "replace",
           "path": "/dependency_graph/nodes/4/content_sha256",
-          "value": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+          "value": "329707bd5f65b9adac283423788e1917dc1b2543ef05e9df34d4428419691bce"
         },
         {
           "op": "replace",
           "path": "/dependency_graph/nodes/4/current_content_sha256",
-          "value": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+          "value": "329707bd5f65b9adac283423788e1917dc1b2543ef05e9df34d4428419691bce"
         },
         {
           "op": "replace",
           "path": "/dependency_graph/nodes/9/dependencies/4/expected_content_sha256",
-          "value": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+          "value": "329707bd5f65b9adac283423788e1917dc1b2543ef05e9df34d4428419691bce"
         }
       ],
       "expected": {
@@ -1495,22 +1507,32 @@
         {
           "op": "replace",
           "path": "/timing/policy/policy_sha256",
-          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          "value": "0f2d9d2d5c64ff7791897a438248d10eb19d78894f4d75f935e8485f20bcb4a3"
         },
         {
           "op": "replace",
           "path": "/dependency_graph/nodes/4/content_sha256",
-          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          "value": "0f2d9d2d5c64ff7791897a438248d10eb19d78894f4d75f935e8485f20bcb4a3"
         },
         {
           "op": "replace",
           "path": "/dependency_graph/nodes/4/current_content_sha256",
-          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          "value": "0f2d9d2d5c64ff7791897a438248d10eb19d78894f4d75f935e8485f20bcb4a3"
         },
         {
           "op": "replace",
           "path": "/dependency_graph/nodes/9/dependencies/4/expected_content_sha256",
-          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          "value": "0f2d9d2d5c64ff7791897a438248d10eb19d78894f4d75f935e8485f20bcb4a3"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/0/clock_profile_sha256",
+          "value": "7777777777777777777777777777777777777777777777777777777777777777"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/clock_profile_sha256",
+          "value": "7777777777777777777777777777777777777777777777777777777777777777"
         }
       ],
       "expected": {
@@ -1665,6 +1687,93 @@
         "allowed_claim": "none"
       },
       "rationale": "The dependency graph contains a cycle between article and observation claim; cyclic provenance must fail closed."
+    },
+    {
+      "case_id": "NEG-033",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/timing/policy/evidence_class",
+          "value": "SHARED_CLOCK_BOUNDED"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/policy/shared_clock_domain_id",
+          "value": "CLOCK-A"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/policy/shared_clock_profile_sha256",
+          "value": "7777777777777777777777777777777777777777777777777777777777777777"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/policy/independent_hardware_reference_sha256",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/0/clock_domain_id",
+          "value": "CLOCK-A"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/0/clock_drift_bound_ppb",
+          "value": 10
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/clock_domain_id",
+          "value": "CLOCK-A"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/clock_drift_bound_ppb",
+          "value": 10
+        },
+        {
+          "op": "replace",
+          "path": "/timing/policy/policy_sha256",
+          "value": "0f2d9d2d5c64ff7791897a438248d10eb19d78894f4d75f935e8485f20bcb4a3"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/4/content_sha256",
+          "value": "0f2d9d2d5c64ff7791897a438248d10eb19d78894f4d75f935e8485f20bcb4a3"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/4/current_content_sha256",
+          "value": "0f2d9d2d5c64ff7791897a438248d10eb19d78894f4d75f935e8485f20bcb4a3"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/4/expected_content_sha256",
+          "value": "0f2d9d2d5c64ff7791897a438248d10eb19d78894f4d75f935e8485f20bcb4a3"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/0/clock_profile_sha256",
+          "value": "7777777777777777777777777777777777777777777777777777777777777777"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/clock_profile_sha256",
+          "value": "7777777777777777777777777777777777777777777777777777777777777777"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/clock_profile_sha256",
+          "value": "8888888888888888888888888888888888888888888888888888888888888888"
+        }
+      ],
+      "expected": {
+        "admission": "INDETERMINATE",
+        "allowed_claim": "none"
+      },
+      "rationale": "Both sensors declare the same clock domain, but one sensor is bound to a different shared-clock profile digest; shared-clock timing must remain indeterminate."
     }
   ]
 }
