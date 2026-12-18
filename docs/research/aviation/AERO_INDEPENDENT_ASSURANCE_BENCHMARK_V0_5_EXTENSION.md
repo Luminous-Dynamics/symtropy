@@ -323,6 +323,8 @@ For `(A AND B) OR (C AND D)`, completion sets are `{A,B}` and `{C,D}`; blocker c
 
 Compare the reference enumerator with pMMCS, pRS, Berge, FK-A and BM under #8255, plus brute force on small graphs and SAT/BDD/ZDD encodings when semantics are exact. Report output cardinality, intermediate antichains, time-to-first result, full enumeration runtime, peak memory, witness-verification cost and worst-stratum behavior. These algorithms are established; AERO's novelty hypothesis is the typed assurance integration and decision-value bridge, not a new hitting-set algorithm.
 
+**Proof-carrying output:** draft implementation [#8273](https://github.com/Luminous-Dynamics/symtropy/pull/8273) emits a graph-bound completion derivation, structural no-path certificate, and reciprocal private-edge witnesses for completion/cutset minimality. A separate Python verifier checks the frozen certificate fixture. Score this extension on invalid-certificate rejection, private-witness coverage, exact Rust/Python fixture parity, certificate bytes, generation overhead and independent verification cost. The current known-answer fixture is one synthetic graph, not an operational reliability sample. Full graph-universe completeness remains a separate authenticated prerequisite.
+
 ### K — Metrological traceability and measurement-chain assurance
 
 **Question:** Does every admitted physical measurement result have a defined measurand and an unbroken calibration/reference chain, with the uncertainty contribution of every link and calibration validity bound to the acquisition?
