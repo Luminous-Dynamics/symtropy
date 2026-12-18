@@ -115,8 +115,8 @@ def main() -> int:
     parser.add_argument(
         "--fixtures",
         type=Path,
-        default=Path(__file__).resolve().parents[2]
-        / "research/living-garden-compiler/fixtures/spatial_cases.v1.json",
+        action="append",
+        help="Fixture JSON to verify (repeatable). Defaults to both checked-in corpora.",
     )
     args = parser.parse_args()
 
@@ -128,33 +128,49 @@ def main() -> int:
         )
         return 2
 
-    corpus = json.loads(args.fixtures.read_text(encoding="utf-8"))
-    if corpus.get("schema_version") != "1.0.0":
-        raise ValueError("unsupported fixture schema")
-    cases = corpus.get("cases", [])
-    if not cases:
-        raise ValueError("fixture corpus is empty")
-
+    root = Path(__file__).resolve().parents[2]
+    fixture_paths = args.fixtures or [
+        root / "research/living-garden-compiler/fixtures/spatial_cases.v1.json",
+        root / "research/living-garden-compiler/fixtures/spatial_random_cases.v1.json",
+    ]
     failures: list[str] = []
-    for case in cases:
-        actual_state, actual_issues = evaluate(case)
-        if actual_state != case["expected_state"]:
-            failures.append(
-                f"{case['id']}: state expected {case['expected_state']}, "
-                f"oracle returned {actual_state}"
+    verified_cases = 0
+
+    for fixture_path in fixture_paths:
+        corpus = json.loads(fixture_path.read_text(encoding="utf-8"))
+        if corpus.get("schema_version") != "1.0.0":
+            raise ValueError(f"unsupported fixture schema in {fixture_path}")
+        cases = corpus.get("cases", [])
+        if not cases:
+            raise ValueError(f"fixture corpus is empty: {fixture_path}")
+        if "case_count" in corpus and corpus["case_count"] != len(cases):
+            raise ValueError(
+                f"fixture count mismatch in {fixture_path}: "
+                f"metadata={corpus['case_count']} actual={len(cases)}"
             )
-        if actual_issues != case["expected_issues"]:
-            failures.append(
-                f"{case['id']}: issues expected {case['expected_issues']}, "
-                f"oracle returned {actual_issues}"
-            )
+
+        for case in cases:
+            actual_state, actual_issues = evaluate(case)
+            if actual_state != case["expected_state"]:
+                failures.append(
+                    f"{fixture_path.name}/{case['id']}: "
+                    f"state expected {case['expected_state']}, "
+                    f"oracle returned {actual_state}"
+                )
+            if actual_issues != case["expected_issues"]:
+                failures.append(
+                    f"{fixture_path.name}/{case['id']}: "
+                    f"issues expected {case['expected_issues']}, "
+                    f"oracle returned {actual_issues}"
+                )
+        verified_cases += len(cases)
 
     if failures:
         print("\n".join(failures), file=sys.stderr)
         return 1
     print(
-        f"PASS: {len(cases)} frozen cases verified with "
-        f"Shapely/GEOS {SHAPELY_VERSION}"
+        f"PASS: {verified_cases} cases across {len(fixture_paths)} corpora "
+        f"verified with Shapely/GEOS {SHAPELY_VERSION}"
     )
     return 0
 
