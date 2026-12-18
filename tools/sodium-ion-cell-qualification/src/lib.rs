@@ -16,7 +16,7 @@ const REPORT_SCHEMA_VERSION: &str = "sodium-ion-cell-report/v0.1";
 const MAX_SAMPLES: usize = 200_000;
 const MAX_RUN_DURATION_MS: u64 = 315_576_000_000;
 const CAPACITY_DENOMINATOR: u128 = 7_200;
-const ENERGY_DENOMINATOR: u128 = 7_200_000;
+const ENERGY_DENOMINATOR: u128 = 21_600_000;
 const EFFICIENCY_SCALE: u128 = 1_000_000;
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
@@ -81,7 +81,7 @@ pub enum PositiveCurrentIs {
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum InterpolationMethod {
-    PiecewiseLinear,
+    PiecewiseLinearVoltageCurrent,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
@@ -230,10 +230,12 @@ pub struct RunReport {
     pub energy_efficiency_ppm: Option<u64>,
     pub capacity_retention_ppm: Option<u64>,
     pub reference_run_id: Option<String>,
-    pub peak_charge_power_u_w: u64,
-    pub peak_discharge_power_u_w: u64,
-    pub minimum_cell_temperature_m_c: i32,
-    pub maximum_cell_temperature_m_c: i32,
+    pub reference_report_sha256: Option<String>,
+    pub reference_discharge_capacity_u_ah: Option<u64>,
+    pub max_sampled_endpoint_charge_power_u_w: u64,
+    pub max_sampled_endpoint_discharge_power_u_w: u64,
+    pub minimum_sampled_cell_temperature_m_c: i32,
+    pub maximum_sampled_cell_temperature_m_c: i32,
     pub calibration_evidence_ids: Vec<String>,
     pub clock_alignment_evidence_id: String,
     pub claim_ceiling: String,
@@ -408,6 +410,7 @@ fn validate_run(run: &RunManifest) -> Result<u64, String> {
             || reference.reference_cell_id != run.cell.cell_id
             || reference.reference_discharge_capacity_u_ah == 0
             || !valid_sha256(&reference.reference_report_sha256)
+            || reference.reference_run_id == run.run_id
         {
             return Err("reference_capacity_binding_invalid".to_owned());
         }
@@ -425,8 +428,8 @@ fn integrate_run(run: &RunManifest) -> Result<RunReport, String> {
     let mut discharge_capacity_numerator = 0_u128;
     let mut charge_energy_numerator = 0_u128;
     let mut discharge_energy_numerator = 0_u128;
-    let mut peak_charge_power_u_w = 0_u64;
-    let mut peak_discharge_power_u_w = 0_u64;
+    let mut max_sampled_endpoint_charge_power_u_w = 0_u64;
+    let mut max_sampled_endpoint_discharge_power_u_w = 0_u64;
 
     for segment in &run.phase_segments {
         if segment.phase == PhaseKind::Rest {
@@ -442,9 +445,27 @@ fn integrate_run(run: &RunManifest) -> Result<RunReport, String> {
             let capacity_area = checked_mul(current_sum, duration, "capacity_area")?;
             let left_power = checked_mul(u128::from(left.cell_voltage_m_v), left_current, "left_power")?;
             let right_power = checked_mul(u128::from(right.cell_voltage_m_v), right_current, "right_power")?;
-            let power_sum = checked_add(left_power, right_power, "power_trapezoid")?;
-            let energy_area = checked_mul(power_sum, duration, "energy_area")?;
-            let peak = to_u64(left_power.max(right_power), "peak_power")?;
+            // Under piecewise-linear V(t) and I(t), P(t)=V(t)I(t) is quadratic.
+            // Integrate that quadratic exactly over the segment (denominator 6),
+            // rather than trapezoiding endpoint power and silently adding a model error.
+            let twice_left_power = checked_mul(left_power, 2, "twice_left_power")?;
+            let left_voltage_right_current = checked_mul(
+                u128::from(left.cell_voltage_m_v), right_current, "left_voltage_right_current"
+            )?;
+            let right_voltage_left_current = checked_mul(
+                u128::from(right.cell_voltage_m_v), left_current, "right_voltage_left_current"
+            )?;
+            let twice_right_power = checked_mul(right_power, 2, "twice_right_power")?;
+            let energy_shape = [
+                twice_left_power,
+                left_voltage_right_current,
+                right_voltage_left_current,
+                twice_right_power,
+            ].into_iter().try_fold(0_u128, |sum, term| checked_add(sum, term, "quadratic_power_integral"))?;
+            let energy_area = checked_mul(energy_shape, duration, "energy_area")?;
+            // This is only the maximum at sampled endpoints, not a certified
+            // inter-sample peak; the quadratic power can have an interior extremum.
+            let max_sampled_endpoint_power = to_u64(left_power.max(right_power), "sampled_endpoint_power")?;
 
             match segment.phase {
                 PhaseKind::Charge => {
@@ -526,8 +547,8 @@ fn integrate_run(run: &RunManifest) -> Result<RunReport, String> {
         reference_run_id: run.reference_capacity.as_ref().map(|reference| reference.reference_run_id.clone()),
         peak_charge_power_u_w,
         peak_discharge_power_u_w,
-        minimum_cell_temperature_m_c: run.samples.iter().map(|sample| sample.cell_temperature_m_c).min().unwrap_or_default(),
-        maximum_cell_temperature_m_c: run.samples.iter().map(|sample| sample.cell_temperature_m_c).max().unwrap_or_default(),
+        minimum_sampled_cell_temperature_m_c: run.samples.iter().map(|sample| sample.cell_temperature_m_c).min().unwrap_or_default(),
+        maximum_sampled_cell_temperature_m_c: run.samples.iter().map(|sample| sample.cell_temperature_m_c).max().unwrap_or_default(),
         calibration_evidence_ids: run.calibrations.iter().map(|calibration| calibration.evidence_id.clone()).collect(),
         clock_alignment_evidence_id: run.clock_alignment.evidence_id.clone(),
         claim_ceiling: "cell_terminal_accounting_under_declared_samples_and_protocol; not_electrochemical_truth_or_safety_qualification".to_owned(),
@@ -573,10 +594,12 @@ mod tests {
         let report = evaluate_run_json(FIXTURE).expect("known-answer run");
         assert_eq!(report.charge_capacity_u_ah, 750_000);
         assert_eq!(report.discharge_capacity_u_ah, 750_000);
-        assert_eq!(report.charge_energy_u_wh, 2_675_000);
-        assert_eq!(report.discharge_energy_u_wh, 2_200_000);
+        assert_eq!(report.charge_energy_u_wh, 2_666_666);
+        assert_eq!(report.charge_energy_remainder_numerator, 14_400_000);
+        assert_eq!(report.discharge_energy_u_wh, 2_241_666);
+        assert_eq!(report.discharge_energy_remainder_numerator, 14_400_000);
         assert_eq!(report.coulombic_efficiency_ppm, Some(1_000_000));
-        assert_eq!(report.energy_efficiency_ppm, Some(822_429));
+        assert_eq!(report.energy_efficiency_ppm, Some(840_625));
         assert_eq!(report.peak_charge_power_u_w, 3_600_000);
         assert_eq!(report.peak_discharge_power_u_w, 3_000_000);
         assert_eq!(report.minimum_cell_temperature_m_c, 25_000);
