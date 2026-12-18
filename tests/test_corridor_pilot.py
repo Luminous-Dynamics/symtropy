@@ -60,6 +60,8 @@ class CorridorPilotVerifierTests(unittest.TestCase):
         completed = summary["activity_ns_by_attempt"]["pilot-attempt-complete-002"]
         self.assertGreater(completed["waiting"], 0)
         self.assertEqual(sum(completed.values()), summary["elapsed_ns_by_attempt"]["pilot-attempt-complete-002"])
+        self.assertEqual(completed["waiting"], 2_000_000_000)
+        self.assertEqual(summary["elapsed_ns_by_attempt"]["pilot-attempt-complete-002"], 34_000_000_000)
 
     def test_operator_event_ledger_rejects_missing_terminal_attempt(self) -> None:
         ledger = verifier.read_json(FIXTURE / "operator-events-example.json")
