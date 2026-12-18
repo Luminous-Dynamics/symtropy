@@ -75,7 +75,7 @@ fn abort_receipt(proposal: HandoffProposal) -> HandoffAbortReceipt {
         next_epoch: proposal.next_epoch,
         state_version: proposal.expected_state_version,
         state_digest: proposal.state_digest,
-        source_lease_generation: 41,
+        resumed_source_lease_generation: 41,
         source_tick_window: SimulationTickWindow {
             valid_from_tick: 20,
             valid_through_tick: 120,
@@ -460,7 +460,7 @@ fn abort_rejects_generation_regression_and_wrong_digest() {
     authority.begin_handoff(proposal).expect("freeze");
 
     let mut receipt = abort_receipt(proposal);
-    receipt.source_lease_generation = 40;
+    receipt.resumed_source_lease_generation = 40;
     assert_eq!(
         authority.apply_abort_receipt(receipt),
         Err(EpochAuthorityError::LeaseGenerationNotAdvanced)
