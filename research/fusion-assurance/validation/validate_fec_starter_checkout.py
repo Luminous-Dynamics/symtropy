@@ -177,22 +177,25 @@ def inspect_parquet_samples(starter: Path) -> None:
         if np.any(np.asarray(geometry_arrays["coil_height"], dtype=np.float64) <= 0.0):
             raise RuntimeError(f"{relative}: coil heights must be positive")
 
-        input_columns = [str(value) for value in geometry_arrays["coil_input_column"]]
-        coil_names = [str(value) for value in geometry_arrays["coil_name"]]
-        if any(not value.strip() for value in input_columns + coil_names):
-            raise RuntimeError(f"{relative}: empty coil name or input-column mapping")
-        missing_signals = sorted({name for name in input_columns if name not in row.index})
+        input_columns = [
+            "" if pd.isna(value) else str(value) for value in geometry_arrays["coil_input_column"]
+        ]
+        coil_names = ["" if pd.isna(value) else str(value) for value in geometry_arrays["coil_name"]]
+        if any(not value.strip() for value in coil_names):
+            raise RuntimeError(f"{relative}: empty coil name")
+        active_columns = [name for name in input_columns if name.strip()]
+        missing_signals = sorted({name for name in active_columns if name not in row.index})
         if missing_signals:
             raise RuntimeError(f"{relative}: coil_input_column references missing signals {missing_signals}")
 
         from collections import Counter
-        rows_per_input = Counter(input_columns)
+        rows_per_input = Counter(active_columns)
         af2 = np.asarray(geometry_arrays["coil_angle2"], dtype=np.float64)
         af2_nonzero = int(np.count_nonzero(np.abs(af2) > 1.0e-12))
         print(
-            f"COIL GEOMETRY: {relative} rows={coil_count} "
+            f"COIL GEOMETRY: {relative} rows={coil_count} active_rows={len(active_columns)} "
             f"unique_input_columns={len(rows_per_input)} "
-            f"max_rows_per_input={max(rows_per_input.values())} "
+            f"max_rows_per_input={max(rows_per_input.values(), default=0)} "
             f"AF2_nonzero={af2_nonzero}"
         )
 
