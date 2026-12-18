@@ -311,6 +311,10 @@ struct TestExecution {
     article_serial: String,
     execution_state: String,
     reported_result: String,
+    procedure_id: String,
+    procedure_digest: String,
+    environment_id: String,
+    environment_digest: String,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -642,6 +646,11 @@ fn is_covariance_psd_2x2(matrix: &[Vec<f64>]) -> bool {
         && (a * d - b * c) >= -tolerance
 }
 
+fn serialized_sha256<T: Serialize>(value: &T) -> Result<String, Admission> {
+    let bytes = serde_json::to_vec(value).map_err(|_| Admission::Indeterminate)?;
+    Ok(format!("{:x}", Sha256::digest(bytes)))
+}
+
 fn evaluate_lapd_dependency_graph(e: &EvidenceRecord) -> Result<(), Admission> {
     use orbital_assurance_bundle_bench::invalidation::evaluate_graph;
 
@@ -659,12 +668,27 @@ fn evaluate_lapd_dependency_graph(e: &EvidenceRecord) -> Result<(), Admission> {
     let Some(root) = find("observation_claim") else {
         return Err(Admission::Indeterminate);
     };
+    let article_digest = serialized_sha256(&e.article)?;
+    let uncertainty_digest = serialized_sha256(&e.uncertainty)?;
+    let test_execution_digest = serialized_sha256(&e.test_execution)?;
+    if !valid_digest(&e.test_execution.procedure_digest)
+        || !valid_digest(&e.test_execution.environment_digest)
+        || e.test_execution.procedure_id.trim().is_empty()
+        || e.test_execution.environment_id.trim().is_empty()
+    {
+        return Err(Admission::Rejected);
+    }
     let required_bindings = [
+        ("article", article_digest.as_str()),
         ("configuration", e.configuration.configuration_digest.as_str()),
         ("calibration", e.calibration.certificate_digest.as_str()),
         ("raw_observation", e.raw_dataset.declared_digest.as_str()),
         ("temporal_policy", e.timing.policy.policy_sha256.as_str()),
+        ("uncertainty", uncertainty_digest.as_str()),
         ("model", e.model.prediction_digest.as_str()),
+        ("test_procedure", e.test_execution.procedure_digest.as_str()),
+        ("test_environment", e.test_execution.environment_digest.as_str()),
+        ("test_execution", test_execution_digest.as_str()),
     ];
     for (node_id, digest) in required_bindings {
         let Some(node) = find(node_id) else {
@@ -844,6 +868,10 @@ fn evaluate(e: &EvidenceRecord) -> Decision {
         e.uncertainty.method_id.as_str(),
         e.model.model_id.as_str(),
         e.test_execution.test_id.as_str(),
+        e.test_execution.procedure_id.as_str(),
+        e.test_execution.environment_id.as_str(),
+        e.test_execution.procedure_digest.as_str(),
+        e.test_execution.environment_digest.as_str(),
         e.authority.issuer_id.as_str(),
         e.replay.source_article_serial.as_str(),
         e.replay.target_article_serial.as_str(),
