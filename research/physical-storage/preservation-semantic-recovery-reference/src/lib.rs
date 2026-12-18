@@ -386,6 +386,9 @@ pub fn evaluate_semantics(
 ) -> Result<SemanticReceipt, ContractError> {
     validate(profile, trial)?;
 
+    let mut ordered_readers: Vec<&ReaderEvidence> = trial.readers.iter().collect();
+    ordered_readers.sort_by(|left, right| left.reader_id.cmp(&right.reader_id));
+
     let observed_shared = shared_dependencies(&trial.readers);
     let assessed_shared = {
         let mut values = profile
@@ -401,7 +404,12 @@ pub fn evaluate_semantics(
             .iter()
             .any(|seen| seen.implementation_id == reader.implementation_id)
     });
-    let mut independence_status = if same_implementation_identity {
+    let same_build_identity = trial.readers.iter().enumerate().any(|(index, reader)| {
+        trial.readers[..index]
+            .iter()
+            .any(|seen| seen.build_sha256 == reader.build_sha256)
+    });
+    let mut independence_status = if same_implementation_identity || same_build_identity {
         EvidenceStatus::Fail
     } else {
         profile.independence_assessment.status
@@ -422,7 +430,7 @@ pub fn evaluate_semantics(
             profile_id: profile.profile_id.clone(),
             object_id: trial.object_id.clone(),
             disposition: SemanticDisposition::NotEvaluated,
-            reader_ids: trial.readers.iter().map(|reader| reader.reader_id.clone()).collect(),
+            reader_ids: ordered_readers.iter().map(|reader| reader.reader_id.clone()).collect(),
             observed_shared_dependency_ids: observed_shared,
             independence_status,
             essential_property_results: Vec::new(),
@@ -433,10 +441,10 @@ pub fn evaluate_semantics(
 
     let mut property_results = Vec::with_capacity(profile.essential_properties.len());
     for property in &profile.essential_properties {
-        let mut reader_results = Vec::with_capacity(trial.readers.len());
+        let mut reader_results = Vec::with_capacity(ordered_readers.len());
         let mut passing_values: Vec<(String, SemanticValue)> = Vec::new();
 
-        for reader in &trial.readers {
+        for reader in &ordered_readers {
             let result = if reader.evidence_status == EvidenceStatus::Fail {
                 ReaderPropertyResult {
                     reader_id: reader.reader_id.clone(),
@@ -500,19 +508,27 @@ pub fn evaluate_semantics(
             reader_results.push(result);
         }
 
-        let mut readers_agree = EvidenceStatus::Pass;
-        if passing_values.len() >= 2 {
-            let first = &passing_values[0].1;
-            if passing_values
-                .iter()
-                .skip(1)
-                .any(|(_, value)| !values_agree(property, first, value))
-            {
-                readers_agree = EvidenceStatus::Fail;
-            }
+        let readers_agree = if passing_values.len() < 2 {
+            EvidenceStatus::Incomplete
         } else {
-            readers_agree = EvidenceStatus::Incomplete;
-        }
+            let mut disagree = false;
+            for left_index in 0..passing_values.len() {
+                for right_index in (left_index + 1)..passing_values.len() {
+                    if !values_agree(
+                        property,
+                        &passing_values[left_index].1,
+                        &passing_values[right_index].1,
+                    ) {
+                        disagree = true;
+                    }
+                }
+            }
+            if disagree {
+                EvidenceStatus::Fail
+            } else {
+                EvidenceStatus::Pass
+            }
+        };
 
         let status = property_status(&reader_results, readers_agree);
         property_results.push(EssentialPropertyResult {
@@ -528,8 +544,7 @@ pub fn evaluate_semantics(
         .iter()
         .map(|result| result.status)
         .collect();
-    let reader_statuses: Vec<EvidenceStatus> = trial
-        .readers
+    let reader_statuses: Vec<EvidenceStatus> = ordered_readers
         .iter()
         .map(|reader| reader.evidence_status)
         .collect();
@@ -557,7 +572,7 @@ pub fn evaluate_semantics(
         profile_id: profile.profile_id.clone(),
         object_id: trial.object_id.clone(),
         disposition,
-        reader_ids: trial.readers.iter().map(|reader| reader.reader_id.clone()).collect(),
+        reader_ids: ordered_readers.iter().map(|reader| reader.reader_id.clone()).collect(),
         observed_shared_dependency_ids: observed_shared,
         independence_status,
         essential_property_results: property_results,
@@ -740,6 +755,16 @@ mod tests {
     }
 
     #[test]
+    fn identical_reader_builds_cannot_claim_independence() {
+        let mut run = trial();
+        run.readers[1].build_sha256 = run.readers[0].build_sha256.clone();
+        assert_eq!(
+            evaluate_semantics(&profile(), &run).unwrap().disposition,
+            SemanticDisposition::Fail
+        );
+    }
+
+    #[test]
     fn duplicate_property_definitions_are_rejected() {
         let mut prof = profile();
         prof.essential_properties.push(prof.essential_properties[0].clone());
@@ -858,12 +883,25 @@ mod tests {
     }
 
     #[test]
-    fn input_reader_order_does_not_change_semantic_disposition() {
+    fn all_reader_pairs_must_agree_within_the_declared_tolerance() {
+        let mut run = trial();
+        run.readers[0].observations[2].value = Some(SemanticValue::Integer(0));
+        run.readers[1].observations[2].value = Some(SemanticValue::Integer(4));
+        let mut third = reader("reader-c", "implementation-c", '6', &["shared-font-parser", "renderer-c"]);
+        third.observations[2].value = Some(SemanticValue::Integer(8));
+        run.readers.push(third);
+        assert_eq!(
+            evaluate_semantics(&profile(), &run).unwrap().disposition,
+            SemanticDisposition::Fail
+        );
+    }
+
+    #[test]
+    fn input_reader_order_does_not_change_the_receipt() {
         let forward = evaluate_semantics(&profile(), &trial()).unwrap();
         let mut reversed = trial();
         reversed.readers.reverse();
         let backward = evaluate_semantics(&profile(), &reversed).unwrap();
-        assert_eq!(forward.disposition, backward.disposition);
-        assert_eq!(forward.observed_shared_dependency_ids, backward.observed_shared_dependency_ids);
+        assert_eq!(forward, backward);
     }
 }
