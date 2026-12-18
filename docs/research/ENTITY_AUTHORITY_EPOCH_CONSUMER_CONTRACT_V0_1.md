@@ -98,7 +98,9 @@ An authenticated abort names the exact source generation being revoked and advan
 - expected version equals current state version; and
 - the simulation tick is inside the inclusive admission window.
 
-The version is not incremented by this method. The actual world-state write must atomically bind the same epoch/version check to its state transition in the owning region's transaction or deterministic single-writer schedule. A separate check followed later by a mutation is vulnerable to TOCTOU and is not production-safe.
+The version is not incremented by this admission check. After a successful domain transition, the caller records an `EntityMutationCommit` with a unique mutation ID, predecessor/successor versions, simulation tick, command digest and effect digest. The consumer advances the state version by exactly one and makes exact retries idempotent; an ID reused with different content is rejected.
+
+The caller must apply the domain state change and record its mutation receipt in the same durable transaction, or in the same exclusive deterministic Bevy system. The reference type does not mutate physics or persist state itself. A separate check followed later by a mutation is vulnerable to TOCTOU and is not production-safe.
 
 The tick window is a deterministic simulation admission bound. It is not a wall-clock lease and does not by itself fence a process isolated by a network partition. Cross-host fencing requires externally issued monotonic epochs and an independently governed/linearizable authority service.
 
@@ -130,7 +132,7 @@ The integration test `crates/domains/symtropy-net/tests/epoch_authority.rs` cove
 16. abort with source epoch advance;
 17. exact abort retry;
 18. abort digest/generation checks; and
-19. independent per-entity authority state.
+19. stale source lease-generation rejection;\n20. mutation ID/digest/version validation, idempotent retries and exact version advancement;\n21. frozen-entity mutation rejection; and\n22. independent per-entity authority state.
 
 The repo CI adds an explicit `cargo test -p symtropy-net --test epoch_authority` step on the existing Ubuntu, Windows and macOS matrix.
 
