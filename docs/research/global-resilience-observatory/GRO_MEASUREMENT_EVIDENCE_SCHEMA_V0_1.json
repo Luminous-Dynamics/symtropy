@@ -1,0 +1,429 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/research/global-resilience-observatory-v0.1/docs/research/global-resilience-observatory/GRO_MEASUREMENT_EVIDENCE_SCHEMA_V0_1.json",
+  "title": "GRO Measurement Evidence Record",
+  "description": "Strict record shape for a time-bounded sensor measurement with calibration lineage, uncertainty, timing and provenance. Structural validity does not authenticate sources, calibration certificates or measurement truth.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_id",
+    "status",
+    "claim_ceiling",
+    "observation"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "GRO-MEASUREMENT-EVIDENCE-V0.1"
+    },
+    "record_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "synthetic_fixture",
+        "retrospective",
+        "prospective",
+        "field_validated"
+      ]
+    },
+    "claim_ceiling": {
+      "enum": [
+        "schema_only",
+        "synthetic_contract_consistency",
+        "reproducible_analysis",
+        "retrospective_evaluation",
+        "prospective_evaluation",
+        "field_validated"
+      ]
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "observation_id",
+        "subject_id",
+        "measurand",
+        "measurement_time",
+        "sensor",
+        "uncertainty",
+        "calibration_chain",
+        "integrity",
+        "provenance",
+        "quality_flags"
+      ],
+      "properties": {
+        "observation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subject_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "measurand": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "quantity",
+            "value",
+            "unit",
+            "method",
+            "boundary_id"
+          ],
+          "properties": {
+            "quantity": {
+              "type": "string",
+              "minLength": 1
+            },
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string",
+              "minLength": 1
+            },
+            "method": {
+              "type": "string",
+              "minLength": 1
+            },
+            "boundary_id": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "measurement_time": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "measured_at",
+            "received_at",
+            "decision_time",
+            "max_age_seconds",
+            "clock"
+          ],
+          "properties": {
+            "measured_at": {
+              "type": "string",
+              "pattern": "^\\\\d{4}-\\\\d{2}-\\\\d{2}T\\\\d{2}:\\\\d{2}:\\\\d{2}(?:\\\\.\\\\d+)?Z$"
+            },
+            "received_at": {
+              "type": "string",
+              "pattern": "^\\\\d{4}-\\\\d{2}-\\\\d{2}T\\\\d{2}:\\\\d{2}:\\\\d{2}(?:\\\\.\\\\d+)?Z$"
+            },
+            "decision_time": {
+              "type": "string",
+              "pattern": "^\\\\d{4}-\\\\d{2}-\\\\d{2}T\\\\d{2}:\\\\d{2}:\\\\d{2}(?:\\\\.\\\\d+)?Z$"
+            },
+            "max_age_seconds": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "clock": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "clock_source_ref",
+                "sync_status",
+                "offset_bound_ms"
+              ],
+              "properties": {
+                "clock_source_ref": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "sync_status": {
+                  "enum": [
+                    "synchronized",
+                    "holdover_bounded",
+                    "unsynchronized",
+                    "unknown"
+                  ]
+                },
+                "offset_bound_ms": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        },
+        "sensor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sensor_id",
+            "asset_status",
+            "calibration_status",
+            "power_domain_id",
+            "communications_domain_id"
+          ],
+          "properties": {
+            "sensor_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "manufacturer": {
+              "type": "string"
+            },
+            "model": {
+              "type": "string"
+            },
+            "serial_number": {
+              "type": "string"
+            },
+            "firmware_digest": {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9]{64}$"
+            },
+            "asset_status": {
+              "enum": [
+                "active",
+                "degraded",
+                "failed",
+                "unknown"
+              ]
+            },
+            "calibration_status": {
+              "enum": [
+                "current",
+                "due",
+                "overdue",
+                "unknown",
+                "not_applicable"
+              ]
+            },
+            "power_domain_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "communications_domain_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "location_ref": {
+              "type": "string"
+            }
+          }
+        },
+        "uncertainty": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "basis",
+            "value",
+            "unit",
+            "method"
+          ],
+          "properties": {
+            "basis": {
+              "enum": [
+                "type_a_standard",
+                "type_b_standard",
+                "combined_standard",
+                "bounded_interval",
+                "unknown"
+              ]
+            },
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "unit": {
+              "type": "string",
+              "minLength": 1
+            },
+            "method": {
+              "type": "string",
+              "minLength": 1
+            },
+            "coverage_factor": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "lower_bound": {
+              "type": "number"
+            },
+            "upper_bound": {
+              "type": "number"
+            },
+            "covariance_ref": {
+              "type": "string"
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "basis": {
+                    "const": "bounded_interval"
+                  }
+                },
+                "required": [
+                  "basis"
+                ]
+              },
+              "then": {
+                "required": [
+                  "lower_bound",
+                  "upper_bound"
+                ]
+              }
+            }
+          ]
+        },
+        "calibration_chain": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "calibration_event_id",
+              "calibrated_at",
+              "valid_until",
+              "reference_standard_id",
+              "reference_traceability_ref",
+              "accreditation_scope_ref",
+              "certificate_sha256",
+              "uncertainty_contribution",
+              "uncertainty_unit"
+            ],
+            "properties": {
+              "calibration_event_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "calibrated_at": {
+                "type": "string",
+                "pattern": "^\\\\d{4}-\\\\d{2}-\\\\d{2}T\\\\d{2}:\\\\d{2}:\\\\d{2}(?:\\\\.\\\\d+)?Z$"
+              },
+              "valid_until": {
+                "type": "string",
+                "pattern": "^\\\\d{4}-\\\\d{2}-\\\\d{2}T\\\\d{2}:\\\\d{2}:\\\\d{2}(?:\\\\.\\\\d+)?Z$"
+              },
+              "reference_standard_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reference_traceability_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "accreditation_scope_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "certificate_sha256": {
+                "type": "string",
+                "pattern": "^[a-fA-F0-9]{64}$"
+              },
+              "uncertainty_contribution": {
+                "type": "number",
+                "minimum": 0
+              },
+              "uncertainty_unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "calibration_result_ref": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "integrity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "raw_payload_ref",
+            "raw_payload_sha256"
+          ],
+          "properties": {
+            "raw_payload_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "raw_payload_sha256": {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9]{64}$"
+            },
+            "signature_ref": {
+              "type": "string"
+            },
+            "signature_verification_status": {
+              "enum": [
+                "verified",
+                "not_verified",
+                "not_present"
+              ]
+            }
+          }
+        },
+        "provenance": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "stage_id",
+              "input_refs",
+              "operation",
+              "version",
+              "executed_at",
+              "output_sha256"
+            ],
+            "properties": {
+              "stage_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "input_refs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1
+              },
+              "operation": {
+                "type": "string",
+                "minLength": 1
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1
+              },
+              "executed_at": {
+                "type": "string",
+                "pattern": "^\\\\d{4}-\\\\d{2}-\\\\d{2}T\\\\d{2}:\\\\d{2}:\\\\d{2}(?:\\\\.\\\\d+)?Z$"
+              },
+              "output_sha256": {
+                "type": "string",
+                "pattern": "^[a-fA-F0-9]{64}$"
+              }
+            }
+          }
+        },
+        "quality_flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "environmental_conditions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "number",
+              "string"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
