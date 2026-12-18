@@ -150,3 +150,27 @@ Local qualification snapshot:
 - CLI returns exit code 3 for partial output by default and 0 only when the caller explicitly supplies the allow-partial flag.
 
 This remains a synthetic, declared-subset result. It is not an IfcOpenShell comparison, production IFC geometry result, full IFC geometry implementation, official IFC schema/EXPRESS validation, room-boundary model, accessibility decision, code-compliance or physical-performance claim. Unsupported representations remain visible as not evaluated. The source workbench is not part of the Symtropy repository; this PR documents only the optional integration boundary and its research status.
+
+
+## 11. Oikometry v0.12.0: geometry-to-evidence integration (18 December 2026)
+
+The separate local Oikometry Workbench v0.12.0 connects the qualified v0.11.1 geometry report to the coverage-accounted requirement evaluator. The new bridge validates:
+- exact IFC model SHA-256 and IFC4X3_ADD2 schema binding;
+- geometry backend identity/version;
+- exact candidate product set and matching STEP id, GlobalId and IFC type;
+- recomputed per-product extraction status counts and overall report status;
+- exact raw geometry-report bytes via a registered geometry-report artifact digest.
+
+It maps categorical extraction status and supported numeric model-derived facts (AABB dimensions, convex plan-envelope area, per-solid profile-area sum and swept-volume sum) into the evidence bundle. Numeric facts do not receive fabricated zero uncertainty: threshold evaluations remain SUSPECT / UNCERTAINTY_NOT_QUANTIFIED until a separately justified uncertainty/tolerance model is provided. Incomplete numeric extraction remains NOT_EVALUATED.
+
+The final evidence report now includes geometry-stage candidate, unidentified, eligible, extracted, partial, not-evaluated, invalid, processed, failed, unsupported and excluded counts. The report verifier recomputes the count relationships, binds the geometry stage to the exact source model digest and rejects invalid status/count derivations.
+
+Synthetic end-to-end fixture:
+- 50 indexed STEP entities × 3 rules = 150 entity-rule pairs.
+- 7 geometry candidates: 4 approximate, 1 partial, 2 not evaluated, 0 invalid; 43 entities excluded.
+- zero dropped pairs; evidence report self-verification and v0.12 report schema passed.
+- the explicit complete-subset rule marks the single partial wall NONCONFORMING; four extracted wall volume facts remain SUSPECT without uncertainty; one partial wall volume remains NOT_EVALUATED.
+
+The v0.12.0 local workbench records 106 passing Python tests. The installed console entry points were executed; installed CLI output matched the Python-wrapper output byte-for-byte. The geometry report, geometry-bound evidence report, requirements fixture and stream manifest passed their JSON Schemas. A separate streaming CLI fixture evaluated 72 pairs, dropped zero, and passed incremental stream verification.
+
+This is a synthetic declared-subset result, not full IFC geometry, official schema/EXPRESS validation, accessibility or building-code compliance, physical product qualification or environmental/human performance evidence.
