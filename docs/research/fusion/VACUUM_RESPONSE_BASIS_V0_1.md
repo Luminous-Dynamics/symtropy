@@ -38,3 +38,10 @@ These are response payload values only; they exclude Vec headers, current histor
 ## Non-claims
 
 This basis computes only the vacuum poloidal flux of the declared external coil/conductor sources. It does not include plasma current, plasma pressure, induced vessel currents, passive structures, toroidal-field contributions, or a Grad–Shafranov solution. It is not an equilibrium prediction on its own.
+
+
+## Exact cache identity
+
+Each response basis now carries a VacuumBasisKey. The key stores the kernel-version identifier, exact IEEE-754 bit patterns for the geometry, exact R/Z grid coordinates, and (for rectangular winding packs) the quadrature order. Dynamic current values are deliberately excluded because they are applied after basis construction.
+
+This key is an exact in-memory identity, not a cryptographic content hash. A future on-disk cache must serialize the key, hash the serialized artifact, and invalidate on any kernel/schema version change.
