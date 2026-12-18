@@ -104,6 +104,7 @@ pub enum EvidenceReason {
     SourceIdentityMissing,
     SourceIntegrityUnverified,
     SourceIntegrityFailed,
+    SourceDigestMalformed,
     CoordinateFrameUnassessed,
     CoordinateFrameMismatch,
     SpatialCoverageUnassessed,
@@ -241,6 +242,10 @@ fn validate_receipt(receipt: &EvidenceReceipt) -> Result<(), EvidenceModelError>
     Ok(())
 }
 
+fn is_sha256_hex(value: &str) -> bool {
+    value.len() == 64 && value.bytes().all(|byte| byte.is_ascii_hexdigit())
+}
+
 fn mark_rejected(reasons: &mut Vec<EvidenceReason>, rejected: &mut bool, reason: EvidenceReason) {
     *rejected = true;
     reasons.push(reason);
@@ -281,6 +286,11 @@ pub fn qualify_evidence(
     if receipt.metric != requirement.metric {
         mark_rejected(&mut reasons, &mut rejected, EvidenceReason::MetricMismatch);
     }
+    if let Some(uncertainty) = &receipt.uncertainty {
+        if uncertainty.unit != receipt.unit {
+            mark_rejected(&mut reasons, &mut rejected, EvidenceReason::UnitMismatch);
+        }
+    }
     if receipt.unit != requirement.unit {
         mark_rejected(&mut reasons, &mut rejected, EvidenceReason::UnitMismatch);
     }
@@ -300,6 +310,15 @@ pub fn qualify_evidence(
             &mut reasons,
             &mut unassessed,
             EvidenceReason::SourceIdentityMissing,
+        );
+    }
+    if !receipt.source.sha256.trim().is_empty()
+        && !is_sha256_hex(&receipt.source.sha256)
+    {
+        mark_rejected(
+            &mut reasons,
+            &mut rejected,
+            EvidenceReason::SourceDigestMalformed,
         );
     }
     if requirement.require_verified_source {
@@ -698,6 +717,35 @@ mod tests {
         let result = qualify_evidence(&receipt, &requirement()).expect("valid values");
         assert_eq!(result.state, EvidenceSupportState::NotSupported);
         assert!(result.reasons.contains(&EvidenceReason::MetricMismatch));
+        assert!(result.reasons.contains(&EvidenceReason::UnitMismatch));
+    }
+
+    #[test]
+    fn malformed_source_digest_is_rejected() {
+        let mut receipt = valid_receipt();
+        receipt.source.sha256 = "not-a-sha256".to_owned();
+        let result = qualify_evidence(&receipt, &requirement()).expect("valid values");
+        assert_eq!(result.state, EvidenceSupportState::NotSupported);
+        assert!(result.reasons.contains(&EvidenceReason::SourceDigestMalformed));
+    }
+
+    #[test]
+    fn known_failure_dominates_missing_evidence() {
+        let mut receipt = valid_receipt();
+        receipt.metric = "wrong_metric".to_owned();
+        receipt.coordinate_frame_id = None;
+        let result = qualify_evidence(&receipt, &requirement()).expect("valid values");
+        assert_eq!(result.state, EvidenceSupportState::NotSupported);
+        assert!(result.reasons.contains(&EvidenceReason::MetricMismatch));
+        assert!(result.reasons.contains(&EvidenceReason::CoordinateFrameUnassessed));
+    }
+
+    #[test]
+    fn uncertainty_unit_must_match_measurement_unit() {
+        let mut receipt = valid_receipt();
+        receipt.uncertainty.as_mut().expect("uncertainty").unit = "mm".to_owned();
+        let result = qualify_evidence(&receipt, &requirement()).expect("valid values");
+        assert_eq!(result.state, EvidenceSupportState::NotSupported);
         assert!(result.reasons.contains(&EvidenceReason::UnitMismatch));
     }
 
