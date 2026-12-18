@@ -498,23 +498,7 @@
             "current_content_sha256": "66ec1c5125b1c5dbb354ab35a7c248968238d30b684978f1316d7e2996ae8951",
             "scope_sha256": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
             "current_scope_sha256": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
-            "dependencies": [
-              {
-                "node_id": "temporal_policy",
-                "expected_content_sha256": "a6955179dbda4afb64aa84da604f95526e66cdcede335b9257485ef5a49e196f",
-                "expected_scope_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
-              },
-              {
-                "node_id": "raw_observation",
-                "expected_content_sha256": "860ef517d5aeb43911182c4a9df763133c662d4a6b7ed6ad6b530db852b3fb9c",
-                "expected_scope_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
-              },
-              {
-                "node_id": "calibration",
-                "expected_content_sha256": "eb7688a986457356b759eedf0cb5908af3b8a27dc3406ea65cacd2b67631a36a",
-                "expected_scope_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
-              }
-            ]
+            "dependencies": []
           }
         ]
       }
