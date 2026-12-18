@@ -650,7 +650,6 @@ pub enum MinimizationStatus {
 pub struct MinimizedImpactCounterexample {
     pub original: PointImpactCase,
     pub minimized: PointImpactCase,
-    pub preserved_discrepancy: ImpactDiscrepancy,
     pub original_discrepancies: Vec<ImpactDiscrepancy>,
     pub remaining_discrepancies: Vec<ImpactDiscrepancy>,
     pub attempts: usize,
@@ -679,9 +678,9 @@ where
 
     let original_observation = observe(initial);
     let original_discrepancies = initial.compare_observation(original_observation, tolerance)?;
-    let preserved_discrepancy = *original_discrepancies
-        .first()
-        .ok_or(CaseError::NoCounterexample)?;
+    if original_discrepancies.is_empty() {
+        return Err(CaseError::NoCounterexample);
+    }
 
     let mut current = initial;
     let mut attempts = 0;
@@ -707,7 +706,7 @@ where
 
             let observation = observe(proposal);
             let discrepancies = proposal.compare_observation(observation, tolerance)?;
-            if discrepancies.contains(&preserved_discrepancy) {
+            if discrepancies == original_discrepancies {
                 current = proposal;
                 accepted_shrinks += 1;
                 accepted_this_pass = true;
@@ -722,14 +721,13 @@ where
 
     let final_observation = observe(current);
     let remaining_discrepancies = current.compare_observation(final_observation, tolerance)?;
-    if !remaining_discrepancies.contains(&preserved_discrepancy) {
+    if remaining_discrepancies != original_discrepancies {
         return Err(CaseError::NoCounterexample);
     }
 
     Ok(MinimizedImpactCounterexample {
         original: initial,
         minimized: current,
-        preserved_discrepancy,
         original_discrepancies,
         remaining_discrepancies,
         attempts,
@@ -798,6 +796,7 @@ mod differential_tests {
         ReboundSign,
         DuplicateEvent,
         NonFiniteEventTime,
+        EventTimeScaleAndDuplicate,
     }
 
     fn candidate_observation(case: PointImpactCase, fault: InjectedFault) -> ImpactObservation {
@@ -819,6 +818,10 @@ mod differential_tests {
             InjectedFault::DuplicateEvent => observation.event_count = 2,
             InjectedFault::NonFiniteEventTime => {
                 observation.event_time_s = Some(f64::NAN);
+            }
+            InjectedFault::EventTimeScaleAndDuplicate => {
+                observation.event_time_s = observation.event_time_s.map(|value| value * 1.25);
+                observation.event_count = 2;
             }
         }
         observation
@@ -891,16 +894,34 @@ mod differential_tests {
         .unwrap();
 
         assert_eq!(
-            result.preserved_discrepancy,
-            ImpactDiscrepancy::PostImpactVelocity
+            result.original_discrepancies,
+            vec![ImpactDiscrepancy::PostImpactVelocity]
         );
-        assert!(result.remaining_discrepancies.contains(&result.preserved_discrepancy));
+        assert_eq!(result.remaining_discrepancies, result.original_discrepancies);
         assert!(result.accepted_shrinks > 0);
         assert_eq!(result.status, MinimizationStatus::LocallyMinimal);
         assert_eq!(result.minimized.initial_height_m, 1.0);
         assert_eq!(result.minimized.initial_velocity_m_s, 0.0);
         assert_eq!(result.minimized.gravity_m_s2, 1.0);
         assert_eq!(result.minimized.restitution, 0.5);
+    }
+
+
+    #[test]
+    fn minimizer_preserves_the_complete_multi_metric_failure_signature() {
+        let result = minimize_point_impact_counterexample(
+            fixture(),
+            ImpactTolerance::strict_default(),
+            MAX_MINIMIZATION_ATTEMPTS,
+            |case| candidate_observation(case, InjectedFault::EventTimeScaleAndDuplicate),
+        )
+        .unwrap();
+        assert_eq!(
+            result.original_discrepancies,
+            vec![ImpactDiscrepancy::EventCount, ImpactDiscrepancy::EventTime]
+        );
+        assert_eq!(result.remaining_discrepancies, result.original_discrepancies);
+        assert_eq!(result.status, MinimizationStatus::LocallyMinimal);
     }
 
     #[test]
@@ -934,7 +955,7 @@ mod differential_tests {
         )
         .unwrap();
         assert_eq!(result.status, MinimizationStatus::BudgetExhausted);
-        assert!(result.remaining_discrepancies.contains(&result.preserved_discrepancy));
+        assert_eq!(result.remaining_discrepancies, result.original_discrepancies);
     }
 
     #[test]
