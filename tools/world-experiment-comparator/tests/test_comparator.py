@@ -510,6 +510,68 @@ class ComparatorTests(unittest.TestCase):
         self.assertEqual(result["disposition"], "UNSUPPORTED")
         self.assertTrue(any("must remain candidate-visible" in reason for reason in result["reasons"]))
 
+    def test_action_prediction_rejects_action_space_digest_mismatch(self) -> None:
+        left, right = self.manifest("left", intervention=True), self.manifest("right", intervention=True)
+        for item, payload in ((left, b"left action"), (right, b"right action")):
+            item["intervention"]["kind"] = "action"
+            item["intervention"]["declaration_ref"] = self.artifact("intervention", payload)
+            item["intervention"]["changed_input_digest"] = hashlib.sha256(payload).hexdigest()
+            item["intervention"]["causal_contract_ref"] = self.artifact("causal_contract", b"shared causal contract")
+        action_space = self.artifact("action_schema", b"same action space", visibility="candidate_visible")
+        for item in (left, right):
+            item["intervention"]["action_space_ref"] = action_space
+            self.add_action_prediction(item)
+        prediction = next(ref for ref in left["artifacts"] if ref["kind"] == "action_prediction")
+        prediction_path = self.root / prediction["uri"]
+        payload = json.loads(prediction_path.read_text(encoding="utf-8"))
+        payload["action_space_digest"] = "d" * 64
+        prediction_path.write_text(json.dumps(payload, sort_keys=True), encoding="utf-8")
+        prediction["sha256"] = hashlib.sha256(prediction_path.read_bytes()).hexdigest()
+        result = self.compare(left, right, "action-utility")["metrics"][0]
+        self.assertEqual(result["disposition"], "INVALID")
+        self.assertTrue(any("does not bind the manifest action-space digest" in reason for reason in result["reasons"]))
+
+    def test_action_prediction_rejects_duplicate_action_ids(self) -> None:
+        left, right = self.manifest("left", intervention=True), self.manifest("right", intervention=True)
+        for item, payload in ((left, b"left action"), (right, b"right action")):
+            item["intervention"]["kind"] = "action"
+            item["intervention"]["declaration_ref"] = self.artifact("intervention", payload)
+            item["intervention"]["changed_input_digest"] = hashlib.sha256(payload).hexdigest()
+            item["intervention"]["causal_contract_ref"] = self.artifact("causal_contract", b"shared causal contract")
+        action_space = self.artifact("action_schema", b"same action space", visibility="candidate_visible")
+        for item in (left, right):
+            item["intervention"]["action_space_ref"] = action_space
+            self.add_action_prediction(item)
+        prediction = next(ref for ref in left["artifacts"] if ref["kind"] == "action_prediction")
+        prediction_path = self.root / prediction["uri"]
+        payload = json.loads(prediction_path.read_text(encoding="utf-8"))
+        payload["decisions"][0]["actions"][1]["action_id"] = "action-left"
+        prediction_path.write_text(json.dumps(payload, sort_keys=True), encoding="utf-8")
+        prediction["sha256"] = hashlib.sha256(prediction_path.read_bytes()).hexdigest()
+        result = self.compare(left, right, "action-utility")["metrics"][0]
+        self.assertEqual(result["disposition"], "INVALID")
+        self.assertTrue(any("duplicate action_id" in reason for reason in result["reasons"]))
+
+    def test_action_prediction_rejects_non_finite_utility(self) -> None:
+        left, right = self.manifest("left", intervention=True), self.manifest("right", intervention=True)
+        for item, payload in ((left, b"left action"), (right, b"right action")):
+            item["intervention"]["kind"] = "action"
+            item["intervention"]["declaration_ref"] = self.artifact("intervention", payload)
+            item["intervention"]["changed_input_digest"] = hashlib.sha256(payload).hexdigest()
+            item["intervention"]["causal_contract_ref"] = self.artifact("causal_contract", b"shared causal contract")
+        action_space = self.artifact("action_schema", b"same action space", visibility="candidate_visible")
+        for item in (left, right):
+            item["intervention"]["action_space_ref"] = action_space
+            self.add_action_prediction(item)
+        prediction = next(ref for ref in left["artifacts"] if ref["kind"] == "action_prediction")
+        prediction_path = self.root / prediction["uri"]
+        raw = prediction_path.read_text(encoding="utf-8").replace('"predicted_utility": 0.25', '"predicted_utility": 1e999')
+        prediction_path.write_text(raw, encoding="utf-8")
+        prediction["sha256"] = hashlib.sha256(prediction_path.read_bytes()).hexdigest()
+        result = self.compare(left, right, "action-utility")["metrics"][0]
+        self.assertEqual(result["disposition"], "INVALID")
+        self.assertTrue(any("non-finite predicted utility" in reason for reason in result["reasons"]))
+
     def test_action_utility_rejects_candidate_visible_evaluation_report(self) -> None:
         left, right = self.manifest("left", intervention=True), self.manifest("right", intervention=True)
         for item, payload in ((left, b"left action"), (right, b"right action")):
