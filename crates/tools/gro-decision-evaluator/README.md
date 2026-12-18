@@ -32,11 +32,20 @@ From the repository root:
 
 The command exits successfully only when its cross-field semantic rules pass. It explicitly records that structural JSON Schema validation and source authentication were not performed. Run a separate Draft 2020-12 validator before source qualification.
 
+## Semantic manifest validation
+
+From the repository root:
+
+    cargo run -p gro-decision-evaluator --bin gro-manifest-semantic-validator -- --input docs/research/global-resilience-observatory/GRO_MANIFEST_MINIMAL_SYNTHETIC_EXAMPLE_V0_1.json --output /tmp/gro-manifest-semantic-receipt.json
+
+This checks cross-field claim/status, geometry, checksum, evidence-reference, evidence-class, model-weighting and field-evidence rules. It is not JSON Schema validation; run a separate Draft 2020-12 validator first. A semantic receipt explicitly records structural schema validation and source authentication as not performed.
+
 ## Claim limits
 
 - The decision oracle's model weights are explicitly unqualified. Weighted expected loss is emitted only as a sensitivity demonstration.
 - Minimax loss and minimax regret apply to the finite declared synthetic model set.
 - Robust viability applies only to the fixture's declared states, finite disturbances, horizon and transition rules.
+- Manifest semantic validation checks cross-field conditions only; it does not run JSON Schema or source-authenticity validation.
 - The viability oracle assumes the current state identifier is fully observed. Partial observability requires an information-state or belief-state extension.
 - A deterministic receipt proves replay of this evaluator over these bytes; it does not prove that the models, evidence or safe set describe reality.
 
