@@ -1,0 +1,28 @@
+{
+  "option_id": "fixture-option-001",
+  "strategy": "TERRACED_SANCTUARY",
+  "revision": "0.1-synthetic",
+  "site_ref": "fixture-site-001",
+  "programme_ref": "fixture-programme-001",
+  "geometry_ref": null,
+  "constraints": [
+    {
+      "constraint_id": "fixture-constraint-001",
+      "class": "GEOTECHNICAL",
+      "disposition": "UNRESOLVED",
+      "evidence_refs": []
+    }
+  ],
+  "performance_profile": {
+    "terrain_intervention": null,
+    "whole_life_carbon": null,
+    "water": null,
+    "energy": null,
+    "ecology": null,
+    "cost": null,
+    "uncertainty_refs": []
+  },
+  "status": "CONCEPT",
+  "decision_ref": null,
+  "limitations": ["Synthetic option fixture; not a site-specific design."]
+}
