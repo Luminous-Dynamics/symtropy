@@ -485,6 +485,31 @@ mod tests {
     }
 
     #[test]
+    fn shared_json_fixture_matches_rust_completion_and_cutset_vectors() {
+        #[derive(Deserialize)]
+        struct Fixture {
+            schema: String,
+            cases: Vec<FixtureCase>,
+        }
+        #[derive(Deserialize)]
+        struct FixtureCase {
+            case_id: String,
+            graph: ProofGraph,
+            expected: ProofPlan,
+        }
+
+        let fixture: Fixture = serde_json::from_str(include_str!(
+            "../../../../docs/research/aviation/examples/aero_proof_blocker_cutsets_v0_1.json"
+        ))
+        .unwrap();
+        assert_eq!(fixture.schema, "AeroProofBlockerCutsetsFixtureV0_1");
+        for case in fixture.cases {
+            let result = derive_proof_plan(&case.graph, 128).unwrap();
+            assert_eq!(result, case.expected, "fixture case {}", case.case_id);
+        }
+    }
+
+    #[test]
     fn input_node_order_does_not_change_results() {
         let mut graph = or_of_ands();
         let expected = derive_proof_plan(&graph, 32).unwrap();
