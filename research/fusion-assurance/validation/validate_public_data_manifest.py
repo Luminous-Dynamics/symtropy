@@ -68,6 +68,9 @@ def main() -> None:
     assert len(control_ids) == len(set(control_ids))
     assert len(controls) >= 8
     assert {"FA-NC-DATA-001", "FA-NC-DATA-006", "FA-NC-DATA-008"} <= set(control_ids)
+    fusion_controls = read_csv(ROOT / "docs/research/fusion/negative_controls.csv")
+    fusion_control_ids = [row["id"] for row in fusion_controls]
+    assert {"FA-NC-029", "FA-NC-030", "FA-NC-031", "FA-NC-032"} <= set(fusion_control_ids)
 
     precursor = json.loads(PRECURSOR_MANIFEST.read_text(encoding="utf-8"))
     assert precursor["dataset_id"] == "MIT-PSFC/open_density_limit_database"
