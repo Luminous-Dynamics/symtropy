@@ -1,0 +1,24 @@
+{
+  "case_id": "synthetic.ideal-hover-actuator-disk.v0",
+  "fixture_status": "SYNTHETIC_ANALYTIC_REFERENCE_NOT_MEASURED_AIRCRAFT_DATA",
+  "model": "ideal_isolated_hover_actuator_disk_1d",
+  "inputs_si": {
+    "thrust_n": 500.0,
+    "density_kg_m3": 1.225,
+    "rotor_radius_m": 1.0
+  },
+  "expected": {
+    "disk_area_m2": 3.141592653589793,
+    "disk_loading_n_m2": 159.15494309189535,
+    "induced_velocity_at_disk_m_s": 8.059851193539375,
+    "far_wake_velocity_m_s": 16.11970238707875,
+    "far_wake_area_m2": 1.5707963267948966,
+    "mass_flow_kg_s": 31.01794239084653,
+    "momentum_recovered_thrust_n": 500.0,
+    "ideal_induced_power_w": 4029.925596769687,
+    "far_wake_kinetic_power_w": 4029.925596769687,
+    "momentum_balance_relative_error_max": 1e-12,
+    "power_balance_relative_error_max": 1e-12
+  },
+  "claim_ceiling": "ideal isolated rotor in still air; conservation/reference scaling only; excludes ground effect, obstacles, rotor interaction, swirl, blade profile losses, transient wake dynamics, site aerodynamics and physical validation"
+}
