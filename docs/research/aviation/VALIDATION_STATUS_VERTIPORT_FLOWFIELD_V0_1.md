@@ -5,7 +5,7 @@ Date: 2026-12-18
 ## Executed locally
 
 - Python standard-library compile check: passed.
-- Python unittest discovery: 12/12 passed.
+- Python unittest discovery: 13/13 passed.
 - JSON parsing: case schema, synthetic fixture and source register parsed successfully.
 - JSON Schema Draft 2020-12 validation of the synthetic fixture: passed in the authoring environment.
 - CLI negative-control execution: the case correctly reports hard_gate_pass=false with one false-safe threshold classification. The expected failing gate is the purpose of this negative-control fixture.
