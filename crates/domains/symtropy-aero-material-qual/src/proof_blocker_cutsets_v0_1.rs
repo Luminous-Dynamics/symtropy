@@ -60,6 +60,7 @@ pub enum CutsetError {
     EmptyOperator(String),
     DuplicateChild { parent: String, child: String },
     Cycle(String),
+    UnreachableNode(String),
     NoAdmissibleProofPath,
     InvalidEnumerationLimit,
     EnumerationLimitExceeded { limit: usize },
@@ -79,6 +80,7 @@ impl std::fmt::Display for CutsetError {
                 write!(formatter, "node {parent} repeats child {child}")
             }
             Self::Cycle(id) => write!(formatter, "unsupported proof-graph cycle at {id}"),
+            Self::UnreachableNode(id) => write!(formatter, "proof graph contains node outside the root closure: {id}"),
             Self::NoAdmissibleProofPath => {
                 write!(formatter, "proof graph contains no admissible completion path")
             }
@@ -297,6 +299,9 @@ pub fn derive_proof_plan(
         &mut cache,
         max_sets,
     )?;
+    if let Some(unreachable) = nodes.keys().find(|node_id| !cache.contains_key(*node_id)) {
+        return Err(CutsetError::UnreachableNode(unreachable.clone()));
+    }
     if completions.is_empty() {
         return Err(CutsetError::NoAdmissibleProofPath);
     }
@@ -528,6 +533,21 @@ mod tests {
             ],
         };
         assert!(matches!(derive_proof_plan(&duplicate, 16), Err(CutsetError::DuplicateNodeId(_))));
+    }
+
+    #[test]
+    fn rejects_nodes_outside_root_closure() {
+        let graph = ProofGraph {
+            root_id: "root".into(),
+            nodes: vec![
+                node("root", Proposition::Blocked { class: BlockerClass::Missing }),
+                node("orphan", Proposition::Blocked { class: BlockerClass::Stale }),
+            ],
+        };
+        assert!(matches!(
+            derive_proof_plan(&graph, 16),
+            Err(CutsetError::UnreachableNode(id)) if id == "orphan"
+        ));
     }
 
     #[test]
