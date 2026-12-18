@@ -453,6 +453,27 @@ mod tests {
         }
     }
 
+    fn input(id: &str, origin: EvidenceOrigin) -> EvidenceDerivationInput {
+        EvidenceDerivationInput {
+            evidence_id: id.to_owned(),
+            requirement: EvidenceRequirement {
+                metric: "water_productivity".to_owned(),
+                unit: "kg/L".to_owned(),
+                allowed_origins: vec![origin],
+                coordinate_frame_id: None,
+                minimum_spatial_coverage_m2: None,
+                maximum_spatial_resolution_m: None,
+                required_start_unix_seconds: None,
+                required_end_unix_seconds: None,
+                minimum_observed_samples: None,
+                minimum_completeness_fraction: None,
+                require_verified_source: true,
+                require_calibrated_instrument: false,
+                require_uncertainty: false,
+            },
+        }
+    }
+
     fn derivation(output: &str, inputs: &[&str]) -> EvidenceDerivation {
         EvidenceDerivation {
             output_evidence_id: output.to_owned(),
@@ -577,6 +598,26 @@ mod tests {
         assert!(ratio
             .reasons
             .contains(&EvidenceLineageReason::InputEvidenceUnassessed));
+    }
+
+    #[test]
+    fn parent_receipt_must_satisfy_its_declared_metric_and_unit() {
+        let mut item = derivation("ratio", &["harvest"]);
+        item.inputs[0].requirement.metric = "edible_harvest".to_owned();
+        item.inputs[0].requirement.unit = "kg".to_owned();
+        let result = qualify_evidence_lineage(
+            &[
+                receipt("harvest", EvidenceOrigin::DirectMeasurement),
+                receipt("ratio", EvidenceOrigin::DerivedMeasurement),
+            ],
+            &[item],
+        )
+        .expect("a semantic mismatch is an evidence rejection");
+        let ratio = result.iter().find(|item| item.evidence_id == "ratio").unwrap();
+        assert_eq!(ratio.state, EvidenceSupportState::NotSupported);
+        assert!(ratio
+            .reasons
+            .contains(&EvidenceLineageReason::InputEvidenceNotSupported));
     }
 
     #[test]
