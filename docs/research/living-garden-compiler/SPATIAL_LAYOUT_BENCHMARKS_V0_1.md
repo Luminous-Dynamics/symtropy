@@ -59,3 +59,8 @@ Before publishing accuracy claims:
 3. Include rotated, almost parallel, boundary-touching, degenerate, and extreme-scale cases.
 4. Record tool/library version, tolerance policy, seed, and exact tested commit.
 5. Publish false-CLEAR and false-BLOCKED counts separately.
+
+
+## v0.1 verification record
+
+The first qualifying run passed 37 Rust unit tests, two fixture integration tests and 277/277 GEOS-labelled cases (21 hand-authored plus 256 seeded with 20261218). Environment and exact commit are recorded in [SPATIAL_GEOMETRY_VALIDATION_REPORT_V0_1.md](SPATIAL_GEOMETRY_VALIDATION_REPORT_V0_1.md). This is a fixture-corpus result, not an exhaustive proof or physical site qualification.
