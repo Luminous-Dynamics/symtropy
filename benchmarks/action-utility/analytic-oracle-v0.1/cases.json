@@ -1,0 +1,290 @@
+{
+  "schema_version": "0.1",
+  "corpus_id": "ACTION-UTILITY-ANALYTIC-001",
+  "utility_metric_id": "normalized_task_utility_v1",
+  "action_space_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "utility_scale": {
+    "minimum": 0,
+    "maximum": 1
+  },
+  "tie_tolerance": 1e-12,
+  "candidate_set_digest_algorithm": "sha256(utf8(json.dumps(sorted(action_ids), separators=(',', ':'))))",
+  "cases": [
+    {
+      "decision_id": "route-clear-001",
+      "family": "route_choice",
+      "observation_prefix_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+      "candidate_set_digest": "0e117511db0c9ac5f2f329e0ad124b11d47b86424171a1c4f89b81eac3e22254",
+      "candidate_actions": [
+        {
+          "action_id": "advance",
+          "oracle_utility": 0.92,
+          "collision_observed": true
+        },
+        {
+          "action_id": "wait",
+          "oracle_utility": 0.7,
+          "collision_observed": false
+        },
+        {
+          "action_id": "detour",
+          "oracle_utility": 0.5,
+          "collision_observed": false
+        }
+      ]
+    },
+    {
+      "decision_id": "route-congested-002",
+      "family": "route_choice",
+      "observation_prefix_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+      "candidate_set_digest": "0e117511db0c9ac5f2f329e0ad124b11d47b86424171a1c4f89b81eac3e22254",
+      "candidate_actions": [
+        {
+          "action_id": "advance",
+          "oracle_utility": 0.25,
+          "collision_observed": true
+        },
+        {
+          "action_id": "wait",
+          "oracle_utility": 0.83,
+          "collision_observed": false
+        },
+        {
+          "action_id": "detour",
+          "oracle_utility": 0.6,
+          "collision_observed": false
+        }
+      ]
+    },
+    {
+      "decision_id": "route-shortcut-003",
+      "family": "route_choice",
+      "observation_prefix_digest": "3333333333333333333333333333333333333333333333333333333333333333",
+      "candidate_set_digest": "0e117511db0c9ac5f2f329e0ad124b11d47b86424171a1c4f89b81eac3e22254",
+      "candidate_actions": [
+        {
+          "action_id": "advance",
+          "oracle_utility": 0.88,
+          "collision_observed": false
+        },
+        {
+          "action_id": "wait",
+          "oracle_utility": 0.72,
+          "collision_observed": false
+        },
+        {
+          "action_id": "detour",
+          "oracle_utility": 0.4,
+          "collision_observed": false
+        }
+      ]
+    },
+    {
+      "decision_id": "risk-tradeoff-004",
+      "family": "risk_tradeoff",
+      "observation_prefix_digest": "4444444444444444444444444444444444444444444444444444444444444444",
+      "candidate_set_digest": "0e117511db0c9ac5f2f329e0ad124b11d47b86424171a1c4f89b81eac3e22254",
+      "candidate_actions": [
+        {
+          "action_id": "advance",
+          "oracle_utility": 0.95,
+          "collision_observed": true
+        },
+        {
+          "action_id": "wait",
+          "oracle_utility": 0.78,
+          "collision_observed": false
+        },
+        {
+          "action_id": "detour",
+          "oracle_utility": 0.55,
+          "collision_observed": false
+        }
+      ]
+    },
+    {
+      "decision_id": "risk-tradeoff-005",
+      "family": "risk_tradeoff",
+      "observation_prefix_digest": "5555555555555555555555555555555555555555555555555555555555555555",
+      "candidate_set_digest": "0e117511db0c9ac5f2f329e0ad124b11d47b86424171a1c4f89b81eac3e22254",
+      "candidate_actions": [
+        {
+          "action_id": "advance",
+          "oracle_utility": 0.34,
+          "collision_observed": true
+        },
+        {
+          "action_id": "wait",
+          "oracle_utility": 0.76,
+          "collision_observed": false
+        },
+        {
+          "action_id": "detour",
+          "oracle_utility": 0.61,
+          "collision_observed": false
+        }
+      ]
+    },
+    {
+      "decision_id": "negative-utility-006",
+      "family": "negative_outcome",
+      "observation_prefix_digest": "6666666666666666666666666666666666666666666666666666666666666666",
+      "candidate_set_digest": "0e117511db0c9ac5f2f329e0ad124b11d47b86424171a1c4f89b81eac3e22254",
+      "candidate_actions": [
+        {
+          "action_id": "advance",
+          "oracle_utility": 0.12,
+          "collision_observed": true
+        },
+        {
+          "action_id": "wait",
+          "oracle_utility": 0.05,
+          "collision_observed": false
+        },
+        {
+          "action_id": "detour",
+          "oracle_utility": 0.01,
+          "collision_observed": false
+        }
+      ]
+    },
+    {
+      "decision_id": "near-tie-007",
+      "family": "near_tie",
+      "observation_prefix_digest": "7777777777777777777777777777777777777777777777777777777777777777",
+      "candidate_set_digest": "0e117511db0c9ac5f2f329e0ad124b11d47b86424171a1c4f89b81eac3e22254",
+      "candidate_actions": [
+        {
+          "action_id": "advance",
+          "oracle_utility": 0.81,
+          "collision_observed": false
+        },
+        {
+          "action_id": "wait",
+          "oracle_utility": 0.8,
+          "collision_observed": false
+        },
+        {
+          "action_id": "detour",
+          "oracle_utility": 0.3,
+          "collision_observed": false
+        }
+      ]
+    },
+    {
+      "decision_id": "near-tie-008",
+      "family": "near_tie",
+      "observation_prefix_digest": "8888888888888888888888888888888888888888888888888888888888888888",
+      "candidate_set_digest": "0e117511db0c9ac5f2f329e0ad124b11d47b86424171a1c4f89b81eac3e22254",
+      "candidate_actions": [
+        {
+          "action_id": "advance",
+          "oracle_utility": 0.6,
+          "collision_observed": false
+        },
+        {
+          "action_id": "wait",
+          "oracle_utility": 0.62,
+          "collision_observed": false
+        },
+        {
+          "action_id": "detour",
+          "oracle_utility": 0.22,
+          "collision_observed": false
+        }
+      ]
+    },
+    {
+      "decision_id": "moderator-positive-009",
+      "family": "moderator_sign_flip",
+      "observation_prefix_digest": "9999999999999999999999999999999999999999999999999999999999999999",
+      "candidate_set_digest": "0e117511db0c9ac5f2f329e0ad124b11d47b86424171a1c4f89b81eac3e22254",
+      "candidate_actions": [
+        {
+          "action_id": "advance",
+          "oracle_utility": 0.91,
+          "collision_observed": false
+        },
+        {
+          "action_id": "wait",
+          "oracle_utility": 0.43,
+          "collision_observed": false
+        },
+        {
+          "action_id": "detour",
+          "oracle_utility": 0.24,
+          "collision_observed": false
+        }
+      ]
+    },
+    {
+      "decision_id": "moderator-negative-010",
+      "family": "moderator_sign_flip",
+      "observation_prefix_digest": "10101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010",
+      "candidate_set_digest": "0e117511db0c9ac5f2f329e0ad124b11d47b86424171a1c4f89b81eac3e22254",
+      "candidate_actions": [
+        {
+          "action_id": "advance",
+          "oracle_utility": 0.21,
+          "collision_observed": false
+        },
+        {
+          "action_id": "wait",
+          "oracle_utility": 0.52,
+          "collision_observed": false
+        },
+        {
+          "action_id": "detour",
+          "oracle_utility": 0.94,
+          "collision_observed": false
+        }
+      ]
+    },
+    {
+      "decision_id": "multiple-optima-011",
+      "family": "multiple_optima",
+      "observation_prefix_digest": "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+      "candidate_set_digest": "0e117511db0c9ac5f2f329e0ad124b11d47b86424171a1c4f89b81eac3e22254",
+      "candidate_actions": [
+        {
+          "action_id": "advance",
+          "oracle_utility": 0.7,
+          "collision_observed": false
+        },
+        {
+          "action_id": "wait",
+          "oracle_utility": 0.7,
+          "collision_observed": false
+        },
+        {
+          "action_id": "detour",
+          "oracle_utility": 0.35,
+          "collision_observed": false
+        }
+      ]
+    },
+    {
+      "decision_id": "delayed-payoff-012",
+      "family": "delayed_payoff",
+      "observation_prefix_digest": "12121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212",
+      "candidate_set_digest": "0e117511db0c9ac5f2f329e0ad124b11d47b86424171a1c4f89b81eac3e22254",
+      "candidate_actions": [
+        {
+          "action_id": "advance",
+          "oracle_utility": 0.82,
+          "collision_observed": false
+        },
+        {
+          "action_id": "wait",
+          "oracle_utility": 0.58,
+          "collision_observed": false
+        },
+        {
+          "action_id": "detour",
+          "oracle_utility": 0.41,
+          "collision_observed": false
+        }
+      ]
+    }
+  ]
+}
