@@ -137,7 +137,7 @@ struct Acquisition {
     quality_disposition_ledger: Vec<QualityDisposition>,
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Deserialize, Serialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 struct Sample {
     sample_id: String,
@@ -151,11 +151,39 @@ struct Sample {
     censoring: Censoring,
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Deserialize, Serialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 struct Censoring {
     r#type: String,
     limit: Option<f64>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct RawObservationDocument {
+    schema: String,
+    artifact_id: String,
+    records: Vec<Sample>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct ProcessedObservationDocument {
+    schema: String,
+    artifact_id: String,
+    raw_parent_artifact_id: String,
+    preprocessing_pipeline_digest: String,
+    records: Vec<ProcessedObservationRecord>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct ProcessedObservationRecord {
+    sample_id: String,
+    sequence: u64,
+    derived_value: f64,
+    unit: String,
+    source_artifact: String,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -343,12 +371,12 @@ fn resolve_artifact_path(root: &Path, relative_path: &str) -> Result<PathBuf, St
     Ok(canonical_path)
 }
 
-fn verify_artifact_file(
+fn read_verified_artifact(
     root: &Path,
     relative_path: &str,
     expected_byte_count: u64,
     expected_digest: &str,
-) -> Result<(), String> {
+) -> Result<Vec<u8>, String> {
     if expected_byte_count == 0 || !valid_digest(expected_digest) {
         return Err("artifact byte count or declared SHA-256 is invalid".to_owned());
     }
@@ -365,17 +393,66 @@ fn verify_artifact_file(
     if observed_digest != expected_digest {
         return Err(format!("artifact SHA-256 mismatch for {relative_path}"));
     }
+    Ok(bytes)
+}
+
+fn verify_raw_records(
+    document: &RawObservationDocument,
+    evidence: &EvidenceRecord,
+) -> Result<(), Admission> {
+    if document.schema != "luminous.lapd.raw-observation.v0.1"
+        || document.records.is_empty()
+    {
+        return Err(Admission::Rejected);
+    }
+    let mut records = BTreeMap::new();
+    for record in &document.records {
+        if record.sample_id.trim().is_empty()
+            || records.insert(record.sample_id.as_str(), record).is_some()
+        {
+            return Err(Admission::Rejected);
+        }
+    }
+    if records.len() != evidence.acquisition.samples.len() {
+        return Err(Admission::Incomplete);
+    }
+    for sample in &evidence.acquisition.samples {
+        let Some(raw) = records.get(sample.sample_id.as_str()) else {
+            return Err(Admission::Incomplete);
+        };
+        if raw.value != sample.value
+            || raw.unit != sample.unit
+            || raw.quality != sample.quality
+            || raw.statistical_semantics != sample.statistical_semantics
+            || raw.censoring != sample.censoring
+        {
+            return Err(Admission::Rejected);
+        }
+        if raw.frame_id != sample.frame_id {
+            return Err(Admission::Indeterminate);
+        }
+        if sample.sequence_authenticated
+            && (!raw.sequence_authenticated || raw.sequence != sample.sequence)
+        {
+            return Err(Admission::Rejected);
+        }
+    }
     Ok(())
 }
 
-fn verify_raw_artifacts(e: &EvidenceRecord, artifact_root: &Path) -> Result<(), String> {
-    let primary_path = resolve_artifact_path(artifact_root, &e.raw_dataset.artifact_path)?;
-    verify_artifact_file(
+fn verify_raw_artifacts(
+    e: &EvidenceRecord,
+    artifact_root: &Path,
+) -> Result<(), Admission> {
+    let primary_path = resolve_artifact_path(artifact_root, &e.raw_dataset.artifact_path)
+        .map_err(|_| Admission::Rejected)?;
+    let primary_bytes = read_verified_artifact(
         artifact_root,
         &e.raw_dataset.artifact_path,
         e.raw_dataset.byte_count,
         &e.raw_dataset.declared_digest,
-    )?;
+    )
+    .map_err(|_| Admission::Rejected)?;
 
     match e.raw_dataset.representation.as_str() {
         "RAW" => {
@@ -385,55 +462,104 @@ fn verify_raw_artifacts(e: &EvidenceRecord, artifact_root: &Path) -> Result<(), 
                 || e.raw_dataset.raw_parent_digest.is_some()
                 || e.raw_dataset.raw_parent_byte_count.is_some()
             {
-                return Err("raw artifact must not declare a processing pipeline or parent".to_owned());
+                return Err(Admission::Rejected);
             }
+            let document: RawObservationDocument =
+                serde_json::from_slice(&primary_bytes).map_err(|_| Admission::Rejected)?;
+            if document.artifact_id != e.raw_dataset.artifact_id {
+                return Err(Admission::Rejected);
+            }
+            verify_raw_records(&document, e)
         }
         "PROCESSED" => {
             let pipeline_digest = e
                 .raw_dataset
                 .preprocessing_pipeline_digest
                 .as_deref()
-                .ok_or_else(|| "processed artifact lacks pipeline digest".to_owned())?;
-            if !valid_digest(pipeline_digest) {
-                return Err("processed artifact pipeline digest is invalid".to_owned());
-            }
+                .filter(|digest| valid_digest(digest))
+                .ok_or(Admission::Rejected)?;
             let parent_id = e
                 .raw_dataset
                 .raw_parent_artifact_id
                 .as_deref()
                 .filter(|value| !value.trim().is_empty())
-                .ok_or_else(|| "processed artifact lacks parent identity".to_owned())?;
+                .ok_or(Admission::Rejected)?;
             let parent_path = e
                 .raw_dataset
                 .raw_parent_path
                 .as_deref()
-                .ok_or_else(|| "processed artifact lacks parent path".to_owned())?;
+                .ok_or(Admission::Rejected)?;
             let parent_digest = e
                 .raw_dataset
                 .raw_parent_digest
                 .as_deref()
-                .ok_or_else(|| "processed artifact lacks parent digest".to_owned())?;
+                .ok_or(Admission::Rejected)?;
             let parent_byte_count = e
                 .raw_dataset
                 .raw_parent_byte_count
-                .ok_or_else(|| "processed artifact lacks parent byte count".to_owned())?;
+                .ok_or(Admission::Rejected)?;
             if parent_id == e.raw_dataset.artifact_id.as_str() {
-                return Err("processed artifact cannot be its own parent".to_owned());
+                return Err(Admission::Rejected);
             }
-            let canonical_parent_path = resolve_artifact_path(artifact_root, parent_path)?;
+            let canonical_parent_path =
+                resolve_artifact_path(artifact_root, parent_path).map_err(|_| Admission::Rejected)?;
             if canonical_parent_path == primary_path {
-                return Err("processed artifact and raw parent resolve to the same file".to_owned());
+                return Err(Admission::Rejected);
             }
-            verify_artifact_file(artifact_root, parent_path, parent_byte_count, parent_digest)?;
+            let processed: ProcessedObservationDocument =
+                serde_json::from_slice(&primary_bytes).map_err(|_| Admission::Rejected)?;
+            if processed.schema != "luminous.lapd.processed-observation.v0.1"
+                || processed.artifact_id != e.raw_dataset.artifact_id
+                || processed.raw_parent_artifact_id != parent_id
+                || processed.preprocessing_pipeline_digest != pipeline_digest
+                || processed.records.len() != e.acquisition.samples.len()
+            {
+                return Err(Admission::Rejected);
+            }
+            let mut processed_records = BTreeMap::new();
+            for record in &processed.records {
+                if record.sample_id.trim().is_empty()
+                    || processed_records.insert(record.sample_id.as_str(), record).is_some()
+                {
+                    return Err(Admission::Rejected);
+                }
+            }
+            for sample in &e.acquisition.samples {
+                let Some(record) = processed_records.get(sample.sample_id.as_str()) else {
+                    return Err(Admission::Incomplete);
+                };
+                if sample.value.is_none()
+                    || !record.derived_value.is_finite()
+                    || sample.value != Some(record.derived_value)
+                    || record.unit != sample.unit
+                    || record.source_artifact != parent_id
+                    || (sample.sequence_authenticated && record.sequence != sample.sequence)
+                {
+                    return Err(Admission::Rejected);
+                }
+            }
+
+            let parent_bytes = read_verified_artifact(
+                artifact_root,
+                parent_path,
+                parent_byte_count,
+                parent_digest,
+            )
+            .map_err(|_| Admission::Rejected)?;
+            let parent: RawObservationDocument =
+                serde_json::from_slice(&parent_bytes).map_err(|_| Admission::Rejected)?;
+            if parent.artifact_id != parent_id {
+                return Err(Admission::Rejected);
+            }
+            verify_raw_records(&parent, e)
         }
-        _ => return Err("unsupported raw artifact representation".to_owned()),
+        _ => Err(Admission::Rejected),
     }
-    Ok(())
 }
 
 fn evaluate_with_artifacts(e: &EvidenceRecord, artifact_root: &Path) -> Decision {
-    if verify_raw_artifacts(e, artifact_root).is_err() {
-        return decision(Admission::Rejected, "none");
+    if let Err(admission) = verify_raw_artifacts(e, artifact_root) {
+        return decision(admission, "none");
     }
     evaluate(e)
 }
