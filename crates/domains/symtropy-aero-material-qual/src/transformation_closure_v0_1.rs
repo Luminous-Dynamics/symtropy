@@ -641,6 +641,7 @@ mod tests {
         input.inputs[0].disposition = InputDisposition::Unknown {
             reason_code: "lineage-not-observable".into(),
         };
+        input.outputs[0].input_refs.retain(|input_ref| input_ref != "in-a");
         refresh(&mut input);
         assert_eq!(evaluate(&input).disposition, Disposition::Incomplete);
     }
