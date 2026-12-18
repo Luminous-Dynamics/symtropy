@@ -1552,6 +1552,47 @@ mod tests {
     }
 
     #[test]
+    fn comparator_report_rejects_duplicate_metric_ids_and_unknown_scopes() {
+        let base = serde_json::json!({
+            "schema_version": "0.1",
+            "comparison_id": "comparison-001",
+            "left_run_id": "left",
+            "right_run_id": "right",
+            "auditor": {
+                "name": "comparator",
+                "version": "0.1",
+                "build_digest": "a".repeat(64)
+            },
+            "left_manifest_ref": {
+                "artifact_id": "left-manifest", "kind": "run_manifest",
+                "uri": "left.json", "sha256": "b".repeat(64),
+                "media_type": "application/json", "visibility": "owner_internal"
+            },
+            "right_manifest_ref": {
+                "artifact_id": "right-manifest", "kind": "run_manifest",
+                "uri": "right.json", "sha256": "c".repeat(64),
+                "media_type": "application/json", "visibility": "owner_internal"
+            },
+            "metrics": [{
+                "metric_id": "task-success", "disposition": "COMPARABLE",
+                "scope": "same_platform", "invariants": [],
+                "causal_delta": [], "reasons": [], "claim_ceiling": "inputs only"
+            }]
+        });
+        let mut duplicate = base.clone();
+        duplicate["metrics"].as_array_mut().expect("metrics array").push(
+            duplicate["metrics"][0].clone()
+        );
+        let bytes = serde_json::to_vec(&duplicate).expect("report should serialize");
+        assert!(parse_comparator_report(&bytes, "duplicate-metric.json").is_err());
+
+        let mut unknown_scope = base;
+        unknown_scope["metrics"][0]["scope"] = Value::String("everything_passes".to_owned());
+        let bytes = serde_json::to_vec(&unknown_scope).expect("report should serialize");
+        assert!(parse_comparator_report(&bytes, "unknown-scope.json").is_err());
+    }
+
+    #[test]
     fn comparator_report_truncates_untrusted_display_text() {
         let long_reason = "x".repeat(MAX_DISPLAY_TEXT_CHARS + 100);
         let report = serde_json::json!({
