@@ -1,0 +1,84 @@
+{
+  "schema_version": "GRO-MEASUREMENT-EVIDENCE-V0.1",
+  "record_id": "GRO-MEASUREMENT-SYNTHETIC-0001",
+  "status": "synthetic_fixture",
+  "claim_ceiling": "synthetic_contract_consistency",
+  "observation": {
+    "observation_id": "OBS-WATER-FLOW-0001",
+    "subject_id": "SITE-WATER-OUTLET-SYNTHETIC",
+    "measurand": {
+      "quantity": "volumetric_flow_rate",
+      "value": 0.85,
+      "unit": "m3/s",
+      "method": "synthetic electromagnetic flow-meter reading",
+      "boundary_id": "WATER-OUTLET-BOUNDARY-V0"
+    },
+    "measurement_time": {
+      "measured_at": "2026-12-17T10:15:00Z",
+      "received_at": "2026-12-17T10:15:02Z",
+      "decision_time": "2026-12-17T10:16:00Z",
+      "max_age_seconds": 600,
+      "clock": {
+        "clock_source_ref": "SYNTHETIC-PTP-CLOCK-01",
+        "sync_status": "synchronized",
+        "offset_bound_ms": 20
+      }
+    },
+    "sensor": {
+      "sensor_id": "SENSOR-FLOW-001",
+      "manufacturer": "Synthetic Example",
+      "model": "FLOW-METER-EXAMPLE",
+      "serial_number": "SYNTHETIC-0001",
+      "firmware_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "asset_status": "active",
+      "calibration_status": "current",
+      "power_domain_id": "POWER-DOMAIN-A",
+      "communications_domain_id": "COMM-DOMAIN-1",
+      "location_ref": "SITE-WATER-OUTLET-SYNTHETIC"
+    },
+    "uncertainty": {
+      "basis": "combined_standard",
+      "value": 0.02,
+      "unit": "m3/s",
+      "method": "synthetic combined standard uncertainty budget",
+      "coverage_factor": 1
+    },
+    "calibration_chain": [
+      {
+        "calibration_event_id": "CAL-EVENT-001",
+        "calibrated_at": "2026-06-01T00:00:00Z",
+        "valid_until": "2027-06-01T00:00:00Z",
+        "reference_standard_id": "SYNTHETIC-REFERENCE-STANDARD-001",
+        "reference_traceability_ref": "SYNTHETIC-METROLOGY-TRACEABILITY-REGISTER-001",
+        "accreditation_scope_ref": "SYNTHETIC-LAB-SCOPE-WATER-FLOW",
+        "certificate_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "uncertainty_contribution": 0.01,
+        "uncertainty_unit": "m3/s",
+        "calibration_result_ref": "SYNTHETIC-CALIBRATION-RESULT-001"
+      }
+    ],
+    "integrity": {
+      "raw_payload_ref": "synthetic://payloads/OBS-WATER-FLOW-0001",
+      "raw_payload_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "signature_ref": "SYNTHETIC-SIGNATURE-REF-001",
+      "signature_verification_status": "not_verified"
+    },
+    "provenance": [
+      {
+        "stage_id": "capture-and-normalize-001",
+        "input_refs": [
+          "synthetic://payloads/OBS-WATER-FLOW-0001"
+        ],
+        "operation": "parse, unit-check and normalize measurement record",
+        "version": "gro-synthetic-ingest-0.1",
+        "executed_at": "2026-12-17T10:15:03Z",
+        "output_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    ],
+    "quality_flags": [],
+    "environmental_conditions": {
+      "temperature_c": 22,
+      "relative_humidity_percent": 45
+    }
+  }
+}
