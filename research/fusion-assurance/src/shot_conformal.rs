@@ -127,11 +127,27 @@ impl ShotConformalCalibration {
                 "conformal interval scale must be finite and > 0",
             ));
         }
-        if self.quantile.is_infinite() {
+        if !self.alpha.is_finite() || self.alpha <= 0.0 || self.alpha >= 1.0 {
+            return Err(ModelError::InvalidValue("conformal alpha is invalid"));
+        }
+        if self.calibration_shots == 0 || self.order_statistic_rank == 0 {
+            return Err(ModelError::InvalidValue("conformal calibration metadata is invalid"));
+        }
+        if self.quantile == f64::INFINITY {
+            if self.order_statistic_rank <= self.calibration_shots {
+                return Err(ModelError::InvalidValue(
+                    "infinite conformal quantile is inconsistent with the stored rank",
+                ));
+            }
             return Ok((f64::NEG_INFINITY, f64::INFINITY));
         }
         if !self.quantile.is_finite() || self.quantile < 0.0 {
             return Err(ModelError::InvalidValue("conformal quantile is invalid"));
+        }
+        if self.order_statistic_rank > self.calibration_shots {
+            return Err(ModelError::InvalidValue(
+                "finite conformal quantile cannot have an out-of-range rank",
+            ));
         }
 
         let radius = self.quantile * predicted_scale;
@@ -194,4 +210,30 @@ mod tests {
         assert!(max_standardized_residual_for_shot(&[1.0], &[f64::NAN]).is_err());
         assert!(max_standardized_residual_for_shot(&[], &[]).is_err());
     }
+
+    #[test]
+    fn forged_invalid_calibration_metadata_fails_closed() {
+        let negative_infinity = ShotConformalCalibration {
+            alpha: 0.05,
+            quantile: f64::NEG_INFINITY,
+            calibration_shots: 10,
+            order_statistic_rank: 11,
+        };
+        let finite_bad_rank = ShotConformalCalibration {
+            alpha: 0.05,
+            quantile: 2.0,
+            calibration_shots: 10,
+            order_statistic_rank: 11,
+        };
+        let alpha_invalid = ShotConformalCalibration {
+            alpha: f64::NAN,
+            quantile: 2.0,
+            calibration_shots: 10,
+            order_statistic_rank: 1,
+        };
+        assert!(negative_infinity.interval(0.0, 1.0).is_err());
+        assert!(finite_bad_rank.interval(0.0, 1.0).is_err());
+        assert!(alpha_invalid.interval(0.0, 1.0).is_err());
+    }
+
 }
