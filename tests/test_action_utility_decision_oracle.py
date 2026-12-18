@@ -41,10 +41,20 @@ class ActionUtilityDecisionOracleTests(unittest.TestCase):
 
     def test_baseline_action_scores_one_normalized_regret(self) -> None:
         submission = self.submission()
-        for decision, case in zip(submission["decisions"], self.corpus["cases"]):
-            decision["selected_action_id"] = case["normalized_regret_baseline_action_id"]
+        case = self.corpus["cases"][0]
+        decision = next(row for row in submission["decisions"] if row["scenario_id"] == case["scenario_id"])
+        baseline_id = case["normalized_regret_baseline_action_id"]
+        baseline_action = next(action for action in case["actions"] if action["action_id"] == baseline_id)
+        baseline_prediction = next(row for row in decision["predictions"] if row["action_id"] == baseline_id)
+        baseline_prediction["predicted_utility"] = max(action["oracle_utility"] for action in case["actions"]) + 1.0
+        baseline_prediction["utility_interval"] = [
+            baseline_action["oracle_utility"],
+            baseline_prediction["predicted_utility"],
+        ]
+        decision["selected_action_id"] = baseline_id
         report = evaluator.evaluate(self.corpus, submission)
-        self.assertAlmostEqual(report["metrics"]["mean_normalized_regret"], 1.0, places=9)
+        row = next(item for item in report["per_case"] if item["scenario_id"] == case["scenario_id"])
+        self.assertAlmostEqual(row["normalized_regret"], 1.0, places=9)
 
     def test_selected_infeasible_action_is_counted_and_penalized(self) -> None:
         submission = self.submission()
@@ -81,12 +91,12 @@ class ActionUtilityDecisionOracleTests(unittest.TestCase):
         ordered = sorted(feasible, key=lambda a: a["oracle_utility"])
         for rank, action in enumerate(ordered):
             prediction = next(p for p in decision["predictions"] if p["action_id"] == action["action_id"])
-            prediction["predicted_utility"] = float(rank)
-            prediction["utility_interval"] = [rank - 0.1, rank + 0.1]
-        decision["selected_action_id"] = max(
-            (p for p in decision["predictions"] if next(a for a in case["actions"] if a["action_id"] == p["action_id"]) in feasible),
-            key=lambda p: p["predicted_utility"],
-        )["action_id"]
+            prediction["predicted_utility"] = -float(rank)
+            prediction["utility_interval"] = [
+                action["oracle_utility"] - 0.1,
+                action["oracle_utility"] + 0.1,
+            ]
+        decision["selected_action_id"] = ordered[0]["action_id"]
         report = evaluator.evaluate(self.corpus, submission)
         self.assertLess(report["metrics"]["pairwise_ranking_agreement"], 1.0)
 
@@ -133,8 +143,11 @@ class ActionUtilityDecisionOracleTests(unittest.TestCase):
         altered = json.loads(json.dumps(self.corpus))
         case = altered["cases"][0]
         best = max(
-            action for action in case["actions"]
-            if action["resource_cost"] <= case["resource_budget"] and not action["additional_constraint_violations"]
+            (
+                action for action in case["actions"]
+                if action["resource_cost"] <= case["resource_budget"] and not action["additional_constraint_violations"]
+            ),
+            key=lambda action: action["oracle_utility"],
         )
         case["normalized_regret_baseline_action_id"] = best["action_id"]
         with self.assertRaises(evaluator.EvaluationError):
