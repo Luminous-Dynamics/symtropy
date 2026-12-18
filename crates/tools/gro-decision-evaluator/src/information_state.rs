@@ -21,6 +21,9 @@ const EXPECTED_SCHEMA_VERSION: &str = "GRO-PARTIAL-OBSERVABILITY-VIABILITY-ORACL
 const EXPECTED_STATUS: &str = "synthetic_fixture";
 const EXPECTED_CLAIM_CEILING: &str = "synthetic_contract_consistency";
 const MAX_LATENT_MODEL_STATE_PAIRS: usize = 12;
+const MAX_ACTIONS: usize = 32;
+const MAX_DISTURBANCES_PER_MODEL: usize = 64;
+const MAX_TOTAL_TRANSITIONS: usize = 100_000;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct InformationStateError(String);
@@ -55,6 +58,9 @@ struct Problem {
     models: Vec<Model>,
     initial_latent_pairs: Vec<LatentPair>,
     observation_modes: Vec<String>,
+    /// Shared meaning registry: observation IDs have one controller-visible
+    /// interpretation across every model structure.
+    observation_vocabulary: BTreeMap<String, String>,
     semantics: Semantics,
     limitations: Vec<String>,
 }
@@ -160,7 +166,17 @@ pub struct ObservationModeResult {
     /// Count fraction only; no probabilities are assigned to observations.
     pub observation_support_coverage: f64,
     pub initial_observation_beliefs: Vec<InitialObservationBelief>,
+    /// All viable belief masks in the finite universe at each step. This is
+    /// not a count of reachable beliefs.
     pub viable_belief_count_by_step: Vec<usize>,
+    /// Belief masks reachable from the initial observation partition under
+    /// the selected non-anticipative policy at each step.
+    pub reachable_belief_count_by_step: Vec<usize>,
+    /// Complete reachable policy tree, including actions after later
+    /// observations. Rules are keyed by time and observation-consistent
+    /// latent-pair set, never by hidden model identity.
+    pub reachable_policy_rules: Vec<BeliefPolicyRule>,
+    /// Compatibility view of the policy actions at the initial observation.
     pub initial_policy_rules: Vec<BeliefPolicyRule>,
 }
 
@@ -366,37 +382,14 @@ fn evaluate_problem(
 
                 let mut selected_action = None;
                 for action_index in 0..action_count {
-                    let mut successor_beliefs: BTreeMap<String, u64> = BTreeMap::new();
-
-                    for latent_index in 0..latent_pair_count {
-                        if belief_mask & (1_u64 << latent_index) == 0 {
-                            continue;
-                        }
-                        let model_index = latent_index / state_count;
-                        let state_index = latent_index % state_count;
-                        let model_table = &model_tables[model_index];
-
-                        for disturbance_index in 0..model_table.disturbances.len() {
-                            let transition_index = (state_index * action_count + action_index)
-                                * model_table.disturbances.len()
-                                + disturbance_index;
-                            let next_state_index = model_table.transitions[transition_index];
-                            if next_state_index == usize::MAX {
-                                return Err(InformationStateError::new(
-                                    "GRO-INFO-STATE-TRANSITION-MISSING",
-                                ));
-                            }
-                            let next_latent_index =
-                                model_index * state_count + next_state_index;
-                            for observation_id in &model_table.observations_by_mode[mode_index]
-                                [next_state_index]
-                            {
-                                *successor_beliefs
-                                    .entry(observation_id.clone())
-                                    .or_default() |= 1_u64 << next_latent_index;
-                            }
-                        }
-                    }
+                    let successor_beliefs = successor_beliefs_for_action(
+                        belief_mask,
+                        action_index,
+                        mode_index,
+                        state_count,
+                        action_count,
+                        &model_tables,
+                    )?;
 
                     let all_observation_beliefs_viable = !successor_beliefs.is_empty()
                         && successor_beliefs
@@ -448,6 +441,77 @@ fn evaluate_problem(
             });
         }
 
+        // Enumerate only beliefs reachable under the selected policy. The
+        // DP above computes a policy for every possible mask; publishing all
+        // such rules would overstate the implemented strategy and obscure
+        // unreachable branches.
+        let mut reachable_by_step: Vec<BTreeSet<u64>> =
+            vec![BTreeSet::new(); problem.horizon_steps + 1];
+        for belief_mask in initial_groups.values() {
+            if viable_by_step[0].contains(belief_mask) {
+                reachable_by_step[0].insert(*belief_mask);
+            }
+        }
+
+        let mut reachable_policy_rules = Vec::new();
+        for step in 0..problem.horizon_steps {
+            let current_beliefs: Vec<u64> =
+                reachable_by_step[step].iter().copied().collect();
+            for belief_mask in current_beliefs {
+                let action_id = policy_by_step[step]
+                    .get(&belief_mask)
+                    .ok_or_else(|| {
+                        InformationStateError::new(
+                            "GRO-INFO-STATE-REACHABLE-POLICY-MISSING",
+                        )
+                    })?
+                    .clone();
+                reachable_policy_rules.push(BeliefPolicyRule {
+                    step,
+                    observation_history_equivalence_class: pairs_from_mask(
+                        belief_mask,
+                        &problem.models,
+                        &problem.states,
+                    ),
+                    selected_action_id: action_id.clone(),
+                });
+
+                let action_index = *action_indices.get(&action_id).ok_or_else(|| {
+                    InformationStateError::new("GRO-INFO-STATE-POLICY-ACTION-UNKNOWN")
+                })?;
+                let successor_beliefs = successor_beliefs_for_action(
+                    belief_mask,
+                    action_index,
+                    mode_index,
+                    state_count,
+                    action_count,
+                    &model_tables,
+                )?;
+                if successor_beliefs.is_empty() {
+                    return Err(InformationStateError::new(
+                        "GRO-INFO-STATE-REACHABLE-OBSERVATIONS-EMPTY",
+                    ));
+                }
+                for successor_mask in successor_beliefs.values() {
+                    if !viable_by_step[step + 1].contains(successor_mask) {
+                        return Err(InformationStateError::new(
+                            "GRO-INFO-STATE-POLICY-VIABILITY-INCONSISTENT",
+                        ));
+                    }
+                    reachable_by_step[step + 1].insert(*successor_mask);
+                }
+            }
+        }
+        reachable_policy_rules.sort_by(|left, right| {
+            left.step
+                .cmp(&right.step)
+                .then_with(|| {
+                    left.observation_history_equivalence_class
+                        .cmp(&right.observation_history_equivalence_class)
+                })
+                .then_with(|| left.selected_action_id.cmp(&right.selected_action_id))
+        });
+
         let initial_observation_belief_count = initial_groups.len();
         mode_results.push(ObservationModeResult {
             observation_mode_id: mode_id.clone(),
@@ -462,6 +526,11 @@ fn evaluate_problem(
                 .iter()
                 .map(BTreeSet::len)
                 .collect(),
+            reachable_belief_count_by_step: reachable_by_step
+                .iter()
+                .map(BTreeSet::len)
+                .collect(),
+            reachable_policy_rules,
             initial_policy_rules,
         });
     }
@@ -495,6 +564,48 @@ fn evaluate_problem(
         recommendation_authorized: false,
         limitations,
     })
+}
+
+/// Compute every observation-consistent successor belief for one
+/// action. The same routine is used by the backward viability recursion and
+/// the forward reachable-policy replay so the receipt cannot drift from the
+/// evaluator's transition semantics.
+fn successor_beliefs_for_action(
+    belief_mask: u64,
+    action_index: usize,
+    mode_index: usize,
+    state_count: usize,
+    action_count: usize,
+    model_tables: &[ModelTables],
+) -> InformationStateResult<BTreeMap<String, u64>> {
+    let mut successor_beliefs: BTreeMap<String, u64> = BTreeMap::new();
+    for latent_index in 0..model_tables.len() * state_count {
+        if belief_mask & (1_u64 << latent_index) == 0 {
+            continue;
+        }
+        let model_index = latent_index / state_count;
+        let state_index = latent_index % state_count;
+        let model_table = &model_tables[model_index];
+
+        for disturbance_index in 0..model_table.disturbances.len() {
+            let transition_index = (state_index * action_count + action_index)
+                * model_table.disturbances.len()
+                + disturbance_index;
+            let next_state_index = model_table.transitions[transition_index];
+            if next_state_index == usize::MAX {
+                return Err(InformationStateError::new(
+                    "GRO-INFO-STATE-TRANSITION-MISSING",
+                ));
+            }
+            let next_latent_index = model_index * state_count + next_state_index;
+            for observation_id in &model_table.observations_by_mode[mode_index][next_state_index] {
+                *successor_beliefs
+                    .entry(observation_id.clone())
+                    .or_default() |= 1_u64 << next_latent_index;
+            }
+        }
+    }
+    Ok(successor_beliefs)
 }
 
 fn pairs_from_mask(mask: u64, models: &[Model], states: &[State]) -> Vec<BeliefPairReceipt> {
@@ -538,8 +649,14 @@ fn validate_problem(problem: &Problem) -> InformationStateResult<()> {
         || problem.models.is_empty()
         || problem.observation_modes.is_empty()
         || problem.initial_latent_pairs.is_empty()
+        || problem.observation_vocabulary.is_empty()
     {
         return Err(InformationStateError::new("GRO-INFO-STATE-EMPTY-DIMENSION"));
+    }
+    if problem.actions.len() > MAX_ACTIONS {
+        return Err(InformationStateError::new(format!(
+            "GRO-INFO-STATE-ACTION-LIMIT: maximum {MAX_ACTIONS} actions"
+        )));
     }
     let latent_pair_count = problem.states.len() * problem.models.len();
     if latent_pair_count > MAX_LATENT_MODEL_STATE_PAIRS {
@@ -619,6 +736,17 @@ fn validate_problem(problem: &Problem) -> InformationStateResult<()> {
         ));
     }
 
+    let observation_vocabulary: BTreeSet<&str> =
+        problem.observation_vocabulary.keys().map(String::as_str).collect();
+    if problem.observation_vocabulary.iter().any(|(id, meaning)| {
+        id.trim().is_empty() || meaning.trim().is_empty()
+    }) {
+        return Err(InformationStateError::new(
+            "GRO-INFO-STATE-OBSERVATION-VOCABULARY-METADATA",
+        ));
+    }
+
+    let mut total_transition_count = 0usize;
     for model in &problem.models {
         if model.disturbances.is_empty() {
             return Err(InformationStateError::new("GRO-INFO-STATE-DISTURBANCES-EMPTY"));
@@ -633,8 +761,25 @@ fn validate_problem(problem: &Problem) -> InformationStateResult<()> {
             ));
         }
 
-        let expected_transition_count =
-            problem.states.len() * problem.actions.len() * model.disturbances.len();
+        if model.disturbances.len() > MAX_DISTURBANCES_PER_MODEL {
+            return Err(InformationStateError::new(format!(
+                "GRO-INFO-STATE-DISTURBANCE-LIMIT: maximum {MAX_DISTURBANCES_PER_MODEL} per model"
+            )));
+        }
+        let expected_transition_count = problem
+            .states
+            .len()
+            .checked_mul(problem.actions.len())
+            .and_then(|value| value.checked_mul(model.disturbances.len()))
+            .ok_or_else(|| InformationStateError::new("GRO-INFO-STATE-TRANSITION-COUNT-OVERFLOW"))?;
+        total_transition_count = total_transition_count
+            .checked_add(expected_transition_count)
+            .ok_or_else(|| InformationStateError::new("GRO-INFO-STATE-TRANSITION-COUNT-OVERFLOW"))?;
+        if total_transition_count > MAX_TOTAL_TRANSITIONS {
+            return Err(InformationStateError::new(format!(
+                "GRO-INFO-STATE-TOTAL-TRANSITION-LIMIT: maximum {MAX_TOTAL_TRANSITIONS}"
+            )));
+        }
         if model.transitions.len() != expected_transition_count {
             return Err(InformationStateError::new(
                 "GRO-INFO-STATE-TRANSITION-MATRIX-INCOMPLETE",
@@ -691,6 +836,10 @@ fn validate_problem(problem: &Problem) -> InformationStateResult<()> {
                 if !state_ids.contains(state_observation.state_id.as_str())
                     || !seen_states.insert(state_observation.state_id.as_str())
                     || state_observation.observation_ids.is_empty()
+                    || state_observation
+                        .observation_ids
+                        .iter()
+                        .any(|id| !observation_vocabulary.contains(id.as_str()))
                 {
                     return Err(InformationStateError::new(
                         "GRO-INFO-STATE-OBSERVATION-COVERAGE",
@@ -836,6 +985,60 @@ mod tests {
         assert!(error
             .to_string()
             .starts_with("GRO-INFO-STATE-INITIAL-MODEL-COVERAGE"));
+    }
+
+    #[test]
+    fn receipt_contains_complete_reachable_policy_tree_not_only_root_actions() {
+        let receipt = evaluate_information_state_viability_json(FIXTURE_JSON.as_bytes())
+            .expect("fixture evaluates");
+        let active = receipt
+            .observation_mode_results
+            .iter()
+            .find(|item| item.observation_mode_id == "active_diagnostic")
+            .expect("active mode");
+
+        assert_eq!(active.reachable_belief_count_by_step.len(), 3);
+        assert!(active.reachable_policy_rules.len() >= active.initial_policy_rules.len());
+        assert!(active
+            .reachable_policy_rules
+            .iter()
+            .any(|rule| rule.step == 1));
+        assert!(active
+            .reachable_policy_rules
+            .iter()
+            .all(|rule| rule.observation_history_equivalence_class.len() >= 3));
+        assert!(active.reachable_belief_count_by_step[0] > 0);
+    }
+
+    #[test]
+    fn rejects_observation_id_missing_from_shared_vocabulary() {
+        let mut value = fixture_value();
+        value["models"][0]["observation_profiles"][0]["state_observations"][0]
+            ["observation_ids"][0] = Value::String("model_specific_hidden_label".to_string());
+        let bytes = serde_json::to_vec(&value).expect("serialize fixture");
+        let error = evaluate_information_state_viability_json(&bytes)
+            .expect_err("unregistered observation token must fail closed");
+        assert!(error
+            .to_string()
+            .starts_with("GRO-INFO-STATE-OBSERVATION-COVERAGE"));
+    }
+
+    #[test]
+    fn rejects_excessive_action_dimension_before_transition_allocation() {
+        let mut value = fixture_value();
+        let existing = value["actions"][0].clone();
+        let actions = value["actions"].as_array_mut().expect("actions array");
+        while actions.len() <= MAX_ACTIONS {
+            let mut action = existing.clone();
+            action["action_id"] = Value::String(format!("action_{}", actions.len()));
+            actions.push(action);
+        }
+        let bytes = serde_json::to_vec(&value).expect("serialize fixture");
+        let error = evaluate_information_state_viability_json(&bytes)
+            .expect_err("excessive actions must fail closed");
+        assert!(error
+            .to_string()
+            .starts_with("GRO-INFO-STATE-ACTION-LIMIT"));
     }
 
     #[test]
