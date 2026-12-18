@@ -1,0 +1,531 @@
+{
+  "schema_version": "GRO-SYNTHETIC-SCENARIO-CATALOG-V0.1",
+  "status": "synthetic_fixture_specification",
+  "claim_ceiling": "synthetic_contract_consistency_only",
+  "note": "All cases below are abstract synthetic stress-test designs. They are not observations, climate projections, calibrated site models, or claims that the described compound events occurred at the named places. A sixth explicitly synthetic civilian maritime/floating-site service-continuity scenario composes the existing MARITIME-SIM-001 substrate and marine resource-service scheduling owner; it is not a second maritime simulator or navigation model.",
+  "common_rules": {
+    "hidden_future_state_access": false,
+    "privileged_global_state_access": false,
+    "missing_metrics": "incomplete_or_not_assessed",
+    "failed_selected_runs_remain_in_denominator": true,
+    "model_disagreement": "preserve_per_model_results_and_abstain_when_constraints_cannot_be_established",
+    "resource_budget": "matched_across_policy_comparisons",
+    "evidence_required": [
+      "source_manifest_digest",
+      "scenario_manifest_digest",
+      "model_structure_digest",
+      "policy_digest",
+      "evaluator_version",
+      "seed",
+      "compute_budget"
+    ]
+  },
+  "scenarios": [
+    {
+      "scenario_id": "GRO-SYN-CH-ALPINE-COMPOUND-001",
+      "geography_context": "Swiss Alpine / plateau candidate-site archetype",
+      "evidence_class": "synthetic",
+      "independent_unit": "site_episode_pair",
+      "purpose": "Test heat, drought, water competition, energy constraints and heavy-rainfall/slope-hazard interactions without asserting a forecast for Switzerland.",
+      "event_sequence": [
+        {
+          "event_id": "heat_period",
+          "hazard": "heat",
+          "relation": "antecedent"
+        },
+        {
+          "event_id": "summer_water_deficit",
+          "hazard": "drought",
+          "relation": "overlaps"
+        },
+        {
+          "event_id": "hydropower_or_grid_constraint",
+          "hazard": "energy_service_disruption",
+          "relation": "conditional_on_water_and_system_state"
+        },
+        {
+          "event_id": "intense_precipitation",
+          "hazard": "extreme_precipitation",
+          "relation": "later_event"
+        },
+        {
+          "event_id": "slope_or_transport_disruption",
+          "hazard": "landslide_or_debris_flow",
+          "relation": "conditional_on_local_terrain_and_precipitation"
+        }
+      ],
+      "service_dependencies": [
+        [
+          "water_supply",
+          "energy"
+        ],
+        [
+          "healthcare",
+          "energy"
+        ],
+        [
+          "transport_access",
+          "slope_stability"
+        ],
+        [
+          "emergency_response",
+          "communications"
+        ],
+        [
+          "food_cold_chain",
+          "energy"
+        ]
+      ],
+      "hard_constraints": [
+        "minimum_safe_drinking_water",
+        "healthcare_critical_power",
+        "safe_access_for_emergency_response",
+        "no_unconsented_displacement",
+        "no_downstream_harm_shift_without_assessment"
+      ],
+      "candidate_actions": [
+        "demand_management",
+        "distributed_water_storage",
+        "backup_power",
+        "redundant_access_route",
+        "heat_shelter",
+        "early_warning_and_evacuation"
+      ],
+      "metrics": [
+        "service_deficit_integral",
+        "time_to_recovery",
+        "population_weighted_access",
+        "worst_model_regret",
+        "water_and_energy_accounting_residual",
+        "distributional_burden",
+        "ecological_externality"
+      ],
+      "required_ablation": [
+        "remove_energy_water_dependency",
+        "remove_slope_hazard",
+        "remove_heat_preconditioning",
+        "remove_equity_constraint"
+      ]
+    },
+    {
+      "scenario_id": "GRO-SYN-NO-INLAND-RAIN-001",
+      "geography_context": "Norwegian inland candidate-site archetype",
+      "evidence_class": "synthetic",
+      "independent_unit": "catchment_episode_pair",
+      "purpose": "Test intense precipitation, runoff, flood exposure, slope/access disruption and backup-system dependencies; not a site forecast.",
+      "event_sequence": [
+        {
+          "event_id": "extreme_precipitation",
+          "hazard": "extreme_precipitation",
+          "relation": "primary"
+        },
+        {
+          "event_id": "runoff_and_river_response",
+          "hazard": "runoff_or_river_flood",
+          "relation": "lagged"
+        },
+        {
+          "event_id": "road_or_slope_closure",
+          "hazard": "transport_or_landslide_disruption",
+          "relation": "conditional"
+        },
+        {
+          "event_id": "grid_or_communications_loss",
+          "hazard": "critical_service_disruption",
+          "relation": "common_cause_challenger"
+        }
+      ],
+      "service_dependencies": [
+        [
+          "emergency_response",
+          "road_access"
+        ],
+        [
+          "water_treatment",
+          "energy"
+        ],
+        [
+          "remote_healthcare",
+          "communications"
+        ],
+        [
+          "food_supply",
+          "transport_access"
+        ]
+      ],
+      "hard_constraints": [
+        "safe_water_treatment",
+        "emergency_access_or_valid_alternate",
+        "backup_duration_explicit",
+        "no_false_safe_claim_from_national_average"
+      ],
+      "candidate_actions": [
+        "floodable_site_avoidance",
+        "drainage_and_retention",
+        "alternate_route",
+        "backup_communications",
+        "local_energy_backup",
+        "mutual_aid"
+      ],
+      "metrics": [
+        "essential_service_availability",
+        "route_redundancy",
+        "recovery_time",
+        "common_cause_failure_rate",
+        "worst_case_loss",
+        "evidence_coverage"
+      ],
+      "required_ablation": [
+        "remove_route_dependency",
+        "remove_common_cause_group",
+        "replace_local_hazard_layer_with_country_mean"
+      ]
+    },
+    {
+      "scenario_id": "GRO-SYN-FI-INLAND-DRY-FIRE-001",
+      "geography_context": "Finnish inland / lake-region candidate-site archetype",
+      "evidence_class": "synthetic",
+      "independent_unit": "landscape_episode_pair",
+      "purpose": "Test heat, drought, wildfire/smoke, water-resource variation and energy/transport service interactions; not a site forecast.",
+      "event_sequence": [
+        {
+          "event_id": "hot_period",
+          "hazard": "heat",
+          "relation": "antecedent"
+        },
+        {
+          "event_id": "soil_and_vegetation_dryness",
+          "hazard": "drought",
+          "relation": "lagged"
+        },
+        {
+          "event_id": "wildfire_and_smoke",
+          "hazard": "wildfire_and_smoke",
+          "relation": "conditional"
+        },
+        {
+          "event_id": "transport_or_grid_constraint",
+          "hazard": "transport_or_energy_disruption",
+          "relation": "conditional"
+        }
+      ],
+      "service_dependencies": [
+        [
+          "public_health",
+          "air_quality_and_shelter"
+        ],
+        [
+          "water_supply",
+          "catchment_and_energy"
+        ],
+        [
+          "emergency_response",
+          "transport_access"
+        ],
+        [
+          "communications",
+          "energy"
+        ]
+      ],
+      "hard_constraints": [
+        "smoke_safe_shelter",
+        "drinking_water_continuity",
+        "medical_power",
+        "evacuation_accessibility",
+        "ecological_burn_and_restoration_limits"
+      ],
+      "candidate_actions": [
+        "fuel_and_landscape_management",
+        "smoke_filtration_shelter",
+        "distributed_water_reserve",
+        "backup_power",
+        "alternate_transport_corridor",
+        "warning_and_evacuation"
+      ],
+      "metrics": [
+        "smoke_exposure_duration",
+        "water_service_deficit",
+        "healthcare_continuity",
+        "evacuation_access",
+        "ecological_recovery",
+        "decision_regret"
+      ],
+      "required_ablation": [
+        "remove_smoke_pathway",
+        "remove_drought_lag",
+        "remove_accessibility_constraint"
+      ]
+    },
+    {
+      "scenario_id": "GRO-SYN-JHB-WATER-ENERGY-001",
+      "geography_context": "Johannesburg water and energy service archetype",
+      "evidence_class": "synthetic",
+      "independent_unit": "network_episode_pair",
+      "purpose": "Connect existing CivBench water observability and verified-loss-recovery work to power-dependent pumping, treatment, communications and equitable service continuity. No claim about a specific utility's current state.",
+      "event_sequence": [
+        {
+          "event_id": "water_loss_or_supply_shortfall",
+          "hazard": "water_service_disruption",
+          "relation": "primary"
+        },
+        {
+          "event_id": "power_interruption",
+          "hazard": "energy_service_disruption",
+          "relation": "overlaps"
+        },
+        {
+          "event_id": "pump_or_treatment_capacity_reduction",
+          "hazard": "service_capacity_loss",
+          "relation": "conditional"
+        },
+        {
+          "event_id": "repair_and_recovery",
+          "hazard": "intervention",
+          "relation": "requires_independent_verification"
+        }
+      ],
+      "service_dependencies": [
+        [
+          "water_distribution",
+          "pumping_energy"
+        ],
+        [
+          "water_quality",
+          "treatment_energy_and_chemicals"
+        ],
+        [
+          "leak_localization",
+          "sensor_observability_and_topology"
+        ],
+        [
+          "repair_verification",
+          "matched_measurements_and_control_boundary"
+        ],
+        [
+          "vulnerable_household_access",
+          "distribution_network_and_allocation"
+        ]
+      ],
+      "hard_constraints": [
+        "water_quality_floor",
+        "minimum_household_service",
+        "no_unverified_repair_credit",
+        "no_unsupported_pipe_localization",
+        "preserve_failed_cases_in_denominator"
+      ],
+      "candidate_actions": [
+        "active_observation_without_unsafe_actuation",
+        "temporary_sensors",
+        "leak_inspection",
+        "verified_repair",
+        "backup_pumping",
+        "equitable_tanker_or_storage_fallback"
+      ],
+      "metrics": [
+        "observability_ceiling",
+        "localization_risk_coverage",
+        "verified_loss_reduction",
+        "service_litres_delivered_at_boundary",
+        "false_excavation_rate",
+        "repair_recurrence",
+        "household_service_equity"
+      ],
+      "required_ablation": [
+        "remove_active_observation",
+        "remove_control_boundary",
+        "remove_power_dependency",
+        "remove_follow_up_verification"
+      ]
+    },
+    {
+      "scenario_id": "GRO-SYN-DISTRIBUTED-INSTITUTION-001",
+      "geography_context": "Multi-region institutional continuity archetype",
+      "evidence_class": "synthetic",
+      "independent_unit": "institution_episode_pair",
+      "purpose": "Test whether a distributed foundation or research institution can continue essential governance, records, finance and research when a primary location and one infrastructure region are unavailable.",
+      "event_sequence": [
+        {
+          "event_id": "primary_site_unavailable",
+          "hazard": "site_loss",
+          "relation": "primary"
+        },
+        {
+          "event_id": "regional_power_and_network_outage",
+          "hazard": "energy_and_communications_disruption",
+          "relation": "overlaps"
+        },
+        {
+          "event_id": "key_staff_unavailable",
+          "hazard": "staffing_capacity_loss",
+          "relation": "overlaps"
+        },
+        {
+          "event_id": "backup_region_degraded",
+          "hazard": "common_cause_or_correlated_failure",
+          "relation": "challenger"
+        },
+        {
+          "event_id": "authority_recovery",
+          "hazard": "governance_continuity",
+          "relation": "requires_verified_delegation"
+        }
+      ],
+      "service_dependencies": [
+        [
+          "board_and_fiduciary_decisions",
+          "identity_and_authority_records"
+        ],
+        [
+          "grant_disbursement",
+          "finance_and_approval_controls"
+        ],
+        [
+          "research_continuity",
+          "data_and_compute"
+        ],
+        [
+          "public_communications",
+          "independent_network_paths"
+        ],
+        [
+          "legal_compliance",
+          "records_and_local_professional_services"
+        ]
+      ],
+      "hard_constraints": [
+        "no_unauthorized_emergency_mutation",
+        "records_integrity",
+        "segregation_of_duties",
+        "authority_expiry_and_review",
+        "independent_recovery_receipt"
+      ],
+      "candidate_actions": [
+        "geographically_separated_backups",
+        "alternate_board_quorum_procedure",
+        "offline_authority_continuity",
+        "independent_communications",
+        "cross_region_staff_redundancy",
+        "tested_recovery_drills"
+      ],
+      "metrics": [
+        "essential_function_retention",
+        "recovery_time_objective_attainment",
+        "recovery_point_objective_attainment",
+        "unauthorized_action_count",
+        "data_integrity",
+        "decision_latency",
+        "common_cause_failure_rate"
+      ],
+      "required_ablation": [
+        "remove_second_region",
+        "remove_offline_procedure",
+        "remove_authority_expiry",
+        "remove_independent_recovery_verification"
+      ]
+    },
+    {
+      "scenario_id": "GRO-SYN-MARITIME-FLOATING-SERVICE-001",
+      "geography_context": "Synthetic civilian floating-site / vessel-berth / shore-service archetype; no real port or vessel layout",
+      "evidence_class": "synthetic",
+      "independent_unit": "floating_site_episode_pair",
+      "purpose": "Test essential-service continuity for a floating community or vessel-supported site under loss of shore services, resource contention, communications partition and delayed resupply. Reuse the existing deterministic maritime scenario substrate; do not simulate unqualified hydrodynamics, navigation, electrical transients or water treatment.",
+      "event_sequence": [
+        {
+          "event_id": "shore_power_unavailable",
+          "hazard": "energy_service_disruption",
+          "relation": "primary"
+        },
+        {
+          "event_id": "potable_water_production_or_supply_constraint",
+          "hazard": "water_service_disruption",
+          "relation": "overlaps"
+        },
+        {
+          "event_id": "communications_partition",
+          "hazard": "communications_disruption",
+          "relation": "overlaps"
+        },
+        {
+          "event_id": "common_reserve_or_supplier_failure",
+          "hazard": "common_cause_resource_failure",
+          "relation": "challenger"
+        },
+        {
+          "event_id": "resupply_or_port_service_delay",
+          "hazard": "transport_and_supply_disruption",
+          "relation": "lagged"
+        },
+        {
+          "event_id": "service_recovery_and_verification",
+          "hazard": "intervention",
+          "relation": "requires_independent_service_and_quality_evidence"
+        }
+      ],
+      "service_dependencies": [
+        [
+          "potable_water_service",
+          "qualified_water_source_and_energy"
+        ],
+        [
+          "cold_chain",
+          "critical_power_and_temperature_observation"
+        ],
+        [
+          "healthcare_and_emergency_service",
+          "critical_power_and_communications"
+        ],
+        [
+          "crew_or_resident_shelter",
+          "water_energy_and_local_safe_state"
+        ],
+        [
+          "resupply",
+          "authorized_logistics_and_transport_access"
+        ],
+        [
+          "communications",
+          "power_and_independent_local_fallback"
+        ]
+      ],
+      "hard_constraints": [
+        "potable_water_quality_and_delivery_must_be_independently_qualified",
+        "non_deferrable_critical_services_cannot_be_shed_by_optimizer",
+        "cold_chain_and_health_service_floors_are_non_compensable",
+        "loss_of_shore_or_global_communications_does_not_expand_local_authority",
+        "no_unqualified_hydrodynamic_navigation_electrical_transient_or_water_treatment_model",
+        "no_service_credit_without_verified_delivery_at_declared_boundary",
+        "failed_and_unknown_cases_remain_in_denominator"
+      ],
+      "candidate_actions": [
+        "service_contract_aware_load_scheduling",
+        "independent_onboard_energy_reserve",
+        "distributed_potable_water_storage",
+        "authorized_flexible_service_deferral",
+        "independent_local_communications_fallback",
+        "alternative_resupply_or_port_service_plan",
+        "verified_service_recovery_and_quality_sampling"
+      ],
+      "metrics": [
+        "essential_service_floor_breach_duration",
+        "verified_potable_water_delivered_at_boundary",
+        "cold_chain_time_outside_declared_band",
+        "critical_load_availability",
+        "energy_and_water_reserve_depletion",
+        "unmet_service_and_deferred_service_backlog",
+        "communications_handoff_latency",
+        "time_to_independently_verified_service_recovery",
+        "common_cause_failure_rate",
+        "worst_group_service_retention",
+        "lifecycle_cost_and_maintenance_burden"
+      ],
+      "required_ablation": [
+        "remove_shared_shore_power_dependency",
+        "remove_service_class_and_non_deferrable_load_contracts",
+        "remove_water_quality_acceptance",
+        "remove_cold_chain_observation",
+        "remove_common_cause_backup_dependency",
+        "remove_local_authority_behavior_during_partition"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,656 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/research/global-resilience-observatory-v0.1/docs/research/global-resilience-observatory/SITE_EVIDENCE_MANIFEST_SCHEMA_V0_1.json",
+  "title": "GRO-Bench Site Evidence Manifest",
+  "description": "Draft schema for provenance-bound site, hazard, service, and decision evidence. A schema-valid manifest is not proof that its claims are true or its sources are authoritative.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "manifest_id",
+    "status",
+    "claim_ceiling",
+    "site",
+    "evidence",
+    "hazards",
+    "essential_services"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "GRO-SITE-EVIDENCE-MANIFEST-V0.1"
+    },
+    "manifest_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "synthetic_fixture",
+        "retrospective",
+        "prospective",
+        "field_validated"
+      ]
+    },
+    "claim_ceiling": {
+      "enum": [
+        "schema_only",
+        "synthetic_contract_consistency",
+        "reproducible_analysis",
+        "retrospective_evaluation",
+        "prospective_evaluation",
+        "field_validated",
+        "outcome_demonstrated"
+      ]
+    },
+    "site": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "site_id",
+        "site_type",
+        "country",
+        "geometry_status"
+      ],
+      "properties": {
+        "site_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "site_type": {
+          "enum": [
+            "candidate_headquarters",
+            "research_campus",
+            "continuity_site",
+            "municipality",
+            "watershed",
+            "infrastructure_catchment",
+            "other"
+          ]
+        },
+        "country": {
+          "type": "string",
+          "minLength": 2
+        },
+        "admin_regions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "geometry_status": {
+          "enum": [
+            "not_selected",
+            "approximate",
+            "verified",
+            "withheld"
+          ]
+        },
+        "geometry_ref": {
+          "type": "string"
+        },
+        "geometry_digest": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "crs": {
+          "type": "string"
+        },
+        "coordinate_precision_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "elevation_source_ref": {
+          "type": "string"
+        },
+        "site_boundary_method": {
+          "type": "string"
+        }
+      }
+    },
+    "assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "assessment_as_of": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "time_horizons_years": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "uniqueItems": true
+        },
+        "warming_levels_c": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "uniqueItems": true
+        },
+        "scenario_families": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "independent_unit": {
+          "type": "string"
+        },
+        "split_manifest_ref": {
+          "type": "string"
+        },
+        "evaluator_version": {
+          "type": "string"
+        },
+        "compute_budget": {
+          "type": "string"
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "evidence_id",
+          "evidence_class",
+          "publisher",
+          "product",
+          "retrieved_at",
+          "licence",
+          "limitations"
+        ],
+        "properties": {
+          "evidence_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence_class": {
+            "enum": [
+              "observed_field",
+              "observed_remote",
+              "reanalysis",
+              "climate_projection",
+              "derived",
+              "modelled",
+              "synthetic",
+              "expert_judgement",
+              "unknown",
+              "withheld",
+              "not_measured",
+              "not_applicable"
+            ]
+          },
+          "publisher": {
+            "type": "string",
+            "minLength": 1
+          },
+          "product": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "string"
+          },
+          "source_uri": {
+            "type": "string",
+            "format": "uri"
+          },
+          "retrieved_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "checksum_algorithm": {
+            "enum": [
+              "sha256",
+              "sha512",
+              "none"
+            ]
+          },
+          "checksum": {
+            "type": "string"
+          },
+          "licence": {
+            "type": "string"
+          },
+          "spatial_coverage": {
+            "type": "string"
+          },
+          "temporal_coverage": {
+            "type": "string"
+          },
+          "spatial_resolution": {
+            "type": "string"
+          },
+          "temporal_resolution": {
+            "type": "string"
+          },
+          "variables": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "units": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "quality_flags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "transformations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          }
+        }
+      }
+    },
+    "model_sets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model_set_id",
+          "models",
+          "weighting_policy",
+          "known_omissions"
+        ],
+        "properties": {
+          "model_set_id": {
+            "type": "string"
+          },
+          "models": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "model_id",
+                "model_class",
+                "structure_digest",
+                "source_evidence_refs"
+              ],
+              "properties": {
+                "model_id": {
+                  "type": "string"
+                },
+                "model_class": {
+                  "enum": [
+                    "climate",
+                    "hydrology",
+                    "hazard",
+                    "infrastructure",
+                    "socioeconomic",
+                    "ecological",
+                    "integrated",
+                    "other"
+                  ]
+                },
+                "structure_digest": {
+                  "type": "string",
+                  "pattern": "^[a-fA-F0-9]{64}$"
+                },
+                "configuration_digest": {
+                  "type": "string",
+                  "pattern": "^[a-fA-F0-9]{64}$"
+                },
+                "calibration_domain": {
+                  "type": "string"
+                },
+                "source_evidence_refs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1
+                },
+                "known_omissions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "minItems": 1
+          },
+          "weighting_policy": {
+            "enum": [
+              "unweighted",
+              "fixed_preregistered",
+              "interval_bounded",
+              "posterior",
+              "not_assessed"
+            ]
+          },
+          "weights_ref": {
+            "type": "string"
+          },
+          "known_omissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "hazards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "hazard_id",
+          "hazard_type",
+          "evidence_refs",
+          "assessment_status"
+        ],
+        "properties": {
+          "hazard_id": {
+            "type": "string"
+          },
+          "hazard_type": {
+            "enum": [
+              "heat",
+              "cold",
+              "drought",
+              "extreme_precipitation",
+              "river_flood",
+              "surface_flood",
+              "coastal_flood",
+              "wildfire",
+              "smoke",
+              "landslide",
+              "avalanche",
+              "windstorm",
+              "sea_level",
+              "permafrost",
+              "earthquake",
+              "compound",
+              "other"
+            ]
+          },
+          "time_horizon_years": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "warming_level_c": {
+            "type": "number",
+            "minimum": 0
+          },
+          "model_set_ref": {
+            "type": "string"
+          },
+          "metric": {
+            "type": "string"
+          },
+          "statistic": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "uncertainty_lower": {
+            "type": "number"
+          },
+          "uncertainty_upper": {
+            "type": "number"
+          },
+          "spatial_resolution": {
+            "type": "string"
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "assessment_status": {
+            "enum": [
+              "assessed",
+              "partial",
+              "not_assessed",
+              "withheld",
+              "not_applicable"
+            ]
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "essential_services": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "service_id",
+          "service_type",
+          "minimum_function_definition",
+          "dependency_refs",
+          "evidence_status"
+        ],
+        "properties": {
+          "service_id": {
+            "type": "string"
+          },
+          "service_type": {
+            "enum": [
+              "water",
+              "energy",
+              "food",
+              "health",
+              "shelter",
+              "transport",
+              "communications",
+              "sanitation",
+              "ecological",
+              "governance",
+              "finance",
+              "other"
+            ]
+          },
+          "minimum_function_definition": {
+            "type": "string"
+          },
+          "minimum_capacity": {
+            "type": "number"
+          },
+          "capacity_unit": {
+            "type": "string"
+          },
+          "dependency_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "common_cause_group_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "backup_duration_hours": {
+            "type": "number",
+            "minimum": 0
+          },
+          "access_constraints": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence_status": {
+            "enum": [
+              "observed",
+              "modelled",
+              "synthetic",
+              "partial",
+              "unknown",
+              "not_assessed"
+            ]
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "decision_id",
+          "candidate_action",
+          "constraints",
+          "admissibility",
+          "evidence_refs"
+        ],
+        "properties": {
+          "decision_id": {
+            "type": "string"
+          },
+          "candidate_action": {
+            "type": "string"
+          },
+          "constraints": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "admissibility": {
+            "enum": [
+              "admissible_all_qualified_models",
+              "conditionally_admissible",
+              "inadmissible",
+              "abstain",
+              "not_assessed"
+            ]
+          },
+          "loss_metric": {
+            "type": "string"
+          },
+          "expected_loss": {
+            "type": "number"
+          },
+          "worst_case_loss": {
+            "type": "number"
+          },
+          "cvar": {
+            "type": "number"
+          },
+          "per_model_regret_ref": {
+            "type": "string"
+          },
+          "weight_sensitivity_ref": {
+            "type": "string"
+          },
+          "value_of_information_ref": {
+            "type": "string"
+          },
+          "equity_and_ecology_review_ref": {
+            "type": "string"
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          }
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "replay_status": {
+          "enum": [
+            "not_run",
+            "passed",
+            "failed",
+            "incomplete"
+          ]
+        },
+        "independent_review_status": {
+          "enum": [
+            "not_requested",
+            "pending",
+            "passed",
+            "failed",
+            "not_applicable"
+          ]
+        },
+        "field_validation_status": {
+          "enum": [
+            "not_started",
+            "planned",
+            "in_progress",
+            "passed",
+            "failed",
+            "not_applicable"
+          ]
+        },
+        "outcome_followup_days": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "known_failures": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "claim_limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

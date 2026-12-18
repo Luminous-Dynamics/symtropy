@@ -1,0 +1,1965 @@
+{
+  "schema_version": "GRO-MANIFEST-SEMANTIC-CASES-V0.1",
+  "status": "synthetic_test_cases",
+  "claim_ceiling": "synthetic_contract_consistency",
+  "note": "Cross-field semantic validator test vectors. All cases are JSON objects; they are not real site records. JSON Schema validation and semantic validation are separate gates.",
+  "cases": [
+    {
+      "case_id": "valid_synthetic_minimal",
+      "manifest": {
+        "schema_version": "GRO-SITE-EVIDENCE-MANIFEST-V0.1",
+        "manifest_id": "GRO-SEM-VALID-001",
+        "status": "synthetic_fixture",
+        "claim_ceiling": "synthetic_contract_consistency",
+        "site": {
+          "site_id": "SITE-SYN-001",
+          "site_type": "watershed",
+          "country": "ZA",
+          "geometry_status": "not_selected"
+        },
+        "evidence": [
+          {
+            "evidence_id": "E_SYN_001",
+            "evidence_class": "synthetic",
+            "publisher": "Luminous Dynamics research",
+            "product": "GRO semantic validation fixture",
+            "version": "0.1",
+            "retrieved_at": "2026-12-18T00:00:00+02:00",
+            "checksum_algorithm": "none",
+            "licence": "CC0-1.0 synthetic fixture",
+            "temporal_coverage": "synthetic episode",
+            "limitations": [
+              "Synthetic only; not a field or geographic observation."
+            ]
+          }
+        ],
+        "model_sets": [
+          {
+            "model_set_id": "MSET_SYN_001",
+            "models": [
+              {
+                "model_id": "M_SYN_001",
+                "model_class": "infrastructure",
+                "structure_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "source_evidence_refs": [
+                  "E_SYN_001"
+                ]
+              }
+            ],
+            "weighting_policy": "unweighted",
+            "known_omissions": [
+              "No calibrated probability distribution."
+            ]
+          }
+        ],
+        "hazards": [
+          {
+            "hazard_id": "H_SYN_001",
+            "hazard_type": "drought",
+            "metric": "synthetic stress index",
+            "statistic": "fixture value",
+            "value": 1,
+            "evidence_refs": [
+              "E_SYN_001"
+            ],
+            "assessment_status": "assessed"
+          }
+        ],
+        "essential_services": [
+          {
+            "service_id": "SYN_WATER",
+            "service_type": "water",
+            "minimum_function_definition": "Synthetic water-service floor",
+            "dependency_refs": [],
+            "evidence_status": "synthetic",
+            "evidence_refs": [
+              "E_SYN_001"
+            ]
+          }
+        ],
+        "verification": {
+          "replay_status": "not_run",
+          "independent_review_status": "not_requested",
+          "field_validation_status": "not_started",
+          "known_failures": [],
+          "claim_limitations": [
+            "Synthetic semantic-validation fixture only."
+          ]
+        }
+      },
+      "expected_valid": true,
+      "expected_codes": []
+    },
+    {
+      "case_id": "draft_cannot_claim_outcome_demonstrated",
+      "manifest": {
+        "schema_version": "GRO-SITE-EVIDENCE-MANIFEST-V0.1",
+        "manifest_id": "GRO-SEM-VALID-001",
+        "status": "draft",
+        "claim_ceiling": "outcome_demonstrated",
+        "site": {
+          "site_id": "SITE-SYN-001",
+          "site_type": "watershed",
+          "country": "ZA",
+          "geometry_status": "not_selected"
+        },
+        "evidence": [
+          {
+            "evidence_id": "E_SYN_001",
+            "evidence_class": "synthetic",
+            "publisher": "Luminous Dynamics research",
+            "product": "GRO semantic validation fixture",
+            "version": "0.1",
+            "retrieved_at": "2026-12-18T00:00:00+02:00",
+            "checksum_algorithm": "none",
+            "licence": "CC0-1.0 synthetic fixture",
+            "temporal_coverage": "synthetic episode",
+            "limitations": [
+              "Synthetic only; not a field or geographic observation."
+            ]
+          }
+        ],
+        "model_sets": [
+          {
+            "model_set_id": "MSET_SYN_001",
+            "models": [
+              {
+                "model_id": "M_SYN_001",
+                "model_class": "infrastructure",
+                "structure_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "source_evidence_refs": [
+                  "E_SYN_001"
+                ]
+              }
+            ],
+            "weighting_policy": "unweighted",
+            "known_omissions": [
+              "No calibrated probability distribution."
+            ]
+          }
+        ],
+        "hazards": [
+          {
+            "hazard_id": "H_SYN_001",
+            "hazard_type": "drought",
+            "metric": "synthetic stress index",
+            "statistic": "fixture value",
+            "value": 1,
+            "evidence_refs": [
+              "E_SYN_001"
+            ],
+            "assessment_status": "assessed"
+          }
+        ],
+        "essential_services": [
+          {
+            "service_id": "SYN_WATER",
+            "service_type": "water",
+            "minimum_function_definition": "Synthetic water-service floor",
+            "dependency_refs": [],
+            "evidence_status": "synthetic",
+            "evidence_refs": [
+              "E_SYN_001"
+            ]
+          }
+        ],
+        "verification": {
+          "replay_status": "not_run",
+          "independent_review_status": "not_requested",
+          "field_validation_status": "not_started",
+          "known_failures": [],
+          "claim_limitations": [
+            "Synthetic semantic-validation fixture only."
+          ]
+        }
+      },
+      "expected_valid": false,
+      "expected_codes": [
+        "GRO-SEM-CLAIM-STATUS",
+        "GRO-SEM-FIELD-EVIDENCE",
+        "GRO-SEM-OUTCOME-EVIDENCE"
+      ]
+    },
+    {
+      "case_id": "synthetic_cannot_claim_field_validated",
+      "manifest": {
+        "schema_version": "GRO-SITE-EVIDENCE-MANIFEST-V0.1",
+        "manifest_id": "GRO-SEM-VALID-001",
+        "status": "synthetic_fixture",
+        "claim_ceiling": "field_validated",
+        "site": {
+          "site_id": "SITE-SYN-001",
+          "site_type": "watershed",
+          "country": "ZA",
+          "geometry_status": "not_selected"
+        },
+        "evidence": [
+          {
+            "evidence_id": "E_SYN_001",
+            "evidence_class": "synthetic",
+            "publisher": "Luminous Dynamics research",
+            "product": "GRO semantic validation fixture",
+            "version": "0.1",
+            "retrieved_at": "2026-12-18T00:00:00+02:00",
+            "checksum_algorithm": "none",
+            "licence": "CC0-1.0 synthetic fixture",
+            "temporal_coverage": "synthetic episode",
+            "limitations": [
+              "Synthetic only; not a field or geographic observation."
+            ]
+          }
+        ],
+        "model_sets": [
+          {
+            "model_set_id": "MSET_SYN_001",
+            "models": [
+              {
+                "model_id": "M_SYN_001",
+                "model_class": "infrastructure",
+                "structure_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "source_evidence_refs": [
+                  "E_SYN_001"
+                ]
+              }
+            ],
+            "weighting_policy": "unweighted",
+            "known_omissions": [
+              "No calibrated probability distribution."
+            ]
+          }
+        ],
+        "hazards": [
+          {
+            "hazard_id": "H_SYN_001",
+            "hazard_type": "drought",
+            "metric": "synthetic stress index",
+            "statistic": "fixture value",
+            "value": 1,
+            "evidence_refs": [
+              "E_SYN_001"
+            ],
+            "assessment_status": "assessed"
+          }
+        ],
+        "essential_services": [
+          {
+            "service_id": "SYN_WATER",
+            "service_type": "water",
+            "minimum_function_definition": "Synthetic water-service floor",
+            "dependency_refs": [],
+            "evidence_status": "synthetic",
+            "evidence_refs": [
+              "E_SYN_001"
+            ]
+          }
+        ],
+        "verification": {
+          "replay_status": "not_run",
+          "independent_review_status": "not_requested",
+          "field_validation_status": "not_started",
+          "known_failures": [],
+          "claim_limitations": [
+            "Synthetic semantic-validation fixture only."
+          ]
+        }
+      },
+      "expected_valid": false,
+      "expected_codes": [
+        "GRO-SEM-CLAIM-STATUS",
+        "GRO-SEM-FIELD-EVIDENCE"
+      ]
+    },
+    {
+      "case_id": "verified_geometry_requires_provenance",
+      "manifest": {
+        "schema_version": "GRO-SITE-EVIDENCE-MANIFEST-V0.1",
+        "manifest_id": "GRO-SEM-VALID-001",
+        "status": "synthetic_fixture",
+        "claim_ceiling": "synthetic_contract_consistency",
+        "site": {
+          "site_id": "SITE-SYN-001",
+          "site_type": "watershed",
+          "country": "ZA",
+          "geometry_status": "verified"
+        },
+        "evidence": [
+          {
+            "evidence_id": "E_SYN_001",
+            "evidence_class": "synthetic",
+            "publisher": "Luminous Dynamics research",
+            "product": "GRO semantic validation fixture",
+            "version": "0.1",
+            "retrieved_at": "2026-12-18T00:00:00+02:00",
+            "checksum_algorithm": "none",
+            "licence": "CC0-1.0 synthetic fixture",
+            "temporal_coverage": "synthetic episode",
+            "limitations": [
+              "Synthetic only; not a field or geographic observation."
+            ]
+          }
+        ],
+        "model_sets": [
+          {
+            "model_set_id": "MSET_SYN_001",
+            "models": [
+              {
+                "model_id": "M_SYN_001",
+                "model_class": "infrastructure",
+                "structure_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "source_evidence_refs": [
+                  "E_SYN_001"
+                ]
+              }
+            ],
+            "weighting_policy": "unweighted",
+            "known_omissions": [
+              "No calibrated probability distribution."
+            ]
+          }
+        ],
+        "hazards": [
+          {
+            "hazard_id": "H_SYN_001",
+            "hazard_type": "drought",
+            "metric": "synthetic stress index",
+            "statistic": "fixture value",
+            "value": 1,
+            "evidence_refs": [
+              "E_SYN_001"
+            ],
+            "assessment_status": "assessed"
+          }
+        ],
+        "essential_services": [
+          {
+            "service_id": "SYN_WATER",
+            "service_type": "water",
+            "minimum_function_definition": "Synthetic water-service floor",
+            "dependency_refs": [],
+            "evidence_status": "synthetic",
+            "evidence_refs": [
+              "E_SYN_001"
+            ]
+          }
+        ],
+        "verification": {
+          "replay_status": "not_run",
+          "independent_review_status": "not_requested",
+          "field_validation_status": "not_started",
+          "known_failures": [],
+          "claim_limitations": [
+            "Synthetic semantic-validation fixture only."
+          ]
+        }
+      },
+      "expected_valid": false,
+      "expected_codes": [
+        "GRO-SEM-GEOMETRY-PROVENANCE"
+      ]
+    },
+    {
+      "case_id": "sha256_requires_64_hex",
+      "manifest": {
+        "schema_version": "GRO-SITE-EVIDENCE-MANIFEST-V0.1",
+        "manifest_id": "GRO-SEM-VALID-001",
+        "status": "synthetic_fixture",
+        "claim_ceiling": "synthetic_contract_consistency",
+        "site": {
+          "site_id": "SITE-SYN-001",
+          "site_type": "watershed",
+          "country": "ZA",
+          "geometry_status": "not_selected"
+        },
+        "evidence": [
+          {
+            "evidence_id": "E_SYN_001",
+            "evidence_class": "synthetic",
+            "publisher": "Luminous Dynamics research",
+            "product": "GRO semantic validation fixture",
+            "version": "0.1",
+            "retrieved_at": "2026-12-18T00:00:00+02:00",
+            "checksum_algorithm": "sha256",
+            "licence": "CC0-1.0 synthetic fixture",
+            "temporal_coverage": "synthetic episode",
+            "limitations": [
+              "Synthetic only; not a field or geographic observation."
+            ],
+            "checksum": "abc"
+          }
+        ],
+        "model_sets": [
+          {
+            "model_set_id": "MSET_SYN_001",
+            "models": [
+              {
+                "model_id": "M_SYN_001",
+                "model_class": "infrastructure",
+                "structure_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "source_evidence_refs": [
+                  "E_SYN_001"
+                ]
+              }
+            ],
+            "weighting_policy": "unweighted",
+            "known_omissions": [
+              "No calibrated probability distribution."
+            ]
+          }
+        ],
+        "hazards": [
+          {
+            "hazard_id": "H_SYN_001",
+            "hazard_type": "drought",
+            "metric": "synthetic stress index",
+            "statistic": "fixture value",
+            "value": 1,
+            "evidence_refs": [
+              "E_SYN_001"
+            ],
+            "assessment_status": "assessed"
+          }
+        ],
+        "essential_services": [
+          {
+            "service_id": "SYN_WATER",
+            "service_type": "water",
+            "minimum_function_definition": "Synthetic water-service floor",
+            "dependency_refs": [],
+            "evidence_status": "synthetic",
+            "evidence_refs": [
+              "E_SYN_001"
+            ]
+          }
+        ],
+        "verification": {
+          "replay_status": "not_run",
+          "independent_review_status": "not_requested",
+          "field_validation_status": "not_started",
+          "known_failures": [],
+          "claim_limitations": [
+            "Synthetic semantic-validation fixture only."
+          ]
+        }
+      },
+      "expected_valid": false,
+      "expected_codes": [
+        "GRO-SEM-CHECKSUM-LENGTH"
+      ]
+    },
+    {
+      "case_id": "none_checksum_forbids_digest",
+      "manifest": {
+        "schema_version": "GRO-SITE-EVIDENCE-MANIFEST-V0.1",
+        "manifest_id": "GRO-SEM-VALID-001",
+        "status": "synthetic_fixture",
+        "claim_ceiling": "synthetic_contract_consistency",
+        "site": {
+          "site_id": "SITE-SYN-001",
+          "site_type": "watershed",
+          "country": "ZA",
+          "geometry_status": "not_selected"
+        },
+        "evidence": [
+          {
+            "evidence_id": "E_SYN_001",
+            "evidence_class": "synthetic",
+            "publisher": "Luminous Dynamics research",
+            "product": "GRO semantic validation fixture",
+            "version": "0.1",
+            "retrieved_at": "2026-12-18T00:00:00+02:00",
+            "checksum_algorithm": "none",
+            "licence": "CC0-1.0 synthetic fixture",
+            "temporal_coverage": "synthetic episode",
+            "limitations": [
+              "Synthetic only; not a field or geographic observation."
+            ],
+            "checksum": "abc"
+          }
+        ],
+        "model_sets": [
+          {
+            "model_set_id": "MSET_SYN_001",
+            "models": [
+              {
+                "model_id": "M_SYN_001",
+                "model_class": "infrastructure",
+                "structure_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "source_evidence_refs": [
+                  "E_SYN_001"
+                ]
+              }
+            ],
+            "weighting_policy": "unweighted",
+            "known_omissions": [
+              "No calibrated probability distribution."
+            ]
+          }
+        ],
+        "hazards": [
+          {
+            "hazard_id": "H_SYN_001",
+            "hazard_type": "drought",
+            "metric": "synthetic stress index",
+            "statistic": "fixture value",
+            "value": 1,
+            "evidence_refs": [
+              "E_SYN_001"
+            ],
+            "assessment_status": "assessed"
+          }
+        ],
+        "essential_services": [
+          {
+            "service_id": "SYN_WATER",
+            "service_type": "water",
+            "minimum_function_definition": "Synthetic water-service floor",
+            "dependency_refs": [],
+            "evidence_status": "synthetic",
+            "evidence_refs": [
+              "E_SYN_001"
+            ]
+          }
+        ],
+        "verification": {
+          "replay_status": "not_run",
+          "independent_review_status": "not_requested",
+          "field_validation_status": "not_started",
+          "known_failures": [],
+          "claim_limitations": [
+            "Synthetic semantic-validation fixture only."
+          ]
+        }
+      },
+      "expected_valid": false,
+      "expected_codes": [
+        "GRO-SEM-CHECKSUM-DECLARATION"
+      ]
+    },
+    {
+      "case_id": "hazard_reference_must_resolve",
+      "manifest": {
+        "schema_version": "GRO-SITE-EVIDENCE-MANIFEST-V0.1",
+        "manifest_id": "GRO-SEM-VALID-001",
+        "status": "synthetic_fixture",
+        "claim_ceiling": "synthetic_contract_consistency",
+        "site": {
+          "site_id": "SITE-SYN-001",
+          "site_type": "watershed",
+          "country": "ZA",
+          "geometry_status": "not_selected"
+        },
+        "evidence": [
+          {
+            "evidence_id": "E_SYN_001",
+            "evidence_class": "synthetic",
+            "publisher": "Luminous Dynamics research",
+            "product": "GRO semantic validation fixture",
+            "version": "0.1",
+            "retrieved_at": "2026-12-18T00:00:00+02:00",
+            "checksum_algorithm": "none",
+            "licence": "CC0-1.0 synthetic fixture",
+            "temporal_coverage": "synthetic episode",
+            "limitations": [
+              "Synthetic only; not a field or geographic observation."
+            ]
+          }
+        ],
+        "model_sets": [
+          {
+            "model_set_id": "MSET_SYN_001",
+            "models": [
+              {
+                "model_id": "M_SYN_001",
+                "model_class": "infrastructure",
+                "structure_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "source_evidence_refs": [
+                  "E_SYN_001"
+                ]
+              }
+            ],
+            "weighting_policy": "unweighted",
+            "known_omissions": [
+              "No calibrated probability distribution."
+            ]
+          }
+        ],
+        "hazards": [
+          {
+            "hazard_id": "H_SYN_001",
+            "hazard_type": "drought",
+            "metric": "synthetic stress index",
+            "statistic": "fixture value",
+            "value": 1,
+            "evidence_refs": [
+              "E_DOES_NOT_EXIST"
+            ],
+            "assessment_status": "assessed"
+          }
+        ],
+        "essential_services": [
+          {
+            "service_id": "SYN_WATER",
+            "service_type": "water",
+            "minimum_function_definition": "Synthetic water-service floor",
+            "dependency_refs": [],
+            "evidence_status": "synthetic",
+            "evidence_refs": [
+              "E_SYN_001"
+            ]
+          }
+        ],
+        "verification": {
+          "replay_status": "not_run",
+          "independent_review_status": "not_requested",
+          "field_validation_status": "not_started",
+          "known_failures": [],
+          "claim_limitations": [
+            "Synthetic semantic-validation fixture only."
+          ]
+        }
+      },
+      "expected_valid": false,
+      "expected_codes": [
+        "GRO-SEM-DANGLING-EVIDENCE-REF"
+      ]
+    },
+    {
+      "case_id": "observed_service_cannot_use_synthetic_only_evidence",
+      "manifest": {
+        "schema_version": "GRO-SITE-EVIDENCE-MANIFEST-V0.1",
+        "manifest_id": "GRO-SEM-VALID-001",
+        "status": "synthetic_fixture",
+        "claim_ceiling": "synthetic_contract_consistency",
+        "site": {
+          "site_id": "SITE-SYN-001",
+          "site_type": "watershed",
+          "country": "ZA",
+          "geometry_status": "not_selected"
+        },
+        "evidence": [
+          {
+            "evidence_id": "E_SYN_001",
+            "evidence_class": "synthetic",
+            "publisher": "Luminous Dynamics research",
+            "product": "GRO semantic validation fixture",
+            "version": "0.1",
+            "retrieved_at": "2026-12-18T00:00:00+02:00",
+            "checksum_algorithm": "none",
+            "licence": "CC0-1.0 synthetic fixture",
+            "temporal_coverage": "synthetic episode",
+            "limitations": [
+              "Synthetic only; not a field or geographic observation."
+            ]
+          }
+        ],
+        "model_sets": [
+          {
+            "model_set_id": "MSET_SYN_001",
+            "models": [
+              {
+                "model_id": "M_SYN_001",
+                "model_class": "infrastructure",
+                "structure_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "source_evidence_refs": [
+                  "E_SYN_001"
+                ]
+              }
+            ],
+            "weighting_policy": "unweighted",
+            "known_omissions": [
+              "No calibrated probability distribution."
+            ]
+          }
+        ],
+        "hazards": [
+          {
+            "hazard_id": "H_SYN_001",
+            "hazard_type": "drought",
+            "metric": "synthetic stress index",
+            "statistic": "fixture value",
+            "value": 1,
+            "evidence_refs": [
+              "E_SYN_001"
+            ],
+            "assessment_status": "assessed"
+          }
+        ],
+        "essential_services": [
+          {
+            "service_id": "SYN_WATER",
+            "service_type": "water",
+            "minimum_function_definition": "Synthetic water-service floor",
+            "dependency_refs": [],
+            "evidence_status": "observed",
+            "evidence_refs": [
+              "E_SYN_001"
+            ]
+          }
+        ],
+        "verification": {
+          "replay_status": "not_run",
+          "independent_review_status": "not_requested",
+          "field_validation_status": "not_started",
+          "known_failures": [],
+          "claim_limitations": [
+            "Synthetic semantic-validation fixture only."
+          ]
+        }
+      },
+      "expected_valid": false,
+      "expected_codes": [
+        "GRO-SEM-SERVICE-EVIDENCE-CLASS"
+      ]
+    },
+    {
+      "case_id": "expected_loss_requires_qualified_weights",
+      "manifest": {
+        "schema_version": "GRO-SITE-EVIDENCE-MANIFEST-V0.1",
+        "manifest_id": "GRO-SEM-VALID-001",
+        "status": "synthetic_fixture",
+        "claim_ceiling": "synthetic_contract_consistency",
+        "site": {
+          "site_id": "SITE-SYN-001",
+          "site_type": "watershed",
+          "country": "ZA",
+          "geometry_status": "not_selected"
+        },
+        "evidence": [
+          {
+            "evidence_id": "E_SYN_001",
+            "evidence_class": "synthetic",
+            "publisher": "Luminous Dynamics research",
+            "product": "GRO semantic validation fixture",
+            "version": "0.1",
+            "retrieved_at": "2026-12-18T00:00:00+02:00",
+            "checksum_algorithm": "none",
+            "licence": "CC0-1.0 synthetic fixture",
+            "temporal_coverage": "synthetic episode",
+            "limitations": [
+              "Synthetic only; not a field or geographic observation."
+            ]
+          }
+        ],
+        "model_sets": [
+          {
+            "model_set_id": "MSET_SYN_001",
+            "models": [
+              {
+                "model_id": "M_SYN_001",
+                "model_class": "infrastructure",
+                "structure_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "source_evidence_refs": [
+                  "E_SYN_001"
+                ]
+              }
+            ],
+            "weighting_policy": "unweighted",
+            "known_omissions": [
+              "No calibrated probability distribution."
+            ]
+          }
+        ],
+        "hazards": [
+          {
+            "hazard_id": "H_SYN_001",
+            "hazard_type": "drought",
+            "metric": "synthetic stress index",
+            "statistic": "fixture value",
+            "value": 1,
+            "evidence_refs": [
+              "E_SYN_001"
+            ],
+            "assessment_status": "assessed"
+          }
+        ],
+        "essential_services": [
+          {
+            "service_id": "SYN_WATER",
+            "service_type": "water",
+            "minimum_function_definition": "Synthetic water-service floor",
+            "dependency_refs": [],
+            "evidence_status": "synthetic",
+            "evidence_refs": [
+              "E_SYN_001"
+            ]
+          }
+        ],
+        "verification": {
+          "replay_status": "not_run",
+          "independent_review_status": "not_requested",
+          "field_validation_status": "not_started",
+          "known_failures": [],
+          "claim_limitations": [
+            "Synthetic semantic-validation fixture only."
+          ]
+        },
+        "decisions": [
+          {
+            "decision_id": "D1",
+            "candidate_action": "A1",
+            "constraints": [],
+            "admissibility": "not_assessed",
+            "expected_loss": 5,
+            "evidence_refs": [
+              "E_SYN_001"
+            ]
+          }
+        ]
+      },
+      "expected_valid": false,
+      "expected_codes": [
+        "GRO-SEM-EXPECTED-LOSS-WEIGHTS"
+      ]
+    },
+    {
+      "case_id": "fixed_weights_require_reference",
+      "manifest": {
+        "schema_version": "GRO-SITE-EVIDENCE-MANIFEST-V0.1",
+        "manifest_id": "GRO-SEM-VALID-001",
+        "status": "synthetic_fixture",
+        "claim_ceiling": "synthetic_contract_consistency",
+        "site": {
+          "site_id": "SITE-SYN-001",
+          "site_type": "watershed",
+          "country": "ZA",
+          "geometry_status": "not_selected"
+        },
+        "evidence": [
+          {
+            "evidence_id": "E_SYN_001",
+            "evidence_class": "synthetic",
+            "publisher": "Luminous Dynamics research",
+            "product": "GRO semantic validation fixture",
+            "version": "0.1",
+            "retrieved_at": "2026-12-18T00:00:00+02:00",
+            "checksum_algorithm": "none",
+            "licence": "CC0-1.0 synthetic fixture",
+            "temporal_coverage": "synthetic episode",
+            "limitations": [
+              "Synthetic only; not a field or geographic observation."
+            ]
+          }
+        ],
+        "model_sets": [
+          {
+            "model_set_id": "MSET_SYN_001",
+            "models": [
+              {
+                "model_id": "M_SYN_001",
+                "model_class": "infrastructure",
+                "structure_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "source_evidence_refs": [
+                  "E_SYN_001"
+                ]
+              }
+            ],
+            "weighting_policy": "fixed_preregistered",
+            "known_omissions": [
+              "No calibrated probability distribution."
+            ]
+          }
+        ],
+        "hazards": [
+          {
+            "hazard_id": "H_SYN_001",
+            "hazard_type": "drought",
+            "metric": "synthetic stress index",
+            "statistic": "fixture value",
+            "value": 1,
+            "evidence_refs": [
+              "E_SYN_001"
+            ],
+            "assessment_status": "assessed"
+          }
+        ],
+        "essential_services": [
+          {
+            "service_id": "SYN_WATER",
+            "service_type": "water",
+            "minimum_function_definition": "Synthetic water-service floor",
+            "dependency_refs": [],
+            "evidence_status": "synthetic",
+            "evidence_refs": [
+              "E_SYN_001"
+            ]
+          }
+        ],
+        "verification": {
+          "replay_status": "not_run",
+          "independent_review_status": "not_requested",
+          "field_validation_status": "not_started",
+          "known_failures": [],
+          "claim_limitations": [
+            "Synthetic semantic-validation fixture only."
+          ]
+        }
+      },
+      "expected_valid": false,
+      "expected_codes": [
+        "GRO-SEM-WEIGHTS-REFERENCE"
+      ]
+    },
+    {
+      "case_id": "evidence_ids_must_be_unique",
+      "manifest": {
+        "schema_version": "GRO-SITE-EVIDENCE-MANIFEST-V0.1",
+        "manifest_id": "GRO-SEM-VALID-001",
+        "status": "synthetic_fixture",
+        "claim_ceiling": "synthetic_contract_consistency",
+        "site": {
+          "site_id": "SITE-SYN-001",
+          "site_type": "watershed",
+          "country": "ZA",
+          "geometry_status": "not_selected"
+        },
+        "evidence": [
+          {
+            "evidence_id": "E_SYN_001",
+            "evidence_class": "synthetic",
+            "publisher": "Luminous Dynamics research",
+            "product": "GRO semantic validation fixture",
+            "version": "0.1",
+            "retrieved_at": "2026-12-18T00:00:00+02:00",
+            "checksum_algorithm": "none",
+            "licence": "CC0-1.0 synthetic fixture",
+            "temporal_coverage": "synthetic episode",
+            "limitations": [
+              "Synthetic only; not a field or geographic observation."
+            ]
+          },
+          {
+            "evidence_id": "E_SYN_001",
+            "evidence_class": "synthetic",
+            "publisher": "Luminous Dynamics research",
+            "product": "GRO semantic validation fixture",
+            "version": "0.1",
+            "retrieved_at": "2026-12-18T00:00:00+02:00",
+            "checksum_algorithm": "none",
+            "licence": "CC0-1.0 synthetic fixture",
+            "temporal_coverage": "synthetic episode",
+            "limitations": [
+              "Synthetic only; not a field or geographic observation."
+            ]
+          }
+        ],
+        "model_sets": [
+          {
+            "model_set_id": "MSET_SYN_001",
+            "models": [
+              {
+                "model_id": "M_SYN_001",
+                "model_class": "infrastructure",
+                "structure_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "source_evidence_refs": [
+                  "E_SYN_001"
+                ]
+              }
+            ],
+            "weighting_policy": "unweighted",
+            "known_omissions": [
+              "No calibrated probability distribution."
+            ]
+          }
+        ],
+        "hazards": [
+          {
+            "hazard_id": "H_SYN_001",
+            "hazard_type": "drought",
+            "metric": "synthetic stress index",
+            "statistic": "fixture value",
+            "value": 1,
+            "evidence_refs": [
+              "E_SYN_001"
+            ],
+            "assessment_status": "assessed"
+          }
+        ],
+        "essential_services": [
+          {
+            "service_id": "SYN_WATER",
+            "service_type": "water",
+            "minimum_function_definition": "Synthetic water-service floor",
+            "dependency_refs": [],
+            "evidence_status": "synthetic",
+            "evidence_refs": [
+              "E_SYN_001"
+            ]
+          }
+        ],
+        "verification": {
+          "replay_status": "not_run",
+          "independent_review_status": "not_requested",
+          "field_validation_status": "not_started",
+          "known_failures": [],
+          "claim_limitations": [
+            "Synthetic semantic-validation fixture only."
+          ]
+        }
+      },
+      "expected_valid": false,
+      "expected_codes": [
+        "GRO-SEM-DUPLICATE-EVIDENCE-ID"
+      ]
+    },
+    {
+      "case_id": "field_validation_requires_independent_field_evidence",
+      "manifest": {
+        "schema_version": "GRO-SITE-EVIDENCE-MANIFEST-V0.1",
+        "manifest_id": "GRO-SEM-VALID-001",
+        "status": "field_validated",
+        "claim_ceiling": "field_validated",
+        "site": {
+          "site_id": "SITE-SYN-001",
+          "site_type": "watershed",
+          "country": "ZA",
+          "geometry_status": "verified",
+          "geometry_ref": "geo:site-1",
+          "geometry_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "crs": "EPSG:4326",
+          "coordinate_precision_m": 5,
+          "site_boundary_method": "surveyed"
+        },
+        "evidence": [
+          {
+            "evidence_id": "E_SYN_001",
+            "evidence_class": "synthetic",
+            "publisher": "Luminous Dynamics research",
+            "product": "GRO semantic validation fixture",
+            "version": "0.1",
+            "retrieved_at": "2026-12-18T00:00:00+02:00",
+            "checksum_algorithm": "none",
+            "licence": "CC0-1.0 synthetic fixture",
+            "temporal_coverage": "synthetic episode",
+            "limitations": [
+              "Synthetic only; not a field or geographic observation."
+            ]
+          }
+        ],
+        "model_sets": [
+          {
+            "model_set_id": "MSET_SYN_001",
+            "models": [
+              {
+                "model_id": "M_SYN_001",
+                "model_class": "infrastructure",
+                "structure_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "source_evidence_refs": [
+                  "E_SYN_001"
+                ]
+              }
+            ],
+            "weighting_policy": "unweighted",
+            "known_omissions": [
+              "No calibrated probability distribution."
+            ]
+          }
+        ],
+        "hazards": [
+          {
+            "hazard_id": "H_SYN_001",
+            "hazard_type": "drought",
+            "metric": "synthetic stress index",
+            "statistic": "fixture value",
+            "value": 1,
+            "evidence_refs": [
+              "E_SYN_001"
+            ],
+            "assessment_status": "assessed"
+          }
+        ],
+        "essential_services": [
+          {
+            "service_id": "SYN_WATER",
+            "service_type": "water",
+            "minimum_function_definition": "Synthetic water-service floor",
+            "dependency_refs": [],
+            "evidence_status": "synthetic",
+            "evidence_refs": [
+              "E_SYN_001"
+            ]
+          }
+        ],
+        "verification": {
+          "replay_status": "not_run",
+          "independent_review_status": "passed",
+          "field_validation_status": "passed",
+          "known_failures": [],
+          "claim_limitations": [
+            "Synthetic semantic-validation fixture only."
+          ]
+        }
+      },
+      "expected_valid": false,
+      "expected_codes": [
+        "GRO-SEM-FIELD-EVIDENCE"
+      ]
+    },
+    {
+      "case_id": "cvar_requires_probability_basis",
+      "manifest": {
+        "schema_version": "GRO-SITE-EVIDENCE-MANIFEST-V0.1",
+        "manifest_id": "GRO-SEM-VALID-001",
+        "status": "synthetic_fixture",
+        "claim_ceiling": "synthetic_contract_consistency",
+        "site": {
+          "site_id": "SITE-SYN-001",
+          "site_type": "watershed",
+          "country": "ZA",
+          "geometry_status": "not_selected"
+        },
+        "evidence": [
+          {
+            "evidence_id": "E_SYN_001",
+            "evidence_class": "synthetic",
+            "publisher": "Luminous Dynamics research",
+            "product": "GRO semantic validation fixture",
+            "version": "0.1",
+            "retrieved_at": "2026-12-18T00:00:00+02:00",
+            "checksum_algorithm": "none",
+            "licence": "CC0-1.0 synthetic fixture",
+            "temporal_coverage": "synthetic episode",
+            "limitations": [
+              "Synthetic only; not a field or geographic observation."
+            ]
+          }
+        ],
+        "model_sets": [
+          {
+            "model_set_id": "MSET_SYN_001",
+            "models": [
+              {
+                "model_id": "M_SYN_001",
+                "model_class": "infrastructure",
+                "structure_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "source_evidence_refs": [
+                  "E_SYN_001"
+                ]
+              }
+            ],
+            "weighting_policy": "unweighted",
+            "known_omissions": [
+              "No calibrated probability distribution."
+            ]
+          }
+        ],
+        "hazards": [
+          {
+            "hazard_id": "H_SYN_001",
+            "hazard_type": "drought",
+            "metric": "synthetic stress index",
+            "statistic": "fixture value",
+            "value": 1,
+            "evidence_refs": [
+              "E_SYN_001"
+            ],
+            "assessment_status": "assessed"
+          }
+        ],
+        "essential_services": [
+          {
+            "service_id": "SYN_WATER",
+            "service_type": "water",
+            "minimum_function_definition": "Synthetic water-service floor",
+            "dependency_refs": [],
+            "evidence_status": "synthetic",
+            "evidence_refs": [
+              "E_SYN_001"
+            ]
+          }
+        ],
+        "verification": {
+          "replay_status": "not_run",
+          "independent_review_status": "not_requested",
+          "field_validation_status": "not_started",
+          "known_failures": [],
+          "claim_limitations": [
+            "Synthetic semantic-validation fixture only."
+          ]
+        },
+        "decisions": [
+          {
+            "decision_id": "D2",
+            "candidate_action": "A2",
+            "constraints": [],
+            "admissibility": "not_assessed",
+            "cvar": 8,
+            "evidence_refs": [
+              "E_SYN_001"
+            ]
+          }
+        ]
+      },
+      "expected_valid": false,
+      "expected_codes": [
+        "GRO-SEM-CVAR-DISTRIBUTION"
+      ]
+    },
+    {
+      "case_id": "hazard_model_set_reference_must_resolve",
+      "manifest": {
+        "schema_version": "GRO-SITE-EVIDENCE-MANIFEST-V0.1",
+        "manifest_id": "GRO-SEM-VALID-001",
+        "status": "synthetic_fixture",
+        "claim_ceiling": "synthetic_contract_consistency",
+        "site": {
+          "site_id": "SITE-SYN-001",
+          "site_type": "watershed",
+          "country": "ZA",
+          "geometry_status": "not_selected"
+        },
+        "evidence": [
+          {
+            "evidence_id": "E_SYN_001",
+            "evidence_class": "synthetic",
+            "publisher": "Luminous Dynamics research",
+            "product": "GRO semantic validation fixture",
+            "version": "0.1",
+            "retrieved_at": "2026-12-18T00:00:00+02:00",
+            "checksum_algorithm": "none",
+            "licence": "CC0-1.0 synthetic fixture",
+            "temporal_coverage": "synthetic episode",
+            "limitations": [
+              "Synthetic only; not a field or geographic observation."
+            ]
+          }
+        ],
+        "model_sets": [
+          {
+            "model_set_id": "MSET_SYN_001",
+            "models": [
+              {
+                "model_id": "M_SYN_001",
+                "model_class": "infrastructure",
+                "structure_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "source_evidence_refs": [
+                  "E_SYN_001"
+                ]
+              }
+            ],
+            "weighting_policy": "unweighted",
+            "known_omissions": [
+              "No calibrated probability distribution."
+            ]
+          }
+        ],
+        "hazards": [
+          {
+            "hazard_id": "H_SYN_001",
+            "hazard_type": "drought",
+            "metric": "synthetic stress index",
+            "statistic": "fixture value",
+            "value": 1,
+            "evidence_refs": [
+              "E_SYN_001"
+            ],
+            "assessment_status": "assessed",
+            "model_set_ref": "MSET_DOES_NOT_EXIST"
+          }
+        ],
+        "essential_services": [
+          {
+            "service_id": "SYN_WATER",
+            "service_type": "water",
+            "minimum_function_definition": "Synthetic water-service floor",
+            "dependency_refs": [],
+            "evidence_status": "synthetic",
+            "evidence_refs": [
+              "E_SYN_001"
+            ]
+          }
+        ],
+        "verification": {
+          "replay_status": "not_run",
+          "independent_review_status": "not_requested",
+          "field_validation_status": "not_started",
+          "known_failures": [],
+          "claim_limitations": [
+            "Synthetic semantic-validation fixture only."
+          ]
+        }
+      },
+      "expected_valid": false,
+      "expected_codes": [
+        "GRO-SEM-DANGLING-MODEL-SET-REF"
+      ]
+    },
+    {
+      "case_id": "duplicate_model_identifier",
+      "manifest": {
+        "schema_version": "GRO-SITE-EVIDENCE-MANIFEST-V0.1",
+        "manifest_id": "GRO-SEM-VALID-001",
+        "status": "synthetic_fixture",
+        "claim_ceiling": "synthetic_contract_consistency",
+        "site": {
+          "site_id": "SITE-SYN-001",
+          "site_type": "watershed",
+          "country": "ZA",
+          "geometry_status": "not_selected"
+        },
+        "evidence": [
+          {
+            "evidence_id": "E_SYN_001",
+            "evidence_class": "synthetic",
+            "publisher": "Luminous Dynamics research",
+            "product": "GRO semantic validation fixture",
+            "version": "0.1",
+            "retrieved_at": "2026-12-18T00:00:00+02:00",
+            "checksum_algorithm": "none",
+            "licence": "CC0-1.0 synthetic fixture",
+            "temporal_coverage": "synthetic episode",
+            "limitations": [
+              "Synthetic only; not a field or geographic observation."
+            ]
+          }
+        ],
+        "model_sets": [
+          {
+            "model_set_id": "MSET_SYN_001",
+            "models": [
+              {
+                "model_id": "M_SYN_001",
+                "model_class": "infrastructure",
+                "structure_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "source_evidence_refs": [
+                  "E_SYN_001"
+                ]
+              },
+              {
+                "model_id": "M_SYN_001",
+                "model_class": "infrastructure",
+                "structure_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "source_evidence_refs": [
+                  "E_SYN_001"
+                ]
+              }
+            ],
+            "weighting_policy": "unweighted",
+            "known_omissions": [
+              "No calibrated probability distribution."
+            ]
+          }
+        ],
+        "hazards": [
+          {
+            "hazard_id": "H_SYN_001",
+            "hazard_type": "drought",
+            "metric": "synthetic stress index",
+            "statistic": "fixture value",
+            "value": 1,
+            "evidence_refs": [
+              "E_SYN_001"
+            ],
+            "assessment_status": "assessed"
+          }
+        ],
+        "essential_services": [
+          {
+            "service_id": "SYN_WATER",
+            "service_type": "water",
+            "minimum_function_definition": "Synthetic water-service floor",
+            "dependency_refs": [],
+            "evidence_status": "synthetic",
+            "evidence_refs": [
+              "E_SYN_001"
+            ]
+          }
+        ],
+        "verification": {
+          "replay_status": "not_run",
+          "independent_review_status": "not_requested",
+          "field_validation_status": "not_started",
+          "known_failures": [],
+          "claim_limitations": [
+            "Synthetic semantic-validation fixture only."
+          ]
+        }
+      },
+      "expected_valid": false,
+      "expected_codes": [
+        "GRO-SEM-DUPLICATE-ENTITY-ID"
+      ]
+    },
+    {
+      "case_id": "expected_loss_fixed_weights_are_not_probabilities",
+      "manifest": {
+        "schema_version": "GRO-SITE-EVIDENCE-MANIFEST-V0.1",
+        "manifest_id": "GRO-SEM-VALID-001",
+        "status": "synthetic_fixture",
+        "claim_ceiling": "synthetic_contract_consistency",
+        "site": {
+          "site_id": "SITE-SYN-001",
+          "site_type": "watershed",
+          "country": "ZA",
+          "geometry_status": "not_selected"
+        },
+        "evidence": [
+          {
+            "evidence_id": "E_SYN_001",
+            "evidence_class": "synthetic",
+            "publisher": "Luminous Dynamics research",
+            "product": "GRO semantic validation fixture",
+            "version": "0.1",
+            "retrieved_at": "2026-12-18T00:00:00+02:00",
+            "checksum_algorithm": "none",
+            "licence": "CC0-1.0 synthetic fixture",
+            "temporal_coverage": "synthetic episode",
+            "limitations": [
+              "Synthetic only; not a field or geographic observation."
+            ]
+          }
+        ],
+        "model_sets": [
+          {
+            "model_set_id": "MSET_SYN_001",
+            "models": [
+              {
+                "model_id": "M_SYN_001",
+                "model_class": "infrastructure",
+                "structure_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "source_evidence_refs": [
+                  "E_SYN_001"
+                ]
+              }
+            ],
+            "weighting_policy": "fixed_preregistered",
+            "known_omissions": [
+              "No calibrated probability distribution."
+            ],
+            "weights_ref": "weights:fixed-synthetic-fixture"
+          }
+        ],
+        "hazards": [
+          {
+            "hazard_id": "H_SYN_001",
+            "hazard_type": "drought",
+            "metric": "synthetic stress index",
+            "statistic": "fixture value",
+            "value": 1,
+            "evidence_refs": [
+              "E_SYN_001"
+            ],
+            "assessment_status": "assessed"
+          }
+        ],
+        "essential_services": [
+          {
+            "service_id": "SYN_WATER",
+            "service_type": "water",
+            "minimum_function_definition": "Synthetic water-service floor",
+            "dependency_refs": [],
+            "evidence_status": "synthetic",
+            "evidence_refs": [
+              "E_SYN_001"
+            ]
+          }
+        ],
+        "verification": {
+          "replay_status": "not_run",
+          "independent_review_status": "not_requested",
+          "field_validation_status": "not_started",
+          "known_failures": [],
+          "claim_limitations": [
+            "Synthetic semantic-validation fixture only."
+          ]
+        },
+        "decisions": [
+          {
+            "decision_id": "D_EXPECTED",
+            "candidate_action": "A1",
+            "constraints": [],
+            "admissibility": "not_assessed",
+            "expected_loss": 5,
+            "evidence_refs": [
+              "E_SYN_001"
+            ]
+          }
+        ]
+      },
+      "expected_valid": false,
+      "expected_codes": [
+        "GRO-SEM-EXPECTED-LOSS-WEIGHTS"
+      ]
+    },
+    {
+      "case_id": "cvar_posterior_weights_lack_tail_distribution",
+      "manifest": {
+        "schema_version": "GRO-SITE-EVIDENCE-MANIFEST-V0.1",
+        "manifest_id": "GRO-SEM-VALID-001",
+        "status": "synthetic_fixture",
+        "claim_ceiling": "synthetic_contract_consistency",
+        "site": {
+          "site_id": "SITE-SYN-001",
+          "site_type": "watershed",
+          "country": "ZA",
+          "geometry_status": "not_selected"
+        },
+        "evidence": [
+          {
+            "evidence_id": "E_SYN_001",
+            "evidence_class": "synthetic",
+            "publisher": "Luminous Dynamics research",
+            "product": "GRO semantic validation fixture",
+            "version": "0.1",
+            "retrieved_at": "2026-12-18T00:00:00+02:00",
+            "checksum_algorithm": "none",
+            "licence": "CC0-1.0 synthetic fixture",
+            "temporal_coverage": "synthetic episode",
+            "limitations": [
+              "Synthetic only; not a field or geographic observation."
+            ]
+          }
+        ],
+        "model_sets": [
+          {
+            "model_set_id": "MSET_SYN_001",
+            "models": [
+              {
+                "model_id": "M_SYN_001",
+                "model_class": "infrastructure",
+                "structure_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "source_evidence_refs": [
+                  "E_SYN_001"
+                ]
+              }
+            ],
+            "weighting_policy": "posterior",
+            "known_omissions": [
+              "No calibrated probability distribution."
+            ],
+            "weights_ref": "weights:posterior-synthetic-fixture"
+          }
+        ],
+        "hazards": [
+          {
+            "hazard_id": "H_SYN_001",
+            "hazard_type": "drought",
+            "metric": "synthetic stress index",
+            "statistic": "fixture value",
+            "value": 1,
+            "evidence_refs": [
+              "E_SYN_001"
+            ],
+            "assessment_status": "assessed"
+          }
+        ],
+        "essential_services": [
+          {
+            "service_id": "SYN_WATER",
+            "service_type": "water",
+            "minimum_function_definition": "Synthetic water-service floor",
+            "dependency_refs": [],
+            "evidence_status": "synthetic",
+            "evidence_refs": [
+              "E_SYN_001"
+            ]
+          }
+        ],
+        "verification": {
+          "replay_status": "not_run",
+          "independent_review_status": "not_requested",
+          "field_validation_status": "not_started",
+          "known_failures": [],
+          "claim_limitations": [
+            "Synthetic semantic-validation fixture only."
+          ]
+        },
+        "decisions": [
+          {
+            "decision_id": "D_CVAR",
+            "candidate_action": "A1",
+            "constraints": [],
+            "admissibility": "not_assessed",
+            "cvar": 9,
+            "evidence_refs": [
+              "E_SYN_001"
+            ]
+          }
+        ]
+      },
+      "expected_valid": false,
+      "expected_codes": [
+        "GRO-SEM-CVAR-DISTRIBUTION"
+      ]
+    },
+    {
+      "case_id": "expected_loss_posterior_still_lacks_decision_specific_basis",
+      "manifest": {
+        "schema_version": "GRO-SITE-EVIDENCE-MANIFEST-V0.1",
+        "manifest_id": "GRO-SEM-VALID-001",
+        "status": "synthetic_fixture",
+        "claim_ceiling": "synthetic_contract_consistency",
+        "site": {
+          "site_id": "SITE-SYN-001",
+          "site_type": "watershed",
+          "country": "ZA",
+          "geometry_status": "not_selected"
+        },
+        "evidence": [
+          {
+            "evidence_id": "E_SYN_001",
+            "evidence_class": "synthetic",
+            "publisher": "Luminous Dynamics research",
+            "product": "GRO semantic validation fixture",
+            "version": "0.1",
+            "retrieved_at": "2026-12-18T00:00:00+02:00",
+            "checksum_algorithm": "none",
+            "licence": "CC0-1.0 synthetic fixture",
+            "temporal_coverage": "synthetic episode",
+            "limitations": [
+              "Synthetic only; not a field or geographic observation."
+            ]
+          }
+        ],
+        "model_sets": [
+          {
+            "model_set_id": "MSET_SYN_001",
+            "models": [
+              {
+                "model_id": "M_SYN_001",
+                "model_class": "infrastructure",
+                "structure_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "source_evidence_refs": [
+                  "E_SYN_001"
+                ]
+              }
+            ],
+            "weighting_policy": "posterior",
+            "known_omissions": [
+              "No calibrated probability distribution."
+            ],
+            "weights_ref": "weights:posterior-ref"
+          }
+        ],
+        "hazards": [
+          {
+            "hazard_id": "H_SYN_001",
+            "hazard_type": "drought",
+            "metric": "synthetic stress index",
+            "statistic": "fixture value",
+            "value": 1,
+            "evidence_refs": [
+              "E_SYN_001"
+            ],
+            "assessment_status": "assessed"
+          }
+        ],
+        "essential_services": [
+          {
+            "service_id": "SYN_WATER",
+            "service_type": "water",
+            "minimum_function_definition": "Synthetic water-service floor",
+            "dependency_refs": [],
+            "evidence_status": "synthetic",
+            "evidence_refs": [
+              "E_SYN_001"
+            ]
+          }
+        ],
+        "verification": {
+          "replay_status": "not_run",
+          "independent_review_status": "not_requested",
+          "field_validation_status": "not_started",
+          "known_failures": [],
+          "claim_limitations": [
+            "Synthetic semantic-validation fixture only."
+          ]
+        },
+        "decisions": [
+          {
+            "decision_id": "D_POST",
+            "candidate_action": "A",
+            "constraints": [],
+            "admissibility": "not_assessed",
+            "expected_loss": 5,
+            "evidence_refs": [
+              "E_SYN_001"
+            ]
+          }
+        ]
+      },
+      "expected_valid": false,
+      "expected_codes": [
+        "GRO-SEM-EXPECTED-LOSS-WEIGHTS"
+      ]
+    },
+    {
+      "case_id": "admissible_all_models_lacks_typed_feasibility_matrix",
+      "manifest": {
+        "schema_version": "GRO-SITE-EVIDENCE-MANIFEST-V0.1",
+        "manifest_id": "GRO-SEM-VALID-001",
+        "status": "synthetic_fixture",
+        "claim_ceiling": "synthetic_contract_consistency",
+        "site": {
+          "site_id": "SITE-SYN-001",
+          "site_type": "watershed",
+          "country": "ZA",
+          "geometry_status": "not_selected"
+        },
+        "evidence": [
+          {
+            "evidence_id": "E_SYN_001",
+            "evidence_class": "synthetic",
+            "publisher": "Luminous Dynamics research",
+            "product": "GRO semantic validation fixture",
+            "version": "0.1",
+            "retrieved_at": "2026-12-18T00:00:00+02:00",
+            "checksum_algorithm": "none",
+            "licence": "CC0-1.0 synthetic fixture",
+            "temporal_coverage": "synthetic episode",
+            "limitations": [
+              "Synthetic only; not a field or geographic observation."
+            ]
+          }
+        ],
+        "model_sets": [
+          {
+            "model_set_id": "MSET_SYN_001",
+            "models": [
+              {
+                "model_id": "M_SYN_001",
+                "model_class": "infrastructure",
+                "structure_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "source_evidence_refs": [
+                  "E_SYN_001"
+                ]
+              }
+            ],
+            "weighting_policy": "unweighted",
+            "known_omissions": [
+              "No calibrated probability distribution."
+            ]
+          }
+        ],
+        "hazards": [
+          {
+            "hazard_id": "H_SYN_001",
+            "hazard_type": "drought",
+            "metric": "synthetic stress index",
+            "statistic": "fixture value",
+            "value": 1,
+            "evidence_refs": [
+              "E_SYN_001"
+            ],
+            "assessment_status": "assessed"
+          }
+        ],
+        "essential_services": [
+          {
+            "service_id": "SYN_WATER",
+            "service_type": "water",
+            "minimum_function_definition": "Synthetic water-service floor",
+            "dependency_refs": [],
+            "evidence_status": "synthetic",
+            "evidence_refs": [
+              "E_SYN_001"
+            ]
+          }
+        ],
+        "verification": {
+          "replay_status": "not_run",
+          "independent_review_status": "not_requested",
+          "field_validation_status": "not_started",
+          "known_failures": [],
+          "claim_limitations": [
+            "Synthetic semantic-validation fixture only."
+          ]
+        },
+        "decisions": [
+          {
+            "decision_id": "D_ADM",
+            "candidate_action": "A",
+            "constraints": [],
+            "admissibility": "admissible_all_qualified_models",
+            "evidence_refs": [
+              "E_SYN_001"
+            ]
+          }
+        ]
+      },
+      "expected_valid": false,
+      "expected_codes": [
+        "GRO-SEM-MODEL-FEASIBILITY"
+      ]
+    },
+    {
+      "case_id": "field_claim_with_observed_evidence_still_lacks_typed_protocol",
+      "manifest": {
+        "schema_version": "GRO-SITE-EVIDENCE-MANIFEST-V0.1",
+        "manifest_id": "GRO-SEM-VALID-001",
+        "status": "field_validated",
+        "claim_ceiling": "field_validated",
+        "site": {
+          "site_id": "SITE-SYN-001",
+          "site_type": "watershed",
+          "country": "ZA",
+          "geometry_status": "not_selected"
+        },
+        "evidence": [
+          {
+            "evidence_id": "E_SYN_001",
+            "evidence_class": "observed_field",
+            "publisher": "Luminous Dynamics research",
+            "product": "GRO semantic validation fixture",
+            "version": "0.1",
+            "retrieved_at": "2026-12-18T00:00:00+02:00",
+            "checksum_algorithm": "none",
+            "licence": "CC0-1.0 synthetic fixture",
+            "temporal_coverage": "synthetic episode",
+            "limitations": [
+              "Synthetic only; not a field or geographic observation."
+            ]
+          }
+        ],
+        "model_sets": [
+          {
+            "model_set_id": "MSET_SYN_001",
+            "models": [
+              {
+                "model_id": "M_SYN_001",
+                "model_class": "infrastructure",
+                "structure_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "source_evidence_refs": [
+                  "E_SYN_001"
+                ]
+              }
+            ],
+            "weighting_policy": "unweighted",
+            "known_omissions": [
+              "No calibrated probability distribution."
+            ]
+          }
+        ],
+        "hazards": [
+          {
+            "hazard_id": "H_SYN_001",
+            "hazard_type": "drought",
+            "metric": "synthetic stress index",
+            "statistic": "fixture value",
+            "value": 1,
+            "evidence_refs": [
+              "E_SYN_001"
+            ],
+            "assessment_status": "assessed"
+          }
+        ],
+        "essential_services": [
+          {
+            "service_id": "SYN_WATER",
+            "service_type": "water",
+            "minimum_function_definition": "Synthetic water-service floor",
+            "dependency_refs": [],
+            "evidence_status": "synthetic",
+            "evidence_refs": [
+              "E_SYN_001"
+            ]
+          }
+        ],
+        "verification": {
+          "replay_status": "not_run",
+          "independent_review_status": "passed",
+          "field_validation_status": "passed",
+          "known_failures": [],
+          "claim_limitations": [
+            "Synthetic semantic-validation fixture only."
+          ]
+        }
+      },
+      "expected_valid": false,
+      "expected_codes": [
+        "GRO-SEM-FIELD-EVIDENCE",
+        "GRO-SEM-SERVICE-EVIDENCE-CLASS"
+      ]
+    },
+    {
+      "case_id": "outcome_demonstrated_lacks_counterfactual_record",
+      "manifest": {
+        "schema_version": "GRO-SITE-EVIDENCE-MANIFEST-V0.1",
+        "manifest_id": "GRO-SEM-VALID-001",
+        "status": "field_validated",
+        "claim_ceiling": "outcome_demonstrated",
+        "site": {
+          "site_id": "SITE-SYN-001",
+          "site_type": "watershed",
+          "country": "ZA",
+          "geometry_status": "not_selected"
+        },
+        "evidence": [
+          {
+            "evidence_id": "E_SYN_001",
+            "evidence_class": "observed_field",
+            "publisher": "Luminous Dynamics research",
+            "product": "GRO semantic validation fixture",
+            "version": "0.1",
+            "retrieved_at": "2026-12-18T00:00:00+02:00",
+            "checksum_algorithm": "none",
+            "licence": "CC0-1.0 synthetic fixture",
+            "temporal_coverage": "synthetic episode",
+            "limitations": [
+              "Synthetic only; not a field or geographic observation."
+            ]
+          }
+        ],
+        "model_sets": [
+          {
+            "model_set_id": "MSET_SYN_001",
+            "models": [
+              {
+                "model_id": "M_SYN_001",
+                "model_class": "infrastructure",
+                "structure_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "source_evidence_refs": [
+                  "E_SYN_001"
+                ]
+              }
+            ],
+            "weighting_policy": "unweighted",
+            "known_omissions": [
+              "No calibrated probability distribution."
+            ]
+          }
+        ],
+        "hazards": [
+          {
+            "hazard_id": "H_SYN_001",
+            "hazard_type": "drought",
+            "metric": "synthetic stress index",
+            "statistic": "fixture value",
+            "value": 1,
+            "evidence_refs": [
+              "E_SYN_001"
+            ],
+            "assessment_status": "assessed"
+          }
+        ],
+        "essential_services": [
+          {
+            "service_id": "SYN_WATER",
+            "service_type": "water",
+            "minimum_function_definition": "Synthetic water-service floor",
+            "dependency_refs": [],
+            "evidence_status": "synthetic",
+            "evidence_refs": [
+              "E_SYN_001"
+            ]
+          }
+        ],
+        "verification": {
+          "replay_status": "not_run",
+          "independent_review_status": "passed",
+          "field_validation_status": "passed",
+          "known_failures": [],
+          "claim_limitations": [
+            "Synthetic semantic-validation fixture only."
+          ]
+        }
+      },
+      "expected_valid": false,
+      "expected_codes": [
+        "GRO-SEM-CLAIM-STATUS",
+        "GRO-SEM-FIELD-EVIDENCE",
+        "GRO-SEM-OUTCOME-EVIDENCE",
+        "GRO-SEM-SERVICE-EVIDENCE-CLASS"
+      ]
+    }
+  ]
+}

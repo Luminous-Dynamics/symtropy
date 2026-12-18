@@ -1,0 +1,2531 @@
+{
+  "schema_version": "GRO-PARTIAL-OBSERVABILITY-VIABILITY-ORACLE-V0.1",
+  "status": "synthetic_fixture",
+  "claim_ceiling": "synthetic_contract_consistency",
+  "fixture_id": "GRO-PERSISTENT-SENSOR-DOMAIN-RECOVERY-SYNTHETIC-V0.1",
+  "purpose": "Evaluate finite-horizon robust viability when two sensors share power domain A, a third sensor uses independent domain B, failures persist, and a common-cause power failure removes all measurements. Compare ordinary state-specific control with a conservative repair action under ambiguous no-signal observations.",
+  "horizon_steps": 3,
+  "states": [
+    {
+      "state_id": "healthy__both_up",
+      "inside_safe_set": true,
+      "description": "Plant=healthy; sensor domain A=powered; sensor domain B=powered. Domain A powers two correlated sensors; domain B powers one independent sensor."
+    },
+    {
+      "state_id": "healthy__a_only",
+      "inside_safe_set": true,
+      "description": "Plant=healthy; sensor domain A=powered; sensor domain B=failed. Domain A powers two correlated sensors; domain B powers one independent sensor."
+    },
+    {
+      "state_id": "healthy__b_only",
+      "inside_safe_set": true,
+      "description": "Plant=healthy; sensor domain A=failed; sensor domain B=powered. Domain A powers two correlated sensors; domain B powers one independent sensor."
+    },
+    {
+      "state_id": "healthy__none",
+      "inside_safe_set": true,
+      "description": "Plant=healthy; sensor domain A=failed; sensor domain B=failed. Domain A powers two correlated sensors; domain B powers one independent sensor."
+    },
+    {
+      "state_id": "strained__both_up",
+      "inside_safe_set": true,
+      "description": "Plant=strained; sensor domain A=powered; sensor domain B=powered. Domain A powers two correlated sensors; domain B powers one independent sensor."
+    },
+    {
+      "state_id": "strained__a_only",
+      "inside_safe_set": true,
+      "description": "Plant=strained; sensor domain A=powered; sensor domain B=failed. Domain A powers two correlated sensors; domain B powers one independent sensor."
+    },
+    {
+      "state_id": "strained__b_only",
+      "inside_safe_set": true,
+      "description": "Plant=strained; sensor domain A=failed; sensor domain B=powered. Domain A powers two correlated sensors; domain B powers one independent sensor."
+    },
+    {
+      "state_id": "strained__none",
+      "inside_safe_set": true,
+      "description": "Plant=strained; sensor domain A=failed; sensor domain B=failed. Domain A powers two correlated sensors; domain B powers one independent sensor."
+    },
+    {
+      "state_id": "failed__both_up",
+      "inside_safe_set": false,
+      "description": "Plant=failed; sensor domain A=powered; sensor domain B=powered. Domain A powers two correlated sensors; domain B powers one independent sensor."
+    },
+    {
+      "state_id": "failed__a_only",
+      "inside_safe_set": false,
+      "description": "Plant=failed; sensor domain A=powered; sensor domain B=failed. Domain A powers two correlated sensors; domain B powers one independent sensor."
+    },
+    {
+      "state_id": "failed__b_only",
+      "inside_safe_set": false,
+      "description": "Plant=failed; sensor domain A=failed; sensor domain B=powered. Domain A powers two correlated sensors; domain B powers one independent sensor."
+    },
+    {
+      "state_id": "failed__none",
+      "inside_safe_set": false,
+      "description": "Plant=failed; sensor domain A=failed; sensor domain B=failed. Domain A powers two correlated sensors; domain B powers one independent sensor."
+    }
+  ],
+  "actions": [
+    {
+      "action_id": "healthy_mode",
+      "description": "Operate in healthy mode when the observed plant state is healthy."
+    },
+    {
+      "action_id": "strained_mode",
+      "description": "Operate in strained mode when the observed plant state is strained."
+    },
+    {
+      "action_id": "repair_A_conservative",
+      "description": "Repair shared sensor power domain A while moving the plant to a conservative strained operating state. Consumes one decision step; resource cost is not quantified."
+    },
+    {
+      "action_id": "repair_B_conservative",
+      "description": "Repair independent sensor power domain B while moving the plant to a conservative strained operating state. Consumes one decision step; resource cost is not quantified."
+    }
+  ],
+  "models": [
+    {
+      "model_id": "persistent_sensor_domains",
+      "description": "Single deterministic synthetic structure with persistent A/B power-domain states, plant shocks, independent domain failures and common-cause power failure.",
+      "disturbances": [
+        "quiet",
+        "service_shock",
+        "A_domain_failure",
+        "B_domain_failure",
+        "common_power_failure",
+        "service_shock_A_failure",
+        "service_shock_B_failure",
+        "service_shock_common_failure"
+      ],
+      "transitions": [
+        {
+          "state_id": "healthy__both_up",
+          "action_id": "healthy_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "healthy__both_up"
+        },
+        {
+          "state_id": "healthy__both_up",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock",
+          "next_state_id": "strained__both_up"
+        },
+        {
+          "state_id": "healthy__both_up",
+          "action_id": "healthy_mode",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "healthy__b_only"
+        },
+        {
+          "state_id": "healthy__both_up",
+          "action_id": "healthy_mode",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "healthy__a_only"
+        },
+        {
+          "state_id": "healthy__both_up",
+          "action_id": "healthy_mode",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "healthy__none"
+        },
+        {
+          "state_id": "healthy__both_up",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "healthy__both_up",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "healthy__both_up",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "healthy__both_up",
+          "action_id": "strained_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "healthy__both_up"
+        },
+        {
+          "state_id": "healthy__both_up",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock",
+          "next_state_id": "failed__both_up"
+        },
+        {
+          "state_id": "healthy__both_up",
+          "action_id": "strained_mode",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "healthy__b_only"
+        },
+        {
+          "state_id": "healthy__both_up",
+          "action_id": "strained_mode",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "healthy__a_only"
+        },
+        {
+          "state_id": "healthy__both_up",
+          "action_id": "strained_mode",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "healthy__none"
+        },
+        {
+          "state_id": "healthy__both_up",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "failed__b_only"
+        },
+        {
+          "state_id": "healthy__both_up",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "failed__a_only"
+        },
+        {
+          "state_id": "healthy__both_up",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "healthy__both_up",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "quiet",
+          "next_state_id": "strained__both_up"
+        },
+        {
+          "state_id": "healthy__both_up",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock",
+          "next_state_id": "strained__both_up"
+        },
+        {
+          "state_id": "healthy__both_up",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "healthy__both_up",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "healthy__both_up",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "healthy__both_up",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "healthy__both_up",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "healthy__both_up",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "healthy__both_up",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "quiet",
+          "next_state_id": "strained__both_up"
+        },
+        {
+          "state_id": "healthy__both_up",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock",
+          "next_state_id": "strained__both_up"
+        },
+        {
+          "state_id": "healthy__both_up",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "healthy__both_up",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "healthy__both_up",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "healthy__both_up",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "healthy__both_up",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "healthy__both_up",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "healthy__a_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "healthy__a_only"
+        },
+        {
+          "state_id": "healthy__a_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "healthy__a_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "healthy__none"
+        },
+        {
+          "state_id": "healthy__a_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "healthy__a_only"
+        },
+        {
+          "state_id": "healthy__a_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "healthy__none"
+        },
+        {
+          "state_id": "healthy__a_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "healthy__a_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "healthy__a_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "healthy__a_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "healthy__a_only"
+        },
+        {
+          "state_id": "healthy__a_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock",
+          "next_state_id": "failed__a_only"
+        },
+        {
+          "state_id": "healthy__a_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "healthy__none"
+        },
+        {
+          "state_id": "healthy__a_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "healthy__a_only"
+        },
+        {
+          "state_id": "healthy__a_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "healthy__none"
+        },
+        {
+          "state_id": "healthy__a_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "healthy__a_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "failed__a_only"
+        },
+        {
+          "state_id": "healthy__a_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "healthy__a_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "quiet",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "healthy__a_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "healthy__a_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "healthy__a_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "healthy__a_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "healthy__a_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "healthy__a_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "healthy__a_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "healthy__a_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "quiet",
+          "next_state_id": "strained__both_up"
+        },
+        {
+          "state_id": "healthy__a_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock",
+          "next_state_id": "strained__both_up"
+        },
+        {
+          "state_id": "healthy__a_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "healthy__a_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "healthy__a_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "healthy__a_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "healthy__a_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "healthy__a_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "healthy__b_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "healthy__b_only"
+        },
+        {
+          "state_id": "healthy__b_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "healthy__b_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "healthy__b_only"
+        },
+        {
+          "state_id": "healthy__b_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "healthy__none"
+        },
+        {
+          "state_id": "healthy__b_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "healthy__none"
+        },
+        {
+          "state_id": "healthy__b_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "healthy__b_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "healthy__b_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "healthy__b_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "healthy__b_only"
+        },
+        {
+          "state_id": "healthy__b_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock",
+          "next_state_id": "failed__b_only"
+        },
+        {
+          "state_id": "healthy__b_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "healthy__b_only"
+        },
+        {
+          "state_id": "healthy__b_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "healthy__none"
+        },
+        {
+          "state_id": "healthy__b_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "healthy__none"
+        },
+        {
+          "state_id": "healthy__b_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "failed__b_only"
+        },
+        {
+          "state_id": "healthy__b_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "healthy__b_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "healthy__b_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "quiet",
+          "next_state_id": "strained__both_up"
+        },
+        {
+          "state_id": "healthy__b_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock",
+          "next_state_id": "strained__both_up"
+        },
+        {
+          "state_id": "healthy__b_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "healthy__b_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "healthy__b_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "healthy__b_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "healthy__b_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "healthy__b_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "healthy__b_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "quiet",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "healthy__b_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "healthy__b_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "healthy__b_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "healthy__b_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "healthy__b_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "healthy__b_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "healthy__b_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "healthy__none",
+          "action_id": "healthy_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "healthy__none"
+        },
+        {
+          "state_id": "healthy__none",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "healthy__none",
+          "action_id": "healthy_mode",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "healthy__none"
+        },
+        {
+          "state_id": "healthy__none",
+          "action_id": "healthy_mode",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "healthy__none"
+        },
+        {
+          "state_id": "healthy__none",
+          "action_id": "healthy_mode",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "healthy__none"
+        },
+        {
+          "state_id": "healthy__none",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "healthy__none",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "healthy__none",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "healthy__none",
+          "action_id": "strained_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "healthy__none"
+        },
+        {
+          "state_id": "healthy__none",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "healthy__none",
+          "action_id": "strained_mode",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "healthy__none"
+        },
+        {
+          "state_id": "healthy__none",
+          "action_id": "strained_mode",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "healthy__none"
+        },
+        {
+          "state_id": "healthy__none",
+          "action_id": "strained_mode",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "healthy__none"
+        },
+        {
+          "state_id": "healthy__none",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "healthy__none",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "healthy__none",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "healthy__none",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "quiet",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "healthy__none",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "healthy__none",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "healthy__none",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "healthy__none",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "healthy__none",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "healthy__none",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "healthy__none",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "healthy__none",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "quiet",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "healthy__none",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "healthy__none",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "healthy__none",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "healthy__none",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "healthy__none",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "healthy__none",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "healthy__none",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__both_up",
+          "action_id": "healthy_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "strained__both_up"
+        },
+        {
+          "state_id": "strained__both_up",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock",
+          "next_state_id": "failed__both_up"
+        },
+        {
+          "state_id": "strained__both_up",
+          "action_id": "healthy_mode",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "strained__both_up",
+          "action_id": "healthy_mode",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "strained__both_up",
+          "action_id": "healthy_mode",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__both_up",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "failed__b_only"
+        },
+        {
+          "state_id": "strained__both_up",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "failed__a_only"
+        },
+        {
+          "state_id": "strained__both_up",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "strained__both_up",
+          "action_id": "strained_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "healthy__both_up"
+        },
+        {
+          "state_id": "strained__both_up",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock",
+          "next_state_id": "strained__both_up"
+        },
+        {
+          "state_id": "strained__both_up",
+          "action_id": "strained_mode",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "healthy__b_only"
+        },
+        {
+          "state_id": "strained__both_up",
+          "action_id": "strained_mode",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "healthy__a_only"
+        },
+        {
+          "state_id": "strained__both_up",
+          "action_id": "strained_mode",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "healthy__none"
+        },
+        {
+          "state_id": "strained__both_up",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "strained__both_up",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "strained__both_up",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__both_up",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "quiet",
+          "next_state_id": "strained__both_up"
+        },
+        {
+          "state_id": "strained__both_up",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock",
+          "next_state_id": "strained__both_up"
+        },
+        {
+          "state_id": "strained__both_up",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "strained__both_up",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "strained__both_up",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__both_up",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "strained__both_up",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "strained__both_up",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__both_up",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "quiet",
+          "next_state_id": "strained__both_up"
+        },
+        {
+          "state_id": "strained__both_up",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock",
+          "next_state_id": "strained__both_up"
+        },
+        {
+          "state_id": "strained__both_up",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "strained__both_up",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "strained__both_up",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__both_up",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "strained__both_up",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "strained__both_up",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__a_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "strained__a_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock",
+          "next_state_id": "failed__a_only"
+        },
+        {
+          "state_id": "strained__a_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__a_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "strained__a_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__a_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "strained__a_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "failed__a_only"
+        },
+        {
+          "state_id": "strained__a_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "strained__a_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "healthy__a_only"
+        },
+        {
+          "state_id": "strained__a_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "strained__a_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "healthy__none"
+        },
+        {
+          "state_id": "strained__a_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "healthy__a_only"
+        },
+        {
+          "state_id": "strained__a_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "healthy__none"
+        },
+        {
+          "state_id": "strained__a_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__a_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "strained__a_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__a_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "quiet",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "strained__a_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "strained__a_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__a_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "strained__a_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__a_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__a_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "strained__a_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__a_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "quiet",
+          "next_state_id": "strained__both_up"
+        },
+        {
+          "state_id": "strained__a_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock",
+          "next_state_id": "strained__both_up"
+        },
+        {
+          "state_id": "strained__a_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "strained__a_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "strained__a_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__a_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "strained__a_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "strained__a_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__b_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "strained__b_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock",
+          "next_state_id": "failed__b_only"
+        },
+        {
+          "state_id": "strained__b_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "strained__b_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__b_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__b_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "failed__b_only"
+        },
+        {
+          "state_id": "strained__b_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "strained__b_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "strained__b_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "healthy__b_only"
+        },
+        {
+          "state_id": "strained__b_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "strained__b_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "healthy__b_only"
+        },
+        {
+          "state_id": "strained__b_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "healthy__none"
+        },
+        {
+          "state_id": "strained__b_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "healthy__none"
+        },
+        {
+          "state_id": "strained__b_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "strained__b_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__b_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__b_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "quiet",
+          "next_state_id": "strained__both_up"
+        },
+        {
+          "state_id": "strained__b_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock",
+          "next_state_id": "strained__both_up"
+        },
+        {
+          "state_id": "strained__b_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "strained__b_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "strained__b_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__b_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "strained__b_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "strained__b_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__b_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "quiet",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "strained__b_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "strained__b_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "strained__b_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__b_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__b_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "strained__b_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__b_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__none",
+          "action_id": "healthy_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__none",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "strained__none",
+          "action_id": "healthy_mode",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__none",
+          "action_id": "healthy_mode",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__none",
+          "action_id": "healthy_mode",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__none",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "strained__none",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "strained__none",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "strained__none",
+          "action_id": "strained_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "healthy__none"
+        },
+        {
+          "state_id": "strained__none",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__none",
+          "action_id": "strained_mode",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "healthy__none"
+        },
+        {
+          "state_id": "strained__none",
+          "action_id": "strained_mode",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "healthy__none"
+        },
+        {
+          "state_id": "strained__none",
+          "action_id": "strained_mode",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "healthy__none"
+        },
+        {
+          "state_id": "strained__none",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__none",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__none",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__none",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "quiet",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "strained__none",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "strained__none",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__none",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "strained__none",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__none",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__none",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "strained__a_only"
+        },
+        {
+          "state_id": "strained__none",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__none",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "quiet",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "strained__none",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "strained__none",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "strained__none",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__none",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__none",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "strained__b_only"
+        },
+        {
+          "state_id": "strained__none",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "strained__none",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "strained__none"
+        },
+        {
+          "state_id": "failed__both_up",
+          "action_id": "healthy_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "failed__both_up"
+        },
+        {
+          "state_id": "failed__both_up",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock",
+          "next_state_id": "failed__both_up"
+        },
+        {
+          "state_id": "failed__both_up",
+          "action_id": "healthy_mode",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "failed__b_only"
+        },
+        {
+          "state_id": "failed__both_up",
+          "action_id": "healthy_mode",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "failed__a_only"
+        },
+        {
+          "state_id": "failed__both_up",
+          "action_id": "healthy_mode",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__both_up",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "failed__b_only"
+        },
+        {
+          "state_id": "failed__both_up",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "failed__a_only"
+        },
+        {
+          "state_id": "failed__both_up",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__both_up",
+          "action_id": "strained_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "failed__both_up"
+        },
+        {
+          "state_id": "failed__both_up",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock",
+          "next_state_id": "failed__both_up"
+        },
+        {
+          "state_id": "failed__both_up",
+          "action_id": "strained_mode",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "failed__b_only"
+        },
+        {
+          "state_id": "failed__both_up",
+          "action_id": "strained_mode",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "failed__a_only"
+        },
+        {
+          "state_id": "failed__both_up",
+          "action_id": "strained_mode",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__both_up",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "failed__b_only"
+        },
+        {
+          "state_id": "failed__both_up",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "failed__a_only"
+        },
+        {
+          "state_id": "failed__both_up",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__both_up",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "quiet",
+          "next_state_id": "failed__both_up"
+        },
+        {
+          "state_id": "failed__both_up",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock",
+          "next_state_id": "failed__both_up"
+        },
+        {
+          "state_id": "failed__both_up",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "failed__b_only"
+        },
+        {
+          "state_id": "failed__both_up",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "failed__a_only"
+        },
+        {
+          "state_id": "failed__both_up",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__both_up",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "failed__b_only"
+        },
+        {
+          "state_id": "failed__both_up",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "failed__a_only"
+        },
+        {
+          "state_id": "failed__both_up",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__both_up",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "quiet",
+          "next_state_id": "failed__both_up"
+        },
+        {
+          "state_id": "failed__both_up",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock",
+          "next_state_id": "failed__both_up"
+        },
+        {
+          "state_id": "failed__both_up",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "failed__b_only"
+        },
+        {
+          "state_id": "failed__both_up",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "failed__a_only"
+        },
+        {
+          "state_id": "failed__both_up",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__both_up",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "failed__b_only"
+        },
+        {
+          "state_id": "failed__both_up",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "failed__a_only"
+        },
+        {
+          "state_id": "failed__both_up",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__a_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "failed__a_only"
+        },
+        {
+          "state_id": "failed__a_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock",
+          "next_state_id": "failed__a_only"
+        },
+        {
+          "state_id": "failed__a_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__a_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "failed__a_only"
+        },
+        {
+          "state_id": "failed__a_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__a_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__a_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "failed__a_only"
+        },
+        {
+          "state_id": "failed__a_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__a_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "failed__a_only"
+        },
+        {
+          "state_id": "failed__a_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock",
+          "next_state_id": "failed__a_only"
+        },
+        {
+          "state_id": "failed__a_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__a_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "failed__a_only"
+        },
+        {
+          "state_id": "failed__a_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__a_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__a_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "failed__a_only"
+        },
+        {
+          "state_id": "failed__a_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__a_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "quiet",
+          "next_state_id": "failed__a_only"
+        },
+        {
+          "state_id": "failed__a_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock",
+          "next_state_id": "failed__a_only"
+        },
+        {
+          "state_id": "failed__a_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__a_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "failed__a_only"
+        },
+        {
+          "state_id": "failed__a_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__a_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__a_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "failed__a_only"
+        },
+        {
+          "state_id": "failed__a_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__a_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "quiet",
+          "next_state_id": "failed__both_up"
+        },
+        {
+          "state_id": "failed__a_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock",
+          "next_state_id": "failed__both_up"
+        },
+        {
+          "state_id": "failed__a_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "failed__b_only"
+        },
+        {
+          "state_id": "failed__a_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "failed__a_only"
+        },
+        {
+          "state_id": "failed__a_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__a_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "failed__b_only"
+        },
+        {
+          "state_id": "failed__a_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "failed__a_only"
+        },
+        {
+          "state_id": "failed__a_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__b_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "failed__b_only"
+        },
+        {
+          "state_id": "failed__b_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock",
+          "next_state_id": "failed__b_only"
+        },
+        {
+          "state_id": "failed__b_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "failed__b_only"
+        },
+        {
+          "state_id": "failed__b_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__b_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__b_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "failed__b_only"
+        },
+        {
+          "state_id": "failed__b_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__b_only",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__b_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "failed__b_only"
+        },
+        {
+          "state_id": "failed__b_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock",
+          "next_state_id": "failed__b_only"
+        },
+        {
+          "state_id": "failed__b_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "failed__b_only"
+        },
+        {
+          "state_id": "failed__b_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__b_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__b_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "failed__b_only"
+        },
+        {
+          "state_id": "failed__b_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__b_only",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__b_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "quiet",
+          "next_state_id": "failed__both_up"
+        },
+        {
+          "state_id": "failed__b_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock",
+          "next_state_id": "failed__both_up"
+        },
+        {
+          "state_id": "failed__b_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "failed__b_only"
+        },
+        {
+          "state_id": "failed__b_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "failed__a_only"
+        },
+        {
+          "state_id": "failed__b_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__b_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "failed__b_only"
+        },
+        {
+          "state_id": "failed__b_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "failed__a_only"
+        },
+        {
+          "state_id": "failed__b_only",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__b_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "quiet",
+          "next_state_id": "failed__b_only"
+        },
+        {
+          "state_id": "failed__b_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock",
+          "next_state_id": "failed__b_only"
+        },
+        {
+          "state_id": "failed__b_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "failed__b_only"
+        },
+        {
+          "state_id": "failed__b_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__b_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__b_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "failed__b_only"
+        },
+        {
+          "state_id": "failed__b_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__b_only",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__none",
+          "action_id": "healthy_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__none",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__none",
+          "action_id": "healthy_mode",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__none",
+          "action_id": "healthy_mode",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__none",
+          "action_id": "healthy_mode",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__none",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__none",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__none",
+          "action_id": "healthy_mode",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__none",
+          "action_id": "strained_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__none",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__none",
+          "action_id": "strained_mode",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__none",
+          "action_id": "strained_mode",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__none",
+          "action_id": "strained_mode",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__none",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__none",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__none",
+          "action_id": "strained_mode",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__none",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "quiet",
+          "next_state_id": "failed__a_only"
+        },
+        {
+          "state_id": "failed__none",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock",
+          "next_state_id": "failed__a_only"
+        },
+        {
+          "state_id": "failed__none",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__none",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "failed__a_only"
+        },
+        {
+          "state_id": "failed__none",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__none",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__none",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "failed__a_only"
+        },
+        {
+          "state_id": "failed__none",
+          "action_id": "repair_A_conservative",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__none",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "quiet",
+          "next_state_id": "failed__b_only"
+        },
+        {
+          "state_id": "failed__none",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock",
+          "next_state_id": "failed__b_only"
+        },
+        {
+          "state_id": "failed__none",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "A_domain_failure",
+          "next_state_id": "failed__b_only"
+        },
+        {
+          "state_id": "failed__none",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "B_domain_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__none",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "common_power_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__none",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_A_failure",
+          "next_state_id": "failed__b_only"
+        },
+        {
+          "state_id": "failed__none",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_B_failure",
+          "next_state_id": "failed__none"
+        },
+        {
+          "state_id": "failed__none",
+          "action_id": "repair_B_conservative",
+          "disturbance_id": "service_shock_common_failure",
+          "next_state_id": "failed__none"
+        }
+      ],
+      "observation_profiles": [
+        {
+          "observation_mode_id": "persistent_domain_status",
+          "state_observations": [
+            {
+              "state_id": "healthy__both_up",
+              "observation_ids": [
+                "healthy_A_B"
+              ]
+            },
+            {
+              "state_id": "healthy__a_only",
+              "observation_ids": [
+                "healthy_A_only"
+              ]
+            },
+            {
+              "state_id": "healthy__b_only",
+              "observation_ids": [
+                "healthy_B_only"
+              ]
+            },
+            {
+              "state_id": "healthy__none",
+              "observation_ids": [
+                "no_signal"
+              ]
+            },
+            {
+              "state_id": "strained__both_up",
+              "observation_ids": [
+                "strained_A_B"
+              ]
+            },
+            {
+              "state_id": "strained__a_only",
+              "observation_ids": [
+                "strained_A_only"
+              ]
+            },
+            {
+              "state_id": "strained__b_only",
+              "observation_ids": [
+                "strained_B_only"
+              ]
+            },
+            {
+              "state_id": "strained__none",
+              "observation_ids": [
+                "no_signal"
+              ]
+            },
+            {
+              "state_id": "failed__both_up",
+              "observation_ids": [
+                "failed_A_B"
+              ]
+            },
+            {
+              "state_id": "failed__a_only",
+              "observation_ids": [
+                "failed_A_only"
+              ]
+            },
+            {
+              "state_id": "failed__b_only",
+              "observation_ids": [
+                "failed_B_only"
+              ]
+            },
+            {
+              "state_id": "failed__none",
+              "observation_ids": [
+                "no_signal"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "initial_latent_pairs": [
+    {
+      "model_id": "persistent_sensor_domains",
+      "state_id": "healthy__both_up"
+    },
+    {
+      "model_id": "persistent_sensor_domains",
+      "state_id": "strained__both_up"
+    }
+  ],
+  "observation_modes": [
+    "persistent_domain_status"
+  ],
+  "observation_vocabulary": {
+    "healthy_A_B": "Measurement of healthy plant condition; token also encodes which sensor power domains remain operational.",
+    "healthy_A_only": "Measurement of healthy plant condition; token also encodes which sensor power domains remain operational.",
+    "healthy_B_only": "Measurement of healthy plant condition; token also encodes which sensor power domains remain operational.",
+    "no_signal": "No sensor output: shared domain A and independent domain B are both unavailable. Healthy and strained plant states are indistinguishable.",
+    "strained_A_B": "Measurement of strained plant condition; token also encodes which sensor power domains remain operational.",
+    "strained_A_only": "Measurement of strained plant condition; token also encodes which sensor power domains remain operational.",
+    "strained_B_only": "Measurement of strained plant condition; token also encodes which sensor power domains remain operational.",
+    "failed_A_B": "Measurement of failed plant condition; token also encodes which sensor power domains remain operational.",
+    "failed_A_only": "Measurement of failed plant condition; token also encodes which sensor power domains remain operational.",
+    "failed_B_only": "Measurement of failed plant condition; token also encodes which sensor power domains remain operational."
+  },
+  "semantics": {
+    "policy": "One action is selected for each observed belief set and time step. The policy cannot inspect hidden plant state or hidden power-domain state.",
+    "belief_update": "For each action and disturbance, transition every possible latent state and group successor model/state pairs only by the observation emitted by the successor. Domain failures persist until an explicit conservative repair action restores the corresponding domain, unless the same-step disturbance re-fails it.",
+    "safety": "A belief is safe only if every possible plant state it contains remains inside the declared service safe set. Every possible next-observation belief must remain viable.",
+    "probabilities": "No probabilities are assigned to plant shocks or sensor-domain failures. All declared disturbances are treated as possible.",
+    "observations": "Domain A powers two correlated sensors; domain B powers one sensor on a separate power domain. If at least one domain remains powered, surviving sensors report the plant state exactly. If both domains are down, the only observation is no_signal, shared by healthy and strained plant states."
+  },
+  "limitations": [
+    "Synthetic finite-state example only; no physical plant, electrical network, sensor product, climate hazard or measured reliability data is represented.",
+    "Domain A is a shared dependency for two sensors; domain B is an independent dependency for one sensor. Physical geography, shared communications, common calibration, software supply chain and cyber compromise are not represented.",
+    "Sensor outputs are exact whenever at least one domain is powered. Drift, bias, stuck-at, noise, spoofing, stale readings, latency and sensor-specific faults are not represented here; bounded reading faults are tested in a separate fixture.",
+    "Domain failures are persistent until repair; a repair restores the chosen domain at the step boundary unless the same-step disturbance causes it to fail again.",
+    "Repair actions move a non-failed plant to a conservative strained state, but repair time, material cost, energy, workforce, spare inventory and safety procedures are not quantified.",
+    "The common_power_failure disturbance simultaneously removes both domains; it is an adversarial stress case, not a probability estimate.",
+    "One finite model structure and a two-step horizon do not represent real-world model-form uncertainty or long-term sensor degradation.",
+    "The result is not a field safety guarantee, reliability prediction, operational policy or real-world decision recommendation."
+  ]
+}

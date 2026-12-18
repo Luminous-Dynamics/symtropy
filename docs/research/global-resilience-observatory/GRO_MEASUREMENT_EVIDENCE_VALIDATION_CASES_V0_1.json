@@ -1,0 +1,176 @@
+{
+  "schema_version": "GRO-MEASUREMENT-EVIDENCE-CASES-V0.1",
+  "status": "synthetic_fixture",
+  "fixture_ref": "GRO_MEASUREMENT_EVIDENCE_MINIMAL_SYNTHETIC_EXAMPLE_V0_1.json",
+  "mutation_format": "RFC 6902 JSON Patch operations applied to the referenced positive example; expected rule codes are semantic contract checks, separate from JSON Schema structural validation.",
+  "cases": [
+    {
+      "case_id": "valid_current_measurement",
+      "patch": [],
+      "expected_rule_codes": []
+    },
+    {
+      "case_id": "missing_calibration_chain",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/observation/calibration_chain"
+        }
+      ],
+      "expected_rule_codes": [
+        "MEE-001-CALIBRATION-CHAIN-MISSING"
+      ]
+    },
+    {
+      "case_id": "calibration_expired_at_measurement",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/observation/calibration_chain/0/valid_until",
+          "value": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "expected_rule_codes": [
+        "MEE-002-CALIBRATION-EXPIRED"
+      ]
+    },
+    {
+      "case_id": "received_before_measurement",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/observation/measurement_time/received_at",
+          "value": "2026-12-17T10:14:59Z"
+        }
+      ],
+      "expected_rule_codes": [
+        "MEE-003-TIMESTAMP-ORDER"
+      ]
+    },
+    {
+      "case_id": "stale_at_decision_time",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/observation/measurement_time/measured_at",
+          "value": "2026-12-16T10:00:00Z"
+        },
+        {
+          "op": "replace",
+          "path": "/observation/measurement_time/received_at",
+          "value": "2026-12-16T10:00:02Z"
+        },
+        {
+          "op": "replace",
+          "path": "/observation/measurement_time/decision_time",
+          "value": "2026-12-17T10:16:00Z"
+        }
+      ],
+      "expected_rule_codes": [
+        "MEE-004-MEASUREMENT-STALE"
+      ]
+    },
+    {
+      "case_id": "missing_reference_traceability",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/observation/calibration_chain/0/reference_traceability_ref",
+          "value": ""
+        }
+      ],
+      "expected_rule_codes": [
+        "MEE-005-TRACEABILITY-REFERENCE-MISSING"
+      ]
+    },
+    {
+      "case_id": "invalid_raw_payload_digest",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/observation/integrity/raw_payload_sha256",
+          "value": "sha256:unknown"
+        }
+      ],
+      "expected_rule_codes": [
+        "MEE-006-DIGEST-INVALID"
+      ]
+    },
+    {
+      "case_id": "calibration_not_current",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/observation/sensor/calibration_status",
+          "value": "overdue"
+        }
+      ],
+      "expected_rule_codes": [
+        "MEE-007-CALIBRATION-STATUS-NOT-CURRENT"
+      ]
+    },
+    {
+      "case_id": "uncertainty_basis_unknown",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/observation/uncertainty/basis",
+          "value": "unknown"
+        }
+      ],
+      "expected_rule_codes": [
+        "MEE-008-UNCERTAINTY-UNQUALIFIED"
+      ]
+    },
+    {
+      "case_id": "missing_power_failure_domain",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/observation/sensor/power_domain_id"
+        }
+      ],
+      "expected_rule_codes": [
+        "MEE-009-POWER-DOMAIN-MISSING"
+      ]
+    },
+    {
+      "case_id": "clock_unsynchronized",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/observation/measurement_time/clock/sync_status",
+          "value": "unsynchronized"
+        }
+      ],
+      "expected_rule_codes": [
+        "MEE-010-CLOCK-UNSYNCHRONIZED"
+      ]
+    },
+    {
+      "case_id": "missing_provenance_chain",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/observation/provenance"
+        }
+      ],
+      "expected_rule_codes": [
+        "MEE-011-PROVENANCE-CHAIN-MISSING"
+      ]
+    },
+    {
+      "case_id": "transformation_after_decision",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/observation/provenance/0/executed_at",
+          "value": "2026-12-17T10:17:00Z"
+        }
+      ],
+      "expected_rule_codes": [
+        "MEE-012-TRANSFORM-TIME-INVALID"
+      ]
+    }
+  ]
+}

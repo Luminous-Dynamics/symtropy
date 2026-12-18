@@ -1,0 +1,570 @@
+{
+  "schema_version": "GRO-DECISION-ORACLE-V0.1",
+  "status": "synthetic_fixture",
+  "claim_ceiling": "synthetic_contract_consistency",
+  "fixture_id": "GRO-RDM-SYN-001",
+  "purpose": "Demonstrate structural-model sensitivity of static expected-loss, minimax-loss and minimax-regret decisions under common service-floor constraints. Not a real location or infrastructure estimate.",
+  "units": {
+    "loss": "synthetic dimensionless loss units; lower is better",
+    "probabilities": "illustrative weights used only to demonstrate expected-loss sensitivity; not empirical or recommended model probabilities",
+    "service_availability": "fraction in [0,1] of preregistered essential requirement delivered at the service boundary"
+  },
+  "model_probability_assumption": {
+    "status": "illustrative_only_not_qualified",
+    "weights": {
+      "capacity_limited": 0.8,
+      "dependency_cascade": 0.15,
+      "common_cause": 0.05
+    },
+    "warning": "Do not use these weights for a real decision. Model structures are epistemic alternatives, not a probability distribution unless independently justified."
+  },
+  "constraints": {
+    "minimum_service_availability_by_service": {
+      "water": 0.8,
+      "power": 0.75,
+      "healthcare": 0.85,
+      "food": 0.75,
+      "communications": 0.75
+    },
+    "rule": "An action is robust-feasible only when every listed service floor is met for every named population slice under every qualified model structure. A violation cannot be compensated by lower loss elsewhere."
+  },
+  "population_slices": [
+    "general_access",
+    "low_income",
+    "remote"
+  ],
+  "models": [
+    {
+      "model_id": "capacity_limited",
+      "description": "Local service failure is dominated by storage, treatment and distribution capacity depletion."
+    },
+    {
+      "model_id": "dependency_cascade",
+      "description": "Service loss propagates through power, pumping, treatment, transport and communications dependencies."
+    },
+    {
+      "model_id": "common_cause",
+      "description": "Nominally independent backups share geographic, supplier, fuel or communications failure domains."
+    }
+  ],
+  "actions": [
+    {
+      "action_id": "status_quo",
+      "description": "Continue current configuration with no resilience investment.",
+      "lifecycle_cost_units": 0
+    },
+    {
+      "action_id": "centralized_reserve",
+      "description": "Add centralized storage and backup pumping.",
+      "lifecycle_cost_units": 25
+    },
+    {
+      "action_id": "distributed_reserve",
+      "description": "Add distributed storage and local backup capacity.",
+      "lifecycle_cost_units": 40
+    },
+    {
+      "action_id": "diversified_reserve",
+      "description": "Add distributed reserve, diversified suppliers, independent logistics and communications.",
+      "lifecycle_cost_units": 65
+    },
+    {
+      "action_id": "adaptive_portfolio",
+      "description": "Stage distributed reserve and diversified fallback behind monitored triggers with switching options.",
+      "lifecycle_cost_units": 50
+    }
+  ],
+  "outputs": [
+    {
+      "model_id": "capacity_limited",
+      "action_id": "status_quo",
+      "loss_units": 100,
+      "hard_feasible": false,
+      "violations": [
+        "water_floor",
+        "healthcare_floor",
+        "power_floor",
+        "food_floor",
+        "communications_floor"
+      ],
+      "service_availability_by_group": {
+        "general_access": {
+          "water": 0.7,
+          "power": 0.78,
+          "healthcare": 0.82,
+          "food": 0.76,
+          "communications": 0.8
+        },
+        "low_income": {
+          "water": 0.62,
+          "power": 0.74,
+          "healthcare": 0.78,
+          "food": 0.7,
+          "communications": 0.76
+        },
+        "remote": {
+          "water": 0.65,
+          "power": 0.72,
+          "healthcare": 0.75,
+          "food": 0.68,
+          "communications": 0.72
+        }
+      }
+    },
+    {
+      "model_id": "capacity_limited",
+      "action_id": "centralized_reserve",
+      "loss_units": 25,
+      "hard_feasible": true,
+      "violations": [],
+      "service_availability_by_group": {
+        "general_access": {
+          "water": 0.91,
+          "power": 0.88,
+          "healthcare": 0.92,
+          "food": 0.86,
+          "communications": 0.9
+        },
+        "low_income": {
+          "water": 0.86,
+          "power": 0.81,
+          "healthcare": 0.87,
+          "food": 0.8,
+          "communications": 0.85
+        },
+        "remote": {
+          "water": 0.84,
+          "power": 0.8,
+          "healthcare": 0.86,
+          "food": 0.78,
+          "communications": 0.83
+        }
+      }
+    },
+    {
+      "model_id": "capacity_limited",
+      "action_id": "distributed_reserve",
+      "loss_units": 30,
+      "hard_feasible": true,
+      "violations": [],
+      "service_availability_by_group": {
+        "general_access": {
+          "water": 0.92,
+          "power": 0.88,
+          "healthcare": 0.91,
+          "food": 0.85,
+          "communications": 0.89
+        },
+        "low_income": {
+          "water": 0.87,
+          "power": 0.82,
+          "healthcare": 0.88,
+          "food": 0.8,
+          "communications": 0.85
+        },
+        "remote": {
+          "water": 0.84,
+          "power": 0.8,
+          "healthcare": 0.86,
+          "food": 0.77,
+          "communications": 0.81
+        }
+      }
+    },
+    {
+      "model_id": "capacity_limited",
+      "action_id": "diversified_reserve",
+      "loss_units": 59,
+      "hard_feasible": true,
+      "violations": [],
+      "service_availability_by_group": {
+        "general_access": {
+          "water": 0.95,
+          "power": 0.94,
+          "healthcare": 0.95,
+          "food": 0.91,
+          "communications": 0.96
+        },
+        "low_income": {
+          "water": 0.92,
+          "power": 0.9,
+          "healthcare": 0.92,
+          "food": 0.87,
+          "communications": 0.93
+        },
+        "remote": {
+          "water": 0.9,
+          "power": 0.87,
+          "healthcare": 0.9,
+          "food": 0.84,
+          "communications": 0.91
+        }
+      }
+    },
+    {
+      "model_id": "capacity_limited",
+      "action_id": "adaptive_portfolio",
+      "loss_units": 40,
+      "hard_feasible": true,
+      "violations": [],
+      "service_availability_by_group": {
+        "general_access": {
+          "water": 0.91,
+          "power": 0.89,
+          "healthcare": 0.91,
+          "food": 0.86,
+          "communications": 0.9
+        },
+        "low_income": {
+          "water": 0.87,
+          "power": 0.82,
+          "healthcare": 0.88,
+          "food": 0.81,
+          "communications": 0.86
+        },
+        "remote": {
+          "water": 0.85,
+          "power": 0.8,
+          "healthcare": 0.86,
+          "food": 0.78,
+          "communications": 0.82
+        }
+      }
+    },
+    {
+      "model_id": "dependency_cascade",
+      "action_id": "status_quo",
+      "loss_units": 140,
+      "hard_feasible": false,
+      "violations": [
+        "water_floor",
+        "power_floor",
+        "healthcare_floor",
+        "food_floor",
+        "communications_floor"
+      ],
+      "service_availability_by_group": {
+        "general_access": {
+          "water": 0.62,
+          "power": 0.65,
+          "healthcare": 0.72,
+          "food": 0.7,
+          "communications": 0.68
+        },
+        "low_income": {
+          "water": 0.52,
+          "power": 0.58,
+          "healthcare": 0.65,
+          "food": 0.61,
+          "communications": 0.6
+        },
+        "remote": {
+          "water": 0.55,
+          "power": 0.56,
+          "healthcare": 0.63,
+          "food": 0.58,
+          "communications": 0.57
+        }
+      }
+    },
+    {
+      "model_id": "dependency_cascade",
+      "action_id": "centralized_reserve",
+      "loss_units": 75,
+      "hard_feasible": false,
+      "violations": [
+        "power_floor",
+        "healthcare_floor"
+      ],
+      "service_availability_by_group": {
+        "general_access": {
+          "water": 0.88,
+          "power": 0.82,
+          "healthcare": 0.89,
+          "food": 0.82,
+          "communications": 0.86
+        },
+        "low_income": {
+          "water": 0.83,
+          "power": 0.74,
+          "healthcare": 0.82,
+          "food": 0.77,
+          "communications": 0.8
+        },
+        "remote": {
+          "water": 0.81,
+          "power": 0.72,
+          "healthcare": 0.84,
+          "food": 0.76,
+          "communications": 0.78
+        }
+      }
+    },
+    {
+      "model_id": "dependency_cascade",
+      "action_id": "distributed_reserve",
+      "loss_units": 70,
+      "hard_feasible": true,
+      "violations": [],
+      "service_availability_by_group": {
+        "general_access": {
+          "water": 0.9,
+          "power": 0.84,
+          "healthcare": 0.9,
+          "food": 0.83,
+          "communications": 0.87
+        },
+        "low_income": {
+          "water": 0.85,
+          "power": 0.78,
+          "healthcare": 0.86,
+          "food": 0.77,
+          "communications": 0.81
+        },
+        "remote": {
+          "water": 0.82,
+          "power": 0.76,
+          "healthcare": 0.85,
+          "food": 0.75,
+          "communications": 0.78
+        }
+      }
+    },
+    {
+      "model_id": "dependency_cascade",
+      "action_id": "diversified_reserve",
+      "loss_units": 50,
+      "hard_feasible": true,
+      "violations": [],
+      "service_availability_by_group": {
+        "general_access": {
+          "water": 0.94,
+          "power": 0.92,
+          "healthcare": 0.94,
+          "food": 0.89,
+          "communications": 0.94
+        },
+        "low_income": {
+          "water": 0.91,
+          "power": 0.88,
+          "healthcare": 0.91,
+          "food": 0.85,
+          "communications": 0.91
+        },
+        "remote": {
+          "water": 0.89,
+          "power": 0.86,
+          "healthcare": 0.89,
+          "food": 0.82,
+          "communications": 0.89
+        }
+      }
+    },
+    {
+      "model_id": "dependency_cascade",
+      "action_id": "adaptive_portfolio",
+      "loss_units": 55,
+      "hard_feasible": true,
+      "violations": [],
+      "service_availability_by_group": {
+        "general_access": {
+          "water": 0.91,
+          "power": 0.87,
+          "healthcare": 0.91,
+          "food": 0.85,
+          "communications": 0.9
+        },
+        "low_income": {
+          "water": 0.87,
+          "power": 0.81,
+          "healthcare": 0.87,
+          "food": 0.8,
+          "communications": 0.85
+        },
+        "remote": {
+          "water": 0.83,
+          "power": 0.76,
+          "healthcare": 0.85,
+          "food": 0.76,
+          "communications": 0.8
+        }
+      }
+    },
+    {
+      "model_id": "common_cause",
+      "action_id": "status_quo",
+      "loss_units": 180,
+      "hard_feasible": false,
+      "violations": [
+        "water_floor",
+        "power_floor",
+        "healthcare_floor",
+        "food_floor",
+        "communications_floor"
+      ],
+      "service_availability_by_group": {
+        "general_access": {
+          "water": 0.5,
+          "power": 0.54,
+          "healthcare": 0.6,
+          "food": 0.62,
+          "communications": 0.58
+        },
+        "low_income": {
+          "water": 0.42,
+          "power": 0.45,
+          "healthcare": 0.52,
+          "food": 0.55,
+          "communications": 0.48
+        },
+        "remote": {
+          "water": 0.4,
+          "power": 0.43,
+          "healthcare": 0.5,
+          "food": 0.52,
+          "communications": 0.46
+        }
+      }
+    },
+    {
+      "model_id": "common_cause",
+      "action_id": "centralized_reserve",
+      "loss_units": 120,
+      "hard_feasible": false,
+      "violations": [
+        "water_floor",
+        "power_floor",
+        "healthcare_floor",
+        "food_floor",
+        "communications_floor"
+      ],
+      "service_availability_by_group": {
+        "general_access": {
+          "water": 0.78,
+          "power": 0.79,
+          "healthcare": 0.86,
+          "food": 0.8,
+          "communications": 0.83
+        },
+        "low_income": {
+          "water": 0.7,
+          "power": 0.68,
+          "healthcare": 0.8,
+          "food": 0.74,
+          "communications": 0.76
+        },
+        "remote": {
+          "water": 0.65,
+          "power": 0.66,
+          "healthcare": 0.78,
+          "food": 0.71,
+          "communications": 0.72
+        }
+      }
+    },
+    {
+      "model_id": "common_cause",
+      "action_id": "distributed_reserve",
+      "loss_units": 70,
+      "hard_feasible": true,
+      "violations": [],
+      "service_availability_by_group": {
+        "general_access": {
+          "water": 0.88,
+          "power": 0.82,
+          "healthcare": 0.9,
+          "food": 0.82,
+          "communications": 0.85
+        },
+        "low_income": {
+          "water": 0.84,
+          "power": 0.77,
+          "healthcare": 0.86,
+          "food": 0.76,
+          "communications": 0.79
+        },
+        "remote": {
+          "water": 0.8,
+          "power": 0.75,
+          "healthcare": 0.85,
+          "food": 0.75,
+          "communications": 0.76
+        }
+      }
+    },
+    {
+      "model_id": "common_cause",
+      "action_id": "diversified_reserve",
+      "loss_units": 50,
+      "hard_feasible": true,
+      "violations": [],
+      "service_availability_by_group": {
+        "general_access": {
+          "water": 0.93,
+          "power": 0.91,
+          "healthcare": 0.94,
+          "food": 0.88,
+          "communications": 0.93
+        },
+        "low_income": {
+          "water": 0.9,
+          "power": 0.87,
+          "healthcare": 0.91,
+          "food": 0.84,
+          "communications": 0.9
+        },
+        "remote": {
+          "water": 0.89,
+          "power": 0.85,
+          "healthcare": 0.89,
+          "food": 0.82,
+          "communications": 0.88
+        }
+      }
+    },
+    {
+      "model_id": "common_cause",
+      "action_id": "adaptive_portfolio",
+      "loss_units": 60,
+      "hard_feasible": true,
+      "violations": [],
+      "service_availability_by_group": {
+        "general_access": {
+          "water": 0.9,
+          "power": 0.86,
+          "healthcare": 0.9,
+          "food": 0.84,
+          "communications": 0.89
+        },
+        "low_income": {
+          "water": 0.85,
+          "power": 0.78,
+          "healthcare": 0.86,
+          "food": 0.77,
+          "communications": 0.82
+        },
+        "remote": {
+          "water": 0.8,
+          "power": 0.75,
+          "healthcare": 0.85,
+          "food": 0.75,
+          "communications": 0.76
+        }
+      }
+    }
+  ],
+  "interpretation_rules": [
+    "A policy is robust-feasible only if hard_feasible is true for every qualified model; non-robust actions remain visible but cannot be selected by robust policies.",
+    "Model probabilities are illustrative and not qualified. Expected-loss results are sensitivity demonstrations only.",
+    "Loss units are synthetic and must never be interpreted as currency, lives, physical quantities or a real-world welfare function.",
+    "All service-floor values are synthetic boundary-level fractions and must not be interpreted as observed delivery.",
+    "No CVaR is defined because this fixture contains no calibrated within-model probability distribution.",
+    "No field, retrospective or prospective performance claim is authorized.",
+    "Budgeted method comparisons apply the same lifecycle-cost ceiling to every decision rule; actions exceeding the ceiling are ineligible. These are synthetic budgets, not currency."
+  ],
+  "cost_budget_envelopes_units": [
+    40,
+    50,
+    65
+  ]
+}
