@@ -78,7 +78,7 @@ The published Port Call 2.0.0 conformance scenarios specify:
 
 The scenario catalogue includes default URL/response/schema checks and custom field checks. For move-forecast payloads, conditional checks inspect the load/discharge/restow unit objects and their nested total, laden, empty, plugged-reefer, out-of-gauge, and 20/40/45-foot size-unit fields where those objects are present. DCSA's certification guide says certification is limited to the exact full standard version, role and module (where applicable); passing does not certify the entire product or its live production deployment.
 
-The Port Call standard also has a defined semantic scope. It standardizes operational event exchange beginning with communicated operational ETA at berth before reaching the Pilot Boarding Place and Berth; weekly berth planning and cargo-operation communications are parallel processes outside this standard's scope. Its E-R-P-A pattern distinguishes Estimated, Requested, Planned and Actual event times. A Planned time is the provider's confirmation of a requested time, while Actual is the execution of the planned event. These states must not be conflated.
+The Port Call standard also has a defined semantic scope. It standardizes operational event exchange beginning with communicated operational ETA at berth before reaching the Pilot Boarding Place and Berth; weekly berth planning and cargo-operation communications are parallel processes outside this standard's scope. Its E-R-P-A pattern distinguishes Estimated, Requested, Planned and Actual event times. A Planned time is the provider's confirmation of a requested time, while Actual is the execution of the planned event. These states must not be conflated. DCSA's 2026.Q1 Vessel Journey blueprint also states that move forecasts support planning during the port-call window and do not cover the exchange of official or binding information about final moves to be performed. A move forecast is therefore not a final cargo instruction or proof of cargo execution.
 
 #### What Luminous should consume and what it must add
 
@@ -183,6 +183,7 @@ For any public baseline comparison, publish the workload, source/case manifests,
 - NIST reference implementation source: https://github.com/usnistgov/ir8536-reference-implementation/tree/main/code/ecosystem
 - W3C, *PROV-O: The PROV Ontology*: https://www.w3.org/TR/prov-o/
 - DCSA, *Port Call 2.0.0 — Purpose & Scope*: https://reference.dcsa.org/content/standards/releases/port-call/v2/pc-v2-purpose-and-scope
+- DCSA, *Industry Blueprint 2026.Q1 — Vessel Journey*: https://reference.dcsa.org/content/standards/industry-blueprint/current/industry-blueprint-vessel-journey
 - DCSA, *Port Call 2.0.0 — Implementation Guide*: https://reference.dcsa.org/content/standards/releases/port-call/v2/pc-v2-implementation-guide
 - DCSA, *Port Call 2.0.0 — Conformance Scenarios and Validations*: https://reference.dcsa.org/content/standards/releases/port-call/v2/pc-v2-conformance-scenarios
 - DCSA, *Conformance framework scope and certification*: https://reference.dcsa.org/content/standards/guidelines/conformance
