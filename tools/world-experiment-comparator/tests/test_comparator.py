@@ -358,6 +358,7 @@ class ComparatorTests(unittest.TestCase):
         left["intervention"]["action_space_ref"] = shared_action_space
         right["intervention"]["action_space_ref"] = shared_action_space
         for item in (left, right):
+            self.add_action_prediction(item)
             item["policy"]["candidate_input_privileges"].append("evaluator_truth")
         result = self.compare(left, right, "action-utility")["metrics"][0]
         self.assertEqual(result["disposition"], "UNSUPPORTED")
@@ -616,6 +617,7 @@ class ComparatorTests(unittest.TestCase):
             item["intervention"]["declaration_ref"] = self.artifact("intervention", payload)
             item["intervention"]["changed_input_digest"] = hashlib.sha256(payload).hexdigest()
             item["intervention"]["causal_contract_ref"] = self.artifact("causal_contract", b"shared causal contract")
+            self.add_action_prediction(item)
         left["intervention"]["action_space_ref"] = self.artifact("action_schema", b"action space A", visibility="candidate_visible")
         right["intervention"]["action_space_ref"] = self.artifact("action_schema", b"action space B", visibility="candidate_visible")
         result = self.compare(left, right, "action-utility")["metrics"][0]
