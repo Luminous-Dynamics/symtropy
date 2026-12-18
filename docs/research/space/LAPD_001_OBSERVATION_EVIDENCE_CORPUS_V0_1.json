@@ -126,17 +126,22 @@
         ]
       },
       "timing": {
+        "owner": "tools/aeroweift-sensor-time-evidence",
+        "policy_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "assessment_id": "TIME-ASSESSMENT-001",
         "evidence_class": "INDEPENDENT_HARDWARE_BOUNDED",
-        "bounded": true,
-        "time_scale_id": "TAI",
-        "clock_domain_id": "CLOCK-A",
-        "reference_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "clock_uncertainty_ns": 5,
+        "acquisition_cycle_id": "CYCLE-001",
+        "disposition": "BOUNDED_FUSION_TIME_ELIGIBLE",
+        "modality_count": 2,
         "maximum_pairwise_skew_ns": 20,
-        "allowed_pairwise_skew_ns": 100,
-        "cycle_ids": [
-          "CYCLE-001",
-          "CYCLE-001"
+        "sensor_ids": [
+          "SENSOR-A",
+          "SENSOR-B"
+        ],
+        "gaps": [],
+        "input_evidence_refs": [
+          "AEROWEFT-INPUT-A",
+          "AEROWEFT-INPUT-B"
         ]
       },
       "model": {
@@ -193,7 +198,7 @@
         "admission": "ACCEPTED",
         "allowed_claim": "bounded_multisensor_fusion"
       },
-      "rationale": "A shared-clock profile with bounded drift, scale, domain and reference is explicitly represented."
+      "rationale": "The existing AERO-WEFT owner reports a bounded shared-clock assessment; LAPD binds the policy digest and exact input evidence references without reimplementing clock evaluation."
     },
     {
       "case_id": "POS-003",
@@ -212,23 +217,8 @@
         },
         {
           "op": "replace",
-          "path": "/timing/bounded",
-          "value": false
-        },
-        {
-          "op": "replace",
-          "path": "/timing/time_scale_id",
-          "value": null
-        },
-        {
-          "op": "replace",
-          "path": "/timing/reference_digest",
-          "value": null
-        },
-        {
-          "op": "replace",
-          "path": "/timing/clock_uncertainty_ns",
-          "value": null
+          "path": "/timing/disposition",
+          "value": "PER_CYCLE_ASSOCIATION_ONLY"
         },
         {
           "op": "replace",
@@ -259,28 +249,20 @@
         },
         {
           "op": "replace",
-          "path": "/timing/bounded",
-          "value": false
-        },
-        {
-          "op": "replace",
-          "path": "/timing/time_scale_id",
-          "value": null
-        },
-        {
-          "op": "replace",
-          "path": "/timing/reference_digest",
-          "value": null
-        },
-        {
-          "op": "replace",
-          "path": "/timing/clock_uncertainty_ns",
-          "value": null
+          "path": "/timing/disposition",
+          "value": "MODALITY_SPECIFIC_ONLY"
         },
         {
           "op": "replace",
           "path": "/timing/maximum_pairwise_skew_ns",
           "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/gaps",
+          "value": [
+            "TIME_RELATION_UNKNOWN"
+          ]
         }
       ],
       "expected": {
@@ -503,13 +485,20 @@
       "mutations": [
         {
           "op": "replace",
-          "path": "/timing/bounded",
-          "value": false
+          "path": "/timing/disposition",
+          "value": "INDETERMINATE"
         },
         {
           "op": "replace",
-          "path": "/timing/clock_uncertainty_ns",
+          "path": "/timing/maximum_pairwise_skew_ns",
           "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/gaps",
+          "value": [
+            "CAPTURE_WINDOW_MISSING"
+          ]
         }
       ],
       "expected": {
