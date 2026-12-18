@@ -180,13 +180,14 @@
       ]
     },
     "ampere_turn_allocation": {
-      "required_api": "distribute_coil_currents_by_convention",
-      "total_kA_turn_rule": "Convert signal kA-turn to A-turn and distribute over geometry elements using explicit per-coil weights that sum to one for every coil_input_column.",
-      "weights_key": "coil_name",
+      "required_api": "distribute_coil_currents_by_convention(elements, current_by_input, convention_by_input, distribution_weight_by_element)",
+      "total_kA_turn_rule": "Convert signal kA-turn to A-turn and distribute over geometry elements using a row-aligned weight vector in preserved source order; weights must sum to one for every coil_input_column.",
+      "weights_key": "geometry-row-order",
       "no_default_equal_split": true,
       "parallel_branch_warning": "MAST P2 inner/outer branches are parallel-fed; public mapping alone does not establish branch-current weights. Do not assume equal split until authoritative branch-current evidence exists.",
       "per_turn_kA_rule": "Separate KiloamperesPerTurn convention exists for future explicitly documented inputs; no current FEC signal is assigned this convention by the current manifest.",
-      "timestamp_rule": "Each current snapshot must be aligned to its EFIT target timestamp using source timebase and official corrections; never reuse one time slice for another."
+      "timestamp_rule": "Each current snapshot must be aligned to its EFIT target timestamp using source timebase and official corrections; never reuse one time slice for another.",
+      "row_order_rule": "One Option<f64> weight per geometry row in exact source array order; Some(weight) for total kA-turn rows, None for per-turn kA rows. coil_name may repeat and is not used as a unique key."
     }
   }
 }
