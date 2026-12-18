@@ -84,10 +84,9 @@ No average, weighted score or majority vote is allowed to hide one failed essent
 
 Do not rebuild the format-validation ecosystem. Compose with established tools:
 
-- **PRONOM/DROID** for format identification and registry-grounded format identity.
+- **PRONOM/DROID** for format identification and registry-grounded format identity. PRONOM documents more than 2,000 formats and exposes signatures and format records. Pin the signature-set release; identification is not content validation or semantic acceptance.
 - **JHOVE** for identification, validation and characterization of supported formats. The Open Preservation Foundation's published repository lists v1.34.0 (2025-07-03); pin the exact binary, module set and configuration used in each trial. Its output is an input to the profile-specific evaluation, not a universal semantic decision.
 - **veraPDF** for formal PDF/A and machine-verifiable PDF/UA checks. The Open Preservation Foundation lists v1.30.4 (November 2026) as the latest release at the time of this research. PDF/UA automation covers machine-verifiable checks only; human checkpoints must remain human-reviewed.
-- **PRONOM/DROID** for format identification. PRONOM documents more than 2,000 formats and exposes signatures and format records. Pin the signature-set release; identification is not content validation or semantic acceptance.
 - **PDF renderers and extractors** as separately identified reader implementations. Their outputs must be captured as evidence; shared libraries, fonts, graphics stacks and platform dependencies must be exposed.
 - **PREMIS 3.0** for Objects, Events, Rights and Agents, including environment metadata and preservation-event lineage.
 
@@ -149,6 +148,22 @@ These are proposed acceptance targets, not achieved results.
 | Human review | Every non-machine-checkable essential property has an identified reviewer, method and disposition; no auto-pass |
 | Migration | Source retained until destination bitstream, provenance and semantic acceptance all pass independently |
 | Lifecycle | Report measured energy/cost per independently accepted, semantically qualified object; no synthetic values promoted to measurements |
+
+### Statistical and anti-gaming protocol
+
+The 17-case fixture is a semantic contract corpus, not a statistical benchmark. The next benchmark corpus should use a development set, a calibration set and a sealed challenge set split by document family/template, originating application, creator/source collection and relevant reader/dependency family. Do not split pages from the same source PDF across training and held-out evaluation.
+
+Prospective challenge targets after the profile and adjudication rubric are frozen:
+- At least 200 independently adjudicated positive documents and 1,000 hard-negative or mutation cases per major document-profile family.
+- Zero false semantic acceptance on the frozen hard-negative set. Publish the numerator/denominator and a 95% confidence interval; if trials are clustered by originating document/template, use a cluster bootstrap and do not treat mutations of one file as independent samples.
+- At least 99% acceptance of adjudicated positive properties on the held-out set, with a 95% interval and every rejection/incomplete outcome retained. This is a research target, not a current result.
+- 100% expected disposition agreement on the deterministic KAT and mutation corpus across the Rust evaluator and the independent oracle.
+- 100% accounting for each declared property × reader pair: PASS, FAIL, INCOMPLETE or NOT_EVALUATED. Missing observations never disappear from the denominator.
+- No numeric latency, CPU, memory or energy superiority claim until a matched baseline run establishes the incumbent distribution and measurement boundary.
+
+Report confusion matrices per property and per document family, reader-pair disagreements, shared-dependency counts, profile coverage, abstention rate, human-adjudication disagreement, p50/p95/p99 runtime, peak memory, and all invalid/incomplete cases. Keep format conformance, semantic properties, accessibility checks, authenticity and offline closure as separate metrics. No weighted overall score.
+
+### Modality expansion
 
 After the document cohort is stable, add separate still-image and audio cohorts. Their properties must be modality-specific: dimensions, embedded color space, bit depth, geometry, sampling and technical image-quality criteria for images; duration, channels, sample rate, codec/decoder identity and declared perceptual requirements for audio. Do not use a single SSIM or perceptual score as a substitute for the properties that matter to the collection.
 
