@@ -1,0 +1,34 @@
+id,category,benchmark,acceptance_rule,evidence_class,priority
+FA-EN-001,energy,Failed-attempt driver accounting,Driver electricity charged on every attempt,synthetic_golden_case,P0
+FA-EN-002,energy,Failed-attempt target factory accounting,Factory electricity charged on every attempt,synthetic_golden_case,P0
+FA-EN-003,energy,Explicit thermal capture,Output reflects declared capture fraction,synthetic_golden_case,P0
+FA-EN-004,energy,Grid export losses,Export reflects declared grid efficiency,synthetic_golden_case,P0
+FA-EN-005,energy,Offline auxiliary load,Offline load charged during downtime,synthetic_golden_case,P0
+FA-EN-006,energy,Nonpositive net export,No LCOE-like quotient for net export <= 0,negative_control,P0
+FA-UQ-001,uncertainty,Weighted scenario expectation,Matches exact weighted arithmetic,synthetic_golden_case,P0
+FA-UQ-002,uncertainty,Lower-tail CVaR05,Consumes exactly worst 5 percent probability mass,synthetic_golden_case,P1
+FA-UQ-003,uncertainty,Zero-weight ensemble,Rejects zero total scenario weight,negative_control,P0
+FA-UQ-004,uncertainty,Joint scenario dependence,Caller preserves known dependency in input tuples,protocol_requirement,P1
+FA-RM-001,reliability,Independent two-channel boundary,Beta=0 matches parallel independent survival,synthetic_golden_case,P0
+FA-RM-002,reliability,Full common-cause boundary,Beta=1 matches shared-shock survival,synthetic_golden_case,P0
+FA-RM-003,reliability,No-repair scope label,Function cannot be described as repairable availability,assurance_invariant,P0
+FA-EV-001,experiment,Finite-state Bayes update,Posterior and outcome action match exact case,synthetic_golden_case,P0
+FA-EV-002,experiment,Outcome likelihood normalization,Rejects invalid conditional distributions,negative_control,P0
+FA-EV-003,experiment,Decision value,Expected post-test utility less prior optimum is nonnegative,synthetic_golden_case,P0
+FA-EV-004,experiment,Experiment cost and time,Net EVSI and net EVSI/hour use declared units,synthetic_golden_case,P0
+FA-EV-005,experiment,Zero probability outcome,Retained with zero decision weight,synthetic_golden_case,P1
+FA-EV-006,experiment,Multi-stage extension,No sequential claim until explicit tree implementation,assurance_invariant,P1
+FA-EV-007,experiment,Model uncertainty,State probabilities represent explicit competing models,protocol_requirement,P1
+FA-PH-001,physics,External experimental validation,No physics-validity claim without independent holdout data,assurance_invariant,P0
+FA-PH-002,physics,AI migration equivalence,No speedup promotion without declared scope and golden holdouts,assurance_invariant,P0
+FA-PH-003,physics,Units and dimensional analysis,All model inputs and outputs carry explicit units,assurance_invariant,P0
+FA-PH-004,physics,No hidden physics omissions,Excluded equations and couplings are recorded,assurance_invariant,P0
+FA-RAMI-001,rami,Repairable availability,Separate repairable simulator required,roadmap_gate,P1
+FA-RAMI-002,rami,Common-cause beyond two channels,Use qualified higher-order CCF model,roadmap_gate,P1
+FA-RAMI-003,rami,Component degradation,Demonstrate life/condition model before prognostic claim,roadmap_gate,P1
+FA-RAMI-004,rami,Maintenance resources,Include queues,spares,skills and lead times,roadmap_gate,P1
+FA-PL-001,plant,Whole-plant boundary,Enumerate included and excluded energy flows,roadmap_gate,P0
+FA-PL-002,plant,Fuel-cycle closure,Include fuel-cycle losses and replenishment,roadmap_gate,P1
+FA-PL-003,plant,Plant availability,Link component-level failure evidence to plant outage states,roadmap_gate,P1
+FA-PL-004,plant,Grid services,Measure firm capacity and dispatch performance,roadmap_gate,P2
+FA-PL-005,plant,Lifecycle economics,Include capital replacements financing and decommissioning,roadmap_gate,P1
