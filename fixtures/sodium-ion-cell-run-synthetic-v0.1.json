@@ -29,7 +29,7 @@
     "run_start_unix_ms": 1800000000000,
     "run_end_unix_ms": 1800007200000,
     "max_sample_gap_ms": 1800000,
-    "interpolation_method": "piecewise_linear",
+    "interpolation_method": "piecewise_linear_voltage_current",
     "positive_current_is": "charge",
     "rest_current_limit_m_a": 0,
     "ambient_temperature_m_c": 25000
