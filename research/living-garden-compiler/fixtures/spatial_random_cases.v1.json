@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0.0",
+  "seed": 20261218,
+  "case_count": 256,
+  "expected_result_source": "Generated in CI by the pinned Shapely/GEOS oracle",
+  "description": "Deterministically generated before test compilation by generate_spatial_random_corpus.py.",
+  "cases": []
+}
