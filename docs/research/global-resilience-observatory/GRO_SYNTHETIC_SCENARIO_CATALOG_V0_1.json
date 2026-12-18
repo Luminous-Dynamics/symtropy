@@ -2,7 +2,7 @@
   "schema_version": "GRO-SYNTHETIC-SCENARIO-CATALOG-V0.1",
   "status": "synthetic_fixture_specification",
   "claim_ceiling": "synthetic_contract_consistency_only",
-  "note": "All cases below are abstract synthetic stress-test designs. They are not observations, climate projections, calibrated site models, or claims that the described compound events occurred at the named places.",
+  "note": "All cases below are abstract synthetic stress-test designs. They are not observations, climate projections, calibrated site models, or claims that the described compound events occurred at the named places. A sixth explicitly synthetic civilian maritime/floating-site service-continuity scenario composes the existing MARITIME-SIM-001 substrate and marine resource-service scheduling owner; it is not a second maritime simulator or navigation model.",
   "common_rules": {
     "hidden_future_state_access": false,
     "privileged_global_state_access": false,
@@ -421,6 +421,110 @@
         "remove_offline_procedure",
         "remove_authority_expiry",
         "remove_independent_recovery_verification"
+      ]
+    },
+    {
+      "scenario_id": "GRO-SYN-MARITIME-FLOATING-SERVICE-001",
+      "geography_context": "Synthetic civilian floating-site / vessel-berth / shore-service archetype; no real port or vessel layout",
+      "evidence_class": "synthetic",
+      "independent_unit": "floating_site_episode_pair",
+      "purpose": "Test essential-service continuity for a floating community or vessel-supported site under loss of shore services, resource contention, communications partition and delayed resupply. Reuse the existing deterministic maritime scenario substrate; do not simulate unqualified hydrodynamics, navigation, electrical transients or water treatment.",
+      "event_sequence": [
+        {
+          "event_id": "shore_power_unavailable",
+          "hazard": "energy_service_disruption",
+          "relation": "primary"
+        },
+        {
+          "event_id": "potable_water_production_or_supply_constraint",
+          "hazard": "water_service_disruption",
+          "relation": "overlaps"
+        },
+        {
+          "event_id": "communications_partition",
+          "hazard": "communications_disruption",
+          "relation": "overlaps"
+        },
+        {
+          "event_id": "common_reserve_or_supplier_failure",
+          "hazard": "common_cause_resource_failure",
+          "relation": "challenger"
+        },
+        {
+          "event_id": "resupply_or_port_service_delay",
+          "hazard": "transport_and_supply_disruption",
+          "relation": "lagged"
+        },
+        {
+          "event_id": "service_recovery_and_verification",
+          "hazard": "intervention",
+          "relation": "requires_independent_service_and_quality_evidence"
+        }
+      ],
+      "service_dependencies": [
+        [
+          "potable_water_service",
+          "qualified_water_source_and_energy"
+        ],
+        [
+          "cold_chain",
+          "critical_power_and_temperature_observation"
+        ],
+        [
+          "healthcare_and_emergency_service",
+          "critical_power_and_communications"
+        ],
+        [
+          "crew_or_resident_shelter",
+          "water_energy_and_local_safe_state"
+        ],
+        [
+          "resupply",
+          "authorized_logistics_and_transport_access"
+        ],
+        [
+          "communications",
+          "power_and_independent_local_fallback"
+        ]
+      ],
+      "hard_constraints": [
+        "potable_water_quality_and_delivery_must_be_independently_qualified",
+        "non_deferrable_critical_services_cannot_be_shed_by_optimizer",
+        "cold_chain_and_health_service_floors_are_non_compensable",
+        "loss_of_shore_or_global_communications_does_not_expand_local_authority",
+        "no_unqualified_hydrodynamic_navigation_electrical_transient_or_water_treatment_model",
+        "no_service_credit_without_verified_delivery_at_declared_boundary",
+        "failed_and_unknown_cases_remain_in_denominator"
+      ],
+      "candidate_actions": [
+        "service_contract_aware_load_scheduling",
+        "independent_onboard_energy_reserve",
+        "distributed_potable_water_storage",
+        "authorized_flexible_service_deferral",
+        "independent_local_communications_fallback",
+        "alternative_resupply_or_port_service_plan",
+        "verified_service_recovery_and_quality_sampling"
+      ],
+      "metrics": [
+        "essential_service_floor_breach_duration",
+        "verified_potable_water_delivered_at_boundary",
+        "cold_chain_time_outside_declared_band",
+        "critical_load_availability",
+        "energy_and_water_reserve_depletion",
+        "unmet_service_and_deferred_service_backlog",
+        "communications_handoff_latency",
+        "time_to_independently_verified_service_recovery",
+        "common_cause_failure_rate",
+        "worst_group_service_retention",
+        "lifecycle_cost_and_maintenance_burden"
+      ],
+      "required_ablation": [
+        "remove_shared_shore_power_dependency",
+        "remove_service_class_and_non_deferrable_load_contracts",
+        "remove_water_quality_acceptance",
+        "remove_cold_chain_observation",
+        "remove_common_cause_backup_dependency",
+        "remove_local_authority_behavior_during_partition"
       ]
     }
   ]
