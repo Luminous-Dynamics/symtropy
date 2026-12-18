@@ -13,6 +13,8 @@ use crate::{
 };
 use std::collections::{HashMap, HashSet};
 
+const MAX_DERIVATION_DEPTH: usize = 256;
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct EvidenceDerivationInput {
     pub evidence_id: String,
@@ -86,6 +88,7 @@ pub enum EvidenceLineageModelError {
         input_evidence_id: String,
     },
     InvalidInputEvidenceRequirement(EvidenceModelError),
+    MaximumDerivationDepthExceeded(String),
     CycleDetected(String),
 }
 
@@ -134,7 +137,13 @@ fn assess_one(
     derivation_by_output: &HashMap<&str, &EvidenceDerivation>,
     cache: &mut HashMap<String, EvidenceLineageAssessment>,
     visiting: &mut HashSet<String>,
+    depth: usize,
 ) -> Result<EvidenceLineageAssessment, EvidenceLineageModelError> {
+    if depth > MAX_DERIVATION_DEPTH {
+        return Err(EvidenceLineageModelError::MaximumDerivationDepthExceeded(
+            evidence_id.to_owned(),
+        ));
+    }
     if let Some(existing) = cache.get(evidence_id) {
         return Ok(existing.clone());
     }
@@ -221,6 +230,7 @@ fn assess_one(
                         derivation_by_output,
                         cache,
                         visiting,
+                        depth + 1,
                     )?;
                     let parent_evidence = qualify_evidence(parent_receipt, &input.requirement)
                         .map_err(EvidenceLineageModelError::InvalidInputEvidenceRequirement)?;
@@ -327,6 +337,7 @@ pub fn qualify_evidence_lineage(
             &derivation_by_output,
             &mut cache,
             &mut visiting,
+            0,
         )?;
     }
 
@@ -618,6 +629,28 @@ mod tests {
         assert!(ratio
             .reasons
             .contains(&EvidenceLineageReason::InputEvidenceNotSupported));
+    }
+
+    #[test]
+    fn excessive_derivation_depth_is_rejected_without_unbounded_recursion() {
+        let depth = MAX_DERIVATION_DEPTH + 2;
+        let mut receipts = Vec::with_capacity(depth + 1);
+        let mut derivations = Vec::with_capacity(depth);
+        for index in 0..depth {
+            let id = format!("node-{index}");
+            let parent_id = if index + 1 < depth {
+                format!("node-{}", index + 1)
+            } else {
+                "root".to_owned()
+            };
+            receipts.push(receipt(&id, EvidenceOrigin::DerivedMeasurement));
+            derivations.push(derivation(&id, &[parent_id.as_str()]));
+        }
+        receipts.push(receipt("root", EvidenceOrigin::DirectMeasurement));
+        assert!(matches!(
+            qualify_evidence_lineage(&receipts, &derivations),
+            Err(EvidenceLineageModelError::MaximumDerivationDepthExceeded(_))
+        ));
     }
 
     #[test]
