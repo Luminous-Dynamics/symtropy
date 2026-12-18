@@ -1,4 +1,5 @@
 pub mod circular_coil;
+pub mod rectangular_coil;
 
 #![forbid(unsafe_code)]
 
