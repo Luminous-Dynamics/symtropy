@@ -35,7 +35,10 @@ Start with a document cohort. The initial profile should name:
 - Explicit list of essential properties, each linked to a Designated Community requirement, significance rationale, verification method ID, risk-if-lost statement, units, comparator, expected value and tolerance policy.
 - Reader implementation IDs, build digests and declared transitive dependency IDs.
 - An independent common-cause assessment receipt describing the dependencies shared by reader pairs.
-- Per-reader observations, provenance/evidence state and exact profile/object binding.
+- Per-reader receipt IDs/digests and per-property observation IDs/digests, with exact profile/object binding.
+- A deterministic semantic receipt that repeats profile/object digests, the independence-assessment reference, reader/build/dependency identities, each declared property's significance metadata/comparator/reference value, and the reader-specific observation reference and returned value.
+
+The receipt references evidence; it does not authenticate it. The evaluator validates identifier/digest shape and binds the references into its output, but external verifiers must authenticate the referenced bytes, signatures, issuers and source claims.
 
 The Rust reference supports exact text, exact integer, exact boolean, SHA-256 values and fixed-scale integer absolute tolerance. This intentionally avoids introducing floating-point comparison, a generic image similarity score or an unqualified perceptual metric in v0.1.
 
@@ -194,6 +197,6 @@ This creates a direct connection between semantic recovery and intervention plan
 
 ## 10. Evidence ceiling
 
-A semantic PASS is conditional on the exact profile, object digest, reader builds, dependency inventory, independence assessment and supplied observations. This crate does not authenticate any of those claims. It does not prove universal understandability, human meaning, accessibility, legal authenticity, physical media reliability or future availability. It does not authorize a migration, overwrite or source deletion.
+A semantic PASS is conditional on the exact profile, object digest, reader receipts/builds, dependency inventory, independence assessment and supplied observations. The receipt carries exact IDs and digest references back to these inputs and their property-level observations, but this crate does not authenticate the referenced bytes, signatures, issuers or truth of any measurement. It does not prove universal understandability, human meaning, accessibility, legal authenticity, physical media reliability or future availability. It does not authorize a migration, overwrite or source deletion.
 
 A successful Rust/schema/synthetic test run qualifies only the software contract against the frozen corpus. A real preservation claim requires independently controlled readers, real objects, calibrated/recorded environments, a blind recovery challenge, human adjudication where required, and separately accepted bitstream/authenticity/offline evidence.
