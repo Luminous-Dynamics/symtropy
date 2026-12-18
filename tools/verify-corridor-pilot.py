@@ -62,8 +62,15 @@ def validate_operator_event_ledger(ledger: dict[str, Any]) -> dict[str, Any]:
     require(isinstance(events, list) and events, "operator event ledger must contain events")
 
     attempts: dict[str, list[dict[str, Any]]] = {}
+    expected_fields = {
+        "event_seq", "attempt_id", "operator_id", "clock_domain_id", "timestamp_utc",
+        "monotonic_ns", "event_type", "stage", "activity_state", "interaction_source",
+        "engine", "engine_version", "adapter_version", "operation_class", "outcome",
+        "error_code", "related_run_id",
+    }
     for event in events:
         require(isinstance(event, dict), "every operator event must be an object")
+        require(set(event) == expected_fields, "operator event has missing or unsupported fields")
         attempt_id = event.get("attempt_id")
         require(isinstance(attempt_id, str) and attempt_id, "operator event lacks attempt_id")
         attempts.setdefault(attempt_id, []).append(event)
@@ -103,7 +110,7 @@ def validate_operator_event_ledger(ledger: dict[str, Any]) -> dict[str, Any]:
             )
             seq = event.get("event_seq")
             monotonic = event.get("monotonic_ns")
-            require(type(seq) is int and seq > previous_seq, f"{attempt_id}: event_seq is not strictly increasing")
+            require(type(seq) is int and seq == index, f"{attempt_id}: event_seq must be contiguous from zero")
             require(type(monotonic) is int and monotonic > previous_time, f"{attempt_id}: monotonic_ns is not strictly increasing")
             previous_seq, previous_time = seq, monotonic
             try:
