@@ -106,7 +106,8 @@ The following remain deliberately external or incomplete:
 4. **Physical model validity.** The adapter records the declared capability/applicability envelope; it does not independently validate the model or prove real-world accuracy.
 5. **External effects.** No dispatch, reservation, booking, mutation, operator authorization or physical command is performed.
 6. **Actual owner-produced artifacts.** The current fixture uses fictitious commits and digests. It is a synthetic positive control only.
-7. **Cross-language JCS generality.** The v0.1 profile is constrained to the schema's ASCII identifiers, fixed properties, arrays and safe integers. Broader string/number coverage requires separate RFC 8785 vectors and independent implementations before the profile expands.
+7. **NIST TraceabilityLink adapter.** V0.1 ArtifactRef is a Git-repository locator (owner/repository/commit/path/digest). It does not yet encode a NIST resource URL plus parameter block. A later adapter must preserve the NIST record's original resource hash and retrieval semantics without copying access tokens or treating the NIST hash as a JCS digest.
+8. **Cross-language JCS generality.** The v0.1 profile is constrained to the schema's ASCII identifiers, fixed properties, arrays and safe integers. Broader string/number coverage requires separate RFC 8785 vectors and independent implementations before the profile expands.
 
 ## 5. Benchmark programme
 
