@@ -1,0 +1,8 @@
+{
+  "calibration_record_id": "synthetic-calibration-001",
+  "evidence_class": "synthetic_fixture",
+  "valid_from_unix_ms": 1799999990000,
+  "valid_until_unix_ms": 1800000010000,
+  "channels": ["cell_voltage", "cell_current", "cell_temperature", "timebase"],
+  "limitations": ["Synthetic fixture only; not an issued calibration certificate."]
+}
