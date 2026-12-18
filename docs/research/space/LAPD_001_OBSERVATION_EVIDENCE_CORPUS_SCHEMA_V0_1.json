@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/main/docs/research/space/LAPD_001_OBSERVATION_EVIDENCE_CORPUS_SCHEMA_V0_1.json",
+  "title": "LAPD-001 Observation Evidence Conformance Corpus v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "corpus_id",
+    "version",
+    "evidence_class",
+    "claim_ceiling",
+    "hash_semantics",
+    "mutation_semantics",
+    "base_fixtures",
+    "cases"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "corpus_id": {
+      "const": "LAPD-001-OBSERVATION-ASSURANCE"
+    },
+    "version": {
+      "const": "0.1.0"
+    },
+    "evidence_class": {
+      "const": "SYNTHETIC_ONLY"
+    },
+    "claim_ceiling": {
+      "const": "synthetic-conformance-only"
+    },
+    "hash_semantics": {
+      "type": "string",
+      "minLength": 50
+    },
+    "mutation_semantics": {
+      "type": "string",
+      "minLength": 50
+    },
+    "base_fixtures": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "./LAPD_001_OBSERVATION_EVIDENCE_SCHEMA_V0_1.json"
+      }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "case_id",
+          "kind",
+          "base_fixture",
+          "mutations",
+          "expected",
+          "rationale"
+        ],
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "pattern": "^(POS|NEG)-[0-9]{3}$"
+          },
+          "kind": {
+            "enum": [
+              "POSITIVE_CONTROL",
+              "NEGATIVE_CONTROL"
+            ]
+          },
+          "base_fixture": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mutations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "op",
+                "path",
+                "value"
+              ],
+              "properties": {
+                "op": {
+                  "enum": [
+                    "add",
+                    "replace",
+                    "remove"
+                  ]
+                },
+                "path": {
+                  "type": "string",
+                  "pattern": "^/"
+                },
+                "value": {}
+              }
+            }
+          },
+          "expected": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "admission",
+              "allowed_claim"
+            ],
+            "properties": {
+              "admission": {
+                "enum": [
+                  "ACCEPTED",
+                  "REJECTED",
+                  "INDETERMINATE",
+                  "INCOMPLETE",
+                  "STALE",
+                  "BLOCKED",
+                  "UNAUTHORIZED"
+                ]
+              },
+              "allowed_claim": {
+                "type": "string"
+              }
+            }
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 20
+          }
+        }
+      }
+    }
+  }
+}
