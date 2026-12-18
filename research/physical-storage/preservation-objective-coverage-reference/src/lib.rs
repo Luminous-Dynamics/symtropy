@@ -167,6 +167,17 @@ pub struct ClaimSummary {
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
+pub struct DependencyReference {
+    pub id: String,
+    pub dimension: String,
+    pub identity_sha256: String,
+    pub effect: DependencyEffect,
+    pub currentness: Currentness,
+    pub source_evidence: EvidenceRef,
+    pub closure_witnesses: Vec<EvidenceRef>,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Receipt {
     pub profile_id: String,
     pub profile_sha256: String,
@@ -183,6 +194,8 @@ pub struct Receipt {
     pub scenario_catalog_sha256: String,
     pub scenario_id: String,
     pub scenario_sha256: String,
+    /// Canonical owner-projected dependency identities and their source/path witnesses.
+    pub dependencies: Vec<DependencyReference>,
     pub properties: Vec<PropertyResult>,
     /// A vector of property/claim results, not a global trust or resilience score.
     pub claim_summary: Vec<ClaimSummary>,
@@ -469,7 +482,19 @@ fn evaluate_obligation(
     if let Some(assessment) = &obligation.alternatives {
         evidence.push(EvidenceRef { id: assessment.assessment_id.clone(), sha256: assessment.assessment_sha256.clone() });
     }
+    for path in &obligation.paths {
+        for dependency_id in &path.dependency_ids {
+            if let Some(dependency) = deps.get(dependency_id.as_str()) {
+                evidence.push(dependency.source_evidence.clone());
+                evidence.extend(dependency.closure_witnesses.iter().cloned());
+                if let Some(observation) = dep_observations.get(dependency_id.as_str()) {
+                    evidence.push(observation.evidence.clone());
+                }
+            }
+        }
+    }
     evidence.sort_by(|a, b| a.id.cmp(&b.id));
+    evidence.dedup_by(|left, right| left.id == right.id && left.sha256 == right.sha256);
     ObligationResult {
         obligation_id: obligation.id.clone(),
         status,
@@ -521,6 +546,19 @@ pub fn evaluate(request: &Request) -> Result<Receipt, Error> {
     }
     claim_summary.sort_by(|a, b| (a.property_id.as_str(), a.domain).cmp(&(b.property_id.as_str(), b.domain)));
 
+    let mut dependency_references: Vec<DependencyReference> = request.dependencies.iter().map(|dependency| {
+        DependencyReference {
+            id: dependency.id.clone(),
+            dimension: dependency.dimension.clone(),
+            identity_sha256: dependency.identity_sha256.clone(),
+            effect: dependency.effect,
+            currentness: dependency.currentness,
+            source_evidence: dependency.source_evidence.clone(),
+            closure_witnesses: dependency.closure_witnesses.clone(),
+        }
+    }).collect();
+    dependency_references.sort_by(|left, right| left.id.cmp(&right.id));
+
     Ok(Receipt {
         profile_id: request.profile_id.clone(),
         profile_sha256: request.profile_sha256.clone(),
@@ -537,6 +575,7 @@ pub fn evaluate(request: &Request) -> Result<Receipt, Error> {
         scenario_catalog_sha256: request.scenario.catalog_sha256.clone(),
         scenario_id: request.scenario.id.clone(),
         scenario_sha256: request.scenario.sha256.clone(),
+        dependencies: dependency_references,
         properties: property_results,
         claim_summary,
         remediation_authorized: false,
@@ -741,5 +780,9 @@ mod tests {
         let a=evaluate(&base()).unwrap();let mut q=base();q.properties.reverse();q.dependencies.reverse();
         q.scenario.dependencies.reverse();q.scenario.obligations.reverse();
         assert_eq!(a,evaluate(&q).unwrap());
+        assert_eq!(a.dependencies.len(), q.dependencies.len());
+        assert!(a.properties.iter().flat_map(|p| &p.claims)
+            .flat_map(|c| &c.obligations)
+            .any(|o| o.evidence.iter().any(|item| item.id.starts_with("witness-"))));
     }
 }
