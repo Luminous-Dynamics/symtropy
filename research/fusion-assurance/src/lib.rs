@@ -5,6 +5,7 @@
 
 pub mod circular_coil;
 pub mod rectangular_coil;
+pub mod vacuum_basis;
 
 use std::fmt;
 
