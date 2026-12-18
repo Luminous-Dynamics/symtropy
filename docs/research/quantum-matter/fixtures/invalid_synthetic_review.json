@@ -1,0 +1,76 @@
+{
+  "schema_version": "0.1.0",
+  "run_id": "qma-invalid-synthetic-review",
+  "record_kind": "synthetic_fixture",
+  "study": {
+    "benchmark_id": "QMA-NEG-SYNTHETIC-PROMOTION",
+    "program": "negative semantic fixture",
+    "evidence_scope": "model_validation",
+    "equilibrium_class": "equilibrium_ground_state"
+  },
+  "model": {
+    "name": "synthetic control",
+    "family": "two_band_test",
+    "hamiltonian_ref": "known model",
+    "spatial_dimension": 2,
+    "boundary_conditions": "periodic",
+    "parameter_point": []
+  },
+  "solver": {
+    "name": "fixture",
+    "version": "0",
+    "method": "known answer",
+    "precision": "float64"
+  },
+  "sampling": {
+    "system_sizes": [8],
+    "temperatures": [0],
+    "seeds": [2]
+  },
+  "observations": [
+    {
+      "observation_id": "o1",
+      "observable": "test",
+      "value": 1,
+      "units": "dimensionless",
+      "estimator": "known",
+      "status": "PASS",
+      "evidence_origin": "synthetic_fixture",
+      "independence_group": "synthetic"
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "c1",
+      "statement": "synthetic evidence is treated as a reproduced physical discovery",
+      "decision": "QUALIFIED_FOR_REVIEW",
+      "required_observation_ids": ["o1"],
+      "required_independence_groups": ["synthetic"],
+      "rationale": "Deliberately invalid: synthetic-only evidence cannot qualify a physical discovery."
+    }
+  ],
+  "numerical_checks": [],
+  "cost_accounting": {
+    "completeness": "complete",
+    "solver_evaluations": 1,
+    "cpu_core_seconds": 0,
+    "gpu_seconds": 0,
+    "wall_seconds": 0,
+    "experimental_shots": 0,
+    "human_interventions": 0
+  },
+  "blindness": {
+    "ground_truth_hidden_during_search": true,
+    "oracle_labels_used_for_selection": [],
+    "scoring_labels_accessed_after_freeze": true
+  },
+  "provenance": {
+    "source_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "model_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "input_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "output_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "command": "invalid semantic fixture",
+    "environment": "Python fixture"
+  },
+  "limitations": ["Deliberately invalid semantic fixture."]
+}

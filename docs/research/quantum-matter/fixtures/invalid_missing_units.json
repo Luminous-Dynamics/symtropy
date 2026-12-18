@@ -1,0 +1,75 @@
+{
+  "schema_version": "0.1.0",
+  "run_id": "qma-invalid-missing-units",
+  "record_kind": "synthetic_fixture",
+  "study": {
+    "benchmark_id": "QMA-NEG-UNITS",
+    "program": "negative schema fixture",
+    "evidence_scope": "model_validation",
+    "equilibrium_class": "equilibrium_ground_state"
+  },
+  "model": {
+    "name": "invalid fixture",
+    "family": "test",
+    "hamiltonian_ref": "not_applicable",
+    "spatial_dimension": 1,
+    "boundary_conditions": "open",
+    "parameter_point": []
+  },
+  "solver": {
+    "name": "fixture",
+    "version": "0",
+    "method": "none",
+    "precision": "float64"
+  },
+  "sampling": {
+    "system_sizes": [2],
+    "temperatures": [0],
+    "seeds": [1]
+  },
+  "observations": [
+    {
+      "observation_id": "bad",
+      "observable": "missing_units",
+      "value": 1.0,
+      "estimator": "none",
+      "status": "PASS",
+      "evidence_origin": "synthetic_fixture",
+      "independence_group": "bad"
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "bad",
+      "statement": "invalid",
+      "decision": "CANDIDATE",
+      "required_observation_ids": ["bad"],
+      "required_independence_groups": ["bad"],
+      "rationale": "invalid fixture"
+    }
+  ],
+  "numerical_checks": [],
+  "cost_accounting": {
+    "completeness": "unknown",
+    "solver_evaluations": 0,
+    "cpu_core_seconds": 0,
+    "gpu_seconds": 0,
+    "wall_seconds": 0,
+    "experimental_shots": 0,
+    "human_interventions": 0
+  },
+  "blindness": {
+    "ground_truth_hidden_during_search": true,
+    "oracle_labels_used_for_selection": [],
+    "scoring_labels_accessed_after_freeze": false
+  },
+  "provenance": {
+    "source_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "model_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "input_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "output_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "command": "invalid",
+    "environment": "invalid"
+  },
+  "limitations": ["Fixture is invalid by design."]
+}

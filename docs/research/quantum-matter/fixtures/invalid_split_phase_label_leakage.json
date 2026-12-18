@@ -1,0 +1,23 @@
+{
+  "schema_version": "0.1.0",
+  "split_id": "qma-rg-device-holdout-synthetic-001",
+  "strategy": "device_holdout",
+  "split_seed": 20261216,
+  "split_algorithm": "preassigned_group_shuffle_v1",
+  "dataset_revision": "synthetic-fixture-only",
+  "hidden_phase_labels": {"d1": "superconducting"},
+  "partitions": [
+    {"name": "train", "records": [
+      {"sample_id": "s1", "device_id": "d1", "fabrication_batch_id": "b1", "paper_id": "p1", "contact_pair_id": "V1", "record_origin": "published_raw_archive", "raw_file_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+      {"sample_id": "s2", "device_id": "d1", "fabrication_batch_id": "b1", "paper_id": "p1", "contact_pair_id": "V2", "record_origin": "published_raw_archive", "raw_file_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+      {"sample_id": "s3", "device_id": "d2", "fabrication_batch_id": "b1", "paper_id": "p1", "contact_pair_id": "V1", "record_origin": "published_raw_archive", "raw_file_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"}
+    ]},
+    {"name": "validation", "records": [
+      {"sample_id": "s4", "device_id": "d3", "fabrication_batch_id": "b1", "paper_id": "p1", "contact_pair_id": "V1", "record_origin": "published_raw_archive", "raw_file_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"}
+    ]},
+    {"name": "test", "records": [
+      {"sample_id": "s5", "device_id": "d4", "fabrication_batch_id": "b2", "paper_id": "p2", "contact_pair_id": "V1", "record_origin": "published_raw_archive", "raw_file_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"},
+      {"sample_id": "s6", "device_id": "d5", "fabrication_batch_id": "b2", "paper_id": "p2", "contact_pair_id": "V2", "record_origin": "physical_measurement", "raw_file_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"}
+    ]}
+  ]
+}

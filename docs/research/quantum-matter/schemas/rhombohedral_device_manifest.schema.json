@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.github.io/symtropy/research/quantum-matter/schemas/rhombohedral_device_manifest.schema.json",
+  "title": "QMA Rhombohedral Graphene Device Evidence Manifest",
+  "description": "Device metadata and measurement provenance. Discovery-facing records contain no evaluator phase labels.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "manifest_id", "record_kind", "paper", "dataset", "device", "stacking_map", "electrostatic_calibration", "measurements", "provenance", "limitations"],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "manifest_id": {"type": "string", "minLength": 3},
+    "record_kind": {"enum": ["published_data_extraction", "physical_measurement", "synthetic_fixture"]},
+    "paper": {
+      "type": "object", "additionalProperties": false,
+      "required": ["doi", "publication_date"],
+      "properties": {
+        "doi": {"type": "string", "pattern": "^10\\.[0-9]{4,9}/[^ ]+$"},
+        "publication_date": {"type": "string", "format": "date"}
+      }
+    },
+    "dataset": {
+      "type": "object", "additionalProperties": false,
+      "required": ["doi", "record_status", "record_version", "license_status", "archive_filename", "archive_md5", "archive_sha256"],
+      "properties": {
+        "doi": {"type": ["string", "null"]},
+        "record_status": {"enum": ["publisher_cited_and_record_verified", "publisher_cited_unresolved", "catalogue_conflict", "local_archive_hashed"]},
+        "record_version": {"type": ["string", "null"]},
+        "license_status": {"type": "string", "minLength": 1},
+        "archive_filename": {"type": ["string", "null"]},
+        "archive_md5": {"type": ["string", "null"]},
+        "archive_sha256": {"type": ["string", "null"], "pattern": "^[a-fA-F0-9]{64}$"}
+      }
+    },
+    "device": {
+      "type": "object", "additionalProperties": false,
+      "required": ["device_id", "fabrication_batch_id", "layer_count", "stacking_assignment", "substrate", "encapsulation", "contact_geometry", "active_area_overlap", "time_since_exfoliation_days"],
+      "properties": {
+        "device_id": {"type": "string", "minLength": 1},
+        "fabrication_batch_id": {"type": ["string", "null"]},
+        "layer_count": {"type": ["integer", "null"], "minimum": 1},
+        "stacking_assignment": {"enum": ["rhombohedral_ABC", "Bernal_ABA", "mixed", "unknown"]},
+        "substrate": {"type": ["string", "null"]},
+        "encapsulation": {"type": ["string", "null"]},
+        "hbn_alignment": {"type": ["string", "null"]},
+        "contact_geometry": {"type": ["string", "null"]},
+        "active_area_overlap": {
+          "type": "object", "additionalProperties": false,
+          "required": ["abc_fraction", "aba_fraction", "sr_abc_fraction", "unresolved_fraction", "method", "standard_uncertainty"],
+          "properties": {
+            "abc_fraction": {"type": "number", "minimum": 0, "maximum": 1},
+            "aba_fraction": {"type": "number", "minimum": 0, "maximum": 1},
+            "sr_abc_fraction": {"type": "number", "minimum": 0, "maximum": 1},
+            "unresolved_fraction": {"type": "number", "minimum": 0, "maximum": 1},
+            "method": {"type": "string", "minLength": 1},
+            "standard_uncertainty": {"type": "number", "minimum": 0}
+          }
+        },
+        "time_since_exfoliation_days": {"type": ["number", "null"], "minimum": 0},
+        "time_since_transfer_days": {"type": ["number", "null"], "minimum": 0}
+      }
+    },
+    "stacking_map": {
+      "type": "object", "additionalProperties": false,
+      "required": ["method", "spatial_resolution_nm", "abc_fraction", "aba_fraction", "sr_abc_fraction", "other_fraction", "unresolved_fraction", "fraction_standard_uncertainty", "raw_map_uri", "raw_map_sha256", "segmentation_method_version"],
+      "properties": {
+        "method": {"enum": ["Raman", "TERS", "Raman_plus_TERS", "other", "not_available"]},
+        "spatial_resolution_nm": {"type": ["number", "null"], "exclusiveMinimum": 0},
+        "abc_fraction": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "aba_fraction": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "sr_abc_fraction": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "other_fraction": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "unresolved_fraction": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "fraction_standard_uncertainty": {"type": ["number", "null"], "minimum": 0},
+        "raw_map_uri": {"type": ["string", "null"]},
+        "raw_map_sha256": {"type": ["string", "null"], "pattern": "^[a-fA-F0-9]{64}$"},
+        "segmentation_method_version": {"type": ["string", "null"]}
+      }
+    },
+    "electrostatic_calibration": {
+      "type": "object", "additionalProperties": false,
+      "required": ["top_gate_calibration_ref", "bottom_gate_calibration_ref", "carrier_density_convention", "displacement_field_convention"],
+      "properties": {
+        "top_gate_calibration_ref": {"type": ["string", "null"]},
+        "bottom_gate_calibration_ref": {"type": ["string", "null"]},
+        "carrier_density_convention": {"type": ["string", "null"]},
+        "displacement_field_convention": {"type": ["string", "null"]}
+      }
+    },
+    "measurements": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["measurement_id", "contact_pair_id", "observable", "top_gate_voltage_v", "bottom_gate_voltage_v", "carrier_density_cm2", "displacement_field_v_per_nm", "temperature_k", "field_t", "field_orientation_reference", "current_a", "excitation_frequency_hz", "sweep_history", "raw_data_uri", "raw_data_sha256", "uncertainty_record_ref"],
+        "properties": {
+          "measurement_id": {"type": "string", "minLength": 1},
+          "contact_pair_id": {"type": ["string", "null"]},
+          "observable": {"enum": ["rho_xx", "rho_xy", "dV_dI", "layer_resolved_capacitance", "compressibility", "local_magnetometry", "phase_stiffness", "other"]},
+          "top_gate_voltage_v": {"type": ["number", "null"]},
+          "bottom_gate_voltage_v": {"type": ["number", "null"]},
+          "carrier_density_cm2": {"type": ["number", "null"]},
+          "displacement_field_v_per_nm": {"type": ["number", "null"]},
+          "temperature_k": {"type": ["number", "null"], "minimum": 0},
+          "field_t": {"type": ["number", "null"], "minimum": 0},
+          "field_orientation_reference": {"type": ["string", "null"]},
+          "current_a": {"type": ["number", "null"]},
+          "excitation_frequency_hz": {"type": ["number", "null"], "minimum": 0},
+          "sweep_history": {"type": ["string", "null"]},
+          "raw_data_uri": {"type": ["string", "null"]},
+          "raw_data_sha256": {"type": ["string", "null"], "pattern": "^[a-fA-F0-9]{64}$"},
+          "uncertainty_record_ref": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "provenance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source_archive_ref", "source_file_path", "source_file_sha256", "instrument_id", "calibration_ref", "recorded_at"],
+      "properties": {
+        "source_archive_ref": {"type": "string", "minLength": 1},
+        "source_file_path": {"type": ["string", "null"]},
+        "source_file_sha256": {"type": ["string", "null"], "pattern": "^[a-fA-F0-9]{64}$"},
+        "instrument_id": {"type": ["string", "null"]},
+        "calibration_ref": {"type": ["string", "null"]},
+        "recorded_at": {"type": ["string", "null"], "format": "date-time"}
+      }
+    },
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+  }
+}
