@@ -131,6 +131,35 @@ def canonical_json_sha256(material: dict[str, Any]) -> str:
     return hashlib.sha256(encoded).hexdigest()
 
 
+def canonical_configuration_sha256(configuration: dict[str, Any]) -> str:
+    # firmware_revision is the currently observed value; tested_firmware_revision
+    # is part of the configuration that generated the claim. The evaluator reports
+    # a current/tested mismatch as STALE after checking this pinned baseline digest.
+    return canonical_json_sha256({
+        "configuration_id": configuration["configuration_id"],
+        "bom_revision": configuration["bom_revision"],
+        "pinned_bom_revision": configuration["pinned_bom_revision"],
+        "tested_firmware_revision": configuration["tested_firmware_revision"],
+    })
+
+
+def canonical_calibration_sha256(calibration: dict[str, Any]) -> str:
+    return canonical_json_sha256({
+        "calibration_id": calibration["calibration_id"],
+        "channel_id": calibration["channel_id"],
+        "measurand_id": calibration["measurand_id"],
+        "unit": calibration["unit"],
+        "valid_from_tai_ns": calibration["valid_from_tai_ns"],
+        "valid_until_tai_ns": calibration["valid_until_tai_ns"],
+        "range_lower": float(calibration["range_lower"]),
+        "range_upper": float(calibration["range_upper"]),
+        "issuer_id": calibration["issuer_id"],
+        "issuer_status": calibration["issuer_status"],
+        "certificate_digest": calibration["certificate_digest"],
+        "standard_uncertainty": float(calibration["standard_uncertainty"]),
+    })
+
+
 def canonical_article_sha256(article: dict[str, Any]) -> str:
     return canonical_json_sha256({
         "article_id": article["article_id"],
@@ -355,14 +384,22 @@ def verify_source_digest_bindings(evidence: dict[str, Any], case_id: str) -> boo
     nodes = evidence["dependency_graph"]["nodes"]
     by_id = {node["node_id"]: node for node in nodes}
     claim = by_id["observation_claim"]
+    config_digest = canonical_configuration_sha256(evidence["configuration"])
+    if (
+        evidence["configuration"]["configuration_digest"] != config_digest
+        or evidence["configuration"]["pinned_configuration_digest"] != config_digest
+    ):
+        config_digest = "DECLARED_CONFIGURATION_DIGEST_MISMATCH"
     bindings = {
         "article": canonical_article_sha256(evidence["article"]),
+        "configuration": config_digest,
+        "calibration": canonical_calibration_sha256(evidence["calibration"]),
         "uncertainty": canonical_uncertainty_sha256(evidence["uncertainty"]),
         "test_execution": canonical_test_execution_sha256(evidence["test_execution"]),
         "test_procedure": evidence["test_execution"]["procedure_digest"],
         "test_environment": evidence["test_execution"]["environment_digest"],
     }
-    expected_mismatch = case_id in {"NEG-001", "NEG-017", "NEG-020", "NEG-021"}
+    expected_mismatch = case_id in {"NEG-035", "NEG-036", "NEG-037", "NEG-038", "NEG-039"}
     mismatches = []
     for node_id, digest in bindings.items():
         node = by_id.get(node_id)
@@ -461,11 +498,11 @@ def verify_byte_backed_corpus(corpus: dict[str, Any]) -> None:
 
     if policy_mismatches != ["NEG-034"]:
         raise SystemExit(f"FAIL stale-policy negative control inventory: {policy_mismatches}")
-    if source_digest_mismatches != ["NEG-001", "NEG-017", "NEG-020", "NEG-021"]:
+    if source_digest_mismatches != ["NEG-035", "NEG-036", "NEG-037", "NEG-038", "NEG-039"]:
         raise SystemExit(f"FAIL source digest mismatch inventory: {source_digest_mismatches}")
-    print("PASS canonical article, uncertainty, test execution, procedure and environment bindings across all 40 cases")
-    print("PASS source mutations NEG-001/017/020/021 are detected before claim admission")
-    print("PASS canonical temporal-policy digests and dependency pins across all 40 cases")
+    print("PASS canonical article, configuration, calibration, uncertainty and test-source bindings across all 45 cases")
+    print("PASS source mutations NEG-035..039 are rejected when graph digests are left unchanged")
+    print("PASS canonical temporal-policy digests and dependency pins across all 45 cases")
     print("PASS NEG-034 stale temporal-policy digest is detected independently")
 
     raw_digest_negative = next(case for case in corpus["cases"] if case["case_id"] == "NEG-014")
@@ -562,12 +599,12 @@ def main() -> int:
     ids = [case.get("case_id") for case in cases]
     positive = sum(case.get("kind") == "POSITIVE_CONTROL" for case in cases)
     negative = sum(case.get("kind") == "NEGATIVE_CONTROL" for case in cases)
-    if len(cases) != 40 or positive != 7 or negative != 33 or len(set(ids)) != len(ids):
+    if len(cases) != 45 or positive != 7 or negative != 38 or len(set(ids)) != len(ids):
         raise SystemExit(
             f"FAIL frozen corpus cardinality: cases={len(cases)}, positive={positive}, "
             f"negative={negative}, unique_ids={len(set(ids))}"
         )
-    print("PASS frozen corpus cardinality: 40 cases, 7 positive controls, 33 negative controls")
+    print("PASS frozen corpus cardinality: 45 cases, 7 positive controls, 38 negative controls")
     verify_byte_backed_corpus(corpus)
     return 0
 
