@@ -1,0 +1,304 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NEREID R1.3 Frozen Service Contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_id",
+    "revision",
+    "branch",
+    "status",
+    "passengers",
+    "crew",
+    "design_life_years",
+    "route_ensemble_ref",
+    "missions",
+    "requirements_digest"
+  ],
+  "properties": {
+    "contract_id": {
+      "type": "string",
+      "minLength": 3
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "branch": {
+      "enum": [
+        "mode_a_yacht",
+        "mode_b_passenger_ship",
+        "expedition_science"
+      ]
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "frozen"
+      ]
+    },
+    "synthetic": {
+      "type": "boolean"
+    },
+    "passengers": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "crew": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "design_life_years": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "exclusiveMinimum": 0
+    },
+    "design_speed_kn": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "exclusiveMinimum": 0
+    },
+    "cruise_speed_kn": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "exclusiveMinimum": 0
+    },
+    "range_nm": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "exclusiveMinimum": 0
+    },
+    "endurance_days": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "exclusiveMinimum": 0
+    },
+    "max_draft_m": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "exclusiveMinimum": 0
+    },
+    "max_air_draft_m": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "exclusiveMinimum": 0
+    },
+    "max_loa_m": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "exclusiveMinimum": 0
+    },
+    "max_beam_m": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "exclusiveMinimum": 0
+    },
+    "route_ensemble_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "missions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "mission_id",
+          "service_level",
+          "mandatory",
+          "route_distribution_ref"
+        ],
+        "properties": {
+          "mission_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "service_level": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mandatory": {
+            "type": "boolean"
+          },
+          "route_distribution_ref": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "regulatory_basis_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "requirements_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "frozen"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "passengers",
+          "crew",
+          "design_life_years",
+          "design_speed_kn",
+          "cruise_speed_kn",
+          "range_nm",
+          "endurance_days",
+          "max_draft_m",
+          "max_air_draft_m",
+          "max_loa_m",
+          "max_beam_m",
+          "route_ensemble_ref",
+          "missions",
+          "regulatory_basis_ref",
+          "requirements_digest"
+        ],
+        "properties": {
+          "passengers": {
+            "type": "integer"
+          },
+          "crew": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "design_life_years": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "design_speed_kn": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "cruise_speed_kn": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "range_nm": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "endurance_days": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "max_draft_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "max_air_draft_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "max_loa_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "max_beam_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "route_ensemble_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "regulatory_basis_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "missions": {
+            "minItems": 1
+          },
+          "requirements_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "branch": {
+            "const": "mode_a_yacht"
+          }
+        },
+        "required": [
+          "branch"
+        ]
+      },
+      "then": {
+        "properties": {
+          "passengers": {
+            "minimum": 1,
+            "maximum": 36
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "branch": {
+            "const": "mode_b_passenger_ship"
+          }
+        },
+        "required": [
+          "branch"
+        ]
+      },
+      "then": {
+        "properties": {
+          "passengers": {
+            "minimum": 13
+          }
+        }
+      }
+    }
+  ]
+}

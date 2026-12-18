@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NEREID AETHER paired mission case",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "case_id",
+    "status",
+    "service_contract_digest",
+    "candidate_id",
+    "baseline_id",
+    "route_window_id",
+    "ledger",
+    "evidence"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "SYNTHETIC",
+        "MODELLED",
+        "CALIBRATED",
+        "MEASURED",
+        "INDEPENDENTLY_REVIEWED",
+        "CLASS_ACCEPTED"
+      ]
+    },
+    "service_contract_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "candidate_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "baseline_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "route_window_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ledger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pv_module_kwh",
+        "pv_bus_kwh",
+        "wind_aux_kwh",
+        "wind_net_shaft_kwh_avoided",
+        "battery_charge_kwh",
+        "battery_discharge_kwh",
+        "hotel_kwh",
+        "propulsion_input_kwh",
+        "unserved_kwh"
+      ],
+      "properties": {
+        "pv_module_kwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "pv_bus_kwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "wind_aux_kwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "wind_net_shaft_kwh_avoided": {
+          "type": "number"
+        },
+        "battery_charge_kwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "battery_discharge_kwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "hotel_kwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "propulsion_input_kwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "unserved_kwh": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "artifact_digest",
+          "method",
+          "uncertainty"
+        ],
+        "properties": {
+          "artifact_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "method": {
+            "type": "string"
+          },
+          "uncertainty": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}

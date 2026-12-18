@@ -1,0 +1,41 @@
+name: NEREID R1.4 AETHER reference validation
+on:
+  pull_request:
+    paths:
+      - "research/nereid/r14/**"
+      - ".github/workflows/nereid-r14-aether.yml"
+  push:
+    branches:
+      - "research/nereid-r14-aether-realised-performance"
+    paths:
+      - "research/nereid/r14/**"
+      - ".github/workflows/nereid-r14-aether.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nereid-r14-aether-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  reference-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run adversarial ledger tests
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s research/nereid/r14/tests -v
+      - name: Validate synthetic fixture explicitly
+        run: python research/nereid/r14/tools/aether_validate.py research/nereid/r14/fixtures/synthetic_pair.json --allow-synthetic
+      - name: Confirm synthetic fixture is rejected by default
+        run: |
+          if python research/nereid/r14/tools/aether_validate.py research/nereid/r14/fixtures/synthetic_pair.json; then
+            echo "Synthetic fixture unexpectedly accepted without explicit opt-in"
+            exit 1
+          fi

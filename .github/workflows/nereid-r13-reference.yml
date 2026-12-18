@@ -1,0 +1,92 @@
+name: NEREID R1.3 reference validation
+
+on:
+  pull_request:
+    paths:
+      - "research/nereid/r13/**"
+      - ".github/workflows/nereid-r13-reference.yml"
+  push:
+    branches:
+      - "research/nereid-r13-first-four-lab"
+    paths:
+      - "research/nereid/r13/**"
+      - ".github/workflows/nereid-r13-reference.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nereid-r13-reference-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  reference-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout exact branch head
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run R1.3 adversarial tests
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s research/nereid/r13/tests -v
+      - name: Install JSON Schema validator
+        run: python -m pip install --disable-pip-version-check jsonschema==4.26.0
+      - name: Validate Draft 2020-12 schema and draft/frozen fixtures
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from jsonschema import Draft202012Validator
+          root = Path("research/nereid/r13")
+          schema = json.loads((root / "service-contract.schema.json").read_text(encoding="utf-8"))
+          Draft202012Validator.check_schema(schema)
+          validator = Draft202012Validator(schema)
+          fixtures = list(sorted((root / "contracts").glob("*.template.json")))
+          fixtures.append(root / "fixtures/synthetic_mode_a_contract.json")
+          for path in fixtures:
+              data = json.loads(path.read_text(encoding="utf-8"))
+              errors = list(validator.iter_errors(data))
+              assert not errors, (path, [error.message for error in errors])
+              print(f"VALID Draft 2020-12: {path}")
+          frozen = json.loads((root / "fixtures/synthetic_mode_a_contract.json").read_text(encoding="utf-8"))
+          invalid_cases = []
+          bad_digest = dict(frozen); bad_digest["requirements_digest"] = None; invalid_cases.append(bad_digest)
+          mode_a_37 = dict(frozen); mode_a_37["passengers"] = 37; invalid_cases.append(mode_a_37)
+          mode_b_12 = dict(frozen); mode_b_12["branch"] = "mode_b_passenger_ship"; mode_b_12["passengers"] = 12; invalid_cases.append(mode_b_12)
+          for index, candidate in enumerate(invalid_cases):
+              assert list(validator.iter_errors(candidate)), f"schema accepted adversarial frozen contract {index}"
+          print("REJECTED 3 frozen-contract negative controls")
+          PY
+      - name: Validate synthetic contract (synthetic scope only)
+        run: >-
+          python research/nereid/r13/tools/r13_validate.py
+          research/nereid/r13/fixtures/synthetic_mode_a_contract.json
+          --synthetic
+      - name: Validate candidate interval fixture
+        run: >-
+          python research/nereid/r13/tools/r13_validate.py
+          research/nereid/r13/fixtures/synthetic_candidate_pair.json
+          --compare
+      - name: Check JSON and benchmark catalogue structure
+        run: |
+          python - <<'PY'
+          import csv, json
+          from pathlib import Path
+          root = Path("research/nereid/r13")
+          json_files = sorted(root.rglob("*.json"))
+          for path in json_files:
+              json.loads(path.read_text(encoding="utf-8"))
+          rows = list(csv.DictReader((root / "R13_BENCHMARK_CATALOG.csv").open(newline="", encoding="utf-8")))
+          assert len(rows) == 32, f"expected 32 benchmark rows, got {len(rows)}"
+          ids = [row["benchmark_id"] for row in rows]
+          assert len(ids) == len(set(ids)), "duplicate benchmark IDs"
+          assert all(len(row) == 6 for row in rows), "inconsistent catalogue columns"
+          print(f"JSON files parsed: {len(json_files)}")
+          print(f"Benchmark rows: {len(rows)}; unique IDs: {len(set(ids))}")
+          PY

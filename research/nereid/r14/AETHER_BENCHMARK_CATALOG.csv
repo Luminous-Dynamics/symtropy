@@ -1,0 +1,16 @@
+id,track,scenario,primary_metric,required_inputs,hard_negative,claim_ceiling
+AET-PV-001,solar,horizontal canopy clear-sky,delivered_bus_kWh,irradiance temperature shading MPPT losses,nameplate_kWp_equals_bus_kWh,MODELLED
+AET-PV-002,solar,multi-angle partial shading,delivered_bus_kWh,plane_of_array irradiance string topology bypass state,ignore_shading,MODELLED
+AET-PV-003,solar,salt fouling and thermal derate,annual_yield_interval,soiling temperature cleaning schedule,assume_STC_all_year,MODELLED
+AET-PV-004,solar,route-season ensemble,annual_yield_interval,geolocation time weather horizon vessel heading,leak_holdout_weather,MODELLED
+AET-WP-001,wind_propulsion,rotor matched voyage,net_shaft_energy_avoided,apparent_wind rotor_RPM shaft_power leeway rudder,thrust_equals_saving,MODELLED
+AET-WP-002,wind_propulsion,suction wing matched voyage,net_shaft_energy_avoided,wind_profile wing_state force moments shaft_power,omit_fan_power,MODELLED
+AET-WP-003,wind_propulsion,three_vs_four_devices,net_mission_energy,interference foundations mass stability,independent_device_additivity,MODELLED
+AET-WT-001,wind_turbine,ship underway turbine,net_bus_energy,apparent_wind drag propulsion_penalty conversion,ignore_added_drag,MODELLED
+AET-EMS-001,dispatch,forecast-aware dispatch,unserved_load_and_reserve,PV wind load SOC forecast uncertainty,breach_reserve_for_score,MODELLED
+AET-EMS-002,dispatch,forecast error and sensor loss,unserved_load_and_reserve,forecast residuals sensor health fallback,perfect_forecast,MODELLED
+AET-ROB-001,robustness,correlated weather and loading,tail_mission_energy,scenario_joint_distribution,independent_marginals_only,MODELLED
+AET-EVD-001,evidence,stale model after geometry edit,invalidation_completeness,dependency_graph geometry_digest,accept_stale_receipt,MODELLED
+AET-EVD-002,evidence,shared sensor calibration,independence_claim_validity,calibration lineage clock domain,claim_independent_shared_sensor,MODELLED
+AET-OPS-001,operations,device degraded or secured,mission_availability,device_fault operating_limits human procedures,assume_full_output,MODELLED
+AET-LIFE-001,lifecycle,repair and replacement,whole_life_cost,inspection intervals spares access downtime,exclude_maintenance,MODELLED

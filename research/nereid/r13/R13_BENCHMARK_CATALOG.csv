@@ -1,0 +1,33 @@
+benchmark_id,family,metric,proposed_acceptance,protocol,status
+R13-001,Contract,branch_separation,0 cross-branch silent inheritance,Mode A/B/Expedition frozen-contract adversarial tests,PROPOSED
+R13-002,Contract,matched_service_digest,100% identical digest for paired comparisons,Reject candidate pairs with differing digest,SOFTWARE_TESTABLE
+R13-003,Geometry,topology_validity,100% required geometry checks pass,Independent mesh topology and geometry checks,PLANNED
+R13-004,Mass,mass_traceability,100% required groups identified and sourced,Stable IDs supplier revision and loading state,METADATA_TARGET
+R13-005,Mass,mass_closure,Residual within declared uncertainty and approved margin,Independent mass breakdown and weighing reconciliation,PHYSICAL_VALIDATION
+R13-006,CG,centre_of_gravity,Reference discrepancy within approved uncertainty,Independent moments and weighing incl tank/load states,PHYSICAL_VALIDATION
+R13-007,Hydrostatics,displacement_trim_curves,Golden-case errors within declared V&V uncertainty,Independent reference solver cases,EXTERNAL_SOLVER
+R13-008,Resistance,multi_speed_resistance,Improvement exceeds combined uncertainty,Matched displacement appendages roughness and environment,CFD_AND_TANK
+R13-009,Seakeeping,motion_response,Case-specific prediction uncertainty validated,RAO and motion tests with regular/irregular waves,CFD_AND_TANK
+R13-010,Robustness,out_of_distribution_regret,Report tail regret and feasibility loss,Sealed route-season and loading distributions,RESEARCH
+R13-011,Optimization,hypervolume_epsilon,Report both plus solver budget,NSGA-II MOEA/D Bayesian optimization DOE,COMPUTATIONAL
+R13-012,Optimization,feasible_solution_yield,Report feasible fraction and violations,Same design space and constraints,COMPUTATIONAL
+R13-013,Optimization,decision_regret,Select tests by expected decision-risk reduction,EVSI including test cost,COMPUTATIONAL
+R13-014,UQ,interval_coverage,Nominal 90% coverage target 87-93% on holdout,Report coverage and interval width,DATA_VALIDATION
+R13-015,UQ,calibration_drift,Detect before outside-domain model use,Temporal and route-domain shift tests,DATA_VALIDATION
+R13-016,Energy,electrical_balance,Residual within expanded measurement uncertainty,Synchronised source load storage loss export,INSTRUMENTED_TEST
+R13-017,Power,power_quality_stability,All applicable class/project limits met,Load steps protection and HIL/PHIL,POWER_HIL
+R13-018,Battery,SOH_degradation,Calibrated prediction intervals across duty/temperature,Cycle ageing and pack data,PHYSICAL_TEST
+R13-019,Thermal,exergy_accounting,No double-counted heat or displaced service,Measure heat flow temperature and heat-pump work,INSTRUMENTED_TEST
+R13-020,Water,water_resilience,Required quality/reserve survives declared failure,Treatment train failure and occupancy test,PHYSICAL_TEST
+R13-021,Habitat,comfort,Approved notation/criteria by room and condition,Noise vibration climate motion tests,CLASS_REVIEW
+R13-022,Environment,underwater_noise,Matched-condition improvement with uncertainty,ISO/IMO-aligned measurement plan,SEA_TRIAL
+R13-023,Environment,lifecycle_GHG,Complete well-to-wake lifecycle boundary,Sourced factors availability and uncertainty,LIFECYCLE_STUDY
+R13-024,Port,port_access,All controlling constraints sourced,Depth tide beam air draft berth approach,DATA_AND_PILOTAGE
+R13-025,Route,route_robustness,No unsupported mandatory leg,Seasonal metocean refuge and fuel constraints,ROUTE_STUDY
+R13-026,Maintenance,time_to_restore,P50/P90 only with complete distributions,Task stages support port spares and crew,MAINTENANCE_STUDY
+R13-027,Resilience,capability_retention,All mandatory degraded cases explicit,Single/common-cause failures,HAZARD_ANALYSIS
+R13-028,Navigation,PNT_resilience,No false independence from shared GNSS failure domain,Jamming spoofing outage and alternate PNT,BRIDGE_SIMULATION
+R13-029,Cyber,offline_safety,Zero unmitigated WAN-only safety dependency,Disconnect WAN/satellite/cloud and test local function,CYBER_TEST
+R13-030,Assurance,change_impact_recall,100% on frozen graph plus mutation tests,Inject geometry/load/system changes,SOFTWARE_TEST
+R13-031,Assurance,false_permission,0 false PERMITTED in frozen adversarial corpus,Missing stale synthetic unvalidated authority-required evidence,SOFTWARE_TEST
+R13-032,Assurance,replayability,100% accepted analysis replayable in declared deterministic scope,Frozen inputs code solver config seed and hashes,SOFTWARE_TEST

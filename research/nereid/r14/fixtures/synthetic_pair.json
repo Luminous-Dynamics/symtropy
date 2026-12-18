@@ -1,0 +1,26 @@
+{
+  "case_id": "AETHER-SYNTHETIC-PAIR-001",
+  "status": "SYNTHETIC",
+  "service_contract_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "candidate_id": "candidate-a",
+  "baseline_id": "baseline-a",
+  "route_window_id": "synthetic-route-window",
+  "ledger": {
+    "pv_module_kwh": 100,
+    "pv_bus_kwh": 82,
+    "wind_aux_kwh": 12,
+    "wind_net_shaft_kwh_avoided": 30,
+    "battery_charge_kwh": 20,
+    "battery_discharge_kwh": 10,
+    "hotel_kwh": 45,
+    "propulsion_input_kwh": 200,
+    "unserved_kwh": 0
+  },
+  "evidence": [
+    {
+      "artifact_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "method": "synthetic fixture only",
+      "uncertainty": 0.1
+    }
+  ]
+}
