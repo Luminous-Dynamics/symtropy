@@ -608,7 +608,6 @@ pub fn evaluate_semantics(
             };
             reader_results.push(result);
         }
-        }
 
         let readers_agree = if passing_values.len() < 2 {
             EvidenceStatus::Incomplete
