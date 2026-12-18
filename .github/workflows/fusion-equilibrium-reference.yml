@@ -1,0 +1,69 @@
+name: Fusion Equilibrium Public Data Reference
+
+on:
+  push:
+    branches:
+      - research/fusion-assurance-energy-rami-v0.1
+    paths:
+      - .github/workflows/fusion-equilibrium-reference.yml
+      - research/fusion-assurance/validation/validate_fec_starter_checkout.py
+      - docs/research/fusion/fec_starter_kit_manifest.json
+      - docs/research/fusion/FEC_STARTER_BASELINE_AUDIT_V0_1.md
+  pull_request:
+    paths:
+      - .github/workflows/fusion-equilibrium-reference.yml
+      - research/fusion-assurance/validation/validate_fec_starter_checkout.py
+      - docs/research/fusion/fec_starter_kit_manifest.json
+      - docs/research/fusion/FEC_STARTER_BASELINE_AUDIT_V0_1.md
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fec-public-reference-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  upstream-reference:
+    name: Pinned FEC sample and scorer qualification
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout Symtropy
+        uses: actions/checkout@v4
+
+      - name: Checkout exact upstream starter with Git LFS
+        uses: actions/checkout@v4
+        with:
+          repository: Sophelio/fusion-equilibrium-challenge-starter
+          ref: 823f6eef1f527e1b5566a8fc1e952da6e2fadf43
+          path: _upstream/fec-starter
+          lfs: true
+          fetch-depth: 1
+
+      - name: Set up pinned Python and uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: false
+
+      - name: Install exact upstream locked environment
+        working-directory: _upstream/fec-starter
+        run: uv sync --locked
+
+      - name: Verify upstream commit, Git blobs, LFS bytes, Parquet schemas and official data fixes
+        run: |
+          uv run --project _upstream/fec-starter \
+            python research/fusion-assurance/validation/validate_fec_starter_checkout.py \
+            --starter-dir _upstream/fec-starter --require-lfs
+
+      - name: Verify official scorer perfect control (must be 1.0)
+        run: |
+          uv run --project _upstream/fec-starter \
+            python _upstream/fec-starter/local_score.py --mode perfect --n-shots 2
+
+      - name: Verify official scorer zero control (must be 0.0)
+        run: |
+          uv run --project _upstream/fec-starter \
+            python _upstream/fec-starter/local_score.py --mode zeros --n-shots 2
