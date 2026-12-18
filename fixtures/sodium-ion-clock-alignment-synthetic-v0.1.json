@@ -1,0 +1,8 @@
+{
+  "alignment_record_id": "synthetic-clock-alignment-001",
+  "evidence_class": "synthetic_fixture",
+  "timebase": "single_acquisition_clock",
+  "max_relative_error_ppm": 0,
+  "uncertainty_applied_to_sample_times": true,
+  "limitations": ["Synthetic fixture only; not a physical clock qualification."]
+}
