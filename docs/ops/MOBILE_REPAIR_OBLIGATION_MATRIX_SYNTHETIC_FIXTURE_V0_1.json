@@ -1,0 +1,16 @@
+{
+  "schema_version": "0.1",
+  "matrix_id": "SYNTHETIC-BATTERY-OWNER-001",
+  "device_sku": "SYN-001",
+  "configuration_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "failure_class": "battery",
+  "repair_actor_class": "owner",
+  "affected_component_ids": ["battery-pack", "battery-management-controller"],
+  "required_checks": ["data_integrity", "boot_attestation", "identity_continuity", "firmware_support", "ingress", "return_to_service"],
+  "issuer_ref": "synthetic:engineering-authority",
+  "approval_receipt_ref": "synthetic:approval-receipt-001",
+  "approved_at": "2026-12-15T10:00:00Z",
+  "valid_from": "2026-12-16T00:00:00Z",
+  "valid_until": "2027-12-16T00:00:00Z",
+  "claim_ceiling": "Synthetic fixture only. This record is not an approved Luminous engineering policy or a real signature."
+}

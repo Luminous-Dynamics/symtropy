@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/schemas/mobile-repair-obligation-matrix-v0.1.json",
+  "title": "Mobile Repair Obligation Matrix v0.1",
+  "description": "A versioned, configuration- and repair-stratum-specific list of required post-repair checks. The matrix itself requires external approval and signature verification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "matrix_id", "device_sku", "configuration_digest", "failure_class", "repair_actor_class", "affected_component_ids", "required_checks", "issuer_ref", "approval_receipt_ref", "approved_at", "valid_from", "valid_until", "claim_ceiling"],
+  "properties": {
+    "schema_version": { "const": "0.1" },
+    "matrix_id": { "type": "string", "minLength": 1 },
+    "device_sku": { "type": "string", "minLength": 1 },
+    "configuration_digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "failure_class": { "enum": ["battery", "display", "charging_port", "camera", "speaker_microphone", "button", "antenna_radio", "mainboard", "water_ingress", "software_firmware", "other"] },
+    "repair_actor_class": { "enum": ["owner", "independent_repairer", "authorized_repairer", "manufacturer_service", "other"] },
+    "affected_component_ids": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+    "required_checks": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "contains": { "const": "firmware_support" },
+      "items": { "enum": ["data_integrity", "boot_attestation", "identity_continuity", "firmware_support", "ingress", "return_to_service"] }
+    },
+    "issuer_ref": { "type": "string", "minLength": 1 },
+    "approval_receipt_ref": { "type": "string", "minLength": 1 },
+    "approved_at": { "type": "string", "format": "date-time" },
+    "valid_from": { "type": "string", "format": "date-time" },
+    "valid_until": { "type": "string", "format": "date-time" },
+    "claim_ceiling": { "type": "string", "minLength": 1 }
+  }
+}
