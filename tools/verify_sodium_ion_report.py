@@ -50,7 +50,8 @@ def main() -> int:
             i0, i1 = abs(left["cell_current_m_a"]), abs(right["cell_current_m_a"])
             v0, v1 = left["cell_voltage_m_v"], right["cell_voltage_m_v"]
             capacity_area = (i0 + i1) * dt
-            energy_area = (v0 * i0 + v1 * i1) * dt
+            energy_shape = 2*v0*i0 + v0*i1 + v1*i0 + 2*v1*i1
+            energy_area = energy_shape * dt
             if segment["phase"] == "charge":
                 charge_capacity_numerator += capacity_area
                 charge_energy_numerator += energy_area
@@ -66,18 +67,18 @@ def main() -> int:
     for key, numerator, denominator in (
         ("charge_capacity_u_ah", charge_capacity_numerator, 7200),
         ("discharge_capacity_u_ah", discharge_capacity_numerator, 7200),
-        ("charge_energy_u_wh", charge_energy_numerator, 7_200_000),
-        ("discharge_energy_u_wh", discharge_energy_numerator, 7_200_000),
+        ("charge_energy_u_wh", charge_energy_numerator, 21_600_000),
+        ("discharge_energy_u_wh", discharge_energy_numerator, 21_600_000),
     ):
         whole, remainder = divmod(numerator, denominator)
         assert report[key] == whole, (key, report[key], whole)
         remainder_key = key.replace("_u_ah", "_remainder_numerator").replace("_u_wh", "_remainder_numerator")
         assert report[remainder_key] == remainder, (remainder_key, report[remainder_key], remainder)
 
-    assert report["peak_charge_power_u_w"] == peak_charge
-    assert report["peak_discharge_power_u_w"] == peak_discharge
-    assert report["minimum_cell_temperature_m_c"] == min(x["cell_temperature_m_c"] for x in run["samples"])
-    assert report["maximum_cell_temperature_m_c"] == max(x["cell_temperature_m_c"] for x in run["samples"])
+    assert report["max_sampled_endpoint_charge_power_u_w"] == peak_charge
+    assert report["max_sampled_endpoint_discharge_power_u_w"] == peak_discharge
+    assert report["minimum_sampled_cell_temperature_m_c"] == min(x["cell_temperature_m_c"] for x in run["samples"])
+    assert report["maximum_sampled_cell_temperature_m_c"] == max(x["cell_temperature_m_c"] for x in run["samples"])
     assert report["sample_count"] == len(run["samples"])
     assert report["max_observed_gap_ms"] == max(
         b["elapsed_ms"] - a["elapsed_ms"] for a, b in zip(run["samples"], run["samples"][1:])
