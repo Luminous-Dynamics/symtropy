@@ -8,8 +8,8 @@
 //! defeater, changes the claim gate, or grants engineering/physical authority.
 
 use super::claim_obligation_profile_v0_1::{
-    derive_claim_obligation_profile_v0_1, DerivedClaimObligationProfileV0_1,
-    RegisteredClaimRequirementProfileV0_1,
+    DerivedClaimObligationProfileV0_1, RegisteredClaimRequirementProfileV0_1,
+    derive_claim_obligation_profile_v0_1,
 };
 use super::claim_specification_v0_1::ClaimSpecificationV0_1;
 use super::decision_context_v0_1::DecisionContextV0_1;
@@ -17,8 +17,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 
-pub const CLAIM_DEFEATER_RESOLUTION_SCHEMA_V0_1: &str =
-    "AeroClaimDefeaterResolutionV0_1";
+pub const CLAIM_DEFEATER_RESOLUTION_SCHEMA_V0_1: &str = "AeroClaimDefeaterResolutionV0_1";
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Serialize, Deserialize)]
 pub enum DefeaterResolutionReceiptStatusV0_1 {
@@ -188,7 +187,9 @@ fn valid_identifier(value: &str) -> bool {
 
 fn valid_sha256(value: &str) -> bool {
     value.len() == 64
-        && value.bytes().all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+        && value
+            .bytes()
+            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
 }
 
 fn effective_at(from: u64, until: u64, cutoff: u64) -> bool {
@@ -202,7 +203,11 @@ fn defeater_specs(
     let mut result = Vec::new();
     for statement in &spec.assumptions {
         let id = format!("assumption-defeater:{statement}");
-        if let Some(obligation) = profile.obligations.iter().find(|item| item.obligation_id == id) {
+        if let Some(obligation) = profile
+            .obligations
+            .iter()
+            .find(|item| item.obligation_id == id)
+        {
             result.push((
                 id,
                 obligation.requirement_source_ref.clone(),
@@ -213,7 +218,11 @@ fn defeater_specs(
     }
     for statement in &spec.exclusions {
         let id = format!("exclusion-defeater:{statement}");
-        if let Some(obligation) = profile.obligations.iter().find(|item| item.obligation_id == id) {
+        if let Some(obligation) = profile
+            .obligations
+            .iter()
+            .find(|item| item.obligation_id == id)
+        {
             result.push((
                 id,
                 obligation.requirement_source_ref.clone(),
@@ -333,11 +342,17 @@ pub fn bind_claim_defeater_resolutions_v0_1(
     let mut errors = BTreeSet::new();
     let mut receipt_map = BTreeMap::new();
     for receipt in input.receipts {
-        if receipt_map.insert(receipt.obligation_id.as_str(), receipt).is_some() {
+        if receipt_map
+            .insert(receipt.obligation_id.as_str(), receipt)
+            .is_some()
+        {
             errors.insert("CLAIM_DEFEATER_DUPLICATE_RESOLUTION_RECEIPT".to_owned());
         }
     }
-    let expected_ids = expected.iter().map(|item| item.0.as_str()).collect::<BTreeSet<_>>();
+    let expected_ids = expected
+        .iter()
+        .map(|item| item.0.as_str())
+        .collect::<BTreeSet<_>>();
     let supplied_ids = receipt_map.keys().copied().collect::<BTreeSet<_>>();
     if supplied_ids.difference(&expected_ids).next().is_some() {
         errors.insert("CLAIM_DEFEATER_RECEIPT_FOR_UNDECLARED_OBLIGATION".to_owned());
@@ -365,10 +380,9 @@ pub fn bind_claim_defeater_resolutions_v0_1(
             continue;
         };
 
-        let expected_support_sha =
-            compute_defeater_supporting_evidence_manifest_sha256_v0_1(
-                &receipt.supporting_evidence_refs,
-            );
+        let expected_support_sha = compute_defeater_supporting_evidence_manifest_sha256_v0_1(
+            &receipt.supporting_evidence_refs,
+        );
         let support_manifest_matches = expected_support_sha
             .as_ref()
             .is_ok_and(|digest| digest == &receipt.supporting_evidence_manifest_sha256);
@@ -392,7 +406,11 @@ pub fn bind_claim_defeater_resolutions_v0_1(
         {
             reasons.insert("CLAIM_DEFEATER_RECEIPT_SCOPE_OR_COMMITMENT_MISMATCH".to_owned());
         }
-        if receipt.supporting_evidence_refs.iter().any(|reference| !valid_identifier(reference)) {
+        if receipt
+            .supporting_evidence_refs
+            .iter()
+            .any(|reference| !valid_identifier(reference))
+        {
             reasons.insert("CLAIM_DEFEATER_SUPPORTING_EVIDENCE_REFERENCE_INVALID".to_owned());
         }
         if let Some(rationale) = &receipt.rationale_sha256 {
@@ -404,7 +422,8 @@ pub fn bind_claim_defeater_resolutions_v0_1(
             DefeaterResolutionStateV0_1::Open => {}
             DefeaterResolutionStateV0_1::ResolvedWithEvidence => {
                 if receipt.supporting_evidence_refs.is_empty() {
-                    reasons.insert("CLAIM_DEFEATER_RESOLVED_WITHOUT_SUPPORTING_EVIDENCE".to_owned());
+                    reasons
+                        .insert("CLAIM_DEFEATER_RESOLVED_WITHOUT_SUPPORTING_EVIDENCE".to_owned());
                 }
             }
             DefeaterResolutionStateV0_1::AcceptedAsLimitation
@@ -441,8 +460,7 @@ pub fn bind_claim_defeater_resolutions_v0_1(
                 || reason.contains("VERIFICATION_FAILED")
         });
         let unverified = reasons.iter().any(|reason| {
-            reason.contains("UNVERIFIED")
-                || reason.contains("NOT_KNOWN_OR_EFFECTIVE")
+            reason.contains("UNVERIFIED") || reason.contains("NOT_KNOWN_OR_EFFECTIVE")
         });
         if rejected {
             has_rejected = true;
@@ -500,7 +518,6 @@ pub fn bind_claim_defeater_resolutions_v0_1(
     }
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -523,48 +540,54 @@ mod tests {
             .iter()
             .zip(states)
             .enumerate()
-            .map(|(index, ((obligation_id, source_ref, kind, statement_sha), state))| {
-                let evidence_refs = if *state == DefeaterResolutionStateV0_1::ResolvedWithEvidence {
-                    vec![format!("evidence:defeater-support-{index}")]
-                } else {
-                    Vec::new()
-                };
-                let evidence_manifest =
-                    compute_defeater_supporting_evidence_manifest_sha256_v0_1(&evidence_refs)
-                        .expect("evidence manifest");
-                ClaimDefeaterResolutionReceiptV0_1 {
-                    verification_status: DefeaterResolutionReceiptStatusV0_1::Verified,
-                    reviewer_namespace: "reviewer:structures-board".to_owned(),
-                    authority_holder_namespace: "authority:independent-structures-reviewer".to_owned(),
-                    authority_role_ref: spec.acceptance_authority_role_ref.clone(),
-                    claim_id: spec.claim_id.clone(),
-                    configuration_ref: spec.configuration_ref.clone(),
-                    decision_context_sha256: context.compute_sha256().expect("context digest"),
-                    claim_specification_semantic_sha256: spec.compute_semantic_sha256().expect("semantic digest"),
-                    obligation_profile_sha256: profile.profile_sha256.clone(),
-                    obligation_manifest_sha256: profile.obligation_manifest_sha256.clone(),
-                    obligation_id: obligation_id.clone(),
-                    requirement_source_ref: source_ref.clone(),
-                    defeater_kind: *kind,
-                    statement_sha256: statement_sha.clone(),
-                    state: *state,
-                    supporting_evidence_refs: evidence_refs,
-                    supporting_evidence_manifest_sha256: evidence_manifest,
-                    rationale_sha256: if matches!(
-                        state,
-                        DefeaterResolutionStateV0_1::AcceptedAsLimitation
-                            | DefeaterResolutionStateV0_1::NotApplicableWithJustification
-                    ) {
-                        Some(format!("{:064x}", index + 1))
-                    } else {
-                        None
-                    },
-                    receiver_first_seen_at_unix_ms: context.as_known_at_unix_ms - 100,
-                    effective_from_unix_ms: context.as_known_at_unix_ms - 200,
-                    effective_until_unix_ms: context.as_known_at_unix_ms + 200,
-                    receipt_sha256: format!("{:064x}", index + 10),
-                }
-            })
+            .map(
+                |(index, ((obligation_id, source_ref, kind, statement_sha), state))| {
+                    let evidence_refs =
+                        if *state == DefeaterResolutionStateV0_1::ResolvedWithEvidence {
+                            vec![format!("evidence:defeater-support-{index}")]
+                        } else {
+                            Vec::new()
+                        };
+                    let evidence_manifest =
+                        compute_defeater_supporting_evidence_manifest_sha256_v0_1(&evidence_refs)
+                            .expect("evidence manifest");
+                    ClaimDefeaterResolutionReceiptV0_1 {
+                        verification_status: DefeaterResolutionReceiptStatusV0_1::Verified,
+                        reviewer_namespace: "reviewer:structures-board".to_owned(),
+                        authority_holder_namespace: "authority:independent-structures-reviewer"
+                            .to_owned(),
+                        authority_role_ref: spec.acceptance_authority_role_ref.clone(),
+                        claim_id: spec.claim_id.clone(),
+                        configuration_ref: spec.configuration_ref.clone(),
+                        decision_context_sha256: context.compute_sha256().expect("context digest"),
+                        claim_specification_semantic_sha256: spec
+                            .compute_semantic_sha256()
+                            .expect("semantic digest"),
+                        obligation_profile_sha256: profile.profile_sha256.clone(),
+                        obligation_manifest_sha256: profile.obligation_manifest_sha256.clone(),
+                        obligation_id: obligation_id.clone(),
+                        requirement_source_ref: source_ref.clone(),
+                        defeater_kind: *kind,
+                        statement_sha256: statement_sha.clone(),
+                        state: *state,
+                        supporting_evidence_refs: evidence_refs,
+                        supporting_evidence_manifest_sha256: evidence_manifest,
+                        rationale_sha256: if matches!(
+                            state,
+                            DefeaterResolutionStateV0_1::AcceptedAsLimitation
+                                | DefeaterResolutionStateV0_1::NotApplicableWithJustification
+                        ) {
+                            Some(format!("{:064x}", index + 1))
+                        } else {
+                            None
+                        },
+                        receiver_first_seen_at_unix_ms: context.as_known_at_unix_ms - 100,
+                        effective_from_unix_ms: context.as_known_at_unix_ms - 200,
+                        effective_until_unix_ms: context.as_known_at_unix_ms + 200,
+                        receipt_sha256: format!("{:064x}", index + 10),
+                    }
+                },
+            )
             .collect()
     }
 
@@ -574,7 +597,8 @@ mod tests {
         let (_, spec, context, ..) = build_case();
         bind_claim_defeater_resolutions_v0_1(ClaimDefeaterResolutionInputV0_1 {
             schema: CLAIM_DEFEATER_RESOLUTION_SCHEMA_V0_1.to_owned(),
-            requirement_profile: RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
+            requirement_profile:
+                RegisteredClaimRequirementProfileV0_1::AeroScalarEngineeringClaimV0_1,
             claim_specification: &spec,
             decision_context: &context,
             receipts,
@@ -593,7 +617,10 @@ mod tests {
             .collect::<Vec<_>>();
         let receipts = receipts_for_case(&spec, &context, &states);
         let result = evaluate_case(&receipts);
-        assert_eq!(result.disposition, DefeaterBindingDispositionV0_1::AllReviewed);
+        assert_eq!(
+            result.disposition,
+            DefeaterBindingDispositionV0_1::AllReviewed
+        );
         assert!(result.open_obligation_ids.is_empty());
         assert_eq!(result.defeaters.len(), states.len());
         assert!(result.advisory_nonblocking);
@@ -606,12 +633,17 @@ mod tests {
     #[test]
     fn open_defeater_remains_open_and_does_not_upgrade_or_downgrade_claim_gate() {
         let (_, spec, context, ..) = build_case();
-        let mut states = vec![DefeaterResolutionStateV0_1::ResolvedWithEvidence;
-            spec.assumptions.len() + spec.exclusions.len()];
+        let mut states = vec![
+            DefeaterResolutionStateV0_1::ResolvedWithEvidence;
+            spec.assumptions.len() + spec.exclusions.len()
+        ];
         states[0] = DefeaterResolutionStateV0_1::Open;
         let receipts = receipts_for_case(&spec, &context, &states);
         let result = evaluate_case(&receipts);
-        assert_eq!(result.disposition, DefeaterBindingDispositionV0_1::OpenItemsRemain);
+        assert_eq!(
+            result.disposition,
+            DefeaterBindingDispositionV0_1::OpenItemsRemain
+        );
         assert_eq!(result.open_obligation_ids.len(), 1);
         assert!(result.advisory_nonblocking);
         assert!(!result.complete_claim_assurance_state);
@@ -620,26 +652,33 @@ mod tests {
     #[test]
     fn missing_receipt_is_preserved_as_open_not_assumed_resolved() {
         let (_, spec, context, ..) = build_case();
-        let states = vec![DefeaterResolutionStateV0_1::ResolvedWithEvidence;
-            spec.assumptions.len() + spec.exclusions.len()];
+        let states = vec![
+            DefeaterResolutionStateV0_1::ResolvedWithEvidence;
+            spec.assumptions.len() + spec.exclusions.len()
+        ];
         let mut receipts = receipts_for_case(&spec, &context, &states);
         receipts.pop();
         let result = evaluate_case(&receipts);
-        assert_eq!(result.disposition, DefeaterBindingDispositionV0_1::OpenItemsRemain);
+        assert_eq!(
+            result.disposition,
+            DefeaterBindingDispositionV0_1::OpenItemsRemain
+        );
         assert_eq!(result.open_obligation_ids.len(), 1);
         assert!(result.defeaters.iter().any(|item| {
             item.state.is_none()
-                && item.reason_codes.contains(
-                    &"CLAIM_DEFEATER_REVIEW_RECEIPT_MISSING".to_owned()
-                )
+                && item
+                    .reason_codes
+                    .contains(&"CLAIM_DEFEATER_REVIEW_RECEIPT_MISSING".to_owned())
         }));
     }
 
     #[test]
     fn receipt_for_an_undeclared_defeater_is_rejected() {
         let (_, spec, context, ..) = build_case();
-        let states = vec![DefeaterResolutionStateV0_1::ResolvedWithEvidence;
-            spec.assumptions.len() + spec.exclusions.len()];
+        let states = vec![
+            DefeaterResolutionStateV0_1::ResolvedWithEvidence;
+            spec.assumptions.len() + spec.exclusions.len()
+        ];
         let mut receipts = receipts_for_case(&spec, &context, &states);
         let mut extra = receipts[0].clone();
         extra.obligation_id = "assumption-defeater:assumption:not-in-claim".to_owned();
@@ -651,8 +690,10 @@ mod tests {
     #[test]
     fn supporting_evidence_is_required_for_resolved_state() {
         let (_, spec, context, ..) = build_case();
-        let mut states = vec![DefeaterResolutionStateV0_1::ResolvedWithEvidence;
-            spec.assumptions.len() + spec.exclusions.len()];
+        let states = vec![
+            DefeaterResolutionStateV0_1::ResolvedWithEvidence;
+            spec.assumptions.len() + spec.exclusions.len()
+        ];
         let mut receipts = receipts_for_case(&spec, &context, &states);
         receipts[0].supporting_evidence_refs.clear();
         receipts[0].supporting_evidence_manifest_sha256 =
@@ -665,8 +706,10 @@ mod tests {
     #[test]
     fn limitation_or_non_applicability_requires_a_rationale_digest() {
         let (_, spec, context, ..) = build_case();
-        let mut states = vec![DefeaterResolutionStateV0_1::AcceptedAsLimitation;
-            spec.assumptions.len() + spec.exclusions.len()];
+        let mut states = vec![
+            DefeaterResolutionStateV0_1::AcceptedAsLimitation;
+            spec.assumptions.len() + spec.exclusions.len()
+        ];
         states[0] = DefeaterResolutionStateV0_1::NotApplicableWithJustification;
         let mut receipts = receipts_for_case(&spec, &context, &states);
         receipts[0].rationale_sha256 = None;
@@ -677,19 +720,26 @@ mod tests {
     #[test]
     fn late_resolution_receipt_cannot_backfill_historical_review() {
         let (_, spec, context, ..) = build_case();
-        let states = vec![DefeaterResolutionStateV0_1::ResolvedWithEvidence;
-            spec.assumptions.len() + spec.exclusions.len()];
+        let states = vec![
+            DefeaterResolutionStateV0_1::ResolvedWithEvidence;
+            spec.assumptions.len() + spec.exclusions.len()
+        ];
         let mut receipts = receipts_for_case(&spec, &context, &states);
         receipts[0].receiver_first_seen_at_unix_ms = context.as_known_at_unix_ms + 1;
         let result = evaluate_case(&receipts);
-        assert_eq!(result.disposition, DefeaterBindingDispositionV0_1::Unverified);
+        assert_eq!(
+            result.disposition,
+            DefeaterBindingDispositionV0_1::Unverified
+        );
     }
 
     #[test]
     fn reviewer_cannot_change_the_registered_acceptance_role() {
         let (_, spec, context, ..) = build_case();
-        let states = vec![DefeaterResolutionStateV0_1::ResolvedWithEvidence;
-            spec.assumptions.len() + spec.exclusions.len()];
+        let states = vec![
+            DefeaterResolutionStateV0_1::ResolvedWithEvidence;
+            spec.assumptions.len() + spec.exclusions.len()
+        ];
         let mut receipts = receipts_for_case(&spec, &context, &states);
         receipts[0].authority_role_ref = "role:unrelated".to_owned();
         let result = evaluate_case(&receipts);
@@ -699,8 +749,10 @@ mod tests {
     #[test]
     fn resolution_manifest_is_order_invariant_and_mutation_sensitive() {
         let (_, spec, context, ..) = build_case();
-        let states = vec![DefeaterResolutionStateV0_1::AcceptedAsLimitation;
-            spec.assumptions.len() + spec.exclusions.len()];
+        let states = vec![
+            DefeaterResolutionStateV0_1::AcceptedAsLimitation;
+            spec.assumptions.len() + spec.exclusions.len()
+        ];
         let mut receipts = receipts_for_case(&spec, &context, &states);
         let profile = derive_claim_obligation_profile_v0_1(
             &spec,
@@ -711,18 +763,30 @@ mod tests {
         let semantic_sha = spec.compute_semantic_sha256().expect("semantic digest");
         let context_sha = context.compute_sha256().expect("context digest");
         let baseline = compute_claim_defeater_resolution_manifest_sha256_v0_1(
-            &spec.claim_id, &context_sha, &semantic_sha, &profile, &receipts,
+            &spec.claim_id,
+            &context_sha,
+            &semantic_sha,
+            &profile,
+            &receipts,
         )
         .expect("resolution manifest");
         receipts.reverse();
         let permuted = compute_claim_defeater_resolution_manifest_sha256_v0_1(
-            &spec.claim_id, &context_sha, &semantic_sha, &profile, &receipts,
+            &spec.claim_id,
+            &context_sha,
+            &semantic_sha,
+            &profile,
+            &receipts,
         )
         .expect("permuted resolution manifest");
         assert_eq!(baseline, permuted);
         receipts[0].rationale_sha256 = Some("9".repeat(64));
         let changed = compute_claim_defeater_resolution_manifest_sha256_v0_1(
-            &spec.claim_id, &context_sha, &semantic_sha, &profile, &receipts,
+            &spec.claim_id,
+            &context_sha,
+            &semantic_sha,
+            &profile,
+            &receipts,
         )
         .expect("changed resolution manifest");
         assert_ne!(baseline, changed);
@@ -731,8 +795,10 @@ mod tests {
     #[test]
     fn receipt_order_permutation_preserves_the_complete_assessment() {
         let (_, spec, context, ..) = build_case();
-        let states = vec![DefeaterResolutionStateV0_1::AcceptedAsLimitation;
-            spec.assumptions.len() + spec.exclusions.len()];
+        let states = vec![
+            DefeaterResolutionStateV0_1::AcceptedAsLimitation;
+            spec.assumptions.len() + spec.exclusions.len()
+        ];
         let receipts = receipts_for_case(&spec, &context, &states);
         let baseline = evaluate_case(&receipts);
         let mut permuted = receipts;

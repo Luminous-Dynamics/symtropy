@@ -309,6 +309,7 @@ pub fn evaluate_assurance_state_case_v0_1(
     let mut not_effective_at_subject_time = false;
     let mut unverified = false;
     let mut incomplete = false;
+    let has_any_mandatory_obligation = case.obligations.iter().any(|item| item.mandatory);
 
     match case.subject_time_effectivity {
         SubjectTimeEffectivityV0_1::DefinitelyEffective => {}
@@ -355,7 +356,14 @@ pub fn evaluate_assurance_state_case_v0_1(
                 .iter()
                 .any(|obligation| !obligation.mandatory || !obligation.hard_gate)
         {
-            unverified = true;
+            // If the entire obligation set was downgraded to optional, the
+            // empty mandatory universe is INCOMPLETE. Otherwise, a missing
+            // or downgraded intrinsic gate is UNVERIFIED.
+            if has_any_mandatory_obligation {
+                unverified = true;
+            } else {
+                incomplete = true;
+            }
             reasons.insert("INTRINSIC_HARD_GATE_POLICY_MISSING_OR_DOWNGRADED".to_owned());
         }
     }
@@ -1124,7 +1132,7 @@ mod tests {
         let cases = fixture["cases"]
             .as_array()
             .expect("state-vector fixture contains cases");
-        assert_eq!(cases.len(), 10);
+        assert_eq!(cases.len(), 13);
 
         for value in cases {
             let mut value = value.clone();

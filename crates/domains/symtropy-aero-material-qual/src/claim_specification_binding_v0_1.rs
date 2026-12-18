@@ -456,9 +456,12 @@ mod tests {
             result.disposition,
             ClaimSpecificationBindingDispositionV0_1::Rejected
         );
-        assert!(result.reason_codes.iter().any(|code| {
-            code == "CLAIM_SPECIFICATION_VALIDITY_DOES_NOT_COVER_ACQUISITION"
-        }));
+        assert!(
+            result
+                .reason_codes
+                .iter()
+                .any(|code| { code == "CLAIM_SPECIFICATION_VALIDITY_DOES_NOT_COVER_ACQUISITION" })
+        );
     }
 
     #[test]
