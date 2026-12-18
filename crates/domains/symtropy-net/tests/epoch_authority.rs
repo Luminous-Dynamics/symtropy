@@ -428,11 +428,11 @@ fn abort_reactivates_source_only_under_new_epoch_and_generation() {
 
     assert!(authority.authorize_write(ENTITY, SOURCE, 8, 41, 3, 20).is_ok());
     assert_eq!(
-        authority.authorize_write(ENTITY, SOURCE, 7, 3, 20),
+        authority.authorize_write(ENTITY, SOURCE, 7, 40, 3, 20),
         Err(EpochAuthorityError::StaleEpoch)
     );
     assert_eq!(
-        authority.authorize_write(ENTITY, DESTINATION, 8, 3, 20),
+        authority.authorize_write(ENTITY, DESTINATION, 8, 41, 3, 20),
         Err(EpochAuthorityError::WrongOwner)
     );
 }
