@@ -577,7 +577,10 @@ const MAX_DISPLAY_METRICS: usize = 64;
 
 fn bounded_display_text(value: &str) -> String {
     let mut chars = value.chars();
-    let prefix = chars.by_ref().take(MAX_DISPLAY_TEXT_CHARS).collect::<String>();
+    let prefix = chars
+        .by_ref()
+        .take(MAX_DISPLAY_TEXT_CHARS)
+        .collect::<String>();
     if chars.next().is_some() {
         format!("{prefix}… [truncated]")
     } else {
@@ -621,7 +624,11 @@ fn validate_display_evidence_ref(value: &Value, label: &str) -> Result<(), Strin
     if artifact_id.trim().is_empty() || uri.trim().is_empty() || media_type.trim().is_empty() {
         return Err(format!("{label} has an empty required evidence field"));
     }
-    if digest.len() != 64 || !digest.bytes().all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase()) {
+    if digest.len() != 64
+        || !digest
+            .bytes()
+            .all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase())
+    {
         return Err(format!("{label} has a malformed SHA-256 display field"));
     }
     if !matches!(
@@ -682,10 +689,13 @@ fn parse_comparator_report(
     report_bytes: &[u8],
     source_label: &str,
 ) -> Result<(String, Vec<MetricReportSection>), String> {
-    let report: Value = serde_json::from_slice(report_bytes)
-        .map_err(|error| format!("{source_label}: comparator report JSON could not be parsed: {error}"))?;
+    let report: Value = serde_json::from_slice(report_bytes).map_err(|error| {
+        format!("{source_label}: comparator report JSON could not be parsed: {error}")
+    })?;
     if report.get("schema_version").and_then(Value::as_str) != Some("0.1") {
-        return Err(format!("{source_label}: unsupported comparator report schema version"));
+        return Err(format!(
+            "{source_label}: unsupported comparator report schema version"
+        ));
     }
 
     let comparison_id = required_display_string(&report, "comparison_id", "report", 128)?;
@@ -717,7 +727,9 @@ fn parse_comparator_report(
             Some("evaluator_only" | "owner_internal")
         )
     {
-        return Err(format!("{source_label}: left manifest reference has an invalid display access plane"));
+        return Err(format!(
+            "{source_label}: left manifest reference has an invalid display access plane"
+        ));
     }
 
     let right_manifest = report
@@ -731,7 +743,9 @@ fn parse_comparator_report(
             Some("evaluator_only" | "owner_internal")
         )
     {
-        return Err(format!("{source_label}: right manifest reference has an invalid display access plane"));
+        return Err(format!(
+            "{source_label}: right manifest reference has an invalid display access plane"
+        ));
     }
 
     let header = format!(
@@ -751,14 +765,18 @@ fn parse_comparator_report(
         .and_then(Value::as_array)
         .ok_or_else(|| format!("{source_label}: metrics is missing or not an array"))?;
     if metrics.is_empty() {
-        return Err(format!("{source_label}: metrics contains no metric records"));
+        return Err(format!(
+            "{source_label}: metrics contains no metric records"
+        ));
     }
 
     let mut sections = Vec::new();
     let mut seen_metric_ids = std::collections::BTreeSet::new();
     for metric in metrics.iter().take(MAX_DISPLAY_METRICS) {
         if !metric.is_object() {
-            return Err(format!("{source_label}: each metric display record must be an object"));
+            return Err(format!(
+                "{source_label}: each metric display record must be an object"
+            ));
         }
         let metric_id = required_display_string(metric, "metric_id", "metric", 128)?;
         let disposition = required_display_string(metric, "disposition", "metric", 32)?;
@@ -780,7 +798,9 @@ fn parse_comparator_report(
                 | "matched_physical_reference"
                 | "real_world_deployment"
         ) {
-            return Err(format!("{source_label}: metric {metric_id} has an unknown display scope"));
+            return Err(format!(
+                "{source_label}: metric {metric_id} has an unknown display scope"
+            ));
         }
         if !seen_metric_ids.insert(metric_id.clone()) {
             return Err(format!("{source_label}: duplicate metric_id {metric_id}"));
@@ -788,11 +808,15 @@ fn parse_comparator_report(
         let invariants = metric
             .get("invariants")
             .and_then(Value::as_array)
-            .ok_or_else(|| format!("{source_label}: metric {metric_id} invariants is not an array"))?;
+            .ok_or_else(|| {
+                format!("{source_label}: metric {metric_id} invariants is not an array")
+            })?;
         let deltas = metric
             .get("causal_delta")
             .and_then(Value::as_array)
-            .ok_or_else(|| format!("{source_label}: metric {metric_id} causal_delta is not an array"))?;
+            .ok_or_else(|| {
+                format!("{source_label}: metric {metric_id} causal_delta is not an array")
+            })?;
         let reasons = metric
             .get("reasons")
             .and_then(Value::as_array)
@@ -812,7 +836,10 @@ fn parse_comparator_report(
             required_display_string(invariant, "path", "invariant", 512)?;
             required_display_string(invariant, "reason", "invariant", 2048)?;
             let status = required_display_string(invariant, "status", "invariant", 32)?;
-            if !matches!(status.as_str(), "match" | "mismatch" | "unknown" | "not_applicable") {
+            if !matches!(
+                status.as_str(),
+                "match" | "mismatch" | "unknown" | "not_applicable"
+            ) {
                 return Err(format!(
                     "{source_label}: metric {metric_id} has an unknown invariant display status"
                 ));
@@ -850,10 +877,7 @@ fn parse_comparator_report(
             .and_then(Value::as_str)
             .map(bounded_display_text)
             .unwrap_or_else(|| "not supplied".to_owned());
-        let mut detail_lines = vec![format!(
-            "Scope: {}",
-            bounded_display_text(&scope)
-        )];
+        let mut detail_lines = vec![format!("Scope: {}", bounded_display_text(&scope))];
 
         detail_lines.push("Reasons:".to_owned());
         if reasons.is_empty() {
@@ -894,11 +918,9 @@ fn parse_comparator_report(
                     display_field(delta, "category"),
                     display_field(delta, "description"),
                 ));
-                if let Some(reference) = delta.get("evidence_ref").filter(|value| !value.is_null()) {
-                    detail_lines.push(format!(
-                        "    Evidence: {}",
-                        evidence_summary(reference)
-                    ));
+                if let Some(reference) = delta.get("evidence_ref").filter(|value| !value.is_null())
+                {
+                    detail_lines.push(format!("    Evidence: {}", evidence_summary(reference)));
                 }
             }
             if deltas.len() > 8 {
@@ -908,11 +930,7 @@ fn parse_comparator_report(
 
         detail_lines.push(format!("Claim ceiling: {claim_ceiling}"));
         sections.push(MetricReportSection {
-            heading: format!(
-                "{} · {}",
-                bounded_display_text(&metric_id),
-                disposition
-            ),
+            heading: format!("{} · {}", bounded_display_text(&metric_id), disposition),
             details: detail_lines.join("\n"),
         });
     }
@@ -953,16 +971,23 @@ fn load_comparator_report(
             );
         }
     };
-    if metadata.file_type().is_symlink() || !metadata.is_file() || metadata.len() > 8 * 1024 * 1024 {
+    if metadata.file_type().is_symlink() || !metadata.is_file() || metadata.len() > 8 * 1024 * 1024
+    {
         return (
-            format!("Comparator report not displayed: {} is not a bounded regular file", path.display()),
+            format!(
+                "Comparator report not displayed: {} is not a bounded regular file",
+                path.display()
+            ),
             Vec::new(),
         );
     }
     match fs::read(&path) {
         Ok(bytes) => match parse_comparator_report(&bytes, &path.display().to_string()) {
             Ok((header, sections)) => (header, sections),
-            Err(error) => (format!("Comparator report not displayed: {error}"), Vec::new()),
+            Err(error) => (
+                format!("Comparator report not displayed: {error}"),
+                Vec::new(),
+            ),
         },
         Err(error) => (
             format!("Comparator report unavailable: {}: {error}", path.display()),
@@ -1497,7 +1522,11 @@ mod tests {
         assert!(sections[0].details.contains("intervention-001"));
         assert!(sections[1].heading.contains("action-utility"));
         assert!(sections[1].heading.contains("UNSUPPORTED"));
-        assert!(sections[1].details.contains("No candidate-visible action_prediction"));
+        assert!(
+            sections[1]
+                .details
+                .contains("No candidate-visible action_prediction")
+        );
     }
 
     #[test]
@@ -1581,7 +1610,10 @@ mod tests {
         });
         let mut duplicate = base.clone();
         let repeated_metric = duplicate["metrics"][0].clone();
-        duplicate["metrics"].as_array_mut().expect("metrics array").push(repeated_metric);
+        duplicate["metrics"]
+            .as_array_mut()
+            .expect("metrics array")
+            .push(repeated_metric);
         let bytes = serde_json::to_vec(&duplicate).expect("report should serialize");
         assert!(parse_comparator_report(&bytes, "duplicate-metric.json").is_err());
 
@@ -1621,8 +1653,8 @@ mod tests {
             }]
         });
         let bytes = serde_json::to_vec(&report).expect("report should serialize");
-        let (_, sections) =
-            parse_comparator_report(&bytes, "long-text.json").expect("display contract should parse");
+        let (_, sections) = parse_comparator_report(&bytes, "long-text.json")
+            .expect("display contract should parse");
         assert!(sections[0].details.contains("[truncated]"));
         assert!(sections[0].details.len() < long_reason.len() + 100);
     }
