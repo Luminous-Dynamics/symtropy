@@ -572,13 +572,63 @@ fn verify_report(
     Ok(())
 }
 
+const MAX_DISPLAY_TEXT_CHARS: usize = 512;
+const MAX_DISPLAY_METRICS: usize = 64;
+
+fn bounded_display_text(value: &str) -> String {
+    let mut chars = value.chars();
+    let prefix = chars.by_ref().take(MAX_DISPLAY_TEXT_CHARS).collect::<String>();
+    if chars.next().is_some() {
+        format!("{prefix}… [truncated]")
+    } else {
+        prefix
+    }
+}
+
 fn display_field(value: &Value, key: &str) -> String {
     value
         .get(key)
         .and_then(Value::as_str)
         .filter(|text| !text.trim().is_empty())
-        .unwrap_or("unspecified")
-        .to_owned()
+        .map(bounded_display_text)
+        .unwrap_or_else(|| "unspecified".to_owned())
+}
+
+fn required_display_string(
+    value: &Value,
+    key: &str,
+    label: &str,
+    max_chars: usize,
+) -> Result<String, String> {
+    let field = value
+        .get(key)
+        .and_then(Value::as_str)
+        .filter(|text| !text.trim().is_empty())
+        .ok_or_else(|| format!("{label}.{key} is missing or is not a non-empty string"))?;
+    if field.chars().count() > max_chars {
+        return Err(format!("{label}.{key} exceeds the display contract limit"));
+    }
+    Ok(field.to_owned())
+}
+
+fn validate_display_evidence_ref(value: &Value, label: &str) -> Result<(), String> {
+    let artifact_id = required_display_string(value, "artifact_id", label, 128)?;
+    let kind = required_display_string(value, "kind", label, 128)?;
+    let digest = required_display_string(value, "sha256", label, 64)?;
+    let visibility = required_display_string(value, "visibility", label, 32)?;
+    if !matches!(kind.as_str(), "run_manifest" | "intervention" | "randomness_coupling" | "execution_trace" | "measurement" | "render_capture" | "simulation_output" | "action_prediction" | "other" | "evaluation_report") {
+        return Err(format!("{label} has an unsupported display evidence kind"));
+    }
+    if digest.len() != 64 || !digest.bytes().all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase()) {
+        return Err(format!("{label} has a malformed SHA-256 display field"));
+    }
+    if !matches!(visibility.as_str(), "evaluator_only" | "owner_internal" | "candidate_visible" | "public_metadata") {
+        return Err(format!("{label} has an unsupported display visibility"));
+    }
+    if artifact_id.trim().is_empty() {
+        return Err(format!("{label} has an empty artifact identifier"));
+    }
+    Ok(())
 }
 
 fn evidence_summary(value: &Value) -> String {
@@ -603,38 +653,108 @@ fn parse_comparator_report(
         return Err(format!("{source_label}: unsupported comparator report schema version"));
     }
 
-    let comparison_id = display_field(&report, "comparison_id");
-    let left_run_id = display_field(&report, "left_run_id");
-    let right_run_id = display_field(&report, "right_run_id");
-    let auditor = &report["auditor"];
-    let auditor_name = display_field(auditor, "name");
-    let auditor_version = display_field(auditor, "version");
-    let build_digest = auditor
-        .get("build_digest")
-        .and_then(Value::as_str)
-        .map(|digest| digest.chars().take(16).collect::<String>())
-        .unwrap_or_else(|| "unavailable".to_owned());
+    let comparison_id = required_display_string(&report, "comparison_id", "report", 128)?;
+    let left_run_id = required_display_string(&report, "left_run_id", "report", 128)?;
+    let right_run_id = required_display_string(&report, "right_run_id", "report", 128)?;
+    let auditor = report
+        .get("auditor")
+        .ok_or_else(|| format!("{source_label}: comparator auditor metadata is missing"))?;
+    let auditor_name = required_display_string(auditor, "name", "auditor", 128)?;
+    let auditor_version = required_display_string(auditor, "version", "auditor", 128)?;
+    let build_digest = required_display_string(auditor, "build_digest", "auditor", 64)?;
+    if build_digest.len() != 64 || !build_digest.bytes().all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase()) {
+        return Err(format!("{source_label}: auditor build_digest is malformed"));
+    }
 
     let left_manifest = report
         .get("left_manifest_ref")
-        .map(evidence_summary)
-        .unwrap_or_else(|| "left manifest reference unavailable".to_owned());
+        .ok_or_else(|| format!("{source_label}: left manifest reference is missing"))?;
+    validate_display_evidence_ref(left_manifest, "left_manifest_ref")?;
+    if left_manifest.get("kind").and_then(Value::as_str) != Some("run_manifest")
+        || !matches!(left_manifest.get("visibility").and_then(Value::as_str), Some("evaluator_only" | "owner_internal"))
+    {
+        return Err(format!("{source_label}: left manifest reference has an invalid display access plane"));
+    }
     let right_manifest = report
         .get("right_manifest_ref")
-        .map(evidence_summary)
-        .unwrap_or_else(|| "right manifest reference unavailable".to_owned());
+        .ok_or_else(|| format!("{source_label}: right manifest reference is missing"))?;
+    validate_display_evidence_ref(right_manifest, "right_manifest_ref")?;
+    if right_manifest.get("kind").and_then(Value::as_str) != Some("run_manifest")
+        || !matches!(right_manifest.get("visibility").and_then(Value::as_str), Some("evaluator_only" | "owner_internal"))
+    {
+        return Err(format!("{source_label}: right manifest reference has an invalid display access plane"));
+    }
 
     let header = format!(
-        "PRESENTATION ONLY · no comparator validation is rerun here\nComparison: {comparison_id}\nRuns: {left_run_id} ↔ {right_run_id}\nAuditor: {auditor_name} {auditor_version} · build sha256:{build_digest}\nLeft: {left_manifest}\nRight: {right_manifest}",
+        "PRESENTATION ONLY · no comparator validation is rerun here\nComparison: {}\nRuns: {} ↔ {}\nAuditor: {} {} · build sha256:{}\nLeft: {}\nRight: {}",
+        comparison_id,
+        left_run_id,
+        right_run_id,
+        auditor_name,
+        auditor_version,
+        &build_digest[..16],
+        evidence_summary(left_manifest),
+        evidence_summary(right_manifest),
     );
 
+    let metrics = report
+        .get("metrics")
+        .and_then(Value::as_array)
+        .ok_or_else(|| format!("{source_label}: metrics is missing or not an array"))?;
+    if metrics.is_empty() {
+        return Err(format!("{source_label}: metrics contains no metric records"));
+    }
+
     let mut sections = Vec::new();
-    if let Some(metrics) = report.get("metrics").and_then(Value::as_array) {
-        for metric in metrics {
-            let metric_id = display_field(metric, "metric_id");
-            let disposition = display_field(metric, "disposition");
-            let scope = display_field(metric, "scope");
-            let mut detail_lines = vec![format!("Scope: {scope}")];
+    for metric in metrics.iter().take(MAX_DISPLAY_METRICS) {
+        if !metric.is_object() {
+            return Err(format!("{source_label}: each metric display record must be an object"));
+        }
+        let metric_id = required_display_string(metric, "metric_id", "metric", 128)?;
+        let disposition = required_display_string(metric, "disposition", "metric", 32)?;
+        if !matches!(disposition.as_str(), "COMPARABLE" | "NON_COMPARABLE" | "INVALID" | "UNSUPPORTED") {
+            return Err(format!("{source_label}: metric {metric_id} has an unknown display disposition"));
+        }
+        let scope = required_display_string(metric, "scope", "metric", 64)?;
+        let invariants = metric
+            .get("invariants")
+            .and_then(Value::as_array)
+            .ok_or_else(|| format!("{source_label}: metric {metric_id} invariants is not an array"))?;
+        let deltas = metric
+            .get("causal_delta")
+            .and_then(Value::as_array)
+            .ok_or_else(|| format!("{source_label}: metric {metric_id} causal_delta is not an array"))?;
+        let reasons = metric
+            .get("reasons")
+            .and_then(Value::as_array)
+            .ok_or_else(|| format!("{source_label}: metric {metric_id} reasons is not an array"))?;
+        if reasons.iter().any(|reason| !reason.is_string()) {
+            return Err(format!("{source_label}: metric {metric_id} contains a non-string reason"));
+        }
+        for invariant in invariants {
+            if !invariant.is_object()
+                || required_display_string(invariant, "path", "invariant", 512).is_err()
+                || required_display_string(invariant, "status", "invariant", 32).is_err()
+                || required_display_string(invariant, "reason", "invariant", 2048).is_err()
+            {
+                return Err(format!("{source_label}: metric {metric_id} contains a malformed invariant display record"));
+            }
+        }
+        for delta in deltas {
+            if !delta.is_object()
+                || required_display_string(delta, "category", "causal_delta", 128).is_err()
+                || required_display_string(delta, "description", "causal_delta", 2048).is_err()
+            {
+                return Err(format!("{source_label}: metric {metric_id} contains a malformed causal_delta display record"));
+            }
+            if let Some(reference) = delta.get("evidence_ref").filter(|value| !value.is_null()) {
+                if let Err(error) = validate_display_evidence_ref(reference, "causal_delta.evidence_ref") {
+                    return Err(format!("{source_label}: metric {metric_id}: {error}"));
+                }
+            }
+        }
+
+        let mut detail_lines = vec![format!("Scope: {}", bounded_display_text(&scope))];
 
             if let Some(reasons) = metric.get("reasons").and_then(Value::as_array) {
                 detail_lines.push("Reasons:".to_owned());
@@ -706,8 +826,11 @@ fn parse_comparator_report(
         }
     }
 
-    if sections.is_empty() {
-        return Err(format!("{source_label}: no metric records are available to display"));
+    if metrics.len() > MAX_DISPLAY_METRICS {
+        sections.push(MetricReportSection {
+            heading: "Additional metrics omitted from display".to_owned(),
+            details: format!("{} more metric records were omitted by the Observatory display limit. The source comparator report remains unchanged.", metrics.len() - MAX_DISPLAY_METRICS),
+        });
     }
     Ok((header, sections))
 }
