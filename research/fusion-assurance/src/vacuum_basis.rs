@@ -67,7 +67,9 @@ impl VacuumPsiBasis {
         heights_m: &[f64],
     ) -> Result<Self, ModelError> {
         if coils.is_empty() || radii_m.is_empty() || heights_m.is_empty() {
-            return Err(ModelError::InvalidValue("vacuum basis requires coils and a non-empty grid"));
+            return Err(ModelError::InvalidValue(
+                "vacuum basis requires coils and a non-empty grid",
+            ));
         }
         validate_grid(radii_m, heights_m)?;
 
@@ -215,7 +217,9 @@ impl VacuumPsiBasis {
             for (total, unit_psi) in flat.iter_mut().zip(response.iter()) {
                 *total += current * unit_psi;
                 if !total.is_finite() {
-                    return Err(ModelError::InvalidValue("vacuum psi basis superposition overflowed"));
+                    return Err(ModelError::InvalidValue(
+                        "vacuum psi basis superposition overflowed",
+                    ));
                 }
             }
         }
@@ -303,7 +307,13 @@ mod tests {
         };
         let radii = [0.8, 1.1];
         let heights = [-0.2, 0.2];
-        let basis = VacuumPsiBasis::from_rectangular_geometry(&[coil], &radii, &heights, 4).unwrap();
+        let basis = VacuumPsiBasis::from_rectangular_geometry(
+            &[coil],
+            &radii,
+            &heights,
+            4,
+        )
+        .unwrap();
         let grid = basis.apply_one(&[75_000.0]).unwrap();
 
         for (zi, z) in heights.iter().enumerate() {
@@ -335,7 +345,9 @@ mod tests {
     #[test]
     fn basis_reports_memory_and_dimensions() {
         let coil = CircularLoop { radius_m: 1.0, z_m: 0.0, current_a: 0.0, turns: 1 };
-        let basis = VacuumPsiBasis::from_circular_geometry(&[coil, coil], &[0.2, 0.4], &[-0.1, 0.1]).unwrap();
+        let basis =
+            VacuumPsiBasis::from_circular_geometry(&[coil, coil], &[0.2, 0.4], &[-0.1, 0.1])
+                .unwrap();
         assert_eq!(basis.coil_count(), 2);
         assert_eq!(basis.grid_shape(), (2, 2));
         assert_eq!(basis.response_payload_bytes(), 2 * 2 * 2 * 8);
@@ -363,13 +375,25 @@ mod tests {
         let first = CircularLoop { radius_m: 1.0, z_m: 0.2, current_a: 10.0, turns: 3 };
         let same_geometry = CircularLoop { current_a: -900.0, turns: 77, ..first };
         let moved = CircularLoop { radius_m: 1.0001, ..first };
-        let key_a = VacuumPsiBasis::from_circular_geometry(&[first], &[0.2, 0.4], &[-0.1, 0.1])
+        let key_a = VacuumPsiBasis::from_circular_geometry(
+            &[first],
+            &[0.2, 0.4],
+            &[-0.1, 0.1],
+        )
             .unwrap().cache_key().clone();
-        let key_same = VacuumPsiBasis::from_circular_geometry(&[same_geometry], &[0.2, 0.4], &[-0.1, 0.1])
+        let key_same = VacuumPsiBasis::from_circular_geometry(
+            &[same_geometry],
+            &[0.2, 0.4],
+            &[-0.1, 0.1],
+        )
             .unwrap().cache_key().clone();
         let key_moved = VacuumPsiBasis::from_circular_geometry(&[moved], &[0.2, 0.4], &[-0.1, 0.1])
             .unwrap().cache_key().clone();
-        let key_new_grid = VacuumPsiBasis::from_circular_geometry(&[first], &[0.2, 0.4001], &[-0.1, 0.1])
+        let key_new_grid = VacuumPsiBasis::from_circular_geometry(
+            &[first],
+            &[0.2, 0.4001],
+            &[-0.1, 0.1],
+        )
             .unwrap().cache_key().clone();
 
         assert_eq!(key_a, key_same);
