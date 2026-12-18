@@ -27,3 +27,11 @@ From repository root:
     python3 tools/aeroweift-flowfield-reference/flowfield_reference.py benchmarks/aero/vertiport-flowfield/fixtures/synthetic-single-rotor-criterion.json
 
 The fixture is expected to fail its hard gate; it is a synthetic false-safe counterexample, not a measured aircraft result.
+
+
+## Follow-on analytic reference check
+
+- Ideal hover actuator-disk reference: 10/10 unit tests passed locally.
+- Momentum balance and ideal far-wake kinetic-power balance close to floating-point precision for the synthetic input (500 N, 1.225 kg/m^3, 1 m radius).
+- This test does not add physical validation evidence and does not run CFD.
+- NASA MTB2 raw workbooks were identified as publicly linked on the NASA Ames site, but were not acquired, hashed or parsed in this authoring run; no MTB2 data are yet admitted.
