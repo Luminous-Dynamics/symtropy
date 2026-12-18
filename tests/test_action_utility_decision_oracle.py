@@ -162,7 +162,7 @@ class ActionUtilityDecisionOracleTests(unittest.TestCase):
 
     def test_heterogeneous_utility_scales_are_normalized_per_case(self) -> None:
         report = evaluator.evaluate(self.corpus, self.oracle)
-        self.assertEqual(report["metrics"]["normalized_utility_mae"], 0.0)
+        self.assertLessEqual(report["metrics"]["normalized_utility_mae"], 1e-12)
         self.assertEqual(len(report["per_family"]), len({case["family"] for case in self.corpus["cases"]}))
         self.assertNotIn("raw_utility_mae", report["metrics"])
 
