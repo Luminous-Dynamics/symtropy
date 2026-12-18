@@ -21,7 +21,8 @@
     "test_execution",
     "anomalies",
     "authority",
-    "replay"
+    "replay",
+    "dependency_graph"
   ],
   "properties": {
     "schema": {
@@ -726,6 +727,9 @@
           "$ref": "#/$defs/id"
         }
       }
+    },
+    "dependency_graph": {
+      "$ref": "#/$defs/dependencyGraph"
     }
   },
   "$defs": {
@@ -844,6 +848,96 @@
         },
         "end": {
           "$ref": "#/$defs/timeInterval"
+        }
+      }
+    },
+    "dependencyPin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node_id",
+        "expected_content_sha256",
+        "expected_scope_sha256"
+      ],
+      "properties": {
+        "node_id": {
+          "$ref": "#/$defs/id"
+        },
+        "expected_content_sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "expected_scope_sha256": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "evidenceNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node_id",
+        "node_type",
+        "content_sha256",
+        "current_content_sha256",
+        "scope_sha256",
+        "current_scope_sha256",
+        "dependencies"
+      ],
+      "properties": {
+        "node_id": {
+          "$ref": "#/$defs/id"
+        },
+        "node_type": {
+          "$ref": "#/$defs/id"
+        },
+        "content_sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "current_content_sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "scope_sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "current_scope_sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/dependencyPin"
+          },
+          "maxItems": 4096
+        }
+      }
+    },
+    "dependencyGraph": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "graph_id",
+        "required_root_node_ids",
+        "nodes"
+      ],
+      "properties": {
+        "graph_id": {
+          "$ref": "#/$defs/id"
+        },
+        "required_root_node_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidenceNode"
+          },
+          "minItems": 1,
+          "maxItems": 4096
         }
       }
     }
