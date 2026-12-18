@@ -38,7 +38,7 @@ From the repository root:
 
     cargo run -p gro-decision-evaluator --bin gro-manifest-semantic-validator -- --input docs/research/global-resilience-observatory/GRO_MANIFEST_MINIMAL_SYNTHETIC_EXAMPLE_V0_1.json --output /tmp/gro-manifest-semantic-receipt.json
 
-This checks cross-field claim/status, geometry, checksum, evidence-reference, evidence-class, model-weighting and field-evidence rules. It is not JSON Schema validation; run a separate Draft 2020-12 validator first. A semantic receipt explicitly records structural schema validation and source authentication as not performed.
+This checks cross-field claim/status, geometry, checksum, evidence-reference, evidence-class, model-weighting, feasibility and field/outcome claim rules. v0.1 rejects decision expected-loss, all-model/conditional admissibility, CVaR, field-validation and outcome-demonstration claims until the required typed evidence contracts exist. It is not JSON Schema validation; run a separate Draft 2020-12 validator first. A semantic receipt explicitly records structural schema validation and source authentication as not performed.
 
 ## Claim limits
 
