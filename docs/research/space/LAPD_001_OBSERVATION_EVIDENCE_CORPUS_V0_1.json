@@ -213,7 +213,11 @@
         "test_id": "TEST-001",
         "article_serial": "ENG-0001",
         "execution_state": "COMPLETED",
-        "reported_result": "PASS"
+        "reported_result": "PASS",
+        "procedure_id": "TEST-PROCEDURE-001",
+        "procedure_digest": "7777777777777777777777777777777777777777777777777777777777777777",
+        "environment_id": "TEST-ENV-001",
+        "environment_digest": "6666666666666666666666666666666666666666666666666666666666666666"
       },
       "anomalies": [],
       "authority": {
@@ -239,8 +243,8 @@
           {
             "node_id": "article",
             "node_type": "source",
-            "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-            "current_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "content_sha256": "72b42c873e28623d800a3df6424d3353e691db145fed24e12ed97436f42ed0ac",
+            "current_content_sha256": "72b42c873e28623d800a3df6424d3353e691db145fed24e12ed97436f42ed0ac",
             "scope_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
             "current_scope_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
             "dependencies": []
@@ -318,8 +322,8 @@
           {
             "node_id": "uncertainty",
             "node_type": "source",
-            "content_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
-            "current_content_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+            "content_sha256": "c0153ffccac73974cd8ffc9ff86d782c3499b5e1d28451d1d3df664761696f53",
+            "current_content_sha256": "c0153ffccac73974cd8ffc9ff86d782c3499b5e1d28451d1d3df664761696f53",
             "scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             "current_scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             "dependencies": [
@@ -367,8 +371,8 @@
           {
             "node_id": "test_execution",
             "node_type": "evidence",
-            "content_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
-            "current_content_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+            "content_sha256": "1cd63df889fd6be9e744e52a7e1172aa710edba7ca81d958a293bb0ab70a880b",
+            "current_content_sha256": "1cd63df889fd6be9e744e52a7e1172aa710edba7ca81d958a293bb0ab70a880b",
             "scope_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
             "current_scope_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
             "dependencies": [
@@ -396,6 +400,11 @@
                 "node_id": "test_procedure",
                 "expected_content_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
                 "expected_scope_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+              },
+              {
+                "node_id": "test_environment",
+                "expected_content_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+                "expected_scope_sha256": "5555555555555555555555555555555555555555555555555555555555555555"
               }
             ]
           },
@@ -446,6 +455,16 @@
                 "node_id": "test_execution",
                 "expected_content_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
                 "expected_scope_sha256": "9999999999999999999999999999999999999999999999999999999999999999"
+              },
+              {
+                "node_id": "test_procedure",
+                "expected_content_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+                "expected_scope_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+              },
+              {
+                "node_id": "test_environment",
+                "expected_content_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+                "expected_scope_sha256": "5555555555555555555555555555555555555555555555555555555555555555"
               }
             ]
           },
@@ -456,6 +475,15 @@
             "current_content_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
             "scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             "current_scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "dependencies": []
+          },
+          {
+            "node_id": "test_environment",
+            "node_type": "environment",
+            "content_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+            "current_content_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+            "scope_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "current_scope_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
             "dependencies": []
           }
         ]
