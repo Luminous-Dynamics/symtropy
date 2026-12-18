@@ -4,7 +4,7 @@
   "claim_ceiling": "synthetic_contract_consistency",
   "fixture_id": "GRO-PERSISTENT-SENSOR-DOMAIN-RECOVERY-SYNTHETIC-V0.1",
   "purpose": "Evaluate finite-horizon robust viability when two sensors share power domain A, a third sensor uses independent domain B, failures persist, and a common-cause power failure removes all measurements. Compare ordinary state-specific control with a conservative repair action under ambiguous no-signal observations.",
-  "horizon_steps": 2,
+  "horizon_steps": 3,
   "states": [
     {
       "state_id": "healthy__both_up",
