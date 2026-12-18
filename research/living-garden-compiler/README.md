@@ -10,24 +10,24 @@ This crate is intentionally isolated from the Symtropy workspace. It is not a pl
 - tank storage balance with overflow and unmet demand;
 - crop-cycle yield, irrigation and labour metrics;
 - Land Equivalent Ratio helper for matched intercrop/sole-crop data;
-- fail-closed edible-zone qualification gate;
-- deterministic plant/site feasibility evaluator with reason codes;
-- separate verification of the edible species, use and plant part;
-- site-local oriented rectangle geometry with boundary and pairwise-clearance checks;
-- concave/multipart polygonal site geometry with holes and explicit keep-out envelopes;
-- adaptive-precision orientation predicates for polygon segment and winding tests;
-- typed evidence receipts and fail-closed claim-support qualification;
-- composite claim graphs that require explicit links from claims to supporting receipts.
-- independent Shapely/GEOS fixture verification for both rectangular and polygonal geometry.
+- fail-closed edible-zone qualification and plant/site feasibility gates;
+- site-local rectangular and polygonal geometry, including holes, multipart sites and keep-outs;
+- adaptive-precision orientation predicates for polygon topology;
+- typed evidence receipts and fail-closed support qualification;
+- composite claim graphs with explicit requirement-to-receipt links;
+- derivation lineage for derived measurements and model estimates, including method/software/parameter identity, parent receipts, cycle detection and integrity propagation;
+- independent Shapely/GEOS fixture verification for rectangular and polygonal geometry.
 
 ## Important boundaries
 - Inputs require explicit units in field names and caller documentation.
 - Missing measurements remain Option values; they are not converted to zero.
 - FAO-56 style ETc = Kc × ETo is a planning model under stated conditions, not an automatic irrigation instruction.
-- Soil-water drawdown is an explicit input; do not give it a value unless measured or supported by a declared root-zone model.
+- Soil-water drawdown is an explicit input; do not supply it unless measured or supported by a declared root-zone model.
 - Food safety cannot be determined from this crate. The qualification gate only checks that required external reviews have recorded PASS.
-- No hard-coded local Kc, crop calendar, contamination threshold, medicinal dose, or plant compatibility is provided.
+- No hard-coded local crop coefficients, crop calendars, contamination thresholds, medicinal doses or plant compatibility are provided.
 - Evidence receipt qualification does not itself hash source files, authenticate URIs, validate survey coverage or fuse sensor observations.
+- Derivation lineage validates the declared evidence dependency graph and integrity states supplied by ingestion. It does not independently recompute method/parameter hashes or establish scientific validity.
+- Polygon feature envelopes must already include any required clearance expansion. Polygon buffering and exact Euclidean clearance are not implemented.
 
 ## Run
 
@@ -41,4 +41,6 @@ python tools/living-garden-compiler/verify_spatial_oracle.py
 python tools/living-garden-compiler/verify_polygonal_oracle.py
 ~~~
 
-The isolated crate now has 75 Rust unit tests, two rectangular fixture integration tests and two polygonal fixture integration tests. On tested commit `0f844b9709040bbac39d067fbeb379a5173f60fa`, CI passed formatting and compilation; all 75 unit and all four integration tests passed. The rectangular corpus matched GEOS in 277/277 cases (21 static + 256 seeded); the polygon corpus matched in 270/270 topology cases (14 static + 256 seeded), with 3 additional Rust application-contract rejection cases. CI pins Rust 1.96.0, Python 3.12, Shapely 2.1.2 and GEOS 3.13.1. Reports: [geometry](../../docs/research/living-garden-compiler/SPATIAL_GEOMETRY_VALIDATION_REPORT_V0_2.md) and [evidence receipts](../../docs/research/living-garden-compiler/EVIDENCE_RECEIPT_VALIDATION_REPORT_V0_1.md). A green standalone job qualifies only the declared geometry and evidence rule contracts, not the physical site or unsupported geometry.
+At the previously validated code commit 605d4d62beae9bea82385fbbb7b24ddf73c87552, the crate passed 83 unit tests and four fixture integration tests. Rectangular geometry matched GEOS in 277/277 cases; polygonal topology matched in 270/270 cases, with three additional Rust input-contract rejection cases. The new evidence-lineage module adds 12 unit tests and has not yet been included in a successful CI result. Do not treat it as validated until a workflow run tests the exact new code commit.
+
+CI pins Rust 1.96.0, Python 3.12, Shapely 2.1.2 and GEOS 3.13.1. See [the current standalone validation report](../../docs/research/living-garden-compiler/STANDALONE_VALIDATION_REPORT_V0_3.md), [evidence lineage contract](../../docs/research/living-garden-compiler/EVIDENCE_DERIVATION_LINEAGE_V0_1.md) and [lineage benchmarks](../../docs/research/living-garden-compiler/LINEAGE_BENCHMARKS_V0_1.md).
