@@ -4,17 +4,28 @@
   "title": "Sodium-ion cell run report v0.1",
   "type": "object",
   "additionalProperties": false,
-  "required": ["report_schema_version", "run_id", "source", "canonical_input_sha256", "cell", "protocol", "clock_alignment", "calibrations", "sample_count", "max_observed_gap_ms", "charge_capacity_u_ah", "charge_capacity_remainder_numerator", "discharge_capacity_u_ah", "discharge_capacity_remainder_numerator", "charge_energy_u_wh", "charge_energy_remainder_numerator", "discharge_energy_u_wh", "discharge_energy_remainder_numerator", "coulombic_efficiency_ppm", "energy_efficiency_ppm", "capacity_retention_ppm", "reference_run_id", "peak_charge_power_u_w", "peak_discharge_power_u_w", "minimum_cell_temperature_m_c", "maximum_cell_temperature_m_c", "calibration_evidence_ids", "clock_alignment_evidence_id", "claim_ceiling", "report_sha256"],
+  "required": [
+    "report_schema_version", "run_id", "source", "canonical_input_sha256", "cell",
+    "protocol", "clock_alignment", "calibrations", "sample_count", "max_observed_gap_ms",
+    "charge_capacity_u_ah", "charge_capacity_remainder_numerator",
+    "discharge_capacity_u_ah", "discharge_capacity_remainder_numerator",
+    "charge_energy_u_wh", "charge_energy_remainder_numerator",
+    "discharge_energy_u_wh", "discharge_energy_remainder_numerator",
+    "coulombic_efficiency_ppm", "energy_efficiency_ppm", "capacity_retention_ppm",
+    "reference_run_id", "peak_charge_power_u_w", "peak_discharge_power_u_w",
+    "minimum_cell_temperature_m_c", "maximum_cell_temperature_m_c",
+    "calibration_evidence_ids", "clock_alignment_evidence_id", "claim_ceiling", "report_sha256"
+  ],
   "properties": {
     "report_schema_version": {"const": "sodium-ion-cell-report/v0.1"},
     "run_id": {"type": "string", "minLength": 1},
-    "source": {"type": "object"},
-    "canonical_input_sha256": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
-    "cell": {"type": "object"},
-    "protocol": {"type": "object"},
-    "clock_alignment": {"type": "object"},
-    "calibrations": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "object"}},
-    "sample_count": {"type": "integer", "minimum": 2},
+    "source": {"$ref": "#/$defs/source"},
+    "canonical_input_sha256": {"$ref": "#/$defs/sha256"},
+    "cell": {"$ref": "#/$defs/cell"},
+    "protocol": {"$ref": "#/$defs/protocol"},
+    "clock_alignment": {"$ref": "#/$defs/clock_alignment"},
+    "calibrations": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"$ref": "#/$defs/calibration"}},
+    "sample_count": {"type": "integer", "minimum": 2, "maximum": 200000},
     "max_observed_gap_ms": {"type": "integer", "minimum": 1},
     "charge_capacity_u_ah": {"type": "integer", "minimum": 0},
     "charge_capacity_remainder_numerator": {"type": "integer", "minimum": 0, "maximum": 7199},
@@ -35,6 +46,75 @@
     "calibration_evidence_ids": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "string", "minLength": 1}},
     "clock_alignment_evidence_id": {"type": "string", "minLength": 1},
     "claim_ceiling": {"const": "cell_terminal_accounting_under_declared_samples_and_protocol; not_electrochemical_truth_or_safety_qualification"},
-    "report_sha256": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"}
+    "report_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source_id", "source_record_id", "raw_source_sha256", "evidence_class", "source_uri"],
+      "properties": {
+        "source_id": {"type": "string", "minLength": 1},
+        "source_record_id": {"type": "string", "minLength": 1},
+        "raw_source_sha256": {"$ref": "#/$defs/sha256"},
+        "evidence_class": {"enum": ["synthetic_fixture", "research_published", "manufacturer_published", "laboratory_measured", "field_measured", "derived"]},
+        "source_uri": {"type": ["string", "null"], "format": "uri"}
+      }
+    },
+    "cell": {
+      "type": "object", "additionalProperties": false,
+      "required": ["cell_id", "manufacturer", "product_model", "lot_id", "form_factor", "cathode_family", "cathode_description", "anode_family", "anode_description", "nominal_capacity_m_ah", "nominal_voltage_m_v", "cell_mass_mg"],
+      "properties": {
+        "cell_id": {"type": "string", "minLength": 1},
+        "manufacturer": {"type": ["string", "null"]},
+        "product_model": {"type": ["string", "null"]},
+        "lot_id": {"type": ["string", "null"]},
+        "form_factor": {"enum": ["cylindrical", "pouch", "prismatic", "coin", "other"]},
+        "cathode_family": {"enum": ["layered_oxide", "prussian_blue_analogue", "polyanionic", "other", "unknown"]},
+        "cathode_description": {"type": "string", "minLength": 1},
+        "anode_family": {"enum": ["hard_carbon", "other", "unknown"]},
+        "anode_description": {"type": "string", "minLength": 1},
+        "nominal_capacity_m_ah": {"type": "integer", "minimum": 1},
+        "nominal_voltage_m_v": {"type": "integer", "minimum": 1},
+        "cell_mass_mg": {"type": ["integer", "null"], "minimum": 1}
+      }
+    },
+    "protocol": {
+      "type": "object", "additionalProperties": false,
+      "required": ["run_type", "protocol_id", "protocol_revision", "run_start_unix_ms", "run_end_unix_ms", "max_sample_gap_ms", "interpolation_method", "positive_current_is", "rest_current_limit_m_a", "ambient_temperature_m_c"],
+      "properties": {
+        "run_type": {"enum": ["initial_characterization", "cycle_aging_checkup", "calendar_aging_checkup", "paired_charge_discharge_checkup", "hppc", "charge_acceptance", "cold_charge", "other"]},
+        "protocol_id": {"type": "string", "minLength": 1},
+        "protocol_revision": {"type": "string", "minLength": 1},
+        "run_start_unix_ms": {"type": "integer", "minimum": 0},
+        "run_end_unix_ms": {"type": "integer", "minimum": 1},
+        "max_sample_gap_ms": {"type": "integer", "minimum": 1},
+        "interpolation_method": {"const": "piecewise_linear"},
+        "positive_current_is": {"enum": ["charge", "discharge"]},
+        "rest_current_limit_m_a": {"type": "integer", "minimum": 0},
+        "ambient_temperature_m_c": {"type": "integer"}
+      }
+    },
+    "clock_alignment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["evidence_id", "evidence_sha256", "max_relative_error_ppm", "uncertainty_applied_to_sample_times"],
+      "properties": {
+        "evidence_id": {"type": "string", "minLength": 1},
+        "evidence_sha256": {"$ref": "#/$defs/sha256"},
+        "max_relative_error_ppm": {"type": "integer", "minimum": 0},
+        "uncertainty_applied_to_sample_times": {"const": true}
+      }
+    },
+    "calibration": {
+      "type": "object", "additionalProperties": false,
+      "required": ["channel", "evidence_id", "evidence_sha256", "valid_from_unix_ms", "valid_until_unix_ms"],
+      "properties": {
+        "channel": {"enum": ["cell_voltage", "cell_current", "cell_temperature", "timebase"]},
+        "evidence_id": {"type": "string", "minLength": 1},
+        "evidence_sha256": {"$ref": "#/$defs/sha256"},
+        "valid_from_unix_ms": {"type": "integer", "minimum": 0},
+        "valid_until_unix_ms": {"type": "integer", "minimum": 1}
+      }
+    }
   }
 }
