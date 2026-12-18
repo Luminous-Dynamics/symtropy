@@ -9,6 +9,14 @@ on:
       - 'requirements.lock'
       - 'benchmarks/ACTOR_EXPOSURE_BENCHMARK_PANEL_V0_1.json'
       - 'research/sa-lifeline-event-replay-001/ACTOR_EXPOSURE_FRONTIER_V0_1.md'
+      - 'benchmarks/LOCAL_MICROBENCH_2026-12-18.json'
+      - 'research/sa-lifeline-event-replay-001/INDUSTRY_AND_SOTA_COMPARISON_V0_1.md'
+      - 'research/sa-lifeline-event-replay-001/README_ACTOR_EXPOSURE_FRONTIER_V0_1.md'
+      - 'research/sa-lifeline-event-replay-001/EXECUTION_STATUS_ACTOR_EXPOSURE_V0_1.md'
+      - 'research/sa-lifeline-event-replay-001/public-frontier.synthetic.json'
+      - 'research/sa-lifeline-event-replay-001/actor-exposure-ledger.synthetic.json'
+      - 'research/sa-lifeline-event-replay-001/actor-exposure-frontier.online.synthetic.json'
+      - 'research/sa-lifeline-event-replay-001/actor-exposure-frontier.retrospective.synthetic.json'
       - '.github/workflows/actor-exposure-frontier.yml'
   push:
     branches:
@@ -21,6 +29,14 @@ on:
       - 'requirements.lock'
       - 'benchmarks/ACTOR_EXPOSURE_BENCHMARK_PANEL_V0_1.json'
       - 'research/sa-lifeline-event-replay-001/ACTOR_EXPOSURE_FRONTIER_V0_1.md'
+      - 'benchmarks/LOCAL_MICROBENCH_2026-12-18.json'
+      - 'research/sa-lifeline-event-replay-001/INDUSTRY_AND_SOTA_COMPARISON_V0_1.md'
+      - 'research/sa-lifeline-event-replay-001/README_ACTOR_EXPOSURE_FRONTIER_V0_1.md'
+      - 'research/sa-lifeline-event-replay-001/EXECUTION_STATUS_ACTOR_EXPOSURE_V0_1.md'
+      - 'research/sa-lifeline-event-replay-001/public-frontier.synthetic.json'
+      - 'research/sa-lifeline-event-replay-001/actor-exposure-ledger.synthetic.json'
+      - 'research/sa-lifeline-event-replay-001/actor-exposure-frontier.online.synthetic.json'
+      - 'research/sa-lifeline-event-replay-001/actor-exposure-frontier.retrospective.synthetic.json'
       - '.github/workflows/actor-exposure-frontier.yml'
 jobs:
   conformance:
