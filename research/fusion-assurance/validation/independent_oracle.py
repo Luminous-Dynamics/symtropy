@@ -172,10 +172,28 @@ GAUSS_LEGENDRE = {
         (0.7966664774136267, 0.2223810344533745),
         (0.9602898564975363, 0.1012285362903763),
     ],
+    16: [
+        (-0.9894009349916499, 0.027152459411754176),
+        (-0.9445750230732326, 0.062253523938647456),
+        (-0.8656312023878318, 0.0951585116824926),
+        (-0.7554044083550030, 0.12462897125553407),
+        (-0.6178762444026438, 0.1495959888165767),
+        (-0.45801677765722737, 0.16915651939500265),
+        (-0.2816035507792589, 0.18260341504492364),
+        (-0.09501250983763744, 0.18945061045506864),
+        (0.09501250983763744, 0.18945061045506864),
+        (0.2816035507792589, 0.18260341504492364),
+        (0.45801677765722737, 0.16915651939500265),
+        (0.6178762444026438, 0.1495959888165767),
+        (0.7554044083550030, 0.12462897125553407),
+        (0.8656312023878318, 0.0951585116824926),
+        (0.9445750230732326, 0.062253523938647456),
+        (0.9894009349916499, 0.027152459411754176),
+    ],
 }
 
 
-def rectangular_coil_flux(r: float, z: float, *, center_r: float, center_z: float,
+def rectangular_coil_psi(r: float, z: float, *, center_r: float, center_z: float,
                           width: float, height: float, ampere_turns: float,
                           angle1_deg: float = 0.0, angle2_deg: float = 0.0,
                           order: int = 8) -> float:
@@ -217,8 +235,49 @@ def rectangular_coil_flux(r: float, z: float, *, center_r: float, center_z: floa
                     d_ni = ampere_turns * (uhalf * vhalf / (width * height)) * wx * wy
                     total += circular_loop_psi(r, z, source_r, source_z, d_ni)
     if not math.isfinite(total):
-        raise ValueError("non-finite rectangular-coil flux")
+        raise ValueError("non-finite rectangular-coil psi")
     return total
+
+
+
+
+def grad_shafranov_residuals(psi, r_grid, z_grid, pprime, ffprime):
+    """Independent centered-difference GS residual samples on a uniform grid.
+
+    psi is R*A_phi in Wb/rad; pprime is Pa/Wb; ffprime is T^2*m^2/Wb.
+    """
+    if len(r_grid) < 3 or len(z_grid) < 3:
+        raise ValueError("grid must be at least 3x3")
+    nr, nz = len(r_grid), len(z_grid)
+    maps = (psi, pprime, ffprime)
+    if any(len(matrix) != nz or any(len(row) != nr for row in matrix) for matrix in maps):
+        raise ValueError("map dimensions do not match grid")
+    if any(not math.isfinite(v) for matrix in maps for row in matrix for v in row):
+        raise ValueError("non-finite map")
+    drs = [b - a for a, b in zip(r_grid, r_grid[1:])]
+    dzs = [b - a for a, b in zip(z_grid, z_grid[1:])]
+    dr, dz = drs[0], dzs[0]
+    if dr <= 0 or dz <= 0 or any(abs(step-dr) > 1e-4*abs(dr) for step in drs):
+        raise ValueError("R grid must be uniform and increasing")
+    if any(abs(step-dz) > 1e-4*abs(dz) for step in dzs):
+        raise ValueError("Z grid must be uniform and increasing")
+    if any(not math.isfinite(r) or r <= 0 for r in r_grid):
+        raise ValueError("R must be finite and positive")
+    mu0 = 4.0e-7 * math.pi
+    residuals = []
+    for j in range(1, nz-1):
+        for i in range(1, nr-1):
+            center = psi[j][i]
+            d1r = (psi[j][i+1] - psi[j][i-1]) / (2.0*dr)
+            d2r = (psi[j][i+1] - 2.0*center + psi[j][i-1]) / (dr*dr)
+            d2z = (psi[j+1][i] - 2.0*center + psi[j-1][i]) / (dz*dz)
+            delta_star = d2r - d1r/r_grid[i] + d2z
+            source = mu0*r_grid[i]*r_grid[i]*pprime[j][i] + ffprime[j][i]
+            residual = delta_star + source
+            if not all(math.isfinite(v) for v in (delta_star, source, residual)):
+                raise ValueError("non-finite GS residual")
+            residuals.append(residual)
+    return residuals
 
 
 class GoldenCases(unittest.TestCase):
@@ -262,6 +321,29 @@ class GoldenCases(unittest.TestCase):
         with self.assertRaises(ValueError):
             annual_energy(yield_mj=100.0, success=1.2)
 
+    def test_grad_shafranov_manufactured_harmonic_and_source_cases(self) -> None:
+        r = [1.0, 1.5, 2.0, 2.5, 3.0]
+        z = [-1.0, -0.5, 0.0, 0.5, 1.0]
+        zeros = [[0.0 for _ in r] for _ in z]
+        harmonic = [[rv*rv*zv for rv in r] for zv in z]
+        harmonic_residual = grad_shafranov_residuals(harmonic, r, z, zeros, zeros)
+        self.assertLess(max(abs(value) for value in harmonic_residual), 1.0e-10)
+
+        psi = [[rv*rv*zv*zv for rv in r] for zv in z]
+        ffprime = [[-2.0*rv*rv for rv in r] for _ in z]
+        residual = grad_shafranov_residuals(psi, r, z, zeros, ffprime)
+        self.assertLess(max(abs(value) for value in residual), 1.0e-10)
+
+    def test_grad_shafranov_reversed_source_sign_is_detected(self) -> None:
+        r = [1.0, 1.5, 2.0, 2.5, 3.0]
+        z = [-1.0, -0.5, 0.0, 0.5, 1.0]
+        zeros = [[0.0 for _ in r] for _ in z]
+        psi = [[rv*rv*zv*zv for rv in r] for zv in z]
+        wrong_sign = [[2.0*rv*rv for rv in r] for _ in z]
+        residual = grad_shafranov_residuals(psi, r, z, zeros, wrong_sign)
+        self.assertGreater(max(abs(value) for value in residual), 1.0)
+
+
     def test_circular_loop_elliptic_reference(self) -> None:
         k, e = elliptic_k_e(0.5)
         self.assertAlmostEqual(k, 1.8540746773013717, places=14)
@@ -295,30 +377,41 @@ class GoldenCases(unittest.TestCase):
             center_r=1.5, center_z=0.0, width=0.4, height=0.2,
             ampere_turns=100_000.0, angle1_deg=30.0,
         )
-        q2 = rectangular_coil_flux(1.1, 0.2, order=2, **kwargs)
-        q4 = rectangular_coil_flux(1.1, 0.2, order=4, **kwargs)
-        q8 = rectangular_coil_flux(1.1, 0.2, order=8, **kwargs)
+        q2 = rectangular_coil_psi(1.1, 0.2, order=2, **kwargs)
+        q4 = rectangular_coil_psi(1.1, 0.2, order=4, **kwargs)
+        q8 = rectangular_coil_psi(1.1, 0.2, order=8, **kwargs)
         self.assertLess(abs(q4 - q8) / abs(q8), 1.0e-5)
         self.assertLess(abs(q4 - q8), abs(q2 - q8))
+
+    def test_rectangular_coil_inside_winding_converges_at_order_16(self) -> None:
+        kwargs = dict(
+            center_r=1.5, center_z=0.0, width=0.4, height=0.2,
+            ampere_turns=100_000.0, angle1_deg=0.0,
+        )
+        q8 = rectangular_coil_psi(1.5, 0.0999, order=8, **kwargs)
+        q16 = rectangular_coil_psi(1.5, 0.0999, order=16, **kwargs)
+        self.assertTrue(math.isfinite(q16))
+        self.assertLess(abs(q8 - q16) / abs(q16), 5.0e-5)
+
 
     def test_rectangular_coil_inside_pack_and_at_quadrature_node(self) -> None:
         kwargs = dict(
             center_r=1.5, center_z=0.0, width=0.4, height=0.2,
             ampere_turns=100_000.0, angle1_deg=30.0,
         )
-        centre = rectangular_coil_flux(1.5, 0.0, order=8, **kwargs)
+        centre = rectangular_coil_psi(1.5, 0.0, order=8, **kwargs)
         self.assertTrue(math.isfinite(centre))
         gx, gy = 0.3399810435848563, 0.1834346424956498
         r = 1.5 + 0.2 * gx
         z = 0.0 + 0.1 * gy + (r - 1.5) * math.tan(math.radians(30.0))
-        node_value = rectangular_coil_flux(r, z, order=4, **kwargs)
+        node_value = rectangular_coil_psi(r, z, order=4, **kwargs)
         self.assertTrue(math.isfinite(node_value))
 
     def test_rectangular_coil_converges_to_thin_loop(self) -> None:
         r, z = 1.1, 0.25
         width, height = 1.0e-4, 1.0e-4
         ni = 100_000.0
-        rect = rectangular_coil_flux(
+        rect = rectangular_coil_psi(
             r, z, center_r=1.5, center_z=0.0, width=width, height=height,
             ampere_turns=ni, order=4,
         )
@@ -328,13 +421,13 @@ class GoldenCases(unittest.TestCase):
     def test_rectangular_af_reflection_symmetry(self) -> None:
         common = dict(center_r=1.5, center_z=0.0, width=0.4, height=0.2,
                       ampere_turns=100_000.0)
-        upper = rectangular_coil_flux(1.1, 0.25, angle1_deg=30.0, order=8, **common)
-        reflected = rectangular_coil_flux(1.1, -0.25, angle1_deg=-30.0, order=8, **common)
+        upper = rectangular_coil_psi(1.1, 0.25, angle1_deg=30.0, order=8, **common)
+        reflected = rectangular_coil_psi(1.1, -0.25, angle1_deg=-30.0, order=8, **common)
         self.assertAlmostEqual(upper, reflected, delta=1.0e-11 * max(abs(upper), 1.0))
 
     def test_rectangular_coil_af2_is_rejected(self) -> None:
         with self.assertRaises(ValueError):
-            rectangular_coil_flux(
+            rectangular_coil_psi(
                 1.1, 0.25, center_r=1.5, center_z=0.0, width=0.4, height=0.2,
                 ampere_turns=100_000.0, angle2_deg=2.0, order=8,
             )
