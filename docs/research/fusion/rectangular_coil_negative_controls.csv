@@ -1,0 +1,13 @@
+id,attack,expected_result,why_it_matters
+FA-NC-RECT-001,Ignore nonzero AF skew,Reject machine-adapter promotion,Coil geometry changes the vacuum field
+FA-NC-RECT-002,Silently drop nonzero AF2,Reject input,Unsupported geometry mapping must fail closed
+FA-NC-RECT-003,Assume equal current split across parallel-fed P2 branches,Reject allocation without explicit weights,Input signal does not identify branch current
+FA-NC-RECT-004,Weights do not sum to one,Reject allocation,Total ampere-turns would not be conserved
+FA-NC-RECT-005,Negative/non-finite branch weight,Reject allocation,Distribution fractions must be valid
+FA-NC-RECT-006,Use MAST solenoid kA as kA-turn without turn convention,Reject source mapping,Plain kA cannot be silently promoted to ampere-turns
+FA-NC-RECT-007,Use DIII-D ECOILA plain kA with invented turns,Reject source mapping,The source convention is documented as ambiguous
+FA-NC-RECT-008,Multiply F-coil kA-turn input by turns again,Reject calculation,Turns are already folded into the signal
+FA-NC-RECT-009,Use toroidal TF current as poloidal coil source,Reject geometry mapping,Toroidal field coil lacks the stated poloidal rectangle
+FA-NC-RECT-010,Use row count as proof of branch current split,Reject physical claim,Turn count does not establish current allocation
+FA-NC-RECT-011,Use stale/misaligned current sample for EFIT target time,Reject field-evaluation receipt,Current must be aligned to each efit_times sample
+FA-NC-RECT-012,Promote vacuum coil field to total plasma equilibrium,Reject claim,Plasma-induced current and pressure field is missing
