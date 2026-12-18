@@ -346,6 +346,13 @@ fn resolve_artifact_path(root: &Path, relative_path: &str) -> Result<PathBuf, St
     if relative_path.trim().is_empty() {
         return Err("artifact path is empty".to_owned());
     }
+    if relative_path.contains('\\')
+        || relative_path
+            .split('/')
+            .any(|part| part.is_empty() || part == "." || part == "..")
+    {
+        return Err("artifact path must use normalized portable separators".to_owned());
+    }
     let relative = Path::new(relative_path);
     if relative.is_absolute()
         || relative
@@ -385,7 +392,7 @@ fn read_verified_artifact(
         .map_err(|error| format!("cannot read artifact {}: {error}", path.display()))?;
     if bytes.len() as u64 != expected_byte_count {
         return Err(format!(
-            "artifact byte count mismatch for {relative_path}: expected {expected_byte_count}, found {}",
+            "artifact byte count mismatch for {relative_path}:              expected {expected_byte_count}, found {}",
             bytes.len()
         ));
     }
@@ -1381,20 +1388,36 @@ mod tests {
 
         let mut empty_identity = base.clone();
         empty_identity.article.article_id.clear();
-        assert_eq!(evaluate_with_artifacts(&empty_identity, &test_artifact_root()).admission, Admission::Rejected);
+        assert_eq!(
+            evaluate_with_artifacts(&empty_identity, &test_artifact_root()).admission,
+            Admission::Rejected,
+            "empty identity"
+        );
 
         let mut unknown_quality = base.clone();
         unknown_quality.acquisition.samples[0].quality = "UNRECOGNIZED".to_owned();
-        assert_eq!(evaluate_with_artifacts(&unknown_quality, &test_artifact_root()).admission, Admission::Rejected);
+        assert_eq!(
+            evaluate_with_artifacts(&unknown_quality, &test_artifact_root()).admission,
+            Admission::Rejected,
+            "unknown quality"
+        );
 
         let mut duplicate_packet = base.clone();
         duplicate_packet.acquisition.expected_packet_sequences.push(2);
         duplicate_packet.acquisition.received_packet_sequences.push(2);
-        assert_eq!(evaluate_with_artifacts(&duplicate_packet, &test_artifact_root()).admission, Admission::Rejected);
+        assert_eq!(
+            evaluate_with_artifacts(&duplicate_packet, &test_artifact_root()).admission,
+            Admission::Rejected,
+            "duplicate packet"
+        );
 
         let mut duplicate_sample_sequence = base.clone();
         duplicate_sample_sequence.acquisition.samples[1].sequence = 1;
-        assert_eq!(evaluate_with_artifacts(&duplicate_sample_sequence, &test_artifact_root()).admission, Admission::Rejected);
+        assert_eq!(
+            evaluate_with_artifacts(&duplicate_sample_sequence, &test_artifact_root()).admission,
+            Admission::Rejected,
+            "duplicate sample sequence"
+        );
     }
 
     #[test]
@@ -1404,7 +1427,11 @@ mod tests {
 
         let mut wrong_covariance_order = base.clone();
         wrong_covariance_order.uncertainty.covariance_sample_ids.reverse();
-        assert_eq!(evaluate_with_artifacts(&wrong_covariance_order, &test_artifact_root()).admission, Admission::Rejected);
+        assert_eq!(
+            evaluate_with_artifacts(&wrong_covariance_order, &test_artifact_root()).admission,
+            Admission::Rejected,
+            "covariance order"
+        );
 
         let mut malformed_anomaly = base.clone();
         malformed_anomaly.anomalies.push(Anomaly {
@@ -1412,7 +1439,11 @@ mod tests {
             severity: "CRITICAL".to_owned(),
             status: "OPEN".to_owned(),
         });
-        assert_eq!(evaluate_with_artifacts(&malformed_anomaly, &test_artifact_root()).admission, Admission::Rejected);
+        assert_eq!(
+            evaluate_with_artifacts(&malformed_anomaly, &test_artifact_root()).admission,
+            Admission::Rejected,
+            "anomaly metadata"
+        );
     }
 
     #[test]
@@ -1426,7 +1457,10 @@ mod tests {
         assert_eq!(sample.quality, "SATURATED");
         assert_eq!(sample.statistical_semantics, "CENSORED");
         assert_eq!(sample.censoring.r#type, "UPPER_CENSORED");
-        assert_eq!(evaluate_with_artifacts(&fixture, &test_artifact_root()).admission, Admission::Accepted);
+        assert_eq!(
+            evaluate_with_artifacts(&fixture, &test_artifact_root()).admission,
+            Admission::Accepted
+        );
     }
 
     #[test]
