@@ -132,7 +132,8 @@
         "expected_packet_sequences",
         "received_packet_sequences",
         "samples",
-        "quality_disposition_ledger"
+        "quality_disposition_ledger",
+        "acquisition_cycle_id"
       ],
       "properties": {
         "acquisition_id": {
@@ -191,6 +192,9 @@
               }
             }
           }
+        },
+        "acquisition_cycle_id": {
+          "$ref": "#/$defs/id"
         }
       }
     },
@@ -383,95 +387,190 @@
       "additionalProperties": false,
       "required": [
         "owner",
-        "policy_sha256",
         "assessment_id",
-        "evidence_class",
-        "acquisition_cycle_id",
-        "disposition",
-        "modality_count",
-        "maximum_pairwise_skew_ns",
-        "sensor_ids",
-        "gaps",
         "input_evidence_refs",
-        "allowed_pairwise_skew_ns"
+        "policy",
+        "sensor_captures"
       ],
       "properties": {
         "owner": {
           "const": "tools/aeroweift-sensor-time-evidence"
         },
-        "policy_sha256": {
-          "$ref": "#/$defs/digest"
-        },
         "assessment_id": {
           "$ref": "#/$defs/id"
-        },
-        "evidence_class": {
-          "enum": [
-            "INDEPENDENT_HARDWARE_BOUNDED",
-            "SHARED_CLOCK_BOUNDED",
-            "SOFTWARE_CYCLE_ASSOCIATED",
-            "ORDER_ONLY_OR_UNKNOWN"
-          ]
-        },
-        "acquisition_cycle_id": {
-          "$ref": "#/$defs/id"
-        },
-        "disposition": {
-          "enum": [
-            "BOUNDED_FUSION_TIME_ELIGIBLE",
-            "PER_CYCLE_ASSOCIATION_ONLY",
-            "MODALITY_SPECIFIC_ONLY",
-            "INDETERMINATE"
-          ]
-        },
-        "modality_count": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "maximum_pairwise_skew_ns": {
-          "type": [
-            "integer",
-            "null"
-          ],
-          "minimum": 0
-        },
-        "sensor_ids": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/id"
-          },
-          "uniqueItems": true
-        },
-        "gaps": {
-          "type": "array",
-          "items": {
-            "enum": [
-              "INSUFFICIENT_SENSORS",
-              "DUPLICATE_SENSOR_ID",
-              "ACQUISITION_CYCLE_MISMATCH",
-              "TIME_SCALE_MISSING_OR_MISMATCH",
-              "CAPTURE_WINDOW_MISSING",
-              "INVALID_CAPTURE_WINDOW",
-              "HARDWARE_REFERENCE_MISSING_OR_MISMATCH",
-              "SHARED_CLOCK_MISSING_OR_MISMATCH",
-              "PAIRWISE_SKEW_EXCEEDS_BOUND",
-              "PREPROCESSING_IDENTITY_MISSING",
-              "CALIBRATION_PROFILE_MISSING",
-              "REPRESENTATION_METADATA_INVALID",
-              "TIME_RELATION_UNKNOWN"
-            ]
-          }
         },
         "input_evidence_refs": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/id"
           },
-          "minItems": 1
+          "minItems": 1,
+          "uniqueItems": true
         },
-        "allowed_pairwise_skew_ns": {
-          "type": "integer",
-          "minimum": 1
+        "policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "evidence_class",
+            "policy_sha256",
+            "time_scale_id",
+            "shared_clock_domain_id",
+            "shared_clock_profile_sha256",
+            "independent_hardware_reference_sha256",
+            "maximum_pairwise_skew_ns",
+            "maximum_drift_ppb"
+          ],
+          "properties": {
+            "evidence_class": {
+              "enum": [
+                "INDEPENDENT_HARDWARE_BOUNDED",
+                "SHARED_CLOCK_BOUNDED",
+                "SOFTWARE_CYCLE_ASSOCIATED",
+                "ORDER_ONLY_OR_UNKNOWN"
+              ]
+            },
+            "policy_sha256": {
+              "$ref": "#/$defs/digest"
+            },
+            "time_scale_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "shared_clock_domain_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "shared_clock_profile_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "independent_hardware_reference_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "maximum_pairwise_skew_ns": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "maximum_drift_ppb": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "sensor_captures": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sensor_id",
+              "modality",
+              "acquisition_cycle_id",
+              "file_sequence",
+              "representation",
+              "preprocessing_sha256",
+              "calibration_profile_sha256",
+              "time_scale_id",
+              "clock_domain_id",
+              "hardware_time_reference_sha256",
+              "clock_drift_bound_ppb",
+              "capture_window"
+            ],
+            "properties": {
+              "sensor_id": {
+                "$ref": "#/$defs/id"
+              },
+              "modality": {
+                "enum": [
+                  "CONTINUOUS_WAVE_RADAR",
+                  "FMCW_RADAR",
+                  "RF_RECEIVER",
+                  "COOPERATIVE_RECEIVER",
+                  "ELECTRO_OPTICAL_INFRARED",
+                  "OTHER"
+                ]
+              },
+              "acquisition_cycle_id": {
+                "$ref": "#/$defs/id"
+              },
+              "file_sequence": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "representation": {
+                "enum": [
+                  "RAW",
+                  "PROCESSED"
+                ]
+              },
+              "preprocessing_sha256": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "calibration_profile_sha256": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "time_scale_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1
+              },
+              "clock_domain_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1
+              },
+              "hardware_time_reference_sha256": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "clock_drift_bound_ppb": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "capture_window": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/$defs/captureWindow"
+                  }
+                ]
+              }
+            }
+          }
         }
       }
     },
@@ -713,6 +812,38 @@
         },
         "sequence_authenticated": {
           "type": "boolean"
+        }
+      }
+    },
+    "timeInterval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lower_ns",
+        "upper_ns"
+      ],
+      "properties": {
+        "lower_ns": {
+          "type": "integer"
+        },
+        "upper_ns": {
+          "type": "integer"
+        }
+      }
+    },
+    "captureWindow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end"
+      ],
+      "properties": {
+        "start": {
+          "$ref": "#/$defs/timeInterval"
+        },
+        "end": {
+          "$ref": "#/$defs/timeInterval"
         }
       }
     }
