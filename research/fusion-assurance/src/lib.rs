@@ -515,8 +515,10 @@ pub fn evaluate_evsi(
     let gross_evsi =
         (expected_post_experiment_utility - prior_best_expected_utility).max(0.0);
     let net_evsi = gross_evsi - experiment.cost;
+    let net_evsi_per_facility_hour = net_evsi / experiment.facility_hours;
     if !gross_evsi.is_finite()
         || !net_evsi.is_finite()
+        || !net_evsi_per_facility_hour.is_finite()
         || !prior_best_expected_utility.is_finite()
         || !expected_post_experiment_utility.is_finite()
     {
@@ -530,7 +532,7 @@ pub fn evaluate_evsi(
         gross_evsi,
         experiment_cost: experiment.cost,
         net_evsi,
-        net_evsi_per_facility_hour: net_evsi / experiment.facility_hours,
+        net_evsi_per_facility_hour,
         outcome_decisions,
     })
 }
