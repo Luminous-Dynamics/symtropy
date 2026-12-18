@@ -42,8 +42,8 @@ that any production backend contains those faults.
 
 The shrinker tries a fixed, deterministic set of one-coordinate simplifications:
 canonical height/gravity scales, zero/halved initial velocity, and canonical
-restitution values. It accepts only candidates that retain the original first
-discrepancy class and strictly reduce the declared scalar case-complexity measure.
+restitution values. It accepts only candidates that retain the complete original discrepancy vector
+(all metric classes) and strictly reduce the declared scalar case-complexity measure.
 
 LocallyMinimal means no candidate in this finite proposal set was accepted.
 BudgetExhausted is explicit and carries no minimality claim. Final observation is
@@ -58,7 +58,7 @@ minimum over the continuous physical case domain.
 - 0 false-consistent results for missing, duplicated or non-finite mandatory outputs.
 - 100% deterministic generation, discrepancy classification and shrink replay for
   identical seed/input/adapter identity.
-- 100% preservation of the target discrepancy class for accepted shrinks.
+- 100% preservation of the complete original discrepancy signature for accepted shrinks.
 - 0 LocallyMinimal outcomes after budget exhaustion.
 - All generated and minimized cases remain outside #460 until independent review.
 
