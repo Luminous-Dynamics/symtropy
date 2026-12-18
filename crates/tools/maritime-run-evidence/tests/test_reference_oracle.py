@@ -8,7 +8,9 @@ import os
 import pathlib
 import unittest
 
-FIXTURE = pathlib.Path(__file__).parents[1] / "fixtures" / "positive.json"
+ROOT = pathlib.Path(__file__).parents[1]
+FIXTURE = ROOT / "fixtures" / "positive.json"
+RECEIPT_SCHEMA = ROOT / "schema" / "validation-receipt-v1.schema.json"
 
 
 def derive_disposition(run):
@@ -48,6 +50,7 @@ class RunDispositionOracleTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
+        cls.receipt_schema = json.loads(RECEIPT_SCHEMA.read_text(encoding="utf-8"))
         receipt_path = os.environ.get("RUN_EVIDENCE_RECEIPT")
         cls.receipt = (
             json.loads(pathlib.Path(receipt_path).read_text(encoding="utf-8"))
@@ -150,6 +153,27 @@ class RunDispositionOracleTests(unittest.TestCase):
             "MODEL_RESULT_ONLY_NO_ACTION_AUTHORITY",
         )
         self.assertRegex(self.receipt["run_evidence_sha256"], r"^[0-9a-f]{64}$")
+
+    def test_receipt_schema_is_strict_and_declares_all_receipt_fields(self):
+        self.assertEqual(
+            self.receipt_schema["$schema"],
+            "https://json-schema.org/draft/2020-12/schema",
+        )
+        self.assertIs(self.receipt_schema["additionalProperties"], False)
+        self.assertEqual(
+            set(self.receipt_schema["required"]),
+            {
+                "receipt_schema_id",
+                "receipt_schema_version",
+                "run_evidence_schema_id",
+                "run_evidence_schema_version",
+                "canonicalization_profile",
+                "run_id",
+                "disposition",
+                "run_evidence_sha256",
+                "claim_ceiling",
+            },
+        )
 
     def test_cli_digest_matches_independent_compact_json_encoding(self):
         if self.receipt is None:
