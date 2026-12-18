@@ -11,6 +11,12 @@ date: 2026-12-18
 
 Measure geometry correctness and planner quality independently. A solver that returns attractive plans but misses a clearance conflict fails. A correct geometry predicate does not, by itself, prove that a layout is horticulturally useful.
 
+## Frozen and seeded fixture corpus
+
+The checked-in hand-authored corpus contains 21 targeted cases. CI additionally generates 256 layouts with Python 3.12 and seed 20261218. Expected topology is labelled by Shapely 2.1.2 / GEOS, not by the Rust implementation. The generated JSON is then consumed by the Rust integration test and re-evaluated by the independent GEOS verifier. The seed, case count, tool versions and tested commit must be recorded with any published result.
+
+A generated-corpus failure must be treated as a real discrepancy: do not change expected outcomes to match Rust. Inspect the GEOS geometry, the SAT predicate, the tolerance policy and the fixture before modifying either side.
+
 ## Correctness gates
 
 | Benchmark | Fixture | Initial target | Scoring |
@@ -22,7 +28,7 @@ Measure geometry correctness and planner quality independently. A solver that re
 | SPATIAL-DETERMINISM | Same fixture repeated and permuted | Identical normalized result | Issue ordering is by stable IDs |
 | SPATIAL-METAMORPHIC | Common translation and common rotation | Invariant topology | Tolerance bounded by declared numeric epsilon |
 
-The initial acceptance criterion is zero false-safe outcomes on the complete frozen negative corpus. This does not imply zero risk for unsurveyed sites or unsupported shapes.
+The initial acceptance criterion is zero false-safe outcomes on the complete 21-case hand-authored corpus and the 256-case seeded corpus. This does not imply zero risk for unsurveyed sites or unsupported shapes.
 
 ## Scale and performance
 
