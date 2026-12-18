@@ -100,7 +100,7 @@ A hazard marked assessed must resolve at least one evidence source and identify 
 - Minimax and minimax regret may be calculated over a declared bounded model set without assigning model probabilities. The set, omissions and loss bounds must be published.
 - Model agreement is not evidence of truth. Model weights and calibration must not be selected using held-out test outcomes.
 
-The v0.1 schema has a single weighting_policy and weights_ref, which is insufficient to represent all joint probability assumptions. A later schema version should distinguish structure_weighting, within_model_stochastic_measure, scenario_measure, tail_confidence_level, probability_source_ref and weight_freeze_timestamp.
+The v0.1 schema has a single weighting_policy and weights_ref, which is insufficient to represent all joint probability assumptions. In v0.1, expected_loss is accepted only when exactly one posterior-weighted model set with a weights_ref is present; fixed point weights alone are not treated as a probability distribution. CVaR is rejected entirely in v0.1 because the schema has no typed within-model stochastic distribution, tail confidence level, sample-generation method or finite-sample uncertainty record. A later schema version should distinguish structure_weighting, within_model_stochastic_measure, scenario_measure, tail_confidence_level, probability_source_ref, weight_freeze_timestamp and a decision-specific probability_basis_ref.
 
 ## 7. Decision and service semantics
 
@@ -155,13 +155,13 @@ The validator returns all detected errors, not only the first. A manifest with a
 
 ## 10. Synthetic qualification cases
 
-GRO_MANIFEST_SEMANTIC_VALIDATION_CASES_V0_1.json contains 15 test cases:
+GRO_MANIFEST_SEMANTIC_VALIDATION_CASES_V0_1.json contains 17 test cases:
 - one valid minimal synthetic manifest;
-- fourteen hard-negative cases covering claim/status escalation, missing geometry provenance, checksum contradictions, dangling evidence and model-set references, observed-service claims backed only by synthetic evidence, expected loss with unweighted models, missing weight references, duplicate evidence and model identifiers, unsupported field validation and CVaR without probability support.
+- sixteen hard-negative cases covering claim/status escalation, missing geometry provenance, checksum contradictions, dangling evidence and model-set references, observed-service claims backed only by synthetic evidence, expected loss with unweighted or ambiguous weights, missing weight references, duplicate evidence and model identifiers, unsupported field validation, and CVaR without its required typed tail-distribution record.
 
 A standalone valid example is available at GRO_MANIFEST_MINIMAL_SYNTHETIC_EXAMPLE_V0_1.json.
 
-The reference check performed for this artifact evaluated all 15 cases with an independent JavaScript semantic-rule prototype. The expected and actual rule-code sets matched for all 15 cases. The same 15 cases are now included in the Rust manifest-validator unit-test module; those Rust tests are authored but have not yet been compiled or run.
+The reference check performed for this artifact evaluated all 17 cases with an independent JavaScript semantic-rule prototype. The expected and actual rule-code sets matched for all 15 cases. The same 15 cases are now included in the Rust manifest-validator unit-test module; those Rust tests are authored but have not yet been compiled or run.
 
 This verifies the fixture expectations against the stated semantic rules. It is not a full JSON Schema Draft 2020-12 validation, completed CI result, source-authenticity check or scientific validation.
 
@@ -180,7 +180,7 @@ Do not make every field mandatory for every evidence class. Use conditional sche
 
 The GRO evaluator crate contains a cross-field manifest semantic validator and a CLI that emits an exact-input SHA-256-bound receipt. Its disposition is explicitly semantic-only: it records that structural JSON Schema validation and source-authenticity validation were not performed.
 
-The Rust unit-test module loads all 15 frozen semantic cases and compares the returned error-code set to the expected set. The CLI requires an explicit manifest path; it does not default to a schema document. A semantic rejection exits non-zero while still returning a machine-readable receipt when an output path is supplied.
+The Rust unit-test module loads all 17 frozen semantic cases and compares the returned error-code set to the expected set. The CLI requires an explicit manifest path; it does not default to a schema document. A semantic rejection exits non-zero while still returning a machine-readable receipt when an output path is supplied.
 
 The implementation is authored in crates/tools/gro-decision-evaluator/src/manifest.rs. It has not yet been compiled or run by the Rust toolchain in this environment.
 
