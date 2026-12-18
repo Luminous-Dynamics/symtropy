@@ -1034,6 +1034,33 @@ mod tests {
     }
 
     #[test]
+    fn oversized_artifact_paths_are_rejected() {
+        let mut result = sample();
+        result.scenario_ref.path = format!("{}.json", "a".repeat(1024));
+        assert!(result.validate().is_err());
+    }
+
+    #[test]
+    fn oversized_source_reference_arrays_are_rejected() {
+        let mut result = sample();
+        let reference = artifact(
+            "mycelix",
+            "fixtures/provider-offer.json",
+            '2',
+            "urn:mycelix:resource-offer:0.1",
+        );
+        result.source_artifacts = vec![reference; 4097];
+        assert!(result.validate().is_err());
+    }
+
+    #[test]
+    fn oversized_constraint_arrays_are_rejected() {
+        let mut result = sample();
+        result.constraints = vec![result.constraints[0].clone(); 1025];
+        assert!(result.validate().is_err());
+    }
+
+    #[test]
     fn identifiers_must_begin_with_an_ascii_letter_or_digit() {
         let mut result = sample();
         result.run_id = "-synthetic-port-call-001".to_string();
