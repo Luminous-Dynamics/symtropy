@@ -1,6 +1,5 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/main/docs/research/space/LAPD_001_OBSERVATION_EVIDENCE_CORPUS_SCHEMA_V0_1.json",
   "title": "LAPD-001 Observation Evidence Conformance Corpus v0.1",
   "type": "object",
   "additionalProperties": false,
