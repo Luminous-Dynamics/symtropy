@@ -23,3 +23,12 @@ FA-NC-029,Computed annual energy overflow,Reject result,Finite inputs can still 
 FA-NC-030,Cost-per-net-MWh quotient overflow,Reject result,Finite numerator and positive denominator can still overflow
 FA-NC-031,EVSI-per-facility-hour overflow,Reject result,Finite net EVSI and duration can yield an infinite rate
 FA-NC-032,Weighted scenario accumulation overflow,Reject ensemble,Finite individual weights and outcomes can overflow when accumulated
+FA-NC-COIL-001,Evaluate exactly on ideal zero-thickness wire,Reject singular point,Thin filament field is logarithmically singular on source
+FA-NC-COIL-002,Zero or negative coil radius,Reject input,Geometry must be physically valid
+FA-NC-COIL-003,Zero turns,Reject input,Coil definition must have nonzero winding count
+FA-NC-COIL-004,NaN or infinite coil current,Reject input,Non-finite source invalidates field
+FA-NC-COIL-005,Negative evaluation R,Reject input,Cylindrical radial coordinate cannot be negative
+FA-NC-COIL-006,Negative coil current,Accept signed current,Current direction is physically meaningful
+FA-NC-COIL-007,Use single loop for noncircular pack without error bound,Reject machine-adapter promotion,Geometry approximation requires independent validation
+FA-NC-COIL-008,Claim plasma equilibrium from vacuum coil field,Reject claim,Plasma current and pressure contribution is missing
+FA-NC-COIL-009,Claim MAST transfer without geometry audit,Reject claim,Machine adapters and sign conventions differ
