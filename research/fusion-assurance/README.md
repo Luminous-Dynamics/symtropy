@@ -136,3 +136,24 @@ The current adapter requires an explicit convention for each current input and, 
 - Geometry and unit contract: ../../docs/research/fusion/RECTANGULAR_COIL_GEOMETRY_AND_CURRENT_CONVENTIONS_V0_1.md
 - Finite-area benchmark gates: ../../docs/research/fusion/rectangular_coil_benchmarks.csv
 - Geometry/current negative controls: ../../docs/research/fusion/rectangular_coil_negative_controls.csv
+
+
+## Geometry-only vacuum response basis
+
+The new src/vacuum_basis.rs module separates static machine geometry from the time-varying current history:
+
+1. Build one Green-function response map per coil/conductor at 1 A-turn.
+2. Keep the basis with a stable [coil][z][r] layout.
+3. For each EFIT timestamp, apply the current vector using multiply-add superposition.
+4. Reuse the same basis for every frame in a shot and every shot with identical geometry.
+
+This avoids recomputing complete elliptic integrals at every timestamp. The basis exposes coil count, grid shape and response payload memory so a machine adapter can report its computational cost.
+
+The current geometry adapter deliberately requires explicit per-coil ampere-turn distribution weights. FEC total kA-turn signals are converted to A-turn and distributed with weights summing to one across elements sharing the input column. It does not assume that parallel-fed branches share current equally. Plain-kA channels with unresolved winding/current conventions stay excluded until calibrated independently.
+
+The official FEC data dictionary states that DIII-D provides 19 lumped rectangles (18 F-coils plus ECOILA) while MAST supplies 812 individual conductor elements. DIII-D F-coil currents and MAST P-coil currents are already kA-turn; do not multiply their turn counts again. DIII-D ECOILA and MAST solenoid are plain kA with additional unresolved effective-turn/current-share conventions; MAST TF/EFPS and DIII-D bcoil are toroidal or other fields, not poloidal-plane coil rows.
+
+Reference:
+- docs/research/fusion/FEC_STARTER_BASELINE_AUDIT_V0_1.md
+- docs/research/fusion/fec_starter_kit_manifest.json
+- docs/research/fusion/CIRCULAR_COIL_GREEN_FUNCTION_V0_1.md
