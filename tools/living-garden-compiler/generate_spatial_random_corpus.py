@@ -106,7 +106,7 @@ def classify(
     return state, issues
 
 
-def make_case(rng: random.Random, index: int) -> dict[str, Any]:
+def make_case(rng: random.Random, index: int, seed: int) -> dict[str, Any]:
     scale = rng.choice([1.0, 5.0, 25.0, 100.0])
     min_x = rng.uniform(-50.0, 50.0) * scale
     min_y = rng.uniform(-50.0, 50.0) * scale
@@ -157,7 +157,7 @@ def make_case(rng: random.Random, index: int) -> dict[str, Any]:
 
     evidence_states = ("pass", "pass", "pass", "pass", "unassessed", "fail")
     case = {
-        "id": f"randomized-seed-{DEFAULT_SEED}-{index:04d}",
+        "id": f"randomized-seed-{seed}-{index:04d}",
         "coordinate_frame_id": f"generated-local-{index:04d}",
         "site_bounds": site,
         "site_boundary_clearance_m": boundary_clearance,
@@ -186,7 +186,7 @@ def main() -> int:
         parser.error("--cases must be between 1 and 10000")
 
     rng = random.Random(args.seed)
-    cases = [make_case(rng, index) for index in range(args.cases)]
+    cases = [make_case(rng, index, args.seed) for index in range(args.cases)]
     document = {
         "schema_version": "1.0.0",
         "seed": args.seed,
