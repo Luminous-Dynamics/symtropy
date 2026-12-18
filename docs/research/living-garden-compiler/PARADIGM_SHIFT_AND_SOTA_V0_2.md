@@ -30,13 +30,13 @@ This is a public-feature comparison based on product and standards documentation
 
 | Product / system | Documented strengths | What LGC should not try to outspend them on | Differentiation opportunity |
 |---|---|---|---|
-| GrowVeg Garden Planner | Garden layout, planting calendars tied to local weather, plant spacing, companion planting, crop rotation, succession planting, shopping lists | Huge consumer crop catalogue, polished onboarding, generic calendar coverage | Preserve source, confidence, site constraints, local cultivar evidence and post-harvest outcomes per recommendation |
-| Vectorworks Landmark | CAD/BIM landscape design, GIS, 3D/visualisation, terrain/site modelling, irrigation and drainage workflows, data sheets and documentation | Full CAD surface area, visual rendering fidelity, production drafting integrations | Compile constraints from evidence and link them to realized ecological/resource performance |
-| Land F/X | CAD-integrated planting and irrigation design; manufacturer equipment catalogs; hydraulic calculations and schedules | A broad manufacturer catalogue, CAD integration and professional drafting automation | Connect hydraulic design assumptions to actual site water budgets, plant demand, sensor observations and measured performance |
-| SITES | Performance-based sustainable-landscape rating framework; prerequisites and scored credits across site sustainability | A certification/rating system, accredited review process or substitute for third-party certification | Provide auditable, machine-checkable evidence receipts and continuous monitoring that may support—but never replace—formal certification |
+| GrowVeg Garden Planner | Garden layout, weather-station-informed calendars, plant spacing, evidence-based companion planting, crop rotation, succession planting, shopping lists; vendor page reports 1M+ plans and 21,657 varieties across 408 crop/plant categories | Huge consumer crop catalogue, polished onboarding, generic calendar coverage | Preserve source, confidence, site constraints, local cultivar evidence and post-harvest outcomes per recommendation |
+| Vectorworks Landmark | CAD/BIM landscape design, GIS, field/point-cloud context, terrain and grading, planting and tree preservation, irrigation/water budgeting, drainage, BNG/urban heat/permeability analysis, QA and schedules | Full CAD surface area, visual rendering fidelity, production drafting integrations | Compile constraints from evidence and link them to realized ecological/resource performance |
+| Land F/X | CAD-integrated planting/irrigation; manufacturer catalogs; pipe sizing, flow/pressure calculations, valve/head layouts, plant schedules and detail libraries | A broad manufacturer catalogue, CAD integration and professional drafting automation | Connect hydraulic design assumptions to actual site water budgets, plant demand, sensor observations and measured performance |
+| SITES | Formal performance-based sustainable-landscape rating framework with 18 prerequisites, a 200-point system and four certification levels | A certification/rating system, accredited review process or substitute for third-party certification | Provide auditable, machine-checkable evidence receipts and continuous monitoring that may support—but never replace—formal certification |
 | ARC / South African research infrastructure | Local agronomy research for indigenous/traditional leafy vegetables; public agrometeorological observations and station information | Claiming authority over local cultivar performance or replacing agronomic institutions | Become a reusable evidence and trial layer that cites local science and explicitly marks agronomic data gaps |
 
-Public product pages describe GrowVeg calendar, crop rotation and planting assistance; Vectorworks documents irrigation/water-management and GIS-oriented workflows; Land F/X describes CAD-integrated irrigation design and manufacturer catalogs; SITES defines a performance-based sustainability framework. These sources establish feature overlap, not comparative quality or market share. See the source register at the end of this document.
+Public product pages currently report GrowVeg's large plan/catalog scale and local weather-station calendar (vendor-reported, not independently audited); Vectorworks documents GIS/point-cloud, grading, irrigation, drainage and sustainability analysis; Land F/X documents CAD-integrated hydraulic sizing and catalogs; SITES defines a 200-point certification framework with prerequisites. ARC currently identifies local research needs in cultivation practices, water/fertilizer requirements and soil-water balance, while its agrometeorology programme reports a national station network. FAO-56 defines ETc from ETo and crop coefficients under standard, well-managed conditions. These sources establish feature overlap and upstream data opportunities, not comparative quality or market share.
 
 ## 2. The paradigm shifts
 
@@ -233,11 +233,12 @@ A successful compile means the proposed plan satisfies the modeled constraints. 
 
 ## 8. Public source register
 
-- GrowVeg Garden Planner features: https://www.growveg.com/garden-planner-intro.aspx
-- Vectorworks Landmark: https://www.vectorworks.net/en-US/landmark
+- GrowVeg Garden Planner features and vendor-reported scale: https://www.growveg.com/garden-planner-intro.aspx
+- Vectorworks Landmark capabilities: https://www.vectorworks.net/en-GB/landmark/capabilities
 - Land F/X Irrigation F/X: https://www.landfx.com/products/irrigationfx.html
 - SITES: https://www.sustainablesites.org/
-- ARC Indigenous/Traditional African Leafy Vegetables programme: https://www.arc.agric.za/
+- ARC Indigenous/Traditional African Leafy Vegetables programme: https://www.arc.agric.za/arc-vopi/Pages/Crop%20Science/Indigenous-Crops.aspx
+- ARC climate monitoring services: https://arc.agric.za/arc-iscw/Pages/Climate-Monitoring-Services.aspx
 - ARC Agrometeorology: https://agromet.agrisa.co.za/
-- FAO crop evapotranspiration (FAO-56): https://www.fao.org/4/x0490e/x0490e00.htm
+- FAO crop evapotranspiration (FAO-56): https://www.fao.org/4/X0490E/x0490e0a.htm
 - Global South urban agriculture review (2025): https://doi.org/10.1016/j.eiar.2025.108040
