@@ -1,0 +1,9 @@
+id,attack,expected_result,why_it_matters
+FA-NC-UQ-001,Use every timestep as an independent calibration sample,Reject calibration manifest,Frames in one shot are correlated
+FA-NC-UQ-002,Use every pixel as an independent calibration sample,Reject calibration manifest,Spatial pixels are jointly correlated outputs
+FA-NC-UQ-003,Fit predictor on calibration shots,Reject coverage claim,Split-conformal calibration requires untouched calibration data
+FA-NC-UQ-004,Use MAST target labels for conformal tuning,Reject zero-shot transfer claim,MAST labels are not publicly released and must remain blind
+FA-NC-UQ-005,Report finite interval when order statistic rank exceeds n,Return infinite quantile,Finite-sample coverage requires a conservative fallback
+FA-NC-UQ-006,Use DIII-D quantile as proven MAST coverage,Reject cross-machine coverage claim,Exchangeability does not follow across machines
+FA-NC-UQ-007,Drop failed/NaN frames from shot maximum without disclosure,Reject score artifact,Selective missingness can hide the worst errors
+FA-NC-UQ-008,Choose alpha after inspecting evaluation labels,Reject coverage result,Post-hoc selection invalidates nominal guarantee
