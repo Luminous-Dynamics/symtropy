@@ -14,7 +14,7 @@ date: 2026-12-18
 The typed evidence receipt and composite claim graph modules compiled and all included tests passed as part of the standalone crate run.
 
 - Tested commit: `605d4d62beae9bea82385fbbb7b24ddf73c87552`
-- Workflow: [GitHub Actions run 50230094628](https://github.com/Luminous-Dynamics/symtropy/actions/runs/50229566788)
+- Workflow: [GitHub Actions run 50230094628](https://github.com/Luminous-Dynamics/symtropy/actions/runs/50230094628)
 - Test module: `research/living-garden-compiler/src/evidence.rs`
 - Evidence qualification unit tests: 21
 - Composite claim graph unit tests: 8
