@@ -1950,6 +1950,131 @@
           "shared-font-parser"
         ]
       }
+    },
+    {
+      "case_id": "same-reader-build-is-not-independent",
+      "profile": {
+        "profile_id": "pdf-records-v0.1",
+        "profile_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "format_identifier": "fmt/18",
+        "format_version": "PDF 2.0",
+        "designated_community_profile_id": "records-office-v1",
+        "essential_properties": [
+          {
+            "property_id": "page_count",
+            "unit": "pages",
+            "comparator": "exact_integer",
+            "expected": {
+              "integer": 12
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "normalized_text",
+            "unit": "sha256",
+            "comparator": "sha256",
+            "expected": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "max_delta": 0
+          },
+          {
+            "property_id": "layout_delta_mpt",
+            "unit": "millipoints",
+            "comparator": "integer_absolute_tolerance",
+            "expected": {
+              "integer": 0
+            },
+            "max_delta": 5
+          }
+        ],
+        "independence_assessment": {
+          "status": "pass",
+          "assessment_id": "independence-review-001",
+          "assessment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "assessed_shared_dependency_ids": [
+            "shared-font-parser"
+          ]
+        }
+      },
+      "trial": {
+        "object_id": "document-0001",
+        "object_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "readers": [
+          {
+            "reader_id": "reader-a",
+            "implementation_id": "implementation-a",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-a"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                }
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                }
+              }
+            ]
+          },
+          {
+            "reader_id": "reader-b",
+            "implementation_id": "implementation-b",
+            "build_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "dependency_ids": [
+              "shared-font-parser",
+              "renderer-b"
+            ],
+            "evidence_status": "pass",
+            "observations": [
+              {
+                "property_id": "page_count",
+                "status": "pass",
+                "value": {
+                  "integer": 12
+                }
+              },
+              {
+                "property_id": "normalized_text",
+                "status": "pass",
+                "value": {
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              },
+              {
+                "property_id": "layout_delta_mpt",
+                "status": "pass",
+                "value": {
+                  "integer": 3
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "fail",
+        "observed_shared_dependency_ids": [
+          "shared-font-parser"
+        ]
+      }
     }
   ]
 }
