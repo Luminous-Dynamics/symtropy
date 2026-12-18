@@ -9,7 +9,8 @@ The crate evaluates a representation profile and a trial receipt. It compares ev
 ## Explicit boundaries
 
 - This crate does not parse, render, decode, or migrate files.
-- It does not verify the object SHA-256, reader build digests, signatures, provenance, or independence-assessment receipt. Those are supplied by external authorities and evidence adapters.
+- The receipt binds profile/object SHA-256 references, reader receipt IDs/digests, build identities, dependency declarations, independence-assessment references, and per-property observation IDs/digests/values.
+- It validates digest and identifier syntax but does not verify object bytes, observation bytes, signatures, provenance, issuer identity, or independence-assessment authenticity. Those remain external verification responsibilities.
 - It does not establish that the profile's selected properties are sufficient for a particular Designated Community.
 - A PASS is conditional on the profile, expected values, reader evidence, and external qualification inputs.
 - Semantic PASS does not imply bitstream integrity, authenticity, format conformance, accessibility, or migration approval.
