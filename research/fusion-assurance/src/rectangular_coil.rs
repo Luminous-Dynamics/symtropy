@@ -228,51 +228,6 @@ pub fn distribute_coil_currents_by_convention(
     Ok(result)
 }
 
-/// Explicit equal-share convenience adapter for already-validated total A-turns.
-///
-/// This helper assumes identical ampere-turn share across all geometry rows
-/// mapped to an input column. Do not use it for parallel-fed winding branches
-/// unless equal share has been independently established.
-pub fn distribute_ampere_turns_equally_by_input_column(
-    elements: &[CoilGeometryElement],
-    total_ampere_turns_by_input: &HashMap<String, f64>,
-) -> Result<Vec<RectangularCoil>, ModelError> {
-    let mut counts: HashMap<&str, usize> = HashMap::new();
-    for element in elements {
-        element.validate()?;
-        *counts.entry(element.input_column.as_str()).or_insert(0) += 1;
-    }
-
-    let mut result = Vec::with_capacity(elements.len());
-    for element in elements {
-        let total = total_ampere_turns_by_input
-            .get(&element.input_column)
-            .copied()
-            .ok_or(ModelError::InvalidValue(
-                "missing total ampere-turn value for coil input column",
-            ))?;
-        if !total.is_finite() {
-            return Err(ModelError::InvalidValue("total coil ampere-turns must be finite"));
-        }
-        let count = *counts
-            .get(element.input_column.as_str())
-            .ok_or(ModelError::InvalidValue("coil input-column count is missing"))?;
-        if count == 0 {
-            return Err(ModelError::InvalidValue("coil input-column count must be > 0"));
-        }
-        result.push(RectangularCoil {
-            center_r_m: element.center_r_m,
-            center_z_m: element.center_z_m,
-            width_m: element.width_m,
-            height_m: element.height_m,
-            ampere_turns: total / count as f64,
-            angle1_deg: element.angle1_deg,
-            angle2_deg: element.angle2_deg,
-        });
-    }
-    Ok(result)
-}
-
 const GL2: [(f64, f64); 2] = [
     (-0.577_350_269_189_625_7, 1.0),
     (0.577_350_269_189_625_7, 1.0),
