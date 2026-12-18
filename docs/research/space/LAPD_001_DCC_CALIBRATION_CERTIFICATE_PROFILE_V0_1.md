@@ -34,7 +34,7 @@ Official source: https://gitlab.com/ptb/dcc/xsd-dcc/-/tags
 | Decision | Evidence required | What a pass does not prove |
 |---|---|---|
 | XML/XSD conformance | Well-formed XML, exact pinned XSD, namespace/schemaVersion, domain profile | Signer identity, accreditation, calibration accuracy or sensor applicability |
-| Byte identity | Original XML bytes, byte count and SHA-256, immutable artifact reference | Authenticity; a digest only identifies bytes |
+| Byte identity | Original XML bytes, byte count and SHA-256, immutable artifact reference, and an independent byte-verification receipt | Authenticity; a digest only identifies bytes |
 | Signature and issuer authenticity | XMLDSig/seal validation, trusted certificate chain, key usage, validity/revocation, signed-reference coverage and trust policy | Accreditation scope or calibration performance |
 | Laboratory competence | Accreditation body and certificate, schedule/version, measurand, method, range, uncertainty and validity at relevant date | Applicability to the LAPD instrument/channel |
 | LAPD applicability | Physical instrument serial, channel, measurand, unit, range, method, calibration dates, environment and uncertainty propagation | Flight qualification or mission readiness |
@@ -48,7 +48,7 @@ A DCC that has no signature element may still be XSD-conformant where the XSD ma
 The companion JSON Schema `LAPD_001_DCC_CERTIFICATE_REFERENCE_SCHEMA_V0_1.json` defines the reference metadata to attach to a calibration record once a DCC parser is implemented.
 
 Required preserved material:
-- Original signed or unsigned DCC XML bytes, unchanged.
+- Original signed or unsigned DCC XML bytes, unchanged, plus declared/observed byte count and SHA-256 with an explicit VERIFIED/MISMATCH/NOT_CHECKED receipt.
 - Exact XSD package and digest used for validation.
 - DCC version, namespace and schemaVersion.
 - Certificate ID, laboratory identity, responsible person/signer metadata and calibration date.
@@ -136,4 +136,4 @@ Recent metrology work demonstrates the value of machine-readable certificate exc
 - A 29 October 2026 paper demonstrated DCC plus Digital Metrological Expert evaluation for a simulated gauge-block interlaboratory comparison using artificial measurement results. This is proof of principle, not production validation for aerospace sensors.
 - PTB's DCC schema and DKD expert reports provide a practical starting point, but the DCC implementation must be tested against the exact version and domain profile actually selected.
 
-No DCC XML parsing, XSD validation, XMLDSig verification, SANAS-scope verification or calibration-certificate authenticity test has been performed in LAPD v0.1. The new profile is a design contract and research package only.
+No DCC XML parsing, XSD validation, byte verification, XMLDSig verification, SANAS-scope verification or calibration-certificate authenticity test has been performed in LAPD v0.1. The new profile is a design contract and research package only.
