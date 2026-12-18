@@ -20,7 +20,7 @@ k^2 = \frac{4aR}{(a+R)^2+(Z-Z_c)^2}.
 \[
 \psi_{\rm loop}(R,Z)
 =
-\frac{\mu_0 N I\sqrt{aR}}{k}
+\frac{\mu_0 N I\sqrt{aR}}{2\pi k}
 \left[(2-k^2)K(k^2)-2E(k^2)\right].
 \]
 
