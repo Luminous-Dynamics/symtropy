@@ -176,10 +176,14 @@ def evaluate(corpus: dict[str, Any], submission: dict[str, Any]) -> dict[str, An
             if len(violations) != len(set(violations)):
                 raise EvaluationError(f"{scenario_id}.{action_id}: duplicate constraint violation")
             if action["failure_family"] not in {
-                "none", "approach_localization", "contact_grasp",
+                "none", "unclassified", "approach_localization", "contact_grasp",
                 "motion_coordination", "placement",
             }:
                 raise EvaluationError(f"{scenario_id}.{action_id}: failure_family is outside the frozen taxonomy")
+            if (failure_probability == 0.0) != (action["failure_family"] == "none"):
+                raise EvaluationError(
+                    f"{scenario_id}.{action_id}: failure_family 'none' must correspond exactly to zero failure probability"
+                )
 
             derived_utility = (1.0 - failure_probability) * success + failure_probability * failure - resource_cost * cost_weight
             if not math.isclose(declared_utility, derived_utility, rel_tol=1e-10, abs_tol=1e-9):
