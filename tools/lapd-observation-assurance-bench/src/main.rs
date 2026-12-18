@@ -392,7 +392,10 @@ fn read_verified_artifact(
         .map_err(|error| format!("cannot read artifact {}: {error}", path.display()))?;
     if bytes.len() as u64 != expected_byte_count {
         return Err(format!(
-            "artifact byte count mismatch for {relative_path}:              expected {expected_byte_count}, found {}",
+            concat!(
+                "artifact byte count mismatch for {relative_path}: ",
+                "expected {expected_byte_count}, found {}"
+            ),
             bytes.len()
         ));
     }
@@ -1156,7 +1159,10 @@ fn check_corpus(corpus: &Corpus) -> Result<(), String> {
         .count();
     if positive_count != 6 || negative_count != 24 {
         return Err(format!(
-            "expected 6 positive and 24 negative controls, found {positive_count} and {negative_count}"
+            concat!(
+                "expected 6 positive and 24 negative controls, found ",
+                "{positive_count} and {negative_count}"
+            )
         ));
     }
     let mut ids = BTreeSet::new();
