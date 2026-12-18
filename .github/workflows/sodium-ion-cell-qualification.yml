@@ -5,6 +5,7 @@ on:
     branches: ["main"]
     paths:
       - "tools/sodium-ion-cell-qualification/**"
+      - "tools/verify_sodium_ion_report.py"
       - "schemas/sodium-ion-cell-*.schema.json"
       - "schemas/sodium-ion-dataset-registry-v0.1.schema.json"
       - "fixtures/sodium-ion-*"
@@ -14,6 +15,7 @@ on:
     branches: ["research/sodium-ion-cell-qualification-v0-1"]
     paths:
       - "tools/sodium-ion-cell-qualification/**"
+      - "tools/verify_sodium_ion_report.py"
       - "schemas/sodium-ion-cell-*.schema.json"
       - "schemas/sodium-ion-dataset-registry-v0.1.schema.json"
       - "fixtures/sodium-ion-*"
@@ -23,10 +25,6 @@ on:
 
 permissions:
   contents: read
-
-concurrency:
-  group: sodium-ion-cell-qualification-\${{ github.workflow }}-\${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
 
 jobs:
   rust-reference:
@@ -44,52 +42,22 @@ jobs:
         run: cargo test --manifest-path tools/sodium-ion-cell-qualification/Cargo.toml --all-targets
       - name: Run warnings-denied Clippy
         run: cargo clippy --manifest-path tools/sodium-ion-cell-qualification/Cargo.toml --all-targets -- -D warnings
-      - name: Validate schemas, source bytes and replayed report
+      - name: Install pinned Python schema validator
+        run: python -m pip install --disable-pip-version-check "jsonschema==4.26.0"
+      - name: Validate schemas, source bytes and independent report oracle
         run: |
-          python -m pip install --disable-pip-version-check "jsonschema==4.26.0"
           cargo run --manifest-path tools/sodium-ion-cell-qualification/Cargo.toml -- --run fixtures/sodium-ion-cell-run-synthetic-v0.1.json > "$RUNNER_TEMP/sodium-ion-report.json"
+          python tools/verify_sodium_ion_report.py fixtures/sodium-ion-cell-run-synthetic-v0.1.json "$RUNNER_TEMP/sodium-ion-report.json" schemas/sodium-ion-cell-run-v0.1.schema.json schemas/sodium-ion-cell-report-v0.1.schema.json
           python - <<'PY'
-          import hashlib, json, os
+          import json
           from pathlib import Path
           from jsonschema import Draft202012Validator, FormatChecker
 
-          pairs = [
-              ("schemas/sodium-ion-cell-run-v0.1.schema.json", "fixtures/sodium-ion-cell-run-synthetic-v0.1.json"),
-              ("schemas/sodium-ion-cell-report-v0.1.schema.json", os.environ["RUNNER_TEMP"] + "/sodium-ion-report.json"),
-              ("schemas/sodium-ion-dataset-registry-v0.1.schema.json", "fixtures/sodium-ion-dataset-registry-v0.1.json"),
-          ]
-          for schema_path, fixture_path in pairs:
-              schema = json.loads(Path(schema_path).read_text())
-              fixture = json.loads(Path(fixture_path).read_text())
-              Draft202012Validator.check_schema(schema)
-              Draft202012Validator(schema, format_checker=FormatChecker()).validate(fixture)
-              print(f"VALID Draft 2020-12: {fixture_path}")
-
-          run = json.loads(Path("fixtures/sodium-ion-cell-run-synthetic-v0.1.json").read_text())
-          assert hashlib.sha256(Path("fixtures/sodium-ion-synthetic-raw.csv").read_bytes()).hexdigest() == run["source"]["raw_source_sha256"]
-          calibration_digest = hashlib.sha256(Path("fixtures/sodium-ion-calibration-synthetic-v0.1.json").read_bytes()).hexdigest()
-          assert calibration_digest == run["calibrations"][0]["evidence_sha256"]
-          assert all(row["evidence_sha256"] == calibration_digest for row in run["calibrations"])
-          clock_digest = hashlib.sha256(Path("fixtures/sodium-ion-clock-alignment-synthetic-v0.1.json").read_bytes()).hexdigest()
-          assert clock_digest == run["clock_alignment"]["evidence_sha256"]
-
-          report = json.loads(Path(os.environ["RUNNER_TEMP"] + "/sodium-ion-report.json").read_text())
-          expected = {
-              "charge_capacity_u_ah": 750000,
-              "discharge_capacity_u_ah": 750000,
-              "charge_energy_u_wh": 2675000,
-              "discharge_energy_u_wh": 2200000,
-              "coulombic_efficiency_ppm": 1000000,
-              "energy_efficiency_ppm": 822429,
-              "peak_charge_power_u_w": 3600000,
-              "peak_discharge_power_u_w": 3000000,
-              "minimum_cell_temperature_m_c": 25000,
-              "maximum_cell_temperature_m_c": 28000
-          }
-          for key, value in expected.items():
-              assert report[key] == value, (key, report[key], value)
-          assert report["claim_ceiling"].startswith("cell_terminal_accounting_under_declared_samples")
-          assert len(report["canonical_input_sha256"]) == 64
-          assert len(report["report_sha256"]) == 64
-          print("PASS source-byte binding and synthetic numerical known answer")
+          schema = json.loads(Path("schemas/sodium-ion-dataset-registry-v0.1.schema.json").read_text())
+          registry = json.loads(Path("fixtures/sodium-ion-dataset-registry-v0.1.json").read_text())
+          Draft202012Validator.check_schema(schema)
+          Draft202012Validator(schema, format_checker=FormatChecker()).validate(registry)
+          assert registry["policy"]["metadata_is_not_raw_data"] is True
+          assert all(item["source_snapshot_sha256"] is None for item in registry["datasets"])
+          print("PASS dataset registry: metadata-only and no implied raw-data admission")
           PY
