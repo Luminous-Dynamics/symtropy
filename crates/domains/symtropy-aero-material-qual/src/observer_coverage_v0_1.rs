@@ -7,7 +7,7 @@
 //! qualify an observer, or establish physical completeness. Real qualification
 //! remains owned by BASALT and the relevant source owners.
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::BTreeSet;
 
@@ -59,7 +59,7 @@ const INCOMPLETE_FIELDS: &[&str] = &[
     "retention_available",
 ];
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 pub enum CoverageStatus {
     QualifiedCompleteForScope,
     Incomplete,
@@ -80,7 +80,7 @@ impl CoverageStatus {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 pub enum ReplayConsequence {
     AllowScopedAbsenceInference,
     Abstain,
@@ -224,6 +224,37 @@ mod tests {
 
     fn case_fixture(case: &Value) -> &Value {
         case.get("fixture").expect("coverage fixture")
+    }
+
+    #[test]
+    fn observer_coverage_enums_round_trip_through_serde() {
+        let coverage_statuses = [
+            CoverageStatus::QualifiedCompleteForScope,
+            CoverageStatus::Incomplete,
+            CoverageStatus::Unverified,
+            CoverageStatus::Invalid,
+            CoverageStatus::OutOfScope,
+        ];
+        for status in coverage_statuses {
+            let encoded = serde_json::to_string(&status).expect("serialize coverage status");
+            let decoded: CoverageStatus =
+                serde_json::from_str(&encoded).expect("deserialize coverage status");
+            assert_eq!(decoded, status);
+        }
+
+        let replay_consequences = [
+            ReplayConsequence::AllowScopedAbsenceInference,
+            ReplayConsequence::Abstain,
+            ReplayConsequence::TrustUnresolved,
+            ReplayConsequence::Reject,
+        ];
+        for consequence in replay_consequences {
+            let encoded =
+                serde_json::to_string(&consequence).expect("serialize replay consequence");
+            let decoded: ReplayConsequence =
+                serde_json::from_str(&encoded).expect("deserialize replay consequence");
+            assert_eq!(decoded, consequence);
+        }
     }
 
     #[test]
