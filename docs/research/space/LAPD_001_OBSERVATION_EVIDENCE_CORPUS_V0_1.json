@@ -2456,15 +2456,15 @@
       "mutations": [
         {
           "op": "replace",
-          "path": "/timing/sensor_captures/0/capture_window/end/upper_ns",
-          "value": 2100
+          "path": "/dependency_graph/nodes/12/current_content_sha256",
+          "value": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
         }
       ],
       "expected": {
         "admission": "STALE",
         "allowed_claim": "none"
       },
-      "rationale": "The sensor capture window changes after the temporal assessment was bound into the observation claim; without a new signed/verified temporal-input digest and dependent claim refresh, the observation claim is stale."
+      "rationale": "The live AERO-WEFT temporal input source changes after the observation claim was produced. The historical source digest and root pin remain unchanged, so the existing dependency owner must invalidate the observation claim as STALE."
     }
   ]
 }
