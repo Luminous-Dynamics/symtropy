@@ -76,8 +76,8 @@
         "schema_version"
       ],
       "properties": {
-        "owner": { "type": "string", "minLength": 1 },
-        "repository": { "type": "string", "minLength": 1 },
+        "owner": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+$" },
+        "repository": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+$" },
         "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
         "path": { "type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9._/-]+$" },
         "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
