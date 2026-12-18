@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use symtropy_net_core::epoch_authority::{
-    EntityAuthorityStatus, EpochAuthorityError, EpochSpatialAuthority, HandoffAbortReceipt,
-    HandoffCommitReceipt, HandoffProposal, InitialEntityAuthority, SimulationTickWindow,
-    TransitionDisposition,
+    EntityAuthorityStatus, EntityMutationCommit, EpochAuthorityError, EpochSpatialAuthority,
+    HandoffAbortReceipt, HandoffCommitReceipt, HandoffProposal, InitialEntityAuthority,
+    SimulationTickWindow, TransitionDisposition,
 };
 use symtropy_net_core::PeerId;
 use symtropy_physics::body::NetId;
@@ -472,6 +472,109 @@ fn abort_rejects_generation_regression_and_wrong_digest() {
         authority.apply_abort_receipt(receipt),
         Err(EpochAuthorityError::ReceiptDoesNotMatchHandoff)
     );
+}
+
+fn mutation_receipt(id: u8, previous: u64, next: u64) -> EntityMutationCommit {
+    EntityMutationCommit {
+        mutation_id: [id; 16],
+        entity: ENTITY,
+        actor: SOURCE,
+        epoch: 7,
+        lease_generation: 40,
+        previous_state_version: previous,
+        new_state_version: next,
+        simulation_tick: 30,
+        command_digest: [2; 32],
+        effect_digest: [3; 32],
+    }
+}
+
+#[test]
+fn committed_mutation_advances_state_version_once() {
+    let mut authority = initial_authority();
+    let receipt = mutation_receipt(1, 3, 4);
+    assert_eq!(
+        authority.commit_mutation_receipt(receipt),
+        Ok(TransitionDisposition::Applied)
+    );
+    assert_eq!(
+        authority.commit_mutation_receipt(receipt),
+        Ok(TransitionDisposition::AlreadyApplied)
+    );
+    assert_eq!(authority.get(ENTITY).expect("entity").state_version, 4);
+    assert_eq!(
+        authority.authorize_write(ENTITY, SOURCE, 7, 40, 3, 30),
+        Err(EpochAuthorityError::StaleStateVersion)
+    );
+    assert!(authority.authorize_write(ENTITY, SOURCE, 7, 40, 4, 30).is_ok());
+}
+
+#[test]
+fn mutation_id_reuse_with_changed_effect_is_rejected() {
+    let mut authority = initial_authority();
+    let receipt = mutation_receipt(2, 3, 4);
+    authority.commit_mutation_receipt(receipt).expect("commit");
+    let mut conflicting = receipt;
+    conflicting.effect_digest = [4; 32];
+    assert_eq!(
+        authority.commit_mutation_receipt(conflicting),
+        Err(EpochAuthorityError::MutationIdCollision)
+    );
+    assert_eq!(authority.get(ENTITY).expect("entity").state_version, 4);
+}
+
+#[test]
+fn mutation_receipt_rejects_invalid_ids_digests_and_version_jumps() {
+    let mut authority = initial_authority();
+    let mut receipt = mutation_receipt(0, 3, 4);
+    assert_eq!(
+        authority.commit_mutation_receipt(receipt),
+        Err(EpochAuthorityError::InvalidMutationId)
+    );
+
+    receipt = mutation_receipt(3, 3, 4);
+    receipt.command_digest = [0; 32];
+    assert_eq!(
+        authority.commit_mutation_receipt(receipt),
+        Err(EpochAuthorityError::InvalidMutationDigest)
+    );
+
+    receipt = mutation_receipt(4, 3, 5);
+    assert_eq!(
+        authority.commit_mutation_receipt(receipt),
+        Err(EpochAuthorityError::NonSequentialStateVersion)
+    );
+
+    receipt = mutation_receipt(5, u64::MAX, u64::MAX);
+    assert_eq!(
+        authority.commit_mutation_receipt(receipt),
+        Err(EpochAuthorityError::StateVersionOverflow)
+    );
+}
+
+#[test]
+fn mutation_receipt_cannot_commit_while_entity_is_frozen() {
+    let mut authority = initial_authority();
+    authority.begin_handoff(proposal()).expect("freeze");
+    assert_eq!(
+        authority.commit_mutation_receipt(mutation_receipt(6, 3, 4)),
+        Err(EpochAuthorityError::EntityFrozen)
+    );
+}
+
+#[test]
+fn sequential_mutation_receipts_advance_exact_versions() {
+    let mut authority = initial_authority();
+    authority
+        .commit_mutation_receipt(mutation_receipt(7, 3, 4))
+        .expect("first mutation");
+    let mut second = mutation_receipt(8, 4, 5);
+    second.command_digest = [5; 32];
+    second.effect_digest = [6; 32];
+    authority
+        .commit_mutation_receipt(second)
+        .expect("second mutation");
+    assert_eq!(authority.get(ENTITY).expect("entity").state_version, 5);
 }
 
 #[test]
