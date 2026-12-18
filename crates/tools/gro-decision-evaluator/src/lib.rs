@@ -162,6 +162,8 @@ pub struct ActionSummary {
 pub struct BudgetDecisionResult {
     pub lifecycle_cost_budget_units: f64,
     pub eligible_robust_actions: Vec<String>,
+    pub model_best_feasible_loss_within_budget: BTreeMap<String, f64>,
+    pub maximum_model_regret_by_action: BTreeMap<String, f64>,
     pub expected_loss_demonstration_only: Option<String>,
     pub minimax_loss: Option<String>,
     pub minimax_regret: Option<String>,
@@ -337,27 +339,86 @@ fn evaluate_oracle(
     let budgeted_decisions: Vec<BudgetDecisionResult> = oracle
         .cost_budget_envelopes_units
         .iter()
-        .map(|budget| {
-            let eligible: Vec<ActionSummary> = action_summaries
+        .map(|budget| -> EvaluationResult<BudgetDecisionResult> {
+            // The regret comparator must obey the same cost ceiling as the
+            // candidate action. Otherwise the benchmark compares a budgeted
+            // policy against an infeasible, over-budget hindsight option.
+            let mut model_best_feasible_loss_within_budget = BTreeMap::new();
+            for model_id in &models {
+                let best = actions
+                    .iter()
+                    .filter(|action_id| {
+                        action_costs
+                            .get(action_id.as_str())
+                            .is_some_and(|cost| *cost <= *budget + NUMERIC_TOLERANCE)
+                    })
+                    .filter_map(|action_id| {
+                        outputs
+                            .get(&(model_id.as_str(), action_id.as_str()))
+                            .filter(|output| output.hard_feasible)
+                            .map(|output| output.loss_units)
+                    })
+                    .min_by(f64::total_cmp)
+                    .ok_or_else(|| {
+                        EvaluationError::new(format!(
+                            "GRO-BUDGET-NO-FEASIBLE-ACTION: model {model_id}, budget {budget}"
+                        ))
+                    })?;
+                model_best_feasible_loss_within_budget.insert(model_id.clone(), best);
+            }
+
+            let mut eligible: Vec<ActionSummary> = action_summaries
                 .iter()
-                .filter(|summary| summary.lifecycle_cost_units <= *budget + NUMERIC_TOLERANCE)
+                .filter(|summary| {
+                    summary.lifecycle_cost_units <= *budget + NUMERIC_TOLERANCE
+                })
                 .cloned()
                 .collect();
-            BudgetDecisionResult {
+            for summary in &mut eligible {
+                summary.model_regrets = summary
+                    .model_losses
+                    .iter()
+                    .map(|(model_id, loss)| {
+                        let reference = model_best_feasible_loss_within_budget
+                            .get(model_id)
+                            .copied()
+                            .unwrap_or(f64::NAN);
+                        (model_id.clone(), loss - reference)
+                    })
+                    .collect();
+                summary.maximum_model_regret = summary
+                    .model_regrets
+                    .values()
+                    .copied()
+                    .max_by(f64::total_cmp)
+                    .ok_or_else(|| EvaluationError::new("GRO-BUDGET-EMPTY-REGRET-SET"))?;
+            }
+            let maximum_model_regret_by_action = eligible
+                .iter()
+                .map(|summary| {
+                    (
+                        summary.action_id.clone(),
+                        summary.maximum_model_regret,
+                    )
+                })
+                .collect();
+            Ok(BudgetDecisionResult {
                 lifecycle_cost_budget_units: *budget,
                 eligible_robust_actions: eligible
                     .iter()
                     .map(|summary| summary.action_id.clone())
                     .collect(),
+                model_best_feasible_loss_within_budget,
+                maximum_model_regret_by_action,
                 expected_loss_demonstration_only: best_action(
                     &eligible,
                     |summary| summary.illustrative_expected_loss_only,
                 ),
                 minimax_loss: best_action(&eligible, |summary| summary.worst_case_loss),
                 minimax_regret: best_action(&eligible, |summary| summary.maximum_model_regret),
-            }
+            })
         })
-        .collect();
+        .collect::<EvaluationResult<Vec<_>>>()?;
 
     let expected_pairs = models.len() * actions.len();
     let limitations = vec![
@@ -405,7 +466,7 @@ fn evaluate_oracle(
             expected_loss_demonstration_only,
             minimax_loss,
             minimax_regret,
-            explanation: "Expected loss is a non-qualified sensitivity demonstration only. Minimax loss and minimax regret are calculated over the finite declared synthetic model set and robust-feasible actions. No real-world recommendation is authorized.".to_string(),
+            explanation: "The top-level methods are unbudgeted comparisons over all robust-feasible synthetic actions. Use budgeted_decisions for matched-cost comparisons; each budget computes a per-model best-feasible regret reference within that same cost ceiling. Expected loss uses unqualified illustrative weights and is only a sensitivity demonstration. No real-world recommendation is authorized.".to_string(),
         },
         limitations,
     })
@@ -727,6 +788,26 @@ mod tests {
         assert_eq!(
             receipt.budgeted_decisions[2].minimax_loss.as_deref(),
             Some("diversified_reserve")
+        );
+        assert_eq!(
+            receipt.budgeted_decisions[0].model_best_feasible_loss_within_budget
+                ["dependency_cascade"],
+            70.0
+        );
+        assert_eq!(
+            receipt.budgeted_decisions[1].model_best_feasible_loss_within_budget
+                ["dependency_cascade"],
+            55.0
+        );
+        assert_eq!(
+            receipt.budgeted_decisions[1].maximum_model_regret_by_action
+                ["distributed_reserve"],
+            15.0
+        );
+        assert_eq!(
+            receipt.budgeted_decisions[1].maximum_model_regret_by_action
+                ["adaptive_portfolio"],
+            15.0
         );
         assert!(!receipt.recommendation_authorized);
         assert_eq!(receipt.claim_ceiling, EXPECTED_CLAIM_CEILING.to_string());
