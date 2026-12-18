@@ -137,7 +137,7 @@ The JSON Schema defines document shape; it does not establish cross-field truth 
 - `GRO_MANIFEST_SEMANTIC_VALIDATION_V0_1.md`
 - `GRO_MANIFEST_SEMANTIC_VALIDATION_CASES_V0_1.json`
 
-Structural validation and semantic validation are separate gates. In particular, enforce claim-ceiling monotonicity, geometry provenance, checksum declaration, evidence-reference integrity, evidence-class compatibility, weighting/probability semantics and independent field-validation requirements. A schema-valid manifest with semantic errors is not decision-eligible.
+Structural validation and semantic validation are separate gates. In particular, enforce claim-ceiling monotonicity, geometry provenance, checksum declaration, evidence-reference integrity, evidence-class compatibility, weighting/probability semantics, model-feasibility receipts and independent field/outcome requirements. A schema-valid manifest with semantic errors is not decision-eligible. The v0.1 semantic validator deliberately rejects decision-level expected-loss and CVaR claims, all-model/conditional admissibility claims, and field-validation/outcome-demonstration claims: v0.1 lacks the typed decision-specific probability basis, per-model feasibility matrix, calibration/field protocol and counterfactual/follow-up records needed to substantiate them. These claims require a reviewed v0.2 schema and independent evidence.
 
 The v0.1 semantic checker is a proposal/prototype; do not imply that all rules are already enforced by the JSON Schema or production runtime. Typed evidence calibration, generator, model-run, probability-basis, counterfactual and follow-up fields are reserved for a reviewed v0.2 schema revision.
 
@@ -457,7 +457,7 @@ A Rust workspace crate now implements:
 - explicitly labelled expected-loss sensitivity under unqualified weights;
 - matched lifecycle-cost envelopes;
 - finite-horizon robust viability with one action per observed state, tested across every registered model and disturbance;
-- cross-field manifest semantic validation with 21 frozen positive/negative test vectors and an explicit semantic-only receipt;
+- cross-field manifest semantic validation with 21 frozen positive/negative test vectors and an explicit semantic-only receipt; v0.1 conservatively rejects decision expected-loss/CVaR, model-admissibility, field-validation and outcome-demonstration claims pending typed evidence contracts;
 - deterministic SHA-256-bound JSON receipts.
 
-The targeted crate test command is registered in the repository CI workflow. The manifest semantic CLI does not run JSON Schema Draft 2020-12 validation or authenticate sources; those remain separate gates. Source and test cases are committed, but this response does not claim that the Rust crate has compiled or that any test job has passed. The first executable gate is still runner or local-toolchain confirmation. Synthetic tests do not establish physical or field validity.
+The targeted crate test command is registered in the repository CI workflow. The manifest semantic CLI does not run JSON Schema Draft 2020-12 validation or authenticate sources; those remain separate gates. In v0.1 it also refuses decision-level expected-loss/CVaR, model-admissibility, field-validation and outcome-demonstration claims because the current schema cannot bind the necessary probability, feasibility, measurement and counterfactual evidence. Source and test cases are committed, but this response does not claim that the Rust crate has compiled or that any test job has passed. The first executable gate is still runner or local-toolchain confirmation. Synthetic tests do not establish physical or field validity.
