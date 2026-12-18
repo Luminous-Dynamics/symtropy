@@ -794,17 +794,16 @@ mod differential_tests {
 
     #[derive(Clone, Copy)]
     enum InjectedFault {
-        None,
         EventTimeScale,
         ReboundSign,
         DuplicateEvent,
+        NonFiniteEventTime,
     }
 
     fn candidate_observation(case: PointImpactCase, fault: InjectedFault) -> ImpactObservation {
         let prediction = case.predict().expect("test cases are valid");
         let mut observation = ImpactObservation::from_prediction(prediction);
         match fault {
-            InjectedFault::None => {}
             InjectedFault::EventTimeScale => {
                 observation.event_time_s = observation.event_time_s.map(|value| value * 1.25);
             }
@@ -818,6 +817,9 @@ mod differential_tests {
                 }
             }
             InjectedFault::DuplicateEvent => observation.event_count = 2,
+            InjectedFault::NonFiniteEventTime => {
+                observation.event_time_s = Some(f64::NAN);
+            }
         }
         observation
     }
@@ -864,6 +866,7 @@ mod differential_tests {
             (InjectedFault::EventTimeScale, ImpactDiscrepancy::EventTime),
             (InjectedFault::ReboundSign, ImpactDiscrepancy::PostImpactVelocity),
             (InjectedFault::DuplicateEvent, ImpactDiscrepancy::EventCount),
+            (InjectedFault::NonFiniteEventTime, ImpactDiscrepancy::NonFiniteEventTime),
         ];
         for (fault, expected) in mutations {
             let observation = candidate_observation(case, fault);
