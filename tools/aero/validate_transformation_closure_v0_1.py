@@ -327,6 +327,7 @@ def main() -> int:
         "kind": "UNKNOWN",
         "reason_code": "lineage-not-observable",
     }
+    unknown["outputs"][0]["input_refs"].remove("in-a")
     refresh_commitments(unknown)
     assert evaluate(unknown)[0] == "INCOMPLETE"
 
