@@ -411,6 +411,46 @@ mod tests {
     }
 
     #[test]
+    fn touching_intervals_can_dominate_when_another_objective_is_strictly_better() {
+        let result = robust_pareto_frontier(&[
+            eligible("a", (1.0, 2.0), (10.0, 10.0)),
+            eligible("b", (2.0, 3.0), (9.0, 9.0)),
+        ])
+        .expect("touching interval endpoints are valid");
+        assert_eq!(result.frontier_ids, vec!["a"]);
+        assert_eq!(result.dominated_ids, vec!["b"]);
+    }
+
+    #[test]
+    fn identical_objective_intervals_remain_non_dominated_ties() {
+        let result = robust_pareto_frontier(&[
+            eligible("a", (1.0, 1.0), (10.0, 10.0)),
+            eligible("b", (1.0, 1.0), (10.0, 10.0)),
+        ])
+        .expect("identical objective intervals are valid");
+        assert_eq!(result.frontier_ids, vec!["a", "b"]);
+        assert!(result.dominated_ids.is_empty());
+    }
+
+    #[test]
+    fn objective_direction_mismatch_is_rejected() {
+        let mut second = eligible("second", (2.0, 2.0), (7.0, 7.0));
+        second.objectives[0].direction = ObjectiveDirection::Maximize;
+        assert_eq!(
+            robust_pareto_frontier(&[eligible("first", (1.0, 1.0), (8.0, 8.0)), second]),
+            Err(ParetoModelError::ObjectiveSchemaMismatch("second".to_owned()))
+        );
+    }
+
+    #[test]
+    fn empty_candidate_set_is_rejected() {
+        assert_eq!(
+            robust_pareto_frontier(&[]),
+            Err(ParetoModelError::EmptyCandidateSet)
+        );
+    }
+
+    #[test]
     fn no_eligible_candidates_returns_only_the_exclusion_ledger() {
         let mut failed = eligible("failed", (1.0, 1.0), (1.0, 1.0));
         failed.eligibility = CandidateEligibility::Ineligible;
