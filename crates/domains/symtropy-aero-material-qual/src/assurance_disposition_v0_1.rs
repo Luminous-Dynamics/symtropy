@@ -1015,8 +1015,16 @@ mod tests {
         // disposition must not be collapsed to INCOMPLETE.
         let result = evaluate_assurance_state_case_v0_1(&case);
         assert_eq!(result.disposition, Disposition::Unverified);
-        assert!(result.reason_codes.contains(&"ASSURANCE_STATE_VECTOR_INPUT_INCOMPLETE".to_owned()));
-        assert!(result.reason_codes.contains(&"INTRINSIC_HARD_GATE_POLICY_MISSING_OR_DOWNGRADED".to_owned()));
+        assert!(
+            result
+                .reason_codes
+                .contains(&"ASSURANCE_STATE_VECTOR_INPUT_INCOMPLETE".to_owned())
+        );
+        assert!(
+            result
+                .reason_codes
+                .contains(&"INTRINSIC_HARD_GATE_POLICY_MISSING_OR_DOWNGRADED".to_owned())
+        );
     }
 
     #[test]
