@@ -96,7 +96,7 @@ fn elliptic_k_e(m: f64) -> Result<(f64, f64), ModelError> {
     Ok((k, e))
 }
 
-/// Flux from a single thin circular loop at one cylindrical point.
+/// EFIT poloidal psi from a single thin circular loop at one cylindrical point.
 ///
 /// Returns psi = R*A_phi in Wb/rad, matching the FEC / Grad-Shafranov convention.
 /// The axis value is exactly zero.
@@ -157,7 +157,7 @@ pub fn circular_loop_psi_wb_per_rad(
     Ok(psi)
 }
 
-/// Superpose circular-loop vacuum flux over a grid.
+/// Superpose circular-loop vacuum psi over a grid.
 ///
 /// radii_m and heights_m are cylindrical coordinates in metres.
 /// The returned layout is [z_index][r_index], equivalent to a dense
