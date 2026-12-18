@@ -29,6 +29,14 @@ jobs:
     steps:
       - name: Check out exact revision
         uses: actions/checkout@v4
+      - name: Set up Python schema validation
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate JSON Schema and frozen corpus
+        run: |
+          python -m pip install --disable-pip-version-check "jsonschema==4.23.0"
+          python tools/lapd-observation-assurance-bench/validate_schema.py
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
         with:
