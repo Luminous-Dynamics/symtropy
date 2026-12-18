@@ -26,38 +26,101 @@ def _minimal_antichain(items: list[frozenset[str]]) -> list[frozenset[str]]:
     return result
 
 
+def _exact_keys(value: Any, expected: set[str]) -> bool:
+    return isinstance(value, dict) and set(value) == expected
+
+
+def _valid_node_id(value: Any) -> bool:
+    return (
+        isinstance(value, str)
+        and bool(value.strip())
+        and value == value.strip()
+        and all(0x21 <= ord(char) <= 0x7E for char in value)
+    )
+
+
 def _index_graph(graph: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    if not _exact_keys(graph, {"root_id", "nodes"}):
+        raise OracleError("proof graph field set mismatch")
     root = graph.get("root_id")
-    if not isinstance(root, str) or not root:
-        raise OracleError("missing or empty root_id")
+    if not _valid_node_id(root):
+        raise OracleError("missing or noncanonical root_id")
+    if not isinstance(graph.get("nodes"), list):
+        raise OracleError("proof nodes must be a list")
 
     nodes: dict[str, dict[str, Any]] = {}
-    for node in graph.get("nodes", []):
+    for node in graph["nodes"]:
+        if not _exact_keys(node, {"node_id", "proposition"}):
+            raise OracleError("proof node field set mismatch")
         node_id = node.get("node_id")
-        if not isinstance(node_id, str) or not node_id.strip():
-            raise OracleError("empty node ID")
+        if not _valid_node_id(node_id):
+            raise OracleError("empty or noncanonical node ID")
         if node_id in nodes:
             raise OracleError(f"duplicate node ID: {node_id}")
-        nodes[node_id] = node.get("proposition", {})
+        proposition = node.get("proposition")
+        if not isinstance(proposition, dict):
+            raise OracleError(f"invalid proposition at {node_id}")
+        kind = proposition.get("kind")
+        expected_fields = {
+            "SATISFIED": {"kind"},
+            "BLOCKED": {"kind", "class"},
+            "INELIGIBLE": {"kind", "reason"},
+            "ALL": {"kind", "children"},
+            "ANY": {"kind", "children"},
+        }
+        if not isinstance(kind, str) or kind not in expected_fields:
+            raise OracleError(f"unsupported proposition kind at {node_id}")
+        if not _exact_keys(proposition, expected_fields[kind]):
+            raise OracleError(f"proposition field set mismatch at {node_id}")
+        if kind == "BLOCKED" and proposition.get("class") not in {
+            "MISSING", "INCOMPLETE", "REJECTED", "UNVERIFIED", "OUT_OF_SCOPE",
+            "CONTRADICTORY", "STALE", "UNSUPPORTED", "INVALIDATED_BY_CHANGE",
+        }:
+            raise OracleError(f"unsupported blocker class at {node_id}")
+        if kind == "INELIGIBLE" and (
+            not isinstance(proposition.get("reason"), str)
+            or not proposition["reason"].strip()
+        ):
+            raise OracleError(f"empty ineligibility reason at {node_id}")
+        nodes[node_id] = proposition
 
     if root not in nodes:
         raise OracleError(f"missing root: {root}")
 
     for parent, proposition in nodes.items():
-        kind = proposition.get("kind")
-        if kind not in {"SATISFIED", "BLOCKED", "INELIGIBLE", "ALL", "ANY"}:
-            raise OracleError(f"unsupported proposition kind at {parent}")
+        kind = proposition["kind"]
         if kind not in {"ALL", "ANY"}:
             continue
         children = proposition.get("children")
         if not isinstance(children, list) or not children:
             raise OracleError(f"empty operator at {parent}")
+        if any(not _valid_node_id(child) for child in children):
+            raise OracleError(f"empty or noncanonical child ID at {parent}")
         if len(children) != len(set(children)):
             raise OracleError(f"duplicate child reference at {parent}")
         for child in children:
             if child not in nodes:
                 raise OracleError(f"missing child {child} from {parent}")
     return nodes
+
+
+def _validate_reachable_dag(
+    node_id: str,
+    nodes: dict[str, dict[str, Any]],
+    visiting: set[str],
+    visited: set[str],
+) -> None:
+    if node_id in visited:
+        return
+    if node_id in visiting:
+        raise OracleError(f"cycle at {node_id}")
+    visiting.add(node_id)
+    proposition = nodes[node_id]
+    if proposition["kind"] in {"ALL", "ANY"}:
+        for child in proposition["children"]:
+            _validate_reachable_dag(child, nodes, visiting, visited)
+    visiting.remove(node_id)
+    visited.add(node_id)
 
 
 def _completion_sets(
@@ -149,13 +212,15 @@ def derive_proof_plan(
     if max_sets <= 0:
         raise OracleError("enumeration limit must be greater than zero")
     nodes = _index_graph(graph)
+    visited: set[str] = set()
+    _validate_reachable_dag(graph["root_id"], nodes, set(), visited)
+    unreachable = sorted(set(nodes) - visited)
+    if unreachable:
+        raise OracleError(f"unreachable node outside root closure: {unreachable[0]}")
     cache: dict[str, list[frozenset[str]]] = {}
     completions = _completion_sets(
         graph["root_id"], nodes, set(), cache, max_sets
     )
-    unreachable = sorted(set(nodes) - set(cache))
-    if unreachable:
-        raise OracleError(f"unreachable node outside root closure: {unreachable[0]}")
     if not completions:
         raise OracleError("no admissible proof path")
     cuts = _minimal_hitting_sets(completions, max_sets)
@@ -251,6 +316,36 @@ def main() -> int:
             ],
         },
         "missing child",
+    )
+    _expect_error(
+        {
+            "root_id": "root",
+            "nodes": [
+                {"node_id": "root", "proposition": {"kind": "BLOCKED", "class": "MISSING"}},
+                {"node_id": "orphan", "proposition": {"kind": "BLOCKED", "class": "STALE"}},
+            ],
+        },
+        "unreachable node",
+    )
+    _expect_error(
+        {
+            "root_id": "root",
+            "nodes": [
+                {"node_id": "root", "proposition": {"kind": "ALL", "children": ["impossible", "a"]}},
+                {"node_id": "impossible", "proposition": {"kind": "INELIGIBLE", "reason": "not applicable"}},
+                {"node_id": "a", "proposition": {"kind": "ANY", "children": ["b"]}},
+                {"node_id": "b", "proposition": {"kind": "ALL", "children": ["a"]}},
+            ],
+        },
+        "cycle",
+    )
+    _expect_error(
+        {
+            "root_id": "root",
+            "unbound_extension": "ignored",
+            "nodes": [{"node_id": "root", "proposition": {"kind": "SATISFIED"}}],
+        },
+        "field set mismatch",
     )
     _expect_error(
         {
