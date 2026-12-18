@@ -1,0 +1,17 @@
+{
+  "classification": "local Python closed-form reference vs independent 24-point tensor Gauss-Legendre volume integration; does not execute Rust binary or external Harmonica",
+  "operator": "homogeneous axis-aligned rectangular prism; easting/northing/upward coordinates; down-positive vertical output",
+  "constants": {"G_m3_kg_s2": 6.6743e-11, "m_s2_to_mgal": 100000.0},
+  "quadrature_order_per_axis": 24,
+  "case_count": 17,
+  "component_comparisons": 51,
+  "max_abs_error_mgal": 9.237055564881302e-14,
+  "mean_abs_error_mgal": 1.5412573376960347e-14,
+  "randomized_cases": 12,
+  "claim_boundary": [
+    "The analytic Python implementation agrees with independent numerical volume integration for these external-point cases.",
+    "This report does not prove the Rust code compiles or passes its tests.",
+    "This report is not Harmonica/Choclo parity; that is a separate pinned CI lane.",
+    "This is a forward-kernel test, not an inversion or field-accuracy result."
+  ]
+}

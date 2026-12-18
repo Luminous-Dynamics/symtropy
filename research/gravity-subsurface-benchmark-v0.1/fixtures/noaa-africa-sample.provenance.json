@@ -1,0 +1,8 @@
+{
+  "fixture_role": "source-rendered-parser-test-excerpt",
+  "source_uri": "https://www.ngdc.noaa.gov/mgg/gravity/1999/data/regional/africa/africa.ast",
+  "source_lines": [1, 2, 3, 4, 5],
+  "complete_source_bytes_present": false,
+  "source_file_sha256": null,
+  "warning": "This five-row excerpt is not the complete dataset. Do not represent its digest as the source dataset digest."
+}

@@ -1,0 +1,13 @@
+[package]
+name = "gravity-station-ingest"
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+publish = false
+description = "Raw-preserving NOAA Africa gravity station ASCII parser"
+
+[lib]
+path = "src/lib.rs"
+
+# This crate is intentionally standalone inside the repository research tree.
+[workspace]

@@ -1,0 +1,79 @@
+{
+  "manifest_version": "0.1.0",
+  "dataset_id": "noaa-ngdc-southern-africa-gravity-G01451",
+  "title": "Southern Africa historical gravity observations (NOAA/NCEI legacy regional archive)",
+  "source_organization": "NOAA National Centers for Environmental Information / legacy NGDC archive",
+  "originator": "South African Department of Mineral and Energy Affairs, Geological Survey",
+  "principal_investigator": "R. J. Kleywegt",
+  "reported_record_count": 14559,
+  "source_received_by_archive": "1986-01",
+  "source_files": {
+    "ascii": "https://www.ngdc.noaa.gov/mgg/gravity/1999/data/regional/africa/africa.ast",
+    "format": "https://www.ngdc.noaa.gov/mgg/gravity/1999/data/regional/africa/africa.fmt",
+    "description": "https://www.ngdc.noaa.gov/mgg/gravity/1999/data/regional/africa/africa.txt",
+    "binary": "https://www.ngdc.noaa.gov/mgg/gravity/1999/data/regional/africa/africa.bin",
+    "metadata": "https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.ngdc.mgg.geophysics:G01451",
+    "dictionary": "https://www.ncei.noaa.gov/sites/default/files/2022-11/Land%20and%20Marine%20Gravity%20Data%20-%20Dictionary%20of%20Terms.pdf"
+  },
+  "archive_status": {
+    "complete_source_bytes_acquired": false,
+    "source_sha256": null,
+    "source_md5": null,
+    "source_row_count_verified_locally": false,
+    "sample_fixture_role": "five-line source-rendered parser fixture only; not the complete source dataset"
+  },
+  "fields": {
+    "latitude": {"columns_1_based_inclusive": [1, 9], "unit": "degree", "horizontal_crs": null},
+    "longitude": {"columns_1_based_inclusive": [11, 19], "unit": "degree", "horizontal_crs": null},
+    "sea_level_elev_m": {
+      "columns_1_based_inclusive": [20, 29],
+      "unit": "metre",
+      "stored_as": "vertical_ordinate_raw_m",
+      "dataset_metadata_vertical_crs": "EPSG:5715",
+      "epsg_axis_direction": "down",
+      "generic_dictionary_description": "height above sea level",
+      "separate_sign_field_in_africa_ascii": false,
+      "sign_semantics_status": "UNRESOLVED_CONFLICT",
+      "conversion_permitted": false
+    },
+    "obs_grav": {
+      "columns_1_based_inclusive": [32, 40],
+      "unit": "mGal per NOAA generic dictionary",
+      "gravity_reference": "IGSN71 per dataset description",
+      "offset_and_reduction_status": "UNKNOWN",
+      "offset_conversion_permitted": false
+    }
+  },
+  "spatial_metadata": {
+    "horizontal_crs": null,
+    "horizontal_datum_status": "UNKNOWN",
+    "coordinate_epoch": null,
+    "vertical_crs_as_declared": "EPSG:5715",
+    "vertical_semantics_resolved": false,
+    "catalogue_bbox_degrees": {"west": 11.9083, "east": 32.7467, "south": -34.996, "north": -17.3333}
+  },
+  "processing": {
+    "observed_gravity_is_an_anomaly": false,
+    "bouguer_reduction": "UNKNOWN",
+    "free_air_reduction": "UNKNOWN",
+    "terrain_correction": "UNKNOWN",
+    "tide_correction": "UNKNOWN",
+    "drift_correction": "UNKNOWN",
+    "base_station_network": "UNKNOWN",
+    "station_acquisition_epoch": "UNKNOWN"
+  },
+  "rights_and_attribution": {
+    "catalogue_access_constraints": "none",
+    "attribution_requested": ["NOAA/NCEI", "South African Department of Mineral and Energy Affairs, Geological Survey"],
+    "explicit_standardized_open_license_found": false,
+    "redistribution_status": "REVIEW_SOURCE_TERMS_BEFORE_REDISTRIBUTING_COMPLETE_ARCHIVE"
+  },
+  "ingestion_policy": {
+    "raw_values_preserved": true,
+    "automatic_horizontal_crs_assignment": false,
+    "automatic_vertical_sign_conversion": false,
+    "automatic_gravity_offset_removal": false,
+    "automatic_anomaly_reduction": false,
+    "unknown_metadata_policy": "preserve_as_unknown_and_block_dependent_transformations"
+  }
+}

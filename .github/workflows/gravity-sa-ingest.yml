@@ -1,0 +1,48 @@
+name: Gravity South Africa ingest and forward physics
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "research/gravity-subsurface-benchmark-v0.1/**"
+      - ".github/workflows/gravity-sa-ingest.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  geophysical-research:
+    name: Raw ingest, prism operator and external parity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install pinned independent prism reference
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "harmonica==0.7.0" "choclo==0.3.1"
+          python -c "import harmonica, importlib.metadata; assert importlib.metadata.version('harmonica') == '0.7.0'"
+          python -c "import importlib.metadata; assert importlib.metadata.version('choclo') == '0.3.1'"
+
+      - name: Run Python ingest, quadrature and Harmonica parity tests
+        run: python3 -m unittest discover -s research/gravity-subsurface-benchmark-v0.1/tests -v
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.96.0
+          components: clippy, rustfmt
+
+      - name: Check Rust formatting
+        run: cargo fmt --manifest-path research/gravity-subsurface-benchmark-v0.1/rust/Cargo.toml -- --check
+
+      - name: Test standalone Rust parser and prism kernel
+        run: cargo test --manifest-path research/gravity-subsurface-benchmark-v0.1/rust/Cargo.toml --all-targets
+
+      - name: Run Clippy
+        run: cargo clippy --manifest-path research/gravity-subsurface-benchmark-v0.1/rust/Cargo.toml --all-targets -- -D warnings
