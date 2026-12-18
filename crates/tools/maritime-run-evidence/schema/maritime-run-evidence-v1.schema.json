@@ -26,7 +26,7 @@
   "properties": {
     "schema_id": { "const": "urn:luminous:symtropy:maritime-run-evidence:1" },
     "schema_version": { "const": 1 },
-    "canonicalization_profile": { "const": "symtropy-run-evidence-json-v1" },
+    "canonicalization_profile": { "const": "rfc8785-jcs-safe-integer-subset-v1" },
     "run_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{0,127}$" },
     "run_class": { "enum": ["synthetic_fixture", "recorded_model_run"] },
     "scenario_ref": { "$ref": "#/$defs/artifactRef" },
@@ -95,8 +95,8 @@
         "parameter_profile_ref"
       ],
       "properties": {
-        "seed": { "type": "integer", "minimum": 0 },
-        "step_count": { "type": "integer", "minimum": 1 },
+        "seed": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+        "step_count": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
         "time_step_quantity_ref": { "$ref": "#/$defs/artifactRef" },
         "parameter_profile_ref": { "$ref": "#/$defs/artifactRef" }
       }
