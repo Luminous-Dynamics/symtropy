@@ -13,6 +13,8 @@ const DEFAULT_CORPUS: &str =
     "docs/research/space/LAPD_001_OBSERVATION_EVIDENCE_CORPUS_V0_1.json";
 const EMBEDDED_CORPUS: &str =
     include_str!("../../../docs/research/space/LAPD_001_OBSERVATION_EVIDENCE_CORPUS_V0_1.json");
+const EMBEDDED_INVALIDATION_CORPUS: &str =
+    include_str!("../../orbital-assurance-bundle-bench/fixtures/v0.1/invalidation-cases.json");
 
 #[derive(Debug, Clone, Copy, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
@@ -1315,11 +1317,27 @@ fn check_corpus(corpus: &Corpus) -> Result<(), String> {
     Ok(())
 }
 
+fn check_orbital_invalidation_owner() -> Result<(), String> {
+    let corpus: orbital_assurance_bundle_bench::invalidation::Corpus =
+        serde_json::from_str(EMBEDDED_INVALIDATION_CORPUS)
+            .map_err(|error| format!("orbital invalidation corpus decode failed: {error}"))?;
+    let evaluation = orbital_assurance_bundle_bench::invalidation::evaluate(&corpus)?;
+    if evaluation.result != "pass"
+        || evaluation.authority_granted
+        || evaluation.summary.expected_result_mismatches != 0
+        || evaluation.summary.authority_grants != 0
+    {
+        return Err("orbital assurance invalidation owner did not match its frozen oracle".to_owned());
+    }
+    Ok(())
+}
+
 fn run_corpus(
     corpus_bytes: &[u8],
     source_commit: String,
     artifact_root: &Path,
 ) -> Result<(Receipt, bool), String> {
+    check_orbital_invalidation_owner()?;
     let corpus_sha256 = format!("{:x}", Sha256::digest(corpus_bytes));
     let corpus: Corpus = serde_json::from_slice(corpus_bytes)
         .map_err(|error| format!("corpus JSON decode failed: {error}"))?;
@@ -1471,6 +1489,12 @@ mod tests {
             .join("../..")
             .canonicalize()
             .expect("repository artifact root must resolve")
+    }
+
+    #[test]
+    fn existing_orbital_assurance_invalidation_owner_replays_without_authority() {
+        check_orbital_invalidation_owner()
+            .expect("existing invalidation owner must pass its independent frozen corpus");
     }
 
     #[test]
