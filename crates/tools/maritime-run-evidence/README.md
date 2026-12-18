@@ -58,9 +58,10 @@ Quantity values and units are referenced through SE-SEM artifacts. The run-resul
 
 From the repository root:
 
-- Run Rust tests with: cargo test -p maritime-run-evidence
+- Run Rust tests with: cargo test --locked -p maritime-run-evidence
 - Check formatting with: cargo fmt -p maritime-run-evidence -- --check
 - Run strict Clippy with: cargo clippy --locked -p maritime-run-evidence --all-targets -- -D warnings
+- Validate and emit a deterministic receipt with: cargo run --locked -p maritime-run-evidence --bin validate-run-evidence -- crates/tools/maritime-run-evidence/fixtures/positive.json
 - Run the independent Python disposition oracle with: python3 -m unittest discover -s crates/tools/maritime-run-evidence/tests -p 'test_*.py'
 
 The fixture is synthetic and uses fictitious source digests and commit IDs. It is a software-contract example, not a real owner artifact.
