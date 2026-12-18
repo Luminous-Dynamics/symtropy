@@ -22,7 +22,7 @@ pub enum BlockerClass {
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
-#[serde(tag = "kind", rename_all = "SCREAMING_SNAKE_CASE")]
+#[serde(tag = "kind", rename_all = "SCREAMING_SNAKE_CASE", deny_unknown_fields)]
 pub enum Proposition {
     Satisfied,
     Blocked { class: BlockerClass },
@@ -32,12 +32,14 @@ pub enum Proposition {
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct ProofNode {
     pub node_id: String,
     pub proposition: Proposition,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct ProofGraph {
     pub root_id: String,
     pub nodes: Vec<ProofNode>,
@@ -124,10 +126,19 @@ fn check_limit(items: &SetFamily, limit: usize) -> Result<(), CutsetError> {
     Ok(())
 }
 
+fn valid_node_id(value: &str) -> bool {
+    !value.trim().is_empty()
+        && value == value.trim()
+        && value.bytes().all(|byte| byte.is_ascii_graphic())
+}
+
 fn index_graph(graph: &ProofGraph) -> Result<BTreeMap<String, Proposition>, CutsetError> {
+    if !valid_node_id(&graph.root_id) {
+        return Err(CutsetError::EmptyNodeId);
+    }
     let mut indexed = BTreeMap::new();
     for node in &graph.nodes {
-        if node.node_id.trim().is_empty() {
+        if !valid_node_id(&node.node_id) {
             return Err(CutsetError::EmptyNodeId);
         }
         if indexed
@@ -144,15 +155,22 @@ fn index_graph(graph: &ProofGraph) -> Result<BTreeMap<String, Proposition>, Cuts
     for (parent, proposition) in &indexed {
         let children = match proposition {
             Proposition::All { children } | Proposition::Any { children } => children,
-            Proposition::Satisfied
-            | Proposition::Blocked { .. }
-            | Proposition::Ineligible { .. } => continue,
+            Proposition::Satisfied | Proposition::Blocked { .. } => continue,
+            Proposition::Ineligible { reason } => {
+                if reason.trim().is_empty() {
+                    return Err(CutsetError::EmptyOperator(parent.clone()));
+                }
+                continue;
+            }
         };
         if children.is_empty() {
             return Err(CutsetError::EmptyOperator(parent.clone()));
         }
         let mut seen = BTreeSet::new();
         for child in children {
+            if !valid_node_id(child) {
+                return Err(CutsetError::EmptyNodeId);
+            }
             if !seen.insert(child) {
                 return Err(CutsetError::DuplicateChild {
                     parent: parent.clone(),
@@ -533,6 +551,35 @@ mod tests {
             ],
         };
         assert!(matches!(derive_proof_plan(&duplicate, 16), Err(CutsetError::DuplicateNodeId(_))));
+    }
+
+    #[test]
+    fn rejects_uncommitted_unknown_graph_fields_and_noncanonical_ids() {
+        let mut graph = or_of_ands();
+        let mut value = serde_json::to_value(&graph).unwrap();
+        value["unbound_extension"] = serde_json::json!("ignored-by-permissive-parser");
+        assert!(serde_json::from_value::<ProofGraph>(value).is_err());
+
+        graph.root_id = " root ".into();
+        assert!(matches!(
+            derive_proof_plan(&graph, 32),
+            Err(CutsetError::EmptyNodeId)
+        ));
+
+        let mut graph = or_of_ands();
+        let mut value = serde_json::to_value(&graph).unwrap();
+        value["nodes"][0]["proposition"]["unbound_extension"] =
+            serde_json::json!("ignored-by-permissive-parser");
+        assert!(serde_json::from_value::<ProofGraph>(value).is_err());
+
+        let mut graph = or_of_ands();
+        if let Proposition::Any { children } = &mut graph.nodes[0].proposition {
+            children[0] = " left ".into();
+        }
+        assert!(matches!(
+            derive_proof_plan(&graph, 32),
+            Err(CutsetError::EmptyNodeId)
+        ));
     }
 
     #[test]
