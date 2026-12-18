@@ -123,3 +123,65 @@ pub enum AuthorityMessage {
     /// Request authority transfer (negotiation).
     RequestTransfer { body_ids: Vec<u32>, reason: String },
 }
+
+
+/// Magic prefix for the versioned NetId-based entity-authority protocol.
+/// Legacy AuthorityMessage payloads do not use this prefix and remain readable.
+pub const ENTITY_AUTHORITY_FRAME_MAGIC: &[u8; 4] = b"SYEA";
+
+/// First version of the NetId-based entity-authority wire protocol.
+pub const ENTITY_AUTHORITY_PROTOCOL_VERSION: u16 = 1;
+
+/// Versioned, world-scoped entity-authority control message.
+///
+/// This is an untrusted wire envelope. Decoding it does not authenticate the
+/// sender or receipt. A trusted control-plane adapter must verify issuer,
+/// signatures, scopes, revocation and finality before applying any receipt to
+/// EpochSpatialAuthority.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EntityAuthorityEnvelope {
+    pub protocol_version: u16,
+    /// Stable world namespace; zero is reserved and rejected by NetworkSession.
+    pub world_id: [u8; 16],
+    pub message: EntityAuthorityMessage,
+}
+
+/// Entity-authority control plane messages carried on the reliable channel.
+///
+/// The sender PeerId is transport metadata and must not be treated as a
+/// cryptographic identity. In particular, a peer cannot self-authorize by
+/// setting source_owner or actor fields in these payloads.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", content = "receipt", rename_all = "snake_case")]
+pub enum EntityAuthorityMessage {
+    Prepare(HandoffProposal),
+    Commit(HandoffCommitReceipt),
+    Abort(HandoffAbortReceipt),
+    Renew(EntityAuthorityRenewalReceipt),
+    Mutation(EntityMutationCommit),
+}
+
+/// Prefixes a versioned entity-authority envelope with its unambiguous wire
+/// discriminator. The legacy AuthorityMessage protocol remains unchanged.
+pub fn encode_entity_authority_frame(
+    envelope: &EntityAuthorityEnvelope,
+) -> Result<Vec<u8>, rmp_serde::encode::Error> {
+    let payload = rmp_serde::to_vec(envelope)?;
+    let mut frame = Vec::with_capacity(ENTITY_AUTHORITY_FRAME_MAGIC.len() + payload.len());
+    frame.extend_from_slice(ENTITY_AUTHORITY_FRAME_MAGIC);
+    frame.extend_from_slice(&payload);
+    Ok(frame)
+}
+
+/// Decodes only frames carrying the entity-authority magic prefix. None means
+/// the payload belongs to another or legacy protocol and should be handled by
+/// the caller's compatibility path.
+pub fn decode_entity_authority_frame(
+    frame: &[u8],
+) -> Result<Option<EntityAuthorityEnvelope>, rmp_serde::decode::Error> {
+    let Some(payload) = frame.strip_prefix(ENTITY_AUTHORITY_FRAME_MAGIC) else {
+        return Ok(None);
+    };
+    rmp_serde::from_slice(payload).map(Some)
+}
