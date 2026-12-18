@@ -83,7 +83,8 @@
             "sample_id": "S-002",
             "disposition": "ACCEPTED"
           }
-        ]
+        ],
+        "acquisition_cycle_id": "CYCLE-001"
       },
       "calibration": {
         "calibration_id": "CAL-001",
@@ -136,23 +137,69 @@
       },
       "timing": {
         "owner": "tools/aeroweift-sensor-time-evidence",
-        "policy_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
         "assessment_id": "TIME-ASSESSMENT-001",
-        "evidence_class": "INDEPENDENT_HARDWARE_BOUNDED",
-        "acquisition_cycle_id": "CYCLE-001",
-        "disposition": "BOUNDED_FUSION_TIME_ELIGIBLE",
-        "modality_count": 2,
-        "maximum_pairwise_skew_ns": 20,
-        "sensor_ids": [
-          "SENSOR-A",
-          "SENSOR-B"
-        ],
-        "gaps": [],
         "input_evidence_refs": [
           "AEROWEFT-INPUT-A",
           "AEROWEFT-INPUT-B"
         ],
-        "allowed_pairwise_skew_ns": 100
+        "policy": {
+          "evidence_class": "INDEPENDENT_HARDWARE_BOUNDED",
+          "policy_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+          "time_scale_id": "TAI",
+          "shared_clock_domain_id": null,
+          "shared_clock_profile_sha256": null,
+          "independent_hardware_reference_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+          "maximum_pairwise_skew_ns": 100,
+          "maximum_drift_ppb": 100
+        },
+        "sensor_captures": [
+          {
+            "sensor_id": "SENSOR-A",
+            "modality": "OTHER",
+            "acquisition_cycle_id": "CYCLE-001",
+            "file_sequence": 1,
+            "representation": "RAW",
+            "preprocessing_sha256": null,
+            "calibration_profile_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+            "time_scale_id": "TAI",
+            "clock_domain_id": null,
+            "hardware_time_reference_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+            "clock_drift_bound_ppb": null,
+            "capture_window": {
+              "start": {
+                "lower_ns": 1000,
+                "upper_ns": 1000
+              },
+              "end": {
+                "lower_ns": 2000,
+                "upper_ns": 2000
+              }
+            }
+          },
+          {
+            "sensor_id": "SENSOR-B",
+            "modality": "OTHER",
+            "acquisition_cycle_id": "CYCLE-001",
+            "file_sequence": 2,
+            "representation": "RAW",
+            "preprocessing_sha256": null,
+            "calibration_profile_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+            "time_scale_id": "TAI",
+            "clock_domain_id": null,
+            "hardware_time_reference_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+            "clock_drift_bound_ppb": null,
+            "capture_window": {
+              "start": {
+                "lower_ns": 1010,
+                "upper_ns": 1010
+              },
+              "end": {
+                "lower_ns": 2010,
+                "upper_ns": 2010
+              }
+            }
+          }
+        ]
       },
       "model": {
         "model_id": "MODEL-001",
@@ -202,8 +249,43 @@
       "mutations": [
         {
           "op": "replace",
-          "path": "/timing/evidence_class",
+          "path": "/timing/policy/evidence_class",
           "value": "SHARED_CLOCK_BOUNDED"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/policy/shared_clock_domain_id",
+          "value": "CLOCK-A"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/policy/shared_clock_profile_sha256",
+          "value": "7777777777777777777777777777777777777777777777777777777777777777"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/policy/independent_hardware_reference_sha256",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/0/clock_domain_id",
+          "value": "CLOCK-A"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/0/clock_drift_bound_ppb",
+          "value": 10
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/clock_domain_id",
+          "value": "CLOCK-A"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/clock_drift_bound_ppb",
+          "value": 10
         }
       ],
       "expected": {
@@ -219,22 +301,47 @@
       "mutations": [
         {
           "op": "replace",
-          "path": "/requested_claim",
-          "value": "per_cycle_association"
-        },
-        {
-          "op": "replace",
-          "path": "/timing/evidence_class",
+          "path": "/timing/policy/evidence_class",
           "value": "SOFTWARE_CYCLE_ASSOCIATED"
         },
         {
           "op": "replace",
-          "path": "/timing/disposition",
-          "value": "PER_CYCLE_ASSOCIATION_ONLY"
+          "path": "/timing/policy/time_scale_id",
+          "value": null
         },
         {
           "op": "replace",
-          "path": "/timing/maximum_pairwise_skew_ns",
+          "path": "/timing/policy/independent_hardware_reference_sha256",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/0/time_scale_id",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/0/hardware_time_reference_sha256",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/0/capture_window",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/time_scale_id",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/hardware_time_reference_sha256",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/capture_window",
           "value": null
         }
       ],
@@ -251,30 +358,48 @@
       "mutations": [
         {
           "op": "replace",
-          "path": "/requested_claim",
-          "value": "modality_specific_only"
-        },
-        {
-          "op": "replace",
-          "path": "/timing/evidence_class",
+          "path": "/timing/policy/evidence_class",
           "value": "ORDER_ONLY_OR_UNKNOWN"
         },
         {
           "op": "replace",
-          "path": "/timing/disposition",
-          "value": "MODALITY_SPECIFIC_ONLY"
-        },
-        {
-          "op": "replace",
-          "path": "/timing/maximum_pairwise_skew_ns",
+          "path": "/timing/policy/time_scale_id",
           "value": null
         },
         {
           "op": "replace",
-          "path": "/timing/gaps",
-          "value": [
-            "TIME_RELATION_UNKNOWN"
-          ]
+          "path": "/timing/policy/independent_hardware_reference_sha256",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/0/time_scale_id",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/0/hardware_time_reference_sha256",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/0/capture_window",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/time_scale_id",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/hardware_time_reference_sha256",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/capture_window",
+          "value": null
         }
       ],
       "expected": {
@@ -570,20 +695,8 @@
       "mutations": [
         {
           "op": "replace",
-          "path": "/timing/disposition",
-          "value": "INDETERMINATE"
-        },
-        {
-          "op": "replace",
-          "path": "/timing/maximum_pairwise_skew_ns",
+          "path": "/timing/sensor_captures/0/capture_window",
           "value": null
-        },
-        {
-          "op": "replace",
-          "path": "/timing/gaps",
-          "value": [
-            "CAPTURE_WINDOW_MISSING"
-          ]
         }
       ],
       "expected": {
@@ -928,6 +1041,129 @@
         "allowed_claim": "none"
       },
       "rationale": "Replay targets another physical article revision, even though the serial and configuration IDs are unchanged."
+    },
+    {
+      "case_id": "NEG-025",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/timing/policy/evidence_class",
+          "value": "SHARED_CLOCK_BOUNDED"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/policy/shared_clock_domain_id",
+          "value": "CLOCK-A"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/policy/shared_clock_profile_sha256",
+          "value": "7777777777777777777777777777777777777777777777777777777777777777"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/policy/independent_hardware_reference_sha256",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/0/clock_domain_id",
+          "value": "CLOCK-A"
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/0/clock_drift_bound_ppb",
+          "value": 10
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/clock_drift_bound_ppb",
+          "value": 10
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/clock_domain_id",
+          "value": "CLOCK-B"
+        }
+      ],
+      "expected": {
+        "admission": "INDETERMINATE",
+        "allowed_claim": "none"
+      },
+      "rationale": "The second sensor declares a different clock domain from the shared-clock policy; AERO-WEFT must return INDETERMINATE."
+    },
+    {
+      "case_id": "NEG-026",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/capture_window/start/lower_ns",
+          "value": 5000
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/capture_window/start/upper_ns",
+          "value": 5000
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/capture_window/end/lower_ns",
+          "value": 6000
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/capture_window/end/upper_ns",
+          "value": 6000
+        }
+      ],
+      "expected": {
+        "admission": "INDETERMINATE",
+        "allowed_claim": "none"
+      },
+      "rationale": "The actual pairwise capture-window separation exceeds the frozen temporal policy bound."
+    },
+    {
+      "case_id": "NEG-027",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/capture_window/start/lower_ns",
+          "value": 3000
+        },
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/capture_window/start/upper_ns",
+          "value": 2000
+        }
+      ],
+      "expected": {
+        "admission": "INDETERMINATE",
+        "allowed_claim": "none"
+      },
+      "rationale": "The sensor capture interval is invalid because its lower bound exceeds its upper bound."
+    },
+    {
+      "case_id": "NEG-028",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/timing/sensor_captures/1/sensor_id",
+          "value": "SENSOR-A"
+        }
+      ],
+      "expected": {
+        "admission": "INDETERMINATE",
+        "allowed_claim": "none"
+      },
+      "rationale": "Duplicate sensor identities make the acquisition cycle ambiguous and must fail closed."
     }
   ]
 }
