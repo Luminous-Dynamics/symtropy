@@ -39,7 +39,19 @@ Record product/version, configuration, integration effort, data rights, export f
 | Workflow efficiency | Evidence-closeout time | Wall-clock person-hours from test completion to independently replayable claim packet | Baseline first; target ≥ 30% reduction without lower correctness |
 | Experiment economy | Cost per accepted observation | Total measurement, calibration, processing, storage and review cost divided by accepted observations | Report by mission/use case; optimize only after acceptance gates pass |
 
-A zero-failure result is not proof of zero risk. With zero false acceptances in 3,000 independent representative hard-negative trials, the approximate one-sided 95% upper bound is 0.1% (rule-of-three approximation). State the corpus composition and independence assumptions.
+A zero-failure result is not proof of zero risk. With zero false acceptances in 3,000 independent, identically distributed trials sampled from a declared representative negative-case population, the approximate one-sided 95% upper bound is 0.1% (rule-of-three approximation). The fixed 30-case regression corpus, combinatorial mutations and fuzz-generated variants are not automatically independent or representative; do not use them to claim a probabilistic false-acceptance rate. Report both (a) exact deterministic coverage by failure mode and (b) statistical confidence only when the sampling design justifies it.
+
+## 3.1 Adversarial and metamorphic expansion
+
+The 30-case v0.1 corpus is a smoke/regression seed, not the final robustness benchmark. Expand in distinct layers:
+
+- **Invariant coverage:** at least one positive and one negative per critical rule; add boundary cases for calibration start/end inclusivity, range edges, uncertainty singularity, revoked-at-cutoff ordering, and article/configuration revision drift.
+- **Combinatorial challenge:** target at least 3,000 *distinct constructed scenarios* across article/configuration, calibration, timing, frames, units, data completeness, censoring, covariance, model validity, anomaly, authority and replay families. Record mutation-family labels and root-cause classes. Do not mislabel these as 3,000 independent statistical trials.
+- **Property-based testing:** generate malformed, missing, duplicated, reordered and cross-bound fields; assert no invalid input produces a stronger claim than its valid parent. Persist every discovered counterexample as a named frozen regression case.
+- **Metamorphic tests:** (1) JSON object-key order must not change canonical decisions; (2) replaying identical bytes and versions must reproduce identical canonical output; (3) changing a calibration or configuration dependency must invalidate all dependent claims; (4) unrelated artifact changes must not invalidate independent claims; (5) weakening timing evidence must never preserve a stronger fusion claim; (6) changing article revision without updating replay identity must produce STALE.
+- **Blind holdout:** reserve mutation families and article/configuration combinations not used during adapter development. Freeze their expected dispositions with an independent reviewer before the implementation sees them.
+
+Every test case must carry an expected admission, maximum claim ceiling, failure family, source mutation and rationale. A test harness must fail on an unknown disposition or missing expected result; it must not auto-generate its own expected answer from the implementation under test.
 
 ## 4. Scale/performance characterization
 
@@ -91,11 +103,55 @@ For uncertainty, evaluate empirical coverage of predeclared intervals against th
 
 ## 8. Industry and SOTA comparison
 
-- NASA's 2026 Small Spacecraft State-of-the-Art survey is a current subsystem and integration landscape, but not an instrument-level performance leaderboard. Its public-literature cutoff is April 2026; its scope must be checked before claiming a gap or superiority.
-- ECSS-E-ST-10-03C Rev.1 remains a substantive ground-test reference for space-segment elements/equipment, including small instruments when customer/supplier agree the applicability. LAPD must tailor and map requirements; this protocol does not establish ECSS compliance.
-- ISO 23247-5:2026 and ISO 23247-6:2026 provide digital-thread and digital-twin-composition frameworks for manufacturing. LAPD should demonstrate semantic interoperability and federated ownership, not claim the framework is a rival implementation.
-- AIA/EY's 3 June 2026 survey of 57 A&D leaders reports 75% implementing digital thread in some form, 56% still in pilot/limited deployment, and 14% enterprise-wide; 29% report enterprise data standardized, governed and accessible. This is adoption context, not a technical accuracy or performance benchmark.
-- NASA cFS, JPL F Prime and NOS3 are strong adjacent ecosystems for flight software and simulation/HIL. Reuse or integrate where appropriate; do not claim to outperform them on unrelated capabilities.
+### 8.1 What already exists — and what not to reinvent
+
+The state of the art is distributed across standards, engineering platforms, metrology systems, and flight-software/test ecosystems. LAPD must interoperate with them, not claim that a generic digital thread, digital twin, or simulator is new.
+
+| Domain | Mature reference / prior art | Existing capability | LAPD comparison objective |
+|---|---|---|---|
+| Digital thread and manufacturing interoperability | NIST GCR 24-050; STEP AP242, QIF, MTConnect; ISO 23247-5/-6:2026 | Standards-based links across design, planning, execution and quality, including spatial/temporal alignment; digital-twin composition frameworks | Preserve semantic meaning across systems and show that article/configuration/calibration/uncertainty/claim identity survives export, import and replay. Do not score "has a digital thread" as innovation. |
+| Systems engineering and acquisition | NASA-HDBK-1004A (26 Oct 2026) | Acquisition guidance for data, models, interoperability, access and contractual considerations | Turn tailored acquisition/data requirements into machine-checkable payload-evidence contracts and explicit claim ceilings. The handbook is guidance, not a mandatory NASA standard by itself. |
+| Payload test and verification | NASA-STD-7002B with Change 1; ECSS-E-ST-10-03C Rev.1 | Test levels, factors, margins, durations, test programmes and ground-verification practices | Map every LAPD physical test to an applicable requirement, tailored test condition, calibrated measurement chain, anomaly disposition and retained result. This protocol does not replace or establish compliance with either standard. |
+| Small-spacecraft technology baseline | NASA 2026 State-of-the-Art of Small Spacecraft Technology | Broad subsystem, integration and hosted-service landscape; readiness is assessed in the context of mission environment and system integration | Compare instrument-specific performance only after selecting the measurand and mission. Use mission-specific TRL and interface evidence; do not equate a laboratory bench with a relevant environment. |
+| Flight software and simulation | NASA cFS, JPL F Prime, NASA NOS3 | Modular command/telemetry, software architectures, simulated hardware, software/HIL verification and test workflows | Reuse or interoperate for command/telemetry and software/HIL. LAPD's distinct responsibility is traceable measurement, calibration, uncertainty, physical article and claim admission—not replacing flight software. |
+| Calibration and metrology | ISO/IEC 17025-accredited laboratories and national metrology institutes | Scope-specific competence, reference methods, calibration certificates and uncertainty statements | Verify the actual accreditation scope/range/uncertainty; bind each certificate to instrument serial, channel, measurand, unit and acquisition interval. A lab's accreditation does not make every service it offers accredited. |
+
+NIST's 2024 digital-thread work is a particularly important prior-art anchor: it demonstrates AP242/QIF/MTConnect interoperability and internal spatial/temporal association across discrete manufacturing stages. Accordingly, LAPD's research contribution cannot be "we linked engineering files." The harder problem is to compose those records with time-bounded calibration, measured uncertainty/covariance, immutable observation bytes, claim-scoped evidence and dependency-aware retest.
+
+### 8.2 Industry adoption versus technical performance
+
+AIA/EY's 3 June 2026 survey of 57 aerospace and defence leaders reports broad digital-thread adoption, but many deployments remain pilots or limited implementations and relatively few report enterprise-wide governed/standardized data. Treat that as evidence of an integration/adoption problem, not evidence that existing systems are technically inaccurate.
+
+A fair comparison must run the same frozen tasks through:
+1. the real baseline manual workflow (not a deliberately weak strawman);
+2. the organization's current PLM/QMS/MES/calibration/test-data tools;
+3. standards-native exchange (AP242/QIF/MTConnect as applicable);
+4. the LAPD evidence profile;
+5. blind independent reviewer replay.
+
+Record tool version, schemas, configuration, integration effort, data rights, export/import semantics, manual repair, reviewer person-hours, missing/ambiguous evidence, and total lifecycle cost. Vendors' datasheet claims are not measured baselines. A feature checklist is not a performance benchmark.
+
+### 8.3 How LAPD can outperform without pretending to replace incumbents
+
+The defensible competitive target is **stronger end-to-end assurance at lower evidence-closeout and requalification cost**, while preserving interoperability:
+
+- **No false promotion:** hard negatives, unknowns, queued/skipped/simulated tests and out-of-domain models never become PASS or a stronger claim.
+- **Better semantics:** preserve article/configuration revision, units, coordinate frames, timing evidence class, calibration applicability, censoring and covariance ordering through round trips.
+- **Evidence closure:** every accepted observation can be traced to exact raw bytes, calibration, procedure, article, environment and transformation versions.
+- **Precise change impact:** 100% recall for dependencies that must be invalidated, then optimize precision and retest cost without weakening recall.
+- **Blind reproducibility:** an independent reviewer reproduces the disposition and identifies the evidence/claim boundary without relying on the implementation author's interpretation.
+- **Engineering economics:** improve cost, time, energy and mass per accepted observation; target ≥30% evidence-closeout time reduction only after correctness gates pass.
+
+Do not report a single weighted score that hides a hard-gate failure. Report assurance correctness, metrology performance, software performance, interoperability and lifecycle economics as separate scorecards.
+
+### 8.4 Primary references
+
+- NASA Digital Engineering Acquisition Framework Handbook, NASA-HDBK-1004A, document date 26 Oct 2026: https://standards.nasa.gov/standard/nasa/nasa-hdbk-1004
+- NASA State-of-the-Art of Small Spacecraft Technology (2026): https://www.nasa.gov/smallsat-institute/sst-soa/
+- NASA Payload Test Requirements, NASA-STD-7002B with Change 1: https://standards.nasa.gov/standard/NASA/NASA-STD-7002
+- NIST GCR 24-050, *Spatial and Temporal Data Alignment from Disparate Sources for Feature Association* (2024): https://nvlpubs.nist.gov/nistpubs/gcr/2024/NIST.GCR.24-050.pdf
+- JPL F Prime overview: https://fprime.jpl.nasa.gov/overview/
+- NASA cFS / NOS3 tools and context: https://www.nasa.gov/smallsat-institute/space-mission-design-tools/ and https://github.com/nasa/nos3/wiki/
 
 The defensible opportunity is narrower and testable: a payload-observation assurance profile that joins metrology, raw-data accounting, configuration identity, uncertainty, temporal semantics, model validity and dependency-scoped retest while preserving federated authorities. No public evidence located in this pass establishes that an existing commercial platform provides this exact end-to-end contract; equally, the research does not establish that no such platform exists.
 
