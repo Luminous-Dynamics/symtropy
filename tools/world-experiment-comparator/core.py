@@ -463,6 +463,14 @@ def comparator_build_digest() -> str:
 
 def validate_action_prediction_semantics(payload: dict[str, Any], artifact_id: str) -> None:
     """Reject prediction documents with duplicate identities or non-finite/invalid intervals."""
+    def finite_json_number(value: Any) -> bool:
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return False
+        try:
+            return math.isfinite(float(value))
+        except OverflowError:
+            return False
+
     decisions = payload.get("decisions")
     decision_ids: set[str] = set()
     for decision in decisions:
@@ -479,12 +487,12 @@ def validate_action_prediction_semantics(payload: dict[str, Any], artifact_id: s
             action_ids.add(action_id)
 
             utility = action["predicted_utility"]
-            if isinstance(utility, bool) or not isinstance(utility, (int, float)) or not math.isfinite(float(utility)):
+            if not finite_json_number(utility):
                 raise ComparatorError(f"action_prediction artifact {artifact_id!r} has non-finite predicted utility")
             utility_interval = action.get("utility_interval")
             if utility_interval is not None:
                 lower, upper = utility_interval
-                if not math.isfinite(float(lower)) or not math.isfinite(float(upper)) or lower > upper:
+                if not finite_json_number(lower) or not finite_json_number(upper) or lower > upper:
                     raise ComparatorError(f"action_prediction artifact {artifact_id!r} has invalid utility interval")
             outcome_ids: set[str] = set()
             for outcome in action.get("predicted_outcomes", []):
@@ -493,7 +501,7 @@ def validate_action_prediction_semantics(payload: dict[str, Any], artifact_id: s
                     raise ComparatorError(f"action_prediction artifact {artifact_id!r} has duplicate outcome_id {outcome_id!r}")
                 outcome_ids.add(outcome_id)
                 value = outcome["predicted_value"]
-                if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(float(value)):
+                if not finite_json_number(value):
                     raise ComparatorError(f"action_prediction artifact {artifact_id!r} has non-finite predicted outcome")
                 interval = outcome.get("prediction_interval")
                 if interval is not None:
