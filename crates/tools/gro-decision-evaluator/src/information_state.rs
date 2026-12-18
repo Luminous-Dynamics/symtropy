@@ -136,7 +136,7 @@ struct ModelTables {
     observations_by_mode: Vec<Vec<Vec<String>>>,
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize, PartialEq, Eq, PartialOrd, Ord)]
 pub struct BeliefPairReceipt {
     pub model_id: String,
     pub state_id: String,
@@ -996,6 +996,11 @@ mod tests {
     fn receipt_contains_complete_reachable_policy_tree_not_only_root_actions() {
         let receipt = evaluate_information_state_viability_json(FIXTURE_JSON.as_bytes())
             .expect("fixture evaluates");
+        let passive = receipt
+            .observation_mode_results
+            .iter()
+            .find(|item| item.observation_mode_id == "passive_aggregate")
+            .expect("passive mode");
         let active = receipt
             .observation_mode_results
             .iter()
