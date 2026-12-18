@@ -176,7 +176,8 @@
       "expected_valid": false,
       "expected_codes": [
         "GRO-SEM-CLAIM-STATUS",
-        "GRO-SEM-FIELD-EVIDENCE"
+        "GRO-SEM-FIELD-EVIDENCE",
+        "GRO-SEM-OUTCOME-EVIDENCE"
       ]
     },
     {
@@ -1865,7 +1866,8 @@
       },
       "expected_valid": false,
       "expected_codes": [
-        "GRO-SEM-FIELD-EVIDENCE"
+        "GRO-SEM-FIELD-EVIDENCE",
+        "GRO-SEM-SERVICE-EVIDENCE-CLASS"
       ]
     },
     {
@@ -1955,7 +1957,8 @@
       "expected_codes": [
         "GRO-SEM-CLAIM-STATUS",
         "GRO-SEM-FIELD-EVIDENCE",
-        "GRO-SEM-OUTCOME-EVIDENCE"
+        "GRO-SEM-OUTCOME-EVIDENCE",
+        "GRO-SEM-SERVICE-EVIDENCE-CLASS"
       ]
     }
   ]
