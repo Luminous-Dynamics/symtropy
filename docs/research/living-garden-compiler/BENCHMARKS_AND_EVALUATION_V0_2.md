@@ -32,14 +32,14 @@ Third-party tools are identified as examples, not benchmarked products. No relat
 ## 3. Geometry corpus
 
 ### Static corpus
-- 21 frozen hand-authored polygonal cases.
+- 21 frozen hand-authored rectangular cases and 17 polygonal cases (14 topology plus 3 Rust input-contract cases).
 - Explicit invalid cases: open rings, self-intersection, hole outside shell, duplicate IDs and non-finite coordinates.
 - Supported valid cases: concave parcel, hole containment, multipart site, boundary touch, feature overlap and keep-out conflict.
 - Expected topology produced by Shapely/GEOS, not by Rust.
 
 ### Seeded corpus
 - Seed: 20261218.
-- 256 randomized axis-aligned and polygonal layouts, fixed generation algorithm and tool version.
+- 256 randomized rectangular and 256 randomized polygonal layouts, each with fixed seed 20261218 and fixed generation algorithm/tool version.
 - Include varying vertex counts, non-zero and negative origins, component count, holes, feature count, near-collinearity and coordinate scales.
 - Keep a disjoint negative corpus with invalid rings and invalid component topology.
 
@@ -121,7 +121,21 @@ Run separately. Include sole-crop controls for every component crop under matche
 ### Ecological co-benefits
 Use baseline and matched/reference areas, stable sensor geometry, seasonal observation windows and preregistered survey effort.
 
-## 9. Evidence record
+## 9. Evidence qualification
+
+The Rust evidence receipt evaluator requires explicit metric/unit, permitted evidence origin, source-integrity state, coordinate frame, spatial coverage/resolution, time interval, sample count/completeness, instrument calibration and uncertainty where the claim policy requires them.
+
+Benchmark the evidence rules separately from geometry:
+- 100% correct classification on the frozen evidence unit suite;
+- zero MODEL_ESTIMATE receipts accepted for a policy requiring direct measurements;
+- zero missing required fields treated as supported;
+- known contradictions dominate missing metadata;
+- source digest shape and uncertainty units are validated;
+- actual file hashing, URI authentication and sensor-fusion quality remain the responsibility of future ingestion and inference components.
+
+The current implementation includes 21 evidence qualification unit tests within the 75-test crate total. See [the evidence receipt validation report](EVIDENCE_RECEIPT_VALIDATION_REPORT_V0_1.md).
+
+## 10. Evidence record
 
 Every qualifying run should record:
 - git commit SHA;
