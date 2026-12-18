@@ -48,6 +48,7 @@ This hypothesis must be tested against strong baselines. It is not an achieved r
 10. **Static plan -> continuously reviewable continuity contract.** Plans have owners, triggers, expiry/review dates, alternate modes, resource requirements, drills, and evidence of execution.
 11. **Resilience score -> robust viability envelope.** Determine whether one non-anticipative policy can preserve essential service, rights, ecological and authority constraints across the declared model and disturbance sets over time. Report viability and the additional resources needed to restore it; use costs and regret only after feasibility is established.
 12. **Fixed objective function -> governed objective regimes.** Some public priorities and development goals may legitimately evolve over decades, but essential rights, minimum service floors and protected ecological limits are non-compensable constraints. Version every revisable objective regime with its legitimate decision authority, effective date, rationale and impact analysis. Never let an optimizer or AI silently redefine success after observing outcomes.
+13. **Indicator catalog -> operational measurement contract.** Every indicator must bind to a defined system boundary, owner, source and freshness, uncertainty, time-bound target, decision trigger, required lead time, legitimate action and post-action outcome. A metric that cannot change a decision before harm, or cannot be tied to a verified outcome, is descriptive context—not evidence that resilience improved. Benchmark false/missed triggers, trigger lead time, response completion and outcome attribution as well as indicator values.
 
 ## 2. Scope and non-goals
 
@@ -140,6 +141,10 @@ The JSON Schema defines document shape; it does not establish cross-field truth 
 Structural validation and semantic validation are separate gates. In particular, enforce claim-ceiling monotonicity, geometry provenance, checksum declaration, evidence-reference integrity, evidence-class compatibility, weighting/probability semantics, model-feasibility receipts and independent field/outcome requirements. A schema-valid manifest with semantic errors is not decision-eligible. The v0.1 semantic validator deliberately rejects decision-level expected-loss and CVaR claims, all-model/conditional admissibility claims, and field-validation/outcome-demonstration claims: v0.1 lacks the typed decision-specific probability basis, per-model feasibility matrix, calibration/field protocol and counterfactual/follow-up records needed to substantiate them. These claims require a reviewed v0.2 schema and independent evidence.
 
 The v0.1 semantic checker is a proposal/prototype; do not imply that all rules are already enforced by the JSON Schema or production runtime. Typed evidence calibration, generator, model-run, probability-basis, counterfactual and follow-up fields are reserved for a reviewed v0.2 schema revision.
+
+### Indicator actionability
+
+A resilience indicator is decision-grade only when its data contract, time-bound target, accountable owner, trigger condition, decision deadline, response authority and outcome measure are all registered. Track stale-data detection, trigger precision/recall, lead time remaining at trigger, action completion, false alarms, missed interventions and post-action service improvement. Keep a descriptive indicator in the report when it has no decision trigger, but do not let it qualify a resilience claim.
 
 ## 5. Benchmark tiers
 
