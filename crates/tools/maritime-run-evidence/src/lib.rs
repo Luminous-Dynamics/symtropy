@@ -390,7 +390,7 @@ fn append_jcs_value(
     match value {
         serde_json::Value::Null => output.extend_from_slice(b"null"),
         serde_json::Value::Bool(value) => {
-            output.extend_from_slice(if *value { b"true" } else { b"false" });
+            output.extend_from_slice(if *value { &b"true"[..] } else { &b"false"[..] });
         }
         serde_json::Value::Number(number) => {
             const MAX_SAFE_INTEGER: u64 = 9_007_199_254_740_991;
