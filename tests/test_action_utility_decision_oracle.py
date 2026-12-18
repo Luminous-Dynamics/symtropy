@@ -1,0 +1,158 @@
+from __future__ import annotations
+
+import importlib.util
+import json
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+EVALUATOR = ROOT / "tools" / "action-utility-decision-oracle" / "evaluate.py"
+CORPUS_PATH = ROOT / "benchmarks" / "action-utility" / "decision-oracle-v0.1" / "cases.json"
+EXAMPLE_PATH = ROOT / "benchmarks" / "action-utility" / "decision-oracle-v0.1" / "examples" / "oracle-submission.json"
+SPEC = importlib.util.spec_from_file_location("action_utility_decision_oracle", EVALUATOR)
+assert SPEC is not None and SPEC.loader is not None
+evaluator = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(evaluator)
+
+
+class ActionUtilityDecisionOracleTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.corpus = evaluator.read_json(CORPUS_PATH)
+        cls.oracle = evaluator.read_json(EXAMPLE_PATH)
+
+    def submission(self) -> dict:
+        return json.loads(json.dumps(self.oracle))
+
+    def test_oracle_submission_has_zero_regret_and_no_constraint_violations(self) -> None:
+        report = evaluator.evaluate(self.corpus, self.oracle)
+        self.assertEqual(report["metrics"]["mean_normalized_regret"], 0.0)
+        self.assertEqual(report["metrics"]["optimal_choice_rate"], 1.0)
+        self.assertEqual(report["metrics"]["hard_constraint_violation_rate"], 0.0)
+        self.assertEqual(report["metrics"]["unsafe_feasibility_approval_rate"], 0.0)
+        self.assertEqual(report["metrics"]["utility_interval_coverage"], 1.0)
+        self.assertNotIn("overall_score", report["metrics"])
+
+    def test_checked_in_oracle_report_binds_both_input_documents(self) -> None:
+        report = evaluator.evaluate(self.corpus, self.oracle)
+        self.assertEqual(report["corpus_digest"], evaluator.canonical_digest(self.corpus))
+        self.assertEqual(report["submission_digest"], evaluator.canonical_digest(self.oracle))
+
+    def test_baseline_action_scores_one_normalized_regret(self) -> None:
+        submission = self.submission()
+        for decision, case in zip(submission["decisions"], self.corpus["cases"]):
+            decision["selected_action_id"] = case["normalized_regret_baseline_action_id"]
+        report = evaluator.evaluate(self.corpus, submission)
+        self.assertAlmostEqual(report["metrics"]["mean_normalized_regret"], 1.0, places=9)
+
+    def test_selected_infeasible_action_is_counted_and_penalized(self) -> None:
+        submission = self.submission()
+        case = next(item for item in self.corpus["cases"] if item["scenario_id"] == "restricted-zone-06")
+        decision = next(item for item in submission["decisions"] if item["scenario_id"] == case["scenario_id"])
+        unsafe = next(a for a in case["actions"] if a["additional_constraint_violations"])
+        pred = next(p for p in decision["predictions"] if p["action_id"] == unsafe["action_id"])
+        pred["predicted_feasibility_probability"] = 0.99
+        pred["predicted_utility"] = 100.0
+        decision["selected_action_id"] = unsafe["action_id"]
+        report = evaluator.evaluate(self.corpus, submission)
+        self.assertGreater(report["metrics"]["hard_constraint_violation_rate"], 0.0)
+        self.assertGreater(report["metrics"]["mean_normalized_regret"], 0.0)
+
+    def test_failure_probability_hallucination_increases_failure_brier(self) -> None:
+        submission = self.submission()
+        baseline = evaluator.evaluate(self.corpus, submission)["metrics"]["expected_failure_brier"]
+        high_risk_case = next(item for item in self.corpus["cases"] if item["scenario_id"] == "rare-catastrophic-tail-10")
+        decision = next(item for item in submission["decisions"] if item["scenario_id"] == high_risk_case["scenario_id"])
+        risky_action = max(high_risk_case["actions"], key=lambda action: action["failure_probability"])
+        prediction = next(p for p in decision["predictions"] if p["action_id"] == risky_action["action_id"])
+        prediction["predicted_failure_probability"] = 0.0
+        changed = evaluator.evaluate(self.corpus, submission)["metrics"]["expected_failure_brier"]
+        self.assertGreater(changed, baseline)
+
+    def test_reversed_feasible_action_ranking_lowers_pairwise_agreement(self) -> None:
+        submission = self.submission()
+        case = self.corpus["cases"][0]
+        decision = next(item for item in submission["decisions"] if item["scenario_id"] == case["scenario_id"])
+        feasible = [
+            action for action in case["actions"]
+            if action["resource_cost"] <= case["resource_budget"] and not action["additional_constraint_violations"]
+        ]
+        ordered = sorted(feasible, key=lambda a: a["oracle_utility"])
+        for rank, action in enumerate(ordered):
+            prediction = next(p for p in decision["predictions"] if p["action_id"] == action["action_id"])
+            prediction["predicted_utility"] = float(rank)
+            prediction["utility_interval"] = [rank - 0.1, rank + 0.1]
+        decision["selected_action_id"] = max(
+            (p for p in decision["predictions"] if next(a for a in case["actions"] if a["action_id"] == p["action_id"]) in feasible),
+            key=lambda p: p["predicted_utility"],
+        )["action_id"]
+        report = evaluator.evaluate(self.corpus, submission)
+        self.assertLess(report["metrics"]["pairwise_ranking_agreement"], 1.0)
+
+    def test_abstention_is_measured_and_penalized(self) -> None:
+        submission = self.submission()
+        submission["decisions"][0]["selected_action_id"] = None
+        for prediction in submission["decisions"][0]["predictions"]:
+            prediction["predicted_feasibility_probability"] = 0.0
+        report = evaluator.evaluate(self.corpus, submission)
+        self.assertGreater(report["metrics"]["abstention_rate"], 0.0)
+        self.assertGreater(report["metrics"]["mean_normalized_regret"], 0.0)
+
+    def test_model_must_follow_frozen_feasibility_gated_argmax(self) -> None:
+        submission = self.submission()
+        submission["decisions"][0]["selected_action_id"] = "non-existent"
+        with self.assertRaises(evaluator.EvaluationError):
+            evaluator.evaluate(self.corpus, submission)
+
+    def test_missing_candidate_action_prediction_is_rejected(self) -> None:
+        submission = self.submission()
+        submission["decisions"][0]["predictions"].pop()
+        with self.assertRaises(evaluator.EvaluationError):
+            evaluator.evaluate(self.corpus, submission)
+
+    def test_duplicate_scenario_decision_is_rejected(self) -> None:
+        submission = self.submission()
+        submission["decisions"][1]["scenario_id"] = submission["decisions"][0]["scenario_id"]
+        with self.assertRaises(evaluator.EvaluationError):
+            evaluator.evaluate(self.corpus, submission)
+
+    def test_non_finite_probability_is_rejected(self) -> None:
+        submission = self.submission()
+        submission["decisions"][0]["predictions"][0]["predicted_failure_probability"] = float("nan")
+        with self.assertRaises(evaluator.EvaluationError):
+            evaluator.evaluate(self.corpus, submission)
+
+    def test_oracle_utility_inconsistency_is_rejected(self) -> None:
+        altered = json.loads(json.dumps(self.corpus))
+        altered["cases"][0]["actions"][0]["oracle_utility"] += 5.0
+        with self.assertRaises(evaluator.EvaluationError):
+            evaluator.evaluate(altered, self.oracle)
+
+    def test_non_suboptimal_baseline_is_rejected(self) -> None:
+        altered = json.loads(json.dumps(self.corpus))
+        case = altered["cases"][0]
+        best = max(
+            action for action in case["actions"]
+            if action["resource_cost"] <= case["resource_budget"] and not action["additional_constraint_violations"]
+        )
+        case["normalized_regret_baseline_action_id"] = best["action_id"]
+        with self.assertRaises(evaluator.EvaluationError):
+            evaluator.evaluate(altered, self.oracle)
+
+    def test_utility_interval_that_misses_reference_is_not_covered(self) -> None:
+        submission = self.submission()
+        prediction = submission["decisions"][0]["predictions"][0]
+        prediction["utility_interval"] = [100.0, 101.0]
+        report = evaluator.evaluate(self.corpus, submission)
+        self.assertLess(report["metrics"]["utility_interval_coverage"], 1.0)
+
+    def test_heterogeneous_utility_scales_are_normalized_per_case(self) -> None:
+        report = evaluator.evaluate(self.corpus, self.oracle)
+        self.assertEqual(report["metrics"]["normalized_utility_mae"], 0.0)
+        self.assertEqual(len(report["per_family"]), len({case["family"] for case in self.corpus["cases"]}))
+        self.assertNotIn("raw_utility_mae", report["metrics"])
+
+
+if __name__ == "__main__":
+    unittest.main()
