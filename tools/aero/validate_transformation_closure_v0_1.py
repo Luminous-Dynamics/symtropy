@@ -12,6 +12,33 @@ from typing import Any
 CANON = "rust-serde-json-struct-order-v1"
 SCHEMA = "AeroTransformationClosureV0_1"
 
+U64_MAX = (1 << 64) - 1
+RUN_RECEIPT_FIELDS = (
+    "run_id", "transform_id", "owner_namespace", "source_system_ref",
+    "transform_artifact_sha256", "build_provenance_sha256",
+    "transform_contract_sha256", "configuration_sha256", "input_cut_sha256",
+    "output_partition_ref", "empty_input_permitted_by_contract",
+    "empty_output_permitted_by_contract", "runtime_ref",
+    "execution_identity_ref", "access_policy_ref", "invocation_sha256",
+    "execution_status", "started_at_unix_ms", "completed_at_unix_ms",
+    "receiver_first_seen_at_unix_ms", "as_known_at_unix_ms",
+    "input_manifest_sha256", "output_manifest_sha256",
+)
+
+
+def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate JSON object key: {key}")
+        result[key] = value
+    return result
+
+
+def strict_json_loads(value: str) -> Any:
+    return json.loads(value, object_pairs_hook=_unique_object)
+
+
 
 def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     result: dict[str, Any] = {}
@@ -607,6 +634,36 @@ def main() -> int:
     stale["run"]["configuration_sha256"] = "0" * 64
     assert evaluate(stale)[0] == "REJECTED"
 
+    def mutate_run_field(value: Any) -> Any:
+        if isinstance(value, bool):
+            return not value
+        if isinstance(value, int):
+            return value + 1 if value < U64_MAX else value - 1
+        if value in {"SUCCEEDED", "FAILED", "UNKNOWN"}:
+            return "FAILED" if value != "FAILED" else "UNKNOWN"
+        if _valid_sha(value):
+            return ("0" if value[0] != "0" else "1") + value[1:]
+        return f"{value}-tampered"
+
+    # Every run-receipt body field is stale-digest tested independently.
+    for field in RUN_RECEIPT_FIELDS:
+        changed = copy.deepcopy(fixture)
+        changed["run"][field] = mutate_run_field(changed["run"][field])
+        assert evaluate(changed)[0] == "REJECTED", field
+
+    # Duplicate JSON object keys must be rejected before conversion to dict.
+    try:
+        strict_json_loads('{"run_id":"first","run_id":"second"}')
+    except ValueError as error:
+        assert "duplicate JSON object key" in str(error)
+    else:
+        raise SystemExit("FAIL: duplicate JSON object keys were silently accepted")
+
+    # Rust's u64 parser rejects values above u64::MAX; the Python oracle must too.
+    overflow = copy.deepcopy(fixture)
+    overflow["run"]["as_known_at_unix_ms"] = U64_MAX + 1
+    assert evaluate(overflow)[0] == "REJECTED"
+
     duplicate_input = copy.deepcopy(fixture)
     duplicate_input["inputs"].append(copy.deepcopy(duplicate_input["inputs"][0]))
     refresh_commitments(duplicate_input)
@@ -637,6 +694,8 @@ def main() -> int:
     assert evaluate(empty)[0] == "CLOSED_FOR_DECLARED_RUN_MANIFESTS"
 
     print("PASS: transformation manifest known-answer digests, row-level closure and record-order invariance")
+    print(f"PASS: all {len(RUN_RECEIPT_FIELDS)} run-receipt body fields tested with stale digests")
+    print("PASS: duplicate JSON object keys and u64 overflow rejected")
     print("PASS: late/pre-completion receipt, duplicate IDs, unknown lineage, out-of-scope, non-reciprocal edge, strict-field and stale-body controls")
     print("LIMIT: consistency within declared manifests only; no source completeness, authenticity, authority or physical truth")
     return 0
