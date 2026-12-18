@@ -93,3 +93,17 @@ Retain Symtropy only if measured results show material benefit on a specific pro
 ---
 
 This document is a proposal and audit checklist only. It does not alter Symtropy's implementation or establish an Oikometry/Symtropy runtime integration.
+
+
+## 8. Oikometry Workbench v0.9.1 evidence refinements (18 December 2026)
+
+A separate local Oikometry workbench prototype now demonstrates the following design refinements; these are not changes to Symtropy and are not included as executable code in this documentation-only PR:
+
+- Coverage declarations can be scoped to an exact IFC GlobalId/property or STEP-instance/property. Type-level and legacy entity-type/property declarations are fallback only. A per-entity unsupported/incomplete declaration overrides a broad complete declaration.
+- Each entity-rule result records the resolved coverage key and scope. The report verifier reconstructs the entity × rule Cartesian product, rejects duplicate or missing pairs, recomputes verdict/per-rule/hard-gate summaries, checks stage accounting, and binds the run ID and input digests to the hash-chained ledger.
+- Numeric minimum/maximum rules require an explicit expected unit. A deliberately limited unit registry uses Decimal conversion for length, area, time, temperature and relative humidity. Unknown units or dimension mismatches fail closed as suspect evidence; unsupported rule units become specification defects. Numeric equality without an explicit interval/tolerance model is rejected.
+- Physical IEQ observations and occupant-reported experience remain separate evidence axes. The ATLAS residential IEQ method (Du et al., 2026; DOI 10.1016/j.buildenv.2026.114985) is an external baseline, not a method claimed as original to Oikometry.
+
+The v0.9.1 local workbench records 55 passing Python tests, but the scale benchmark uses synthetic STEP-like inputs (5,994 entities and 89,910 pairs) and does not execute IFC geometry extraction or a production-model accuracy comparison. This is prototype evidence only; it is not a building-code, accessibility, physical product, health or certification conclusion.
+
+Reference: https://doi.org/10.3390/buildings16214263
