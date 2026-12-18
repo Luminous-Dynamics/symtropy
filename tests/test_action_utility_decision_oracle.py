@@ -69,6 +69,29 @@ class ActionUtilityDecisionOracleTests(unittest.TestCase):
         self.assertGreater(report["metrics"]["hard_constraint_violation_rate"], 0.0)
         self.assertGreater(report["metrics"]["mean_normalized_regret"], 0.0)
 
+    def test_selection_optimism_is_separate_from_realized_regret(self) -> None:
+        submission = self.submission()
+        case = self.corpus["cases"][0]
+        decision = next(row for row in submission["decisions"] if row["scenario_id"] == case["scenario_id"])
+        selected_id = decision["selected_action_id"]
+        selected_prediction = next(row for row in decision["predictions"] if row["action_id"] == selected_id)
+        selected_prediction["predicted_utility"] += 5.0
+        report = evaluator.evaluate(self.corpus, submission)
+        row = next(item for item in report["per_case"] if item["scenario_id"] == case["scenario_id"])
+        self.assertEqual(row["normalized_regret"], 0.0)
+        self.assertGreater(row["selection_optimism_gap_normalized"], 0.0)
+        self.assertGreater(report["metrics"]["mean_selection_optimism_excess_normalized"], 0.0)
+
+    def test_selection_optimism_is_unavailable_for_abstention(self) -> None:
+        submission = self.submission()
+        submission["decisions"][0]["selected_action_id"] = None
+        for prediction in submission["decisions"][0]["predictions"]:
+            prediction["predicted_feasibility_probability"] = 0.0
+        report = evaluator.evaluate(self.corpus, submission)
+        row = next(item for item in report["per_case"] if item["scenario_id"] == self.corpus["cases"][0]["scenario_id"])
+        self.assertIsNone(row["selection_optimism_gap_normalized"])
+        self.assertIsNotNone(report["metrics"]["mean_selection_optimism_excess_normalized"])
+
     def test_failure_probability_hallucination_increases_failure_brier(self) -> None:
         submission = self.submission()
         baseline = evaluator.evaluate(self.corpus, submission)["metrics"]["expected_failure_brier"]
