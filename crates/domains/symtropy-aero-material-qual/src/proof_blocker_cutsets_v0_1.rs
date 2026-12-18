@@ -1850,6 +1850,29 @@ mod tests {
     }
 
     #[test]
+    fn shared_known_answer_certificate_matches_independent_fixture() {
+        #[derive(Deserialize)]
+        struct Fixture {
+            schema: String,
+            graph: ProofGraph,
+            certified: CertifiedProofPlan,
+        }
+
+        let fixture: Fixture = serde_json::from_str(include_str!(
+            "../../../../docs/research/aviation/examples/aero_certified_proof_plan_v0_1.json"
+        ))
+        .unwrap();
+        assert_eq!(fixture.schema, "AeroCertifiedProofPlanFixtureV0_1");
+        assert_eq!(
+            fixture.certified.graph_sha256,
+            "3c794acb4295c967587775dd56c618120c85715d913eca7f2c3e0dac2af7a99a"
+        );
+        let generated = derive_certified_proof_plan(&fixture.graph, 32).unwrap();
+        assert_eq!(generated, fixture.certified);
+        verify_certified_proof_plan(&fixture.graph, &fixture.certified).unwrap();
+    }
+
+    #[test]
     fn certificate_graph_commitment_is_invariant_to_node_and_child_order() {
         let graph = or_of_ands();
         let certified = derive_certified_proof_plan(&graph, 32).unwrap();
