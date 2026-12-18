@@ -31,9 +31,11 @@ This crate is intentionally isolated from the Symtropy workspace. It is not a pl
 ~~~sh
 python -m pip install shapely==2.1.2
 python tools/living-garden-compiler/generate_spatial_random_corpus.py --seed 20261218 --cases 256
+python tools/living-garden-compiler/generate_polygon_random_corpus.py --seed 20261218 --cases 256
 cargo fmt --manifest-path research/living-garden-compiler/Cargo.toml -- --check
 cargo test --locked --manifest-path research/living-garden-compiler/Cargo.toml --all-targets
 python tools/living-garden-compiler/verify_spatial_oracle.py
+python tools/living-garden-compiler/verify_polygonal_oracle.py
 ~~~
 
 The crate has 37 earlier unit tests covering calculations, feasibility and rectangular geometry. The rectangular benchmark has 21 hand-authored and 256 deterministic seeded cases labelled by Shapely/GEOS. Polygonal geometry adds a separate hand-authored corpus for concave parcels, holes, multipart sites, boundary contact, overlaps and keep-outs. Its test corpus and GEOS oracle must pass before the polygon module is qualified. CI pins Rust 1.96.0, Python 3.12 and Shapely 2.1.2. A green standalone job proves only the declared geometry contract and fixture corpus, not the physical site or unsupported geometry.
