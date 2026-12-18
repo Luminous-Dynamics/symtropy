@@ -97,6 +97,10 @@
       "additionalProperties": false,
       "required": [
         "property_id",
+        "community_requirement_id",
+        "significance_rationale",
+        "verification_method_id",
+        "risk_if_lost",
         "unit",
         "comparator",
         "expected",
@@ -125,6 +129,20 @@
         "max_delta": {
           "type": "integer",
           "minimum": 0
+        },
+        "community_requirement_id": {
+          "$ref": "#/$defs/id"
+        },
+        "significance_rationale": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verification_method_id": {
+          "$ref": "#/$defs/id"
+        },
+        "risk_if_lost": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "allOf": [
