@@ -2,9 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use symtropy_crawler_core::{CrawlerProfile, RouteClass};
-use symtropy_firstlight::{OpeningPhase, canonical_service_span, run_reference_sequence};
+use symtropy_firstlight::{
+    FirstlightSession, OpeningPhase, canonical_service_span, run_reference_sequence,
+};
 use symtropy_firstlight_bent_feeder::OperationOutcome;
 use symtropy_firstlight_catastrophe::CatastrophePhase;
+use symtropy_game_state::StableId;
 
 #[test]
 fn reference_sequence_crosses_product_boundaries() {
@@ -46,4 +49,43 @@ fn identical_seed_produces_identical_serialized_world() {
     let first_json = serde_json::to_vec(&first.world).expect("serialize first world");
     let second_json = serde_json::to_vec(&second.world).expect("serialize second world");
     assert_eq!(first_json, second_json);
+}
+
+#[test]
+fn bent_feeder_assessment_does_not_grant_resident_consent() {
+    let session = FirstlightSession::canonical(42).expect("canonical Firstlight session");
+    let protected_claim = StableId::derive("claim-feeder", 42, 2);
+
+    let assessment = session.assess_bent_feeder();
+
+    assert!(
+        !assessment.evidence_claim_ids.contains(&protected_claim),
+        "a ConsentRequired claim must not be disclosed without an explicit consent receipt"
+    );
+    assert!(
+        !assessment
+            .statement
+            .contains("resident depends on continuity"),
+        "the assessment must not reveal the protected resident claim"
+    );
+}
+
+#[test]
+fn emergency_assessment_does_not_convert_emergency_into_resident_consent() {
+    let mut session = FirstlightSession::canonical(43).expect("canonical Firstlight session");
+    session.world.phase = OpeningPhase::Breaking;
+    let protected_claim = StableId::derive("claim-feeder", 43, 2);
+
+    let assessment = session.assess_bent_feeder();
+
+    assert!(
+        !assessment.evidence_claim_ids.contains(&protected_claim),
+        "life-safety emergency must not silently override ConsentRequired"
+    );
+    assert!(
+        !assessment
+            .statement
+            .contains("resident depends on continuity"),
+        "the emergency assessment must preserve the resident's disclosure boundary"
+    );
 }

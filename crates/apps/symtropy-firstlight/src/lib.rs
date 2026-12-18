@@ -181,15 +181,17 @@ impl FirstlightSession {
 
     /// Returns a bounded IRIS assessment of the feeder fault.
     pub fn assess_bent_feeder(&self) -> IrisAssessment {
-        let mut consented_claim_ids = BTreeSet::new();
-        consented_claim_ids.insert(StableId::derive("claim-feeder", self.world.seed, 2));
+        // No authenticated resident-consent receipt is available at this
+        // application boundary. Never synthesize consent from a known claim ID.
+        // A life-safety emergency is evaluated separately by ClaimPrivacy and
+        // does not override the ConsentRequired disclosure rule.
         self.world.iris.assess_subject(
             &StableId::derive("fault-bent-feeder", self.world.seed, 0),
             self.world.clock.tick(),
             &DisclosureContext {
                 requester_id: StableId::derive("player", self.world.seed, 0),
                 requester_household_id: None,
-                consented_claim_ids,
+                consented_claim_ids: BTreeSet::new(),
                 life_safety_emergency: self.world.phase == OpeningPhase::Breaking,
             },
         )
