@@ -4,11 +4,11 @@
 
 **Frozen baselines:** AERO IAB v0.3 registry/corpus and the existing v0.4 extension remain unchanged. v0.5 is a new preregistered extension with its own schemas, fixtures, challenge seeds, adjudicators and holdouts.
 
-**Scope:** Complete receipt content commitments; authenticated receipt admission; non-compensatory proof composition; production query-to-IR/execution conformance; failure-domain independence; historical trust/revocation replay; and portable proof-capsule disclosure.
+**Scope:** Receipt content/authenticity; non-compensatory proof composition; production query/execution and transformation closure; failure-domain independence; historical trust/revocation; portable disclosure; proof-completion/cutset duality; and metrological measurement-chain assurance.
 
 **Tracking:** #8025  
 **Related implementation:** #7994, #7998, #8006, #8012  
-**Related hardening:** #8017, #8018, #8021, #8022, #8028, #8248, #8249  
+**Related hardening:** #8017, #8018, #8021, #8022, #8028, #8248, #8249, #8251, #8252, #8253, #8254, #8255, #8265  
 **Related assurance infrastructure:** #7898, #7901, #7909, #7899, #7959
 
 ---
@@ -256,7 +256,118 @@ The candidate contract in [#8248](https://github.com/Luminous-Dynamics/symtropy/
 Every body field should have an individual stale-digest regression control in each implementation. Also include positive controls where a legitimate field change is re-committed and then evaluated under the correct semantic rules. Keep generated field mutations distinct from independent operational episodes.
 
 **Statistical design:** Use a separately adjudicated negative corpus of independent receipt-producing and transport root-cause episodes; do not count 36 field variants of one synthetic fixture as 36 independent observations. For zero accepted failures, publish the exact one-sided 95% binomial upper bound 1 - 0.05^(1/n). A planning target of 2,995 independent negative episodes corresponds approximately to a 0.1% upper failure bound. This target is not an achieved result and does not substitute for common-cause/cluster analysis.
-## 4. Preregistered targets
+### I — Transformation execution and row-lineage closure
+
+**Question:** For an exact transformation run and declared source cut, can an independent verifier bind the implementation that ran, its runtime/policy context, every output's contributing inputs, and one terminal disposition for every declared input?
+
+This arm extends query-to-IR/execution conformance (D) into the ETL/view/CDC/replica/ingestion path. It is not enough to prove that the query is correct if downstream transforms can silently drop, rewrite, duplicate or substitute rows.
+
+**Challenge families**
+- filter/predicate changes that silently drop required source rows;
+- count-preserving identity substitution and identity reuse;
+- one-to-many and many-to-one mapping errors, incomplete aggregation membership;
+- excluded rows without authorized policy identity/reason;
+- deduplication that erases distinct lots, parts or revisions;
+- inputs without terminal dispositions and outputs without input lineage;
+- CDC watermark gaps, duplicate delivery, retry, replay, compaction, backfill and late arrivals;
+- deployed artifact/build differs from the declared source commit;
+- RLS, tenant/session, schema or parameter drift;
+- output partition/snapshot changes between execution and receipt;
+- common scheduler, queue, transformation runtime, storage, identity or control-plane dependency hidden by different process IDs;
+- producer omits a source record before constructing the input manifest.
+
+**Required disposition:** consumed, authorized exclusion, superseded/deduplicated with survivor, proven out-of-scope boundary, or UNKNOWN. UNKNOWN and unaccounted rows prevent positive closure. Every output must bind its complete input set and operation path. Counts alone do not constitute lineage closure.
+
+**Interoperability:** consume OpenLineage Run/Job/Dataset identities and pinned lineage facets where implemented; use explicit lineage edges only when the producer actually emits them. The 2026 explicit-lineage facets are still an experimental proposal and missing facets are UNKNOWN, not empty lineage. Use SLSA v1.2/in-toto provenance for artifact/build identity, but do not treat build provenance as proof of runtime execution or row-level closure. Source records must stay source-native and lossless. 
+
+**Proposed gates**
+- zero unaccounted in-scope inputs in a positive declared-run result;
+- zero output rows with missing/ambiguous lineage;
+- zero seeded count-preserving substitutions, silent drops, unauthorized exclusions or stale run receipts accepted;
+- exact row-identity and typed-value parity for the bounded supported profile; unsupported semantics abstain;
+- 100% deterministic replay for the declared deterministic subset;
+- global source-universe completeness, producer authenticity, business-semantic correctness and physical truth reported separately.
+
+Generated row mutants and repeated rows from one transform run are deterministic regression controls, not independent statistical episodes.
+
+### J — Proof-completion and blocker-cutset duality
+
+**Question:** Does the planner compute both mathematically distinct dual families from a complete, claim-bound proof graph, without mistaking a blocker cutset for an action bundle or a partial enumeration for a complete result?
+
+For a monotone AND/OR graph:
+- **minimal proof-completion sets** are the minimal unresolved obligation bundles that satisfy one admissible proof path;
+- **minimal blocker cutsets** are minimal hitting sets intersecting every admissible proof path.
+
+For `(A AND B) OR (C AND D)`, completion sets are `{A,B}` and `{C,D}`; blocker cutsets are `{A,C}`, `{A,D}`, `{B,C}` and `{B,D}`. A cutset is a diagnostic barrier set, not a set of actions to execute. Acquisition planning must select and satisfy a completion path, and every resulting artifact must still be separately admitted.
+
+**Challenge families**
+- nested AND/OR alternation and shared subproofs;
+- common-cause root blocking several apparent paths;
+- already-satisfied and ineligible/out-of-scope alternatives;
+- rejected, unverified, stale, contradictory and change-invalidated evidence;
+- missing/duplicate/orphan nodes, unknown JSON fields, bad child references and noncanonical IDs;
+- cycles anywhere in the root-reachable DAG, including semantically impossible branches;
+- graph with missing mandatory claim obligations or an unauthenticated relation universe;
+- duplicate/dominated completion paths and high-overlap hypergraphs;
+- exponential output, timeout, cancellation and configured memory/set limits.
+
+**Correctness gates**
+- 100% exact completion/cutset duality and minimality over exhaustive small-graph oracle cases;
+- every completion set is valid and inclusion-minimal;
+- every cutset hits every admissible proof path and is inclusion-minimal;
+- 100% parity with brute-force powerset enumeration on the bounded exhaustive corpus;
+- structural validation examines all root-reachable branches before logical pruning;
+- full graph JSON schema is strict; orphan nodes, cycles and unknown fields never silently pass;
+- enumeration overflow/timeout returns an explicit abstain/incomplete state, never a partial family labelled complete;
+- a correct finite graph result does not imply claim-obligation universe completeness.
+
+Compare the reference enumerator with pMMCS, pRS, Berge, FK-A and BM under #8255, plus brute force on small graphs and SAT/BDD/ZDD encodings when semantics are exact. Report output cardinality, intermediate antichains, time-to-first result, full enumeration runtime, peak memory, witness-verification cost and worst-stratum behavior. These algorithms are established; AERO's novelty hypothesis is the typed assurance integration and decision-value bridge, not a new hitting-set algorithm.
+
+### K — Metrological traceability and measurement-chain assurance
+
+**Question:** Does every admitted physical measurement result have a defined measurand and an unbroken calibration/reference chain, with the uncertainty contribution of every link and calibration validity bound to the acquisition?
+
+This arm composes, rather than duplicates, #7383 (specimen/configuration/acquisition-time calibration binding), #7396 (physical material/metrology/NDE pilot), #7412 (uncertainty/dependence/sampling provenance), #4236 (instrument-aware observation operators) and #4165 (NDE/POD/SHM observability).
+
+A calibration sticker or certificate filename is not measurement traceability. ISO/IEC 17025 and JCGM GUM provide methodological anchors: traceability belongs to the measurement result and requires a documented unbroken calibration chain, with uncertainty contributions at each step. The competent laboratory/owner and applicable method remain authoritative.
+
+**Required bindings**
+- measurand, quantity kind, SI/non-SI unit, frame, spatial/temporal support and decision threshold;
+- instrument serial, channel, firmware/hardware configuration, range, bandwidth and method/procedure revision;
+- calibration evidence-record identity distinct from certificate artifact identity;
+- every reference/calibration link, result, uncertainty, method, validity interval, competent provider and uncertainty contribution;
+- acquisition time, clock source/uncertainty, synchronization and receiver-first-seen/as-known chronology;
+- exact specimen, sample event, panel, batch, lot, material, process, article and intended configuration;
+- environmental/conditioning state, fixture, operator, deviations and failed/aborted acquisition;
+- immutable raw bytes and digest, channel inventory, missing/censored/excluded state;
+- every derived correction/filter/unit/frame transform, observation operator and parent reference;
+- uncertainty budget, covariance/dependence, estimator provenance, coverage factor and interval;
+- drift, out-of-tolerance events, damage, calibration corrections and affected historical results.
+
+**Challenge families**
+- missing or ambiguous measurand, unit, coordinate frame or physical quantity;
+- one broken/unqualified calibration link;
+- calibration valid at report time but invalid at acquisition time;
+- instrument/method/certificate misbinding and retroactive revocation;
+- untrusted clock or acquisition time after historical cutoff;
+- missing uncertainty at a chain link, double-counted uncertainty or ignored covariance;
+- environmental cross-sensitivity, drift, hysteresis, saturation, aliasing, filtering, masking and sensor fault;
+- raw data mutated or corrected signal overwrites the original;
+- wrong specimen/configuration/process/method association;
+- model-to-instrument comparison that omits the sensor spatial/temporal observation operator.
+
+**Proposed gates**
+- zero positive traceability dispositions with a missing/unqualified chain link;
+- zero positive results when calibration is invalid at acquisition time;
+- 100% uncertainty-component accounting or explicit UNKNOWN/NOT_ESTIMABLE;
+- 100% immutable raw-record retention and lineage to every derived result;
+- 100% reject/abstain on measurand, unit or frame mismatch;
+- blind reference-artifact interval coverage and width reported by instrument/method/environment stratum;
+- synthetic fixtures never produce a physical measurement claim.
+
+Sample sizes and uncertainty coverage criteria are method- and decision-specific. Derive them prospectively from the governing method, independent lots/runs, pilot variance and desired precision; do not impose a generic N or universal 95% interval rule.
+
+## 5. Preregistered targets
 
 These are proposed acceptance targets, not achieved results.
 
@@ -280,7 +391,7 @@ These are proposed acceptance targets, not achieved results.
 
 The benchmark must publish each failure family and worst-stratum result. Averages and weighted scores cannot hide a critical failure.
 
-## 5. Three distinct measurement programmes
+## 6. Three distinct measurement programmes
 
 ### 5.1 Challenge correctness
 
@@ -320,7 +431,7 @@ Only after all safety/assurance hard gates pass, measure:
 
 Reuse the v0.4 targets only as separately reported hypotheses: ≥80% reduction in avoidable requalification effort; <5% unnecessary requalification of unaffected obligations; ≥99% replay success on the declared supported interchange subset; ≥50% lower evidence-review search effort without reducing independent-review coverage or increasing false acceptance. Do not claim these targets as results or optimize efficiency before correctness gates pass.
 
-## 6. Baseline comparison design
+## 7. Baseline comparison design
 
 Compare identical adjudicated claims, source snapshots, lifecycle changes, access rights, authority roles and adversarial episodes across these arms:
 
@@ -347,7 +458,7 @@ Do not score vendor tools on functions outside their scope. Preserve their syste
 
 AERO outperforms only if it demonstrates better cross-system proof closure, false-assurance detection, historical reconstruction or replayability under the same constraints—without increasing review burden or encouraging organizations to abandon proven PLM/ALM/safety workflows.
 
-## 7. Interoperability strategy
+## 8. Interoperability strategy
 
 AERO should map to, export to and consume established schemas rather than invent a competing universe:
 
@@ -363,7 +474,7 @@ AERO should map to, export to and consume established schemas rather than invent
 
 The standards above address different layers. AERO must not imply that interoperability mapping equals formal conformance or regulatory approval.
 
-## 8. Standards and intended-use comparison envelope
+## 9. Standards and intended-use comparison envelope
 
 The benchmark should use version-aware mappings to the standards relevant to the engineering programme.
 
@@ -394,7 +505,7 @@ Public reference links are included for reproducibility:
 - [DSSE protocol](https://github.com/secure-systems-lab/dsse/blob/master/protocol.md)
 - [in-toto Statement v1](https://github.com/in-toto/attestation/blob/main/spec/v1/statement.md)
 
-## 9. Frozen dataset, oracle and governance deliverables
+## 10. Frozen dataset, oracle and governance deliverables
 
 Before execution, freeze:
 1. protocol/schema versions and exact implementation commits;
@@ -419,7 +530,7 @@ Every result card must distinguish:
 
 Queued, skipped, not-run, unavailable, structurally validated and self-asserted checks are not passes.
 
-## 10. Release and decision gates
+## 11. Release and decision gates
 
 A v0.5 benchmark result may be published only when:
 - v0.3 and v0.4 frozen artefacts remain unchanged;
@@ -435,7 +546,7 @@ A v0.5 benchmark result may be published only when:
 
 No benchmark result authorizes engineering acceptance, type certification, physical construction, maintenance release or physical work. Those remain decisions of the responsible engineering and regulatory authorities.
 
-## 11. Expected research outcomes
+## 12. Expected research outcomes
 
 v0.5 should answer a falsifiable question:
 
