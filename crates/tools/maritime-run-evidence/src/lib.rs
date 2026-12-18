@@ -1131,6 +1131,28 @@ mod tests {
     }
 
     #[test]
+    fn jcs_property_order_uses_utf16_code_units() {
+        // U+1F600 sorts before U+E000 in UTF-16 because its high surrogate
+        // (D83D) is less than E000, despite having a greater Unicode scalar.
+        let value: serde_json::Value =
+            serde_json::from_str(r#"{ "\uE000": 1, "\uD83D\uDE00": 2 }"#)
+                .expect("valid Unicode JSON");
+        let mut output = Vec::new();
+        append_jcs_value(&value, &mut output).expect("canonicalization succeeds");
+        assert_eq!(output, "{\"😀\":2,\"\":1}".as_bytes());
+    }
+
+    #[test]
+    fn jcs_subset_rejects_negative_fractional_and_unsafe_numbers() {
+        for source in ["-1", "1.5", "9007199254740992"] {
+            let value: serde_json::Value =
+                serde_json::from_str(source).expect("valid JSON number");
+            let mut output = Vec::new();
+            assert!(append_jcs_value(&value, &mut output).is_err(), "{source}");
+        }
+    }
+
+    #[test]
     fn artifact_owner_path_components_reject_slashes_and_whitespace() {
         let mut result = sample();
         result.scenario_ref.owner = "Luminous/Dynamics".to_string();
