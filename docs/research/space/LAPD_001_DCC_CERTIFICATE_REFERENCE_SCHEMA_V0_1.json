@@ -24,7 +24,8 @@
     "measurement_binding",
     "mapping_profile_id",
     "mapping_profile_version",
-    "schema_source_commit_sha"
+    "schema_source_commit_sha",
+    "schema_sha256_status"
   ],
   "properties": {
     "schema": {
@@ -52,7 +53,11 @@
       "format": "uri"
     },
     "schema_sha256": {
-      "$ref": "#/$defs/digest"
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
     },
     "namespace": {
       "const": "https://ptb.de/dcc"
@@ -376,6 +381,12 @@
     "schema_source_commit_sha": {
       "type": "string",
       "pattern": "^[0-9a-f]{40}$"
+    },
+    "schema_sha256_status": {
+      "enum": [
+        "VERIFIED",
+        "NOT_COMPUTED"
+      ]
     }
   },
   "$defs": {
@@ -451,6 +462,45 @@
         "properties": {
           "dcc_schema_version": {
             "const": "3.4.0-rc.3"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema_sha256_status": {
+            "const": "VERIFIED"
+          }
+        },
+        "required": [
+          "schema_sha256_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "schema_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema_sha256_status": {
+            "const": "NOT_COMPUTED"
+          }
+        },
+        "required": [
+          "schema_sha256_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "schema_sha256": {
+            "type": "null"
           }
         }
       }
