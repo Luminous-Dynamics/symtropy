@@ -246,7 +246,7 @@ impl FirstlightSession {
             .map_err(FirstlightError::Persistence)?;
         for event in self.events.events() {
             store
-                .append_event(event)
+                .append_event("firstlight-session", self.world.seed, event)
                 .map_err(FirstlightError::Persistence)?;
         }
         Ok(())
