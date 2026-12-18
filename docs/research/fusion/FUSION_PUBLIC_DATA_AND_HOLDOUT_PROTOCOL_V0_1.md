@@ -122,7 +122,7 @@ Use the DOE Fusion Data Platform / TokSearch / Common Metadata Framework where a
 
 FDP's Common Metadata Framework already captures data, code, signal specifications, transformations and compute provenance. Our proposed value is strict claim qualification: holdout boundaries, data-correction receipts, scorer identity, model validity domain and explicit non-claims must gate promotion of a physical inference.
 
-## 9. References
+## 10. References
 
 - Fusion Equilibrium Challenge data: https://fusion-equilibrium-challenge.sophelio.io/data/
 - Fusion Equilibrium Challenge final results (published 2026-11-14): https://fusion-equilibrium-challenge.sophelio.io/results/
