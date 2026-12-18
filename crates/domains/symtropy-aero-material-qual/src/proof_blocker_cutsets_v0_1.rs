@@ -508,11 +508,65 @@ fn no_path_node_id(witness: &NoPathWitness) -> &str {
 }
 
 fn certificate_tick(steps: &mut usize, limit: usize) -> Result<(), CutsetError> {
-    *steps = steps.saturating_add(1);
+    *steps = (*steps).saturating_add(1);
     if *steps > limit {
         return Err(CutsetError::CertificateSearchLimitExceeded { limit });
     }
     Ok(())
+}
+
+struct CompletionWitnessSearch<'a> {
+    children: &'a [String],
+    target: &'a IdSet,
+    nodes: &'a BTreeMap<String, Proposition>,
+    cache: &'a BTreeMap<String, SetFamily>,
+    steps: &'a mut usize,
+    limit: usize,
+}
+
+impl CompletionWitnessSearch<'_> {
+    fn choose(
+        &mut self,
+        index: usize,
+        current: &IdSet,
+        selected: &mut Vec<ProofDerivationWitness>,
+    ) -> Result<Option<Vec<ProofDerivationWitness>>, CutsetError> {
+        certificate_tick(&mut *self.steps, self.limit)?;
+        if index == self.children.len() {
+            return Ok((current == self.target).then(|| selected.clone()));
+        }
+        let child_id = &self.children[index];
+        let Some(family) = self.cache.get(child_id) else {
+            return Ok(None);
+        };
+        for candidate in family {
+            certificate_tick(&mut *self.steps, self.limit)?;
+            if !candidate.is_subset(self.target) {
+                continue;
+            }
+            let mut merged = current.clone();
+            merged.extend(candidate.iter().cloned());
+            if !merged.is_subset(self.target) {
+                continue;
+            }
+            let Some(child_witness) = build_completion_derivation(
+                child_id,
+                candidate,
+                self.nodes,
+                self.cache,
+                &mut *self.steps,
+                self.limit,
+            )? else {
+                continue;
+            };
+            selected.push(child_witness);
+            if let Some(result) = self.choose(index + 1, &merged, selected)? {
+                return Ok(Some(result));
+            }
+            selected.pop();
+        }
+        Ok(None)
+    }
 }
 
 fn build_completion_derivation(
@@ -569,71 +623,16 @@ fn build_completion_derivation(
             Ok(None)
         }
         Proposition::All { children } => {
-            fn choose_children(
-                children: &[String],
-                index: usize,
-                current: &IdSet,
-                target: &IdSet,
-                selected: &mut Vec<ProofDerivationWitness>,
-                nodes: &BTreeMap<String, Proposition>,
-                cache: &BTreeMap<String, SetFamily>,
-                steps: &mut usize,
-                limit: usize,
-            ) -> Result<Option<Vec<ProofDerivationWitness>>, CutsetError> {
-                certificate_tick(steps, limit)?;
-                if index == children.len() {
-                    return Ok((current == target).then(|| selected.clone()));
-                }
-                let child_id = &children[index];
-                let Some(family) = cache.get(child_id) else {
-                    return Ok(None);
-                };
-                for candidate in family {
-                    certificate_tick(steps, limit)?;
-                    if !candidate.is_subset(target) {
-                        continue;
-                    }
-                    let mut merged = current.clone();
-                    merged.extend(candidate.iter().cloned());
-                    if !merged.is_subset(target) {
-                        continue;
-                    }
-                    let Some(child_witness) = build_completion_derivation(
-                        child_id, candidate, nodes, cache, steps, limit,
-                    )? else {
-                        continue;
-                    };
-                    selected.push(child_witness);
-                    if let Some(result) = choose_children(
-                        children,
-                        index + 1,
-                        &merged,
-                        target,
-                        selected,
-                        nodes,
-                        cache,
-                        steps,
-                        limit,
-                    )? {
-                        return Ok(Some(result));
-                    }
-                    selected.pop();
-                }
-                Ok(None)
-            }
-
-            let mut selected = Vec::new();
-            let children_witnesses = choose_children(
+            let mut search = CompletionWitnessSearch {
                 children,
-                0,
-                &IdSet::new(),
                 target,
-                &mut selected,
                 nodes,
                 cache,
                 steps,
                 limit,
-            )?;
+            };
+            let mut selected = Vec::new();
+            let children_witnesses = search.choose(0, &IdSet::new(), &mut selected)?;
             Ok(children_witnesses.map(|children| ProofDerivationWitness::All {
                 node_id: node_id.to_owned(),
                 children,
@@ -798,7 +797,7 @@ fn verify_no_path_witness(
         (
             Proposition::All { children },
             NoPathWitness::All { blocked_child, .. },
-        ) if children.contains(&no_path_node_id(blocked_child).to_owned()) => {
+        ) if children.iter().any(|child| child == no_path_node_id(blocked_child)) => {
             verify_no_path_witness(no_path_node_id(blocked_child), blocked_child, nodes, cutset)
         }
         (
@@ -1033,8 +1032,8 @@ pub fn verify_certified_proof_plan(
             "already-satisfied proof path must be the sole completion and have no cutsets".to_owned(),
         ));
     }
-    if completion_sets.iter().any(Vec::is_empty) == false
-        && cutset_sets.iter().any(Vec::is_empty)
+    if !completion_sets.iter().any(|items| items.is_empty())
+        && cutset_sets.iter().any(|items| items.is_empty())
     {
         return Err(CutsetError::CertificateInvalid(
             "empty blocker cutset cannot hit a non-empty completion family".to_owned(),
