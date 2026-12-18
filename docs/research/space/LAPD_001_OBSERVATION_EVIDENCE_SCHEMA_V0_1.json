@@ -463,7 +463,7 @@
             },
             "maximum_pairwise_skew_ns": {
               "type": "integer",
-              "minimum": 1
+              "minimum": 0
             },
             "maximum_drift_ppb": {
               "type": "integer",
@@ -487,6 +487,7 @@
               "calibration_profile_sha256",
               "time_scale_id",
               "clock_domain_id",
+              "clock_profile_sha256",
               "hardware_time_reference_sha256",
               "clock_drift_bound_ppb",
               "capture_window"
@@ -569,6 +570,13 @@
                     "$ref": "#/$defs/captureWindow"
                   }
                 ]
+              },
+              "clock_profile_sha256": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[0-9a-f]{64}$"
               }
             }
           }
