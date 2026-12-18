@@ -128,6 +128,17 @@ pub fn validate_manifest_value(manifest: &Value) -> Vec<String> {
     }
 
     let model_sets = array_field(manifest, "model_sets");
+    if has_duplicate_ids(model_sets, "model_set_id")
+        || has_duplicate_ids(array_field(manifest, "hazards"), "hazard_id")
+        || has_duplicate_ids(array_field(manifest, "essential_services"), "service_id")
+        || has_duplicate_ids(array_field(manifest, "decisions"), "decision_id")
+        || model_sets
+            .iter()
+            .any(|model_set| has_duplicate_ids(array_field(model_set, "models"), "model_id"))
+    {
+        errors.insert("GRO-SEM-DUPLICATE-ENTITY-ID".to_string());
+    }
+
     let mut model_set_ids = BTreeSet::new();
     let mut has_qualified_probability_basis = false;
 
@@ -250,6 +261,11 @@ fn is_empty_string_field(value: &Value, key: &str) -> bool {
 
 fn array_field<'a>(value: &'a Value, key: &str) -> &'a [Value] {
     value.get(key).and_then(Value::as_array).map(Vec::as_slice).unwrap_or(&[])
+}
+
+fn has_duplicate_ids(items: &[Value], key: &str) -> bool {
+    let mut seen = BTreeSet::new();
+    items.iter().filter_map(|item| string_field(item, key)).any(|id| !seen.insert(id))
 }
 
 fn reference_ids(value: Option<&Value>) -> Vec<String> {
