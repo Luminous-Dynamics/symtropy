@@ -97,48 +97,55 @@ def evaluate(case: dict[str, Any]) -> tuple[str, list[dict[str, str]]]:
 
 
 def main() -> int:
-    corpus = json.loads(FIXTURES.read_text(encoding="utf-8"))
-    if corpus.get("schema_version") != "1.0.0":
-        raise ValueError("unsupported polygon corpus version")
-
-    cases = corpus.get("cases", [])
-    if not cases:
-        raise ValueError("polygon fixture corpus is empty")
-
+    fixture_paths = [
+        ROOT / "research/living-garden-compiler/fixtures/polygon_cases.v1.json",
+        ROOT / "research/living-garden-compiler/fixtures/polygon_random_cases.v1.json",
+    ]
     verified = 0
     rust_contract_only = 0
     failures: list[str] = []
-    for case in cases:
-        expected_error = case.get("expected_error")
-        if expected_error:
-            if expected_error in RUST_CONTRACT_ONLY:
-                rust_contract_only += 1
-                continue
-            components = [polygon(component) for component in case["site"]]
-            geometries_valid = all(component.is_valid for component in components)
-            if len(components) > 1:
-                geometries_valid = geometries_valid and MultiPolygon(components).is_valid
-            if geometries_valid:
-                failures.append(
-                    f"{case['id']}: Rust expected {expected_error}, "
-                    "but GEOS considers the polygon geometry valid"
-                )
-            else:
-                verified += 1
-            continue
 
-        actual_state, actual_issues = evaluate(case)
-        if actual_state != case["expected_state"]:
-            failures.append(
-                f"{case['id']}: expected state {case['expected_state']}, "
-                f"GEOS returned {actual_state}"
-            )
-        if actual_issues != case["expected_issues"]:
-            failures.append(
-                f"{case['id']}: expected issues {case['expected_issues']}, "
-                f"GEOS returned {actual_issues}"
-            )
-        verified += 1
+    for fixture_path in fixture_paths:
+        corpus = json.loads(fixture_path.read_text(encoding="utf-8"))
+        if corpus.get("schema_version") != "1.0.0":
+            raise ValueError(f"unsupported polygon corpus in {fixture_path.name}")
+        cases = corpus.get("cases", [])
+        if not cases:
+            raise ValueError(f"empty polygon corpus: {fixture_path.name}")
+        if "case_count" in corpus and corpus["case_count"] != len(cases):
+            raise ValueError(f"case_count mismatch in {fixture_path.name}")
+
+        for case in cases:
+            expected_error = case.get("expected_error")
+            if expected_error:
+                if expected_error in RUST_CONTRACT_ONLY:
+                    rust_contract_only += 1
+                    continue
+                components = [polygon(component) for component in case["site"]]
+                geometries_valid = all(component.is_valid for component in components)
+                if len(components) > 1:
+                    geometries_valid = geometries_valid and MultiPolygon(components).is_valid
+                if geometries_valid:
+                    failures.append(
+                        f"{case['id']}: Rust expected {expected_error}, "
+                        "but GEOS considers the polygon geometry valid"
+                    )
+                else:
+                    verified += 1
+                continue
+
+            actual_state, actual_issues = evaluate(case)
+            if actual_state != case["expected_state"]:
+                failures.append(
+                    f"{case['id']}: expected state {case['expected_state']}, "
+                    f"GEOS returned {actual_state}"
+                )
+            if actual_issues != case["expected_issues"]:
+                failures.append(
+                    f"{case['id']}: expected issues {case['expected_issues']}, "
+                    f"GEOS returned {actual_issues}"
+                )
+            verified += 1
 
     if failures:
         print("\n".join(failures), file=sys.stderr)
