@@ -222,7 +222,7 @@ def verify_byte_backed_corpus(corpus: dict[str, Any]) -> None:
     raw_digest_negative = next(case for case in corpus["cases"] if case["case_id"] == "NEG-014")
     corrupted = apply_json_patch(base, raw_digest_negative["mutations"])
     try:
-        verify_raw_dataset(ROOT, corrupted["raw_dataset"])
+        verify_raw_dataset(ROOT, corrupted["raw_dataset"], corrupted)
     except (OSError, ValueError, KeyError):
         pass
     else:
