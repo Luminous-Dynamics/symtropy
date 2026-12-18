@@ -553,7 +553,6 @@ fn build_completion_derivation(
         }
         Proposition::All { children } => {
             fn choose_children(
-                node_id: &str,
                 children: &[String],
                 index: usize,
                 current: &IdSet,
@@ -589,7 +588,6 @@ fn build_completion_derivation(
                     };
                     selected.push(child_witness);
                     if let Some(result) = choose_children(
-                        node_id,
                         children,
                         index + 1,
                         &merged,
@@ -609,7 +607,6 @@ fn build_completion_derivation(
 
             let mut selected = Vec::new();
             let children_witnesses = choose_children(
-                node_id,
                 children,
                 0,
                 &IdSet::new(),
@@ -1778,6 +1775,23 @@ mod tests {
             shared_cutset.private_paths[0].completion_set,
             vec!["a".to_owned(), "shared".to_owned()]
         );
+    }
+
+    #[test]
+    fn certificate_graph_commitment_is_invariant_to_node_and_child_order() {
+        let graph = or_of_ands();
+        let certified = derive_certified_proof_plan(&graph, 32).unwrap();
+
+        let mut reordered = graph.clone();
+        reordered.nodes.reverse();
+        for node in &mut reordered.nodes {
+            if let Proposition::All { children } | Proposition::Any { children } =
+                &mut node.proposition
+            {
+                children.reverse();
+            }
+        }
+        verify_certified_proof_plan(&reordered, &certified).unwrap();
     }
 
     #[test]
