@@ -707,7 +707,7 @@ fn evaluate_lapd_dependency_graph(e: &EvidenceRecord) -> Result<(), Admission> {
         ("article", article_digest.as_str()),
         ("configuration", configuration_digest.as_str()),
         ("calibration", calibration_digest.as_str()),
-        ("raw_observation", e.raw_dataset.declared_digest.as_str()),
+        ("raw_observation", serialized_sha256(&e.raw_dataset)?.as_str()),
         ("temporal_policy", e.timing.policy.policy_sha256.as_str()),
         ("temporal_inputs", serialized_sha256(&e.timing)?.as_str()),
         ("uncertainty", uncertainty_digest.as_str()),
