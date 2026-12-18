@@ -33,8 +33,8 @@ The raw/processed fixture hashes are actual file hashes. Other digest-shaped val
 
 ## Current limitations
 
-- The synthetic corpus is intentionally small (6 positive and 24 negative controls); it is a regression oracle, not a statistically representative operational risk estimate.
+- The synthetic corpus is intentionally small (6 positive and 28 negative controls); it is a regression oracle, not a statistically representative operational risk estimate.
 - Covariance is a declared 2×2 profile in v0.1 and is explicitly ordered by `covariance_sample_ids`; the evaluator rejects an ordering mismatch. Extend the schema and evaluator together before accepting larger matrices.
-- The runner binds synthetic raw/processed JSON fixture bytes to structured sample projections, checks byte counts and parent lineage, and confines paths. It does not yet implement a general sensor-format decoder, verify hardware signatures, authenticate issuers/laboratories, validate firmware/model binaries or prove a real calibration chain. The processed fixture is a deliberately simple identity transformation demonstration, not a scientific algorithm benchmark. The 30-case package is synthetic and its other digest-shaped identifiers are sentinels.
+- The runner binds synthetic raw/processed JSON fixture bytes to structured sample projections, checks byte counts and parent lineage, and confines paths. It does not yet implement a general sensor-format decoder, verify hardware signatures, authenticate issuers/laboratories, validate firmware/model binaries or prove a real calibration chain. The processed fixture is a deliberately simple identity transformation demonstration, not a scientific algorithm benchmark. The 34-case package is synthetic and its other digest-shaped identifiers are sentinels.
 - A PASS means only that this evaluator matched the frozen synthetic oracle. It does not prove instrument accuracy or regulatory/ECSS/flight compliance.
 - No local Rust compiler is available in the authoring environment. Source has not been compiled, formatted, linted or executed here; the scoped workflow is intended to provide those independent checks.
