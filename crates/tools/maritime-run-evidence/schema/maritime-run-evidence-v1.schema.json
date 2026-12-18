@@ -79,10 +79,10 @@
         "owner": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+$" },
         "repository": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+$" },
         "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
-        "path": { "type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9._/-]+$" },
+        "path": { "type": "string", "minLength": 1, "pattern": "^(?!/)(?!.*//)(?!.*(?:^|/)\\.\\.?(/|$))(?!.*\\/$)[A-Za-z0-9._/-]+$" },
         "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
-        "schema_id": { "type": "string", "minLength": 1 },
-        "schema_version": { "type": "string", "minLength": 1 }
+        "schema_id": { "type": "string", "minLength": 1, "pattern": "^[^\\s]+$" },
+        "schema_version": { "type": "string", "minLength": 1, "pattern": "^[^\\s]+$" }
       }
     },
     "runParameters": {
