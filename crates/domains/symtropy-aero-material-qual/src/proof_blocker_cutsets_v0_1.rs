@@ -466,10 +466,19 @@ mod tests {
                 .filter(|(index, _)| (family_mask & (1usize << index)) != 0)
                 .map(|(_, edge)| edge.clone())
                 .collect();
-            let observed: BTreeSet<IdSet> =
-                minimal_hitting_sets(&paths, 128).unwrap().into_iter().collect();
+            let observed_vec = minimal_hitting_sets(&paths, 128).unwrap();
+            let observed: BTreeSet<IdSet> = observed_vec.iter().cloned().collect();
             let expected = brute_force_minimal_hitting_sets(&paths, &universe);
             assert_eq!(observed, expected, "family mask {family_mask}");
+
+            // Finite hypergraph transversal duality: T(T(H)) is the
+            // inclusion-minimal antichain of H for non-empty hyperedges.
+            let reverse = minimal_hitting_sets(&observed_vec, 128).unwrap();
+            assert_eq!(
+                reverse,
+                minimal_antichain(paths.clone()),
+                "duality family mask {family_mask}"
+            );
         }
     }
 
