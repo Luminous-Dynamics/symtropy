@@ -77,5 +77,6 @@
     "coverage_probability": null
   },
   "mapping_profile_id": "SYNTH-MAPPING-001",
-  "mapping_profile_version": "0"
+  "mapping_profile_version": "0",
+  "schema_source_commit_sha": "8ee2c2ba3fa6fb9a72fe76d7d4c03d385d2afa43"
 }
