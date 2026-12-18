@@ -1656,7 +1656,7 @@ mod tests {
         let (_, sections) = parse_comparator_report(&bytes, "long-text.json")
             .expect("display contract should parse");
         assert!(sections[0].details.contains("[truncated]"));
-        assert!(sections[0].details.len() < long_reason.len() + 100);
+        assert!(sections[0].details.len() < (2 * MAX_DISPLAY_TEXT_CHARS) + 200);
     }
 
     #[test]
