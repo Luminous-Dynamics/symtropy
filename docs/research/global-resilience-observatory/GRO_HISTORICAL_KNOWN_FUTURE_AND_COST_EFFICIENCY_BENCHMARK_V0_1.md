@@ -135,6 +135,34 @@ Important reproduction details include:
 
 If the original supplement or code cannot be obtained, report a transparent protocol-inspired implementation, not an exact reproduction.
 
+### 3.4 What the published benchmark does not yet establish
+
+The article is a valuable decision benchmark, but its authors explicitly identify simplifications and research opportunities. GRO should reproduce it faithfully and then test these gaps rather than imply they are defects that invalidate the study:
+
+- The demonstration uses a catchment-lumped WSIMOD conceptual model and river flow at the catchment outlet, not parcel-level inundation, household service delivery or full water-network operations.
+- Its annual resilience index uses normalized event-shape measures with equal weights. The paper notes that the weights are a simplifying assumption and that the resulting score is abstract without a validated relationship to observed flood damage.
+- The annual target of 0.7 is arbitrary in the proof-of-concept; the authors recommend calibrating a meaningful target against observed damage or other tangible impact evidence.
+- The primary uncertainty is extreme precipitation. Inflation, price escalation and other uncertainty families are excluded from the main demonstration to keep it tractable.
+- The original real-options strategy selects a GCM using preceding historical bias. The paper reports that this can miss long-term trends and timing of variability, with prolonged underinvestment in its case.
+- The refined method uses SP90. The authors note that this stressor does not always reflect the severity or impact of extremes and suggest testing wet-spell duration and intensity-duration-frequency curves.
+- Construction time is not represented in the main optimization. The paper reports additional sensitivity work on construction time and discount rates in its supplementary material; those exact settings must be pinned when reproducing the supplement.
+- The main cost calculation is undiscounted and excludes economic uncertainty. A cost-efficiency extension should explicitly vary inflation, discounting, operating cost, maintenance, replacement and implementation lead time.
+
+These points define GRO's next experiments. They do not justify claiming superiority from adding more indicators. Any extension must demonstrate better held-out decisions and measured service outcomes against the exact reproduced baseline.
+
+
+## 3.5 Reproduction acceptance
+
+Before calling R0 reproduced, publish:
+- the exact supplementary-file hashes and retrieval date;
+- a table matching every published methodological setting;
+- a known-answer result table against the article's reported costs and deficits;
+- sensitivity and optimizer convergence evidence;
+- every deviation, unsupported input and failed run;
+- an explicit label distinguishing exact reproduction, partial reproduction and protocol-inspired implementation.
+
+A successful exact reproduction would establish only that the published experiment can be replayed under the pinned inputs and software. It would not establish field performance or transfer to another watershed.
+
 ## 4. GRO extension track E1 — from flood resilience to essential-service resilience
 
 The Luton study uses river-flow resilience at a catchment outlet. GRO should preserve this physical performance metric while extending the service boundary.
