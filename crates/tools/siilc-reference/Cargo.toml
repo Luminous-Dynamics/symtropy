@@ -1,0 +1,9 @@
+[package]
+name = "siilc-reference"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "Apache-2.0 OR MIT"
+description = "Dependency-free reference contracts for stochastic inference event authorization and evidence."
+
+[workspace]
