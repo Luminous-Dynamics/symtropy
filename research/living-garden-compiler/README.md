@@ -1,6 +1,6 @@
 # Living Garden Core v0.1
 
-A small, dependency-free Rust calculation core for the Living Garden Compiler research programme.
+A small, isolated Rust calculation and qualification core for the Living Garden Compiler research programme.
 
 This crate is intentionally isolated from the Symtropy workspace. It is not a plant-growth simulator, irrigation controller, food-safety assessor, or medicinal recommendation engine.
 
@@ -16,6 +16,7 @@ This crate is intentionally isolated from the Symtropy workspace. It is not a pl
 - site-local oriented rectangle geometry with boundary and pairwise-clearance checks;
 - concave/multipart polygonal site geometry with holes and explicit keep-out envelopes;
 - adaptive-precision orientation predicates for polygon segment and winding tests;
+- typed evidence receipts and fail-closed claim-support qualification;
 - independent Shapely/GEOS fixture verification for both rectangular and polygonal geometry.
 
 ## Important boundaries
@@ -25,6 +26,7 @@ This crate is intentionally isolated from the Symtropy workspace. It is not a pl
 - Soil-water drawdown is an explicit input; do not give it a value unless measured or supported by a declared root-zone model.
 - Food safety cannot be determined from this crate. The qualification gate only checks that required external reviews have recorded PASS.
 - No hard-coded local Kc, crop calendar, contamination threshold, medicinal dose, or plant compatibility is provided.
+- Evidence receipt qualification does not itself hash source files, authenticate URIs, validate survey coverage or fuse sensor observations.
 
 ## Run
 
@@ -38,4 +40,4 @@ python tools/living-garden-compiler/verify_spatial_oracle.py
 python tools/living-garden-compiler/verify_polygonal_oracle.py
 ~~~
 
-The crate has 37 earlier unit tests covering calculations, feasibility and rectangular geometry. The rectangular benchmark has 21 hand-authored and 256 deterministic seeded cases labelled by Shapely/GEOS. Polygonal geometry adds a separate hand-authored corpus for concave parcels, holes, multipart sites, boundary contact, overlaps and keep-outs. Its test corpus and GEOS oracle must pass before the polygon module is qualified. CI pins Rust 1.96.0, Python 3.12 and Shapely 2.1.2. A green standalone job proves only the declared geometry contract and fixture corpus, not the physical site or unsupported geometry.
+The isolated crate now has 75 Rust unit tests, two rectangular fixture integration tests and two polygonal fixture integration tests. On tested commit `0f844b9709040bbac39d067fbeb379a5173f60fa`, CI passed formatting and compilation; all 75 unit and all four integration tests passed. The rectangular corpus matched GEOS in 277/277 cases (21 static + 256 seeded); the polygon corpus matched in 270/270 topology cases (14 static + 256 seeded), with 3 additional Rust application-contract rejection cases. CI pins Rust 1.96.0, Python 3.12, Shapely 2.1.2 and GEOS 3.13.1. Reports: [geometry](../../docs/research/living-garden-compiler/SPATIAL_GEOMETRY_VALIDATION_REPORT_V0_2.md) and [evidence receipts](../../docs/research/living-garden-compiler/EVIDENCE_RECEIPT_VALIDATION_REPORT_V0_1.md). A green standalone job qualifies only the declared geometry and evidence rule contracts, not the physical site or unsupported geometry.
