@@ -20,9 +20,9 @@
     "completed_at_unix_ms": 200,
     "receiver_first_seen_at_unix_ms": 205,
     "as_known_at_unix_ms": 250,
-    "input_manifest_sha256": "4c71d2e806f91f4f2dc4bd1c6d5b353eaff7a3ff50e773f4916bef6c14bc8eb8",
+    "input_manifest_sha256": "2c64e592d4e06e527bfd0a73ccdbd898a9214ddf12bb947876ecb191b69488bd",
     "output_manifest_sha256": "76c2a5355013315d610cec4e3d033e00dc87e02421f3a422fc9c4ada3fd34c17",
-    "receipt_sha256": "ea4cc4169079c33bc20a5f06e9696454dc2361df9acd94e0021597ebcaf45b5c",
+    "receipt_sha256": "7ca86d6ae027c10fe9ef34c9ffffece2a6c71d452bbbd5fc5d72cd55d20d46d8",
     "empty_input_permitted_by_contract": false,
     "empty_output_permitted_by_contract": false
   },
@@ -64,6 +64,14 @@
         "kind": "SUPERSEDED",
         "survivor_input_ref": "in-b",
         "policy_rule_ref": "dedupe-rule-01"
+      }
+    },
+    {
+      "input_ref": "in-e",
+      "record_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+      "disposition": {
+        "kind": "OUT_OF_SCOPE",
+        "boundary_ref": "boundary-01"
       }
     }
   ],
