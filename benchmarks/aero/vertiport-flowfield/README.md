@@ -63,3 +63,28 @@ A valid solver ranking requires matched inputs, resource budgets, output locatio
 No solver has been validated by this benchmark yet. No physical aircraft dataset is admitted for confirmatory scoring. The current fixture is deliberately synthetic and is only evidence that the scoring contract detects a known underprediction case.
 
 Source admission details and current rights states are maintained in source-register.json. Confirmatory data admission requires original bytes, reuse permission, metadata completeness and independent sampling-unit definitions.
+
+
+## Analytic momentum reference (new v0.1 supplement)
+
+The ideal isolated-hover actuator-disk oracle is documented in \`docs/research/aviation/ACTUATOR_DISK_REFERENCE_V0_1.md\` and implemented in \`tools/aeroweift-flowfield-reference/actuator_disk_reference.py\`. It checks one-dimensional momentum, mass-flow and ideal induced-power closure; it does not model ground effect, rotor interaction, obstacles or site outwash.
+
+Run:
+
+    python3 -m unittest discover -s tools/aeroweift-flowfield-reference -p 'test_*.py' -v
+    python3 tools/aeroweift-flowfield-reference/actuator_disk_reference.py 500 1.225 1.0
+
+The frozen numerical example in \`references/ideal-hover-momentum-v0.json\` is synthetic analytic data, not an aircraft measurement.
+
+## SOTA comparison update
+
+- NASA's Peters & Shirazi actuator-line study compares OVERFLOW actuator-line predictions with experiment for single-rotor OGE, single-rotor IGE and tandem-rotor IGE, as well as blade-resolved CFD and CHARM. It reports useful outwash fidelity at substantially lower computational cost for its declared cases. This is a core matched baseline; the exact model build and input setup must be recoverable before claiming reproduction.
+- NASA's 2023 quadrotor ground-effect study compares OVERFLOW and vortex-particle-mesh methods and reports higher-velocity flow regions between rotors.
+- NASA's November 2026 RCAS/VPM multirotor study analyzes rotor spacing and rotational direction on the NASA Multirotor Test Bed.
+- NASA MTB2 publicly links wind-tunnel data, a variable readme, rotor positions and test report. Its measurements are rotor performance/loads, not spatial outwash velocity. See issue #8247 for a separate load-interaction qualification contract.
+
+References:
+- https://ntrs.nasa.gov/citations/20240015228
+- https://ntrs.nasa.gov/citations/20230005883
+- https://doi.org/10.1016/j.ast.2026.112961
+- https://rotorcraft.arc.nasa.gov/Research/Programs/MTB2.html
