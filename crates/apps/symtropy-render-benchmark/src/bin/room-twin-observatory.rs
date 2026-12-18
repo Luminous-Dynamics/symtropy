@@ -22,6 +22,12 @@ const FIXTURE_PATH: &str = "benchmarks/render/ROOM-TWIN-01.json";
 const CAMERA_PROFILE_PATH: &str = "benchmarks/render/ROOM-TWIN-01.camera-profile.json";
 const DEFAULT_REPORT_PATH: &str = "target/room-twin/pair-audit.json";
 
+#[derive(Clone)]
+struct MetricReportSection {
+    heading: String,
+    details: String,
+}
+
 #[derive(Resource)]
 struct ObservatoryView {
     fixture_id: String,
@@ -41,6 +47,8 @@ struct ObservatoryView {
     fixture_digest: String,
     camera_digest: String,
     claim_ceiling: String,
+    comparator_report_header: String,
+    comparator_metric_sections: Vec<MetricReportSection>,
 }
 
 fn sha256_hex(bytes: &[u8]) -> String {
@@ -563,7 +571,192 @@ fn verify_report(
     Ok(())
 }
 
-fn load_view(report_override: Option<PathBuf>) -> Result<ObservatoryView, String> {
+fn display_field(value: &Value, key: &str) -> String {
+    value
+        .get(key)
+        .and_then(Value::as_str)
+        .filter(|text| !text.trim().is_empty())
+        .unwrap_or("unspecified")
+        .to_owned()
+}
+
+fn evidence_summary(value: &Value) -> String {
+    let kind = display_field(value, "kind");
+    let artifact_id = display_field(value, "artifact_id");
+    let digest = value
+        .get("sha256")
+        .and_then(Value::as_str)
+        .map(|digest| digest.chars().take(16).collect::<String>())
+        .unwrap_or_else(|| "no digest".to_owned());
+    let visibility = display_field(value, "visibility");
+    format!("{kind} · {artifact_id} · sha256:{digest} · {visibility}")
+}
+
+fn parse_comparator_report(
+    report_bytes: &[u8],
+    source_label: &str,
+) -> Result<(String, Vec<MetricReportSection>), String> {
+    let report: Value = serde_json::from_slice(report_bytes)
+        .map_err(|error| format!("{source_label}: comparator report JSON could not be parsed: {error}"))?;
+    if report.get("schema_version").and_then(Value::as_str) != Some("0.1") {
+        return Err(format!("{source_label}: unsupported comparator report schema version"));
+    }
+
+    let comparison_id = display_field(&report, "comparison_id");
+    let left_run_id = display_field(&report, "left_run_id");
+    let right_run_id = display_field(&report, "right_run_id");
+    let auditor = &report["auditor"];
+    let auditor_name = display_field(auditor, "name");
+    let auditor_version = display_field(auditor, "version");
+    let build_digest = auditor
+        .get("build_digest")
+        .and_then(Value::as_str)
+        .map(|digest| digest.chars().take(16).collect::<String>())
+        .unwrap_or_else(|| "unavailable".to_owned());
+
+    let left_manifest = report
+        .get("left_manifest_ref")
+        .map(evidence_summary)
+        .unwrap_or_else(|| "left manifest reference unavailable".to_owned());
+    let right_manifest = report
+        .get("right_manifest_ref")
+        .map(evidence_summary)
+        .unwrap_or_else(|| "right manifest reference unavailable".to_owned());
+
+    let header = format!(
+        "PRESENTATION ONLY · no comparator validation is rerun here\nComparison: {comparison_id}\nRuns: {left_run_id} ↔ {right_run_id}\nAuditor: {auditor_name} {auditor_version} · build sha256:{build_digest}\nLeft: {left_manifest}\nRight: {right_manifest}",
+    );
+
+    let mut sections = Vec::new();
+    if let Some(metrics) = report.get("metrics").and_then(Value::as_array) {
+        for metric in metrics {
+            let metric_id = display_field(metric, "metric_id");
+            let disposition = display_field(metric, "disposition");
+            let scope = display_field(metric, "scope");
+            let mut detail_lines = vec![format!("Scope: {scope}")];
+
+            if let Some(reasons) = metric.get("reasons").and_then(Value::as_array) {
+                detail_lines.push("Reasons:".to_owned());
+                if reasons.is_empty() {
+                    detail_lines.push("  None recorded.".to_owned());
+                } else {
+                    for reason in reasons.iter().take(12) {
+                        if let Some(reason) = reason.as_str() {
+                            detail_lines.push(format!("  • {reason}"));
+                        }
+                    }
+                    if reasons.len() > 12 {
+                        detail_lines.push(format!("  … and {} more", reasons.len() - 12));
+                    }
+                }
+            }
+
+            if let Some(invariants) = metric.get("invariants").and_then(Value::as_array) {
+                detail_lines.push("Field invariants:".to_owned());
+                if invariants.is_empty() {
+                    detail_lines.push("  None recorded.".to_owned());
+                } else {
+                    for invariant in invariants.iter().take(16) {
+                        detail_lines.push(format!(
+                            "  {} · {} — {}",
+                            display_field(invariant, "status"),
+                            display_field(invariant, "path"),
+                            display_field(invariant, "reason"),
+                        ));
+                    }
+                    if invariants.len() > 16 {
+                        detail_lines.push(format!("  … and {} more", invariants.len() - 16));
+                    }
+                }
+            }
+
+            if let Some(deltas) = metric.get("causal_delta").and_then(Value::as_array) {
+                detail_lines.push("Declared causal-delta record:".to_owned());
+                if deltas.is_empty() {
+                    detail_lines.push("  None recorded.".to_owned());
+                } else {
+                    for delta in deltas.iter().take(8) {
+                        detail_lines.push(format!(
+                            "  {} — {}",
+                            display_field(delta, "category"),
+                            display_field(delta, "description"),
+                        ));
+                        if let Some(reference) = delta.get("evidence_ref").filter(|value| !value.is_null()) {
+                            detail_lines.push(format!("    Evidence: {}", evidence_summary(reference)));
+                        }
+                    }
+                    if deltas.len() > 8 {
+                        detail_lines.push(format!("  … and {} more", deltas.len() - 8));
+                    }
+                }
+            }
+
+            detail_lines.push(format!(
+                "Claim ceiling: {}",
+                metric
+                    .get("claim_ceiling")
+                    .and_then(Value::as_str)
+                    .unwrap_or("not supplied"),
+            ));
+            sections.push(MetricReportSection {
+                heading: format!("{metric_id} · {disposition}"),
+                details: detail_lines.join("\n"),
+            });
+        }
+    }
+
+    if sections.is_empty() {
+        return Err(format!("{source_label}: no metric records are available to display"));
+    }
+    Ok((header, sections))
+}
+
+fn load_comparator_report(
+    repository_root: &Path,
+    report_override: Option<PathBuf>,
+) -> (String, Vec<MetricReportSection>) {
+    let Some(path) = report_override else {
+        return (
+            "No comparator pair report supplied. Pass it as the second command-line argument. This panel is presentation-only.".to_owned(),
+            Vec::new(),
+        );
+    };
+    let path = if path.is_absolute() {
+        path
+    } else {
+        repository_root.join(path)
+    };
+    let metadata = match fs::symlink_metadata(&path) {
+        Ok(metadata) => metadata,
+        Err(error) => {
+            return (
+                format!("Comparator report unavailable: {}: {error}", path.display()),
+                Vec::new(),
+            );
+        }
+    };
+    if metadata.file_type().is_symlink() || !metadata.is_file() || metadata.len() > 8 * 1024 * 1024 {
+        return (
+            format!("Comparator report not displayed: {} is not a bounded regular file", path.display()),
+            Vec::new(),
+        );
+    }
+    match fs::read(&path) {
+        Ok(bytes) => match parse_comparator_report(&bytes, &path.display().to_string()) {
+            Ok((header, sections)) => (header, sections),
+            Err(error) => (format!("Comparator report not displayed: {error}"), Vec::new()),
+        },
+        Err(error) => (
+            format!("Comparator report unavailable: {}: {error}", path.display()),
+            Vec::new(),
+        ),
+    }
+}
+
+fn load_view(
+    report_override: Option<PathBuf>,
+    comparator_report_override: Option<PathBuf>,
+) -> Result<ObservatoryView, String> {
     let repository_root = env::current_dir().map_err(|error| error.to_string())?;
     let fixture_path = repository_root.join(FIXTURE_PATH);
     let camera_path = repository_root.join(CAMERA_PROFILE_PATH);
@@ -716,6 +909,9 @@ fn load_view(report_override: Option<PathBuf>) -> Result<ObservatoryView, String
         },
     };
 
+    let (comparator_report_header, comparator_metric_sections) =
+        load_comparator_report(&repository_root, comparator_report_override);
+
     Ok(ObservatoryView {
         fixture_id,
         title,
@@ -740,6 +936,8 @@ fn load_view(report_override: Option<PathBuf>) -> Result<ObservatoryView, String
             "not hardware-attested.",
         )
         .to_owned(),
+        comparator_report_header,
+        comparator_metric_sections,
     })
 }
 
@@ -803,6 +1001,61 @@ fn setup_ui(mut commands: Commands, view: Res<ObservatoryView>) {
                     TextColor(Color::srgb(0.87, 0.91, 0.94)),
                 ));
             });
+
+            root.spawn((
+                Text::new("WORLD-EXPERIMENT COMPARATOR  ·  READ-ONLY PRESENTATION"),
+                TextFont {
+                    font_size: FontSize::Px(17.0),
+                    ..default()
+                },
+                TextColor(Color::srgb(0.68, 0.82, 0.89)),
+            ));
+            root.spawn((
+                Node {
+                    width: Val::Percent(100.0),
+                    padding: UiRect::all(Val::Px(14.0)),
+                    ..default()
+                },
+                BackgroundColor(Color::srgb(0.07, 0.10, 0.14)),
+            ))
+            .with_children(|card| {
+                card.spawn((
+                    Text::new(view.comparator_report_header.clone()),
+                    TextFont {
+                        font_size: FontSize::Px(12.0),
+                        ..default()
+                    },
+                    TextColor(Color::srgb(0.76, 0.84, 0.88)),
+                ));
+            });
+            for metric in &view.comparator_metric_sections {
+                root.spawn((
+                    Node {
+                        width: Val::Percent(100.0),
+                        padding: UiRect::all(Val::Px(12.0)),
+                        ..default()
+                    },
+                    BackgroundColor(Color::srgb(0.065, 0.085, 0.12)),
+                ))
+                .with_children(|card| {
+                    card.spawn((
+                        Text::new(metric.heading.clone()),
+                        TextFont {
+                            font_size: FontSize::Px(15.0),
+                            ..default()
+                        },
+                        TextColor(Color::srgb(0.88, 0.91, 0.93)),
+                    ));
+                    card.spawn((
+                        Text::new(metric.details.clone()),
+                        TextFont {
+                            font_size: FontSize::Px(11.0),
+                            ..default()
+                        },
+                        TextColor(Color::srgb(0.72, 0.79, 0.83)),
+                    ));
+                });
+            }
 
             let status_color = if view.audit_status.starts_with("DEVELOPMENT PIXEL") {
                 Color::srgb(0.35, 0.88, 0.63)
@@ -904,8 +1157,10 @@ fn setup_ui(mut commands: Commands, view: Res<ObservatoryView>) {
 }
 
 fn main() {
-    let report_override = env::args_os().nth(1).map(PathBuf::from);
-    let view = match load_view(report_override) {
+    let mut arguments = env::args_os().skip(1);
+    let report_override = arguments.next().map(PathBuf::from);
+    let comparator_report_override = arguments.next().map(PathBuf::from);
+    let view = match load_view(report_override, comparator_report_override) {
         Ok(view) => view,
         Err(error) => {
             eprintln!("room-twin-observatory: {error}");
