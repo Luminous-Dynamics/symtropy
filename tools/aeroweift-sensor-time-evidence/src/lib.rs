@@ -107,6 +107,8 @@ pub struct SensorCapture {
     pub time_scale_id: Option<String>,
     /// Sensor clock-domain identity when supplied.
     pub clock_domain_id: Option<String>,
+    /// Exact shared-clock profile digest declared by the sensor source.
+    pub clock_profile_sha256: Option<String>,
     /// Qualified independent reference identity for hardware-bounded timing.
     pub hardware_time_reference_sha256: Option<String>,
     /// Owner-declared clock drift bound for the capture window, parts per billion.
@@ -216,17 +218,19 @@ fn is_sha256(value: &str) -> bool {
 }
 
 fn validate_policy(policy: &TemporalAlignmentPolicy) -> Result<(), TemporalError> {
-    if !is_sha256(&policy.policy_sha256) || policy.maximum_pairwise_skew_ns == 0 {
+    if !is_sha256(&policy.policy_sha256) {
         return Err(TemporalError::InvalidPolicy);
     }
     match policy.evidence_class {
         TemporalEvidenceClass::IndependentHardwareBounded => {
-            if !is_sha256(
-                policy
-                    .independent_hardware_reference_sha256
-                    .as_deref()
-                    .unwrap_or_default(),
-            ) || policy.time_scale_id.as_deref().unwrap_or_default().trim().is_empty()
+            if policy.maximum_pairwise_skew_ns == 0
+                || !is_sha256(
+                    policy
+                        .independent_hardware_reference_sha256
+                        .as_deref()
+                        .unwrap_or_default(),
+                )
+                || policy.time_scale_id.as_deref().unwrap_or_default().trim().is_empty()
             {
                 return Err(TemporalError::InvalidPolicy);
             }
@@ -240,6 +244,7 @@ fn validate_policy(policy: &TemporalAlignmentPolicy) -> Result<(), TemporalError
                         .unwrap_or_default(),
                 )
                 || policy.time_scale_id.as_deref().unwrap_or_default().trim().is_empty()
+                || policy.maximum_pairwise_skew_ns == 0
                 || policy.maximum_drift_ppb == 0
             {
                 return Err(TemporalError::InvalidPolicy);
@@ -374,8 +379,13 @@ pub fn evaluate_cycle(
                         .shared_clock_domain_id
                         .as_deref()
                         .unwrap_or_default();
+                    let expected_profile = policy
+                        .shared_clock_profile_sha256
+                        .as_deref()
+                        .unwrap_or_default();
                     if sensors.iter().any(|sensor| {
                         sensor.clock_domain_id.as_deref() != Some(expected_clock)
+                            || sensor.clock_profile_sha256.as_deref() != Some(expected_profile)
                             || sensor.clock_drift_bound_ppb.is_none_or(|drift| {
                                 drift > policy.maximum_drift_ppb
                             })
@@ -477,6 +487,7 @@ mod tests {
             calibration_profile_sha256: Some(digest('a')),
             time_scale_id: Some("TAI".to_owned()),
             clock_domain_id: None,
+            clock_profile_sha256: None,
             hardware_time_reference_sha256: Some(digest('b')),
             clock_drift_bound_ppb: None,
             capture_window: Some(CaptureWindow {
@@ -530,6 +541,7 @@ mod tests {
         };
         for item in &mut sensors {
             item.clock_domain_id = Some("clock-a".to_owned());
+            item.clock_profile_sha256 = Some(digest('d'));
             item.clock_drift_bound_ppb = Some(5);
             item.hardware_time_reference_sha256 = None;
         }
@@ -540,6 +552,34 @@ mod tests {
         let mismatched = evaluate_cycle(&sensors, &policy).unwrap();
         assert_eq!(mismatched.disposition, TemporalDisposition::Indeterminate);
         assert!(mismatched.gaps.contains(&TemporalGap::SharedClockMissingOrMismatch));
+    }
+
+    #[test]
+    fn shared_clock_requires_exact_profile_digest_per_sensor() {
+        let mut sensors = vec![
+            sensor("rf-001", SensorModality::RfReceiver, 1_000, 2_000),
+            sensor("eo-001", SensorModality::ElectroOpticalInfrared, 1_005, 2_005),
+        ];
+        let policy = TemporalAlignmentPolicy {
+            evidence_class: TemporalEvidenceClass::SharedClockBounded,
+            policy_sha256: digest('c'),
+            time_scale_id: Some("TAI".to_owned()),
+            shared_clock_domain_id: Some("clock-a".to_owned()),
+            shared_clock_profile_sha256: Some(digest('d')),
+            independent_hardware_reference_sha256: None,
+            maximum_pairwise_skew_ns: 20,
+            maximum_drift_ppb: 10,
+        };
+        for item in &mut sensors {
+            item.clock_domain_id = Some("clock-a".to_owned());
+            item.clock_profile_sha256 = Some(digest('d'));
+            item.clock_drift_bound_ppb = Some(5);
+            item.hardware_time_reference_sha256 = None;
+        }
+        sensors[1].clock_profile_sha256 = Some(digest('e'));
+        let result = evaluate_cycle(&sensors, &policy).unwrap();
+        assert_eq!(result.disposition, TemporalDisposition::Indeterminate);
+        assert!(result.gaps.contains(&TemporalGap::SharedClockMissingOrMismatch));
     }
 
     #[test]
