@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/schemas/sodium-ion-dataset-registry-v0.1.schema.json",
+  "title": "Sodium-ion research dataset registry v0.1",
+  "type": "object", "additionalProperties": false,
+  "required": ["registry_id","registry_version","as_of","policy","datasets"],
+  "properties": {
+    "registry_id": {"type":"string"},
+    "registry_version": {"type":"string"},
+    "as_of": {"type":"string","format":"date"},
+    "policy": {"type":"object","additionalProperties":false,"required":["metadata_is_not_raw_data","unknown_license_means_not_admitted","random_row_splits_prohibited","lithium_ion_parameter_transfer_requires_validation"],"properties":{
+      "metadata_is_not_raw_data":{"const":true},
+      "unknown_license_means_not_admitted":{"const":true},
+      "random_row_splits_prohibited":{"const":true},
+      "lithium_ion_parameter_transfer_requires_validation":{"const":true}
+    }},
+    "datasets": {"type":"array","minItems":5,"items":{"type":"object","additionalProperties":true,"required":["dataset_id","title","source_url","evidence_class","admission_state","license_state","source_snapshot_sha256","usage_note"],"properties":{
+      "dataset_id":{"type":"string","minLength":1},
+      "title":{"type":"string","minLength":1},
+      "source_url":{"type":"string","format":"uri"},
+      "doi":{"type":"string"},
+      "paper_doi":{"type":"string"},
+      "evidence_class":{"type":"string"},
+      "admission_state":{"type":"string"},
+      "license_state":{"type":"string"},
+      "source_snapshot_sha256":{"type":["string","null"],"pattern":"^[a-fA-F0-9]{64}$"},
+      "usage_note":{"type":"string","minLength":1}
+    }}}
+  }
+}
