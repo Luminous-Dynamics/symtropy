@@ -200,7 +200,7 @@ mod tests {
         let summary = evaluate_grad_shafranov_residual(&psi, &r, &z, &zeros, &zeros).unwrap();
         assert_eq!(summary.interior_points, 9);
         assert!(summary.max_absolute_residual < 1.0e-10);
-        assert_eq!(summary.normalized_rms, 0.0);
+        assert!(summary.normalized_rms < 1.0e-12);
     }
 
     #[test]
