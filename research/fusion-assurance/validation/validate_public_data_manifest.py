@@ -85,7 +85,8 @@ def main() -> None:
     assert geometry["elements_by_machine"]["DIII_D"]["count"] == 19
     assert geometry["elements_by_machine"]["MAST"]["count"] == 812
     assert geometry["ampere_turn_allocation"]["no_default_equal_split"] is True
-    assert geometry["ampere_turn_allocation"]["weights_key"] == "coil_name"
+    assert geometry["ampere_turn_allocation"]["weights_key"] == "geometry-row-order"
+    assert "coil_name may repeat" in geometry["ampere_turn_allocation"]["row_order_rule"]
     assert "magnetics_sol_current" in geometry["current_conventions"]["plain_kiloamperes_excluded"][1]["signals"]
     assert "magnetics_p{2-6}{l,u}_current" in [
         entry["signals"] for entry in geometry["current_conventions"]["total_kiloampere_turns"]
