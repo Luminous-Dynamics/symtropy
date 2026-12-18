@@ -1,0 +1,338 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/research/global-resilience-observatory-v0.1/docs/research/global-resilience-observatory/GRO_OBJECTIVE_REGIME_SCHEMA_V0_1.json",
+  "title": "GRO Governed Objective Regime",
+  "description": "Strict structural schema for immutable, versioned objective-regime records. It does not authenticate signatures, authority, legality, participation or semantic correctness.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "regime_id",
+    "regime_type",
+    "status",
+    "approved_at",
+    "effective_from",
+    "review_at",
+    "previous_regime_id",
+    "adoption",
+    "protected_invariants",
+    "revisable_objectives",
+    "previous_protected_invariants",
+    "protected_invariant_amendment",
+    "evaluation"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "GRO-OBJECTIVE-REGIME-V0.1"
+    },
+    "regime_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "regime_type": {
+      "enum": [
+        "initial",
+        "preference_revision",
+        "protected_invariant_amendment"
+      ]
+    },
+    "status": {
+      "const": "approved"
+    },
+    "approved_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "effective_from": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "review_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "previous_regime_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "adoption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "actor_type",
+        "authority_ref",
+        "decision_receipt_ref",
+        "signature_receipt_ref",
+        "quorum_ref",
+        "public_record_ref"
+      ],
+      "properties": {
+        "actor_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authority_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "decision_receipt_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "signature_receipt_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quorum_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "public_record_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "protected_invariants": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/protectedInvariant"
+      },
+      "minItems": 1
+    },
+    "revisable_objectives": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/revisableObjective"
+      },
+      "minItems": 1
+    },
+    "previous_protected_invariants": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/protectedInvariant"
+      }
+    },
+    "protected_invariant_amendment": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "amendment_authority_ref",
+            "decision_receipt_ref",
+            "signature_receipt_ref",
+            "public_participation_ref",
+            "independent_review_ref",
+            "effective_from"
+          ],
+          "properties": {
+            "amendment_authority_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "decision_receipt_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "signature_receipt_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "public_participation_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "independent_review_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "effective_from": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      ]
+    },
+    "evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outcome_id",
+        "event_time",
+        "evaluated_at",
+        "applied_regime_id"
+      ],
+      "properties": {
+        "outcome_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "event_time": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "evaluated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "applied_regime_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "$defs": {
+    "protectedInvariant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "invariant_id",
+        "metric",
+        "operator",
+        "threshold",
+        "unit"
+      ],
+      "properties": {
+        "invariant_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "metric": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operator": {
+          "enum": [
+            "minimum",
+            "maximum",
+            "exact"
+          ]
+        },
+        "threshold": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "revisableObjective": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "objective_id",
+        "metric",
+        "direction",
+        "target",
+        "unit",
+        "priority_rank"
+      ],
+      "properties": {
+        "objective_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "metric": {
+          "type": "string",
+          "minLength": 1
+        },
+        "direction": {
+          "enum": [
+            "minimize",
+            "maximize"
+          ]
+        },
+        "target": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "priority_rank": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "regime_type": {
+            "const": "initial"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "previous_regime_id": {
+            "type": "null"
+          },
+          "previous_protected_invariants": {
+            "maxItems": 0
+          },
+          "protected_invariant_amendment": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "regime_type": {
+            "const": "preference_revision"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "previous_regime_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "previous_protected_invariants": {
+            "minItems": 1
+          },
+          "protected_invariant_amendment": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "regime_type": {
+            "const": "protected_invariant_amendment"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "previous_regime_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "previous_protected_invariants": {
+            "minItems": 1
+          },
+          "protected_invariant_amendment": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  ]
+}
