@@ -26,6 +26,7 @@ For a true codeword (c), an observed vector (y) is admissible when its Hamming d
 | Three sensors, ≤1 fault | (d_H(c,y)\leq 1) | One arbitrary bit may be wrong per reading |
 | Three sensors, ≤2 faults | (d_H(c,y)\leq 2) | Two arbitrary bits may be wrong |
 | Three-sensor common mode | Healthy and strained may both emit `000` or `111` | Correlated unanimous inversion |
+| Five sensors, ≤2 faults | \(d_H(c,y)\leq 2\), with 5-bit codewords | Two arbitrary bits may be wrong |
 
 The failed state emits `failure_alarm` in all five modes. This is intentionally a clean alarm assumption, not a demonstrated detection capability.
 
@@ -40,16 +41,17 @@ The checked-in fixture was replayed with an independent JavaScript implementatio
 | Three sensors, ≤1 fault | 8 | 8 | 100% | 2 / 3 / 4 | 5 |
 | Three sensors, ≤2 faults | 8 | 0 | 0% | 0 / 0 / 0 | 0 |
 | Three-sensor common mode | 2 | 0 | 0% | 0 / 0 / 0 | 0 |
+| Five sensors, ≤2 faults | 32 | 32 | 100% | 2 / 3 / 4 | 5 |
 
 *Support fraction is the count of distinct initial reading tokens whose induced belief admits a policy viable over the *entire declared horizon*, divided by the number of distinct initial reading tokens. It is **not** a probability, frequency, sensor accuracy estimate, or population coverage statistic.
 
-The one-fault sensor code preserves the same reachable robust policy-tree size as the ideal diagnostic in this fixture. Readings with zero or one `1` select `healthy_mode`; readings with two or three `1` bits select `strained_mode`. The code has minimum Hamming distance three, so the two one-fault reading sets do not overlap.
+The three-sensor one-fault code and five-sensor two-fault code preserve the same reachable robust policy-tree size as the ideal diagnostic in this fixture. For a repetition code of odd length \(n=2t+1\), the two codewords have Hamming distance \(n\), so the Hamming balls of radius \(t\) do not overlap. The benchmark confirms \(n=3,t=1\) and \(n=5,t=2\): every permitted reading maps to one safe latent-state family and selects its corresponding action.
 
 The result is deliberately adversarial: allowing two bit errors causes overlap between healthy and strained observation sets. Although some initial reading tokens are unambiguous, subsequent observation branches cannot all be kept viable over the complete horizon. A common-mode inversion creates overlap immediately. The evaluator therefore rejects both as fully viable policies instead of reporting average accuracy that could hide the decisive failure branch.
 
 ## What this establishes — and does not
 
-It establishes a reproducible finite-state counterexample to the idea that sensor count alone implies observability or resilience. Under the declared one-bit fault budget, the code separates the two safe latent states; under the two-bit or common-mode fault sets, it cannot support a robust policy over the horizon.
+It establishes a reproducible finite-state counterexample to the idea that sensor count alone implies observability or resilience. Under the declared independent-bit budgets, three sensors tolerate one bad reading and five sensors tolerate two; three sensors under a two-fault budget and the tested unanimous common-mode inversion do not support a robust policy over the horizon. The result depends on independent bounded bit errors, not merely on installing more devices.
 
 It does **not** establish sensor hardware reliability, real-world fault independence, a recommended sensor count, operational safety, or economic value. In particular, the fixture does not model persistence of a failed sensor, failure of the alarm channel, missing readings, stale data, latency, calibration drift, adversarial spoofing, shared power/communications, or sensor procurement and lifecycle costs.
 
@@ -57,7 +59,7 @@ The most important follow-on is to move from a static observation relation to a 
 
 ## Proposed benchmark ladder
 
-1. **Exact finite reference:** passive, oracle, one-fault, two-fault, common-mode and no-signal modes. Keep set-valued guarantees separate from probabilistic estimates.
+1. **Exact finite reference:** passive, oracle, three-sensor/one-fault, three-sensor/two-fault, five-sensor/two-fault, common-mode and no-signal modes. Keep set-valued guarantees separate from probabilistic estimates.
 2. **Sensor dynamics:** persistent stuck-at faults, intermittent dropout, false alarms/misses, drift, delayed and stale observations, spoofing, and shared power/network failure.
 3. **Matched-cost placement:** compare random placement, geometric coverage, correlation-aware placement, feature-attribution placement, entropy/information-gain selection, expected value-of-information, and decision-focused robust sensing under identical sensor, energy, bandwidth and compute budgets.
 4. **Held-out stress testing:** train/tune on one family of model structures and disturbances; report performance on unseen dependency graphs, common-cause events, spatial clusters and sensor fault patterns.
