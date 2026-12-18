@@ -253,6 +253,9 @@ Stop claim promotion if any of the following occurs:
 - NASA, [Systems Modeling Handbook (NASA-HDBK-1009)](https://ntrs.nasa.gov/).
 - ECSS, [ECSS-E-ST-10-03 — Testing](https://ecss.nl/).
 - NASA, [cFS](https://github.com/nasa/cfs); JPL, [F Prime](https://github.com/nasa/fprime); NASA, [NOS3](https://github.com/nasa/nos3).
+- ISO, [ISO 19683:2026 — Space systems: Design qualification and acceptance tests of small spacecraft and units](https://www.iso.org/standard/86540.html). Use only after confirming applicability to the selected article and tailoring its scope; it does not replace software, safety, debris-mitigation or mission-specific requirements.
+- SAE, [AIR6276 — Use of Models and Tools for Aircraft Systems Development](https://saemobilus.sae.org/standards/air6276-use-models-tools-aircraft-systems-development-a-strategy-development-assurance-aspects-examples), issued 1 March 2026. Although aircraft-focused, its development-assurance treatment of model/tool errors is useful related work; it is not a space-system compliance standard.
+- Aerospace Industries Association / EY, [Digital thread delivers value, so what's stopping scale?](https://www.aia-aerospace.org/news/new-report-by-aia-and-ey-us-identifies-clear-path-to-scale-digital-thread-technologies/) (3 June 2026). The survey of 57 A&D leaders reports broad pilots but limited enterprise-wide deployment and data readiness; use as an industry adoption signal, not as a technical benchmark or causal study.
 - Symtropy: #8235, #3257, #3228, #7395, #7396, #7713, #7700, #7719, #7720, #7743, #7756, #7785, #7800, #7806, #7944, #7966, #7993, #8016, #6167 and #8188.
 
 ---
