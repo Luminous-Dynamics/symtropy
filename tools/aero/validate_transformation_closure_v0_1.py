@@ -105,6 +105,31 @@ def _strict_shape(case: dict[str, Any]) -> bool:
     }
     if not _exact_keys(case, top_keys) or not _exact_keys(case.get("run"), run_keys):
         return False
+    run = case["run"]
+    if not isinstance(case["schema"], str):
+        return False
+    string_run_fields = run_keys - {
+        "empty_input_permitted_by_contract", "empty_output_permitted_by_contract",
+        "started_at_unix_ms", "completed_at_unix_ms",
+        "receiver_first_seen_at_unix_ms", "as_known_at_unix_ms",
+    }
+    if any(not isinstance(run[field], str) for field in string_run_fields):
+        return False
+    if any(
+        isinstance(run[field], bool) or not isinstance(run[field], int) or run[field] < 0
+        for field in (
+            "started_at_unix_ms", "completed_at_unix_ms",
+            "receiver_first_seen_at_unix_ms", "as_known_at_unix_ms",
+        )
+    ):
+        return False
+    if any(
+        not isinstance(run[field], bool)
+        for field in ("empty_input_permitted_by_contract", "empty_output_permitted_by_contract")
+    ):
+        return False
+    if run["execution_status"] not in {"SUCCEEDED", "FAILED", "UNKNOWN"}:
+        return False
     if not isinstance(case.get("inputs"), list) or not isinstance(case.get("outputs"), list):
         return False
 
@@ -120,14 +145,51 @@ def _strict_shape(case: dict[str, Any]) -> bool:
     for row in case["inputs"]:
         if not _exact_keys(row, input_keys):
             return False
+        if not isinstance(row["input_ref"], str) or not isinstance(row["record_sha256"], str):
+            return False
         disposition = row.get("disposition")
         if not isinstance(disposition, dict):
             return False
         kind = disposition.get("kind")
-        if kind not in disposition_keys or not _exact_keys(disposition, disposition_keys[kind]):
+        if not isinstance(kind, str) or kind not in disposition_keys:
             return False
-    return all(_exact_keys(row, output_keys) for row in case["outputs"])
+        if not _exact_keys(disposition, disposition_keys[kind]):
+            return False
+        if kind == "CONSUMED":
+            if not isinstance(disposition["output_refs"], list) or not all(
+                isinstance(item, str) for item in disposition["output_refs"]
+            ):
+                return False
+        elif kind == "EXCLUDED":
+            if not isinstance(disposition["policy_rule_ref"], str) or not isinstance(
+                disposition["reason_code"], str
+            ):
+                return False
+        elif kind == "SUPERSEDED":
+            if not isinstance(disposition["survivor_input_ref"], str) or not isinstance(
+                disposition["policy_rule_ref"], str
+            ):
+                return False
+        elif kind == "OUT_OF_SCOPE":
+            if not isinstance(disposition["boundary_ref"], str):
+                return False
+        elif kind == "UNKNOWN":
+            if not isinstance(disposition["reason_code"], str):
+                return False
 
+    for row in case["outputs"]:
+        if not _exact_keys(row, output_keys):
+            return False
+        if not all(
+            isinstance(row[field], str)
+            for field in ("output_ref", "record_sha256", "operation_ref")
+        ):
+            return False
+        if not isinstance(row["input_refs"], list) or not all(
+            isinstance(item, str) for item in row["input_refs"]
+        ):
+            return False
+    return True
 
 def input_manifest_body(case: dict[str, Any]) -> dict[str, Any]:
     run = case["run"]
