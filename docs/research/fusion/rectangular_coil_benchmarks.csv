@@ -13,3 +13,4 @@ FA-RECT-011,Per-machine field holdout,Vacuum field agrees with independent EFIT/
 FA-RECT-012,Current sign handling,Signed coil current produces physically consistent field orientation,analytic_golden_case,P0
 FA-RECT-013,AF rectangle field convergence,Quadrature and geometry approximation agree with independent field solution,external_reference_required,P1
 FA-RECT-014,MAST branch split,Parallel-fed branch weights derived from authoritative source,external_reference_required,P0
+FA-RECT-015,Interior-source quadrature,Order 8 and 16 agree within 5e-5 relative error on manufactured interior-point case,analytic_golden_case,P1
