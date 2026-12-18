@@ -1419,13 +1419,17 @@ mod tests {
             "left_manifest_ref": {
                 "artifact_id": "left-manifest",
                 "kind": "run_manifest",
+                "uri": "runs/left.json",
                 "sha256": "b".repeat(64),
+                "media_type": "application/json",
                 "visibility": "owner_internal"
             },
             "right_manifest_ref": {
                 "artifact_id": "right-manifest",
                 "kind": "run_manifest",
+                "uri": "runs/right.json",
                 "sha256": "c".repeat(64),
+                "media_type": "application/json",
                 "visibility": "owner_internal"
             },
             "metrics": [
@@ -1444,7 +1448,9 @@ mod tests {
                         "evidence_ref": {
                             "artifact_id": "intervention-001",
                             "kind": "intervention",
+                            "uri": "evidence/intervention.json",
                             "sha256": "d".repeat(64),
+                            "media_type": "application/json",
                             "visibility": "owner_internal"
                         }
                     }],
@@ -1487,6 +1493,83 @@ mod tests {
         });
         let bytes = serde_json::to_vec(&report).expect("report fixture should serialize");
         assert!(parse_comparator_report(&bytes, "future-report.json").is_err());
+    }
+
+    #[test]
+    fn comparator_report_rejects_unknown_metric_disposition() {
+        let mut report = serde_json::json!({
+            "schema_version": "0.1",
+            "comparison_id": "comparison-001",
+            "left_run_id": "left",
+            "right_run_id": "right",
+            "auditor": {
+                "name": "comparator",
+                "version": "0.1",
+                "build_digest": "a".repeat(64)
+            },
+            "left_manifest_ref": {
+                "artifact_id": "left-manifest", "kind": "run_manifest",
+                "uri": "left.json", "sha256": "b".repeat(64),
+                "media_type": "application/json", "visibility": "owner_internal"
+            },
+            "right_manifest_ref": {
+                "artifact_id": "right-manifest", "kind": "run_manifest",
+                "uri": "right.json", "sha256": "c".repeat(64),
+                "media_type": "application/json", "visibility": "owner_internal"
+            },
+            "metrics": [{
+                "metric_id": "task-success", "disposition": "PASS",
+                "scope": "same_platform", "invariants": [],
+                "causal_delta": [], "reasons": [], "claim_ceiling": "inputs only"
+            }]
+        });
+        let bytes = serde_json::to_vec(&report).expect("report should serialize");
+        assert!(parse_comparator_report(&bytes, "invalid-disposition.json").is_err());
+
+        report["metrics"][0]["disposition"] = Value::String("COMPARABLE".to_owned());
+        report["metrics"][0]["invariants"] = serde_json::json!([{
+            "path": "scenario.digest",
+            "status": "pass",
+            "reason": "This status is not part of the comparator contract."
+        }]);
+        let bytes = serde_json::to_vec(&report).expect("report should serialize");
+        assert!(parse_comparator_report(&bytes, "invalid-invariant.json").is_err());
+    }
+
+    #[test]
+    fn comparator_report_truncates_untrusted_display_text() {
+        let long_reason = "x".repeat(MAX_DISPLAY_TEXT_CHARS + 100);
+        let report = serde_json::json!({
+            "schema_version": "0.1",
+            "comparison_id": "comparison-001",
+            "left_run_id": "left",
+            "right_run_id": "right",
+            "auditor": {
+                "name": "comparator",
+                "version": "0.1",
+                "build_digest": "a".repeat(64)
+            },
+            "left_manifest_ref": {
+                "artifact_id": "left-manifest", "kind": "run_manifest",
+                "uri": "left.json", "sha256": "b".repeat(64),
+                "media_type": "application/json", "visibility": "owner_internal"
+            },
+            "right_manifest_ref": {
+                "artifact_id": "right-manifest", "kind": "run_manifest",
+                "uri": "right.json", "sha256": "c".repeat(64),
+                "media_type": "application/json", "visibility": "owner_internal"
+            },
+            "metrics": [{
+                "metric_id": "task-success", "disposition": "UNSUPPORTED",
+                "scope": "same_platform", "invariants": [],
+                "causal_delta": [], "reasons": [long_reason], "claim_ceiling": long_reason
+            }]
+        });
+        let bytes = serde_json::to_vec(&report).expect("report should serialize");
+        let (_, sections) =
+            parse_comparator_report(&bytes, "long-text.json").expect("display contract should parse");
+        assert!(sections[0].details.contains("[truncated]"));
+        assert!(sections[0].details.len() < long_reason.len() + 100);
     }
 
     #[test]
