@@ -33,7 +33,7 @@ The belief-state evaluator:
 - reports reachable belief counts separately from the number of viable masks in the finite universe;
 - assigns no probabilities to model structures, observations or disturbances.
 
-The current power-set implementation is deliberately bounded: at most 12 model/state pairs, 20 time steps, 32 actions, 8 observation modes, 256 observation tokens, 16 observation alternatives per state, 64 disturbances per model and 100,000 total transitions. The original diagnostic observation fixture is idealized. The [three-sensor fault-budget fixture](../../../docs/research/global-resilience-observatory/GRO_THREE_SENSOR_FAULT_BUDGET_SYNTHETIC_V0_1.json) adds bounded one-bit, two-bit and common-mode error sets; see the [benchmark note](../../../docs/research/global-resilience-observatory/GRO_THREE_SENSOR_FAULT_BUDGET_BENCHMARK_V0_1.md). It is still synthetic and does not establish real sensor performance.
+The current power-set implementation is deliberately bounded: at most 12 model/state pairs, 20 time steps, 32 actions, 8 observation modes, 256 observation tokens, 16 observation alternatives per state, 64 disturbances per model and 100,000 total transitions. The original diagnostic observation fixture is idealized. The [three-sensor fault-budget fixture](../../../docs/research/global-resilience-observatory/GRO_THREE_SENSOR_FAULT_BUDGET_SYNTHETIC_V0_1.json) adds three-sensor one-/two-bit, five-sensor two-bit and common-mode error sets; see the [benchmark note](../../../docs/research/global-resilience-observatory/GRO_THREE_SENSOR_FAULT_BUDGET_BENCHMARK_V0_1.md). It is still synthetic and does not establish real sensor performance.
 
 ## Validate a synthetic site manifest
 
