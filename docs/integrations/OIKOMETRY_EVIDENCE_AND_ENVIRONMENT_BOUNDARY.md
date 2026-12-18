@@ -200,3 +200,21 @@ The Oikometry corpus-curation plan now separates:
 No external corpus files have been downloaded or redistributed in v0.12.2. The active manifest contains one internal synthetic smoke model only. Per-file licence review and split manifests are required before external model use.
 
 The v0.12.2 local workbench records 122 passing Python tests. The source package has not been added as executable code or runtime dependency to Symtropy; this PR remains documentation-only.
+
+
+## 13. Oikometry Workbench v0.13.0: IfcOpenShell adapter hardening (18 December 2026)
+
+The separate Oikometry v0.13.0 workbench hardens its optional IfcOpenShell geometry diagnostic boundary:
+
+- The optional dependency is pinned to `ifcopenshell==0.9.0.post1`; runtime version drift is rejected.
+- The adapter uses the geometry iterator with explicit `use-world-coords=True` and `convert-back-units=False`.
+- Geometry coordinates are already in SI metres under this setting. The IFC project-unit conversion factor is retained as metadata and is **not** multiplied into the returned vertices. This avoids corrupting millimetre-based models.
+- Every selected candidate receives one result row, including iterator omissions, unavailable entity types, malformed mesh buffers, and missing/duplicate GlobalIds.
+- Backend parser schema support is distinct from Oikometry qualification. The Oikometry-qualified schema set remains empty; the API fails closed by default and diagnostic runs require explicit unqualified opt-in.
+- Diagnostic output contains GlobalId/STEP id, entity type, vertex/triangle counts, and a world-space AABB only. It does not establish exact BRep, volume, room-boundary, clearance, collision-safety, accessibility, or building-code results.
+
+Local software qualification: 141 Python tests pass, including 19 fake-API adapter test cases. The clean-extracted package replay also passed all 141 tests, compile checks, editable installation, five console-entrypoint checks, ten JSON Schema definitions, and geometry/evidence/corpus report validation. The synthetic geometry-to-evidence path retained 150 entity-rule pairs with zero dropped; the corpus smoke run retained 1/1 records with zero dropped.
+
+**Important limitation:** IfcOpenShell was not installed in the execution environment. No native geometry run, differential comparison, external corpus accuracy, or production throughput is claimed. The fake-API tests validate Oikometry's adapter boundary, settings, unit handling and coverage accounting; they do not validate the native geometry kernel.
+
+This work remains separate from Symtropy. No Symtropy source code, crate manifest, runtime dependency or public API is changed by this documentation-only PR. Full adapter contract: `docs/36-ifcopenshell-adapter-contract-v0.13.md` in the Oikometry workbench artifact.
