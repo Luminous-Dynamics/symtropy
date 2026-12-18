@@ -47,7 +47,7 @@
     },
     "cases": {
       "type": "array",
-      "minItems": 30,
+      "minItems": 34,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -129,7 +129,8 @@
             "minLength": 20
           }
         }
-      }
+      },
+      "maxItems": 34
     }
   },
   "$id": "urn:luminous:lapd:observation-corpus:0.1"
