@@ -243,6 +243,8 @@ Root-cause families:
 
 The candidate contract in [#8248](https://github.com/Luminous-Dynamics/symtropy/issues/8248) and draft implementation [#8249](https://github.com/Luminous-Dynamics/symtropy/pull/8249) define versioned owner and reconciliation bodies. The Rust implementation and Python oracle must be independently authored at the serialization layer. The verifier must recompute the digest before interpreting receipt status, authority, chronology, observer identity or reconciliation counts.
 
+**Reference-implementation coverage currently authored in #8249 (not yet reported as executed):** Rust and Python each contain stale-digest mutations for all 22 owner-body and 14 reconciliation-body fields. The source-universe JSON Schema oracle rejects unknown fields at every envelope/nested object boundary; Rust uses strict `deny_unknown_fields` across the input structs. Known-answer vectors, legitimate re-committed late/unverified controls, malformed/missing digest controls, and duplicate JSON-key rejection are separate cases. These deterministic fixture mutations satisfy regression coverage only; they are not independent operational samples.
+
 **Acceptance targets (proposed):**
 
 - zero accepted stale-body mutations across every owner and observer field;
