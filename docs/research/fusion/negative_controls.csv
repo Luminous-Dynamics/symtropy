@@ -32,3 +32,4 @@ FA-NC-COIL-006,Negative coil current,Accept signed current,Current direction is 
 FA-NC-COIL-007,Use single loop for noncircular pack without error bound,Reject machine-adapter promotion,Geometry approximation requires independent validation
 FA-NC-COIL-008,Claim plasma equilibrium from vacuum coil field,Reject claim,Plasma current and pressure contribution is missing
 FA-NC-COIL-009,Claim MAST transfer without geometry audit,Reject claim,Machine adapters and sign conventions differ
+FA-NC-COIL-010,Return total linked flux where FEC expects psi=R*A_phi,Reject 2*pi-scaled response,Unit mismatch biases every flux-map pixel by exactly 2*pi
