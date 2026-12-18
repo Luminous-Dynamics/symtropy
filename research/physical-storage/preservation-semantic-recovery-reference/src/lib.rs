@@ -113,7 +113,6 @@ pub enum ContractError {
     InvalidReaderId,
     DuplicateReaderId,
     InvalidImplementationId,
-    DuplicateImplementationId,
     InvalidReaderBuildDigest,
     DuplicateReaderDependency,
     InvalidDependencyId,
@@ -344,12 +343,6 @@ fn validate(
         if !valid_id(&reader.implementation_id) {
             return Err(ContractError::InvalidImplementationId);
         }
-        if trial.readers[..reader_index]
-            .iter()
-            .any(|seen| seen.implementation_id == reader.implementation_id)
-        {
-            return Err(ContractError::DuplicateImplementationId);
-        }
         if !valid_sha256(&reader.build_sha256) {
             return Err(ContractError::InvalidReaderBuildDigest);
         }
@@ -403,7 +396,16 @@ pub fn evaluate_semantics(
         values
     };
 
-    let mut independence_status = profile.independence_assessment.status;
+    let same_implementation_identity = trial.readers.iter().enumerate().any(|(index, reader)| {
+        trial.readers[..index]
+            .iter()
+            .any(|seen| seen.implementation_id == reader.implementation_id)
+    });
+    let mut independence_status = if same_implementation_identity {
+        EvidenceStatus::Fail
+    } else {
+        profile.independence_assessment.status
+    };
     if trial.readers.len() < 2 || observed_shared != assessed_shared {
         if independence_status != EvidenceStatus::Fail {
             independence_status = EvidenceStatus::Incomplete;
@@ -721,8 +723,8 @@ mod tests {
         let mut run = trial();
         run.readers[1].implementation_id = run.readers[0].implementation_id.clone();
         assert_eq!(
-            evaluate_semantics(&profile(), &run),
-            Err(ContractError::DuplicateImplementationId)
+            evaluate_semantics(&profile(), &run).unwrap().disposition,
+            SemanticDisposition::Fail
         );
     }
 
