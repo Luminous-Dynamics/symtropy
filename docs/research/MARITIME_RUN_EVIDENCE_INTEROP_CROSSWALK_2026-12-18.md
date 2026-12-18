@@ -144,6 +144,10 @@ For any public baseline comparison, publish the workload, source/case manifests,
 ## 7. Sources
 
 - NIST, *IR 8536 — Supply Chain Traceability: Manufacturing Meta-Framework* (September 2026): https://csrc.nist.gov/pubs/ir/8536/final
+- NIST NCCoE announcement of the public reference implementation (16 December 2026): https://www.nccoe.nist.gov/news-insights/nist-open-source-reference-implementation-supply-chain-traceability-meta-framework
+- NIST IR 8536 reference implementation, release v0.3.1 (14 August 2026): https://github.com/usnistgov/ir8536-reference-implementation/releases/tag/v0.3.1
+- NIST reference implementation test plan: https://github.com/usnistgov/ir8536-reference-implementation/blob/main/TESTPLAN.md
+- NIST reference implementation source: https://github.com/usnistgov/ir8536-reference-implementation/tree/main/code/ecosystem
 - W3C, *PROV-O: The PROV Ontology*: https://www.w3.org/TR/prov-o/
 - DCSA, *Port Call 2.0.0 — Purpose & Scope*: https://reference.dcsa.org/content/standards/releases/port-call/v2/pc-v2-purpose-and-scope
 - SLSA v1.2, *Tracks*: https://slsa.dev/spec/v1.2/tracks
