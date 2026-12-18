@@ -162,6 +162,22 @@ class ActionUtilityDecisionOracleTests(unittest.TestCase):
         with self.assertRaises(evaluator.EvaluationError):
             evaluator.evaluate(altered, self.oracle)
 
+    def test_none_failure_family_requires_zero_failure_probability(self) -> None:
+        altered = json.loads(json.dumps(self.corpus))
+        action = altered["cases"][0]["actions"][0]
+        action["failure_probability"] = 0.01
+        action["failure_family"] = "none"
+        with self.assertRaises(evaluator.EvaluationError):
+            evaluator.evaluate(altered, self.oracle)
+
+    def test_unclassified_failure_family_is_allowed_for_nonzero_risk(self) -> None:
+        altered = json.loads(json.dumps(self.corpus))
+        action = altered["cases"][0]["actions"][0]
+        action["failure_probability"] = 0.01
+        action["failure_family"] = "unclassified"
+        report = evaluator.evaluate(altered, self.oracle)
+        self.assertIn("unclassified", report["per_failure_family"])
+
     def test_oracle_utility_inconsistency_is_rejected(self) -> None:
         altered = json.loads(json.dumps(self.corpus))
         altered["cases"][0]["actions"][0]["oracle_utility"] += 5.0
