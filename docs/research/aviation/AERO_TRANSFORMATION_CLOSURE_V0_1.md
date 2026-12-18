@@ -1,0 +1,156 @@
+# AERO Transformation Closure v0.1
+
+**Status:** proposed adapter contract; synthetic fixtures only; not an approved aerospace assurance method.
+
+**Tracking:** #8251  
+**Parent integration:** #8018 / #8020 (production query and adapter conformance), #7994 (source-scoped inventory closure), #8022 (observer/failure-domain independence), #8248 / #8249 (receipt content commitment).
+
+## 1. Assurance question
+
+For one exact transformation run and a declared source cut:
+
+> Can an independent verifier establish which implementation actually ran, which exact inputs it consumed, which outputs it produced, how every output is derived from its inputs, and what happened to every in-scope input?
+
+A query can be semantically correct and still feed a downstream pipeline that drops, rewrites, duplicates, substitutes or misclassifies records. Source inventory closure does not by itself prove transformation closure.
+
+The result is bounded to a declared transformation definition, execution, input cut, output partition, owner policy and time interval. It does not prove that the transform's business rules are correct, that the source is truthful, or that the result is physically true.
+
+## 2. Typed transformation envelope
+
+The v0.1 envelope must bind these independently reviewable dimensions:
+
+| Dimension | Required bindings |
+|---|---|
+| Identity | transform ID, owner, schema/profile version, native revision |
+| Implementation | source digest, build digest, deployed artifact/image, compiler/runtime, dependencies and lock |
+| Contract | input/output schemas, catalogue version, units/types, mapping/config/profile digests |
+| Invocation | exact parameters, flags, environment, principal, roles/delegation, RLS/tenant/session context |
+| Input cut | source snapshot/transaction ID, query digest, page/inventory manifest, CDC offset/watermark, retention boundary |
+| Execution | invocation digest, execution/run ID, scheduler/job identity, start/end, clock evidence, isolation level |
+| Semantics | ordering, concurrency, partitioning, retries, idempotency, backfill, late-arrival policy, randomness |
+| Output | output schema, partition/range, row manifest, canonical output digest, exact row identities |
+| Lineage | output-to-input membership/operation witnesses and per-input terminal disposition |
+| Failure domains | parser/compiler, scheduler, queue/bus, transform runtime, storage, replica, identity provider, access policy |
+
+An implementation source commit is not proof of deployed artifact identity. A declared invocation is not proof that it executed. The verifier must bind both to source-owner or runtime evidence appropriate to the claim.
+
+## 3. Input-output lineage closure
+
+For the exact in-scope input set, each input must have one primary terminal disposition:
+
+- **CONSUMED:** contributed to one or more specific output records;
+- **EXCLUDED:** excluded by a versioned owner-authorized rule, with exact policy identity and reason;
+- **SUPERSEDED:** deduplicated or replaced under an explicit deterministic policy, with survivor identity and lineage;
+- **OUT_OF_SCOPE:** proven outside the declared input boundary;
+- **UNKNOWN:** unaccounted, ambiguous or unobservable; blocks positive closure.
+
+Every output must bind its complete contributing input set and transformation operation path. Preserve one-to-one, one-to-many and many-to-one relationships. Aggregations must identify complete membership or use a bounded independently verifiable membership commitment. A row count alone is not a lineage proof.
+
+A positive closure requires:
+- every output has non-empty valid lineage unless the transform contract explicitly admits a typed source-free output;
+- every input has exactly one permitted primary terminal disposition;
+- no unrecognized or duplicate identity;
+- no unapproved exclusion;
+- no input is silently dropped;
+- no output is silently substituted;
+- input/output totals reconcile at row-identity and typed-value level.
+
+## 4. Time, order and execution semantics
+
+The contract must make explicit:
+- source event time, transaction/snapshot time, transform execution time, receiver first-seen time and effective time;
+- timezone, clock source and uncertainty;
+- CDC ordering, offset continuity, watermarks, retention and replay windows;
+- duplicate delivery, compaction, out-of-order arrival and late data;
+- stable sort keys, partition semantics and boundary handling;
+- join/null semantics, casts, units, precision, rounding and overflow;
+- retry behavior, idempotency and partial-commit recovery;
+- nondeterministic inputs, seeds, external calls and environment dependencies.
+
+"Exactly once" is not an acceptable unqualified label. Specify the observed semantics over the declared cut and failure/retry model. Unsupported or unobservable behavior yields UNKNOWN/UNVERIFIED/INCOMPLETE.
+
+## 5. Independent verification
+
+The verifier must be implementation-diverse from the transform under test. It must not share the same production parser, ORM, query builder, code generator, mapping tables or lineage compiler where that would produce a common-mode failure.
+
+For the bounded profile:
+1. replay the exact source cut where legally available;
+2. independently derive expected outputs and input dispositions;
+3. compare row identity and typed value multisets, not counts alone;
+4. verify every output's input-membership witness;
+5. verify every input's terminal disposition;
+6. check exact CDC offsets, watermark and replay boundaries;
+7. recompute receipt and output commitments;
+8. calculate common-cause intersections for control plane, queue, identity, storage and source.
+
+Report separately:
+- transform implementation identity;
+- deployed/executed identity;
+- transformation execution completeness;
+- input-output lineage completeness;
+- independent semantic replay;
+- source-data/truth independence.
+
+A separate container, process or service namespace does not automatically create an independent failure domain.
+
+## 6. Disposition algebra
+
+| State | Meaning |
+|---|---|
+| REJECTED | invalid bytes, conflicting identity, unauthorized execution, digest mismatch, duplicate/contradictory lineage, unsupported mutation of the contract |
+| UNVERIFIED | required provenance, policy, runtime identity, source cut or lineage evidence cannot be authenticated |
+| INCOMPLETE | open watermark/checkpoint, unaccounted input/output, missing page or mandatory lineage receipt |
+| OUT_OF_SCOPE | record, transform, configuration or execution does not match declared scope |
+| TRANSFORMATION_CLOSED_FOR_DECLARED_INPUT_CUT | every required input and output disposition and lineage relation closes for the exact declared cut |
+
+No disposition grants engineering acceptance, certification, physical truth, physical work or global data completeness.
+
+## 7. Adversarial corpus
+
+Freeze independently adjudicated episodes covering:
+- required input dropped by a changed filter;
+- count-preserving record substitution;
+- wrong join key, outer/inner join change and NULL semantic drift;
+- deduplication that erases a distinct lot/revision;
+- many-to-one aggregation with one omitted member;
+- output with no lineage;
+- input with no terminal disposition;
+- unapproved exclusion reason/rule;
+- CDC gap, duplicate delivery, replay, compaction and partial checkpoint;
+- retry that generates duplicate outputs or hides partial commit;
+- late arrival and effective-time/receiver-time confusion;
+- schema migration, units, precision and cast differences;
+- row-level security / tenant / session-context drift;
+- deployed artifact differs from source/build commitment;
+- nondeterministic transform represented as deterministic;
+- shared scheduler/queue/identity/control-plane dependency hidden by distinct process IDs;
+- stale content receipt and observer mismatch.
+
+Generated mutants are regression controls, not independent statistical episodes.
+
+## 8. Proposed targets
+
+- zero unaccounted in-scope inputs in any positive closure result;
+- zero outputs with missing or ambiguous lineage;
+- zero count-preserving substitution accepted;
+- zero unauthorized/out-of-scope transform executions accepted;
+- 100% row-identity and typed-value parity for the frozen bounded deterministic subset, or explicit abstention;
+- 100% replay agreement for that declared subset;
+- all unobservable required dependencies surface as UNKNOWN;
+- zero count-only completeness claims.
+
+Report false rejection and abstention separately, plus p50/p95/p99 latency, throughput, storage/lineage overhead and operational burden only after correctness gates pass. Use independently adjudicated root-cause episodes and exact one-sided 95% confidence bounds; do not treat thousands of generated row mutations as independent.
+
+## 9. Integration sequence
+
+1. Extend the restricted PostgreSQL adapter profile in #8020 to expose exact source cuts, query execution and schema identity.
+2. Define one bounded transformation type, its schema and execution receipt.
+3. Add a known-answer fixture with consumed, excluded, superseded and unaccounted rows.
+4. Implement a Rust reference evaluator and independently authored Python oracle.
+5. Add differential replay, row-level lineage, CDC/retry and failure-domain controls.
+6. Compose only with #7994 source closure, #8017 receipt authentication and #8022 independence evidence when each exact requirement is satisfied.
+7. Add a future IAB arm before collection; do not edit a frozen corpus after results are observed.
+
+## 10. Non-goals
+
+No generic ETL engine, message bus, warehouse, data lake, PLM/ALM replacement, global provenance registry, business-rule approval, physical measurement claim or certification credit.
