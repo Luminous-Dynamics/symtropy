@@ -466,28 +466,35 @@ fn integrate_run(run: &RunManifest) -> Result<RunReport, String> {
     let discharge_capacity_u_ah = to_u64(discharge_capacity_numerator / CAPACITY_DENOMINATOR, "discharge_capacity_uah")?;
     let charge_energy_u_wh = to_u64(charge_energy_numerator / ENERGY_DENOMINATOR, "charge_energy_uwh")?;
     let discharge_energy_u_wh = to_u64(discharge_energy_numerator / ENERGY_DENOMINATOR, "discharge_energy_uwh")?;
-    let coulombic_efficiency_ppm = if charge_capacity_u_ah > 0 && discharge_capacity_u_ah > 0 {
+    // Ratios are calculated from the unrounded accumulators, not from the
+    // displayed integer µAh/µWh values. This avoids truncating twice.
+    let coulombic_efficiency_ppm = if charge_capacity_numerator > 0 && discharge_capacity_numerator > 0 {
         Some(to_u64(
-            checked_mul(u128::from(discharge_capacity_u_ah), EFFICIENCY_SCALE, "coulombic_efficiency")?
-                / u128::from(charge_capacity_u_ah),
+            checked_mul(discharge_capacity_numerator, EFFICIENCY_SCALE, "coulombic_efficiency")?
+                / charge_capacity_numerator,
             "coulombic_efficiency_ppm",
         )?)
     } else {
         None
     };
-    let energy_efficiency_ppm = if charge_energy_u_wh > 0 && discharge_energy_u_wh > 0 {
+    let energy_efficiency_ppm = if charge_energy_numerator > 0 && discharge_energy_numerator > 0 {
         Some(to_u64(
-            checked_mul(u128::from(discharge_energy_u_wh), EFFICIENCY_SCALE, "energy_efficiency")?
-                / u128::from(charge_energy_u_wh),
+            checked_mul(discharge_energy_numerator, EFFICIENCY_SCALE, "energy_efficiency")?
+                / charge_energy_numerator,
             "energy_efficiency_ppm",
         )?)
     } else {
         None
     };
     let capacity_retention_ppm = if let Some(reference) = &run.reference_capacity {
+        let reference_numerator = checked_mul(
+            u128::from(reference.reference_discharge_capacity_u_ah),
+            CAPACITY_DENOMINATOR,
+            "reference_capacity_numerator",
+        )?;
         Some(to_u64(
-            checked_mul(u128::from(discharge_capacity_u_ah), EFFICIENCY_SCALE, "capacity_retention")?
-                / u128::from(reference.reference_discharge_capacity_u_ah),
+            checked_mul(discharge_capacity_numerator, EFFICIENCY_SCALE, "capacity_retention")?
+                / reference_numerator,
             "capacity_retention_ppm",
         )?)
     } else {
