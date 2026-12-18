@@ -5,12 +5,12 @@
 //! silently supplied.
 
 mod feasibility;
-mod spatial;
 mod polygonal;
+mod spatial;
 
 pub use feasibility::*;
-pub use spatial::*;
 pub use polygonal::*;
+pub use spatial::*;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum ModelError {
