@@ -21,7 +21,7 @@ def derive_disposition(run):
 
     required = [item for item in run["constraints"] if item["required"]]
     if not required:
-        return "invalid"
+        return "invalid_input"
     if any(item["outcome"] == "violated_within_model" for item in required):
         return "model_infeasible_within_declared_envelope"
     if all(item["outcome"] == "satisfied_within_model" for item in required):
@@ -57,16 +57,19 @@ class RunDispositionOracleTests(unittest.TestCase):
     def test_unknown_required_result_remains_incomplete(self):
         value = copy.deepcopy(self.fixture)
         value["constraints"][1]["outcome"] = "unknown"
+        value["constraints"][1]["reason_code"] = "missing-energy-evidence"
         self.assertEqual(derive_disposition(value), "incomplete")
 
     def test_unsupported_required_result_remains_incomplete(self):
         value = copy.deepcopy(self.fixture)
         value["constraints"][1]["outcome"] = "unsupported"
+        value["constraints"][1]["reason_code"] = "model-effect-unsupported"
         self.assertEqual(derive_disposition(value), "incomplete")
 
     def test_not_evaluated_required_result_remains_incomplete(self):
         value = copy.deepcopy(self.fixture)
         value["constraints"][1]["outcome"] = "not_evaluated"
+        value["constraints"][1]["reason_code"] = "not-run"
         self.assertEqual(derive_disposition(value), "incomplete")
 
     def test_outside_envelope_is_not_feasible(self):
@@ -86,6 +89,12 @@ class RunDispositionOracleTests(unittest.TestCase):
         value = copy.deepcopy(self.fixture)
         value["applicability"] = "unsupported"
         self.assertEqual(derive_disposition(value), "incomplete")
+
+    def test_missing_required_constraint_is_invalid_input(self):
+        value = copy.deepcopy(self.fixture)
+        for constraint in value["constraints"]:
+            constraint["required"] = False
+        self.assertEqual(derive_disposition(value), "invalid_input")
 
     def test_optional_violation_does_not_override_required_results(self):
         value = copy.deepcopy(self.fixture)
