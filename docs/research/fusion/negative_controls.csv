@@ -1,0 +1,21 @@
+id,attack,expected_result,why_it_matters
+FA-NC-001,NaN fusion yield,Reject input,Non-finite physical inputs cannot enter accounting
+FA-NC-002,Negative target energy,Reject input,Energy terms must be nonnegative
+FA-NC-003,Success probability above one,Reject input,Probability corruption must fail closed
+FA-NC-004,Negative thermal efficiency,Reject input,Efficiency must be a valid fraction
+FA-NC-005,Zero driver efficiency,Reject input,Division by zero must fail closed
+FA-NC-006,Negative uptime,Reject input,Availability fraction must be valid
+FA-NC-007,Failed attempt omitted from driver energy,Golden test must fail,Attempts are charged independent of fusion success
+FA-NC-008,Failed attempt omitted from target factory energy,Golden test must fail,Consumable production is charged per attempt
+FA-NC-009,Offline load set to zero without evidence,Boundary documentation must expose omission,Missing loads cannot be hidden
+FA-NC-010,Negative net export presented as LCOE,Return None,No misleading cost quotient
+FA-NC-011,Zero total scenario weight,Reject ensemble,Undefined probability distribution
+FA-NC-012,Negative scenario weight,Reject ensemble,Weights cannot be negative
+FA-NC-013,Unnormalized experiment prior,Reject decision problem,Bayesian decision inputs require normalized prior
+FA-NC-014,Outcome likelihoods do not sum to one per state,Reject experiment,Conditional probability integrity
+FA-NC-015,Wrong action/state matrix dimension,Reject decision problem,No silent dimensional mismatch
+FA-NC-016,Negative or non-finite experiment cost,Reject experiment,Cost inputs must be valid
+FA-NC-017,Zero facility duration,Reject experiment,EVSI/hour undefined
+FA-NC-018,Use beta-factor formula for three channels,Scope invariant violation,Do not extrapolate restricted method
+FA-NC-019,Interpret mission reliability as availability,Scope invariant violation,No repair is modelled
+FA-NC-020,Claim physics validation from synthetic fixtures,Scope invariant violation,Software tests do not validate fusion physics
