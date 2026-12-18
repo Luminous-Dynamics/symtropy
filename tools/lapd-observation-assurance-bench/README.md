@@ -15,7 +15,6 @@ cargo test --manifest-path tools/lapd-observation-assurance-bench/Cargo.toml
 cargo run --manifest-path tools/lapd-observation-assurance-bench/Cargo.toml -- \
   --source-commit <40-hex-commit> \
   --corpus docs/research/space/LAPD_001_OBSERVATION_EVIDENCE_CORPUS_V0_1.json \
-  --artifact-root . \
   --artifact-root .
 ```
 
