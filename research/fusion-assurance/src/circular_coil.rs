@@ -224,7 +224,7 @@ mod tests {
         let coil = unit_coil();
         let r = 1.0e-5;
         let z = 0.2;
-        let flux = circular_loop_flux_wb(r, z, coil).unwrap();
+        let flux = circular_loop_psi_wb_per_rad(r, z, coil).unwrap();
         // For psi = R*A_phi (Wb/rad), Bz = (1/R) dpsi/dR.
         let inferred_bz = 2.0 * flux / (r * r);
         let exact_axis_bz = MU0_H_PER_M * coil.current_a * coil.radius_m.powi(2)
@@ -236,13 +236,13 @@ mod tests {
     #[test]
     fn flux_is_linear_in_current_and_turns() {
         let coil = unit_coil();
-        let base = circular_loop_flux_wb(0.7, 0.3, coil).unwrap();
+        let base = circular_loop_psi_wb_per_rad(0.7, 0.3, coil).unwrap();
         let doubled_current = CircularLoop { current_a: 2.0 * coil.current_a, ..coil };
         let doubled_turns = CircularLoop { turns: 2, ..coil };
         let reversed = CircularLoop { current_a: -coil.current_a, ..coil };
-        assert!((circular_loop_flux_wb(0.7, 0.3, doubled_current).unwrap() / base - 2.0).abs() < 1e-12);
-        assert!((circular_loop_flux_wb(0.7, 0.3, doubled_turns).unwrap() / base - 2.0).abs() < 1e-12);
-        assert!((circular_loop_flux_wb(0.7, 0.3, reversed).unwrap() / base + 1.0).abs() < 1e-12);
+        assert!((circular_loop_psi_wb_per_rad(0.7, 0.3, doubled_current).unwrap() / base - 2.0).abs() < 1e-12);
+        assert!((circular_loop_psi_wb_per_rad(0.7, 0.3, doubled_turns).unwrap() / base - 2.0).abs() < 1e-12);
+        assert!((circular_loop_psi_wb_per_rad(0.7, 0.3, reversed).unwrap() / base + 1.0).abs() < 1e-12);
     }
 
     #[test]
@@ -250,8 +250,8 @@ mod tests {
         let first = unit_coil();
         let second = CircularLoop { radius_m: 0.6, z_m: 0.4, current_a: -40_000.0, turns: 3 };
         let grid = circular_coil_vacuum_psi_grid_wb_per_rad(&[first, second], &[0.2, 0.5], &[-0.1, 0.4]).unwrap();
-        let expected = circular_loop_flux_wb(0.5, 0.4, first).unwrap()
-            + circular_loop_flux_wb(0.5, 0.4, second).unwrap();
+        let expected = circular_loop_psi_wb_per_rad(0.5, 0.4, first).unwrap()
+            + circular_loop_psi_wb_per_rad(0.5, 0.4, second).unwrap();
         assert!((grid[1][1] - expected).abs() < 1e-12 * expected.abs().max(1.0));
         assert_eq!(grid.len(), 2);
         assert_eq!(grid[0].len(), 2);
@@ -259,20 +259,20 @@ mod tests {
 
     #[test]
     fn axis_flux_is_exactly_zero() {
-        assert_eq!(circular_loop_flux_wb(0.0, 0.25, unit_coil()).unwrap(), 0.0);
+        assert_eq!(circular_loop_psi_wb_per_rad(0.0, 0.25, unit_coil()).unwrap(), 0.0);
     }
 
     #[test]
     fn evaluation_on_ideal_filament_is_rejected() {
-        assert!(circular_loop_flux_wb(1.0, 0.0, unit_coil()).is_err());
+        assert!(circular_loop_psi_wb_per_rad(1.0, 0.0, unit_coil()).is_err());
     }
 
     #[test]
     fn invalid_geometry_and_turn_count_fail_closed() {
         let invalid_radius = CircularLoop { radius_m: 0.0, ..unit_coil() };
         let zero_turns = CircularLoop { turns: 0, ..unit_coil() };
-        assert!(circular_loop_flux_wb(0.5, 0.2, invalid_radius).is_err());
-        assert!(circular_loop_flux_wb(0.5, 0.2, zero_turns).is_err());
-        assert!(circular_loop_flux_wb(-0.5, 0.2, unit_coil()).is_err());
+        assert!(circular_loop_psi_wb_per_rad(0.5, 0.2, invalid_radius).is_err());
+        assert!(circular_loop_psi_wb_per_rad(0.5, 0.2, zero_turns).is_err());
+        assert!(circular_loop_psi_wb_per_rad(-0.5, 0.2, unit_coil()).is_err());
     }
 }
