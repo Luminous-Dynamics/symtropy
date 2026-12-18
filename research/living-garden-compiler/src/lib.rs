@@ -8,6 +8,7 @@ mod claim;
 mod evidence;
 mod feasibility;
 mod lineage;
+mod pareto;
 mod polygonal;
 mod spatial;
 
@@ -15,6 +16,7 @@ pub use claim::*;
 pub use evidence::*;
 pub use feasibility::*;
 pub use lineage::*;
+pub use pareto::*;
 pub use polygonal::*;
 pub use spatial::*;
 
