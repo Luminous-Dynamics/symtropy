@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "tools/lapd-observation-assurance-bench/**"
+      - "tools/aeroweift-sensor-time-evidence/**"
+      - "tools/orbital-assurance-bundle-bench/**"
       - "docs/research/space/LAPD_001_*.json"
       - "docs/research/space/LAPD_001_*.md"
       - "docs/research/space/LAPD_001_*.csv"
