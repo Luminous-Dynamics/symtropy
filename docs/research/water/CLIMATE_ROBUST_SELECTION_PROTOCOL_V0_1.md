@@ -27,7 +27,9 @@ Move from `technology label -> nominal removal percentage -> size a unit` to:
 
 `declared use/service floor -> measured source and climate envelope -> qualified module portfolio -> complete train composition -> robust feasibility -> Pareto comparison -> evidence gaps -> physical qualification`
 
-The comparison unit is profile-conforming water delivered at the named service boundary over the declared operating life. Feed, gross throughput, storage inventory, product, reject, backwash, purge, unserved demand and residuals remain distinct.
+The future qualified comparison unit is water that meets the exact intended-use profile and is evidenced at a named point-of-use service boundary over the declared operating life. Feed, gross throughput, storage inventory, treatment outlet, delivered volume and independently quality-assessed volume remain distinct.
+
+The current T0 selector does not establish quality or actual delivery. Its `service_volume_l_day_lower` is a declared engineering-service lower bound only—not measured or quality-qualified product water. T0 cost/energy per-1,000-L values are fixture-supplied comparison inputs, not verified costs per safe litre. Only a later composition with Mycelix #6100 assessment and point-of-use service evidence may populate the qualified denominator.
 
 ## Scenario portfolio
 
