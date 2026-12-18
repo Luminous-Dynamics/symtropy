@@ -6,10 +6,13 @@ use living_garden_core::{
 use serde::Deserialize;
 
 const FIXTURES: &str = include_str!("../fixtures/polygon_cases.v1.json");
+const RANDOM_FIXTURES: &str = include_str!("../fixtures/polygon_random_cases.v1.json");
 
 #[derive(Debug, Deserialize)]
 struct Corpus {
     schema_version: String,
+    #[serde(default)]
+    case_count: Option<usize>,
     cases: Vec<FixtureCase>,
 }
 
@@ -164,5 +167,31 @@ fn static_polygon_corpus_matches_rust_kernel_or_expected_validation_errors() {
                 );
             }
         }
+    }
+}
+
+
+#[test]
+fn seeded_random_polygon_corpus_matches_rust_kernel() {
+    let corpus: Corpus =
+        serde_json::from_str(RANDOM_FIXTURES).expect("valid randomized polygon fixture JSON");
+    assert_eq!(corpus.schema_version, "1.0.0");
+    assert_eq!(corpus.case_count, Some(256));
+    assert_eq!(corpus.cases.len(), 256);
+
+    for case in corpus.cases {
+        let (id, input, expected_error, expected_state, expected_issues) = layout(case);
+        assert!(expected_error.is_none(), "random fixture {id} must be valid input");
+        let actual = evaluate_polygonal_layout(&input)
+            .unwrap_or_else(|error| panic!("random polygon fixture {id}: {error:?}"));
+        assert_eq!(
+            actual.state,
+            expected_state.expect("random fixture expected state"),
+            "random polygon fixture {id}"
+        );
+        assert_eq!(
+            actual.issues, expected_issues,
+            "random polygon fixture {id} issues"
+        );
     }
 }
