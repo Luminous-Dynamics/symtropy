@@ -3,10 +3,11 @@
 
 //! Read-only, local Observatory view for the ROOM-TWIN-01 development fixture.
 //!
-//! This viewer never loads the evaluator truth crosswalk. It displays the
-//! candidate-visible fixture contract and, when supplied, verifies the
-//! development audit report against exact fixture/profile bytes and the
-//! report-bound raw RGBA exports. It is not a blind evaluation interface.
+//! This viewer never loads the evaluator truth crosswalk. It verifies the
+//! ROOM-TWIN development audit report against exact fixture/profile bytes and
+//! report-bound raw RGBA exports. An optional world-experiment pair report is
+//! rendered per metric as supplied; this UI does not rerun comparator validation
+//! or claim authority over the comparator's dispositions.
 
 use bevy::prelude::*;
 use image::{ImageFormat, ImageReader};
