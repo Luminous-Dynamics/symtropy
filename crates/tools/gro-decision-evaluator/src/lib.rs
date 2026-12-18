@@ -14,6 +14,7 @@ use std::fmt::{Display, Formatter};
 
 pub mod viability;
 pub mod manifest;
+pub mod information_state;
 
 pub const EVALUATOR_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const EXPECTED_SCHEMA_VERSION: &str = "GRO-DECISION-ORACLE-V0.1";
