@@ -18,6 +18,12 @@ The Mycelix cross-stack golden trace (#5974 / draft PR #6976) has an independent
 
 This crate supplies the first contract and deterministic validator. It does not run a maritime physical solver. A fixture marked synthetic remains synthetic.
 
+## Current producer gap
+
+A current-main repository tree audit (18 December 2026) found no path named for maritime, port-call, berth or resource-oracle work in the Symtropy workspace. The generic luminous-sim-core StandardizedReport is not a qualified maritime producer contract. Symtropy #7519 / draft PR #7521 is the most relevant exact time-indexed resource oracle, but that PR remains unmerged and its head is based on an older main. Therefore this crate intentionally stops at a synthetic contract/validator; it does not claim to wrap an owner-qualified maritime solver result.
+
+The next producer milestone requires a current-main, independently qualified solver/result surface. Rebase and qualify the #7519 owner before binding it here. Do not copy its older draft code into this adapter or use the synthetic fixture as a substitute.
+
 ## Owner boundaries
 
 | Concern | Canonical owner | What this crate does |
