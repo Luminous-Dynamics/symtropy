@@ -667,13 +667,17 @@ pub fn evaluate_semantics(
         independence_assessment_sha256: profile.independence_assessment.assessment_sha256.clone(),
         disposition,
         reader_ids: ordered_readers.iter().map(|reader| reader.reader_id.clone()).collect(),
-        reader_evidence: ordered_readers.iter().map(|reader| ReaderReceiptRef {
-            reader_id: reader.reader_id.clone(),
-            reader_receipt_id: reader.reader_receipt_id.clone(),
-            reader_receipt_sha256: reader.reader_receipt_sha256.clone(),
-            implementation_id: reader.implementation_id.clone(),
-            build_sha256: reader.build_sha256.clone(),
-            dependency_ids: reader.dependency_ids.clone(),
+        reader_evidence: ordered_readers.iter().map(|reader| {
+            let mut dependency_ids = reader.dependency_ids.clone();
+            dependency_ids.sort();
+            ReaderReceiptRef {
+                reader_id: reader.reader_id.clone(),
+                reader_receipt_id: reader.reader_receipt_id.clone(),
+                reader_receipt_sha256: reader.reader_receipt_sha256.clone(),
+                implementation_id: reader.implementation_id.clone(),
+                build_sha256: reader.build_sha256.clone(),
+                dependency_ids,
+            }
         }).collect(),
         observed_shared_dependency_ids: observed_shared,
         independence_status,
