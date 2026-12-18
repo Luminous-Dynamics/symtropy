@@ -151,6 +151,75 @@ def circular_loop_flux(r: float, z: float, a: float, zc: float,
     return result
 
 
+
+
+GAUSS_LEGENDRE = {
+    2: [(-0.5773502691896257, 1.0), (0.5773502691896257, 1.0)],
+    4: [
+        (-0.8611363115940526, 0.34785484513745385),
+        (-0.3399810435848563, 0.6521451548625461),
+        (0.3399810435848563, 0.6521451548625461),
+        (0.8611363115940526, 0.34785484513745385),
+    ],
+    8: [
+        (-0.9602898564975363, 0.1012285362903763),
+        (-0.7966664774136267, 0.2223810344533745),
+        (-0.5255324099163290, 0.3137066458778873),
+        (-0.1834346424956498, 0.3626837833783620),
+        (0.1834346424956498, 0.3626837833783620),
+        (0.5255324099163290, 0.3137066458778873),
+        (0.7966664774136267, 0.2223810344533745),
+        (0.9602898564975363, 0.1012285362903763),
+    ],
+}
+
+
+def rectangular_coil_flux(r: float, z: float, *, center_r: float, center_z: float,
+                          width: float, height: float, ampere_turns: float,
+                          angle1_deg: float = 0.0, angle2_deg: float = 0.0,
+                          order: int = 8) -> float:
+    values = (r, z, center_r, center_z, width, height, ampere_turns,
+              angle1_deg, angle2_deg)
+    if not all(math.isfinite(x) for x in values):
+        raise ValueError("non-finite rectangular-coil input")
+    if r < 0.0 or width <= 0.0 or height <= 0.0 or center_r - width / 2 <= 0.0:
+        raise ValueError("invalid rectangular-coil geometry")
+    if abs(angle2_deg) > 1e-12:
+        raise ValueError("AF2 unsupported")
+    if order not in GAUSS_LEGENDRE:
+        raise ValueError("unsupported quadrature order")
+    if r == 0.0 or ampere_turns == 0.0:
+        return 0.0
+
+    shear = math.tan(math.radians(angle1_deg))
+    half_w, half_h = width / 2.0, height / 2.0
+    eval_u = r - center_r
+    eval_v = z - center_z - eval_u * shear
+    usegs = [(-half_w, half_w)]
+    vsegs = [(-half_h, half_h)]
+    if -half_w < eval_u < half_w:
+        usegs = [(-half_w, eval_u), (eval_u, half_w)]
+    if -half_h < eval_v < half_h:
+        vsegs = [(-half_h, eval_v), (eval_v, half_h)]
+
+    total = 0.0
+    for ulo, uhi in usegs:
+        umid, uhalf = (ulo + uhi) / 2.0, (uhi - ulo) / 2.0
+        for vlo, vhi in vsegs:
+            vmid, vhalf = (vlo + vhi) / 2.0, (vhi - vlo) / 2.0
+            for gx, wx in GAUSS_LEGENDRE[order]:
+                u = umid + uhalf * gx
+                source_r = center_r + u
+                for gy, wy in GAUSS_LEGENDRE[order]:
+                    v = vmid + vhalf * gy
+                    source_z = center_z + v + u * shear
+                    d_ni = ampere_turns * (uhalf * vhalf / (width * height)) * wx * wy
+                    total += circular_loop_flux(r, z, source_r, source_z, d_ni)
+    if not math.isfinite(total):
+        raise ValueError("non-finite rectangular-coil flux")
+    return total
+
+
 class GoldenCases(unittest.TestCase):
     def test_energy_and_failed_attempt_charges(self) -> None:
         low = annual_energy(yield_mj=100.0)
