@@ -7,7 +7,7 @@
 //! qualify an observer, or establish physical completeness. Real qualification
 //! remains owned by BASALT and the relevant source owners.
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::BTreeSet;
 
@@ -59,7 +59,7 @@ const INCOMPLETE_FIELDS: &[&str] = &[
     "retention_available",
 ];
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 pub enum CoverageStatus {
     QualifiedCompleteForScope,
     Incomplete,
@@ -80,7 +80,7 @@ impl CoverageStatus {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 pub enum ReplayConsequence {
     AllowScopedAbsenceInference,
     Abstain,
