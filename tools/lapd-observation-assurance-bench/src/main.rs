@@ -1100,6 +1100,7 @@ fn evaluate(e: &EvidenceRecord) -> Decision {
             ) || temporal.disposition
                 != aeroweift_sensor_time_evidence::TemporalDisposition::BoundedFusionTimeEligible
                 || temporal.sensor_ids.len() < 2
+                || temporal.modality_count < 2
                 || temporal.maximum_pairwise_skew_ns.is_none_or(|skew| {
                     skew > u128::from(e.timing.policy.maximum_pairwise_skew_ns)
                 })
@@ -1671,6 +1672,19 @@ mod tests {
         assert_eq!(
             evaluate_with_artifacts(&fixture, &test_artifact_root()).admission,
             Admission::Accepted
+        );
+    }
+
+    #[test]
+    fn bounded_fusion_requires_two_distinct_sensor_modalities() {
+        let corpus = embedded();
+        let base = &corpus.base_fixtures["BASE-VALID-001"];
+        let mut same_modality = base.clone();
+        same_modality.timing.sensor_captures[1].modality =
+            same_modality.timing.sensor_captures[0].modality.clone();
+        assert_eq!(
+            evaluate_with_artifacts(&same_modality, &test_artifact_root()).admission,
+            Admission::Indeterminate
         );
     }
 
