@@ -625,7 +625,13 @@ fn evaluate(e: &EvidenceRecord) -> Decision {
         || e.timing.sensor_ids.iter().any(|id| id.trim().is_empty())
         || e.timing.input_evidence_refs.iter().any(|id| id.trim().is_empty())
         || e.timing.sensor_ids.iter().collect::<BTreeSet<_>>().len() != e.timing.sensor_ids.len()
-        || e.timing.input_evidence_refs.iter().collect::<BTreeSet<_>>().len() != e.timing.input_evidence_refs.len()
+        || e
+            .timing
+            .input_evidence_refs
+            .iter()
+            .collect::<BTreeSet<_>>()
+            .len()
+            != e.timing.input_evidence_refs.len()
     {
         return decision(Admission::Indeterminate, "none");
     }
@@ -842,7 +848,10 @@ fn apply_patch(root: &mut Value, patch: &Mutation) -> Result<(), String> {
     Ok(())
 }
 
-fn apply_mutations(base: &EvidenceRecord, mutations: &[Mutation]) -> Result<EvidenceRecord, String> {
+fn apply_mutations(
+    base: &EvidenceRecord,
+    mutations: &[Mutation],
+) -> Result<EvidenceRecord, String> {
     let mut value = serde_json::to_value(base).map_err(|error| error.to_string())?;
     for mutation in mutations {
         apply_patch(&mut value, mutation)?;
@@ -864,10 +873,20 @@ fn check_corpus(corpus: &Corpus) -> Result<(), String> {
     if corpus.cases.len() != 30 {
         return Err(format!("expected exactly 30 frozen cases, found {}", corpus.cases.len()));
     }
-    let positive_count = corpus.cases.iter().filter(|case| case.kind == CaseKind::PositiveControl).count();
-    let negative_count = corpus.cases.iter().filter(|case| case.kind == CaseKind::NegativeControl).count();
+    let positive_count = corpus
+        .cases
+        .iter()
+        .filter(|case| case.kind == CaseKind::PositiveControl)
+        .count();
+    let negative_count = corpus
+        .cases
+        .iter()
+        .filter(|case| case.kind == CaseKind::NegativeControl)
+        .count();
     if positive_count != 6 || negative_count != 24 {
-        return Err(format!("expected 6 positive and 24 negative controls, found {positive_count} and {negative_count}"));
+        return Err(format!(
+            "expected 6 positive and 24 negative controls, found {positive_count} and {negative_count}"
+        ));
     }
     let mut ids = BTreeSet::new();
     for case in &corpus.cases {
@@ -972,7 +991,10 @@ fn parse_args() -> Result<(String, PathBuf), String> {
             }
             "--help" | "-h" => {
                 return Err(
-                    "usage: lapd-observation-assurance-bench --source-commit <40-hex-sha> [--corpus <path>]"
+                    concat!(
+                        "usage: lapd-observation-assurance-bench --source-commit <40-hex-sha>",
+                        " [--corpus <path>]"
+                    )
                         .to_owned(),
                 );
             }
