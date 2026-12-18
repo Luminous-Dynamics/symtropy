@@ -83,9 +83,10 @@ impl ArtifactRef {
         nonempty(&self.owner, "artifact.owner")?;
         nonempty(&self.repository, "artifact.repository")?;
         let safe_component = |value: &str| {
-            value
-                .bytes()
-                .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'_' | b'-'))
+            value.len() <= 128
+                && value
+                    .bytes()
+                    .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'_' | b'-'))
         };
         if !safe_component(&self.owner) || !safe_component(&self.repository) {
             return Err(ValidationError::new(
@@ -99,7 +100,8 @@ impl ArtifactRef {
                 "must be a 40-character lowercase Git object ID",
             ));
         }
-        if self.path.starts_with('/')
+        if self.path.len() > 1024
+            || self.path.starts_with('/')
             || self.path.contains('\\')
             || !self.path.bytes().all(|byte| {
                 byte.is_ascii_alphanumeric() || matches!(byte, b'/' | b'.' | b'_' | b'-')
@@ -134,7 +136,11 @@ fn validate_sorted_unique_refs(
     refs: &[ArtifactRef],
     field: &'static str,
     allow_empty: bool,
+    max_items: usize,
 ) -> Result<(), ValidationError> {
+    if refs.len() > max_items {
+        return Err(ValidationError::new(field, "reference count exceeds the configured limit"));
+    }
     if !allow_empty && refs.is_empty() {
         return Err(ValidationError::new(
             field,
@@ -157,7 +163,11 @@ fn validate_sorted_unique_identifiers(
     values: &[String],
     field: &'static str,
     allow_empty: bool,
+    max_items: usize,
 ) -> Result<(), ValidationError> {
+    if values.len() > max_items {
+        return Err(ValidationError::new(field, "identifier count exceeds the configured limit"));
+    }
     if !allow_empty && values.is_empty() {
         return Err(ValidationError::new(
             field,
@@ -307,6 +317,7 @@ impl ConstraintResult {
             &self.quantity_semantics_refs,
             "constraints.quantity_semantics_refs",
             true,
+            128,
         )?;
         if let Some(reference) = &self.result_artifact_ref {
             reference.validate()?;
@@ -364,6 +375,7 @@ impl UnsupportedPhysics {
             &self.affected_constraints,
             "unsupported_physics.affected_constraints",
             false,
+            1024,
         )
     }
 }
@@ -486,8 +498,20 @@ impl RunEvidenceV1 {
         self.parameters.validate()?;
         self.engine.validate()?;
         self.adapter_source_ref.validate()?;
-        validate_sorted_unique_refs(&self.source_artifacts, "source_artifacts", false)?;
+        validate_sorted_unique_refs(&self.source_artifacts, "source_artifacts", false, 4096)?;
 
+        if self.constraints.len() > 1024 {
+            return Err(ValidationError::new(
+                "constraints",
+                "constraint count exceeds the configured limit",
+            ));
+        }
+        if self.unsupported_physics.len() > 1024 {
+            return Err(ValidationError::new(
+                "unsupported_physics",
+                "unsupported-physics count exceeds the configured limit",
+            ));
+        }
         if self.constraints.is_empty() {
             return Err(ValidationError::new(
                 "constraints",
