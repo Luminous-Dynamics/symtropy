@@ -4,11 +4,13 @@
 //! Unknown inputs remain errors or None values; no local crop coefficients are
 //! silently supplied.
 
+mod claim;
 mod evidence;
 mod feasibility;
 mod polygonal;
 mod spatial;
 
+pub use claim::*;
 pub use evidence::*;
 pub use feasibility::*;
 pub use polygonal::*;
