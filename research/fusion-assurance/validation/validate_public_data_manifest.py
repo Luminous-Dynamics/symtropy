@@ -98,6 +98,11 @@ def main() -> None:
     core_benchmark_ids = [row["id"] for row in core_benchmarks]
     assert len(core_benchmark_ids) == len(set(core_benchmark_ids))
     assert {"FA-EN-007", "FA-UQ-005", "FA-EV-008"} <= set(core_benchmark_ids)
+    assert {f"FA-UQ-{index:03d}" for index in range(6, 16)} <= set(core_benchmark_ids)
+    shot_conformal_benchmarks = read_csv(ROOT / "docs/research/fusion/shot_conformal_benchmarks.csv")
+    shot_conformal_ids = [row["id"] for row in shot_conformal_benchmarks]
+    assert len(shot_conformal_ids) == len(set(shot_conformal_ids))
+    assert {f"FA-UQ-{index:03d}" for index in range(6, 16)} <= set(shot_conformal_ids)
     benchmark_ids = [row["id"] for row in benchmarks]
     assert len(benchmark_ids) == len(set(benchmark_ids))
     assert {"FA-DATA-002", "FA-DATA-004", "FA-DATA-006", "FA-DATA-008"} <= set(benchmark_ids)
@@ -110,6 +115,11 @@ def main() -> None:
     fusion_controls = read_csv(ROOT / "docs/research/fusion/negative_controls.csv")
     fusion_control_ids = [row["id"] for row in fusion_controls]
     assert {"FA-NC-029", "FA-NC-030", "FA-NC-031", "FA-NC-032"} <= set(fusion_control_ids)
+    assert {f"FA-NC-UQ-{index:03d}" for index in range(1, 9)} <= set(fusion_control_ids)
+    shot_conformal_controls = read_csv(ROOT / "docs/research/fusion/shot_conformal_negative_controls.csv")
+    shot_conformal_control_ids = [row["id"] for row in shot_conformal_controls]
+    assert len(shot_conformal_control_ids) == len(set(shot_conformal_control_ids))
+    assert {f"FA-NC-UQ-{index:03d}" for index in range(1, 9)} <= set(shot_conformal_control_ids)
     assert {f"FA-NC-COIL-{index:03d}" for index in range(1, 10)} <= set(fusion_control_ids)
     rectangular_benchmarks = read_csv(ROOT / "docs/research/fusion/rectangular_coil_benchmarks.csv")
     rectangular_ids = [row["id"] for row in rectangular_benchmarks]
@@ -166,7 +176,7 @@ def main() -> None:
     print("VALID: equilibrium + precursor registries, pinned starter/LFS metadata, splits, errata, SOTA and controls")
     print("STARTER:", starter["starter_kit"]["commit"], "sample LFS bytes:", starter["lfs_total_bytes"], "(payload not downloaded by this validator)")
     print(f"DATASET: {sum(item['shots'] for item in roles.values())} shots declared; not downloaded")
-    print(f"BENCHMARKS: {len(core_benchmarks) + len(benchmarks) + len(precursor_benchmarks) + len(coil_benchmarks) + len(rectangular_benchmarks) + len(basis_benchmarks) + len(gs_benchmarks)}; NEGATIVE_CONTROLS: {len(fusion_controls) + len(controls) + len(precursor_controls) + len(rectangular_controls) + len(gs_controls)}")
+    print(f"BENCHMARKS: {len(core_benchmarks) + len(benchmarks) + len(precursor_benchmarks) + len(coil_benchmarks) + len(rectangular_benchmarks) + len(basis_benchmarks) + len(gs_benchmarks) + len(shot_conformal_benchmarks)}; NEGATIVE_CONTROLS: {len(fusion_controls) + len(controls) + len(precursor_controls) + len(rectangular_controls) + len(gs_controls) + len(shot_conformal_controls)}")
 
 
 if __name__ == "__main__":
