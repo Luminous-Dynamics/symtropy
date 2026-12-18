@@ -161,7 +161,7 @@ GRO_MANIFEST_SEMANTIC_VALIDATION_CASES_V0_1.json contains 17 test cases:
 
 A standalone valid example is available at GRO_MANIFEST_MINIMAL_SYNTHETIC_EXAMPLE_V0_1.json.
 
-The reference check performed for this artifact evaluated all 17 cases with an independent JavaScript semantic-rule prototype. The expected and actual rule-code sets matched for all 15 cases. The same 15 cases are now included in the Rust manifest-validator unit-test module; those Rust tests are authored but have not yet been compiled or run.
+The reference check performed for this artifact evaluated all 17 cases with an independent JavaScript semantic-rule prototype. The expected and actual rule-code sets matched for all 17 cases. The same 17 cases are now included in the Rust manifest-validator unit-test module; those Rust tests are authored but have not yet been compiled or run.
 
 This verifies the fixture expectations against the stated semantic rules. It is not a full JSON Schema Draft 2020-12 validation, completed CI result, source-authenticity check or scientific validation.
 
