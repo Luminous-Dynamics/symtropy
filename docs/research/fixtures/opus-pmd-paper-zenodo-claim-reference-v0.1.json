@@ -1,0 +1,49 @@
+{
+  "record_type": "external_model_result_reference",
+  "schema_version": "0.1.0",
+  "reference_class": "publication_claim",
+  "model": {
+    "family": "OPUS",
+    "name": "OPUS integrated assessment model",
+    "version_or_release": "As described in the 2026 PMD-bond paper; exact archive version not retrieved"
+  },
+  "reference": {
+    "kind": "publication_claim",
+    "publication_url": "https://www.nature.com/articles/s41467-026-77660-4",
+    "publication_doi": "10.1038/s41467-026-77660-4",
+    "publication_title": "Bonds improve post mission disposal compliance and the sustainability of low Earth orbit",
+    "published_date": "2026-09-15",
+    "associated_resource_doi": "10.5281/zenodo.20506352",
+    "resource_availability_claim": "declared_open",
+    "retrieval_status": "not_retrieved"
+  },
+  "execution_claim": "not_claimed",
+  "input_configuration_binding": "not_provided",
+  "output_description": {
+    "metric_names": [
+      "post-mission-disposal compliance",
+      "derelict mass",
+      "undisposed mass per year",
+      "launch demand",
+      "collision metrics",
+      "modeled welfare"
+    ],
+    "unit_status": "partially_documented",
+    "semantic_status": "documented",
+    "notes": [
+      "The article states that code and generated/analyzed data are deposited at the associated Zenodo DOI.",
+      "The Zenodo archive bytes and file manifest were not retrieved in this work.",
+      "Paper-reported results are not a locally executed reproduction."
+    ]
+  },
+  "claim_limits": {
+    "physical_truth_established": false,
+    "operational_use": "not_authorized",
+    "execution_receipt_included": false,
+    "limitations": [
+      "This is a reference to a publication's availability statement, not a local archive retrieval.",
+      "Exact code and data version, file hashes and runtime environment remain unverified.",
+      "No execution or independent reproduction is claimed."
+    ]
+  }
+}

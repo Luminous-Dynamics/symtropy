@@ -1,0 +1,50 @@
+name: Physical Model State Receipt Schema
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "docs/research/PHYSICAL_MODEL_STATE_ENVELOPE_V0_1.schema.json"
+      - "docs/research/PHYSICAL_MODEL_STATE_ADAPTER_V0_1.md"
+      - "docs/research/PHYSICAL_MODEL_STATE_ENVELOPE_NEGATIVE_CONTROLS_V0_1.md"
+      - "docs/research/EXTERNAL_MODEL_RESULT_REFERENCE_V0_1.schema.json"
+      - "docs/research/fixtures/**"
+      - "scripts/validate_external_model_result_reference.py"
+      - "scripts/validate_physical_model_state_schema.py"
+      - "requirements-schema-validation.txt"
+      - ".github/workflows/physical-model-state-schema.yml"
+  push:
+    branches: ["main"]
+    paths:
+      - "docs/research/PHYSICAL_MODEL_STATE_ENVELOPE_V0_1.schema.json"
+      - "docs/research/EXTERNAL_MODEL_RESULT_REFERENCE_V0_1.schema.json"
+      - "docs/research/fixtures/**"
+      - "scripts/validate_physical_model_state_schema.py"
+      - "scripts/validate_external_model_result_reference.py"
+      - "requirements-schema-validation.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: physical-model-state-schema-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  schema-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+          cache-dependency-path: requirements-schema-validation.txt
+      - name: Install pinned schema validator
+        run: python -m pip install --requirement requirements-schema-validation.txt
+      - name: Validate physical-model run receipt schema
+        run: python scripts/validate_physical_model_state_schema.py
+      - name: Validate external model result references
+        run: python scripts/validate_external_model_result_reference.py

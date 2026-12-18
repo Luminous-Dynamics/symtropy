@@ -1,0 +1,562 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/main/docs/research/PHYSICAL_MODEL_STATE_ENVELOPE_V0_1.schema.json",
+  "title": "Space Physical Model State Envelope v0.1",
+  "description": "A provenance-bound record of an actually executed physical model run. Source identity may be an open Git commit or a vendor release; the exact executable artifact remains digest-bound in either case. It does not certify physical truth, calibration, completeness, or operational fitness.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "record_type",
+    "schema_version",
+    "evidence_class",
+    "admission_class",
+    "model",
+    "execution",
+    "input_data",
+    "scope",
+    "outputs",
+    "uncertainty",
+    "claim_limits"
+  ],
+  "properties": {
+    "record_type": {
+      "const": "space_physical_model_run_receipt"
+    },
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "evidence_class": {
+      "const": "executed_model_run"
+    },
+    "admission_class": {
+      "enum": [
+        "test_only",
+        "candidate_for_physical_comparison"
+      ]
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "family",
+        "name",
+        "version",
+        "source_provenance",
+        "artifact_digest",
+        "configuration_digest"
+      ],
+      "properties": {
+        "family": {
+          "enum": [
+            "LEGEND",
+            "MOCAT_SSEM",
+            "MOCAT_MC",
+            "ORDEM",
+            "OPUS",
+            "KESSLER_AT_HOME",
+            "OTHER"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "configuration_digest": {
+          "$ref": "#/$defs/sha256"
+        },
+        "model_documentation_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "source_provenance": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "repository_url",
+                "commit_sha"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "git_commit"
+                },
+                "repository_url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "commit_sha": {
+                  "$ref": "#/$defs/sha1"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "publisher",
+                "release_identifier",
+                "source_availability"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "vendor_release"
+                },
+                "publisher": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "release_identifier": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "source_availability": {
+                  "enum": [
+                    "public",
+                    "restricted",
+                    "closed",
+                    "unknown"
+                  ]
+                },
+                "release_url": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
+          ]
+        },
+        "artifact_digest": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "status",
+        "started_at",
+        "completed_at",
+        "toolchain",
+        "seed_protocol",
+        "receipt_digest"
+      ],
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "const": "completed"
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "completed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "toolchain": {
+          "type": "string",
+          "minLength": 1
+        },
+        "seed_protocol": {
+          "type": "string",
+          "minLength": 1
+        },
+        "seed_manifest_digest": {
+          "$ref": "#/$defs/sha256"
+        },
+        "receipt_digest": {
+          "$ref": "#/$defs/sha256"
+        },
+        "execution_environment": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "input_data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dataset_id",
+        "dataset_version",
+        "content_digest",
+        "license",
+        "data_origin",
+        "data_as_of"
+      ],
+      "properties": {
+        "dataset_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dataset_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "content_digest": {
+          "$ref": "#/$defs/sha256"
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1
+        },
+        "data_origin": {
+          "enum": [
+            "public_catalogue",
+            "measurement_assimilated",
+            "synthetic_known_truth",
+            "synthetic_scenario"
+          ]
+        },
+        "data_as_of": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "source_url": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "time_interval",
+        "reference_frame",
+        "time_scale",
+        "altitude_range_m",
+        "object_size_range_m",
+        "object_classes",
+        "included_species",
+        "excluded_populations",
+        "population_closure"
+      ],
+      "properties": {
+        "time_interval": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "start",
+            "end"
+          ],
+          "properties": {
+            "start": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "end": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        "reference_frame": {
+          "type": "string",
+          "minLength": 1
+        },
+        "time_scale": {
+          "enum": [
+            "UTC",
+            "TAI",
+            "TT",
+            "GPS",
+            "TDB",
+            "OTHER"
+          ]
+        },
+        "altitude_range_m": {
+          "$ref": "#/$defs/closedRange"
+        },
+        "object_size_range_m": {
+          "$ref": "#/$defs/closedRange"
+        },
+        "object_classes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "included_species": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "excluded_populations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "population_closure": {
+          "enum": [
+            "closed_within_declared_scope",
+            "partial_known_exclusions",
+            "unknown"
+          ]
+        },
+        "altitude_binning_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "metric_id",
+          "value",
+          "unit",
+          "semantic",
+          "support_scope"
+        ],
+        "properties": {
+          "metric_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {
+            "type": [
+              "number",
+              "integer"
+            ]
+          },
+          "lower_bound": {
+            "type": "number"
+          },
+          "upper_bound": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "semantic": {
+            "enum": [
+              "count",
+              "density",
+              "flux",
+              "rate",
+              "expected_count",
+              "probability",
+              "index",
+              "other"
+            ]
+          },
+          "support_scope": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "lower_bound"
+              ]
+            },
+            "then": {
+              "required": [
+                "upper_bound"
+              ]
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "upper_bound"
+              ]
+            },
+            "then": {
+              "required": [
+                "lower_bound"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "uncertainty": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "aleatory",
+        "parameter",
+        "model_form",
+        "input_data",
+        "calibration_status"
+      ],
+      "properties": {
+        "aleatory": {
+          "$ref": "#/$defs/uncertaintyNote"
+        },
+        "parameter": {
+          "$ref": "#/$defs/uncertaintyNote"
+        },
+        "model_form": {
+          "$ref": "#/$defs/uncertaintyNote"
+        },
+        "input_data": {
+          "$ref": "#/$defs/uncertaintyNote"
+        },
+        "calibration_status": {
+          "enum": [
+            "held_out_calibrated",
+            "partially_calibrated",
+            "not_calibrated",
+            "not_assessed"
+          ]
+        },
+        "calibration_receipt_digest": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "claim_limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operational_use",
+        "physical_truth_established",
+        "independent_validation_status",
+        "limitations"
+      ],
+      "properties": {
+        "operational_use": {
+          "const": "not_authorized"
+        },
+        "physical_truth_established": {
+          "const": false
+        },
+        "independent_validation_status": {
+          "enum": [
+            "not_assessed",
+            "partial",
+            "passed_within_declared_scope"
+          ]
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "input_data": {
+            "properties": {
+              "data_origin": {
+                "enum": [
+                  "synthetic_known_truth",
+                  "synthetic_scenario"
+                ]
+              }
+            },
+            "required": [
+              "data_origin"
+            ]
+          }
+        },
+        "required": [
+          "input_data"
+        ]
+      },
+      "then": {
+        "properties": {
+          "admission_class": {
+            "const": "test_only"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "sha1": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "closedRange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min",
+        "max"
+      ],
+      "properties": {
+        "min": {
+          "type": "number",
+          "minimum": 0
+        },
+        "max": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "uncertaintyNote": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "description"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "quantified",
+            "bounded",
+            "unquantified",
+            "not_applicable"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lower_bound": {
+          "type": "number"
+        },
+        "upper_bound": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

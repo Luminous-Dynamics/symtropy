@@ -1,0 +1,68 @@
+{
+  "record_type": "external_model_result_reference",
+  "schema_version": "0.1.0",
+  "reference_class": "repository_artifact",
+  "model": {
+    "family": "OPUS",
+    "name": "OPUS Python fork",
+    "version_or_release": "Git main snapshot c0363006e6fb3c013bae383f82a912b291e1d070"
+  },
+  "reference": {
+    "kind": "repository_artifact",
+    "repository_url": "https://github.com/blueriver212/OPUS",
+    "repository_commit": "c0363006e6fb3c013bae383f82a912b291e1d070",
+    "repository_license": "MIT",
+    "artifact_path": "ESDC_run/Baseline/other_results_Baseline.json",
+    "artifact_git_blob_sha1": "59735d2278a112b99f8d44579ec9a10c49b9a6f4",
+    "artifact_size_bytes": 182100,
+    "artifact_role": "precomputed_output",
+    "retrieval_status": "bytes_retrieved_not_executed",
+    "observed_shape": {
+      "time_record_count": 30,
+      "values_per_record": 30,
+      "field_names": [
+        "ror",
+        "collision_probability",
+        "launch_rate",
+        "collision_probability_all_species",
+        "umpy",
+        "excess_returns"
+      ]
+    }
+  },
+  "execution_claim": "not_claimed",
+  "input_configuration_binding": "not_found",
+  "output_description": {
+    "metric_names": [
+      "ror",
+      "collision_probability",
+      "launch_rate",
+      "collision_probability_all_species",
+      "umpy",
+      "excess_returns"
+    ],
+    "unit_status": "partially_documented",
+    "semantic_status": "partially_documented",
+    "observed_shape": {
+      "time_record_count": 30,
+      "values_per_record": 30
+    },
+    "notes": [
+      "Repository artifact content was fetched for static shape inspection; no OPUS execution occurred.",
+      "Checked-in ESDC_run output has 30 time records and 30 values per record, while no checked-in configuration declares 30 shells.",
+      "The exact run configuration, initial population, dependency lock and execution receipt are not included with this artifact.",
+      "Do not interpret sums or averages of these arrays as a calibrated total or probability without a metric-definition audit."
+    ]
+  },
+  "claim_limits": {
+    "physical_truth_established": false,
+    "operational_use": "not_authorized",
+    "execution_receipt_included": false,
+    "limitations": [
+      "This record identifies a precomputed repository artifact only.",
+      "The artifact is not an independently reproduced model run.",
+      "The matching configuration and initial-population inputs were not identified in the inspected repository snapshot.",
+      "Artifact Git blob SHA-1 is a Git object identifier, not a SHA-256 digest of a reproduced execution."
+    ]
+  }
+}
