@@ -212,6 +212,7 @@ pub enum RunDisposition {
     ModelInfeasibleWithinDeclaredEnvelope,
     Incomplete,
     OutsideDeclaredEnvelope,
+    InvalidInput,
 }
 
 impl RunDisposition {
@@ -223,6 +224,7 @@ impl RunDisposition {
             }
             Self::Incomplete => "incomplete",
             Self::OutsideDeclaredEnvelope => "outside_declared_envelope",
+            Self::InvalidInput => "invalid_input",
         }
     }
 }
@@ -567,6 +569,9 @@ impl RunEvidenceV1 {
 
     /// Derived model disposition, never an execution or physical-truth claim.
     pub fn disposition(&self) -> RunDisposition {
+        if self.validate().is_err() {
+            return RunDisposition::InvalidInput;
+        }
         match self.applicability {
             ModelApplicability::OutsideDeclaredEnvelope => RunDisposition::OutsideDeclaredEnvelope,
             ModelApplicability::Unknown | ModelApplicability::Unsupported => {
@@ -774,6 +779,13 @@ mod tests {
             sample().disposition(),
             RunDisposition::ModelFeasibleWithinDeclaredEnvelope
         );
+    }
+
+    #[test]
+    fn invalid_input_cannot_receive_a_positive_disposition() {
+        let mut result = sample();
+        result.claim_ceiling = "PHYSICALLY_SAFE_AND_AUTHORIZED".to_string();
+        assert_eq!(result.disposition(), RunDisposition::InvalidInput);
     }
 
     #[test]
