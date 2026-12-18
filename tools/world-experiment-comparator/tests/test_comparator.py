@@ -510,6 +510,41 @@ class ComparatorTests(unittest.TestCase):
         self.assertEqual(result["disposition"], "UNSUPPORTED")
         self.assertTrue(any("must remain candidate-visible" in reason for reason in result["reasons"]))
 
+    def test_action_prediction_rejects_malformed_json(self) -> None:
+        left, right = self.manifest("left", intervention=True), self.manifest("right", intervention=True)
+        for item, payload in ((left, b"left action"), (right, b"right action")):
+            item["intervention"]["kind"] = "action"
+            item["intervention"]["declaration_ref"] = self.artifact("intervention", payload)
+            item["intervention"]["changed_input_digest"] = hashlib.sha256(payload).hexdigest()
+            item["intervention"]["causal_contract_ref"] = self.artifact("causal_contract", b"shared causal contract")
+        action_space = self.artifact("action_schema", b"same action space", visibility="candidate_visible")
+        for item in (left, right):
+            item["intervention"]["action_space_ref"] = action_space
+            self.add_action_prediction(item, data=b"{not-json")
+        result = self.compare(left, right, "action-utility")["metrics"][0]
+        self.assertEqual(result["disposition"], "INVALID")
+
+    def test_action_prediction_rejects_run_id_mismatch(self) -> None:
+        left, right = self.manifest("left", intervention=True), self.manifest("right", intervention=True)
+        for item, payload in ((left, b"left action"), (right, b"right action")):
+            item["intervention"]["kind"] = "action"
+            item["intervention"]["declaration_ref"] = self.artifact("intervention", payload)
+            item["intervention"]["changed_input_digest"] = hashlib.sha256(payload).hexdigest()
+            item["intervention"]["causal_contract_ref"] = self.artifact("causal_contract", b"shared causal contract")
+        action_space = self.artifact("action_schema", b"same action space", visibility="candidate_visible")
+        for item in (left, right):
+            item["intervention"]["action_space_ref"] = action_space
+            self.add_action_prediction(item)
+        prediction = next(ref for ref in left["artifacts"] if ref["kind"] == "action_prediction")
+        prediction_path = self.root / prediction["uri"]
+        payload = json.loads(prediction_path.read_text(encoding="utf-8"))
+        payload["run_id"] = "some-other-run"
+        prediction_path.write_text(json.dumps(payload, sort_keys=True), encoding="utf-8")
+        prediction["sha256"] = hashlib.sha256(prediction_path.read_bytes()).hexdigest()
+        result = self.compare(left, right, "action-utility")["metrics"][0]
+        self.assertEqual(result["disposition"], "INVALID")
+        self.assertTrue(any("different run_id" in reason for reason in result["reasons"]))
+
     def test_action_prediction_rejects_action_space_digest_mismatch(self) -> None:
         left, right = self.manifest("left", intervention=True), self.manifest("right", intervention=True)
         for item, payload in ((left, b"left action"), (right, b"right action")):
