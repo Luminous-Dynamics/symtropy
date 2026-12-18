@@ -161,7 +161,9 @@ pub fn distribute_coil_currents_by_convention(
             .ok_or(ModelError::InvalidValue(
                 "missing explicit current convention for coil input column",
             ))?;
-        if let Some(existing) = conventions_by_input.insert(element.input_column.as_str(), convention) {
+        if let Some(existing) =
+            conventions_by_input.insert(element.input_column.as_str(), convention)
+        {
             if existing != convention {
                 return Err(ModelError::InvalidValue(
                     "one input column cannot have conflicting current conventions",
@@ -554,7 +556,10 @@ mod tests {
             },
         ];
         let currents = HashMap::from([("shared".to_string(), 100.0)]);
-        let conventions = HashMap::from([("shared".to_string(), CoilCurrentConvention::TotalKiloampereTurns)]);
+        let conventions = HashMap::from([(
+            "shared".to_string(),
+            CoilCurrentConvention::TotalKiloampereTurns,
+        )]);
         assert!(distribute_coil_currents_by_convention(
             &elements, &currents, &conventions, &[None, None],
         ).is_err());
@@ -611,8 +616,9 @@ mod tests {
     #[test]
     fn evaluation_inside_pack_is_finite_after_domain_split() {
         let coil = pack();
-        let flux = rectangular_coil_psi_wb_per_rad(coil.center_r_m, coil.center_z_m, coil, 8).unwrap();
-        assert!(flux.is_finite());
+        let psi = rectangular_coil_psi_wb_per_rad(coil.center_r_m, coil.center_z_m, coil, 8)
+            .unwrap();
+        assert!(psi.is_finite());
     }
 
     #[test]
