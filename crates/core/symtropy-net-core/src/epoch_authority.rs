@@ -263,20 +263,22 @@ impl EpochSpatialAuthority {
     ) -> Result<TransitionDisposition, EpochAuthorityError> {
         validate_positive_epoch_generation(grant.epoch, grant.lease_generation)?;
         grant.tick_window.validate()?;
-        if self.entities.contains_key(&grant.entity) {
-            return Err(EpochAuthorityError::EntityAlreadyRegistered);
+        let record = EntityAuthorityRecord {
+            owner: grant.owner,
+            epoch: grant.epoch,
+            lease_generation: grant.lease_generation,
+            state_version: grant.state_version,
+            tick_window: grant.tick_window,
+            pending: None,
+        };
+        match self.entities.entry(grant.entity) {
+            std::collections::btree_map::Entry::Vacant(entry) => {
+                entry.insert(record);
+            }
+            std::collections::btree_map::Entry::Occupied(_) => {
+                return Err(EpochAuthorityError::EntityAlreadyRegistered);
+            }
         }
-        self.entities.insert(
-            grant.entity,
-            EntityAuthorityRecord {
-                owner: grant.owner,
-                epoch: grant.epoch,
-                lease_generation: grant.lease_generation,
-                state_version: grant.state_version,
-                tick_window: grant.tick_window,
-                pending: None,
-            },
-        );
         Ok(TransitionDisposition::Applied)
     }
 
