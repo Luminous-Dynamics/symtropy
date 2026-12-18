@@ -132,6 +132,9 @@ pub const ENTITY_AUTHORITY_FRAME_MAGIC: &[u8; 4] = b"SYEA";
 /// First version of the NetId-based entity-authority wire protocol.
 pub const ENTITY_AUTHORITY_PROTOCOL_VERSION: u16 = 1;
 
+/// Maximum encoded entity-authority frame accepted before MessagePack decode.
+pub const MAX_ENTITY_AUTHORITY_FRAME_BYTES: usize = 64 * 1024;
+
 /// Versioned, world-scoped entity-authority control message.
 ///
 /// This is an untrusted wire envelope. Decoding it does not authenticate the
