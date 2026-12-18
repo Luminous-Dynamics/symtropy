@@ -31,6 +31,12 @@ pub type HandoffId = [u8; 16];
 /// Digest of the frozen entity state transferred between regions.
 pub type StateDigest = [u8; 32];
 
+/// Idempotency key for one committed entity mutation.
+pub type MutationId = [u8; 16];
+
+/// Domain-separated digest of the submitted command and its resulting effect.
+pub type MutationDigest = [u8; 32];
+
 /// Inclusive simulation-tick window in which an entity lease may be used.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SimulationTickWindow {
@@ -134,6 +140,25 @@ pub enum EntityAuthorityStatus {
     },
 }
 
+/// Commit receipt for one entity state-version transition.
+///
+/// The caller must create/apply this receipt in the same durable transaction as
+/// the world-state mutation, or in the same exclusive deterministic Bevy
+/// system. This type does not itself mutate physics or persist state.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EntityMutationCommit {
+    pub mutation_id: MutationId,
+    pub entity: NetId,
+    pub actor: PeerId,
+    pub epoch: u64,
+    pub lease_generation: u64,
+    pub previous_state_version: u64,
+    pub new_state_version: u64,
+    pub simulation_tick: u64,
+    pub command_digest: MutationDigest,
+    pub effect_digest: MutationDigest,
+}
+
 /// Read-only projection of the current authority record.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct EntityAuthorityView {
@@ -203,6 +228,7 @@ impl EntityAuthorityRecord {
 pub struct EpochSpatialAuthority {
     entities: BTreeMap<NetId, EntityAuthorityRecord>,
     terminal_handoffs: BTreeMap<HandoffId, TerminalHandoff>,
+    mutation_receipts: BTreeMap<(NetId, MutationId), EntityMutationCommit>,
 }
 
 impl EpochSpatialAuthority {
@@ -411,6 +437,55 @@ impl EpochSpatialAuthority {
         Ok(())
     }
 
+    /// Record a successful one-version mutation after the caller has applied
+    /// the matching world-state change in the same transaction/single-writer
+    /// critical section. Exact retries are idempotent; reused IDs with changed
+    /// content are rejected.
+    pub fn commit_mutation_receipt(
+        &mut self,
+        receipt: EntityMutationCommit,
+    ) -> Result<TransitionDisposition, EpochAuthorityError> {
+        if receipt.mutation_id == [0; 16] {
+            return Err(EpochAuthorityError::InvalidMutationId);
+        }
+        if receipt.command_digest == [0; 32] || receipt.effect_digest == [0; 32] {
+            return Err(EpochAuthorityError::InvalidMutationDigest);
+        }
+        let next_version = receipt
+            .previous_state_version
+            .checked_add(1)
+            .ok_or(EpochAuthorityError::StateVersionOverflow)?;
+        if receipt.new_state_version != next_version {
+            return Err(EpochAuthorityError::NonSequentialStateVersion);
+        }
+
+        let key = (receipt.entity, receipt.mutation_id);
+        if let Some(existing) = self.mutation_receipts.get(&key) {
+            return if *existing == receipt {
+                Ok(TransitionDisposition::AlreadyApplied)
+            } else {
+                Err(EpochAuthorityError::MutationIdCollision)
+            };
+        }
+
+        self.authorize_write(
+            receipt.entity,
+            receipt.actor,
+            receipt.epoch,
+            receipt.lease_generation,
+            receipt.previous_state_version,
+            receipt.simulation_tick,
+        )?;
+
+        let record = self
+            .entities
+            .get_mut(&receipt.entity)
+            .ok_or(EpochAuthorityError::EntityNotFound)?;
+        record.state_version = receipt.new_state_version;
+        self.mutation_receipts.insert(key, receipt);
+        Ok(TransitionDisposition::Applied)
+    }
+
     pub fn get(&self, entity: NetId) -> Option<EntityAuthorityView> {
         self.entities
             .get(&entity)
@@ -557,6 +632,11 @@ pub enum EpochAuthorityError {
     ReceiptDoesNotMatchHandoff,
     NonSequentialEpoch,
     LeaseGenerationNotAdvanced,
+    InvalidMutationId,
+    InvalidMutationDigest,
+    NonSequentialStateVersion,
+    MutationIdCollision,
+    StateVersionOverflow,
     EpochOverflow,
 }
 
