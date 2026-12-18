@@ -237,7 +237,7 @@ fn valid_protected_invariant(invariant: &Value) -> bool {
             string_field(invariant, "operator"),
             Some("minimum" | "maximum" | "exact")
         )
-        && number_field(invariant, "threshold").is_some_and(f64::is_finite)
+        && number_field(invariant, "threshold").is_some_and(|value| value.is_finite())
         && nonempty(string_field(invariant, "unit").unwrap_or_default())
 }
 
@@ -248,7 +248,7 @@ fn valid_revisable_objective(objective: &Value) -> bool {
             string_field(objective, "direction"),
             Some("minimize" | "maximize")
         )
-        && number_field(objective, "target").is_some_and(f64::is_finite)
+        && number_field(objective, "target").is_some_and(|value| value.is_finite())
         && nonempty(string_field(objective, "unit").unwrap_or_default())
         && number_field(objective, "priority_rank")
             .is_some_and(|rank| rank.is_finite() && rank >= 1.0 && rank.fract() == 0.0)
@@ -293,7 +293,7 @@ fn protected_invariants_changed(previous: &[Value], current: &[Value]) -> bool {
     }
 
     previous_by_id.iter().any(|(id, previous_item)| {
-        current_by_id.get(id).is_none_or(|current_item| {
+        current_by_id.get(*id).is_none_or(|current_item| {
             invariant_signature(previous_item) != invariant_signature(current_item)
         })
     })
