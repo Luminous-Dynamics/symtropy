@@ -324,7 +324,7 @@ pub fn rectangular_coil_psi_wb_per_rad(
                         * (u_half * v_half / (coil.width_m * coil.height_m))
                         * radial_weight
                         * vertical_weight;
-                    let contribution = circular_loop_flux_wb(
+                    let contribution = circular_loop_psi_wb_per_rad(
                         evaluation_r_m,
                         evaluation_z_m,
                         CircularLoop {
@@ -375,7 +375,7 @@ pub fn rectangular_coil_vacuum_psi_grid_wb_per_rad(
         for &r in radii_m {
             let mut total = 0.0;
             for &coil in coils {
-                total += rectangular_coil_flux_wb(r, z, *coil, quadrature_order)?;
+                total += rectangular_coil_psi_wb_per_rad(r, z, *coil, quadrature_order)?;
             }
             if !total.is_finite() {
                 return Err(ModelError::InvalidValue(
@@ -408,9 +408,9 @@ mod tests {
     #[test]
     fn quadrature_converges_for_off_pack_evaluation() {
         let coil = RectangularCoil { angle1_deg: 30.0, ..pack() };
-        let q2 = rectangular_coil_flux_wb(1.1, 0.2, coil, 2).unwrap();
-        let q4 = rectangular_coil_flux_wb(1.1, 0.2, coil, 4).unwrap();
-        let q8 = rectangular_coil_flux_wb(1.1, 0.2, coil, 8).unwrap();
+        let q2 = rectangular_coil_psi_wb_per_rad(1.1, 0.2, coil, 2).unwrap();
+        let q4 = rectangular_coil_psi_wb_per_rad(1.1, 0.2, coil, 4).unwrap();
+        let q8 = rectangular_coil_psi_wb_per_rad(1.1, 0.2, coil, 8).unwrap();
         let err_2 = (q2 - q8).abs();
         let err_4 = (q4 - q8).abs();
         assert!(err_4 < 1.0e-5 * q8.abs());
@@ -421,8 +421,8 @@ mod tests {
     fn af_skew_reflects_across_vertical_midplane() {
         let positive = RectangularCoil { angle1_deg: 30.0, ..pack() };
         let negative = RectangularCoil { angle1_deg: -30.0, ..pack() };
-        let upper = rectangular_coil_flux_wb(1.1, 0.25, positive, 8).unwrap();
-        let reflected = rectangular_coil_flux_wb(1.1, -0.25, negative, 8).unwrap();
+        let upper = rectangular_coil_psi_wb_per_rad(1.1, 0.25, positive, 8).unwrap();
+        let reflected = rectangular_coil_psi_wb_per_rad(1.1, -0.25, negative, 8).unwrap();
         assert!((upper - reflected).abs() < 1.0e-11 * upper.abs().max(1.0));
     }
 
@@ -433,8 +433,8 @@ mod tests {
             height_m: 1.0e-4,
             ..pack()
         };
-        let rectangle_flux = rectangular_coil_flux_wb(1.1, 0.25, tiny, 4).unwrap();
-        let filament_flux = circular_loop_flux_wb(
+        let rectangle_flux = rectangular_coil_psi_wb_per_rad(1.1, 0.25, tiny, 4).unwrap();
+        let filament_flux = circular_loop_psi_wb_per_rad(
             1.1,
             0.25,
             CircularLoop {
@@ -568,12 +568,12 @@ mod tests {
 
     #[test]
     fn unsupported_quadrature_order_is_rejected() {
-        assert!(rectangular_coil_flux_wb(1.0, 0.0, pack(), 3).is_err());
+        assert!(rectangular_coil_psi_wb_per_rad(1.0, 0.0, pack(), 3).is_err());
     }
 
     #[test]
     fn rectangular_grid_has_expected_shape() {
-        let grid = rectangular_coil_vacuum_flux_grid_wb(
+        let grid = rectangular_coil_vacuum_psi_grid_wb_per_rad(
             &[pack()],
             &[0.8, 1.0, 1.2],
             &[-0.5, 0.0],
@@ -587,7 +587,7 @@ mod tests {
     #[test]
     fn evaluation_inside_pack_is_finite_after_domain_split() {
         let coil = pack();
-        let flux = rectangular_coil_flux_wb(coil.center_r_m, coil.center_z_m, coil, 8).unwrap();
+        let flux = rectangular_coil_psi_wb_per_rad(coil.center_r_m, coil.center_z_m, coil, 8).unwrap();
         assert!(flux.is_finite());
     }
 
@@ -600,7 +600,7 @@ mod tests {
         let z = coil.center_z_m
             + 0.5 * coil.height_m * vertical_node
             + (r - coil.center_r_m) * coil.angle1_deg.to_radians().tan();
-        let flux = rectangular_coil_flux_wb(r, z, coil, 4).unwrap();
+        let flux = rectangular_coil_psi_wb_per_rad(r, z, coil, 4).unwrap();
         assert!(flux.is_finite());
     }
 
