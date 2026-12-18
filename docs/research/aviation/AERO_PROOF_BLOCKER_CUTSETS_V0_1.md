@@ -4,7 +4,8 @@
 
 **Tracking:** #8252  
 **Parents:** #7882 (authority-bounded EVSI), #7922 (robust EVSI).  
-**Inputs/owners:** #8006 claim obligations, #8012 composition, #7994 source closure, #8022 observer independence, #8248 receipt integrity.
+**Inputs/owners:** #8006 claim obligations, #8012 composition, #7994 source closure, #8022 observer independence, #8248 receipt integrity.  
+**Algorithm selection:** #8255 compares established minimal-hitting-set and Boolean-dualization algorithms.
 
 **Prototype:** `crates/domains/symtropy-aero-material-qual/src/proof_blocker_cutsets_v0_1.rs` implements bounded exact antichain and dual hitting-set enumeration. `tools/aero/validate_proof_blocker_cutsets_v0_1.py` is an independently authored Python oracle over `docs/research/aviation/examples/aero_proof_blocker_cutsets_v0_1.json`. Tests are authored but not yet reported as run.
 
@@ -141,13 +142,19 @@ Secondary metrics (only after hard gates):
 
 Use independent root-cause engineering episodes as the sampling units. Mutations of one graph, repeated runs and related records from the same event do not enlarge the independent denominator. Preregister sampling, clusters, holdouts and adjudication. For zero failures, report the exact one-sided 95% binomial upper bound 1 - 0.05^(1/n), plus common-cause and stratified results.
 
-## 10. Prototype boundary and graph completeness
+## 10. Algorithm selection and performance research
+
+Minimal hitting-set generation and Boolean dualization are mature combinatorial fields, not an AERO invention. Gainer-Dewar and Vera-Licona surveyed 21 algorithms and benchmarked 17 public implementations; they report that practical speed rankings do not follow theoretical bound or algorithm popularity. AERO therefore treats this module as a transparent reference implementation, not a state-of-the-art claim. See [the SIAM survey and benchmark](https://doi.org/10.1137/15M1055024), [the public implementations](https://github.com/VeraLiconaResearchGroup/Minimal-Hitting-Set-Algorithms), and [the benchmark harness](https://github.com/VeraLiconaResearchGroup/MHSGenerationAlgorithms).
+
+Issue #8255 defines the algorithm-selection programme. Compare this Rust enumerator against established exact transversal algorithms, incremental Berge-style generation and SAT/BDD/ZDD encodings where semantics permit. First prove exact parity against brute force on all small graphs; then benchmark assurance-shaped and externally sourced MHS instances. Report output cardinality, intermediate antichain sizes, peak memory, p50/p95/p99 runtime, time-to-first result, full-enumeration time and safe-abstention behavior. An output cap or timeout must never present a partial antichain as complete.
+
+## 11. Prototype boundary and graph completeness
 
 The Rust primitive validates node IDs, child references, duplicate edges, empty operators and cycles reachable from the selected root. It computes exact minimal antichains only within the caller-supplied graph and configured set bound. Enumeration overflow returns an explicit error so callers can abstain. A well-formed graph is **not** proof that the graph contains every mandatory claim obligation, relation, defeater or approved alternative. The upstream claim/profile compiler must supply an authenticated, versioned and closed obligation graph; this module must not infer graph completeness from a hash or successful enumeration.
 
 The shared fixture gives both Rust and Python implementations the same expected completion/cutset vectors for an OR-of-ANDs example, a shared common-cause dependency and an already-satisfied alternative. The Python checker uses its own recursive traversal and set operations; it does not call Rust or consume Rust output.
 
-## 11. Delivery order
+## 12. Delivery order
 
 1. Freeze blocker categories, AND/OR schema and disposition semantics.
 2. Implement exact minimal-cutset enumeration for small bounded graphs with golden vectors.
@@ -157,6 +164,6 @@ The shared fixture gives both Rust and Python implementations the same expected 
 6. Integrate robust EVSI only after authority, calibration and graph parity gates pass.
 7. Add a separately preregistered benchmark extension before evaluation.
 
-## 12. Non-goals
+## 13. Non-goals
 
 No compensatory confidence score, duplicate claim compiler, replacement for proof composition, autonomous test execution, engineering acceptance, physical work authorization or claim of SOTA superiority before blinded prospective comparisons.
