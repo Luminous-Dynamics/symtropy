@@ -151,9 +151,7 @@ pub enum EvidenceModelError {
     InvalidUncertaintyCoverageLevel,
 }
 
-fn validate_requirement(
-    requirement: &EvidenceRequirement,
-) -> Result<(), EvidenceModelError> {
+fn validate_requirement(requirement: &EvidenceRequirement) -> Result<(), EvidenceModelError> {
     if requirement.metric.trim().is_empty() {
         return Err(EvidenceModelError::EmptyMetric);
     }
@@ -243,12 +241,7 @@ fn validate_receipt(receipt: &EvidenceReceipt) -> Result<(), EvidenceModelError>
     Ok(())
 }
 
-
-fn mark_rejected(
-    reasons: &mut Vec<EvidenceReason>,
-    rejected: &mut bool,
-    reason: EvidenceReason,
-) {
+fn mark_rejected(reasons: &mut Vec<EvidenceReason>, rejected: &mut bool, reason: EvidenceReason) {
     *rejected = true;
     reasons.push(reason);
 }
@@ -279,7 +272,11 @@ pub fn qualify_evidence(
     let mut unassessed = false;
 
     if receipt.evidence_id.trim().is_empty() {
-        mark_unassessed(&mut reasons, &mut unassessed, EvidenceReason::EvidenceIdMissing);
+        mark_unassessed(
+            &mut reasons,
+            &mut unassessed,
+            EvidenceReason::EvidenceIdMissing,
+        );
     }
     if receipt.metric != requirement.metric {
         mark_rejected(&mut reasons, &mut rejected, EvidenceReason::MetricMismatch);
@@ -288,97 +285,186 @@ pub fn qualify_evidence(
         mark_rejected(&mut reasons, &mut rejected, EvidenceReason::UnitMismatch);
     }
     if !requirement.allowed_origins.contains(&receipt.origin) {
-        mark_rejected(&mut reasons, &mut rejected, EvidenceReason::OriginNotAllowed);
+        mark_rejected(
+            &mut reasons,
+            &mut rejected,
+            EvidenceReason::OriginNotAllowed,
+        );
     }
 
     if receipt.source.source_id.trim().is_empty()
         || receipt.source.source_uri.trim().is_empty()
         || receipt.source.sha256.trim().is_empty()
     {
-        mark_unassessed(&mut reasons, &mut unassessed, EvidenceReason::SourceIdentityMissing);
+        mark_unassessed(
+            &mut reasons,
+            &mut unassessed,
+            EvidenceReason::SourceIdentityMissing,
+        );
     }
     if requirement.require_verified_source {
         match receipt.source.integrity {
             SourceIntegrityState::Verified => {}
-            SourceIntegrityState::Unverified => {
-                mark_unassessed(&mut reasons, &mut unassessed, EvidenceReason::SourceIntegrityUnverified)
-            }
-            SourceIntegrityState::Failed => mark_rejected(&mut reasons, &mut rejected, EvidenceReason::SourceIntegrityFailed),
+            SourceIntegrityState::Unverified => mark_unassessed(
+                &mut reasons,
+                &mut unassessed,
+                EvidenceReason::SourceIntegrityUnverified,
+            ),
+            SourceIntegrityState::Failed => mark_rejected(
+                &mut reasons,
+                &mut rejected,
+                EvidenceReason::SourceIntegrityFailed,
+            ),
         }
     } else if receipt.source.integrity == SourceIntegrityState::Failed {
-        mark_rejected(&mut reasons, &mut rejected, EvidenceReason::SourceIntegrityFailed);
+        mark_rejected(
+            &mut reasons,
+            &mut rejected,
+            EvidenceReason::SourceIntegrityFailed,
+        );
     }
 
     if let Some(required_frame) = &requirement.coordinate_frame_id {
         match &receipt.coordinate_frame_id {
             Some(actual) if actual == required_frame => {}
-            Some(_) => mark_rejected(&mut reasons, &mut rejected, EvidenceReason::CoordinateFrameMismatch),
-            None => mark_unassessed(&mut reasons, &mut unassessed, EvidenceReason::CoordinateFrameUnassessed),
+            Some(_) => mark_rejected(
+                &mut reasons,
+                &mut rejected,
+                EvidenceReason::CoordinateFrameMismatch,
+            ),
+            None => mark_unassessed(
+                &mut reasons,
+                &mut unassessed,
+                EvidenceReason::CoordinateFrameUnassessed,
+            ),
         }
     }
 
     if let Some(minimum) = requirement.minimum_spatial_coverage_m2 {
         match receipt.spatial_coverage_m2 {
             Some(actual) if actual >= minimum => {}
-            Some(_) => mark_rejected(&mut reasons, &mut rejected, EvidenceReason::SpatialCoverageInsufficient),
-            None => mark_unassessed(&mut reasons, &mut unassessed, EvidenceReason::SpatialCoverageUnassessed),
+            Some(_) => mark_rejected(
+                &mut reasons,
+                &mut rejected,
+                EvidenceReason::SpatialCoverageInsufficient,
+            ),
+            None => mark_unassessed(
+                &mut reasons,
+                &mut unassessed,
+                EvidenceReason::SpatialCoverageUnassessed,
+            ),
         }
     }
     if let Some(maximum_resolution) = requirement.maximum_spatial_resolution_m {
         match receipt.spatial_resolution_m {
             Some(actual) if actual <= maximum_resolution => {}
-            Some(_) => mark_rejected(&mut reasons, &mut rejected, EvidenceReason::SpatialResolutionTooCoarse),
-            None => mark_unassessed(&mut reasons, &mut unassessed, EvidenceReason::SpatialResolutionUnassessed),
+            Some(_) => mark_rejected(
+                &mut reasons,
+                &mut rejected,
+                EvidenceReason::SpatialResolutionTooCoarse,
+            ),
+            None => mark_unassessed(
+                &mut reasons,
+                &mut unassessed,
+                EvidenceReason::SpatialResolutionUnassessed,
+            ),
         }
     }
 
     if let Some(required_start) = requirement.required_start_unix_seconds {
         match receipt.observed_start_unix_seconds {
             Some(actual) if actual <= required_start => {}
-            Some(_) => mark_rejected(&mut reasons, &mut rejected, EvidenceReason::TemporalStartInsufficient),
-            None => mark_unassessed(&mut reasons, &mut unassessed, EvidenceReason::TemporalStartUnassessed),
+            Some(_) => mark_rejected(
+                &mut reasons,
+                &mut rejected,
+                EvidenceReason::TemporalStartInsufficient,
+            ),
+            None => mark_unassessed(
+                &mut reasons,
+                &mut unassessed,
+                EvidenceReason::TemporalStartUnassessed,
+            ),
         }
     }
     if let Some(required_end) = requirement.required_end_unix_seconds {
         match receipt.observed_end_unix_seconds {
             Some(actual) if actual >= required_end => {}
-            Some(_) => mark_rejected(&mut reasons, &mut rejected, EvidenceReason::TemporalEndInsufficient),
-            None => mark_unassessed(&mut reasons, &mut unassessed, EvidenceReason::TemporalEndUnassessed),
+            Some(_) => mark_rejected(
+                &mut reasons,
+                &mut rejected,
+                EvidenceReason::TemporalEndInsufficient,
+            ),
+            None => mark_unassessed(
+                &mut reasons,
+                &mut unassessed,
+                EvidenceReason::TemporalEndUnassessed,
+            ),
         }
     }
 
     if let Some(minimum_samples) = requirement.minimum_observed_samples {
         match receipt.observed_samples {
             Some(actual) if actual >= minimum_samples => {}
-            Some(_) => mark_rejected(&mut reasons, &mut rejected, EvidenceReason::SampleCountInsufficient),
-            None => mark_unassessed(&mut reasons, &mut unassessed, EvidenceReason::SampleCountUnassessed),
+            Some(_) => mark_rejected(
+                &mut reasons,
+                &mut rejected,
+                EvidenceReason::SampleCountInsufficient,
+            ),
+            None => mark_unassessed(
+                &mut reasons,
+                &mut unassessed,
+                EvidenceReason::SampleCountUnassessed,
+            ),
         }
     }
     if let Some(minimum_fraction) = requirement.minimum_completeness_fraction {
         match (receipt.expected_samples, receipt.observed_samples) {
-            (Some(expected), Some(observed)) if observed as f64 / expected as f64 >= minimum_fraction => {}
-            (Some(_), Some(_)) => mark_rejected(&mut reasons, &mut rejected, EvidenceReason::CompletenessInsufficient),
-            _ => mark_unassessed(&mut reasons, &mut unassessed, EvidenceReason::CompletenessUnassessed),
+            (Some(expected), Some(observed))
+                if observed as f64 / expected as f64 >= minimum_fraction => {}
+            (Some(_), Some(_)) => mark_rejected(
+                &mut reasons,
+                &mut rejected,
+                EvidenceReason::CompletenessInsufficient,
+            ),
+            _ => mark_unassessed(
+                &mut reasons,
+                &mut unassessed,
+                EvidenceReason::CompletenessUnassessed,
+            ),
         }
     }
 
     if requirement.require_calibrated_instrument {
         match receipt.calibration {
             CalibrationState::Passed => {}
-            CalibrationState::Failed => mark_rejected(&mut reasons, &mut rejected, EvidenceReason::CalibrationFailed),
-            CalibrationState::NotRequired | CalibrationState::Unassessed => {
-                mark_unassessed(&mut reasons, &mut unassessed, EvidenceReason::CalibrationUnassessed)
-            }
+            CalibrationState::Failed => mark_rejected(
+                &mut reasons,
+                &mut rejected,
+                EvidenceReason::CalibrationFailed,
+            ),
+            CalibrationState::NotRequired | CalibrationState::Unassessed => mark_unassessed(
+                &mut reasons,
+                &mut unassessed,
+                EvidenceReason::CalibrationUnassessed,
+            ),
         }
     } else if receipt.calibration == CalibrationState::Failed {
-        mark_rejected(&mut reasons, &mut rejected, EvidenceReason::CalibrationFailed);
+        mark_rejected(
+            &mut reasons,
+            &mut rejected,
+            EvidenceReason::CalibrationFailed,
+        );
     }
 
     if requirement.require_uncertainty {
         match &receipt.uncertainty {
             Some(value) if value.unit == requirement.unit => {}
             Some(_) => mark_rejected(&mut reasons, &mut rejected, EvidenceReason::UnitMismatch),
-            None => mark_unassessed(&mut reasons, &mut unassessed, EvidenceReason::UncertaintyUnassessed),
+            None => mark_unassessed(
+                &mut reasons,
+                &mut unassessed,
+                EvidenceReason::UncertaintyUnassessed,
+            ),
         }
     }
 
@@ -468,7 +554,9 @@ mod tests {
         receipt.spatial_coverage_m2 = Some(20.0);
         let result = qualify_evidence(&receipt, &requirement()).expect("valid values");
         assert_eq!(result.state, EvidenceSupportState::NotSupported);
-        assert!(result.reasons.contains(&EvidenceReason::SpatialCoverageInsufficient));
+        assert!(result
+            .reasons
+            .contains(&EvidenceReason::SpatialCoverageInsufficient));
     }
 
     #[test]
@@ -477,7 +565,9 @@ mod tests {
         receipt.spatial_coverage_m2 = None;
         let result = qualify_evidence(&receipt, &requirement()).expect("valid values");
         assert_eq!(result.state, EvidenceSupportState::Unassessed);
-        assert!(result.reasons.contains(&EvidenceReason::SpatialCoverageUnassessed));
+        assert!(result
+            .reasons
+            .contains(&EvidenceReason::SpatialCoverageUnassessed));
     }
 
     #[test]
@@ -486,7 +576,9 @@ mod tests {
         receipt.coordinate_frame_id = Some("wrong-frame".to_owned());
         let result = qualify_evidence(&receipt, &requirement()).expect("valid values");
         assert_eq!(result.state, EvidenceSupportState::NotSupported);
-        assert!(result.reasons.contains(&EvidenceReason::CoordinateFrameMismatch));
+        assert!(result
+            .reasons
+            .contains(&EvidenceReason::CoordinateFrameMismatch));
     }
 
     #[test]
@@ -495,7 +587,9 @@ mod tests {
         receipt.coordinate_frame_id = None;
         let result = qualify_evidence(&receipt, &requirement()).expect("valid values");
         assert_eq!(result.state, EvidenceSupportState::Unassessed);
-        assert!(result.reasons.contains(&EvidenceReason::CoordinateFrameUnassessed));
+        assert!(result
+            .reasons
+            .contains(&EvidenceReason::CoordinateFrameUnassessed));
     }
 
     #[test]
@@ -504,7 +598,9 @@ mod tests {
         receipt.spatial_resolution_m = Some(5.0);
         let result = qualify_evidence(&receipt, &requirement()).expect("valid values");
         assert_eq!(result.state, EvidenceSupportState::NotSupported);
-        assert!(result.reasons.contains(&EvidenceReason::SpatialResolutionTooCoarse));
+        assert!(result
+            .reasons
+            .contains(&EvidenceReason::SpatialResolutionTooCoarse));
     }
 
     #[test]
@@ -513,7 +609,9 @@ mod tests {
         receipt.observed_end_unix_seconds = Some(1_500);
         let result = qualify_evidence(&receipt, &requirement()).expect("valid values");
         assert_eq!(result.state, EvidenceSupportState::NotSupported);
-        assert!(result.reasons.contains(&EvidenceReason::TemporalEndInsufficient));
+        assert!(result
+            .reasons
+            .contains(&EvidenceReason::TemporalEndInsufficient));
     }
 
     #[test]
@@ -522,7 +620,9 @@ mod tests {
         receipt.observed_samples = Some(20);
         let result = qualify_evidence(&receipt, &requirement()).expect("valid values");
         assert_eq!(result.state, EvidenceSupportState::NotSupported);
-        assert!(result.reasons.contains(&EvidenceReason::SampleCountInsufficient));
+        assert!(result
+            .reasons
+            .contains(&EvidenceReason::SampleCountInsufficient));
     }
 
     #[test]
@@ -532,7 +632,9 @@ mod tests {
         receipt.observed_samples = Some(80);
         let result = qualify_evidence(&receipt, &requirement()).expect("valid values");
         assert_eq!(result.state, EvidenceSupportState::NotSupported);
-        assert!(result.reasons.contains(&EvidenceReason::CompletenessInsufficient));
+        assert!(result
+            .reasons
+            .contains(&EvidenceReason::CompletenessInsufficient));
     }
 
     #[test]
@@ -550,7 +652,9 @@ mod tests {
         receipt.calibration = CalibrationState::Unassessed;
         let result = qualify_evidence(&receipt, &requirement()).expect("valid values");
         assert_eq!(result.state, EvidenceSupportState::Unassessed);
-        assert!(result.reasons.contains(&EvidenceReason::CalibrationUnassessed));
+        assert!(result
+            .reasons
+            .contains(&EvidenceReason::CalibrationUnassessed));
     }
 
     #[test]
@@ -559,7 +663,9 @@ mod tests {
         receipt.source.integrity = SourceIntegrityState::Unverified;
         let result = qualify_evidence(&receipt, &requirement()).expect("valid values");
         assert_eq!(result.state, EvidenceSupportState::Unassessed);
-        assert!(result.reasons.contains(&EvidenceReason::SourceIntegrityUnverified));
+        assert!(result
+            .reasons
+            .contains(&EvidenceReason::SourceIntegrityUnverified));
     }
 
     #[test]
@@ -568,7 +674,9 @@ mod tests {
         receipt.source.integrity = SourceIntegrityState::Failed;
         let result = qualify_evidence(&receipt, &requirement()).expect("valid values");
         assert_eq!(result.state, EvidenceSupportState::NotSupported);
-        assert!(result.reasons.contains(&EvidenceReason::SourceIntegrityFailed));
+        assert!(result
+            .reasons
+            .contains(&EvidenceReason::SourceIntegrityFailed));
     }
 
     #[test]
@@ -577,7 +685,9 @@ mod tests {
         receipt.uncertainty = None;
         let result = qualify_evidence(&receipt, &requirement()).expect("valid values");
         assert_eq!(result.state, EvidenceSupportState::Unassessed);
-        assert!(result.reasons.contains(&EvidenceReason::UncertaintyUnassessed));
+        assert!(result
+            .reasons
+            .contains(&EvidenceReason::UncertaintyUnassessed));
     }
 
     #[test]
