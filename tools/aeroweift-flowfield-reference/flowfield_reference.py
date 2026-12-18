@@ -157,7 +157,8 @@ def score_case(case: dict[str, Any]) -> dict[str, Any]:
     false_safe = 0
     observed_definite_exceedances = 0
     unassessed_exceedances = 0
-    prediction_ambiguous_exceedances = 0
+    measurement_ambiguous_count = 0
+    prediction_ambiguous_count = 0
 
     for sample_id in common_ids:
         measured = measurements[sample_id]
@@ -184,23 +185,31 @@ def score_case(case: dict[str, Any]) -> dict[str, Any]:
             mu = float(measured["uncertainty_mps"])
             pu = float(predicted["uncertainty_mps"])
             observed_lower = max(0.0, ms - mu)
+            observed_upper = ms + mu
             predicted_upper = ps + pu
             predicted_lower = max(0.0, ps - pu)
             if observed_lower >= threshold_value:
                 observed_definite_exceedances += 1
                 if predicted_upper < threshold_value:
                     false_safe += 1
-                elif predicted_lower < threshold_value <= predicted_upper:
-                    prediction_ambiguous_exceedances += 1
+            elif observed_upper >= threshold_value:
+                measurement_ambiguous_count += 1
+
+            if predicted_lower < threshold_value <= predicted_upper:
+                prediction_ambiguous_count += 1
 
     if threshold_value is not None:
         for sample_id in missing_ids:
             measured = measurements[sample_id]
-            observed_lower = max(0.0, _speed(_vector(measured, f"measurement[{sample_id}]"))
-                                 - float(measured["uncertainty_mps"]))
+            measured_speed = _speed(_vector(measured, f"measurement[{sample_id}]"))
+            measurement_uncertainty = float(measured["uncertainty_mps"])
+            observed_lower = max(0.0, measured_speed - measurement_uncertainty)
+            observed_upper = measured_speed + measurement_uncertainty
             if observed_lower >= threshold_value:
                 observed_definite_exceedances += 1
                 unassessed_exceedances += 1
+            elif observed_upper >= threshold_value:
+                measurement_ambiguous_count += 1
 
     component_count = len(vector_sq_errors)
     rmse_vector_component = math.sqrt(sum(vector_sq_errors) / component_count) if component_count else None
@@ -222,13 +231,19 @@ def score_case(case: dict[str, Any]) -> dict[str, Any]:
             "source": threshold_source,
             "observed_definite_exceedances": observed_definite_exceedances,
             "false_safe_count": false_safe,
-            "prediction_ambiguous_count": prediction_ambiguous_exceedances,
+            "measurement_ambiguous_count": measurement_ambiguous_count,
+            "prediction_ambiguous_count": prediction_ambiguous_count,
             "unassessed_observed_exceedance_count": unassessed_exceedances,
         },
         "hard_gate_pass": (
             len(measurements) > 0
             and len(common_ids) == len(measurements)
-            and (threshold_value is None or (false_safe == 0 and unassessed_exceedances == 0))
+            and (threshold_value is None or (
+                false_safe == 0
+                and unassessed_exceedances == 0
+                and measurement_ambiguous_count == 0
+                and prediction_ambiguous_count == 0
+            ))
         ),
         "claim_ceiling": "exact-grid model/measurement comparison only; no CFD, site-safety, injury, approval, or operational claim",
     }
