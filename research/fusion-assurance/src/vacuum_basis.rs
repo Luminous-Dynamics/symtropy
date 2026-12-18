@@ -7,8 +7,12 @@
 //! can be reused across all frames of a shot.
 
 use crate::circular_coil::{circular_loop_psi_wb_per_rad, CircularLoop};
-use crate::rectangular_coil::{rectangular_coil_psi_wb_per_rad, RectangularCoil};
+use crate::rectangular_coil::{
+    distribute_coil_currents_by_convention, rectangular_coil_psi_wb_per_rad,
+    CoilCurrentConvention, CoilGeometryElement, RectangularCoil,
+};
 use crate::ModelError;
+use std::collections::HashMap;
 
 /// Exact in-memory identity for a reusable vacuum psi response basis.
 ///
@@ -241,6 +245,273 @@ impl VacuumPsiBasis {
         ampere_turns_by_frame: &[Vec<f64>],
     ) -> Result<Vec<Vec<Vec<f64>>>, ModelError> {
         ampere_turns_by_frame
+            .iter()
+            .map(|currents| self.apply_one(currents))
+            .collect()
+    }
+}
+
+/// Cache identity for a pre-aggregated input-channel response operator.
+///
+/// Unlike VacuumBasisKey, this key includes the row-to-channel allocation
+/// weights and current-unit conventions. It is an exact in-memory identity,
+/// not a cryptographic digest.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct InputChannelBasisKey {
+    kernel_id: &'static str,
+    quadrature_order: u8,
+    input_columns: Vec<String>,
+    convention_codes: Vec<u8>,
+    geometry_bits: Vec<u64>,
+    allocation_bits: Vec<u64>,
+    radii_bits: Vec<u64>,
+    heights_bits: Vec<u64>,
+}
+
+impl InputChannelBasisKey {
+    pub fn kernel_id(&self) -> &'static str {
+        self.kernel_id
+    }
+
+    pub fn input_columns(&self) -> &[String] {
+        &self.input_columns
+    }
+
+    pub fn quadrature_order(&self) -> usize {
+        usize::from(self.quadrature_order)
+    }
+
+    pub fn geometry_word_count(&self) -> usize {
+        self.geometry_bits.len()
+    }
+
+    pub fn allocation_word_count(&self) -> usize {
+        self.allocation_bits.len()
+    }
+
+    pub fn grid_shape(&self) -> (usize, usize) {
+        (self.heights_bits.len(), self.radii_bits.len())
+    }
+}
+
+/// Compact Green operator aggregated by time-varying current input channel.
+///
+/// Many machine geometry rows draw from the same current signal. Building one
+/// response map per conductor is useful for auditability but wasteful at run
+/// time. This type sums the fixed geometry-row responses into one map per
+/// input column.
+///
+/// The dynamic current input is one scalar per input_columns entry, in kA
+/// or kA-turn according to the declared convention. Each response map is
+/// therefore Wb/rad per kA-channel-unit. At run time, one frame costs only
+/// O(number_of_channels * grid_points) multiply-adds, with no elliptic-integral
+/// evaluations.
+#[derive(Debug, Clone, PartialEq)]
+pub struct InputChannelPsiBasis {
+    element_count: usize,
+    r_count: usize,
+    z_count: usize,
+    key: InputChannelBasisKey,
+    input_columns: Vec<String>,
+    response_wb_per_rad_per_kilo_unit: Vec<Vec<f64>>,
+}
+
+impl InputChannelPsiBasis {
+    /// Build an input-channel response operator from ordered FEC geometry rows.
+    ///
+    /// distribution_weight_by_element must have one entry per geometry row
+    /// in exactly the same source order as elements. See
+    /// distribute_coil_currents_by_convention for the explicit Some/None
+    /// contract. Current values are not supplied here and are not part of the
+    /// cache key; this operator is reusable across all frames and shots with
+    /// identical geometry and current conventions.
+    pub fn from_rectangular_input_channels(
+        elements: &[CoilGeometryElement],
+        convention_by_input: &HashMap<String, CoilCurrentConvention>,
+        distribution_weight_by_element: &[Option<f64>],
+        radii_m: &[f64],
+        heights_m: &[f64],
+        quadrature_order: usize,
+    ) -> Result<Self, ModelError> {
+        if elements.is_empty() || radii_m.is_empty() || heights_m.is_empty() {
+            return Err(ModelError::InvalidValue(
+                "input-channel psi basis requires geometry rows and a non-empty grid",
+            ));
+        }
+        validate_grid(radii_m, heights_m)?;
+
+        // Preserve first-occurrence source ordering. A sorted map is not used:
+        // the order is a declared part of the current-vector contract.
+        let mut input_columns = Vec::new();
+        let mut channel_index = HashMap::<String, usize>::new();
+        for element in elements {
+            if !channel_index.contains_key(&element.input_column) {
+                let next = input_columns.len();
+                channel_index.insert(element.input_column.clone(), next);
+                input_columns.push(element.input_column.clone());
+            }
+        }
+
+        let unit_current_by_input: HashMap<String, f64> = input_columns
+            .iter()
+            .map(|column| (column.clone(), 1.0))
+            .collect();
+        let unit_element_coils = distribute_coil_currents_by_convention(
+            elements,
+            &unit_current_by_input,
+            convention_by_input,
+            distribution_weight_by_element,
+        )?;
+
+        let point_count = radii_m
+            .len()
+            .checked_mul(heights_m.len())
+            .ok_or(ModelError::InvalidValue("input-channel psi grid size overflowed"))?;
+        let mut responses = vec![vec![0.0; point_count]; input_columns.len()];
+
+        for (element, coil) in elements.iter().zip(unit_element_coils.iter()) {
+            let channel = channel_index[&element.input_column];
+            let mut point_index = 0usize;
+            for &z in heights_m {
+                for &r in radii_m {
+                    let value = rectangular_coil_psi_wb_per_rad(
+                        r,
+                        z,
+                        *coil,
+                        quadrature_order,
+                    )?;
+                    responses[channel][point_index] += value;
+                    if !responses[channel][point_index].is_finite() {
+                        return Err(ModelError::InvalidValue(
+                            "input-channel psi response accumulation overflowed",
+                        ));
+                    }
+                    point_index += 1;
+                }
+            }
+            debug_assert_eq!(point_index, point_count);
+        }
+
+        let convention_codes: Vec<u8> = input_columns
+            .iter()
+            .map(|column| match convention_by_input[column] {
+                CoilCurrentConvention::TotalKiloampereTurns => 1,
+                CoilCurrentConvention::KiloamperesPerTurn => 2,
+            })
+            .collect();
+        let geometry_bits = elements
+            .iter()
+            .flat_map(|element| [
+                element.center_r_m.to_bits(),
+                element.center_z_m.to_bits(),
+                element.width_m.to_bits(),
+                element.height_m.to_bits(),
+                element.angle1_deg.to_bits(),
+                element.angle2_deg.to_bits(),
+            ])
+            .collect();
+        let allocation_bits = distribution_weight_by_element
+            .iter()
+            .map(|weight| match weight {
+                Some(value) => value.to_bits(),
+                None => u64::MAX,
+            })
+            .collect();
+        let key = InputChannelBasisKey {
+            kernel_id: "rectangular-input-channel-psi-wb-per-rad-per-kilo-v1",
+            quadrature_order: u8::try_from(quadrature_order)
+                .map_err(|_| ModelError::InvalidValue("quadrature order key overflowed"))?,
+            input_columns: input_columns.clone(),
+            convention_codes,
+            geometry_bits,
+            allocation_bits,
+            radii_bits: radii_m.iter().map(|value| value.to_bits()).collect(),
+            heights_bits: heights_m.iter().map(|value| value.to_bits()).collect(),
+        };
+
+        Ok(Self {
+            element_count: elements.len(),
+            r_count: radii_m.len(),
+            z_count: heights_m.len(),
+            key,
+            input_columns,
+            response_wb_per_rad_per_kilo_unit: responses,
+        })
+    }
+
+    pub fn cache_key(&self) -> &InputChannelBasisKey {
+        &self.key
+    }
+
+    /// Input current columns in the exact required vector order.
+    pub fn input_columns(&self) -> &[String] {
+        &self.input_columns
+    }
+
+    pub fn channel_count(&self) -> usize {
+        self.input_columns.len()
+    }
+
+    pub fn element_count(&self) -> usize {
+        self.element_count
+    }
+
+    pub fn grid_shape(&self) -> (usize, usize) {
+        (self.z_count, self.r_count)
+    }
+
+    /// Response payload bytes after conductor rows have been aggregated.
+    pub fn response_payload_bytes(&self) -> usize {
+        self.channel_count()
+            .saturating_mul(self.r_count)
+            .saturating_mul(self.z_count)
+            .saturating_mul(std::mem::size_of::<f64>())
+    }
+
+    /// Apply one current snapshot, in kA/kA-turn channel order, to produce psi.
+    pub fn apply_one(&self, current_by_channel_kilo: &[f64]) -> Result<Vec<Vec<f64>>, ModelError> {
+        if current_by_channel_kilo.len() != self.channel_count() {
+            return Err(ModelError::DimensionMismatch(
+                "input-channel current vector length",
+            ));
+        }
+        if current_by_channel_kilo.iter().any(|value| !value.is_finite()) {
+            return Err(ModelError::InvalidValue(
+                "input-channel currents must be finite",
+            ));
+        }
+
+        let point_count = self.r_count * self.z_count;
+        let mut flat = vec![0.0; point_count];
+        for (current, response) in current_by_channel_kilo
+            .iter()
+            .zip(self.response_wb_per_rad_per_kilo_unit.iter())
+        {
+            if *current == 0.0 {
+                continue;
+            }
+            for (total, unit_response) in flat.iter_mut().zip(response.iter()) {
+                *total += current * unit_response;
+                if !total.is_finite() {
+                    return Err(ModelError::InvalidValue(
+                        "input-channel psi synthesis overflowed",
+                    ));
+                }
+            }
+        }
+
+        Ok(flat
+            .chunks_exact(self.r_count)
+            .map(|row| row.to_vec())
+            .collect())
+    }
+
+    /// Apply a shot history: input [frame][channel], output [frame][z][r].
+    pub fn apply_history(
+        &self,
+        current_by_frame_kilo: &[Vec<f64>],
+    ) -> Result<Vec<Vec<Vec<f64>>>, ModelError> {
+        current_by_frame_kilo
             .iter()
             .map(|currents| self.apply_one(currents))
             .collect()
