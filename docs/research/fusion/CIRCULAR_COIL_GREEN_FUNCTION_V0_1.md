@@ -11,7 +11,7 @@ This is an interpretable prior and an exact analytic subsystem. It is not the fu
 
 ## Green-function formula
 
-For a circular filament of radius \(a\), vertical position \(Z_c\), current \(I\), and turns \(N\), evaluate the flux at cylindrical coordinates \((R,Z)\):
+For a circular filament of radius \(a\), vertical position \(Z_c\), current \(I\), and turns \(N\), evaluate the EFIT poloidal flux at cylindrical coordinates \((R,Z)\). The FEC target is \(\psi=R A_\phi\), in Wb/rad; the total linked flux through a disk is \(2\pi\psi\):
 
 \[
 k^2 = \frac{4aR}{(a+R)^2+(Z-Z_c)^2}.
@@ -24,7 +24,7 @@ k^2 = \frac{4aR}{(a+R)^2+(Z-Z_c)^2}.
 \left[(2-k^2)K(k^2)-2E(k^2)\right].
 \]
 
-Here \(K(m)\) and \(E(m)\) are complete elliptic integrals of the first and second kinds with parameter \(m=k^2\), and \(\psi=2\pi R A_\phi\) is in webers.
+Here \(K(m)\) and \(E(m)\) are complete elliptic integrals of the first and second kinds with parameter \(m=k^2\). The \(1/(2\pi)\) prefactor matches the FEC/Grad–Shafranov convention \(\psi=R A_\phi\) in Wb/rad. The total linked flux is \(2\pi\psi\).
 
 For a collection of idealized filaments, vacuum flux is the linear superposition:
 
@@ -52,7 +52,7 @@ The kernel evaluates \(K\) and \(E\) using the arithmetic-geometric mean (AGM). 
 \right].
 \]
 
-The exact axis limit is \(\psi(0,Z)=0\). The zero-thickness filament has a logarithmic singularity at its wire. Evaluation exactly on the idealized wire is rejected rather than returning an arbitrary finite value.
+The near-axis limit is \(\psi \sim B_Z(0,Z)R^2/2\), so \(B_Z=2\psi/R^2\) as \(R\to0\). The exact axis limit is \(\psi(0,Z)=0\). The zero-thickness filament has a logarithmic singularity at its wire. Evaluation exactly on the idealized wire is rejected rather than returning an arbitrary finite value.
 
 ## Scope and assumptions
 
@@ -80,7 +80,7 @@ The FEC starter does not supply all MAST geometry as a normalized identical coil
 ## Acceptance gates
 
 - Elliptic K/E at \(m=0.5\) agrees with independent reference constants.
-- Near-axis inferred \(B_Z=\psi/(\pi R^2)\) converges to \(\mu_0NIa^2/[2(a^2+(Z-Z_c)^2)^{3/2}]\).
+- Near-axis inferred \(B_Z=2\psi/R^2\) converges to \(\mu_0NIa^2/[2(a^2+(Z-Z_c)^2)^{3/2}]\), using the FEC Wb/rad convention.
 - Flux is linear in signed current and turns.
 - Multi-coil superposition matches the sum of individual loop contributions.
 - Axis flux is exactly zero.
