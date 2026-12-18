@@ -22,8 +22,8 @@
         "pinned_bom_revision": "BOM-A",
         "firmware_revision": "FW-A",
         "tested_firmware_revision": "FW-A",
-        "configuration_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "pinned_configuration_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        "configuration_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "pinned_configuration_digest": "1111111111111111111111111111111111111111111111111111111111111111"
       },
       "measurand": {
         "measurand_id": "temperature.channel-01",
@@ -96,13 +96,13 @@
         "range_upper": 85,
         "issuer_id": "LAB-001",
         "issuer_status": "AUTHENTICATED",
-        "certificate_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "certificate_digest": "2222222222222222222222222222222222222222222222222222222222222222",
         "standard_uncertainty": 0.1
       },
       "raw_dataset": {
         "artifact_id": "RAW-001",
-        "declared_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "observed_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "declared_digest": "3333333333333333333333333333333333333333333333333333333333333333",
+        "observed_digest": "3333333333333333333333333333333333333333333333333333333333333333",
         "digest_algorithm": "sha256",
         "byte_count": 2048,
         "representation": "RAW",
@@ -129,7 +129,7 @@
       },
       "timing": {
         "owner": "tools/aeroweift-sensor-time-evidence",
-        "policy_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "policy_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
         "assessment_id": "TIME-ASSESSMENT-001",
         "evidence_class": "INDEPENDENT_HARDWARE_BOUNDED",
         "acquisition_cycle_id": "CYCLE-001",
@@ -149,7 +149,7 @@
       },
       "model": {
         "model_id": "MODEL-001",
-        "prediction_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "prediction_digest": "5555555555555555555555555555555555555555555555555555555555555555",
         "within_validity_domain": true,
         "preregistered_before_holdout": true
       },
@@ -314,7 +314,7 @@
         {
           "op": "replace",
           "path": "/raw_dataset/preprocessing_pipeline_digest",
-          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          "value": "6666666666666666666666666666666666666666666666666666666666666666"
         },
         {
           "op": "replace",
@@ -594,7 +594,7 @@
         {
           "op": "replace",
           "path": "/raw_dataset/observed_digest",
-          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          "value": "7777777777777777777777777777777777777777777777777777777777777777"
         }
       ],
       "expected": {
