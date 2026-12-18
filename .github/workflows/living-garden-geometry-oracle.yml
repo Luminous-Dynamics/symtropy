@@ -1,0 +1,55 @@
+name: Living Garden Geometry Oracle
+
+on:
+  push:
+    branches:
+      - research/living-garden-compiler-v0-1
+    paths:
+      - ".github/workflows/living-garden-geometry-oracle.yml"
+      - "research/living-garden-compiler/**"
+      - "tools/living-garden-compiler/**"
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/living-garden-geometry-oracle.yml"
+      - "research/living-garden-compiler/**"
+      - "tools/living-garden-compiler/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: living-garden-geometry-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust-kernel-and-independent-oracle:
+    name: Rust fixtures + GEOS oracle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.96.0
+          components: rustfmt
+
+      - name: Check formatting
+        run: cargo fmt --manifest-path research/living-garden-compiler/Cargo.toml -- --check
+
+      - name: Run standalone Rust crate and frozen fixtures
+        run: cargo test --manifest-path research/living-garden-compiler/Cargo.toml --all-targets
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install independent geometry oracle
+        run: python -m pip install --disable-pip-version-check shapely==2.1.2
+
+      - name: Verify frozen corpus against GEOS
+        run: python tools/living-garden-compiler/verify_spatial_oracle.py
