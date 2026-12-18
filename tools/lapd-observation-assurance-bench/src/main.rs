@@ -1464,6 +1464,13 @@ mod tests {
             Admission::Accepted
         );
 
+        let mut mismatched_projection = base.clone();
+        mismatched_projection.acquisition.samples[0].value = Some(99.0);
+        assert_eq!(
+            evaluate_with_artifacts(&mismatched_projection, &artifact_root).admission,
+            Admission::Rejected
+        );
+
         let mut bad_parent = processed.clone();
         bad_parent.raw_dataset.raw_parent_digest = Some("7".repeat(64));
         assert_eq!(
