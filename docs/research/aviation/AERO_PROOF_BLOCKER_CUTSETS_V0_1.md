@@ -9,6 +9,8 @@
 
 **Prototype:** `crates/domains/symtropy-aero-material-qual/src/proof_blocker_cutsets_v0_1.rs` implements bounded exact antichain and dual hitting-set enumeration. `tools/aero/validate_proof_blocker_cutsets_v0_1.py` is an independently authored Python oracle over `docs/research/aviation/examples/aero_proof_blocker_cutsets_v0_1.json`. Tests are authored but not yet reported as run.
 
+**Certificate gap:** the current prototype returns the set families but does not yet emit full completion derivation trees or cutset private-edge/minimality certificates. That proof-carrying output and an independent certificate verifier are tracked in [#8269](https://github.com/Luminous-Dynamics/symtropy/issues/8269). Do not treat #8254's result as a certified proof object.
+
 ## 1. Decision question
 
 Given one claim-scoped, admitted proof graph and a closed action catalogue:
