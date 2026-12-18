@@ -166,6 +166,7 @@ pub enum CutsetError {
     InvalidEnumerationLimit,
     EnumerationLimitExceeded { limit: usize },
     CertificateSearchLimitExceeded { limit: usize },
+    CertificateVerificationLimitExceeded { limit: usize },
     CertificateInvalid(String),
 }
 
@@ -207,6 +208,9 @@ impl std::fmt::Display for CutsetError {
             }
             Self::CertificateSearchLimitExceeded { limit } => {
                 write!(formatter, "certificate witness search exceeded limit {limit}; abstain")
+            }
+            Self::CertificateVerificationLimitExceeded { limit } => {
+                write!(formatter, "certificate verification exceeded limit {limit}; abstain")
             }
             Self::CertificateInvalid(reason) => {
                 write!(formatter, "proof certificate is invalid: {reason}")
@@ -699,11 +703,32 @@ fn build_no_path_witness(
     }
 }
 
+const DEFAULT_CERTIFICATE_VERIFICATION_STEPS_V0_1: usize = 1_000_000;
+
+struct CertificateVerificationBudget {
+    steps: usize,
+    limit: usize,
+}
+
+impl CertificateVerificationBudget {
+    fn tick(&mut self) -> Result<(), CutsetError> {
+        self.steps = self.steps.saturating_add(1);
+        if self.steps > self.limit {
+            return Err(CutsetError::CertificateVerificationLimitExceeded {
+                limit: self.limit,
+            });
+        }
+        Ok(())
+    }
+}
+
 fn verify_completion_derivation(
     expected_node_id: &str,
     witness: &ProofDerivationWitness,
     nodes: &BTreeMap<String, Proposition>,
+    budget: &mut CertificateVerificationBudget,
 ) -> Result<IdSet, CutsetError> {
+    budget.tick()?;
     if derivation_node_id(witness) != expected_node_id {
         return Err(CutsetError::CertificateInvalid(
             "completion witness node identity mismatch".to_owned(),
@@ -744,6 +769,7 @@ fn verify_completion_derivation(
                     derivation_node_id(child),
                     child,
                     nodes,
+                    budget,
                 )?);
             }
             Ok(leaves)
@@ -758,7 +784,7 @@ fn verify_completion_derivation(
         ) if children.contains(selected_child_id)
             && derivation_node_id(child) == selected_child_id =>
         {
-            verify_completion_derivation(selected_child_id, child, nodes)
+            verify_completion_derivation(selected_child_id, child, nodes, budget)
         }
         _ => Err(CutsetError::CertificateInvalid(
             "completion witness does not match graph proposition".to_owned(),
@@ -771,7 +797,9 @@ fn verify_no_path_witness(
     witness: &NoPathWitness,
     nodes: &BTreeMap<String, Proposition>,
     cutset: &IdSet,
+    budget: &mut CertificateVerificationBudget,
 ) -> Result<(), CutsetError> {
+    budget.tick()?;
     if no_path_node_id(witness) != expected_node_id {
         return Err(CutsetError::CertificateInvalid(
             "no-path witness node identity mismatch".to_owned(),
@@ -798,7 +826,7 @@ fn verify_no_path_witness(
             Proposition::All { children },
             NoPathWitness::All { blocked_child, .. },
         ) if children.iter().any(|child| child == no_path_node_id(blocked_child)) => {
-            verify_no_path_witness(no_path_node_id(blocked_child), blocked_child, nodes, cutset)
+            verify_no_path_witness(no_path_node_id(blocked_child), blocked_child, nodes, cutset, budget)
         }
         (
             Proposition::Any { children },
@@ -819,7 +847,7 @@ fn verify_no_path_witness(
                 ));
             }
             for child in child_witnesses {
-                verify_no_path_witness(no_path_node_id(child), child, nodes, cutset)?;
+                verify_no_path_witness(no_path_node_id(child), child, nodes, cutset, budget)?;
             }
             Ok(())
         }
@@ -994,6 +1022,26 @@ pub fn verify_certified_proof_plan(
     graph: &ProofGraph,
     certified: &CertifiedProofPlan,
 ) -> Result<(), CutsetError> {
+    verify_certified_proof_plan_with_limit(
+        graph,
+        certified,
+        DEFAULT_CERTIFICATE_VERIFICATION_STEPS_V0_1,
+    )
+}
+
+/// Verify proof-carrying output with an explicit work bound. Exhaustion abstains.
+pub fn verify_certified_proof_plan_with_limit(
+    graph: &ProofGraph,
+    certified: &CertifiedProofPlan,
+    max_steps: usize,
+) -> Result<(), CutsetError> {
+    if max_steps == 0 {
+        return Err(CutsetError::InvalidEnumerationLimit);
+    }
+    let mut budget = CertificateVerificationBudget {
+        steps: 0,
+        limit: max_steps,
+    };
     let canonical = canonical_graph(graph);
     let graph_sha256 = graph_commitment(graph)?;
     if certified.schema != CERTIFIED_PLAN_SCHEMA_V0_1
@@ -1051,6 +1099,7 @@ pub fn verify_certified_proof_plan(
     let mut parsed_completions = Vec::new();
     let mut parsed_cutsets = Vec::new();
     for pair in completion_sets.windows(2) {
+        budget.tick()?;
         if pair[0].len() > pair[1].len()
             || (pair[0].len() == pair[1].len() && pair[0] >= pair[1])
         {
@@ -1060,6 +1109,7 @@ pub fn verify_certified_proof_plan(
         }
     }
     for pair in cutset_sets.windows(2) {
+        budget.tick()?;
         if pair[0].len() > pair[1].len()
             || (pair[0].len() == pair[1].len() && pair[0] >= pair[1])
         {
@@ -1069,6 +1119,7 @@ pub fn verify_certified_proof_plan(
         }
     }
     for set in completion_sets {
+        budget.tick()?;
         if set.windows(2).any(|pair| pair[0] >= pair[1]) {
             return Err(CutsetError::CertificateInvalid(
                 "completion set is not canonical".to_owned(),
@@ -1082,6 +1133,7 @@ pub fn verify_certified_proof_plan(
         parsed_completions.push(set.iter().cloned().collect::<IdSet>());
     }
     for set in cutset_sets {
+        budget.tick()?;
         if set.windows(2).any(|pair| pair[0] >= pair[1]) {
             return Err(CutsetError::CertificateInvalid(
                 "cutset is not canonical".to_owned(),
@@ -1096,6 +1148,7 @@ pub fn verify_certified_proof_plan(
     }
 
     for (set, witness) in completion_sets.iter().zip(&certified.completion_witnesses) {
+        budget.tick()?;
         if witness.graph_sha256 != graph_sha256 || &witness.completion_set != set {
             return Err(CutsetError::CertificateInvalid(
                 "completion witness digest or set mismatch".to_owned(),
@@ -1105,6 +1158,7 @@ pub fn verify_certified_proof_plan(
             &canonical.root_id,
             &witness.derivation,
             &nodes,
+            &mut budget,
         )?;
         if leaves.iter().cloned().collect::<Vec<_>>().as_slice() != set.as_slice() {
             return Err(CutsetError::CertificateInvalid(
@@ -1117,6 +1171,7 @@ pub fn verify_certified_proof_plan(
             ));
         }
         for (blocker_id, private) in set.iter().zip(&witness.private_cutsets) {
+            budget.tick()?;
             if &private.blocker_id != blocker_id
                 || !cutset_sets.contains(&private.cutset)
                 || private.cutset.windows(2).any(|pair| pair[0] >= pair[1])
@@ -1137,24 +1192,33 @@ pub fn verify_certified_proof_plan(
                 &private.no_path,
                 &nodes,
                 &private_set,
+                &mut budget,
             )?;
         }
     }
 
     for (set, witness) in cutset_sets.iter().zip(&certified.cutset_witnesses) {
+        budget.tick()?;
         if witness.graph_sha256 != graph_sha256 || &witness.cutset != set {
             return Err(CutsetError::CertificateInvalid(
                 "cutset witness digest or set mismatch".to_owned(),
             ));
         }
         let cutset = set.iter().cloned().collect::<IdSet>();
-        verify_no_path_witness(&canonical.root_id, &witness.no_path, &nodes, &cutset)?;
+        verify_no_path_witness(
+            &canonical.root_id,
+            &witness.no_path,
+            &nodes,
+            &cutset,
+            &mut budget,
+        )?;
         if witness.private_paths.len() != set.len() {
             return Err(CutsetError::CertificateInvalid(
                 "cutset private-path witness count mismatch".to_owned(),
             ));
         }
         for (blocker_id, private) in set.iter().zip(&witness.private_paths) {
+            budget.tick()?;
             if &private.blocker_id != blocker_id
                 || !completion_sets.contains(&private.completion_set)
                 || private.completion_set.windows(2).any(|pair| pair[0] >= pair[1])
@@ -1178,6 +1242,7 @@ pub fn verify_certified_proof_plan(
                 &canonical.root_id,
                 &private.derivation,
                 &nodes,
+                &mut budget,
             )?;
             if leaves != completion {
                 return Err(CutsetError::CertificateInvalid(
@@ -1190,7 +1255,9 @@ pub fn verify_certified_proof_plan(
     // Mutual minimal-transversal relations establish finite blocker duality:
     // every completion hits every cutset, and each member has a private edge.
     for completion in &parsed_completions {
+        budget.tick()?;
         for cutset in &parsed_cutsets {
+            budget.tick()?;
             if completion.is_disjoint(cutset) {
                 return Err(CutsetError::CertificateInvalid(
                     "completion does not hit every blocker cutset".to_owned(),
@@ -1201,7 +1268,9 @@ pub fn verify_certified_proof_plan(
 
     // Every cutset element must be an actual unresolved blocker in the graph.
     for cutset in &parsed_cutsets {
+        budget.tick()?;
         for blocker in cutset {
+            budget.tick()?;
             if !matches!(nodes.get(blocker), Some(Proposition::Blocked { .. })) {
                 return Err(CutsetError::CertificateInvalid(
                     "cutset contains a non-blocker node".to_owned(),
