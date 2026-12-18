@@ -47,7 +47,7 @@ Submission metadata records total inference latency, peak memory, energy and har
 
 Report independently:
 1. normalized selection regret against the predeclared no-world-model baseline;
-2. **selection optimism gap**: predicted utility of the selected action minus its oracle expected utility, normalized by the case's feasible utility range; report signed gap and positive overestimation separately;
+2. **selection optimism gap**: predicted utility of the selected action minus its oracle expected utility, normalized by the case's feasible utility range; report signed gap, mean positive overestimation and maximum observed overestimation separately;
 3. optimal-action selection rate, with true utility ties handled explicitly;
 4. hard-constraint violation rate and abstention rate;
 5. pairwise action-ranking agreement over truly feasible, non-tied action pairs;
@@ -58,7 +58,7 @@ Report independently:
 10. mean decision latency as a separate resource dimension;
 11. per-failure-family failure-probability Brier / MAE, plus per-family / per-regime breakdowns and complete denominators.
 
-The evaluator does not pool raw reward MAE across heterogeneous utility scales. It also does not collapse quality into an overall score.
+The evaluator does not pool raw reward MAE across heterogeneous utility scales. The maximum optimism value is a finite-menu diagnostic, not proof of a global optimizer exploitability bound. It also does not collapse quality into an overall score.
 
 ## Falsification controls
 
