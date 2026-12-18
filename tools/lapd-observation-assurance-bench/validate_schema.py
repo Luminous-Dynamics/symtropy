@@ -596,12 +596,12 @@ def main() -> int:
     if (
         certificate_profile["schema_source_commit_sha"] != declared_source["commit"]
         or certificate_profile["schema_uri"] != declared_source["schema_uri"]
-        or certificate_profile["schema_sha256"] != "a" * 64
+        or certificate_profile["schema_sha256"] != declared_source["content_sha256"]
+        or certificate_profile["schema_sha256_status"] != (
+            "VERIFIED" if declared_source["content_sha256"] else "NOT_COMPUTED"
+        )
     ):
-        # The synthetic fixture uses a digest sentinel; the source lock deliberately
-        # records content_sha256=null until the exact source bytes are materialized.
-        if certificate_profile["schema_source_commit_sha"] != declared_source["commit"] or certificate_profile["schema_uri"] != declared_source["schema_uri"]:
-            raise SystemExit("FAIL DCC reference does not match pinned upstream source lock")
+        raise SystemExit("FAIL DCC reference does not match pinned upstream source lock")
     print("PASS DCC certificate reference resolves to a pinned upstream source commit")
 
     raw_artifact_validator = Draft202012Validator(raw_artifact_schema)
