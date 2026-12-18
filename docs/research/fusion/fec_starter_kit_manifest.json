@@ -8,7 +8,7 @@
     "commit": "823f6eef1f527e1b5566a8fc1e952da6e2fadf43",
     "python_requires": ">=3.10,<3.13",
     "dependency_lock_git_blob": "3a96544a0aa4ce4c6ee7898131c35e8b32519904",
-    "upstream_code_license": "LICENSE file reports Other / NOASSERTION at GitHub metadata; no upstream code copied into this repository",
+    "upstream_code_license": "MIT",
     "tracked_file_blobs": {
       "README.md": "1df99e0712fcefb974a33f933335848ddf688cec",
       "data_fixes.py": "0bde4e84ce12cc6373fbe4d185fa9a820638e504",
@@ -17,7 +17,8 @@
       "experiments_torch.py": "7b67a0e3755418264e61372ab1dd2c0a07d375a7",
       "submission_skeleton.py": "9cf3b884d7d4b11b2e13ab6c4ab69d3257c93fe1",
       "fusion_scoring/common.py": "4a2f75e46f264f09821e7e87142f9aa8a1fab98c",
-      ".gitattributes": "390137f8c73f3bca296ed891c642b85f063f84cb"
+      ".gitattributes": "390137f8c73f3bca296ed891c642b85f063f84cb",
+      "LICENSE": "dc8c86e74ead049856cc29729c4469bc38f91792"
     },
     "official_scorer": {
       "version": "3.2.0",
@@ -30,7 +31,9 @@
       },
       "local_scorer_scope": "held-out DIII-D training shots only; faithful proxy, not a leaderboard score",
       "no_mast_ground_truth_in_public_splits": true
-    }
+    },
+    "license_file_git_blob": "dc8c86e74ead049856cc29729c4469bc38f91792",
+    "license_scope": "MIT applies to starter-kit code only; dataset remains separately licensed CC-BY-4.0"
   },
   "lfs_sample_objects": [
     {
