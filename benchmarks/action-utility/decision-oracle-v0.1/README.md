@@ -27,7 +27,7 @@ Twelve fully disclosed synthetic decision sets cover:
 - recovery after failure;
 - near-tie action menus.
 
-Each case has four candidate actions. Expected utility is recomputed from success reward, failure reward, failure probability and resource cost. Hard feasibility is derived independently from resource budget and explicit constraint violations. Each case names a feasible, deliberately suboptimal no-world-model baseline action.
+Each case has four candidate actions. Expected utility is recomputed from success reward, failure reward, failure probability and resource cost. Hard feasibility is derived independently from resource budget and explicit constraint violations. Each case names a feasible, deliberately suboptimal reference-action baseline action.
 
 This is a software/oracle conformance fixture, not a real-world robot benchmark or SOTA result.
 
@@ -46,7 +46,7 @@ Submission metadata records total inference latency, peak memory, energy and har
 ## Metrics — no composite
 
 Report independently:
-1. normalized selection regret against the predeclared no-world-model baseline;
+1. normalized selection regret against the predeclared reference-action baseline;
 2. **selection optimism gap**: predicted utility of the selected action minus its oracle expected utility, normalized by the case's feasible utility range; report signed gap, mean positive overestimation and maximum observed overestimation separately;
 3. selected-action utility interval coverage and width, separately from coverage across all candidate actions;
 3. optimal-action selection rate, with true utility ties handled explicitly;
@@ -79,6 +79,8 @@ The evaluator does not pool raw reward MAE across heterogeneous utility scales. 
       --submission benchmarks/action-utility/decision-oracle-v0.1/examples/oracle-submission.json
 
 The checked-in oracle submission is a wiring test only. Replace it with a model submission to evaluate a model.
+
+The per-case reference action is a disclosed synthetic comparator anchor, not a measured heuristic controller. Normalized regret is relative to that frozen action. It must not be reported as a real no-world-model policy baseline without separately executing and evidencing such a controller.
 
 ## What a meaningful improvement would require
 
