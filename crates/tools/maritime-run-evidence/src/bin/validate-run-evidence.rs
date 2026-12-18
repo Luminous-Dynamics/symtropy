@@ -28,8 +28,8 @@ fn run() -> Result<(), String> {
         return Err("expected exactly one input path".to_string());
     }
 
-    let bytes = fs::read(&path)
-        .map_err(|error| format!("could not read input artifact: {error}"))?;
+    let bytes =
+        fs::read(&path).map_err(|error| format!("could not read input artifact: {error}"))?;
     let run: RunEvidenceV1 = serde_json::from_slice(&bytes)
         .map_err(|error| format!("input is not a valid run-evidence record: {error}"))?;
     run.validate()
