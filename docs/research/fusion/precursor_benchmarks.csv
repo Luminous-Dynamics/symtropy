@@ -1,0 +1,10 @@
+id,benchmark,acceptance_rule,evidence_class,priority
+FA-PREC-001,Discharge-grouped split,No discharge appears in both train and test,negative_control,P0
+FA-PREC-002,Time-forward evaluation,Model never trains on future samples from held-out discharge,negative_control,P0
+FA-PREC-003,Class imbalance,Report prevalence and AUPRC alongside ROC-AUC,protocol_requirement,P0
+FA-PREC-004,Probability calibration,Report Brier and calibration curve on held-out discharges,protocol_requirement,P1
+FA-PREC-005,Event-level recall,Count precursor episodes not correlated samples,protocol_requirement,P1
+FA-PREC-006,False alarms,Report false alarms per discharge-hour,protocol_requirement,P0
+FA-PREC-007,Warning lead time,Report distribution of early-warning horizon,protocol_requirement,P0
+FA-PREC-008,Label scope,Do not relabel density-limit precursor as confirmed disruption,assurance_invariant,P0
+FA-PREC-009,Source scope,Disclose this is a subset pedagogical C-Mod dataset,assurance_invariant,P0

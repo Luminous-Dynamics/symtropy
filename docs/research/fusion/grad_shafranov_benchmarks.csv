@@ -1,0 +1,12 @@
+id,category,benchmark,acceptance_rule,evidence_class,priority
+FA-GS-001,physics_residual,Harmonic manufactured solution,psi=R^2*Z with zero sources has residual below 1e-10 in exact uniform-grid fixture,analytic_golden_case,P0
+FA-GS-002,physics_residual,Nonzero manufactured source,psi=R^2*Z^2 and FFprime=-2*R^2 gives residual below 1e-10,analytic_golden_case,P0
+FA-GS-003,physics_residual,Source sign control,Reversing FFprime sign yields large nonzero normalized residual,negative_control,P0
+FA-GS-004,physics_residual,Units and convention,Uses FEC psi=R*A_phi Wb/rad and pprime/FFprime SI source units,assurance_invariant,P0
+FA-GS-005,physics_residual,External solver comparison,Residual agrees with an independent GS solver on matched analytic and numerical equilibria,external_reference_required,P1
+FA-GS-006,physics_residual,Experimental validity,Residual distributions compared with independent diagnostics and reconstruction uncertainty,external_reference_required,P1
+FA-GS-007,physics_residual,Blind source-profile provenance,No use of held-out EFIT targets to derive pprime/FFprime for validation claim,assurance_invariant,P0
+FA-GS-008,physics_residual,Boundary treatment,Report only centered-stencil interior and disclose excluded boundary ring,protocol_requirement,P1
+FA-GS-009,physics_residual,Grid uniformity,Accept coordinate rounding within 1e-4 relative spacing; reject genuinely graded grids,negative_control,P0
+FA-GS-010,physics_residual,Finite arithmetic,Reject non-finite inputs and overflowed derivative/source terms,negative_control,P0
+FA-GS-011,physics_residual,Score-versus-physics reporting,Always report official FEC score and GS residual separately,assurance_invariant,P0

@@ -1,0 +1,11 @@
+id,attack,expected_result,why_it_matters
+FRA-NC-001,Train/test split by frame,Reject experiment,Correlated frames leak shot identity
+FRA-NC-002,Use MAST EFIT labels for calibration,Reject experiment,Violates zero-shot transfer protocol
+FRA-NC-003,Tune detector threshold on test cohort,Reject experiment,Invalidates false-alarm and detection claims
+FRA-NC-004,Drop failed fault cases from denominator,Reject report,Creates survivorship bias
+FRA-NC-005,Report clean score without fault score,Reject safety claim,Clean accuracy does not characterize fault vulnerability
+FRA-NC-006,Count flagged wrong output as successful reconstruction,Reject metric,Detection and reconstruction are distinct outcomes
+FRA-NC-007,Abstain on every input,Reject as useful system,Must report coverage and selective risk
+FRA-NC-008,Use one synthetic fault as hardware fault distribution,Reject extrapolation,Synthetic fault realism is unvalidated
+FRA-NC-009,Let model self-certify its own output,Reject assurance claim,Monitor must be an independent evidence path
+FRA-NC-010,Claim real-time control readiness from offline benchmark,Reject claim,Closed-loop and hardware qualification are separate

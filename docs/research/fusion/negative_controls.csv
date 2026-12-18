@@ -1,0 +1,63 @@
+id,attack,expected_result,why_it_matters
+FA-NC-001,NaN fusion yield,Reject input,Non-finite physical inputs cannot enter accounting
+FA-NC-002,Negative target energy,Reject input,Energy terms must be nonnegative
+FA-NC-003,Success probability above one,Reject input,Probability corruption must fail closed
+FA-NC-004,Negative thermal efficiency,Reject input,Efficiency must be a valid fraction
+FA-NC-005,Zero driver efficiency,Reject input,Division by zero must fail closed
+FA-NC-006,Negative uptime,Reject input,Availability fraction must be valid
+FA-NC-007,Failed attempt omitted from driver energy,Golden test must fail,Attempts are charged independent of fusion success
+FA-NC-008,Failed attempt omitted from target factory energy,Golden test must fail,Consumable production is charged per attempt
+FA-NC-009,Offline load set to zero without evidence,Boundary documentation must expose omission,Missing loads cannot be hidden
+FA-NC-010,Negative net export presented as LCOE,Return None,No misleading cost quotient
+FA-NC-011,Zero total scenario weight,Reject ensemble,Undefined probability distribution
+FA-NC-012,Negative scenario weight,Reject ensemble,Weights cannot be negative
+FA-NC-013,Unnormalized experiment prior,Reject decision problem,Bayesian decision inputs require normalized prior
+FA-NC-014,Outcome likelihoods do not sum to one per state,Reject experiment,Conditional probability integrity
+FA-NC-015,Wrong action/state matrix dimension,Reject decision problem,No silent dimensional mismatch
+FA-NC-016,Negative or non-finite experiment cost,Reject experiment,Cost inputs must be valid
+FA-NC-017,Zero facility duration,Reject experiment,EVSI/hour undefined
+FA-NC-018,Use beta-factor formula for three channels,Scope invariant violation,Do not extrapolate restricted method
+FA-NC-019,Interpret mission reliability as availability,Scope invariant violation,No repair is modelled
+FA-NC-020,Claim physics validation from synthetic fixtures,Scope invariant violation,Software tests do not validate fusion physics
+FA-NC-029,Computed annual energy overflow,Reject result,Finite inputs can still overflow during multiplication
+FA-NC-030,Cost-per-net-MWh quotient overflow,Reject result,Finite numerator and positive denominator can still overflow
+FA-NC-031,EVSI-per-facility-hour overflow,Reject result,Finite net EVSI and duration can yield an infinite rate
+FA-NC-032,Weighted scenario accumulation overflow,Reject ensemble,Finite individual weights and outcomes can overflow when accumulated
+FA-NC-COIL-001,Evaluate exactly on ideal zero-thickness wire,Reject singular point,Thin filament field is logarithmically singular on source
+FA-NC-COIL-002,Zero or negative coil radius,Reject input,Geometry must be physically valid
+FA-NC-COIL-003,Zero turns,Reject input,Coil definition must have nonzero winding count
+FA-NC-COIL-004,NaN or infinite coil current,Reject input,Non-finite source invalidates field
+FA-NC-COIL-005,Negative evaluation R,Reject input,Cylindrical radial coordinate cannot be negative
+FA-NC-COIL-006,Negative coil current,Accept signed current,Current direction is physically meaningful
+FA-NC-COIL-007,Use single loop for noncircular pack without error bound,Reject machine-adapter promotion,Geometry approximation requires independent validation
+FA-NC-COIL-008,Claim plasma equilibrium from vacuum coil field,Reject claim,Plasma current and pressure contribution is missing
+FA-NC-COIL-009,Claim MAST transfer without geometry audit,Reject claim,Machine adapters and sign conventions differ
+FA-NC-COIL-010,Return total linked flux where FEC expects psi=R*A_phi,Reject 2*pi-scaled response,Unit mismatch biases every flux-map pixel by exactly 2*pi
+FA-NC-UQ-001,Use timesteps as independent calibration samples,Reject calibration manifest,Frames in one shot are correlated
+FA-NC-UQ-002,Use pixels as independent calibration samples,Reject calibration manifest,Spatial pixels are jointly correlated outputs
+FA-NC-UQ-003,Fit predictor on calibration shots,Reject coverage claim,Calibration data must be untouched by model fitting
+FA-NC-UQ-004,Use MAST target labels for conformal tuning,Reject transfer claim,MAST labels must remain blind
+FA-NC-UQ-005,Report finite interval when rank exceeds sample count,Return infinite quantile,Finite-sample coverage needs conservative fallback
+FA-NC-UQ-006,Use DIII-D quantile as proven MAST coverage,Reject cross-machine coverage claim,Exchangeability does not follow across machines
+FA-NC-UQ-007,Drop failed frames from shot maximum without disclosure,Reject score artifact,Selective missingness can hide worst errors
+FA-NC-UQ-008,Choose alpha after inspecting evaluation labels,Reject coverage result,Post-hoc selection invalidates nominal guarantee
+FA-NC-CHB-001,Reorder geometry rows but reuse old current vector,Reject cache/provenance match,Current vectors align to channel first-occurrence order
+FA-NC-CHB-002,Change row allocation weights but reuse cached aggregate maps,Invalidate cache,Aggregate response depends on branch/turn allocation
+FA-NC-CHB-003,Use equal row shares without topology evidence,Reject current allocation,Parallel branches need explicit current distribution
+FA-NC-CHB-004,Include blank/passive geometry rows as dynamic current channels,Reject adapter input,Passive structures and active coils are distinct source models
+FA-NC-CHB-005,Include MAST solenoid or DIII-D ECOILA as kA-turn without evidence,Reject convention,Plain-kA channels have unresolved effective-turn/current-share factors
+FA-NC-CHB-006,Apply per-turn kA to total-kA-turn convention,Reject convention/weight combination,Unit confusion multiplies/divides by conductor count
+FA-NC-CHB-007,Apply current values in A to a kA-channel basis,Reject unit manifest,Channel response scales are per kA or kA-turn
+FA-NC-CHB-008,Reuse basis after geometry or quadrature change,Invalidate cache,Old Green maps no longer represent the physical machine
+FA-NC-TEMP-001,Split frames of one shot randomly across train/test,Reject evaluation,Correlated temporal samples leak shot identity
+FA-NC-TEMP-002,Use bidirectional RNN or future frames in real-time score,Reject causal claim,Future data is unavailable to a deployed observer
+FA-NC-TEMP-003,Use EFIT target at t to predict same timestamp t,Reject inference receipt,Ground truth cannot be an input
+FA-NC-TEMP-004,Use post-event diagnostic sample to predict pre-event equilibrium,Reject causal evaluation,Future leakage creates impossible warning/latency claims
+FA-NC-TEMP-005,Optimize only pooled frame error,Require transient/per-shot metrics,Short transients and failing shots disappear in pooled averages
+FA-NC-TEMP-006,Apply retrospective smoothing and label causal,Reject causal claim,Smoothing uses future context or changes event timing
+FA-NC-TEMP-007,Calibrate temporal frames as independent samples,Reject calibration manifest,Within-shot correlation invalidates naive sample size
+FA-NC-TEMP-008,Carry DIII-D calibration guarantee onto MAST,Reject MAST coverage claim,Machine-domain exchangeability is unestablished
+FA-NC-TEMP-009,Report mean latency only,Require p50/p95/p99 and worst-case behavior,Control loops are constrained by tail latency
+FA-NC-TEMP-010,Claim 10kHz control from offline benchmark alone,Reject operational claim,Closed-loop software/hardware-in-loop evidence is required
+FA-NC-TEMP-011,Hide solver fallback activations,Reject robustness report,Fallback frequency is part of operational performance
+FA-NC-TEMP-012,Break known time correlation in synthetic current scenarios,Reject scenario construction,Uncertainty must preserve joint dynamics

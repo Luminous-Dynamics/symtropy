@@ -1,0 +1,43 @@
+name: Fusion Assurance Research Crate
+
+on:
+  push:
+    branches:
+      - research/fusion-assurance-energy-rami-v0.1
+    paths:
+      - research/fusion-assurance/**
+      - docs/research/fusion/**
+      - .github/workflows/fusion-assurance.yml
+  pull_request:
+    paths:
+      - research/fusion-assurance/**
+      - docs/research/fusion/**
+      - .github/workflows/fusion-assurance.yml
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Fusion assurance (isolated Rust 1.96.0 crate)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run independent arithmetic oracle
+        run: python research/fusion-assurance/validation/independent_oracle.py
+      - name: Validate public dataset manifest
+        run: python research/fusion-assurance/validation/validate_public_data_manifest.py
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.96.0
+          components: clippy, rustfmt
+      - name: Check formatting
+        run: cargo fmt --manifest-path research/fusion-assurance/Cargo.toml -- --check
+      - name: Run locked golden tests
+        run: cargo test --locked --manifest-path research/fusion-assurance/Cargo.toml
+      - name: Run Clippy
+        run: cargo clippy --locked --manifest-path research/fusion-assurance/Cargo.toml --all-targets -- -D warnings

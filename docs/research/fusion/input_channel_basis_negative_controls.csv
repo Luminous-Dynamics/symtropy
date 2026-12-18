@@ -1,0 +1,9 @@
+id,attack,expected_result,why_it_matters
+FA-NC-CHB-001,Reorder geometry rows but reuse old current vector,Reject cache/provenance match,Current vectors are positionally aligned to channel first-occurrence order
+FA-NC-CHB-002,Change row allocation weights but reuse cached aggregate maps,Invalidate cache,Aggregate response depends on branch/turn allocation
+FA-NC-CHB-003,Use equal row shares without topology evidence,Reject current allocation,Parallel branches need explicit current distribution
+FA-NC-CHB-004,Include blank/passive geometry rows as dynamic current channels,Reject adapter input,Passive structures and active coils are distinct source models
+FA-NC-CHB-005,Include MAST solenoid or DIII-D ECOILA as kA-turn without evidence,Reject convention,Plain-kA circuits have unresolved effective-turn/current-share factors
+FA-NC-CHB-006,Apply per-turn kA to total-kA-turn convention,Reject convention/weight combination,Unit confusion multiplies or divides current by conductor count
+FA-NC-CHB-007,Apply current values in A to a kA-channel basis,Reject unit manifest,Channel response scales are per kA or kA-turn
+FA-NC-CHB-008,Reuse basis after geometry or quadrature change,Invalidate cache,Old Green maps no longer represent the physical machine

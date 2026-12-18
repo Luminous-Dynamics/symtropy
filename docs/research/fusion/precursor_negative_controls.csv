@@ -1,0 +1,8 @@
+id,attack,expected_result,why_it_matters
+FA-NC-PREC-001,Random timestep split,Reject evaluation,Strong within-discharge autocorrelation leaks labels
+FA-NC-PREC-002,Random row bootstrap treated as independent discharges,Reject confidence interval,Effective sample size is discharge-level not row-level
+FA-NC-PREC-003,Use future samples to predict earlier precursor,Reject time-forward evaluation,Temporal leakage inflates warning time
+FA-NC-PREC-004,Report ROC-AUC only under severe imbalance,Reject scorecard,Accuracy can hide poor minority-class detection
+FA-NC-PREC-005,Call density-limit precursor label a confirmed disruption,Reject claim,Label semantics differ
+FA-NC-PREC-006,Claim full C-Mod coverage,Reject scope statement,Dataset is a subset and pedagogical release
+FA-NC-PREC-007,Claim cross-machine transfer from C-Mod only,Reject transfer claim,One device does not demonstrate generalization

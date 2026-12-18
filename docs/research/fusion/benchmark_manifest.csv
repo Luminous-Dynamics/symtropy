@@ -1,0 +1,89 @@
+id,category,benchmark,acceptance_rule,evidence_class,priority
+FA-EN-001,energy,Failed-attempt driver accounting,Driver electricity charged on every attempt,synthetic_golden_case,P0
+FA-EN-002,energy,Failed-attempt target factory accounting,Factory electricity charged on every attempt,synthetic_golden_case,P0
+FA-EN-003,energy,Explicit thermal capture,Output reflects declared capture fraction,synthetic_golden_case,P0
+FA-EN-004,energy,Grid export losses,Export reflects declared grid efficiency,synthetic_golden_case,P0
+FA-EN-005,energy,Offline auxiliary load,Offline load charged during downtime,synthetic_golden_case,P0
+FA-EN-006,energy,Nonpositive net export,No LCOE-like quotient for net export <= 0,negative_control,P0
+FA-UQ-001,uncertainty,Weighted scenario expectation,Matches exact weighted arithmetic,synthetic_golden_case,P0
+FA-UQ-002,uncertainty,Lower-tail CVaR05,Consumes exactly worst 5 percent probability mass,synthetic_golden_case,P1
+FA-UQ-003,uncertainty,Zero-weight ensemble,Rejects zero total scenario weight,negative_control,P0
+FA-UQ-004,uncertainty,Joint scenario dependence,Caller preserves known dependency in input tuples,protocol_requirement,P1
+FA-RM-001,reliability,Independent two-channel boundary,Beta=0 matches parallel independent survival,synthetic_golden_case,P0
+FA-RM-002,reliability,Full common-cause boundary,Beta=1 matches shared-shock survival,synthetic_golden_case,P0
+FA-RM-003,reliability,No-repair scope label,Function cannot be described as repairable availability,assurance_invariant,P0
+FA-EV-001,experiment,Finite-state Bayes update,Posterior and outcome action match exact case,synthetic_golden_case,P0
+FA-EV-002,experiment,Outcome likelihood normalization,Rejects invalid conditional distributions,negative_control,P0
+FA-EV-003,experiment,Decision value,Expected post-test utility less prior optimum is nonnegative,synthetic_golden_case,P0
+FA-EV-004,experiment,Experiment cost and time,Net EVSI and net EVSI/hour use declared units,synthetic_golden_case,P0
+FA-EV-005,experiment,Zero probability outcome,Retained with zero decision weight,synthetic_golden_case,P1
+FA-EV-006,experiment,Multi-stage extension,No sequential claim until explicit tree implementation,assurance_invariant,P1
+FA-EV-007,experiment,Model uncertainty,State probabilities represent explicit competing models,protocol_requirement,P1
+FA-PH-001,physics,External experimental validation,No physics-validity claim without independent holdout data,assurance_invariant,P0
+FA-PH-002,physics,AI migration equivalence,No speedup promotion without declared scope and golden holdouts,assurance_invariant,P0
+FA-PH-003,physics,Units and dimensional analysis,All model inputs and outputs carry explicit units,assurance_invariant,P0
+FA-PH-004,physics,No hidden physics omissions,Excluded equations and couplings are recorded,assurance_invariant,P0
+FA-RAMI-001,rami,Repairable availability,Separate repairable simulator required,roadmap_gate,P1
+FA-RAMI-002,rami,Common-cause beyond two channels,Use qualified higher-order CCF model,roadmap_gate,P1
+FA-RAMI-003,rami,Component degradation,Demonstrate life/condition model before prognostic claim,roadmap_gate,P1
+FA-RAMI-004,rami,Maintenance resources,Include queues,spares,skills and lead times,roadmap_gate,P1
+FA-PL-001,plant,Whole-plant boundary,Enumerate included and excluded energy flows,roadmap_gate,P0
+FA-PL-002,plant,Fuel-cycle closure,Include fuel-cycle losses and replenishment,roadmap_gate,P1
+FA-PL-003,plant,Plant availability,Link component-level failure evidence to plant outage states,roadmap_gate,P1
+FA-PL-004,plant,Grid services,Measure firm capacity and dispatch performance,roadmap_gate,P2
+FA-PL-005,plant,Lifecycle economics,Include capital replacements financing and decommissioning,roadmap_gate,P1
+FA-EN-007,Computed energy overflow,Reject non-finite derived outputs,negative_control,P0
+FA-UQ-005,Weighted accumulation overflow,Reject non-finite accumulation,negative_control,P0
+FA-EV-008,EVSI-per-hour overflow,Reject non-finite decision rate,negative_control,P0
+FA-COIL-001,physics_kernel,Elliptic K and E reference,Matches reference K(0.5) and E(0.5) within declared tolerance,analytic_golden_case,P0
+FA-COIL-002,physics_kernel,Near-axis magnetic-field limit,Flux-derived Bz converges to analytic on-axis loop field,analytic_golden_case,P0
+FA-COIL-003,physics_kernel,Current and turns linearity,Flux scales linearly with signed NI,analytic_golden_case,P0
+FA-COIL-004,physics_kernel,Coil superposition,Grid result equals sum of individual filament fluxes,analytic_golden_case,P0
+FA-COIL-005,physics_kernel,Axis flux,Flux on symmetry axis equals exactly zero,analytic_golden_case,P0
+FA-COIL-006,physics_kernel,Filament singularity,Point on zero-thickness filament is rejected,negative_control,P0
+FA-COIL-007,physics_kernel,Geometry and unit validation,Invalid radius current turns and coordinates rejected,negative_control,P0
+FA-COIL-008,physics_kernel,Finite-cross-section convergence,Filament discretization converges against rectangular-current-source reference,external_reference_required,P1
+FA-COIL-009,physics_kernel,Machine coil adapter,Every coil has source provenance units calibration and orientation,protocol_requirement,P0
+FA-COIL-010,physics_kernel,Vacuum field holdout,Independent B_R/B_Z or flux reference agrees within declared uncertainty,external_reference_required,P0
+FA-COIL-011,equilibrium,Vacuum-plus-plasma residual,Residual operator improves held-out official composite over vacuum-only and starter baseline,benchmark_result_required,P1
+FA-COIL-012,equilibrium,MAST zero-shot transfer,Absolute MAST score improves with frozen source-machine floor,blind_holdout_required,P1
+FA-UQ-006,uncertainty,Shot-level calibration unit,Exactly one maximum residual score per complete discharge,protocol_requirement,P0
+FA-UQ-007,uncertainty,Finite-sample rank,Quantile uses ceil((n+1)*(1-alpha)) 1-based order statistic,analytic_golden_case,P0
+FA-UQ-008,uncertainty,Insufficient calibration sample,Return infinite quantile rather than false finite coverage claim,negative_control,P0
+FA-UQ-009,uncertainty,Simultaneous within-shot domain,Score maximizes standardized residual over all selected frames and output coordinates,protocol_requirement,P0
+FA-UQ-010,uncertainty,Prediction band application,Interval radius equals conformal quantile times predicted scale,analytic_golden_case,P0
+FA-UQ-011,uncertainty,Independent evaluation,Report empirical shot-level coverage and confidence interval on untouched shots,benchmark_result_required,P1
+FA-UQ-012,uncertainty,Sharpness versus coverage,Report coverage-versus-width curve and abstention rate,benchmark_result_required,P1
+FA-UQ-013,uncertainty,Machine-domain separation,Do not claim MAST coverage from DIII-D calibration without target-domain evidence,assurance_invariant,P0
+FA-UQ-014,uncertainty,Calibration split integrity,Calibration shots cannot be used to fit model or tune architecture,negative_control,P0
+FA-UQ-015,uncertainty,Regime conditional coverage,Report error and coverage by density shape current and operating regime,benchmark_result_required,P1
+FA-CHB-001,channel_basis,Conductor aggregation equivalence,Aggregated channel map equals direct sum of every allocated conductor-row response,analytic_golden_case,P0
+FA-CHB-002,channel_basis,Current vector order,Input channel order is deterministic first occurrence in frozen geometry rows,protocol_test,P0
+FA-CHB-003,channel_basis,Allocation weight identity,Cache key changes when any row allocation weight changes,negative_control,P0
+FA-CHB-004,channel_basis,Geometry identity,Cache key changes when any geometry or AF/AF2 value changes,negative_control,P0
+FA-CHB-005,channel_basis,Convention identity,Cache key changes when channel current convention changes,negative_control,P0
+FA-CHB-006,channel_basis,Quadrature identity,Cache key changes when quadrature order changes,negative_control,P0
+FA-CHB-007,channel_basis,Dynamic current exclusion,Cache key is independent of time-varying current samples,analytic_golden_case,P0
+FA-CHB-008,channel_basis,MAST payload memory,10x65x65 Float64 response payload <= 0.35 MiB,resource_budget,P1
+FA-CHB-009,channel_basis,Runtime operation count,Per-frame synthesis scales with channel_count x grid_points rather than geometry_row_count x grid_points,implementation_invariant,P0
+FA-CHB-010,channel_basis,Latency measurement,Report p50/p95/p99 for 100-frame application on pinned CPU and compiler,performance_measurement,P1
+FA-CHB-011,channel_basis,Current topology provenance,Every row allocation weight traces to authoritative circuit/topology evidence,protocol_requirement,P0
+FA-CHB-012,channel_basis,Independent field reference,Aggregated field agrees with FreeGS/EFIT or independent Biot-Savart reference within declared uncertainty,external_reference_required,P1
+FA-TEMP-001,temporal,Shot-held-out split,No frame from a shot appears across fit calibration and test groups,negative_control,P0
+FA-TEMP-002,temporal,Causal inference,Prediction at time t uses no measurements timestamped after t,negative_control,P0
+FA-TEMP-003,temporal,Framewise baseline comparison,Report official scorer against pinned PCA/Ridge and neural baselines,protocol_requirement,P0
+FA-TEMP-004,temporal,Contiguous future block,Later contiguous shot segment is held out from all fitting,protocol_requirement,P1
+FA-TEMP-005,temporal,Current diffusion state,Temporal model estimates evolving j_phi/current profile with physical units,model_contract,P1
+FA-TEMP-006,temporal,Transient peak error,Report max error around ramps and fast shape transitions,benchmark_result_required,P1
+FA-TEMP-007,temporal,Phase lag,Report millisecond lag in psi/LCFS/q95 trajectories,benchmark_result_required,P1
+FA-TEMP-008,temporal,Long-horizon drift,Report full-shot accumulated trajectory error,benchmark_result_required,P1
+FA-TEMP-009,temporal,Diagnostic dropout,Report prediction degradation and abstention under missing input intervals,benchmark_result_required,P1
+FA-TEMP-010,temporal,No retrospective smoothing in causal score,Bidirectional smoothing reported only as offline retrospective result,negative_control,P0
+FA-TEMP-011,temporal,Shot grouped uncertainty,Temporal frames reduce to one calibration score per complete shot,assurance_invariant,P0
+FA-TEMP-012,temporal,MAST domain separation,DIII-D temporal calibration is not called MAST coverage,assurance_invariant,P0
+FA-TEMP-013,temporal,Profile diffusion holdout,Compare learned current evolution against independent current/profile reference where available,external_reference_required,P1
+FA-TEMP-014,temporal,Independent GS comparison,Temporal equilibrium is compared against FGE or another trusted solver on matched cases,external_reference_required,P1
+FA-TEMP-015,temporal,Observer latency,Report p50/p95/p99 inference latency with fixed hardware and input size,performance_measurement,P1
+FA-TEMP-016,temporal,Real-time observer target,Initial p99 <1ms commodity CPU; stretch p99 <=100us fixed-grid inference,resource_budget,P2
+FA-TEMP-017,temporal,Closed-loop equivalence,10kHz control-equivalent behavior with trusted fallback in SIL/HIL,external_validation_required,P2
+FA-TEMP-018,temporal,No future-target leakage,EFIT maps/scalars at t or later never enter causal prediction at t,negative_control,P0
