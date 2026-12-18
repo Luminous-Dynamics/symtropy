@@ -46,7 +46,7 @@ jobs:
           toolchain: 1.96.0
           components: clippy, rustfmt
       - name: Check formatting
-        run: cargo fmt --locked --manifest-path "$MANIFEST" -- --check
+        run: cargo fmt --manifest-path "$MANIFEST" -- --check
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
