@@ -47,6 +47,9 @@ jobs:
       - name: Strict Clippy
         run: cargo clippy --locked -p maritime-run-evidence --all-targets -- -D warnings
 
+      - name: Install pinned Draft 2020-12 validator
+        run: python3 -m pip install --disable-pip-version-check jsonschema==4.26.0
+
       - name: Validate JSON syntax
         run: |
           python3 -m json.tool crates/tools/maritime-run-evidence/schema/maritime-run-evidence-v1.schema.json > /dev/null
