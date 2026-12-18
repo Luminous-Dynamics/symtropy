@@ -557,6 +557,23 @@ mod tests {
     }
 
     #[test]
+    fn rejects_empty_ineligibility_reason() {
+        let graph = ProofGraph {
+            root_id: "root".into(),
+            nodes: vec![node(
+                "root",
+                Proposition::Ineligible {
+                    reason: "   ".into(),
+                },
+            )],
+        };
+        assert!(matches!(
+            derive_proof_plan(&graph, 16),
+            Err(CutsetError::EmptyIneligibilityReason(id)) if id == "root"
+        ));
+    }
+
+    #[test]
     fn impossible_branch_does_not_hide_an_admissible_or_alternative() {
         let graph = ProofGraph {
             root_id: "root".into(),
