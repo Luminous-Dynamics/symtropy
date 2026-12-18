@@ -361,6 +361,60 @@ mod tests{
   assert_eq!(evaluate(&x).disposition,Disposition::Rejected);
  }
  #[test]fn required_reconciliation_cannot_be_skipped(){let mut x=sample();x.reconciliation=None;assert_eq!(evaluate(&x).disposition,Disposition::Incomplete);}
+ #[test]fn every_owner_receipt_body_field_is_bound(){
+  let mutations:[fn(&mut OwnerReceipt);22]=[
+   |r|r.status=ReceiptStatus::Unverified,
+   |r|r.owner_namespace.push_str("-x"),
+   |r|r.source_system_ref.push_str("-x"),
+   |r|r.scope_id.push_str("-x"),
+   |r|r.claim_id.push_str("-x"),
+   |r|r.subject_ref.push_str("-x"),
+   |r|r.configuration_ref.push_str("-x"),
+   |r|r.query_commitment_sha256.replace_range(0..1,"0"),
+   |r|r.projection_profile_sha256.replace_range(0..1,"0"),
+   |r|r.exclusion_policy_sha256.replace_range(0..1,"0"),
+   |r|r.snapshot_ref.push_str("-x"),
+   |r|r.page_manifest_sha256.replace_range(0..1,"0"),
+   |r|r.inventory_manifest_sha256.replace_range(0..1,"0"),
+   |r|r.inventory_root_sha256.replace_range(0..1,"0"),
+   |r|r.exclusion_manifest_sha256.replace_range(0..1,"0"),
+   |r|r.inventory_count+=1,
+   |r|r.exclusion_count+=1,
+   |r|r.sequence_start_exclusive+=1,
+   |r|r.sequence_end_inclusive+=1,
+   |r|r.receiver_first_seen_at_unix_ms+=1,
+   |r|r.authority_effective_from_unix_ms+=1,
+   |r|r.authority_effective_until_unix_ms+=1,
+  ];
+  for mutate in mutations{
+   let mut x=sample();mutate(&mut x.owner_receipt);let out=evaluate(&x);
+   assert_eq!(out.disposition,Disposition::Rejected);
+   assert!(out.reason_codes.contains(&"OWNER_RECEIPT_COMMITMENT_MISMATCH".into()));
+  }
+ }
+ #[test]fn every_observer_receipt_body_field_is_bound(){
+  let mutations:[fn(&mut Reconciliation);14]=[
+   |r|r.status=ReceiptStatus::Unverified,
+   |r|r.observer_namespace.push_str("-x"),
+   |r|r.source_system_ref.push_str("-x"),
+   |r|r.snapshot_ref.push_str("-x"),
+   |r|r.query_commitment_sha256.replace_range(0..1,"0"),
+   |r|r.projection_profile_sha256.replace_range(0..1,"0"),
+   |r|r.exclusion_policy_sha256.replace_range(0..1,"0"),
+   |r|r.page_manifest_sha256.replace_range(0..1,"0"),
+   |r|r.inventory_manifest_sha256.replace_range(0..1,"0"),
+   |r|r.exclusion_manifest_sha256.replace_range(0..1,"0"),
+   |r|r.matched_count+=1,
+   |r|r.owner_only_count+=1,
+   |r|r.observer_only_count+=1,
+   |r|r.receiver_first_seen_at_unix_ms+=1,
+  ];
+  for mutate in mutations{
+   let mut x=sample();mutate(x.reconciliation.as_mut().unwrap());let out=evaluate(&x);
+   assert_eq!(out.disposition,Disposition::Rejected);
+   assert!(out.reason_codes.contains(&"RECONCILIATION_COMMITMENT_MISMATCH".into()));
+  }
+ }
  #[test]fn stale_owner_receipt_body_mutation_is_rejected(){
   let mut x=sample();x.owner_receipt.status=ReceiptStatus::Unverified;
   let out=evaluate(&x);assert_eq!(out.disposition,Disposition::Rejected);
