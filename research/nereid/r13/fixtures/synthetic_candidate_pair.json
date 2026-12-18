@@ -1,0 +1,22 @@
+{
+  "candidate_a": {
+    "candidate_id": "SYNTH-H0",
+    "service_contract_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "eligibility": "PASS",
+    "decision_scope": "SYNTHETIC_SOFTWARE_TEST_ONLY",
+    "objectives": {
+      "mission_energy": {"lower": 900.0, "upper": 980.0, "unit": "kWh/mission", "direction": "MINIMIZE"},
+      "comfort_score": {"lower": 0.88, "upper": 0.93, "unit": "dimensionless", "direction": "MAXIMIZE"}
+    }
+  },
+  "candidate_b": {
+    "candidate_id": "SYNTH-H1",
+    "service_contract_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "eligibility": "PASS",
+    "decision_scope": "SYNTHETIC_SOFTWARE_TEST_ONLY",
+    "objectives": {
+      "mission_energy": {"lower": 950.0, "upper": 1020.0, "unit": "kWh/mission", "direction": "MINIMIZE"},
+      "comfort_score": {"lower": 0.90, "upper": 0.95, "unit": "dimensionless", "direction": "MAXIMIZE"}
+    }
+  }
+}
