@@ -63,6 +63,12 @@ A trusted snapshot imports an entity with:
 
 Epoch and lease generation must be positive. The entity can be registered only once in a given authority table.
 
+### Lease renewal
+
+An externally authenticated `EntityAuthorityRenewalReceipt` extends the current simulation-tick window while preserving owner, ownership epoch and entity state version. Its previous generation must match the active record and its new generation must be strictly greater. Exact renewal retries are idempotent; a reused renewal ID with different content is rejected. Renewal is blocked while a handoff is pending.
+
+This separates lease renewal from ownership transfer: renewal advances generation only; transfer advances both generation and ownership epoch.
+
 ### Prepare/freeze
 
 The source proposes a handoff binding:
@@ -112,27 +118,16 @@ A caller must not infer successful migration merely because the source froze or 
 
 ## Qualification cases
 
-The integration test `crates/domains/symtropy-net/tests/epoch_authority.rs` covers:
+The integration target `crates/domains/symtropy-net/tests/epoch_authority.rs` currently contains **32 tests**, grouped across these cases:
 
-1. positive initial epoch and generation;
-2. invalid tick windows;
-3. duplicate initial registration;
-4. valid owner write at both tick-window boundaries;
-5. wrong owner, stale epoch, stale lease generation and stale version;
-6. missing entity rejection;
-7. freeze blocks both source and destination;
-8. exact prepare retry;
-9. conflicting proposal rejection;
-10. zero handoff ID/digest, same-owner transfer and epoch skipping;
-11. commit predecessor/digest/version/epoch matching;
-12. lease-generation monotonicity;
-13. destination activation and stale-source fencing;
-14. exact commit retry;
-15. terminal handoff ID collision;
-16. abort with source epoch advance;
-17. exact abort retry;
-18. abort digest/generation checks; and
-19. stale source lease-generation rejection;\n20. mutation ID/digest/version validation, idempotent retries and exact version advancement;\n21. frozen-entity mutation rejection; and\n22. independent per-entity authority state.
+- initial grants: positive epoch/generation, valid tick window, duplicate NetId;
+- write admission: exact owner, epoch, lease generation, state version and tick boundary;
+- handoff prepare: source generation binding, freeze, exact retry, conflicting/invalid proposal;
+- handoff commit: exact source/destination/version/digest/epoch binding, generation advance, activation, stale-source rejection and receipt idempotency;
+- handoff abort: epoch and resumed-generation advance, exact retry, digest/generation validation;
+- entity mutation receipts: one-step version progression, duplicate idempotency, mutation-ID collision, invalid digests/IDs, version jumps/overflow and frozen-entity rejection;
+- lease renewal: same-epoch extension, exact retry, renewal-ID collision, stale owner/epoch/generation/version, invalid window/ID/generation and frozen-entity rejection; and
+- independent authority state across separate NetIds.
 
 The repo CI adds an explicit `cargo test -p symtropy-net --test epoch_authority` step on the existing Ubuntu, Windows and macOS matrix.
 
