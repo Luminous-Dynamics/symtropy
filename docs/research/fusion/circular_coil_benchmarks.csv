@@ -11,3 +11,4 @@ FA-COIL-009,physics_kernel,Machine coil adapter,Every coil has source provenance
 FA-COIL-010,physics_kernel,Vacuum field holdout,Independent B_R/B_Z or flux reference agrees within declared uncertainty,external_reference_required,P0
 FA-COIL-011,equilibrium,Vacuum-plus-plasma residual,Residual operator improves held-out official composite over vacuum-only and starter baseline,benchmark_result_required,P1
 FA-COIL-012,equilibrium,MAST zero-shot transfer,Absolute MAST score improves with frozen source-machine floor,blind_holdout_required,P1
+FA-COIL-013,physics_kernel,EFIT poloidal-flux normalization,Kernel returns psi=R*A_phi in Wb/rad and matches the independent 1/(2*pi) Green-function prefactor,analytic_golden_case,P0
