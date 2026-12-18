@@ -1,0 +1,95 @@
+# Oikometry Evidence and Environmental Integration Boundary
+
+**Status:** Design note for the Oikometry/Symtropy boundary  
+**Oikometry status:** Separate provisional product; trademark/domain clearance pending  
+**Symtropy integration status:** Optional adapter only; no dependency is introduced by this document
+
+## 1. Why the boundary is explicit
+
+Oikometry is a residential environment engineering platform. It owns IFC ingestion, model-bound spatial contracts, accessibility requirements, task-and-motion planning, household preferences, environmental observation records, lifecycle evidence, and requirement/provenance evaluation.
+
+Symtropy remains a general physics and simulation engine. It may provide optional rigid-body simulation and collision/CCD primitives if the exact crate, API, licence, numerical assumptions and matched benchmark results justify adoption.
+
+A physics simulation must not become an authority for:
+- IFC schema validity;
+- project or national building-code compliance;
+- accessibility interpretation;
+- environmental/health thresholds;
+- structural product qualification;
+- instrument calibration;
+- occupant comfort or wellbeing claims.
+
+Those claims have separate domain owners and independent evidence requirements.
+
+## 2. Evidence model belongs to Oikometry
+
+Oikometry's model-bound evidence records bind:
+- exact IFC source bytes by SHA-256;
+- requirement bundle and facts digests;
+- evaluator version;
+- source artifact and method references;
+- uncertainty and calibration metadata;
+- full entity/rule coverage;
+- explicit outcomes for unsupported or unexecuted stages.
+
+Its verdict vocabulary distinguishes valid, missing, empty, suspect, requirement gaps, non-applicability, defective specifications, reliable nonconformance, and not-evaluated outcomes.
+
+Hash chaining is tamper-evident relative to a retained report, but is not an identity signature. Symtropy outputs can be referenced as derived evidence, but do not establish instrument authenticity or physical conformity.
+
+## 3. Residential IEQ is a separate domain
+
+The ATLAS residential IEQ paper (Building and Environment, 1 October 2026) is a useful external baseline. It integrates Air, Thermal, Lighting and Acoustics domains, uses logarithmic aggregation and Bayesian updates of occupant priorities, and demonstrates its method with 1.5 years of measurements across ten occupied apartments. It reports that acoustics often limited scores and that objective IEQ scores correlated weakly with self-reported satisfaction.
+
+Reference: https://doi.org/10.1016/j.buildenv.2026.114985
+
+Oikometry should keep calibrated physical observations and occupant reports separately queryable. Symtropy's physics engine is not an IEQ measurement, rating or health-assessment system.
+
+## 4. Current optional crate candidates (repository snapshot 18 December 2026)
+
+The public Symtropy manifests and `docs/LICENSING.md` show:
+
+| Crate | Observed version | Declared package licence | Proposed treatment |
+|---|---:|---|---|
+| `symtropy-math` | 0.2.1 | Apache-2.0 OR MIT | Candidate optional adapter dependency |
+| `symtropy-physics` | 0.2.1 | Apache-2.0 OR MIT | Candidate optional adapter dependency |
+| `symtropy-bevy-core` | 0.1.1 | Apache-2.0 OR MIT | Only if a Bevy frontend is actually selected |
+| `symtropy-bevy` | 0.2.0 | AGPL-3.0-or-later | Exclude from a proprietary Oikometry core unless separately approved/licensed |
+| `symtropy-consciousness-physics` | AGPL-3.0-or-later | AGPL-3.0-or-later | Not required by Oikometry |
+| `symtropy-robotics-bridge` | AGPL-3.0-or-later | AGPL-3.0-or-later | Do not use without a separate product/licence decision |
+
+This is a snapshot of declared crate metadata, not legal advice or a complete dependency audit. Before distribution, audit the exact resolved crate versions, full transitive dependency graph, license texts, notices, feature flags and the target product's distribution model.
+
+Oikometry should prefer an optional adapter boundary around the reviewed permissive core crates and must remain buildable and verifiable without Symtropy.
+
+## 5. Required matched evaluation before adoption
+
+Compare:
+1. Oikometry's native geometric and task/motion implementation;
+2. OMPL in a declared SE(2) state space;
+3. RVG where exact upstream source, dependencies and licensing permit reproduction;
+4. a Symtropy physics adapter for dynamic rigid-body/handling subproblems;
+5. an independent geometry oracle for static collision/containment.
+
+Use identical geometry, start/goal poses, collision margins, compute budgets and timeouts. Record preprocessing separately from query time. Report success rate, false collision acceptance, false rejection, path length, angular travel, clearance, p50/p95 time, memory, determinism and oracle disagreement.
+
+Retain Symtropy only if measured results show material benefit on a specific problem class. Do not claim that a physics engine replaces configuration-space planning or accessibility checks.
+
+## 6. Non-goals
+
+- No Symtropy code, runtime dependency, crate manifest or API is changed.
+- No residential-design application is added to Symtropy.
+- No Mycelix identity, governance or consensus dependency is introduced.
+- No claim of SOTA superiority is made.
+- No simulation result is labelled as building-code compliance, product safety, accessible design, or occupant wellbeing proof.
+
+## 7. Research sources
+
+- Oikometry's coverage-accounted IFC validation baseline: Lee et al. (2026), https://doi.org/10.3390/buildings16214263
+- Residential IEQ baseline: Du et al. (2026), https://doi.org/10.1016/j.buildenv.2026.114985
+- buildingSMART IFC 4.3.2.0: https://standards.buildingsmart.org/IFC/RELEASE/IFC4_3/index.html
+- buildingSMART validation scope: https://technical.buildingsmart.org/services/validation-service/
+- Symtropy crate licensing: https://github.com/Luminous-Dynamics/symtropy/blob/main/docs/LICENSING.md
+
+---
+
+This document is a proposal and audit checklist only. It does not alter Symtropy's implementation or establish an Oikometry/Symtropy runtime integration.
