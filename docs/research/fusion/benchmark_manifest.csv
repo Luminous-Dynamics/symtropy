@@ -32,3 +32,6 @@ FA-PL-002,plant,Fuel-cycle closure,Include fuel-cycle losses and replenishment,r
 FA-PL-003,plant,Plant availability,Link component-level failure evidence to plant outage states,roadmap_gate,P1
 FA-PL-004,plant,Grid services,Measure firm capacity and dispatch performance,roadmap_gate,P2
 FA-PL-005,plant,Lifecycle economics,Include capital replacements financing and decommissioning,roadmap_gate,P1
+FA-EN-007,Computed energy overflow,Reject non-finite derived outputs,negative_control,P0
+FA-UQ-005,Weighted accumulation overflow,Reject non-finite accumulation,negative_control,P0
+FA-EV-008,EVSI-per-hour overflow,Reject non-finite decision rate,negative_control,P0
