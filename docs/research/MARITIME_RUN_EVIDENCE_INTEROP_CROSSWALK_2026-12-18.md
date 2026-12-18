@@ -56,8 +56,12 @@ These are scope observations from the current public code and documentation, not
 - The pretend_validate_record function in the text backend explicitly marks substantive validation as unfinished; it checks the event type and leaves additional validation as a placeholder.
 - The text backend's fetch-all endpoint warns that it should probably be removed in production.
 - The link creator currently populates the resource URL and resource hash; the conceptual accessHash mechanism discussed in the data-model documentation is not emitted by that function.
-- The public test plan describes manually running the examples and dashboard and comparing results to README output. It does not document a frozen automated adversarial corpus, property-based tests, cross-language canonicalization vectors, or p50/p95/p99 performance results.
+- The public test plan describes manually running the examples and dashboard and comparing results to README output. The inspected public main tree at commit 3473784a95161ecd9f79cd17dca9e080b860d038 contains TESTPLAN.md but no tests/ directory or GitHub Actions workflow. It does not document a frozen automated adversarial corpus, property-based tests, cross-language canonicalization vectors, or p50/p95/p99 performance results.
 - The backend hashes the exact serialized bytes it stores. The JCS profile in this PR is a separate canonical content identity for the typed run-evidence payload; do not rewrite or reinterpret a NIST resource hash as a JCS digest.
+
+
+
+NIST implementation snapshot used for this comparison: [main at 3473784a95161ecd9f79cd17dca9e080b860d038](https://github.com/usnistgov/ir8536-reference-implementation/tree/3473784a95161ecd9f79cd17dca9e080b860d038). NIST's 16 December 2026 announcement describes the public RI as a laboratory tool for research, prototyping and experimentation; the README likewise labels it an early-stage, non-production MVP.
 
 ### The appropriate division of labour
 
