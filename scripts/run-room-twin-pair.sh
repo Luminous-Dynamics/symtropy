@@ -39,13 +39,11 @@ width=1280
 height=720
 capture_times="1.5,4.0,7.0"
 output_root="${SYMTROPY_ROOM_TWIN_OUTPUT_DIR:-target/room-twin}"
-for variant_dir in "$output_root/world-a" "$output_root/world-b"; do
-  if [[ -e "$variant_dir" ]]; then
-    echo "refusing to reuse existing output directory: $variant_dir" >&2
-    echo "move or remove stale artifacts explicitly before a new run" >&2
-    exit 2
-  fi
-done
+if [[ -e "$output_root" ]]; then
+  echo "refusing to reuse existing output root: $output_root" >&2
+  echo "move or remove stale artifacts explicitly before a new run" >&2
+  exit 2
+fi
 mkdir -p "$output_root/world-a" "$output_root/world-b"
 
 settings="$output_root/render-settings.json"
@@ -108,4 +106,4 @@ done
 unset SYMTROPY_ROOM_TWIN_VARIANT
 unset SYMTROPY_DEMO_CAPTURE_DIR
 cargo run --release -p symtropy-render-benchmark --bin room-twin-pair-audit -- \
-  "$output_root/world-a" "$output_root/world-b"
+  "$output_root/world-a" "$output_root/world-b" "$output_root/pair-audit.json"

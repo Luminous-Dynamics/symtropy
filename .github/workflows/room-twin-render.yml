@@ -12,6 +12,7 @@ on:
   pull_request:
     branches:
       - feat/frozen-render-benchmark-scene
+      - research/spatial-twin-render-v0
     paths:
       - "crates/apps/symtropy-render-benchmark/**"
       - "benchmarks/render/ROOM-TWIN-01*.json"
@@ -102,6 +103,9 @@ jobs:
 
       - name: Run decoded-pixel auditor tests
         run: cargo test --locked -p symtropy-render-benchmark --bin room-twin-pair-audit
+
+      - name: Run Observatory viewer tests
+        run: cargo test --locked -p symtropy-render-benchmark --bin room-twin-observatory
 
       - name: Strict Clippy for benchmark crate
         run: cargo clippy --locked -p symtropy-render-benchmark --all-targets -- -D warnings

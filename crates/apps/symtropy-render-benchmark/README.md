@@ -122,3 +122,52 @@ The exported A/B directories and truth metadata are evaluator-side development a
 
 
 **RGB-only input condition:** the camera-profile manifest deliberately excludes per-frame camera poses and the future camera rail. The trajectory is stored only in evaluator-side render settings; the candidate receives RGB observations and static sensor metadata. A privileged pose-provided comparison must be a separate registered arm with its own candidate-visible pose stream and matched baseline.
+
+## ROOM-TWIN-01 Observatory view
+
+The `room-twin-observatory` binary is a read-only local inspection surface for the
+candidate-visible fixture contract and the development pixel-audit output. It
+does not load `ROOM-TWIN-01.truth.json`, create a candidate process, run a model,
+or promote the public A/B crosswalk into blind evaluation evidence.
+
+After a hardware capture and successful pair audit:
+
+```sh
+export SYMTROPY_DEMO_CAPTURE_GPU_ADAPTER="exact adapter name"
+export SYMTROPY_DEMO_CAPTURE_GPU_DRIVER="exact driver/version"
+export SYMTROPY_DEMO_CAPTURE_RENDER_BACKEND="Vulkan"
+bash scripts/run-room-twin-pair.sh
+cargo run --release -p symtropy-render-benchmark --bin room-twin-observatory -- target/room-twin/pair-audit.json
+```
+
+The pair runner writes `pair-audit.json` with create-new semantics; it refuses
+to reuse an existing output root. The Observatory view rechecks the exact
+fixture and camera-profile digests, equal candidate-visible A/B receipt metadata,
+the report's prefix/reveal assertions, and all six raw RGBA8 export byte lengths
+and SHA-256 digests. A missing report is shown as `FIXTURE LOADED / AUDIT NOT
+RUN`; a malformed or mismatched report is shown as not qualified.
+
+The viewer is deliberately a local development inspector, not a sealed evaluator.
+The public A/B truth crosswalk remains unsealed, the sensor profile is synthetic
+and uncalibrated, and a successful pixel audit does not establish physical
+camera accuracy, map quality, hidden-truth isolation, candidate intelligence,
+or sim-to-real transfer.
+
+The evaluation stages, hidden-state boundary, baseline tournament, metric
+definitions, promotion gates and claim ceilings are specified in
+[`ROOM-TWIN-01-OBSERVATORY-PROTOCOL.md`](../../../benchmarks/render/ROOM-TWIN-01-OBSERVATORY-PROTOCOL.md).
+Treat its targets as prospective research goals, not achieved benchmark results.
+
+## Observatory: ROOM-TWIN and world-experiment report display
+
+The read-only Bevy Observatory can display the existing ROOM-TWIN audit and an optional v0.1 world-experiment comparator pair report. The first argument remains the ROOM-TWIN audit report; the second argument is the comparator report:
+
+```sh
+cargo run -p symtropy-render-benchmark --bin room-twin-observatory -- \
+  target/room-twin/pair-audit.json \
+  target/world-experiments/pair-comparison.json
+```
+
+The comparator panel displays the comparison ID, run IDs, auditor/build identity and manifest references, then a separate section for each metric disposition, scope, invariant status/reasons, causal-delta entries/evidence refs and claim ceiling.
+
+**Authority boundary:** this panel is presentation-only. It does not rerun comparator validation, verify evidence bytes, calculate statistics, change dispositions or collapse them into a global pass/fail indicator. The comparator report remains the source of metric eligibility. The viewer checks bounded JSON/display structure only; visibility in the UI is not proof that the report is authentic or qualified. No evaluator truth crosswalk is loaded by this view.
