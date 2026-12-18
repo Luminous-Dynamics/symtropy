@@ -607,6 +607,25 @@ def main() -> int:
     stale["run"]["configuration_sha256"] = "0" * 64
     assert evaluate(stale)[0] == "REJECTED"
 
+    duplicate_input = copy.deepcopy(fixture)
+    duplicate_input["inputs"].append(copy.deepcopy(duplicate_input["inputs"][0]))
+    refresh_commitments(duplicate_input)
+    assert evaluate(duplicate_input)[0] == "REJECTED"
+
+    duplicate_output = copy.deepcopy(fixture)
+    duplicate_output["outputs"].append(copy.deepcopy(duplicate_output["outputs"][0]))
+    refresh_commitments(duplicate_output)
+    assert evaluate(duplicate_output)[0] == "REJECTED"
+
+    permuted = copy.deepcopy(fixture)
+    permuted["inputs"].reverse()
+    permuted["outputs"].reverse()
+    assert evaluate(permuted) == evaluate(fixture)
+    assert input_manifest_body(permuted) == input_manifest_body(fixture)
+    assert output_manifest_body(permuted) == output_manifest_body(fixture)
+    assert permuted["run"]["input_manifest_sha256"] == fixture["run"]["input_manifest_sha256"]
+    assert permuted["run"]["output_manifest_sha256"] == fixture["run"]["output_manifest_sha256"]
+
     empty = copy.deepcopy(fixture)
     empty["inputs"] = []
     empty["outputs"] = []
@@ -617,8 +636,8 @@ def main() -> int:
     refresh_commitments(empty)
     assert evaluate(empty)[0] == "CLOSED_FOR_DECLARED_RUN_MANIFESTS"
 
-    print("PASS: transformation manifest known-answer digests and row-level closure vectors")
-    print("PASS: late receipt, pre-completion receipt, unknown lineage, out-of-scope, non-reciprocal edge, strict-field and stale-body controls")
+    print("PASS: transformation manifest known-answer digests, row-level closure and record-order invariance")
+    print("PASS: late/pre-completion receipt, duplicate IDs, unknown lineage, out-of-scope, non-reciprocal edge, strict-field and stale-body controls")
     print("LIMIT: consistency within declared manifests only; no source completeness, authenticity, authority or physical truth")
     return 0
 
