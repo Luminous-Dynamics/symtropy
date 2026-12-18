@@ -38,25 +38,70 @@ def _valid_sha(value: Any) -> bool:
     )
 
 
+def canonical_input_record(row: dict[str, Any]) -> dict[str, Any]:
+    disposition = row["disposition"]
+    kind = disposition["kind"]
+    if kind == "CONSUMED":
+        canonical_disposition = {
+            "kind": kind,
+            "output_refs": list(disposition["output_refs"]),
+        }
+    elif kind == "EXCLUDED":
+        canonical_disposition = {
+            "kind": kind,
+            "policy_rule_ref": disposition["policy_rule_ref"],
+            "reason_code": disposition["reason_code"],
+        }
+    elif kind == "SUPERSEDED":
+        canonical_disposition = {
+            "kind": kind,
+            "survivor_input_ref": disposition["survivor_input_ref"],
+            "policy_rule_ref": disposition["policy_rule_ref"],
+        }
+    elif kind == "UNKNOWN":
+        canonical_disposition = {
+            "kind": kind,
+            "reason_code": disposition["reason_code"],
+        }
+    else:
+        raise ValueError(f"unsupported input disposition: {kind}")
+    return {
+        "input_ref": row["input_ref"],
+        "record_sha256": row["record_sha256"],
+        "disposition": canonical_disposition,
+    }
+
+
+def canonical_output_record(row: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "output_ref": row["output_ref"],
+        "record_sha256": row["record_sha256"],
+        "operation_ref": row["operation_ref"],
+        "input_refs": list(row["input_refs"]),
+    }
+
+
 def input_manifest_body(case: dict[str, Any]) -> dict[str, Any]:
     run = case["run"]
+    rows = sorted(case["inputs"], key=lambda row: row["input_ref"])
     return {
         "schema": "AeroTransformationInputManifestV0_1",
         "canonicalization_profile": CANON,
         "run_id": run["run_id"],
         "input_cut_sha256": run["input_cut_sha256"],
-        "inputs": sorted(case["inputs"], key=lambda row: row["input_ref"]),
+        "inputs": [canonical_input_record(row) for row in rows],
     }
 
 
 def output_manifest_body(case: dict[str, Any]) -> dict[str, Any]:
     run = case["run"]
+    rows = sorted(case["outputs"], key=lambda row: row["output_ref"])
     return {
         "schema": "AeroTransformationOutputManifestV0_1",
         "canonicalization_profile": CANON,
         "run_id": run["run_id"],
         "output_partition_ref": run["output_partition_ref"],
-        "outputs": sorted(case["outputs"], key=lambda row: row["output_ref"]),
+        "outputs": [canonical_output_record(row) for row in rows],
     }
 
 
@@ -326,6 +371,17 @@ def main() -> int:
     assert fixture["run"]["output_manifest_sha256"] == _sha(output_manifest_body(fixture))
     assert fixture["run"]["receipt_sha256"] == _sha(run_receipt_body(fixture["run"]))
 
+    # Cross-language known-answer vectors are fixed, not computed from the fixture.
+    assert fixture["run"]["input_manifest_sha256"] == (
+        "4c71d2e806f91f4f2dc4bd1c6d5b353eaff7a3ff50e773f4916bef6c14bc8eb8"
+    )
+    assert fixture["run"]["output_manifest_sha256"] == (
+        "76c2a5355013315d610cec4e3d033e00dc87e02421f3a422fc9c4ada3fd34c17"
+    )
+    assert fixture["run"]["receipt_sha256"] == (
+        "ea4cc4169079c33bc20a5f06e9696454dc2361df9acd94e0021597ebcaf45b5c"
+    )
+
     late = copy.deepcopy(fixture)
     late["run"]["receiver_first_seen_at_unix_ms"] = 300
     refresh_commitments(late)
@@ -348,6 +404,16 @@ def main() -> int:
     stale = copy.deepcopy(fixture)
     stale["run"]["configuration_sha256"] = "0" * 64
     assert evaluate(stale)[0] == "REJECTED"
+
+    empty = copy.deepcopy(fixture)
+    empty["inputs"] = []
+    empty["outputs"] = []
+    refresh_commitments(empty)
+    assert evaluate(empty)[0] == "INCOMPLETE"
+    empty["run"]["empty_input_permitted_by_contract"] = True
+    empty["run"]["empty_output_permitted_by_contract"] = True
+    refresh_commitments(empty)
+    assert evaluate(empty)[0] == "CLOSED_FOR_DECLARED_RUN_MANIFESTS"
 
     print("PASS: transformation manifest known-answer digests and row-level closure vectors")
     print("PASS: late receipt, unknown lineage, non-reciprocal edge and stale-body controls")
