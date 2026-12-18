@@ -114,17 +114,6 @@ fn valid_sha256(value: &str) -> bool {
             .all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase())
 }
 
-fn valid_status(value: &str) -> bool {
-    matches!(
-        value,
-        "CURRENT"
-            | "SOURCE_CHANGED"
-            | "SCOPE_CHANGED"
-            | "DEPENDENCY_VERSION_MISMATCH"
-            | "UPSTREAM_INVALIDATED"
-            | "INVALID_GRAPH"
-    )
-}
 
 fn invalid_graph(case: &InvalidationCase, detail: &str) -> CaseResult {
     let mut node_ids = case
@@ -200,7 +189,10 @@ fn evaluate_case(case: &InvalidationCase) -> CaseResult {
 
     let mut roots = BTreeSet::new();
     for root_id in &case.required_root_node_ids {
-        if !valid_id(root_id) || !roots.insert(root_id.as_str()) || !node_index.contains_key(root_id.as_str()) {
+        if !valid_id(root_id)
+            || !roots.insert(root_id.as_str())
+            || !node_index.contains_key(root_id.as_str())
+        {
             return invalid_graph(case, "required root is missing, empty or duplicated");
         }
     }
