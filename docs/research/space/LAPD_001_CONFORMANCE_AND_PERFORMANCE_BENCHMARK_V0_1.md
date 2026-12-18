@@ -112,7 +112,7 @@ The state of the art is distributed across standards, engineering platforms, met
 | Digital thread and manufacturing interoperability | NIST GCR 24-050; STEP AP242, QIF, MTConnect; ISO 23247-5/-6:2026 | Standards-based links across design, planning, execution and quality, including spatial/temporal alignment; digital-twin composition frameworks | Preserve semantic meaning across systems and show that article/configuration/calibration/uncertainty/claim identity survives export, import and replay. Do not score "has a digital thread" as innovation. |
 | Systems engineering and acquisition | NASA-HDBK-1004A (26 Oct 2026) | Acquisition guidance for data, models, interoperability, access and contractual considerations | Turn tailored acquisition/data requirements into machine-checkable payload-evidence contracts and explicit claim ceilings. The handbook is guidance, not a mandatory NASA standard by itself. |
 | Payload test and verification | NASA-STD-7002B with Change 1 (active; not itself a NASA mandatory standard); ECSS-E-ST-10-03C Rev.1 | NASA-STD-7002 defines payload flight-hardware test programmes, environmental exposures, functional demonstrations, levels, factors, margins and durations. ECSS covers ground verification, retesting, qualification/acceptance/protoflight programmes and measurement uncertainty; it can be tailored, and a small instrument may be treated as space-segment equipment by customer/supplier agreement. | Map every LAPD physical test to an applicable and contractually imposed/tailored requirement, test condition, calibrated measurement chain, anomaly disposition and retained result. Neither document is a generic sensor-accuracy specification, and this protocol does not establish compliance. |
-| Small-spacecraft technology baseline | NASA 2026 State-of-the-Art of Small Spacecraft Technology | Broad subsystem, integration and hosted-service landscape; readiness is assessed in the context of mission environment and system integration | Compare instrument-specific performance only after selecting the measurand and mission. Use mission-specific TRL and interface evidence; do not equate a laboratory bench with a relevant environment. |
+| Small-spacecraft technology baseline | NASA 2026 State-of-the-Art of Small Spacecraft Technology | Broad subsystem, bus, avionics, power, propulsion, communications, integration and hosted-service landscape; it explicitly excludes instrumentation and science-payload advances and uses mission-context TRL assessment | Use it for bus, interfaces, services and integration comparisons—not as an instrument/payload performance leaderboard. Instrument-level SOTA requires a separate literature/vendor/mission survey after measurand and mission selection. |
 | Flight software and simulation | NASA cFS, JPL F Prime, NASA NOS3 | Modular command/telemetry, software architectures, simulated hardware, software/HIL verification and test workflows | Reuse or interoperate for command/telemetry and software/HIL. LAPD's distinct responsibility is traceable measurement, calibration, uncertainty, physical article and claim admission—not replacing flight software. |
 | Calibration and metrology | ISO/IEC 17025-accredited laboratories and national metrology institutes | Scope-specific competence, reference methods, calibration certificates and uncertainty statements | Verify the actual accreditation scope/range/uncertainty; bind each certificate to instrument serial, channel, measurand, unit and acquisition interval. A lab's accreditation does not make every service it offers accredited. |
 
@@ -120,7 +120,7 @@ NIST's April 2024 GCR 24-050 is a particularly important prior-art anchor: it de
 
 ### 8.2 Industry adoption versus technical performance
 
-AIA/EY's 3 June 2026 survey of 57 aerospace and defence leaders reports broad digital-thread adoption, but many deployments remain pilots or limited implementations and relatively few report enterprise-wide governed/standardized data. Treat that as evidence of an integration/adoption problem, not evidence that existing systems are technically inaccurate.
+AIA/EY's 3 June 2026 survey of 57 aerospace and defence leaders reports broad digital-thread adoption, but many deployments remain pilots or limited implementations and relatively few report enterprise-wide governed/standardized data. Treat that as evidence of an integration/adoption problem, not evidence that existing systems are technically inaccurate. The AIA/EY press release reports 75% implementing digital thread in some capacity, 56% still in pilot/limited deployment, 14% fully applied enterprise-wide and 29% reporting standardized, governed and accessible enterprise data.
 
 A fair comparison must run the same frozen tasks through:
 1. the real baseline manual workflow (not a deliberately weak strawman);
@@ -131,7 +131,11 @@ A fair comparison must run the same frozen tasks through:
 
 Record tool version, schemas, configuration, integration effort, data rights, export/import semantics, manual repair, reviewer person-hours, missing/ambiguous evidence, and total lifecycle cost. Vendors' datasheet claims are not measured baselines. A feature checklist is not a performance benchmark.
 
-### 8.3 How LAPD can outperform without pretending to replace incumbents
+### 8.3 The next standards frontier: commissioning and VVUQ
+
+Two new work items are directly relevant to LAPD's research direction, but are **not yet published standards**. ISO/AWI 23247-7 addresses commissioning digital twins, including connecting digital twins to digital threads and verifying frequency, latency, fidelity and operational readiness. ISO/AWI 23247-8 addresses verification, validation and uncertainty quantification (VVUQ) across the digital-twin lifecycle; it was approved and registered in October 2026 and remains under development. LAPD should monitor both, map its profile to their emerging vocabulary, and avoid claiming conformance to drafts. A distinctive research opportunity is to make every model-backed payload claim carry an explicit validity domain, calibration/validation evidence, uncertainty budget, drift history and change-triggered revalidation record.
+
+### 8.4 How LAPD can outperform without pretending to replace incumbents
 
 The defensible competitive target is **stronger end-to-end assurance at lower evidence-closeout and requalification cost**, while preserving interoperability:
 
@@ -144,10 +148,14 @@ The defensible competitive target is **stronger end-to-end assurance at lower ev
 
 Do not report a single weighted score that hides a hard-gate failure. Report assurance correctness, metrology performance, software performance, interoperability and lifecycle economics as separate scorecards.
 
-### 8.4 Primary references
+### 8.5 Primary references
 
 - NASA Digital Engineering Acquisition Framework Handbook, NASA-HDBK-1004A, document date 26 Oct 2026: https://standards.nasa.gov/standard/nasa/nasa-hdbk-1004
-- NASA State-of-the-Art of Small Spacecraft Technology (2026): https://www.nasa.gov/smallsat-institute/sst-soa/
+- NASA State-of-the-Art of Small Spacecraft Technology (2026), public literature current as of 1 April 2026; excludes instruments and science payloads: https://www.nasa.gov/smallsat-institute/sst-soa/
+- ISO 23247-5:2026, manufacturing digital thread: https://www.iso.org/standard/87425.html
+- ISO 23247-6:2026, integrated/unified/federated digital-twin composition: https://www.iso.org/standard/87426.html
+- ISO/AWI 23247-7, digital-twin commissioning (under development): https://www.iso.org/standard/94859.html
+- ISO/AWI 23247-8, digital-twin VVUQ (under development): https://www.iso.org/standard/94858.html
 - NASA Payload Test Requirements, NASA-STD-7002B with Change 1: https://standards.nasa.gov/standard/NASA/NASA-STD-7002
 - NIST GCR 24-050, *Spatial and Temporal Data Alignment from Disparate Sources for Feature Association* (2024): https://nvlpubs.nist.gov/nistpubs/gcr/2024/NIST.GCR.24-050.pdf
 - JPL F Prime overview: https://fprime.jpl.nasa.gov/overview/
