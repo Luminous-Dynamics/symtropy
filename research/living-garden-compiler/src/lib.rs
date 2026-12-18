@@ -87,9 +87,7 @@ pub struct CropWaterRequirement {
 /// This bucket-style estimate omits runoff, deep percolation, salinity leaching,
 /// capillary rise, spatial nonuniformity, and stress-adjusted ET unless those
 /// effects are represented in the supplied effective-rain/drawdown assumptions.
-pub fn crop_water_requirement(
-    input: CropWaterInputs,
-) -> Result<CropWaterRequirement, ModelError> {
+pub fn crop_water_requirement(input: CropWaterInputs) -> Result<CropWaterRequirement, ModelError> {
     positive("area_m2", input.area_m2)?;
     non_negative("eto_mm_per_day", input.eto_mm_per_day)?;
     non_negative("mean_kc", input.mean_kc)?;
@@ -104,8 +102,7 @@ pub fn crop_water_requirement(
     let crop_et_mm = input.eto_mm_per_day * input.mean_kc * input.days;
     let net_irrigation_mm =
         (crop_et_mm - input.effective_rain_mm - input.soil_water_drawdown_mm).max(0.0);
-    let gross_irrigation_litres =
-        net_irrigation_mm * input.area_m2 / input.application_efficiency;
+    let gross_irrigation_litres = net_irrigation_mm * input.area_m2 / input.application_efficiency;
 
     Ok(CropWaterRequirement {
         crop_et_mm,
@@ -200,9 +197,7 @@ pub struct CohortMetrics {
     pub edible_kg_per_labour_hour: Option<f64>,
 }
 
-pub fn cohort_metrics(
-    obs: CohortObservations,
-) -> Result<CohortMetrics, ModelError> {
+pub fn cohort_metrics(obs: CohortObservations) -> Result<CohortMetrics, ModelError> {
     if let Some(v) = obs.edible_harvest_kg {
         non_negative("edible_harvest_kg", v)?;
     }
@@ -221,17 +216,16 @@ pub fn cohort_metrics(
         _ => None,
     };
 
-    let irrigation_litres_per_kg =
-        match (obs.supplemental_irrigation_litres, obs.edible_harvest_kg) {
-            (Some(litres), Some(kg)) if kg > 0.0 => Some(litres / kg),
-            _ => None,
-        };
+    let irrigation_litres_per_kg = match (obs.supplemental_irrigation_litres, obs.edible_harvest_kg)
+    {
+        (Some(litres), Some(kg)) if kg > 0.0 => Some(litres / kg),
+        _ => None,
+    };
 
-    let edible_kg_per_labour_hour =
-        match (obs.edible_harvest_kg, obs.total_labour_hours) {
-            (Some(kg), Some(hours)) if hours > 0.0 => Some(kg / hours),
-            _ => None,
-        };
+    let edible_kg_per_labour_hour = match (obs.edible_harvest_kg, obs.total_labour_hours) {
+        (Some(kg), Some(hours)) if hours > 0.0 => Some(kg / hours),
+        _ => None,
+    };
 
     Ok(CohortMetrics {
         yield_kg_per_m2,
