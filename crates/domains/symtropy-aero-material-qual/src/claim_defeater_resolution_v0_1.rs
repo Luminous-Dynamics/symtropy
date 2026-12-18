@@ -690,7 +690,7 @@ mod tests {
     #[test]
     fn supporting_evidence_is_required_for_resolved_state() {
         let (_, spec, context, ..) = build_case();
-        let mut states = vec![
+        let states = vec![
             DefeaterResolutionStateV0_1::ResolvedWithEvidence;
             spec.assumptions.len() + spec.exclusions.len()
         ];
