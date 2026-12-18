@@ -862,4 +862,71 @@ mod tests {
         assert_eq!(result.run_class, RunClass::SyntheticFixture);
         assert_eq!(result.claim_ceiling, CLAIM_CEILING);
     }
+
+    #[test]
+    fn artifact_owner_path_components_reject_slashes_and_whitespace() {
+        let mut result = sample();
+        result.scenario_ref.owner = "Luminous/Dynamics".to_string();
+        assert!(result.validate().is_err());
+
+        let mut result = sample();
+        result.scenario_ref.repository = "sym tropy".to_string();
+        assert!(result.validate().is_err());
+    }
+
+    #[test]
+    fn artifact_path_rejects_whitespace_and_non_ascii() {
+        let mut result = sample();
+        result.scenario_ref.path = "fixtures/run 001/scenario.json".to_string();
+        assert!(result.validate().is_err());
+
+        let mut result = sample();
+        result.scenario_ref.path = "fixtures/run-001/scénario.json".to_string();
+        assert!(result.validate().is_err());
+    }
+
+    #[test]
+    fn identifiers_must_begin_with_an_ascii_letter_or_digit() {
+        let mut result = sample();
+        result.run_id = "-synthetic-port-call-001".to_string();
+        assert!(result.validate().is_err());
+    }
+
+    #[test]
+    fn optional_constraint_violation_does_not_override_required_results() {
+        let mut result = sample();
+        result.constraints[1].required = false;
+        result.constraints[1].outcome = ConstraintOutcome::ViolatedWithinModel;
+        assert_eq!(
+            result.disposition(),
+            RunDisposition::ModelFeasibleWithinDeclaredEnvelope
+        );
+    }
+
+    #[test]
+    fn unsupported_physics_cannot_reference_unknown_constraints() {
+        let mut result = sample();
+        result.unsupported_physics.push(UnsupportedPhysics {
+            phenomenon_id: "unmodelled-current-shear".to_string(),
+            reason_code: "solver-envelope-excludes-effect".to_string(),
+            affected_constraints: vec!["unknown-constraint".to_string()],
+        });
+        assert!(result.validate().is_err());
+    }
+
+    #[test]
+    fn trailing_json_value_is_rejected() {
+        let input = format!("{} {}", include_str!("../fixtures/positive.json"), "{}");
+        assert!(serde_json::from_str::<RunEvidenceV1>(&input).is_err());
+    }
+
+    #[test]
+    fn unknown_nested_json_fields_are_rejected() {
+        let mut value: serde_json::Value =
+            serde_json::from_str(include_str!("../fixtures/positive.json"))
+                .expect("fixture must be valid JSON");
+        value["scenario_ref"]["is_verified"] = serde_json::Value::Bool(true);
+        let encoded = serde_json::to_string(&value).expect("value must serialize");
+        assert!(serde_json::from_str::<RunEvidenceV1>(&encoded).is_err());
+    }
 }
