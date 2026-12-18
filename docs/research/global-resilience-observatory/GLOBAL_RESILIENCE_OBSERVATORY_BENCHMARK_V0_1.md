@@ -290,6 +290,7 @@ Do not claim statistical superiority from a small fixture suite. For field claim
 5. **Distributed institution continuity:** simultaneous loss of primary site, communications, power, staff availability and one data/compute region; test alternate authority, backup duration, data integrity and recovery.
 6. **Common-cause supply-chain shock:** simultaneous spare-part, fuel, medicine and transport constraints; test whether apparently redundant systems share hidden dependencies.
 7. **Adaptation externality:** intervention reduces risk in one district while increasing downstream, ecological or access burdens elsewhere; fail any recommendation that omits the shifted burden.
+8. **Maritime/floating-site service continuity:** shore-power loss, potable-water constraints, communications partition, common-cause reserve failure and delayed resupply. Reuse MARITIME-SIM-001 #1612 and MARINE-RESOURCE-OPS-001 #11008; score delivered services, service deficits, reserve depletion and independently verified recovery. Keep navigation, hydrodynamics, electrical transients and water treatment outside the model unless qualified external models/evidence are supplied.
 
 Each scenario must have an explicit evidence class, independent unit, source manifest, model-set manifest, hard constraints, decision loss, intervention options, held-out perturbations and claim ceiling.
 
@@ -325,10 +326,10 @@ Partner with a municipality, utility, university or civil-protection organizatio
 
 ## 12. Cross-project integration
 
-- **Sol-Atlas:** spatial evidence, site geometry, terrain, hydrology, asset exposure, observation coverage and provenance. Its exact public repository/API boundary was not confirmed in this pass; keep the GRO spatial adapter contract-first and do not invent a Sol-Atlas API.
-- **Symtropy:** deterministic simulation, resource accounting, causal networks, structural uncertainty, replay, decision-regret, robust viability and benchmark execution.
-- **Mycelix:** identity, permissions, consent, source authority, institutional obligations, audit, appeals and cross-organization coordination. Reuse Civic emergency and Commons resource-domain contracts, but do not treat research-stage zomes as operational emergency authority.
-- **Symthaea:** anomaly discovery, hypothesis generation, model-set exploration, decision-focused active sensing, paired-world decision evaluation, observation-time/mask/modality semantics, value-of-computation proposals and explanations. Reuse the existing [Scientific Decision Intelligence benchmark plan](https://github.com/Luminous-Dynamics/symthaea/blob/main/docs/research/SCIENTIFIC_DECISION_INTELLIGENCE_BENCHMARK_PLAN_2026-11-24.md); do not build a second active-sensing scheduler or decision-value engine. Symthaea may propose but cannot authorize or execute consequential interventions.
+- **Sol-Atlas:** spatial evidence, site geometry, terrain, hydrology, asset exposure, observation coverage and provenance. Reuse the public [sol-atlas-leptos repository](https://github.com/Luminous-Dynamics/sol-atlas-leptos) and MARITIME-ATLAS-001 #115 for read-only maritime evidence projection, exact source lineage, coverage and freshness. Do not create a second provenance graph or let a renderer mint navigational/engineering authority.
+- **Symtropy:** deterministic simulation, resource accounting, causal networks, structural uncertainty, replay, decision-regret, robust viability and benchmark execution. Reuse ENG-SYNTH #1172, model-suitability/numerical-integrity #1173, digital-twin rehearsal boundary #1467 and MARITIME-SIM-001 #1612; GRO is a consumer and cross-domain benchmark, not a second scenario runtime.
+- **Mycelix:** identity, permissions, consent, source authority, institutional obligations, audit, appeals and cross-organization coordination. Reuse Civic emergency and Commons resource-domain contracts and LOG-COMMONS-S0-001 #4901 where applicable, but do not treat research-stage zomes as operational emergency authority.
+- **Symthaea:** anomaly discovery, hypothesis generation, model-set exploration, decision-focused active sensing, paired-world decision evaluation, observation-time/mask/modality semantics, value-of-computation proposals and explanations. Reuse the existing [Scientific Decision Intelligence benchmark plan](https://github.com/Luminous-Dynamics/symthaea/blob/main/docs/research/SCIENTIFIC_DECISION_INTELLIGENCE_BENCHMARK_PLAN_2026-11-24.md) and MARINE-RESOURCE-OPS-001 #11008 for service-aware load/schedule proposals; do not build a second active-sensing scheduler, decision-value engine or generic shipboard scheduler. Symthaea may propose but cannot authorize or execute consequential interventions.
 - **Robotics:** field sensing, inspection, environmental monitoring, repair support and verified physical observations. Its exact standalone public repository/API boundary was not confirmed in this pass; treat it as a physical-observation adapter until the owning repository and safety case are pinned.
 - **Luminous Foundation:** independent research, open benchmark stewardship, grants, public reporting and potential institutional geography decisions.
 
@@ -338,7 +339,21 @@ Partner with a municipality, utility, university or civil-protection organizatio
 
 **Mycelix** documents Civic domains for emergency incidents, triage, resource allocation, multi-agency coordination, shelters and emergency communications. Commons documents water-flow, water-purity, rainwater-capture and stewardship domains. The Mycelix repository README describes the project as pre-alpha and warns that most clusters are not deployed user-facing applications; it reports incomplete multi-agent integration coverage and says Civic has only a scaffold UI. These are useful integration targets, not evidence of operational emergency-readiness. Before any real-world delegation, verify the relevant zome builds, integration tests, authorization semantics, key recovery, network partitions, offline behavior, appeal path and independent safety case. The README's own maturity statements are project-maintained and were not independently audited in this research pass.
 
-**Repository discovery limitation:** direct public repository lookups for the slugs Luminous-Dynamics/sol-atlas and Luminous-Dynamics/luminous-robotics returned 404 in this pass. This does not establish that the projects do not exist or are not housed under another repository name. No changes were made to those projects.
+**Repository discovery update:** the spatial project is publicly reachable as `Luminous-Dynamics/sol-atlas-leptos`; its MARITIME-ATLAS-001 #115 defines the read-only provenance projection boundary. A standalone repository under the exact slug `Luminous-Dynamics/luminous-robotics` was not verified in this pass. Existing Symtropy/Symthaea robotics work may still be relevant, but no unsupported API has been assumed.
+
+
+
+### Floating / maritime resilience composition
+
+The scenario catalog now includes the synthetic floating-site family GRO-SYN-MARITIME-FLOATING-SERVICE-001. The project composition, service contract, model-support boundaries, baseline policies, measures and adversarial controls are specified in [GRO maritime/floating-site composition](GRO_MARITIME_FLOATING_SITE_COMPOSITION_V0_1.md).
+
+This composition reuses:
+- Symtropy MARITIME-SIM-001 #1612 and ENG-SYNTH #1172/#1173/#1467 for bounded deterministic execution, capability disclosure, unsupported-semantics reporting and run receipts;
+- Symthaea MARINE-RESOURCE-OPS-001 #11008 for service-aware scheduling rather than aggregate-kW optimization;
+- Sol Atlas MARITIME-ATLAS-001 #115 for read-only spatial/temporal evidence projection and source lineage;
+- Mycelix LOG-COMMONS-S0-001 #4901 and applicable identity/authorization owners for accepted resource and logistics commitments.
+
+The new scenario does not create a maritime physics model, navigation solver, water-treatment model or duplicate simulation runtime. Unsupported quantities remain externally qualified inputs or Unknown/NotAssessed. No scenario result is evidence of seaworthiness, emergency readiness or real service autonomy.
 
 
 ## 13. Relationship to existing Symtropy work
@@ -425,6 +440,7 @@ The following files extend this research proposal with testable protocols and sy
 - [Manifest semantic-validation cases](GRO_MANIFEST_SEMANTIC_VALIDATION_CASES_V0_1.json): one positive and twelve negative synthetic test vectors.
 - [Finite-horizon robust viability oracle](GRO_ROBUST_VIABILITY_ORACLE_SYNTHETIC_V0_1.json): explicit finite state, action, model and disturbance transitions.
 - [Robust viability oracle results](GRO_ROBUST_VIABILITY_ORACLE_RESULTS_V0_1.md): known-answer result and a common-cause counterexample.
+- [Maritime/floating-site composition](GRO_MARITIME_FLOATING_SITE_COMPOSITION_V0_1.md): scenario adapter, service-contract boundaries, baselines, evidence receipts and claim limits.
 - [Evaluator crate README](../../../crates/tools/gro-decision-evaluator/README.md): commands, receipt semantics and claim limits.
 - [Decision evaluator source](../../../crates/tools/gro-decision-evaluator/src/lib.rs) and [viability evaluator source](../../../crates/tools/gro-decision-evaluator/src/viability.rs): deterministic Rust implementations with adversarial unit tests.
 
