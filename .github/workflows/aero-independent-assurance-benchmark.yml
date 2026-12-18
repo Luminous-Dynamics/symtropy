@@ -47,6 +47,24 @@ jobs:
         run: python tools/aero/validate_evidence_action_planner.py
       - name: Validate robust EVSI scenario-set contract
         run: python tools/aero/validate_robust_evidence_action_evsi.py
+      - name: Validate proof certificate Draft 2020-12 schema
+        run: |
+          python - <<'PY'
+          import json
+          import pathlib
+          from jsonschema import Draft202012Validator
+
+          root = pathlib.Path.cwd()
+          schema = json.loads((root / "docs/research/aviation/schemas/aero_certified_proof_plan_v0_1.schema.json").read_text())
+          fixture = json.loads((root / "docs/research/aviation/examples/aero_certified_proof_plan_v0_1.json").read_text())
+          Draft202012Validator.check_schema(schema)
+          validator = Draft202012Validator(schema)
+          for case in fixture["cases"]:
+              errors = sorted(validator.iter_errors(case["certified"]), key=lambda item: (list(map(str, item.absolute_path)), item.message))
+              if errors:
+                  raise SystemExit(f"{case['case_id']}: " + "; ".join(error.message for error in errors))
+          print(f"PASS: proof certificate schema and {len(fixture['cases'])} frozen certificate envelopes")
+          PY
       - name: Validate proof-carrying completion and cutset certificates
         run: python tools/aero/validate_proof_blocker_certificates_v0_1.py
       - name: Set up Rust
