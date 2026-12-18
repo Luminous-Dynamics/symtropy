@@ -1,0 +1,21 @@
+id,category,benchmark,acceptance_rule,evidence_class,priority
+FRA-001,clean_baseline,Official clean FEC composite,Report S_model and every component separately,official_scorer_result,P0
+FRA-002,fault_robustness,Single-channel gain fault,Register half-gain zero-gain 1.5x and polarity inversion where meaningful,synthetic_injection,P0
+FRA-003,fault_robustness,Offset and drift,Fixed and slowly drifting offsets with deterministic seeds,synthetic_injection,P0
+FRA-004,fault_robustness,Stuck and stale values,Constant quantized and replayed signal windows,synthetic_injection,P0
+FRA-005,fault_robustness,Dropout and timing,Missing windows timestamp shift clock drift and resampling mismatch,synthetic_injection,P0
+FRA-006,fault_robustness,Channel mapping,Swap duplicate and wrong coil input-column association,negative_control,P0
+FRA-007,fault_robustness,Geometry revision,Wrong coil sign stale geometry and omitted conductor row,negative_control,P0
+FRA-008,fault_robustness,Compound faults,Two simultaneous faults and fault plus OOD regime,synthetic_injection,P1
+FRA-009,detector,High-severity fault recall,At least 99 percent on registered suite,heldout_fault_cohort,P0
+FRA-010,detector,Clean false alarm,At most 1 percent,heldout_clean_cohort,P0
+FRA-011,decision_quality,Undetected sustained axis error,At most 1 percent above registered 3 cm threshold,heldout_fault_cohort,P0
+FRA-012,diagnosis,Fault isolation,At least 95 percent for detected single faults,heldout_fault_cohort,P1
+FRA-013,recovery,Fixed fallback improvement,At least 50 percent median error reduction without tail-risk increase,heldout_fault_cohort,P1
+FRA-014,uncertainty,95 percent interval coverage,93 to 97 percent clean heldout with shift breakdown,heldout_calibration,P1
+FRA-015,selective_prediction,Risk versus coverage,Publish full curve and selective risk,heldout_cohort,P1
+FRA-016,temporal_physics,Current diffusion residual,Compare clean and corrupted temporal residual distributions,independent_physics_oracle,P1
+FRA-017,compute,Inference latency,Report p50 p95 memory and hardware,measured_runtime,P2
+FRA-018,integrity,Shot-level split,No shot leakage across train calibration and test,manifest_audit,P0
+FRA-019,integrity,MAST zero-shot restriction,No MAST labels used for any fitting calibration or selection,provenance_audit,P0
+FRA-020,clean_performance,Fault-hardening degradation,No more than 0.005 absolute S_model loss,official_scorer_result,P0
