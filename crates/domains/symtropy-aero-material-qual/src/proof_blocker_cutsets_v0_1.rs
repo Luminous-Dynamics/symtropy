@@ -1672,6 +1672,141 @@ mod tests {
     }
 
     #[test]
+    fn certified_plan_has_completion_derivations_and_dual_private_witnesses() {
+        let graph = or_of_ands();
+        let certified = derive_certified_proof_plan(&graph, 32).unwrap();
+        verify_certified_proof_plan(&graph, &certified).unwrap();
+
+        assert_eq!(certified.completion_witnesses.len(), 2);
+        assert_eq!(certified.cutset_witnesses.len(), 4);
+        for witness in &certified.completion_witnesses {
+            assert_eq!(witness.private_cutsets.len(), witness.completion_set.len());
+        }
+        for witness in &certified.cutset_witnesses {
+            assert_eq!(witness.private_paths.len(), witness.cutset.len());
+        }
+    }
+
+    #[test]
+    fn certificate_verifier_rejects_graph_substitution_and_forged_completion_leaves() {
+        let graph = or_of_ands();
+        let certified = derive_certified_proof_plan(&graph, 32).unwrap();
+
+        let mut other_graph = graph.clone();
+        other_graph.nodes.push(node(
+            "extra",
+            Proposition::Blocked {
+                class: BlockerClass::Stale,
+            },
+        ));
+        assert!(verify_certified_proof_plan(&other_graph, &certified).is_err());
+
+        let mut forged = certified.clone();
+        forged.completion_witnesses[0].completion_set.push("forged".to_owned());
+        assert!(verify_certified_proof_plan(&graph, &forged).is_err());
+    }
+
+    #[test]
+    fn certificate_verifier_rejects_missing_private_path_and_corrupt_no_path_tree() {
+        let graph = or_of_ands();
+        let certified = derive_certified_proof_plan(&graph, 32).unwrap();
+
+        let mut missing_private = certified.clone();
+        missing_private.cutset_witnesses[0].private_paths.pop();
+        assert!(verify_certified_proof_plan(&graph, &missing_private).is_err());
+
+        let mut corrupt_no_path = certified.clone();
+        corrupt_no_path.cutset_witnesses[0].no_path = NoPathWitness::Ineligible {
+            node_id: "root".to_owned(),
+            reason: "fabricated".to_owned(),
+        };
+        assert!(verify_certified_proof_plan(&graph, &corrupt_no_path).is_err());
+    }
+
+    #[test]
+    fn certified_common_cause_cutset_has_a_singleton_private_path() {
+        let graph = ProofGraph {
+            root_id: "root".into(),
+            nodes: vec![
+                node(
+                    "root",
+                    Proposition::Any {
+                        children: vec!["path_a".into(), "path_b".into()],
+                    },
+                ),
+                node(
+                    "path_a",
+                    Proposition::All {
+                        children: vec!["a".into(), "shared".into()],
+                    },
+                ),
+                node(
+                    "path_b",
+                    Proposition::All {
+                        children: vec!["b".into(), "shared".into()],
+                    },
+                ),
+                node(
+                    "a",
+                    Proposition::Blocked {
+                        class: BlockerClass::Missing,
+                    },
+                ),
+                node(
+                    "b",
+                    Proposition::Blocked {
+                        class: BlockerClass::Missing,
+                    },
+                ),
+                node(
+                    "shared",
+                    Proposition::Blocked {
+                        class: BlockerClass::Unverified,
+                    },
+                ),
+            ],
+        };
+        let certified = derive_certified_proof_plan(&graph, 32).unwrap();
+        verify_certified_proof_plan(&graph, &certified).unwrap();
+        let shared_cutset = certified
+            .cutset_witnesses
+            .iter()
+            .find(|witness| witness.cutset == vec!["shared".to_owned()])
+            .expect("shared common cause is a singleton cutset");
+        assert_eq!(shared_cutset.private_paths.len(), 1);
+        assert_eq!(
+            shared_cutset.private_paths[0].completion_set,
+            vec!["a".to_owned(), "shared".to_owned()]
+        );
+    }
+
+    #[test]
+    fn certified_satisfied_alternative_has_no_blocker_cutsets() {
+        let graph = ProofGraph {
+            root_id: "root".into(),
+            nodes: vec![
+                node(
+                    "root",
+                    Proposition::Any {
+                        children: vec!["verified".into(), "missing".into()],
+                    },
+                ),
+                node("verified", Proposition::Satisfied),
+                node(
+                    "missing",
+                    Proposition::Blocked {
+                        class: BlockerClass::Missing,
+                    },
+                ),
+            ],
+        };
+        let certified = derive_certified_proof_plan(&graph, 16).unwrap();
+        verify_certified_proof_plan(&graph, &certified).unwrap();
+        assert_eq!(certified.plan.blocker_cutsets, Vec::<Vec<String>>::new());
+        assert_eq!(certified.completion_witnesses[0].completion_set, Vec::<String>::new());
+    }
+
+    #[test]
     fn input_node_order_does_not_change_results() {
         let mut graph = or_of_ands();
         let expected = derive_proof_plan(&graph, 32).unwrap();
