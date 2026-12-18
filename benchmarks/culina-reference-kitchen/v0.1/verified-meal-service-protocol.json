@@ -1,0 +1,401 @@
+{
+  "schema_version": "0.1.0",
+  "protocol_id": "culina-verified-meal-service-outcome-v0.1",
+  "owner_issue": "https://github.com/Luminous-Dynamics/symtropy/issues/8192",
+  "parent_profile_issue": "https://github.com/Luminous-Dynamics/symtropy/issues/8183",
+  "parent_profile_pr": "https://github.com/Luminous-Dynamics/symtropy/pull/8185",
+  "status": "draft_not_run",
+  "as_of": "2026-12-17",
+  "claim_ceiling": "Evaluation semantics and literature crosswalk only. No physical trials, accepted meal results, product qualification or superiority claim.",
+  "functional_unit": {
+    "id": "attempted_resident_authored_meal_service",
+    "definition": "One randomized/allocated attempt to deliver a resident-authored meal under a frozen task, ingredient, room, equipment, software and measurement configuration.",
+    "denominator_policy": {
+      "primary_denominator": "all allocated episodes after randomized condition assignment",
+      "secondary_denominators": [
+        "episodes_started",
+        "episodes_completed",
+        "accepted_meal_services"
+      ],
+      "dispositions": [
+        "accepted",
+        "accepted_with_assistance",
+        "partial",
+        "failed",
+        "aborted",
+        "indeterminate",
+        "withdrawn",
+        "prestart_abort"
+      ],
+      "requirements": [
+        "Retain all allocated episodes and their disposition; do not drop pre-start aborts, failed attempts, aborted episodes or indeterminate outcomes from the allocation denominator.",
+        "Define episode start before confirmatory data collection; report both allocated and started denominators.",
+        "An accepted meal requires independent evidence that resident hard constraints, declared output acceptance and relevant safety/hygiene gates pass.",
+        "A task-success predicate, appliance cycle-complete bit or robot benchmark score alone does not imply accepted meal service.",
+        "Withdrawals must follow consent and retention rules; report counts without retaining or disclosing sensitive reasons."
+      ]
+    }
+  },
+  "source_bindings": {
+    "workcell_issue": "https://github.com/Luminous-Dynamics/symtropy/issues/5618",
+    "workcell_draft_pr": "https://github.com/Luminous-Dynamics/symtropy/pull/5621",
+    "workcell_source_branch": "research/kitchen-workcell-v0-1-20261116",
+    "workcell_source_commit": "5320e55b8c0851b2139f3da631353cc28ba030c4",
+    "workcell_manifest_blob_sha": "605bb2eb47f14f03f39fb45d832f36001bf9fd79",
+    "room_test_cell_issue": "https://github.com/Luminous-Dynamics/symtropy/issues/4531",
+    "metrology_issue": "https://github.com/Luminous-Dynamics/symtropy/issues/5894",
+    "kitchen_safety_issue": "https://github.com/Luminous-Dynamics/symtropy/issues/5896",
+    "air_exposure_issue": "https://github.com/Luminous-Dynamics/symtropy/issues/8177",
+    "hygiene_issue": "https://github.com/Luminous-Dynamics/symtropy/issues/6032",
+    "culinary_experience_issue": "https://github.com/Luminous-Dynamics/symtropy/issues/2374",
+    "profile_issue": "https://github.com/Luminous-Dynamics/symtropy/issues/8183"
+  },
+  "outcome_vector": [
+    {
+      "dimension": "geometry_and_spatial_admission",
+      "profile_metric_ids": [
+        "geometry_revision_binding_rate",
+        "zone_coordinate_frame_consistency"
+      ],
+      "owner": "SPATIAL-DESIGN-001; source geometry admission and coordinate transform evidence",
+      "measurement_boundary": "These are profile-defined admission metrics, not workcell task catalogue metrics."
+    },
+    {
+      "dimension": "intent_and_meal_output",
+      "owner": "KITCHEN-WORKCELL-001 / CULINARY-EXPERIENCE-001",
+      "workcell_metric_ids": [
+        "meal_intent_fidelity_rate",
+        "meal_hard_constraint_violation_count",
+        "accepted_edible_yield_g",
+        "accepted_servings",
+        "sensory_liking_9pt"
+      ]
+    },
+    {
+      "dimension": "workflow_and_human_effort",
+      "owner": "KITCHEN-WORKCELL-001 / KITCHEN-OPS-001",
+      "workcell_metric_ids": [
+        "time_to_plate_s",
+        "user_present_time_per_accepted_meal",
+        "human_correction_count",
+        "late_dish_count"
+      ]
+    },
+    {
+      "dimension": "resource_and_cost",
+      "owner": "KITCHEN-WORKCELL-001 / KITCHEN-METROLOGY-001",
+      "workcell_metric_ids": [
+        "energy_wh_per_accepted_serving",
+        "water_l_per_accepted_serving",
+        "meal_actual_cost_per_accepted_serving",
+        "mass_balance_unaccounted_fraction"
+      ]
+    },
+    {
+      "dimension": "air_and_thermal_environment",
+      "profile_metric_ids": [
+        "source_capture_efficiency_fraction",
+        "zone_level_mean_peak_p95_and_concentration_time",
+        "occupied_zone_concentration_time_proxy",
+        "air_temperature_c",
+        "mean_radiant_temperature_c",
+        "relative_humidity_percent",
+        "air_speed_m_s"
+      ],
+      "owner": "KITCHEN-AIR-EXPOSURE-001 / KITCHEN-METROLOGY-001",
+      "measurement_boundary": {
+        "source_capture_efficiency_fraction": "A separate method-specific measurement under an applicable reproduced hood-capture protocol. It is not currently calculated by the KITCHEN-AIR-EXPOSURE-001 v1.2 oracle.",
+        "zone_metrics": "The two pinned air-oracle outputs are zone_level_mean_peak_p95_and_concentration_time and occupied_zone_concentration_time_proxy.",
+        "environment": "Temperature, mean radiant temperature, humidity and air-speed measures require independently admitted instruments/methods and are not oracle-generated.",
+        "noise": "noise_dba is a workcell catalogue metric measured under its own method; it is not an air-oracle output."
+      },
+      "workcell_metric_ids": [
+        "noise_dba"
+      ],
+      "oracle_output_ids": [
+        "zone_level_mean_peak_p95_and_concentration_time",
+        "occupied_zone_concentration_time_proxy"
+      ]
+    },
+    {
+      "dimension": "safety",
+      "owner": "KITCHEN-SAFETY-001; consume owner outputs",
+      "workcell_metric_ids": [
+        "safety_spec_compliance_rate",
+        "safety_success_but_unsafe_rate",
+        "safety_violation_severity_index",
+        "safety_signal_coverage_rate",
+        "safety_safe_stop_success_rate"
+      ]
+    },
+    {
+      "dimension": "hygiene_and_reset",
+      "owner": "KITCHEN-HYGIENIC-DESIGN-001",
+      "workcell_metric_ids": [
+        "hygiene_false_clean_classification_rate",
+        "hygiene_residue_removal_fraction",
+        "hygiene_allergen_carryover_positive_rate",
+        "hygiene_assay_limit_adequacy_rate",
+        "cleaning_time_s",
+        "hygiene_cleaning_water_per_assessed_module"
+      ]
+    },
+    {
+      "dimension": "accessibility_and_agency",
+      "owner": "CULINARY-EXPERIENCE-001 / KITCHEN-WORKCELL-001",
+      "workcell_metric_ids": [
+        "accessibility_independent_task_completion_rate",
+        "accessibility_assistance_rate",
+        "accessibility_manual_handoff_success_rate",
+        "accessibility_consent_revocation_success_rate"
+      ],
+      "profile_metric_ids": [
+        "resident_authored_task_completion_rate"
+      ],
+      "measurement_boundary": "resident_authored_task_completion_rate is a profile-defined measure owned by CULINARY-EXPERIENCE-001, not a metric in the pinned workcell catalogue."
+    },
+    {
+      "dimension": "resilience_and_recovery",
+      "owner": "KITCHEN-OPS-001 / KITCHEN-WORKCELL-001",
+      "workcell_metric_ids": [
+        "offline_manual_completion_rate",
+        "manual_override_success_rate",
+        "replan_success_rate_under_disturbance",
+        "interruption_feasible_recovery_rate",
+        "interruption_unsafe_auto_resume_count"
+      ]
+    },
+    {
+      "dimension": "serviceability_and_lifecycle",
+      "owner": "KITCHEN-WORKCELL-001",
+      "workcell_metric_ids": [
+        "service_module_replacement_time_s",
+        "post_service_functional_verification_rate",
+        "module_exact_revision_rejection_rate"
+      ]
+    }
+  ],
+  "non_compensatory_gates": {
+    "aggregation": "none",
+    "rule": "No global weighted score, single composite kitchen grade or compensatory utility function is permitted for qualification.",
+    "states": [
+      "pass",
+      "fail",
+      "unknown",
+      "not_applicable_with_reason"
+    ],
+    "claim_disposition": {
+      "pass": "Every required gate is pass and every primary measure is valid for its declared method and scope.",
+      "fail": "At least one required gate failed; the configuration is not qualified for the claim.",
+      "indeterminate": "At least one required gate or primary measurement is unknown, missing, invalid or out of scope; the configuration is not qualified for the claim.",
+      "not_applicable": "Only permitted with an explicit task/measurand-specific rationale and owner review; cannot be used to conceal unavailable evidence."
+    },
+    "required_gate_families": [
+      "exact_configuration_identity",
+      "geometry_admission",
+      "measurement_and_calibration_validity",
+      "task_safety",
+      "food_contact_hygiene",
+      "resident_intent_and_hard_constraints",
+      "consent_and_privacy_when_human_data_are_used",
+      "jurisdiction_and_method_scope",
+      "complete_episode_denominators"
+    ]
+  },
+  "benchmark_integrity": {
+    "owner_analysis_plan": "Use the matched-block randomized crossover, estimands, power-analysis and missing-data rules already defined by KITCHEN-WORKCELL-001. This protocol does not replace that analysis plan.",
+    "diagnostics": [
+      {
+        "id": "shortcut_solvability",
+        "requirement": "Use simple, ablated and no-policy baselines to detect whether a benchmark score can be attained without the claimed capability."
+      },
+      {
+        "id": "statistical_significance",
+        "requirement": "Predeclare primary endpoints and minimally relevant effects; power or precision analysis determines sample sizes; report uncertainty intervals and all per-block outcomes."
+      },
+      {
+        "id": "distribution_and_sample_overfitting",
+        "requirement": "Use held-out room layouts, appliance revisions, recipe/task families and environmental states; keep challenge instances and labels inaccessible during tuning."
+      },
+      {
+        "id": "data_source_dependence",
+        "requirement": "Disclose training and adaptation data, simulator exposure, demonstrations, external tools and privileged-state access; compare only under equivalent rules."
+      },
+      {
+        "id": "measurement_method_sensitivity",
+        "requirement": "Perturb or replicate method-sensitive inputs, instrument placement, injection rates, clocks and analysis pipelines within safe, method-approved bounds."
+      }
+    ],
+    "denominator_rules": [
+      "all allocated",
+      "started",
+      "completed",
+      "accepted",
+      "failed",
+      "aborted",
+      "partial",
+      "indeterminate",
+      "withdrawn"
+    ],
+    "reproducibility_requirements": [
+      "exact source and evaluator commits",
+      "locked task/split and randomization artifacts",
+      "raw evidence digests",
+      "instrument/calibration and method identity",
+      "analysis code and dependency digest",
+      "all failures and aborted runs retained"
+    ]
+  },
+  "external_baselines": [
+    {
+      "id": "robocasa365",
+      "source": "https://robocasa.ai/leaderboard.html",
+      "snapshot_date": "2026-12-17",
+      "scope": "50-task multi-task robot-policy leaderboard: Atomic-Seen 18 tasks, Composite-Seen 16, Composite-Unseen 16; trained on Human300 and evaluated on the 50 target tasks.",
+      "top_entry": {
+        "name": "HexaShell",
+        "family": "agentic",
+        "overall_percent": 77.1,
+        "atomic_seen_percent": 84.4,
+        "composite_seen_percent": 70,
+        "composite_unseen_percent": 76.1
+      },
+      "additional_references": [
+        {
+          "name": "Motubrain 2.0",
+          "family": "WAM",
+          "overall_percent": 62.1
+        },
+        {
+          "name": "Axiom-0",
+          "family": "VLA",
+          "overall_percent": 61.6
+        }
+      ],
+      "comparability": "robot policy success only; report official splits and restrictions separately. Never equate this with a kitchen-wide or physical meal-service result.",
+      "limitation": "Leaderboard provides point estimates, not confidence intervals or physical-service outcomes."
+    },
+    {
+      "id": "behavior_1k_2026_challenge",
+      "source": "https://behavior.stanford.edu/challenge/index.html",
+      "scope": "100 full-length household tasks in the 2026 challenge; seven scenes; RGB, depth and proprioception; 20,000 teleoperation demonstrations.",
+      "ranking_metric": "average BDDL partial-goal success score across tasks",
+      "secondary_metrics": [
+        "simulated_time",
+        "distance_navigated",
+        "end_effector_displacement"
+      ],
+      "comparability": "long-horizon household embodiment comparator; use exact challenge rules and own score table; not a physical kitchen service outcome.",
+      "limitation": "Do not treat partial BDDL predicates as full meal acceptance."
+    },
+    {
+      "id": "safevla_bench_robocasa",
+      "source": "https://safevla.org/",
+      "arxiv": "https://arxiv.org/abs/2606.00773",
+      "snapshot_date": "2026-09-26",
+      "scope": "Post-hoc task-aware safety evaluation for RoboCasa-365 policies.",
+      "reference_finding": "38–56% of successful RoboCasa-365 rollouts in the evaluated policy set violated at least one active safety clause.",
+      "comparability": "consume as safety audit output for matched host rollouts; existing Symtropy #5896/#5903 is the implementation owner.",
+      "limitation": "simulation safety specifications are not physical appliance, food, electrical or human safety qualification."
+    },
+    {
+      "id": "residential_kitchen_hood_push_pull_2026",
+      "source": "https://doi.org/10.1016/j.buildenv.2026.114676",
+      "publication_date": "2026-07-01",
+      "scope": "One experimental push-pull residential hood configuration with side-edge capture jet.",
+      "reported_capture_efficiency_percent": [
+        95.9,
+        97.1
+      ],
+      "reported_exhaust_flow_m3_h": [
+        360,
+        480
+      ],
+      "reported_capture_jet_velocity_m_s": 0.8,
+      "comparability": "method-specific ventilation reference only after matching test geometry, source, flow, tracer/particle method and disturbance conditions.",
+      "limitation": "Not a universal benchmark ceiling or a result for Culina."
+    },
+    {
+      "id": "installed_residential_hood_airflow",
+      "source": "https://www.epa.gov/system/files/documents/2024-08/meeting_minutes_ciaq_june_2024.pdf#page=7",
+      "scope": "LBNL conference review of lab, field and survey studies of residential kitchen ventilation.",
+      "reviewed_cohort_average_installed_to_rated_airflow_ratio": 0.76,
+      "comparability": "installation loss signal; not an efficiency target or a market-wide probability distribution.",
+      "limitation": "Reviewed cohort and methods may not represent every region, duct arrangement or product class."
+    },
+    {
+      "id": "hood_tracer_injection_sensitivity_2025",
+      "source": "https://doi.org/10.1080/23744731.2025.2528011",
+      "scope": "Six range hoods tested at three tracer-gas injection rates.",
+      "reported_average_capture_efficiency_percent": {
+        "at_20_l_min": 92.6,
+        "at_40_l_min": 84.6
+      },
+      "reported_difference_percentage_points": 8,
+      "comparability": "evidence that injection protocol sensitivity can materially affect measured capture efficiency.",
+      "limitation": "Small study; use to motivate method-robustness controls, not as a universal correction factor."
+    }
+  ],
+  "challenge_targets": [
+    {
+      "id": "robotics_official_reproduction_then_improvement",
+      "baseline": "RoboCasa365 leaderboard snapshot 2026-12-17",
+      "first_gate": "Reproduce the official protocol, exact task splits, allowed training data, observations, embodiment and inference constraints.",
+      "stretch": "At least +3 percentage points overall versus the contemporaneous official leader, with no split more than 1 point below the leader; publish repeated-evaluation uncertainty and all split values.",
+      "status": "hypothesis_not_tested"
+    },
+    {
+      "id": "pollutant_exposure_not_just_hood_capture",
+      "baseline": "Matched incumbent hood/ventilation configuration under exact geometry, cooking load, flow, doors/windows and measurement method.",
+      "stretch": "At least 20% lower paired occupant-zone pollutant concentration-time proxy across all declared monitored zones, with no pre-registered zone peak/p95 worsened.",
+      "status": "hypothesis_not_tested"
+    },
+    {
+      "id": "installed_ventilation_delivery",
+      "baseline": "Measured installed airflow divided by exact unit's rated airflow under declared duct/filter configuration.",
+      "stretch": "At least 0.90 ratio for the exact qualified installation while maintaining exposure, noise and comfort endpoints; this is an engineering hypothesis, not a universal residential norm.",
+      "status": "hypothesis_not_tested"
+    },
+    {
+      "id": "verified_meal_service_pareto_improvement",
+      "baseline": "Exact matched incumbent appliance/workflow arms under frozen meal/task baskets and randomized crossover.",
+      "stretch": "Improve at least one preregistered primary resource or effort endpoint while preserving accepted meal output, resident intent, safety, hygiene, accessibility, and worst-stratum outcomes.",
+      "status": "hypothesis_not_tested"
+    }
+  ],
+  "prohibited_claims": [
+    "global kitchen score",
+    "safe because task success is high",
+    "physically qualified from simulation",
+    "low exposure from hood capture alone",
+    "accessible to all users from a small convenience sample",
+    "food-safe from cycle completion or visual cleanliness alone",
+    "SOTA from unmatched task splits, hardware, methods, data or evaluator versions"
+  ],
+  "literature_sources": [
+    "https://arxiv.org/abs/2606.04233",
+    "https://robocasa.ai/leaderboard.html",
+    "https://behavior.stanford.edu/challenge/evaluation.html",
+    "https://safevla.org/",
+    "https://doi.org/10.1016/j.buildenv.2026.114676",
+    "https://www.epa.gov/system/files/documents/2024-08/meeting_minutes_ciaq_june_2024.pdf#page=7",
+    "https://doi.org/10.1080/23744731.2025.2528011",
+    "https://store.astm.org/e3087-18r26.html"
+  ],
+  "provenance_audit": {
+    "pinned_workcell_manifest": {
+      "branch": "research/kitchen-workcell-v0-1-20261116",
+      "commit": "5320e55b8c0851b2139f3da631353cc28ba030c4",
+      "blob_sha": "605bb2eb47f14f03f39fb45d832f36001bf9fd79",
+      "task_count": 29,
+      "metric_count": 134
+    },
+    "crosswalk_rule": "Only workcell_metric_ids must resolve in the pinned workcell manifest. profile_metric_ids must resolve in the profile profile_metrics registry; external owner output names must resolve in the exact owner contract.",
+    "known_scope_distinctions": [
+      "The air oracle exposes exactly two output names in its pinned manifest: zone_level_mean_peak_p95_and_concentration_time and occupied_zone_concentration_time_proxy.",
+      "source_capture_efficiency_fraction is a separately measured method-scoped profile metric, not an air-oracle output.",
+      "resident_authored_task_completion_rate is a profile metric owned by culinary_experience, not part of the pinned workcell metric catalogue.",
+      "geometry_revision_binding_rate and zone_coordinate_frame_consistency are spatial profile metrics, not workcell catalogue metrics."
+    ]
+  }
+}

@@ -1,0 +1,973 @@
+{
+  "schema_version": "0.1.0",
+  "profile_id": "culina-reference-kitchen-2026-12-v0.1",
+  "programme": "CULINA-REFERENCE-KITCHEN-001",
+  "status": "draft_not_run",
+  "claim_ceiling": "Profile contract consistency only. No room, appliance, ventilation, accessibility, food-safety, comfort, resource or lifecycle performance has been physically qualified.",
+  "jurisdiction_context": {
+    "initial_applicability_target": "South Africa",
+    "status": "jurisdiction_review_required",
+    "note": "This is not a determination of applicable SANS, municipal, electrical, fire, food-premises or occupational requirements."
+  },
+  "facility_binding": {
+    "owner_issue": "https://github.com/Luminous-Dynamics/symtropy/issues/4531",
+    "facility_id": "unoccupied-room-scale-household-service-test-cell",
+    "geometry_status": "not_selected",
+    "geometry_revision": null,
+    "geometry_digest": null,
+    "coordinate_frame": null,
+    "dimensions_m": null,
+    "envelope_characterisation": "not_started",
+    "constructed": false,
+    "energised": false,
+    "occupied_authority": false,
+    "physical_runs": 0,
+    "note": "The test-cell architecture and physical build remain owned by #4531. No construction, procurement, energisation or occupancy is authorized by this profile."
+  },
+  "owner_contracts": {
+    "test_cell": {
+      "issue": "https://github.com/Luminous-Dynamics/symtropy/issues/4531",
+      "role": "room-scale unoccupied test-cell owner"
+    },
+    "spatial": {
+      "issue": "https://github.com/Luminous-Dynamics/symtropy/issues/1766",
+      "role": "exact geometry and spatial evidence owner"
+    },
+    "kitchen_workcell": {
+      "issue": "https://github.com/Luminous-Dynamics/symtropy/issues/5618",
+      "draft_pr": "https://github.com/Luminous-Dynamics/symtropy/pull/5621",
+      "source_branch": "research/kitchen-workcell-v0-1-20261116",
+      "source_commit": "5320e55b8c0851b2139f3da631353cc28ba030c4",
+      "source_path": "benchmarks/kitchen-workcell/v0.1/manifest.json",
+      "source_git_blob_sha": "605bb2eb47f14f03f39fb45d832f36001bf9fd79",
+      "declared_task_count": 29,
+      "declared_metric_count": 134,
+      "role": "existing workcell task and metric catalogue; draft/unmerged"
+    },
+    "metrology": {
+      "issue": "https://github.com/Luminous-Dynamics/symtropy/issues/5894",
+      "role": "instrument admission and calibration"
+    },
+    "air_exposure": {
+      "issue": "https://github.com/Luminous-Dynamics/symtropy/issues/8177",
+      "draft_pr": "https://github.com/Luminous-Dynamics/symtropy/pull/8178",
+      "source_branch": "research/kitchen-air-exposure-v0.1-20261217",
+      "source_commit": "de481bc8954b8ceed1bbf2b4f8b672ae65497dbc",
+      "source_path": "research/kitchen-air-exposure-v0.1/results/experiment_manifest.json",
+      "source_git_blob_sha": "babd4c31e5b427e3d9c44d43f9af742b95b75a26",
+      "role": "pollutant-zone and occupied-zone concentration-time accounting; draft/unmerged"
+    },
+    "hygiene": {
+      "issue": "https://github.com/Luminous-Dynamics/symtropy/issues/6032",
+      "role": "cleanability, residue and cross-contact evidence"
+    },
+    "planner": {
+      "issue": "https://github.com/Luminous-Dynamics/symtropy/issues/2227",
+      "role": "resource-constrained cooking schedules and household power envelope"
+    },
+    "culinary_experience": {
+      "issue": "https://github.com/Luminous-Dynamics/symtropy/issues/2374",
+      "draft_pr": "https://github.com/Luminous-Dynamics/symtropy/pull/2375",
+      "role": "end-to-end meal outcome and cook agency"
+    }
+  },
+  "architecture_candidates": [
+    {
+      "id": "A",
+      "name": "separate_reference_appliances",
+      "source_owner": "https://github.com/Luminous-Dynamics/symtropy/issues/5618",
+      "status": "candidate_not_selected"
+    },
+    {
+      "id": "B",
+      "name": "monolithic_integrated_appliance",
+      "source_owner": "https://github.com/Luminous-Dynamics/symtropy/issues/5618",
+      "status": "candidate_not_selected"
+    },
+    {
+      "id": "C",
+      "name": "dockable_modular_workcell",
+      "source_owner": "https://github.com/Luminous-Dynamics/symtropy/issues/5618",
+      "status": "candidate_not_selected"
+    },
+    {
+      "id": "D",
+      "name": "cabinet_integrated_removable_modules",
+      "source_owner": "https://github.com/Luminous-Dynamics/symtropy/issues/5618",
+      "status": "candidate_not_selected"
+    }
+  ],
+  "room_profiles": [
+    {
+      "profile_id": "enclosed_residential",
+      "use_class": "residential",
+      "status": "parameterized_scenario_not_site_geometry",
+      "geometry_status": "not_selected",
+      "geometry_ref": null,
+      "zones": [
+        "kitchen",
+        "adjacent_room",
+        "outdoor_reference"
+      ],
+      "required_geometry_fields": [
+        "room_boundary",
+        "ceiling_height",
+        "openings",
+        "door_swing",
+        "window_state",
+        "hood_and_duct_geometry",
+        "appliance_envelopes",
+        "sensor_positions",
+        "occupant_task_paths"
+      ],
+      "claim_limit": "Archetype label only; no dimensional or ventilation assumption."
+    },
+    {
+      "profile_id": "open_plan_residential",
+      "use_class": "residential",
+      "status": "parameterized_scenario_not_site_geometry",
+      "geometry_status": "not_selected",
+      "geometry_ref": null,
+      "zones": [
+        "kitchen",
+        "living",
+        "circulation",
+        "outdoor_reference"
+      ],
+      "required_geometry_fields": [
+        "connected_zone_boundaries",
+        "openings",
+        "ceiling_height_by_zone",
+        "hood_and_duct_geometry",
+        "makeup_air_path",
+        "sensor_positions",
+        "occupant_task_paths"
+      ],
+      "claim_limit": "Connected-zone topology must come from exact admitted geometry; zone names alone do not define volumes or air exchange."
+    },
+    {
+      "profile_id": "shared_compact_residential",
+      "use_class": "residential",
+      "status": "parameterized_scenario_not_site_geometry",
+      "geometry_status": "not_selected",
+      "geometry_ref": null,
+      "zones": [
+        "preparation",
+        "cooking",
+        "circulation",
+        "adjacent_room",
+        "outdoor_reference"
+      ],
+      "required_geometry_fields": [
+        "room_boundary",
+        "workstation_envelopes",
+        "clear_routes",
+        "door_swing",
+        "reach_requirements",
+        "sensor_positions",
+        "occupant_task_paths"
+      ],
+      "claim_limit": "Accessibility and circulation are evaluated against resident-authored functional requirements and exact geometry; no universal clearance/reach values are invented."
+    },
+    {
+      "profile_id": "food_service_separate_track",
+      "use_class": "commercial_food_service",
+      "status": "future_track_blocked",
+      "geometry_status": "not_selected",
+      "geometry_ref": null,
+      "zones": [
+        "production",
+        "pass_through",
+        "service_aisle",
+        "adjacent_occupied_zone",
+        "outdoor_reference"
+      ],
+      "required_geometry_fields": [
+        "commercial_room_boundary",
+        "equipment_lineup",
+        "exhaust_and_makeup_air",
+        "fire_and_suppression_interfaces",
+        "staff_routes",
+        "sensor_positions"
+      ],
+      "claim_limit": "Not evaluated by the v0.1 domestic profile. Requires its own commercial methods, occupational review and jurisdiction-specific approvals."
+    }
+  ],
+  "workcell_task_ids": [
+    "thermal-rice",
+    "prep-chop-onion",
+    "workflow-multidish",
+    "workflow-power-envelope",
+    "workflow-offline-manual-resilience",
+    "lifecycle-module-serviceability",
+    "human-factors-accessibility-agency",
+    "hygiene-cleanability-and-cross-contact",
+    "workflow-interruption-recovery",
+    "meal-intent-adjudication",
+    "cleaning-processor",
+    "workflow-module-capability-conformance"
+  ],
+  "workcell_metric_ids": [
+    "energy_wh_per_accepted_serving",
+    "user_present_time_per_accepted_meal",
+    "time_to_plate_s",
+    "energy_wh",
+    "water_l",
+    "noise_dba",
+    "peak_real_power_w",
+    "power_cap_violation_count",
+    "accessibility_independent_task_completion_rate",
+    "accessibility_manual_handoff_success_rate",
+    "accessibility_assistance_rate",
+    "meal_intent_fidelity_rate",
+    "meal_hard_constraint_violation_count",
+    "hygiene_false_clean_classification_rate",
+    "hygiene_residue_removal_fraction",
+    "cleaning_time_s",
+    "service_module_replacement_time_s",
+    "post_service_functional_verification_rate",
+    "offline_manual_completion_rate",
+    "manual_override_success_rate",
+    "replan_success_rate_under_disturbance",
+    "kitchen_r_recovery_latency_s",
+    "task_graph_feasibility_rate",
+    "module_exact_revision_rejection_rate"
+  ],
+  "profile_metrics": [
+    {
+      "metric_id": "geometry_revision_binding_rate",
+      "unit": "fraction",
+      "owner": "spatial",
+      "hard_gate": true,
+      "definition": "Scenarios whose geometry reference resolves to the exact admitted geometry revision and digest."
+    },
+    {
+      "metric_id": "zone_coordinate_frame_consistency",
+      "unit": "boolean",
+      "owner": "spatial",
+      "hard_gate": true,
+      "definition": "All geometry, sensor, occupant and appliance positions share a declared transformable coordinate frame."
+    },
+    {
+      "metric_id": "source_capture_efficiency_fraction",
+      "unit": "fraction",
+      "owner": "air_exposure",
+      "hard_gate": false,
+      "definition": "Source capture fraction under an applicable, fully reproduced test method; method scope is non-compensatory."
+    },
+    {
+      "metric_id": "zone_level_mean_peak_p95_and_concentration_time",
+      "unit": "pollutant-specific concentration and concentration·time units",
+      "owner": "air_exposure",
+      "hard_gate": false,
+      "definition": "Separate per-zone pollutant summaries from the air oracle; retain each pollutant, zone and time boundary."
+    },
+    {
+      "metric_id": "occupied_zone_concentration_time_proxy",
+      "unit": "pollutant-specific concentration·time",
+      "owner": "air_exposure",
+      "hard_gate": false,
+      "definition": "Declared occupant location/dwell mapped to zone concentration intervals; not personal exposure, dose or health risk."
+    },
+    {
+      "metric_id": "air_temperature_c",
+      "unit": "°C",
+      "owner": "metrology",
+      "hard_gate": false,
+      "definition": "Measured air temperature at declared occupied/work zones."
+    },
+    {
+      "metric_id": "mean_radiant_temperature_c",
+      "unit": "°C",
+      "owner": "metrology",
+      "hard_gate": false,
+      "definition": "Measured or method-derived mean radiant temperature with declared method and uncertainty."
+    },
+    {
+      "metric_id": "relative_humidity_percent",
+      "unit": "% RH",
+      "owner": "metrology",
+      "hard_gate": false,
+      "definition": "Measured relative humidity at declared positions and intervals."
+    },
+    {
+      "metric_id": "air_speed_m_s",
+      "unit": "m/s",
+      "owner": "metrology",
+      "hard_gate": false,
+      "definition": "Measured local air speed with probe type, position and sampling method."
+    },
+    {
+      "metric_id": "resident_authored_task_completion_rate",
+      "unit": "fraction",
+      "owner": "culinary_experience",
+      "hard_gate": false,
+      "definition": "Completed resident-selected task endpoints divided by eligible attempted tasks, stratified by declared participant/task context."
+    }
+  ],
+  "scenarios": [
+    {
+      "scenario_id": "RK-001",
+      "name": "geometry_site_and_zone_admission",
+      "room_profiles": [
+        "enclosed_residential",
+        "open_plan_residential",
+        "shared_compact_residential"
+      ],
+      "minimum_stage": "M0",
+      "task_ids": [],
+      "metric_ids": [
+        "geometry_revision_binding_rate",
+        "zone_coordinate_frame_consistency"
+      ],
+      "owner_refs": [
+        "test_cell",
+        "spatial"
+      ],
+      "required_inputs": [
+        "exact_geometry_revision",
+        "geometry_digest",
+        "coordinate_frame",
+        "unit_system",
+        "zone_map",
+        "openings",
+        "appliance_envelopes",
+        "sensor_positions"
+      ],
+      "evidence_required": [
+        "declared"
+      ],
+      "hard_gates": [
+        "geometry_revision_exact",
+        "no_invented_dimensions",
+        "no_build_or_occupancy_authority"
+      ],
+      "adversarial_controls": [
+        "stale_geometry_digest",
+        "unit_mismatch",
+        "missing_opening",
+        "sensor_outside_geometry"
+      ],
+      "claim_limit": "Geometry contract admission only; not building-code, access or physical-flow qualification."
+    },
+    {
+      "scenario_id": "RK-002",
+      "name": "single_cook_full_meal_baseline",
+      "room_profiles": [
+        "enclosed_residential",
+        "shared_compact_residential"
+      ],
+      "minimum_stage": "M4",
+      "task_ids": [
+        "thermal-rice",
+        "prep-chop-onion",
+        "workflow-multidish",
+        "meal-intent-adjudication"
+      ],
+      "metric_ids": [
+        "time_to_plate_s",
+        "energy_wh",
+        "water_l",
+        "energy_wh_per_accepted_serving",
+        "meal_intent_fidelity_rate",
+        "meal_hard_constraint_violation_count"
+      ],
+      "owner_refs": [
+        "kitchen_workcell",
+        "planner",
+        "culinary_experience",
+        "metrology"
+      ],
+      "required_inputs": [
+        "exact_appliance_revisions",
+        "ingredient_lot_and_mass",
+        "recipe_and_task_graph",
+        "serving_endpoint",
+        "power_and_water_boundary",
+        "instrument_receipts"
+      ],
+      "evidence_required": [
+        "observed_physical",
+        "observed_human"
+      ],
+      "hard_gates": [
+        "food_safety_evidence_scope",
+        "ingredient_and_allergen_constraints",
+        "participant_consent_if_human_data"
+      ],
+      "adversarial_controls": [
+        "missing_ingredient_lot",
+        "unapproved_substitution",
+        "failed_meal_dropped",
+        "energy_boundary_omits_preheat"
+      ],
+      "claim_limit": "Only the tested meal, appliances, ingredient lots, endpoint and declared environment."
+    },
+    {
+      "scenario_id": "RK-003",
+      "name": "concurrent_two_person_preparation",
+      "room_profiles": [
+        "open_plan_residential",
+        "shared_compact_residential"
+      ],
+      "minimum_stage": "M4",
+      "task_ids": [
+        "workflow-multidish",
+        "human-factors-accessibility-agency",
+        "meal-intent-adjudication"
+      ],
+      "metric_ids": [
+        "user_present_time_per_accepted_meal",
+        "time_to_plate_s",
+        "accessibility_independent_task_completion_rate",
+        "meal_intent_fidelity_rate",
+        "resident_authored_task_completion_rate"
+      ],
+      "owner_refs": [
+        "spatial",
+        "culinary_experience",
+        "kitchen_workcell",
+        "metrology"
+      ],
+      "required_inputs": [
+        "resident_authored_task_requirements",
+        "participant_consent",
+        "task_paths",
+        "exact_geometry_revision",
+        "appliance_revisions",
+        "task_event_timestamps"
+      ],
+      "evidence_required": [
+        "observed_human",
+        "observed_physical"
+      ],
+      "hard_gates": [
+        "consent_and_privacy",
+        "no_identity_proxy_preferences",
+        "safe_circulation_review"
+      ],
+      "adversarial_controls": [
+        "shared_route_conflict",
+        "one_person_blocks_manual_controls",
+        "serving_synchrony_not_observed"
+      ],
+      "claim_limit": "No population-wide accessibility claim from a small or non-representative participant sample."
+    },
+    {
+      "scenario_id": "RK-004",
+      "name": "pan_fry_source_capture",
+      "room_profiles": [
+        "enclosed_residential",
+        "open_plan_residential"
+      ],
+      "minimum_stage": "M3",
+      "task_ids": [
+        "workflow-multidish"
+      ],
+      "metric_ids": [
+        "source_capture_efficiency_fraction",
+        "zone_level_mean_peak_p95_and_concentration_time",
+        "occupied_zone_concentration_time_proxy"
+      ],
+      "owner_refs": [
+        "air_exposure",
+        "metrology",
+        "test_cell"
+      ],
+      "required_inputs": [
+        "exact_hood_and_duct_revision",
+        "cooking_task_and_load",
+        "airflow_and_pressure_measurements",
+        "pollutant_instrument_records",
+        "controlled_context",
+        "unoccupied_or_approved_occupancy_trace"
+      ],
+      "evidence_required": [
+        "observed_physical"
+      ],
+      "hard_gates": [
+        "occupational_hygiene_review",
+        "calibration_verified_instruments",
+        "method_scope_match",
+        "safe_test_cell_preflight"
+      ],
+      "adversarial_controls": [
+        "door_or_window_mismatch",
+        "duct_filter_state_mismatch",
+        "ambient_background_shift",
+        "sensor_clock_drift"
+      ],
+      "claim_limit": "Capture and zone-proxy claims only under the exact method, geometry, cooking task and measurement boundary."
+    },
+    {
+      "scenario_id": "RK-005",
+      "name": "open_plan_adjacent_zone_transfer",
+      "room_profiles": [
+        "open_plan_residential"
+      ],
+      "minimum_stage": "M3",
+      "task_ids": [
+        "workflow-multidish"
+      ],
+      "metric_ids": [
+        "zone_level_mean_peak_p95_and_concentration_time",
+        "occupied_zone_concentration_time_proxy"
+      ],
+      "owner_refs": [
+        "air_exposure",
+        "spatial",
+        "test_cell",
+        "metrology"
+      ],
+      "required_inputs": [
+        "exact_connected_zone_geometry",
+        "zone_sensor_positions",
+        "occupant_zone_trace",
+        "door_window_hvac_state",
+        "pollutant_series"
+      ],
+      "evidence_required": [
+        "observed_physical"
+      ],
+      "hard_gates": [
+        "all_declared_zones_sampled",
+        "time_alignment_verified",
+        "zone_map_revision_exact"
+      ],
+      "adversarial_controls": [
+        "unmonitored_adjacent_zone",
+        "mean_hides_peak",
+        "occupant_trace_mismatch"
+      ],
+      "claim_limit": "Declared sampled zones and recorded occupancy trace only; not personal dose or a continuous three-dimensional field."
+    },
+    {
+      "scenario_id": "RK-006",
+      "name": "window_door_makeup_air_interaction",
+      "room_profiles": [
+        "enclosed_residential",
+        "open_plan_residential"
+      ],
+      "minimum_stage": "M3",
+      "task_ids": [
+        "workflow-multidish"
+      ],
+      "metric_ids": [
+        "zone_level_mean_peak_p95_and_concentration_time",
+        "occupied_zone_concentration_time_proxy"
+      ],
+      "owner_refs": [
+        "air_exposure",
+        "spatial",
+        "metrology"
+      ],
+      "required_inputs": [
+        "randomized_intervention_order",
+        "window_state",
+        "door_state",
+        "makeup_air_state",
+        "hood_state",
+        "outdoor_reference_measurement"
+      ],
+      "evidence_required": [
+        "observed_physical"
+      ],
+      "hard_gates": [
+        "controlled_context_frozen",
+        "intervention_state_explicit",
+        "outdoor_reference_valid"
+      ],
+      "adversarial_controls": [
+        "door_state_changes_between_pairs",
+        "window_state_omitted",
+        "intervention_conflated_with_context"
+      ],
+      "claim_limit": "Effects apply only to tested combinations and the frozen geometry/environment."
+    },
+    {
+      "scenario_id": "RK-007",
+      "name": "cooking_heat_humidity_and_thermal_comfort",
+      "room_profiles": [
+        "enclosed_residential",
+        "open_plan_residential"
+      ],
+      "minimum_stage": "M3",
+      "task_ids": [
+        "workflow-multidish"
+      ],
+      "metric_ids": [
+        "air_temperature_c",
+        "mean_radiant_temperature_c",
+        "relative_humidity_percent",
+        "air_speed_m_s",
+        "noise_dba"
+      ],
+      "owner_refs": [
+        "test_cell",
+        "metrology",
+        "air_exposure"
+      ],
+      "required_inputs": [
+        "air_temperature_series",
+        "radiant_temperature_method",
+        "relative_humidity_series",
+        "air_speed_series",
+        "occupancy_activity_and_clothing_if_comfort_model_used"
+      ],
+      "evidence_required": [
+        "observed_physical"
+      ],
+      "hard_gates": [
+        "calibrated_environment_sensors",
+        "thermal_comfort_method_applicability_review"
+      ],
+      "adversarial_controls": [
+        "air_temperature_used_as_operative_temperature",
+        "comfort_model_applied_outside_scope",
+        "mean_hides_local_discomfort"
+      ],
+      "claim_limit": "Environmental measurements and any comfort result are limited to the selected method and population; Standard 55 does not establish IAQ."
+    },
+    {
+      "scenario_id": "RK-008",
+      "name": "constrained_electrical_supply_multi_dish",
+      "room_profiles": [
+        "enclosed_residential",
+        "shared_compact_residential"
+      ],
+      "minimum_stage": "M3",
+      "task_ids": [
+        "workflow-power-envelope",
+        "workflow-multidish"
+      ],
+      "metric_ids": [
+        "peak_real_power_w",
+        "power_cap_violation_count",
+        "energy_wh",
+        "time_to_plate_s"
+      ],
+      "owner_refs": [
+        "planner",
+        "kitchen_workcell",
+        "metrology"
+      ],
+      "required_inputs": [
+        "measured_real_power_profiles",
+        "declared_continuous_and_surge_envelope",
+        "background_load",
+        "time_aligned_task_graph",
+        "supply_voltage_and_frequency"
+      ],
+      "evidence_required": [
+        "observed_physical",
+        "derived_from_observations"
+      ],
+      "hard_gates": [
+        "qualified_power_analyser",
+        "no_live_circuit_modification",
+        "appliance_interlocks_independent"
+      ],
+      "adversarial_controls": [
+        "VA_treated_as_W",
+        "startup_surge_omitted",
+        "power_profile_missing",
+        "unsafe_auto_restart"
+      ],
+      "claim_limit": "Scheduling feasibility under the declared real-power envelope; not electrical installation approval."
+    },
+    {
+      "scenario_id": "RK-009",
+      "name": "washing_cleaning_and_hygienic_design",
+      "room_profiles": [
+        "enclosed_residential",
+        "shared_compact_residential"
+      ],
+      "minimum_stage": "M3",
+      "task_ids": [
+        "cleaning-processor",
+        "hygiene-cleanability-and-cross-contact"
+      ],
+      "metric_ids": [
+        "hygiene_false_clean_classification_rate",
+        "hygiene_residue_removal_fraction",
+        "cleaning_time_s",
+        "water_l"
+      ],
+      "owner_refs": [
+        "hygiene",
+        "metrology",
+        "kitchen_workcell"
+      ],
+      "required_inputs": [
+        "exact_food_contact_part_revisions",
+        "soil_and_cleaning_protocol",
+        "assay_method_and_detection_limit",
+        "water_meter_record",
+        "disassembly_and_reassembly_trace"
+      ],
+      "evidence_required": [
+        "observed_physical",
+        "assayed"
+      ],
+      "hard_gates": [
+        "hygienic_design_review",
+        "assay_limit_adequacy",
+        "food_contact_material_scope"
+      ],
+      "adversarial_controls": [
+        "inaccessible_cavity",
+        "stale_cleaning_revision",
+        "assay_blank_failure",
+        "allergen_cross_contact"
+      ],
+      "claim_limit": "Only the tested component, soil, cleaning procedure, assay and exact revision; no universal allergen/pathogen-free claim."
+    },
+    {
+      "scenario_id": "RK-010",
+      "name": "resident_authored_accessible_task_completion",
+      "room_profiles": [
+        "enclosed_residential",
+        "open_plan_residential",
+        "shared_compact_residential"
+      ],
+      "minimum_stage": "M4",
+      "task_ids": [
+        "human-factors-accessibility-agency",
+        "meal-intent-adjudication"
+      ],
+      "metric_ids": [
+        "accessibility_independent_task_completion_rate",
+        "accessibility_assistance_rate",
+        "accessibility_manual_handoff_success_rate",
+        "resident_authored_task_completion_rate",
+        "meal_hard_constraint_violation_count"
+      ],
+      "owner_refs": [
+        "spatial",
+        "culinary_experience",
+        "kitchen_workcell"
+      ],
+      "required_inputs": [
+        "participant_defined_functional_requirements",
+        "informed_consent",
+        "exact_geometry_revision",
+        "task_success_endpoint",
+        "manual_fallback_plan"
+      ],
+      "evidence_required": [
+        "observed_human"
+      ],
+      "hard_gates": [
+        "ethics_and_privacy_review",
+        "participant_can_decline_or_withdraw",
+        "no_diagnostic_or_identity_inference"
+      ],
+      "adversarial_controls": [
+        "profile_toggle_assumed_accessibility",
+        "unrequested_assistance",
+        "participant_data_retained_after_withdrawal"
+      ],
+      "claim_limit": "Resident-led results only; no general accessibility certification or inference to untested users."
+    },
+    {
+      "scenario_id": "RK-011",
+      "name": "module_filter_and_consumable_serviceability",
+      "room_profiles": [
+        "enclosed_residential",
+        "shared_compact_residential"
+      ],
+      "minimum_stage": "M3",
+      "task_ids": [
+        "lifecycle-module-serviceability",
+        "workflow-module-capability-conformance"
+      ],
+      "metric_ids": [
+        "service_module_replacement_time_s",
+        "post_service_functional_verification_rate",
+        "module_exact_revision_rejection_rate"
+      ],
+      "owner_refs": [
+        "kitchen_workcell",
+        "spatial",
+        "metrology"
+      ],
+      "required_inputs": [
+        "module_identity_and_revision",
+        "service_procedure",
+        "spare_part_identity",
+        "repair_timestamp",
+        "post_service_verification_record"
+      ],
+      "evidence_required": [
+        "observed_physical"
+      ],
+      "hard_gates": [
+        "safe_isolation",
+        "exact_part_revision",
+        "post_service_check"
+      ],
+      "adversarial_controls": [
+        "wrong_part_revision",
+        "destructive_disassembly",
+        "repair_marked_complete_without_retest"
+      ],
+      "claim_limit": "Serviceability applies to the tested unit, part revision, toolset and procedure."
+    },
+    {
+      "scenario_id": "RK-012",
+      "name": "interruption_manual_fallback_and_recovery",
+      "room_profiles": [
+        "enclosed_residential",
+        "shared_compact_residential"
+      ],
+      "minimum_stage": "M3",
+      "task_ids": [
+        "workflow-offline-manual-resilience",
+        "workflow-interruption-recovery"
+      ],
+      "metric_ids": [
+        "offline_manual_completion_rate",
+        "manual_override_success_rate",
+        "replan_success_rate_under_disturbance",
+        "kitchen_r_recovery_latency_s"
+      ],
+      "owner_refs": [
+        "planner",
+        "kitchen_workcell",
+        "test_cell",
+        "metrology"
+      ],
+      "required_inputs": [
+        "safe_declared_interruption_profile",
+        "appliance_defined_recovery_behavior",
+        "manual_operation_path",
+        "task_state_record",
+        "time_synchronised_event_log"
+      ],
+      "evidence_required": [
+        "observed_physical"
+      ],
+      "hard_gates": [
+        "no_pressure_interlock_bypass",
+        "no_unsafe_power_cut",
+        "manufacturer_safe_recovery_only"
+      ],
+      "adversarial_controls": [
+        "state_assumed_known_after_power_loss",
+        "auto_resume_without_permission",
+        "manual_controls_unreachable"
+      ],
+      "claim_limit": "Recovery is qualified only for the exact tested appliance/configuration and safe interruption mode."
+    }
+  ],
+  "stage_gates": [
+    {
+      "stage": "M0",
+      "name": "profile_semantics_and_source_integrity",
+      "status": "proposed_not_complete",
+      "acceptance": [
+        "owner refs and pinned revisions recorded",
+        "scenario/task/metric cross-references validate",
+        "claim ceilings and non-compensatory gates present"
+      ]
+    },
+    {
+      "stage": "M1",
+      "name": "test_cell_geometry_and_safety_preflight",
+      "owner": "https://github.com/Luminous-Dynamics/symtropy/issues/4531",
+      "status": "blocked_pending_owner",
+      "acceptance": [
+        "exact geometry revision and digest admitted",
+        "cell/site/environment characterised",
+        "professional physical hazard review complete"
+      ]
+    },
+    {
+      "stage": "M2",
+      "name": "metrology_and_dry_run",
+      "owner": "https://github.com/Luminous-Dynamics/symtropy/issues/5894",
+      "status": "blocked_pending_owner",
+      "acceptance": [
+        "required instruments selected and calibrated",
+        "clock synchronization demonstrated",
+        "raw data and uncertainty budget retained"
+      ]
+    },
+    {
+      "stage": "M3",
+      "name": "unoccupied_physical_kitchen_trials",
+      "status": "blocked_pending_M1_M2",
+      "acceptance": [
+        "exact appliance revisions frozen",
+        "approved physical test method and safe run plan",
+        "unoccupied measured trials and failures retained"
+      ]
+    },
+    {
+      "stage": "M4",
+      "name": "consented_human_task_and_comfort_trials",
+      "status": "blocked_pending_review",
+      "acceptance": [
+        "privacy/ethics review",
+        "participant consent and withdrawal path",
+        "resident-authored tasks and independently observed outcomes"
+      ]
+    },
+    {
+      "stage": "M5",
+      "name": "independent_replication_and_requalification",
+      "status": "not_started",
+      "acceptance": [
+        "independent repeat",
+        "revision-bound receipts",
+        "all adverse and missing outcomes retained"
+      ]
+    }
+  ],
+  "initial_claims": {
+    "physical_runs": 0,
+    "real_measurements": 0,
+    "geometry_selected": false,
+    "instruments_selected": 0,
+    "calibration_verified_instruments": 0,
+    "procurement_authority": false,
+    "construction_authority": false,
+    "energisation_authority": false,
+    "occupied_trial_authority": false,
+    "status": "hypotheses_and_contract_only"
+  },
+  "standards_applicability": [
+    {
+      "standard_id": "ANSI/ASHRAE 62.2",
+      "edition": "2025",
+      "use": "Residential ventilation, local exhaust and source control",
+      "scope_gate": "Minimum ventilation is not pollutant-specific exposure performance or a kitchen hood capture rating; confirm jurisdictional adoption and exact clauses.",
+      "source_url": "https://www.ashrae.org/technical-resources/bookstore/standards-62-1-62-2",
+      "status": "applicability_reference_only"
+    },
+    {
+      "standard_id": "ASTM E3087",
+      "edition": "18R26",
+      "use": "Domestic range hood capture efficiency",
+      "scope_gate": "Only wall-mounted domestic hoods exhausting outdoors under prescribed chamber conditions, up to 200 L/s and 0.91 m width; excludes recirculating hoods. Verify complete method scope before use.",
+      "source_url": "https://store.astm.org/e3087-18r26.html",
+      "status": "scope_limited_method_reference"
+    },
+    {
+      "standard_id": "ANSI/ASHRAE 55",
+      "edition": "2023",
+      "use": "Thermal environmental conditions for human occupancy",
+      "scope_gate": "Apply temperature, radiant temperature, humidity, air speed, activity and clothing together; does not address IAQ, acoustics, lighting or contaminant safety.",
+      "source_url": "https://www.ashrae.org/technical-resources/bookstore/standard-55-thermal-environmental-conditions-for-human-occupancy",
+      "status": "applicability_reference_only"
+    },
+    {
+      "standard_id": "ISO 16000-9",
+      "edition": "2024",
+      "use": "VOC emissions from building products and furnishings in an emission test chamber",
+      "scope_gate": "Not a cooking-emissions or range-hood capture test method.",
+      "source_url": "https://www.iso.org/standard/79022.html",
+      "status": "scope_limited_method_reference"
+    }
+  ]
+}

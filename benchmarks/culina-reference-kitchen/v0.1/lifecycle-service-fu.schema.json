@@ -1,0 +1,265 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Culina Kitchen Lifecycle Service Functional Unit Protocol V0.1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "protocol_id",
+    "status",
+    "claim_ceiling",
+    "functional_units",
+    "equivalence_requirements",
+    "lifecycle_boundary",
+    "allocation_policy",
+    "impact_vector",
+    "allocation_scenarios",
+    "uncertainty_requirements",
+    "evidence_gates",
+    "standards",
+    "synthetic_test_cases",
+    "research_references",
+    "food_loss_measurement"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "protocol_id": {
+      "const": "kitchen-lifecycle-service-functional-unit-v0.1"
+    },
+    "status": {
+      "const": "draft_not_run"
+    },
+    "claim_ceiling": {
+      "type": "string",
+      "minLength": 20
+    },
+    "functional_units": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "definition",
+          "denominator",
+          "required_identity_fields",
+          "acceptance_evidence",
+          "allowed_claims",
+          "prohibited_denominators"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "definition": {
+            "type": "string"
+          },
+          "denominator": {
+            "type": "string"
+          },
+          "required_identity_fields": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "acceptance_evidence": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "allowed_claims": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "prohibited_denominators": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "equivalence_requirements": {
+      "type": "object",
+      "required": [
+        "primary_comparison_unit",
+        "matched_fields",
+        "stratify_by",
+        "pooling_rule",
+        "acceptance_rule",
+        "no_global_weighted_score"
+      ]
+    },
+    "lifecycle_boundary": {
+      "type": "object",
+      "required": [
+        "required_stages",
+        "stage_record_fields",
+        "allowed_evidence_classes",
+        "missing_data_policy",
+        "boundary_selection"
+      ]
+    },
+    "allocation_policy": {
+      "type": "object",
+      "required": [
+        "permitted_primary_bases",
+        "prohibited_undisclosed_primary_basis",
+        "shared_asset_rule",
+        "multi_functional_product_rule",
+        "repair_rule",
+        "end_of_life_rule"
+      ]
+    },
+    "impact_vector": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "unit",
+          "method_status",
+          "method_owner",
+          "claim_limit"
+        ]
+      }
+    },
+    "allocation_scenarios": {
+      "type": "object",
+      "required": [
+        "lifetime_cases",
+        "utilization_cases",
+        "failure_cases",
+        "energy_cases",
+        "end_of_life_cases",
+        "rule"
+      ]
+    },
+    "uncertainty_requirements": {
+      "type": "object",
+      "required": [
+        "include",
+        "monte_carlo_rule",
+        "report",
+        "no_false_precision"
+      ]
+    },
+    "evidence_gates": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "standards": {
+      "type": "object",
+      "required": [
+        "lca_method",
+        "carbon_footprint",
+        "critical_review",
+        "weighting",
+        "status"
+      ]
+    },
+    "synthetic_test_cases": {
+      "type": "array",
+      "minItems": 12,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "expected",
+          "purpose"
+        ]
+      }
+    },
+    "research_references": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "url",
+          "publication",
+          "relevance"
+        ]
+      }
+    },
+    "food_loss_measurement": {
+      "type": "object",
+      "required": [
+        "primary_confirmatory_basis",
+        "measurement_classes",
+        "dispositions",
+        "required_fields",
+        "rules",
+        "source_note"
+      ],
+      "properties": {
+        "primary_confirmatory_basis": {
+          "type": "string",
+          "minLength": 20
+        },
+        "measurement_classes": {
+          "type": "array",
+          "minItems": 5,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "directly_weighed",
+              "assay_derived",
+              "self_reported",
+              "modelled",
+              "unknown"
+            ]
+          }
+        },
+        "dispositions": {
+          "type": "array",
+          "minItems": 5,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "required_fields": {
+          "type": "array",
+          "minItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "rules": {
+          "type": "array",
+          "minItems": 5,
+          "items": {
+            "type": "string"
+          }
+        },
+        "source_note": {
+          "type": "string",
+          "minLength": 20
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": true
+}
