@@ -167,6 +167,7 @@ pub enum CutsetError {
     EnumerationLimitExceeded { limit: usize },
     CertificateSearchLimitExceeded { limit: usize },
     CertificateVerificationLimitExceeded { limit: usize },
+    InvalidCertificateVerificationLimit,
     CertificateInvalid(String),
 }
 
@@ -211,6 +212,9 @@ impl std::fmt::Display for CutsetError {
             }
             Self::CertificateVerificationLimitExceeded { limit } => {
                 write!(formatter, "certificate verification exceeded limit {limit}; abstain")
+            }
+            Self::InvalidCertificateVerificationLimit => {
+                write!(formatter, "certificate verification limit must be greater than zero")
             }
             Self::CertificateInvalid(reason) => {
                 write!(formatter, "proof certificate is invalid: {reason}")
@@ -711,14 +715,18 @@ struct CertificateVerificationBudget {
 }
 
 impl CertificateVerificationBudget {
-    fn tick(&mut self) -> Result<(), CutsetError> {
-        self.steps = self.steps.saturating_add(1);
+    fn consume(&mut self, amount: usize) -> Result<(), CutsetError> {
+        self.steps = self.steps.saturating_add(amount);
         if self.steps > self.limit {
             return Err(CutsetError::CertificateVerificationLimitExceeded {
                 limit: self.limit,
             });
         }
         Ok(())
+    }
+
+    fn tick(&mut self) -> Result<(), CutsetError> {
+        self.consume(1)
     }
 }
 
@@ -1036,12 +1044,23 @@ pub fn verify_certified_proof_plan_with_limit(
     max_steps: usize,
 ) -> Result<(), CutsetError> {
     if max_steps == 0 {
-        return Err(CutsetError::InvalidEnumerationLimit);
+        return Err(CutsetError::InvalidCertificateVerificationLimit);
     }
     let mut budget = CertificateVerificationBudget {
         steps: 0,
         limit: max_steps,
     };
+
+    // Bound the input graph before sorting, hashing, indexing or traversing it.
+    // One unit is charged per declared node and per child edge.
+    for node in &graph.nodes {
+        budget.tick()?;
+        if let Proposition::All { children } | Proposition::Any { children } =
+            &node.proposition
+        {
+            budget.consume(children.len())?;
+        }
+    }
     let canonical = canonical_graph(graph);
     let graph_sha256 = graph_commitment(graph)?;
     if certified.schema != CERTIFIED_PLAN_SCHEMA_V0_1
@@ -1120,6 +1139,7 @@ pub fn verify_certified_proof_plan_with_limit(
     }
     for set in completion_sets {
         budget.tick()?;
+        budget.consume(set.len())?;
         if set.windows(2).any(|pair| pair[0] >= pair[1]) {
             return Err(CutsetError::CertificateInvalid(
                 "completion set is not canonical".to_owned(),
@@ -1134,6 +1154,7 @@ pub fn verify_certified_proof_plan_with_limit(
     }
     for set in cutset_sets {
         budget.tick()?;
+        budget.consume(set.len())?;
         if set.windows(2).any(|pair| pair[0] >= pair[1]) {
             return Err(CutsetError::CertificateInvalid(
                 "cutset is not canonical".to_owned(),
@@ -1172,6 +1193,7 @@ pub fn verify_certified_proof_plan_with_limit(
         }
         for (blocker_id, private) in set.iter().zip(&witness.private_cutsets) {
             budget.tick()?;
+            budget.consume(private.cutset.len())?;
             if &private.blocker_id != blocker_id
                 || !cutset_sets.contains(&private.cutset)
                 || private.cutset.windows(2).any(|pair| pair[0] >= pair[1])
@@ -1219,6 +1241,7 @@ pub fn verify_certified_proof_plan_with_limit(
         }
         for (blocker_id, private) in set.iter().zip(&witness.private_paths) {
             budget.tick()?;
+            budget.consume(private.completion_set.len())?;
             if &private.blocker_id != blocker_id
                 || !completion_sets.contains(&private.completion_set)
                 || private.completion_set.windows(2).any(|pair| pair[0] >= pair[1])
@@ -1813,6 +1836,21 @@ mod tests {
         for witness in &certified.cutset_witnesses {
             assert_eq!(witness.private_paths.len(), witness.cutset.len());
         }
+    }
+
+    #[test]
+    fn certificate_verification_budget_exhaustion_abstains() {
+        let graph = or_of_ands();
+        let certified = derive_certified_proof_plan(&graph, 32).unwrap();
+        assert!(matches!(
+            verify_certified_proof_plan_with_limit(&graph, &certified, 0),
+            Err(CutsetError::InvalidCertificateVerificationLimit)
+        ));
+        assert!(matches!(
+            verify_certified_proof_plan_with_limit(&graph, &certified, 1),
+            Err(CutsetError::CertificateVerificationLimitExceeded { limit: 1 })
+        ));
+        verify_certified_proof_plan(&graph, &certified).unwrap();
     }
 
     #[test]
