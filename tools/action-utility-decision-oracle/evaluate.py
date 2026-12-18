@@ -175,8 +175,11 @@ def evaluate(corpus: dict[str, Any], submission: dict[str, Any]) -> dict[str, An
                 raise EvaluationError(f"{scenario_id}.{action_id}: malformed constraint violations")
             if len(violations) != len(set(violations)):
                 raise EvaluationError(f"{scenario_id}.{action_id}: duplicate constraint violation")
-            if not isinstance(action["failure_family"], str):
-                raise EvaluationError(f"{scenario_id}.{action_id}: failure_family must be a string")
+            if action["failure_family"] not in {
+                "none", "approach_localization", "contact_grasp",
+                "motion_coordination", "placement",
+            }:
+                raise EvaluationError(f"{scenario_id}.{action_id}: failure_family is outside the frozen taxonomy")
 
             derived_utility = (1.0 - failure_probability) * success + failure_probability * failure - resource_cost * cost_weight
             if not math.isclose(declared_utility, derived_utility, rel_tol=1e-10, abs_tol=1e-9):
