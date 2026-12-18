@@ -14,12 +14,15 @@ cargo fmt --manifest-path tools/lapd-observation-assurance-bench/Cargo.toml -- -
 cargo test --manifest-path tools/lapd-observation-assurance-bench/Cargo.toml
 cargo run --manifest-path tools/lapd-observation-assurance-bench/Cargo.toml -- \
   --source-commit <40-hex-commit> \
-  --corpus docs/research/space/LAPD_001_OBSERVATION_EVIDENCE_CORPUS_V0_1.json
+  --corpus docs/research/space/LAPD_001_OBSERVATION_EVIDENCE_CORPUS_V0_1.json \
+  --artifact-root .
 ```
 
 The runner emits a deterministic JSON receipt containing the exact corpus-byte SHA-256, the caller-supplied source commit, case-level expected/actual dispositions and the synthetic-only claim ceiling. Exit codes: 0 all expected results matched; 1 one or more case dispositions mismatched; 2 malformed arguments, corpus, fixture, mutation path or input.
 
-The direct dependency versions are pinned to versions already present in the repository's root lockfile. This isolated crate does not yet have its own committed `Cargo.lock`, so transitive dependency resolution is not fully frozen. The source commit argument is shape-checked and recorded; v0.1 does not query GitHub or authenticate that commit. The corpus digest is computed over actual input bytes. The fixture's 64-character content-digest values are deliberately synthetic sentinels, not hashes of real files or certificates.
+The runner hashes the raw and processed fixture files directly, compares both SHA-256 and byte count, and verifies the exact parent-raw bytes for processed artifacts. Artifact paths must be normalized relative paths whose canonical files remain under `--artifact-root`; absolute paths, traversal components, missing files and symlinks that escape the root are rejected. The corpus-byte digest in the receipt is also computed from the exact input bytes.
+
+The raw/processed fixture hashes are actual file hashes. Other digest-shaped values in v0.1 (calibration certificate, configuration, firmware/model references, timing policy and pipeline identity) are synthetic sentinels; they are not authenticated artifacts, signatures or certificates. The source commit argument is shape-checked and recorded, not fetched or authenticated. Direct dependencies are pinned to versions in the repository's root lockfile; this isolated crate does not yet have its own committed `Cargo.lock`, so transitive dependency resolution is not fully frozen.
 
 ## Composition boundary
 
@@ -32,6 +35,6 @@ The direct dependency versions are pinned to versions already present in the rep
 
 - The synthetic corpus is intentionally small (6 positive and 24 negative controls); it is a regression oracle, not a statistically representative operational risk estimate.
 - Covariance is a declared 2×2 profile in v0.1 and is explicitly ordered by `covariance_sample_ids`; the evaluator rejects an ordering mismatch. Extend the schema and evaluator together before accepting larger matrices.
-- The runner compares declared and observed digest strings; source-byte hashing is separate. It does not authenticate signatures, issuers, calibration laboratories or hardware.
+- The runner hashes raw/processed artifact bytes and checks byte counts and parent lineage, but it does not authenticate signatures, issuers, calibration laboratories, firmware, model files or hardware. The 30-case package is synthetic and its other digest-shaped identifiers are sentinels.
 - A PASS means only that this evaluator matched the frozen synthetic oracle. It does not prove instrument accuracy or regulatory/ECSS/flight compliance.
 - No local Rust compiler is available in the authoring environment. Source has not been compiled, formatted, linted or executed here; the scoped workflow is intended to provide those independent checks.
