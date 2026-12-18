@@ -81,6 +81,48 @@ def canonical_output_record(row: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _exact_keys(value: Any, expected: set[str]) -> bool:
+    return isinstance(value, dict) and set(value) == expected
+
+
+def _strict_shape(case: dict[str, Any]) -> bool:
+    top_keys = {"schema", "run", "inputs", "outputs"}
+    run_keys = {
+        "run_id", "transform_id", "owner_namespace", "source_system_ref",
+        "transform_artifact_sha256", "build_provenance_sha256",
+        "transform_contract_sha256", "configuration_sha256", "input_cut_sha256",
+        "output_partition_ref", "empty_input_permitted_by_contract",
+        "empty_output_permitted_by_contract", "runtime_ref",
+        "execution_identity_ref", "access_policy_ref", "invocation_sha256",
+        "execution_status", "started_at_unix_ms", "completed_at_unix_ms",
+        "receiver_first_seen_at_unix_ms", "as_known_at_unix_ms",
+        "input_manifest_sha256", "output_manifest_sha256", "receipt_sha256",
+    }
+    if not _exact_keys(case, top_keys) or not _exact_keys(case.get("run"), run_keys):
+        return False
+    if not isinstance(case.get("inputs"), list) or not isinstance(case.get("outputs"), list):
+        return False
+
+    input_keys = {"input_ref", "record_sha256", "disposition"}
+    output_keys = {"output_ref", "record_sha256", "operation_ref", "input_refs"}
+    disposition_keys = {
+        "CONSUMED": {"kind", "output_refs"},
+        "EXCLUDED": {"kind", "policy_rule_ref", "reason_code"},
+        "SUPERSEDED": {"kind", "survivor_input_ref", "policy_rule_ref"},
+        "UNKNOWN": {"kind", "reason_code"},
+    }
+    for row in case["inputs"]:
+        if not _exact_keys(row, input_keys):
+            return False
+        disposition = row.get("disposition")
+        if not isinstance(disposition, dict):
+            return False
+        kind = disposition.get("kind")
+        if kind not in disposition_keys or not _exact_keys(disposition, disposition_keys[kind]):
+            return False
+    return all(_exact_keys(row, output_keys) for row in case["outputs"])
+
+
 def input_manifest_body(case: dict[str, Any]) -> dict[str, Any]:
     run = case["run"]
     rows = sorted(case["inputs"], key=lambda row: row["input_ref"])
@@ -149,6 +191,10 @@ def evaluate(case: dict[str, Any]) -> tuple[str, list[str]]:
     incomplete = False
     reasons: set[str] = set()
     run = case.get("run", {})
+
+    if not _strict_shape(case):
+        rejected = True
+        reasons.add("MANIFEST_FIELD_SET_MISMATCH")
 
     if case.get("schema") != SCHEMA:
         rejected = True
@@ -384,6 +430,16 @@ def main() -> int:
     assert fixture["run"]["receipt_sha256"] == (
         "ea4cc4169079c33bc20a5f06e9696454dc2361df9acd94e0021597ebcaf45b5c"
     )
+
+    unknown_top = copy.deepcopy(fixture)
+    unknown_top["run"]["unbound_extension"] = "not-committed"
+    assert evaluate(unknown_top)[0] == "REJECTED"
+    unknown_row = copy.deepcopy(fixture)
+    unknown_row["inputs"][0]["unbound_extension"] = "not-committed"
+    assert evaluate(unknown_row)[0] == "REJECTED"
+    unknown_disposition = copy.deepcopy(fixture)
+    unknown_disposition["inputs"][0]["disposition"]["unbound_extension"] = "not-committed"
+    assert evaluate(unknown_disposition)[0] == "REJECTED"
 
     pre_completion = copy.deepcopy(fixture)
     pre_completion["run"]["receiver_first_seen_at_unix_ms"] = 199
