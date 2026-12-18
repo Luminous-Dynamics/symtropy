@@ -125,7 +125,10 @@ def _strict_shape(case: dict[str, Any]) -> bool:
     if any(not isinstance(run[field], str) for field in string_run_fields):
         return False
     if any(
-        isinstance(run[field], bool) or not isinstance(run[field], int) or run[field] < 0
+        isinstance(run[field], bool)
+        or not isinstance(run[field], int)
+        or run[field] < 0
+        or run[field] > (2**64 - 1)
         for field in (
             "started_at_unix_ms", "completed_at_unix_ms",
             "receiver_first_seen_at_unix_ms", "as_known_at_unix_ms",
@@ -566,6 +569,10 @@ def main() -> int:
     unknown_disposition = copy.deepcopy(fixture)
     unknown_disposition["inputs"][0]["disposition"]["unbound_extension"] = "not-committed"
     assert evaluate(unknown_disposition)[0] == "REJECTED"
+
+    oversized_time = copy.deepcopy(fixture)
+    oversized_time["run"]["completed_at_unix_ms"] = 2**64
+    assert evaluate(oversized_time)[0] == "REJECTED"
 
     pre_completion = copy.deepcopy(fixture)
     pre_completion["run"]["receiver_first_seen_at_unix_ms"] = 199
