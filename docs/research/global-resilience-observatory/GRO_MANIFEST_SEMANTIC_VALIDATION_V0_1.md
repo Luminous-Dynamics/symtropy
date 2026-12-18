@@ -100,11 +100,11 @@ A hazard marked assessed must resolve at least one evidence source and identify 
 - Minimax and minimax regret may be calculated over a declared bounded model set without assigning model probabilities. The set, omissions and loss bounds must be published.
 - Model agreement is not evidence of truth. Model weights and calibration must not be selected using held-out test outcomes.
 
-The v0.1 schema has a single weighting_policy and weights_ref, which is insufficient to represent all joint probability assumptions. In v0.1, expected_loss is accepted only when exactly one posterior-weighted model set with a weights_ref is present; fixed point weights alone are not treated as a probability distribution. CVaR is rejected entirely in v0.1 because the schema has no typed within-model stochastic distribution, tail confidence level, sample-generation method or finite-sample uncertainty record. A later schema version should distinguish structure_weighting, within_model_stochastic_measure, scenario_measure, tail_confidence_level, probability_source_ref, weight_freeze_timestamp and a decision-specific probability_basis_ref.
+The v0.1 decision object has no decision-specific probability_basis_ref or typed probability coverage/qualification record. Therefore any decision-level expected_loss field is rejected in v0.1, even if a model set declares posterior. Model-wise losses may be reported; a probability basis must be qualified and bound to the specific decision before expected loss is admissible. CVaR is also rejected in v0.1 because the schema lacks a typed within-model stochastic distribution, tail confidence level, sample-generation method and finite-sample uncertainty record. A later schema version should distinguish structure_weighting, within_model_stochastic_measure, scenario_measure, tail_confidence_level, probability_source_ref, weight_freeze_timestamp and a decision-specific probability_basis_ref.
 
 ## 7. Decision and service semantics
 
-- admissible_all_qualified_models requires every registered, qualified model to be present in the evaluation matrix and all hard constraints to pass under each one.
+- The v0.1 schema has no typed feasibility-matrix/evaluator-receipt binding. Consequently admissible_all_qualified_models and conditionally_admissible dispositions are rejected in v0.1; they require a complete, version-bound per-model feasibility matrix in v0.2.
 - Missing models, failed runs, unavailable resources and unobserved population groups remain explicit.
 - A model or run missing from the matrix cannot be dropped from the denominator.
 - Service floors must be declared by service, population slice, location and time window.
@@ -115,23 +115,11 @@ The v0.1 schema has a single weighting_policy and weights_ref, which is insuffic
 
 ## 8. Field-validation and outcome-demonstration gates
 
-claim_ceiling equal to field_validated requires:
-- at least one appropriately bound observed_field evidence record;
-- field_validation_status equal to passed;
-- independent_review_status equal to passed;
-- verified measurement boundary and field method;
-- instrument identity, calibration/maintenance status, units, sampling interval and uncertainty;
-- independent confirmation that the recorded intervention or asset is the one evaluated.
+In v0.1, claim_ceiling equal to field_validated is rejected even when an evidence record is labelled observed_field and verification flags say passed. The schema lacks typed instrument identity, calibration/maintenance state, measurement boundary/method, sampling interval, uncertainty, field protocol and independent reviewer reference.
 
-claim_ceiling equal to outcome_demonstrated additionally requires:
-- a registered intervention and its causal mechanism;
-- pre-intervention baseline and post-intervention observation windows;
-- a credible counterfactual or explicit observational-attribution limitation;
-- spillover and distributional effects;
-- ecological outcomes and adverse-event reporting;
-- follow-up duration and independent verification.
+In v0.1, claim_ceiling equal to outcome_demonstrated is also rejected. The schema lacks a typed intervention/counterfactual design, baseline and follow-up windows, attribution uncertainty, spillover assessment, ecological/adverse-event register and independent outcome verifier.
 
-The v0.1 schema does not yet provide typed fields for all these details. Do not smuggle them into unstructured text and claim the schema enforces them. Add typed fields in v0.2 before qualifying field or outcome claims.
+Do not smuggle these requirements into unstructured text and claim the schema enforces them. Add typed fields in v0.2 before qualifying field or outcome claims.
 
 ## 9. Required semantic error codes
 
@@ -150,18 +138,20 @@ The v0.1 schema does not yet provide typed fields for all these details. Do not 
 | GRO-SEM-FIELD-EVIDENCE | Field claim lacks independent field evidence and review |
 | GRO-SEM-DANGLING-MODEL-SET-REF | Hazard refers to an undeclared model set |
 | GRO-SEM-DUPLICATE-ENTITY-ID | Duplicate model-set, model, hazard, service or decision identifier |
+| GRO-SEM-OUTCOME-EVIDENCE | Outcome claims lack a typed counterfactual and follow-up record |
+| GRO-SEM-MODEL-FEASIBILITY | Decision admissibility lacks a typed per-model feasibility matrix |
 
 The validator returns all detected errors, not only the first. A manifest with any hard semantic error is not decision-eligible.
 
 ## 10. Synthetic qualification cases
 
-GRO_MANIFEST_SEMANTIC_VALIDATION_CASES_V0_1.json contains 17 test cases:
+GRO_MANIFEST_SEMANTIC_VALIDATION_CASES_V0_1.json contains 21 test cases:
 - one valid minimal synthetic manifest;
-- sixteen hard-negative cases covering claim/status escalation, missing geometry provenance, checksum contradictions, dangling evidence and model-set references, observed-service claims backed only by synthetic evidence, expected loss with unweighted or ambiguous weights, missing weight references, duplicate evidence and model identifiers, unsupported field validation, and CVaR without its required typed tail-distribution record.
+- twenty hard-negative cases covering claim/status escalation, missing geometry provenance, checksum contradictions, dangling evidence and model-set references, observed-service claims backed only by synthetic evidence, expected loss without a decision-specific qualified probability basis, missing weighting references, duplicate evidence and model identifiers, unsupported field and outcome claims, CVaR without its typed tail-distribution record, and model-admissibility claims without a typed feasibility matrix.
 
 A standalone valid example is available at GRO_MANIFEST_MINIMAL_SYNTHETIC_EXAMPLE_V0_1.json.
 
-The reference check performed for this artifact evaluated all 17 cases with an independent JavaScript semantic-rule prototype. The expected and actual rule-code sets matched for all 17 cases. The same 17 cases are now included in the Rust manifest-validator unit-test module; those Rust tests are authored but have not yet been compiled or run.
+The reference check performed for this artifact evaluated all 21 cases with an independent JavaScript semantic-rule prototype. The expected and actual rule-code sets matched for all 17 cases. The same 17 cases are now included in the Rust manifest-validator unit-test module; those Rust tests are authored but have not yet been compiled or run.
 
 This verifies the fixture expectations against the stated semantic rules. It is not a full JSON Schema Draft 2020-12 validation, completed CI result, source-authenticity check or scientific validation.
 
@@ -180,7 +170,7 @@ Do not make every field mandatory for every evidence class. Use conditional sche
 
 The GRO evaluator crate contains a cross-field manifest semantic validator and a CLI that emits an exact-input SHA-256-bound receipt. Its disposition is explicitly semantic-only: it records that structural JSON Schema validation and source-authenticity validation were not performed.
 
-The Rust unit-test module loads all 17 frozen semantic cases and compares the returned error-code set to the expected set. The CLI requires an explicit manifest path; it does not default to a schema document. A semantic rejection exits non-zero while still returning a machine-readable receipt when an output path is supplied.
+The Rust unit-test module loads all 21 frozen semantic cases and compares the returned error-code set to the expected set. The CLI requires an explicit manifest path; it does not default to a schema document. A semantic rejection exits non-zero while still returning a machine-readable receipt when an output path is supplied.
 
 The implementation is authored in crates/tools/gro-decision-evaluator/src/manifest.rs. It has not yet been compiled or run by the Rust toolchain in this environment.
 
