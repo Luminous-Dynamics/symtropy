@@ -303,7 +303,7 @@ mod tests {
         };
         let radii = [0.8, 1.1];
         let heights = [-0.2, 0.2];
-        let basis = VacuumFluxBasis::from_rectangular_geometry(&[coil], &radii, &heights, 4).unwrap();
+        let basis = VacuumPsiBasis::from_rectangular_geometry(&[coil], &radii, &heights, 4).unwrap();
         let grid = basis.apply_one(&[75_000.0]).unwrap();
 
         for (zi, z) in heights.iter().enumerate() {
@@ -323,7 +323,7 @@ mod tests {
     #[test]
     fn history_reuses_basis_and_preserves_frame_order() {
         let coil = CircularLoop { radius_m: 1.0, z_m: 0.0, current_a: 0.0, turns: 1 };
-        let basis = VacuumFluxBasis::from_circular_geometry(&[coil], &[0.5], &[0.0, 0.2]).unwrap();
+        let basis = VacuumPsiBasis::from_circular_geometry(&[coil], &[0.5], &[0.0, 0.2]).unwrap();
         let history = basis.apply_history(&[vec![10_000.0], vec![-10_000.0], vec![0.0]]).unwrap();
         assert_eq!(history.len(), 3);
         assert_eq!(history[0].len(), 2);
@@ -335,7 +335,7 @@ mod tests {
     #[test]
     fn basis_reports_memory_and_dimensions() {
         let coil = CircularLoop { radius_m: 1.0, z_m: 0.0, current_a: 0.0, turns: 1 };
-        let basis = VacuumFluxBasis::from_circular_geometry(&[coil, coil], &[0.2, 0.4], &[-0.1, 0.1]).unwrap();
+        let basis = VacuumPsiBasis::from_circular_geometry(&[coil, coil], &[0.2, 0.4], &[-0.1, 0.1]).unwrap();
         assert_eq!(basis.coil_count(), 2);
         assert_eq!(basis.grid_shape(), (2, 2));
         assert_eq!(basis.response_payload_bytes(), 2 * 2 * 2 * 8);
@@ -344,7 +344,7 @@ mod tests {
     #[test]
     fn dimension_and_non_finite_current_errors_are_explicit() {
         let coil = CircularLoop { radius_m: 1.0, z_m: 0.0, current_a: 0.0, turns: 1 };
-        let basis = VacuumFluxBasis::from_circular_geometry(&[coil], &[0.5], &[0.0]).unwrap();
+        let basis = VacuumPsiBasis::from_circular_geometry(&[coil], &[0.5], &[0.0]).unwrap();
         assert!(basis.apply_one(&[]).is_err());
         assert!(basis.apply_one(&[f64::NAN]).is_err());
         assert!(basis.apply_history(&[vec![f64::INFINITY]]).is_err());
@@ -353,9 +353,9 @@ mod tests {
     #[test]
     fn empty_geometry_or_grid_fails_closed() {
         let coil = CircularLoop { radius_m: 1.0, z_m: 0.0, current_a: 0.0, turns: 1 };
-        assert!(VacuumFluxBasis::from_circular_geometry(&[], &[0.5], &[0.0]).is_err());
-        assert!(VacuumFluxBasis::from_circular_geometry(&[coil], &[], &[0.0]).is_err());
-        assert!(VacuumFluxBasis::from_circular_geometry(&[coil], &[0.5], &[]).is_err());
+        assert!(VacuumPsiBasis::from_circular_geometry(&[], &[0.5], &[0.0]).is_err());
+        assert!(VacuumPsiBasis::from_circular_geometry(&[coil], &[], &[0.0]).is_err());
+        assert!(VacuumPsiBasis::from_circular_geometry(&[coil], &[0.5], &[]).is_err());
     }
 
     #[test]
@@ -363,13 +363,13 @@ mod tests {
         let first = CircularLoop { radius_m: 1.0, z_m: 0.2, current_a: 10.0, turns: 3 };
         let same_geometry = CircularLoop { current_a: -900.0, turns: 77, ..first };
         let moved = CircularLoop { radius_m: 1.0001, ..first };
-        let key_a = VacuumFluxBasis::from_circular_geometry(&[first], &[0.2, 0.4], &[-0.1, 0.1])
+        let key_a = VacuumPsiBasis::from_circular_geometry(&[first], &[0.2, 0.4], &[-0.1, 0.1])
             .unwrap().cache_key().clone();
-        let key_same = VacuumFluxBasis::from_circular_geometry(&[same_geometry], &[0.2, 0.4], &[-0.1, 0.1])
+        let key_same = VacuumPsiBasis::from_circular_geometry(&[same_geometry], &[0.2, 0.4], &[-0.1, 0.1])
             .unwrap().cache_key().clone();
-        let key_moved = VacuumFluxBasis::from_circular_geometry(&[moved], &[0.2, 0.4], &[-0.1, 0.1])
+        let key_moved = VacuumPsiBasis::from_circular_geometry(&[moved], &[0.2, 0.4], &[-0.1, 0.1])
             .unwrap().cache_key().clone();
-        let key_new_grid = VacuumFluxBasis::from_circular_geometry(&[first], &[0.2, 0.4001], &[-0.1, 0.1])
+        let key_new_grid = VacuumPsiBasis::from_circular_geometry(&[first], &[0.2, 0.4001], &[-0.1, 0.1])
             .unwrap().cache_key().clone();
 
         assert_eq!(key_a, key_same);
@@ -394,14 +394,14 @@ mod tests {
         };
         let dynamic_current_changed = RectangularCoil { ampere_turns: -1.0e9, ..base };
         let af_changed = RectangularCoil { angle1_deg: 31.0, ..base };
-        let key_a = VacuumFluxBasis::from_rectangular_geometry(&[base], &[0.8], &[0.1], 4)
+        let key_a = VacuumPsiBasis::from_rectangular_geometry(&[base], &[0.8], &[0.1], 4)
             .unwrap().cache_key().clone();
-        let key_same = VacuumFluxBasis::from_rectangular_geometry(
+        let key_same = VacuumPsiBasis::from_rectangular_geometry(
             &[dynamic_current_changed], &[0.8], &[0.1], 4,
         ).unwrap().cache_key().clone();
-        let key_af = VacuumFluxBasis::from_rectangular_geometry(&[af_changed], &[0.8], &[0.1], 4)
+        let key_af = VacuumPsiBasis::from_rectangular_geometry(&[af_changed], &[0.8], &[0.1], 4)
             .unwrap().cache_key().clone();
-        let key_order = VacuumFluxBasis::from_rectangular_geometry(&[base], &[0.8], &[0.1], 8)
+        let key_order = VacuumPsiBasis::from_rectangular_geometry(&[base], &[0.8], &[0.1], 8)
             .unwrap().cache_key().clone();
 
         assert_eq!(key_a, key_same);
