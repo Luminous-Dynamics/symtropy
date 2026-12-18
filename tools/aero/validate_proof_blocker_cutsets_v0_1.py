@@ -312,6 +312,26 @@ def main() -> int:
         {
             "root_id": "root",
             "nodes": [
+                {"node_id": "root", "proposition": {"kind": "INELIGIBLE", "reason": "   "}},
+            ],
+        },
+        "empty ineligibility reason",
+    )
+    _expect_error(
+        {
+            "root_id": "root",
+            "nodes": [
+                {"node_id": "root", "proposition": {"kind": "ALL", "children": ["impossible", "later"]}},
+                {"node_id": "impossible", "proposition": {"kind": "INELIGIBLE", "reason": "not applicable"}},
+                {"node_id": "later", "proposition": {"kind": "BLOCKED", "class": "MISSING"}},
+            ],
+        },
+        "no admissible proof path",
+    )
+    _expect_error(
+        {
+            "root_id": "root",
+            "nodes": [
                 {"node_id": "root", "proposition": {"kind": "ALL", "children": ["missing"]}}
             ],
         },
