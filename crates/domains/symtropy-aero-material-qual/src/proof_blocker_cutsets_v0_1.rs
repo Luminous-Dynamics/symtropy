@@ -566,11 +566,11 @@ mod tests {
         assert_eq!(
             plan.proof_completion_sets,
             vec![
-                vec!["a".into(), "shared".into()],
-                vec!["b".into(), "shared".into()]
+                vec![String::from("a"), String::from("shared")],
+                vec![String::from("b"), String::from("shared")],
             ]
         );
-        assert!(plan.blocker_cutsets.contains(&vec!["shared".into()]));
+        assert!(plan.blocker_cutsets.contains(&vec![String::from("shared")]));
     }
 
     #[test]
