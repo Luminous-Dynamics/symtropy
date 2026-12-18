@@ -187,6 +187,78 @@ def canon_ids(value: Any, where: str) -> list[str]:
     return value
 
 
+MAX_COMPLETENESS_SUBSETS = 1_000_000
+MAX_COMPLETENESS_STEPS = 5_000_000
+
+
+def exact_completeness_oracle(
+    graph: dict[str, Any],
+    nodes: dict[str, dict[str, Any]],
+) -> tuple[list[list[str]], list[list[str]]]:
+    blockers = sorted(
+        node_id for node_id, node in nodes.items()
+        if node["proposition"]["kind"] == "BLOCKED"
+    )
+    if len(blockers) >= 63:
+        raise Invalid("independent completeness powerset exceeds representable bound")
+    subset_count = 1 << len(blockers)
+    if subset_count > MAX_COMPLETENESS_SUBSETS:
+        raise Invalid("independent completeness powerset exceeds configured limit")
+    steps = 0
+
+    def tick() -> None:
+        nonlocal steps
+        steps += 1
+        if steps > MAX_COMPLETENESS_STEPS:
+            raise Invalid("independent completeness oracle exceeds verification budget")
+
+    def proves(node_id: str, resolved: frozenset[str]) -> bool:
+        tick()
+        prop = nodes[node_id]["proposition"]
+        kind = prop["kind"]
+        if kind == "SATISFIED":
+            return True
+        if kind == "BLOCKED":
+            return node_id in resolved
+        if kind == "INELIGIBLE":
+            return False
+        if kind == "ALL":
+            return all(proves(child, resolved) for child in prop["children"])
+        if kind == "ANY":
+            return any(proves(child, resolved) for child in prop["children"])
+        raise Invalid(f"unexpected proposition kind: {kind}")
+
+    minimal_completions: list[frozenset[str]] = []
+    for mask in range(subset_count):
+        tick()
+        candidate = frozenset(
+            blocker for index, blocker in enumerate(blockers) if mask & (1 << index)
+        )
+        if not proves(graph["root_id"], candidate):
+            continue
+        if any(existing.issubset(candidate) for existing in minimal_completions):
+            continue
+        minimal_completions.append(candidate)
+    minimal_completions.sort(key=lambda item: (len(item), tuple(sorted(item))))
+
+    minimal_cutsets: list[frozenset[str]] = []
+    for mask in range(subset_count):
+        tick()
+        candidate = frozenset(
+            blocker for index, blocker in enumerate(blockers) if mask & (1 << index)
+        )
+        if not all(not completion.isdisjoint(candidate) for completion in minimal_completions):
+            continue
+        if any(existing.issubset(candidate) for existing in minimal_cutsets):
+            continue
+        minimal_cutsets.append(candidate)
+    minimal_cutsets.sort(key=lambda item: (len(item), tuple(sorted(item))))
+    return (
+        [sorted(item) for item in minimal_completions],
+        [sorted(item) for item in minimal_cutsets],
+    )
+
+
 def verify(raw_graph: Any, cert_value: Any) -> None:
     graph, nodes = canonical_graph(raw_graph)
     digest = graph_digest(graph)
@@ -199,6 +271,11 @@ def verify(raw_graph: Any, cert_value: Any) -> None:
     plan = exact(cert["plan"], {"proof_completion_sets", "blocker_cutsets"}, "plan")
     comps = [canon_ids(x, "completion") for x in plan["proof_completion_sets"]]
     cuts = [canon_ids(x, "cutset") for x in plan["blocker_cutsets"]]
+    expected_comps, expected_cuts = exact_completeness_oracle(graph, nodes)
+    if comps != expected_comps:
+        raise Invalid("completion family is incomplete or contains a non-minimal/invalid set")
+    if cuts != expected_cuts:
+        raise Invalid("blocker cutset family is incomplete or contains a non-minimal/invalid set")
     if not comps or comps != sorted(comps, key=lambda x: (len(x), x)) or cuts != sorted(cuts, key=lambda x: (len(x), x)):
         raise Invalid("proof/cutset family is empty or noncanonical")
     if len({tuple(x) for x in comps}) != len(comps) or len({tuple(x) for x in cuts}) != len(cuts):
@@ -277,8 +354,34 @@ def main() -> int:
         verify(case["graph"], case["certified"])
     if seen != {"or-of-ands", "shared-common-cause", "already-satisfied-alternative"}:
         raise Invalid("certificate fixture case set changed")
+    # Mutual hitting and private-edge minimality alone do not prove family
+    # completeness. Retaining only {a,c} and {b,d} remains mutually minimal
+    # for {{a,b},{c,d}} but omits two valid minimal cutsets.
+    incomplete = json.loads(json.dumps(fixture["cases"][0]))
+    allowed = {("a", "c"), ("b", "d")}
+    incomplete["certified"]["plan"]["blocker_cutsets"] = [
+        item for item in incomplete["certified"]["plan"]["blocker_cutsets"]
+        if tuple(item) in allowed
+    ]
+    incomplete["certified"]["cutset_witnesses"] = [
+        item for item in incomplete["certified"]["cutset_witnesses"]
+        if tuple(item["cutset"]) in allowed
+    ]
+    for witness in incomplete["certified"]["completion_witnesses"]:
+        witness["private_cutsets"] = [
+            item for item in witness["private_cutsets"]
+            if tuple(item["cutset"]) in allowed
+        ]
+    try:
+        verify(incomplete["graph"], incomplete["certified"])
+    except Invalid as error:
+        if "cutset family is incomplete" not in str(error):
+            raise
+    else:
+        raise Invalid("mutually minimal but incomplete dual families were accepted")
+
     print("PASS: independent Python verification of 3 known-answer certificates (OR-of-ANDs, shared common cause, satisfied alternative)")
-    print("PASS: graph digest, AND/OR derivations, no-path proofs, private edges, blocker duality and empty-path semantics")
+    print("PASS: graph digest, AND/OR derivations, no-path proofs, private edges, exact bounded family completeness, blocker duality and empty-path semantics")
     print("LIMIT: three synthetic known-answer graphs; no graph-universe completeness, evidence authenticity, or physical truth")
     return 0
 
