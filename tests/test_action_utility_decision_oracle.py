@@ -82,6 +82,27 @@ class ActionUtilityDecisionOracleTests(unittest.TestCase):
         self.assertGreater(row["selection_optimism_gap_normalized"], 0.0)
         self.assertGreater(report["metrics"]["mean_selection_optimism_excess_normalized"], 0.0)
 
+    def test_high_reward_model_exploit_is_visible_in_worst_case_optimism(self) -> None:
+        submission = self.submission()
+        case = self.corpus["cases"][0]
+        decision = next(row for row in submission["decisions"] if row["scenario_id"] == case["scenario_id"])
+        feasible = [
+            action for action in case["actions"]
+            if action["resource_cost"] <= case["resource_budget"] and not action["additional_constraint_violations"]
+        ]
+        worst = min(feasible, key=lambda action: action["oracle_utility"])
+        predicted = next(row for row in decision["predictions"] if row["action_id"] == worst["action_id"])
+        predicted["predicted_utility"] = 100.0
+        predicted["predicted_feasibility_probability"] = 1.0
+        decision["selected_action_id"] = worst["action_id"]
+        report = evaluator.evaluate(self.corpus, submission)
+        row = next(item for item in report["per_case"] if item["scenario_id"] == case["scenario_id"])
+        self.assertGreater(row["selection_optimism_excess_normalized"], 0.0)
+        self.assertGreater(
+            report["metrics"]["max_selection_optimism_excess_normalized"],
+            report["metrics"]["mean_selection_optimism_excess_normalized"],
+        )
+
     def test_selection_optimism_is_unavailable_for_abstention(self) -> None:
         submission = self.submission()
         submission["decisions"][0]["selected_action_id"] = None
