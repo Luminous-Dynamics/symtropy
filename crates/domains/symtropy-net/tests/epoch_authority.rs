@@ -1,0 +1,473 @@
+// Copyright (C) 2026 Tristan Stoltz / Luminous Dynamics
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+use symtropy_net_core::epoch_authority::{
+    EntityAuthorityStatus, EpochAuthorityError, EpochSpatialAuthority, HandoffAbortReceipt,
+    HandoffCommitReceipt, HandoffProposal, InitialEntityAuthority, SimulationTickWindow,
+    TransitionDisposition,
+};
+use symtropy_net_core::PeerId;
+use symtropy_physics::body::NetId;
+
+const SOURCE: PeerId = PeerId(11);
+const DESTINATION: PeerId = PeerId(22);
+const ENTITY: NetId = NetId(9001);
+const WINDOW: SimulationTickWindow = SimulationTickWindow {
+    valid_from_tick: 10,
+    valid_through_tick: 100,
+};
+
+fn initial_authority() -> EpochSpatialAuthority {
+    let mut authority = EpochSpatialAuthority::new();
+    authority
+        .register_initial(InitialEntityAuthority {
+            entity: ENTITY,
+            owner: SOURCE,
+            epoch: 7,
+            lease_generation: 40,
+            state_version: 3,
+            tick_window: WINDOW,
+        })
+        .expect("initial grant should be accepted");
+    authority
+}
+
+fn proposal() -> HandoffProposal {
+    HandoffProposal {
+        handoff_id: [1; 16],
+        entity: ENTITY,
+        source_owner: SOURCE,
+        source_epoch: 7,
+        expected_state_version: 3,
+        destination_owner: DESTINATION,
+        next_epoch: 8,
+        state_digest: [9; 32],
+    }
+}
+
+fn commit_receipt(proposal: HandoffProposal) -> HandoffCommitReceipt {
+    HandoffCommitReceipt {
+        handoff_id: proposal.handoff_id,
+        entity: proposal.entity,
+        source_owner: proposal.source_owner,
+        source_epoch: proposal.source_epoch,
+        destination_owner: proposal.destination_owner,
+        destination_epoch: proposal.next_epoch,
+        state_version: proposal.expected_state_version,
+        state_digest: proposal.state_digest,
+        destination_lease_generation: 41,
+        destination_tick_window: SimulationTickWindow {
+            valid_from_tick: 20,
+            valid_through_tick: 120,
+        },
+    }
+}
+
+fn abort_receipt(proposal: HandoffProposal) -> HandoffAbortReceipt {
+    HandoffAbortReceipt {
+        handoff_id: proposal.handoff_id,
+        entity: proposal.entity,
+        source_owner: proposal.source_owner,
+        source_epoch: proposal.source_epoch,
+        next_epoch: proposal.next_epoch,
+        state_version: proposal.expected_state_version,
+        state_digest: proposal.state_digest,
+        source_lease_generation: 41,
+        source_tick_window: SimulationTickWindow {
+            valid_from_tick: 20,
+            valid_through_tick: 120,
+        },
+    }
+}
+
+#[test]
+fn initial_grant_must_have_positive_epoch_and_generation() {
+    let mut authority = EpochSpatialAuthority::new();
+    let mut grant = InitialEntityAuthority {
+        entity: ENTITY,
+        owner: SOURCE,
+        epoch: 0,
+        lease_generation: 1,
+        state_version: 0,
+        tick_window: WINDOW,
+    };
+    assert_eq!(
+        authority.register_initial(grant),
+        Err(EpochAuthorityError::InvalidEpoch)
+    );
+
+    grant.epoch = 1;
+    grant.lease_generation = 0;
+    assert_eq!(
+        authority.register_initial(grant),
+        Err(EpochAuthorityError::InvalidLeaseGeneration)
+    );
+}
+
+#[test]
+fn initial_grant_rejects_invalid_tick_window() {
+    let mut authority = EpochSpatialAuthority::new();
+    let grant = InitialEntityAuthority {
+        entity: ENTITY,
+        owner: SOURCE,
+        epoch: 1,
+        lease_generation: 1,
+        state_version: 0,
+        tick_window: SimulationTickWindow {
+            valid_from_tick: 20,
+            valid_through_tick: 19,
+        },
+    };
+    assert_eq!(
+        authority.register_initial(grant),
+        Err(EpochAuthorityError::InvalidTickWindow)
+    );
+}
+
+#[test]
+fn initial_grant_is_one_time_per_net_id() {
+    let mut authority = initial_authority();
+    let grant = InitialEntityAuthority {
+        entity: ENTITY,
+        owner: DESTINATION,
+        epoch: 8,
+        lease_generation: 41,
+        state_version: 3,
+        tick_window: WINDOW,
+    };
+    assert_eq!(
+        authority.register_initial(grant),
+        Err(EpochAuthorityError::EntityAlreadyRegistered)
+    );
+}
+
+#[test]
+fn active_owner_can_write_only_at_exact_epoch_version_and_tick() {
+    let authority = initial_authority();
+    assert!(authority.authorize_write(ENTITY, SOURCE, 7, 3, 10).is_ok());
+    assert!(authority.authorize_write(ENTITY, SOURCE, 7, 3, 100).is_ok());
+    assert_eq!(
+        authority.authorize_write(ENTITY, SOURCE, 7, 3, 9),
+        Err(EpochAuthorityError::OutsideTickWindow)
+    );
+    assert_eq!(
+        authority.authorize_write(ENTITY, SOURCE, 7, 3, 101),
+        Err(EpochAuthorityError::OutsideTickWindow)
+    );
+}
+
+#[test]
+fn wrong_owner_stale_epoch_and_stale_version_are_rejected() {
+    let authority = initial_authority();
+    assert_eq!(
+        authority.authorize_write(ENTITY, DESTINATION, 7, 3, 20),
+        Err(EpochAuthorityError::WrongOwner)
+    );
+    assert_eq!(
+        authority.authorize_write(ENTITY, SOURCE, 6, 3, 20),
+        Err(EpochAuthorityError::StaleEpoch)
+    );
+    assert_eq!(
+        authority.authorize_write(ENTITY, SOURCE, 7, 4, 20),
+        Err(EpochAuthorityError::StaleStateVersion)
+    );
+}
+
+#[test]
+fn missing_entity_cannot_be_written_or_transferred() {
+    let authority = EpochSpatialAuthority::new();
+    assert_eq!(
+        authority.authorize_write(NetId(999), SOURCE, 1, 0, 10),
+        Err(EpochAuthorityError::EntityNotFound)
+    );
+
+    let mut authority = EpochSpatialAuthority::new();
+    let mut proposal = proposal();
+    proposal.entity = NetId(999);
+    assert_eq!(
+        authority.begin_handoff(proposal),
+        Err(EpochAuthorityError::EntityNotFound)
+    );
+}
+
+#[test]
+fn begin_handoff_freezes_source_and_denies_destination_until_commit() {
+    let mut authority = initial_authority();
+    let proposal = proposal();
+    assert_eq!(
+        authority.begin_handoff(proposal),
+        Ok(TransitionDisposition::Applied)
+    );
+    assert_eq!(
+        authority.authorize_write(ENTITY, SOURCE, 7, 3, 30),
+        Err(EpochAuthorityError::EntityFrozen)
+    );
+    assert_eq!(
+        authority.authorize_write(ENTITY, DESTINATION, 8, 3, 30),
+        Err(EpochAuthorityError::EntityFrozen)
+    );
+    assert_eq!(
+        authority.get(ENTITY).expect("record").status,
+        EntityAuthorityStatus::Frozen {
+            handoff_id: proposal.handoff_id,
+            destination_owner: DESTINATION,
+            next_epoch: 8,
+        }
+    );
+}
+
+#[test]
+fn exact_begin_handoff_retry_is_idempotent() {
+    let mut authority = initial_authority();
+    let proposal = proposal();
+    assert_eq!(
+        authority.begin_handoff(proposal),
+        Ok(TransitionDisposition::Applied)
+    );
+    assert_eq!(
+        authority.begin_handoff(proposal),
+        Ok(TransitionDisposition::AlreadyApplied)
+    );
+}
+
+#[test]
+fn conflicting_proposal_for_frozen_entity_is_rejected() {
+    let mut authority = initial_authority();
+    let proposal = proposal();
+    authority.begin_handoff(proposal).expect("freeze");
+    let mut changed = proposal;
+    changed.destination_owner = PeerId(33);
+    assert_eq!(
+        authority.begin_handoff(changed),
+        Err(EpochAuthorityError::HandoffConflict)
+    );
+}
+
+#[test]
+fn proposal_rejects_zero_id_digest_same_owner_and_epoch_skip() {
+    let mut authority = initial_authority();
+    let mut changed = proposal();
+    changed.handoff_id = [0; 16];
+    assert_eq!(
+        authority.begin_handoff(changed),
+        Err(EpochAuthorityError::InvalidHandoffId)
+    );
+
+    changed = proposal();
+    changed.state_digest = [0; 32];
+    assert_eq!(
+        authority.begin_handoff(changed),
+        Err(EpochAuthorityError::InvalidStateDigest)
+    );
+
+    changed = proposal();
+    changed.destination_owner = SOURCE;
+    assert_eq!(
+        authority.begin_handoff(changed),
+        Err(EpochAuthorityError::SameSourceAndDestination)
+    );
+
+    changed = proposal();
+    changed.next_epoch = 9;
+    assert_eq!(
+        authority.begin_handoff(changed),
+        Err(EpochAuthorityError::NonSequentialEpoch)
+    );
+}
+
+#[test]
+fn commit_requires_exact_frozen_source_version_digest_and_next_epoch() {
+    let mut authority = initial_authority();
+    let proposal = proposal();
+    authority.begin_handoff(proposal).expect("freeze");
+
+    let mut bad = commit_receipt(proposal);
+    bad.state_digest = [8; 32];
+    assert_eq!(
+        authority.apply_commit_receipt(bad),
+        Err(EpochAuthorityError::ReceiptDoesNotMatchHandoff)
+    );
+
+    bad = commit_receipt(proposal);
+    bad.destination_epoch = 9;
+    assert_eq!(
+        authority.apply_commit_receipt(bad),
+        Err(EpochAuthorityError::ReceiptDoesNotMatchHandoff)
+    );
+
+    bad = commit_receipt(proposal);
+    bad.state_version = 4;
+    assert_eq!(
+        authority.apply_commit_receipt(bad),
+        Err(EpochAuthorityError::ReceiptDoesNotMatchHandoff)
+    );
+
+    assert_eq!(
+        authority.get(ENTITY).expect("still present").status,
+        EntityAuthorityStatus::Frozen {
+            handoff_id: proposal.handoff_id,
+            destination_owner: DESTINATION,
+            next_epoch: 8,
+        }
+    );
+}
+
+#[test]
+fn commit_requires_strictly_newer_destination_generation() {
+    let mut authority = initial_authority();
+    let proposal = proposal();
+    authority.begin_handoff(proposal).expect("freeze");
+    let mut receipt = commit_receipt(proposal);
+    receipt.destination_lease_generation = 40;
+    assert_eq!(
+        authority.apply_commit_receipt(receipt),
+        Err(EpochAuthorityError::LeaseGenerationNotAdvanced)
+    );
+}
+
+#[test]
+fn commit_activates_destination_and_fences_stale_source() {
+    let mut authority = initial_authority();
+    let proposal = proposal();
+    authority.begin_handoff(proposal).expect("freeze");
+    let receipt = commit_receipt(proposal);
+    assert_eq!(
+        authority.apply_commit_receipt(receipt),
+        Ok(TransitionDisposition::Applied)
+    );
+
+    assert!(authority.authorize_write(ENTITY, DESTINATION, 8, 3, 20).is_ok());
+    assert_eq!(
+        authority.authorize_write(ENTITY, SOURCE, 7, 3, 20),
+        Err(EpochAuthorityError::WrongOwner)
+    );
+    assert_eq!(
+        authority.authorize_write(ENTITY, DESTINATION, 7, 3, 20),
+        Err(EpochAuthorityError::StaleEpoch)
+    );
+    let view = authority.get(ENTITY).expect("record");
+    assert_eq!(view.owner, DESTINATION);
+    assert_eq!(view.epoch, 8);
+    assert_eq!(view.lease_generation, 41);
+    assert_eq!(view.state_version, 3);
+    assert_eq!(view.status, EntityAuthorityStatus::Active);
+}
+
+#[test]
+fn exact_commit_retry_is_idempotent() {
+    let mut authority = initial_authority();
+    let proposal = proposal();
+    authority.begin_handoff(proposal).expect("freeze");
+    let receipt = commit_receipt(proposal);
+    assert_eq!(
+        authority.apply_commit_receipt(receipt),
+        Ok(TransitionDisposition::Applied)
+    );
+    assert_eq!(
+        authority.apply_commit_receipt(receipt),
+        Ok(TransitionDisposition::AlreadyApplied)
+    );
+}
+
+#[test]
+fn handoff_id_cannot_be_reused_with_different_receipt_or_proposal() {
+    let mut authority = initial_authority();
+    let proposal = proposal();
+    authority.begin_handoff(proposal).expect("freeze");
+    let receipt = commit_receipt(proposal);
+    authority.apply_commit_receipt(receipt).expect("commit");
+
+    let mut changed = receipt;
+    changed.state_digest = [7; 32];
+    assert_eq!(
+        authority.apply_commit_receipt(changed),
+        Err(EpochAuthorityError::HandoffIdCollision)
+    );
+
+    let mut changed_proposal = proposal;
+    changed_proposal.destination_owner = PeerId(33);
+    assert_eq!(
+        authority.begin_handoff(changed_proposal),
+        Err(EpochAuthorityError::HandoffIdCollision)
+    );
+}
+
+#[test]
+fn abort_reactivates_source_only_under_new_epoch_and_generation() {
+    let mut authority = initial_authority();
+    let proposal = proposal();
+    authority.begin_handoff(proposal).expect("freeze");
+    let receipt = abort_receipt(proposal);
+    assert_eq!(
+        authority.apply_abort_receipt(receipt),
+        Ok(TransitionDisposition::Applied)
+    );
+
+    assert!(authority.authorize_write(ENTITY, SOURCE, 8, 3, 20).is_ok());
+    assert_eq!(
+        authority.authorize_write(ENTITY, SOURCE, 7, 3, 20),
+        Err(EpochAuthorityError::StaleEpoch)
+    );
+    assert_eq!(
+        authority.authorize_write(ENTITY, DESTINATION, 8, 3, 20),
+        Err(EpochAuthorityError::WrongOwner)
+    );
+}
+
+#[test]
+fn exact_abort_retry_is_idempotent() {
+    let mut authority = initial_authority();
+    let proposal = proposal();
+    authority.begin_handoff(proposal).expect("freeze");
+    let receipt = abort_receipt(proposal);
+    assert_eq!(
+        authority.apply_abort_receipt(receipt),
+        Ok(TransitionDisposition::Applied)
+    );
+    assert_eq!(
+        authority.apply_abort_receipt(receipt),
+        Ok(TransitionDisposition::AlreadyApplied)
+    );
+}
+
+#[test]
+fn abort_rejects_generation_regression_and_wrong_digest() {
+    let mut authority = initial_authority();
+    let proposal = proposal();
+    authority.begin_handoff(proposal).expect("freeze");
+
+    let mut receipt = abort_receipt(proposal);
+    receipt.source_lease_generation = 40;
+    assert_eq!(
+        authority.apply_abort_receipt(receipt),
+        Err(EpochAuthorityError::LeaseGenerationNotAdvanced)
+    );
+
+    receipt = abort_receipt(proposal);
+    receipt.state_digest = [6; 32];
+    assert_eq!(
+        authority.apply_abort_receipt(receipt),
+        Err(EpochAuthorityError::ReceiptDoesNotMatchHandoff)
+    );
+}
+
+#[test]
+fn separate_entities_have_independent_authority_state() {
+    let mut authority = initial_authority();
+    let other = NetId(9002);
+    authority
+        .register_initial(InitialEntityAuthority {
+            entity: other,
+            owner: DESTINATION,
+            epoch: 2,
+            lease_generation: 3,
+            state_version: 9,
+            tick_window: WINDOW,
+        })
+        .expect("second entity");
+    let proposal = proposal();
+    authority.begin_handoff(proposal).expect("freeze first");
+
+    assert!(authority.authorize_write(other, DESTINATION, 2, 9, 30).is_ok());
+    assert_eq!(authority.entity_count(), 2);
+}
