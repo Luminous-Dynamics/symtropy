@@ -1,0 +1,760 @@
+{
+  "schema_version": "GRO-PARTIAL-OBSERVABILITY-VIABILITY-ORACLE-V0.1",
+  "status": "synthetic_fixture",
+  "claim_ceiling": "synthetic_contract_consistency",
+  "fixture_id": "GRO-THREE-SENSOR-FAULT-BUDGET-SYNTHETIC-V0.1",
+  "purpose": "Adversarially compare passive, ideal, and three-sensor diagnostics under bounded independent bit-flip faults, two-of-three corruption, and unanimous common-mode inversion.",
+  "horizon_steps": 2,
+  "states": [
+    {
+      "state_id": "healthy",
+      "inside_safe_set": true,
+      "description": "Synthetic essential services are within safe limits and reserve margin is high."
+    },
+    {
+      "state_id": "strained",
+      "inside_safe_set": true,
+      "description": "Synthetic essential-service floors are met but reserve margin is low."
+    },
+    {
+      "state_id": "failed",
+      "inside_safe_set": false,
+      "description": "At least one synthetic non-compensable service floor is breached."
+    }
+  ],
+  "actions": [
+    {
+      "action_id": "healthy_mode",
+      "description": "A policy safe only when the latent state is healthy."
+    },
+    {
+      "action_id": "strained_mode",
+      "description": "A policy safe only when the latent state is strained."
+    }
+  ],
+  "models": [
+    {
+      "model_id": "capacity_limited",
+      "description": "Capacity-limited structure with conservative reserve recovery.",
+      "disturbances": [
+        "quiet",
+        "compound_disruption"
+      ],
+      "transitions": [
+        {
+          "state_id": "healthy",
+          "action_id": "healthy_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "healthy"
+        },
+        {
+          "state_id": "healthy",
+          "action_id": "healthy_mode",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "strained"
+        },
+        {
+          "state_id": "healthy",
+          "action_id": "strained_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "healthy"
+        },
+        {
+          "state_id": "healthy",
+          "action_id": "strained_mode",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "strained",
+          "action_id": "healthy_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "strained"
+        },
+        {
+          "state_id": "strained",
+          "action_id": "healthy_mode",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "strained",
+          "action_id": "strained_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "strained"
+        },
+        {
+          "state_id": "strained",
+          "action_id": "strained_mode",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "strained"
+        },
+        {
+          "state_id": "failed",
+          "action_id": "healthy_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "failed",
+          "action_id": "healthy_mode",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "failed",
+          "action_id": "strained_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "failed",
+          "action_id": "strained_mode",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "failed"
+        }
+      ],
+      "observation_profiles": [
+        {
+          "observation_mode_id": "passive_aggregate",
+          "state_observations": [
+            {
+              "state_id": "healthy",
+              "observation_ids": [
+                "service_signal_ambiguous"
+              ]
+            },
+            {
+              "state_id": "strained",
+              "observation_ids": [
+                "service_signal_ambiguous"
+              ]
+            },
+            {
+              "state_id": "failed",
+              "observation_ids": [
+                "service_failure_alarm"
+              ]
+            }
+          ]
+        },
+        {
+          "observation_mode_id": "active_diagnostic",
+          "state_observations": [
+            {
+              "state_id": "healthy",
+              "observation_ids": [
+                "healthy_confirmed"
+              ]
+            },
+            {
+              "state_id": "strained",
+              "observation_ids": [
+                "strained_confirmed"
+              ]
+            },
+            {
+              "state_id": "failed",
+              "observation_ids": [
+                "failed_confirmed"
+              ]
+            }
+          ]
+        },
+        {
+          "observation_mode_id": "three_sensor_at_most_one_fault",
+          "state_observations": [
+            {
+              "state_id": "healthy",
+              "observation_ids": [
+                "reading_000",
+                "reading_001",
+                "reading_010",
+                "reading_100"
+              ]
+            },
+            {
+              "state_id": "strained",
+              "observation_ids": [
+                "reading_111",
+                "reading_110",
+                "reading_101",
+                "reading_011"
+              ]
+            },
+            {
+              "state_id": "failed",
+              "observation_ids": [
+                "failure_alarm"
+              ]
+            }
+          ]
+        },
+        {
+          "observation_mode_id": "three_sensor_at_most_two_faults",
+          "state_observations": [
+            {
+              "state_id": "healthy",
+              "observation_ids": [
+                "reading_000",
+                "reading_001",
+                "reading_010",
+                "reading_011",
+                "reading_100",
+                "reading_101",
+                "reading_110"
+              ]
+            },
+            {
+              "state_id": "strained",
+              "observation_ids": [
+                "reading_001",
+                "reading_010",
+                "reading_011",
+                "reading_100",
+                "reading_101",
+                "reading_110",
+                "reading_111"
+              ]
+            },
+            {
+              "state_id": "failed",
+              "observation_ids": [
+                "failure_alarm"
+              ]
+            }
+          ]
+        },
+        {
+          "observation_mode_id": "three_sensor_common_mode",
+          "state_observations": [
+            {
+              "state_id": "healthy",
+              "observation_ids": [
+                "reading_000",
+                "reading_111"
+              ]
+            },
+            {
+              "state_id": "strained",
+              "observation_ids": [
+                "reading_000",
+                "reading_111"
+              ]
+            },
+            {
+              "state_id": "failed",
+              "observation_ids": [
+                "failure_alarm"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "dependency_cascade",
+      "description": "Dependency-cascade structure with a lagged quiet-state recovery.",
+      "disturbances": [
+        "quiet",
+        "compound_disruption"
+      ],
+      "transitions": [
+        {
+          "state_id": "healthy",
+          "action_id": "healthy_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "healthy"
+        },
+        {
+          "state_id": "healthy",
+          "action_id": "healthy_mode",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "strained"
+        },
+        {
+          "state_id": "healthy",
+          "action_id": "strained_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "healthy"
+        },
+        {
+          "state_id": "healthy",
+          "action_id": "strained_mode",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "strained",
+          "action_id": "healthy_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "strained"
+        },
+        {
+          "state_id": "strained",
+          "action_id": "healthy_mode",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "strained",
+          "action_id": "strained_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "healthy"
+        },
+        {
+          "state_id": "strained",
+          "action_id": "strained_mode",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "strained"
+        },
+        {
+          "state_id": "failed",
+          "action_id": "healthy_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "failed",
+          "action_id": "healthy_mode",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "failed",
+          "action_id": "strained_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "failed",
+          "action_id": "strained_mode",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "failed"
+        }
+      ],
+      "observation_profiles": [
+        {
+          "observation_mode_id": "passive_aggregate",
+          "state_observations": [
+            {
+              "state_id": "healthy",
+              "observation_ids": [
+                "service_signal_ambiguous"
+              ]
+            },
+            {
+              "state_id": "strained",
+              "observation_ids": [
+                "service_signal_ambiguous"
+              ]
+            },
+            {
+              "state_id": "failed",
+              "observation_ids": [
+                "service_failure_alarm"
+              ]
+            }
+          ]
+        },
+        {
+          "observation_mode_id": "active_diagnostic",
+          "state_observations": [
+            {
+              "state_id": "healthy",
+              "observation_ids": [
+                "healthy_confirmed"
+              ]
+            },
+            {
+              "state_id": "strained",
+              "observation_ids": [
+                "strained_confirmed"
+              ]
+            },
+            {
+              "state_id": "failed",
+              "observation_ids": [
+                "failed_confirmed"
+              ]
+            }
+          ]
+        },
+        {
+          "observation_mode_id": "three_sensor_at_most_one_fault",
+          "state_observations": [
+            {
+              "state_id": "healthy",
+              "observation_ids": [
+                "reading_000",
+                "reading_001",
+                "reading_010",
+                "reading_100"
+              ]
+            },
+            {
+              "state_id": "strained",
+              "observation_ids": [
+                "reading_111",
+                "reading_110",
+                "reading_101",
+                "reading_011"
+              ]
+            },
+            {
+              "state_id": "failed",
+              "observation_ids": [
+                "failure_alarm"
+              ]
+            }
+          ]
+        },
+        {
+          "observation_mode_id": "three_sensor_at_most_two_faults",
+          "state_observations": [
+            {
+              "state_id": "healthy",
+              "observation_ids": [
+                "reading_000",
+                "reading_001",
+                "reading_010",
+                "reading_011",
+                "reading_100",
+                "reading_101",
+                "reading_110"
+              ]
+            },
+            {
+              "state_id": "strained",
+              "observation_ids": [
+                "reading_001",
+                "reading_010",
+                "reading_011",
+                "reading_100",
+                "reading_101",
+                "reading_110",
+                "reading_111"
+              ]
+            },
+            {
+              "state_id": "failed",
+              "observation_ids": [
+                "failure_alarm"
+              ]
+            }
+          ]
+        },
+        {
+          "observation_mode_id": "three_sensor_common_mode",
+          "state_observations": [
+            {
+              "state_id": "healthy",
+              "observation_ids": [
+                "reading_000",
+                "reading_111"
+              ]
+            },
+            {
+              "state_id": "strained",
+              "observation_ids": [
+                "reading_000",
+                "reading_111"
+              ]
+            },
+            {
+              "state_id": "failed",
+              "observation_ids": [
+                "failure_alarm"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "common_cause",
+      "description": "Common-cause structure where a mismatched operating mode fails under compound disruption.",
+      "disturbances": [
+        "quiet",
+        "compound_disruption"
+      ],
+      "transitions": [
+        {
+          "state_id": "healthy",
+          "action_id": "healthy_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "healthy"
+        },
+        {
+          "state_id": "healthy",
+          "action_id": "healthy_mode",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "strained"
+        },
+        {
+          "state_id": "healthy",
+          "action_id": "strained_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "healthy"
+        },
+        {
+          "state_id": "healthy",
+          "action_id": "strained_mode",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "strained",
+          "action_id": "healthy_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "strained"
+        },
+        {
+          "state_id": "strained",
+          "action_id": "healthy_mode",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "strained",
+          "action_id": "strained_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "healthy"
+        },
+        {
+          "state_id": "strained",
+          "action_id": "strained_mode",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "strained"
+        },
+        {
+          "state_id": "failed",
+          "action_id": "healthy_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "failed",
+          "action_id": "healthy_mode",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "failed",
+          "action_id": "strained_mode",
+          "disturbance_id": "quiet",
+          "next_state_id": "failed"
+        },
+        {
+          "state_id": "failed",
+          "action_id": "strained_mode",
+          "disturbance_id": "compound_disruption",
+          "next_state_id": "failed"
+        }
+      ],
+      "observation_profiles": [
+        {
+          "observation_mode_id": "passive_aggregate",
+          "state_observations": [
+            {
+              "state_id": "healthy",
+              "observation_ids": [
+                "service_signal_ambiguous"
+              ]
+            },
+            {
+              "state_id": "strained",
+              "observation_ids": [
+                "service_signal_ambiguous"
+              ]
+            },
+            {
+              "state_id": "failed",
+              "observation_ids": [
+                "service_failure_alarm"
+              ]
+            }
+          ]
+        },
+        {
+          "observation_mode_id": "active_diagnostic",
+          "state_observations": [
+            {
+              "state_id": "healthy",
+              "observation_ids": [
+                "healthy_confirmed"
+              ]
+            },
+            {
+              "state_id": "strained",
+              "observation_ids": [
+                "strained_confirmed"
+              ]
+            },
+            {
+              "state_id": "failed",
+              "observation_ids": [
+                "failed_confirmed"
+              ]
+            }
+          ]
+        },
+        {
+          "observation_mode_id": "three_sensor_at_most_one_fault",
+          "state_observations": [
+            {
+              "state_id": "healthy",
+              "observation_ids": [
+                "reading_000",
+                "reading_001",
+                "reading_010",
+                "reading_100"
+              ]
+            },
+            {
+              "state_id": "strained",
+              "observation_ids": [
+                "reading_111",
+                "reading_110",
+                "reading_101",
+                "reading_011"
+              ]
+            },
+            {
+              "state_id": "failed",
+              "observation_ids": [
+                "failure_alarm"
+              ]
+            }
+          ]
+        },
+        {
+          "observation_mode_id": "three_sensor_at_most_two_faults",
+          "state_observations": [
+            {
+              "state_id": "healthy",
+              "observation_ids": [
+                "reading_000",
+                "reading_001",
+                "reading_010",
+                "reading_011",
+                "reading_100",
+                "reading_101",
+                "reading_110"
+              ]
+            },
+            {
+              "state_id": "strained",
+              "observation_ids": [
+                "reading_001",
+                "reading_010",
+                "reading_011",
+                "reading_100",
+                "reading_101",
+                "reading_110",
+                "reading_111"
+              ]
+            },
+            {
+              "state_id": "failed",
+              "observation_ids": [
+                "failure_alarm"
+              ]
+            }
+          ]
+        },
+        {
+          "observation_mode_id": "three_sensor_common_mode",
+          "state_observations": [
+            {
+              "state_id": "healthy",
+              "observation_ids": [
+                "reading_000",
+                "reading_111"
+              ]
+            },
+            {
+              "state_id": "strained",
+              "observation_ids": [
+                "reading_000",
+                "reading_111"
+              ]
+            },
+            {
+              "state_id": "failed",
+              "observation_ids": [
+                "failure_alarm"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "initial_latent_pairs": [
+    {
+      "model_id": "capacity_limited",
+      "state_id": "healthy"
+    },
+    {
+      "model_id": "capacity_limited",
+      "state_id": "strained"
+    },
+    {
+      "model_id": "dependency_cascade",
+      "state_id": "healthy"
+    },
+    {
+      "model_id": "dependency_cascade",
+      "state_id": "strained"
+    },
+    {
+      "model_id": "common_cause",
+      "state_id": "healthy"
+    },
+    {
+      "model_id": "common_cause",
+      "state_id": "strained"
+    }
+  ],
+  "observation_modes": [
+    "passive_aggregate",
+    "active_diagnostic",
+    "three_sensor_at_most_one_fault",
+    "three_sensor_at_most_two_faults",
+    "three_sensor_common_mode"
+  ],
+  "semantics": {
+    "policy": "One action is selected for each observed belief set and time step. The policy has no access to hidden state or model identity.",
+    "belief_update": "After an action, the next belief associated with observation o is the union of every (model,next_state) pair reachable under any registered disturbance and capable of producing o. Sensor error possibilities are adversarial set-valued alternatives, not random draws.",
+    "safety": "A belief is safe only when every latent (model,state) pair it contains is inside the declared safe set. Every possible next-observation belief must remain viable.",
+    "probabilities": "No probabilities are assigned to model structures, disturbances or observations. The evaluator uses set-valued possibilities only.",
+    "observations": "Three-sensor readings are 3-bit vectors. The one-fault relation permits Hamming distance <=1 from the true codeword; the two-fault relation permits Hamming distance <=2; the common-mode relation permits unanimous inversion. These are possibility sets, not frequencies or probabilities."
+  },
+  "limitations": [
+    "Synthetic finite-state example only; no physical infrastructure, climate, service-quality model, sensor technology, or measured error rate is represented.",
+    "The one-fault mode allows at most one of three binary readings to be corrupted at each observation. Which sensor is corrupted may vary between observations; this is a set-valued adversary, not a probability model.",
+    "The two-fault mode allows up to two of three readings to be corrupted at each observation, so the healthy and strained observation sets overlap.",
+    "The common-mode mode permits unanimous inversion of all three sensors; redundancy does not protect against this shared failure.",
+    "The failure_alarm observation is assumed clean. False-negative alarms, dropout, stale readings, latency, calibration drift, spoofing, and sensor-network partition are not represented.",
+    "Sensor installation, maintenance, communications, energy, monetary cost, and compute budgets are not represented; no cost-adjusted sensor-placement claim is made.",
+    "The finite model and disturbance sets do not claim completeness for real systems.",
+    "The result is not a field safety guarantee, operational policy, or real-world decision recommendation."
+  ],
+  "observation_vocabulary": {
+    "service_signal_ambiguous": "Aggregate service signal that cannot distinguish healthy from strained latent service state.",
+    "service_failure_alarm": "Service-failure alarm indicating the declared failed state, without identifying the hidden model structure.",
+    "healthy_confirmed": "Diagnostic observation consistent with the healthy latent service state.",
+    "strained_confirmed": "Diagnostic observation consistent with the strained latent service state.",
+    "failed_confirmed": "Diagnostic observation consistent with the failed latent service state.",
+    "reading_000": "Three-bit diagnostic reading 000; each bit denotes one of three sensors indicating healthy (0) or strained (1).",
+    "reading_001": "Three-bit diagnostic reading 001; each bit denotes one of three sensors indicating healthy (0) or strained (1).",
+    "reading_010": "Three-bit diagnostic reading 010; each bit denotes one of three sensors indicating healthy (0) or strained (1).",
+    "reading_011": "Three-bit diagnostic reading 011; each bit denotes one of three sensors indicating healthy (0) or strained (1).",
+    "reading_100": "Three-bit diagnostic reading 100; each bit denotes one of three sensors indicating healthy (0) or strained (1).",
+    "reading_101": "Three-bit diagnostic reading 101; each bit denotes one of three sensors indicating healthy (0) or strained (1).",
+    "reading_110": "Three-bit diagnostic reading 110; each bit denotes one of three sensors indicating healthy (0) or strained (1).",
+    "reading_111": "Three-bit diagnostic reading 111; each bit denotes one of three sensors indicating healthy (0) or strained (1).",
+    "failure_alarm": "Synthetic failure alarm, assumed clean in this benchmark fixture; failure-alarm faults are not tested here."
+  }
+}
