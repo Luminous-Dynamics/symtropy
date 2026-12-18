@@ -5,106 +5,372 @@
   "description": "Strict wire schema for graph-bound completion derivations and blocker-cutset minimality witnesses. Semantic verification is separate.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "canonicalization_profile", "graph_sha256", "plan", "completion_witnesses", "cutset_witnesses"],
+  "required": [
+    "schema",
+    "canonicalization_profile",
+    "graph_sha256",
+    "plan",
+    "completion_witnesses",
+    "cutset_witnesses"
+  ],
   "properties": {
-    "schema": {"const": "AeroCertifiedProofPlanV0_1"},
-    "canonicalization_profile": {"const": "rust-serde-json-struct-order-v1"},
-    "graph_sha256": {"$ref": "#/$defs/Sha256"},
-    "plan": {"$ref": "#/$defs/ProofPlan"},
-    "completion_witnesses": {"type": "array", "items": {"$ref": "#/$defs/CompletionWitness"}},
-    "cutset_witnesses": {"type": "array", "items": {"$ref": "#/$defs/CutsetWitness"}}
+    "schema": {
+      "const": "AeroCertifiedProofPlanV0_1"
+    },
+    "canonicalization_profile": {
+      "const": "rust-serde-json-struct-order-v1"
+    },
+    "graph_sha256": {
+      "$ref": "#/$defs/Sha256"
+    },
+    "plan": {
+      "$ref": "#/$defs/ProofPlan"
+    },
+    "completion_witnesses": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/CompletionWitness"
+      }
+    },
+    "cutset_witnesses": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/CutsetWitness"
+      }
+    }
   },
   "$defs": {
-    "Id": {"type": "string", "minLength": 1, "pattern": "^[!-~]+$"},
-    "Sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-    "BlockerClass": {"enum": ["MISSING", "INCOMPLETE", "REJECTED", "UNVERIFIED", "OUT_OF_SCOPE", "CONTRADICTORY", "STALE", "UNSUPPORTED", "INVALIDATED_BY_CHANGE"]},
-    "IdSet": {"type": "array", "items": {"$ref": "#/$defs/Id"}, "uniqueItems": true},
-    "NonemptyIdSet": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/Id"}, "uniqueItems": true},
+    "Id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[!-~]+$",
+      "maxLength": 256
+    },
+    "Sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "BlockerClass": {
+      "enum": [
+        "MISSING",
+        "INCOMPLETE",
+        "REJECTED",
+        "UNVERIFIED",
+        "OUT_OF_SCOPE",
+        "CONTRADICTORY",
+        "STALE",
+        "UNSUPPORTED",
+        "INVALIDATED_BY_CHANGE"
+      ]
+    },
+    "IdSet": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Id"
+      },
+      "uniqueItems": true
+    },
+    "NonemptyIdSet": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/Id"
+      },
+      "uniqueItems": true
+    },
     "ProofPlan": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["proof_completion_sets", "blocker_cutsets"],
+      "required": [
+        "proof_completion_sets",
+        "blocker_cutsets"
+      ],
       "properties": {
-        "proof_completion_sets": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/IdSet"}},
-        "blocker_cutsets": {"type": "array", "items": {"$ref": "#/$defs/NonemptyIdSet"}}
+        "proof_completion_sets": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/IdSet"
+          }
+        },
+        "blocker_cutsets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/NonemptyIdSet"
+          }
+        }
       }
     },
     "ProofDerivationWitness": {
       "oneOf": [
         {
-          "type": "object", "additionalProperties": false,
-          "required": ["kind", "node_id"],
-          "properties": {"kind": {"const": "SATISFIED"}, "node_id": {"$ref": "#/$defs/Id"}}
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "node_id"
+          ],
+          "properties": {
+            "kind": {
+              "const": "SATISFIED"
+            },
+            "node_id": {
+              "$ref": "#/$defs/Id"
+            }
+          }
         },
         {
-          "type": "object", "additionalProperties": false,
-          "required": ["kind", "node_id", "blocker_class"],
-          "properties": {"kind": {"const": "BLOCKED"}, "node_id": {"$ref": "#/$defs/Id"}, "blocker_class": {"$ref": "#/$defs/BlockerClass"}}
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "node_id",
+            "blocker_class"
+          ],
+          "properties": {
+            "kind": {
+              "const": "BLOCKED"
+            },
+            "node_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "blocker_class": {
+              "$ref": "#/$defs/BlockerClass"
+            }
+          }
         },
         {
-          "type": "object", "additionalProperties": false,
-          "required": ["kind", "node_id", "children"],
-          "properties": {"kind": {"const": "ALL"}, "node_id": {"$ref": "#/$defs/Id"}, "children": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/ProofDerivationWitness"}}}
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "node_id",
+            "children"
+          ],
+          "properties": {
+            "kind": {
+              "const": "ALL"
+            },
+            "node_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "children": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/ProofDerivationWitness"
+              }
+            }
+          }
         },
         {
-          "type": "object", "additionalProperties": false,
-          "required": ["kind", "node_id", "selected_child_id", "child"],
-          "properties": {"kind": {"const": "ANY"}, "node_id": {"$ref": "#/$defs/Id"}, "selected_child_id": {"$ref": "#/$defs/Id"}, "child": {"$ref": "#/$defs/ProofDerivationWitness"}}
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "node_id",
+            "selected_child_id",
+            "child"
+          ],
+          "properties": {
+            "kind": {
+              "const": "ANY"
+            },
+            "node_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "selected_child_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "child": {
+              "$ref": "#/$defs/ProofDerivationWitness"
+            }
+          }
         }
       ]
     },
     "NoPathWitness": {
       "oneOf": [
         {
-          "type": "object", "additionalProperties": false,
-          "required": ["kind", "node_id", "blocker_class"],
-          "properties": {"kind": {"const": "REMOVED_BLOCKER"}, "node_id": {"$ref": "#/$defs/Id"}, "blocker_class": {"$ref": "#/$defs/BlockerClass"}}
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "node_id",
+            "blocker_class"
+          ],
+          "properties": {
+            "kind": {
+              "const": "REMOVED_BLOCKER"
+            },
+            "node_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "blocker_class": {
+              "$ref": "#/$defs/BlockerClass"
+            }
+          }
         },
         {
-          "type": "object", "additionalProperties": false,
-          "required": ["kind", "node_id", "reason"],
-          "properties": {"kind": {"const": "INELIGIBLE"}, "node_id": {"$ref": "#/$defs/Id"}, "reason": {"type": "string", "minLength": 1}}
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "node_id",
+            "reason"
+          ],
+          "properties": {
+            "kind": {
+              "const": "INELIGIBLE"
+            },
+            "node_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          }
         },
         {
-          "type": "object", "additionalProperties": false,
-          "required": ["kind", "node_id", "blocked_child"],
-          "properties": {"kind": {"const": "ALL"}, "node_id": {"$ref": "#/$defs/Id"}, "blocked_child": {"$ref": "#/$defs/NoPathWitness"}}
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "node_id",
+            "blocked_child"
+          ],
+          "properties": {
+            "kind": {
+              "const": "ALL"
+            },
+            "node_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "blocked_child": {
+              "$ref": "#/$defs/NoPathWitness"
+            }
+          }
         },
         {
-          "type": "object", "additionalProperties": false,
-          "required": ["kind", "node_id", "children"],
-          "properties": {"kind": {"const": "ANY"}, "node_id": {"$ref": "#/$defs/Id"}, "children": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/NoPathWitness"}}}
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "node_id",
+            "children"
+          ],
+          "properties": {
+            "kind": {
+              "const": "ANY"
+            },
+            "node_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "children": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/NoPathWitness"
+              }
+            }
+          }
         }
       ]
     },
     "PrivateCutsetWitness": {
-      "type": "object", "additionalProperties": false,
-      "required": ["blocker_id", "cutset", "no_path"],
-      "properties": {"blocker_id": {"$ref": "#/$defs/Id"}, "cutset": {"$ref": "#/$defs/NonemptyIdSet"}, "no_path": {"$ref": "#/$defs/NoPathWitness"}}
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "blocker_id",
+        "cutset",
+        "no_path"
+      ],
+      "properties": {
+        "blocker_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "cutset": {
+          "$ref": "#/$defs/NonemptyIdSet"
+        },
+        "no_path": {
+          "$ref": "#/$defs/NoPathWitness"
+        }
+      }
     },
     "CompletionWitness": {
-      "type": "object", "additionalProperties": false,
-      "required": ["graph_sha256", "completion_set", "derivation", "private_cutsets"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "graph_sha256",
+        "completion_set",
+        "derivation",
+        "private_cutsets"
+      ],
       "properties": {
-        "graph_sha256": {"$ref": "#/$defs/Sha256"},
-        "completion_set": {"$ref": "#/$defs/IdSet"},
-        "derivation": {"$ref": "#/$defs/ProofDerivationWitness"},
-        "private_cutsets": {"type": "array", "items": {"$ref": "#/$defs/PrivateCutsetWitness"}}
+        "graph_sha256": {
+          "$ref": "#/$defs/Sha256"
+        },
+        "completion_set": {
+          "$ref": "#/$defs/IdSet"
+        },
+        "derivation": {
+          "$ref": "#/$defs/ProofDerivationWitness"
+        },
+        "private_cutsets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PrivateCutsetWitness"
+          }
+        }
       }
     },
     "PrivatePathWitness": {
-      "type": "object", "additionalProperties": false,
-      "required": ["blocker_id", "completion_set", "derivation"],
-      "properties": {"blocker_id": {"$ref": "#/$defs/Id"}, "completion_set": {"$ref": "#/$defs/IdSet"}, "derivation": {"$ref": "#/$defs/ProofDerivationWitness"}}
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "blocker_id",
+        "completion_set",
+        "derivation"
+      ],
+      "properties": {
+        "blocker_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "completion_set": {
+          "$ref": "#/$defs/IdSet"
+        },
+        "derivation": {
+          "$ref": "#/$defs/ProofDerivationWitness"
+        }
+      }
     },
     "CutsetWitness": {
-      "type": "object", "additionalProperties": false,
-      "required": ["graph_sha256", "cutset", "no_path", "private_paths"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "graph_sha256",
+        "cutset",
+        "no_path",
+        "private_paths"
+      ],
       "properties": {
-        "graph_sha256": {"$ref": "#/$defs/Sha256"},
-        "cutset": {"$ref": "#/$defs/NonemptyIdSet"},
-        "no_path": {"$ref": "#/$defs/NoPathWitness"},
-        "private_paths": {"type": "array", "items": {"$ref": "#/$defs/PrivatePathWitness"}}
+        "graph_sha256": {
+          "$ref": "#/$defs/Sha256"
+        },
+        "cutset": {
+          "$ref": "#/$defs/NonemptyIdSet"
+        },
+        "no_path": {
+          "$ref": "#/$defs/NoPathWitness"
+        },
+        "private_paths": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PrivatePathWitness"
+          }
+        }
       }
     }
   }
