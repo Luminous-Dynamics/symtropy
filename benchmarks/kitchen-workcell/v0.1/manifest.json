@@ -2187,7 +2187,7 @@
     {
       "hypothesis_id": "H-ROBOCASA365-OVERALL-907",
       "metric_id": "robocasa365_overall_success_rate",
-      "target": ">=0.801 on the exact official 50-task RoboCasa365 leaderboard protocol, at least 3.0 percentage points above the 17 Dec 2026 official overall result of 0.771.",
+      "target": ">=0.801 overall (+3.0 percentage points) on the exact official 50-task RoboCasa365 protocol; must also meet the +3.0-point floor on each official split.",
       "status": "unverified_hypothesis",
       "stop_conditions": [
         "official task set, data restrictions or evaluator version differ",
@@ -2199,19 +2199,19 @@
     {
       "hypothesis_id": "H-ROBOCASA365-ATOMIC-955",
       "metric_id": "robocasa365_atomic_seen_success_rate",
-      "target": ">=0.834 on the 18-task Atomic-Seen split, allowing no more than a 1.0 percentage-point regression from the 17 Dec 2026 official result of 0.844.",
+      "target": ">=0.874 Atomic-Seen (18 tasks), at least +3.0 percentage points over the official 17 Dec 2026 baseline of 0.844.",
       "status": "unverified_hypothesis"
     },
     {
       "hypothesis_id": "H-ROBOCASA365-COMPOSITE-SEEN-900",
       "metric_id": "robocasa365_composite_seen_success_rate",
-      "target": ">=0.690 on the 16-task Composite-Seen split, allowing no more than a 1.0 percentage-point regression from the 17 Dec 2026 official result of 0.700.",
+      "target": ">=0.730 Composite-Seen (16 tasks), at least +3.0 percentage points over the official 17 Dec 2026 baseline of 0.700.",
       "status": "unverified_hypothesis"
     },
     {
       "hypothesis_id": "H-ROBOCASA365-COMPOSITE-UNSEEN-860",
       "metric_id": "robocasa365_composite_unseen_success_rate",
-      "target": ">=0.751 on the 16-task Composite-Unseen split, allowing no more than a 1.0 percentage-point regression from the 17 Dec 2026 official result of 0.761.",
+      "target": ">=0.791 Composite-Unseen (16 tasks), at least +3.0 percentage points over the official 17 Dec 2026 baseline of 0.761.",
       "status": "unverified_hypothesis",
       "stop_conditions": [
         "unseen tasks appear in training or adaptation data",
