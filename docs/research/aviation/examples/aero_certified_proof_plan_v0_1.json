@@ -707,7 +707,7 @@
       "certified": {
         "schema": "AeroCertifiedProofPlanV0_1",
         "canonicalization_profile": "rust-serde-json-struct-order-v1",
-        "graph_sha256": "715daf0754b8c3af9a75a134e1a53a2db157b18ff42d4600aaf3526eb720f212",
+        "graph_sha256": "72b270eb37e80eb899c186b29fb187a6980ef112c764719ae0d7023c50a0fae2",
         "plan": {
           "proof_completion_sets": [
             [
@@ -731,7 +731,7 @@
         },
         "completion_witnesses": [
           {
-            "graph_sha256": "715daf0754b8c3af9a75a134e1a53a2db157b18ff42d4600aaf3526eb720f212",
+            "graph_sha256": "72b270eb37e80eb899c186b29fb187a6980ef112c764719ae0d7023c50a0fae2",
             "completion_set": [
               "a",
               "shared"
@@ -822,7 +822,7 @@
             ]
           },
           {
-            "graph_sha256": "715daf0754b8c3af9a75a134e1a53a2db157b18ff42d4600aaf3526eb720f212",
+            "graph_sha256": "72b270eb37e80eb899c186b29fb187a6980ef112c764719ae0d7023c50a0fae2",
             "completion_set": [
               "b",
               "shared"
@@ -915,7 +915,7 @@
         ],
         "cutset_witnesses": [
           {
-            "graph_sha256": "715daf0754b8c3af9a75a134e1a53a2db157b18ff42d4600aaf3526eb720f212",
+            "graph_sha256": "72b270eb37e80eb899c186b29fb187a6980ef112c764719ae0d7023c50a0fae2",
             "cutset": [
               "shared"
             ],
@@ -975,7 +975,7 @@
             ]
           },
           {
-            "graph_sha256": "715daf0754b8c3af9a75a134e1a53a2db157b18ff42d4600aaf3526eb720f212",
+            "graph_sha256": "72b270eb37e80eb899c186b29fb187a6980ef112c764719ae0d7023c50a0fae2",
             "cutset": [
               "a",
               "b"
@@ -1099,7 +1099,7 @@
       "certified": {
         "schema": "AeroCertifiedProofPlanV0_1",
         "canonicalization_profile": "rust-serde-json-struct-order-v1",
-        "graph_sha256": "a62b28519a116aff458a37e73c5025ef83bd77ba796465bc4e7ec029442e6161",
+        "graph_sha256": "8e4e9288434cccb7531137e688c9b57c937acc2930addcf978fffec0603171e8",
         "plan": {
           "proof_completion_sets": [
             []
@@ -1108,7 +1108,7 @@
         },
         "completion_witnesses": [
           {
-            "graph_sha256": "a62b28519a116aff458a37e73c5025ef83bd77ba796465bc4e7ec029442e6161",
+            "graph_sha256": "8e4e9288434cccb7531137e688c9b57c937acc2930addcf978fffec0603171e8",
             "completion_set": [],
             "derivation": {
               "kind": "ANY",
