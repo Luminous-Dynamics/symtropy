@@ -183,3 +183,22 @@ fn scenario_weight_accumulation_overflow_is_rejected() {
         WeightedScenario { weight: 1.0e308, input },
     ]).is_err());
 }
+
+
+#[test]
+fn evsi_rate_overflow_is_rejected() {
+    let problem = DecisionProblem {
+        state_probabilities: vec![0.5, 0.5],
+        action_utilities: vec![vec![100.0, -80.0], vec![0.0, 0.0]],
+    };
+    let experiment = Experiment {
+        name: "tiny-duration".to_string(),
+        cost: 0.0,
+        facility_hours: 1.0e-308,
+        outcomes: vec![
+            ExperimentOutcome { label: "positive".to_string(), likelihood_by_state: vec![0.9, 0.2] },
+            ExperimentOutcome { label: "negative".to_string(), likelihood_by_state: vec![0.1, 0.8] },
+        ],
+    };
+    assert!(evaluate_evsi(&problem, &experiment).is_err());
+}
