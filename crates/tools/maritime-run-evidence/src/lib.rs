@@ -82,10 +82,15 @@ impl ArtifactRef {
     pub fn validate(&self) -> Result<(), ValidationError> {
         nonempty(&self.owner, "artifact.owner")?;
         nonempty(&self.repository, "artifact.repository")?;
-        if self.owner.contains('/') || self.repository.contains('/') {
+        let safe_component = |value: &str| {
+            value.bytes().all(|byte| {
+                byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'_' | b'-')
+            })
+        };
+        if !safe_component(&self.owner) || !safe_component(&self.repository) {
             return Err(ValidationError::new(
                 "artifact.repository",
-                "owner and repository must be separate path components",
+                "owner and repository must be safe ASCII path components",
             ));
         }
         if !lower_hex(&self.commit, 40) {
