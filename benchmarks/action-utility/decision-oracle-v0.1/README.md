@@ -47,15 +47,16 @@ Submission metadata records total inference latency, peak memory, energy and har
 
 Report independently:
 1. normalized selection regret against the predeclared no-world-model baseline;
-2. optimal-action selection rate, with true utility ties handled explicitly;
-3. hard-constraint violation rate and abstention rate;
-4. pairwise action-ranking agreement over truly feasible, non-tied action pairs;
-5. expected Brier loss for failure-probability estimates;
-6. Brier loss for feasibility-probability estimates;
-7. expected-utility interval coverage and width normalized by each case's feasible utility range;
-8. normalized expected-utility MAE, per case and per family;
-9. mean decision latency as a separate resource dimension;
-10. per-failure-family failure-probability Brier / MAE, plus per-family / per-regime breakdowns and complete denominators.
+2. **selection optimism gap**: predicted utility of the selected action minus its oracle expected utility, normalized by the case's feasible utility range; report signed gap and positive overestimation separately;
+3. optimal-action selection rate, with true utility ties handled explicitly;
+4. hard-constraint violation rate and abstention rate;
+5. pairwise action-ranking agreement over truly feasible, non-tied action pairs;
+6. expected Brier loss for failure-probability estimates;
+7. Brier loss for feasibility-probability estimates;
+8. expected-utility interval coverage and width normalized by each case's feasible utility range;
+9. normalized expected-utility MAE, per case and per family;
+10. mean decision latency as a separate resource dimension;
+11. per-failure-family failure-probability Brier / MAE, plus per-family / per-regime breakdowns and complete denominators.
 
 The evaluator does not pool raw reward MAE across heterogeneous utility scales. It also does not collapse quality into an overall score.
 
