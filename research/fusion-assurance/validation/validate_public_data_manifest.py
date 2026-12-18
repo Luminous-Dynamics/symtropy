@@ -14,6 +14,9 @@ ROOT = Path(__file__).resolve().parents[3]
 MANIFEST = ROOT / "docs/research/fusion/fec_2026_dataset_manifest.json"
 BENCHMARKS = ROOT / "docs/research/fusion/public_data_benchmarks.csv"
 NEGATIVE_CONTROLS = ROOT / "docs/research/fusion/public_data_negative_controls.csv"
+PRECURSOR_MANIFEST = ROOT / "docs/research/fusion/open_density_limit_dataset_manifest.json"
+PRECURSOR_BENCHMARKS = ROOT / "docs/research/fusion/precursor_benchmarks.csv"
+PRECURSOR_CONTROLS = ROOT / "docs/research/fusion/precursor_negative_controls.csv"
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
@@ -66,9 +69,28 @@ def main() -> None:
     assert len(controls) >= 8
     assert {"FA-NC-DATA-001", "FA-NC-DATA-006", "FA-NC-DATA-008"} <= set(control_ids)
 
-    print("VALID: public dataset registry, split contract, errata, SOTA and control mapping")
+    precursor = json.loads(PRECURSOR_MANIFEST.read_text(encoding="utf-8"))
+    assert precursor["dataset_id"] == "MIT-PSFC/open_density_limit_database"
+    assert precursor["data_license"] == "CC-BY"
+    assert precursor["code_license"] == "MIT"
+    assert precursor["grouping_key"] == "discharge_ID"
+    assert precursor["timebase_ms"] == 10
+    assert precursor["label"]["name"] == "density_limit_phase"
+    assert any("subset" in item for item in precursor["known_scope_limitations"])
+
+    precursor_benchmarks = read_csv(PRECURSOR_BENCHMARKS)
+    precursor_ids = [row["id"] for row in precursor_benchmarks]
+    assert len(precursor_ids) == len(set(precursor_ids))
+    assert {"FA-PREC-001", "FA-PREC-006", "FA-PREC-008"} <= set(precursor_ids)
+
+    precursor_controls = read_csv(PRECURSOR_CONTROLS)
+    precursor_control_ids = [row["id"] for row in precursor_controls]
+    assert len(precursor_control_ids) == len(set(precursor_control_ids))
+    assert len(precursor_controls) >= 7
+
+    print("VALID: equilibrium + precursor registries, split contract, errata, SOTA and control mapping")
     print(f"DATASET: {sum(item['shots'] for item in roles.values())} shots declared; not downloaded")
-    print(f"BENCHMARKS: {len(benchmarks)}; NEGATIVE_CONTROLS: {len(controls)}")
+    print(f"BENCHMARKS: {len(benchmarks) + len(precursor_benchmarks)}; NEGATIVE_CONTROLS: {len(controls) + len(precursor_controls)}")
 
 
 if __name__ == "__main__":
