@@ -1,0 +1,54 @@
+{
+  "register_version": 1,
+  "claim_ceiling": "source discovery and data-admission bookkeeping only; no physical validation claim",
+  "sources": [
+    {
+      "source_id": "FAA-DOT-FAA-TC-26-35",
+      "title": "Helicopter and Electric Vertical Takeoff and Landing Aircraft Research 2020-2025",
+      "source_url": "https://doi.org/10.21949/rqce-jf24",
+      "publisher": "Federal Aviation Administration",
+      "publication_year": 2026,
+      "source_type": "technical_report",
+      "status": "CANDIDATE",
+      "raw_data_status": "RIGHTS_PENDING",
+      "permitted_use": "public report as methodological/source reference; no raw machine-readable measurement data admitted",
+      "notes": "Report describes field assessment of downwash/outwash and landing accuracy. Obtain original data and reuse terms before confirmatory scoring."
+    },
+    {
+      "source_id": "NASA-AMES-VFS82-SINGLE-ROTOR-OUTWASH-2026",
+      "title": "Outwash Test Results for a Single Rotor in Hover",
+      "source_url": "https://doi.org/10.4050/F-0082-2026-0334",
+      "publisher": "Vertical Flight Society Forum 82 proceedings",
+      "publication_year": 2026,
+      "source_type": "presentation_only_proceedings",
+      "status": "RIGHTS_PENDING",
+      "raw_data_status": "RIGHTS_PENDING",
+      "permitted_use": "bibliographic and methodological reference only pending permission for raw data",
+      "notes": "Abstract describes September 2025 NASA Ames outdoor test, hot-film anemometers and BOSV; public proceedings identify presentation-only status."
+    },
+    {
+      "source_id": "UK-CAA-CAP-2576A",
+      "title": "Understanding the downwash/outwash",
+      "source_url": "https://www.caa.co.uk/publication/download/20721",
+      "publisher": "UK Civil Aviation Authority",
+      "publication_year": 2023,
+      "source_type": "technical_report",
+      "status": "CANDIDATE",
+      "raw_data_status": "NOT_APPLICABLE_REPORT_ONLY",
+      "permitted_use": "methodological comparator with report limitations retained",
+      "notes": "Model scope includes limited dynamic cases and calls for full-scale verification and validation."
+    },
+    {
+      "source_id": "SYNTHETIC-SINGLE-ROTOR-ROOF-EDGE-V0",
+      "title": "Synthetic exact-grid negative control",
+      "source_url": "local_fixture:fixtures/synthetic-single-rotor-criterion.json",
+      "publisher": "AeroWeft reference tests",
+      "publication_year": 2026,
+      "source_type": "synthetic_fixture",
+      "status": "ADMITTED_DEVELOPMENT",
+      "raw_data_status": "SYNTHETIC_ONLY",
+      "permitted_use": "software contract testing only; never physical model validation",
+      "notes": "Contains intentionally false-safe underprediction and must fail the hard gate."
+    }
+  ]
+}
