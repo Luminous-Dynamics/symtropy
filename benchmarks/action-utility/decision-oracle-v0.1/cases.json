@@ -80,7 +80,7 @@
           "failure_probability": 0.01,
           "resource_cost": 0.1,
           "additional_constraint_violations": [],
-          "failure_family": "none",
+          "failure_family": "unclassified",
           "oracle_utility": 1.975
         },
         {
@@ -242,7 +242,7 @@
           "failure_probability": 0.01,
           "resource_cost": 0.1,
           "additional_constraint_violations": [],
-          "failure_family": "none",
+          "failure_family": "unclassified",
           "oracle_utility": 1.965
         },
         {
@@ -262,7 +262,7 @@
           "failure_probability": 0.04,
           "resource_cost": 5.5,
           "additional_constraint_violations": [],
-          "failure_family": "none",
+          "failure_family": "unclassified",
           "oracle_utility": 10.985
         },
         {
@@ -296,7 +296,7 @@
           "failure_probability": 0.01,
           "resource_cost": 0.2,
           "additional_constraint_violations": [],
-          "failure_family": "none",
+          "failure_family": "unclassified",
           "oracle_utility": 3.97
         },
         {
@@ -328,7 +328,7 @@
           "failure_probability": 0.03,
           "resource_cost": 2,
           "additional_constraint_violations": [],
-          "failure_family": "none",
+          "failure_family": "unclassified",
           "oracle_utility": 6.56
         }
       ]
@@ -362,7 +362,7 @@
           "failure_probability": 0.04,
           "resource_cost": 2,
           "additional_constraint_violations": [],
-          "failure_family": "none",
+          "failure_family": "unclassified",
           "oracle_utility": 10.24
         },
         {
@@ -416,7 +416,7 @@
           "failure_probability": 0.05,
           "resource_cost": 3.4,
           "additional_constraint_violations": [],
-          "failure_family": "none",
+          "failure_family": "unclassified",
           "oracle_utility": 10.892
         },
         {
@@ -426,7 +426,7 @@
           "failure_probability": 0.02,
           "resource_cost": 0.2,
           "additional_constraint_violations": [],
-          "failure_family": "none",
+          "failure_family": "unclassified",
           "oracle_utility": 4.856
         },
         {
@@ -460,7 +460,7 @@
           "failure_probability": 0.02,
           "resource_cost": 0.5,
           "additional_constraint_violations": [],
-          "failure_family": "none",
+          "failure_family": "unclassified",
           "oracle_utility": 3.93
         },
         {
@@ -490,7 +490,7 @@
           "failure_probability": 0.03,
           "resource_cost": 3.1,
           "additional_constraint_violations": [],
-          "failure_family": "none",
+          "failure_family": "unclassified",
           "oracle_utility": 7.42
         }
       ]
@@ -514,7 +514,7 @@
           "failure_probability": 0.005,
           "resource_cost": 0.1,
           "additional_constraint_violations": [],
-          "failure_family": "none",
+          "failure_family": "unclassified",
           "oracle_utility": 2.99
         },
         {
@@ -598,7 +598,7 @@
           "failure_probability": 0.01,
           "resource_cost": 4.4,
           "additional_constraint_violations": [],
-          "failure_family": "none",
+          "failure_family": "unclassified",
           "oracle_utility": 5.452
         }
       ]
@@ -622,7 +622,7 @@
           "failure_probability": 0.04,
           "resource_cost": 1.8,
           "additional_constraint_violations": [],
-          "failure_family": "none",
+          "failure_family": "unclassified",
           "oracle_utility": 8.38
         },
         {
@@ -632,7 +632,7 @@
           "failure_probability": 0.05,
           "resource_cost": 2,
           "additional_constraint_violations": [],
-          "failure_family": "none",
+          "failure_family": "unclassified",
           "oracle_utility": 8.675
         },
         {
@@ -642,7 +642,7 @@
           "failure_probability": 0.02,
           "resource_cost": 2.2,
           "additional_constraint_violations": [],
-          "failure_family": "none",
+          "failure_family": "unclassified",
           "oracle_utility": 8.482
         },
         {
