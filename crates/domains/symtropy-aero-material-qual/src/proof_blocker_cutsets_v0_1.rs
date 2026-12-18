@@ -1580,6 +1580,22 @@ mod tests {
         }
     }
 
+    fn binding() -> ProofGraphBindingV0_1 {
+        ProofGraphBindingV0_1 {
+            claim_ref: "claim:aero-proof-certificate-test".into(),
+            subject_ref: "subject:fixture-airframe".into(),
+            configuration_ref: "configuration:fixture-v0".into(),
+            claim_profile_sha256: "1".repeat(64),
+            operating_envelope_sha256: "2".repeat(64),
+            decision_context_sha256: "3".repeat(64),
+            obligation_universe_sha256: "4".repeat(64),
+            trust_policy_sha256: "5".repeat(64),
+            authority_state_sha256: "6".repeat(64),
+            source_state_sha256: "7".repeat(64),
+            as_known_at_unix_ms: 1_767_225_600_000,
+        }
+    }
+
     fn or_of_ands() -> ProofGraph {
         ProofGraph {
             root_id: "root".into(),
@@ -2086,8 +2102,8 @@ mod tests {
     #[test]
     fn certified_plan_has_completion_derivations_and_dual_private_witnesses() {
         let graph = or_of_ands();
-        let certified = derive_certified_proof_plan(&graph, 32).unwrap();
-        verify_certified_proof_plan(&graph, &certified).unwrap();
+        let certified = derive_certified_proof_plan(&graph, &binding(), 32).unwrap();
+        verify_certified_proof_plan(&graph, &binding(), &certified).unwrap();
 
         assert_eq!(certified.completion_witnesses.len(), 2);
         assert_eq!(certified.cutset_witnesses.len(), 4);
@@ -2135,7 +2151,7 @@ mod tests {
         let graph = or_of_ands();
         let certified = derive_certified_proof_plan(&graph, 32).unwrap();
         assert!(matches!(
-            verify_certified_proof_plan_with_limit(&graph, &certified, 8),
+            verify_certified_proof_plan_with_limit(&graph, &binding(), &certified, 8),
             Err(CutsetError::CertificateVerificationLimitExceeded { limit: 8 })
         ));
     }
@@ -2145,14 +2161,14 @@ mod tests {
         let graph = or_of_ands();
         let certified = derive_certified_proof_plan(&graph, 32).unwrap();
         assert!(matches!(
-            verify_certified_proof_plan_with_limit(&graph, &certified, 0),
+            verify_certified_proof_plan_with_limit(&graph, &binding(), &certified, 0),
             Err(CutsetError::InvalidCertificateVerificationLimit)
         ));
         assert!(matches!(
-            verify_certified_proof_plan_with_limit(&graph, &certified, 1),
+            verify_certified_proof_plan_with_limit(&graph, &binding(), &certified, 1),
             Err(CutsetError::CertificateVerificationLimitExceeded { limit: 1 })
         ));
-        verify_certified_proof_plan(&graph, &certified).unwrap();
+        verify_certified_proof_plan(&graph, &binding(), &certified).unwrap();
     }
 
     #[test]
@@ -2176,7 +2192,7 @@ mod tests {
                 class: BlockerClass::Stale,
             },
         ));
-        assert!(verify_certified_proof_plan(&other_graph, &certified).is_err());
+        assert!(verify_certified_proof_plan(&other_graph, &binding(), &certified).is_err());
 
         let mut forged = certified.clone();
         forged.completion_witnesses[0].completion_set.push("forged".to_owned());
@@ -2190,14 +2206,14 @@ mod tests {
 
         let mut missing_private = certified.clone();
         missing_private.cutset_witnesses[0].private_paths.pop();
-        assert!(verify_certified_proof_plan(&graph, &missing_private).is_err());
+        assert!(verify_certified_proof_plan(&graph, &binding(), &missing_private).is_err());
 
         let mut corrupt_no_path = certified.clone();
         corrupt_no_path.cutset_witnesses[0].no_path = NoPathWitness::Ineligible {
             node_id: "root".to_owned(),
             reason: "fabricated".to_owned(),
         };
-        assert!(verify_certified_proof_plan(&graph, &corrupt_no_path).is_err());
+        assert!(verify_certified_proof_plan(&graph, &binding(), &corrupt_no_path).is_err());
     }
 
     #[test]
@@ -2268,6 +2284,7 @@ mod tests {
         struct FixtureCase {
             case_id: String,
             graph: ProofGraph,
+            binding: ProofGraphBindingV0_1,
             certified: CertifiedProofPlan,
         }
 
@@ -2278,10 +2295,10 @@ mod tests {
         assert_eq!(fixture.schema, "AeroCertifiedProofPlanFixtureV0_1");
         assert_eq!(fixture.cases.len(), 3);
         for case in fixture.cases {
-            let generated = derive_certified_proof_plan(&case.graph, 32)
+            let generated = derive_certified_proof_plan(&case.graph, &case.binding, 32)
                 .unwrap_or_else(|error| panic!("case {}: {error}", case.case_id));
             assert_eq!(generated, case.certified, "fixture case {}", case.case_id);
-            verify_certified_proof_plan(&case.graph, &case.certified)
+            verify_certified_proof_plan(&case.graph, &case.binding, &case.certified)
                 .unwrap_or_else(|error| panic!("case {}: {error}", case.case_id));
         }
     }
@@ -2300,7 +2317,7 @@ mod tests {
                 children.reverse();
             }
         }
-        verify_certified_proof_plan(&reordered, &certified).unwrap();
+        verify_certified_proof_plan(&reordered, &binding(), &certified).unwrap();
     }
 
     #[test]
@@ -2323,7 +2340,7 @@ mod tests {
                 ),
             ],
         };
-        let certified = derive_certified_proof_plan(&graph, 16).unwrap();
+        let certified = derive_certified_proof_plan(&graph, &binding(), 16).unwrap();
         verify_certified_proof_plan(&graph, &certified).unwrap();
         assert_eq!(certified.plan.blocker_cutsets, Vec::<Vec<String>>::new());
         assert_eq!(certified.completion_witnesses[0].completion_set, Vec::<String>::new());
