@@ -1025,6 +1025,110 @@ pub fn derive_certified_proof_plan(
     })
 }
 
+
+fn root_provable_after_resolution(
+    node_id: &str,
+    nodes: &BTreeMap<String, Proposition>,
+    resolved_blockers: &IdSet,
+    budget: &mut CertificateVerificationBudget,
+) -> Result<bool, CutsetError> {
+    budget.tick()?;
+    let proposition = nodes
+        .get(node_id)
+        .expect("graph validated before exhaustive certificate completeness check");
+    match proposition {
+        Proposition::Satisfied => Ok(true),
+        Proposition::Blocked { .. } => Ok(resolved_blockers.contains(node_id)),
+        Proposition::Ineligible { .. } => Ok(false),
+        Proposition::All { children } => {
+            for child in children {
+                if !root_provable_after_resolution(child, nodes, resolved_blockers, budget)? {
+                    return Ok(false);
+                }
+            }
+            Ok(true)
+        }
+        Proposition::Any { children } => {
+            for child in children {
+                if root_provable_after_resolution(child, nodes, resolved_blockers, budget)? {
+                    return Ok(true);
+                }
+            }
+            Ok(false)
+        }
+    }
+}
+
+fn exact_minimal_completions_by_bounded_powerset(
+    root_id: &str,
+    nodes: &BTreeMap<String, Proposition>,
+    blocker_ids: &[String],
+    budget: &mut CertificateVerificationBudget,
+) -> Result<SetFamily, CutsetError> {
+    let shift = u32::try_from(blocker_ids.len())
+        .map_err(|_| CutsetError::CertificateVerificationLimitExceeded { limit: budget.limit })?;
+    let count = 1usize
+        .checked_shl(shift)
+        .ok_or(CutsetError::CertificateVerificationLimitExceeded { limit: budget.limit })?;
+    // Charge candidate enumeration up front. This is a deliberately simple,
+    // independent completeness oracle; larger universes abstain.
+    budget.consume(count)?;
+    let mut minimal = Vec::new();
+    for mask in 0..count {
+        let candidate = blocker_ids
+            .iter()
+            .enumerate()
+            .filter_map(|(index, blocker)| {
+                (mask & (1usize << index) != 0).then(|| blocker.clone())
+            })
+            .collect::<IdSet>();
+        if !root_provable_after_resolution(root_id, nodes, &candidate, budget)? {
+            continue;
+        }
+        if minimal.iter().any(|existing: &IdSet| existing.is_subset(&candidate)) {
+            continue;
+        }
+        minimal.push(candidate);
+    }
+    minimal.sort_by(|left, right| left.len().cmp(&right.len()).then_with(|| left.cmp(right)));
+    Ok(minimal)
+}
+
+fn exact_minimal_cutsets_by_bounded_powerset(
+    completions: &[IdSet],
+    blocker_ids: &[String],
+    budget: &mut CertificateVerificationBudget,
+) -> Result<SetFamily, CutsetError> {
+    let shift = u32::try_from(blocker_ids.len())
+        .map_err(|_| CutsetError::CertificateVerificationLimitExceeded { limit: budget.limit })?;
+    let count = 1usize
+        .checked_shl(shift)
+        .ok_or(CutsetError::CertificateVerificationLimitExceeded { limit: budget.limit })?;
+    budget.consume(count)?;
+    let mut minimal = Vec::new();
+    for mask in 0..count {
+        let candidate = blocker_ids
+            .iter()
+            .enumerate()
+            .filter_map(|(index, blocker)| {
+                (mask & (1usize << index) != 0).then(|| blocker.clone())
+            })
+            .collect::<IdSet>();
+        if !completions
+            .iter()
+            .all(|completion| !completion.is_disjoint(&candidate))
+        {
+            continue;
+        }
+        if minimal.iter().any(|existing: &IdSet| existing.is_subset(&candidate)) {
+            continue;
+        }
+        minimal.push(candidate);
+    }
+    minimal.sort_by(|left, right| left.len().cmp(&right.len()).then_with(|| left.cmp(right)));
+    Ok(minimal)
+}
+
 /// Verify proof-carrying output without invoking the search or minimization code.
 pub fn verify_certified_proof_plan(
     graph: &ProofGraph,
@@ -1115,6 +1219,41 @@ pub fn verify_certified_proof_plan_with_limit(
     }
     let mut completion_ids = BTreeSet::new();
     let mut cutset_ids = BTreeSet::new();
+    let blocker_ids = nodes
+        .iter()
+        .filter_map(|(node_id, proposition)| {
+            matches!(proposition, Proposition::Blocked { .. }).then(|| node_id.clone())
+        })
+        .collect::<Vec<_>>();
+    let expected_completions = exact_minimal_completions_by_bounded_powerset(
+        &canonical.root_id,
+        &nodes,
+        &blocker_ids,
+        &mut budget,
+    )?;
+    if expected_completions != certified.plan.proof_completion_sets
+        .iter()
+        .map(|items| items.iter().cloned().collect::<IdSet>())
+        .collect::<Vec<_>>()
+    {
+        return Err(CutsetError::CertificateInvalid(
+            "completion family is incomplete or contains a non-minimal/invalid set".to_owned(),
+        ));
+    }
+    let expected_cutsets = exact_minimal_cutsets_by_bounded_powerset(
+        &expected_completions,
+        &blocker_ids,
+        &mut budget,
+    )?;
+    if expected_cutsets != certified.plan.blocker_cutsets
+        .iter()
+        .map(|items| items.iter().cloned().collect::<IdSet>())
+        .collect::<Vec<_>>()
+    {
+        return Err(CutsetError::CertificateInvalid(
+            "blocker cutset family is incomplete or contains a non-minimal/invalid set".to_owned(),
+        ));
+    }
     let mut parsed_completions = Vec::new();
     let mut parsed_cutsets = Vec::new();
     for pair in completion_sets.windows(2) {
@@ -1836,6 +1975,47 @@ mod tests {
         for witness in &certified.cutset_witnesses {
             assert_eq!(witness.private_paths.len(), witness.cutset.len());
         }
+    }
+
+    #[test]
+    fn certificate_verifier_rejects_mutually_minimal_but_incomplete_dual_families() {
+        let graph = or_of_ands();
+        let mut certified = derive_certified_proof_plan(&graph, 32).unwrap();
+
+        // A={a,b}, B={c,d}; the two retained cutsets {a,c} and {b,d}
+        // both hit both completions and have private edges. Nevertheless
+        // {a,d} and {b,c} are also minimal cutsets, so this certificate
+        // must not be called complete.
+        certified
+            .plan
+            .blocker_cutsets
+            .retain(|cutset| cutset == &vec!["a".to_owned(), "c".to_owned()]
+                || cutset == &vec!["b".to_owned(), "d".to_owned()]);
+        certified
+            .cutset_witnesses
+            .retain(|witness| witness.cutset == vec!["a".to_owned(), "c".to_owned()]
+                || witness.cutset == vec!["b".to_owned(), "d".to_owned()]);
+        for witness in &mut certified.completion_witnesses {
+            witness.private_cutsets.retain(|private| {
+                private.cutset == vec!["a".to_owned(), "c".to_owned()]
+                    || private.cutset == vec!["b".to_owned(), "d".to_owned()]
+            });
+        }
+        assert!(matches!(
+            verify_certified_proof_plan(&graph, &certified),
+            Err(CutsetError::CertificateInvalid(reason))
+                if reason.contains("cutset family is incomplete")
+        ));
+    }
+
+    #[test]
+    fn certificate_completeness_oracle_abstains_when_powerset_exceeds_budget() {
+        let graph = or_of_ands();
+        let certified = derive_certified_proof_plan(&graph, 32).unwrap();
+        assert!(matches!(
+            verify_certified_proof_plan_with_limit(&graph, &certified, 8),
+            Err(CutsetError::CertificateVerificationLimitExceeded { limit: 8 })
+        ));
     }
 
     #[test]
