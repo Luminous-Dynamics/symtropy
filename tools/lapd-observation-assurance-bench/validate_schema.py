@@ -17,6 +17,7 @@ DOCS = ROOT / "docs" / "research" / "space"
 EVIDENCE_SCHEMA_PATH = DOCS / "LAPD_001_OBSERVATION_EVIDENCE_SCHEMA_V0_1.json"
 CORPUS_SCHEMA_PATH = DOCS / "LAPD_001_OBSERVATION_EVIDENCE_CORPUS_SCHEMA_V0_1.json"
 CORPUS_PATH = DOCS / "LAPD_001_OBSERVATION_EVIDENCE_CORPUS_V0_1.json"
+DCC_REFERENCE_SCHEMA_PATH = DOCS / "LAPD_001_DCC_CERTIFICATE_REFERENCE_SCHEMA_V0_1.json"
 RAW_ARTIFACT_SCHEMA_PATH = DOCS / "LAPD_001_RAW_OBSERVATION_ARTIFACT_SCHEMA_V0_1.json"
 PROCESSED_ARTIFACT_SCHEMA_PATH = DOCS / "LAPD_001_PROCESSED_OBSERVATION_ARTIFACT_SCHEMA_V0_1.json"
 
@@ -246,6 +247,7 @@ def verify_byte_backed_corpus(corpus: dict[str, Any]) -> None:
 def main() -> int:
     evidence_schema = load_json(EVIDENCE_SCHEMA_PATH)
     corpus_schema = load_json(CORPUS_SCHEMA_PATH)
+    dcc_reference_schema = load_json(DCC_REFERENCE_SCHEMA_PATH)
     raw_artifact_schema = load_json(RAW_ARTIFACT_SCHEMA_PATH)
     processed_artifact_schema = load_json(PROCESSED_ARTIFACT_SCHEMA_PATH)
     corpus = load_json(CORPUS_PATH)
@@ -253,11 +255,12 @@ def main() -> int:
     for schema in (
         evidence_schema,
         corpus_schema,
+        dcc_reference_schema,
         raw_artifact_schema,
         processed_artifact_schema,
     ):
         Draft202012Validator.check_schema(schema)
-    print("PASS all four JSON Schemas are valid Draft 2020-12 schemas")
+    print("PASS all five JSON Schemas are valid Draft 2020-12 schemas")
 
     registry = Registry().with_resource(
         evidence_schema["$id"],
