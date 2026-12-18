@@ -415,6 +415,24 @@ mod tests{
    assert!(out.reason_codes.contains(&"RECONCILIATION_COMMITMENT_MISMATCH".into()));
   }
  }
+ #[test]fn tampered_receipt_digest_fields_are_rejected(){
+  let mut owner=sample();owner.owner_receipt.receipt_sha256="0".repeat(64);
+  assert_eq!(evaluate(&owner).disposition,Disposition::Rejected);
+  let mut observer=sample();observer.reconciliation.as_mut().unwrap().receipt_sha256="0".repeat(64);
+  assert_eq!(evaluate(&observer).disposition,Disposition::Rejected);
+  let mut malformed=sample();malformed.owner_receipt.receipt_sha256="not-a-sha256".into();
+  let result=evaluate(&malformed);assert_eq!(result.disposition,Disposition::Rejected);
+  assert!(result.reason_codes.contains(&"INVALID_DIGEST".into()));
+ }
+ #[test]fn receipt_digest_fields_are_required_during_deserialization(){
+  let input=sample();
+  let mut owner_value=serde_json::to_value(&input).unwrap();
+  owner_value["owner_receipt"].as_object_mut().unwrap().remove("receipt_sha256");
+  assert!(serde_json::from_value::<Input>(owner_value).is_err());
+  let mut observer_value=serde_json::to_value(&input).unwrap();
+  observer_value["reconciliation"].as_object_mut().unwrap().remove("receipt_sha256");
+  assert!(serde_json::from_value::<Input>(observer_value).is_err());
+ }
  #[test]fn stale_owner_receipt_body_mutation_is_rejected(){
   let mut x=sample();x.owner_receipt.status=ReceiptStatus::Unverified;
   let out=evaluate(&x);assert_eq!(out.disposition,Disposition::Rejected);
