@@ -69,3 +69,21 @@ FA-CHB-009,channel_basis,Runtime operation count,Per-frame synthesis scales with
 FA-CHB-010,channel_basis,Latency measurement,Report p50/p95/p99 for 100-frame application on pinned CPU and compiler,performance_measurement,P1
 FA-CHB-011,channel_basis,Current topology provenance,Every row allocation weight traces to authoritative circuit/topology evidence,protocol_requirement,P0
 FA-CHB-012,channel_basis,Independent field reference,Aggregated field agrees with FreeGS/EFIT or independent Biot-Savart reference within declared uncertainty,external_reference_required,P1
+FA-TEMP-001,temporal,Shot-held-out split,No frame from a shot appears across fit calibration and test groups,negative_control,P0
+FA-TEMP-002,temporal,Causal inference,Prediction at time t uses no measurements timestamped after t,negative_control,P0
+FA-TEMP-003,temporal,Framewise baseline comparison,Report official scorer against pinned PCA/Ridge and neural baselines,protocol_requirement,P0
+FA-TEMP-004,temporal,Contiguous future block,Later contiguous shot segment is held out from all fitting,protocol_requirement,P1
+FA-TEMP-005,temporal,Current diffusion state,Temporal model estimates evolving j_phi/current profile with physical units,model_contract,P1
+FA-TEMP-006,temporal,Transient peak error,Report max error around ramps and fast shape transitions,benchmark_result_required,P1
+FA-TEMP-007,temporal,Phase lag,Report millisecond lag in psi/LCFS/q95 trajectories,benchmark_result_required,P1
+FA-TEMP-008,temporal,Long-horizon drift,Report full-shot accumulated trajectory error,benchmark_result_required,P1
+FA-TEMP-009,temporal,Diagnostic dropout,Report prediction degradation and abstention under missing input intervals,benchmark_result_required,P1
+FA-TEMP-010,temporal,No retrospective smoothing in causal score,Bidirectional smoothing reported only as offline retrospective result,negative_control,P0
+FA-TEMP-011,temporal,Shot grouped uncertainty,Temporal frames reduce to one calibration score per complete shot,assurance_invariant,P0
+FA-TEMP-012,temporal,MAST domain separation,DIII-D temporal calibration is not called MAST coverage,assurance_invariant,P0
+FA-TEMP-013,temporal,Profile diffusion holdout,Compare learned current evolution against independent current/profile reference where available,external_reference_required,P1
+FA-TEMP-014,temporal,Independent GS comparison,Temporal equilibrium is compared against FGE or another trusted solver on matched cases,external_reference_required,P1
+FA-TEMP-015,temporal,Observer latency,Report p50/p95/p99 inference latency with fixed hardware and input size,performance_measurement,P1
+FA-TEMP-016,temporal,Real-time observer target,Initial p99 <1ms commodity CPU; stretch p99 <=100us fixed-grid inference,resource_budget,P2
+FA-TEMP-017,temporal,Closed-loop equivalence,10kHz control-equivalent behavior with trusted fallback in SIL/HIL,external_validation_required,P2
+FA-TEMP-018,temporal,No future-target leakage,EFIT maps/scalars at t or later never enter causal prediction at t,negative_control,P0
