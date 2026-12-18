@@ -86,7 +86,9 @@ impl ArtifactRef {
         nonempty(&self.owner, "artifact.owner")?;
         nonempty(&self.repository, "artifact.repository")?;
         let safe_component = |value: &str| {
-            value.len() <= 128
+            value != "."
+                && value != ".."
+                && value.len() <= 128
                 && value
                     .bytes()
                     .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'_' | b'-'))
@@ -1130,6 +1132,17 @@ mod tests {
 
         let mut result = sample();
         result.scenario_ref.repository = "sym tropy".to_string();
+        assert!(result.validate().is_err());
+    }
+
+    #[test]
+    fn artifact_owner_path_components_reject_dot_segments() {
+        let mut result = sample();
+        result.scenario_ref.owner = "..".to_string();
+        assert!(result.validate().is_err());
+
+        let mut result = sample();
+        result.scenario_ref.repository = ".".to_string();
         assert!(result.validate().is_err());
     }
 
