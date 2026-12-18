@@ -25,7 +25,7 @@ Copernicus DEM GLO-30 reports <4 m absolute vertical accuracy at 90% linear erro
 
 Sentinel-1 SAR is valuable because radar acquisitions are not dependent on daylight and are less constrained by cloud than optical imagery. InSAR results are conditional on coherence, geometry, atmospheric correction, orbit/baseline, land cover and processing choices. Vegetated mountain terrain can decorrelate. Treat a missing or low-coherence result as **unknown**, never as zero movement.
 
-Sentinel-2 and Landsat are complementary: Sentinel-2 provides finer optical detail for contemporary land-cover observations; Landsat supplies a much longer historical record. GEDI and ICESat-2 add sampled vertical vegetation structure, not dense parcel coverage.
+Sentinel-2 and Landsat are complementary: Sentinel-2 has four 10 m bands, six 20 m bands and three 60 m bands, with a nominal five-day combined-constellation revisit at the equator; Landsat supplies a much longer historical record at 30 m surface-reflectance resolution. These are sensor/product sampling specifications, not guaranteed cloud-free observation frequency. GEDI and ICESat-2 add sampled vertical vegetation structure, not dense parcel coverage.
 
 ## 3. Evidence hierarchy
 
