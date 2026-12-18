@@ -105,6 +105,83 @@ impl CoilGeometryElement {
     }
 }
 
+/// Explicit normalization convention for current signals mapped to coil geometry.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CoilCurrentConvention {
+    /// Signal is the total kA-turn value for all geometry rows sharing this column.
+    /// The value is converted to A-turn and divided equally over those rows.
+    TotalKiloampereTurns,
+    /// Signal is kA of current per conductor turn. Each geometry row is one turn,
+    /// so the same converted current is assigned to each row without division.
+    KiloamperesPerTurn,
+}
+
+/// Convert FEC geometry rows and explicitly declared kiloampere conventions to packs.
+///
+/// One snapshot value per input column is supplied after its timebase has been
+/// aligned to the desired EFIT timestamp. All current values are in kA or kA-turn
+/// according to the convention map. The result stores A-turn per geometry row.
+///
+/// No convention is inferred from a column name. Missing current values or
+/// conventions fail closed. In particular, ambiguous kA signals must not be
+/// treated as kA-turn merely because they share a geometry input column.
+pub fn distribute_coil_currents_by_convention(
+    elements: &[CoilGeometryElement],
+    current_kilo_by_input: &HashMap<String, f64>,
+    convention_by_input: &HashMap<String, CoilCurrentConvention>,
+) -> Result<Vec<RectangularCoil>, ModelError> {
+    let mut counts: HashMap<&str, usize> = HashMap::new();
+    for element in elements {
+        element.validate()?;
+        *counts.entry(element.input_column.as_str()).or_insert(0) += 1;
+    }
+
+    let mut result = Vec::with_capacity(elements.len());
+    for element in elements {
+        let current_kilo = current_kilo_by_input
+            .get(&element.input_column)
+            .copied()
+            .ok_or(ModelError::InvalidValue(
+                "missing current snapshot for coil input column",
+            ))?;
+        if !current_kilo.is_finite() {
+            return Err(ModelError::InvalidValue("coil current snapshot must be finite"));
+        }
+        let convention = convention_by_input
+            .get(&element.input_column)
+            .copied()
+            .ok_or(ModelError::InvalidValue(
+                "missing explicit current convention for coil input column",
+            ))?;
+        let count = *counts
+            .get(element.input_column.as_str())
+            .ok_or(ModelError::InvalidValue("coil input-column count is missing"))?;
+        if count == 0 {
+            return Err(ModelError::InvalidValue("coil input-column count must be > 0"));
+        }
+
+        let current_a_turns = current_kilo * 1_000.0;
+        let per_element_ampere_turns = match convention {
+            CoilCurrentConvention::TotalKiloampereTurns => current_a_turns / count as f64,
+            CoilCurrentConvention::KiloamperesPerTurn => current_a_turns,
+        };
+        if !per_element_ampere_turns.is_finite() {
+            return Err(ModelError::InvalidValue("converted coil ampere-turns overflowed"));
+        }
+
+        result.push(RectangularCoil {
+            center_r_m: element.center_r_m,
+            center_z_m: element.center_z_m,
+            width_m: element.width_m,
+            height_m: element.height_m,
+            ampere_turns: per_element_ampere_turns,
+            angle1_deg: element.angle1_deg,
+            angle2_deg: element.angle2_deg,
+        });
+    }
+    Ok(result)
+}
+
 /// Convert FEC geometry rows plus total ampere-turn values into per-element packs.
 ///
 /// The input map must contain total ampere-turns (A-turn), not kiloampere-turns.
