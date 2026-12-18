@@ -50,7 +50,7 @@ The disposition is not a scalar score. Per-constraint results remain visible.
 
 ## Canonicalization and digest
 
-The canonicalization profile serializes a typed struct as compact UTF-8 JSON with fixed struct field order and strictly sorted arrays. The contract contains no free-form maps or floating-point values. SHA-256 is a content-identity digest only; it is not a signature, issuer authentication, source truth, independent verification or physical attestation.
+The canonicalization profile is an RFC 8785 JSON Canonicalization Scheme subset. Object properties are sorted by UTF-16 code units, arrays retain their contractually validated order, floating-point fields are forbidden, and integer values are restricted to the exact safe-integer range. The schema has fixed properties and no free-form maps. The Rust and Python implementations independently emit the canonical bytes for the frozen fixture and compare SHA-256. The digest is content identity only; it is not a signature, issuer authentication, source truth, independent verification or physical attestation.
 
 Quantity values and units are referenced through SE-SEM artifacts. The run-result schema does not copy numeric quantities into an untyped value/unit escape hatch.
 
