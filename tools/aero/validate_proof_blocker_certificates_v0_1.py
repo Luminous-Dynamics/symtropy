@@ -263,12 +263,23 @@ def verify(raw_graph: Any, cert_value: Any) -> None:
 
 def main() -> int:
     fixture = json.loads(FIXTURE.read_text(encoding="utf-8"), object_pairs_hook=unique_pairs)
-    exact(fixture, {"schema", "graph", "certified"}, "fixture")
+    exact(fixture, {"schema", "cases"}, "fixture")
     if fixture["schema"] != "AeroCertifiedProofPlanFixtureV0_1":
         raise Invalid("fixture schema mismatch")
-    verify(fixture["graph"], fixture["certified"])
-    print("PASS: independent Python certificate verification (graph digest, AND/OR derivations, no-path proofs, private edges, blocker duality)")
-    print("LIMIT: one synthetic known-answer graph; no graph-universe completeness, evidence authenticity, or physical truth")
+    if not isinstance(fixture["cases"], list) or len(fixture["cases"]) != 3:
+        raise Invalid("fixture must contain the three frozen semantic cases")
+    seen: set[str] = set()
+    for case in fixture["cases"]:
+        exact(case, {"case_id", "graph", "certified"}, "fixture case")
+        if case["case_id"] in seen:
+            raise Invalid("duplicate certificate fixture case ID")
+        seen.add(case["case_id"])
+        verify(case["graph"], case["certified"])
+    if seen != {"or-of-ands", "shared-common-cause", "already-satisfied-alternative"}:
+        raise Invalid("certificate fixture case set changed")
+    print("PASS: independent Python verification of 3 known-answer certificates (OR-of-ANDs, shared common cause, satisfied alternative)")
+    print("PASS: graph digest, AND/OR derivations, no-path proofs, private edges, blocker duality and empty-path semantics")
+    print("LIMIT: three synthetic known-answer graphs; no graph-universe completeness, evidence authenticity, or physical truth")
     return 0
 
 
