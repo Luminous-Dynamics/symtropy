@@ -319,7 +319,8 @@
       "required": [
         "method_id",
         "standard_uncertainty",
-        "covariance"
+        "covariance",
+        "covariance_sample_ids"
       ],
       "properties": {
         "method_id": {
@@ -341,6 +342,14 @@
             "maxItems": 2
           },
           "maxItems": 2
+        },
+        "covariance_sample_ids": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
         }
       }
     },
@@ -569,7 +578,9 @@
         "source_article_serial",
         "target_article_serial",
         "source_configuration_id",
-        "target_configuration_id"
+        "target_configuration_id",
+        "source_article_revision",
+        "target_article_revision"
       ],
       "properties": {
         "source_article_serial": {
@@ -582,6 +593,12 @@
           "$ref": "#/$defs/id"
         },
         "target_configuration_id": {
+          "$ref": "#/$defs/id"
+        },
+        "source_article_revision": {
+          "$ref": "#/$defs/id"
+        },
+        "target_article_revision": {
           "$ref": "#/$defs/id"
         }
       }
