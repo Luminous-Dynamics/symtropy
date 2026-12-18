@@ -42,7 +42,7 @@
       "type": "object",
       "minProperties": 1,
       "additionalProperties": {
-        "$ref": "./LAPD_001_OBSERVATION_EVIDENCE_SCHEMA_V0_1.json"
+        "$ref": "urn:luminous:lapd:observation-evidence:0.1"
       }
     },
     "cases": {
@@ -131,5 +131,6 @@
         }
       }
     }
-  }
+  },
+  "$id": "urn:luminous:lapd:observation-corpus:0.1"
 }
