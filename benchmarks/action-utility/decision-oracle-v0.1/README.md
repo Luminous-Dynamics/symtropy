@@ -48,6 +48,7 @@ Submission metadata records total inference latency, peak memory, energy and har
 Report independently:
 1. normalized selection regret against the predeclared no-world-model baseline;
 2. **selection optimism gap**: predicted utility of the selected action minus its oracle expected utility, normalized by the case's feasible utility range; report signed gap, mean positive overestimation and maximum observed overestimation separately;
+3. selected-action utility interval coverage and width, separately from coverage across all candidate actions;
 3. optimal-action selection rate, with true utility ties handled explicitly;
 4. hard-constraint violation rate and abstention rate;
 5. pairwise action-ranking agreement over truly feasible, non-tied action pairs;
