@@ -1131,7 +1131,9 @@ fn evaluate(e: &EvidenceRecord) -> Decision {
             if !matches!(
                 temporal.disposition,
                 aeroweift_sensor_time_evidence::TemporalDisposition::BoundedFusionTimeEligible
-            ) {
+            ) || temporal.sensor_ids.len() < 2
+                || temporal.modality_count < 2
+            {
                 return decision(Admission::Indeterminate, "none");
             }
             if !e.acquisition.samples.iter().any(|sample| sample.quality == "SATURATED") {
@@ -1672,6 +1674,25 @@ mod tests {
         assert_eq!(
             evaluate_with_artifacts(&fixture, &test_artifact_root()).admission,
             Admission::Accepted
+        );
+    }
+
+    #[test]
+    fn partial_observation_claim_also_requires_two_distinct_modalities() {
+        let corpus = embedded();
+        let case = corpus
+            .cases
+            .iter()
+            .find(|case| case.case_id == "POS-005")
+            .expect("partial observation positive control exists");
+        let base = &corpus.base_fixtures[&case.base_fixture];
+        let mut fixture = apply_mutations(base, &case.mutations)
+            .expect("partial observation mutations apply");
+        fixture.timing.sensor_captures[1].modality =
+            fixture.timing.sensor_captures[0].modality;
+        assert_eq!(
+            evaluate_with_artifacts(&fixture, &test_artifact_root()).admission,
+            Admission::Indeterminate
         );
     }
 
