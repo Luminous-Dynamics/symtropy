@@ -10,6 +10,38 @@ use crate::circular_coil::{circular_loop_psi_wb_per_rad, CircularLoop};
 use crate::rectangular_coil::{rectangular_coil_psi_wb_per_rad, RectangularCoil};
 use crate::ModelError;
 
+/// Exact in-memory identity for a reusable vacuum response basis.
+///
+/// This is not a cryptographic digest. It preserves the IEEE-754 bit patterns
+/// of geometry and grid coordinates so cache reuse is allowed only for the
+/// exact same declared inputs and kernel version.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct VacuumBasisKey {
+    kernel_id: &'static str,
+    quadrature_order: Option<u8>,
+    geometry_bits: Vec<u64>,
+    radii_bits: Vec<u64>,
+    heights_bits: Vec<u64>,
+}
+
+impl VacuumBasisKey {
+    pub fn kernel_id(&self) -> &'static str {
+        self.kernel_id
+    }
+
+    pub fn quadrature_order(&self) -> Option<u8> {
+        self.quadrature_order
+    }
+
+    pub fn geometry_word_count(&self) -> usize {
+        self.geometry_bits.len()
+    }
+
+    pub fn grid_shape(&self) -> (usize, usize) {
+        (self.heights_bits.len(), self.radii_bits.len())
+    }
+}
+
 /// Static Green-function response basis.
 ///
 /// Each source response is flattened in row-major [z_index][r_index] order
@@ -20,6 +52,7 @@ pub struct VacuumFluxBasis {
     coil_count: usize,
     r_count: usize,
     z_count: usize,
+    key: VacuumBasisKey,
     unit_response_wb_per_rad_per_ampere_turn: Vec<Vec<f64>>,
 }
 
@@ -56,11 +89,22 @@ impl VacuumFluxBasis {
             responses.push(response);
         }
 
+        let key = VacuumBasisKey {
+            kernel_id: "circular-loop-psi-wb-per-rad-v1",
+            quadrature_order: None,
+            geometry_bits: coils
+                .iter()
+                .flat_map(|coil| [coil.radius_m.to_bits(), coil.z_m.to_bits()])
+                .collect(),
+            radii_bits: radii_m.iter().map(|value| value.to_bits()).collect(),
+            heights_bits: heights_m.iter().map(|value| value.to_bits()).collect(),
+        };
         Ok(Self {
             coil_count: coils.len(),
             r_count: radii_m.len(),
             z_count: heights_m.len(),
-            unit_response_wb_per_ampere_turn: responses,
+            key,
+            unit_response_wb_per_rad_per_ampere_turn: responses,
         })
     }
 
@@ -101,12 +145,35 @@ impl VacuumFluxBasis {
             responses.push(response);
         }
 
+        let key = VacuumBasisKey {
+            kernel_id: "rectangular-pack-psi-wb-per-rad-v1",
+            quadrature_order: Some(quadrature_order as u8),
+            geometry_bits: coils
+                .iter()
+                .flat_map(|coil| [
+                    coil.center_r_m.to_bits(),
+                    coil.center_z_m.to_bits(),
+                    coil.width_m.to_bits(),
+                    coil.height_m.to_bits(),
+                    coil.angle1_deg.to_bits(),
+                    coil.angle2_deg.to_bits(),
+                ])
+                .collect(),
+            radii_bits: radii_m.iter().map(|value| value.to_bits()).collect(),
+            heights_bits: heights_m.iter().map(|value| value.to_bits()).collect(),
+        };
         Ok(Self {
             coil_count: coils.len(),
             r_count: radii_m.len(),
             z_count: heights_m.len(),
-            unit_response_wb_per_ampere_turn: responses,
+            key,
+            unit_response_wb_per_rad_per_ampere_turn: responses,
         })
+    }
+
+    /// Exact geometry/kernel identity; current snapshots are deliberately excluded.
+    pub fn cache_key(&self) -> &VacuumBasisKey {
+        &self.key
     }
 
     /// Number of independent coil/conductor response maps in this basis.
@@ -140,13 +207,13 @@ impl VacuumFluxBasis {
         let mut flat = vec![0.0; point_count];
         for (current, response) in ampere_turns
             .iter()
-            .zip(self.unit_response_wb_per_ampere_turn.iter())
+            .zip(self.unit_response_wb_per_rad_per_ampere_turn.iter())
         {
             if *current == 0.0 {
                 continue;
             }
             for (total, unit_psi) in flat.iter_mut().zip(response.iter()) {
-                *total += current * unit_flux;
+                *total += current * unit_psi;
                 if !total.is_finite() {
                     return Err(ModelError::InvalidValue("vacuum psi basis superposition overflowed"));
                 }
