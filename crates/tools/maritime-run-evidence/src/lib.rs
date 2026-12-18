@@ -695,7 +695,13 @@ impl RunEvidenceV1 {
     pub fn digest_sha256(&self) -> Result<String, ValidationError> {
         let bytes = self.canonical_json()?;
         let digest = Sha256::digest(bytes);
-        Ok(digest.iter().map(|byte| format!("{byte:02x}")).collect())
+        const HEX_DIGITS: &[u8; 16] = b"0123456789abcdef";
+        let mut encoded = String::with_capacity(64);
+        for byte in digest.iter().copied() {
+            encoded.push(HEX_DIGITS[(byte >> 4) as usize] as char);
+            encoded.push(HEX_DIGITS[(byte & 0x0f) as usize] as char);
+        }
+        Ok(encoded)
     }
 
     pub fn validation_receipt(&self) -> Result<ValidationReceiptV1, ValidationError> {
