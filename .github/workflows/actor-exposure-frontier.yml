@@ -1,5 +1,6 @@
 name: Actor Exposure Frontier
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - 'tools/build_actor_exposure_frontier.py'
