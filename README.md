@@ -1,6 +1,6 @@
 # Symtropy
 
-State-coupled N-dimensional physics engine. Any metric you define modulates forces, friction, and energy budgets in real-time through a thermodynamically-closed system.
+State-coupled N-dimensional physics engine. A configurable callback layer lets model variables modulate forces, friction, and entity energy reserves. The current energy ledger is model-level bookkeeping; full physical thermodynamic closure requires a separately declared and validated system boundary.
 
 Ships with Phi (integrated information) as the default metric and 68 research experiments. But the coupling framework is generic — plug in health, wealth, trust, skill, or any [0,1] value per body.
 
@@ -27,7 +27,7 @@ For game developers and industrial simulation, Symtropy provides a high-performa
 - **License:** Apache-2.0 OR MIT.
 
 ### 2. The Research Hero (Track A)
-For researchers in AI, A-Life, and Integrated Information Theory (IIT), Symtropy integrates Φ (integrated information) as a first-class physical law. This enables simulations where an agent's internal complexity (consciousness) meaningfully modulates its motor authority and energy efficiency.
+For researchers in AI, artificial life, and Integrated Information Theory (IIT), Symtropy provides an experimental Φ-coupling layer. A modelled integration variable can modulate motor authority and configured energy costs. This is a simulation hypothesis and implementation mechanism, not an established physical law or a claim about subjective experience.
 - **Crates:** `symtropy-consciousness-physics`, `symtropy-bevy`.
 - **License:** GNU AGPL v3.
 
@@ -194,11 +194,13 @@ cargo run --example curvature_selforg --features consciousness-curvature
 cargo run --example hdc_cooperation --features consciousness-hdc
 ```
 
-## Key Results
+## Exploratory Model Observations
 
-- **81.3% tighter clustering** under thermodynamic enforcement (cooperation emerges as a thermodynamic necessity)
-- **J/Phi converges** to a stable substrate-characteristic value (~10K J/Phi)
-- **Prediction 1 confirmed**: Solo agents collapse within ~4 minutes; cooperative agents sustain indefinitely
+The following are previously reported outcomes from particular internal simulation configurations. They are not empirical measurements, universal physical laws, or evidence that cooperation is thermodynamically necessary. Reproduction requires the exact code revision, parameters, random seeds, sample counts, baseline policies, and uncertainty reporting.
+
+- **81.3% tighter clustering** was reported under one configured energy-budget policy; the result requires matched-baseline reproduction before being generalized.
+- **J/Phi convergence** to approximately 10K J/Phi was observed in a particular model run; this is a model diagnostic, not an established substrate constant or biological metabolic quantity.
+- **Solo/cooperative persistence** differed in one reported experiment; its result is conditional on the chosen energy costs, regeneration rules, world geometry, and agent policies.
 
 ## Documentation
 

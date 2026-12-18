@@ -1,6 +1,6 @@
 # symtropy-consciousness-physics
 
-Consciousness (Φ) as a first-class physics parameter. The novel layer that makes Symtropy unique.
+Experimental state-coupling layer for Symtropy. A modelled integrated-information variable (Φ) can modulate configured rigid-body and agent dynamics. This is a simulation mechanism, not an established physical law or a claim about subjective experience.
 
 ```rust
 use symtropy_physics::PhysicsWorld;
@@ -29,12 +29,13 @@ world.step_with_callback(0.016, &mut consciousness);
 4. **Harmony → Friction**: Resonant agents reduce friction, dissonant agents increase it
 5. **Collision → Prediction error**: Unexpected collision spikes error → reduces motor precision → habituates
 
-## Thermodynamic Closure
+## Model Energy Bookkeeping
 
-The `ThermodynamicLedger` tracks energy conservation with scientific rigor:
-- **Joules-per-Phi**: novel metric — energy cost of consciousness (no prior publication)
-- **Landauer bound**: minimum thermodynamic cost enforced (2.87×10⁻²¹ J/bit at 310K)
-- **Conservation error**: tracked and reported each tick
+`EnergyBudget` tracks a modelled usable-energy reserve and separate thermal telemetry. `ThermodynamicLedger` records selected action-cost and signed transfer channels; it is not a complete first-law system-boundary audit.
+
+- **Energy-weighted model-Φ-change diagnostic**: the legacy `joules_per_phi` output is path- and parameter-dependent and does not measure a physical cost of consciousness.
+- **Landauer reference**: helpers calculate the temperature-dependent lower bound for logically irreversible bit erasure. This is not a universal floor for arbitrary model energy use and is not enforced as a global physical constraint.
+- **First-law arithmetic**: the `first_law` module checks explicitly supplied stored-energy, work, and heat terms. Callers must supply a complete, justified system boundary; arithmetic closure alone does not prove physical validity.
 
 ## Harmony Fields
 

@@ -1,6 +1,6 @@
-# Symtropy Integration-Physics Engine
+# Symtropy State-Coupled Physics Engine
 
-The world's first game engine where integrated information (Φ) is a first-class physics parameter.
+Symtropy includes an experimental integration-physics layer in which a modelled integrated-information variable (Φ) can modulate rigid-body behavior through configurable coupling callbacks. This is a simulation mechanism, not evidence that Φ is an established physical force or that the modelled agents possess subjective experience.
 
 > **Terminology note**: This engine uses Φ from Integrated Information Theory (IIT, Tononi 2004) — a formal measure of how much a system's information exceeds the sum of its parts. "Consciousness" in this codebase refers exclusively to this mathematical quantity. It is NOT a claim about subjective experience, qualia, or sentience.
 
@@ -21,8 +21,8 @@ symtropy-math          ← ND geometric algebra (const-generic, stack-allocated)
 **1. Integrated information (Φ) modulates physics in real-time.**
 Not a UI overlay — Φ literally changes collision impulses, friction coefficients, and energy budgets during rigid body simulation via `PhysicsCallback`.
 
-**2. Thermodynamic closure.**
-Every action costs Joules from a consciousness-gated energy budget. The `ThermodynamicLedger` tracks the novel Joules-per-Phi metric. Landauer bound (2.87×10⁻²¹ J/bit) enforced.
+**2. Model energy bookkeeping.**
+The `EnergyBudget` tracks a modelled usable-energy reserve and separate thermal telemetry. The legacy `ThermodynamicLedger` records selected action-cost and signed transfer channels; it is not a complete first-law system-boundary audit. The `first_law` module provides an explicit arithmetic primitive for callers that supply complete stored-energy, work, and heat boundary terms. Landauer helpers calculate a bit-erasure reference; they do not impose a universal floor on model energy use.
 
 **3. Bidirectional feedback loop.**
 ```
@@ -36,8 +36,8 @@ McFadden CEMI-inspired (2020): 1/r² spatially-varying fields from harmony activ
 **5. ND physics (2D/3D/4D).**
 Const-generic types `Point<D>`, `Rotor<D>`, `PhysicsWorld<D>`. GJK works across dimensions. 4D cross-section slicing for Miegakure-style hidden geometry.
 
-**6. Phi-driven procedural generation.**
-IIT axioms → PCG parameters: high Φ = complex interconnected spaces, low Φ = simple modular rooms. Completely novel — no prior work exists.
+**6. Φ-conditioned procedural generation.**
+Experimental generation rules can map model Φ values to procedural parameters (for example, connectivity or room complexity). This is a configurable simulation behavior, not a consequence derived from IIT axioms or an established physical law.
 
 ## Performance
 
@@ -93,7 +93,7 @@ world.step_with_callback(0.016, &mut consciousness);
 
 ## Game Integration (Bevy)
 
-The engine integrates with Bevy 0.18 via `FixedUpdate` scheduling:
+The engine integrates with Bevy 0.19 via `FixedUpdate` scheduling:
 
 ```
 FixedUpdate (64Hz):

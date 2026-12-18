@@ -35,6 +35,7 @@ pub mod curvature;
 pub mod dimensional_leakage;
 pub mod energy;
 pub mod fep_gradient;
+pub mod first_law;
 pub mod harmony_field;
 #[cfg(feature = "consciousness-hdc")]
 pub mod hdc_context;
@@ -56,7 +57,8 @@ pub use biometrics::{
     BiometricHistory, BiometricNormParams, BiometricSample, ChannelNorm, neutral_inputs,
 };
 pub use coupling::{ConsciousnessField, EntityConsciousness};
-pub use energy::EnergyBudget;
+pub use energy::{EnergyBudget, EnergyBudgetError};
+pub use first_law::{FirstLawError, FirstLawReport, FirstLawSnapshot, assess_first_law};
 pub use harmony_field::HarmonyField;
 pub use macro_bridge::{MacroWorldModifiers, apply_macro_modifiers};
 pub use phase_transition::{
@@ -70,4 +72,7 @@ pub use proc_gen::{
 pub use safety::SafetyTier;
 pub use sanctuary::SanctuaryZone;
 pub use simple_field::{SimpleCoupledField, SimpleEntity};
-pub use thermodynamics::{ThermodynamicConstants, ThermodynamicLedger};
+pub use thermodynamics::{
+    BOLTZMANN_CONSTANT_J_PER_K, LANDAUER_BOUND_310K, LandauerInputError, LedgerInputError,
+    ThermodynamicConstants, ThermodynamicLedger, TickBalance,
+};
