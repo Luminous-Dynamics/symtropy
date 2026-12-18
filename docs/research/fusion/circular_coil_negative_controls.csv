@@ -1,0 +1,10 @@
+id,attack,expected_result,why_it_matters
+FA-NC-COIL-001,Evaluate exactly on ideal zero-thickness wire,Reject singular point,Thin filament field is logarithmically singular on the source
+FA-NC-COIL-002,Zero or negative coil radius,Reject input,Geometry must be physically valid
+FA-NC-COIL-003,Zero turns,Reject input,Coil definition must have nonzero winding count
+FA-NC-COIL-004,NaN or infinite coil current,Reject input,Non-finite source invalidates the field
+FA-NC-COIL-005,Negative evaluation R,Reject input,Cylindrical radial coordinate cannot be negative
+FA-NC-COIL-006,Negative coil current interpreted as invalid,Accept signed current,Current direction is physically meaningful
+FA-NC-COIL-007,Use a single loop for noncircular winding pack without error bound,Reject promotion to machine adapter,Geometry approximation requires independent validation
+FA-NC-COIL-008,Claim plasma equilibrium from vacuum coil field,Reject claim,Plasma current/pressure contribution is missing
+FA-NC-COIL-009,Claim MAST transfer without geometry audit,Reject claim,Machine adapters and sign conventions differ
