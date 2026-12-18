@@ -24,6 +24,9 @@ const MAX_LATENT_MODEL_STATE_PAIRS: usize = 12;
 const MAX_ACTIONS: usize = 32;
 const MAX_DISTURBANCES_PER_MODEL: usize = 64;
 const MAX_TOTAL_TRANSITIONS: usize = 100_000;
+const MAX_OBSERVATION_MODES: usize = 8;
+const MAX_OBSERVATION_TOKENS: usize = 256;
+const MAX_OBSERVATIONS_PER_STATE: usize = 16;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct InformationStateError(String);
@@ -660,6 +663,16 @@ fn validate_problem(problem: &Problem) -> InformationStateResult<()> {
             "GRO-INFO-STATE-ACTION-LIMIT: maximum {MAX_ACTIONS} actions"
         )));
     }
+    if problem.observation_modes.len() > MAX_OBSERVATION_MODES {
+        return Err(InformationStateError::new(format!(
+            "GRO-INFO-STATE-OBSERVATION-MODE-LIMIT: maximum {MAX_OBSERVATION_MODES}"
+        )));
+    }
+    if problem.observation_vocabulary.len() > MAX_OBSERVATION_TOKENS {
+        return Err(InformationStateError::new(format!(
+            "GRO-INFO-STATE-OBSERVATION-VOCABULARY-LIMIT: maximum {MAX_OBSERVATION_TOKENS}"
+        )));
+    }
     let latent_pair_count = problem.states.len() * problem.models.len();
     if latent_pair_count > MAX_LATENT_MODEL_STATE_PAIRS {
         return Err(InformationStateError::new(format!(
@@ -842,6 +855,11 @@ fn validate_problem(problem: &Problem) -> InformationStateResult<()> {
                     return Err(InformationStateError::new(
                         "GRO-INFO-STATE-OBSERVATION-COVERAGE",
                     ));
+                }
+                if state_observation.observation_ids.len() > MAX_OBSERVATIONS_PER_STATE {
+                    return Err(InformationStateError::new(format!(
+                        "GRO-INFO-STATE-OBSERVATIONS-PER-STATE-LIMIT: maximum {MAX_OBSERVATIONS_PER_STATE}"
+                    )));
                 }
                 if state_observation
                     .observation_ids
@@ -1057,6 +1075,26 @@ mod tests {
         assert!(error
             .to_string()
             .starts_with("GRO-INFO-STATE-ACTION-LIMIT"));
+    }
+
+    #[test]
+    fn rejects_excessive_observation_vocabulary_before_belief_enumeration() {
+        let mut value = fixture_value();
+        let vocabulary = value["observation_vocabulary"]
+            .as_object_mut()
+            .expect("observation vocabulary object");
+        while vocabulary.len() <= MAX_OBSERVATION_TOKENS {
+            vocabulary.insert(
+                format!("extra_observation_{}", vocabulary.len()),
+                Value::String("declared synthetic observation".to_string()),
+            );
+        }
+        let bytes = serde_json::to_vec(&value).expect("serialize fixture");
+        let error = evaluate_information_state_viability_json(&bytes)
+            .expect_err("excessive vocabulary must fail closed");
+        assert!(error
+            .to_string()
+            .starts_with("GRO-INFO-STATE-OBSERVATION-VOCABULARY-LIMIT"));
     }
 
     #[test]
