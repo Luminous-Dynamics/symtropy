@@ -183,7 +183,7 @@ The defensible opportunity is narrower and testable: a payload-observation assur
 ## 9. Exit gates
 
 - **G0 — Corpus integrity:** schema-valid fixtures, explicit claim ceilings, independent review of expected dispositions.
-- **G1 — Adapter correctness:** all 7 positive controls accepted, all 31 negative controls denied the prohibited claim, malformed input fails closed; expected dispositions independently reviewed by metrology/domain reviewers.
+- **G1 — Adapter correctness:** all 7 positive controls accepted, all 33 negative controls denied the prohibited claim, malformed input fails closed; expected dispositions independently reviewed by metrology/domain reviewers.
 - **G1a — Owner composition:** AERO-WEFT API and orbital-assurance runtime graph API compiled and their direct LAPD integration cases replayed; no serialized timing summary or duplicate invalidation algorithm accepted as a substitute.
 - **G1b — Calibration authenticity:** DCC XML/XSD conformance, original-byte identity, XMLDSig signer trust, accreditation schedule scope and LAPD measurement applicability each have independent receipts.
 - **G2 — Replay:** canonical deterministic replay, source artifacts retained, no unresolved digest discrepancy.
