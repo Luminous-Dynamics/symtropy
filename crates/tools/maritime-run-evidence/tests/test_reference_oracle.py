@@ -123,6 +123,23 @@ class RunDispositionOracleTests(unittest.TestCase):
     def test_cli_receipt_matches_independent_disposition(self):
         if self.receipt is None:
             self.skipTest("CLI receipt not supplied by the exact-head workflow")
+        self.assertEqual(
+            self.receipt["receipt_schema_id"],
+            "urn:luminous:symtropy:maritime-run-evidence-validation-receipt:1",
+        )
+        self.assertEqual(self.receipt["receipt_schema_version"], 1)
+        self.assertEqual(
+            self.receipt["run_evidence_schema_id"],
+            self.fixture["schema_id"],
+        )
+        self.assertEqual(
+            self.receipt["run_evidence_schema_version"],
+            self.fixture["schema_version"],
+        )
+        self.assertEqual(
+            self.receipt["canonicalization_profile"],
+            self.fixture["canonicalization_profile"],
+        )
         self.assertEqual(self.receipt["run_id"], self.fixture["run_id"])
         self.assertEqual(
             self.receipt["disposition"],
@@ -132,6 +149,7 @@ class RunDispositionOracleTests(unittest.TestCase):
             self.receipt["claim_ceiling"],
             "MODEL_RESULT_ONLY_NO_ACTION_AUTHORITY",
         )
+        self.assertRegex(self.receipt["run_evidence_sha256"], r"^[0-9a-f]{64}$")
 
     def test_cli_digest_matches_independent_compact_json_encoding(self):
         if self.receipt is None:
