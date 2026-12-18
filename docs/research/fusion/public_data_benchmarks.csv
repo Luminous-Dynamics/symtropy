@@ -1,0 +1,13 @@
+id,benchmark,acceptance_rule,evidence_class,priority
+FA-DATA-001,Dataset registration,Identity license split roles and source fixed,protocol_test,P0
+FA-DATA-002,Shot-level split,No timestep leakage across train and test,negative_control,P0
+FA-DATA-003,Timebase alignment,Inputs resampled to EFIT times; targets not interpolated,negative_control,P0
+FA-DATA-004,DIII-D current timestamp erratum,Official per-shot fix is applied and recorded,protocol_test,P0
+FA-DATA-005,MAST Thomson channel alignment,Uncalibrated channel zero removed with official fix,protocol_test,P0
+FA-DATA-006,Blind transfer evaluation,MAST labels remain unavailable to model selection,assurance_invariant,P0
+FA-DATA-007,Provenance completeness,Run records commit dataset scorer and transformation identities,protocol_test,P1
+FA-DATA-008,External SOTA reproduction,Published scores reproduced before claiming improvement,protocol_test,P1
+FA-DATA-009,Machine-specific absolute scores,Report DIII-D and MAST scores separately; ratio never ranks alone,assurance_invariant,P0
+FA-DATA-010,Uncertainty calibration,Prediction intervals calibrated on held-out shots,protocol_test,P1
+FA-DATA-011,Temporal robustness,Evaluation includes nonuniform target times and missing diagnostic intervals,protocol_test,P1
+FA-DATA-012,Physics-derived consistency,Report flux-map and derived-shape consistency using official scorer,protocol_test,P1
