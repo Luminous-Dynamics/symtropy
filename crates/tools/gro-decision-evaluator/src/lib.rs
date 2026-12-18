@@ -13,6 +13,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::{Display, Formatter};
 
 pub mod viability;
+pub mod manifest;
 
 pub const EVALUATOR_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const EXPECTED_SCHEMA_VERSION: &str = "GRO-DECISION-ORACLE-V0.1";
