@@ -115,6 +115,7 @@ class RunDispositionOracleTests(unittest.TestCase):
         encoded = json.dumps(
             self.fixture,
             ensure_ascii=False,
+            sort_keys=True,
             separators=(",", ":"),
         ).encode("utf-8")
         self.assertEqual(
