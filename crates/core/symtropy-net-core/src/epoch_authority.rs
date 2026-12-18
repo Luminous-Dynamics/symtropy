@@ -71,6 +71,7 @@ pub struct HandoffProposal {
     pub entity: NetId,
     pub source_owner: PeerId,
     pub source_epoch: u64,
+    pub source_lease_generation: u64,
     pub expected_state_version: u64,
     pub destination_owner: PeerId,
     pub next_epoch: u64,
@@ -89,6 +90,7 @@ pub struct HandoffCommitReceipt {
     pub entity: NetId,
     pub source_owner: PeerId,
     pub source_epoch: u64,
+    pub source_lease_generation: u64,
     pub destination_owner: PeerId,
     pub destination_epoch: u64,
     pub state_version: u64,
@@ -106,6 +108,7 @@ pub struct HandoffAbortReceipt {
     pub entity: NetId,
     pub source_owner: PeerId,
     pub source_epoch: u64,
+    pub source_lease_generation: u64,
     pub next_epoch: u64,
     pub state_version: u64,
     pub state_digest: StateDigest,
@@ -267,6 +270,9 @@ impl EpochSpatialAuthority {
         if record.epoch != proposal.source_epoch {
             return Err(EpochAuthorityError::StaleEpoch);
         }
+        if record.lease_generation != proposal.source_lease_generation {
+            return Err(EpochAuthorityError::StaleLeaseGeneration);
+        }
         if record.state_version != proposal.expected_state_version {
             return Err(EpochAuthorityError::StaleStateVersion);
         }
@@ -373,6 +379,7 @@ impl EpochSpatialAuthority {
         entity: NetId,
         actor: PeerId,
         epoch: u64,
+        lease_generation: u64,
         expected_state_version: u64,
         simulation_tick: u64,
     ) -> Result<(), EpochAuthorityError> {
@@ -389,6 +396,9 @@ impl EpochSpatialAuthority {
         }
         if record.epoch != epoch {
             return Err(EpochAuthorityError::StaleEpoch);
+        }
+        if record.lease_generation != lease_generation {
+            return Err(EpochAuthorityError::StaleLeaseGeneration);
         }
         if record.state_version != expected_state_version {
             return Err(EpochAuthorityError::StaleStateVersion);
@@ -436,7 +446,7 @@ fn validate_handoff_proposal(
     if proposal.destination_owner == proposal.source_owner {
         return Err(EpochAuthorityError::SameSourceAndDestination);
     }
-    validate_positive_epoch_generation(proposal.source_epoch, 1)?;
+    validate_positive_epoch_generation(proposal.source_epoch, proposal.source_lease_generation)?;
     let expected = proposal
         .source_epoch
         .checked_add(1)
@@ -457,6 +467,7 @@ fn terminal_matches_proposal(
                 && receipt.entity == proposal.entity
                 && receipt.source_owner == proposal.source_owner
                 && receipt.source_epoch == proposal.source_epoch
+                && receipt.source_lease_generation == proposal.source_lease_generation
                 && receipt.destination_owner == proposal.destination_owner
                 && receipt.destination_epoch == proposal.next_epoch
                 && receipt.state_version == proposal.expected_state_version
@@ -467,6 +478,7 @@ fn terminal_matches_proposal(
                 && receipt.entity == proposal.entity
                 && receipt.source_owner == proposal.source_owner
                 && receipt.source_epoch == proposal.source_epoch
+                && receipt.source_lease_generation == proposal.source_lease_generation
                 && receipt.next_epoch == proposal.next_epoch
                 && receipt.state_version == proposal.expected_state_version
                 && receipt.state_digest == proposal.state_digest
@@ -483,6 +495,7 @@ fn validate_commit_matches(
         && receipt.entity == proposal.entity
         && receipt.source_owner == proposal.source_owner
         && receipt.source_epoch == proposal.source_epoch
+        && receipt.source_lease_generation == proposal.source_lease_generation
         && receipt.destination_owner == proposal.destination_owner
         && receipt.destination_epoch == proposal.next_epoch
         && receipt.state_version == proposal.expected_state_version
@@ -506,6 +519,7 @@ fn validate_abort_matches(
         && receipt.entity == proposal.entity
         && receipt.source_owner == proposal.source_owner
         && receipt.source_epoch == proposal.source_epoch
+        && receipt.source_lease_generation == proposal.source_lease_generation
         && receipt.next_epoch == proposal.next_epoch
         && receipt.state_version == proposal.expected_state_version
         && receipt.state_digest == proposal.state_digest
@@ -531,6 +545,7 @@ pub enum EpochAuthorityError {
     SameSourceAndDestination,
     WrongOwner,
     StaleEpoch,
+    StaleLeaseGeneration,
     StaleStateVersion,
     OutsideTickWindow,
     EntityFrozen,
