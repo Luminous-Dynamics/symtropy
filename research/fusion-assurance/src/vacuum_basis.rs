@@ -262,6 +262,7 @@ pub struct InputChannelBasisKey {
     quadrature_order: u8,
     input_columns: Vec<String>,
     convention_codes: Vec<u8>,
+    element_channel_indices: Vec<usize>,
     geometry_bits: Vec<u64>,
     allocation_bits: Vec<u64>,
     radii_bits: Vec<u64>,
@@ -356,6 +357,11 @@ impl InputChannelPsiBasis {
             .iter()
             .map(|column| (column.clone(), 1.0))
             .collect();
+
+        let element_channel_indices: Vec<usize> = elements
+            .iter()
+            .map(|element| channel_index[&element.input_column])
+            .collect();
         let unit_element_coils = distribute_coil_currents_by_convention(
             elements,
             &unit_current_by_input,
@@ -423,6 +429,7 @@ impl InputChannelPsiBasis {
                 .map_err(|_| ModelError::InvalidValue("quadrature order key overflowed"))?,
             input_columns: input_columns.clone(),
             convention_codes,
+            element_channel_indices,
             geometry_bits,
             allocation_bits,
             radii_bits: radii_m.iter().map(|value| value.to_bits()).collect(),
