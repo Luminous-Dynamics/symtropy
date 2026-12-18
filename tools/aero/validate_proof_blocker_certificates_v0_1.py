@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Independent Python verifier for AERO proof-carrying cutsets v0.1.
 
-No Rust code, search routine, antichain minimizer, or enumerator output is imported.
+No Rust code or optimized generator is imported. A bounded, transparent
+powerset oracle independently checks whether both reported minimal families
+are complete for the supplied finite blocker universe.
 """
 from __future__ import annotations
 import hashlib
