@@ -110,15 +110,17 @@ This demonstrates why a model ensemble must not acquire implicit weights merely 
 
 The oracle now declares three synthetic lifecycle-cost ceilings: 40, 50 and 65 cost units. Each method is evaluated against the same robust-feasible action set eligible under that ceiling.
 
-| Cost ceiling | Eligible robust-feasible actions | Expected-loss demonstration only | Minimax loss | Minimax regret |
-|---:|---|---|---|---|
-| 40 | distributed_reserve | distributed_reserve | distributed_reserve | distributed_reserve |
-| 50 | distributed_reserve; adaptive_portfolio | distributed_reserve | adaptive_portfolio | adaptive_portfolio |
-| 65 | distributed_reserve; diversified_reserve; adaptive_portfolio | distributed_reserve | diversified_reserve | adaptive_portfolio |
+| Cost ceiling | Eligible robust-feasible actions | Expected-loss demonstration only | Minimax loss | Minimax regret | Maximum regret of selected minimax-regret action |
+|---:|---|---|---|---|---:|
+| 40 | distributed_reserve | distributed_reserve | distributed_reserve | distributed_reserve | 5 |
+| 50 | distributed_reserve; adaptive_portfolio | distributed_reserve | adaptive_portfolio | adaptive_portfolio | 15 |
+| 65 | distributed_reserve; diversified_reserve; adaptive_portfolio | distributed_reserve | diversified_reserve | adaptive_portfolio | 15 |
+
+Budgeted regret uses a **same-budget, per-model reference**: the comparator for model m is the lowest-loss action that is feasible in m and whose lifecycle cost is at most the same ceiling. The reference may differ by model, but the candidate policy must remain robust-feasible across all models. This avoids comparing a constrained option with an over-budget hindsight action.
 
 This is a more defensible comparison than ranking options with different lifecycle costs and no common budget. The ceiling defines eligibility; it does not imply that every eligible action spends the full budget. Costs remain synthetic units, not currency.
 
-The raw, unbudgeted method results earlier in this report are retained only to illustrate the decision criteria over the full robust-feasible set. For any comparative claim, use the matched-budget rows and report the selected action's actual lifecycle cost.
+The raw, unbudgeted method results earlier in this report are retained only to illustrate the decision criteria over the full robust-feasible set. For any comparative claim, use the matched-budget rows and report the selected action's actual lifecycle cost and the per-model regret references.
 
 ## 7. What this fixture does not yet evaluate
 
