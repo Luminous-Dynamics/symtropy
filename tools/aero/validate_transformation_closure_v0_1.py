@@ -591,6 +591,24 @@ def main() -> int:
             return ("0" if value[0] != "0" else "1") + value[1:]
         return f"{value}-tampered"
 
+    for field in RUN_RECEIPT_FIELDS:
+        stale_run = copy.deepcopy(fixture)
+        stale_run["run"][field] = mutate_run_field(stale_run["run"][field])
+        observed, reasons = evaluate(stale_run)
+        if observed != "REJECTED" or "RUN_RECEIPT_COMMITMENT_MISMATCH" not in reasons:
+            raise SystemExit(
+                f"FAIL: stale run receipt field {field} was not rejected: "
+                f"{observed} {reasons}"
+            )
+
+    try:
+        strict_json_loads('{"schema":"first","schema":"second"}')
+    except ValueError as error:
+        if "duplicate JSON object key" not in str(error):
+            raise
+    else:
+        raise SystemExit("FAIL: duplicate JSON object keys were accepted")
+
     duplicate_input = copy.deepcopy(fixture)
     duplicate_input["inputs"].append(copy.deepcopy(duplicate_input["inputs"][0]))
     refresh_commitments(duplicate_input)
