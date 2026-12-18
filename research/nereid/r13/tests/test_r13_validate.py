@@ -32,6 +32,9 @@ class Contracts(unittest.TestCase):
     def test_duplicate_mission_rejected(self):
         c=load("fixtures/synthetic_mode_a_contract.json"); c["missions"].append(copy.deepcopy(c["missions"][0]))
         with self.assertRaisesRegex(v.Invalid, "duplicate"): v.validate_contract(c, True)
+    def test_missing_regulatory_basis_rejected(self):
+        c=load("fixtures/synthetic_mode_a_contract.json"); c["regulatory_basis_ref"]=None
+        with self.assertRaisesRegex(v.Invalid, "regulatory_basis_ref"): v.validate_contract(c, True)
 
 class Ledgers(unittest.TestCase):
     def test_mass_and_cg(self):
