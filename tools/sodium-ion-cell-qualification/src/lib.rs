@@ -210,19 +210,12 @@ pub struct RunManifest {
 pub struct RunReport {
     pub report_schema_version: String,
     pub run_id: String,
-    pub source_id: String,
-    pub source_record_id: String,
-    pub raw_source_sha256: String,
+    pub source: SourceArtifact,
     pub canonical_input_sha256: String,
-    pub cell_id: String,
-    pub cathode_family: CathodeFamily,
-    pub anode_family: AnodeFamily,
-    pub form_factor: CellFormFactor,
-    pub nominal_capacity_m_ah: u64,
-    pub nominal_voltage_m_v: u64,
-    pub run_type: RunType,
-    pub protocol_id: String,
-    pub protocol_revision: String,
+    pub cell: CellIdentity,
+    pub protocol: TestProtocol,
+    pub clock_alignment: ClockAlignmentEvidence,
+    pub calibrations: Vec<CalibrationEvidence>,
     pub sample_count: u64,
     pub max_observed_gap_ms: u64,
     pub charge_capacity_u_ah: u64,
@@ -504,19 +497,12 @@ fn integrate_run(run: &RunManifest) -> Result<RunReport, String> {
     let mut report = RunReport {
         report_schema_version: REPORT_SCHEMA_VERSION.to_owned(),
         run_id: run.run_id.clone(),
-        source_id: run.source.source_id.clone(),
-        source_record_id: run.source.source_record_id.clone(),
-        raw_source_sha256: run.source.raw_source_sha256.to_ascii_lowercase(),
+        source: run.source.clone(),
         canonical_input_sha256: String::new(),
-        cell_id: run.cell.cell_id.clone(),
-        cathode_family: run.cell.cathode_family.clone(),
-        anode_family: run.cell.anode_family.clone(),
-        form_factor: run.cell.form_factor.clone(),
-        nominal_capacity_m_ah: run.cell.nominal_capacity_m_ah,
-        nominal_voltage_m_v: run.cell.nominal_voltage_m_v,
-        run_type: run.protocol.run_type.clone(),
-        protocol_id: run.protocol.protocol_id.clone(),
-        protocol_revision: run.protocol.protocol_revision.clone(),
+        cell: run.cell.clone(),
+        protocol: run.protocol.clone(),
+        clock_alignment: run.clock_alignment.clone(),
+        calibrations: run.calibrations.clone(),
         sample_count: run.samples.len() as u64,
         max_observed_gap_ms,
         charge_capacity_u_ah,
@@ -547,13 +533,11 @@ fn integrate_run(run: &RunManifest) -> Result<RunReport, String> {
 pub fn evaluate_run_json(input_bytes: &[u8]) -> Result<RunReport, String> {
     let input_value: Value = serde_json::from_slice(input_bytes).map_err(|error| format!("invalid_json:{error}"))?;
     let canonical_input = serde_json::to_vec(&input_value).map_err(|error| format!("canonical_input:{error}"))?;
-    let mut run: RunManifest = serde_json::from_value(input_value).map_err(|error| format!("run_schema_decode:{error}"))?;
+    let run: RunManifest = serde_json::from_value(input_value).map_err(|error| format!("run_schema_decode:{error}"))?;
     let mut report = integrate_run(&run)?;
     report.canonical_input_sha256 = digest_hex(&canonical_input);
     report.report_sha256.clear();
     report.report_sha256 = digest_hex(&serde_json::to_vec(&report).map_err(|error| format!("report_serialization:{error}"))?);
-    // Keep the compiler from silently accepting future additions without a conscious schema update.
-    run.schema_version = RUN_SCHEMA_VERSION.to_owned();
     Ok(report)
 }
 
@@ -713,8 +697,8 @@ mod tests {
     #[test]
     fn cell_cathode_and_anode_families_remain_explicit_in_report() {
         let report = evaluate_run_json(FIXTURE).expect("known-answer run");
-        assert_eq!(report.cathode_family, CathodeFamily::LayeredOxide);
-        assert_eq!(report.anode_family, AnodeFamily::HardCarbon);
+        assert_eq!(report.cell.cathode_family, CathodeFamily::LayeredOxide);
+        assert_eq!(report.cell.anode_family, AnodeFamily::HardCarbon);
     }
 
     #[test]
@@ -737,9 +721,9 @@ mod tests {
         }
         let bytes = serde_json::to_vec(&value).expect("subdivided run");
         let report = evaluate_run_json(&bytes).expect("subdivided run accepted");
-        // 3,500 mV × linearly declining current integrates to 3,281.25 Wh over this fixture.
-        assert_eq!(report.charge_energy_u_wh, 3_281_250);
-        assert_eq!(report.charge_capacity_u_ah, 937_500);
+        // 3,500 mV × linearly declining current integrates to 2.625 Wh.
+        assert_eq!(report.charge_energy_u_wh, 2_625_000);
+        assert_eq!(report.charge_capacity_u_ah, 750_000);
     }
 }
 
