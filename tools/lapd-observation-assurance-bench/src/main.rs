@@ -1361,8 +1361,8 @@ fn check_corpus(corpus: &Corpus) -> Result<(), String> {
     {
         return Err("corpus identity or synthetic-only claim ceiling mismatch".to_owned());
     }
-    if corpus.cases.len() != 39 {
-        return Err(format!("expected exactly 39 frozen cases, found {}", corpus.cases.len()));
+    if corpus.cases.len() != 40 {
+        return Err(format!("expected exactly 40 frozen cases, found {}", corpus.cases.len()));
     }
     let positive_count = corpus
         .cases
@@ -1374,10 +1374,10 @@ fn check_corpus(corpus: &Corpus) -> Result<(), String> {
         .iter()
         .filter(|case| case.kind == CaseKind::NegativeControl)
         .count();
-    if positive_count != 7 || negative_count != 32 {
+    if positive_count != 7 || negative_count != 33 {
         return Err(format!(
             concat!(
-                "expected 7 positive and 32 negative controls, found ",
+                "expected 7 positive and 33 negative controls, found ",
                 "{positive_count} and {negative_count}"
             )
         ));
