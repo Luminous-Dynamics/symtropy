@@ -95,6 +95,7 @@ struct EvidenceRecord {
     anomalies: Vec<Anomaly>,
     authority: Authority,
     replay: ReplayBinding,
+    dependency_graph: orbital_assurance_bundle_bench::invalidation::DependencyGraph,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -640,6 +641,57 @@ fn is_covariance_psd_2x2(matrix: &[Vec<f64>]) -> bool {
         && (a * d - b * c) >= -tolerance
 }
 
+fn evaluate_lapd_dependency_graph(e: &EvidenceRecord) -> Result<(), Admission> {
+    use orbital_assurance_bundle_bench::invalidation::evaluate_graph;
+
+    let graph = &e.dependency_graph;
+    if graph.graph_id.trim().is_empty()
+        || !graph
+            .required_root_node_ids
+            .iter()
+            .any(|root| root == "observation_claim")
+    {
+        return Err(Admission::Indeterminate);
+    }
+
+    let find = |node_id: &str| graph.nodes.iter().find(|node| node.node_id == node_id);
+    let Some(root) = find("observation_claim") else {
+        return Err(Admission::Indeterminate);
+    };
+    let required_bindings = [
+        ("configuration", e.configuration.configuration_digest.as_str()),
+        ("calibration", e.calibration.certificate_digest.as_str()),
+        ("raw_observation", e.raw_dataset.declared_digest.as_str()),
+        ("temporal_policy", e.timing.policy.policy_sha256.as_str()),
+        ("model", e.model.prediction_digest.as_str()),
+    ];
+    for (node_id, digest) in required_bindings {
+        let Some(node) = find(node_id) else {
+            return Err(Admission::Indeterminate);
+        };
+        if node.content_sha256 != digest
+            || !root.dependencies.iter().any(|pin| {
+                pin.node_id == node_id
+                    && pin.expected_content_sha256 == node.content_sha256
+                    && pin.expected_scope_sha256 == node.scope_sha256
+            })
+        {
+            return Err(Admission::Rejected);
+        }
+    }
+
+    let result = evaluate_graph(graph);
+    if result.authority_granted {
+        return Err(Admission::Unauthorized);
+    }
+    match result.disposition.as_str() {
+        "CURRENT" if result.invalidated_required_root_node_ids.is_empty() => Ok(()),
+        "REQUALIFICATION_REQUIRED" => Err(Admission::Stale),
+        "INVALID_GRAPH" => Err(Admission::Indeterminate),
+        _ => Err(Admission::Indeterminate),
+    }
+}
+
 fn evaluate_temporal_assessment(
     timing: &TimingInput,
 ) -> Result<aeroweift_sensor_time_evidence::TemporalAssessment, Admission> {
@@ -735,6 +787,9 @@ fn evaluate_temporal_assessment(
 fn evaluate(e: &EvidenceRecord) -> Decision {
     if e.schema != "luminous.lapd.observation-evidence.v0.1" || e.claim_id.trim().is_empty() {
         return decision(Admission::Rejected, "none");
+    }
+    if let Err(admission) = evaluate_lapd_dependency_graph(e) {
+        return decision(admission, "none");
     }
     // Missing identity fields are never interpreted as wildcards.
     let required_identities = [
