@@ -4,11 +4,11 @@
 
 **Frozen baselines:** AERO IAB v0.3 registry/corpus and the existing v0.4 extension remain unchanged. v0.5 is a new preregistered extension with its own schemas, fixtures, challenge seeds, adjudicators and holdouts.
 
-**Scope:** Authenticated receipt admission, non-compensatory proof composition, production query-to-IR/execution conformance, failure-domain independence, historical trust/revocation replay and portable proof-capsule disclosure.
+**Scope:** Complete receipt content commitments; authenticated receipt admission; non-compensatory proof composition; production query-to-IR/execution conformance; failure-domain independence; historical trust/revocation replay; and portable proof-capsule disclosure.
 
 **Tracking:** #8025  
 **Related implementation:** #7994, #7998, #8006, #8012  
-**Related hardening:** #8017, #8018, #8021, #8022, #8028  
+**Related hardening:** #8017, #8018, #8021, #8022, #8028, #8248, #8249  
 **Related assurance infrastructure:** #7898, #7901, #7909, #7899, #7959
 
 ---
@@ -222,6 +222,40 @@ A valid owner-hosted receipt is not full independent replay. A ZK/zkVM proof est
 
 Test export/import, unknown extension preservation, schema evolution, verifier version migration, key rotation, revocation, offline replay, replay nonce handling and exact assurance-ceiling preservation.
 
+### H — Complete receipt content integrity
+
+**Question:** Does the verifier prove that every security-relevant owner and observer receipt field is bound to the declared content digest, rather than merely checking that a digest-shaped string is present?
+
+This arm isolates content integrity from signer authenticity. A correct unkeyed SHA-256 proves only that the supplied body matches the digest under a specified canonicalization profile. It does not establish issuer identity, trusted role, delegation, historical revocation state, operational observer independence or physical truth. Those remain separate arms.
+
+Root-cause families:
+
+- owner receipt status, namespace, source-system reference, scope, claim, subject or configuration changed without digest refresh;
+- query, projection, exclusion, page, inventory, Merkle-root or snapshot commitment changed while the old receipt digest is retained;
+- count or sequence-range mutation with a stale owner receipt digest;
+- first-seen chronology or authority effectivity changed while retaining the old digest;
+- observer identity, source/snapshot reference, query/projection/exclusion commitment, page/inventory/exclusion manifest, match counts or first-seen chronology changed with a stale reconciliation digest;
+- receipt digest itself malformed, omitted or replaced;
+- canonicalization profile, body schema version, field order, Unicode/escaping, integer representation or serializer behavior diverges between implementations;
+- owner and observer bodies share an accidental canonicalization implementation or generated code;
+- caller recomputes the digest after a semantic change but the verifier improperly upgrades an UNVERIFIED or failed receipt;
+- receipt-body digest matches but signature/role/delegation/revocation is missing, untrusted or out of scope (must be caught by Arm A, not credited as an Arm H pass).
+
+The candidate contract in [#8248](https://github.com/Luminous-Dynamics/symtropy/issues/8248) and draft implementation [#8249](https://github.com/Luminous-Dynamics/symtropy/pull/8249) define versioned owner and reconciliation bodies. The Rust implementation and Python oracle must be independently authored at the serialization layer. The verifier must recompute the digest before interpreting receipt status, authority, chronology, observer identity or reconciliation counts.
+
+**Acceptance targets (proposed):**
+
+- zero accepted stale-body mutations across every owner and observer field;
+- zero acceptance of malformed, missing or unsupported-schema receipt commitments;
+- 100% Rust/Python known-answer vector parity on independently authored fixtures;
+- 100% field-mutation coverage in deterministic regression controls;
+- 100% semantic disposition preservation when validly recomputed receipts are late, failed, unverified or out of scope;
+- zero cases where a content-valid receipt is treated as authenticated without Arm A;
+- publish false-rejection rate for valid canonical bodies and measured hashing/serialization overhead separately.
+
+Every body field should have an individual stale-digest regression control in each implementation. Also include positive controls where a legitimate field change is re-committed and then evaluated under the correct semantic rules. Keep generated field mutations distinct from independent operational episodes.
+
+**Statistical design:** Use a separately adjudicated negative corpus of independent receipt-producing and transport root-cause episodes; do not count 36 field variants of one synthetic fixture as 36 independent observations. For zero accepted failures, publish the exact one-sided 95% binomial upper bound 1 - 0.05^(1/n). A planning target of 2,995 independent negative episodes corresponds approximately to a 0.1% upper failure bound. This target is not an achieved result and does not substitute for common-cause/cluster analysis.
 ## 4. Preregistered targets
 
 These are proposed acceptance targets, not achieved results.
