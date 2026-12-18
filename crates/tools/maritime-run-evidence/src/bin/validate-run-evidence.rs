@@ -4,24 +4,10 @@
 //! Read-only validator for a pinned maritime run-evidence JSON artifact.
 
 use maritime_run_evidence::RunEvidenceV1;
-use serde::Serialize;
 use std::env;
 use std::fs::File;
 use std::io::Read;
 use std::process::ExitCode;
-
-#[derive(Serialize)]
-struct ValidationReceipt<'a> {
-    receipt_schema_id: &'static str,
-    receipt_schema_version: u16,
-    run_evidence_schema_id: &'static str,
-    run_evidence_schema_version: u16,
-    canonicalization_profile: &'static str,
-    run_id: &'a str,
-    disposition: &'static str,
-    run_evidence_sha256: String,
-    claim_ceiling: &'static str,
-}
 
 fn run() -> Result<(), String> {
     let mut args = env::args_os().skip(1);
@@ -54,19 +40,9 @@ fn run() -> Result<(), String> {
     run.validate()
         .map_err(|error| format!("run-evidence validation failed: {error}"))?;
 
-    let receipt = ValidationReceipt {
-        receipt_schema_id: maritime_run_evidence::RECEIPT_SCHEMA_ID,
-        receipt_schema_version: maritime_run_evidence::RECEIPT_SCHEMA_VERSION,
-        run_evidence_schema_id: maritime_run_evidence::SCHEMA_ID,
-        run_evidence_schema_version: maritime_run_evidence::SCHEMA_VERSION,
-        canonicalization_profile: maritime_run_evidence::CANONICALIZATION_PROFILE,
-        run_id: &run.run_id,
-        disposition: run.disposition().as_str(),
-        run_evidence_sha256: run
-            .digest_sha256()
-            .map_err(|error| format!("could not digest validated record: {error}"))?,
-        claim_ceiling: maritime_run_evidence::CLAIM_CEILING,
-    };
+    let receipt: maritime_run_evidence::ValidationReceiptV1 = run
+        .validation_receipt()
+        .map_err(|error| format!("could not create validation receipt: {error}"))?;
 
     let output = serde_json::to_string(&receipt)
         .map_err(|error| format!("could not encode validation receipt: {error}"))?;
