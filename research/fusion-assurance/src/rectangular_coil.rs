@@ -434,4 +434,25 @@ mod tests {
         assert_eq!(grid.len(), 2);
         assert_eq!(grid[0].len(), 3);
     }
+
+    #[test]
+    fn evaluation_inside_pack_is_finite_after_domain_split() {
+        let coil = pack();
+        let flux = rectangular_coil_flux_wb(coil.center_r_m, coil.center_z_m, coil, 8).unwrap();
+        assert!(flux.is_finite());
+    }
+
+    #[test]
+    fn evaluation_at_original_quadrature_node_is_finite_after_domain_split() {
+        let coil = RectangularCoil { angle1_deg: 30.0, ..pack() };
+        let radial_node = 0.339_981_043_584_856_3;
+        let vertical_node = 0.183_434_642_495_649_8;
+        let r = coil.center_r_m + 0.5 * coil.width_m * radial_node;
+        let z = coil.center_z_m
+            + 0.5 * coil.height_m * vertical_node
+            + (r - coil.center_r_m) * coil.angle1_deg.to_radians().tan();
+        let flux = rectangular_coil_flux_wb(r, z, coil, 4).unwrap();
+        assert!(flux.is_finite());
+    }
+
 }
