@@ -47,6 +47,8 @@ jobs:
         run: python tools/aero/validate_evidence_action_planner.py
       - name: Validate robust EVSI scenario-set contract
         run: python tools/aero/validate_robust_evidence_action_evsi.py
+      - name: Validate proof-carrying completion and cutset certificates
+        run: python tools/aero/validate_proof_blocker_certificates_v0_1.py
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
         with:
