@@ -676,12 +676,17 @@ pub fn bind_claim_model_obligations_v0_1(
     )
     .unwrap_or_default();
     let uncertainty_sha = compute_model_uncertainty_mapping_sha256_v0_1(
-        &spec.claim_id, &context_sha, &semantic_sha, &profile, &model_cut_sha,
+        &spec.claim_id,
+        &context_sha,
+        &semantic_sha,
+        &profile,
+        &model_cut_sha,
         &spec.uncertainty.method_ref,
         uncertainty_treatment_v0_1_as_str(spec.uncertainty.treatment),
         spec.uncertainty.confidence_level_ppm,
         input.uncertainty_mappings,
-    ).unwrap_or_default();
+    )
+    .unwrap_or_default();
 
     let mut metric_entries = Vec::new();
     let mut seen_metric_pairs = BTreeSet::new();
@@ -1276,10 +1281,22 @@ mod tests {
         use super::super::claim_specification_v0_1::UncertaintyTreatmentV0_1 as Treatment;
         let cases = [
             (Treatment::PointEstimate, "point_estimate"),
-            (Treatment::DeterministicUpperBound, "deterministic_upper_bound"),
-            (Treatment::DeterministicLowerBound, "deterministic_lower_bound"),
-            (Treatment::StatisticalUpperConfidenceBound, "statistical_upper_confidence_bound"),
-            (Treatment::StatisticalLowerConfidenceBound, "statistical_lower_confidence_bound"),
+            (
+                Treatment::DeterministicUpperBound,
+                "deterministic_upper_bound",
+            ),
+            (
+                Treatment::DeterministicLowerBound,
+                "deterministic_lower_bound",
+            ),
+            (
+                Treatment::StatisticalUpperConfidenceBound,
+                "statistical_upper_confidence_bound",
+            ),
+            (
+                Treatment::StatisticalLowerConfidenceBound,
+                "statistical_lower_confidence_bound",
+            ),
             (Treatment::IntervalEnclosure, "interval_enclosure"),
         ];
         for (treatment, expected) in cases {
