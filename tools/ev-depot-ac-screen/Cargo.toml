@@ -1,0 +1,13 @@
+[package]
+name = "symtropy-ev-depot-ac-screen"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "AGPL-3.0-or-later"
+description = "Fail-closed balanced radial AC feasibility screen for EV depot charging studies"
+
+[lib]
+path = "src/lib.rs"
+
+# Keep this dependency-free research reference isolated from the repository workspace.
+[workspace]
