@@ -253,6 +253,49 @@
           },
           "missions": {
             "minItems": 1
+          },
+          "requirements_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "branch": {
+            "const": "mode_a_yacht"
+          }
+        },
+        "required": [
+          "branch"
+        ]
+      },
+      "then": {
+        "properties": {
+          "passengers": {
+            "minimum": 1,
+            "maximum": 36
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "branch": {
+            "const": "mode_b_passenger_ship"
+          }
+        },
+        "required": [
+          "branch"
+        ]
+      },
+      "then": {
+        "properties": {
+          "passengers": {
+            "minimum": 13
           }
         }
       }
