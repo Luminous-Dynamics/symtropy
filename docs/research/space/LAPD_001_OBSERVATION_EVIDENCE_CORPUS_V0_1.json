@@ -297,15 +297,33 @@
         },
         {
           "op": "replace",
+          "path": "/acquisition/samples/1/value",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/acquisition/samples/1/statistical_semantics",
+          "value": "CENSORED"
+        },
+        {
+          "op": "replace",
+          "path": "/acquisition/samples/1/censoring",
+          "value": {
+            "type": "UPPER_CENSORED",
+            "limit": 85
+          }
+        },
+        {
+          "op": "replace",
           "path": "/acquisition/quality_disposition_ledger/1/disposition",
-          "value": "SATURATED_EXCLUDED"
+          "value": "CENSORED_RETAINED"
         }
       ],
       "expected": {
         "admission": "ACCEPTED",
         "allowed_claim": "partial_observation_with_exclusions"
       },
-      "rationale": "The saturated sample is retained in the accounting ledger and explicitly excluded rather than silently dropped."
+      "rationale": "A saturated value is retained as an explicitly censored observation with a declared upper bound; downstream exact-value products may exclude it without erasing the evidence."
     },
     {
       "case_id": "POS-006",
