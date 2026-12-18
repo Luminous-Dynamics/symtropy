@@ -64,6 +64,9 @@ def main() -> None:
 
     starter = json.loads(STARTER_MANIFEST.read_text(encoding="utf-8"))
     assert starter["starter_kit"]["commit"] == "823f6eef1f527e1b5566a8fc1e952da6e2fadf43"
+    assert starter["starter_kit"]["upstream_code_license"] == "MIT"
+    assert starter["starter_kit"]["license_file_git_blob"] == "dc8c86e74ead049856cc29729c4469bc38f91792"
+    assert starter["starter_kit"]["license_scope"].startswith("MIT applies to starter-kit code only")
     assert starter["starter_kit"]["official_scorer"]["version"] == manifest["official_scorer_version"]
     assert starter["starter_kit"]["official_scorer"]["challenge_2_official_diii_d_gate"] == 0.85
     assert starter["starter_kit"]["official_scorer"]["result_award_additional_diii_d_floor"] == 0.90
