@@ -432,6 +432,9 @@ mod tests{
   let mut malformed=sample();malformed.owner_receipt.receipt_sha256="not-a-sha256".into();
   let result=evaluate(&malformed);assert_eq!(result.disposition,Disposition::Rejected);
   assert!(result.reason_codes.contains(&"INVALID_DIGEST".into()));
+  let mut malformed_observer=sample();malformed_observer.reconciliation.as_mut().unwrap().receipt_sha256="not-a-sha256".into();
+  let observer_result=evaluate(&malformed_observer);assert_eq!(observer_result.disposition,Disposition::Rejected);
+  assert!(observer_result.reason_codes.contains(&"RECONCILIATION_COMMITMENT_MISMATCH".into()));
  }
  #[test]fn receipt_digest_fields_are_required_during_deserialization(){
   let input=sample();
