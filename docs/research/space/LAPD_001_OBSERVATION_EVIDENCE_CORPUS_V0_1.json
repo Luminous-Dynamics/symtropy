@@ -22,8 +22,8 @@
         "pinned_bom_revision": "BOM-A",
         "firmware_revision": "FW-A",
         "tested_firmware_revision": "FW-A",
-        "configuration_digest": "1111111111111111111111111111111111111111111111111111111111111111",
-        "pinned_configuration_digest": "1111111111111111111111111111111111111111111111111111111111111111"
+        "configuration_digest": "014f13c58dce94c6a44c00b2467aef4c7b1a8575367e7b70fff2000d5db1a613",
+        "pinned_configuration_digest": "014f13c58dce94c6a44c00b2467aef4c7b1a8575367e7b70fff2000d5db1a613"
       },
       "measurand": {
         "measurand_id": "temperature.channel-01",
@@ -252,8 +252,8 @@
           {
             "node_id": "configuration",
             "node_type": "source",
-            "content_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
-            "current_content_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "content_sha256": "014f13c58dce94c6a44c00b2467aef4c7b1a8575367e7b70fff2000d5db1a613",
+            "current_content_sha256": "014f13c58dce94c6a44c00b2467aef4c7b1a8575367e7b70fff2000d5db1a613",
             "scope_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
             "current_scope_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
             "dependencies": [
@@ -267,8 +267,8 @@
           {
             "node_id": "calibration",
             "node_type": "source",
-            "content_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
-            "current_content_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+            "content_sha256": "ce2a1a4e81807e400d744403c280a3904bc650ea21c9966630df93a51b697d08",
+            "current_content_sha256": "ce2a1a4e81807e400d744403c280a3904bc650ea21c9966630df93a51b697d08",
             "scope_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
             "current_scope_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
             "dependencies": [
@@ -279,7 +279,7 @@
               },
               {
                 "node_id": "configuration",
-                "expected_content_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+                "expected_content_sha256": "014f13c58dce94c6a44c00b2467aef4c7b1a8575367e7b70fff2000d5db1a613",
                 "expected_scope_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               }
             ]
@@ -294,12 +294,12 @@
             "dependencies": [
               {
                 "node_id": "configuration",
-                "expected_content_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+                "expected_content_sha256": "014f13c58dce94c6a44c00b2467aef4c7b1a8575367e7b70fff2000d5db1a613",
                 "expected_scope_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "node_id": "calibration",
-                "expected_content_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+                "expected_content_sha256": "ce2a1a4e81807e400d744403c280a3904bc650ea21c9966630df93a51b697d08",
                 "expected_scope_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               }
             ]
@@ -329,7 +329,7 @@
             "dependencies": [
               {
                 "node_id": "calibration",
-                "expected_content_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+                "expected_content_sha256": "ce2a1a4e81807e400d744403c280a3904bc650ea21c9966630df93a51b697d08",
                 "expected_scope_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               },
               {
@@ -383,12 +383,12 @@
               },
               {
                 "node_id": "configuration",
-                "expected_content_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+                "expected_content_sha256": "014f13c58dce94c6a44c00b2467aef4c7b1a8575367e7b70fff2000d5db1a613",
                 "expected_scope_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "node_id": "calibration",
-                "expected_content_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+                "expected_content_sha256": "ce2a1a4e81807e400d744403c280a3904bc650ea21c9966630df93a51b697d08",
                 "expected_scope_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               },
               {
@@ -423,12 +423,12 @@
               },
               {
                 "node_id": "configuration",
-                "expected_content_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+                "expected_content_sha256": "014f13c58dce94c6a44c00b2467aef4c7b1a8575367e7b70fff2000d5db1a613",
                 "expected_scope_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               },
               {
                 "node_id": "calibration",
-                "expected_content_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+                "expected_content_sha256": "ce2a1a4e81807e400d744403c280a3904bc650ea21c9966630df93a51b697d08",
                 "expected_scope_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
               },
               {
@@ -954,6 +954,36 @@
           "op": "replace",
           "path": "/article/serial",
           "value": "ENG-9999"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/0/content_sha256",
+          "value": "a7efc3150e7ec56727fd7b8b6cebcdcc4f5c9f1823d40eb3fa9a173dafcab55d"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/0/current_content_sha256",
+          "value": "a7efc3150e7ec56727fd7b8b6cebcdcc4f5c9f1823d40eb3fa9a173dafcab55d"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/1/dependencies/0/expected_content_sha256",
+          "value": "a7efc3150e7ec56727fd7b8b6cebcdcc4f5c9f1823d40eb3fa9a173dafcab55d"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/2/dependencies/0/expected_content_sha256",
+          "value": "a7efc3150e7ec56727fd7b8b6cebcdcc4f5c9f1823d40eb3fa9a173dafcab55d"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/8/dependencies/0/expected_content_sha256",
+          "value": "a7efc3150e7ec56727fd7b8b6cebcdcc4f5c9f1823d40eb3fa9a173dafcab55d"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/0/expected_content_sha256",
+          "value": "a7efc3150e7ec56727fd7b8b6cebcdcc4f5c9f1823d40eb3fa9a173dafcab55d"
         }
       ],
       "expected": {
@@ -971,6 +1001,36 @@
           "op": "replace",
           "path": "/calibration/valid_until_tai_ns",
           "value": 900000
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/2/content_sha256",
+          "value": "1470df60cc6d9611edb4092e821129fd0416814f6979a85e693d681ae3798bdd"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/2/current_content_sha256",
+          "value": "1470df60cc6d9611edb4092e821129fd0416814f6979a85e693d681ae3798bdd"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/3/dependencies/1/expected_content_sha256",
+          "value": "1470df60cc6d9611edb4092e821129fd0416814f6979a85e693d681ae3798bdd"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/5/dependencies/0/expected_content_sha256",
+          "value": "1470df60cc6d9611edb4092e821129fd0416814f6979a85e693d681ae3798bdd"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/8/dependencies/2/expected_content_sha256",
+          "value": "1470df60cc6d9611edb4092e821129fd0416814f6979a85e693d681ae3798bdd"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/2/expected_content_sha256",
+          "value": "1470df60cc6d9611edb4092e821129fd0416814f6979a85e693d681ae3798bdd"
         }
       ],
       "expected": {
@@ -988,6 +1048,36 @@
           "op": "replace",
           "path": "/calibration/valid_until_tai_ns",
           "value": 1500000
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/2/content_sha256",
+          "value": "b38d9fa86fd8aad549082039e6e5fe3bffa5265482c080ae3e30e5faf75f9728"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/2/current_content_sha256",
+          "value": "b38d9fa86fd8aad549082039e6e5fe3bffa5265482c080ae3e30e5faf75f9728"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/3/dependencies/1/expected_content_sha256",
+          "value": "b38d9fa86fd8aad549082039e6e5fe3bffa5265482c080ae3e30e5faf75f9728"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/5/dependencies/0/expected_content_sha256",
+          "value": "b38d9fa86fd8aad549082039e6e5fe3bffa5265482c080ae3e30e5faf75f9728"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/8/dependencies/2/expected_content_sha256",
+          "value": "b38d9fa86fd8aad549082039e6e5fe3bffa5265482c080ae3e30e5faf75f9728"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/2/expected_content_sha256",
+          "value": "b38d9fa86fd8aad549082039e6e5fe3bffa5265482c080ae3e30e5faf75f9728"
         }
       ],
       "expected": {
@@ -1005,6 +1095,36 @@
           "op": "replace",
           "path": "/calibration/issuer_status",
           "value": "UNVERIFIED"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/2/content_sha256",
+          "value": "fdbcdd836131437fa37117118d4632d1360c4734dbf06f9d725763694f1676d5"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/2/current_content_sha256",
+          "value": "fdbcdd836131437fa37117118d4632d1360c4734dbf06f9d725763694f1676d5"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/3/dependencies/1/expected_content_sha256",
+          "value": "fdbcdd836131437fa37117118d4632d1360c4734dbf06f9d725763694f1676d5"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/5/dependencies/0/expected_content_sha256",
+          "value": "fdbcdd836131437fa37117118d4632d1360c4734dbf06f9d725763694f1676d5"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/8/dependencies/2/expected_content_sha256",
+          "value": "fdbcdd836131437fa37117118d4632d1360c4734dbf06f9d725763694f1676d5"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/2/expected_content_sha256",
+          "value": "fdbcdd836131437fa37117118d4632d1360c4734dbf06f9d725763694f1676d5"
         }
       ],
       "expected": {
@@ -1022,6 +1142,36 @@
           "op": "replace",
           "path": "/calibration/channel_id",
           "value": "CH-99"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/2/content_sha256",
+          "value": "3173133ecd4e58f84c073f6339bead63eec6b4c8023b7ea8b52bbd4f2dec43cb"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/2/current_content_sha256",
+          "value": "3173133ecd4e58f84c073f6339bead63eec6b4c8023b7ea8b52bbd4f2dec43cb"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/3/dependencies/1/expected_content_sha256",
+          "value": "3173133ecd4e58f84c073f6339bead63eec6b4c8023b7ea8b52bbd4f2dec43cb"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/5/dependencies/0/expected_content_sha256",
+          "value": "3173133ecd4e58f84c073f6339bead63eec6b4c8023b7ea8b52bbd4f2dec43cb"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/8/dependencies/2/expected_content_sha256",
+          "value": "3173133ecd4e58f84c073f6339bead63eec6b4c8023b7ea8b52bbd4f2dec43cb"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/2/expected_content_sha256",
+          "value": "3173133ecd4e58f84c073f6339bead63eec6b4c8023b7ea8b52bbd4f2dec43cb"
         }
       ],
       "expected": {
@@ -1039,6 +1189,46 @@
           "op": "replace",
           "path": "/configuration/bom_revision",
           "value": "BOM-B"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/1/content_sha256",
+          "value": "e1190182106d0957705b8bbdafe1c02d874928ec0c830b769aa456178d6d9199"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/1/current_content_sha256",
+          "value": "e1190182106d0957705b8bbdafe1c02d874928ec0c830b769aa456178d6d9199"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/2/dependencies/1/expected_content_sha256",
+          "value": "e1190182106d0957705b8bbdafe1c02d874928ec0c830b769aa456178d6d9199"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/3/dependencies/0/expected_content_sha256",
+          "value": "e1190182106d0957705b8bbdafe1c02d874928ec0c830b769aa456178d6d9199"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/8/dependencies/1/expected_content_sha256",
+          "value": "e1190182106d0957705b8bbdafe1c02d874928ec0c830b769aa456178d6d9199"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/1/expected_content_sha256",
+          "value": "e1190182106d0957705b8bbdafe1c02d874928ec0c830b769aa456178d6d9199"
+        },
+        {
+          "op": "replace",
+          "path": "/configuration/configuration_digest",
+          "value": "e1190182106d0957705b8bbdafe1c02d874928ec0c830b769aa456178d6d9199"
+        },
+        {
+          "op": "replace",
+          "path": "/configuration/pinned_configuration_digest",
+          "value": "e1190182106d0957705b8bbdafe1c02d874928ec0c830b769aa456178d6d9199"
         }
       ],
       "expected": {
@@ -1351,6 +1541,26 @@
               0.01
             ]
           ]
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/5/content_sha256",
+          "value": "2585cee26c7d4966eb7b0d83bf6c6c79b9f589ad5670ac1e82194430c91a90c4"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/5/current_content_sha256",
+          "value": "2585cee26c7d4966eb7b0d83bf6c6c79b9f589ad5670ac1e82194430c91a90c4"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/6/dependencies/1/expected_content_sha256",
+          "value": "2585cee26c7d4966eb7b0d83bf6c6c79b9f589ad5670ac1e82194430c91a90c4"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/5/expected_content_sha256",
+          "value": "2585cee26c7d4966eb7b0d83bf6c6c79b9f589ad5670ac1e82194430c91a90c4"
         }
       ],
       "expected": {
@@ -1402,6 +1612,21 @@
           "op": "replace",
           "path": "/test_execution/execution_state",
           "value": "SKIPPED"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/8/content_sha256",
+          "value": "89b467c37d87d8c8bb112ee0e3bd396edb065db14b586b397b4dc0daf959c715"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/8/current_content_sha256",
+          "value": "89b467c37d87d8c8bb112ee0e3bd396edb065db14b586b397b4dc0daf959c715"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/7/expected_content_sha256",
+          "value": "89b467c37d87d8c8bb112ee0e3bd396edb065db14b586b397b4dc0daf959c715"
         }
       ],
       "expected": {
@@ -1419,6 +1644,21 @@
           "op": "replace",
           "path": "/test_execution/article_serial",
           "value": "ENG-9999"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/8/content_sha256",
+          "value": "f1cd000d58b5b7551d22affdec43d0116f7b3b72ccba188a6b1c286d3500b050"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/8/current_content_sha256",
+          "value": "f1cd000d58b5b7551d22affdec43d0116f7b3b72ccba188a6b1c286d3500b050"
+        },
+        {
+          "op": "replace",
+          "path": "/dependency_graph/nodes/9/dependencies/7/expected_content_sha256",
+          "value": "f1cd000d58b5b7551d22affdec43d0116f7b3b72ccba188a6b1c286d3500b050"
         }
       ],
       "expected": {
@@ -1819,6 +2059,91 @@
         "allowed_claim": "none"
       },
       "rationale": "A timing policy field changes while its canonical SHA-256 identity remains unchanged; the adapter must detect the stale policy digest before granting a temporal claim."
+    },
+    {
+      "case_id": "NEG-035",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/article/serial",
+          "value": "ENG-8888"
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "Unchanged article graph digest after a typed article identity mutation must be rejected."
+    },
+    {
+      "case_id": "NEG-036",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/calibration/issuer_status",
+          "value": "UNVERIFIED"
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "Unchanged calibration record digest after an issuer-state mutation must be rejected before interpreting the issuer status."
+    },
+    {
+      "case_id": "NEG-037",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/uncertainty/standard_uncertainty",
+          "value": 0.2
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "Unchanged uncertainty digest after an uncertainty budget mutation must be rejected."
+    },
+    {
+      "case_id": "NEG-038",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/test_execution/environment_digest",
+          "value": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "Unchanged test-execution digest after an environment reference mutation must be rejected."
+    },
+    {
+      "case_id": "NEG-039",
+      "kind": "NEGATIVE_CONTROL",
+      "base_fixture": "BASE-VALID-001",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/configuration/tested_firmware_revision",
+          "value": "FW-C"
+        }
+      ],
+      "expected": {
+        "admission": "REJECTED",
+        "allowed_claim": "none"
+      },
+      "rationale": "Unchanged configuration digest after a tested-firmware identity mutation must be rejected."
     }
   ]
 }
