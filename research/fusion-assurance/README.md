@@ -113,3 +113,15 @@ python local_score.py --mode zeros --n-shots 2
 ~~~
 
 The first command validates six real Parquet samples and invokes the upstream DIII-D Ip / MAST Thomson correction helpers. The perfect/zero controls exercise the official local DIII-D scorer. They do not evaluate a learned model or a MAST score.
+
+
+## Physics-first vacuum-coil prior
+
+The Rust module src/circular_coil.rs implements the standard axisymmetric thin circular-loop Green function for vacuum poloidal flux, using complete elliptic integrals evaluated with an arithmetic-geometric mean and a small-parameter expansion near the magnetic axis.
+
+It supports signed current, turns and superposition on an [z][r] grid. Tests cover elliptic reference values, the analytic on-axis field limit, current/turn scaling, superposition, exact axis flux, filament singularity rejection and invalid geometry.
+
+This is a vacuum coil prior only. It does not solve Grad-Shafranov, include plasma current/pressure, represent finite-cross-section coil packs, or establish FEC machine geometry. See:
+- ../../docs/research/fusion/CIRCULAR_COIL_GREEN_FUNCTION_V0_1.md
+- ../../docs/research/fusion/circular_coil_benchmarks.csv
+- ../../docs/research/fusion/circular_coil_negative_controls.csv
