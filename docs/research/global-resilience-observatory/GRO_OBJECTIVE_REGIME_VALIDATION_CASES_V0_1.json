@@ -731,7 +731,7 @@
             "invariant_id": "WATER-MIN",
             "metric": "potable_litres_per_person_day",
             "operator": "minimum",
-            "threshold": 20,
+            "threshold": 30,
             "unit": "litres/person/day"
           },
           {
