@@ -188,3 +188,120 @@ pub fn decode_entity_authority_frame(
     };
     rmp_serde::from_slice(payload).map(Some)
 }
+
+
+#[cfg(test)]
+mod entity_authority_wire_tests {
+    use super::*;
+    use symtropy_net_core::epoch_authority::{
+        EntityAuthorityRenewalReceipt, EntityMutationCommit, HandoffAbortReceipt,
+        HandoffCommitReceipt, HandoffProposal, SimulationTickWindow,
+    };
+    use symtropy_physics::body::NetId;
+
+    fn window(start: u64, end: u64) -> SimulationTickWindow {
+        SimulationTickWindow {
+            valid_from_tick: start,
+            valid_through_tick: end,
+        }
+    }
+
+    fn envelope(message: EntityAuthorityMessage) -> EntityAuthorityEnvelope {
+        EntityAuthorityEnvelope {
+            protocol_version: ENTITY_AUTHORITY_PROTOCOL_VERSION,
+            world_id: [0xA5; 16],
+            message,
+        }
+    }
+
+    #[test]
+    fn all_five_entity_authority_message_kinds_round_trip() {
+        let proposal = HandoffProposal {
+            handoff_id: [1; 16],
+            entity: NetId(9001),
+            source_owner: PeerId(11),
+            source_epoch: 7,
+            source_lease_generation: 40,
+            expected_state_version: 3,
+            destination_owner: PeerId(22),
+            next_epoch: 8,
+            state_digest: [9; 32],
+        };
+        let messages = vec![
+            envelope(EntityAuthorityMessage::Prepare(proposal)),
+            envelope(EntityAuthorityMessage::Commit(HandoffCommitReceipt {
+                handoff_id: proposal.handoff_id,
+                entity: proposal.entity,
+                source_owner: proposal.source_owner,
+                source_epoch: proposal.source_epoch,
+                source_lease_generation: proposal.source_lease_generation,
+                destination_owner: proposal.destination_owner,
+                destination_epoch: proposal.next_epoch,
+                state_version: proposal.expected_state_version,
+                state_digest: proposal.state_digest,
+                destination_lease_generation: 41,
+                destination_tick_window: window(20, 120),
+            })),
+            envelope(EntityAuthorityMessage::Abort(HandoffAbortReceipt {
+                handoff_id: proposal.handoff_id,
+                entity: proposal.entity,
+                source_owner: proposal.source_owner,
+                source_epoch: proposal.source_epoch,
+                source_lease_generation: proposal.source_lease_generation,
+                next_epoch: proposal.next_epoch,
+                state_version: proposal.expected_state_version,
+                state_digest: proposal.state_digest,
+                resumed_source_lease_generation: 41,
+                source_tick_window: window(20, 120),
+            })),
+            envelope(EntityAuthorityMessage::Renew(EntityAuthorityRenewalReceipt {
+                renewal_id: [2; 16],
+                entity: NetId(9002),
+                owner: PeerId(11),
+                epoch: 7,
+                previous_lease_generation: 40,
+                new_lease_generation: 41,
+                state_version: 3,
+                tick_window: window(100, 200),
+            })),
+            envelope(EntityAuthorityMessage::Mutation(EntityMutationCommit {
+                mutation_id: [3; 16],
+                entity: NetId(9003),
+                actor: PeerId(11),
+                epoch: 7,
+                lease_generation: 40,
+                previous_state_version: 3,
+                new_state_version: 4,
+                simulation_tick: 25,
+                command_digest: [4; 32],
+                effect_digest: [5; 32],
+            })),
+        ];
+
+        assert_eq!(messages.len(), 5);
+        for original in messages {
+            let frame = encode_entity_authority_frame(&original).expect("encode");
+            assert!(frame.starts_with(ENTITY_AUTHORITY_FRAME_MAGIC));
+            let decoded = decode_entity_authority_frame(&frame)
+                .expect("decode")
+                .expect("entity authority frame");
+            assert_eq!(decoded, original);
+        }
+    }
+
+    #[test]
+    fn decoder_leaves_legacy_authority_payloads_to_compatibility_path() {
+        let legacy = rmp_serde::to_vec(&AuthorityMessage::Claim {
+            body_ids: vec![1, 2, 3],
+            peer_id: 11,
+        })
+        .expect("legacy encode");
+        assert_eq!(decode_entity_authority_frame(&legacy).expect("decode"), None);
+    }
+
+    #[test]
+    fn decoder_rejects_truncated_entity_authority_frame() {
+        let truncated = [ENTITY_AUTHORITY_FRAME_MAGIC.as_slice(), &[0x81, 0xA4, b't']].concat();
+        assert!(decode_entity_authority_frame(&truncated).is_err());
+    }
+}
