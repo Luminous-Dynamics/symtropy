@@ -1850,10 +1850,15 @@ mod tests {
     }
 
     #[test]
-    fn shared_known_answer_certificate_matches_independent_fixture() {
+    fn shared_known_answer_certificates_match_independent_fixtures() {
         #[derive(Deserialize)]
         struct Fixture {
             schema: String,
+            cases: Vec<FixtureCase>,
+        }
+        #[derive(Deserialize)]
+        struct FixtureCase {
+            case_id: String,
             graph: ProofGraph,
             certified: CertifiedProofPlan,
         }
@@ -1863,13 +1868,14 @@ mod tests {
         ))
         .unwrap();
         assert_eq!(fixture.schema, "AeroCertifiedProofPlanFixtureV0_1");
-        assert_eq!(
-            fixture.certified.graph_sha256,
-            "3c794acb4295c967587775dd56c618120c85715d913eca7f2c3e0dac2af7a99a"
-        );
-        let generated = derive_certified_proof_plan(&fixture.graph, 32).unwrap();
-        assert_eq!(generated, fixture.certified);
-        verify_certified_proof_plan(&fixture.graph, &fixture.certified).unwrap();
+        assert_eq!(fixture.cases.len(), 3);
+        for case in fixture.cases {
+            let generated = derive_certified_proof_plan(&case.graph, 32)
+                .unwrap_or_else(|error| panic!("case {}: {error}", case.case_id));
+            assert_eq!(generated, case.certified, "fixture case {}", case.case_id);
+            verify_certified_proof_plan(&case.graph, &case.certified)
+                .unwrap_or_else(|error| panic!("case {}: {error}", case.case_id));
+        }
     }
 
     #[test]
