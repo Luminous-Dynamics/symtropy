@@ -131,3 +131,17 @@ For South African scenarios, Government Gazette 52814 (6 June 2025), GN 6292, re
 
 No legal requirement is inferred from a marketing certificate or standard-family label. Local profiles must bind the authority, applicability, effective interval, standard edition/amendments, parameter/method, unit, decision rule and responsible conformity/approval body.
 
+## 14. Reuse the existing water-service T0 evaluator
+
+Symtropy #4978 and draft PR #4962 already provide `tools/water-service-t0`, a Rust evaluator for the shared 23-case synthetic pump, potable-treatment accounting and network-diagnostics corpus, with a separate expected-output oracle and path-filtered workflow.
+
+The selection work must not create a competing general-purpose water-service T0 evaluator. Its eventual executable implementation should be added as a domain module/subcommand or composable extension of that owner-native package after the #4962 interface is reviewed. Reuse:
+- the existing 23-case case identities and claim ceiling;
+- exact input/manifest/oracle receipt and replay semantics;
+- water, marker, pump and diagnostic arithmetic owners;
+- the existing path-filtered Rust workflow and exact-head receipt pattern.
+
+The climate-robust selector owns only scenario-set binding, candidate/train configuration evidence, cross-scenario hard-gate feasibility and engineering Pareto comparison. It consumes the water-service outputs and Mycelix #6100 quality assessment; it does not recalculate hydraulic, treatment chemistry or quality performance.
+
+The local Python T0 prototype distributed separately is a development/reference oracle for selection semantics only. It is not a second production evaluator, and it must be reconciled against the Rust package before production use.
+
