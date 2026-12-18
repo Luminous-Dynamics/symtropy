@@ -193,6 +193,9 @@ def evaluate(case: dict[str, Any]) -> tuple[str, list[str]]:
     if run.get("started_at_unix_ms", 0) > run.get("completed_at_unix_ms", 0):
         rejected = True
         reasons.add("EXECUTION_TIME_ORDER_INVALID")
+    if run.get("receiver_first_seen_at_unix_ms", 0) < run.get("completed_at_unix_ms", 0):
+        rejected = True
+        reasons.add("RECEIPT_FIRST_SEEN_PRECEDES_COMPLETION")
     if (
         run.get("receiver_first_seen_at_unix_ms", 0) > run.get("as_known_at_unix_ms", 0)
         or run.get("completed_at_unix_ms", 0) > run.get("as_known_at_unix_ms", 0)
@@ -381,6 +384,11 @@ def main() -> int:
     assert fixture["run"]["receipt_sha256"] == (
         "ea4cc4169079c33bc20a5f06e9696454dc2361df9acd94e0021597ebcaf45b5c"
     )
+
+    pre_completion = copy.deepcopy(fixture)
+    pre_completion["run"]["receiver_first_seen_at_unix_ms"] = 199
+    refresh_commitments(pre_completion)
+    assert evaluate(pre_completion)[0] == "REJECTED"
 
     late = copy.deepcopy(fixture)
     late["run"]["receiver_first_seen_at_unix_ms"] = 300
