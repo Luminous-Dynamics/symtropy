@@ -1,0 +1,52 @@
+name: Action utility analytic oracle
+on:
+  pull_request:
+    paths:
+      - "benchmarks/action-utility/analytic-oracle-v0.1/**"
+      - "benchmarks/action-utility/schemas/candidate-action-prediction.v0.1.schema.json"
+      - "tools/action-utility-bench/**"
+      - "tests/test_action_utility_bench.py"
+      - ".github/workflows/action-utility-analytic-oracle.yml"
+  push:
+    branches:
+      - "research/action-utility-analytic-oracle-v0.1"
+permissions:
+  contents: read
+jobs:
+  action-utility-oracle:
+    name: Exact-head action utility oracle tests
+    runs-on: ubuntu-latest
+    env:
+      EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - name: Checkout exact candidate head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Assert exact head
+        shell: bash
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "$EXPECTED_SHA"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile evaluator and tests
+        run: python -m py_compile tools/action-utility-bench/evaluate.py tests/test_action_utility_bench.py
+      - name: Validate JSON fixtures and schemas
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          paths = [
+              Path("benchmarks/action-utility/analytic-oracle-v0.1/cases.json"),
+              Path("benchmarks/action-utility/analytic-oracle-v0.1/examples/oracle-predictions.json"),
+              Path("benchmarks/action-utility/schemas/candidate-action-prediction.v0.1.schema.json"),
+          ]
+          for path in paths:
+              json.loads(path.read_text(encoding="utf-8"), parse_constant=lambda value: (_ for _ in ()).throw(ValueError(value)))
+          print(f"validated {len(paths)} JSON documents")
+          PY
+      - name: Run analytic action utility tests
+        run: python -m unittest discover -s tests -p "test_action_utility_bench.py" -v
