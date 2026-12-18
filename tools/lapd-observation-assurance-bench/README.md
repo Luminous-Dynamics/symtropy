@@ -22,7 +22,7 @@ The source commit argument is shape-checked and recorded; v0.1 does not query Gi
 ## Composition boundary
 
 - Consumes the existing AERO-WEFT temporal-assessment result. It checks the assessment's policy digest, input evidence references, disposition, gaps and claim compatibility; it does not recreate clock synchronization or infer time from sequence/cycle IDs.
-- Enforces LAPD-specific article, configuration, calibration, measurand, raw-data, sample-disposition, uncertainty, model, test and replay bindings.
+- Enforces LAPD-specific article serial/revision, configuration, calibration, measurand, raw-data, sample-disposition, uncertainty/covariance ordering, model, test and replay bindings. Saturation must be represented as a censored observation with a retained bound; it cannot be encoded as an exact observed value or silently discarded.
 - Does not replace the existing orbital-assurance dependency-invalidation engine. The next integration increment will pass its invalidation results through a versioned dependency-reference contract rather than copying its graph algorithm.
 - Uses strict Serde structures with unknown-field rejection. The companion JSON Schema is the interchange contract; v0.1 runner has typed structural decoding and domain checks, not a general JSON Schema engine.
 
