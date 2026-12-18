@@ -1,0 +1,62 @@
+{
+  "schema_version": "ev-market-profile-v0.1",
+  "profile_id": "ZA-JHB-COMMERCIAL-EV-2026-27",
+  "profile_name": "South Africa / City of Johannesburg commercial EV market profile — draft",
+  "status": "draft",
+  "jurisdiction": {
+    "country_iso_3166_1_alpha2": "ZA",
+    "country_name": "South Africa",
+    "subnational_jurisdictions": [
+      "Gauteng",
+      "City of Johannesburg"
+    ]
+  },
+  "validity_period": {
+    "effective_from": "2026-07-01",
+    "effective_to": "2027-06-30"
+  },
+  "local_time_zone": "Africa/Johannesburg",
+  "currency_iso_4217": "ZAR",
+  "vehicle_scope": {
+    "mission_families": [
+      "urban_delivery",
+      "regional_distribution"
+    ],
+    "classification_mappings": [
+      {
+        "source_namespace": "UN-ECE vehicle category reference",
+        "source_category": "N1/N2/N3",
+        "global_category_mapping": null,
+        "status": "unresolved",
+        "applicability_note": "Legal mapping and current South African approval applicability require authority review; do not infer from the international class label."
+      }
+    ]
+  },
+  "regulatory_adapters": [],
+  "charging_interfaces": [],
+  "grid_profile": null,
+  "tariff_fixture_refs": [
+    "fixtures/ev-sa-city-of-johannesburg-2026-27-large-customer-tou-lv.json"
+  ],
+  "climate_envelope": null,
+  "service_network_profile": null,
+  "data_sources": [
+    {
+      "source_id": "CITY-OF-JOHANNESBURG-2026-27-BUDGET-TARIFF",
+      "evidence_class": "published_official",
+      "source_url": "https://joburg.org.za/documents_/Documents/2026-27-Final-Medium-Budget-Reports/2026-27-FINAL-BUDGET-BOOK.pdf",
+      "accessed_date": "2026-12-17",
+      "source_sha256": null
+    }
+  ],
+  "known_unknowns": [
+    "Applicable vehicle-category and model-specific homologation or individual-approval pathway",
+    "Current national and municipal charging connector/communication standards for each intended vehicle and EVSE",
+    "Actual utility connection conditions, nominal site voltage, phases, earthing, protection and import/export permission",
+    "Exact depot customer tariff classification and invoice reconciliation",
+    "Measured local ambient and pack-temperature distributions for each vocation",
+    "Service coverage, parts lead time, trained technician capacity, repair facilities and battery end-of-life chain",
+    "Licenced, privacy-reviewed mission and fleet datasets beyond the published tariff source"
+  ],
+  "claim_ceiling": "Draft regional adapter showing the global profile contract and one published Johannesburg tariff reference. It does not establish regulatory approval, charging-interface applicability, grid conditions, an actual depot tariff, climatic design limits, service coverage or product qualification."
+}

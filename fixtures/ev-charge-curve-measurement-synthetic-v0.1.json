@@ -1,0 +1,156 @@
+{
+  "schema_version": "ev-charge-curve-measurement-run-v0.1",
+  "run_id": "SYNTHETIC-MEASUREMENT-ORACLE-001",
+  "measurement_class": "synthetic",
+  "market_profile_id": "GLOBAL-SYNTHETIC-NO-MARKET",
+  "protocol": {
+    "protocol_id": "SYMTROPY-GLOBAL-CHARGE-CURVE-MEASUREMENT",
+    "revision": "0.1",
+    "status": "research_proposal",
+    "source_reference": "UNECE EV Fast & Smart Charging cluster / FCPC development context; this synthetic example is not a standards test.",
+    "deviations": [
+      "All values and instrument identities are synthetic; no physical test occurred."
+    ]
+  },
+  "vehicle": {
+    "manufacturer": "Synthetic",
+    "model": "Pack-100kWh",
+    "model_year": 2026,
+    "vehicle_class": "N1-like synthetic test object",
+    "configuration_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "battery_pack": {
+      "pack_id": "SYNTHETIC-PACK-001",
+      "nominal_capacity_wh": 100000,
+      "state_of_health_bps": 10000,
+      "state_of_health_method": "Synthetic fixed input",
+      "bms_firmware": "synthetic-0.1"
+    }
+  },
+  "charging_equipment": {
+    "evse_manufacturer": "Synthetic EVSE",
+    "evse_model": "ACDC-120",
+    "evse_firmware": "synthetic-0.1",
+    "evse_serial": "SYNTHETIC-EVSE-001",
+    "connector_family": "synthetic-dc",
+    "interface_standard": "none-synthetic",
+    "interface_revision": "0",
+    "cooling_mode": "liquid-cooled-synthetic",
+    "rated_ac_input_power_w": 120000,
+    "rated_dc_output_power_w": 150000
+  },
+  "test_conditions": {
+    "test_mode": "dc",
+    "initial_soc_bps": 2000,
+    "target_soc_bps": 2002,
+    "ambient_temperature_millideg_c": 25000,
+    "initial_pack_temperature_millideg_c": 25000,
+    "preconditioning_mode": "none",
+    "thermal_control_mode": "synthetic-static"
+  },
+  "instrument_chain": {
+    "sample_interval_ms": 1000,
+    "time_sync_uncertainty_ms": 1,
+    "ac_meter": {
+      "instrument_id": "SYNTHETIC-AC-METER",
+      "calibration_certificate_id": "SYNTHETIC-CAL-AC",
+      "calibration_date": "2026-01-01",
+      "calibration_valid_to": "2027-01-01",
+      "relative_uncertainty_ppm": 10000,
+      "measurement_boundary": "evse_ac_input",
+      "calibration_certificate_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "physical_plane": "EVSE AC input terminals"
+    },
+    "connector_meter": {
+      "instrument_id": "SYNTHETIC-DC-CONNECTOR-METER",
+      "calibration_certificate_id": "SYNTHETIC-CAL-CONNECTOR",
+      "calibration_date": "2026-01-01",
+      "calibration_valid_to": "2027-01-01",
+      "relative_uncertainty_ppm": 10000,
+      "measurement_boundary": "dc_connector_output",
+      "calibration_certificate_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "physical_plane": "Vehicle inlet connector DC terminals"
+    },
+    "pack_terminal_meter": {
+      "instrument_id": "SYNTHETIC-PACK-TERMINAL-METER",
+      "calibration_certificate_id": "SYNTHETIC-CAL-PACK",
+      "calibration_date": "2026-01-01",
+      "calibration_valid_to": "2027-01-01",
+      "relative_uncertainty_ppm": 10000,
+      "measurement_boundary": "battery_pack_dc_terminal",
+      "calibration_certificate_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "physical_plane": "Battery pack DC terminals after contactor"
+    }
+  },
+  "samples": [
+    {
+      "elapsed_ms": 0,
+      "soc_bps": 2000,
+      "ambient_temperature_millideg_c": 25000,
+      "pack_temperature_min_millideg_c": 24900,
+      "pack_temperature_max_millideg_c": 25100,
+      "ac_active_power_w": 40000,
+      "ac_reactive_power_var": 8000,
+      "connector_dc_voltage_mv": 800000,
+      "connector_dc_current_ma": 47500,
+      "pack_terminal_dc_voltage_mv": 800000,
+      "pack_terminal_dc_current_ma": 47125,
+      "charging_state": "constant_power"
+    },
+    {
+      "elapsed_ms": 1000,
+      "soc_bps": 2001,
+      "ambient_temperature_millideg_c": 25000,
+      "pack_temperature_min_millideg_c": 25000,
+      "pack_temperature_max_millideg_c": 25200,
+      "ac_active_power_w": 39000,
+      "ac_reactive_power_var": 7800,
+      "connector_dc_voltage_mv": 800000,
+      "connector_dc_current_ma": 46375,
+      "pack_terminal_dc_voltage_mv": 800000,
+      "pack_terminal_dc_current_ma": 46000,
+      "charging_state": "constant_power"
+    },
+    {
+      "elapsed_ms": 2000,
+      "soc_bps": 2002,
+      "ambient_temperature_millideg_c": 25000,
+      "pack_temperature_min_millideg_c": 25100,
+      "pack_temperature_max_millideg_c": 25300,
+      "ac_active_power_w": 38000,
+      "ac_reactive_power_var": 7600,
+      "connector_dc_voltage_mv": 800000,
+      "connector_dc_current_ma": 45250,
+      "pack_terminal_dc_voltage_mv": 800000,
+      "pack_terminal_dc_current_ma": 44875,
+      "charging_state": "constant_power"
+    }
+  ],
+  "energy_summary": {
+    "ac_input_energy_mwh": 21667,
+    "connector_output_energy_mwh": 20611,
+    "pack_terminal_input_energy_mwh": 20444,
+    "stored_energy_delta_mwh": 20000,
+    "stored_energy_estimation_method": "bms_soc_with_capacity_calibration",
+    "stored_energy_uncertainty_ppm": 20000
+  },
+  "evidence_records": [
+    {
+      "evidence_id": "synthetic-run",
+      "evidence_class": "synthetic",
+      "source_id": "SYNTHETIC-MEASUREMENT-ORACLE-001",
+      "source_url": null,
+      "source_sha256": null,
+      "limitations": [
+        "Synthetic data only; no metrology or physical battery test."
+      ],
+      "data_rights_note": "Original synthetic fixture with no external data."
+    }
+  ],
+  "known_limitations": [
+    "Synthetic sample values do not validate any vehicle, EVSE, connector, meter or test method.",
+    "Two seconds of synthetic data do not establish a representative charge curve or a standards-compliant test."
+  ],
+  "claim_ceiling": "Schema and software fixture only. No instrumented charging result, standards compliance, battery performance, safety or market approval is claimed.",
+  "test_started_at": "2026-12-17T12:00:00+02:00",
+  "test_ended_at": "2026-12-17T12:00:02+02:00"
+}

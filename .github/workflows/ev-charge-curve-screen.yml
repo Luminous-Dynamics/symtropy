@@ -1,0 +1,174 @@
+name: EV Charge Curve Screen
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "tools/ev-charge-curve-screen/**"
+      - "schemas/ev-charge-curve-scenario-v0.1.schema.json"
+      - "fixtures/ev-charge-curve-synthetic-v0.1.json"
+      - "schemas/ev-market-profile-v0.1.schema.json"
+      - "fixtures/ev-market-profile-*.json"
+      - "schemas/ev-charge-curve-measurement-run-v0.1.schema.json"
+      - "fixtures/ev-charge-curve-measurement-synthetic-v0.1.json"
+      - "docs/research/EV_GLOBAL_CHARGE_CURVE_MEASUREMENT_PROTOCOL_V0_1.md"
+      - ".github/workflows/ev-charge-curve-screen.yml"
+  push:
+    branches: ["research/ev-global-charge-curve-screen-v0-1"]
+    paths:
+      - "tools/ev-charge-curve-screen/**"
+      - "schemas/ev-charge-curve-scenario-v0.1.schema.json"
+      - "fixtures/ev-charge-curve-synthetic-v0.1.json"
+      - "schemas/ev-market-profile-v0.1.schema.json"
+      - "fixtures/ev-market-profile-*.json"
+      - "schemas/ev-charge-curve-measurement-run-v0.1.schema.json"
+      - "fixtures/ev-charge-curve-measurement-synthetic-v0.1.json"
+      - "docs/research/EV_GLOBAL_CHARGE_CURVE_MEASUREMENT_PROTOCOL_V0_1.md"
+      - ".github/workflows/ev-charge-curve-screen.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ev-charge-curve-screen-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust-reference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.96.0
+          components: rustfmt, clippy
+      - name: Check formatting
+        run: cargo fmt --manifest-path tools/ev-charge-curve-screen/Cargo.toml -- --check
+      - name: Run charge-curve and energy-boundary tests
+        run: cargo test --manifest-path tools/ev-charge-curve-screen/Cargo.toml --locked --all-targets
+      - name: Run warnings-denied Clippy
+        run: cargo clippy --manifest-path tools/ev-charge-curve-screen/Cargo.toml --locked --all-targets -- -D warnings
+      - name: Validate charge, market and measurement contracts
+        run: |
+          python -m pip install --disable-pip-version-check "jsonschema==4.26.0"
+          python - <<'PY'
+          import json
+          from datetime import datetime
+          from fractions import Fraction
+          from pathlib import Path
+          from jsonschema import Draft202012Validator, FormatChecker
+
+          pairs = [
+              ("schemas/ev-charge-curve-scenario-v0.1.schema.json", "fixtures/ev-charge-curve-synthetic-v0.1.json"),
+              ("schemas/ev-market-profile-v0.1.schema.json", "fixtures/ev-market-profile-south-africa-draft-v0.1.json"),
+              ("schemas/ev-market-profile-v0.1.schema.json", "fixtures/ev-market-profile-germany-draft-v0.1.json"),
+              ("schemas/ev-market-profile-v0.1.schema.json", "fixtures/ev-market-profile-california-us-draft-v0.1.json"),
+              ("schemas/ev-market-profile-v0.1.schema.json", "fixtures/ev-market-profile-china-draft-v0.1.json"),
+              ("schemas/ev-charge-curve-measurement-run-v0.1.schema.json", "fixtures/ev-charge-curve-measurement-synthetic-v0.1.json"),
+          ]
+          for schema_path, fixture_path in pairs:
+              schema = json.loads(Path(schema_path).read_text())
+              fixture = json.loads(Path(fixture_path).read_text())
+              Draft202012Validator.check_schema(schema)
+              validator = Draft202012Validator(schema, format_checker=FormatChecker())
+              errors = sorted(
+                  validator.iter_errors(fixture),
+                  key=lambda error: list(map(str, error.absolute_path)),
+              )
+              if errors:
+                  for error in errors:
+                      print(f"{fixture_path}: {list(error.absolute_path)}: {error.message}")
+                  raise SystemExit(1)
+              print(f"VALID Draft 2020-12: {fixture_path}")
+
+          # Semantic checks that JSON Schema cannot express: sample ordering,
+          # exact sample interval, endpoint SOC and energy-boundary integration.
+          run = json.loads(Path(
+              "fixtures/ev-charge-curve-measurement-synthetic-v0.1.json"
+          ).read_text())
+          samples = run["samples"]
+          interval_ms = run["instrument_chain"]["sample_interval_ms"]
+          test_start = datetime.fromisoformat(run["test_started_at"].replace("Z", "+00:00"))
+          test_end = datetime.fromisoformat(run["test_ended_at"].replace("Z", "+00:00"))
+          assert test_end > test_start
+          declared_duration_ms = int((test_end - test_start).total_seconds() * 1000)
+          assert samples[0]["elapsed_ms"] == 0
+          assert samples[-1]["elapsed_ms"] == declared_duration_ms
+
+          expected_planes = {
+              "ac_meter": ("evse_ac_input", "EVSE AC input terminals"),
+              "connector_meter": ("dc_connector_output", "Vehicle inlet connector DC terminals"),
+              "pack_terminal_meter": ("battery_pack_dc_terminal", "Battery pack DC terminals after contactor"),
+          }
+          for meter_key, (boundary, physical_plane) in expected_planes.items():
+              meter = run["instrument_chain"][meter_key]
+              assert meter["measurement_boundary"] == boundary
+              assert meter["physical_plane"] == physical_plane
+              assert meter["calibration_date"] <= test_start.date().isoformat()
+              assert test_end.date().isoformat() <= meter["calibration_valid_to"]
+              assert len(meter["calibration_certificate_sha256"]) == 64
+          for left, right in zip(samples, samples[1:]):
+              assert right["elapsed_ms"] > left["elapsed_ms"]
+              assert right["elapsed_ms"] - left["elapsed_ms"] == interval_ms
+              assert right["soc_bps"] >= left["soc_bps"]
+          assert samples[0]["soc_bps"] == run["test_conditions"]["initial_soc_bps"]
+          assert samples[-1]["soc_bps"] == run["test_conditions"]["target_soc_bps"]
+          for sample in samples:
+              assert sample["pack_temperature_min_millideg_c"] <= sample["pack_temperature_max_millideg_c"]
+
+          def integrate_mwh(power_at_sample):
+              total = Fraction(0, 1)
+              for left, right in zip(samples, samples[1:]):
+                  delta_ms = right["elapsed_ms"] - left["elapsed_ms"]
+                  p0 = power_at_sample(left)
+                  p1 = power_at_sample(right)
+                  total += Fraction((p0 + p1) * delta_ms, 7200)
+              return int(total + Fraction(1, 2))
+
+          connector_power = lambda sample: Fraction(
+              sample["connector_dc_voltage_mv"] * sample["connector_dc_current_ma"],
+              1_000_000,
+          )
+          pack_power = lambda sample: Fraction(
+              sample["pack_terminal_dc_voltage_mv"] * sample["pack_terminal_dc_current_ma"],
+              1_000_000,
+          )
+          integrated = {
+              "ac_input_energy_mwh": integrate_mwh(
+                  lambda sample: Fraction(sample["ac_active_power_w"])
+              ),
+              "connector_output_energy_mwh": integrate_mwh(connector_power),
+              "pack_terminal_input_energy_mwh": integrate_mwh(pack_power),
+          }
+          for key, expected in integrated.items():
+              declared = run["energy_summary"][key]
+              meter_key = {
+                  "ac_input_energy_mwh": "ac_meter",
+                  "connector_output_energy_mwh": "connector_meter",
+                  "pack_terminal_input_energy_mwh": "pack_terminal_meter",
+              }[key]
+              uncertainty_ppm = run["instrument_chain"][meter_key]["relative_uncertainty_ppm"]
+              tolerance = max(1, (expected * uncertainty_ppm + 999_999) // 1_000_000)
+              assert abs(declared - expected) <= tolerance, (key, declared, expected, tolerance)
+
+          expected_stored = (
+              run["vehicle"]["battery_pack"]["nominal_capacity_wh"]
+              * run["vehicle"]["battery_pack"]["state_of_health_bps"]
+              * (
+                  run["test_conditions"]["target_soc_bps"]
+                  - run["test_conditions"]["initial_soc_bps"]
+              )
+              // 100_000
+          )
+          assert run["energy_summary"]["stored_energy_delta_mwh"] == expected_stored
+          summary = run["energy_summary"]
+          assert (
+              summary["ac_input_energy_mwh"]
+              >= summary["connector_output_energy_mwh"]
+              >= summary["pack_terminal_input_energy_mwh"]
+              >= summary["stored_energy_delta_mwh"]
+          )
+          print("PASS semantic replay: timeline, SOC endpoints, meter integration and stored-energy reconciliation")
+          PY

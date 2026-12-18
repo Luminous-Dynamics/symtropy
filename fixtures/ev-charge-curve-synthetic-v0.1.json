@@ -1,0 +1,83 @@
+{
+  "schema_version": "ev-charge-curve-scenario-v0.1",
+  "scenario_id": "synthetic-100kwh-warm-pack",
+  "nominal_battery_capacity_wh": 100000,
+  "state_of_health_capacity_bps": 10000,
+  "temperature_capacity_factor_bps": 10000,
+  "temperature_acceptance_factor_bps": 10000,
+  "pack_temperature_millideg_c": 25000,
+  "initial_soc_bps": 2000,
+  "target_soc_bps": 9000,
+  "soc_acceptance_curve": [
+    {
+      "soc_start_bps": 0,
+      "soc_end_bps": 5000,
+      "pack_terminal_acceptance_limit_w": 150000
+    },
+    {
+      "soc_start_bps": 5000,
+      "soc_end_bps": 8000,
+      "pack_terminal_acceptance_limit_w": 100000
+    },
+    {
+      "soc_start_bps": 8000,
+      "soc_end_bps": 10000,
+      "pack_terminal_acceptance_limit_w": 60000
+    }
+  ],
+  "evse_ac_input_limit_w": 120000,
+  "site_input_cap_w": 120000,
+  "connector_dc_output_limit_w": 150000,
+  "ac_to_connector_efficiency_bps": 9500,
+  "evidence_bindings": {
+    "battery_parameters_evidence_id": "battery-parameters",
+    "charge_curve_evidence_id": "charge-curve",
+    "temperature_derating_evidence_id": "temperature-derating",
+    "charging_equipment_evidence_id": "charging-equipment",
+    "battery_energy_storage_evidence_id": "battery-energy-storage"
+  },
+  "evidence_records": [
+    {
+      "evidence_id": "battery-parameters",
+      "evidence_class": "synthetic",
+      "source_id": "SYNTHETIC-CAPACITY-001",
+      "limitations": [
+        "Synthetic nameplate capacity and SOH inputs."
+      ]
+    },
+    {
+      "evidence_id": "charge-curve",
+      "evidence_class": "synthetic",
+      "source_id": "SYNTHETIC-CURVE-001",
+      "limitations": [
+        "Synthetic SOC acceptance curve; not a manufacturer or measured battery curve."
+      ]
+    },
+    {
+      "evidence_id": "temperature-derating",
+      "evidence_class": "synthetic",
+      "source_id": "SYNTHETIC-TEMPERATURE-001",
+      "limitations": [
+        "Synthetic pack temperature and static derating factors."
+      ]
+    },
+    {
+      "evidence_id": "charging-equipment",
+      "evidence_class": "synthetic",
+      "source_id": "SYNTHETIC-EQUIPMENT-001",
+      "limitations": [
+        "Synthetic EVSE, connector, site limits and conversion efficiencies."
+      ]
+    },
+    {
+      "evidence_id": "battery-energy-storage",
+      "evidence_class": "synthetic",
+      "source_id": "SYNTHETIC-PACK-STORAGE-001",
+      "limitations": [
+        "Synthetic pack-terminal-to-stored-energy efficiency."
+      ]
+    }
+  ],
+  "connector_to_pack_efficiency_bps": 9900,
+  "pack_to_stored_efficiency_bps": 9800
+}

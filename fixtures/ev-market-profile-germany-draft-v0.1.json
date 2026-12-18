@@ -1,0 +1,52 @@
+{
+  "schema_version": "ev-market-profile-v0.1",
+  "profile_id": "DE-GERMANY-COMMERCIAL-EV-DRAFT",
+  "profile_name": "Germany commercial EV market profile — draft",
+  "status": "draft",
+  "jurisdiction": {
+    "country_iso_3166_1_alpha2": "DE",
+    "country_name": "Germany",
+    "subnational_jurisdictions": [
+      "Federal Republic of Germany"
+    ]
+  },
+  "validity_period": {
+    "effective_from": "2026-12-17",
+    "effective_to": null
+  },
+  "local_time_zone": "Europe/Berlin",
+  "currency_iso_4217": "EUR",
+  "vehicle_scope": {
+    "mission_families": [
+      "urban_delivery",
+      "regional_distribution",
+      "long_haul_freight"
+    ],
+    "classification_mappings": []
+  },
+  "regulatory_adapters": [],
+  "charging_interfaces": [],
+  "grid_profile": null,
+  "tariff_fixture_refs": [],
+  "climate_envelope": null,
+  "service_network_profile": null,
+  "data_sources": [
+    {
+      "source_id": "EU-AFIR-REGULATION-2023-1804",
+      "evidence_class": "published_official",
+      "source_url": "https://eur-lex.europa.eu/eli/reg/2023/1804/oj",
+      "accessed_date": "2026-12-17",
+      "source_sha256": null
+    }
+  ],
+  "known_unknowns": [
+    "Vehicle-category and exact type-approval requirements for each intended vehicle and model year",
+    "German implementation and applicability of EU AFIR requirements for the selected vehicle classes and routes",
+    "Applicable AC/DC/MCS connector and communication requirements for each exact vehicle and EVSE pair",
+    "Grid operator connection conditions, phase and voltage profile, export permission and site-specific load constraints",
+    "Actual depot utility tariff, demand charges, taxes, metering and invoice treatment",
+    "Measured local duty cycles, ambient and pack-temperature distributions, grade, payload and route coverage",
+    "Local service, parts lead times, repair capacity and battery end-of-life evidence"
+  ],
+  "claim_ceiling": "Draft Germany profile with one official EU infrastructure-regulation source reference only. No vehicle approval, charging-interface applicability, utility conditions, tariff, climate, service coverage or product qualification is established."
+}

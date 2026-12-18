@@ -1,0 +1,494 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/main/schemas/ev-market-profile-v0.1.schema.json",
+  "title": "Global EV regional market profile v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "profile_name",
+    "status",
+    "jurisdiction",
+    "validity_period",
+    "local_time_zone",
+    "currency_iso_4217",
+    "vehicle_scope",
+    "regulatory_adapters",
+    "charging_interfaces",
+    "grid_profile",
+    "tariff_fixture_refs",
+    "climate_envelope",
+    "service_network_profile",
+    "data_sources",
+    "known_unknowns",
+    "claim_ceiling"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "ev-market-profile-v0.1"
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "profile_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "partially_supported",
+        "approved_for_stated_scope",
+        "expired"
+      ]
+    },
+    "jurisdiction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "country_iso_3166_1_alpha2",
+        "country_name",
+        "subnational_jurisdictions"
+      ],
+      "properties": {
+        "country_iso_3166_1_alpha2": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "country_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "subnational_jurisdictions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      }
+    },
+    "validity_period": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "effective_from",
+        "effective_to"
+      ],
+      "properties": {
+        "effective_from": {
+          "type": "string",
+          "format": "date"
+        },
+        "effective_to": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        }
+      }
+    },
+    "local_time_zone": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "currency_iso_4217": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "vehicle_scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mission_families",
+        "classification_mappings"
+      ],
+      "properties": {
+        "mission_families": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "classification_mappings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source_namespace",
+              "source_category",
+              "global_category_mapping",
+              "status",
+              "applicability_note"
+            ],
+            "properties": {
+              "source_namespace": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "source_category": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "global_category_mapping": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 128
+              },
+              "status": {
+                "enum": [
+                  "verified",
+                  "provisional",
+                  "unresolved",
+                  "not_applicable"
+                ]
+              },
+              "applicability_note": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              }
+            }
+          }
+        }
+      }
+    },
+    "regulatory_adapters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "authority",
+          "instrument",
+          "revision",
+          "scope",
+          "effective_from",
+          "status",
+          "source_url"
+        ],
+        "properties": {
+          "authority": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "instrument": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "effective_from": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "status": {
+            "enum": [
+              "verified_current",
+              "verified_historical",
+              "draft",
+              "unresolved"
+            ]
+          },
+          "source_url": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      }
+    },
+    "charging_interfaces": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "connector_family",
+          "standard",
+          "version",
+          "power_transfer_modes",
+          "status",
+          "applicability_note",
+          "source_url"
+        ],
+        "properties": {
+          "connector_family": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "standard": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "power_transfer_modes": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "enum": [
+                "ac",
+                "dc",
+                "bidirectional",
+                "wireless",
+                "megawatt"
+              ]
+            }
+          },
+          "status": {
+            "enum": [
+              "verified_current",
+              "verified_historical",
+              "draft",
+              "unresolved"
+            ]
+          },
+          "applicability_note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "source_url": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      }
+    },
+    "grid_profile": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "nominal_frequency_hz",
+        "nominal_ac_voltage_v",
+        "phase_configurations",
+        "export_permission_status",
+        "source_id"
+      ],
+      "properties": {
+        "nominal_frequency_hz": {
+          "type": "number",
+          "minimum": 0
+        },
+        "nominal_ac_voltage_v": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "phase_configurations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "export_permission_status": {
+          "enum": [
+            "permitted_with_conditions",
+            "prohibited",
+            "not_defined",
+            "unresolved"
+          ]
+        },
+        "source_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      }
+    },
+    "tariff_fixture_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      }
+    },
+    "climate_envelope": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "ambient_min_c",
+        "ambient_max_c",
+        "pack_temperature_evidence_status",
+        "source_ids"
+      ],
+      "properties": {
+        "ambient_min_c": {
+          "type": "number"
+        },
+        "ambient_max_c": {
+          "type": "number"
+        },
+        "pack_temperature_evidence_status": {
+          "enum": [
+            "measured",
+            "published",
+            "provisional",
+            "unresolved"
+          ]
+        },
+        "source_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "service_network_profile": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "parts_availability_status",
+        "trained_service_coverage_status",
+        "repair_and_recycling_evidence_status",
+        "source_ids"
+      ],
+      "properties": {
+        "parts_availability_status": {
+          "enum": [
+            "measured",
+            "published",
+            "provisional",
+            "unresolved"
+          ]
+        },
+        "trained_service_coverage_status": {
+          "enum": [
+            "measured",
+            "published",
+            "provisional",
+            "unresolved"
+          ]
+        },
+        "repair_and_recycling_evidence_status": {
+          "enum": [
+            "measured",
+            "published",
+            "provisional",
+            "unresolved"
+          ]
+        },
+        "source_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "data_sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_id",
+          "evidence_class",
+          "source_url",
+          "accessed_date",
+          "source_sha256"
+        ],
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "evidence_class": {
+            "enum": [
+              "published_official",
+              "published_research",
+              "manufacturer_published",
+              "measured_lab",
+              "measured_field",
+              "derived"
+            ]
+          },
+          "source_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "accessed_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "source_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-fA-F0-9]{64}$"
+          }
+        }
+      }
+    },
+    "known_unknowns": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      }
+    },
+    "claim_ceiling": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
+    }
+  }
+}
