@@ -12,7 +12,7 @@ The unit of value is a **valid, accepted observation with known limitations**, n
 
 ## 2. What is being compared
 
-Run the same frozen case packages through:
+Run the same predeclared frozen case packages through:
 
 1. **Baseline workflow:** the existing project process using its actual spreadsheets, reports, repositories, issue records and manual reviewer handoffs. Record time spent and evidence lost; do not caricature the baseline.
 2. **LAPD evidence profile:** the proposed schema, existing AERO-WEFT timing owner, existing orbital-assurance invalidation owner, manufacturing record references, and independent replay.
