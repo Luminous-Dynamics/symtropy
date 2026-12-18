@@ -1,7 +1,7 @@
+#![forbid(unsafe_code)]
+
 pub mod circular_coil;
 pub mod rectangular_coil;
-
-#![forbid(unsafe_code)]
 
 //! Dependency-free screening models for fusion-plant engineering.
 //! These are decision-support calculations, not plasma solvers or licensing tools.
