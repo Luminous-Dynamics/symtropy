@@ -125,6 +125,10 @@
             0,
             0.04
           ]
+        ],
+        "covariance_sample_ids": [
+          "S-001",
+          "S-002"
         ]
       },
       "timing": {
@@ -170,7 +174,9 @@
         "source_article_serial": "ENG-0001",
         "target_article_serial": "ENG-0001",
         "source_configuration_id": "CFG-A",
-        "target_configuration_id": "CFG-A"
+        "target_configuration_id": "CFG-A",
+        "source_article_revision": "A",
+        "target_article_revision": "A"
       }
     }
   },
@@ -799,15 +805,15 @@
       "mutations": [
         {
           "op": "replace",
-          "path": "/replay/target_article_serial",
-          "value": "ENG-0002"
+          "path": "/replay/target_article_revision",
+          "value": "B"
         }
       ],
       "expected": {
         "admission": "STALE",
         "allowed_claim": "none"
       },
-      "rationale": "Replay target differs from the exact article/configuration bound by source evidence."
+      "rationale": "Replay targets another physical article revision, even though the serial and configuration IDs are unchanged."
     }
   ]
 }
