@@ -391,6 +391,7 @@ Do not create a second water observability kernel, generic climate forecast mode
 - Nakashima et al. (2026), *Dynamic Adaptive Pathways Planning with Changing Criteria for Cross-Sectoral Climate Adaptation*, Procedia Computer Science 288, 11–20. DOI: https://doi.org/10.1016/j.procs.2026.08.180.
 - Karacaoglu and Krawczyk (2021), “Public policy, systemic resilience and viability theory,” *Metroeconomica* 72(4), 826–848. DOI: https://doi.org/10.1111/meca.12349.
 - Hoekstra et al. (2018), “The control versus resilience rationale for managing systems under uncertainty,” *Environmental Research Letters* 13, 103002. DOI: https://doi.org/10.1088/1748-9326/aadf95.
+- Liu, L., Pianosi, F. and Mijic, A. (2026), “A benchmarking framework to enhance cost-efficiency in water systems resilience planning under deep uncertainty,” *Journal of Cleaner Production* 548, 147850. DOI: https://doi.org/10.1016/j.jclepro.2026.147850; direct historical known-future / real-options cost-efficiency benchmark comparator.
 
 ## 15. Publication and claim policy
 
@@ -442,8 +443,10 @@ The following files extend this research proposal with testable protocols and sy
 - [Finite-horizon robust viability oracle](GRO_ROBUST_VIABILITY_ORACLE_SYNTHETIC_V0_1.json): explicit finite state, action, model and disturbance transitions.
 - [Robust viability oracle results](GRO_ROBUST_VIABILITY_ORACLE_RESULTS_V0_1.md): known-answer result and a common-cause counterexample.
 - [Maritime/floating-site composition](GRO_MARITIME_FLOATING_SITE_COMPOSITION_V0_1.md): scenario adapter, service-contract boundaries, baselines, evidence receipts and claim limits.
+- [Historical known-future and cost-efficiency benchmark](GRO_HISTORICAL_KNOWN_FUTURE_AND_COST_EFFICIENCY_BENCHMARK_V0_1.md): exact reproduction plan for the 2026 Luton DMDU benchmark, then multi-service, objective-regime and held-out extensions.
+- [Partial-observability viability oracle](GRO_PARTIAL_OBSERVABILITY_VIABILITY_ORACLE_SYNTHETIC_V0_1.json): finite set-valued observation and policy test fixture.
 - [Evaluator crate README](../../../crates/tools/gro-decision-evaluator/README.md): commands, receipt semantics and claim limits.
-- [Decision evaluator source](../../../crates/tools/gro-decision-evaluator/src/lib.rs) and [viability evaluator source](../../../crates/tools/gro-decision-evaluator/src/viability.rs): deterministic Rust implementations with adversarial unit tests.
+- [Decision evaluator source](../../../crates/tools/gro-decision-evaluator/src/lib.rs) and [viability evaluator source](../../../crates/tools/gro-decision-evaluator/src/viability.rs): deterministic Rust implementations with adversarial unit tests. The [information-state viability evaluator](../../../crates/tools/gro-decision-evaluator/src/information_state.rs) computes set-valued observation-consistent policies without assigning probabilities to model structures.
 
 The decision oracle's model weights are illustrative and unqualified. Budgeted comparisons use explicit lifecycle-cost ceilings. The manifest semantic test vectors have been checked with a prototype rule evaluator, not yet a production Rust manifest validator or full JSON Schema Draft 2020-12 test harness.
 
@@ -457,7 +460,8 @@ A Rust workspace crate now implements:
 - explicitly labelled expected-loss sensitivity under unqualified weights;
 - matched lifecycle-cost envelopes;
 - finite-horizon robust viability with one action per observed state, tested across every registered model and disturbance;
+- partial-observation viability over model/state belief sets, with a shared observation vocabulary, bounded state/action/disturbance dimensions, complete reachable policy rules and separate reachable-versus-possible belief counts;
 - cross-field manifest semantic validation with 21 frozen positive/negative test vectors and an explicit semantic-only receipt; v0.1 conservatively rejects decision expected-loss/CVaR, model-admissibility, field-validation and outcome-demonstration claims pending typed evidence contracts;
 - deterministic SHA-256-bound JSON receipts.
 
-The targeted crate test command is registered in the repository CI workflow. The manifest semantic CLI does not run JSON Schema Draft 2020-12 validation or authenticate sources; those remain separate gates. In v0.1 it also refuses decision-level expected-loss/CVaR, model-admissibility, field-validation and outcome-demonstration claims because the current schema cannot bind the necessary probability, feasibility, measurement and counterfactual evidence. Source and test cases are committed, but this response does not claim that the Rust crate has compiled or that any test job has passed. The first executable gate is still runner or local-toolchain confirmation. Synthetic tests do not establish physical or field validity.
+The targeted crate test command is registered in the repository CI workflow. The manifest semantic CLI does not run JSON Schema Draft 2020-12 validation or authenticate sources; those remain separate gates. In v0.1 it also refuses decision-level expected-loss/CVaR, model-admissibility, field-validation and outcome-demonstration claims because the current schema cannot bind the necessary probability, feasibility, measurement and counterfactual evidence. Source and test cases are committed, but Rust compilation, rustfmt and test execution remain unverified; no queued CI job is treated as passing. The first executable gate is still runner or local-toolchain confirmation. Synthetic tests do not establish physical or field validity.
