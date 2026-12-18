@@ -80,7 +80,7 @@ pub struct TransformationRun {
     pub receipt_sha256: String,
 }
 
-#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub struct InputManifestBody<'a> {
     pub schema: &'static str,
     pub canonicalization_profile: &'static str,
@@ -89,7 +89,7 @@ pub struct InputManifestBody<'a> {
     pub inputs: Vec<&'a InputRecord>,
 }
 
-#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub struct OutputManifestBody<'a> {
     pub schema: &'static str,
     pub canonicalization_profile: &'static str,
@@ -98,7 +98,7 @@ pub struct OutputManifestBody<'a> {
     pub outputs: Vec<&'a OutputRecord>,
 }
 
-#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub struct RunReceiptBody<'a> {
     pub schema: &'static str,
     pub canonicalization_profile: &'static str,
@@ -435,7 +435,7 @@ pub fn evaluate(input: &Input) -> Assessment {
                     }
                     Some(survivor)
                         if !matches!(
-                            survivor.disposition,
+                            &survivor.disposition,
                             InputDisposition::Consumed { .. }
                         ) =>
                     {
