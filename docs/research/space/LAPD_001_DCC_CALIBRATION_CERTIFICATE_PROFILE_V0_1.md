@@ -25,9 +25,9 @@ PTB's DKD-E 6-1 report (June 2026) used v3.4.0-rc.2 as the version current when 
 2. Test v3.4.0-rc.3 in a separate experimental lane.
 3. Do not accept a release-candidate certificate into a production/mission claim unless the contract explicitly authorizes that profile and the exact XSD, mapping rules and review state are pinned.
 4. Historical replay must use the exact schema and mapping version originally applied. Never silently upgrade old certificates to the newest XSD.
-5. Record the XSD URI, release/tag, commit or immutable package identity, byte digest, namespace and declared schemaVersion. Schema version string alone is not enough.
+5. Record the XSD URI, release/tag, immutable Git commit, verified byte digest, namespace, declared schemaVersion and full imported XSD dependency closure. Schema version string alone is not enough. The source-lock artefacts pin PTB DCC v3.3.0 to commit `8ee2c2ba3fa6fb9a72fe76d7d4c03d385d2afa43` and v3.4.0-rc.3 to `f7674a4e60e899ed395baf7b6856ae45bb9cd8b4`; their XSD bytes are not yet materialized or hashed.
 
-Official source: https://gitlab.com/ptb/dcc/xsd-dcc/-/tags
+Machine-readable lock: `LAPD_001_DCC_SCHEMA_SOURCE_LOCK_V0_1.json` and its schema. The stable v3.3.0 XSD imports the SI Format schema v2.2.1 and the XMLDSig core schema; those imported resources must also be pinned locally before offline validation. Official source: https://gitlab.com/ptb/dcc/xsd-dcc/-/tags
 
 ## 3. Five separate assurance decisions
 
