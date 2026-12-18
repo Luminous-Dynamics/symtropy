@@ -33,3 +33,11 @@ FA-NC-COIL-007,Use single loop for noncircular pack without error bound,Reject m
 FA-NC-COIL-008,Claim plasma equilibrium from vacuum coil field,Reject claim,Plasma current and pressure contribution is missing
 FA-NC-COIL-009,Claim MAST transfer without geometry audit,Reject claim,Machine adapters and sign conventions differ
 FA-NC-COIL-010,Return total linked flux where FEC expects psi=R*A_phi,Reject 2*pi-scaled response,Unit mismatch biases every flux-map pixel by exactly 2*pi
+FA-NC-UQ-001,Use timesteps as independent calibration samples,Reject calibration manifest,Frames in one shot are correlated
+FA-NC-UQ-002,Use pixels as independent calibration samples,Reject calibration manifest,Spatial pixels are jointly correlated outputs
+FA-NC-UQ-003,Fit predictor on calibration shots,Reject coverage claim,Calibration data must be untouched by model fitting
+FA-NC-UQ-004,Use MAST target labels for conformal tuning,Reject transfer claim,MAST labels must remain blind
+FA-NC-UQ-005,Report finite interval when rank exceeds sample count,Return infinite quantile,Finite-sample coverage needs conservative fallback
+FA-NC-UQ-006,Use DIII-D quantile as proven MAST coverage,Reject cross-machine coverage claim,Exchangeability does not follow across machines
+FA-NC-UQ-007,Drop failed frames from shot maximum without disclosure,Reject score artifact,Selective missingness can hide worst errors
+FA-NC-UQ-008,Choose alpha after inspecting evaluation labels,Reject coverage result,Post-hoc selection invalidates nominal guarantee
