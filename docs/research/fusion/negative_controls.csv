@@ -41,3 +41,11 @@ FA-NC-UQ-005,Report finite interval when rank exceeds sample count,Return infini
 FA-NC-UQ-006,Use DIII-D quantile as proven MAST coverage,Reject cross-machine coverage claim,Exchangeability does not follow across machines
 FA-NC-UQ-007,Drop failed frames from shot maximum without disclosure,Reject score artifact,Selective missingness can hide worst errors
 FA-NC-UQ-008,Choose alpha after inspecting evaluation labels,Reject coverage result,Post-hoc selection invalidates nominal guarantee
+FA-NC-CHB-001,Reorder geometry rows but reuse old current vector,Reject cache/provenance match,Current vectors align to channel first-occurrence order
+FA-NC-CHB-002,Change row allocation weights but reuse cached aggregate maps,Invalidate cache,Aggregate response depends on branch/turn allocation
+FA-NC-CHB-003,Use equal row shares without topology evidence,Reject current allocation,Parallel branches need explicit current distribution
+FA-NC-CHB-004,Include blank/passive geometry rows as dynamic current channels,Reject adapter input,Passive structures and active coils are distinct source models
+FA-NC-CHB-005,Include MAST solenoid or DIII-D ECOILA as kA-turn without evidence,Reject convention,Plain-kA channels have unresolved effective-turn/current-share factors
+FA-NC-CHB-006,Apply per-turn kA to total-kA-turn convention,Reject convention/weight combination,Unit confusion multiplies/divides by conductor count
+FA-NC-CHB-007,Apply current values in A to a kA-channel basis,Reject unit manifest,Channel response scales are per kA or kA-turn
+FA-NC-CHB-008,Reuse basis after geometry or quadrature change,Invalidate cache,Old Green maps no longer represent the physical machine
