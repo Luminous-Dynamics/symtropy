@@ -1,0 +1,9 @@
+id,attack,expected_result,why_it_matters
+FA-NC-DATA-001,Timestep-level train-test split,Reject evaluation manifest,Temporal leakage inflates performance
+FA-NC-DATA-002,Interpolate target EFIT frames,Reject transformation receipt,Reference labels must remain unchanged
+FA-NC-DATA-003,Ignore known DIII-D Ip timebase erratum,Reject preprocessing receipt,Current signal can be sampled before plasma formation
+FA-NC-DATA-004,Use uncalibrated MAST Thomson channel zero,Reject preprocessing receipt,Channel has no valid radial calibration
+FA-NC-DATA-005,Use MAST hidden labels for tuning,Reject evaluation manifest,Zero-shot transfer no longer blind
+FA-NC-DATA-006,Compare transfer ratio without absolute machine scores,Reject comparison report,Ratio can reward a weak source-machine model
+FA-NC-DATA-007,Claim SOTA reproduction without official scorer run,Reject claim,Published score remains external until reproduced
+FA-NC-DATA-008,Call NIF raw archive unrestricted public data,Reject data access claim,NIF access has classification and proprietary constraints
