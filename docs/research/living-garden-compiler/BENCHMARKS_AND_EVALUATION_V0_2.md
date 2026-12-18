@@ -135,7 +135,18 @@ Benchmark the evidence rules separately from geometry:
 
 The current implementation includes 21 evidence qualification unit tests within the 75-test crate total. See [the evidence receipt validation report](EVIDENCE_RECEIPT_VALIDATION_REPORT_V0_1.md).
 
-## 10. Evidence record
+## 10. Composite claim qualification
+
+Benchmark the dependency graph as well as individual evidence receipts:
+- zero claim marked SUPPORTED if any mandatory receipt is missing or rejected;
+- NOT_SUPPORTED takes precedence over UNASSESSED when both are present;
+- duplicate requirement IDs, duplicate receipt IDs, duplicate links and dangling links are rejected;
+- per-requirement reason traces are stable and reproducible;
+- no multi-receipt fusion is implied by the current one-receipt-per-requirement contract.
+
+The current claim graph has eight unit tests inside the standalone Rust crate. Future qualification requires generated graphs, large evidence sets, deterministic evaluation, explicit many-to-one spatial/temporal aggregation and uncertainty propagation.
+
+## 11. Evidence record
 
 Every qualifying run should record:
 - git commit SHA;
