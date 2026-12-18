@@ -277,7 +277,7 @@
       "allocation_choice_sensitivity",
       "end_of_life_route_uncertainty"
     ],
-    "monte_carlo_rule": "Use probabilistic propagation only when parameter distributions, correlations and data provenance are defensible. Otherwise report deterministic scenario envelopes and label elicited assumptions.",
+    "monte_carlo_rule": "Use probabilistic propagation only when parameter distributions, correlation structure, and source/data provenance are defensible. Otherwise report deterministic scenario envelopes and label elicited assumptions.",
     "report": [
       "central_estimate_if_supported",
       "uncertainty_interval_or_scenario_range",
