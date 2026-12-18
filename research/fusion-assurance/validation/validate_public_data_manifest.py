@@ -13,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 MANIFEST = ROOT / "docs/research/fusion/fec_2026_dataset_manifest.json"
 BENCHMARKS = ROOT / "docs/research/fusion/public_data_benchmarks.csv"
+CORE_BENCHMARKS = ROOT / "docs/research/fusion/benchmark_manifest.csv"
 NEGATIVE_CONTROLS = ROOT / "docs/research/fusion/public_data_negative_controls.csv"
 PRECURSOR_MANIFEST = ROOT / "docs/research/fusion/open_density_limit_dataset_manifest.json"
 PRECURSOR_BENCHMARKS = ROOT / "docs/research/fusion/precursor_benchmarks.csv"
@@ -92,6 +93,10 @@ def main() -> None:
     assert geometry["angle_conventions"]["angle2"].startswith("EFIT AF2")
 
     benchmarks = read_csv(BENCHMARKS)
+    core_benchmarks = read_csv(CORE_BENCHMARKS)
+    core_benchmark_ids = [row["id"] for row in core_benchmarks]
+    assert len(core_benchmark_ids) == len(set(core_benchmark_ids))
+    assert {"FA-EN-007", "FA-UQ-005", "FA-EV-008"} <= set(core_benchmark_ids)
     benchmark_ids = [row["id"] for row in benchmarks]
     assert len(benchmark_ids) == len(set(benchmark_ids))
     assert {"FA-DATA-002", "FA-DATA-004", "FA-DATA-006", "FA-DATA-008"} <= set(benchmark_ids)
@@ -142,7 +147,7 @@ def main() -> None:
     print("VALID: equilibrium + precursor registries, pinned starter/LFS metadata, splits, errata, SOTA and controls")
     print("STARTER:", starter["starter_kit"]["commit"], "sample LFS bytes:", starter["lfs_total_bytes"], "(payload not downloaded by this validator)")
     print(f"DATASET: {sum(item['shots'] for item in roles.values())} shots declared; not downloaded")
-    print(f"BENCHMARKS: {len(benchmarks) + len(precursor_benchmarks) + len(coil_benchmarks) + len(rectangular_benchmarks)}; NEGATIVE_CONTROLS: {len(controls) + len(precursor_controls) + 9 + len(rectangular_controls)}")
+    print(f"BENCHMARKS: {len(core_benchmarks) + len(benchmarks) + len(precursor_benchmarks) + len(coil_benchmarks) + len(rectangular_benchmarks)}; NEGATIVE_CONTROLS: {len(fusion_controls) + len(controls) + len(precursor_controls) + len(rectangular_controls)}")
 
 
 if __name__ == "__main__":
