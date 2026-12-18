@@ -116,19 +116,15 @@ def decode_pointer(pointer: str) -> list[str]:
         raise ValueError(f"invalid JSON Pointer: {pointer!r}")
     tokens = []
     for raw in pointer[1:].split("/"):
-        token = raw.replace("~1", "/").replace("~0", "~")
-        if "~" in token.replace("~", "", 0):
-            # The Rust runner validates malformed escapes; this catches malformed
-            # RFC 6901 tokens in the independent fixture-validation path.
-            index = 0
-            while index < len(raw):
-                if raw[index] == "~":
-                    if index + 1 >= len(raw) or raw[index + 1] not in "01":
-                        raise ValueError(f"invalid JSON Pointer escape: {pointer}")
-                    index += 2
-                else:
-                    index += 1
-        tokens.append(token)
+        index = 0
+        while index < len(raw):
+            if raw[index] == "~":
+                if index + 1 >= len(raw) or raw[index + 1] not in "01":
+                    raise ValueError(f"invalid JSON Pointer escape: {pointer}")
+                index += 2
+            else:
+                index += 1
+        tokens.append(raw.replace("~1", "/").replace("~0", "~"))
     return tokens
 
 
