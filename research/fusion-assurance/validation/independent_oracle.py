@@ -123,7 +123,7 @@ def elliptic_k_e(m: float) -> tuple[float, float]:
     return k, e
 
 
-def circular_loop_flux(r: float, z: float, a: float, zc: float,
+def circular_loop_psi(r: float, z: float, a: float, zc: float,
                        current: float, turns: int = 1) -> float:
     mu0 = 4.0e-7 * math.pi
     if not all(math.isfinite(x) for x in (r, z, a, zc, current)):
@@ -148,7 +148,7 @@ def circular_loop_flux(r: float, z: float, a: float, zc: float,
     # FEC and Grad-Shafranov use psi = R*A_phi in Wb/rad, not total linked flux.
     result = (mu0 / (2.0 * math.pi)) * current * turns * math.sqrt(a * r) * bracket / math.sqrt(m)
     if not math.isfinite(result):
-        raise ValueError("non-finite loop flux")
+        raise ValueError("non-finite loop psi")
     return result
 
 
@@ -215,7 +215,7 @@ def rectangular_coil_flux(r: float, z: float, *, center_r: float, center_z: floa
                     v = vmid + vhalf * gy
                     source_z = center_z + v + u * shear
                     d_ni = ampere_turns * (uhalf * vhalf / (width * height)) * wx * wy
-                    total += circular_loop_flux(r, z, source_r, source_z, d_ni)
+                    total += circular_loop_psi(r, z, source_r, source_z, d_ni)
     if not math.isfinite(total):
         raise ValueError("non-finite rectangular-coil flux")
     return total
@@ -269,23 +269,23 @@ class GoldenCases(unittest.TestCase):
 
     def test_circular_loop_near_axis_field_limit(self) -> None:
         r, z, a, current = 1.0e-5, 0.2, 1.0, 100_000.0
-        psi = circular_loop_flux(r, z, a, 0.0, current)
+        psi = circular_loop_psi(r, z, a, 0.0, current)
         inferred_bz = 2.0 * psi / (r * r)
         mu0 = 4.0e-7 * math.pi
         exact_bz = mu0 * current * a * a / (2.0 * (a * a + z * z) ** 1.5)
         self.assertLess(abs(inferred_bz - exact_bz) / exact_bz, 2.0e-5)
 
     def test_circular_loop_linearity_and_sign(self) -> None:
-        base = circular_loop_flux(0.7, 0.3, 1.0, 0.0, 100_000.0, 1)
-        doubled = circular_loop_flux(0.7, 0.3, 1.0, 0.0, 100_000.0, 2)
-        reversed_current = circular_loop_flux(0.7, 0.3, 1.0, 0.0, -100_000.0, 1)
+        base = circular_loop_psi(0.7, 0.3, 1.0, 0.0, 100_000.0, 1)
+        doubled = circular_loop_psi(0.7, 0.3, 1.0, 0.0, 100_000.0, 2)
+        reversed_current = circular_loop_psi(0.7, 0.3, 1.0, 0.0, -100_000.0, 1)
         self.assertAlmostEqual(doubled / base, 2.0, places=12)
         self.assertAlmostEqual(reversed_current / base, -1.0, places=12)
 
     def test_circular_loop_axis_and_filament_singularity(self) -> None:
-        self.assertEqual(circular_loop_flux(0.0, 0.25, 1.0, 0.0, 100_000.0), 0.0)
+        self.assertEqual(circular_loop_psi(0.0, 0.25, 1.0, 0.0, 100_000.0), 0.0)
         with self.assertRaises(ValueError):
-            circular_loop_flux(1.0, 0.0, 1.0, 0.0, 100_000.0)
+            circular_loop_psi(1.0, 0.0, 1.0, 0.0, 100_000.0)
 
 
 
@@ -322,7 +322,7 @@ class GoldenCases(unittest.TestCase):
             r, z, center_r=1.5, center_z=0.0, width=width, height=height,
             ampere_turns=ni, order=4,
         )
-        loop = circular_loop_flux(r, z, 1.5, 0.0, ni)
+        loop = circular_loop_psi(r, z, 1.5, 0.0, ni)
         self.assertLess(abs(rect - loop) / abs(loop), 1.0e-6)
 
     def test_rectangular_af_reflection_symmetry(self) -> None:
