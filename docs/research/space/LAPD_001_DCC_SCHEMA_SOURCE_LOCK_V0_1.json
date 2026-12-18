@@ -1,0 +1,76 @@
+{
+  "schema": "luminous.lapd.dcc-schema-source-lock.v0.1",
+  "lock_id": "LAPD-DCC-XSD-SOURCE-LOCK-001",
+  "captured_at": "2026-12-18",
+  "upstream": {
+    "repository": "https://gitlab.com/ptb/dcc/xsd-dcc",
+    "repository_type": "git",
+    "default_namespace": "https://ptb.de/dcc",
+    "license_declared_by_upstream": "LGPL-3.0",
+    "license_verification": "XSD v3.3.0 declares LGPL v3 in its embedded documentation; confirm full release package and dependency licensing before redistribution."
+  },
+  "profiles": [
+    {
+      "id": "PTB-DCC-3.3.0",
+      "version": "3.3.0",
+      "release_channel": "STABLE",
+      "tag": "v3.3.0",
+      "commit": "8ee2c2ba3fa6fb9a72fe76d7d4c03d385d2afa43",
+      "xsd_path": "dcc.xsd",
+      "schema_uri": "https://www.ptb.de/dcc/v3.3.0/dcc.xsd",
+      "namespace": "https://ptb.de/dcc",
+      "content_sha256": null,
+      "content_sha256_status": "NOT_COMPUTED_SOURCE_BYTES_NOT_MATERIALIZED",
+      "status": "SOURCE_TAG_PINNED_SCHEMA_BYTES_NOT_YET_VENDOR_LOCKED",
+      "dependencies": [
+        {
+          "namespace": "https://ptb.de/si",
+          "path": "SI_Format.xsd",
+          "schema_uri": "https://ptb.de/si/v2.2.1/SI_Format.xsd",
+          "content_sha256": null,
+          "status": "NOT_MATERIALIZED"
+        },
+        {
+          "namespace": "http://www.w3.org/2000/09/xmldsig#",
+          "path": "xmldsig-core-schema.xsd",
+          "schema_uri": "https://www.ptb.de/dcc/d-sig/xmldsig-core-schema.xsd",
+          "content_sha256": null,
+          "status": "NOT_MATERIALIZED"
+        }
+      ]
+    },
+    {
+      "id": "PTB-DCC-3.4.0-RC3",
+      "version": "3.4.0-rc.3",
+      "release_channel": "PRE_RELEASE",
+      "tag": "v3.4.0-rc.3",
+      "commit": "f7674a4e60e899ed395baf7b6856ae45bb9cd8b4",
+      "xsd_path": "dcc.xsd",
+      "schema_uri": "https://www.ptb.de/dcc/v3.4.0-rc.3/dcc.xsd",
+      "namespace": "https://ptb.de/dcc",
+      "content_sha256": null,
+      "content_sha256_status": "NOT_COMPUTED_SOURCE_BYTES_NOT_MATERIALIZED",
+      "status": "PRE_RELEASE_SOURCE_TAG_PINNED_NOT_PRODUCTION_APPROVED",
+      "dependencies": [],
+      "note": "The current PTB v3.4.0-rc.3 XSD and its dependency closure have not been inspected/materialized in this pass. Do not assume they equal v3.3.0 imports."
+    }
+  ],
+  "validation_policy": {
+    "stable_profile_id": "PTB-DCC-3.3.0",
+    "experimental_profile_id": "PTB-DCC-3.4.0-RC3",
+    "historical_replay": "MUST_USE_EXACTLY_PINNED_PROFILE_AND_DEPENDENCY_CLOSURE",
+    "network_resolution_at_validation_time": false,
+    "unknown_or_unpinned_import": "REJECT",
+    "signature_and_accreditation_are_separate_decisions": true
+  },
+  "readiness": {
+    "offline_validation_ready": false,
+    "blocking_items": [
+      "Materialize the exact XSD bytes from each pinned commit and calculate SHA-256.",
+      "Materialize and pin the full imported XSD dependency closure, including SI and XMLDSig schemas.",
+      "Vendor the pinned schema artifacts into the repository with source/license notices.",
+      "Run an XML parser and XSD validator against frozen positive/negative DCC fixtures.",
+      "Implement XMLDSig trust and revocation checks as a separate subsystem."
+    ]
+  }
+}
