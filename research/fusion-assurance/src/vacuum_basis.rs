@@ -709,4 +709,201 @@ mod tests {
         assert_eq!(key_a.geometry_word_count(), 6);
     }
 
+
+    #[test]
+    fn input_channel_basis_aggregates_geometry_rows_and_matches_direct_sum() {
+        let element = |name: &str, column: &str, r: f64| CoilGeometryElement {
+            coil_name: name.to_string(),
+            input_column: column.to_string(),
+            center_r_m: r,
+            center_z_m: 0.0,
+            width_m: 0.02,
+            height_m: 0.02,
+            angle1_deg: 0.0,
+            angle2_deg: 0.0,
+        };
+        let elements = vec![
+            element("P2L-inner", "p2l", 1.0),
+            element("P2L-outer", "p2l", 1.1),
+            element("F1A", "f1a", 1.5),
+        ];
+        let conventions = HashMap::from([
+            ("p2l".to_string(), CoilCurrentConvention::TotalKiloampereTurns),
+            ("f1a".to_string(), CoilCurrentConvention::TotalKiloampereTurns),
+        ]);
+        let weights = [Some(0.7), Some(0.3), Some(1.0)];
+        let radii = [0.7, 0.8];
+        let heights = [-0.3, 0.3];
+        let basis = InputChannelPsiBasis::from_rectangular_input_channels(
+            &elements,
+            &conventions,
+            &weights,
+            &radii,
+            &heights,
+            4,
+        )
+        .unwrap();
+
+        assert_eq!(basis.input_columns(), &["p2l".to_string(), "f1a".to_string()]);
+        assert_eq!(basis.channel_count(), 2);
+        assert_eq!(basis.element_count(), 3);
+        assert_eq!(basis.grid_shape(), (2, 2));
+        assert_eq!(basis.response_payload_bytes(), 2 * 2 * 2 * 8);
+
+        let currents = [90.0, -55.0];
+        let actual = basis.apply_one(&currents).unwrap();
+        let direct_coils = [
+            RectangularCoil {
+                center_r_m: 1.0,
+                center_z_m: 0.0,
+                width_m: 0.02,
+                height_m: 0.02,
+                ampere_turns: 63_000.0,
+                angle1_deg: 0.0,
+                angle2_deg: 0.0,
+            },
+            RectangularCoil {
+                center_r_m: 1.1,
+                center_z_m: 0.0,
+                width_m: 0.02,
+                height_m: 0.02,
+                ampere_turns: 27_000.0,
+                angle1_deg: 0.0,
+                angle2_deg: 0.0,
+            },
+            RectangularCoil {
+                center_r_m: 1.5,
+                center_z_m: 0.0,
+                width_m: 0.02,
+                height_m: 0.02,
+                ampere_turns: -55_000.0,
+                angle1_deg: 0.0,
+                angle2_deg: 0.0,
+            },
+        ];
+        for (zi, z) in heights.iter().enumerate() {
+            for (ri, r) in radii.iter().enumerate() {
+                let expected = direct_coils
+                    .iter()
+                    .map(|coil| rectangular_coil_psi_wb_per_rad(*r, *z, *coil, 4).unwrap())
+                    .sum::<f64>();
+                assert!((actual[zi][ri] - expected).abs() < 1.0e-12 * expected.abs().max(1.0));
+            }
+        }
+    }
+
+    #[test]
+    fn input_channel_basis_preserves_source_order_for_frame_histories() {
+        let elements = vec![
+            CoilGeometryElement {
+                coil_name: "coil-b".to_string(), input_column: "B".to_string(),
+                center_r_m: 1.0, center_z_m: 0.0, width_m: 0.02, height_m: 0.02,
+                angle1_deg: 0.0, angle2_deg: 0.0,
+            },
+            CoilGeometryElement {
+                coil_name: "coil-a".to_string(), input_column: "A".to_string(),
+                center_r_m: 1.3, center_z_m: 0.0, width_m: 0.02, height_m: 0.02,
+                angle1_deg: 0.0, angle2_deg: 0.0,
+            },
+        ];
+        let conventions = HashMap::from([
+            ("A".to_string(), CoilCurrentConvention::TotalKiloampereTurns),
+            ("B".to_string(), CoilCurrentConvention::TotalKiloampereTurns),
+        ]);
+        let basis = InputChannelPsiBasis::from_rectangular_input_channels(
+            &elements,
+            &conventions,
+            &[Some(1.0), Some(1.0)],
+            &[0.6],
+            &[0.0],
+            2,
+        )
+        .unwrap();
+        assert_eq!(basis.input_columns(), &["B".to_string(), "A".to_string()]);
+        let history = basis.apply_history(&[vec![10.0, 0.0], vec![0.0, 10.0]]).unwrap();
+        assert_eq!(history.len(), 2);
+        assert_ne!(history[0][0][0], history[1][0][0]);
+    }
+
+    #[test]
+    fn input_channel_basis_cache_key_tracks_allocation_and_excludes_dynamic_current() {
+        let elements = vec![
+            CoilGeometryElement {
+                coil_name: "turn-a".to_string(), input_column: "P2".to_string(),
+                center_r_m: 1.0, center_z_m: 0.0, width_m: 0.02, height_m: 0.02,
+                angle1_deg: 0.0, angle2_deg: 0.0,
+            },
+            CoilGeometryElement {
+                coil_name: "turn-b".to_string(), input_column: "P2".to_string(),
+                center_r_m: 1.1, center_z_m: 0.0, width_m: 0.02, height_m: 0.02,
+                angle1_deg: 0.0, angle2_deg: 0.0,
+            },
+        ];
+        let conventions = HashMap::from([(
+            "P2".to_string(),
+            CoilCurrentConvention::TotalKiloampereTurns,
+        )]);
+        let key_a = InputChannelPsiBasis::from_rectangular_input_channels(
+            &elements, &conventions, &[Some(0.5), Some(0.5)], &[0.7], &[0.0], 4,
+        )
+        .unwrap()
+        .cache_key()
+        .clone();
+        let key_changed_allocation = InputChannelPsiBasis::from_rectangular_input_channels(
+            &elements, &conventions, &[Some(0.4), Some(0.6)], &[0.7], &[0.0], 4,
+        )
+        .unwrap()
+        .cache_key()
+        .clone();
+
+        assert_ne!(key_a, key_changed_allocation);
+        assert_eq!(
+            key_a.kernel_id(),
+            "rectangular-input-channel-psi-wb-per-rad-per-kilo-v1",
+        );
+        assert_eq!(key_a.input_columns(), &["P2".to_string()]);
+        assert_eq!(key_a.quadrature_order(), 4);
+        assert_eq!(key_a.geometry_word_count(), 12);
+        assert_eq!(key_a.allocation_word_count(), 2);
+    }
+
+    #[test]
+    fn input_channel_basis_rejects_missing_conventions_and_wrong_current_vector() {
+        let element = CoilGeometryElement {
+            coil_name: "coil-a".to_string(),
+            input_column: "A".to_string(),
+            center_r_m: 1.0,
+            center_z_m: 0.0,
+            width_m: 0.02,
+            height_m: 0.02,
+            angle1_deg: 0.0,
+            angle2_deg: 0.0,
+        };
+        assert!(InputChannelPsiBasis::from_rectangular_input_channels(
+            &[element.clone()],
+            &HashMap::new(),
+            &[Some(1.0)],
+            &[0.7],
+            &[0.0],
+            4,
+        )
+        .is_err());
+
+        let conventions = HashMap::from([(
+            "A".to_string(),
+            CoilCurrentConvention::TotalKiloampereTurns,
+        )]);
+        let basis = InputChannelPsiBasis::from_rectangular_input_channels(
+            &[element],
+            &conventions,
+            &[Some(1.0)],
+            &[0.7],
+            &[0.0],
+            4,
+        )
+        .unwrap();
+        assert!(basis.apply_one(&[]).is_err());
+        assert!(basis.apply_one(&[f64::NAN]).is_err());
+    }
+
 }
