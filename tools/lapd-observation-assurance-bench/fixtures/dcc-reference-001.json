@@ -1,0 +1,81 @@
+{
+  "schema": "luminous.lapd.dcc-certificate-reference.v0.1",
+  "certificate_id": "SYNTHETIC-DCC-001",
+  "dcc_schema_version": "3.3.0",
+  "release_channel": "STABLE",
+  "schema_uri": "https://ptb.de/dcc/v3.3.0/dcc.xsd",
+  "schema_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "namespace": "https://ptb.de/dcc",
+  "declared_schema_version": "3.3.0",
+  "xml_artifact": {
+    "artifact_id": "SYNTHETIC-DCC-XML-001",
+    "path": "fixtures/synthetic-dcc-001.xml",
+    "media_type": "application/xml",
+    "byte_count": 1,
+    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "artifact_integrity": {
+    "status": "NOT_CHECKED",
+    "observed_sha256": null,
+    "observed_byte_count": null,
+    "verifier_id": "not-run",
+    "evaluated_at_tai_ns": 0,
+    "receipt_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  },
+  "xsd_validation": {
+    "status": "NOT_CHECKED",
+    "validator_id": "not-run",
+    "validator_version": "not-run",
+    "validated_at_tai_ns": 0,
+    "receipt_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+  },
+  "signature_validation": {
+    "status": "NOT_CHECKED",
+    "verification_policy_id": "not-configured",
+    "verification_policy_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "signer_id": null,
+    "signer_certificate_sha256": null,
+    "trust_chain_status": "UNKNOWN",
+    "revocation_status": "UNKNOWN",
+    "verified_at_tai_ns": 0,
+    "receipt_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+  },
+  "laboratory": {
+    "laboratory_id": "SYNTH-LAB-001",
+    "name": "Synthetic calibration laboratory",
+    "accreditation_body": "NOT-VERIFIED"
+  },
+  "accreditation_evidence": {
+    "snapshot_artifact": {
+      "artifact_id": "SYNTH-SCOPE-001",
+      "path": "fixtures/synthetic-scope-001.json",
+      "media_type": "application/json",
+      "byte_count": 1,
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "schedule_id": "SYNTH-SCHEDULE-001",
+    "schedule_version": "0",
+    "scope_status": "NOT_VERIFIED",
+    "scope_match_receipt_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "valid_from_tai_ns": 0,
+    "valid_until_tai_ns": 0
+  },
+  "item_binding": {
+    "instrument_serial": "SYNTH-INSTRUMENT-001",
+    "instrument_model": null,
+    "channel_id": "SYNTH-CHANNEL-001"
+  },
+  "measurement_binding": {
+    "measurand_id": "SYNTH-MEASURAND-001",
+    "unit": "1",
+    "range_lower": 0,
+    "range_upper": 1,
+    "calibration_effective_tai_ns": 0,
+    "calibration_expiry_tai_ns": 0,
+    "standard_uncertainty": 0,
+    "coverage_factor": null,
+    "coverage_probability": null
+  },
+  "mapping_profile_id": "SYNTH-MAPPING-001",
+  "mapping_profile_version": "0"
+}
