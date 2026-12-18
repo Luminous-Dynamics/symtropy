@@ -3,7 +3,7 @@
   "status": "synthetic_fixture",
   "claim_ceiling": "synthetic_contract_consistency",
   "fixture_id": "GRO-THREE-SENSOR-FAULT-BUDGET-SYNTHETIC-V0.1",
-  "purpose": "Adversarially compare passive, ideal, and three-sensor diagnostics under bounded independent bit-flip faults, two-of-three corruption, and unanimous common-mode inversion.",
+  "purpose": "Adversarially compare passive, ideal, and three-sensor diagnostics under bounded independent bit-flip faults, two-of-three corruption, and unanimous common-mode inversion. Also tests whether five-sensor repetition coding tolerates up to two arbitrary reading-bit faults per observation.",
   "horizon_steps": 2,
   "states": [
     {
@@ -249,6 +249,59 @@
               ]
             }
           ]
+        },
+        {
+          "observation_mode_id": "five_sensor_at_most_two_faults",
+          "state_observations": [
+            {
+              "state_id": "healthy",
+              "observation_ids": [
+                "reading5_00000",
+                "reading5_00001",
+                "reading5_00010",
+                "reading5_00011",
+                "reading5_00100",
+                "reading5_00101",
+                "reading5_00110",
+                "reading5_01000",
+                "reading5_01001",
+                "reading5_01010",
+                "reading5_01100",
+                "reading5_10000",
+                "reading5_10001",
+                "reading5_10010",
+                "reading5_10100",
+                "reading5_11000"
+              ]
+            },
+            {
+              "state_id": "strained",
+              "observation_ids": [
+                "reading5_00111",
+                "reading5_01011",
+                "reading5_01101",
+                "reading5_01110",
+                "reading5_01111",
+                "reading5_10011",
+                "reading5_10101",
+                "reading5_10110",
+                "reading5_10111",
+                "reading5_11001",
+                "reading5_11010",
+                "reading5_11011",
+                "reading5_11100",
+                "reading5_11101",
+                "reading5_11110",
+                "reading5_11111"
+              ]
+            },
+            {
+              "state_id": "failed",
+              "observation_ids": [
+                "failure_alarm"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -459,6 +512,59 @@
               "observation_ids": [
                 "reading_000",
                 "reading_111"
+              ]
+            },
+            {
+              "state_id": "failed",
+              "observation_ids": [
+                "failure_alarm"
+              ]
+            }
+          ]
+        },
+        {
+          "observation_mode_id": "five_sensor_at_most_two_faults",
+          "state_observations": [
+            {
+              "state_id": "healthy",
+              "observation_ids": [
+                "reading5_00000",
+                "reading5_00001",
+                "reading5_00010",
+                "reading5_00011",
+                "reading5_00100",
+                "reading5_00101",
+                "reading5_00110",
+                "reading5_01000",
+                "reading5_01001",
+                "reading5_01010",
+                "reading5_01100",
+                "reading5_10000",
+                "reading5_10001",
+                "reading5_10010",
+                "reading5_10100",
+                "reading5_11000"
+              ]
+            },
+            {
+              "state_id": "strained",
+              "observation_ids": [
+                "reading5_00111",
+                "reading5_01011",
+                "reading5_01101",
+                "reading5_01110",
+                "reading5_01111",
+                "reading5_10011",
+                "reading5_10101",
+                "reading5_10110",
+                "reading5_10111",
+                "reading5_11001",
+                "reading5_11010",
+                "reading5_11011",
+                "reading5_11100",
+                "reading5_11101",
+                "reading5_11110",
+                "reading5_11111"
               ]
             },
             {
@@ -687,6 +793,59 @@
               ]
             }
           ]
+        },
+        {
+          "observation_mode_id": "five_sensor_at_most_two_faults",
+          "state_observations": [
+            {
+              "state_id": "healthy",
+              "observation_ids": [
+                "reading5_00000",
+                "reading5_00001",
+                "reading5_00010",
+                "reading5_00011",
+                "reading5_00100",
+                "reading5_00101",
+                "reading5_00110",
+                "reading5_01000",
+                "reading5_01001",
+                "reading5_01010",
+                "reading5_01100",
+                "reading5_10000",
+                "reading5_10001",
+                "reading5_10010",
+                "reading5_10100",
+                "reading5_11000"
+              ]
+            },
+            {
+              "state_id": "strained",
+              "observation_ids": [
+                "reading5_00111",
+                "reading5_01011",
+                "reading5_01101",
+                "reading5_01110",
+                "reading5_01111",
+                "reading5_10011",
+                "reading5_10101",
+                "reading5_10110",
+                "reading5_10111",
+                "reading5_11001",
+                "reading5_11010",
+                "reading5_11011",
+                "reading5_11100",
+                "reading5_11101",
+                "reading5_11110",
+                "reading5_11111"
+              ]
+            },
+            {
+              "state_id": "failed",
+              "observation_ids": [
+                "failure_alarm"
+              ]
+            }
+          ]
         }
       ]
     }
@@ -722,7 +881,8 @@
     "active_diagnostic",
     "three_sensor_at_most_one_fault",
     "three_sensor_at_most_two_faults",
-    "three_sensor_common_mode"
+    "three_sensor_common_mode",
+    "five_sensor_at_most_two_faults"
   ],
   "semantics": {
     "policy": "One action is selected for each observed belief set and time step. The policy has no access to hidden state or model identity.",
@@ -739,7 +899,8 @@
     "The failure_alarm observation is assumed clean. False-negative alarms, dropout, stale readings, latency, calibration drift, spoofing, and sensor-network partition are not represented.",
     "Sensor installation, maintenance, communications, energy, monetary cost, and compute budgets are not represented; no cost-adjusted sensor-placement claim is made.",
     "The finite model and disturbance sets do not claim completeness for real systems.",
-    "The result is not a field safety guarantee, operational policy, or real-world decision recommendation."
+    "The result is not a field safety guarantee, operational policy, or real-world decision recommendation.",
+    "The five-sensor mode allows at most two of five readings to be corrupted at each observation (Hamming radius two); this is a synthetic repetition-code assumption, not a deployment design."
   ],
   "observation_vocabulary": {
     "service_signal_ambiguous": "Aggregate service signal that cannot distinguish healthy from strained latent service state.",
@@ -755,6 +916,38 @@
     "reading_101": "Three-bit diagnostic reading 101; each bit denotes one of three sensors indicating healthy (0) or strained (1).",
     "reading_110": "Three-bit diagnostic reading 110; each bit denotes one of three sensors indicating healthy (0) or strained (1).",
     "reading_111": "Three-bit diagnostic reading 111; each bit denotes one of three sensors indicating healthy (0) or strained (1).",
-    "failure_alarm": "Synthetic failure alarm, assumed clean in this benchmark fixture; failure-alarm faults are not tested here."
+    "failure_alarm": "Synthetic failure alarm, assumed clean in this benchmark fixture; failure-alarm faults are not tested here.",
+    "reading5_00000": "Five-bit diagnostic reading 00000; bit 0 means healthy and bit 1 means strained.",
+    "reading5_00001": "Five-bit diagnostic reading 00001; bit 0 means healthy and bit 1 means strained.",
+    "reading5_00010": "Five-bit diagnostic reading 00010; bit 0 means healthy and bit 1 means strained.",
+    "reading5_00011": "Five-bit diagnostic reading 00011; bit 0 means healthy and bit 1 means strained.",
+    "reading5_00100": "Five-bit diagnostic reading 00100; bit 0 means healthy and bit 1 means strained.",
+    "reading5_00101": "Five-bit diagnostic reading 00101; bit 0 means healthy and bit 1 means strained.",
+    "reading5_00110": "Five-bit diagnostic reading 00110; bit 0 means healthy and bit 1 means strained.",
+    "reading5_00111": "Five-bit diagnostic reading 00111; bit 0 means healthy and bit 1 means strained.",
+    "reading5_01000": "Five-bit diagnostic reading 01000; bit 0 means healthy and bit 1 means strained.",
+    "reading5_01001": "Five-bit diagnostic reading 01001; bit 0 means healthy and bit 1 means strained.",
+    "reading5_01010": "Five-bit diagnostic reading 01010; bit 0 means healthy and bit 1 means strained.",
+    "reading5_01011": "Five-bit diagnostic reading 01011; bit 0 means healthy and bit 1 means strained.",
+    "reading5_01100": "Five-bit diagnostic reading 01100; bit 0 means healthy and bit 1 means strained.",
+    "reading5_01101": "Five-bit diagnostic reading 01101; bit 0 means healthy and bit 1 means strained.",
+    "reading5_01110": "Five-bit diagnostic reading 01110; bit 0 means healthy and bit 1 means strained.",
+    "reading5_01111": "Five-bit diagnostic reading 01111; bit 0 means healthy and bit 1 means strained.",
+    "reading5_10000": "Five-bit diagnostic reading 10000; bit 0 means healthy and bit 1 means strained.",
+    "reading5_10001": "Five-bit diagnostic reading 10001; bit 0 means healthy and bit 1 means strained.",
+    "reading5_10010": "Five-bit diagnostic reading 10010; bit 0 means healthy and bit 1 means strained.",
+    "reading5_10011": "Five-bit diagnostic reading 10011; bit 0 means healthy and bit 1 means strained.",
+    "reading5_10100": "Five-bit diagnostic reading 10100; bit 0 means healthy and bit 1 means strained.",
+    "reading5_10101": "Five-bit diagnostic reading 10101; bit 0 means healthy and bit 1 means strained.",
+    "reading5_10110": "Five-bit diagnostic reading 10110; bit 0 means healthy and bit 1 means strained.",
+    "reading5_10111": "Five-bit diagnostic reading 10111; bit 0 means healthy and bit 1 means strained.",
+    "reading5_11000": "Five-bit diagnostic reading 11000; bit 0 means healthy and bit 1 means strained.",
+    "reading5_11001": "Five-bit diagnostic reading 11001; bit 0 means healthy and bit 1 means strained.",
+    "reading5_11010": "Five-bit diagnostic reading 11010; bit 0 means healthy and bit 1 means strained.",
+    "reading5_11011": "Five-bit diagnostic reading 11011; bit 0 means healthy and bit 1 means strained.",
+    "reading5_11100": "Five-bit diagnostic reading 11100; bit 0 means healthy and bit 1 means strained.",
+    "reading5_11101": "Five-bit diagnostic reading 11101; bit 0 means healthy and bit 1 means strained.",
+    "reading5_11110": "Five-bit diagnostic reading 11110; bit 0 means healthy and bit 1 means strained.",
+    "reading5_11111": "Five-bit diagnostic reading 11111; bit 0 means healthy and bit 1 means strained."
   }
 }
