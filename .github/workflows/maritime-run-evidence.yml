@@ -50,5 +50,10 @@ jobs:
           python3 -m json.tool crates/tools/maritime-run-evidence/schema/maritime-run-evidence-v1.schema.json > /dev/null
           python3 -m json.tool crates/tools/maritime-run-evidence/fixtures/positive.json > /dev/null
 
+      - name: Emit read-only validation receipt
+        run: |
+          cargo run --locked --quiet -p maritime-run-evidence --bin validate-run-evidence -- crates/tools/maritime-run-evidence/fixtures/positive.json > run-evidence-receipt.json
+          python3 -m json.tool run-evidence-receipt.json > /dev/null
+
       - name: Independent reference oracle
         run: python3 -m unittest discover -s crates/tools/maritime-run-evidence/tests -p 'test_*.py'
