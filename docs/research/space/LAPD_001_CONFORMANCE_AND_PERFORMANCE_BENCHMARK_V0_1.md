@@ -39,11 +39,11 @@ Record product/version, configuration, integration effort, data rights, export f
 | Workflow efficiency | Evidence-closeout time | Wall-clock person-hours from test completion to independently replayable claim packet | Baseline first; target ≥ 30% reduction without lower correctness |
 | Experiment economy | Cost per accepted observation | Total measurement, calibration, processing, storage and review cost divided by accepted observations | Report by mission/use case; optimize only after acceptance gates pass |
 
-A zero-failure result is not proof of zero risk. With zero false acceptances in 3,000 independent, identically distributed trials sampled from a declared representative negative-case population, the approximate one-sided 95% upper bound is 0.1% (rule-of-three approximation). The fixed 45-case regression corpus, combinatorial mutations and fuzz-generated variants are not automatically independent or representative; do not use them to claim a probabilistic false-acceptance rate. Report both (a) exact deterministic coverage by failure mode and (b) statistical confidence only when the sampling design justifies it.
+A zero-failure result is not proof of zero risk. With zero false acceptances in 3,000 independent, identically distributed trials sampled from a declared representative negative-case population, the approximate one-sided 95% upper bound is 0.1% (rule-of-three approximation). The fixed 46-case regression corpus, combinatorial mutations and fuzz-generated variants are not automatically independent or representative; do not use them to claim a probabilistic false-acceptance rate. Report both (a) exact deterministic coverage by failure mode and (b) statistical confidence only when the sampling design justifies it.
 
 ## 3.1 Adversarial and metamorphic expansion
 
-The 45-case v0.1 corpus is a smoke/regression seed, not the final robustness benchmark. Expand in distinct layers:
+The 46-case v0.1 corpus is a smoke/regression seed, not the final robustness benchmark. Expand in distinct layers:
 
 - **Invariant coverage:** at least one positive and one negative per critical rule; add boundary cases for calibration start/end inclusivity, range edges, uncertainty singularity, revoked-at-cutoff ordering, and article/configuration revision drift.
 - **Combinatorial challenge:** target at least 3,000 *distinct constructed scenarios* across article/configuration, calibration, timing, frames, units, data completeness, censoring, covariance, model validity, anomaly, authority and replay families. Record mutation-family labels and root-cause classes. Do not mislabel these as 3,000 independent statistical trials.
