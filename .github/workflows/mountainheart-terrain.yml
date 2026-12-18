@@ -1,0 +1,53 @@
+name: Mountainheart terrain reference
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "research/mountainheart/terrain-intervention/**"
+      - ".github/workflows/mountainheart-terrain.yml"
+  push:
+    branches: [main]
+    paths:
+      - "research/mountainheart/terrain-intervention/**"
+      - ".github/workflows/mountainheart-terrain.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mountainheart-terrain-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  reference:
+    name: Analytical reference checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up pinned Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.96.0
+          components: clippy, rustfmt
+
+      - name: Check formatting
+        run: cargo fmt --manifest-path research/mountainheart/terrain-intervention/Cargo.toml -- --check
+
+      - name: Run analytical and negative-control tests
+        run: cargo test --manifest-path research/mountainheart/terrain-intervention/Cargo.toml
+
+      - name: Run Clippy
+        run: cargo clippy --manifest-path research/mountainheart/terrain-intervention/Cargo.toml --all-targets -- -D warnings
+
+      - name: Validate deterministic JSON output
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo run --quiet --manifest-path research/mountainheart/terrain-intervention/Cargo.toml --bin mountainheart-terrain-reference > /tmp/mountainheart-a.json
+          cargo run --quiet --manifest-path research/mountainheart/terrain-intervention/Cargo.toml --bin mountainheart-terrain-reference > /tmp/mountainheart-b.json
+          cmp /tmp/mountainheart-a.json /tmp/mountainheart-b.json
+          python3 -c 'import json; json.load(open("/tmp/mountainheart-a.json", encoding="utf-8"))'

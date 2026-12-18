@@ -1,0 +1,16 @@
+[package]
+name = "mountainheart-terrain-intervention"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "AGPL-3.0-or-later"
+description = "Analytical cut/fill reference benchmark for Mountainheart terrain studies"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "mountainheart-terrain-reference"
+path = "src/main.rs"
+
+[dependencies]
