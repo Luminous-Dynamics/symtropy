@@ -354,6 +354,61 @@ mod tests {
         }
     }
 
+    fn brute_force_minimal_hitting_sets(paths: &[IdSet], universe: &[String]) -> BTreeSet<IdSet> {
+        let mut result = BTreeSet::new();
+        for mask in 0usize..(1usize << universe.len()) {
+            let candidate: IdSet = universe
+                .iter()
+                .enumerate()
+                .filter(|(index, _)| (mask & (1usize << index)) != 0)
+                .map(|(_, value)| value.clone())
+                .collect();
+            if !paths.iter().all(|path| !candidate.is_disjoint(path)) {
+                continue;
+            }
+            let inclusion_minimal = candidate.iter().all(|removed| {
+                let smaller: IdSet = candidate
+                    .iter()
+                    .filter(|value| *value != removed)
+                    .cloned()
+                    .collect();
+                !paths.iter().all(|path| !smaller.is_disjoint(path))
+            });
+            if inclusion_minimal {
+                result.insert(candidate);
+            }
+        }
+        result
+    }
+
+    #[test]
+    fn hitting_set_enumerator_matches_bruteforce_for_all_three_node_hypergraphs() {
+        let universe = vec!["a".to_owned(), "b".to_owned(), "c".to_owned()];
+        let edges: Vec<IdSet> = (1usize..(1usize << universe.len()))
+            .map(|mask| {
+                universe
+                    .iter()
+                    .enumerate()
+                    .filter(|(index, _)| (mask & (1usize << index)) != 0)
+                    .map(|(_, value)| value.clone())
+                    .collect()
+            })
+            .collect();
+
+        for family_mask in 1usize..(1usize << edges.len()) {
+            let paths: Vec<IdSet> = edges
+                .iter()
+                .enumerate()
+                .filter(|(index, _)| (family_mask & (1usize << index)) != 0)
+                .map(|(_, edge)| edge.clone())
+                .collect();
+            let observed: BTreeSet<IdSet> =
+                minimal_hitting_sets(&paths, 128).unwrap().into_iter().collect();
+            let expected = brute_force_minimal_hitting_sets(&paths, &universe);
+            assert_eq!(observed, expected, "family mask {family_mask}");
+        }
+    }
+
     #[test]
     fn derives_dual_completion_sets_and_blocker_cutsets() {
         let plan = derive_proof_plan(&or_of_ands(), 32).unwrap();
