@@ -174,3 +174,29 @@ Synthetic end-to-end fixture:
 The v0.12.0 local workbench records 106 passing Python tests. The installed console entry points were executed; installed CLI output matched the Python-wrapper output byte-for-byte. The geometry report, geometry-bound evidence report, requirements fixture and stream manifest passed their JSON Schemas. A separate streaming CLI fixture evaluated 72 pairs, dropped zero, and passed incremental stream verification.
 
 This is a synthetic declared-subset result, not full IFC geometry, official schema/EXPRESS validation, accessibility or building-code compliance, physical product qualification or environmental/human performance evidence.
+
+
+## 12. Oikometry v0.12.2: independent corpus report verification (18 December 2026)
+
+The separate Oikometry Workbench v0.12.2 adds a standalone corpus-report verifier command. It checks exact manifest bytes and digest, record ordering/count, each output row's source-manifest identity/path/hash/licence/rights/source/split/tags, rights-gate outcomes, status-count reconstruction, closed coverage, run ID and canonical result digest. The corpus preflight command verifies its generated report before writing it.
+
+Local qualification:
+- 122 Python tests passed.
+- Positive report-verification CLI and negative metadata-rebinding/coverage/status/digest/rights-gate tamper cases passed.
+- Synthetic smoke report independently verified as CORPUS_REPORT_VERIFIED; 1/1 record retained, zero dropped, status PARTIAL_GEOMETRY.
+- Editable package install and four console entrypoints passed using locally available build tooling.
+
+This verifier establishes internal consistency and tamper evidence relative to retained manifest/report artifacts. It is not a digital signature, author authentication, legal-rights determination or independent re-execution of every IFC operation.
+
+### Corpus sources under consideration
+
+The Oikometry corpus-curation plan now separates:
+- buildingSMART sample/test files for focused schema/representation examples;
+- IfcOpenShell regression files for adversarial geometry and known failure modes;
+- IFC-Bench's authored model/semantic QA pool, preserving each source model's own licence;
+- the June 2026 Zenodo catalogue entry describing 73,303 procedurally generated IFC4 residential models (scale corpus, not an authored-production substitute);
+- a separate OBJ-derived collection of 884,008 construction objects for object-level geometry only.
+
+No external corpus files have been downloaded or redistributed in v0.12.2. The active manifest contains one internal synthetic smoke model only. Per-file licence review and split manifests are required before external model use.
+
+The v0.12.2 local workbench records 122 passing Python tests. The source package has not been added as executable code or runtime dependency to Symtropy; this PR remains documentation-only.
