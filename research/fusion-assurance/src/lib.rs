@@ -6,6 +6,7 @@
 pub mod circular_coil;
 pub mod grad_shafranov;
 pub mod rectangular_coil;
+pub mod shot_conformal;
 pub mod vacuum_basis;
 
 use std::fmt;
