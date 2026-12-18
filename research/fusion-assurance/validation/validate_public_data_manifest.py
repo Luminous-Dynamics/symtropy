@@ -113,7 +113,7 @@ def main() -> None:
     rectangular_benchmarks = read_csv(ROOT / "docs/research/fusion/rectangular_coil_benchmarks.csv")
     rectangular_ids = [row["id"] for row in rectangular_benchmarks]
     assert len(rectangular_ids) == len(set(rectangular_ids))
-    assert {f"FA-RECT-{index:03d}" for index in range(1, 15)} <= set(rectangular_ids)
+    assert {f"FA-RECT-{index:03d}" for index in range(1, 16)} <= set(rectangular_ids)
 
     rectangular_controls = read_csv(ROOT / "docs/research/fusion/rectangular_coil_negative_controls.csv")
     rectangular_control_ids = [row["id"] for row in rectangular_controls]
