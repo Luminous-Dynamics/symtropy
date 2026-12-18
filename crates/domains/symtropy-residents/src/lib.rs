@@ -56,9 +56,17 @@ impl Resident {
             .obligations
             .iter()
             .filter(|obligation| {
-                obligation.due_tick <= context.current_tick + context.lookahead_ticks
+                obligation.due_tick <= context.current_tick.saturating_add(context.lookahead_ticks)
             })
-            .min_by_key(|obligation| (obligation.due_tick, obligation.id.clone()))
+            // Due time is the primary schedule constraint. Priority resolves
+            // obligations with the same due tick; stable ID breaks exact ties.
+            .min_by_key(|obligation| {
+                (
+                    obligation.due_tick,
+                    std::cmp::Reverse(obligation.priority),
+                    obligation.id.clone(),
+                )
+            })
         {
             return ResidentIntent::FulfilObligation {
                 obligation_id: obligation.id.clone(),
@@ -391,5 +399,204 @@ mod tests {
             household.validate(),
             Err(ResidentError::UnknownHouseholdMember { .. })
         ));
+    }
+
+    #[test]
+    fn equal_due_obligations_use_priority_before_stable_id() {
+        let high_priority_id = id("obligation:high-priority");
+        let low_priority_id = id("obligation:low-priority");
+        let resident = Resident {
+            id: id("resident:tomas"),
+            name: "Tomas Reed".into(),
+            household_id: Some(id("household:seedworks")),
+            location_id: id("place:fabrication-bay"),
+            capabilities: BTreeSet::from(["fabrication".to_owned()]),
+            needs: Vec::new(),
+            obligations: vec![
+                Obligation {
+                    id: low_priority_id,
+                    target_id: id("resident:sera"),
+                    due_tick: 150,
+                    priority: 1_000,
+                    reason: "return a borrowed tool".into(),
+                },
+                Obligation {
+                    id: high_priority_id.clone(),
+                    target_id: id("place:clinic"),
+                    due_tick: 150,
+                    priority: 9_000,
+                    reason: "deliver the clinic relay component".into(),
+                },
+            ],
+            knowledge: KnowledgeBase::new(id("resident:tomas")),
+            conscious_and_mobile: true,
+        };
+        let intent = resident.choose_intent(&ResidentContext {
+            current_tick: 100,
+            lookahead_ticks: 100,
+            urgent_need_threshold: 8_000,
+        });
+        assert_eq!(
+            intent,
+            ResidentIntent::FulfilObligation {
+                obligation_id: high_priority_id,
+                target_id: id("place:clinic"),
+            }
+        );
+    }
+
+    #[test]
+    fn earlier_due_obligation_precedes_later_higher_priority_obligation() {
+        let early_id = id("obligation:early");
+        let resident = Resident {
+            id: id("resident:amadi"),
+            name: "Amadi Nko".into(),
+            household_id: Some(id("household:seedworks")),
+            location_id: id("place:archive"),
+            capabilities: BTreeSet::from(["archival-work".to_owned()]),
+            needs: Vec::new(),
+            obligations: vec![
+                Obligation {
+                    id: id("obligation:later-high"),
+                    target_id: id("place:clinic"),
+                    due_tick: 180,
+                    priority: 10_000,
+                    reason: "complete relay records".into(),
+                },
+                Obligation {
+                    id: early_id.clone(),
+                    target_id: id("resident:morrow-7"),
+                    due_tick: 120,
+                    priority: 100,
+                    reason: "prepare witness notes".into(),
+                },
+            ],
+            knowledge: KnowledgeBase::new(id("resident:amadi")),
+            conscious_and_mobile: true,
+        };
+        let intent = resident.choose_intent(&ResidentContext {
+            current_tick: 100,
+            lookahead_ticks: 100,
+            urgent_need_threshold: 8_000,
+        });
+        assert_eq!(
+            intent,
+            ResidentIntent::FulfilObligation {
+                obligation_id: early_id,
+                target_id: id("resident:morrow-7"),
+            }
+        );
+    }
+
+    #[test]
+    fn lookahead_window_saturates_at_max_tick_without_overflow() {
+        let obligation_id = id("obligation:year-end");
+        let resident = Resident {
+            id: id("resident:morrow-7"),
+            name: "Morrow-7".into(),
+            household_id: Some(id("household:seedworks")),
+            location_id: id("place:vehicle-shed"),
+            capabilities: BTreeSet::from(["logistics".to_owned()]),
+            needs: Vec::new(),
+            obligations: vec![Obligation {
+                id: obligation_id.clone(),
+                target_id: id("place:water-intake"),
+                due_tick: u64::MAX,
+                priority: 5_000,
+                reason: "complete safety inspection".into(),
+            }],
+            knowledge: KnowledgeBase::new(id("resident:morrow-7")),
+            conscious_and_mobile: true,
+        };
+        let intent = resident.choose_intent(&ResidentContext {
+            current_tick: u64::MAX - 2,
+            lookahead_ticks: 10,
+            urgent_need_threshold: 8_000,
+        });
+        assert_eq!(
+            intent,
+            ResidentIntent::FulfilObligation {
+                obligation_id,
+                target_id: id("place:water-intake"),
+            }
+        );
+    }
+    #[test]
+    fn equal_due_and_priority_uses_stable_id_independent_of_insertion_order() {
+        let chosen_id = id("obligation:a-stable-id");
+        let resident = Resident {
+            id: id("resident:sera"),
+            name: "Sera Vale".into(),
+            household_id: Some(id("household:seedworks")),
+            location_id: id("place:commons"),
+            capabilities: BTreeSet::new(),
+            needs: Vec::new(),
+            obligations: vec![
+                Obligation {
+                    id: id("obligation:z-stable-id"),
+                    target_id: id("resident:morrow-7"),
+                    due_tick: 140,
+                    priority: 5_000,
+                    reason: "return the lantern".into(),
+                },
+                Obligation {
+                    id: chosen_id.clone(),
+                    target_id: id("resident:amadi"),
+                    due_tick: 140,
+                    priority: 5_000,
+                    reason: "deliver the archive key".into(),
+                },
+            ],
+            knowledge: KnowledgeBase::new(id("resident:sera")),
+            conscious_and_mobile: true,
+        };
+        assert_eq!(
+            resident.choose_intent(&ResidentContext {
+                current_tick: 100,
+                lookahead_ticks: 100,
+                urgent_need_threshold: 8_000,
+            }),
+            ResidentIntent::FulfilObligation {
+                obligation_id: chosen_id,
+                target_id: id("resident:amadi"),
+            }
+        );
+    }
+
+    #[test]
+    fn urgent_need_still_preempts_even_high_priority_obligation() {
+        let resident = Resident {
+            id: id("resident:morrow-7"),
+            name: "Morrow-7".into(),
+            household_id: Some(id("household:seedworks")),
+            location_id: id("place:vehicle-shed"),
+            capabilities: BTreeSet::new(),
+            needs: vec![ResidentNeed {
+                kind: "loss-of-stability-margin".into(),
+                urgency: 9_500,
+                preferred_location: Some(id("place:stability-bay")),
+                consequence: "mobility system may become unsafe".into(),
+            }],
+            obligations: vec![Obligation {
+                id: id("obligation:urgent-courier"),
+                target_id: id("place:clinic"),
+                due_tick: 100,
+                priority: 10_000,
+                reason: "deliver emergency component".into(),
+            }],
+            knowledge: KnowledgeBase::new(id("resident:morrow-7")),
+            conscious_and_mobile: true,
+        };
+        assert_eq!(
+            resident.choose_intent(&ResidentContext {
+                current_tick: 100,
+                lookahead_ticks: 100,
+                urgent_need_threshold: 8_000,
+            }),
+            ResidentIntent::MeetNeed {
+                need: "loss-of-stability-margin".into(),
+                preferred_location: Some(id("place:stability-bay")),
+            }
+        );
     }
 }
