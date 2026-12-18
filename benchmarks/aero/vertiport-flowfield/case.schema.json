@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/symtropy/blob/main/benchmarks/aero/vertiport-flowfield/case.schema.json",
+  "title": "AeroWeft Vertiport Flowfield Exact-Grid Comparison Case",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["context", "measurements", "predictions", "fixture_status"],
+  "properties": {
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["case_id", "aircraft_config_sha256", "site_geometry_sha256", "environment_sha256", "measurement_profile_sha256", "model_sha256", "coordinate_frame", "vertical_datum", "time_basis", "velocity_unit"],
+      "properties": {
+        "case_id": {"type": "string", "minLength": 1},
+        "aircraft_config_sha256": {"$ref": "#/$defs/digest"},
+        "site_geometry_sha256": {"$ref": "#/$defs/digest"},
+        "environment_sha256": {"$ref": "#/$defs/digest"},
+        "measurement_profile_sha256": {"$ref": "#/$defs/digest"},
+        "model_sha256": {"$ref": "#/$defs/digest"},
+        "coordinate_frame": {"type": "string", "minLength": 1},
+        "vertical_datum": {"type": "string", "minLength": 1},
+        "time_basis": {"type": "string", "minLength": 1},
+        "velocity_unit": {"const": "m/s"}
+      }
+    },
+    "criterion": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["name", "threshold_mps", "source"],
+          "properties": {
+            "name": {"type": "string", "minLength": 1},
+            "threshold_mps": {"type": "number", "exclusiveMinimum": 0},
+            "source": {"type": "string", "minLength": 1}
+          }
+        }
+      ]
+    },
+    "measurements": {"type": "array", "items": {"$ref": "#/$defs/sample"}},
+    "predictions": {"type": "array", "items": {"$ref": "#/$defs/sample"}},
+    "fixture_status": {"type": "string", "enum": ["SYNTHETIC_NEGATIVE_CONTROL_NOT_PHYSICAL_DATA", "DEVELOPMENT_DATA", "CONFIRMATORY_DATA"]}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
+    "sample": {
+      "type": "object", "additionalProperties": false,
+      "required": ["sample_id", "x_m", "y_m", "z_m", "time_s", "velocity_mps", "uncertainty_mps", "context_digest"],
+      "properties": {
+        "sample_id": {"type": "string", "minLength": 1},
+        "x_m": {"type": "number"}, "y_m": {"type": "number"}, "z_m": {"type": "number"}, "time_s": {"type": "number"},
+        "velocity_mps": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+        "uncertainty_mps": {"type": "number", "minimum": 0},
+        "context_digest": {"$ref": "#/$defs/digest"},
+        "sensor_id": {"type": "string", "minLength": 1},
+        "model_output_id": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}
