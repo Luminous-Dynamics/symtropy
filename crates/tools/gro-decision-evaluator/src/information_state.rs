@@ -836,13 +836,18 @@ fn validate_problem(problem: &Problem) -> InformationStateResult<()> {
                 if !state_ids.contains(state_observation.state_id.as_str())
                     || !seen_states.insert(state_observation.state_id.as_str())
                     || state_observation.observation_ids.is_empty()
-                    || state_observation
-                        .observation_ids
-                        .iter()
-                        .any(|id| !observation_vocabulary.contains(id.as_str()))
                 {
                     return Err(InformationStateError::new(
                         "GRO-INFO-STATE-OBSERVATION-COVERAGE",
+                    ));
+                }
+                if state_observation
+                    .observation_ids
+                    .iter()
+                    .any(|id| !observation_vocabulary.contains(id.as_str()))
+                {
+                    return Err(InformationStateError::new(
+                        "GRO-INFO-STATE-UNKNOWN-OBSERVATION-ID",
                     ));
                 }
                 let observation_ids: BTreeSet<&str> = state_observation
@@ -997,17 +1002,23 @@ mod tests {
             .find(|item| item.observation_mode_id == "active_diagnostic")
             .expect("active mode");
 
-        assert_eq!(active.reachable_belief_count_by_step.len(), 3);
-        assert!(active.reachable_policy_rules.len() >= active.initial_policy_rules.len());
+        assert_eq!(passive.reachable_belief_count_by_step, vec![0, 0, 0]);
+        assert!(passive.reachable_policy_rules.is_empty());
+        assert_eq!(active.reachable_belief_count_by_step, vec![2, 3, 4]);
+        assert_eq!(active.reachable_policy_rules.len(), 5);
+        assert!(active.reachable_policy_rules.iter().any(|rule| rule.step == 1));
         assert!(active
             .reachable_policy_rules
             .iter()
-            .any(|rule| rule.step == 1));
-        assert!(active
-            .reachable_policy_rules
-            .iter()
-            .all(|rule| rule.observation_history_equivalence_class.len() >= 3));
-        assert!(active.reachable_belief_count_by_step[0] > 0);
+            .all(|rule| !rule.observation_history_equivalence_class.is_empty()));
+        assert_eq!(
+            active.reachable_policy_rules[0].selected_action_id,
+            "healthy_mode"
+        );
+        assert_eq!(
+            active.reachable_policy_rules[1].selected_action_id,
+            "strained_mode"
+        );
     }
 
     #[test]
@@ -1020,7 +1031,7 @@ mod tests {
             .expect_err("unregistered observation token must fail closed");
         assert!(error
             .to_string()
-            .starts_with("GRO-INFO-STATE-OBSERVATION-COVERAGE"));
+            .starts_with("GRO-INFO-STATE-UNKNOWN-OBSERVATION-ID"));
     }
 
     #[test]
