@@ -1,0 +1,42 @@
+name: Action utility decision oracle
+on:
+  pull_request:
+    paths:
+      - "benchmarks/action-utility/decision-oracle-v0.1/**"
+      - "tools/action-utility-decision-oracle/**"
+      - "tests/test_action_utility_decision_oracle.py"
+      - ".github/workflows/action-utility-decision-oracle.yml"
+  push:
+    branches:
+      - "research/action-utility-decision-oracle-v0.1"
+permissions:
+  contents: read
+jobs:
+  decision-oracle:
+    name: Exact-head decision oracle tests
+    runs-on: ubuntu-latest
+    env:
+      EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - name: Checkout exact candidate head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Assert exact head
+        shell: bash
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "$EXPECTED_SHA"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile evaluator and tests
+        run: python -m py_compile tools/action-utility-decision-oracle/evaluate.py tests/test_action_utility_decision_oracle.py
+      - name: Validate frozen corpus and schema
+        run: |
+          python -m json.tool benchmarks/action-utility/decision-oracle-v0.1/cases.json >/dev/null
+          python -m json.tool benchmarks/action-utility/decision-oracle-v0.1/submission.schema.json >/dev/null
+          python -m json.tool benchmarks/action-utility/decision-oracle-v0.1/examples/oracle-submission.json >/dev/null
+      - name: Run decision oracle regression tests
+        run: python -m unittest discover -s tests -p "test_action_utility_decision_oracle.py" -v
