@@ -369,6 +369,7 @@ fn verify_artifact_file(
 }
 
 fn verify_raw_artifacts(e: &EvidenceRecord, artifact_root: &Path) -> Result<(), String> {
+    let primary_path = resolve_artifact_path(artifact_root, &e.raw_dataset.artifact_path)?;
     verify_artifact_file(
         artifact_root,
         &e.raw_dataset.artifact_path,
@@ -416,8 +417,12 @@ fn verify_raw_artifacts(e: &EvidenceRecord, artifact_root: &Path) -> Result<(), 
                 .raw_dataset
                 .raw_parent_byte_count
                 .ok_or_else(|| "processed artifact lacks parent byte count".to_owned())?;
-            if parent_id == e.raw_dataset.artifact_id {
+            if parent_id == e.raw_dataset.artifact_id.as_str() {
                 return Err("processed artifact cannot be its own parent".to_owned());
+            }
+            let canonical_parent_path = resolve_artifact_path(artifact_root, parent_path)?;
+            if canonical_parent_path == primary_path {
+                return Err("processed artifact and raw parent resolve to the same file".to_owned());
             }
             verify_artifact_file(artifact_root, parent_path, parent_byte_count, parent_digest)?;
         }
