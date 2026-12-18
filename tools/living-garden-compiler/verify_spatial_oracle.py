@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from shapely import __version__ as SHAPELY_VERSION
+from shapely import __version__ as SHAPELY_VERSION, geos_version_string as GEOS_VERSION
 from shapely.geometry import Polygon, box
 
 MIN_SHAPELY_VERSION = (2, 1, 2)
@@ -170,7 +170,7 @@ def main() -> int:
         return 1
     print(
         f"PASS: {verified_cases} cases across {len(fixture_paths)} corpora "
-        f"verified with Shapely/GEOS {SHAPELY_VERSION}"
+        f"verified with Shapely {SHAPELY_VERSION} / GEOS {GEOS_VERSION}"
     )
     return 0
 
