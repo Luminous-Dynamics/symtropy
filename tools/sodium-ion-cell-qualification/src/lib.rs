@@ -588,7 +588,7 @@ mod tests {
     #[test]
     fn calibration_must_cover_the_entire_run() {
         let mut value = fixture_value();
-        value["calibrations"][0]["valid_until_unix_ms"] = json!(1_800_003_600_000);
+        value["calibrations"][0]["valid_until_unix_ms"] = json!(1_800_000_010_000);
         let bytes = serde_json::to_vec(&value).expect("mutated JSON");
         assert!(evaluate_run_json(&bytes).unwrap_err().contains("calibration_validity_does_not_cover_run"));
     }
@@ -711,7 +711,7 @@ mod tests {
             {"elapsed_ms":2700000,"cell_voltage_m_v":3500,"cell_current_m_a":500,"cell_temperature_m_c":26000},
             {"elapsed_ms":3600000,"cell_voltage_m_v":3500,"cell_current_m_a":0,"cell_temperature_m_c":26000}
         ]);
-        value["protocol"]["run_end_unix_ms"] = json!(1_800_000_003_600);
+        value["protocol"]["run_end_unix_ms"] = json!(1_800_003_600_000);
         value["protocol"]["max_sample_gap_ms"] = json!(900_000);
         value["phase_segments"] = json!([
             {"phase":"charge","start_sample_index":0,"end_sample_index":4}
