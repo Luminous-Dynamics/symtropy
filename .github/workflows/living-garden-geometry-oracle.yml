@@ -1,4 +1,4 @@
-name: Living Garden Geometry Oracle
+name: Living Garden Compiler Independent Oracles
 
 on:
   push:
@@ -25,7 +25,7 @@ concurrency:
 
 jobs:
   rust-kernel-and-independent-oracle:
-    name: Rust fixtures + GEOS oracle
+    name: Rust fixtures + GEOS + Pareto reference oracle
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -52,6 +52,9 @@ jobs:
 
       - name: Generate deterministic randomized polygon corpus
         run: python tools/living-garden-compiler/generate_polygon_random_corpus.py --seed 20261218 --cases 256
+
+      - name: Generate deterministic independent Pareto reference corpus
+        run: python tools/living-garden-compiler/generate_pareto_random_corpus.py --seed 20261218 --cases 512
 
       - name: Run standalone Rust crate and frozen fixtures
         run: cargo test --locked --manifest-path research/living-garden-compiler/Cargo.toml --all-targets
