@@ -6,7 +6,7 @@
 //! deliberately rejected until an independently verified coordinate mapping is
 //! available.
 
-use crate::circular_coil::{circular_loop_flux_wb, CircularLoop};
+use crate::circular_coil::{circular_loop_psi_wb_per_rad, CircularLoop};
 use crate::ModelError;
 use std::collections::HashMap;
 
@@ -264,12 +264,12 @@ fn gauss_legendre_rule(order: usize) -> Result<&'static [(f64, f64)], ModelError
     }
 }
 
-/// Flux from one finite-area winding pack at a cylindrical point.
+/// EFIT poloidal flux psi from one finite-area winding pack at a cylindrical point.
 ///
 /// Integrates the circular-loop kernel using tensor-product Gauss-Legendre
 /// quadrature. Quadrature order is 2, 4 or 8 in each cross-section direction.
 /// A point exactly on a quadrature filament is rejected rather than hidden.
-pub fn rectangular_coil_flux_wb(
+pub fn rectangular_coil_psi_wb_per_rad(
     evaluation_r_m: f64,
     evaluation_z_m: f64,
     coil: RectangularCoil,
@@ -337,7 +337,7 @@ pub fn rectangular_coil_flux_wb(
                     total_flux += contribution;
                     if !total_flux.is_finite() {
                         return Err(ModelError::InvalidValue(
-                            "rectangular-coil flux integration overflowed",
+                            "rectangular-coil psi integration overflowed",
                         ));
                     }
                 }
@@ -347,8 +347,8 @@ pub fn rectangular_coil_flux_wb(
     Ok(total_flux)
 }
 
-/// Superpose finite-area coil flux over a grid with layout [z_index][r_index].
-pub fn rectangular_coil_vacuum_flux_grid_wb(
+/// Superpose finite-area coil psi over a grid with layout [z_index][r_index].
+pub fn rectangular_coil_vacuum_psi_grid_wb_per_rad(
     coils: &[RectangularCoil],
     radii_m: &[f64],
     heights_m: &[f64],
@@ -379,7 +379,7 @@ pub fn rectangular_coil_vacuum_flux_grid_wb(
             }
             if !total.is_finite() {
                 return Err(ModelError::InvalidValue(
-                    "rectangular-coil superposition overflowed",
+                    "rectangular-coil psi superposition overflowed",
                 ));
             }
             row.push(total);
