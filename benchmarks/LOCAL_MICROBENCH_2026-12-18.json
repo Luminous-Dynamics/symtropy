@@ -1,0 +1,35 @@
+{
+  "benchmark_id": "ACTOR-EXPOSURE-FRONTIER-LOCAL-MICROBENCH-2026-12-18",
+  "python_version": "3.13.5",
+  "fixture_class": "SYNTHETIC_SINGLE_PROCESS_REFERENCE_PROTOTYPE",
+  "repetitions_per_size": 5,
+  "measurement_method": "perf_counter wall time for build_actor_frontier including both audit-supported and decision-time identity derivation; fixture construction excluded",
+  "results": [
+    {
+      "events": 100,
+      "median_ms": 2.608,
+      "max_of_5_ms": 2.873,
+      "qualified_events": 100
+    },
+    {
+      "events": 1000,
+      "median_ms": 27.661,
+      "max_of_5_ms": 63.559,
+      "qualified_events": 1000
+    },
+    {
+      "events": 10000,
+      "median_ms": 293.311,
+      "max_of_5_ms": 313.229,
+      "qualified_events": 10000
+    }
+  ],
+  "limitations": [
+    "Single local container and Python implementation only.",
+    "Five repetitions are insufficient for a stable p95 estimate; maximum-of-five is reported instead.",
+    "No comparison against Rust, a database temporal query engine, BDD/symbolic methods, or commercial products.",
+    "No concurrency, durable IO, signature verification, network latency, or production-sized retention workload is included.",
+    "These measurements are not SOTA or production performance claims."
+  ]
+}
+

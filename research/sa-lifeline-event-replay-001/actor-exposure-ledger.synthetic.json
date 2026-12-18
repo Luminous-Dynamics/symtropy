@@ -1,0 +1,104 @@
+{
+  "actors": [
+    {
+      "actor_id": "actor-pseudonym-a",
+      "identity_resolution": "VERIFIED",
+      "subject_kind": "HUMAN"
+    },
+    {
+      "actor_id": "system-ingestor",
+      "identity_resolution": "VERIFIED",
+      "subject_kind": "SYSTEM_ENDPOINT"
+    }
+  ],
+  "bundle_id": "SA-GAUTENG-BULK-POWER-WATER-2026-09-28-29-v0.1",
+  "events": [
+    {
+      "actor_id": "actor-pseudonym-a",
+      "channel": "SECURE_EMAIL",
+      "claim_ids": [
+        "a_start"
+      ],
+      "event_id": "synthetic-delivery-001",
+      "event_kind": "DELIVERY_ACCEPTED",
+      "evidence_class": "VERIFIED_TRANSPORT_RECEIPT",
+      "evidence_proof": {
+        "evidence_digest": "b06926b0454067830b25cc69b54143817503a0cc2ac5e69d56fd233edd914c97",
+        "verifier_profile_id": "synthetic-verifier-v1"
+      },
+      "identity_resolution": "VERIFIED",
+      "occurred_time": {
+        "earliest": "2026-09-29T09:00:00+02:00",
+        "latest": "2026-09-29T09:00:00+02:00",
+        "precision": "EXACT"
+      },
+      "recorded_time": {
+        "earliest": "2026-09-29T09:00:01+02:00",
+        "latest": "2026-09-29T09:00:01+02:00",
+        "precision": "EXACT"
+      },
+      "source_id": "parys_republication",
+      "source_version_id": "parys-gazette-article-2026-09-28",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "actor_id": "system-ingestor",
+      "channel": "INGESTION_PIPELINE",
+      "claim_ids": [
+        "a_start"
+      ],
+      "event_id": "synthetic-ingest-001",
+      "event_kind": "INGESTED",
+      "evidence_class": "VERIFIED_SYSTEM_INGESTION_RECORD",
+      "evidence_proof": {
+        "evidence_digest": "4d5dca27c9f7a407fb816b5b41d185b140f0d55789639412c4272df3c7d6e6da",
+        "verifier_profile_id": "synthetic-verifier-v1"
+      },
+      "identity_resolution": "VERIFIED",
+      "occurred_time": {
+        "earliest": "2026-09-29T09:05:00+02:00",
+        "latest": "2026-09-29T09:05:00+02:00",
+        "precision": "EXACT"
+      },
+      "recorded_time": {
+        "earliest": "2026-09-29T09:05:00+02:00",
+        "latest": "2026-09-29T09:05:00+02:00",
+        "precision": "EXACT"
+      },
+      "source_id": "parys_republication",
+      "source_version_id": "parys-gazette-article-2026-09-28",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "actor_id": "actor-pseudonym-a",
+      "channel": "SECURE_PORTAL",
+      "claim_ids": [
+        "a_expect"
+      ],
+      "event_id": "synthetic-late-receipt-001",
+      "event_kind": "ACKNOWLEDGED",
+      "evidence_class": "VERIFIED_ACTOR_ACKNOWLEDGEMENT",
+      "evidence_proof": {
+        "evidence_digest": "907443dc8c29b55695d475cf07ad1c42dd605f3e0f934461df9e844065a1a2a9",
+        "verifier_profile_id": "synthetic-verifier-v1"
+      },
+      "identity_resolution": "VERIFIED",
+      "occurred_time": {
+        "earliest": "2026-09-29T10:30:00+02:00",
+        "latest": "2026-09-29T10:30:00+02:00",
+        "precision": "EXACT"
+      },
+      "recorded_time": {
+        "earliest": "2026-09-29T14:00:00+02:00",
+        "latest": "2026-09-29T14:00:00+02:00",
+        "precision": "EXACT"
+      },
+      "source_id": "parys_republication",
+      "source_version_id": "parys-gazette-article-2026-09-28",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "fixture_class": "SYNTHETIC_NOT_REAL_ACTOR_RECEIPT_DATA",
+  "ledger_id": "SYNTHETIC-EXPOSURE-EXAMPLE-001",
+  "schema_version": "sa-lifeline-actor-exposure-ledger/0.1"
+}

@@ -1,0 +1,220 @@
+{
+  "schema_version": "sa-lifeline-actor-exposure-benchmark/0.1",
+  "title": "Actor Exposure Frontier Benchmark Panel v0.1",
+  "case_count": 30,
+  "fixture_class": "SYNTHETIC_CONFORMANCE_PANEL",
+  "claim_ceiling": "SOFTWARE_REFERENCE_SEMANTICS_ONLY",
+  "cases": [
+    {
+      "case_id": "AXF-001",
+      "case_name": "public_without_delivery",
+      "input_mutation": "PUBLIC_FRONTIER_ONLY",
+      "expected_disposition": "NOT_ESTABLISHED",
+      "oracle_scope": "finite_contract_semantics"
+    },
+    {
+      "case_id": "AXF-002",
+      "case_name": "delivery_acceptance",
+      "input_mutation": "VERIFIED_TRANSPORT_RECEIPT",
+      "expected_disposition": "DELIVERY_ONLY",
+      "oracle_scope": "finite_contract_semantics"
+    },
+    {
+      "case_id": "AXF-003",
+      "case_name": "delivery_not_human_read",
+      "input_mutation": "TRANSPORT_ENDPOINT_ACCEPTED",
+      "expected_disposition": "NO_ACCESS_CLAIM",
+      "oracle_scope": "finite_contract_semantics"
+    },
+    {
+      "case_id": "AXF-004",
+      "case_name": "system_ingestion",
+      "input_mutation": "VERIFIED_SYSTEM_INGESTION_RECORD",
+      "expected_disposition": "INGESTION_ONLY",
+      "oracle_scope": "finite_contract_semantics"
+    },
+    {
+      "case_id": "AXF-005",
+      "case_name": "access_telemetry",
+      "input_mutation": "VERIFIED_ACCESS_TELEMETRY",
+      "expected_disposition": "ACCESS_RECORDED_ONLY",
+      "oracle_scope": "finite_contract_semantics"
+    },
+    {
+      "case_id": "AXF-006",
+      "case_name": "acknowledgement",
+      "input_mutation": "VERIFIED_ACTOR_ACKNOWLEDGEMENT",
+      "expected_disposition": "ACKNOWLEDGED_ONLY",
+      "oracle_scope": "finite_contract_semantics"
+    },
+    {
+      "case_id": "AXF-007",
+      "case_name": "actor_attestation",
+      "input_mutation": "VERIFIED_ACTOR_ATTESTATION",
+      "expected_disposition": "ATTESTED_NOT_COGNITION_PROOF",
+      "oracle_scope": "finite_contract_semantics"
+    },
+    {
+      "case_id": "AXF-008",
+      "case_name": "late_record_online",
+      "input_mutation": "OCCURRED_BEFORE_T_RECORDED_AFTER_T",
+      "expected_disposition": "EXCLUDED_ONLINE",
+      "oracle_scope": "finite_contract_semantics"
+    },
+    {
+      "case_id": "AXF-009",
+      "case_name": "late_record_retrospective",
+      "input_mutation": "OCCURRED_BEFORE_T_RECORDED_AFTER_T_AUDIT_AFTER_T",
+      "expected_disposition": "LATER_CORROBORATED",
+      "oracle_scope": "finite_contract_semantics"
+    },
+    {
+      "case_id": "AXF-010",
+      "case_name": "recorded_but_future_occurred",
+      "input_mutation": "RECORDED_BEFORE_T_OCCURRED_AFTER_T",
+      "expected_disposition": "NOT_OCCURRED_BY_DECISION",
+      "oracle_scope": "finite_contract_semantics"
+    },
+    {
+      "case_id": "AXF-011",
+      "case_name": "private_delivery_before_public_release",
+      "input_mutation": "PRIVATE_CHANNEL_RECEIPT",
+      "expected_disposition": "ACTOR_EXPOSURE_WITH_PUBLIC_NOT_YET_VISIBLE",
+      "oracle_scope": "finite_contract_semantics"
+    },
+    {
+      "case_id": "AXF-012",
+      "case_name": "source_version_mismatch",
+      "input_mutation": "WRONG_SOURCE_VERSION",
+      "expected_disposition": "REJECT_INPUT",
+      "oracle_scope": "finite_contract_semantics"
+    },
+    {
+      "case_id": "AXF-013",
+      "case_name": "claim_source_mismatch",
+      "input_mutation": "CLAIM_NOT_FROM_SOURCE",
+      "expected_disposition": "REJECT_INPUT",
+      "oracle_scope": "finite_contract_semantics"
+    },
+    {
+      "case_id": "AXF-014",
+      "case_name": "unknown_actor_identity",
+      "input_mutation": "UNRESOLVED_IDENTITY",
+      "expected_disposition": "EXCLUDED_UNRESOLVED",
+      "oracle_scope": "finite_contract_semantics"
+    },
+    {
+      "case_id": "AXF-015",
+      "case_name": "shared_mailbox_not_human",
+      "input_mutation": "SHARED_MAILBOX_SUBJECT",
+      "expected_disposition": "NO_HUMAN_PROMOTION",
+      "oracle_scope": "finite_contract_semantics"
+    },
+    {
+      "case_id": "AXF-016",
+      "case_name": "service_account_not_human",
+      "input_mutation": "SERVICE_ACCOUNT_SUBJECT",
+      "expected_disposition": "NO_HUMAN_PROMOTION",
+      "oracle_scope": "finite_contract_semantics"
+    },
+    {
+      "case_id": "AXF-017",
+      "case_name": "duplicate_event_id",
+      "input_mutation": "DUPLICATE_EVENT_ID",
+      "expected_disposition": "REJECT_INPUT",
+      "oracle_scope": "finite_contract_semantics"
+    },
+    {
+      "case_id": "AXF-018",
+      "case_name": "input_permutation",
+      "input_mutation": "SAME_EVENT_SET_DIFFERENT_ORDER",
+      "expected_disposition": "SAME_EXPOSURE_ID",
+      "oracle_scope": "finite_contract_semantics"
+    },
+    {
+      "case_id": "AXF-019",
+      "case_name": "date_window_overlap",
+      "input_mutation": "OCCURRENCE_INTERVAL_STRADDLES_T",
+      "expected_disposition": "UNRESOLVED",
+      "oracle_scope": "finite_contract_semantics"
+    },
+    {
+      "case_id": "AXF-020",
+      "case_name": "unknown_occurred_time",
+      "input_mutation": "UNKNOWN_OCCURRENCE_WINDOW",
+      "expected_disposition": "UNRESOLVED",
+      "oracle_scope": "finite_contract_semantics"
+    },
+    {
+      "case_id": "AXF-021",
+      "case_name": "unknown_recorded_time",
+      "input_mutation": "UNKNOWN_RECORD_WINDOW",
+      "expected_disposition": "UNRESOLVED",
+      "oracle_scope": "finite_contract_semantics"
+    },
+    {
+      "case_id": "AXF-022",
+      "case_name": "record_interval_overlap",
+      "input_mutation": "RECORD_INTERVAL_STRADDLES_AUDIT_CUTOFF",
+      "expected_disposition": "UNRESOLVED",
+      "oracle_scope": "finite_contract_semantics"
+    },
+    {
+      "case_id": "AXF-023",
+      "case_name": "digest_without_verifier",
+      "input_mutation": "DIGEST_PRESENT_PROFILE_MISSING",
+      "expected_disposition": "REJECT_INPUT",
+      "oracle_scope": "finite_contract_semantics"
+    },
+    {
+      "case_id": "AXF-024",
+      "case_name": "bad_digest",
+      "input_mutation": "INVALID_SHA256",
+      "expected_disposition": "REJECT_INPUT",
+      "oracle_scope": "finite_contract_semantics"
+    },
+    {
+      "case_id": "AXF-025",
+      "case_name": "wrong_event_evidence_class",
+      "input_mutation": "ACCESS_CLASS_USED_FOR_DELIVERY",
+      "expected_disposition": "REJECT_INPUT",
+      "oracle_scope": "finite_contract_semantics"
+    },
+    {
+      "case_id": "AXF-026",
+      "case_name": "revocation_preserves_past",
+      "input_mutation": "ACCESS_REVOKED_AFTER_DELIVERY",
+      "expected_disposition": "PAST_DELIVERY_RETAINED",
+      "oracle_scope": "finite_contract_semantics"
+    },
+    {
+      "case_id": "AXF-027",
+      "case_name": "later_attestation_online",
+      "input_mutation": "ATTESTATION_RECORDED_AFTER_T",
+      "expected_disposition": "EXCLUDED_ONLINE",
+      "oracle_scope": "finite_contract_semantics"
+    },
+    {
+      "case_id": "AXF-028",
+      "case_name": "later_attestation_retrospective",
+      "input_mutation": "ATTESTATION_RECORDED_AFTER_T_AUDIT_LATER",
+      "expected_disposition": "LATER_CORROBORATED",
+      "oracle_scope": "finite_contract_semantics"
+    },
+    {
+      "case_id": "AXF-029",
+      "case_name": "event_set_identity_stable",
+      "input_mutation": "SAME_QUALIFIED_EVENTS_QUERY_CUTOFF_DIFFERS",
+      "expected_disposition": "SAME_EXPOSURE_ID_DIFFERENT_AUDIT_RECEIPT",
+      "oracle_scope": "finite_contract_semantics"
+    },
+    {
+      "case_id": "AXF-030",
+      "case_name": "public_frontier_cutoff_mismatch",
+      "input_mutation": "PUBLIC_FRONTIER_AT_DIFFERENT_T",
+      "expected_disposition": "REJECT_INPUT",
+      "oracle_scope": "finite_contract_semantics"
+    }
+  ]
+}
+
