@@ -1,0 +1,15 @@
+id,benchmark,acceptance_rule,evidence_class,priority
+FA-RECT-001,Zero-skew rectangle limit,Vanishing width and height converge to circular-filament flux,analytic_golden_case,P0
+FA-RECT-002,Quadrature convergence,Order 4 and 8 agree within geometry-conditioned tolerance,analytic_golden_case,P0
+FA-RECT-003,Evaluation inside winding pack,Finite integral result with domain split; no arbitrary softening,analytic_golden_case,P0
+FA-RECT-004,AF skew symmetry,Reflecting AF and Z yields the expected vertical reflection,analytic_golden_case,P0
+FA-RECT-005,AF2 unsupported,Nonzero AF2 is explicitly rejected,negative_control,P0
+FA-RECT-006,Current weights,Total kA-turn weights sum to one per input column,negative_control,P0
+FA-RECT-007,Parallel branch allocation,No equal branch split without independently supported weights,assurance_invariant,P0
+FA-RECT-008,Current unit separation,kA and kA-turn inputs are distinct explicit conventions,assurance_invariant,P0
+FA-RECT-009,FEC geometry schema,DIII-D=19 and MAST=812 rows at pinned sample revision,protocol_test,P1
+FA-RECT-010,FEC source current mapping,Every admitted input column exists and its units are documented,protocol_test,P0
+FA-RECT-011,Per-machine field holdout,Vacuum field agrees with independent EFIT/finite-element field reference,external_reference_required,P0
+FA-RECT-012,Current sign handling,Signed coil current produces physically consistent field orientation,analytic_golden_case,P0
+FA-RECT-013,AF rectangle field convergence,Quadrature and geometry approximation agree with independent field solution,external_reference_required,P1
+FA-RECT-014,MAST branch split,Parallel-fed branch weights derived from authoritative source,external_reference_required,P0
