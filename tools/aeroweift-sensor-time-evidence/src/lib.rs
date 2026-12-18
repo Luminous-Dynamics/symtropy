@@ -251,7 +251,12 @@ fn validate_policy(policy: &TemporalAlignmentPolicy) -> Result<(), TemporalError
                         .as_deref()
                         .unwrap_or_default(),
                 )
-                || policy.time_scale_id.as_deref().unwrap_or_default().trim().is_empty()
+                || policy
+                    .time_scale_id
+                    .as_deref()
+                    .unwrap_or_default()
+                    .trim()
+                    .is_empty()
                 || policy.maximum_pairwise_skew_ns == 0
                 || policy.maximum_drift_ppb == 0
             {
