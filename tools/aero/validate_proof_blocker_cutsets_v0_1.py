@@ -170,6 +170,32 @@ def derive_proof_plan(
     }
 
 
+def _brute_minimal_hitting_sets(
+    paths: list[frozenset[str]], universe: list[str]
+) -> list[list[str]]:
+    result: list[frozenset[str]] = []
+    for mask in range(1 << len(universe)):
+        candidate = frozenset(
+            value for index, value in enumerate(universe) if mask & (1 << index)
+        )
+        if not all(not candidate.isdisjoint(path) for path in paths):
+            continue
+        inclusion_minimal = all(
+            not all(
+                not (candidate - {removed}).isdisjoint(path) for path in paths
+            )
+            for removed in candidate
+        )
+        if inclusion_minimal:
+            result.append(candidate)
+    return [
+        sorted(item)
+        for item in sorted(
+            result, key=lambda item: (len(item), tuple(sorted(item)))
+        )
+    ]
+
+
 def _expect_error(graph: dict[str, Any], phrase: str, max_sets: int = 32) -> None:
     try:
         derive_proof_plan(graph, max_sets)
@@ -234,6 +260,34 @@ def main() -> int:
         "enumeration limit exceeded",
         max_sets=1,
     )
+
+    universe = ["a", "b", "c"]
+    edges = [
+        frozenset(
+            value for index, value in enumerate(universe) if mask & (1 << index)
+        )
+        for mask in range(1, 1 << len(universe))
+    ]
+    # Exhaust every non-empty hypergraph over three vertices against a
+    # direct powerset oracle; these are algorithm checks, not operational trials.
+    for family_mask in range(1, 1 << len(edges)):
+        paths = [
+            edge for index, edge in enumerate(edges)
+            if family_mask & (1 << index)
+        ]
+        observed = _minimal_hitting_sets(paths, limit=128)
+        expected = _brute_minimal_hitting_sets(paths, universe)
+        observed_ordered = [
+            sorted(item)
+            for item in sorted(
+                observed, key=lambda item: (len(item), tuple(sorted(item)))
+            )
+        ]
+        if observed_ordered != expected:
+            raise SystemExit(
+                f"FAIL: brute-force hypergraph family {family_mask}: "
+                f"expected {expected}, got {observed_ordered}"
+            )
 
     print(
         f"PASS: {len(fixture['cases'])} shared proof-completion/cutset vectors "
