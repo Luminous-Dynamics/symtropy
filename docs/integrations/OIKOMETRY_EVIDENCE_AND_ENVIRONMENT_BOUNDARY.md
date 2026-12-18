@@ -126,3 +126,6 @@ The timing and allocation values are local synthetic microbenchmark results, not
 The v0.10.0 workbench records 69 passing Python tests. IFC geometry extraction, official buildingSMART/IDS validation, physical room and occupant trials, and matched OMPL/RVG comparisons remain unexecuted.
 
 The independent workbench release package is available from the conversation artifact; no Oikometry source code or runtime dependency is added to Symtropy by this documentation PR.
+
+
+A separate streaming-only stress probe evaluated 5,994 synthetic indexed entities × 100 rules = 599,400 pairs in 13.232 seconds total (6.490 s evaluation + 6.741 s verification), approximately 45,301 pairs/s including verification. Coverage was closed with zero dropped pairs; the temporary output bundle occupied 237,373,886 bytes. No equivalent in-memory result matrix was created, so this is not a matched speed comparison. It demonstrates only that the disk-backed stream path can evaluate and verify a larger synthetic matrix without materializing all result-row dictionaries.
