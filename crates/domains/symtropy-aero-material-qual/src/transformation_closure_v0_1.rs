@@ -317,6 +317,10 @@ pub fn evaluate(input: &Input) -> Assessment {
         rejected = true;
         push(&mut reasons, "EXECUTION_TIME_ORDER_INVALID");
     }
+    if run.receiver_first_seen_at_unix_ms < run.completed_at_unix_ms {
+        rejected = true;
+        push(&mut reasons, "RECEIPT_FIRST_SEEN_PRECEDES_COMPLETION");
+    }
     if run.receiver_first_seen_at_unix_ms > run.as_known_at_unix_ms
         || run.completed_at_unix_ms > run.as_known_at_unix_ms
     {
@@ -676,6 +680,18 @@ mod tests {
         };
         refresh(&mut input);
         assert_eq!(evaluate(&input).disposition, Disposition::Rejected);
+    }
+
+    #[test]
+    fn final_run_receipt_cannot_be_first_seen_before_completion() {
+        let mut input = sample();
+        input.run.receiver_first_seen_at_unix_ms = 199;
+        refresh(&mut input);
+        let report = evaluate(&input);
+        assert_eq!(report.disposition, Disposition::Rejected);
+        assert!(report
+            .reason_codes
+            .contains(&"RECEIPT_FIRST_SEEN_PRECEDES_COMPLETION".into()));
     }
 
     #[test]
