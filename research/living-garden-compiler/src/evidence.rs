@@ -726,7 +726,9 @@ mod tests {
         receipt.source.sha256 = "not-a-sha256".to_owned();
         let result = qualify_evidence(&receipt, &requirement()).expect("valid values");
         assert_eq!(result.state, EvidenceSupportState::NotSupported);
-        assert!(result.reasons.contains(&EvidenceReason::SourceDigestMalformed));
+        assert!(result
+            .reasons
+            .contains(&EvidenceReason::SourceDigestMalformed));
     }
 
     #[test]
@@ -737,7 +739,9 @@ mod tests {
         let result = qualify_evidence(&receipt, &requirement()).expect("valid values");
         assert_eq!(result.state, EvidenceSupportState::NotSupported);
         assert!(result.reasons.contains(&EvidenceReason::MetricMismatch));
-        assert!(result.reasons.contains(&EvidenceReason::CoordinateFrameUnassessed));
+        assert!(result
+            .reasons
+            .contains(&EvidenceReason::CoordinateFrameUnassessed));
     }
 
     #[test]
