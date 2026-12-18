@@ -15,6 +15,8 @@ https://arxiv.org/abs/2606.15032
 
 ## Corpus
 
+The frozen case set is described by `cases.schema.json`, which constrains the 12 decision-set families, regime labels, action fields and failure-mode taxonomy before model submissions are evaluated.
+
 Twelve fully disclosed synthetic decision sets cover:
 - approach/localization and contact/grasp failures;
 - bimanual motion coordination and placement;
