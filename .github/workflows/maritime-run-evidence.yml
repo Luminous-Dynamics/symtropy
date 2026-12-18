@@ -48,6 +48,7 @@ jobs:
       - name: Validate JSON syntax
         run: |
           python3 -m json.tool crates/tools/maritime-run-evidence/schema/maritime-run-evidence-v1.schema.json > /dev/null
+          python3 -m json.tool crates/tools/maritime-run-evidence/schema/validation-receipt-v1.schema.json > /dev/null
           python3 -m json.tool crates/tools/maritime-run-evidence/fixtures/positive.json > /dev/null
 
       - name: Emit read-only validation receipt
