@@ -124,35 +124,37 @@ pub enum CoilCurrentConvention {
 /// the desired EFIT timestamp. Current values are kA or kA-turn as declared by
 /// convention_by_input. The result stores ampere-turns per geometry element.
 ///
-/// For TotalKiloampereTurns, distribution_weight_by_coil_name is mandatory.
-/// Fractions for all elements sharing an input column must sum to one. This
-/// avoids assuming equal current splits between parallel-fed branches.
+/// distribution_weight_by_element must have exactly one entry per geometry
+/// row, in the same preserved source order:
+/// - TotalKiloampereTurns requires Some(weight), finite/nonnegative, with all
+///   weights for each input column summing to one.
+/// - KiloamperesPerTurn requires None and assigns the per-turn current to each
+///   row. This convention must be explicitly supported by source documentation.
 ///
-/// For KiloamperesPerTurn, each geometry row is one conductor turn and the same
-/// per-turn current is applied to each row. This convention must be explicitly
-/// supported by the source documentation; it is not inferred from row count.
+/// This avoids assuming that coil_name strings are unique or that parallel-fed
+/// branches carry equal current. Geometry order and the aligned weight vector
+/// must be committed together in the upstream data/provenance manifest.
 ///
 /// Ambiguous kA channels (e.g. ECOILA, TF, EFPS and MAST solenoid in the current
-/// FEC public dictionary) must be excluded unless an independent source establishes
-/// the winding/current convention and current split.
+/// FEC public dictionary) must be excluded unless an independent source
+/// establishes the winding/current convention and current split.
 pub fn distribute_coil_currents_by_convention(
     elements: &[CoilGeometryElement],
     current_kilo_by_input: &HashMap<String, f64>,
     convention_by_input: &HashMap<String, CoilCurrentConvention>,
-    distribution_weight_by_coil_name: &HashMap<String, f64>,
+    distribution_weight_by_element: &[Option<f64>],
 ) -> Result<Vec<RectangularCoil>, ModelError> {
-    use std::collections::{HashMap, HashSet};
+    if elements.len() != distribution_weight_by_element.len() {
+        return Err(ModelError::DimensionMismatch(
+            "coil geometry rows and distribution weights",
+        ));
+    }
 
-    let mut seen_names = HashSet::new();
     let mut weight_sums_by_input: HashMap<&str, f64> = HashMap::new();
     let mut conventions_by_input: HashMap<&str, CoilCurrentConvention> = HashMap::new();
 
-    for element in elements {
+    for (element, weight) in elements.iter().zip(distribution_weight_by_element.iter()) {
         element.validate()?;
-        if !seen_names.insert(element.coil_name.as_str()) {
-            return Err(ModelError::InvalidValue("coil_name must be unique within geometry input"));
-        }
-
         let convention = convention_by_input
             .get(&element.input_column)
             .copied()
@@ -167,51 +169,60 @@ pub fn distribute_coil_currents_by_convention(
             }
         }
 
-        if convention == CoilCurrentConvention::TotalKiloampereTurns {
-            let weight = distribution_weight_by_coil_name
-                .get(&element.coil_name)
-                .copied()
-                .ok_or(ModelError::InvalidValue(
-                    "missing explicit ampere-turn distribution weight for geometry element",
-                ))?;
-            if !weight.is_finite() || weight < 0.0 {
+        match (convention, weight) {
+            (CoilCurrentConvention::TotalKiloampereTurns, Some(value)) => {
+                if !value.is_finite() || *value < 0.0 {
+                    return Err(ModelError::InvalidValue(
+                        "ampere-turn distribution weights must be finite and >= 0",
+                    ));
+                }
+                *weight_sums_by_input.entry(element.input_column.as_str()).or_insert(0.0) += value;
+            }
+            (CoilCurrentConvention::TotalKiloampereTurns, None) => {
                 return Err(ModelError::InvalidValue(
-                    "ampere-turn distribution weights must be finite and >= 0",
+                    "total kA-turn input requires an explicit row-aligned distribution weight",
                 ));
             }
-            *weight_sums_by_input.entry(element.input_column.as_str()).or_insert(0.0) += weight;
+            (CoilCurrentConvention::KiloamperesPerTurn, None) => {}
+            (CoilCurrentConvention::KiloamperesPerTurn, Some(_)) => {
+                return Err(ModelError::InvalidValue(
+                    "per-turn kA input must not also specify an ampere-turn distribution weight",
+                ));
+            }
         }
-    }
 
-    for (input_column, sum) in &weight_sums_by_input {
-        if !sum.is_finite() || (*sum - 1.0).abs() > 1.0e-9 {
-            return Err(ModelError::InvalidValue(
-                "ampere-turn distribution weights for each input column must sum to one",
-            ));
-        }
-        if !current_kilo_by_input.contains_key(*input_column) {
-            return Err(ModelError::InvalidValue("missing current snapshot for coil input column"));
-        }
-    }
-
-    let mut result = Vec::with_capacity(elements.len());
-    for element in elements {
-        let current_kilo = current_kilo_by_input
+        let current = current_kilo_by_input
             .get(&element.input_column)
             .copied()
             .ok_or(ModelError::InvalidValue(
                 "missing current snapshot for coil input column",
             ))?;
-        if !current_kilo.is_finite() {
+        if !current.is_finite() {
             return Err(ModelError::InvalidValue("coil current snapshot must be finite"));
         }
+    }
+
+    for sum in weight_sums_by_input.values() {
+        if !sum.is_finite() || (*sum - 1.0).abs() > 1.0e-9 {
+            return Err(ModelError::InvalidValue(
+                "ampere-turn distribution weights for each input column must sum to one",
+            ));
+        }
+    }
+
+    let mut result = Vec::with_capacity(elements.len());
+    for (element, weight) in elements.iter().zip(distribution_weight_by_element.iter()) {
+        let current_kilo = current_kilo_by_input[&element.input_column];
         let convention = convention_by_input[&element.input_column];
         let current_a = current_kilo * 1_000.0;
-        let per_element_ampere_turns = match convention {
-            CoilCurrentConvention::TotalKiloampereTurns => {
-                current_a * distribution_weight_by_coil_name[&element.coil_name]
+        let per_element_ampere_turns = match (convention, weight) {
+            (CoilCurrentConvention::TotalKiloampereTurns, Some(value)) => current_a * value,
+            (CoilCurrentConvention::KiloamperesPerTurn, None) => current_a,
+            _ => {
+                return Err(ModelError::InvalidValue(
+                    "current convention and row-aligned distribution weight disagree",
+                ));
             }
-            CoilCurrentConvention::KiloamperesPerTurn => current_a,
         };
         if !per_element_ampere_turns.is_finite() {
             return Err(ModelError::InvalidValue("converted coil ampere-turns overflowed"));
