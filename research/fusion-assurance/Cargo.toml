@@ -1,0 +1,13 @@
+[package]
+name = "symtropy-fusion-assurance"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+description = "Evidence-first screening models for fusion plant energy, reliability, and experiment decisions"
+
+[lib]
+path = "src/lib.rs"
+
+# Keep this research evaluator isolated from Symtropy's main workspace.
+[workspace]
