@@ -29,6 +29,7 @@ pub enum Disposition {
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Scope {
     pub scope_id:String, pub claim_id:String, pub owner_namespace:String, pub source_system_ref:String,
     pub subject_ref:String, pub configuration_ref:String, pub query_commitment_sha256:String,
@@ -37,19 +38,23 @@ pub struct Scope {
     pub require_independent_reconciliation:bool,
 }
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Record {
     pub record_ref:String, pub record_sha256:String, pub owner_namespace:String, pub source_system_ref:String,
     pub claim_id:String, pub subject_ref:String, pub configuration_ref:String, pub relation_ref:String,
     pub source_sequence:u64, pub effective_from_unix_ms:u64, pub effective_until_unix_ms:u64,
 }
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Exclusion { pub record_ref:String, pub source_sequence:u64, pub policy_rule_ref:String, pub reason_code:String }
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct PageReceipt {
     pub page_index:u64, pub cursor_in_sha256:Option<String>, pub cursor_out_sha256:Option<String>,
     pub sequence_start_exclusive:u64, pub sequence_end_inclusive:u64, pub record_refs:Vec<String>, pub page_sha256:String,
 }
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Snapshot {
     pub snapshot_ref:String, pub created_at_unix_ms:u64, pub sequence_start_exclusive:u64, pub sequence_end_inclusive:u64,
     pub sequence_range_contiguous:bool, pub consistency:Consistency, pub cursor:Cursor,
@@ -57,6 +62,7 @@ pub struct Snapshot {
     pub records:Vec<Record>, pub exclusions:Vec<Exclusion>,
 }
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct OwnerReceipt {
     pub status:ReceiptStatus, pub owner_namespace:String, pub source_system_ref:String, pub scope_id:String,
     pub claim_id:String, pub subject_ref:String, pub configuration_ref:String, pub query_commitment_sha256:String,
@@ -67,6 +73,7 @@ pub struct OwnerReceipt {
     pub authority_effective_until_unix_ms:u64, pub receipt_sha256:String,
 }
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Reconciliation {
     pub status:ReceiptStatus, pub observer_namespace:String, pub source_system_ref:String, pub snapshot_ref:String,
     pub query_commitment_sha256:String, pub projection_profile_sha256:String, pub exclusion_policy_sha256:String,
@@ -75,6 +82,7 @@ pub struct Reconciliation {
     pub observer_only_count:u64, pub receiver_first_seen_at_unix_ms:u64, pub receipt_sha256:String,
 }
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Input { pub schema:String, pub scope:Scope, pub snapshot:Snapshot, pub owner_receipt:OwnerReceipt,
     pub reconciliation:Option<Reconciliation> }
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -341,6 +349,28 @@ mod tests{
   assert_eq!(reconciliation_sha256(observer).unwrap(),
    "59e75efb611cec5c867b0f91a2b043b5d5618816b7e8cabddb3dbf1ea82e6d69");
   assert_eq!(evaluate(&input).disposition,Disposition::BoundForDeclaredQuery);
+ }
+ #[test]fn rust_deserialization_rejects_uncommitted_unknown_fields(){
+  let input=sample();
+  let mut top=serde_json::to_value(&input).unwrap();
+  top["unbound_extension"]=serde_json::json!("not-covered-by-receipt");
+  assert!(serde_json::from_value::<Input>(top).is_err());
+
+  let mut owner=serde_json::to_value(&input).unwrap();
+  owner["owner_receipt"]["unbound_extension"]=serde_json::json!("not-covered-by-receipt");
+  assert!(serde_json::from_value::<Input>(owner).is_err());
+
+  let mut observer=serde_json::to_value(&input).unwrap();
+  observer["reconciliation"]["unbound_extension"]=serde_json::json!("not-covered-by-receipt");
+  assert!(serde_json::from_value::<Input>(observer).is_err());
+
+  let mut scope=serde_json::to_value(&input).unwrap();
+  scope["scope"]["unbound_extension"]=serde_json::json!("not-covered-by-receipt");
+  assert!(serde_json::from_value::<Input>(scope).is_err());
+
+  let mut page=serde_json::to_value(&input).unwrap();
+  page["snapshot"]["pages"][0]["unbound_extension"]=serde_json::json!("not-covered-by-receipt");
+  assert!(serde_json::from_value::<Input>(page).is_err());
  }
  #[test]fn binds_declared_query_only_and_never_escalates_authority(){let x=evaluate(&sample());assert_eq!(x.disposition,Disposition::BoundForDeclaredQuery);
   assert!(x.complete_for_declared_query);assert!(!x.global_dependency_universe_proven&&!x.physical_truth_established);
