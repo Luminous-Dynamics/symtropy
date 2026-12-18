@@ -241,6 +241,20 @@ def rectangular_coil_psi(r: float, z: float, *, center_r: float, center_z: float
 
 
 
+
+
+def shot_conformal_quantile(scores: list[float], alpha: float) -> tuple[float, int]:
+    """Independent split-conformal order statistic for one score per shot."""
+    if not math.isfinite(alpha) or not 0.0 < alpha < 1.0:
+        raise ValueError("alpha must lie in (0,1)")
+    if not scores or any(not math.isfinite(score) or score < 0.0 for score in scores):
+        raise ValueError("one finite nonnegative score per calibration shot is required")
+    rank = math.ceil((len(scores) + 1) * (1.0 - alpha))
+    if rank > len(scores):
+        return math.inf, rank
+    return sorted(scores)[rank - 1], rank
+
+
 def grad_shafranov_residuals(psi, r_grid, z_grid, pprime, ffprime):
     """Independent centered-difference GS residual samples on a uniform grid.
 
@@ -281,6 +295,25 @@ def grad_shafranov_residuals(psi, r_grid, z_grid, pprime, ffprime):
 
 
 class GoldenCases(unittest.TestCase):
+    def test_shot_grouped_conformal_finite_sample_rank(self) -> None:
+        quantile, rank = shot_conformal_quantile([float(x) for x in range(1, 20)], 0.05)
+        self.assertEqual(rank, 19)
+        self.assertEqual(quantile, 19.0)
+
+    def test_shot_grouped_conformal_small_sample_is_vacuous(self) -> None:
+        quantile, rank = shot_conformal_quantile([float(x) for x in range(1, 11)], 0.05)
+        self.assertEqual(rank, 11)
+        self.assertTrue(math.isinf(quantile))
+
+    def test_shot_grouped_conformal_rejects_bad_inputs(self) -> None:
+        with self.assertRaises(ValueError):
+            shot_conformal_quantile([], 0.05)
+        with self.assertRaises(ValueError):
+            shot_conformal_quantile([1.0, math.nan], 0.05)
+        with self.assertRaises(ValueError):
+            shot_conformal_quantile([1.0, 2.0], 1.0)
+
+
     def test_energy_and_failed_attempt_charges(self) -> None:
         low = annual_energy(yield_mj=100.0)
         self.assertAlmostEqual(low["annual_attempts"], 15_768_000.0)
