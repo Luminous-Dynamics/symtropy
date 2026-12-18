@@ -122,3 +122,12 @@ The approach is not useful if a well-maintained manual/rule-based process matche
 - Residential greywater bench comparison (first published 29 October 2026): synthetic feed and trade-offs between integrated trains; not a field ranking. https://doi.org/10.1111/1752-1688.70162
 
 This document is a preregistered research protocol. It makes no product or field-performance claim.
+
+## Standards and jurisdiction version control
+
+WHO GDWQ 2026 supplies a source-to-consumer Water Safety Plan/risk-management framework; WHO's 2026 Household Water Treatment Scheme results are a microbial product-performance comparator for exact tested claim scope only. NSF/ANSI 42/53/55/58/401 are claim-specific product certification families, not universal safety labels. Each candidate must bind the exact product model/listing, edition/amendment, contaminant or microbial claim, method and test envelope.
+
+For South African scenarios, Government Gazette 52814 (6 June 2025), GN 6292, requires the applicable SANS 241 prescripts, Water Safety Plans, risk-based monitoring and qualified analytical methods. Public sources in 2026 describe SANS 241:2025 as revised, while other publicly accessible pages still describe SANS 241-1/-2:2015 or the earlier draft. This protocol therefore requires an authoritative SABS catalogue/licensed-document check before any SANS numeric limit or edition is encoded. The jurisdiction profile digest is mandatory; there is no global default.
+
+No legal requirement is inferred from a marketing certificate or standard-family label. Local profiles must bind the authority, applicability, effective interval, standard edition/amendments, parameter/method, unit, decision rule and responsible conformity/approval body.
+
