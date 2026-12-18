@@ -146,6 +146,56 @@ def inspect_parquet_samples(starter: Path) -> None:
         if not np.isfinite(efit_times).all() or not np.isfinite(psi).all():
             raise RuntimeError(f"{relative}: non-finite EFIT reference values")
 
+
+        geometry_fields = (
+            "coil_R", "coil_Z", "coil_width", "coil_height",
+            "coil_angle1", "coil_angle2", "coil_name", "coil_input_column",
+        )
+        missing_geometry = [field for field in geometry_fields if field not in row.index]
+        if missing_geometry:
+            raise RuntimeError(f"{relative}: missing coil-geometry fields {missing_geometry}")
+
+        geometry_arrays = {field: np.asarray(row[field]) for field in geometry_fields}
+        geometry_lengths = {field: len(value) for field, value in geometry_arrays.items()}
+        if len(set(geometry_lengths.values())) != 1:
+            raise RuntimeError(f"{relative}: coil geometry arrays have different lengths: {geometry_lengths}")
+        expected_coils = 19 if machine == "DIII-D" else 812
+        coil_count = next(iter(geometry_lengths.values()))
+        if coil_count != expected_coils:
+            raise RuntimeError(
+                f"{relative}: expected {expected_coils} geometry rows for {machine}, found {coil_count}"
+            )
+
+        for field in ("coil_R", "coil_Z", "coil_width", "coil_height", "coil_angle1", "coil_angle2"):
+            values = np.asarray(geometry_arrays[field], dtype=np.float64)
+            if not np.isfinite(values).all():
+                raise RuntimeError(f"{relative}: non-finite values in {field}")
+        if np.any(np.asarray(geometry_arrays["coil_R"], dtype=np.float64) <= 0.0):
+            raise RuntimeError(f"{relative}: coil radii must be positive")
+        if np.any(np.asarray(geometry_arrays["coil_width"], dtype=np.float64) <= 0.0):
+            raise RuntimeError(f"{relative}: coil widths must be positive")
+        if np.any(np.asarray(geometry_arrays["coil_height"], dtype=np.float64) <= 0.0):
+            raise RuntimeError(f"{relative}: coil heights must be positive")
+
+        input_columns = [str(value) for value in geometry_arrays["coil_input_column"]]
+        coil_names = [str(value) for value in geometry_arrays["coil_name"]]
+        if any(not value.strip() for value in input_columns + coil_names):
+            raise RuntimeError(f"{relative}: empty coil name or input-column mapping")
+        missing_signals = sorted({name for name in input_columns if name not in row.index})
+        if missing_signals:
+            raise RuntimeError(f"{relative}: coil_input_column references missing signals {missing_signals}")
+
+        from collections import Counter
+        rows_per_input = Counter(input_columns)
+        af2 = np.asarray(geometry_arrays["coil_angle2"], dtype=np.float64)
+        af2_nonzero = int(np.count_nonzero(np.abs(af2) > 1.0e-12))
+        print(
+            f"COIL GEOMETRY: {relative} rows={coil_count} "
+            f"unique_input_columns={len(rows_per_input)} "
+            f"max_rows_per_input={max(rows_per_input.values())} "
+            f"AF2_nonzero={af2_nonzero}"
+        )
+
         if machine == "DIII-D":
             corrected = np.asarray(fixes.fix_d3d_ip_times(row), dtype=np.float64)
             original = np.asarray(row["magnetics_plasma_current_times"], dtype=np.float64)
