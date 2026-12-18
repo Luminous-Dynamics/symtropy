@@ -1,0 +1,960 @@
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use sha2::{Digest, Sha256};
+use std::collections::{BTreeMap, BTreeSet};
+use std::env;
+use std::fs;
+use std::path::PathBuf;
+
+const CORPUS_SCHEMA: &str = "LAPD-001-OBSERVATION-ASSURANCE";
+const CORPUS_VERSION: &str = "0.1.0";
+const CLAIM_CEILING: &str = "synthetic-conformance-only";
+const DEFAULT_CORPUS: &str =
+    "docs/research/space/LAPD_001_OBSERVATION_EVIDENCE_CORPUS_V0_1.json";
+const EMBEDDED_CORPUS: &str =
+    include_str!("../../../docs/research/space/LAPD_001_OBSERVATION_EVIDENCE_CORPUS_V0_1.json");
+
+#[derive(Debug, Clone, Copy, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+enum Admission {
+    Accepted,
+    Rejected,
+    Indeterminate,
+    Incomplete,
+    Stale,
+    Blocked,
+    Unauthorized,
+}
+
+#[derive(Debug, Clone, Copy, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+enum CaseKind {
+    PositiveControl,
+    NegativeControl,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Corpus {
+    #[serde(rename = "$schema")]
+    schema_uri: String,
+    corpus_id: String,
+    version: String,
+    evidence_class: String,
+    claim_ceiling: String,
+    hash_semantics: String,
+    mutation_semantics: String,
+    base_fixtures: BTreeMap<String, EvidenceRecord>,
+    cases: Vec<CorpusCase>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CorpusCase {
+    case_id: String,
+    kind: CaseKind,
+    base_fixture: String,
+    mutations: Vec<Mutation>,
+    expected: Expected,
+    rationale: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Expected {
+    admission: Admission,
+    allowed_claim: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Mutation {
+    op: String,
+    path: String,
+    value: Value,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct EvidenceRecord {
+    schema: String,
+    claim_id: String,
+    requested_claim: String,
+    article: Article,
+    configuration: Configuration,
+    measurand: Measurand,
+    acquisition: Acquisition,
+    calibration: Calibration,
+    raw_dataset: RawDataset,
+    uncertainty: Uncertainty,
+    timing: TimingAssessment,
+    model: ModelEvidence,
+    test_execution: TestExecution,
+    anomalies: Vec<Anomaly>,
+    authority: Authority,
+    replay: ReplayBinding,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Article {
+    article_id: String,
+    serial: String,
+    revision: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Configuration {
+    configuration_id: String,
+    bom_revision: String,
+    pinned_bom_revision: String,
+    firmware_revision: String,
+    tested_firmware_revision: String,
+    configuration_digest: String,
+    pinned_configuration_digest: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Measurand {
+    measurand_id: String,
+    unit: String,
+    required_unit: String,
+    channel_id: String,
+    reference_frame_id: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Acquisition {
+    acquisition_id: String,
+    start_tai_ns: i64,
+    end_tai_ns: i64,
+    expected_packet_sequences: Vec<u64>,
+    received_packet_sequences: Vec<u64>,
+    samples: Vec<Sample>,
+    quality_disposition_ledger: Vec<QualityDisposition>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Sample {
+    sample_id: String,
+    sequence: u64,
+    sequence_authenticated: bool,
+    value: Option<f64>,
+    unit: String,
+    quality: String,
+    frame_id: String,
+    statistical_semantics: String,
+    censoring: Censoring,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Censoring {
+    r#type: String,
+    limit: Option<f64>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct QualityDisposition {
+    sample_id: String,
+    disposition: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Calibration {
+    calibration_id: String,
+    channel_id: String,
+    measurand_id: String,
+    unit: String,
+    valid_from_tai_ns: i64,
+    valid_until_tai_ns: i64,
+    range_lower: f64,
+    range_upper: f64,
+    issuer_id: String,
+    issuer_status: String,
+    certificate_digest: String,
+    standard_uncertainty: f64,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawDataset {
+    artifact_id: String,
+    declared_digest: String,
+    observed_digest: String,
+    digest_algorithm: String,
+    byte_count: u64,
+    representation: String,
+    preprocessing_pipeline_digest: Option<String>,
+    raw_parent_artifact_id: Option<String>,
+    sample_ids: Vec<String>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Uncertainty {
+    method_id: String,
+    standard_uncertainty: f64,
+    covariance: Vec<Vec<f64>>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct TimingAssessment {
+    owner: String,
+    policy_sha256: String,
+    assessment_id: String,
+    evidence_class: String,
+    acquisition_cycle_id: String,
+    disposition: String,
+    modality_count: usize,
+    maximum_pairwise_skew_ns: Option<u64>,
+    allowed_pairwise_skew_ns: u64,
+    sensor_ids: Vec<String>,
+    gaps: Vec<String>,
+    input_evidence_refs: Vec<String>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ModelEvidence {
+    model_id: String,
+    prediction_digest: String,
+    within_validity_domain: bool,
+    preregistered_before_holdout: bool,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct TestExecution {
+    test_id: String,
+    article_serial: String,
+    execution_state: String,
+    reported_result: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Anomaly {
+    anomaly_id: String,
+    severity: String,
+    status: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Authority {
+    issuer_id: String,
+    status: String,
+    evaluation_tai_ns: i64,
+    revoked_at_tai_ns: Option<i64>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ReplayBinding {
+    source_article_serial: String,
+    target_article_serial: String,
+    source_configuration_id: String,
+    target_configuration_id: String,
+}
+
+#[derive(Debug, Clone)]
+struct Decision {
+    admission: Admission,
+    allowed_claim: &'static str,
+}
+
+#[derive(Debug, Clone, Serialize)]
+struct CaseReceipt {
+    case_id: String,
+    kind: CaseKind,
+    expected_admission: Admission,
+    actual_admission: Admission,
+    expected_allowed_claim: String,
+    actual_allowed_claim: String,
+    expected_result_matched: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+struct Receipt {
+    result: String,
+    evidence_class: String,
+    claim_ceiling: String,
+    authority_granted: bool,
+    source_commit: String,
+    corpus_id: String,
+    corpus_version: String,
+    corpus_sha256: String,
+    case_count: usize,
+    positive_controls: usize,
+    negative_controls: usize,
+    matched_cases: usize,
+    mismatched_cases: usize,
+    cases: Vec<CaseReceipt>,
+}
+
+fn valid_hex(value: &str, length: usize) -> bool {
+    value.len() == length && value.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+fn valid_digest(value: &str) -> bool {
+    valid_hex(value, 64) && !value.bytes().any(|b| b.is_ascii_uppercase())
+}
+
+fn decision(admission: Admission, allowed_claim: &'static str) -> Decision {
+    Decision {
+        admission,
+        allowed_claim,
+    }
+}
+
+fn is_covariance_psd_2x2(matrix: &[Vec<f64>]) -> bool {
+    if matrix.len() != 2 || matrix.iter().any(|row| row.len() != 2) {
+        return false;
+    }
+    let a = matrix[0][0];
+    let b = matrix[0][1];
+    let c = matrix[1][0];
+    let d = matrix[1][1];
+    let tolerance = 1.0e-12;
+    a.is_finite()
+        && b.is_finite()
+        && c.is_finite()
+        && d.is_finite()
+        && (b - c).abs() <= tolerance
+        && a >= -tolerance
+        && d >= -tolerance
+        && (a * d - b * c) >= -tolerance
+}
+
+fn evaluate(e: &EvidenceRecord) -> Decision {
+    // Physical article and exact tested configuration are hard identity gates.
+    if e.article.serial != e.test_execution.article_serial {
+        return decision(Admission::Rejected, "none");
+    }
+    if e.configuration.bom_revision != e.configuration.pinned_bom_revision
+        || e.configuration.configuration_digest != e.configuration.pinned_configuration_digest
+    {
+        return decision(Admission::Rejected, "none");
+    }
+    if e.configuration.firmware_revision != e.configuration.tested_firmware_revision {
+        return decision(Admission::Stale, "none");
+    }
+
+    // Calibration applicability is evaluated over the complete acquisition interval.
+    if e.calibration.valid_from_tai_ns > e.acquisition.start_tai_ns
+        || e.calibration.valid_until_tai_ns < e.acquisition.end_tai_ns
+        || e.acquisition.start_tai_ns > e.acquisition.end_tai_ns
+    {
+        return decision(Admission::Rejected, "none");
+    }
+    if e.calibration.channel_id != e.measurand.channel_id
+        || e.calibration.measurand_id != e.measurand.measurand_id
+        || e.calibration.unit != e.measurand.unit
+        || e.measurand.unit != e.measurand.required_unit
+    {
+        return decision(Admission::Rejected, "none");
+    }
+    if e.calibration.issuer_status == "REVOKED" {
+        return decision(Admission::Unauthorized, "none");
+    }
+    if e.calibration.issuer_status != "AUTHENTICATED" {
+        return decision(Admission::Indeterminate, "none");
+    }
+    if !valid_digest(&e.calibration.certificate_digest)
+        || e.calibration.range_lower > e.calibration.range_upper
+        || !e.calibration.standard_uncertainty.is_finite()
+        || e.calibration.standard_uncertainty < 0.0
+    {
+        return decision(Admission::Rejected, "none");
+    }
+
+    // Raw bytes and derived-data lineage are distinct from source authenticity.
+    if e.raw_dataset.digest_algorithm != "sha256"
+        || !valid_digest(&e.raw_dataset.declared_digest)
+        || !valid_digest(&e.raw_dataset.observed_digest)
+        || e.raw_dataset.declared_digest != e.raw_dataset.observed_digest
+    {
+        return decision(Admission::Rejected, "none");
+    }
+    match e.raw_dataset.representation.as_str() {
+        "RAW" => {
+            if e.raw_dataset.preprocessing_pipeline_digest.is_some()
+                || e.raw_dataset.raw_parent_artifact_id.is_some()
+            {
+                return decision(Admission::Rejected, "none");
+            }
+        }
+        "PROCESSED" => {
+            if !e
+                .raw_dataset
+                .preprocessing_pipeline_digest
+                .as_deref()
+                .is_some_and(valid_digest)
+                || e.raw_dataset
+                    .raw_parent_artifact_id
+                    .as_deref()
+                    .is_none_or(str::is_empty)
+            {
+                return decision(Admission::Rejected, "none");
+            }
+        }
+        _ => return decision(Admission::Rejected, "none"),
+    }
+
+    let sample_ids: Vec<&str> = e
+        .acquisition
+        .samples
+        .iter()
+        .map(|sample| sample.sample_id.as_str())
+        .collect();
+    let unique_sample_ids: BTreeSet<&str> = sample_ids.iter().copied().collect();
+    if sample_ids.is_empty() || unique_sample_ids.len() != sample_ids.len() {
+        return decision(Admission::Rejected, "none");
+    }
+    let raw_ids: BTreeSet<&str> = e
+        .raw_dataset
+        .sample_ids
+        .iter()
+        .map(String::as_str)
+        .collect();
+    if raw_ids.len() != e.raw_dataset.sample_ids.len() || raw_ids != unique_sample_ids {
+        return decision(Admission::Rejected, "none");
+    }
+
+    let mut expected_packets = e.acquisition.expected_packet_sequences.clone();
+    let mut received_packets = e.acquisition.received_packet_sequences.clone();
+    expected_packets.sort_unstable();
+    received_packets.sort_unstable();
+    if expected_packets != received_packets {
+        return decision(Admission::Incomplete, "none");
+    }
+
+    if e.acquisition
+        .samples
+        .windows(2)
+        .any(|pair| pair[0].sequence >= pair[1].sequence)
+        && e.acquisition
+            .samples
+            .iter()
+            .any(|sample| !sample.sequence_authenticated)
+    {
+        return decision(Admission::Indeterminate, "none");
+    }
+
+    let mut ledger = BTreeMap::new();
+    for item in &e.acquisition.quality_disposition_ledger {
+        if ledger.insert(item.sample_id.as_str(), item.disposition.as_str()).is_some() {
+            return decision(Admission::Rejected, "none");
+        }
+    }
+    for sample in &e.acquisition.samples {
+        let Some(disposition) = ledger.get(sample.sample_id.as_str()) else {
+            return decision(Admission::Incomplete, "none");
+        };
+        match sample.quality.as_str() {
+            "VALID" if *disposition != "ACCEPTED" => {
+                return decision(Admission::Rejected, "none");
+            }
+            "SATURATED" if *disposition != "SATURATED_EXCLUDED" => {
+                return decision(Admission::Incomplete, "none");
+            }
+            "INVALID" if *disposition != "INVALID_EXCLUDED" => {
+                return decision(Admission::Incomplete, "none");
+            }
+            "MISSING" if *disposition != "MISSING_DECLARED" => {
+                return decision(Admission::Incomplete, "none");
+            }
+            _ => {}
+        }
+        if sample.unit != e.measurand.unit {
+            return decision(Admission::Rejected, "none");
+        }
+        if sample.frame_id != e.measurand.reference_frame_id {
+            return decision(Admission::Indeterminate, "none");
+        }
+        if sample.censoring.r#type != "NONE"
+            && sample.statistical_semantics != "CENSORED"
+        {
+            return decision(Admission::Rejected, "none");
+        }
+        if sample.statistical_semantics == "CENSORED"
+            && *disposition != "CENSORED_RETAINED"
+        {
+            return decision(Admission::Incomplete, "none");
+        }
+        if let Some(value) = sample.value {
+            if value < e.calibration.range_lower || value > e.calibration.range_upper {
+                return decision(Admission::Rejected, "none");
+            }
+        }
+    }
+
+    if !is_covariance_psd_2x2(&e.uncertainty.covariance)
+        || !e.uncertainty.standard_uncertainty.is_finite()
+        || e.uncertainty.standard_uncertainty < 0.0
+    {
+        return decision(Admission::Rejected, "none");
+    }
+
+    // The temporal evaluator is an existing authority. LAPD consumes its assessment;
+    // it does not reinterpret file order, cycle IDs, or create another clock model.
+    if e.timing.owner != "tools/aeroweift-sensor-time-evidence"
+        || !valid_digest(&e.timing.policy_sha256)
+        || e.timing.assessment_id.is_empty()
+        || e.timing.acquisition_cycle_id.is_empty()
+        || e.timing.input_evidence_refs.is_empty()
+        || e.timing.sensor_ids.len() < 1
+    {
+        return decision(Admission::Indeterminate, "none");
+    }
+    match e.requested_claim.as_str() {
+        "bounded_multisensor_fusion" => {
+            if !matches!(
+                e.timing.evidence_class.as_str(),
+                "INDEPENDENT_HARDWARE_BOUNDED" | "SHARED_CLOCK_BOUNDED"
+            ) || e.timing.disposition != "BOUNDED_FUSION_TIME_ELIGIBLE"
+                || !e.timing.gaps.is_empty()
+                || e.timing.modality_count < 2
+                || e.timing.sensor_ids.len() < 2
+                || e
+                    .timing
+                    .maximum_pairwise_skew_ns
+                    .is_none_or(|skew| skew > e.timing.allowed_pairwise_skew_ns)
+            {
+                return decision(Admission::Indeterminate, "none");
+            }
+        }
+        "per_cycle_association" => {
+            if e.timing.evidence_class != "SOFTWARE_CYCLE_ASSOCIATED"
+                || e.timing.disposition != "PER_CYCLE_ASSOCIATION_ONLY"
+                || e.timing.maximum_pairwise_skew_ns.is_some()
+                || !e.timing.gaps.is_empty()
+            {
+                return decision(Admission::Indeterminate, "none");
+            }
+        }
+        "modality_specific_only" => {
+            if e.timing.evidence_class != "ORDER_ONLY_OR_UNKNOWN"
+                || e.timing.disposition != "MODALITY_SPECIFIC_ONLY"
+                || e.timing.maximum_pairwise_skew_ns.is_some()
+                || e.timing.gaps != ["TIME_RELATION_UNKNOWN"]
+            {
+                return decision(Admission::Indeterminate, "none");
+            }
+        }
+        "partial_observation_with_exclusions" => {
+            if e.timing.disposition != "BOUNDED_FUSION_TIME_ELIGIBLE"
+                || e.timing.evidence_class == "ORDER_ONLY_OR_UNKNOWN"
+            {
+                return decision(Admission::Indeterminate, "none");
+            }
+            if !e.acquisition.samples.iter().any(|sample| sample.quality == "SATURATED") {
+                return decision(Admission::Rejected, "none");
+            }
+        }
+        _ => return decision(Admission::Rejected, "none"),
+    }
+
+    if !e.model.within_validity_domain {
+        return decision(Admission::Indeterminate, "none");
+    }
+    if !e.model.preregistered_before_holdout
+        || !valid_digest(&e.model.prediction_digest)
+    {
+        return decision(Admission::Rejected, "none");
+    }
+
+    if e.test_execution.execution_state != "COMPLETED" {
+        return decision(Admission::Rejected, "none");
+    }
+    match e.test_execution.reported_result.as_str() {
+        "PASS" => {}
+        "FAIL" => return decision(Admission::Rejected, "none"),
+        _ => return decision(Admission::Indeterminate, "none"),
+    }
+
+    if e.anomalies
+        .iter()
+        .any(|anomaly| anomaly.severity == "CRITICAL" && anomaly.status == "OPEN")
+    {
+        return decision(Admission::Blocked, "none");
+    }
+
+    if e.authority.issuer_id != e.calibration.issuer_id {
+        return decision(Admission::Unauthorized, "none");
+    }
+    if e.authority.status == "REVOKED"
+        && e.authority
+            .revoked_at_tai_ns
+            .is_some_and(|revoked| revoked <= e.authority.evaluation_tai_ns)
+    {
+        return decision(Admission::Unauthorized, "none");
+    }
+    if e.authority.status != "ACTIVE" {
+        return decision(Admission::Indeterminate, "none");
+    }
+
+    if e.replay.source_article_serial != e.article.serial
+        || e.replay.target_article_serial != e.article.serial
+        || e.replay.source_configuration_id != e.configuration.configuration_id
+        || e.replay.target_configuration_id != e.configuration.configuration_id
+    {
+        return decision(Admission::Stale, "none");
+    }
+
+    decision(Admission::Accepted, match e.requested_claim.as_str() {
+        "bounded_multisensor_fusion" => "bounded_multisensor_fusion",
+        "per_cycle_association" => "per_cycle_association",
+        "modality_specific_only" => "modality_specific_only",
+        "partial_observation_with_exclusions" => "partial_observation_with_exclusions",
+        _ => "none",
+    })
+}
+
+fn pointer_tokens(pointer: &str) -> Result<Vec<String>, String> {
+    if !pointer.starts_with('/') {
+        return Err(format!("JSON pointer must start with '/': {pointer}"));
+    }
+    pointer
+        .split('/')
+        .skip(1)
+        .map(|part| {
+            let mut decoded = String::new();
+            let mut chars = part.chars();
+            while let Some(ch) = chars.next() {
+                if ch == '~' {
+                    match chars.next() {
+                        Some('0') => decoded.push('~'),
+                        Some('1') => decoded.push('/'),
+                        _ => return Err(format!("invalid JSON pointer escape in {pointer}")),
+                    }
+                } else {
+                    decoded.push(ch);
+                }
+            }
+            Ok(decoded)
+        })
+        .collect()
+}
+
+fn descend_mut<'a>(value: &'a mut Value, token: &str) -> Result<&'a mut Value, String> {
+    match value {
+        Value::Object(map) => map
+            .get_mut(token)
+            .ok_or_else(|| format!("JSON pointer object member missing: {token}")),
+        Value::Array(items) => {
+            let index = token
+                .parse::<usize>()
+                .map_err(|_| format!("invalid JSON pointer array index: {token}"))?;
+            items
+                .get_mut(index)
+                .ok_or_else(|| format!("JSON pointer array index out of range: {index}"))
+        }
+        _ => Err(format!("JSON pointer traverses a scalar at {token}")),
+    }
+}
+
+fn apply_patch(root: &mut Value, patch: &Mutation) -> Result<(), String> {
+    let tokens = pointer_tokens(&patch.path)?;
+    let (leaf, parents) = tokens
+        .split_last()
+        .ok_or_else(|| "root replacement is not supported".to_owned())?;
+    let mut parent = root;
+    for token in parents {
+        parent = descend_mut(parent, token)?;
+    }
+    match parent {
+        Value::Object(map) => match patch.op.as_str() {
+            "add" => {
+                map.insert(leaf.clone(), patch.value.clone());
+            }
+            "replace" => {
+                if !map.contains_key(leaf) {
+                    return Err(format!("replace path does not exist: {}", patch.path));
+                }
+                map.insert(leaf.clone(), patch.value.clone());
+            }
+            "remove" => {
+                if map.remove(leaf).is_none() {
+                    return Err(format!("remove path does not exist: {}", patch.path));
+                }
+            }
+            other => return Err(format!("unsupported JSON Patch operation: {other}")),
+        },
+        Value::Array(items) => match patch.op.as_str() {
+            "add" if leaf == "-" => items.push(patch.value.clone()),
+            "add" => {
+                let index = leaf.parse::<usize>().map_err(|_| "invalid array index".to_owned())?;
+                if index > items.len() {
+                    return Err(format!("array insertion index out of range: {index}"));
+                }
+                items.insert(index, patch.value.clone());
+            }
+            "replace" => {
+                let index = leaf.parse::<usize>().map_err(|_| "invalid array index".to_owned())?;
+                let slot = items
+                    .get_mut(index)
+                    .ok_or_else(|| format!("array replacement index out of range: {index}"))?;
+                *slot = patch.value.clone();
+            }
+            "remove" => {
+                let index = leaf.parse::<usize>().map_err(|_| "invalid array index".to_owned())?;
+                if index >= items.len() {
+                    return Err(format!("array removal index out of range: {index}"));
+                }
+                items.remove(index);
+            }
+            other => return Err(format!("unsupported JSON Patch operation: {other}")),
+        },
+        _ => return Err(format!("JSON Patch parent is not a container: {}", patch.path)),
+    }
+    Ok(())
+}
+
+fn apply_mutations(base: &EvidenceRecord, mutations: &[Mutation]) -> Result<EvidenceRecord, String> {
+    let mut value = serde_json::to_value(base).map_err(|error| error.to_string())?;
+    for mutation in mutations {
+        apply_patch(&mut value, mutation)?;
+    }
+    serde_json::from_value(value).map_err(|error| format!("strict evidence decode failed: {error}"))
+}
+
+fn check_corpus(corpus: &Corpus) -> Result<(), String> {
+    if corpus.corpus_id != CORPUS_SCHEMA
+        || corpus.version != CORPUS_VERSION
+        || corpus.evidence_class != "SYNTHETIC_ONLY"
+        || corpus.claim_ceiling != CLAIM_CEILING
+        || !corpus.hash_semantics.contains("sentinel")
+        || !corpus.mutation_semantics.contains("RFC 6902")
+        || corpus.schema_uri.is_empty()
+    {
+        return Err("corpus identity or synthetic-only claim ceiling mismatch".to_owned());
+    }
+    if corpus.cases.len() != 30 {
+        return Err(format!("expected exactly 30 frozen cases, found {}", corpus.cases.len()));
+    }
+    let mut ids = BTreeSet::new();
+    for case in &corpus.cases {
+        if !ids.insert(case.case_id.as_str()) {
+            return Err(format!("duplicate case id: {}", case.case_id));
+        }
+        if case.rationale.trim().is_empty() {
+            return Err(format!("case rationale missing: {}", case.case_id));
+        }
+        if !corpus.base_fixtures.contains_key(&case.base_fixture) {
+            return Err(format!("base fixture missing for {}", case.case_id));
+        }
+        match case.kind {
+            CaseKind::PositiveControl if case.expected.admission != Admission::Accepted => {
+                return Err(format!("positive control is not expected ACCEPTED: {}", case.case_id));
+            }
+            CaseKind::NegativeControl if case.expected.admission == Admission::Accepted => {
+                return Err(format!("negative control may not expect ACCEPTED: {}", case.case_id));
+            }
+            _ => {}
+        }
+    }
+    Ok(())
+}
+
+fn run_corpus(corpus_bytes: &[u8], source_commit: String) -> Result<(Receipt, bool), String> {
+    let corpus_sha256 = format!("{:x}", Sha256::digest(corpus_bytes));
+    let corpus: Corpus = serde_json::from_slice(corpus_bytes)
+        .map_err(|error| format!("corpus JSON decode failed: {error}"))?;
+    check_corpus(&corpus)?;
+
+    let mut results = Vec::with_capacity(corpus.cases.len());
+    let mut positive_controls = 0usize;
+    let mut negative_controls = 0usize;
+    let mut matched_cases = 0usize;
+
+    for case in &corpus.cases {
+        match case.kind {
+            CaseKind::PositiveControl => positive_controls += 1,
+            CaseKind::NegativeControl => negative_controls += 1,
+        }
+        let base = corpus
+            .base_fixtures
+            .get(&case.base_fixture)
+            .ok_or_else(|| format!("missing fixture {}", case.base_fixture))?;
+        let fixture = apply_mutations(base, &case.mutations)
+            .map_err(|error| format!("{} mutation error: {error}", case.case_id))?;
+        let actual = evaluate(&fixture);
+        let matched = actual.admission == case.expected.admission
+            && actual.allowed_claim == case.expected.allowed_claim;
+        if matched {
+            matched_cases += 1;
+        }
+        results.push(CaseReceipt {
+            case_id: case.case_id.clone(),
+            kind: case.kind,
+            expected_admission: case.expected.admission,
+            actual_admission: actual.admission,
+            expected_allowed_claim: case.expected.allowed_claim.clone(),
+            actual_allowed_claim: actual.allowed_claim.to_owned(),
+            expected_result_matched: matched,
+        });
+    }
+
+    let mismatched_cases = results.len() - matched_cases;
+    let receipt = Receipt {
+        result: if mismatched_cases == 0 { "PASS" } else { "FAIL" }.to_owned(),
+        evidence_class: corpus.evidence_class,
+        claim_ceiling: corpus.claim_ceiling,
+        authority_granted: false,
+        source_commit,
+        corpus_id: corpus.corpus_id,
+        corpus_version: corpus.version,
+        corpus_sha256,
+        case_count: results.len(),
+        positive_controls,
+        negative_controls,
+        matched_cases,
+        mismatched_cases,
+        cases: results,
+    };
+    Ok((receipt, mismatched_cases == 0))
+}
+
+fn parse_args() -> Result<(String, PathBuf), String> {
+    let mut args = env::args().skip(1);
+    let mut source_commit = None;
+    let mut corpus_path = PathBuf::from(DEFAULT_CORPUS);
+    while let Some(arg) = args.next() {
+        match arg.as_str() {
+            "--source-commit" => {
+                source_commit = Some(
+                    args.next()
+                        .ok_or_else(|| "--source-commit needs a 40-hex SHA".to_owned())?,
+                );
+            }
+            "--corpus" => {
+                corpus_path = PathBuf::from(
+                    args.next()
+                        .ok_or_else(|| "--corpus needs a path".to_owned())?,
+                );
+            }
+            "--help" | "-h" => {
+                return Err(
+                    "usage: lapd-observation-assurance-bench --source-commit <40-hex-sha> [--corpus <path>]"
+                        .to_owned(),
+                );
+            }
+            unknown => return Err(format!("unknown argument: {unknown}")),
+        }
+    }
+    let source_commit = source_commit
+        .ok_or_else(|| "--source-commit is required".to_owned())?;
+    if !valid_hex(&source_commit, 40) {
+        return Err("--source-commit must be exactly 40 hexadecimal characters".to_owned());
+    }
+    Ok((source_commit.to_ascii_lowercase(), corpus_path))
+}
+
+fn main() {
+    let (source_commit, corpus_path) = match parse_args() {
+        Ok(args) => args,
+        Err(error) => {
+            eprintln!("{error}");
+            std::process::exit(2);
+        }
+    };
+    let corpus_bytes = match fs::read(&corpus_path) {
+        Ok(bytes) => bytes,
+        Err(error) => {
+            eprintln!("cannot read corpus {}: {error}", corpus_path.display());
+            std::process::exit(2);
+        }
+    };
+    match run_corpus(&corpus_bytes, source_commit) {
+        Ok((receipt, passed)) => {
+            match serde_json::to_string_pretty(&receipt) {
+                Ok(serialized) => println!("{serialized}"),
+                Err(error) => {
+                    eprintln!("cannot serialize receipt: {error}");
+                    std::process::exit(2);
+                }
+            }
+            if !passed {
+                std::process::exit(1);
+            }
+        }
+        Err(error) => {
+            eprintln!("LAPD corpus rejected: {error}");
+            std::process::exit(2);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn embedded() -> Corpus {
+        serde_json::from_str(EMBEDDED_CORPUS).expect("embedded LAPD corpus must decode")
+    }
+
+    #[test]
+    fn frozen_corpus_matches_all_independent_expected_dispositions() {
+        let corpus = embedded();
+        check_corpus(&corpus).expect("corpus identity and controls must be valid");
+        let mut matched = 0usize;
+        for case in &corpus.cases {
+            let base = corpus
+                .base_fixtures
+                .get(&case.base_fixture)
+                .expect("fixture reference must resolve");
+            let fixture = apply_mutations(base, &case.mutations)
+                .expect("every mutation path must resolve");
+            let actual = evaluate(&fixture);
+            assert_eq!(
+                actual.admission, case.expected.admission,
+                "{}: {}",
+                case.case_id, case.rationale
+            );
+            assert_eq!(
+                actual.allowed_claim, case.expected.allowed_claim,
+                "{}: claim ceiling mismatch",
+                case.case_id
+            );
+            matched += 1;
+        }
+        assert_eq!(matched, 30);
+    }
+
+    #[test]
+    fn positive_controls_never_exceed_their_declared_claim_ceiling() {
+        let corpus = embedded();
+        for case in corpus.cases.iter().filter(|case| case.kind == CaseKind::PositiveControl) {
+            let base = &corpus.base_fixtures[&case.base_fixture];
+            let fixture = apply_mutations(base, &case.mutations).expect("mutation must apply");
+            let actual = evaluate(&fixture);
+            assert_eq!(actual.admission, Admission::Accepted, "{}", case.case_id);
+            assert_eq!(actual.allowed_claim, case.expected.allowed_claim, "{}", case.case_id);
+        }
+    }
+
+    #[test]
+    fn malformed_or_unknown_fields_fail_closed() {
+        let mut value: Value = serde_json::from_str(EMBEDDED_CORPUS).expect("valid JSON");
+        value["base_fixtures"]["BASE-VALID-001"]["unexpected_authority"] =
+            Value::Bool(true);
+        let corpus: Corpus = serde_json::from_value(value).expect("corpus envelope should decode");
+        let base = &corpus.base_fixtures["BASE-VALID-001"];
+        let decoded = serde_json::to_value(base).expect("serialize typed fixture");
+        let mut contaminated = decoded;
+        contaminated["unexpected_authority"] = Value::Bool(true);
+        assert!(
+            serde_json::from_value::<EvidenceRecord>(contaminated).is_err(),
+            "unknown evidence fields must not be silently ignored"
+        );
+    }
+}
