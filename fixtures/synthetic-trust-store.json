@@ -1,0 +1,21 @@
+{
+  "trust_store_version": "synthetic-test-trust-store/0.1",
+  "keys": [
+    {
+      "key_id": "test-snapshot-key",
+      "role": "snapshot_provider",
+      "public_key_ed25519_b64": "A6EHv/POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg=",
+      "not_before": "2026-01-01T00:00:00Z",
+      "not_after": "2027-01-01T00:00:00Z",
+      "revoked_at": null
+    },
+    {
+      "key_id": "test-policy-key",
+      "role": "policy_runner",
+      "public_key_ed25519_b64": "Kay64UG8yvCyLhqU000LxzYeUm0L/hLIl5S8kyKWbdc=",
+      "not_before": "2026-01-01T00:00:00Z",
+      "not_after": "2027-01-01T00:00:00Z",
+      "revoked_at": null
+    }
+  ]
+}

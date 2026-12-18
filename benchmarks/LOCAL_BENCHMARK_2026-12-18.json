@@ -1,0 +1,37 @@
+{
+  "benchmark_id": "decision-input-certificate-v0.1-local-2026-12-18",
+  "python": "3.13.5",
+  "end_to_end_verifier_small_fixture": {
+    "samples": 100,
+    "p50_ms": 1.0798975,
+    "p95_ms": 1.634581,
+    "p99_ms": 1.829715
+  },
+  "scale_components_single_pass": [
+    {
+      "records": 100,
+      "elapsed_ms": 6.147742,
+      "manifest_root_sha256": "cf260dc928704519ad97ec7cd6cbf0b7504f85d0c50324e7c1283fce2e825a13",
+      "policy_input_root_sample_sha256": "bb14e872c04d668dacaf4dc2bb8271778cbe1fe5915c131c7d9224414d25b01a"
+    },
+    {
+      "records": 1000,
+      "elapsed_ms": 42.379771,
+      "manifest_root_sha256": "0c3c2ebf9fc6c326a0ace2912d1b5df6978039b1eed9a2cc5105c2fb4189d37d",
+      "policy_input_root_sample_sha256": "bb14e872c04d668dacaf4dc2bb8271778cbe1fe5915c131c7d9224414d25b01a"
+    },
+    {
+      "records": 10000,
+      "elapsed_ms": 517.750206,
+      "manifest_root_sha256": "c76fe670f610d72bbbd36ed32b9bd04a61e5c533e0120a16ce08ca7bca3e5e4e",
+      "policy_input_root_sample_sha256": "bb14e872c04d668dacaf4dc2bb8271778cbe1fe5915c131c7d9224414d25b01a"
+    },
+    {
+      "records": 100000,
+      "elapsed_ms": 4212.537911,
+      "manifest_root_sha256": "222695bf71537f72d41c60adb5bd83ae53ee055663378fe2c0c030569be900bf",
+      "policy_input_root_sample_sha256": "bb14e872c04d668dacaf4dc2bb8271778cbe1fe5915c131c7d9224414d25b01a"
+    }
+  ],
+  "scope": "The end-to-end verifier distribution is for the four-record synthetic certificate. Scale rows measure canonical per-record hashing, sorting, RFC9162-style manifest Merkle-root construction and a capped 100-record policy-root sample. No live storage backend, signature service, network, concurrency, or vendor baseline is included. Single-pass scale timings are not p95."
+}

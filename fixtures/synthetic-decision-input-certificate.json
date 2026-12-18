@@ -1,0 +1,190 @@
+{
+  "schema_version": "symtropy-decision-input-certificate/0.1",
+  "certificate_id": "synthetic-decision-input-certificate-00017",
+  "decision": {
+    "decision_id": "synthetic-decision-2026-09-29T12-00",
+    "decision_at": "2026-09-29T12:00:00+02:00",
+    "policy_id": "lifeline-observation-policy",
+    "policy_version": "0.1.0",
+    "policy_build_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "input_root_sha256": "a31215e26adcad04e1540c523c551e1407464cde134c1291d54c033459f08de0"
+  },
+  "query": {
+    "query_id": "actor-exposure-claims-by-actor",
+    "query_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "transform_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "schema_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  },
+  "snapshot": {
+    "backend": "synthetic-xtdb-adapter",
+    "snapshot_token": "SYNTHETIC-SNAPSHOT-TOKEN-00017",
+    "snapshot_clock_time": "2026-09-29T12:00:00+02:00",
+    "read_at": "2026-09-29T11:59:59+02:00",
+    "projection_id": "actor-exposure-v0.1",
+    "projection_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "manifest_records": [
+      {
+        "record_id": "ev-access-001",
+        "record_sha256": "b138400c409933ab8073dd5cd240ed9f683ad7b893505751c77cbf9231302417"
+      },
+      {
+        "record_id": "ev-eligible-not-consumed",
+        "record_sha256": "869613ac28aaed311278567dcecd960fc2129e98cb0f1737c43e2a4ae45b83bf"
+      }
+    ],
+    "manifest_root_sha256": "7352176cc7857bcdd3333cd2d2cc84ffc34bab72d73244bd73c1d4005757e041",
+    "attestation": {
+      "key_id": "test-snapshot-key",
+      "signed_at": "2026-09-29T12:00:04+02:00",
+      "signature_ed25519_b64": "bxYuOoVoJifDfBN/Nkvd3H6ln+/gyybFev3T341JzTov4HCgeASnVflSnUwbjUoH568YyTaGvQDbW36jz47eDg=="
+    }
+  },
+  "policy_run": {
+    "solver_run_id": "synthetic-policy-run-00017",
+    "executed_at": "2026-09-29T12:00:00+02:00",
+    "policy_build_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "snapshot_token": "SYNTHETIC-SNAPSHOT-TOKEN-00017",
+    "input_record_ids": [
+      "ev-access-001"
+    ],
+    "input_root_sha256": "a31215e26adcad04e1540c523c551e1407464cde134c1291d54c033459f08de0",
+    "receipt": {
+      "key_id": "test-policy-key",
+      "signed_at": "2026-09-29T12:00:05+02:00",
+      "signature_ed25519_b64": "w8iKGJ2J3OI0PIipxMExwVRVGHzafGi7Rgsv+ExVO5LbQ2Fw94ACA+aBDgBj6Wr/RqOcAMPLeBZU9A+TG5/JCA=="
+    }
+  },
+  "evidence_records": [
+    {
+      "record_id": "ev-access-001",
+      "occurred_at": "2026-09-29T09:10:00+02:00",
+      "observed_at": "2026-09-29T09:10:01+02:00",
+      "committed_at": "2026-09-29T09:10:02+02:00",
+      "payload": {
+        "actor_pseudonym": "actor-a",
+        "source_id": "source-water-01",
+        "source_version_id": "release-2026-09-28-a1",
+        "claim_ids": [
+          "claim-pressure-low"
+        ],
+        "evidence_kind": "ACCESSED",
+        "channel": "secure-portal"
+      },
+      "policy_input": {
+        "actor": "actor-a",
+        "source_version_id": "release-2026-09-28-a1",
+        "claim_ids": [
+          "claim-pressure-low"
+        ],
+        "evidence_kind": "ACCESSED"
+      }
+    },
+    {
+      "record_id": "ev-late-001",
+      "occurred_at": "2026-09-29T10:00:00+02:00",
+      "observed_at": "2026-09-29T13:30:00+02:00",
+      "committed_at": "2026-09-29T13:31:00+02:00",
+      "payload": {
+        "actor_pseudonym": "actor-a",
+        "source_id": "source-water-01",
+        "source_version_id": "release-2026-09-28-a1",
+        "claim_ids": [
+          "claim-boil-advice"
+        ],
+        "evidence_kind": "ACKNOWLEDGED",
+        "channel": "secure-portal"
+      },
+      "policy_input": {
+        "actor": "actor-a",
+        "source_version_id": "release-2026-09-28-a1",
+        "claim_ids": [
+          "claim-boil-advice"
+        ],
+        "evidence_kind": "ACKNOWLEDGED"
+      }
+    },
+    {
+      "record_id": "ev-future-001",
+      "occurred_at": "2026-09-29T15:00:00+02:00",
+      "observed_at": "2026-09-29T15:00:01+02:00",
+      "committed_at": "2026-09-29T15:00:02+02:00",
+      "payload": {
+        "actor_pseudonym": "actor-a",
+        "source_id": "source-water-01",
+        "source_version_id": "release-2026-09-28-a1",
+        "claim_ids": [
+          "claim-restoration"
+        ],
+        "evidence_kind": "INGESTED",
+        "channel": "system"
+      },
+      "policy_input": {
+        "actor": "actor-a",
+        "source_version_id": "release-2026-09-28-a1",
+        "claim_ids": [
+          "claim-restoration"
+        ],
+        "evidence_kind": "INGESTED"
+      }
+    },
+    {
+      "record_id": "ev-eligible-not-consumed",
+      "occurred_at": "2026-09-29T09:30:00+02:00",
+      "observed_at": "2026-09-29T09:30:01+02:00",
+      "committed_at": "2026-09-29T09:30:02+02:00",
+      "payload": {
+        "actor_pseudonym": "actor-a",
+        "source_id": "source-water-01",
+        "source_version_id": "release-2026-09-28-a1",
+        "claim_ids": [
+          "claim-pressure-low"
+        ],
+        "evidence_kind": "DELIVERY_ACCEPTED",
+        "channel": "email"
+      },
+      "policy_input": {
+        "actor": "actor-a",
+        "source_version_id": "release-2026-09-28-a1",
+        "claim_ids": [
+          "claim-pressure-low"
+        ],
+        "evidence_kind": "DELIVERY_ACCEPTED"
+      }
+    }
+  ],
+  "record_assessments": [
+    {
+      "record_id": "ev-access-001",
+      "record_sha256": "b138400c409933ab8073dd5cd240ed9f683ad7b893505751c77cbf9231302417",
+      "time_status": "ELIGIBLE_BY_TIME",
+      "time_reason": "ALL_REQUIRED_TIMES_AT_OR_BEFORE_DECISION",
+      "snapshot_status": "PRESENT_IN_DECISION_SNAPSHOT",
+      "policy_status": "CONSUMED_BY_POLICY"
+    },
+    {
+      "record_id": "ev-eligible-not-consumed",
+      "record_sha256": "869613ac28aaed311278567dcecd960fc2129e98cb0f1737c43e2a4ae45b83bf",
+      "time_status": "ELIGIBLE_BY_TIME",
+      "time_reason": "ALL_REQUIRED_TIMES_AT_OR_BEFORE_DECISION",
+      "snapshot_status": "PRESENT_IN_DECISION_SNAPSHOT",
+      "policy_status": "NOT_CONSUMED_BY_POLICY"
+    },
+    {
+      "record_id": "ev-future-001",
+      "record_sha256": "054f2f164298e7210e6aba7a838745f947f8f6c5ad7490a99e7981526c2a3c6a",
+      "time_status": "EXCLUDED",
+      "time_reason": "EVENT_AFTER_DECISION",
+      "snapshot_status": "ABSENT_FROM_DECISION_SNAPSHOT",
+      "policy_status": "NOT_CONSUMED_BY_POLICY"
+    },
+    {
+      "record_id": "ev-late-001",
+      "record_sha256": "fb6ff58d8aafada636465f357d110efc664779d1e43e0a64a144d7fadfbc5543",
+      "time_status": "LATER_CORROBORATED",
+      "time_reason": "OBSERVED_OR_COMMITTED_AFTER_DECISION",
+      "snapshot_status": "ABSENT_FROM_DECISION_SNAPSHOT",
+      "policy_status": "NOT_CONSUMED_BY_POLICY"
+    }
+  ],
+  "certificate_digest_sha256": "9c9bf6d7c78b6004f3292df0443d6bde4250023ff96a7eebe9b0ef91b1fda145"
+}
