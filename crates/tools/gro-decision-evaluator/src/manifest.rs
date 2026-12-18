@@ -248,7 +248,7 @@ fn is_empty_string_field(value: &Value, key: &str) -> bool {
     string_field(value, key).is_none_or(|text| text.trim().is_empty())
 }
 
-fn array_field(value: &Value, key: &str) -> &[Value] {
+fn array_field<'a>(value: &'a Value, key: &str) -> &'a [Value] {
     value.get(key).and_then(Value::as_array).map(Vec::as_slice).unwrap_or(&[])
 }
 
