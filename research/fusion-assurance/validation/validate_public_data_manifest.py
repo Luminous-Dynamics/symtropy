@@ -17,6 +17,7 @@ NEGATIVE_CONTROLS = ROOT / "docs/research/fusion/public_data_negative_controls.c
 PRECURSOR_MANIFEST = ROOT / "docs/research/fusion/open_density_limit_dataset_manifest.json"
 PRECURSOR_BENCHMARKS = ROOT / "docs/research/fusion/precursor_benchmarks.csv"
 PRECURSOR_CONTROLS = ROOT / "docs/research/fusion/precursor_negative_controls.csv"
+STARTER_MANIFEST = ROOT / "docs/research/fusion/fec_starter_kit_manifest.json"
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
@@ -57,6 +58,25 @@ def main() -> None:
     assert abs(sota["d3d_r2_psi"] - 0.999949) < 1e-12
     assert abs(sota["mast_composite"] - 0.876103) < 1e-12
     assert manifest["proposed_targets"]["status"] == "aspirational_not_measured"
+    assert manifest["official_scorer_version"] == "3.2.0"
+    assert manifest["official_challenge_2_diii_d_admissibility_gate"] == 0.85
+    assert manifest["final_award_podium_secondary_diii_d_floor"] == 0.90
+
+    starter = json.loads(STARTER_MANIFEST.read_text(encoding="utf-8"))
+    assert starter["starter_kit"]["commit"] == "823f6eef1f527e1b5566a8fc1e952da6e2fadf43"
+    assert starter["starter_kit"]["official_scorer"]["version"] == manifest["official_scorer_version"]
+    assert starter["starter_kit"]["official_scorer"]["challenge_2_official_diii_d_gate"] == 0.85
+    assert starter["starter_kit"]["official_scorer"]["result_award_additional_diii_d_floor"] == 0.90
+    lfs_objects = starter["lfs_sample_objects"]
+    assert len(lfs_objects) == 6
+    assert sum(item["size_bytes"] for item in lfs_objects) == starter["lfs_total_bytes"]
+    assert starter["lfs_total_bytes"] == 70_616_762
+    assert sum(item["machine"] == "DIII-D" for item in lfs_objects) == 3
+    assert sum(item["machine"] == "MAST" for item in lfs_objects) == 3
+    assert all(len(item["lfs_oid_sha256"]) == 64 for item in lfs_objects)
+    assert len({item["path"] for item in lfs_objects}) == 6
+    assert "data_fixes.py" in starter["starter_kit"]["tracked_file_blobs"]
+    assert "fusion_scoring/common.py" in starter["starter_kit"]["tracked_file_blobs"]
 
     benchmarks = read_csv(BENCHMARKS)
     benchmark_ids = [row["id"] for row in benchmarks]
@@ -91,7 +111,8 @@ def main() -> None:
     assert len(precursor_control_ids) == len(set(precursor_control_ids))
     assert len(precursor_controls) >= 7
 
-    print("VALID: equilibrium + precursor registries, split contract, errata, SOTA and control mapping")
+    print("VALID: equilibrium + precursor registries, pinned starter/LFS metadata, splits, errata, SOTA and controls")
+    print("STARTER:", starter["starter_kit"]["commit"], "sample LFS bytes:", starter["lfs_total_bytes"], "(payload not downloaded by this validator)")
     print(f"DATASET: {sum(item['shots'] for item in roles.values())} shots declared; not downloaded")
     print(f"BENCHMARKS: {len(benchmarks) + len(precursor_benchmarks)}; NEGATIVE_CONTROLS: {len(controls) + len(precursor_controls)}")
 
