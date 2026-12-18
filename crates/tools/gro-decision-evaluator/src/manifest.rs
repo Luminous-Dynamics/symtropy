@@ -352,7 +352,7 @@ mod tests {
     fn all_checked_in_manifest_semantic_cases_match_expected_codes() {
         let cases = test_cases();
         let items = cases["cases"].as_array().expect("cases array");
-        assert_eq!(items.len(), 13);
+        assert_eq!(items.len(), 17);
         for case in items {
             let case_id = case["case_id"].as_str().expect("case ID");
             let expected: Vec<String> = case["expected_codes"]
