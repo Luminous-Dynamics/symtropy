@@ -16,7 +16,7 @@ The current v0.1 crate provides a strict typed result contract, a deterministic 
 |---|---|---|---|
 | **NIST IR 8536 (September 2026)** | Industry-neutral manufacturing supply-chain traceability meta-framework: linked and temporally ordered provenance, cryptographically verifiable links, templates/tailoring, decentralized exchange and selective disclosure. | Reuse its structural traceability principles for the lineage around a run; map domain objects to its shareable provenance concepts. | Do not call the v0.1 artifact NIST IR 8536 conformant. No NIST mapping or implementation assessment has yet been completed. |
 | **W3C PROV-O** | Interoperable provenance model with Entity, Activity and Agent as foundational classes; domain vocabularies can specialize it. | Map source/run/result/build references to entities, model execution to an activity and the responsible engine/operator to an agent in a future adapter. | Do not create a competing universal provenance ontology or equate an asserted agent string with authenticated identity. |
-| **DCSA Port Call 2.0.0** | Vendor-neutral JSON/REST/OpenAPI interface standard for operational information exchange among carriers, terminals, port authorities and service providers; explicit port-call event/timestamp semantics. | Use DCSA identifiers and event semantics as input references when an admitted scenario uses them. Keep the run artifact separate from port-call operational messages. | DCSA message conformance is not physical feasibility, live capacity, accepted berth reservation, navigation clearance or delivered service. Its scope is not a replacement for weekly berth planning or cargo-operation workflows. |
+| **DCSA Port Call 2.0.0** | Vendor-neutral JSON/REST/OpenAPI interface standard for operational information exchange, with a formal publisher/subscriber conformance suite, timestamp and move-forecast scenarios, schema/response checks and custom event-field validations. | Consume the exact DCSA role/version/scenario conformance receipt and preserve E-R-P-A timestamps; add only cross-owner run/authority claim-boundary tests. | DCSA message conformance is not physical feasibility, live capacity, accepted berth reservation, navigation clearance or delivered service. Port Call scope does not replace weekly berth planning or cargo-operation workflows. |
 | **SLSA v1.2** | Build and source tracks with provenance and verification requirements at increasing levels of assurance. | Bind the exact engine build and source revision. Later, verify the build attestation against declared expectations instead of trusting a free-form build reference. | A build attestation says how software was produced; it does not prove that a physical model is valid or that its input data are true. |
 | **RFC 8785 JCS** | Cross-runtime deterministic JSON serialization for hashing/signing, including recursive property sorting, UTF-16 property ordering and UTF-8 output. | Use a deliberately restricted JCS profile: fixed schema, no floating-point fields and safe integers only. Compare Rust output against an independent Python implementation. | A digest proves byte/content identity under the profile, not signature, issuer identity, authenticity, measurement truth or independent corroboration. |
 | **Symtropy #7519 / #7521** | Exact enumerable resource-feasibility and Pareto references for small time-indexed resource portfolios; solver tournament belongs to the existing owner. | Consume exact solver/oracle outputs by reference and preserve per-constraint feasibility. | Do not duplicate the resource oracle or compare solver performance using a different workload or unsupported optimality claim. |
@@ -62,6 +62,33 @@ These are scope observations from the current public code and documentation, not
 
 
 NIST implementation snapshot used for this comparison: [main at 3473784a95161ecd9f79cd17dca9e080b860d038](https://github.com/usnistgov/ir8536-reference-implementation/tree/3473784a95161ecd9f79cd17dca9e080b860d038). NIST's 16 December 2026 announcement describes the public RI as a laboratory tool for research, prototyping and experimentation; the README likewise labels it an early-stage, non-production MVP.
+
+### Executable DCSA comparator: Port Call 2.0.0 conformance
+
+The DCSA Port Call 2.0.0 conformance framework supplies a much closer operational-protocol comparator than generic HTTP/OpenAPI support. The official implementation guide points adopters to DCSA's Port Call reference implementation, periodic conformance framework, sandbox and published scenario/validation catalogue. Publisher and subscriber roles are distinct: publishers implement GET /events; subscribers implement POST /events.
+
+The published Port Call 2.0.0 conformance scenarios specify:
+
+| Role / direction | Scenario | Required evidence checks |
+|---|---|---|
+| Event publisher | Supply filter parameters and GET events containing timestamp data | At least one event; correct timestamp/classifierCode and timestamp/serviceDateTime; endpoint, response and schema validations |
+| Event publisher | Supply filter parameters and GET events containing move forecasts | At least one event; correct moveForecasts use with a restow, load or discharge unit structure and applicable nested unit attributes |
+| Event subscriber | POST timestamp event to registered callback | At least one event delivered to sandbox; same timestamp-specific custom validations as publisher |
+| Event subscriber | POST move-forecast event to registered callback | At least one event delivered to sandbox; same move-forecast custom validations as publisher |
+
+The scenario catalogue includes default URL/response/schema checks and custom field checks. DCSA's certification guide says certification is limited to the exact full standard version, role and module (where applicable); passing does not certify the entire product or its live production deployment.
+
+The Port Call standard also has a defined semantic scope. It standardizes operational event exchange beginning with communicated operational ETA at berth before reaching the Pilot Boarding Place and Berth; weekly berth planning and cargo-operation communications are parallel processes outside this standard's scope. Its E-R-P-A pattern distinguishes Estimated, Requested, Planned and Actual event times. A Planned time is the provider's confirmation of a requested time, while Actual is the execution of the planned event. These states must not be conflated.
+
+#### What Luminous should consume and what it must add
+
+1. **Do not duplicate the DCSA protocol suite.** A future adapter should consume relevant Port Call v2.0.0 event payloads and the exact DCSA conformance result for its publisher/subscriber role. DCSA remains the owner of Port Call message schemas and scenario semantics.
+2. **Preserve role/version/scope.** A conformance receipt must bind Port Call 2.0.0, the exact publisher or subscriber role, selected scenario suite, and tested endpoint/implementation revision. A passing publisher suite does not imply subscriber conformance.
+3. **Preserve E-R-P-A.** Do not map Estimated, Requested, Planned and Actual into one timestamp or generic confirmed flag. Event occurrence, message publication, receiver retrieval and later correction remain separate temporal facts.
+4. **Do not infer physical or contractual outcomes.** Successful event exchange is not proof that a berth is physically available, that a pilot/tug/shore-power resource has capacity, that a provider accepted an obligation, or that cargo/service was delivered.
+5. **Add a Luminous-specific composition challenge.** Take a DCSA-conformant timestamp/move-forecast event and a Symtropy run-evidence record. Mutate the model/config digest, resource-capacity result, source currentness, Mycelix commitment state and E-R-P-A phase independently. The composed consumer must preserve the DCSA conformance result while downgrading only unsupported model/authority/service claims. A conformant event must never make a nonconformant or unsupported solver result feasible.
+
+Proposed matched benchmark dimensions: publisher/subscriber scenario coverage; default and custom validation parity; role/version/suite binding; timestamp phase preservation and correction handling; event replay/idempotency at the consuming boundary; schema mutation rejection; cross-owner claim-escalation false-positive rate; and p50/p95/p99 exchange and verification latency. Do not claim DCSA conformance for the Symtropy run-evidence crate: it does not currently implement Port Call endpoints or emit DCSA conformance certificates.
 
 ### The appropriate division of labour
 
@@ -154,5 +181,8 @@ For any public baseline comparison, publish the workload, source/case manifests,
 - NIST reference implementation source: https://github.com/usnistgov/ir8536-reference-implementation/tree/main/code/ecosystem
 - W3C, *PROV-O: The PROV Ontology*: https://www.w3.org/TR/prov-o/
 - DCSA, *Port Call 2.0.0 — Purpose & Scope*: https://reference.dcsa.org/content/standards/releases/port-call/v2/pc-v2-purpose-and-scope
+- DCSA, *Port Call 2.0.0 — Implementation Guide*: https://reference.dcsa.org/content/standards/releases/port-call/v2/pc-v2-implementation-guide
+- DCSA, *Port Call 2.0.0 — Conformance Scenarios and Validations*: https://reference.dcsa.org/content/standards/releases/port-call/v2/pc-v2-conformance-scenarios
+- DCSA, *Conformance framework scope and certification*: https://reference.dcsa.org/content/standards/guidelines/conformance
 - SLSA v1.2, *Tracks*: https://slsa.dev/spec/v1.2/tracks
 - RFC 8785, *JSON Canonicalization Scheme*: https://www.rfc-editor.org/rfc/rfc8785.html
