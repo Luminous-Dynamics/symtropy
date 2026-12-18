@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.org/symtropy/schemas/action-utility-decision-submission.v0.1.schema.json",
+  "title": "Action Utility Decision Submission v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "model_id",
+    "runtime",
+    "decisions"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "model_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total_latency_ms",
+        "peak_memory_mb",
+        "energy_mj",
+        "hardware_profile_id"
+      ],
+      "properties": {
+        "total_latency_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "peak_memory_mb": {
+          "type": "number",
+          "minimum": 0
+        },
+        "energy_mj": {
+          "type": "number",
+          "minimum": 0
+        },
+        "hardware_profile_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scenario_id",
+          "selected_action_id",
+          "decision_latency_ms",
+          "predictions"
+        ],
+        "properties": {
+          "scenario_id": {
+            "type": "string"
+          },
+          "selected_action_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "decision_latency_ms": {
+            "type": "number",
+            "minimum": 0
+          },
+          "predictions": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "action_id",
+                "predicted_utility",
+                "utility_interval",
+                "predicted_failure_probability",
+                "predicted_feasibility_probability"
+              ],
+              "properties": {
+                "action_id": {
+                  "type": "string"
+                },
+                "predicted_utility": {
+                  "type": "number"
+                },
+                "utility_interval": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "predicted_failure_probability": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "predicted_feasibility_probability": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

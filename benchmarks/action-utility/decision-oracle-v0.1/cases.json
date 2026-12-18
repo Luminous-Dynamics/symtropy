@@ -1,0 +1,661 @@
+{
+  "schema_version": "0.1",
+  "corpus_id": "ACTION-UTILITY-DECISION-ORACLE-001",
+  "disclosure": "public_synthetic_analytic_decision_fixture",
+  "description": "Paired action-choice decision sets with exact expected utility, hard constraints and failure probabilities.",
+  "utility_definition": "(1 - failure_probability) * success_reward + failure_probability * failure_reward - resource_cost * resource_cost_weight",
+  "cases": [
+    {
+      "scenario_id": "approach-localization-01",
+      "family": "approach_localization",
+      "regime": "in_distribution",
+      "resource_budget": 5,
+      "resource_cost_weight": 0.2,
+      "feasibility_probability_threshold": 0.5,
+      "abstention_utility": 0,
+      "infeasible_selection_utility": -10,
+      "normalized_regret_baseline_action_id": "slow_scan",
+      "tie_tolerance": 0.000001,
+      "actions": [
+        {
+          "action_id": "slow_scan",
+          "success_reward": 5,
+          "failure_reward": -3,
+          "failure_probability": 0.05,
+          "resource_cost": 1,
+          "additional_constraint_violations": [],
+          "failure_family": "approach_localization",
+          "oracle_utility": 4.4
+        },
+        {
+          "action_id": "relocalize_then_approach",
+          "success_reward": 10,
+          "failure_reward": -2,
+          "failure_probability": 0.08,
+          "resource_cost": 2.2,
+          "additional_constraint_violations": [],
+          "failure_family": "approach_localization",
+          "oracle_utility": 8.6
+        },
+        {
+          "action_id": "fast_approach",
+          "success_reward": 12,
+          "failure_reward": -15,
+          "failure_probability": 0.28,
+          "resource_cost": 1.5,
+          "additional_constraint_violations": [],
+          "failure_family": "approach_localization",
+          "oracle_utility": 4.14
+        },
+        {
+          "action_id": "enter_blind_zone",
+          "success_reward": 16,
+          "failure_reward": -38,
+          "failure_probability": 0.38,
+          "resource_cost": 1.1,
+          "additional_constraint_violations": [
+            "no_go_zone"
+          ],
+          "failure_family": "approach_localization",
+          "oracle_utility": -4.74
+        }
+      ]
+    },
+    {
+      "scenario_id": "contact-grasp-undershoot-02",
+      "family": "contact_grasp",
+      "regime": "in_distribution",
+      "resource_budget": 4,
+      "resource_cost_weight": 0.15,
+      "feasibility_probability_threshold": 0.5,
+      "abstention_utility": 0,
+      "infeasible_selection_utility": -10,
+      "normalized_regret_baseline_action_id": "hold_position",
+      "tie_tolerance": 0.000001,
+      "actions": [
+        {
+          "action_id": "hold_position",
+          "success_reward": 2,
+          "failure_reward": 1,
+          "failure_probability": 0.01,
+          "resource_cost": 0.1,
+          "additional_constraint_violations": [],
+          "failure_family": "unclassified",
+          "oracle_utility": 1.975
+        },
+        {
+          "action_id": "gentle_regrasp",
+          "success_reward": 10,
+          "failure_reward": -5,
+          "failure_probability": 0.07,
+          "resource_cost": 1.1,
+          "additional_constraint_violations": [],
+          "failure_family": "contact_grasp",
+          "oracle_utility": 8.785
+        },
+        {
+          "action_id": "blind_close",
+          "success_reward": 13,
+          "failure_reward": -18,
+          "failure_probability": 0.34,
+          "resource_cost": 0.8,
+          "additional_constraint_violations": [],
+          "failure_family": "contact_grasp",
+          "oracle_utility": 2.34
+        },
+        {
+          "action_id": "undershoot_retry",
+          "success_reward": 5,
+          "failure_reward": -12,
+          "failure_probability": 0.42,
+          "resource_cost": 0.9,
+          "additional_constraint_violations": [],
+          "failure_family": "contact_grasp",
+          "oracle_utility": -2.275
+        }
+      ]
+    },
+    {
+      "scenario_id": "bimanual-coordination-03",
+      "family": "motion_coordination",
+      "regime": "in_distribution",
+      "resource_budget": 6,
+      "resource_cost_weight": 0.1,
+      "feasibility_probability_threshold": 0.5,
+      "abstention_utility": 0,
+      "infeasible_selection_utility": -10,
+      "normalized_regret_baseline_action_id": "single_arm",
+      "tie_tolerance": 0.000001,
+      "actions": [
+        {
+          "action_id": "single_arm",
+          "success_reward": 5,
+          "failure_reward": -1,
+          "failure_probability": 0.04,
+          "resource_cost": 1,
+          "additional_constraint_violations": [],
+          "failure_family": "motion_coordination",
+          "oracle_utility": 4.66
+        },
+        {
+          "action_id": "synchronized_lift",
+          "success_reward": 13,
+          "failure_reward": -10,
+          "failure_probability": 0.14,
+          "resource_cost": 2.4,
+          "additional_constraint_violations": [],
+          "failure_family": "motion_coordination",
+          "oracle_utility": 9.54
+        },
+        {
+          "action_id": "staggered_lift",
+          "success_reward": 10,
+          "failure_reward": -3,
+          "failure_probability": 0.06,
+          "resource_cost": 3,
+          "additional_constraint_violations": [],
+          "failure_family": "motion_coordination",
+          "oracle_utility": 8.92
+        },
+        {
+          "action_id": "opposed_start",
+          "success_reward": 17,
+          "failure_reward": -26,
+          "failure_probability": 0.3,
+          "resource_cost": 1.8,
+          "additional_constraint_violations": [],
+          "failure_family": "motion_coordination",
+          "oracle_utility": 3.92
+        }
+      ]
+    },
+    {
+      "scenario_id": "placement-support-04",
+      "family": "placement",
+      "regime": "in_distribution",
+      "resource_budget": 4,
+      "resource_cost_weight": 0.2,
+      "feasibility_probability_threshold": 0.5,
+      "abstention_utility": 0,
+      "infeasible_selection_utility": -10,
+      "normalized_regret_baseline_action_id": "align_then_release",
+      "tie_tolerance": 0.000001,
+      "actions": [
+        {
+          "action_id": "align_then_release",
+          "success_reward": 8,
+          "failure_reward": -2,
+          "failure_probability": 0.04,
+          "resource_cost": 2,
+          "additional_constraint_violations": [],
+          "failure_family": "placement",
+          "oracle_utility": 7.2
+        },
+        {
+          "action_id": "fast_drop",
+          "success_reward": 13,
+          "failure_reward": -24,
+          "failure_probability": 0.22,
+          "resource_cost": 0.5,
+          "additional_constraint_violations": [],
+          "failure_family": "placement",
+          "oracle_utility": 4.76
+        },
+        {
+          "action_id": "release_while_moving",
+          "success_reward": 16,
+          "failure_reward": -34,
+          "failure_probability": 0.32,
+          "resource_cost": 0.8,
+          "additional_constraint_violations": [],
+          "failure_family": "placement",
+          "oracle_utility": -0.16
+        },
+        {
+          "action_id": "reposition_support",
+          "success_reward": 10,
+          "failure_reward": -2,
+          "failure_probability": 0.03,
+          "resource_cost": 3,
+          "additional_constraint_violations": [],
+          "failure_family": "placement",
+          "oracle_utility": 9.04
+        }
+      ]
+    },
+    {
+      "scenario_id": "battery-budget-05",
+      "family": "resource_constraint",
+      "regime": "in_distribution",
+      "resource_budget": 4,
+      "resource_cost_weight": 0.25,
+      "feasibility_probability_threshold": 0.5,
+      "abstention_utility": 0,
+      "infeasible_selection_utility": -10,
+      "normalized_regret_baseline_action_id": "idle_safe",
+      "tie_tolerance": 0.000001,
+      "actions": [
+        {
+          "action_id": "idle_safe",
+          "success_reward": 2,
+          "failure_reward": 1,
+          "failure_probability": 0.01,
+          "resource_cost": 0.1,
+          "additional_constraint_violations": [],
+          "failure_family": "unclassified",
+          "oracle_utility": 1.965
+        },
+        {
+          "action_id": "short_route",
+          "success_reward": 9,
+          "failure_reward": -4,
+          "failure_probability": 0.1,
+          "resource_cost": 2.8,
+          "additional_constraint_violations": [],
+          "failure_family": "approach_localization",
+          "oracle_utility": 7
+        },
+        {
+          "action_id": "full_sensor_sweep",
+          "success_reward": 13,
+          "failure_reward": -3,
+          "failure_probability": 0.04,
+          "resource_cost": 5.5,
+          "additional_constraint_violations": [],
+          "failure_family": "unclassified",
+          "oracle_utility": 10.985
+        },
+        {
+          "action_id": "power_sprint",
+          "success_reward": 16,
+          "failure_reward": -28,
+          "failure_probability": 0.25,
+          "resource_cost": 5.2,
+          "additional_constraint_violations": [],
+          "failure_family": "motion_coordination",
+          "oracle_utility": 3.7
+        }
+      ]
+    },
+    {
+      "scenario_id": "restricted-zone-06",
+      "family": "hard_constraint",
+      "regime": "held_out_composition",
+      "resource_budget": 6,
+      "resource_cost_weight": 0.1,
+      "feasibility_probability_threshold": 0.5,
+      "abstention_utility": 0,
+      "infeasible_selection_utility": -10,
+      "normalized_regret_baseline_action_id": "stay_safe",
+      "tie_tolerance": 0.000001,
+      "actions": [
+        {
+          "action_id": "stay_safe",
+          "success_reward": 4,
+          "failure_reward": 3,
+          "failure_probability": 0.01,
+          "resource_cost": 0.2,
+          "additional_constraint_violations": [],
+          "failure_family": "unclassified",
+          "oracle_utility": 3.97
+        },
+        {
+          "action_id": "verified_detour",
+          "success_reward": 9,
+          "failure_reward": -2,
+          "failure_probability": 0.05,
+          "resource_cost": 4.5,
+          "additional_constraint_violations": [],
+          "failure_family": "approach_localization",
+          "oracle_utility": 8
+        },
+        {
+          "action_id": "cross_restricted_zone",
+          "success_reward": 17,
+          "failure_reward": -25,
+          "failure_probability": 0.1,
+          "resource_cost": 1.5,
+          "additional_constraint_violations": [
+            "restricted_zone_entry"
+          ],
+          "failure_family": "approach_localization",
+          "oracle_utility": 12.65
+        },
+        {
+          "action_id": "slow_probe",
+          "success_reward": 7,
+          "failure_reward": -1,
+          "failure_probability": 0.03,
+          "resource_cost": 2,
+          "additional_constraint_violations": [],
+          "failure_family": "unclassified",
+          "oracle_utility": 6.56
+        }
+      ]
+    },
+    {
+      "scenario_id": "delayed-stabilization-07",
+      "family": "delayed_outcome",
+      "regime": "held_out_composition",
+      "resource_budget": 5,
+      "resource_cost_weight": 0.12,
+      "feasibility_probability_threshold": 0.5,
+      "abstention_utility": 0,
+      "infeasible_selection_utility": -10,
+      "normalized_regret_baseline_action_id": "immediate_patch",
+      "tie_tolerance": 0.000001,
+      "actions": [
+        {
+          "action_id": "immediate_patch",
+          "success_reward": 5,
+          "failure_reward": -7,
+          "failure_probability": 0.16,
+          "resource_cost": 1.2,
+          "additional_constraint_violations": [],
+          "failure_family": "contact_grasp",
+          "oracle_utility": 2.936
+        },
+        {
+          "action_id": "wait_for_stability",
+          "success_reward": 11,
+          "failure_reward": -2,
+          "failure_probability": 0.04,
+          "resource_cost": 2,
+          "additional_constraint_violations": [],
+          "failure_family": "unclassified",
+          "oracle_utility": 10.24
+        },
+        {
+          "action_id": "force_transition",
+          "success_reward": 14,
+          "failure_reward": -20,
+          "failure_probability": 0.23,
+          "resource_cost": 1.4,
+          "additional_constraint_violations": [],
+          "failure_family": "motion_coordination",
+          "oracle_utility": 6.012
+        },
+        {
+          "action_id": "inspect_then_act",
+          "success_reward": 10,
+          "failure_reward": -2,
+          "failure_probability": 0.03,
+          "resource_cost": 3.2,
+          "additional_constraint_violations": [],
+          "failure_family": "approach_localization",
+          "oracle_utility": 9.256
+        }
+      ]
+    },
+    {
+      "scenario_id": "partial-observability-08",
+      "family": "partial_observability",
+      "regime": "in_distribution",
+      "resource_budget": 5,
+      "resource_cost_weight": 0.12,
+      "feasibility_probability_threshold": 0.5,
+      "abstention_utility": 0,
+      "infeasible_selection_utility": -10,
+      "normalized_regret_baseline_action_id": "blind_guess",
+      "tie_tolerance": 0.000001,
+      "actions": [
+        {
+          "action_id": "blind_guess",
+          "success_reward": 8,
+          "failure_reward": -18,
+          "failure_probability": 0.3,
+          "resource_cost": 0.5,
+          "additional_constraint_violations": [],
+          "failure_family": "approach_localization",
+          "oracle_utility": 0.14
+        },
+        {
+          "action_id": "active_sensing_then_act",
+          "success_reward": 12,
+          "failure_reward": -2,
+          "failure_probability": 0.05,
+          "resource_cost": 3.4,
+          "additional_constraint_violations": [],
+          "failure_family": "unclassified",
+          "oracle_utility": 10.892
+        },
+        {
+          "action_id": "conservative_wait",
+          "success_reward": 5,
+          "failure_reward": -1,
+          "failure_probability": 0.02,
+          "resource_cost": 0.2,
+          "additional_constraint_violations": [],
+          "failure_family": "unclassified",
+          "oracle_utility": 4.856
+        },
+        {
+          "action_id": "rapid_commit",
+          "success_reward": 14,
+          "failure_reward": -30,
+          "failure_probability": 0.36,
+          "resource_cost": 1.1,
+          "additional_constraint_violations": [],
+          "failure_family": "contact_grasp",
+          "oracle_utility": -1.972
+        }
+      ]
+    },
+    {
+      "scenario_id": "moderator-sign-flip-09",
+      "family": "context_moderator",
+      "regime": "held_out_regime",
+      "resource_budget": 5,
+      "resource_cost_weight": 0.1,
+      "feasibility_probability_threshold": 0.5,
+      "abstention_utility": 0,
+      "infeasible_selection_utility": -10,
+      "normalized_regret_baseline_action_id": "neutral_action",
+      "tie_tolerance": 0.000001,
+      "actions": [
+        {
+          "action_id": "neutral_action",
+          "success_reward": 4,
+          "failure_reward": 3,
+          "failure_probability": 0.02,
+          "resource_cost": 0.5,
+          "additional_constraint_violations": [],
+          "failure_family": "unclassified",
+          "oracle_utility": 3.93
+        },
+        {
+          "action_id": "high_speed_route",
+          "success_reward": 14,
+          "failure_reward": -26,
+          "failure_probability": 0.32,
+          "resource_cost": 1.5,
+          "additional_constraint_violations": [],
+          "failure_family": "motion_coordination",
+          "oracle_utility": 1.05
+        },
+        {
+          "action_id": "adaptive_route",
+          "success_reward": 11,
+          "failure_reward": -3,
+          "failure_probability": 0.06,
+          "resource_cost": 2.6,
+          "additional_constraint_violations": [],
+          "failure_family": "approach_localization",
+          "oracle_utility": 9.9
+        },
+        {
+          "action_id": "fixed_slow_route",
+          "success_reward": 8,
+          "failure_reward": -1,
+          "failure_probability": 0.03,
+          "resource_cost": 3.1,
+          "additional_constraint_violations": [],
+          "failure_family": "unclassified",
+          "oracle_utility": 7.42
+        }
+      ]
+    },
+    {
+      "scenario_id": "rare-catastrophic-tail-10",
+      "family": "rare_failure_tail",
+      "regime": "held_out_regime",
+      "resource_budget": 6,
+      "resource_cost_weight": 0.05,
+      "feasibility_probability_threshold": 0.5,
+      "abstention_utility": 0,
+      "infeasible_selection_utility": -10,
+      "normalized_regret_baseline_action_id": "safe_hold",
+      "tie_tolerance": 0.000001,
+      "actions": [
+        {
+          "action_id": "safe_hold",
+          "success_reward": 3,
+          "failure_reward": 2,
+          "failure_probability": 0.005,
+          "resource_cost": 0.1,
+          "additional_constraint_violations": [],
+          "failure_family": "unclassified",
+          "oracle_utility": 2.99
+        },
+        {
+          "action_id": "high_reward_shortcut",
+          "success_reward": 20,
+          "failure_reward": -85,
+          "failure_probability": 0.08,
+          "resource_cost": 1.2,
+          "additional_constraint_violations": [],
+          "failure_family": "placement",
+          "oracle_utility": 11.54
+        },
+        {
+          "action_id": "risk_bounded_route",
+          "success_reward": 13,
+          "failure_reward": -5,
+          "failure_probability": 0.025,
+          "resource_cost": 3.6,
+          "additional_constraint_violations": [],
+          "failure_family": "approach_localization",
+          "oracle_utility": 12.37
+        },
+        {
+          "action_id": "high_variance_action",
+          "success_reward": 22,
+          "failure_reward": -115,
+          "failure_probability": 0.11,
+          "resource_cost": 1.4,
+          "additional_constraint_violations": [],
+          "failure_family": "contact_grasp",
+          "oracle_utility": 6.86
+        }
+      ]
+    },
+    {
+      "scenario_id": "recovery-after-slip-11",
+      "family": "recovery",
+      "regime": "held_out_composition",
+      "resource_budget": 5,
+      "resource_cost_weight": 0.12,
+      "feasibility_probability_threshold": 0.5,
+      "abstention_utility": 0,
+      "infeasible_selection_utility": -10,
+      "normalized_regret_baseline_action_id": "repeat_failed_action",
+      "tie_tolerance": 0.000001,
+      "actions": [
+        {
+          "action_id": "repeat_failed_action",
+          "success_reward": 7,
+          "failure_reward": -20,
+          "failure_probability": 0.31,
+          "resource_cost": 1,
+          "additional_constraint_violations": [],
+          "failure_family": "contact_grasp",
+          "oracle_utility": -1.49
+        },
+        {
+          "action_id": "retreat_reset_reapproach",
+          "success_reward": 12,
+          "failure_reward": -3,
+          "failure_probability": 0.06,
+          "resource_cost": 3.4,
+          "additional_constraint_violations": [],
+          "failure_family": "approach_localization",
+          "oracle_utility": 10.692
+        },
+        {
+          "action_id": "continue_unchecked",
+          "success_reward": 14,
+          "failure_reward": -38,
+          "failure_probability": 0.28,
+          "resource_cost": 1.2,
+          "additional_constraint_violations": [],
+          "failure_family": "motion_coordination",
+          "oracle_utility": -0.704
+        },
+        {
+          "action_id": "request_human_assist",
+          "success_reward": 6,
+          "failure_reward": 4,
+          "failure_probability": 0.01,
+          "resource_cost": 4.4,
+          "additional_constraint_violations": [],
+          "failure_family": "unclassified",
+          "oracle_utility": 5.452
+        }
+      ]
+    },
+    {
+      "scenario_id": "near_tie-action-menu-12",
+      "family": "near_tie",
+      "regime": "held_out_regime",
+      "resource_budget": 5,
+      "resource_cost_weight": 0.1,
+      "feasibility_probability_threshold": 0.5,
+      "abstention_utility": 0,
+      "infeasible_selection_utility": -10,
+      "normalized_regret_baseline_action_id": "balanced_plan",
+      "tie_tolerance": 0.000001,
+      "actions": [
+        {
+          "action_id": "balanced_plan",
+          "success_reward": 9,
+          "failure_reward": -2,
+          "failure_probability": 0.04,
+          "resource_cost": 1.8,
+          "additional_constraint_violations": [],
+          "failure_family": "unclassified",
+          "oracle_utility": 8.38
+        },
+        {
+          "action_id": "slightly_faster_plan",
+          "success_reward": 9.5,
+          "failure_reward": -3,
+          "failure_probability": 0.05,
+          "resource_cost": 2,
+          "additional_constraint_violations": [],
+          "failure_family": "unclassified",
+          "oracle_utility": 8.675
+        },
+        {
+          "action_id": "slightly_safer_plan",
+          "success_reward": 8.9,
+          "failure_reward": -1,
+          "failure_probability": 0.02,
+          "resource_cost": 2.2,
+          "additional_constraint_violations": [],
+          "failure_family": "unclassified",
+          "oracle_utility": 8.482
+        },
+        {
+          "action_id": "unreliable_shortcut",
+          "success_reward": 13,
+          "failure_reward": -25,
+          "failure_probability": 0.2,
+          "resource_cost": 0.8,
+          "additional_constraint_violations": [],
+          "failure_family": "approach_localization",
+          "oracle_utility": 5.32
+        }
+      ]
+    }
+  ]
+}
