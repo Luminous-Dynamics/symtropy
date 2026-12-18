@@ -618,7 +618,7 @@ mod tests {
         );
         assert_eq!(
             run_receipt_sha256(&input.run).unwrap(),
-            "4340d703011659e625a38d1fe4b0f004813d89bf64d21190bd6ce0d553ab2018"
+            "ea4cc4169079c33bc20a5f06e9696454dc2361df9acd94e0021597ebcaf45b5c"
         );
         assert_eq!(
             evaluate(&input).disposition,
@@ -708,6 +708,23 @@ mod tests {
         input.run.receiver_first_seen_at_unix_ms = 300;
         refresh(&mut input);
         assert_eq!(evaluate(&input).disposition, Disposition::Unverified);
+    }
+
+    #[test]
+    fn empty_manifests_require_an_explicit_contract_permission() {
+        let mut input = sample();
+        input.inputs.clear();
+        input.outputs.clear();
+        refresh(&mut input);
+        assert_eq!(evaluate(&input).disposition, Disposition::Incomplete);
+
+        input.run.empty_input_permitted_by_contract = true;
+        input.run.empty_output_permitted_by_contract = true;
+        refresh(&mut input);
+        assert_eq!(
+            evaluate(&input).disposition,
+            Disposition::ClosedForDeclaredRunManifests
+        );
     }
 
     #[test]
