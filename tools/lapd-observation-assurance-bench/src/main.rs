@@ -4,7 +4,7 @@ use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::env;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Component, Path, PathBuf};
 
 const CORPUS_SCHEMA: &str = "LAPD-001-OBSERVATION-ASSURANCE";
 const CORPUS_VERSION: &str = "0.1.0";
@@ -186,13 +186,16 @@ struct Calibration {
 #[serde(deny_unknown_fields)]
 struct RawDataset {
     artifact_id: String,
+    artifact_path: String,
     declared_digest: String,
-    observed_digest: String,
     digest_algorithm: String,
     byte_count: u64,
     representation: String,
     preprocessing_pipeline_digest: Option<String>,
     raw_parent_artifact_id: Option<String>,
+    raw_parent_path: Option<String>,
+    raw_parent_digest: Option<String>,
+    raw_parent_byte_count: Option<u64>,
     sample_ids: Vec<String>,
 }
 
@@ -311,6 +314,125 @@ fn valid_digest(value: &str) -> bool {
     valid_hex(value, 64) && !value.bytes().any(|b| b.is_ascii_uppercase())
 }
 
+fn resolve_artifact_path(root: &Path, relative_path: &str) -> Result<PathBuf, String> {
+    if relative_path.trim().is_empty() {
+        return Err("artifact path is empty".to_owned());
+    }
+    let relative = Path::new(relative_path);
+    if relative.is_absolute()
+        || relative
+            .components()
+            .any(|component| !matches!(component, Component::Normal(_)))
+    {
+        return Err(format!("artifact path must be a normalized relative path: {relative_path}"));
+    }
+
+    let canonical_root = root
+        .canonicalize()
+        .map_err(|error| format!("cannot canonicalize artifact root: {error}"))?;
+    let canonical_path = canonical_root
+        .join(relative)
+        .canonicalize()
+        .map_err(|error| format!("cannot resolve artifact {relative_path}: {error}"))?;
+    if !canonical_path.starts_with(&canonical_root) {
+        return Err(format!("artifact escapes the declared root: {relative_path}"));
+    }
+    if !canonical_path.is_file() {
+        return Err(format!("artifact is not a regular file: {relative_path}"));
+    }
+    Ok(canonical_path)
+}
+
+fn verify_artifact_file(
+    root: &Path,
+    relative_path: &str,
+    expected_byte_count: u64,
+    expected_digest: &str,
+) -> Result<(), String> {
+    if expected_byte_count == 0 || !valid_digest(expected_digest) {
+        return Err("artifact byte count or declared SHA-256 is invalid".to_owned());
+    }
+    let path = resolve_artifact_path(root, relative_path)?;
+    let bytes = fs::read(&path)
+        .map_err(|error| format!("cannot read artifact {}: {error}", path.display()))?;
+    if bytes.len() as u64 != expected_byte_count {
+        return Err(format!(
+            "artifact byte count mismatch for {relative_path}: expected {expected_byte_count}, found {}",
+            bytes.len()
+        ));
+    }
+    let observed_digest = format!("{:x}", Sha256::digest(&bytes));
+    if observed_digest != expected_digest {
+        return Err(format!("artifact SHA-256 mismatch for {relative_path}"));
+    }
+    Ok(())
+}
+
+fn verify_raw_artifacts(e: &EvidenceRecord, artifact_root: &Path) -> Result<(), String> {
+    verify_artifact_file(
+        artifact_root,
+        &e.raw_dataset.artifact_path,
+        e.raw_dataset.byte_count,
+        &e.raw_dataset.declared_digest,
+    )?;
+
+    match e.raw_dataset.representation.as_str() {
+        "RAW" => {
+            if e.raw_dataset.preprocessing_pipeline_digest.is_some()
+                || e.raw_dataset.raw_parent_artifact_id.is_some()
+                || e.raw_dataset.raw_parent_path.is_some()
+                || e.raw_dataset.raw_parent_digest.is_some()
+                || e.raw_dataset.raw_parent_byte_count.is_some()
+            {
+                return Err("raw artifact must not declare a processing pipeline or parent".to_owned());
+            }
+        }
+        "PROCESSED" => {
+            let pipeline_digest = e
+                .raw_dataset
+                .preprocessing_pipeline_digest
+                .as_deref()
+                .ok_or_else(|| "processed artifact lacks pipeline digest".to_owned())?;
+            if !valid_digest(pipeline_digest) {
+                return Err("processed artifact pipeline digest is invalid".to_owned());
+            }
+            let parent_id = e
+                .raw_dataset
+                .raw_parent_artifact_id
+                .as_deref()
+                .filter(|value| !value.trim().is_empty())
+                .ok_or_else(|| "processed artifact lacks parent identity".to_owned())?;
+            let parent_path = e
+                .raw_dataset
+                .raw_parent_path
+                .as_deref()
+                .ok_or_else(|| "processed artifact lacks parent path".to_owned())?;
+            let parent_digest = e
+                .raw_dataset
+                .raw_parent_digest
+                .as_deref()
+                .ok_or_else(|| "processed artifact lacks parent digest".to_owned())?;
+            let parent_byte_count = e
+                .raw_dataset
+                .raw_parent_byte_count
+                .ok_or_else(|| "processed artifact lacks parent byte count".to_owned())?;
+            if parent_id == e.raw_dataset.artifact_id {
+                return Err("processed artifact cannot be its own parent".to_owned());
+            }
+            verify_artifact_file(artifact_root, parent_path, parent_byte_count, parent_digest)?;
+        }
+        _ => return Err("unsupported raw artifact representation".to_owned()),
+    }
+    Ok(())
+}
+
+fn evaluate_with_artifacts(e: &EvidenceRecord, artifact_root: &Path) -> Decision {
+    if verify_raw_artifacts(e, artifact_root).is_err() {
+        return decision(Admission::Rejected, "none");
+    }
+    evaluate(e)
+}
+
 fn decision(admission: Admission, allowed_claim: &'static str) -> Decision {
     Decision {
         admission,
@@ -420,10 +542,9 @@ fn evaluate(e: &EvidenceRecord) -> Decision {
 
     // Raw bytes and derived-data lineage are distinct from source authenticity.
     if e.raw_dataset.byte_count == 0
+        || e.raw_dataset.artifact_path.trim().is_empty()
         || e.raw_dataset.digest_algorithm != "sha256"
         || !valid_digest(&e.raw_dataset.declared_digest)
-        || !valid_digest(&e.raw_dataset.observed_digest)
-        || e.raw_dataset.declared_digest != e.raw_dataset.observed_digest
     {
         return decision(Admission::Rejected, "none");
     }
@@ -431,6 +552,9 @@ fn evaluate(e: &EvidenceRecord) -> Decision {
         "RAW" => {
             if e.raw_dataset.preprocessing_pipeline_digest.is_some()
                 || e.raw_dataset.raw_parent_artifact_id.is_some()
+                || e.raw_dataset.raw_parent_path.is_some()
+                || e.raw_dataset.raw_parent_digest.is_some()
+                || e.raw_dataset.raw_parent_byte_count.is_some()
             {
                 return decision(Admission::Rejected, "none");
             }
@@ -445,6 +569,15 @@ fn evaluate(e: &EvidenceRecord) -> Decision {
                     .raw_parent_artifact_id
                     .as_deref()
                     .is_none_or(str::is_empty)
+                || e.raw_dataset
+                    .raw_parent_path
+                    .as_deref()
+                    .is_none_or(str::is_empty)
+                || e.raw_dataset
+                    .raw_parent_digest
+                    .as_deref()
+                    .is_none_or(|digest| !valid_digest(digest))
+                || e.raw_dataset.raw_parent_byte_count.is_none_or(|count| count == 0)
             {
                 return decision(Admission::Rejected, "none");
             }
@@ -912,7 +1045,11 @@ fn check_corpus(corpus: &Corpus) -> Result<(), String> {
     Ok(())
 }
 
-fn run_corpus(corpus_bytes: &[u8], source_commit: String) -> Result<(Receipt, bool), String> {
+fn run_corpus(
+    corpus_bytes: &[u8],
+    source_commit: String,
+    artifact_root: &Path,
+) -> Result<(Receipt, bool), String> {
     let corpus_sha256 = format!("{:x}", Sha256::digest(corpus_bytes));
     let corpus: Corpus = serde_json::from_slice(corpus_bytes)
         .map_err(|error| format!("corpus JSON decode failed: {error}"))?;
@@ -934,7 +1071,7 @@ fn run_corpus(corpus_bytes: &[u8], source_commit: String) -> Result<(Receipt, bo
             .ok_or_else(|| format!("missing fixture {}", case.base_fixture))?;
         let fixture = apply_mutations(base, &case.mutations)
             .map_err(|error| format!("{} mutation error: {error}", case.case_id))?;
-        let actual = evaluate(&fixture);
+        let actual = evaluate_with_artifacts(&fixture, artifact_root);
         let matched = actual.admission == case.expected.admission
             && actual.allowed_claim == case.expected.allowed_claim;
         if matched {
@@ -971,10 +1108,11 @@ fn run_corpus(corpus_bytes: &[u8], source_commit: String) -> Result<(Receipt, bo
     Ok((receipt, mismatched_cases == 0))
 }
 
-fn parse_args() -> Result<(String, PathBuf), String> {
+fn parse_args() -> Result<(String, PathBuf, PathBuf), String> {
     let mut args = env::args().skip(1);
     let mut source_commit = None;
     let mut corpus_path = PathBuf::from(DEFAULT_CORPUS);
+    let mut artifact_root = PathBuf::from(".");
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--source-commit" => {
@@ -989,11 +1127,17 @@ fn parse_args() -> Result<(String, PathBuf), String> {
                         .ok_or_else(|| "--corpus needs a path".to_owned())?,
                 );
             }
+            "--artifact-root" => {
+                artifact_root = PathBuf::from(
+                    args.next()
+                        .ok_or_else(|| "--artifact-root needs a path".to_owned())?,
+                );
+            }
             "--help" | "-h" => {
                 return Err(
                     concat!(
                         "usage: lapd-observation-assurance-bench --source-commit <40-hex-sha>",
-                        " [--corpus <path>]"
+                        " [--corpus <path>] [--artifact-root <directory>]"
                     )
                         .to_owned(),
                 );
@@ -1006,11 +1150,11 @@ fn parse_args() -> Result<(String, PathBuf), String> {
     if !valid_hex(&source_commit, 40) {
         return Err("--source-commit must be exactly 40 hexadecimal characters".to_owned());
     }
-    Ok((source_commit.to_ascii_lowercase(), corpus_path))
+    Ok((source_commit.to_ascii_lowercase(), corpus_path, artifact_root))
 }
 
 fn main() {
-    let (source_commit, corpus_path) = match parse_args() {
+    let (source_commit, corpus_path, artifact_root) = match parse_args() {
         Ok(args) => args,
         Err(error) => {
             eprintln!("{error}");
@@ -1024,7 +1168,7 @@ fn main() {
             std::process::exit(2);
         }
     };
-    match run_corpus(&corpus_bytes, source_commit) {
+    match run_corpus(&corpus_bytes, source_commit, &artifact_root) {
         Ok((receipt, passed)) => {
             match serde_json::to_string_pretty(&receipt) {
                 Ok(serialized) => println!("{serialized}"),
@@ -1052,6 +1196,13 @@ mod tests {
         serde_json::from_str(EMBEDDED_CORPUS).expect("embedded LAPD corpus must decode")
     }
 
+    fn test_artifact_root() -> PathBuf {
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../..")
+            .canonicalize()
+            .expect("repository artifact root must resolve")
+    }
+
     #[test]
     fn frozen_corpus_matches_all_independent_expected_dispositions() {
         let corpus = embedded();
@@ -1064,7 +1215,7 @@ mod tests {
                 .expect("fixture reference must resolve");
             let fixture = apply_mutations(base, &case.mutations)
                 .expect("every mutation path must resolve");
-            let actual = evaluate(&fixture);
+            let actual = evaluate_with_artifacts(&fixture, &test_artifact_root());
             assert_eq!(
                 actual.admission, case.expected.admission,
                 "{}: {}",
@@ -1086,7 +1237,7 @@ mod tests {
         for case in corpus.cases.iter().filter(|case| case.kind == CaseKind::PositiveControl) {
             let base = &corpus.base_fixtures[&case.base_fixture];
             let fixture = apply_mutations(base, &case.mutations).expect("mutation must apply");
-            let actual = evaluate(&fixture);
+            let actual = evaluate_with_artifacts(&fixture, &test_artifact_root());
             assert_eq!(actual.admission, Admission::Accepted, "{}", case.case_id);
             assert_eq!(actual.allowed_claim, case.expected.allowed_claim, "{}", case.case_id);
         }
@@ -1099,20 +1250,20 @@ mod tests {
 
         let mut empty_identity = base.clone();
         empty_identity.article.article_id.clear();
-        assert_eq!(evaluate(&empty_identity).admission, Admission::Rejected);
+        assert_eq!(evaluate_with_artifacts(&empty_identity, &test_artifact_root()).admission, Admission::Rejected);
 
         let mut unknown_quality = base.clone();
         unknown_quality.acquisition.samples[0].quality = "UNRECOGNIZED".to_owned();
-        assert_eq!(evaluate(&unknown_quality).admission, Admission::Rejected);
+        assert_eq!(evaluate_with_artifacts(&unknown_quality, &test_artifact_root()).admission, Admission::Rejected);
 
         let mut duplicate_packet = base.clone();
         duplicate_packet.acquisition.expected_packet_sequences.push(2);
         duplicate_packet.acquisition.received_packet_sequences.push(2);
-        assert_eq!(evaluate(&duplicate_packet).admission, Admission::Rejected);
+        assert_eq!(evaluate_with_artifacts(&duplicate_packet, &test_artifact_root()).admission, Admission::Rejected);
 
         let mut duplicate_sample_sequence = base.clone();
         duplicate_sample_sequence.acquisition.samples[1].sequence = 1;
-        assert_eq!(evaluate(&duplicate_sample_sequence).admission, Admission::Rejected);
+        assert_eq!(evaluate_with_artifacts(&duplicate_sample_sequence, &test_artifact_root()).admission, Admission::Rejected);
     }
 
     #[test]
@@ -1122,7 +1273,7 @@ mod tests {
 
         let mut wrong_covariance_order = base.clone();
         wrong_covariance_order.uncertainty.covariance_sample_ids.reverse();
-        assert_eq!(evaluate(&wrong_covariance_order).admission, Admission::Rejected);
+        assert_eq!(evaluate_with_artifacts(&wrong_covariance_order, &test_artifact_root()).admission, Admission::Rejected);
 
         let mut malformed_anomaly = base.clone();
         malformed_anomaly.anomalies.push(Anomaly {
@@ -1130,7 +1281,7 @@ mod tests {
             severity: "CRITICAL".to_owned(),
             status: "OPEN".to_owned(),
         });
-        assert_eq!(evaluate(&malformed_anomaly).admission, Admission::Rejected);
+        assert_eq!(evaluate_with_artifacts(&malformed_anomaly, &test_artifact_root()).admission, Admission::Rejected);
     }
 
     #[test]
@@ -1144,7 +1295,7 @@ mod tests {
         assert_eq!(sample.quality, "SATURATED");
         assert_eq!(sample.statistical_semantics, "CENSORED");
         assert_eq!(sample.censoring.r#type, "UPPER_CENSORED");
-        assert_eq!(evaluate(&fixture).admission, Admission::Accepted);
+        assert_eq!(evaluate_with_artifacts(&fixture, &test_artifact_root()).admission, Admission::Accepted);
     }
 
     #[test]
