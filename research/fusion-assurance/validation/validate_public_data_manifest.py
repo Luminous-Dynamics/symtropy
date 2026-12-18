@@ -80,6 +80,16 @@ def main() -> None:
     assert len({item["path"] for item in lfs_objects}) == 6
     assert "data_fixes.py" in starter["starter_kit"]["tracked_file_blobs"]
     assert "fusion_scoring/common.py" in starter["starter_kit"]["tracked_file_blobs"]
+    geometry = starter["coil_geometry"]
+    assert geometry["elements_by_machine"]["DIII_D"]["count"] == 19
+    assert geometry["elements_by_machine"]["MAST"]["count"] == 812
+    assert geometry["ampere_turn_allocation"]["no_default_equal_split"] is True
+    assert geometry["ampere_turn_allocation"]["weights_key"] == "coil_name"
+    assert "magnetics_sol_current" in geometry["current_conventions"]["plain_kiloamperes_excluded"][1]["signals"]
+    assert "magnetics_p{2-6}{l,u}_current" in [
+        entry["signals"] for entry in geometry["current_conventions"]["total_kiloampere_turns"]
+    ]
+    assert geometry["angle_conventions"]["angle2"].startswith("EFIT AF2")
 
     benchmarks = read_csv(BENCHMARKS)
     benchmark_ids = [row["id"] for row in benchmarks]
