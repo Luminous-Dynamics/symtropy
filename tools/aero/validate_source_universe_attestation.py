@@ -356,6 +356,27 @@ def main() -> int:
         if not list(validator.iter_errors(malformed_digest)):
             raise SystemExit(f"FAIL: schema accepted malformed {receipt_name}.receipt_sha256")
 
+    # The Rust typed input denies unknown fields at every nested struct;
+    # the JSON Schema oracle must reject the same uncommitted extension points.
+    unknown_field_paths = (
+        ("envelope", ()),
+        ("scope", ("scope",)),
+        ("snapshot", ("snapshot",)),
+        ("page", ("snapshot", "pages", 0)),
+        ("record", ("snapshot", "records", 0)),
+        ("exclusion", ("snapshot", "exclusions", 0)),
+        ("owner receipt", ("owner_receipt",)),
+        ("observer receipt", ("reconciliation",)),
+    )
+    for label, path in unknown_field_paths:
+        mutated = copy.deepcopy(source)
+        target = mutated
+        for component in path:
+            target = target[component]
+        target["unbound_extension"] = "not-covered-by-v0.1"
+        if not list(validator.iter_errors(mutated)):
+            raise SystemExit(f"FAIL: schema accepted unknown field at {label}")
+
     # Rust uses deny_unknown_fields on every input struct; mirror the same
     # strictness at every JSON object boundary in this independent schema oracle.
     unknown_paths = (
