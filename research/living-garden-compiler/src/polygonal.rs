@@ -855,7 +855,9 @@ mod tests {
             },
             vec![feature("same", rectangle(1.0, 1.0, 2.0, 2.0))],
         );
-        layout.keep_outs.push(feature("same", rectangle(5.0, 5.0, 6.0, 6.0)));
+        layout
+            .keep_outs
+            .push(feature("same", rectangle(5.0, 5.0, 6.0, 6.0)));
         assert_eq!(
             evaluate_polygonal_layout(&layout),
             Err(PolygonGeometryError::DuplicateFeatureId("same".to_owned()))
